@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged
@@ -329,7 +331,8 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 
 #### Scenario: full mode reuses repo-backed import-boundary discovery without narrowing scope
 
-- GIVEN `check_import_boundary_contracts.py` runs inside `python -m scripts.run.run_policy --mode full`
+- GIVEN [`scripts/checks/check_import_boundary_contracts.py`](../../../scripts/checks/check_import_boundary_contracts.py)
+  runs inside `python -m scripts.run.run_policy --mode full`
 - WHEN the checker resolves candidate files through repo-backed listing and derives both violation
   classes from one parse pass per file
 - THEN it MAY reuse those accelerators
@@ -337,7 +340,8 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 
 #### Scenario: full mode reuses single-pass py36 compatibility analysis without narrowing scope
 
-- GIVEN `check_py36_compat.py` runs inside `python -m scripts.run.run_policy --mode full`
+- GIVEN [`scripts/checks/check_py36_compat.py`](../../../scripts/checks/check_py36_compat.py)
+  runs inside `python -m scripts.run.run_policy --mode full`
 - WHEN the checker parses each file with Python 3.6 syntax rules once and derives compatibility
   findings from consolidated tree analysis
 - THEN it MAY reuse those accelerators
@@ -345,7 +349,8 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 
 #### Scenario: full mode reuses hint-gated compat import analysis without narrowing scope
 
-- GIVEN `check_compat_imports.py` runs inside `python -m scripts.run.run_policy --mode full`
+- GIVEN [`scripts/checks/check_compat_imports.py`](../../../scripts/checks/check_compat_imports.py)
+  runs inside `python -m scripts.run.run_policy --mode full`
 - WHEN the checker skips files that lack compat-policy text hints, derives import and attribute
   violations from one main tree walk, and resolves inline `-c` payloads only when source text can
   contain them
@@ -355,7 +360,8 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 
 #### Scenario: full mode reuses cached MCP render-contract composition without narrowing scope
 
-- GIVEN `check_mcp_render_contract.py` runs inside `python -m scripts.run.run_policy --mode full`
+- GIVEN [`scripts/checks/check_mcp_render_contract.py`](../../../scripts/checks/check_mcp_render_contract.py)
+  runs inside `python -m scripts.run.run_policy --mode full`
 - WHEN the checker reuses one per-invocation render context with cached base-template,
   component-resource, profile-overlay, and merged-profile payloads plus preloaded target rules
 - THEN it MAY reuse those accelerators
@@ -392,7 +398,8 @@ inherited manifest scope when the active policy run requires repo-wide validatio
 
 - GIVEN `python -m scripts.run.run_policy --mode fast --changed-only` materializes
   `DI_EFFECT_CHANGED_FILES_MANIFEST`
-- AND `check_import_boundary_contracts.py` runs without explicit file arguments
+- AND [`scripts/checks/check_import_boundary_contracts.py`](../../../scripts/checks/check_import_boundary_contracts.py)
+  runs without explicit file arguments
 - WHEN the checker resolves its boundary candidates
 - THEN it MUST restrict analysis to manifest-listed Python files under the configured scan roots
 - AND it MUST ignore untouched boundary files outside that manifest scope
@@ -507,7 +514,7 @@ their semantics instead of leaving those paths unproved or borrowing unrelated p
 - GIVEN commit-stage universal-gate routing for [`skills/README.md`](../../../skills/README.md)
 - OR `skills/<skill>/agents/interface.yaml`
 - OR [`rules/agents/coordination.md`](../../../rules/agents/coordination.md)
-- OR `AGENTS.md`
+- OR [`AGENTS.md`](../../../AGENTS.md)
 - WHEN the plan is compiled
 - THEN the plan MUST include `agent-backend-contract`
 - AND backend-neutral workflow surfaces MUST NOT rely on handoff or unrelated runtime proofs
@@ -531,13 +538,16 @@ proof-set commands only when an operator explicitly passes `--execute`.
 #### Scenario: default invocation remains observe-only
 
 - GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit system/profile.toml`
+  using [`system/profile.toml`](../../../system/profile.toml)
 - WHEN the universal gate resolves the proof plan
 - THEN it MUST emit deterministic routing and telemetry without executing proof-set commands
 - AND the command MUST preserve the current observe-only default behavior
 
 #### Scenario: explicit execution runs proof commands in deterministic order
 
-- GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit --execute system/profile.toml`
+- GIVEN an operator runs
+  `python -m scripts.run.run_universal_gate --stage commit --execute system/profile.toml` using
+  [`system/profile.toml`](../../../system/profile.toml)
 - WHEN the universal gate compiles proof-set commands for the selected claims
 - THEN it MUST execute those proof commands in deterministic plan order
 - AND each executed proof command MUST be recorded as execution telemetry distinct from plan compilation
@@ -689,3 +699,36 @@ for mature tool metadata, target discovery, and provider execution posture.
 - WHEN the entrypoint initializes
 - THEN it MUST bootstrap the repo-local import context before importing those script modules
 - AND direct script execution MUST succeed without requiring package-style invocation
+
+### Requirement: Proof Checks Reuse Single-Pass File Inventories Without Narrowing Scope
+
+Proof-lane checks MUST reuse one prepared repo-relative file inventory, one single-pass text scan,
+or one archive snapshot across fast and full policy modes when the acceleration preserves the
+existing candidate scope, allowed-file exemptions, and emitted finding set.
+
+#### Scenario: config-layout literal checks reuse one Python-source inventory
+
+- GIVEN `scripts/checks/check_config_layout.py` runs in a proof lane
+- WHEN it validates runtime-env path literals and governed artifact path literals
+- THEN it MUST scan each candidate Python file at most once per invocation for those literal
+  families
+- AND it MUST still enforce every literal-policy family against the same candidate set and
+  allowed-file exemptions
+
+#### Scenario: section-governance reuses normalized repo-relative candidates
+
+- GIVEN `scripts/checks/check_section_governance.py` runs in changed-only or full-scan mode
+- WHEN it resolves tracked candidates before policy filtering
+- THEN it MUST reuse one normalized repo-relative candidate inventory instead of repeatedly
+  realpath-normalizing the same files for unchanged decisions
+- AND it MUST still evaluate every candidate file selected by the governance policy
+
+#### Scenario: OpenSpec archive layout planning reuses one archive snapshot
+
+- GIVEN `python -m scripts.maintenance.normalize_openspec_archive_layout --check` runs in a proof
+  lane
+- WHEN it plans migrations, task synchronization, reference rewrites, redirect cleanup, bucket
+  cleanup, and archive-directory renames
+- THEN it MUST reuse one read-only archive snapshot rather than rescanning archive markdown
+  separately per subplanner
+- AND it MUST preserve the same cleanup verdict and planned actions

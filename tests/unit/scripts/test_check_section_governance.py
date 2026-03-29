@@ -1,24 +1,36 @@
-"""Tests for scripts.checks.check_section_governance."""
+"""Tests for section governance helpers and CLI orchestration."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+from datetime import datetime
+from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 from typing import Tuple
 
-from scripts.checks import check_section_governance as module
-from scripts.checks import section_governance_policy as governance_policy
+from di_effect_tooling.repo import section_governance_analysis as analysis
+from di_effect_tooling.repo import section_governance_exceptions as governance_exceptions
+from di_effect_tooling.repo import section_governance_policy as governance_policy
+from di_effect_tooling.repo import section_governance_reporting as governance_reporting
+from di_effect_tooling.repo import section_governance_targets as governance_targets
+from di_effect_tooling.repo.section_governance_registry_models import Policy
+from di_effect_tooling.repo.section_governance_registry_models import SectionException
+from di_effect_tooling.repo.section_governance_result_models import FileResult
+from di_effect_tooling.repo.section_governance_rule_models import Profile
+from di_effect_tooling.repo.section_governance_rule_models import RuleSet
+from di_effect_tooling.repo.section_governance_target_models import CandidateFile
+from scripts.checks import check_section_governance as cli_module
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def _rules() -> module.RuleSet:
-    return module.RuleSet(
+def _rules() -> RuleSet:
+    return RuleSet(
         trim_trailing_whitespace=True,
         normalize_header_prefix_space=True,
         forbid_blank_between_divider_and_header=True,
@@ -38,8 +50,8 @@ def _profile(
     divider_char: Optional[str] = None,
     divider_length: Optional[int] = None,
     min_section_blocks: int = 0,
-) -> module.Profile:
-    return module.Profile(
+) -> Profile:
+    return Profile(
         name=name,
         patterns=patterns,
         files=files,
@@ -50,6 +62,32 @@ def _profile(
         section_order=(),
         bootstrap_sections=(),
     )
+
+
+def _fallback_profile() -> Profile:
+    return _profile(name='fallback')
+
+
+def _options(**overrides) -> cli_module.SectionGovernanceOptions:
+    defaults = {
+        'check': False,
+        'fix': False,
+        'changed_only': False,
+        'base': None,
+        'head': None,
+        'config': 'dummy.toml',
+        'exceptions': 'dummy-exceptions.toml',
+        'atlas_out': None,
+        'profile': (),
+        'warn_only': False,
+        'dry_run': False,
+        'init_missing_sections': False,
+        'trend_baseline': None,
+        'fail_on_regression': False,
+        'paths': (),
+    }
+    defaults.update(overrides)
+    return cli_module.SectionGovernanceOptions(**defaults)
 
 
 # ============================================================================
@@ -65,7 +103,7 @@ def test_normalize_lines_fixes_header_spacing_blank_lines_and_trailing_whitespac
         '# ============',
         'value = 1   ',
     ]
-    normalized = module._normalize_lines(lines, _rules(), _profile())  # noqa: SLF001
+    normalized = analysis.normalize_lines(lines, _rules(), _profile())
     assert normalized == [
         '# ============',
         '# Sample Section',
@@ -75,7 +113,7 @@ def test_normalize_lines_fixes_header_spacing_blank_lines_and_trailing_whitespac
 
 
 def test_collect_issues_reports_min_section_blocks():
-    issues = module._collect_issues(  # noqa: SLF001
+    issues = analysis.collect_issues(
         ['value = 1'],
         _rules(),
         _profile(min_section_blocks=1),
@@ -84,7 +122,7 @@ def test_collect_issues_reports_min_section_blocks():
 
 
 def test_collect_issues_reports_profile_divider_length_violation():
-    issues = module._collect_issues(  # noqa: SLF001
+    issues = analysis.collect_issues(
         ['# ============', '# Section', '# ============'],
         _rules(),
         _profile(divider_char='=', divider_length=20),
@@ -95,15 +133,15 @@ def test_collect_issues_reports_profile_divider_length_violation():
 def test_resolve_profile_prefers_specific_file_match():
     specific = _profile(name='specific', files=('scripts/checks/check_section_governance.py',))
     generic = _profile(name='generic', patterns=('**/*.py',))
-    policy = module.Policy(
+    policy = Policy(
         include_globs=('*', '**/*'),
         exclude_globs=(),
         markdown_suffixes=('.md',),
         rules=_rules(),
         profiles=(specific, generic),
-        fallback_profile=module._FALLBACK_PROFILE,  # noqa: SLF001
+        fallback_profile=_fallback_profile(),
     )
-    resolved = module._resolve_profile(  # noqa: SLF001
+    resolved = governance_targets.resolve_profile(
         'scripts/checks/check_section_governance.py',
         policy,
         set(),
@@ -117,16 +155,50 @@ def test_filter_targets_excludes_markdown(tmp_path: Path):
     py_path.write_text('print(1)\n', encoding='utf-8')
     md_path.write_text('# docs\n', encoding='utf-8')
 
-    policy = module.Policy(
+    policy = Policy(
         include_globs=('*', '**/*'),
         exclude_globs=(),
         markdown_suffixes=('.md', '.markdown', '.mdx'),
         rules=_rules(),
         profiles=(),
-        fallback_profile=module._FALLBACK_PROFILE,  # noqa: SLF001
+        fallback_profile=_fallback_profile(),
     )
-    filtered = module._filter_targets(tmp_path, [py_path, md_path], policy)  # noqa: SLF001
-    assert [path.name for path in filtered] == ['demo.py']
+    filtered = governance_targets.filter_targets(
+        [
+            CandidateFile(path=py_path, rel_path='demo.py'),
+            CandidateFile(path=md_path, rel_path='README.md'),
+        ],
+        policy,
+    )
+    assert [entry.rel_path for entry in filtered] == ['demo.py']
+
+
+def test_filter_targets_avoids_resolve_for_repo_candidates(monkeypatch, tmp_path: Path):
+    py_path = tmp_path / 'demo.py'
+    py_path.write_text('print(1)\n', encoding='utf-8')
+    policy = Policy(
+        include_globs=('*', '**/*'),
+        exclude_globs=(),
+        markdown_suffixes=('.md', '.markdown', '.mdx'),
+        rules=_rules(),
+        profiles=(),
+        fallback_profile=_fallback_profile(),
+    )
+    calls = []
+
+    def _unexpected_resolve(self, *args, **kwargs):
+        calls.append(str(self))
+        raise AssertionError('resolve should not be called')
+
+    monkeypatch.setattr(type(py_path), 'resolve', _unexpected_resolve)
+
+    filtered = governance_targets.filter_targets(
+        [CandidateFile(path=py_path, rel_path='demo.py')],
+        policy,
+    )
+
+    assert [entry.path for entry in filtered] == [py_path]
+    assert calls == []
 
 
 def test_analyze_file_fix_rewrites_content(tmp_path: Path):
@@ -145,9 +217,9 @@ def test_analyze_file_fix_rewrites_content(tmp_path: Path):
         encoding='utf-8',
     )
 
-    result = module._analyze_file(  # noqa: SLF001
+    result = analysis.analyze_file(
         path,
-        tmp_path,
+        'sample.py',
         _rules(),
         _profile(),
         fix=True,
@@ -162,16 +234,39 @@ def test_analyze_file_fix_rewrites_content(tmp_path: Path):
     ]
 
 
+def test_analyze_file_check_skips_normalization(monkeypatch, tmp_path: Path):
+    path = tmp_path / 'sample.py'
+    path.write_text('# ============\n#  Imports\n# ============\n', encoding='utf-8')
+
+    def _unexpected_normalize(*args, **kwargs):
+        raise AssertionError('normalize_lines should not run during check-only analysis')
+
+    monkeypatch.setattr(analysis, 'normalize_lines', _unexpected_normalize)
+
+    result = analysis.analyze_file(
+        path,
+        'sample.py',
+        _rules(),
+        _profile(),
+        fix=False,
+    )
+
+    assert result.updated is False
+    assert any(
+        'header text must use single-space comment prefix' in issue for issue in result.issues
+    )
+
+
 def test_build_atlas_summary_counts():
     results = [
-        module._FileResult(  # noqa: SLF001
+        FileResult(
             path='a.py',
             profile='python',
             section_blocks=2,
             issues=(),
             updated=False,
         ),
-        module._FileResult(  # noqa: SLF001
+        FileResult(
             path='b.py',
             profile='python',
             section_blocks=1,
@@ -179,7 +274,7 @@ def test_build_atlas_summary_counts():
             updated=True,
         ),
     ]
-    atlas = module._build_atlas(  # noqa: SLF001
+    atlas = governance_reporting.build_atlas(
         config_path=Path('.config/tooling/repo/section_governance.toml'),
         exceptions_path=Path('.config/tooling/repo/section_governance_exceptions.toml'),
         changed_only=False,
@@ -197,7 +292,7 @@ def test_build_atlas_summary_counts():
 
 
 def test_normalize_lines_bootstraps_missing_sections():
-    profile = module.Profile(
+    profile = Profile(
         name='python',
         patterns=('**/*.py',),
         files=(),
@@ -208,7 +303,7 @@ def test_normalize_lines_bootstraps_missing_sections():
         section_order=(),
         bootstrap_sections=('Imports', 'Main'),
     )
-    normalized = module._normalize_lines(  # noqa: SLF001
+    normalized = analysis.normalize_lines(
         ['value = 1'],
         _rules(),
         profile,
@@ -226,7 +321,7 @@ def test_normalize_lines_bootstraps_missing_sections():
 
 
 def test_apply_exceptions_suppresses_matching_rule():
-    result = module._FileResult(  # noqa: SLF001
+    result = FileResult(
         path='demo.py',
         profile='python',
         section_blocks=1,
@@ -234,15 +329,15 @@ def test_apply_exceptions_suppresses_matching_rule():
         issue_codes=('trailing_whitespace',),
         updated=False,
     )
-    exception = module.SectionException(
+    exception = SectionException(
         path='demo.py',
         owner='owner',
         reason='reason',
-        expires_on=module.datetime.now(module.timezone.utc).date(),  # noqa: DTZ005
+        expires_on=datetime.now(timezone.utc).date(),  # noqa: DTZ005
         profiles=('python',),
         rules=('trailing_whitespace',),
     )
-    filtered, suppressed = module._apply_exceptions([result], [exception])  # noqa: SLF001
+    filtered, suppressed = governance_exceptions.apply_exceptions([result], [exception])
     assert suppressed == 1
     assert filtered[0].issues == ()
 
@@ -258,23 +353,71 @@ def test_compare_baseline_detects_regression():
             'violations': 5,
         }
     }
-    compare, issues = module._compare_baseline(summary, baseline)  # noqa: SLF001
+    compare, issues = governance_reporting.compare_baseline(summary, baseline)
     assert compare['has_regression'] is True
     assert any('violating_files' in issue for issue in issues)
 
 
-def test_parse_args_defaults_use_policy_paths():
-    args, code = module._parse_args([])  # noqa: SLF001
-    assert code == 0
-    assert args.config == module.SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
-    assert args.exceptions == module.SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH
-    assert args.trend_baseline is None
+def test_resolve_candidates_avoids_resolve_for_tracked_files(monkeypatch, tmp_path: Path):
+    path = tmp_path / 'tracked.py'
+    path.write_text('value = 1\n', encoding='utf-8')
+    calls = []
+
+    def _unexpected_resolve(self, *args, **kwargs):
+        calls.append(str(self))
+        raise AssertionError('resolve should not be called')
+
+    monkeypatch.setattr(
+        governance_targets,
+        'git_ls_files',
+        lambda _root, _pathspecs, include_untracked=False, suffixes=None: [path],
+    )
+    monkeypatch.setattr(type(path), 'resolve', _unexpected_resolve)
+
+    candidates, fallback = governance_targets.resolve_candidates(
+        tmp_path,
+        SimpleNamespace(paths=[], changed_only=False),
+    )
+
+    assert len(candidates) == 1
+    assert candidates[0].path == path
+    assert candidates[0].rel_path == 'tracked.py'
+    assert fallback is False
+    assert calls == []
+
+
+def test_resolve_candidates_avoids_relative_to_for_tracked_files(monkeypatch, tmp_path: Path):
+    path = tmp_path / 'tracked.py'
+    path.write_text('value = 1\n', encoding='utf-8')
+    calls = []
+
+    def _unexpected_relative_to(self, *args, **kwargs):
+        calls.append(str(self))
+        raise AssertionError('relative_to should not be called')
+
+    monkeypatch.setattr(
+        governance_targets,
+        'git_ls_files',
+        lambda _root, _pathspecs, include_untracked=False, suffixes=None: [path],
+    )
+    monkeypatch.setattr(type(path), 'relative_to', _unexpected_relative_to)
+
+    candidates, fallback = governance_targets.resolve_candidates(
+        tmp_path,
+        SimpleNamespace(paths=[], changed_only=False),
+    )
+
+    assert len(candidates) == 1
+    assert candidates[0].path == path
+    assert candidates[0].rel_path == 'tracked.py'
+    assert fallback is False
+    assert calls == []
 
 
 def test_load_exceptions_tolerates_missing_default_registry(tmp_path: Path):
     default_path = tmp_path / '.config' / 'tooling' / 'repo' / 'section_governance_exceptions.toml'
 
-    entries, issues = governance_policy._load_exceptions(  # noqa: SLF001
+    entries, issues = governance_policy.load_exceptions(
         default_path,
         default_path=default_path,
     )
@@ -287,7 +430,7 @@ def test_load_exceptions_reports_missing_custom_registry(tmp_path: Path):
     default_path = tmp_path / '.config' / 'tooling' / 'repo' / 'section_governance_exceptions.toml'
     custom_path = tmp_path / 'custom' / 'exceptions.toml'
 
-    entries, issues = governance_policy._load_exceptions(  # noqa: SLF001
+    entries, issues = governance_policy.load_exceptions(
         custom_path,
         default_path=default_path,
     )
@@ -296,27 +439,25 @@ def test_load_exceptions_reports_missing_custom_registry(tmp_path: Path):
     assert any('missing exception registry' in issue for issue in issues)
 
 
-def test_main_fail_on_regression_requires_baseline_without_policy_default(monkeypatch):
+def test_run_fail_on_regression_requires_baseline_without_policy_default(monkeypatch):
     monkeypatch.setattr(
-        module,
-        '_parse_args',
-        lambda _argv: (
-            SimpleNamespace(
-                dry_run=False,
-                fix=False,
-                init_missing_sections=False,
-                fail_on_regression=True,
-                trend_baseline=None,
-            ),
-            0,
+        cli_module,
+        'load_policy',
+        lambda _path: Policy(
+            include_globs=('**/*',),
+            exclude_globs=(),
+            markdown_suffixes=('.md',),
+            rules=_rules(),
+            profiles=(),
+            fallback_profile=_fallback_profile(),
+            trend_baseline_path=None,
         ),
     )
-    monkeypatch.setattr(module, 'SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH', None)
 
-    assert module.main([]) == 2
+    assert cli_module._run(_options(fail_on_regression=True)) == 2  # noqa: SLF001
 
 
-def test_main_fail_on_regression_uses_policy_default_baseline(monkeypatch, tmp_path: Path):
+def test_run_fail_on_regression_uses_policy_default_baseline(monkeypatch, tmp_path: Path):
     baseline_rel = 'resources/locks/section-governance.baseline.json'
     baseline_path = tmp_path / baseline_rel
     baseline_path.parent.mkdir(parents=True, exist_ok=True)
@@ -324,44 +465,29 @@ def test_main_fail_on_regression_uses_policy_default_baseline(monkeypatch, tmp_p
         '{"summary": {"violating_files": 0, "violations": 0}}\n', encoding='utf-8'
     )
 
-    args = SimpleNamespace(
-        dry_run=False,
-        fix=False,
-        init_missing_sections=False,
-        fail_on_regression=True,
-        trend_baseline=None,
-        changed_only=False,
-        base=None,
-        head=None,
-        config='dummy.toml',
-        exceptions='dummy-exceptions.toml',
-        atlas_out=None,
-        profile=[],
-        warn_only=False,
-        paths=[],
-    )
-    monkeypatch.setattr(module, '_parse_args', lambda _argv: (args, 0))
-    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, 'SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH', baseline_rel)
+    monkeypatch.setattr(cli_module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
-        module,
-        '_load_policy',
-        lambda _path: module.Policy(
+        cli_module,
+        'load_policy',
+        lambda _path: Policy(
             include_globs=('**/*',),
             exclude_globs=(),
             markdown_suffixes=('.md',),
             rules=_rules(),
             profiles=(),
-            fallback_profile=module._FALLBACK_PROFILE,  # noqa: SLF001
+            fallback_profile=_fallback_profile(),
+            trend_baseline_path=baseline_rel,
         ),
     )
-    monkeypatch.setattr(module, '_load_exceptions', lambda _path, default_path=None: ((), ()))
-    monkeypatch.setattr(module, '_resolve_candidates', lambda _root, _args: ([], False))
-    monkeypatch.setattr(module, '_filter_targets', lambda _root, _cands, _policy: [])
+    monkeypatch.setattr(cli_module, 'load_exceptions', lambda _path, default_path=None: ((), ()))
+    monkeypatch.setattr(cli_module, 'resolve_candidates', lambda _root, _args: ([], False))
+    monkeypatch.setattr(cli_module, 'filter_targets', lambda _cands, _policy: [])
     monkeypatch.setattr(
-        module, '_apply_exceptions', lambda results, _exceptions: (list(results), 0)
+        cli_module,
+        'apply_exceptions',
+        lambda results, _exceptions: (list(results), 0),
     )
-    monkeypatch.setattr(module, '_compare_baseline', lambda _summary, _payload: ({}, []))
+    monkeypatch.setattr(cli_module, 'compare_baseline', lambda _summary, _payload: ({}, []))
 
     captured = {}
 
@@ -369,7 +495,7 @@ def test_main_fail_on_regression_uses_policy_default_baseline(monkeypatch, tmp_p
         captured['path'] = path
         return {'summary': {'violating_files': 0, 'violations': 0}}, ()
 
-    monkeypatch.setattr(module, '_load_trend_baseline', _fake_load_trend_baseline)
+    monkeypatch.setattr(cli_module, 'load_trend_baseline', _fake_load_trend_baseline)
 
-    assert module.main([]) == 0
+    assert cli_module._run(_options(fail_on_regression=True)) == 0  # noqa: SLF001
     assert captured['path'] == baseline_path

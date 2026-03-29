@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
+from di_effect_tooling.repo import section_governance_targets
 from scripts.checks import check_cross_platform_compat
 from scripts.checks import check_doc_freshness
 from scripts.checks import check_doc_redirect_mapping_duplication
@@ -18,7 +19,6 @@ from scripts.checks import check_script_literals
 from scripts.checks import check_semantic_identifier_review
 from scripts.checks import check_tool_stack_drift
 from scripts.checks import check_visibility_paths
-from scripts.checks import section_governance_policy
 
 # ============================================================================
 # Tests
@@ -116,6 +116,21 @@ def test_doc_freshness_emits_notice_on_changed_only_fallback(monkeypatch, tmp_pa
     assert docs == [doc_path]
     assert messages == [
         'Document freshness notice: unable to resolve git diff; falling back to full scan.'
+    ]
+
+
+def test_doc_freshness_emits_notice_when_archive_proposal_is_written(monkeypatch, tmp_path: Path):
+    messages = []
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    check_doc_freshness._write_archive_proposal(  # noqa: SLF001
+        tmp_path,
+        [{'path': 'docs/guide.md', 'class': 'guide'}],
+    )
+
+    assert messages == [
+        'Document freshness notice: archive proposal written: '
+        'var/reports/docs/archive-candidates.json (1 candidate).'
     ]
 
 
@@ -322,20 +337,22 @@ def test_section_governance_emits_notice_on_changed_only_fallback(monkeypatch, t
     tracked.write_text('print(1)\n', encoding='utf-8')
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
     monkeypatch.setattr(
-        section_governance_policy, 'git_changed_files', lambda *args, **kwargs: None
+        section_governance_targets, 'git_changed_files', lambda *args, **kwargs: None
     )
     monkeypatch.setattr(
-        section_governance_policy,
+        section_governance_targets,
         'git_ls_files',
         lambda *args, **kwargs: [tracked],
     )
 
-    candidates, fallback = section_governance_policy._resolve_candidates(  # noqa: SLF001
+    candidates, fallback = section_governance_targets.resolve_candidates(
         tmp_path,
         SimpleNamespace(paths=[], changed_only=True, base=None, head=None),
     )
 
-    assert candidates == [tracked.resolve()]
+    assert len(candidates) == 1
+    assert candidates[0].path == tracked
+    assert candidates[0].rel_path == 'tracked.py'
     assert fallback is True
     assert messages == [
         'Section governance notice: '
@@ -351,16 +368,18 @@ def test_section_governance_emits_filesystem_notice_after_git_tracking_fallback(
     file_path.write_text('print(1)\n', encoding='utf-8')
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
     monkeypatch.setattr(
-        section_governance_policy, 'git_changed_files', lambda *args, **kwargs: None
+        section_governance_targets, 'git_changed_files', lambda *args, **kwargs: None
     )
-    monkeypatch.setattr(section_governance_policy, 'git_ls_files', lambda *args, **kwargs: None)
+    monkeypatch.setattr(section_governance_targets, 'git_ls_files', lambda *args, **kwargs: None)
 
-    candidates, fallback = section_governance_policy._resolve_candidates(  # noqa: SLF001
+    candidates, fallback = section_governance_targets.resolve_candidates(
         tmp_path,
         SimpleNamespace(paths=[], changed_only=True, base=None, head=None),
     )
 
-    assert candidates == [file_path.resolve()]
+    assert len(candidates) == 1
+    assert candidates[0].path == file_path
+    assert candidates[0].rel_path == 'demo.py'
     assert fallback is True
     assert messages == [
         'Section governance notice: '
