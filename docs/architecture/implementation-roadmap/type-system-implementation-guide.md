@@ -16,6 +16,7 @@ This guide covers the implementation of centralized type variable management
 
 - Centralize all TypeVar definitions in
   [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)
+
 - Eliminate scattered local TypeVar definitions
 - Ensure type consistency across modules
 - Enable automated lint checks
@@ -105,9 +106,11 @@ tooling tasks are optional and may be added later.
 
 - [OK] Create [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) with canonical TypeVars
   (R/E/T/K/etc)
+
 - [OK] Add `__all__` export list
 - [OK] Migrate canonical TypeVar definitions into
   [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)
+
 - [OK] Update imports in core modules to use canonical TypeVars
 - [OK] Add pre-commit hook
 - [OK] Add CI check

@@ -69,6 +69,7 @@ specific logging library?
 
 - **Optional sinks**: Users enable and configure observability sinks (structlog, prometheus, OTel)
   as needed.
+
 - **Hook-driven**: Pluggy hooks are the primary emission mechanism.
 - **Safe encoding**: Payload encoding never raises and is deterministic.
 
@@ -91,12 +92,16 @@ This ADR defines which budgets apply.
 - **Return, do not print**: Core returns data objects only.
 - **Safe encoding**: Safe encoder contract and adapters are SSOT in
   [ADR-026](adr-026-serialization-strategy.md).
+
 - **Hook contracts**: Hook names and payload schema are SSOT in
   [ADR-027](adr-027-hook-contracts.md).
+
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
+
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
@@ -107,8 +112,10 @@ This ADR defines which budgets apply.
 
 - **Dependency reuse**: Use pluggy hooks; sinks reuse structlog/prometheus/opentelemetry in
   extensions or caller code; core remains sink-agnostic.
+
 - **Exporter boundary**: SDK configuration and exporters are extension-only; core never instantiates
   sinks.
+
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -123,8 +130,10 @@ plugins.
 
 - Core does not import metrics/tracing SDKs directly; plugins own sink integration. Structured
   logging may use structlog helpers but remains opt-in at runtime.
+
 - Safe encoder is the default path for structured payloads
   ([ADR-026](adr-026-serialization-strategy.md)).
+
 - Core events include registry_version, graph_version, and scope name when applicable.
 
 ### Key Object Mapping - SSOT

@@ -33,7 +33,7 @@ the parent file as the entry point.
 - **Regression detection**: Automated comparison tools
 - **CI integration**: Fail builds on regressions
 
-**Implementation**: `tests/benchmarks/`
+**Implementation**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 
 **Fixture source**: [`tests/benchmarks/conftest.py`](../../../tests/benchmarks/conftest.py)
 
@@ -227,10 +227,12 @@ flowchart TB
 
 ### Separation of Concerns
 
-- Tests in `tests/benchmarks/`
-- Tools in `scripts/benchmarks/`
+- Tests in [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
+- Tools in [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py) and
+  [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py)
+
 - Data in `var/benchmarks/`
-- Docs in `docs/guides/perf/`
+- Docs in [`docs/guides/perf/README.md`](README.md)
 
 ### Versioned Baselines
 

@@ -24,6 +24,7 @@ In scope:
 
 - narrow `handoff-recovery-contract` path scopes in `system/profile.toml` to handoff-specific
   scripts and handoff report/artifact roots;
+
 - align universal-gate routing with the current agent-neutral handoff defaults; and
 - add targeted regression coverage for governance plan and universal-gate proof selection.
 
@@ -56,9 +57,12 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [system/profile.toml](../../../../system/profile.toml)
   - [tests/unit/di_effect_tooling/test_governance_kernel.py](../../../../tests/unit/di_effect_tooling/test_governance_kernel.py)
   - [tests/unit/scripts/test_run_universal_gate.py](../../../../tests/unit/scripts/test_run_universal_gate.py)
+
 - Interfaces, migrations, or operational risks:
+
   - generic `.config/tooling/agents/**` paths may temporarily have no commit-stage proof until the
     repository models a dedicated `collaboration-runtime` proof set

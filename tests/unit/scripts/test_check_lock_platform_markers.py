@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_lock_platform_markers as module
 
 # ============================================================================
@@ -51,3 +53,45 @@ def test_collect_issues_reports_file_line_and_requirement(tmp_path: Path):
     assert len(issues) == 1
     assert 'requirements.lock:2' in issues[0]
     assert '(pywin32==311)' in issues[0]
+
+
+def test_main_emits_failure_report_when_marker_issues_are_found(monkeypatch, tmp_path: Path):
+    reports = []
+    issues = ['requirements.lock:2: pywin32 must include a platform marker (pywin32==311)']
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_iter_lock_files', lambda root: [tmp_path / 'requirements.lock'])
+    monkeypatch.setattr(module, '_collect_issues', lambda lock_files, root: issues)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Lock platform markers',
+                issues=issues,
+                hint='add platform markers to platform-specific lock entries',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_lock_markers_are_valid(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_iter_lock_files', lambda root: [])
+    monkeypatch.setattr(module, '_collect_issues', lambda lock_files, root: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Lock platform markers passed.']

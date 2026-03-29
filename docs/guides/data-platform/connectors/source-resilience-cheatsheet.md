@@ -79,12 +79,15 @@ Do not:
 - Full failover spec:
   [Multi-source Failover and Degradation
   (Minimal)](distributed-compute.md#multi-source-failover-and-degradation-minimal)
+
 - Ops runbook:
   [Source Failover and Degradation
   (Minimal)](../operations.md#source-failover-and-degradation-minimal)
+
 - Acceptance evidence:
   [Integration Acceptance Checklist
   (Minimum)](../appendix.md#integration-acceptance-checklist-minimum)
+
 - Incident template:
   [Data Platform - Operations Runbook - Incident Template
   (Minimal)](../operations.md#data-platform---operations-runbook---incident-template-minimal)

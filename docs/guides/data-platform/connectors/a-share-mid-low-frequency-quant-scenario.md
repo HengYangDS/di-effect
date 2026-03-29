@@ -28,10 +28,15 @@ Target audience is a large internal quant platform (A-share, mid/low frequency).
 ## Example Coverage
 
 - Daily + fundamentals PIT + factor + backtest + orders:
+
   - [`examples/quant_scenarios/fundamental_pit.py`](../../../../examples/quant_scenarios/fundamental_pit.py)
+
 - Minute bar intraday features:
+
   - [`examples/quant_scenarios/minute_bars.py`](../../../../examples/quant_scenarios/minute_bars.py)
+
 - Optional tick/snapshot microstructure:
+
   - [`examples/quant_scenarios/tick_snapshot.py`](../../../../examples/quant_scenarios/tick_snapshot.py)
 
 These are not abstract demos; they emulate a realistic A-share workflow.

@@ -82,6 +82,7 @@ lookups and clarification of governance concepts.
 
 - **DolphinDB Evaluation**:
   [../../vendors/dolphindb/README.md](../../vendors/dolphindb/README.md)
+
 - **Documentation Hub**: [../../../README.md](../../../README.md)
 - **Research Index**: [../../README.md](../../README.md)
 

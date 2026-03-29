@@ -16,6 +16,7 @@ universal-gate pre-commit entrypoint and shared-worktree safety guardrails in th
 - THEN `interactive.toml` MUST prepend
   `python -m scripts.run.run_universal_gate --stage commit --source agent_profile_interactive`
   in `pre_commit_commands`
+
 - AND `unattended.toml` MUST prepend
   `python -m scripts.run.run_universal_gate --stage commit --source agent_profile_unattended`
   in `pre_commit_commands`
@@ -28,5 +29,6 @@ universal-gate pre-commit entrypoint and shared-worktree safety guardrails in th
 - THEN the tracked unattended profile MUST preserve the same values for
   `branch_strategy`, `auto_include_unrelated`, `auto_include_untracked`, `auto_commit`, `auto_push`,
   `protect_shared_worktree_branch_switch`, and `push_cooldown_seconds`
+
 - AND `git.toml`, `git.unattended.toml`, `interactive.toml`, and `unattended.toml` MUST keep
   `protect_shared_worktree_branch_switch = true`

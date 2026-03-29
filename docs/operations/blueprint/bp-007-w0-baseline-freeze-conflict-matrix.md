@@ -83,6 +83,7 @@ Completed (first batch code decoupling):
 1. Added `di_effect_tooling.work_tracking.tasks` unified task port (supports `control_plane/gitlab/youtrack` task adapters).
 1. `sync_skill_evolution_tasks.py` changed to read/write through the task port, no longer directly importing
    `di_effect_cli.agents.commands.tasks`.
+
 1. `sync_refactor_opportunity_tasks.py` completed the same replacement.
 1. Both scripts added `--work-provider` parameter with default switched to `gitlab` (can be explicitly overridden).
 1. Added [`tests/unit/di_effect_tooling/test_work_tracking_tasks.py`](../../../tests/unit/di_effect_tooling/test_work_tracking_tasks.py) and passed targeted tests.
@@ -91,9 +92,11 @@ Completed (second batch code decoupling):
 
 1. `run_agentic_workflow.py` introduced runtime provider resolution and executor abstraction:
    `work_provider` without native runtime defaults to `noop-fallback` strategy (legacy control-plane compatibility requires explicit specification).
+
 1. Workflow init/runtime steps/commit command changed to be generated through runtime adapter builder functions.
 1. `sync_skill_evolution_tasks.py` and `sync_refactor_opportunity_tasks.py` added provider capability
    detection and automatic degradation: unsupported providers automatically force `dry-run` with degradation reason logged.
+
 1. `work_tracking.tasks` added `provider_capabilities/state_supported/operation_supported`.
 1. Runbook entries updated to provider-adapter descriptions, reducing "default legacy control-plane truth" narrative.
 

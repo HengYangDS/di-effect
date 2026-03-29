@@ -17,16 +17,21 @@ policy.
 
 - Add governance-level review-window enforcement to the tracked semantic naming policy so every
   exception must be renewed or retired before expiry.
+
 - Keep ordered directory exceptions empty by default and fail when configured docs convention files,
   ordered dirs, exempt dirs, repo convention files, or root-allowed Markdown paths no longer resolve
   to live surfaces.
+
 - Make the repo-wide Markdown filename casing lane consume the same tracked allowlists as the
   governed docs naming lane, including repo-root convention basenames such as `LICENSE`.
+
 - Retire the live `docs/adr/current/` and `docs/dec/accepted/` directory debt by renaming the active
   decision collections to `accepted/`, updating active consumers, and publishing compatibility
   redirects.
+
 - Preserve DocOS document identity during approved path renames so registry synchronization reuses
   existing `doc_id` values instead of treating a canonical move as a new document.
+
 - Extend regression coverage for policy loading, stale inventory failure modes, redirect-backed
   identity preservation, and active decision-path migration.
 
@@ -54,6 +59,7 @@ None.
 
 - Renaming unrelated governed documents or widening semantic naming rules beyond the reviewed
   ADR/DEC active decision collections.
+
 - Resetting local YouTrack state or changing unrelated repo-wide format-selection debt.
 - Archiving this change or updating unrelated capability specs outside the normal closeout flow.
 

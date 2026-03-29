@@ -18,8 +18,10 @@ ssot_refs: []
 
 - Added governance and quality-inventory JSON artifacts to the format-selection
   guide allowlist metadata to keep policy sync checks deterministic.
+
 - Synced quality inventory, completion artifacts, docs toctree, and governance
   mapping after introducing the quality-tool inventory generator.
+
 - Completed policy wiring updates and tests so non-Markdown file governance and
   section-quality controls remain enforceable in full gate execution.
 

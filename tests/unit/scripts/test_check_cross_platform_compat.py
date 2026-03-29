@@ -7,7 +7,10 @@
 import importlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.repo.cross_platform_compat_policy as cross_platform_compat_policy
 from scripts.checks import check_cross_platform_compat
 
@@ -203,3 +206,132 @@ def test_build_report_payload_and_write_report(tmp_path: Path):
     assert stored['issue_count'] == 1
     assert stored['applied_fix_count'] == 1
     assert stored['ok'] is False
+
+
+def test_run_emits_failure_report_when_cross_platform_issues_exist(monkeypatch, tmp_path: Path):
+    reports = []
+    args = SimpleNamespace(
+        apply_fixes=False,
+        report_path='var/reports/compliance/cross-platform.json',
+        changed_only=False,
+        base=None,
+        head=None,
+        paths=[],
+    )
+
+    monkeypatch.setattr(
+        check_cross_platform_compat, '_resolve_scan_candidates', lambda root, args: []
+    )
+    monkeypatch.setattr(
+        check_cross_platform_compat,
+        '_collect_issues',
+        lambda root, rules, candidates: ['README.md:12 issue'],
+    )
+    monkeypatch.setattr(
+        check_cross_platform_compat,
+        '_build_report_payload',
+        lambda **kwargs: {'ok': False},
+    )
+    monkeypatch.setattr(check_cross_platform_compat, '_write_report', lambda path, payload: None)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = check_cross_platform_compat._run(  # noqa: SLF001
+        args,
+        root=tmp_path,
+        rules=check_cross_platform_compat.DEFAULT_RULES,  # noqa: SLF001
+    )
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Cross-platform compatibility',
+                rows=[('Report', 'var/reports/compliance/cross-platform.json')],
+                issues=['README.md:12 issue'],
+                hint='run with --fix to apply known-safe replacements for common drift patterns',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_cross_platform_scan_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+    args = SimpleNamespace(
+        apply_fixes=True,
+        report_path='var/reports/compliance/cross-platform.json',
+        changed_only=False,
+        base=None,
+        head=None,
+        paths=[],
+    )
+
+    monkeypatch.setattr(
+        check_cross_platform_compat, '_resolve_scan_candidates', lambda root, args: []
+    )
+    monkeypatch.setattr(
+        check_cross_platform_compat,
+        '_apply_fixes',
+        lambda root, rules, candidates: ['docs/CONTRIBUTING.md'],
+    )
+    monkeypatch.setattr(
+        check_cross_platform_compat, '_collect_issues', lambda root, rules, candidates: []
+    )
+    monkeypatch.setattr(
+        check_cross_platform_compat,
+        '_build_report_payload',
+        lambda **kwargs: {'ok': True},
+    )
+    monkeypatch.setattr(check_cross_platform_compat, '_write_report', lambda path, payload: None)
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_cross_platform_compat._run(  # noqa: SLF001
+        args,
+        root=tmp_path,
+        rules=check_cross_platform_compat.DEFAULT_RULES,  # noqa: SLF001
+    )
+
+    assert exit_code == 0
+    assert messages == [
+        'Cross-platform compatibility passed: applied safe fixes to 1 file; '
+        'report written to var/reports/compliance/cross-platform.json.'
+    ]
+
+
+def test_main_emits_error_when_cross_platform_report_write_fails(monkeypatch, tmp_path: Path):
+    messages = []
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
+    args = SimpleNamespace(
+        apply_fixes=False,
+        report_path='var/reports/compliance/cross-platform.json',
+        changed_only=False,
+        base=None,
+        head=None,
+        paths=[],
+    )
+
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+    monkeypatch.setattr(check_cross_platform_compat, '_parse_args', lambda argv: args)
+    monkeypatch.setattr(check_cross_platform_compat, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_cross_platform_compat,
+        '_load_rules',
+        lambda root: check_cross_platform_compat.DEFAULT_RULES,  # noqa: SLF001
+    )
+    monkeypatch.setattr(
+        check_cross_platform_compat,
+        '_run',
+        lambda args, root, rules: (_ for _ in ()).throw(OSError('disk full')),
+    )
+
+    exit_code = check_cross_platform_compat.main([])
+
+    assert exit_code == 2
+    assert messages == ['Cross-platform compatibility error: disk full.']

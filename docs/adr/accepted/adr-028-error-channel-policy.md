@@ -76,6 +76,7 @@ failures?
 
 - **Framework errors**: DI configuration, registry, and optional dependency errors are framework
   failures.
+
 - **Business errors**: Domain failures are represented in Result as values.
 
 ### Non-Goals
@@ -94,17 +95,23 @@ This ADR defines which budgets apply.
 
 - **Result Semantics**: Result core and Safe API are SSOT in
   [ADR-023](adr-023-result-type-definition.md).
+
 - **Exception Hierarchy**: Framework exceptions are SSOT in
   [ADR-007](adr-007-exceptions-implementation.md).
+
 - **Safe encoding**: Structured logs use
   [ADR-026](adr-026-serialization-strategy.md) safe encoding.
+
 - **Hook safety**: Hook errors are swallowed
   ([ADR-027](adr-027-hook-contracts.md)).
+
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
+
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
@@ -148,8 +155,10 @@ failures, with explicit conversion at defined boundaries only.
 - [`Injector.run`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) returns
   `Result[E, T]` for business errors and raises framework exceptions
   ([ADR-004](adr-004-di-run-return.md)).
+
 - Framework exceptions must inherit from
   [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py).
+
 - Result failures are values; exceptions are control flow only for framework errors.
 - Framework error payloads must include key identity and resolution path when available.
 
@@ -171,6 +180,7 @@ failures, with explicit conversion at defined boundaries only.
 
 - **Strengths**: Clear separation, composability for business errors, fast failure for framework
   issues.
+
 - **Constraints**: Requires strict discipline and documentation.
 
 ---

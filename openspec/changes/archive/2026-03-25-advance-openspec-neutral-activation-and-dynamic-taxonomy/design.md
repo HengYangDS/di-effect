@@ -18,11 +18,14 @@ The remaining failure is conceptual rather than mechanical.
    means the live spec file is not the true owner; it is only a container. Under sustained
    change load this weakens MECE, raises authoring burden, and creates a repo-local shadow
    taxonomy on top of official OpenSpec.
+
 1. Host activation is still under-specified. A local vendor directory such as `.codex/`
    can still appear more important than canonical tracked surfaces because the repository
    root does not publish one neutral activation entrypoint.
+
 1. Dynamic context still needs a stable home. Lifecycle stage, runtime surface,
    execution mode, and consumer are real signals, but they are not normative owners.
+
 1. The repository has reusable proof pieces (`openspec validate`, repo-local checks,
    routing reports, toolchain probe, MCP diagnostics), but still no single retained drill
    proving the OpenSpec mechanism works end-to-end.
@@ -51,6 +54,7 @@ The remaining failure is conceptual rather than mechanical.
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec new change <slug>`
   - `openspec status --change <slug> --json`
   - `openspec instructions <artifact> --change <slug> --json`
@@ -58,7 +62,9 @@ The remaining failure is conceptual rather than mechanical.
   - `openspec validate --specs`
   - `openspec archive <slug>`
   - `openspec update`
+
 - Repo-local extensions retained:
+
   - `openspec/config.yaml` rules and project-local schema `di-effect-spec-driven`
   - tracked `skills/openspec-*` and `skills/di-effect-openspec-workflow/`
   - `skills/<skill>/agents/interface.yaml` as backend-neutral machine contract
@@ -66,7 +72,9 @@ The remaining failure is conceptual rather than mechanical.
   - repo-local dynamic facet registry and validation for optional routing context
   - `scripts.maintenance.archive_openspec_change` as a thin official-closeout wrapper
   - full-chain drill orchestration that composes existing validation, routing, and MCP diagnostics
+
 - Rejected parallel workflow:
+
   - keeping coarse grouped capabilities plus a second normative sub-capability tree
   - re-centering `.codex/`, `.claude/`, or another host root as repository truth
   - treating Dockerized execution as evidence that a remote MCP transport exists
@@ -165,11 +173,14 @@ Rationale: the missing ability is orchestration plus retained evidence, not anot
 
 - **Live capability migration is broad**: many paths, tests, and docs will change together.
   This is preferable to preserving a structurally weak model.
+
 - **Archived history still contains grouped capability references**: derived routing must
   normalize legacy `via=` metadata to the new direct capability names rather than losing
   history.
+
 - **Some capabilities become single-requirement specs at first**: that is acceptable when
   the invariant is genuinely distinct; capability count is cheaper than a false owner layer.
+
 - **Root `AGENTS.md` can alter host behavior**: keep it thin and pointer-based.
 - **The full-chain drill can reveal latent environment failures**: retain partial evidence
   instead of hiding the failure.
@@ -182,6 +193,7 @@ Rationale: the missing ability is orchestration plus retained evidence, not anot
 1. Migrate live `openspec/specs/` current truth from grouped owners to direct capabilities.
 1. Update templates, config, taxonomy overview generation, and repo-local checks to the
    direct-capability model.
+
 1. Add neutral root activation and clarify CLI/MCP/Docker boundaries.
 1. Add dynamic facet validation/reporting and one full-chain drill.
 1. Run focused tests plus the full-chain drill and retain the evidence bundle.
@@ -192,5 +204,6 @@ Rationale: the missing ability is orchestration plus retained evidence, not anot
 
 - Should the repository eventually archive or externally snapshot the former grouped
   capability docs as historical design evidence, or is derived routing history sufficient?
+
 - If a future remote OpenSpec MCP transport is introduced, should it be modeled as a new
   capability or as an implementation detail of `mcp-bridge-contracts`?

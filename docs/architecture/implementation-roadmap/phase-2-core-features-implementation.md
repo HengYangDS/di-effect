@@ -16,6 +16,7 @@
 - **Next**: [Phase 3: Advanced Features Implementation - 8 Days](phase-3-advanced-features-implementation.md)
 - **Parent**: [Implementation Guide](../implementation-roadmap.md#implementation-guide)
 - **Related**:
+
   - [ADR-003](../../adr/accepted/adr-003-effect-standardization.md) - Effect system decisions
   - [ADR-002](../../adr/accepted/adr-002-effect-five-layer.md) - Computation layer
   - [ADR-010](../../adr/accepted/adr-010-async-processing.md) - Async support
@@ -55,6 +56,7 @@ flowchart LR
 
 1. **Two-week structure**: Week 1 five-layer core (Effect/Computation/Async) + Week 2 concurrency
    (ThreadSafe/Scopes)
+
 1. **Layered building**: Effect -> Computation -> AsyncInjector, progressive abstraction
 1. **Concurrency safety**: ThreadSafeInjector ensures multi-threaded correctness
 1. **Scope expansion**: Add REQUEST/SESSION scopes for web scenarios

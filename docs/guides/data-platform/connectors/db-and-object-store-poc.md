@@ -169,6 +169,7 @@ run_pipeline_with_io(spec, io_manager)
 - `parse_orders` still casts into numeric types for the transform step.
 - `rdbms` is implemented with SQLite for a dependency-free demo; production adapters map to real
   DBs.
+
 - For multi-sink, add multiple `load_step` nodes sharing the same upstream dataset; explicit edges
   are optional.
 
@@ -179,5 +180,6 @@ run_pipeline_with_io(spec, io_manager)
 - Example file: [`examples/data_ingestion/hybrid_storage.py`](../../../../examples/data_ingestion/hybrid_storage.py)
 - Smoke test:
   [`tests/integration/data_platform/test_data_platform_examples.py::test_db_object_store_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+
 - DSL policy keys: `source.*`, `sink.*` in [Policy DSL - Metadata
   Keys](../appendix.md#policy-dsl---metadata-keys)

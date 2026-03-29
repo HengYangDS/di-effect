@@ -9,8 +9,10 @@ runtime truth:
 
 - `assembly.toml` decides profile composition and also embeds component resource and
   exported-server ownership.
+
 - `pkgdata/mcp/*.json` stores the concrete server payloads consumed by render and install
   flows.
+
 - `sanitize_local_client_mcp_payload` and `scripts/sync/sync_local_mcp_config.py`
   encode target-specific compatibility behavior in Python.
 
@@ -29,8 +31,10 @@ constraints but currently requires code edits.
 - Give MCP configuration governance one stable owner capability.
 - Separate profile composition, target adaptation, runtime policy, and future concrete
   server cataloging into distinct tracked surfaces.
+
 - Remove Python-only target adaptation branches from install, doctor, and repo-local sync
   flows.
+
 - Keep the migration incremental so current MCP install and smoke flows remain usable.
 
 **Non-Goals:**
@@ -44,16 +48,21 @@ constraints but currently requires code edits.
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec new change`
   - `openspec status --change <slug> --json`
   - `openspec instructions <artifact> --change <slug> --json`
   - `openspec validate`
+
 - Repo-local extensions retained:
+
   - tracked MCP configuration surfaces under `.config/tooling/mcp/`
   - repo-local MCP CLI helpers that render, install, doctor, and sync local client configs
   - compatibility wrappers such as `sanitize_local_client_mcp_payload` while migration is
     incomplete
+
 - Rejected parallel workflow:
+
   - keeping target adaptation in Python and treating `.ai/` or `.junie/` configs as truth
     was rejected because host-local payloads are consumers of tracked config, not owners.
 
@@ -116,10 +125,13 @@ constraints but currently requires code edits.
 - Phase 1: add tracked target rules, wire install/doctor/repo-local sync flows through
   the new target-rule loader, and retain the existing local-client wrapper as a thin
   facade.
+
 - Phase 2: introduce `catalog.toml` and migrate concrete component and exported-server
   ownership out of `assembly.toml` and Python helper assumptions.
+
 - Phase 3: generate or validate packaged MCP JSON materializations from the catalog plus
   composition surfaces, removing implicit override semantics.
+
 - Phase 4: add stronger explain/doctor/validation surfaces for SSOT drift and remove the
   remaining compatibility shims when the catalog is canonical.
 
@@ -135,5 +147,6 @@ Rollback posture:
 
 - Should the future catalog model identify concrete servers directly, or start one level up
   at component-provided exports and split into concrete IDs in a second pass?
+
 - Should PyCharm server enablement eventually consume target rules as well, or remain an
   installation-only projection over rendered payloads?

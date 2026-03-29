@@ -15,11 +15,15 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import resolve_repo_path
@@ -107,18 +111,27 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     scan_root = resolve_repo_path(root, args.root)
     docs = resolve_doc_paths(scan_root, paths=args.paths or None, repo_root=root)
+    if not docs:
+        emit_check_skip('Doc uniqueness', reason='no markdown files to check')
+        return 0
     candidates = [_build_candidate(root, path) for path in docs if _is_candidate(path)]
     exact, near = _scan(candidates, threshold=args.threshold, max_pairs=args.max_pairs)
     findings = _format_findings(exact, near)
     if findings:
-        emit_line('Doc uniqueness findings:')
-        for finding in findings:
-            emit_line('- {0}'.format(finding))
+        emit_report(
+            _render_findings_report(
+                findings=findings,
+                threshold=args.threshold,
+                warn_only=args.warn_only,
+                exact_count=len(exact),
+                near_count=len(near),
+            ),
+            level='warning' if args.warn_only else 'error',
+        )
         if args.warn_only:
-            emit_line('warn-only enabled; not failing.')
             return 0
         return 1
-    emit_line('Doc uniqueness checks passed.')
+    emit_check_success('Doc uniqueness')
     return 0
 
 
@@ -192,6 +205,44 @@ def _format_findings(exact: Sequence[Sequence[str]], near: Sequence[tuple]) -> L
     for left, right, ratio in near:
         findings.append('near duplicate ({0:.3f}): {1} <-> {2}'.format(ratio, left, right))
     return findings
+
+
+def _render_findings_report(
+    *,
+    findings: Sequence[str],
+    threshold: float,
+    warn_only: bool,
+    exact_count: int,
+    near_count: int,
+) -> str:
+    """Render a structured uniqueness findings report."""
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'warning' if warn_only else 'failed'),
+                ('Threshold', threshold),
+                ('Exact duplicate groups', exact_count),
+                ('Near-duplicate pairs', near_count),
+                ('Findings', len(findings)),
+            ],
+        ),
+        render_section('Findings', bullets=findings),
+    ]
+    if warn_only:
+        sections.append(
+            render_section('Notice', bullets=['warn-only enabled; not failing this run'])
+        )
+    else:
+        sections.append(
+            render_section(
+                'Hint',
+                bullets=[
+                    'merge duplicate docs, split overlapping content, or tighten document scope'
+                ],
+            )
+        )
+    return render_report('Doc uniqueness', sections)
 
 
 # ============================================================================

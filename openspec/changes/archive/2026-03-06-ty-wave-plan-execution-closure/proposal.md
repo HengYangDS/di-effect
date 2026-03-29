@@ -24,9 +24,12 @@ ssot_refs: []
 **From Scope:**
 
 - Added:
+
   - `scripts/maintenance/plan_ty_debt_waves.py`
   - `tests/unit/scripts/test_plan_ty_debt_waves.py`
+
 - Updated:
+
   - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
   - [justfile](../../../../justfile)
   - [scripts/README.md](../../../../scripts/README.md)
@@ -51,15 +54,22 @@ ssot_refs: []
 ## Spec Delta
 
 - New command: `python -m scripts.maintenance.plan_ty_debt_waves`
+
   - Reads `rules/lint/baselines/ty-baseline.json`.
   - Produces deterministic wave plans:
+
     - [var/reports/quality/ty-baseline-wave-plan.json](../../../../var/reports/quality/ty-baseline-wave-plan.json)
     - [var/reports/quality/ty-baseline-wave-plan.md](../../../../var/reports/quality/ty-baseline-wave-plan.md)
+
   - Supports `--check`, `--changed-only`, `--wave-target`, and `--max-waves`.
+
 - Policy integration changes:
+
   - `Check ty baseline report` changed to generation mode under changed-only scope.
   - Added `Generate ty baseline debt wave plan` under changed-only scope.
+
 - justfile additions:
+
   - `ty-baseline-report-check`
   - `ty-baseline-wave-plan`
   - `ty-baseline-wave-plan-check`

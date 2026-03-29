@@ -33,13 +33,17 @@ In scope:
   capability spec under [openspec/specs/](../../../specs), promoting the current stable former
   sub-capabilities into direct capabilities and demoting former coarse buckets into
   derived navigation only;
+
 - add a backend-neutral root activation contract anchored on `AGENTS.md`, tracked
   `skills/`, `skills/<skill>/agents/interface.yaml`, and the existing agent manifest;
+
 - define optional dynamic facet metadata (`facet:<axis>=<value[,value]>`) as additive
   routing context that never changes normative capability ownership;
+
 - clarify the boundary between official CLI semantics, the local stdio MCP bridge, and
   Docker runtime packaging so the repository stops implying unsupported remote MCP
   transport;
+
 - add one reusable OpenSpec full-chain drill that reuses existing validators, routing
   evidence, MCP diagnostics, and spec-bridge readiness while retaining one JSON plus
   Markdown evidence bundle.
@@ -49,8 +53,10 @@ Out of scope:
 - inventing a second tracked ownership registry outside live capability specs;
 - keeping vendor-specific roots such as `.codex/` or `.claude/` as tracked repository
   truth;
+
 - introducing a remote or HTTP OpenSpec MCP transport when the repository only implements
   a local stdio bridge over the CLI;
+
 - splitting capabilities to mirror packages, teams, or temporary migration waves.
 
 ---
@@ -77,6 +83,7 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [openspec/specs/\*\*](../../../specs)
   - [openspec/schemas/di-effect-spec-driven/\*\*](../../../schemas/di-effect-spec-driven)
   - [openspec/config.yaml](../../../config.yaml)
@@ -92,12 +99,17 @@ separate changes or separately classified change units before implementation.
   - [scripts/run/run_spec_toolchain_probe.py](../../../../scripts/run/run_spec_toolchain_probe.py)
   - [scripts/run/run_openspec_full_chain_drill.py](../../../../scripts/run/run_openspec_full_chain_drill.py)
   - focused unit tests under `tests/unit/di_effect_tooling/` and `tests/unit/scripts/`
+
 - Interfaces, migrations, or operational risks:
+
   - live OpenSpec capability names become finer-grained and now map directly to live spec
     folders, so current-truth navigation and proposal routing both change;
+
   - archived legacy proposals that still use grouped capabilities plus `via=` metadata must
     remain interpretable by derived routing evidence;
+
   - root `AGENTS.md` becomes a tracked neutral activation surface and may alter host
     bootstrap behavior;
+
   - the new full-chain drill will surface latent CLI/MCP/runtime gaps more explicitly,
     which is desirable but may fail until the environment is healthy.

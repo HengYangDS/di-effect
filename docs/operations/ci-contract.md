@@ -26,12 +26,16 @@ Execution steps and pass criteria are captured in [CI Execution Checklist](ci-ch
   [`scripts/run/run_ci_pipeline.py`](../../scripts/run/run_ci_pipeline.py),
   [`scripts/run/run_act.py`](../../scripts/run/run_act.py), and
   [`scripts/run/run_gitlab_ci_local.py`](../../scripts/run/run_gitlab_ci_local.py)
+
 - Raw module entrypoints when task-runner aliases are unavailable:
+
   - Local full gate: `python -m scripts.run.run_ci_pipeline --mode full`
   - Local fast gate: `python -m scripts.run.run_ci_pipeline --mode fast`
   - Local strict gate (hosted files must exist and match templates):
     `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
+
   - GitHub Actions: `python -m scripts.run.run_act`
+
 - GitLab CI: `python -m scripts.run.run_gitlab_ci_local`
 - Docker gate compose/project defaults are resolved by [`justfile`](../../justfile) from
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py).
@@ -40,10 +44,12 @@ Hosted template sync:
 
 - Source implementation:
   [`scripts/sync/sync_ci_templates.py`](../../scripts/sync/sync_ci_templates.py)
+
 - Generate GitHub CI: `python -m scripts.sync.sync_ci_templates --target github --force`
 - Generate GitLab CI: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
 - Check template drift:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`
+
 - Check drift + require generated files:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
 
@@ -73,6 +79,7 @@ Default output paths:
   (`.config/ci/*.template`; primary templates:
   [`.config/ci/github-actions.yml.template`](../../.config/ci/github-actions.yml.template) and
   [`.config/ci/gitlab-ci.yml.template`](../../.config/ci/gitlab-ci.yml.template)).
+
 - Generated hosted files are derived artifacts.
 - Do not hand-edit generated hosted CI files.
 - Template changes must be followed by sync and drift check.
@@ -82,6 +89,7 @@ Current local-only default:
 - [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) and
   [`.gitlab-ci.yml`](../../.gitlab-ci.yml) are ignored in
   [`.gitignore`](../../.gitignore).
+
 - They can be generated locally on demand.
 
 If you move to tracked hosted CI mode later:
@@ -98,6 +106,7 @@ If you move to tracked hosted CI mode later:
 
 1. Generate [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) from
    [`.config/ci/github-actions.yml.template`](../../.config/ci/github-actions.yml.template).
+
 1. Configure required repository secrets/variables.
 1. Run local strict gate.
 1. Open PR with generated workflow and template changes (if any).
@@ -106,6 +115,7 @@ If you move to tracked hosted CI mode later:
 
 1. Generate [`.gitlab-ci.yml`](../../.gitlab-ci.yml) from
    [`.config/ci/gitlab-ci.yml.template`](../../.config/ci/gitlab-ci.yml.template).
+
 1. Configure required project CI variables/tokens.
 1. Run local strict gate.
 1. Open MR with generated pipeline and template changes (if any).

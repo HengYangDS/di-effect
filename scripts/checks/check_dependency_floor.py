@@ -10,7 +10,11 @@ from typing import List
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -69,6 +73,47 @@ def _has_min_version(requirement: Requirement) -> bool:
     return any(spec.operator in MIN_VERSION_OPERATORS for spec in requirement.specifier)
 
 
+def _render_repo_relative_path(root: Path, path: Path) -> str:
+    """Render one repo-relative POSIX path when possible."""
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _render_failure_report(
+    *,
+    files_scanned: int,
+    invalid_requirements: List[str],
+    missing_min_versions: List[str],
+) -> str:
+    """Render one structured dependency floor report."""
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('Requirement files', files_scanned),
+                ('Invalid entries', len(invalid_requirements)),
+                ('Missing floors', len(missing_min_versions)),
+            ],
+        )
+    ]
+    if invalid_requirements:
+        sections.append(render_section('Invalid entries', bullets=invalid_requirements))
+    if missing_min_versions:
+        sections.append(render_section('Missing minimum versions', bullets=missing_min_versions))
+    sections.append(
+        render_section(
+            'Hint',
+            bullets=[
+                'add an explicit minimum version, exact pin, compatible release, or direct URL for each dependency entry'
+            ],
+        )
+    )
+    return render_report('Dependency floor', sections)
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -77,35 +122,45 @@ def _has_min_version(requirement: Requirement) -> bool:
 def main() -> int:
     """Run the dependency floor coverage check."""
     root = repo_root()
+    requirement_files = _iter_requirement_files(root)
+    if not requirement_files:
+        emit_check_skip('Dependency floor', reason='no requirement files found')
+        return 0
+
     missing_min_versions: List[str] = []
     invalid_requirements: List[str] = []
 
-    for req_file in _iter_requirement_files(root):
+    for req_file in requirement_files:
+        rel_path = _render_repo_relative_path(root, req_file)
         for requirement in _iter_requirements(req_file):
             try:
                 parsed = Requirement(requirement)
             except InvalidRequirement:
-                invalid_requirements.append('{0}: {1}'.format(req_file.name, requirement))
+                invalid_requirements.append('{0}: {1}'.format(rel_path, requirement))
                 continue
             if not _has_min_version(parsed):
-                missing_min_versions.append('{0}: {1}'.format(req_file.name, requirement))
+                missing_min_versions.append('{0}: {1}'.format(rel_path, requirement))
 
     if invalid_requirements:
-        emit_line('Invalid dependency entries detected:')
-        for entry in sorted(invalid_requirements):
-            emit_line('- {0}'.format(entry))
-        emit_line('')
-
+        invalid_requirements = sorted(invalid_requirements)
     if missing_min_versions:
-        emit_line('Dependencies missing minimum versions:')
-        for entry in sorted(missing_min_versions):
-            emit_line('- {0}'.format(entry))
-        emit_line('')
+        missing_min_versions = sorted(missing_min_versions)
 
     if invalid_requirements or missing_min_versions:
+        emit_report(
+            _render_failure_report(
+                files_scanned=len(requirement_files),
+                invalid_requirements=invalid_requirements,
+                missing_min_versions=missing_min_versions,
+            ),
+            level='error',
+        )
         return 1
 
-    emit_line('Dependency floor check passed.')
+    emit_check_success(
+        'Dependency floor',
+        detail='validated {0} requirement file(s)'.format(len(requirement_files)),
+    )
     return 0
 
 

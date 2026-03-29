@@ -14,6 +14,7 @@ runtime policy do not share the same owner.
 
 - GIVEN a maintainer needs to change MCP profile composition, target export behavior,
   runtime policy, or concrete server ownership
+
 - WHEN they determine which tracked MCP surface owns that change
 - THEN capability/provider/profile/gate composition MUST live in `assembly.toml`
 - AND target-specific export rules MUST live in `targets.toml`
@@ -30,6 +31,7 @@ of hardcoded client-specific Python branches.
 
 - GIVEN a rendered MCP payload contains an incompatible semantic `memory` server and a
   `desktop-commander` server
+
 - WHEN the payload is adapted for an AI, Junie, or equivalent local-client target
 - THEN the adaptation flow MUST read the tracked target rules
 - AND it MUST remove `desktop-commander`

@@ -24,6 +24,7 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 
 - [Dependency Injection System Implementation](dependency-injection-system-implementation.md) - dependency injection system
   implementation
+
 - [Utility Implementations](utility-implementations.md) - utilities and testing standards
 
 **Key ADRs applied**:
@@ -108,7 +109,8 @@ flowchart LR
 ## exceptions/base.py
 
 > **Section Goal**: Implement the DI exception base with structured context and diagnostics. The
-> concrete error types live in `exceptions/` (missing.py, cycle.py, scope.py, contract.py,
+> concrete error types live in [`exceptions/`](../../../packages/di-effect-core/src/di_effect_core/exceptions/)
+> (missing.py, cycle.py, scope.py, contract.py,
 > injection.py, resource.py).
 
 **ADR-007**: unified Error base class (exceptions/base.py)
@@ -165,6 +167,7 @@ def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
 
 - `Error(..., diagnostics=payload)` stores a `DiagnosticsReport` and exposes it via
   `error.diagnostics`.
+
 - `Error` context is immutable via persistent map; use `with_context()` in subclasses for merge.
 
 ---

@@ -22,6 +22,7 @@ In scope:
 - Introduce policy loading, analysis, and check surfaces for typed module-scope governance.
 - Land the first governed module scopes for `di-effect-tooling`, focusing on the currently
   overloaded MCP, tools, work-tracking, and shared support slices.
+
 - Wire the new contract surface into repository policy/docs so the contract becomes SSOT-backed.
 
 Out of scope:
@@ -42,8 +43,10 @@ None.
 
 - `layer-direction`: change=add typed module dependency contracts for assembly-internal static
   import direction; facet:governance=module
+
 - `package-isolation`: change=refine package isolation with typed module identities beneath the
   assembly boundary; facet:governance=module
+
 - `repo-ontology-governance`: change=bind assembly-internal dependency contracts to RepoOS Module
   IDs plus owning assembly IDs; facet:repoos=module
 
@@ -55,12 +58,16 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [.config/tooling/repo/module_dependency_contracts.toml](../../../../.config/tooling/repo/module_dependency_contracts.toml)
   - [packages/di-effect-tooling/src/di_effect_tooling/repo/\*](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo)
   - [scripts/checks/check_module_dependency_contracts.py](../../../../scripts/checks/check_module_dependency_contracts.py)
   - [tests/unit/di_effect_tooling/\*](../../../../tests/unit/di_effect_tooling)
   - [tests/unit/scripts/\*](../../../../tests/unit/scripts)
+
 - Interfaces, migrations, or operational risks:
+
   - `di-effect-tooling` internal slices gain explicit static dependency contracts before any later
     package split.
+
   - Repo policy execution adds one new contract gate and one new canonical policy file.

@@ -7,6 +7,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_optional_extras as module
 
@@ -45,7 +46,7 @@ def test_run_emits_failure_report_for_optional_extra_drift(monkeypatch, tmp_path
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Optional extras',
                 rows=[('Projects', 1)],
                 issues=[

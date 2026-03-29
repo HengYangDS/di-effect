@@ -18,12 +18,16 @@ ssot_refs: []
 
 - Added sync decision diagnostics to skill task sync, including `planning.skip_reasons` and capped
   per-opportunity skip records for unattended observability.
+
 - Added sync policy loading (`--policy-json`) with threshold-source tracing
   (`cli|policy|default`) for `min-priority-score`, `min-confidence`, and `min-expected-roi`.
+
 - Added unattended apply control via `--apply-mode full|canary` and
   `--canary-create-limit` to safely cap create actions per run.
+
 - Added new tuner `tune_skill_sync_policy.py` to self-learn sync thresholds from historical task
   outcomes with profile presets and drift guards.
+
 - Wired autonomous loop to run sync-policy tuning before task sync and use profile-aware apply mode
   (`interactive->full`, `supervised->canary(2)`, `unattended->canary(1)`).
 

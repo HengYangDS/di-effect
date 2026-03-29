@@ -68,8 +68,10 @@ flowchart LR
 
 1. **Clear layering**: five-layer architecture from user code to dependencies with explicit
    boundaries
+
 1. **Five-layer path**: Layer 0 error boundary -> Layer 1 pure composition -> Layer 2 extension
    carrier -> Layer 3 dependency management -> Layer 4 orchestration
+
 1. **Optional concurrency modes**: single-threaded -> thread-safe -> async, choose per scenario
 1. **Isolation**: each layer depends only on lower layers, avoiding cycles and tight coupling
 
@@ -81,8 +83,10 @@ flowchart LR
 - **DSL Layer** - user-friendly API, hides internals
 - **Five layers** - Layer 0 Result -> Layer 1 Effect -> Layer 2 Computation -> Layer 3 Dependency
   management -> Layer 4 Injector
+
 - **Concurrency** - single-threaded -> multi-threaded (lock-free reads, locked Scope writes) ->
   async (`asyncio.gather`)
+
 - **Foundation** - pyrsistent/graphlib/[di-effect-compat](../../../packages/di-effect-compat/README.md)
   modules (networkx optional) and other base dependencies
 

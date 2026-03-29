@@ -6,7 +6,12 @@
 ## One-Sentence Conclusion
 
 The current repository is not a "single architecture" but rather "multiple mechanisms layered together":
-`GitLab/YouTrack/local-control-plane` coexist, `OpenSpec (tooling)` and `openspec/{specs,changes,decisions} (repo conventions)` are mixed, `DocOS` and multiple planning documents run in parallel, `Docker-first` and local shortcuts coexist, and opportunity discovery is tightly coupled with the historical control-plane event stream.
+`GitLab/YouTrack/local-control-plane` coexist, `OpenSpec (tooling)` and repo conventions across
+[`openspec/specs/`](../../../openspec/specs/README.md),
+[`openspec/changes/`](../../../openspec/changes/README.md), and
+[`docs/dec/`](../../dec/README.md) are mixed, `DocOS` and multiple planning documents run in
+parallel, `Docker-first` and local shortcuts coexist, and opportunity discovery is tightly coupled
+with the historical control-plane event stream.
 
 This leads to three consequences:
 
@@ -41,7 +46,10 @@ This leads to three consequences:
 
 Currently the two are conflated:
 
-1. The repository refers to `openspec/{specs,changes,decisions}` collectively as the OpenSpec surface.
+1. The repository refers collectively to [`openspec/specs/`](../../../openspec/specs/README.md),
+   [`openspec/changes/`](../../../openspec/changes/README.md), and
+   [`docs/dec/`](../../dec/README.md) as the OpenSpec surface.
+
 1. Simultaneously, the OpenSpec CLI tool is installed in containers.
 1. The actual strong constraints (metadata/section/layout) are primarily implemented by this repository's [`check_spec_deltas.py`](../../../scripts/checks/check_spec_deltas.py) custom logic, not directly provided by the external OpenSpec tool.
 
@@ -106,8 +114,8 @@ Statistics date: 2026-03-17 (`git grep` full repo)
 
 Supplementary observations:
 
-1. Legacy control-plane has the heaviest distribution in `packages/` (core implementation layer), followed by `scripts/` and `skills/`.
-1. Legacy task orchestrator / legacy parallel spec runner / legacy goal synthesis adapter are mainly concentrated in `tools/agentic`, `docs/planning`, and some check scripts.
+1. Legacy control-plane has the heaviest distribution in [`packages/`](../../../packages/) (core implementation layer), followed by [`scripts/`](../../../scripts/README.md) and [`skills/`](../../../skills/README.md).
+1. Legacy task orchestrator / legacy parallel spec runner / legacy goal synthesis adapter are mainly concentrated in [`tools/agentic/`](../../../tools/agentic/README.md), [`docs/planning/`](../../planning/README.md), and some check scripts.
 1. DocOS has entered the operational layer (scripts + config); it is not "only mentioned in documents."
 
 ---

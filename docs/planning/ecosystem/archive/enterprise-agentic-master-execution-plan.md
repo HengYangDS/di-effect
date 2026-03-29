@@ -34,6 +34,7 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - End-to-end delivery model from requirement intake to operational closeout.
 - Tool boundary model across OpenSpec, SpecFact, scripted execution adapters, and
   provider adapters.
+
 - IDE-neutral collaboration contract (JetBrains and VSCode parity through MCP/provider boundary).
 - Evidence, checkpoint, rollback, and continuity requirements for unattended execution.
 
@@ -43,9 +44,11 @@ Legacy runtime brand terms in this file are historical planning residue only.
 
 - This repository is an enterprise internal platform.
 - Default authority stack:
+
   - source control and work control: GitLab-first;
-  - design governance: OpenSpec (`openspec/specs/`, `openspec/decisions/`, `openspec/changes/`);
+  - design governance: OpenSpec ([`openspec/specs/`](../../../../openspec/specs/README.md), `openspec/decisions/`, [`openspec/changes/`](../../../../openspec/changes/README.md));
   - runtime governance: Docker-first for gate-critical and release-critical execution.
+
 - GitHub, YouTrack, and IDE-specific workflows are adapters, not control-plane authorities.
 
 ---
@@ -58,6 +61,7 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - One recovery contract: every stage transition emits checkpoint and handoff artifacts.
 - No hidden compatibility residue: accepted replacements remove superseded paths instead of layering
   shims.
+
 - Explicit exception boundary: retain `di-effect-compat` and py36+ compatibility mechanisms as
   documented platform constraints.
 
@@ -84,15 +88,15 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 
 ## Target Operating Model
 
-| Layer                    | Responsibility                                 | Primary Owner Surface                                                    | Required Evidence                                          |
-| ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Design governance        | Intent, boundaries, decisions                  | OpenSpec (`openspec/specs/`, `openspec/decisions/`, `openspec/changes/`) | Spec/decision/change links in every behavior PR            |
-| Work-control authority   | Queue, dependency, closure                     | GitLab-first provider boundary                                           | provider readiness report + issue linkage                  |
-| Execution orchestration  | Parallel package/worktree operations           | Git worktree + scripted workflow                                         | package manifests + lane logs                              |
-| Drift governance         | Code/spec divergence detection and closure     | SpecFact + remediation flow                                              | drift reports + backlog links + closure evidence           |
-| Runtime enforcement      | Deterministic gate and release execution       | Docker-first gate policy                                                 | gate logs + host rejection sentinel pass                   |
-| Continuity governance    | Cross-dialog recoverability                    | checkpoint/handoff protocol                                              | stage checkpoint JSON + handoff markdown                   |
-| Documentation governance | SSOT consistency and long-term maintainability | DocOS + registry policy + quality gates                                  | filesystem-sourced registry sync + format/lint/link checks |
+| Layer                    | Responsibility                                 | Primary Owner Surface                                                                                                                                      | Required Evidence                                          |
+| ------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Design governance        | Intent, boundaries, decisions                  | OpenSpec ([`openspec/specs/`](../../../../openspec/specs/README.md), `openspec/decisions/`, [`openspec/changes/`](../../../../openspec/changes/README.md)) | Spec/decision/change links in every behavior PR            |
+| Work-control authority   | Queue, dependency, closure                     | GitLab-first provider boundary                                                                                                                             | provider readiness report + issue linkage                  |
+| Execution orchestration  | Parallel package/worktree operations           | Git worktree + scripted workflow                                                                                                                           | package manifests + lane logs                              |
+| Drift governance         | Code/spec divergence detection and closure     | SpecFact + remediation flow                                                                                                                                | drift reports + backlog links + closure evidence           |
+| Runtime enforcement      | Deterministic gate and release execution       | Docker-first gate policy                                                                                                                                   | gate logs + host rejection sentinel pass                   |
+| Continuity governance    | Cross-dialog recoverability                    | checkpoint/handoff protocol                                                                                                                                | stage checkpoint JSON + handoff markdown                   |
+| Documentation governance | SSOT consistency and long-term maintainability | DocOS + registry policy + quality gates                                                                                                                    | filesystem-sourced registry sync + format/lint/link checks |
 
 ---
 
@@ -167,10 +171,13 @@ Guardrails:
 - JetBrains and VSCode are both supported through the same provider and gate contracts.
 - Any IDE-specific automation must terminate in repository-native scripts and policy checks.
 - Review authority remains human-owned for:
+
   - architecture decisions;
   - control-plane changes;
   - gate waivers and rollback decisions.
+
 - Multi-agent execution is allowed only with:
+
   - explicit package/worktree ownership;
   - non-overlapping write surfaces per batch;
   - checkpoint artifacts at every stage boundary.
@@ -219,11 +226,14 @@ Rule:
 ## Recovery and Cross-Dialog Continuity
 
 - All batches must publish:
+
   - next stage;
   - blocking risks;
   - exact rerun commands;
   - artifact paths for evidence.
+
 - Recovery target:
+
   - any new session can resume current stage and next action in under 10 minutes.
 
 ---
@@ -279,6 +289,7 @@ This preserves current enterprise efficiency without creating future migration d
 
 1. Keep `baseline_alignment`, `provider_readiness`, `authority_lock`, and `runtime_enforcement`
    continuously green.
+
 1. Close `docs_governance` backlog in bounded waves, prioritizing high-reference entry docs.
 1. Productionize `drift_control` with scheduled report and remediation ownership.
 1. Run one complete `operational_closeout` pilot and publish closeout artifacts.
@@ -289,6 +300,7 @@ This preserves current enterprise efficiency without creating future migration d
 
 - Containerized tool runtime details and image composition are defined in
   `08-agentic-toolchain-runtime-stack.md`.
+
 - Canonical repository information topology and destructive cutover sequence are defined in
   `13-information-architecture-canonicalization-plan.md`.
 

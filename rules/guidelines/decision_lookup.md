@@ -54,6 +54,7 @@ Use the control-plane git automation to keep commits small, isolated, and tracea
 - Keep commits small; respect
   [`.config/tooling/agents/git.toml`](../../.config/tooling/agents/git.toml) limits and split if
   exceeded.
+
 - Do not commit when the task is blocked or unclaimed.
 - Avoid staged leftovers; keep the index clean before commit.
 - Prefer `branch_strategy=agent` or `branch_strategy=task` for multi-agent safety.

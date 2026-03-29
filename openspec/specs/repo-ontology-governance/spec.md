@@ -30,7 +30,9 @@ The repository MUST assign canonical identity through typed asset IDs and declar
 
 ### Requirement: Repo-Wide Meta Plane Stays Separate From Domain Control Planes
 
-The repository MUST place repo-wide ontology and projection inputs under `.config/tooling/repo/meta/` and MUST keep domain-specific control planes authoritative only for their own domains.
+The repository MUST place repo-wide ontology and projection inputs under
+[`.config/tooling/repo/meta/README.md`](../../../.config/tooling/repo/meta/README.md) and MUST keep
+domain-specific control planes authoritative only for their own domains.
 
 #### Scenario: DocOS remains authoritative for docs-domain governance only
 
@@ -43,7 +45,10 @@ The repository MUST place repo-wide ontology and projection inputs under `.confi
 
 - GIVEN a package, proof surface, action script, environment shell, or resource pack outside `docs/`
 - WHEN automation needs canonical repo-wide ontology metadata
-- THEN it MUST resolve that metadata from `.config/tooling/repo/meta/` or a compiled view derived from it
+- THEN it MUST resolve that metadata from
+  [`.config/tooling/repo/meta/README.md`](../../../.config/tooling/repo/meta/README.md) or a
+  compiled view derived from it
+
 - AND domain control planes MAY consume that metadata only as downstream projections where needed
 
 ### Requirement: Top-Level Surfaces Map To Stable Repo Planes
@@ -52,7 +57,10 @@ The repository MUST classify governed top-level surfaces as `Truth`, `Rule`, `Re
 
 #### Scenario: Canonical plane mapping stays single-valued
 
-- GIVEN a maintainer classifies `openspec/specs/`, `.config/tooling/repo/meta/`, `packages/`, `tests/`, and `var/`
+- GIVEN a maintainer classifies `openspec/specs/`,
+  [`.config/tooling/repo/meta/README.md`](../../../.config/tooling/repo/meta/README.md),
+  `packages/`, `tests/`, and `var/`
+
 - WHEN the repo ontology is evaluated
 - THEN those surfaces MUST resolve respectively to `Truth`, `Rule`, `Realization`, `Proof`, and `State`
 - AND no governed surface MUST have more than one canonical plane assignment at the same time
@@ -120,6 +128,7 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
 - WHEN they keep the same module-scope identity and update owned paths
 - THEN the repository MUST treat that as internal storage relocation instead of semantic
   replacement
+
 - AND downstream proofs MUST continue to resolve the contract through the stable typed IDs
 
 ### Requirement: Semantic Compatibility Surfaces Bind To Canonical Imports And Active Retirement Changes

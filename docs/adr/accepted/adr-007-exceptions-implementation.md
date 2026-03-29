@@ -104,20 +104,26 @@ This ADR defines which budgets apply.
 - **Result Boundary**: Error channel policy is defined in
   [ADR-028](adr-028-error-channel-policy.md); Result semantics in
   [ADR-023](adr-023-result-type-definition.md).
+
 - **Observability**: Exceptions support structured output and hooks
   ([ADR-011](adr-011-observability-strategy.md)).
+
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
+
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+
 - **Implementation locality**: Exceptions are implemented in
   [`di_effect_core.exceptions`](../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py),
   not reused from other packages.
+
 - **Dependency Policy**: Use
   [`di_effect_compat.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   (attrs wrapper) and pyrsistent for immutable context; avoid unnecessary heavy dependencies in the
@@ -159,6 +165,7 @@ flat hierarchy of framework-specific error subclasses.
 
 - Error codes follow a stable prefix scheme (example: `DI-REG-001`) and remain immutable once
   published.
+
 - Context merge is shallow, right-biased, and bounded by a max key count to keep logs predictable.
 - Subclass depth is limited to 2 (Error -> category -> specific) to keep taxonomies flat.
 - DI errors include structured fields: `key`, `key_type`, `path`, `registry_version`, `scope`,
@@ -184,8 +191,10 @@ flat hierarchy of framework-specific error subclasses.
 
 - Use [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)
   subclasses for framework and infrastructure failures.
+
 - Use [Result](adr-023-result-type-definition.md) for business-domain errors and expected control
   flow.
+
 - Keep error codes stable and context shallow for log-safe diagnostics.
 
 ### Decision Tree
@@ -211,6 +220,7 @@ flowchart LR
 1. Separation invariant -> business failures remain in Result, framework failures become exceptions.
 1. Ownership and consistency -> define a core `Error` base in
    [`di_effect_core.exceptions`](../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py).
+
 1. Observability requirements -> add stable error codes, immutable context, and hook emission.
 
 ---

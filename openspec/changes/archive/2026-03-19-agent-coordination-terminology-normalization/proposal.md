@@ -18,8 +18,10 @@ ssot_refs: []
 
 - Rename active profile docs/comments from `legacy control-plane v2` to neutral `agentic` wording under
   `.config/tooling/agents/profiles/`.
+
 - Update MCP surface descriptions to use `agent coordination` wording in:
   `tools/mcp/README.md`, packaged `mcp.json`, and generated `mcp.example.json`.
+
 - Update CI README phrasing for opportunity task sync from `legacy control-plane v2 tasks` to
   `control-plane tasks`.
 

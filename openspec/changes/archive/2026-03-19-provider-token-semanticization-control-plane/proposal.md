@@ -18,6 +18,7 @@ ssot_refs: []
 
 - Replaced active provider/runtime token `decp2` with `control_plane` in:
   `.config/tooling/repo/work_tracking.toml`, work-tracking/runtime provider modules, and workflow/bootstrap scripts.
+
 - Updated corresponding unit tests and assertions to match semanticized provider token.
 - Synchronized local-first blueprint active docs to avoid stale token references in current-state and execution-wave narratives.
 

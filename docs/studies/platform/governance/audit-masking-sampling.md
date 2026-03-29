@@ -3,11 +3,8 @@
 ## GOV-12.07 Masked Sharing and Minimization
 
 - Share only required fields.
-
 - Apply masking policies per role.
-
 - Record policy versions with audit events.
-
 - **Last Updated**: 2026-02-20
 
 ---

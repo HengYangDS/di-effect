@@ -17,8 +17,10 @@ In scope:
 - Add a machine-readable policy registry for scripts that must use layered TOML defaults.
 - Add a CI gate that validates the canonical loader contract and forbids script-local
   collaboration defaults for migrated targets.
+
 - Migrate `run_problem_triggered_acceptance.py` to the same layered profile model already used by
   `run_daily_snapshots.py`.
+
 - Persist the rule in OpenSpec so later migrations reuse one design.
 
 Out of scope:

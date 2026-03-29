@@ -46,8 +46,10 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 - **Day 1**: [Quick Reference](../guides/reference/quick-reference.md) ->
   [Quick Start Guide](../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide) ->
   [Developer Cheatsheet](../guides/reference/developer-cheatsheet.md)
+
 - **Day 2-3**: [Layers & DSL](../architecture/architecture-layers.md) ->
   [Core Types](../architecture/type-system.md) -> [Code Examples](../guides/usage/code-examples.md)
+
 - **Day 4-5**: [Implementation Guide](../architecture/implementation-roadmap.md) (selective) ->
   [Testing Strategy](../architecture/implementation-reference/testing-and-acceptance-standards.md)
 
@@ -72,6 +74,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 - [ADR-001: Immutability](../adr/accepted/adr-001-immutability.md),
   [ADR-002: Five-Layer Architecture](../adr/accepted/adr-002-effect-five-layer.md),
   [ADR-023: Result Type Definition](../adr/accepted/adr-023-result-type-definition.md)
+
 - [ADR-005: Scope Abstraction](../adr/accepted/adr-005-scope-abstraction.md),
   [ADR-013: Progressive Compilation](../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-029: MapBackend Strategy](../adr/accepted/adr-029-mapbackend-strategy.md)

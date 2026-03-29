@@ -15,7 +15,10 @@ from typing import Tuple
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_tooling.cli.check_reporting import emit_check_skip
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
 from di_effect_tooling.repo.bom_policy import BOM_CACHE_ENABLE_ENV
 from di_effect_tooling.repo.bom_policy import BOM_CACHE_PATH_ENV
@@ -104,13 +107,6 @@ def _compute_fingerprint(paths: Iterable[Path]) -> str:
             continue
         tokens.append('{0}:{1}:{2}'.format(path.as_posix(), stat.st_mtime_ns, stat.st_size))
     return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
-
-
-def _print_offenders(title: str, offenders: Iterable[Path]) -> None:
-    """Emit a formatted list of offending paths."""
-    emit_line(title)
-    for path in offenders:
-        emit_line(f'- {path}')
 
 
 def _iter_paths_for_dir(path: Path) -> Iterable[Path]:
@@ -206,6 +202,42 @@ def _scan_paths(root: Path, paths: Iterable[Path]) -> Tuple[List[Path], List[Pat
     return offenders, crlf_offenders
 
 
+def _render_path_list(paths: Iterable[Path]) -> List[str]:
+    """Render relative paths as repo-stable POSIX strings."""
+    return [path.as_posix() for path in paths]
+
+
+def _render_failure_report(
+    *,
+    bom_paths: Iterable[Path],
+    crlf_paths: Iterable[Path],
+) -> str:
+    """Render one structured BOM/line-ending failure report."""
+    bom_items = _render_path_list(bom_paths)
+    crlf_items = _render_path_list(crlf_paths)
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('UTF-8 BOM files', len(bom_items)),
+                ('CRLF/CR files', len(crlf_items)),
+            ],
+        )
+    ]
+    if bom_items:
+        sections.append(render_section('UTF-8 BOM files', bullets=bom_items))
+    if crlf_items:
+        sections.append(render_section('CRLF/CR files', bullets=crlf_items))
+    sections.append(
+        render_section(
+            'Hint',
+            bullets=['normalize text files to UTF-8 without BOM and LF line endings'],
+        )
+    )
+    return render_report('BOM/line ending', sections)
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -225,17 +257,17 @@ def main() -> int:
 
     offenders, crlf_offenders = _scan_paths(root, paths)
 
-    failed = False
-    if offenders:
-        failed = True
-        _print_offenders('UTF-8 BOM markers detected:', offenders)
-    if crlf_offenders:
-        failed = True
-        _print_offenders('CRLF/CR line endings detected:', crlf_offenders)
-    if failed:
+    if offenders or crlf_offenders:
+        emit_report(
+            _render_failure_report(
+                bom_paths=offenders,
+                crlf_paths=crlf_offenders,
+            ),
+            level='error',
+        )
         return 1
 
-    emit_line('BOM/line ending check passed.')
+    emit_check_success('BOM/line ending')
     if cache_entries is not None and fingerprint:
         cache_entries['bom'] = {'fingerprint': fingerprint}
         _save_cache(cache_path, cache_entries)

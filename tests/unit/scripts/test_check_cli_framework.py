@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_cli_framework as module
@@ -93,7 +94,7 @@ def test_run_emits_failure_report_for_framework_violations(monkeypatch, tmp_path
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'CLI framework',
                 issues=['packages/di-effect-cli/doctor.py:7: direct click import: import click'],
                 hint='use framework CLI adapters instead of direct argparse/click/typer imports in enforced surfaces',

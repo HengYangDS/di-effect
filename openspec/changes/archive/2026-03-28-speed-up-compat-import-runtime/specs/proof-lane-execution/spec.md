@@ -21,6 +21,7 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 
 - GIVEN a read-only full-mode step has a cache-backed environment override that is already accepted
   for faster lanes
+
 - WHEN that override is marked safe for full-mode reuse
 - THEN `run_policy --mode full` MAY apply the same override
 - AND the step MUST still verify the full repository scope rather than a changed-only subset
@@ -30,6 +31,7 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 - GIVEN `check_import_boundary_contracts.py` runs inside `python -m scripts.run.run_policy --mode full`
 - WHEN the checker resolves candidate files through repo-backed listing and derives both violation
   classes from one parse pass per file
+
 - THEN it MAY reuse those accelerators
 - AND it MUST still scan every Python file under the configured import-boundary roots
 
@@ -38,6 +40,7 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 - GIVEN `check_py36_compat.py` runs inside `python -m scripts.run.run_policy --mode full`
 - WHEN the checker parses each file with Python 3.6 syntax rules once and derives compatibility
   findings from consolidated tree analysis
+
 - THEN it MAY reuse those accelerators
 - AND it MUST still evaluate every file in the configured py36 compatibility surface
 
@@ -47,6 +50,7 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 - WHEN the checker skips files that lack compat-policy text hints, derives import and attribute
   violations from one main tree walk, and resolves inline `-c` payloads only when source text can
   contain them
+
 - THEN it MAY reuse those accelerators
 - AND it MUST still evaluate every file in the configured compat-import surface and preserve the
   existing violation set

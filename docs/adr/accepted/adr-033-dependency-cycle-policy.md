@@ -97,14 +97,19 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Backports**: Use `graphlib` stdlib or `graphlib_backport` on Python < 3.9
   ([ADR-008](adr-008-backports-integration.md)).
+
 - **DepKey identity**: Dependency identity uses DepKey wrappers
   ([ADR-030](adr-030-dependency-key-policy.md)).
+
 - **Error policy**: Dependency cycles are framework errors
   ([ADR-028](adr-028-error-channel-policy.md)).
+
 - **Exceptions**: Use core exception types for cycle errors
   ([ADR-007](adr-007-exceptions-implementation.md)).
+
 - **Immutability**: Graph structures are immutable ([ADR-001](adr-001-immutability.md)).
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
@@ -117,6 +122,7 @@ This ADR defines which budgets apply.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports and `lazy-object-proxy` where a Lazy proxy is
   required; avoid bespoke graph algorithms.
+
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -177,6 +183,7 @@ with runtime guards.
 - If a dependency is required at construction time, keep it as a strong edge.
 - If a dependency is only needed after construction, wrap it as
   [`Lazy`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py).
+
 - Treat any strong-edge cycle as a framework error.
 
 ### Derivation Steps - From Invariants to Design
@@ -233,6 +240,7 @@ flowchart LR
 1. Cycle detection rejects strong-edge cycles with stable path output.
 1. Lazy guard detects re-entrant resolution and raises
    [`DependencyCycleError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/cycle.py).
+
 1. Cycle diagnostics include DepKey metadata and entrypoint key.
 
 ---

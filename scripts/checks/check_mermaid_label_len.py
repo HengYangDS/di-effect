@@ -20,12 +20,13 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -141,6 +142,21 @@ def _scan_file(path: Path, max_len: int):
     return hits
 
 
+def _render_repo_relative_path(repo: Path, path: Path) -> str:
+    """Render one path relative to the repo root when possible."""
+    try:
+        return path.relative_to(repo).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _render_file_count(count: int) -> str:
+    """Render one human-facing markdown file count."""
+    if count == 1:
+        return '1 markdown file'
+    return '{0} markdown files'.format(count)
+
+
 def _run(args) -> int:
     """Run."""
     repo = repo_root()
@@ -153,6 +169,7 @@ def _run(args) -> int:
     if not candidates:
         emit_check_skip('Mermaid label length', reason='no markdown files to check')
         return 0
+    issues = []
     for md in candidates:
         try:
             md.relative_to(root)
@@ -161,15 +178,36 @@ def _run(args) -> int:
         hits = _scan_file(md, args.max_len)
         if not hits:
             continue
-        rel = md.relative_to(root) if md.is_absolute() or str(md).startswith(str(root)) else md
+        rel = _render_repo_relative_path(repo, md)
         for line_no, label in hits:
+            visible_len = _max_visible_segment_len(label)
             total += 1
-            emit_line(f'{rel}:{line_no}: {len(label)} :: {label}')
+            issues.append(
+                '{0}:{1} visible segment {2} > {3}: {4}'.format(
+                    rel,
+                    line_no,
+                    visible_len,
+                    args.max_len,
+                    label,
+                )
+            )
 
     if total:
-        emit_line(f'\nFound {total} label(s) over {args.max_len} chars.')
+        emit_check_failure_report(
+            'Mermaid label length',
+            rows=[
+                ('Files checked', len(candidates)),
+                ('Max label length', args.max_len),
+            ],
+            issues=issues,
+            hint='shorten long Mermaid labels or add <br/> breaks so each visible segment fits the limit',
+            issue_title='Labels',
+        )
         return 1
-    emit_line('No Mermaid label length issues found.')
+    emit_check_success(
+        'Mermaid label length',
+        detail='checked {0}'.format(_render_file_count(len(candidates))),
+    )
     return 0
 
 

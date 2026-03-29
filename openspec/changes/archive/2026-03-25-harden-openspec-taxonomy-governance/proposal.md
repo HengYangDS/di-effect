@@ -50,6 +50,7 @@ None.
 ## Impact
 
 - Affected code/tests:
+
   - [openspec/specs/README.md](../../../specs/README.md)
   - [OpenSpec governance-oriented spec group](../../../specs/README.md#governance-oriented)
   - supporting capability boundary docs under [openspec/specs/](../../../specs)
@@ -60,5 +61,7 @@ None.
   - [scripts/checks/check_spec_deltas.py](../../../../scripts/checks/check_spec_deltas.py)
   - [tests/unit/scripts/test_check_openspec_change_completeness.py](../../../../tests/unit/scripts/test_check_openspec_change_completeness.py)
   - [tests/unit/scripts/test_check_spec_deltas.py](../../../../tests/unit/scripts/test_check_spec_deltas.py)
+
 - Interfaces, migrations, or operational risks:
+
   - Existing live capability names stay unchanged; the migration is in routing enforcement and authoring guidance, not in official OpenSpec locations.

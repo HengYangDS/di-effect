@@ -14,25 +14,15 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 ## Overview Contents
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-27
-
 - **Reference map**: [Data Platform Overview](#data-platform---overview)
-
 - [Goals and Non-Goals](#goals-and-non-goals)
-
 - [Reader Paths - Fast Track](#reader-paths---fast-track)
-
 - [Terminology Alignment](#terminology-alignment)
-
 - [Runtime Semantics Alignment](#runtime-semantics-alignment)
-
 - [First Principles](#first-principles)
-
 - [Dao -> Fa -> Shu -> Yong Map](#dao---fa---shu---yong-map)
-
 - [Foundations and Constraints](#foundations-and-constraints)
-
 - [Optimal Balance - Under Constraints](#optimal-balance---under-constraints)
 
 **Continued**:
@@ -42,12 +32,15 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 - [Platform Essentials (MECE)](#platform-essentials-mece)
 - [Cross-Scenario Convergence (Dao -> Fa -> Shu ->
   Yong)](#cross-scenario-convergence-dao---fa---shu---yong)
+
 - [Unified Substrate (Shared Contracts)](#unified-substrate-shared-contracts)
 - [Ultimate Form - End-State Architecture](#ultimate-form---end-state-architecture)
 - [Evolution Path - From Data Platform to Multi-Scenario
   Fabric](#evolution-path---from-data-platform-to-multi-scenario-fabric)
+
 - [Execution Roadmap - Quant Platform (Batch First, PIT
   Required)](#execution-roadmap---quant-platform-batch-first-pit-required)
+
 - [BI and Consumption](#bi-and-consumption)
 - [Capability Coverage (Minimum)](#capability-coverage-minimum)
 - [Capability Map (Full)](#capability-map-full)
@@ -77,11 +70,8 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 ## Reader Paths - Fast Track
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-27
-
 - **Reference map**: [Data Platform Overview](#data-platform---overview)
-
 - **Adapter implementer**: ADR-035 Decision + Contract Clarifications. Guide sections: Local Run
 
   Parity, Runtime Context Normalization, Policy Conflict Resolution, Adapter Template.
@@ -152,13 +142,9 @@ end
 ## Runtime Semantics Alignment
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-27
-
 - **Reference map**: [Data Platform Overview](#data-platform---overview)
-
 - Result carries business failures; exceptions carry platform failures (ADR-023/ADR-028).
-
 - Computation is a policy wrapper and delegates execution to Injector; adapters never execute
   business logic.
 
@@ -166,7 +152,6 @@ end
   DAG construction.
 
 - Adapters must preserve Result/exception boundaries and must not reclassify errors.
-
 - Hooks emit data-only payloads; logging/exporters remain outside core (ADR-011/ADR-027).
 
 ---
@@ -421,6 +406,7 @@ Key takeaways:
 - Each scenario is a different "Yong" surface anchored to the same Dao/Fa/Shu substrate.
 - Data platform remains the reference because it touches every boundary (PIT/CDC, governance, and
   orchestration).
+
 - ML, strategy research, BI, and AI are additive layers, not divergent runtimes.
 
 ---

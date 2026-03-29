@@ -26,17 +26,11 @@
 ## Table of Contents
 
 - [Background](#background)
-
 - [Problem Statement](#problem-statement)
-
 - [Constraints](#constraints)
-
 - [Decision](#decision)
-
 - [Rationale](#rationale)
-
 - [Selection Guidance](#selection-guidance)
-
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
@@ -82,6 +76,7 @@ ensuring stable semantics and diagnostics across environments?
 
 - **Fast path**: `immutables.Map` is available when the `immutables` extra is installed with a
   compatible wheel.
+
 - **Fallback**: `pyrsistent.pmap` is always available (core dependency).
 
 #### Non-Goals
@@ -107,7 +102,6 @@ This ADR defines which budgets apply.
   [ADR-008](adr-008-backports-integration.md).
 
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
-
 - **Compat boundary**: MapBackend selection lives in
   [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py);
   core depends on compat directly ([ADR-032](adr-032-compatibility-base-boundary.md)).
@@ -119,7 +113,6 @@ This ADR defines which budgets apply.
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
-
 - **Dependency Versions**: Version ranges and extras SSOT in
   [pyproject.toml](../../../pyproject.toml).
 
@@ -139,6 +132,7 @@ path, pyrsistent fallback) and a strict semantics contract.
 - Selection logic is implemented in
   [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
   ([ADR-032](adr-032-compatibility-base-boundary.md)).
+
 - Core code imports the compat selector directly; compat is the public import path.
 
 ### Key Properties Coverage
@@ -187,7 +181,6 @@ path, pyrsistent fallback) and a strict semantics contract.
   for all core maps; never instantiate backend classes directly.
 
 - Do not rely on iteration order; sort when deterministic output is needed.
-
 - Use [`select_map_backend()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
   to pin a backend explicitly and pass the selection into
   [`map_backend()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py) /
@@ -260,10 +253,13 @@ hidden behind the compat boundary.
 - **Fallback path**: `pyrsistent.pmap` when the C extension is unavailable.
 - **Fail-fast rule**: `pyrsistent` and `pyrsistent.typing` are required; missing them is a hard
   error.
+
 - **Unified interface**: `MapBackend` Protocol with consistent semantics
   ([ADR-029 appendix](adr-029-mapbackend-strategy/appendix.md)).
+
 - **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global
   state.
+
 - **Compat location**: Selector implementation lives in
   [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py);
   core imports compat directly.
@@ -283,17 +279,11 @@ hidden behind the compat boundary.
 ## References
 
 - [ADR-001](adr-001-immutability.md): Immutability for core data structures
-
 - [ADR-011](adr-011-observability-strategy.md): Observability strategy
-
 - [ADR-012](adr-012-thread-safety.md): Thread safety strategy
-
 - [ADR-027](adr-027-hook-contracts.md): Hook contracts and event taxonomy
-
 - [ADR-032](adr-032-compatibility-base-boundary.md): Compatibility base boundary
-
 - immutables: <https://github.com/MagicStack/immutables>
-
 - pyrsistent: <https://pyrsistent.readthedocs.io/en/v0.21.0/>
 
 ---

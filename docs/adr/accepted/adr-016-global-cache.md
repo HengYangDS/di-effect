@@ -93,14 +93,17 @@ This ADR defines which budgets apply.
 - **Thread Safety**: Global cache must be concurrency safe.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Dependency reuse**: Prefer `cachetools` (pyproject) for eviction strategies.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
+
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -124,6 +127,7 @@ disabled by default.
   [`ScopeManager`](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py);
   [`GlobalCache`](../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py)
   is an optional overlay, not a replacement.
+
 - HybridCache (global + scoped) is optional and belongs in a performance extension (for example
   [di-effect-perf](../../../packages/di-effect-perf/README.md)), not core.
 

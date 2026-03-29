@@ -43,9 +43,9 @@ ssot_refs: []
 - `tests/unit/di_effect_orchestration/test_export_helpers.py`
 - [tests/unit/di_effect_orchestration/test_export_contract.py](../../../../tests/unit/di_effect_orchestration/test_export_contract.py)
 - [tests/snapshots/unit/di_effect_orchestration/test_export_contract/export_payload_contract.json](../../../../tests/snapshots/unit/di_effect_orchestration/test_export_contract/export_payload_contract.json)
-- `docs/ssot/planning/01/01-ir-execution-plan.md`
-- `docs/ssot/guides/data-platform/ir-execution-architecture.md`
-- `docs/ssot/guides/reference/runbook-registry.md`
+- [docs/planning/ir/ir-001-execution-plan.md](../../../../docs/planning/ir/ir-001-execution-plan.md)
+- [docs/guides/data-platform/ir-execution-architecture.md](../../../../docs/guides/data-platform/ir-execution-architecture.md)
+- [docs/guides/reference/runbook-registry.md](../../../../docs/guides/reference/runbook-registry.md)
 
 ---
 
@@ -72,6 +72,7 @@ ssot_refs: []
   tests/unit/di_effect_db/test_dolphindb.py
   tests/unit/di_effect_orchestration/test_export_helpers.py tests/unit/di_effect_perf/test_fusion.py
   -q --no-cov
+
 - DI_EFFECT_SNAPSHOT_UPDATE=1 python -m pytest
   tests/unit/di_effect_orchestration/test_export_contract.py -q --no-cov
 

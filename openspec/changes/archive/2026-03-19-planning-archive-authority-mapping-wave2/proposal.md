@@ -17,10 +17,12 @@ ssot_refs: []
 ## Summary
 
 - Add `Current Authority` and `Archive Candidate` metadata to:
+
   - `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
   - `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
   - `docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md`
   - `docs/ssot/planning/02/13-information-architecture-canonicalization-plan.md`
+
 - Add `Archive Candidate Exit Conditions` sections to the four files above.
 - Add wave-2 mapping table to `docs/ssot/planning/02/README.md`.
 - Update blueprint status and roadmap snapshot for this wave.

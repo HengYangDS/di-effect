@@ -18,10 +18,13 @@ ssot_refs: []
 
 - Add optional `run_policy` gate to execute
   `scripts.run.run_work_tracking_master_switch_snapshot`.
+
 - Expose full env contract via `scripts/run/policy/constants.py` and
   `.config/env/tools/.env.tools.example`.
+
 - Add unit coverage in `tests/unit/scripts/test_run_policy.py` for command
   composition and gate activation behavior.
+
 - Update execution-wave status doc for the new periodic evidence path.
 
 ---

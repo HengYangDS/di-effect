@@ -10,13 +10,13 @@ Interactive Jupyter notebooks for hands-on learning of di-effect patterns.
 
 **Complement, not replace** the Python examples:
 
-| Python Examples (`examples/`)   | Jupyter Notebooks (`examples/notebooks/`) |
-| ------------------------------- | ----------------------------------------- |
-| ✅ Production-ready code        | 🎓 Interactive learning                   |
-| ✅ Tested in CI/CD              | 🧪 Experimentation                        |
-| ✅ Git-friendly                 | 📊 Rich visualizations                    |
-| ✅ Import in your code          | 📝 Progressive tutorials                  |
-| **Use for**: Reference, testing | **Use for**: Learning, workshops          |
+| Python Examples ([`examples/`](../README.md)) | Jupyter Notebooks (`examples/notebooks/`) |
+| --------------------------------------------- | ----------------------------------------- |
+| ✅ Production-ready code                      | 🎓 Interactive learning                   |
+| ✅ Tested in CI/CD                            | 🧪 Experimentation                        |
+| ✅ Git-friendly                               | 📊 Rich visualizations                    |
+| ✅ Import in your code                        | 📝 Progressive tutorials                  |
+| **Use for**: Reference, testing               | **Use for**: Learning, workshops          |
 
 ---
 
@@ -359,7 +359,7 @@ from di_effect_core.injector import Injector  # Missing .core
 1. **Check error messages**: Read the full traceback
 1. **Restart kernel**: Often fixes transient issues
 1. **Run from fresh**: Kernel → Restart & Run All
-1. **Check examples**: Compare with working Python examples in `examples/`
+1. **Check examples**: Compare with working Python examples in [`examples/`](../README.md)
 1. **Open issue**: If problem persists, report with notebook + error
 
 ---
@@ -367,7 +367,7 @@ from di_effect_core.injector import Injector  # Missing .core
 ## FAQ
 
 **Q: Do I need Jupyter to use di-effect?** A: No! All examples are available as Python files in
-`examples/`.
+[`examples/`](../README.md).
 
 **Q: Can I use Jupyter notebooks in production?** A: Generally no. Notebooks are for
 learning/exploration. Use Python files for production.

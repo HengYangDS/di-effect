@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_py36_compat as module
 
@@ -266,7 +267,7 @@ def test_run_emits_failure_report_for_incompatible_python_files(monkeypatch, tmp
     assert code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Python 3.6 compatibility',
                 issues=[
                     'scripts/pep604.py: PEP 604 union annotations (X | Y) require Python 3.10+ (line 3)'

@@ -19,8 +19,10 @@ import di_effect_tooling.repo.tool_stack_defaults as tool_stack_defaults
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -493,15 +495,8 @@ def _collect_registry_issues(root: Path) -> List[str]:
     return issues
 
 
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main(argv: Sequence[str] = ()) -> int:
-    """CLI entrypoint."""
-    args = _parse_args(list(argv) if argv else list(sys.argv[1:]))
-    root = repo_root()
+def _run(args: SimpleNamespace, *, root: Path) -> int:
+    """Execute the tool-stack drift check."""
     patterns, whole_file_patterns = _compiled_literal_patterns(root)
     offenders: List[str] = []
     for path in _resolve_scan_paths(root, args):
@@ -519,18 +514,38 @@ def main(argv: Sequence[str] = ()) -> int:
     offenders.extend(_collect_default_constant_issues(root))
 
     if offenders:
-        emit_line('Tool-stack drift detected:')
-        for item in offenders:
-            emit_line(f'- {item}')
-        emit_line(
-            'Import tool-stack defaults from di_effect_tooling.repo.tool_stack_defaults '
-            'or read them via di_effect_tooling.repo.print_tool_stack_default. '
-            'Keep .config/tooling/repo/tool_stack_registry.toml aligned with tools/.'
+        emit_check_failure_report(
+            'Tool-stack drift',
+            issues=offenders,
+            hint=(
+                'import tool-stack defaults from di_effect_tooling.repo.tool_stack_defaults or '
+                'read them via di_effect_tooling.repo.print_tool_stack_default; keep '
+                '.config/tooling/repo/tool_stack_registry.toml aligned with tools/.'
+            ),
         )
         return 1
 
-    emit_line('Tool-stack drift check passed.')
+    emit_check_success('Tool-stack drift')
     return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(argv: Sequence[str] = ()) -> int:
+    """CLI entrypoint."""
+    try:
+        args = _parse_args(list(argv) if argv else list(sys.argv[1:]))
+        return _run(args, root=repo_root())
+    except SystemExit as exc:
+        reason = str(exc).strip() or 'invalid arguments'
+        emit_check_error('Tool-stack drift', reason=reason)
+        return 2
+    except Exception as exc:  # pragma: no cover - defensive runtime path
+        emit_check_error('Tool-stack drift', reason=str(exc))
+        return 2
 
 
 if __name__ == '__main__':

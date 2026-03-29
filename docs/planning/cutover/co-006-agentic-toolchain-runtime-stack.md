@@ -27,9 +27,12 @@ This file includes migration-era runtime entries. For current target state, use:
 - Compose stack: [`tools/agentic/docker-compose.agentic-tools.yml`](../../../tools/agentic/docker-compose.agentic-tools.yml)
 - Image build source: [`tools/agentic/Dockerfile`](../../../tools/agentic/Dockerfile)
 - Image matrix:
+
   - `di-effect-agentic-openspec:local`
+
 - Environment source: `.config/env/tools/.env.tools.local` (seed from
   [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example))
+
 - Boundary rule: autonomy runtime image and agentic toolchain images are decoupled.
 - Guard rule: agentic runtime must not import autonomy scripts or autonomy-only compose env keys.
 

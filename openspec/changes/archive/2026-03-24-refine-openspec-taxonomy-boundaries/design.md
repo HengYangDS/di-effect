@@ -26,6 +26,7 @@ additive repo policy layer.
 
 - make capability routing executable through a primary-invariant rule and sub-capability
   registry;
+
 - preserve the current four top-level capability specs unless split evidence is strong;
 - clarify that official OpenSpec CLI and generated local bridges stay semantically primary;
 - keep the repository agent-agnostic by treating tracked `skills/` guidance as an extension
@@ -119,11 +120,16 @@ Alternative considered:
 ## Risks / Trade-offs
 
 - More taxonomy guidance increases document density.
+
   - Mitigation: keep the routing rule short and put detail in boundary maps.
+
 - Sub-capability registries can drift if they are not updated with spec changes.
+
   - Mitigation: treat `design.md` as the maintained boundary map and keep split or merge
     guidance there.
+
 - Upstream OpenSpec tool output can evolve.
+
   - Mitigation: phrase repo docs around official commands and current generated local
     bridge behavior instead of depending on unmanaged extra files.
 
@@ -133,8 +139,10 @@ Alternative considered:
 
 1. Update OpenSpec config, live taxonomy docs, and change templates with the new routing
    model.
+
 1. Introduce a governance delta so the normative requirement changes land through the
    official archive flow.
+
 1. Validate with official `openspec validate` and repo-local OpenSpec checks.
 1. Archive the change so the governance spec becomes current truth and the change history is
    preserved canonically.

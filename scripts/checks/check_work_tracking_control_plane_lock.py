@@ -20,11 +20,12 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_notice
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
@@ -304,6 +305,14 @@ def _render_failure_report(
     return render_report('Work-Tracking Control-Plane Lock', sections)
 
 
+def _render_repo_relative_path(root: Path, path: Path) -> str:
+    """Render one repo-relative POSIX path when possible."""
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def _run(
     *,
     strict_readiness: bool,
@@ -347,7 +356,10 @@ def _run(
         output_path.write_text(
             json.dumps(report, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
         )
-        emit_line('Wrote control-plane lock report: {0}'.format(output_path))
+        emit_check_notice(
+            'Work-tracking control-plane lock',
+            notice='report written: {0}'.format(_render_repo_relative_path(root, output_path)),
+        )
 
     if issues:
         emit_report(
@@ -359,10 +371,9 @@ def _run(
             level='error',
         )
         return 1
-    emit_line(
-        'Work-tracking control-plane lock check passed (strict_readiness={0}).'.format(
-            bool(strict_readiness)
-        )
+    emit_check_success(
+        'Work-tracking control-plane lock',
+        detail='strict_readiness={0}'.format('yes' if strict_readiness else 'no'),
     )
     return 0
 

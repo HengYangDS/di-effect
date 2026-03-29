@@ -21,8 +21,10 @@ In scope:
 
 - parse each Python file at most once with Python 3.6 syntax rules when the host runtime supports
   `feature_version`
+
 - derive future-annotations, PEP 604, PEP 585, and runtime generic compatibility findings from one
   import-context pass plus one annotation pass
+
 - keep full-scan file discovery semantics unchanged while adding regression coverage for the new
   parse contract
 
@@ -51,9 +53,12 @@ None.
 ## Impact
 
 - Affected code/tests:
+
   - [scripts/checks/check_py36_compat.py](../../../../scripts/checks/check_py36_compat.py)
   - [tests/unit/scripts/test_check_py36_compat.py](../../../../tests/unit/scripts/test_check_py36_compat.py)
   - `openspec/changes/speed-up-py36-runtime/`
+
 - Interfaces, migrations, or operational risks:
+
   - hosts older than Python 3.8 must retain the current fallback parse semantics when
     `feature_version` is unavailable

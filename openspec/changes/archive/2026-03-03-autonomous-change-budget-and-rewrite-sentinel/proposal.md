@@ -18,8 +18,10 @@ ssot_refs: []
 
 - Added an opportunity-engine rewrite sentinel in collaboration hardening that
   records per-probe drift evidence and can auto-repair known contract drift.
+
 - Added autonomous evolve change-budget enforcement for `daily` runs (default
   `max_changed_files=30`) with CLI override.
+
 - Updated `just autonomous-daily` to pass explicit change budget.
 
 ---
@@ -44,6 +46,7 @@ ssot_refs: []
 
 - Collaboration hardening now includes rewrite probe evidence for opportunity
   engine targets and surfaces drift as a first-class finding.
+
 - Autonomous evolve now enforces a configurable changed-file budget and records
   budget outcomes in summary metadata.
 
@@ -53,6 +56,7 @@ ssot_refs: []
 
 - Rewrite probes execute extra maintenance commands and may increase
   `collab-health` runtime.
+
 - Change budget can fail unattended runs if a routine sync exceeds the default
   threshold; threshold remains overridable via `--max-changed-files`.
 

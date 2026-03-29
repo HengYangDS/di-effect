@@ -7,4 +7,5 @@
 - This file keeps DolphinDB-specific evaluation only.
 - Platform governance templates moved to
   [docs/studies/platform/governance/README.md](../../platform/governance/README.md).
+
 - Governance docs use GOV reference IDs; numeric prefixes remain for traceability.

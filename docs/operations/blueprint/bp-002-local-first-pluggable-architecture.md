@@ -60,12 +60,12 @@ Goal: layer "specification content" separately from "tool implementation."
 
 1. `OpenSpec`: specification semantic validation, structured modeling, CLI automation (including draft initialization).
 1. `Repo-native drift gate`: specification-implementation drift detection and evidence output (in-repo gating pipeline).
-1. `openspec/{specs,changes,decisions}`: in-repo specification storage contract (local governance convention; not equivalent to the OpenSpec official directory).
+1. [`openspec/specs/`](../../../openspec/specs/README.md), [`openspec/changes/`](../../../openspec/changes/README.md), and [`docs/dec/`](../../dec/README.md): in-repo specification storage contract (local governance convention; not equivalent to the OpenSpec official directory).
 
 Boundary between OpenSpec official directory and repo directory:
 
-1. The OpenSpec official directory defaults to under `openspec/`, containing `openspec/specs/...` and `openspec/changes/...` (`proposal.md/design.md/tasks.md`, etc.).
-1. This repository's current `openspec/{specs,changes,decisions}` is a repo-local contract; this naming must not be referred to as the OpenSpec official directory.
+1. The OpenSpec official directory defaults to under [`openspec/`](../../../openspec/), with live specs under [`openspec/specs/`](../../../openspec/specs/README.md) and changes under [`openspec/changes/`](../../../openspec/changes/README.md) (`proposal.md/design.md/tasks.md`, etc.).
+1. This repository's current repo-local contract across [`openspec/specs/`](../../../openspec/specs/README.md), [`openspec/changes/`](../../../openspec/changes/README.md), and [`docs/dec/`](../../dec/README.md) must not be referred to as the OpenSpec official directory.
 1. "Tool capability (OpenSpec CLI)" and "repo governance directory (repo contract)" must be explicitly layered in documents and scripts.
 
 Hard rules:

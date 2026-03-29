@@ -41,6 +41,7 @@ None.
 ## Impact
 
 - Affected code/tests:
+
   - `scripts/maintenance/autonomous_evolve.py`
   - `scripts/maintenance/autonomous_evolve_runtime.py`
   - `scripts/maintenance/autonomous_evolve_refactor_causality.py`
@@ -49,5 +50,7 @@ None.
   - `tests/unit/scripts/test_autonomous_evolve.py`
   - `tests/unit/scripts/test_manage_temporal_schedules.py`
   - `tests/unit/scripts/test_run_opportunity_learning_tune.py`
+
 - Interfaces, migrations, or operational risks:
+
   - Shared artifact-path defaults retain compatibility access for existing callers while the proof lane adopts the bundled runner and refactor evidence outputs.

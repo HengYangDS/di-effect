@@ -26,8 +26,10 @@ In scope:
 
 - Normalize repo-owned command, argument, and environment path values written to
   `.ai/mcp/mcp.json` into repo-relative slash-separated tokens.
+
 - Rewrite direct secret-bearing MCP env keys in the tracked repo-local projection to safe
   example values sourced from the tracked MCP/env contract.
+
 - Add focused regression tests for repo-local MCP sync normalization.
 - Keep the touched lint-baseline surfaces at zero exemptions instead of restoring waivers
   for this lane.
@@ -60,13 +62,17 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [scripts/sync/sync_local_mcp_config.py](../../../../scripts/sync/sync_local_mcp_config.py)
   - [tests/unit/scripts/test_sync_local_mcp_config.py](../../../../tests/unit/scripts/test_sync_local_mcp_config.py)
   - `rules/lint/baselines/pydoclint-baseline.json`
   - `rules/lint/baselines/ty-baseline.json`
   - [.ai/mcp/mcp.json](../../../../.ai/mcp/mcp.json)
+
 - Interfaces, migrations, or operational risks:
+
   - Repo-relative MCP command and env path tokens assume repo-local execution keeps the
     repository root as the working directory.
+
   - Direct-env example values must stay sourced from tracked template/env SSOT so the
     repo-local projection does not drift from documented placeholder policy.

@@ -21,6 +21,7 @@ aligned with the agent-neutral handoff defaults.
 
 - GIVEN commit-stage universal-gate routing for
   `scripts/checks/check_work_tracking_control_plane_lock.py`
+
 - WHEN the plan is compiled
 - THEN the path MUST resolve to `proof-fabric`
 - AND the plan MUST NOT include `handoff-recovery-contract`

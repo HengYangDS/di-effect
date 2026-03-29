@@ -98,6 +98,7 @@ Targets and sample workloads live in [Benchmark Guide](../guides/perf/benchmarks
 1. **Use compilation**: enable `auto_compile=True` by default
 1. **Choose scope wisely**: Database -> SINGLETON; Request -> TRANSIENT; RequestContext -> REQUEST;
    TenantState -> SESSION.
+
 1. **AsyncInjector**: use `asyncio.gather` for I/O-bound workloads
 1. **Avoid overusing DI**: simple functions do not need DI
 
@@ -115,9 +116,11 @@ Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
    [Module Dependencies and Extensions](architecture-layers/module-dependencies-and-extensions.md). Focus: five-layer
    architecture,
    three-tier concurrency model, DependencyGraph algorithms.
+
 1. **Type system**: Read [Core Type System Specification](type-system.md) and
    [Supporting Types](type-system/computation-injector-and-supporting-types.md). Focus: Monad law validation, generic
    constraints, variance rules.
+
 1. **Implementation**: Read
    [Core Type Implementation](implementation-reference/core-type-implementation.md) +
    [Dependency Injection System Implementation](implementation-reference/dependency-injection-system-implementation.md) + [Utility
@@ -187,8 +190,10 @@ Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 - [`examples/foundations/injector_basics.py`](../../examples/foundations/injector_basics.py):
   minimal sync Injector flow.
+
 - [`examples/foundations/injector_async.py`](../../examples/foundations/injector_async.py):
   AsyncInjector concurrency example.
+
 - Full list: [Examples Index](../../examples/README.md).
 
 #### Web App - FastAPI + AsyncInjector
@@ -481,6 +486,7 @@ For minimal application code with strong testability and deterministic behavior:
 
 - Patterns SSOT:
   [Application-Layer Minimization Patterns - SSOT](../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+
 - Canonical examples:
   [Core Code Examples - Application Patterns](../guides/usage/application-patterns.md)
 
@@ -581,16 +587,23 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 - **Supported versions**: Python 3.6-3.13 (via
   [compat modules](../../packages/di-effect-compat/src/di_effect_compat/))
+
 - **compat modules** ([`di_effect_compat`](../../packages/di-effect-compat/src/di_effect_compat/)
+
   - metadata):
+
 - `cache`, `cached_property` ->
   [`di_effect_compat.cache`](../../packages/di-effect-compat/src/di_effect_compat/cache.py)
+
 - `singledispatchmethod` ->
   [`di_effect_compat.dispatch`](../../packages/di-effect-compat/src/di_effect_compat/dispatch.py)
+
 - `asynccontextmanager`, `nullcontext` ->
   [`di_effect_compat.contextlib`](../../packages/di-effect-compat/src/di_effect_compat/contextlib.py)
+
 - `importlib.metadata` ->
   [`di_effect_compat.metadata`](../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
+
 - `importlib.resources` ->
   [`di_effect_compat.resources`](../../packages/di-effect-compat/src/di_effect_compat/resources.py)
 
@@ -598,14 +611,18 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 - `zoneinfo` ->
   [`di_effect_compat.zoneinfo`](../../packages/di-effect-compat/src/di_effect_compat/zoneinfo.py)
+
 - `tomllib` ->
   [`di_effect_compat.toml`](../../packages/di-effect-compat/src/di_effect_compat/toml.py)
+
 - **Notes**:
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
 - [`asyncio.to_thread`](../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py)
   uses a local shim (not in compat modules)
+
 - Typing extensions always come from `typing_extensions`
   ([ADR-009](../adr/accepted/adr-009-type-variable-management.md))
+
 - **Type checking**: [RUN-90](../guides/reference/runbook-registry.md#code-quality-local) passes
   100%
 
@@ -679,12 +696,14 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 
 - [ADR-013](../adr/accepted/adr-013-progressive-compilation.md) - Progressive Execution Plan
   Compilation
+
 - [ADR-016](../adr/accepted/adr-016-global-cache.md) - Cross-Injector Global Cache Strategy
 
 **Dependency integration**:
 
 - [ADR-007](../adr/accepted/adr-007-exceptions-implementation.md) - Framework Exceptions
   Taxonomy
+
 - [ADR-008](../adr/accepted/adr-008-backports-integration.md) - Backports Integration
 
 ---

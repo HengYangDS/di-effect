@@ -23,6 +23,7 @@ ssot_refs: []
 - Use lockfile installs for Python 3.12 CI jobs and set Mermaid/CLI smoke concurrency hints.
 - Align documentation-quality workflow with lockfile installs (later removed; doc checks now run via
   RUN-01/RUN-74A).
+
 - Align pydoclint return-section rules with Google style to avoid DOC202 conflicts.
 - Rewrite .config documentation for clearer layout, rules, and workflows.
 

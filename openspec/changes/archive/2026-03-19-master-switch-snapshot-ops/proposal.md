@@ -18,14 +18,18 @@ ssot_refs: []
 
 - Add recurring snapshot wrapper script:
   `scripts/run/run_work_tracking_master_switch_snapshot.py`.
+
 - The wrapper runs one `run_work_tracking_master_switch_drill`, then writes:
   archive report (`archive/master_switch_drill.<run_id>.json`),
   stable latest report (`latest.json`),
   and append-only history index (`index.ndjson`).
+
 - Add unit coverage for archive/index and non-zero propagation:
   `tests/unit/scripts/test_run_work_tracking_master_switch_snapshot.py`.
+
 - Add operator-facing runbook doc:
   `docs/local-first-decoupling-blueprint/bp-011-p4-master-switch-snapshot-runbook.md`.
+
 - Update blueprint index to include the new P4 snapshot runbook.
 
 ---

@@ -64,11 +64,8 @@ and [Core Code Examples - Application Patterns](application-patterns.md).
 ## Core migration deltas (0.3+)
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
 - **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime
 
   params.
@@ -93,15 +90,10 @@ and [Core Code Examples - Application Patterns](application-patterns.md).
 ## Compatibility removals (0.3+)
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-27
-
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
 - `di_effect_dataeng.csv_utils` has been removed. Use `di_effect_dataeng.csv_io`.
-
 - `di_effect_perf.async_utils` has been removed. Use `di_effect_perf.loop_resources`.
-
 - Migration action: update imports only. No compatibility forwarding layer remains.
 
 ---
@@ -342,17 +334,23 @@ with open("config.yml") as f:
 ### Plan cache policy + plugin manifests (v0.3.x+)
 
 - If you rely on long-lived injectors, decide how aggressively to prune cached plans:
+
   - `DIConfig(plan_cache_policy='valid')` (default): prune only invalid plans (alias/registration
     drift).
+
   - `DIConfig(plan_cache_policy='compatible')`: prune any plan compiled under older registry/graph
     versions.
+
   - `DIConfig(plan_cache_auto_prune=True)` prunes on snapshot (`doctor plan`, diagnostics) and emits
     `di.plan.prune`.
+
 - Validate cached plans in CI: `di-effect doctor plan --check` (fails if any plan is incompatible).
 - Plugins should expose a manifest compatible with the core schema:
+
   - Prefer `di_effect_core.hooks.plugins.Manifest` (or `manifest().to_dict()`).
   - Validate via `python -m scripts.checks.check_plugin_manifest_schema` or
     `doctor plugins --check`.
+
 - [ ] Group registrations into module packs (register\_`domain`)
 - [ ] Move configuration management to a separate module
 - [ ] Update tests
@@ -1045,9 +1043,11 @@ After migration, explore advanced features:
 
 1. **Progressive compilation** ([ADR-013](../../adr/accepted/adr-013-progressive-compilation.md)):
    performance targets in BENCHMARK_SPEC
+
 1. **Async DI** ([ADR-010](../../adr/accepted/adr-010-async-processing.md)): AsyncInjector support
 1. **Observability** ([ADR-015](../../adr/accepted/adr-015-opentelemetry.md)):
    OpenTelemetry integration (extension-only)
+
 1. **Effect composition**: functional programming patterns
 1. **Lazy dependencies**: circular dependency resolution
 
@@ -1061,21 +1061,14 @@ See:
 ## Get Help
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
 - **Docs**: [Framework Overview](../../architecture/framework-overview.md)
-
 - **API reference**: [Type System](../../architecture/type-system.md)
-
 - **Implementation details**:
 
   [Implementation Reference](../../architecture/implementation-reference.md)
 
 - **Issue tracking**: GitHub Issues (to be created)
-
 - **Last Updated**: 2026-03-01
-
 - **Contributors**: Submit your migration notes and best practices.

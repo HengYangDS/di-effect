@@ -23,8 +23,10 @@ In scope:
 
 - let live capability boundary docs publish optional historical route aliases for canonical
   sub-capabilities without making those aliases valid for new active proposals;
+
 - normalize archived route history in the derived routing-signal generator by resolving
   historical aliases through the live boundary docs;
+
 - make routing-signal output explicitly distinguish normalized historical aliases from
   unresolved aliases and from proposals created before `via=` metadata existed.
 
@@ -33,6 +35,7 @@ Out of scope:
 - rewriting archived proposal text to current `via=` labels;
 - permitting active proposals to use deprecated alias labels instead of current canonical
   sub-capability names;
+
 - changing the live top-level capability map or promoting new capabilities.
 
 ---
@@ -56,6 +59,7 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [openspec/specs/README.md](../../../specs/README.md)
   - supporting capability boundary docs under [openspec/specs/](../../../specs)
   - [OpenSpec governance-oriented spec group](../../../specs/README.md#governance-oriented)
@@ -65,8 +69,11 @@ changes or separately classified change units before implementation.
   - [skills/di-effect-openspec-workflow/](../../../../skills/di-effect-openspec-workflow)
   - [tests/unit/di_effect_tooling/](../../../../tests/unit/di_effect_tooling)
   - [tests/unit/scripts/](../../../../tests/unit/scripts)
+
 - Interfaces, migrations, or operational risks:
+
   - maintainers will use live historical-alias metadata to interpret archived route history
     instead of hand-curated remapping notes;
+
   - active proposal validation will remain strict on canonical `via=` labels, so alias
     support must be scoped carefully to derived evidence only.

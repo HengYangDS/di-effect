@@ -12,7 +12,7 @@ from typing import Optional
 
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_sys_path
 from di_effect_tooling.repo.root import repo_root
@@ -180,7 +180,7 @@ def main() -> int:
     if cache_entries is not None and cache_path is not None and fingerprint:
         cache_entries[_cache_key()] = {'fingerprint': fingerprint}
         _save_cache(cache_path, cache_entries)
-    emit_line('Plugin manifest schema check passed.')
+    emit_check_success('Plugin manifest schema')
     return 0
 
 

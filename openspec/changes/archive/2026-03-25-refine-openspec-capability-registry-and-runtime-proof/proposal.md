@@ -33,9 +33,11 @@ In scope:
 - Add a tracked archived-history normalization policy for legacy capability labels, legacy
   `via=` tokens, and outdated facet encodings so routing evidence can improve without
   rewriting archives or weakening active routing rules.
+
 - Extend routing-signal evidence with topology-health review signals that distinguish direct
   history, historical normalization, ambiguous legacy buckets, out-of-taxonomy demo routes,
   invalid archived facets, and capabilities with no or only-active history.
+
 - Narrow overlapping live capabilities so `official-surface-reuse`, `provider-boundaries`, `control-plane-coordination`, `proof-baseline`, and `mcp-bridge-contracts` each keep only their real invariant.
 - Strengthen the retained OpenSpec full-chain drill so MCP proof reuses an actual `openspec` MCP tool invocation, keeps bridge-status evidence separate, and also reuses official schema and template surfaces to prove repo-local scaffolding stays additive.
 - Update taxonomy projections, routing signals, validation, docs, and tests to use the richer registry and orthogonal facet model.
@@ -74,6 +76,7 @@ If one work item spans multiple independent live capability invariants, split it
 ## Impact
 
 - Affected code/tests:
+
   - [.config/tooling/repo/openspec_capability_registry.toml](../../../../.config/tooling/repo/openspec_capability_registry.toml)
   - [.config/tooling/repo/openspec_dynamic_facets.toml](../../../../.config/tooling/repo/openspec_dynamic_facets.toml)
   - [.config/tooling/repo/openspec_history_normalization.toml](../../../../.config/tooling/repo/openspec_history_normalization.toml)
@@ -91,7 +94,9 @@ If one work item spans multiple independent live capability invariants, split it
   - [docs/guides/reference/spec-workflow.md](../../../../docs/guides/reference/spec-workflow.md)
   - [tests/unit/di_effect_tooling/test_openspec\_\*.py](../../../../tests/unit/di_effect_tooling)
   - [tests/unit/scripts/test\_*openspec*.py](../../../../tests/unit/scripts)
+
 - Interfaces, migrations, or operational risks:
+
   - Live capability routing metadata becomes stricter and more explicit at boundaries.
   - Capability boundaries will now fail validation if one side declares an adjacent boundary without a reciprocal distinction on the other side.
   - Dynamic facet metadata becomes more orthogonal, so older noncanonical axis choices must not be reintroduced in active changes.

@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_typevar_imports as module
 
 # ============================================================================
@@ -84,3 +86,50 @@ def test_check_files_requires_types_module(tmp_path: Path):
         assert 'types.py not found' in str(exc)
     else:
         raise AssertionError('Expected FileNotFoundError when types.py is missing')
+
+
+def test_run_emits_failure_report_when_violations_exist(monkeypatch, tmp_path: Path):
+    reports = []
+    service_path = tmp_path / 'pkg' / 'service.py'
+    violation = module._Violation(  # noqa: SLF001
+        file=service_path,
+        line=7,
+        name='T',
+        message="Canonical TypeVar 'T' should be imported from types.py",
+    )
+
+    def _capture(report, **kwargs):
+        reports.append((report, kwargs))
+
+    monkeypatch.setattr(module, '_check_files', lambda paths: [violation])
+    monkeypatch.setattr(reporting_module, 'emit_report', _capture)
+
+    exit_code = module._run([str(tmp_path)])  # noqa: SLF001
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'TypeVar imports',
+                rows=[('Files', 1)],
+                issues=[
+                    "{0}:7: Canonical TypeVar 'T' should be imported from types.py".format(
+                        module._display_path(service_path)  # noqa: SLF001
+                    )
+                ],
+                hint='define canonical TypeVars in types.py and import them instead of redefining them',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_no_violations_exist(monkeypatch, tmp_path: Path):
+    messages = []
+    monkeypatch.setattr(module, '_check_files', lambda paths: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run([str(tmp_path)])  # noqa: SLF001
+
+    assert exit_code == 0
+    assert messages == ['TypeVar imports passed.']

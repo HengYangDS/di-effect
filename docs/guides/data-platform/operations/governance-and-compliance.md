@@ -9,9 +9,7 @@
 ## Contents
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Data Platform - Operations Runbook - Governance and
   Compliance](#data-platform---operations-runbook---governance-and-compliance)
 
@@ -704,34 +702,49 @@ This document is split into focused sections:
 
 - [Data Contract and Change
   Governance](#data-contract-and-change-governance)
+
 - [Contract Change Flow - Approval -> Canary ->
   Rollback](#contract-change-flow---approval---canary---rollback)
+
 - [Contract Test Suite and CI Gate
   (Minimal)](#contract-test-suite-and-ci-gate-minimal)
+
 - [End-to-End Reconciliation and
   Acceptance](#end-to-end-reconciliation-and-acceptance)
+
 - [Quality Gate Checklist
   (Minimal)](#quality-gate-checklist-minimal)
+
 - [Reconciliation Pipeline
   (Minimal)](#reconciliation-pipeline-minimal)
+
 - [Security and Compliance
   Baseline](#security-and-compliance-baseline)
+
 - [Data Export Compliance Gate
   (Minimal)](#data-export-compliance-gate-minimal)
+
 - [Data Retention, Deletion, and Legal Hold
   (Minimal)](#data-retention-deletion-and-legal-hold-minimal)
+
 - [Data Leak and Compliance Incident Response
   (Minimal)](#data-leak-and-compliance-incident-response-minimal)
+
 - [Credential Lifecycle Management
   (Minimal)](#credential-lifecycle-management-minimal)
+
 - [Break-Glass Access
   (Minimal)](#break-glass-access-minimal)
+
 - [Compliance Evidence
   Checklist](#compliance-evidence-checklist)
+
 - [Access Review - Minimal
   Template](#access-review---minimal-template)
+
 - [Governance Access
   Flow](#governance-access-flow)
+
 - [Cross-Team Sharing Agreement
   (Minimal)](#cross-team-sharing-agreement-minimal)
 

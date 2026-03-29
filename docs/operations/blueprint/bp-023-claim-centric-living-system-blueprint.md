@@ -20,6 +20,7 @@ In scope:
 
 1. The final semantic kernel for repository truth, proof, projection, exception, and transition
    handling.
+
 1. The token-aware collaboration model for one human, many humans, one agent, and many agents.
 1. The destructive migration route from the current repository state to the target living system.
 1. The acceptance criteria, thought experiments, and telemetry required to prove the target system
@@ -27,8 +28,10 @@ In scope:
 
 Out of scope:
 
-1. Immediate deletion of existing owner truths such as `openspec/specs/`, `docs/adr/accepted/`, or
-   `docs/dec/accepted/`.
+1. Immediate deletion of existing owner truths such as
+   [`openspec/specs/`](../../../openspec/specs/README.md),
+   [`docs/adr/accepted/`](../../adr/accepted/), or [`docs/dec/accepted/`](../../dec/accepted/).
+
 1. Replacing local owner semantics with a giant central metadata dump.
 1. Treating generated capsules, generated graphs, or generated indexes as canonical truth.
 
@@ -60,6 +63,7 @@ Where:
 
 - `H_kernel` = duplicate authority + unresolved claims + overlapping ownership + unbounded
   exceptions + unproven normative change + semantically independent hand-maintained projections
+
 - `T_required` = minimum context tokens required for a human or agent to act safely
 
 For every accepted transition:
@@ -150,8 +154,8 @@ var/system/
 
 Rules:
 
-1. `system/` is the semantic kernel root.
-1. `var/system/` is runtime coordination and telemetry only.
+1. [`system/`](../../../system/) is the semantic kernel root.
+1. [`var/system/`](../../../var/system/) is runtime coordination and telemetry only.
 1. Generated outputs under `system/generated/` never own truth.
 1. Local owner truths remain in their natural domains.
 
@@ -227,6 +231,7 @@ Agents own execution slots. Structured handoff and leases replace informal state
 1. Lease Rule: only one actor may actively mutate one task slice at a time.
 1. Structured Handoff Rule: handoff must use capsules, not raw transcript replay, as the source of
    correctness.
+
 1. Approval Edge Rule: execution authority and approval authority are separate explicit graph edges.
 
 ---
@@ -255,18 +260,18 @@ Rules:
 
 ### Local Owner Truths To Keep
 
-- `openspec/specs/`
-- `openspec/changes/`
-- `docs/adr/accepted/`
-- `docs/dec/accepted/`
-- `docs/_meta/` for docs-domain control data
-- `.config/tooling/repo/meta/` for repo ontology seed data
+- [`openspec/specs/`](../../../openspec/specs/README.md)
+- [`openspec/changes/`](../../../openspec/changes/README.md)
+- [`docs/adr/accepted/`](../../adr/accepted/)
+- [`docs/dec/accepted/`](../../dec/accepted/)
+- [`docs/_meta/`](../../_meta/) for docs-domain control data
+- [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md) for repo ontology seed data
 
 ### Existing Leaves To Attach To Claims
 
-- `scripts/checks/` as proof leaves
-- `scripts/sync/` as projection leaves
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/` as current runtime host for resolver,
+- [`scripts/checks/`](../../../scripts/checks/) as proof leaves
+- [`scripts/sync/`](../../../scripts/sync/) as projection leaves
+- [`packages/di-effect-tooling/src/di_effect_tooling/repo/`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/) as current runtime host for resolver,
   graph compilation, and migration adapters
 
 ### Surfaces To Demote
@@ -290,7 +295,7 @@ Actions:
 1. Freeze new top-level governance surfaces.
 1. Forbid new hand-maintained projections unless explicitly approved.
 1. Forbid new exception locations outside the planned central registry.
-1. Declare `system/` as the future kernel root.
+1. Declare [`system/`](../../../system/) as the future kernel root.
 
 Exit criteria:
 
@@ -367,7 +372,7 @@ Exit criteria:
 ### Phase 6: Introduce Capsules And Structured Handoff
 
 Generate boot, claim, task, proof, and handoff capsules. Add leases and structured handoff runtime
-under `var/system/`.
+under [`var/system/`](../../../var/system/).
 
 Exit criteria:
 
@@ -430,6 +435,7 @@ Operational:
 
 1. Any standard task can be executed safely from boot capsule plus one task capsule plus required
    claim capsules.
+
 1. Proof closure is deterministic for a given changed path set.
 1. Projections are reproducible and disposable.
 

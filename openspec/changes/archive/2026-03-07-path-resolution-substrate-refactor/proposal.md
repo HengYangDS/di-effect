@@ -19,19 +19,26 @@ ssot_refs: []
 - Added shared repo path resolution substrate under `di_effect_tooling.repo.paths.resolution`.
 - Rewired script path helpers in `scripts/generate`, `scripts/maintenance`, and `scripts/run` to
   delegate to the shared substrate instead of duplicating local `_resolve_path` logic.
+
 - Rewired optional path resolution call sites to use shared `resolve_optional_repo_path`.
 - Aligned DocOS control-plane `resolve_repo_path` helper with the shared substrate.
 - Removed local fallback cache shim in `scripts/run/run_matrix_tests.py` and now directly reuses
   `di_effect_compat.cache`.
+
 - Added executable governance checks to block regressions:
+
   - `check_path_resolution_wrappers.py` prevents reintroduction of passthrough resolver wrappers.
   - `check_script_private_access.py` enforces script private-symbol access allowlist discipline.
+
 - Harmonized governance mapping artifact generation and check normalization so `--check` stays
   consistent with mdformat-normalized markdown outputs.
+
 - Completed Wave Q private-access convergence in `scripts` by replacing private symbol imports with
   public module APIs and leaving compatibility bridges only at prior paths.
+
 - Integrated Temporal runtime governance into `run_policy` and tightened host-residue cleanup for
   wildcard startup script paths.
+
 - Added unit tests for the new shared path resolution substrate.
 
 ---
@@ -108,12 +115,16 @@ ssot_refs: []
 
 - Script orchestration layers now consume a single path-resolution substrate to reduce duplicate
   imperative logic and keep behavior consistent across maintenance/generation/runtime entrypoints.
+
 - Compat/cache policy is applied directly in matrix test runner, removing local fallback behavior.
 - Policy gates now codify two script-governance baselines:
+
   - no redundant passthrough resolver wrappers;
   - no unapproved cross-module private symbol access in scripts.
+
 - Governance mapping markdown checks normalize thematic-break variants so generated/report artifacts
   remain stable under mdformat.
+
 - Script private-access allowlist is now empty; prior private module paths remain only as
   compatibility bridge modules while active call sites consume public APIs.
 
@@ -129,19 +140,25 @@ ssot_refs: []
 
 - `python -m py_compile $(git diff --name-only -- '*.py')`
 - `python -m pytest --no-cov` for:
+
   - `test_generate_completions::test_render_completion_executes_shell_complete_under_lock`
   - `test_run_mypy::test_run_mypy_includes_python_version_flag`
+
 - `python -m pytest --no-cov -q` for impacted script test modules (maintenance/generate/run suite).
 - `python -m pytest -q -o addopts=""` for:
+
   - [tests/unit/scripts/test_check_path_resolution_wrappers.py](../../../../tests/unit/scripts/test_check_path_resolution_wrappers.py)
   - [tests/unit/scripts/test_check_script_private_access.py](../../../../tests/unit/scripts/test_check_script_private_access.py)
   - [tests/unit/scripts/test_check_temporal_runtime_governance.py](../../../../tests/unit/scripts/test_check_temporal_runtime_governance.py)
   - [tests/unit/di_effect_cli/test_run_policy.py](../../../../tests/unit/di_effect_cli/test_run_policy.py)
+
 - `python -m pytest -q -o addopts=""` for:
+
   - [tests/unit/scripts/test_doc_checks_mermaid_command.py](../../../../tests/unit/scripts/test_doc_checks_mermaid_command.py)
   - [tests/unit/scripts/test_opportunity_engine.py](../../../../tests/unit/scripts/test_opportunity_engine.py)
   - [tests/unit/scripts/test_run_doc_checks_fast.py](../../../../tests/unit/scripts/test_run_doc_checks_fast.py)
   - [tests/unit/scripts/test_harden_collaboration.py](../../../../tests/unit/scripts/test_harden_collaboration.py)
+
 - `python -m ruff format` over touched maintenance/run scripts and temporal-runtime tests.
 - `python -m scripts.run.run_policy --mode full`
 - `python scripts/generate/generate_governance_mapping.py --check`

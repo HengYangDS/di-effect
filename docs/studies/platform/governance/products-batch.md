@@ -19,5 +19,6 @@ Notes:
 - Resolve `policy.sla.l3.baseline_s` to GOV-06.07 in
   [sla-sla-baselines.md](./sla-sla-baselines.md) and override per dataset contract when cadence
   exceeds the default.
+
 - Retention baselines follow SSOT in
   [../../../guides/data-platform/quant-platform-blueprint.md](../../../guides/data-platform/quant-platform-blueprint.md).

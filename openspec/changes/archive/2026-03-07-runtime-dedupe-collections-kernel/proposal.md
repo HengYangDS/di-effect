@@ -18,6 +18,7 @@ ssot_refs: []
 
 - Added a shared workflow collections kernel for stable de-duplication and normalized
   string de-duplication.
+
 - Rewired autonomy/temporal maintenance scripts to delegate `_dedupe_items` logic to
   the shared kernel while keeping existing private helper entry points.
 
@@ -43,8 +44,10 @@ ssot_refs: []
 ## Spec Delta
 
 - Introduced shared public helpers:
+
   - `dedupe_preserve_order`
   - `normalize_and_dedupe_strings`
+
 - Runtime scripts now consume shared dedupe primitives instead of local ad-hoc loops.
 
 ---

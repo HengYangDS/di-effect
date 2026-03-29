@@ -14,42 +14,59 @@ This document is split into focused sections:
 - [Contents](#contents)
 - [Observability Metric Names -
   Minimal](#observability-metric-names---minimal)
+
 - [Signals Registry and Naming -
   Minimal](#signals-registry-and-naming---minimal)
+
 - [Hot Path Signal Names - Minimal](#hot-path-signal-names---minimal)
 - [Data Quality Profiling and Drift Monitoring -
   Minimal](#data-quality-profiling-and-drift-monitoring---minimal)
+
 - [Multi-Tenant Isolation -
   Minimal](#multi-tenant-isolation---minimal)
+
 - [Cross-Tenant Audit and
   Reporting](#cross-tenant-audit-and-reporting)
+
 - [Access Control and Visibility -
   RBAC](#access-control-and-visibility---rbac)
+
 - [Data Map Access Control Matrix](#data-map-access-control-matrix)
 - [Access Control Model - RBAC +
   ABAC](#access-control-model---rbac--abac)
+
 - [Audit and Compliance - Events, Schema,
   Retention](#audit-and-compliance---events-schema-retention)
+
 - [Data Access Control -
   Dataset-Level](#data-access-control---dataset-level)
+
 - [Field-Level Masking Template
   (Minimal)](#field-level-masking-template-minimal)
+
 - [Access Request and Policy Lifecycle
   (Minimal)](#access-request-and-policy-lifecycle-minimal)
+
 - [Audit Failure Handling](#audit-failure-handling)
 - [Audit Query Keys - Minimal
   Indexes](#audit-query-keys---minimal-indexes)
+
 - [Data Quality, Observability, Catalog,
   Lineage](#data-quality-observability-catalog-lineage)
+
 - [Data Map and Lineage
   Visualization](#data-map-and-lineage-visualization)
+
 - [Reference Services (Local)](#reference-services-local)
 - [Data Map Quality Checks -
   Minimal](#data-map-quality-checks---minimal)
+
 - [Data Map Health Extensions - Hot
   Path](#data-map-health-extensions---hot-path)
+
 - [Impact Analysis and Change Blast
   Radius](#impact-analysis-and-change-blast-radius)
+
 - [Evidence Bundle](#evidence-bundle)
 
 For cross-links and navigation, use the section index above.
@@ -59,29 +76,20 @@ For cross-links and navigation, use the section index above.
 ## Contents
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Data Platform - Governance and
   Observability](governance-observability.md)
 
 - [Observability Metric Names - Minimal](#observability-metric-names---minimal)
-
 - [Signals Registry and Naming - Minimal](#signals-registry-and-naming---minimal)
-
 - [Hot Path Signal Names - Minimal](#hot-path-signal-names---minimal)
-
 - [Data Quality Profiling and Drift Monitoring -
   Minimal](#data-quality-profiling-and-drift-monitoring---minimal)
 
 - [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation---minimal)
-
 - [Cross-Tenant Audit and Reporting](#cross-tenant-audit-and-reporting)
-
 - [Access Control and Visibility - RBAC](#access-control-and-visibility---rbac)
-
 - [Access Control Model - RBAC + ABAC](#access-control-model---rbac--abac)
-
 - [Audit and Compliance - Events, Schema,
   Retention](#audit-and-compliance---events-schema-retention)
 
@@ -152,6 +160,7 @@ Key takeaways:
   signals are emitted by hooks/adapters. Policy DSL - Metadata Keys in
   [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys) is the documentation
   mirror.
+
 - Signals should be stable, versioned by dashboards and runbooks, not by schema rules.
 - A lightweight signal registry is recommended as documentation only (no runtime enforcement).
 
@@ -169,6 +178,7 @@ Rules:
 
 - Signals are not metadata keys; do not add them to the policy registry
   ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)).
+
 - Always include `release.version` and `run_id` when available.
 - Keep signal names short and scoped to a clear owner.
 
@@ -339,6 +349,7 @@ Notes:
 - Lineage and observability export do not require script content access.
 - `script.hash` is emitted from the script registry/audit payloads, not the policy registry
   ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)).
+
 - Audit fields are safe-encoded; PII is redacted per `governance.redact_keys`.
 
 ---
@@ -413,6 +424,7 @@ Notes:
 
 - ABAC conditions should include `env`, `catalog.owner`, `catalog.tier`,
   `governance.classification`, and `governance.region`.
+
 - Break-glass access is logged with approval metadata.
 
 ---
@@ -446,6 +458,7 @@ Notes:
 
 - Event names are emitted signals; payload keys should align with registry namespaces when
   applicable.
+
 - `script.hash` is sourced from the script registry and included in audit payloads.
 
 | Field             | Type | Notes                             |
@@ -663,6 +676,7 @@ PoC (data map + lineage + quality engines):
 - Script: [`examples/governance_and_quality/quality_lineage.py`](../../../examples/governance_and_quality/quality_lineage.py)
 - Outputs: `data_map_snapshot.json`, `lineage_graph.json`, `quality_reports.json`
 - Engines:
+
   - Built-in checks: `di_effect_dataeng.quality`
   - Optional adapters: Great Expectations + Soda Core (`di_effect_dataeng.quality.engines`)
   - Optional engines are only executed when installed; the PoC reports availability.
@@ -773,8 +787,10 @@ Notes:
 - Create the network once if missing ([RUN-27](../reference/runbook-registry.md)).
 - DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch
   with port offsets.
+
 - DataHub images default to the Huawei mirror; override `DATAHUB_*_IMAGE` vars to use upstream
   registries.
+
 - UI credentials are sourced from [tools/datahub/user.props](../../../tools/datahub/user.props).
 
 ---
@@ -904,8 +920,10 @@ Notes:
 - Changes are owned by platform/governance and audited like SLO overrides.
 - Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` in
   `python -m tools.data_map.scripts.generate_snapshot` (JSON/TOML supported).
+
 - Sample overrides:
   [`examples/governance_and_quality/data_map_health_overrides.sample.toml`](../../../examples/governance_and_quality/data_map_health_overrides.sample.toml).
+
 - Generator: `python -m tools.data_map.scripts.generate_health_overrides`.
 
 Operational anchor:
@@ -973,18 +991,13 @@ Notes:
 ## Evidence Bundle
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Data Platform - Governance and
   Observability](governance-observability.md)
 
 - Example file: [`examples/advanced_production/monitoring.py`](../../../examples/advanced_production/monitoring.py)
-
 - Example file: [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)
-
 - Example file: [`examples/governance_and_quality/hotpath_monitoring.py`](../../../examples/governance_and_quality/hotpath_monitoring.py)
-
 - Example file: [`examples/advanced_production/compliance.py`](../../../examples/advanced_production/compliance.py)
 
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.

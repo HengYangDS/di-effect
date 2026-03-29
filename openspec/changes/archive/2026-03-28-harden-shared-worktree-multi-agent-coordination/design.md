@@ -6,8 +6,10 @@ The repository has three different coordination layers and they must not collaps
 
 1. `OpenSpec` defines the normative contract:
    what invariants must hold, what behavior is allowed, and what capability changed.
+
 1. `YouTrack` defines durable executable work state:
    task ownership, dependencies, status transitions, and closure evidence.
+
 1. The local control-plane defines workspace-local runtime coordination:
    leases, board views, overlap hints, commit planning, and git safety inside one checkout.
 

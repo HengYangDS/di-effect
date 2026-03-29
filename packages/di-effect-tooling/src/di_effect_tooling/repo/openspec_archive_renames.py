@@ -18,13 +18,12 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.repo._openspec_archive_common import CANONICAL_ARCHIVE_DIR_RE
 from di_effect_tooling.repo._openspec_archive_common import METADATA_CREATED_RE
-from di_effect_tooling.repo._openspec_archive_common import METADATA_NAME
 from di_effect_tooling.repo._openspec_archive_common import NONCANONICAL_LEADING_COMPACT_DATE_RE
 from di_effect_tooling.repo._openspec_archive_common import NONCANONICAL_TRAILING_COMPACT_DATE_RE
 from di_effect_tooling.repo._openspec_archive_common import NONCANONICAL_TRAILING_DASH_DATE_RE
-from di_effect_tooling.repo._openspec_archive_common import PROPOSAL_NAME
 from di_effect_tooling.repo._openspec_archive_common import _frontmatter_created_date
-from di_effect_tooling.repo.openspec_archive_inventory import collect_noncanonical_archive_dirs
+from di_effect_tooling.repo.openspec_archive_inventory import ArchiveChangeDir
+from di_effect_tooling.repo.openspec_archive_inventory import ArchiveSnapshot
 
 # ============================================================================
 # Exports
@@ -37,27 +36,29 @@ __all__ = ['apply_noncanonical_archive_renames', 'plan_noncanonical_archive_rena
 # ============================================================================
 
 
-def plan_noncanonical_archive_renames(archive_root: Path) -> List[Dict[str, str]]:
+def plan_noncanonical_archive_renames(snapshot: ArchiveSnapshot) -> List[Dict[str, str]]:
     """Return rename plans for archive directories that do not use canonical names.
 
     Args:
-        archive_root (Path): Archive root directory to inspect.
+        snapshot (ArchiveSnapshot): Preloaded archive inventory snapshot.
 
     Returns:
         List[Dict[str, str]]: Planned archive directory renames or unresolved notes.
     """
     plans: List[Dict[str, str]] = []
-    for folder in collect_noncanonical_archive_dirs(archive_root):
-        target_name = _infer_canonical_archive_dir_name(folder)
+    for folder in snapshot.noncanonical_change_dirs:
+        target_name = _infer_canonical_archive_dir_name(snapshot, folder)
         if not target_name:
-            plans.append({'mode': 'unresolved', 'source_dir': folder.as_posix(), 'target_dir': ''})
+            plans.append(
+                {'mode': 'unresolved', 'source_dir': folder.path.as_posix(), 'target_dir': ''}
+            )
             continue
-        target_dir = folder.parent / target_name
+        target_dir = folder.path.parent / target_name
         if target_dir.exists():
             plans.append(
                 {
                     'mode': 'target-exists',
-                    'source_dir': folder.as_posix(),
+                    'source_dir': folder.path.as_posix(),
                     'target_dir': target_dir.as_posix(),
                 }
             )
@@ -65,7 +66,7 @@ def plan_noncanonical_archive_renames(archive_root: Path) -> List[Dict[str, str]
         plans.append(
             {
                 'mode': 'rename',
-                'source_dir': folder.as_posix(),
+                'source_dir': folder.path.as_posix(),
                 'target_dir': target_dir.as_posix(),
             }
         )
@@ -117,16 +118,17 @@ def apply_noncanonical_archive_renames(plans: List[Dict[str, str]]) -> List[str]
 # ============================================================================
 
 
-def _infer_canonical_archive_dir_name(folder: Path) -> str:
+def _infer_canonical_archive_dir_name(snapshot: ArchiveSnapshot, folder: ArchiveChangeDir) -> str:
     """Return a canonical archive directory name when one can be inferred.
 
     Args:
-        folder (Path): Noncanonical archive directory.
+        snapshot (ArchiveSnapshot): Preloaded archive inventory snapshot.
+        folder (ArchiveChangeDir): Noncanonical archive directory entry.
 
     Returns:
         str: Canonical ``YYYY-MM-DD-slug`` name, or an empty string when unresolved.
     """
-    name = folder.name
+    name = folder.path.name
     if CANONICAL_ARCHIVE_DIR_RE.match(name):
         return name
     for pattern in (
@@ -144,31 +146,32 @@ def _infer_canonical_archive_dir_name(folder: Path) -> str:
         )
         if date_token and slug:
             return '{0}-{1}'.format(date_token, slug)
-    date_token = _resolve_archive_folder_date(folder)
+    date_token = _resolve_archive_folder_date(snapshot, folder)
     slug = _sanitize_archive_slug(name)
     if date_token and slug:
         return '{0}-{1}'.format(date_token, slug)
     return ''
 
 
-def _resolve_archive_folder_date(folder: Path) -> str:
+def _resolve_archive_folder_date(snapshot: ArchiveSnapshot, folder: ArchiveChangeDir) -> str:
     """Return the best available archive date from proposal or metadata.
 
     Args:
-        folder (Path): Archive directory to inspect.
+        snapshot (ArchiveSnapshot): Preloaded archive inventory snapshot.
+        folder (ArchiveChangeDir): Archive directory entry to inspect.
 
     Returns:
         str: ``YYYY-MM-DD`` date when available, otherwise an empty string.
     """
-    proposal_path = folder / PROPOSAL_NAME
+    proposal_path = folder.proposal_path
     if proposal_path.is_file():
-        proposal_text = read_text(proposal_path, encoding='utf-8-sig', errors='replace')
+        proposal_text = snapshot.text_for(proposal_path)
         proposal_date = _frontmatter_created_date(proposal_text)
         if proposal_date:
             return proposal_date
-    metadata_path = folder / METADATA_NAME
+    metadata_path = folder.metadata_path
     if metadata_path.is_file():
-        metadata_text = read_text(metadata_path, encoding='utf-8-sig', errors='replace')
+        metadata_text = snapshot.text_for(metadata_path)
         for line in metadata_text.splitlines():
             match = METADATA_CREATED_RE.match(line.strip())
             if match is not None:

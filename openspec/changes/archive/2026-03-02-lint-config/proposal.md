@@ -18,6 +18,7 @@ ssot_refs: []
 
 - Add shell/YAML/JSON/TOML format+lint hooks (shfmt, shellcheck, pretty-format-yaml/json,
   yamllint, taplo).
+
 - Add corresponding lint configs under `.config/lint/{yaml,toml}`.
 - Run pre-commit once to normalize configs; follow-up fixes pending.
 

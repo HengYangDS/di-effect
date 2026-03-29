@@ -25,6 +25,7 @@ Key points:
 - All packages meet the baseline closed-loop criteria for their declared scope.
 - Boundaries are explicit: adapters are thin, runtimes stay external, and optional deps remain
   opt-in.
+
 - Enhancements listed below are optional expansions, not missing contract obligations.
 
 ---
@@ -33,13 +34,13 @@ Key points:
 
 > **Section Goal**: Define the minimal loop elements required for "done".
 
-| Element        | Definition                                           | Evidence                            |
-| -------------- | ---------------------------------------------------- | ----------------------------------- |
-| Contract       | Public API + boundaries + error policy               | Package README + SSOT docs          |
-| Implementation | Behavior matches contract                            | `packages/<pkg>/src`                |
-| Verification   | Unit tests + coverage + performance checks (if perf) | `tests/unit`                        |
-| Observability  | Errors, hooks, or signals where applicable           | Core hooks + observability adapters |
-| Distribution   | Versioned package + optional extras                  | `pyproject.toml`                    |
+| Element        | Definition                                           | Evidence                                    |
+| -------------- | ---------------------------------------------------- | ------------------------------------------- |
+| Contract       | Public API + boundaries + error policy               | Package README + SSOT docs                  |
+| Implementation | Behavior matches contract                            | `packages/<pkg>/src`                        |
+| Verification   | Unit tests + coverage + performance checks (if perf) | `tests/unit`                                |
+| Observability  | Errors, hooks, or signals where applicable           | Core hooks + observability adapters         |
+| Distribution   | Versioned package + optional extras                  | [`pyproject.toml`](../../../pyproject.toml) |
 
 Baseline evidence applies to all packages unless a boundary is noted in
 [Package Closed-Loop Checklist](#package-closed-loop-checklist).
@@ -64,9 +65,9 @@ Baseline evidence applies to all packages unless a boundary is noted in
 
 | Item                                                                | Value                                          | Evidence                                                            |
 | ------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------- |
-| Packages                                                            | 30                                             | `packages/`                                                         |
-| Unit test suites                                                    | 30                                             | `tests/unit/di_effect_*`                                            |
-| Integration suites                                                  | 5                                              | `tests/integration`                                                 |
+| Packages                                                            | 30                                             | [`packages/`](../../../packages/)                                   |
+| Unit test suites                                                    | 30                                             | [`tests/unit/`](../../../tests/unit/) `di_effect_*`                 |
+| Integration suites                                                  | 5                                              | [`tests/integration/`](../../../tests/integration/)                 |
 | Total tests                                                         | 1436 (1 deselected; zero skips; stubs default) | var/reports/tests logs                                              |
 | Coverage                                                            | 96.52% (line)                                  | var/reports/tests logs                                              |
 | Matrix                                                              | py36-py313                                     | var/reports/tests/matrix logs                                       |
@@ -86,63 +87,63 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ### Foundation (Compat + Stdlib)
 
-| Package          | Loop Scope         | Status   | Boundary                                             |
-| ---------------- | ------------------ | -------- | ---------------------------------------------------- |
-| di-effect-compat | Compatibility base | Complete | Backports only; no re-exports                        |
-| di-effect-stdlib | Utilities          | Complete | Utilities only; validators in `di-effect-validators` |
+| Package                                                          | Loop Scope         | Status   | Boundary                                             |
+| ---------------------------------------------------------------- | ------------------ | -------- | ---------------------------------------------------- |
+| [di-effect-compat](../../../packages/di-effect-compat/README.md) | Compatibility base | Complete | Backports only; no re-exports                        |
+| [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md) | Utilities          | Complete | Utilities only; validators in `di-effect-validators` |
 
 ### Tier 1 - Core
 
-| Package        | Loop Scope   | Status   | Boundary                                                          |
-| -------------- | ------------ | -------- | ----------------------------------------------------------------- |
-| di-effect-core | Core runtime | Complete | No stdlib dependency; exporters live in `di-effect-observability` |
+| Package                                                      | Loop Scope   | Status   | Boundary                                                          |
+| ------------------------------------------------------------ | ------------ | -------- | ----------------------------------------------------------------- |
+| [di-effect-core](../../../packages/di-effect-core/README.md) | Core runtime | Complete | No stdlib dependency; exporters live in `di-effect-observability` |
 
 ### Tier 2 - Domain Extensions
 
-| Package                 | Loop Scope          | Status   | Boundary |
-| ----------------------- | ------------------- | -------- | -------- |
-| di-effect-fp            | FP adapters         | Complete | -        |
-| di-effect-data          | Data pipeline DSL   | Complete | -        |
-| di-effect-validators    | Validation adapters | Complete | -        |
-| di-effect-perf          | Perf + resilience   | Complete | -        |
-| di-effect-async         | Async helpers       | Complete | -        |
-| di-effect-test          | Test utilities      | Complete | -        |
-| di-effect-cli           | CLI adapters        | Complete | -        |
-| di-effect-text          | Text adapters       | Complete | -        |
-| di-effect-security      | Security adapters   | Complete | -        |
-| di-effect-serialization | Serde adapters      | Complete | -        |
-| di-effect-system        | System adapters     | Complete | -        |
-| di-effect-collections   | Collection adapters | Complete | -        |
+| Package                                                                        | Loop Scope          | Status   | Boundary |
+| ------------------------------------------------------------------------------ | ------------------- | -------- | -------- |
+| [di-effect-fp](../../../packages/di-effect-fp/README.md)                       | FP adapters         | Complete | -        |
+| [di-effect-data](../../../packages/di-effect-data/README.md)                   | Data pipeline DSL   | Complete | -        |
+| [di-effect-validators](../../../packages/di-effect-validators/README.md)       | Validation adapters | Complete | -        |
+| [di-effect-perf](../../../packages/di-effect-perf/README.md)                   | Perf + resilience   | Complete | -        |
+| [di-effect-async](../../../packages/di-effect-async/README.md)                 | Async helpers       | Complete | -        |
+| [di-effect-test](../../../packages/di-effect-test/README.md)                   | Test utilities      | Complete | -        |
+| [di-effect-cli](../../../packages/di-effect-cli/README.md)                     | CLI adapters        | Complete | -        |
+| [di-effect-text](../../../packages/di-effect-text/README.md)                   | Text adapters       | Complete | -        |
+| [di-effect-security](../../../packages/di-effect-security/README.md)           | Security adapters   | Complete | -        |
+| [di-effect-serialization](../../../packages/di-effect-serialization/README.md) | Serde adapters      | Complete | -        |
+| [di-effect-system](../../../packages/di-effect-system/README.md)               | System adapters     | Complete | -        |
+| [di-effect-collections](../../../packages/di-effect-collections/README.md)     | Collection adapters | Complete | -        |
 
 ### Tier 3 - Integrations
 
-| Package          | Loop Scope      | Status   | Boundary |
-| ---------------- | --------------- | -------- | -------- |
-| di-effect-web    | Web adapters    | Complete | -        |
-| di-effect-db     | DB adapters     | Complete | -        |
-| di-effect-cloud  | Cloud adapters  | Complete | -        |
-| di-effect-stream | Stream adapters | Complete | -        |
+| Package                                                          | Loop Scope      | Status   | Boundary |
+| ---------------------------------------------------------------- | --------------- | -------- | -------- |
+| [di-effect-web](../../../packages/di-effect-web/README.md)       | Web adapters    | Complete | -        |
+| [di-effect-db](../../../packages/di-effect-db/README.md)         | DB adapters     | Complete | -        |
+| [di-effect-cloud](../../../packages/di-effect-cloud/README.md)   | Cloud adapters  | Complete | -        |
+| [di-effect-stream](../../../packages/di-effect-stream/README.md) | Stream adapters | Complete | -        |
 
 ### Tier 4 - Advanced Extensions
 
-| Package                 | Loop Scope             | Status   | Boundary                                           |
-| ----------------------- | ---------------------- | -------- | -------------------------------------------------- |
-| di-effect-distributed   | Distributed compute    | Complete | -                                                  |
-| di-effect-dataframe     | Dataframe helpers      | Complete | -                                                  |
-| di-effect-reactive      | Reactive adapters      | Complete | -                                                  |
-| di-effect-observability | Observability adapters | Complete | -                                                  |
-| di-effect-events        | Event primitives       | Complete | In-memory store + optional Kafka/Postgres adapters |
-| di-effect-saga          | Saga orchestration     | Complete | -                                                  |
+| Package                                                                        | Loop Scope             | Status   | Boundary                                           |
+| ------------------------------------------------------------------------------ | ---------------------- | -------- | -------------------------------------------------- |
+| [di-effect-distributed](../../../packages/di-effect-distributed/README.md)     | Distributed compute    | Complete | -                                                  |
+| [di-effect-dataframe](../../../packages/di-effect-dataframe/README.md)         | Dataframe helpers      | Complete | -                                                  |
+| [di-effect-reactive](../../../packages/di-effect-reactive/README.md)           | Reactive adapters      | Complete | -                                                  |
+| [di-effect-observability](../../../packages/di-effect-observability/README.md) | Observability adapters | Complete | -                                                  |
+| [di-effect-events](../../../packages/di-effect-events/README.md)               | Event primitives       | Complete | In-memory store + optional Kafka/Postgres adapters |
+| [di-effect-saga](../../../packages/di-effect-saga/README.md)                   | Saga orchestration     | Complete | -                                                  |
 
 ### Tier 5 - Enterprise Scenarios
 
-| Package                 | Loop Scope             | Status   | Boundary                                                              |
-| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------- |
-| di-effect-orchestration | Orchestration adapters | Complete | -                                                                     |
-| di-effect-dataeng       | Data engineering       | Complete | Predicate-based checks with built-in catalog (row_count/schema/drift) |
-| di-effect-governance    | Governance primitives  | Complete | Catalog/lineage connectors via optional DataHub/OpenLineage adapters  |
-| di-effect-ai            | AI adapters            | Complete | OpenAI adapter limited to chat.completions                            |
-| di-effect-api           | API adapters           | Complete | -                                                                     |
+| Package                                                                        | Loop Scope             | Status   | Boundary                                                              |
+| ------------------------------------------------------------------------------ | ---------------------- | -------- | --------------------------------------------------------------------- |
+| [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md) | Orchestration adapters | Complete | -                                                                     |
+| [di-effect-dataeng](../../../packages/di-effect-dataeng/README.md)             | Data engineering       | Complete | Predicate-based checks with built-in catalog (row_count/schema/drift) |
+| [di-effect-governance](../../../packages/di-effect-governance/README.md)       | Governance primitives  | Complete | Catalog/lineage connectors via optional DataHub/OpenLineage adapters  |
+| [di-effect-ai](../../../packages/di-effect-ai/README.md)                       | AI adapters            | Complete | OpenAI adapter limited to chat.completions                            |
+| [di-effect-api](../../../packages/di-effect-api/README.md)                     | API adapters           | Complete | -                                                                     |
 
 ---
 
@@ -151,7 +152,8 @@ Baseline boundaries (apply to all extension packages unless noted):
 > **Section Goal**: Identify optional expansions beyond the closed loop.
 
 1. Expand the quality catalog (null ratio, uniqueness, referential integrity) in
-   `di-effect-dataeng`.
+   [`di-effect-dataeng`](../../../packages/di-effect-dataeng/README.md).
+
 1. Expand governance connectors beyond DataHub/OpenLineage when demand justifies it.
 1. Expand event adapters beyond Kafka/Postgres when demand justifies it.
 1. Expand AI adapters beyond chat completions when demand justifies it.
@@ -166,6 +168,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 - Keep [`eco-002-ssot-alignment-checklist.md`](eco-002-ssot-alignment-checklist.md) aligned with delivery status.
 - Keep the quant execution roadmap current (Stage 1 priorities: CDC + PIT, data map snapshots,
   monitoring baseline).
+
 - Run the tier dependency gate to enforce SSOT package boundaries.
 - Run the internal import gate to keep pyproject dependencies honest.
 - Run the BOM gate to prevent encoding drift.

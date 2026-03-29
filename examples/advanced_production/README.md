@@ -56,10 +56,10 @@ pip install acryl-datahub  # For catalog emission
 
 ### Required Knowledge
 
-- ✅ All foundation examples (`examples/foundations/`)
-- ✅ Pipeline DSL mastery (`examples/dsl_and_pipelines/`)
-- ✅ Production workflows (`quant_scenarios/`)
-- ✅ Governance patterns (`governance_and_quality/`)
+- ✅ All foundation examples ([`examples/foundations/`](../foundations/README.md))
+- ✅ Pipeline DSL mastery ([`examples/dsl_and_pipelines/`](../dsl_and_pipelines/README.md))
+- ✅ Production workflows ([`quant_scenarios/`](../quant_scenarios/README.md))
+- ✅ Governance patterns ([`governance_and_quality/`](../governance_and_quality/README.md))
 - ✅ Kafka concepts (for streaming)
 - ✅ Access control principles (for compliance)
 
@@ -654,19 +654,19 @@ python -m examples.advanced_production.feature_store
 
 **Prerequisites**: Complete all foundation and intermediate examples first!
 
-1. **monitoring.py (25 min)** - Start with monitoring foundation
-1. **compliance.py (20 min)** - Learn PII redaction and cost guardrails
-1. **governance.py (40 min)** - Complete governance workflow
-1. **streaming.py (35 min)** - Add streaming capabilities
-1. **feature_store.py (30 min)** - ML integration patterns
+1. **[`monitoring.py`](monitoring.py) (25 min)** - Start with monitoring foundation
+1. **[`compliance.py`](compliance.py) (20 min)** - Learn PII redaction and cost guardrails
+1. **[`governance.py`](governance.py) (40 min)** - Complete governance workflow
+1. **[`streaming.py`](streaming.py) (35 min)** - Add streaming capabilities
+1. **[`feature_store.py`](feature_store.py) (30 min)** - ML integration patterns
 
 ### For Experienced Users
 
 If you've mastered all previous examples:
 
-- Jump directly to **streaming.py** for real-time patterns
-- Or **feature_store.py** for ML workflows
-- Reference **governance.py** as complete governance template
+- Jump directly to [`streaming.py`](streaming.py) for real-time patterns
+- Or [`feature_store.py`](feature_store.py) for ML workflows
+- Reference [`governance.py`](governance.py) as complete governance template
 
 ---
 
@@ -969,10 +969,13 @@ zipper = merge_cdc_events(events_sorted)
 
 - **Monitoring API**:
   [`di_effect_data.monitoring`](../../packages/di-effect-data/src/di_effect_data/monitoring.py)
+
 - **Streaming API**:
   [`di_effect_data.streaming`](../../packages/di-effect-data/src/di_effect_data/streaming.py)
+
 - **Governance API**:
   [`di_effect_governance`](../../packages/di-effect-governance/src/di_effect_governance/__init__.py)
+
 - **Cost API**:
   [`di_effect_dataeng.cost`](../../packages/di-effect-dataeng/src/di_effect_dataeng/cost.py)
 
@@ -986,6 +989,7 @@ zipper = merge_cdc_events(events_sorted)
 
 - **Exactly-Once Semantics**:
   [Kafka Transactions](https://kafka.apache.org/documentation/#semantics)
+
 - **Feature Stores**: [Feast Architecture](https://docs.feast.dev/getting-started/architecture)
 - **Data Governance**: [DataHub Design](https://docs.datahub.com/docs/)
 

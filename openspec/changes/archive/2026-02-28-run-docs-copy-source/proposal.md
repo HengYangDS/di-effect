@@ -18,8 +18,10 @@ ssot_refs: []
 
 - Added a cross-platform copy-source guard to avoid `_sources` path-length failures in Sphinx builds
   unless explicitly overridden.
+
 - Centralized missing agent-id messaging in the DECP-2 CLI and added a doc-change classifier runbook
   entry with reporting output.
+
 - Normalized ADR toctree paths in the SSOT index and refreshed doc diagrams/formatting for
   consistency.
 
@@ -50,11 +52,13 @@ ssot_refs: []
 
 - Docs builds disable `html_copy_source` when estimated `_sources` path length exceeds platform
   limits (unless `--copy-source` is explicitly set).
+
 - New CLI flag: `--copy-source/--no-copy-source`.
 - Evidence assumptions log the default override decision when applied.
 - DECP-2 CLI uses a shared `AGENT_ID_REQUIRED_MESSAGE` constant for missing agent ID errors.
 - RUN-56F (`scripts.maintenance.classify_doc_changes`) classifies Markdown edits as format-only or
   content, emitting JSON/Markdown reports under `var/reports/docs/`.
+
 - SSOT index ADR toctree points to concrete ADR files (including archived ADR-019 and ADR-037).
 - Doc diagrams switched to Mermaid and code-block spacing normalized for style compliance.
 

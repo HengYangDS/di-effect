@@ -36,16 +36,21 @@
 
 ### File Naming
 
-- Governed docs root is `docs/`; naming policy is loaded from
+- Governed docs root is [`docs/README.md`](../../README.md); naming policy is loaded from
   [`.config/tooling/repo/doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml).
+
 - Default rule for docs is lowercase kebab-case: `lowercase-kebab-case.md`.
 - Ordered filenames use `NN-lowercase-kebab.md` and are allowed only in policy-listed series
   directories.
+
 - ADR filenames use `adr-NNN-lowercase-kebab.md`.
-- Live convention filenames under `docs/` are limited to the structured `docs_convention_files`
+- Live convention filenames under [`docs/README.md`](../../README.md) are limited to the structured
+  `docs_convention_files`
   entries in [`.config/tooling/repo/doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml).
+
 - Repo-wide uppercase Markdown convention files are limited to the structured
   `repo_convention_files` and `root_allow_files` entries in the same policy.
+
 - Any new exception must be added to the tracked policy first with `owner`, `reason`, and
   `expires_on`; do not introduce ad hoc casing waivers in individual checks.
 
@@ -56,8 +61,10 @@
 - Do not use trailing spaces for line breaks unless intentional.
 - Do not rely on soft line wraps for visible line breaks; use list items or separate paragraphs when
   you need distinct lines (especially in headers and footers).
+
 - Keep header/footer reference list items under the wrap limit (100 chars); shorten link text when
   needed to avoid mdformat reflow.
+
 - End every file with a single newline; no trailing blank lines (enforced by pre-commit
   end-of-file-fixer + mdformat).
 
@@ -82,6 +89,7 @@ Approved language identifiers:
 
 - `bash`, `diff`, `groovy`, `ini`, `json`, `markdown`, `mermaid`, `powershell`, `promql`,
   `pycon`, `python`, `sql`, `text`, `toml`, `yaml`.
+
 - To add a new identifier, update this list plus
   [`scripts/checks/check_doc_format.py`](../../../scripts/checks/check_doc_format.py) and [`scripts/checks/check_markdown_format.py`](../../../scripts/checks/check_markdown_format.py).
 
@@ -110,6 +118,7 @@ Fences inside fences:
 
 - If you need to show a fence in a code block, use a longer outer fence (four backticks) so the
   inner fence renders correctly.
+
 - Format checks enforce language identifiers, prompt-free command blocks, and no leading or
   trailing blank lines inside fences.
 
@@ -164,6 +173,7 @@ print("ok")
 - Include a header row and separator row.
 - Columns 2-9; prefer 2-5. Split tables that exceed seven columns or 120 characters unless a
   matrix-style reference table needs 8-9 columns.
+
 - Keep column counts consistent across rows.
 - Use noun-style headers and include units in headers when relevant.
 - Keep column types consistent (text vs numeric vs status).
@@ -184,6 +194,7 @@ print("ok")
 - Use `<!-- DOC-AUTO: block_id -->` and `<!-- /DOC-AUTO -->` for generated metrics.
 - Do not edit inside auto blocks; run `python -m scripts.maintenance.update_doc_auto_blocks`
   ([update_doc_auto_blocks.py](../../../scripts/maintenance/update_doc_auto_blocks.py)).
+
 - Auto blocks are checked via `python -m scripts.checks.check_doc_freshness`
   ([check_doc_freshness.py](../../../scripts/checks/check_doc_freshness.py)).
 
@@ -193,7 +204,6 @@ print("ok")
   [adr-template.md](../../adr/templates/adr-template.md) (other template dirs require SSOT approval).
 
 - Placeholder tokens are allowed only in template directories or fenced code blocks.
-
 - Allowed placeholder tokens:
 
   ```text
@@ -211,14 +221,19 @@ print("ok")
 ## Linking Rules
 
 - Prefer relative links within the repo.
-- In docs under `docs/`, link to `docs/...` or local files to keep Sphinx happy.
+- In docs under [`docs/`](../../README.md), link to `docs/...` or local files to keep Sphinx
+  happy.
+
 - In navigation or entry documents, render concrete repo files as Markdown links instead of bare
   code-formatted paths.
+
 - For tracked repo entrypoints with human-navigation value, link stable non-Markdown files too
   (for example `.toml`, `.yaml`, `.yml`, `.py`, `.json`, `.ini`, `.txt`, `justfile`,
   `Dockerfile`).
+
 - Never embed host-specific absolute filesystem paths such as Windows user-home or POSIX home-
   directory paths in tracked docs; use repo-relative links or neutral placeholders instead.
+
 - Avoid linking to directories; link to a specific file (e.g., `EXAMPLES.md`).
 - External links should be stable, official sources.
 
@@ -239,17 +254,22 @@ These are already wired into the repo and are the default path:
 - Format lint (SSOT): `python -m scripts.checks.check_doc_format`.
 - Markdown lint: `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
   config [`.config/lint/markdown/.markdownlint-cli2.yaml`](../../../.config/lint/markdown/.markdownlint-cli2.yaml)).
+
 - Structure lint: `python -m scripts.checks.check_markdown_structure` (thematic breaks + table
   structure).
+
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
   [`.config/lint/markdown/mermaid.json`](../../../.config/lint/markdown/mermaid.json)).
+
 - Link check: `python -m scripts.lint.check_doc_links`.
 - Doc path guidance: `python -m scripts.checks.check_doc_path_guidance`.
 - External link check: `lychee` (config [`.config/tooling/docs/lychee.toml`](../../../.config/tooling/docs/lychee.toml), required for full doc
   checks).
+
 - Spelling: `codespell` (config [`.config/lint/prose/codespell.ini`](../../../.config/lint/prose/codespell.ini)).
 - Prose lint: `python -m scripts.run.run_vale --include-ssot` (config
   [`.config/lint/prose/vale.ini`](../../../.config/lint/prose/vale.ini)).
+
 - Size check: `python -m scripts.checks.check_doc_size`.
 - EOF cleanup: `pre-commit run end-of-file-fixer --all-files` (preferred).
 - Line endings: `pre-commit run mixed-line-ending --all-files` (preferred).
@@ -263,17 +283,20 @@ These are already wired into the repo and are the default path:
 
 Notes:
 
-- mdformat includes `docs/` by default; use `--exclude-ssot` to skip canonical docs.
+- mdformat includes [`docs/`](../../README.md) by default; use `--exclude-ssot` to skip canonical docs.
 - Pre-commit hooks are configured in [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml).
 - markdownlint-cli2 requires config filenames to end with `.markdownlint-cli2.*`; we use
   [`.config/lint/markdown/.markdownlint-cli2.yaml`](../../../.config/lint/markdown/.markdownlint-cli2.yaml) as the canonical dotfile name (stable; do not
   rename or relocate).
+
 - Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
 - Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to
   force full re-renders. Use `DI_EFFECT_MERMAID_JOBS_MIN` and `DI_EFFECT_MERMAID_JOBS_MAX` to tune
   auto-scaling defaults when `--jobs`/`DI_EFFECT_MERMAID_JOBS` are not set.
+
 - `run_doc_checks`/`run_policy` accept `--mermaid-jobs` and `--mermaid-cache/--no-mermaid-cache`
   passthroughs.
+
 - Override Mermaid CLI config with `--mermaid-config` for non-default themes or settings.
 - Mermaid render requires mermaid-cli (`mmdc`) or an `npx`-resolvable install.
 - `run_doc_checks` runs codespell + vale when available; lychee is required and fails doc checks

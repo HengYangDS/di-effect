@@ -28,17 +28,11 @@
 ## Table of Contents
 
 - [Background](#background)
-
 - [Problem Statement](#problem-statement)
-
 - [Constraints](#constraints)
-
 - [Decision](#decision)
-
 - [Rationale](#rationale)
-
 - [Selection Guidance](#selection-guidance)
-
 - [Architecture Boundary](#architecture-boundary)
 
 **Continued**:
@@ -73,8 +67,10 @@ stable?
 
 - **Semantic invariant**: Result is a disjoint, tagged sum type with exactly one active branch
   (success or failure).
+
 - **Behavioral invariant**: Composition must not implicitly capture exceptions; failure must
   short-circuit deterministically.
+
 - **Closure invariant**: Only Success and Failure are valid constructors; type-level unions do not
   define the algebra.
 
@@ -85,10 +81,13 @@ stable?
 - **Explicit boundary**: exception capture is opt-in via a Safe API or attempt primitive.
 - **Safe boundary semantics**: Safe API captures Exception by default; optional exception filters
   are explicit and narrow the error type only when requested.
+
 - **Closed hierarchy**: Result is a closed hierarchy by design; external subclassing is not part of
   the contract.
+
 - **Explicit constructors**: core construction uses Success/Failure and Result.success/failure; no
   short aliases in core.
+
 - **No implicit truthiness**: Result does not define ****bool**** to avoid implicit control flow.
 
 **Continued**:
@@ -100,6 +99,7 @@ stable?
 - **Error chain**: capture cause/context for diagnostics with cycle and depth limits.
 - **Partial extraction**: unwrap/expect are explicit boundary-only tools, not a default control
   flow.
+
 - **Boundary exception type**: unwrap/expect raise UnwrapError that carries the halted Result for
   audit and diagnostics.
 
@@ -127,6 +127,7 @@ stable?
   and inspect_success/inspect_failure live in
   [`di_effect_core.result.inspectors`](../../../packages/di-effect-core/src/di_effect_core/result/inspectors.py)
   (see [ADR-024](adr-024-result-extensions.md)).
+
 - **Do-notation**: generator-based do-notation is out of scope; it requires type-checker plugin
   support.
 
@@ -143,7 +144,6 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   with slots; no dataclasses; follow
@@ -168,6 +168,7 @@ This ADR defines which budgets apply.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml)
   and lock files.
+
 - **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and [`pyproject.toml`](../../../pyproject.toml); this
   ADR only references them.
 
@@ -203,12 +204,15 @@ encoder contract.
 - Metadata merge is shallow and right-biased across tracing and audit contexts.
 - Metadata participates in equality and hashing when components are hashable; value-only comparisons
   are an explicit opt-in outside the core.
+
 - Redaction applies to metadata only; value/error payloads are never redacted by the core.
 - Safe encoder contract is defined in [ADR-026](adr-026-serialization-strategy.md); Result logging
   delegates to
   [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py).
+
 - Naming convention is T for current value, U/V for mapped values, E for error, F for mapped error.
   A/B are reserved for theoretical laws only.
+
 - typing.Union is a convenience for local type narrowing, not a semantic definition.
 - Core naming avoids short aliases (ok/err); explicit constructors are required for auditability.
 
@@ -221,22 +225,28 @@ encoder contract.
 
 - **Constructors**: `Result.success(value, *, tracing=None, audit=None)`,
   `Result.failure(error, *, tracing=None, audit=None)`, `Success(...)`, `Failure(...)`.
+
 - **Predicates**: `is_success()`, `is_failure()`.
 - **Exact combinators**: `map`, `flat_map`, `map_error`, `or_else`, `fold` (exact combinators never
   capture exceptions).
+
 - **Batch combinators**: `sequence(results)`, `traverse(items, f)` (fail-fast; accumulation is not
   part of core).
+
 - **Diagnostics and observability**: `error_chain`, `with_tracing`, `with_audit`.
 
 #### Boundary APIs - SSOT
 
 - **Exception capture**: `attempt(...)` and `safe(exceptions=...)` in
   [`di_effect_core.result.safe`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py).
+
 - **Safe combinators**: `map_safe(result, f, exceptions=...)` and
   `flat_map_safe(result, f, exceptions=...)` in
   [`di_effect_core.result.safe`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py).
+
 - **Explicit extraction**: `unwrap()` and `expect(message)` are boundary-only and must not be used
   for control flow.
+
 - **Boundary exception**: UnwrapError includes the halted Result instance for audit and debugging.
 - **Safe logging**: `to_log_dict(...)` in
   [`di_effect_core.result.logging`](../../../packages/di-effect-core/src/di_effect_core/result/logging.py),
@@ -287,8 +297,10 @@ encoder contract.
 
 - **Strengths**: Clear boundaries, composability, safe observability, and stable enterprise audit
   paths.
+
 - **Constraints**: Requires explicit opt-in when capturing exceptions; schema validation stays at
   the boundary.
+
 - **Serde module**: Safe encoder contract lives in
   [ADR-026](adr-026-serialization-strategy.md) and is used by Result logging.
 
@@ -405,17 +417,11 @@ at implementation stage.
 ## References
 
 - **[ADR-001](adr-001-immutability.md)**: Immutability for core data structures
-
 - **[ADR-009](adr-009-type-variable-management.md)**: TypeVar governance and naming policy
-
 - **[ADR-024](adr-024-result-extensions.md)**: Result extensions and optional combinators
-
 - **[ADR-026](adr-026-serialization-strategy.md)**: Serde safe encoding contract
-
 - **[ADR-028](adr-028-error-channel-policy.md)**: Error channel policy
-
 - Rust Result and Haskell Either (conceptual references)
-
 - PEP 484: Type Hints
 
 ---

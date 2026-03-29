@@ -146,25 +146,33 @@ Code** (omit if not applicable).
 - Default document filenames use lowercase `kebab-case`.
 - File names describe the stable subject. Status, freshness, owner, and review cadence belong in
   metadata, registry records, redirects, and stable-path contracts.
+
 - Convention files may keep their tracked canonical names only when the surface requires them:
   `README.md`, `CHANGELOG.md`, `SKILL.md`, `CONTRIBUTING.md`, `LICENSE`, and repo-root
   [`AGENTS.md`](../../../AGENTS.md).
+
 - Registered series prefixes are allowed only for tracked families:
   `adr`, `dec`, `aar`, `bp`, `co`, `eco`, `ir`. Treat these as catalog keys, not as a free-form
   naming habit.
+
 - New series families require SSOT approval and registration in
   [`.config/tooling/repo/semantic_naming.toml`](../../../.config/tooling/repo/semantic_naming.toml)
   before use.
+
 - Historical naming exceptions must stay exact and temporary. If the filename no longer carries the
   registered token or shell, remove the exception instead of keeping a dormant waiver.
+
 - Do not encode unstable state or rhetorical claims in names (`current`, `latest`, `final`,
   `temp`, `full-picture`, `perfect-design`) unless the path is explicitly registered as
   compatibility debt.
+
 - In headers and cross-references, prefer descriptive titles; use a file path or Doc ID when
   disambiguation is needed.
+
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
 - Headings should be descriptive; avoid letter/number prefixes (A1, Q1, L0). Numeric-leading
   headings are acceptable only when the number is part of the meaning (for example, durations).
+
 - Repo-wide naming conventions live in [Repo Layout and Artifact
   Policy](../reference/repo-layout.md).
 
@@ -349,6 +357,7 @@ legend if needed.
 
 - Keep labels short (\<= 18 chars). If text crowds edges, simplify or adjust spacing by +4 to +8
   (`nodeSpacing`, `rankSpacing`).
+
 - Keep edge labels short.
 
 ### Mermaid Example
@@ -390,6 +399,7 @@ flowchart LR
 - Emphasis uses bold: **key point**.
 - Columns 2-9; prefer 2-5. Split tables that exceed seven columns or 120 characters unless a
   matrix-style reference table needs 8-9 columns.
+
 - Use a header row with noun-style labels; include units in headers when relevant.
 - Keep column types consistent (text vs numeric vs status).
 - Align numeric columns to the right (`---:`), text to the left (`---`), status to center (`:---:`).
@@ -552,9 +562,11 @@ The template includes:
 
 - **Swimlane layout** (`flowchart LR` + subgraph `TB`): architecture boundaries
   (Core/Boundary/User).
+
 - **Horizontal layout** (`flowchart LR`): data flow and pipelines.
 - **Five-layer architecture** (Result -> Injector): use **horizontal layout** (`flowchart LR`) to
   show execution flow.
+
 - **Vertical layout** (`flowchart TB`): hierarchy and call stack.
 
 ### Node Count
@@ -636,9 +648,11 @@ flowchart LR
 - [ ] Mermaid diagrams avoid wasted whitespace.
 - [ ] Table columns \<= 5 by default; 6-7 only when justified, and 8-9 reserved for matrix-style
   reference tables.
+
 - [ ] No hard line breaks inside table cells.
 - [ ] Metadata blocks use bullet lists; avoid `<br>`, trailing backslashes, and non-canonical
   thematic breaks (`---`).
+
 - [ ] Code blocks have syntax highlighting.
 - [ ] Clear hierarchy and scannability.
 

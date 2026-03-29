@@ -27,10 +27,13 @@ Every durable documentation system has to satisfy five constraints at the same t
 1. **Truth**: the authoritative source for a fact must be unambiguous.
 1. **Locality**: documents that explain an asset should stay close to the asset when proximity is
    operationally useful.
+
 1. **Navigability**: both humans and Agents must be able to discover the correct document without
    guessing hidden structure.
+
 1. **Operability**: documentation must participate in normal engineering workflows: change review,
    CI, validation, ownership, and archive.
+
 1. **Machine-readability**: documents must be classifiable and checkable as structured assets, not
    only as prose blobs.
 
@@ -78,8 +81,10 @@ MECE instead of creating a parallel DocOS universe:
 - the **DocOS storage plane** governs durable knowledge assets,
 - the **DocOS control plane** governs classification, validation, indexing, and stable-path
   protection,
+
 - the **repository control plane** governs coordination state, work-tracking provider policy,
   ownership transitions, and promotion rules,
+
 - the **repository run plane** governs Docker jobs, workers, CI steps, and other executable
   runtime surfaces.
 
@@ -167,11 +172,14 @@ Recommended portable control objects:
 - [`registry.toml`](../../../docs/_meta/registry.toml): catalog of governed document assets,
 - [`taxonomy.toml`](../../../docs/_meta/taxonomy.toml): zone and logical-domain classification
   rules,
+
 - [`contracts.toml`](../../../docs/_meta/contracts.toml): validation profiles and required metadata,
 - [`stable_paths.toml`](../../../docs/_meta/stable_paths.toml): paths that must not break
   consumers,
+
 - [`ownership.toml`](../../../docs/_meta/ownership.toml): maintainer and review cadence
   information,
+
 - [`collections.toml`](../../../docs/_meta/collections.toml): human-facing portal groupings,
 - [`catalog.json`](../../../docs/_meta/catalog.json): generated machine-consumable catalog,
 - [`agent_manifest.json`](../../../docs/_meta/agent_manifest.json): generated Agent-focused index.
@@ -235,10 +243,13 @@ operating model should separate concerns as follows:
 
 1. **OpenSpec** remains the source of truth for intent, delta specs, design, tasks, verification,
    and archive evidence for engineering change.
+
 1. **DocOS** remains the source of truth for documentation classification, discoverability,
    canonical paths, and reusable documentation governance contracts.
+
 1. **YouTrack/GitLab** remain the source of truth for operational work tracking, review flow,
    ownership transitions, and execution status.
+
 1. **Docker/CI/runtime surfaces** remain the source of truth for executable validation and runtime
    realization.
 
@@ -264,6 +275,7 @@ The validation model should be layered.
 1. **Spec completeness**: change artifacts satisfy OpenSpec contract.
 1. **Public-surface correctness**: examples and commands target canonical supported surfaces, not
    deprecated facades, implicit re-exports, or compatibility residue.
+
 1. **Active-surface currentness**: active documents point to live owner surfaces; historical,
    umbrella, or migration aliases are allowed only where a repository explicitly treats them as
    historical records.
@@ -327,6 +339,7 @@ In other words:
 - this document defines the reusable model,
 - [Documentation System Adoption Contract](documentation-system-adoption.md) defines the
   project-level canonical adoption set,
+
 - `OpenSpec` defines the change workflow,
 - blueprint documents define local migration order,
 - runbooks define executable commands.

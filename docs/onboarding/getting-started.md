@@ -147,6 +147,7 @@ python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag a
 - Keep Node major aligned with [`.node-version`](../../.node-version) for Mermaid/Spectral checks.
 - Keep local overrides in untracked file `.config/env/integration/.env.integration.local`, seeded
   from [`.env.integration.example`](../../.config/env/integration/.env.integration.example).
+
 - Keep local overrides in untracked file `.config/env/tools/.env.tools.local`, seeded from
   [`.env.tools.example`](../../.config/env/tools/.env.tools.example).
 

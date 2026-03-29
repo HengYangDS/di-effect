@@ -26,11 +26,12 @@ from typing import Set
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -166,6 +167,24 @@ def _check_files(paths: List[str]) -> List[_Violation]:
     return violations
 
 
+def _display_path(path: Path) -> str:
+    """Render one user-facing file path."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(SCRIPT_ROOT).as_posix()
+    except ValueError:
+        return resolved.as_posix()
+
+
+def _render_violation(violation: _Violation) -> str:
+    """Render one human-facing violation."""
+    return '{0}:{1}: {2}'.format(
+        _display_path(violation.file),
+        violation.line,
+        violation.message,
+    )
+
+
 def _run(paths: List[str]) -> int:
     """Run."""
     try:
@@ -175,13 +194,15 @@ def _run(paths: List[str]) -> int:
         return 2
 
     if violations:
-        emit_line('Found {} TypeVar violation(s):\n'.format(len(violations)))
-        for violation in violations:
-            emit_line(' {}:{}: {}'.format(violation.file, violation.line, violation.message))
-        emit_line('\nCanonical TypeVars should be defined in types.py and imported from there.')
+        emit_check_failure_report(
+            'TypeVar imports',
+            rows=[('Files', len({violation.file.resolve() for violation in violations}))],
+            issues=[_render_violation(violation) for violation in violations],
+            hint='define canonical TypeVars in types.py and import them instead of redefining them',
+        )
         return 1
 
-    emit_line('OK: No canonical TypeVar violations found')
+    emit_check_success('TypeVar imports')
     return 0
 
 

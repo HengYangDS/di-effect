@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_tools_state as module
 
@@ -41,7 +42,7 @@ def test_main_emits_failure_report_for_state_and_cache_entries(monkeypatch, tmp_
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Tools state',
                 issues=[
                     'tool state: tools/alpha/state.db',

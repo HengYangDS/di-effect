@@ -15,8 +15,10 @@ In scope:
 
 - retire the tracked empty `ty`, `vale`, and `pydoclint` baseline artifacts under
   `rules/lint/baselines/`;
+
 - remove `ty`-specific baseline governance surfaces that only exist to manage a zero-entry
   baseline; and
+
 - refresh runners, policy docs, and generated inventories so missing tracked baselines mean zero
   debt rather than a request to regenerate an empty file.
 
@@ -56,6 +58,7 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - `rules/lint/baselines/pydoclint-baseline.json`
   - `rules/lint/baselines/ty-baseline.json`
   - `rules/lint/baselines/vale-baseline.json`
@@ -76,7 +79,9 @@ changes or separately classified change units before implementation.
   - [docs/guides/reference/runbook-registry.md](../../../../docs/guides/reference/runbook-registry.md)
   - [docs/guides/reference/format-selection-guide.md](../../../../docs/guides/reference/format-selection-guide.md)
   - [docs/guides/reference/repo-governance-operating-model-appendices-assurance-and-rules.md](../../../../docs/guides/reference/repo-governance-operating-model-appendices-assurance-and-rules.md)
+
 - Interfaces, migrations, or operational risks:
+
   - Developers will no longer refresh or govern empty tracked lint baselines.
   - `run_ty` and `run_vale` remain usable, but a missing tracked baseline now means strict
     zero-debt behavior.

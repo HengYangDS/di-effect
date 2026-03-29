@@ -17,7 +17,9 @@ ssot_refs: []
 ## Summary
 
 - Move full historical content for `07-enterprise-agentic-master-execution-plan.md` into archive path:
+
   - `docs/ssot/planning/00/archive/07-enterprise-agentic-master-execution-plan.md`
+
 - Replace original path under `docs/ssot/planning/02/` with compact pointer doc.
 - Update planning queue/mapping and registry to reflect `Applied (Pointer)` state.
 
@@ -66,6 +68,7 @@ ssot_refs: []
 
 - `git revert <commit-sha>` for this wave.
 - Or reverse move:
+
   - `git mv docs/ssot/planning/00/archive/07-enterprise-agentic-master-execution-plan.md docs/ssot/planning/02/`
 
 ---

@@ -18,6 +18,7 @@ artifact lifecycle or folder semantics.
 - THEN they MUST use official surfaces such as `openspec status --change <slug> --json`,
   `openspec instructions <artifact> --change <slug> --json`, `openspec validate`, and
   `openspec archive`
+
 - AND repo templates, tracked skills, or guidance extend rather than replace those commands
 
 #### Scenario: Agent backend integration stays optional

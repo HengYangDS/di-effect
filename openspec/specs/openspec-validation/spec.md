@@ -78,6 +78,7 @@ specs, and generated taxonomy projections drift from one another.
 - WHEN repository validation checks the live topology
 - THEN each live capability MUST resolve to a unique
   `family + owner_object + primary_invariant` tuple
+
 - AND duplicated tuples MUST fail validation
 
 #### Scenario: Capability profile facet hints resolve through the tracked facet registry
@@ -86,15 +87,18 @@ specs, and generated taxonomy projections drift from one another.
 - WHEN repository validation checks that profile
 - THEN each declared axis and value MUST resolve through the tracked dynamic facet
   registry
+
 - AND unknown axes or values MUST fail validation
 
 #### Scenario: Generated taxonomy projection matches capability-local profiles
 
 - GIVEN the repository publishes a generated taxonomy overview block in
   [`openspec/specs/README.md`](../README.md)
+
 - WHEN repo-local OpenSpec validation runs
 - THEN the rendered block MUST match the aggregated live capability specs and capability
   profiles exactly
+
 - AND stale projection content MUST fail validation with a synchronization hint
 
 ### Requirement: Historical Alias Normalization Stays Explicit
@@ -113,6 +117,7 @@ aliases that are explicitly declared in capability-local profiles.
 
 - GIVEN an archived change references a capability label that is neither live nor
   declared as an alias
+
 - WHEN routing signals inspect that entry
 - THEN the entry MUST remain unresolved
 - AND the report MUST surface the unresolved label instead of silently guessing
@@ -211,6 +216,7 @@ consistent without changing live capability ownership semantics.
 
 - GIVEN an active `proposal.md` omits a required capability section or contains a malformed
   capability bullet
+
 - WHEN repo-local OpenSpec validation reads the proposal contract
 - THEN the proposal MUST fail validation
 - AND the failure output MUST identify the missing section or malformed bullet using the
@@ -220,6 +226,7 @@ consistent without changing live capability ownership semantics.
 
 - GIVEN an active proposal bullet is parsed successfully but lacks required metadata or uses
   invalid dynamic facet values
+
 - WHEN repo-local OpenSpec validation evaluates the parsed contract
 - THEN the change MUST fail validation
 - AND the failure output MUST preserve both metadata and dynamic-facet diagnostics for that
@@ -229,6 +236,7 @@ consistent without changing live capability ownership semantics.
 
 - GIVEN repo-local OpenSpec validation can parse proposal capability bullets but the tracked
   dynamic facet policy is invalid
+
 - WHEN the shared proposal contract is read
 - THEN the parsed capability entries MUST remain available to downstream validation consumers
 - AND the contract MUST surface the facet-policy failure explicitly instead of silently

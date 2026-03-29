@@ -18,11 +18,13 @@ ssot_refs: []
 
 - Added explicit Justfile entrypoints for Temporal-only shortest-path rollout across governance,
   resilience, capacity, observability, and unattended-cycle lanes.
+
 - Ensured governance lane always runs Temporal runtime governance checks before policy gates.
 - Added direct resilience actions (recover + strict doctor) under Docker-first runtime control.
 - Added direct capacity lane to generate strict Temporal capacity reports from runtime artifacts.
 - Added direct observability lane to capture runtime process inventory for all gate and runtime
   services.
+
 - Added unattended governance-cycle entrypoint for periodic continuous operation.
 
 ---
@@ -47,6 +49,7 @@ ssot_refs: []
 - Rollout orchestration now has a canonical shortest path
   (`rollout-temporal-shortest-path`) aligned to Temporal-only runtime ownership and Docker-first
   execution boundary.
+
 - Capacity and observability artifacts are promoted to first-class rollout outputs.
 
 ---
@@ -64,6 +67,7 @@ ssot_refs: []
   `tests/unit/scripts/test_capture_runtime_process_inventory.py`
   `tests/unit/scripts/test_generate_temporal_capacity_report.py`
   `tests/unit/scripts/test_run_temporal_governance_cycle.py -q`
+
 - `just rollout-temporal-governance` (policy + Temporal runtime governance gate)
 
 ---

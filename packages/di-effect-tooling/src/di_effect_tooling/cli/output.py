@@ -1,7 +1,7 @@
 """CLI output helpers.
 
 Responsibility: Emit structured CLI log lines and human-facing reports.
-Usage: Use emit, emit_line, and emit_report from CLI entrypoints and checks.
+Usage: Use emit, emit_line, and emit_report for governed output; use passthrough helpers for raw payloads.
 Boundary: No CLI parsing, filesystem access, or process execution.
 """
 
@@ -9,6 +9,7 @@ Boundary: No CLI parsing, filesystem access, or process execution.
 # Imports
 # ============================================================================
 
+import json
 import os
 import sys
 from typing import Any
@@ -28,7 +29,9 @@ from di_effect_stdlib.logging.output import ConsoleOutput
 __all__ = [
     'configure_logging',
     'emit',
+    'emit_json_document',
     'emit_line',
+    'emit_passthrough',
     'emit_report',
     'format_log_message',
     'is_log_json',
@@ -170,6 +173,57 @@ def emit_report(
         flush=flush,
         level=level,
     )
+
+
+def emit_passthrough(
+    message: str,
+    *,
+    stream: Optional[Any] = None,
+    end: str = '\n',
+    flush: bool = True,
+) -> None:
+    """Emit exact text without applying CLI log formatting.
+
+    Args:
+        message (str): Raw text payload to write.
+        stream (Optional[Any]): Stream override; defaults to stdout.
+        end (str): Trailing terminator to append.
+        flush (bool): Flush the target stream after writing.
+    """
+    target = stream or sys.stdout
+    _safe_write(target, str(message) + end)
+    if flush:
+        _safe_flush(target)
+
+
+def emit_json_document(
+    payload: Any,
+    *,
+    stream: Optional[Any] = None,
+    flush: bool = True,
+    indent: int = 2,
+    ensure_ascii: bool = True,
+    sort_keys: bool = True,
+) -> None:
+    """Emit one raw JSON document without CLI log wrapping.
+
+    Args:
+        payload (Any): JSON-serializable payload, or a pre-rendered JSON string.
+        stream (Optional[Any]): Stream override; defaults to stdout.
+        flush (bool): Flush the target stream after writing.
+        indent (int): Indentation to use for rendered JSON payloads.
+        ensure_ascii (bool): Whether to ASCII-escape output.
+        sort_keys (bool): Whether to sort JSON object keys.
+    """
+    message = payload
+    if not isinstance(payload, str):
+        message = json.dumps(
+            payload,
+            indent=indent,
+            ensure_ascii=ensure_ascii,
+            sort_keys=sort_keys,
+        )
+    emit_passthrough(str(message), stream=stream, flush=flush)
 
 
 # ============================================================================

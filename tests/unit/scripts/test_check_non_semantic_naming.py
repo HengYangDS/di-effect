@@ -7,6 +7,7 @@
 from datetime import date
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_tooling.repo.semantic_naming_policy import SemanticNamingException
 from scripts.checks import check_non_semantic_naming as module
@@ -316,7 +317,7 @@ def test_main_emits_failure_report_for_semantic_naming_violations(monkeypatch, t
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Semantic naming',
                 issues=[
                     'policy exception drift',

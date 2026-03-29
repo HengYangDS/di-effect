@@ -5,7 +5,10 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_naming as module
 from scripts.checks.check_doc_naming import _validate_naming
 
@@ -67,3 +70,71 @@ def test_validate_exempt_dir_inventory_flags_stale_exception(monkeypatch, tmp_pa
     assert errors == [
         'Configured exempt dir not found under {0}: _legacy'.format(tmp_path.as_posix())
     ]
+
+
+def test_run_emits_failure_report_when_doc_names_violate_policy(
+    monkeypatch, tmp_path: Path
+) -> None:
+    reports = []
+    docs_root = tmp_path / 'docs'
+    doc_path = docs_root / 'bad_name.md'
+    issues = [
+        'Configured ordered dir not found under {0}: series'.format(tmp_path.as_posix()),
+        'docs/bad_name.md: filename must use lowercase-kebab-case',
+    ]
+
+    docs_root.mkdir()
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_validate_convention_inventory', lambda root, repo: [])
+    monkeypatch.setattr(
+        module,
+        '_validate_ordered_dir_inventory',
+        lambda root, repo: [issues[0]],
+    )
+    monkeypatch.setattr(module, '_validate_exempt_dir_inventory', lambda root, repo: [])
+    monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path])
+    monkeypatch.setattr(module, 'is_translation_backup', lambda path: False)
+    monkeypatch.setattr(module, '_validate_naming', lambda path, root: [issues[1]])
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module._run(SimpleNamespace(root='docs', paths=[]))  # noqa: SLF001
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Doc naming',
+                issues=issues,
+                hint=(
+                    'rename markdown files to governed kebab-case, ordered-series, '
+                    'or ADR naming patterns'
+                ),
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_doc_names_are_valid(monkeypatch, tmp_path: Path) -> None:
+    messages = []
+    docs_root = tmp_path / 'docs'
+    doc_path = docs_root / 'guide.md'
+
+    docs_root.mkdir()
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_validate_convention_inventory', lambda root, repo: [])
+    monkeypatch.setattr(module, '_validate_ordered_dir_inventory', lambda root, repo: [])
+    monkeypatch.setattr(module, '_validate_exempt_dir_inventory', lambda root, repo: [])
+    monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path])
+    monkeypatch.setattr(module, 'is_translation_backup', lambda path: False)
+    monkeypatch.setattr(module, '_validate_naming', lambda path, root: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run(SimpleNamespace(root='docs', paths=[]))  # noqa: SLF001
+
+    assert exit_code == 0
+    assert messages == ['Doc naming passed.']

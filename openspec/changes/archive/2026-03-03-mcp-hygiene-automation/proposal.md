@@ -18,11 +18,14 @@ ssot_refs: []
 
 - Added `scripts/checks/check_mcp_render_contract.py` to render canonical MCP profiles and fail on
   unresolved `${...}` placeholders or unsafe repo-local `MEMORY_DB_PATH` values.
+
 - Added automatic root-pollution migration script
   `scripts/maintenance/heal_mcp_memory_root_pollution.py` that moves root memory DB artifacts into
   `var/tools/mcp/memory/` and logs events in `var/tools/mcp/events.jsonl`.
+
 - Added `scripts/ops/cleanup_mcp_memory_processes.py` to terminate stale memory-MCP processes that
   may hold SQLite handles.
+
 - Wired the new checks/heal flow into policy and CI (`run_policy`, `.gitlab-ci.yml`), and added
   corresponding unit tests and docs updates.
 
@@ -62,6 +65,7 @@ ssot_refs: []
 
 - Repositories intentionally relying on unresolved `${...}` placeholders in rendered MCP profiles
   now fail contract checks and must provide concrete values.
+
 - Auto-heal may move prior root files into `var/tools/mcp/memory/recovered/` when canonical target
   files already exist.
 

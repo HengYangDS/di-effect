@@ -3,11 +3,8 @@
 ## DDB-13.01 Common Troubleshooting Checklist
 
 - Subscription lag rising: check backlog and network health.
-
 - Query jitter: verify partition pruning and resource contention.
-
 - Write failures: check permissions and disk capacity.
-
 - **Last Updated**: 2026-03-27
 
 ---
@@ -20,6 +17,7 @@
 - SLA dashboards and alerts ready (aligned to DDB-07.05 in
   [poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md) and GOV-06.07 in
   [../../platform/governance/sla-sla-baselines.md](../../platform/governance/sla-sla-baselines.md)).
+
 - Rollback path and incident plan complete.
 
 ---

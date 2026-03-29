@@ -13,11 +13,14 @@ Reduce pre-commit wall-clock time for staged changes by preferring explicit file
 In scope:
 
 - [.githooks/pre-commit](../../../../.githooks/pre-commit)
+
   - Prefer `pre_commit ... --files <staged paths>` for non-overlapping staged changes.
   - Fall back to staged-index execution when staged paths also have unstaged working-tree edits or platform argv limits make file-scoped mode unsafe.
   - Keep changed-files manifest aligned after hook auto-fixes stage extra paths.
   - Emit explicit mode logs so operators can see whether fast path or fallback path was used.
+
 - [tests/unit/scripts/test_pre_commit_hook.py](../../../../tests/unit/scripts/test_pre_commit_hook.py)
+
   - Add coverage for staged/unstaged overlap detection and Windows argv-limit fallback behavior.
 
 Out of scope:
@@ -30,11 +33,16 @@ Out of scope:
 ## Impact
 
 - Affected specs:
+
   - [OpenSpec quality-oriented spec group](../../../specs/README.md#quality-oriented)
+
 - Affected code/tests:
+
   - [.githooks/pre-commit](../../../../.githooks/pre-commit)
   - [tests/unit/scripts/test_pre_commit_hook.py](../../../../tests/unit/scripts/test_pre_commit_hook.py)
+
 - Validation:
+
   - Keep the targeted checks for this change green before archive.
 
 ---

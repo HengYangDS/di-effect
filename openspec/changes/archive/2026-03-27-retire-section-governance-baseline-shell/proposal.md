@@ -16,6 +16,7 @@ In scope:
 - retire the tracked empty `resources/locks/section-governance.baseline.json` file;
 - stop default policy and weekly-report flows from passing a baseline path solely to preserve that
   zero-entry shell; and
+
 - refresh allowlists, generated docs, and tests so explicit custom baseline paths remain supported
   without a tracked default file.
 
@@ -56,6 +57,7 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - `resources/locks/section-governance.baseline.json`
   - [.config/tooling/repo/section_governance.toml](../../../../.config/tooling/repo/section_governance.toml)
   - [.config/tooling/repo/governance_reporting.toml](../../../../.config/tooling/repo/governance_reporting.toml)
@@ -73,9 +75,12 @@ changes or separately classified change units before implementation.
   - [tests/unit/di_effect_tooling/test_governance_reporting_policy.py](../../../../tests/unit/di_effect_tooling/test_governance_reporting_policy.py)
   - [tests/unit/di_effect_tooling/test_section_governance_policy.py](../../../../tests/unit/di_effect_tooling/test_section_governance_policy.py)
   - [tests/unit/scripts/test_generate_governance_weekly_report.py](../../../../tests/unit/scripts/test_generate_governance_weekly_report.py)
+
 - Interfaces, migrations, or operational risks:
+
   - Default section-governance flows will no longer advertise or pass a tracked baseline path when
     no grandfathered regressions exist.
+
   - Explicit custom baseline paths remain available for ad hoc regression comparisons and continue
     to fail fast when the caller points at a missing file.
 

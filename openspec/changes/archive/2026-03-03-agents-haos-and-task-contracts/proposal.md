@@ -18,8 +18,10 @@ ssot_refs: []
 
 - Expanded legacy control-plane v2 task contract fields with explicit `goal`, `acceptance`, `risk_budget`, and
   `owner` handling in task add/update flows.
+
 - Added HAOS projection state module and integrated projection summaries/warnings into board and
   diagnostics outputs.
+
 - Tightened commit workflow expectations around task file scope and synced related tests.
 - Aligned agents module documentation wording from ACP-2 to legacy control-plane v2.
 

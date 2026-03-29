@@ -4,7 +4,10 @@
 
 ## Scope Checklist
 
-- Target paths are mostly under `packages/`, `scripts/`, `tests/`, `examples/`, or `tools/`.
+- Target paths are mostly under [`packages/`](../../../packages/),
+  [`scripts/`](../../../scripts/README.md), [`tests/`](../../../tests/),
+  [`examples/`](../../../examples/README.md), or [`tools/`](../../../tools/README.md).
+
 - Generated outputs are routed to `var/` only.
 - Package boundary changes are explicit and justified.
 

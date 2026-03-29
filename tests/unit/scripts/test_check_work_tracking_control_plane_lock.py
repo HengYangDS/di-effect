@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_work_tracking_control_plane_lock as module
 
@@ -102,6 +103,28 @@ def test_main_writes_json_report(tmp_path, monkeypatch):
     content = output.read_text(encoding='utf-8')
     assert '"check": "work_tracking_control_plane_lock"' in content
     assert '"strict_readiness": false' in content
+
+
+def test_run_emits_notice_for_written_report_and_success_summary(tmp_path, monkeypatch):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda **_kwargs: ([], {'gitlab': {}}))
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run(  # noqa: SLF001
+        strict_readiness=False,
+        env_file='.config/env/tools/.env.tools.local',
+        no_env_file=False,
+        output_json='var/artifacts/work_tracking/control_plane_lock_check.json',
+    )
+
+    assert exit_code == 0
+    assert messages == [
+        'Work-tracking control-plane lock notice: '
+        'report written: var/artifacts/work_tracking/control_plane_lock_check.json.',
+        'Work-tracking control-plane lock passed: strict_readiness=no.',
+    ]
 
 
 def test_run_strict_readiness_uses_shared_env_loader(tmp_path, monkeypatch):

@@ -18,7 +18,9 @@ ssot_refs: []
 
 - Refactored `scripts/run/run_policy.py` into a subdirectory-based module
   hierarchy under `scripts/run/policy/` to improve responsibility partitioning.
+
 - Extracted dedicated private-helper modules for:
+
   - change flags and CLI-change scope
   - target collection (ruff, docs, BOM, py36, markdown)
   - Python quality step appenders
@@ -26,6 +28,7 @@ ssot_refs: []
   - gate listing emission
   - gate execution and timing
   - changed-only fallback and diff resolution
+
 - Preserved compatibility by keeping `run_policy.py` as the composition root
   and re-binding prior private helper names to extracted modules.
 
@@ -57,7 +60,9 @@ ssot_refs: []
 
 - `run_policy` now uses a layered module tree instead of a flat helper surface,
   while preserving CLI behavior and prior private symbols expected by tests.
+
 - Internal cross-module script access follows policy constraints:
+
   - only module-level imports across `scripts.run.policy.*`
   - private helper invocation via imported module attributes
   - no `from ... import _private_symbol` usage

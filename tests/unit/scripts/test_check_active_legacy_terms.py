@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_active_legacy_terms as module
 
@@ -88,7 +89,7 @@ def test_main_emits_failure_report_when_active_scope_uses_legacy_terms(monkeypat
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Active-scope legacy term',
                 issues=['docs/active.md:1: forbidden legacy term "TaskMaster" in active scope'],
             ),

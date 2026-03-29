@@ -23,6 +23,7 @@ In scope:
 - short-circuit files whose source text lacks compat-policy tokens before AST parsing
 - collect import aliases and attribute candidates in one main AST walk, then evaluate alias-based
   attribute violations without rewalking the full tree
+
 - skip inline `python -c` payload discovery unless the source text can contain `-c`
 - add regression coverage for the parse short-circuit and single-walk contract
 
@@ -53,9 +54,12 @@ None.
 ## Impact
 
 - Affected code/tests:
+
   - [scripts/checks/check_compat_imports.py](../../../../scripts/checks/check_compat_imports.py)
   - [tests/unit/scripts/test_check_compat_imports.py](../../../../tests/unit/scripts/test_check_compat_imports.py)
   - `openspec/changes/speed-up-compat-import-runtime/`
+
 - Interfaces, migrations, or operational risks:
+
   - compat-policy text hints must remain derived from policy constants so short-circuiting cannot
     miss valid violations

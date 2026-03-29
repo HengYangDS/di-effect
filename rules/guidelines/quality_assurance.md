@@ -18,6 +18,7 @@ explicit exception.
 - [ ] Public APIs have type hints + Result/Effect contracts + DI markers at boundaries.
 - [ ] Compatibility and dependency boundaries are explicit; avoid shim modules that only re-export
   stdlib.
+
 - [ ] Performance/throughput requirements are stated or marked N/A.
 
 #### Architecture Maturity
@@ -39,6 +40,7 @@ explicit exception.
 
 - [ ] [RUN-95](../../docs/guides/reference/runbook-registry.md#code-quality-local) layout check
   passes or exception is documented.
+
 - [ ] CCN \<= 10 for all touched functions or refactor/justify.
 - [ ] No import-time side effects in library modules.
 - [ ] Public APIs meet docstring requirements.
@@ -48,6 +50,7 @@ explicit exception.
 
 - [ ] Complexity drivers list includes >= 3 objective triggers (e.g., CCN > 10, module size > soft
   threshold, import depth > 4, dependency count > 3).
+
 - [ ] Proposed refactor reduces LOC or CCN by >= 20% and reduces dependency count by >= 1.
 - [ ] Risk classification set (low/medium/high) and matching test scope planned.
 

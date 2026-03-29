@@ -151,7 +151,7 @@
 
 主控默认切换动作（GitLab -> YouTrack）：
 
-1. 修改 `.config/tooling/repo/work_tracking.toml`：`[defaults].provider` 从 `gitlab` 切到 `youtrack`。
+1. 修改 [`.config/tooling/repo/work_tracking.toml`](../../../.config/tooling/repo/work_tracking.toml)：`[defaults].provider` 从 `gitlab` 切到 `youtrack`。
 1. 同文件 `[control_plane].single_master` 从 `gitlab` 切到 `youtrack`，并把 `gitlab` 置入 `adapter_only`。
 1. 重新执行 provider readiness + single-master lock + adapter-only gate，并附证据归档。
 
@@ -190,7 +190,7 @@
 
 关键动作：
 
-1. 删除 `tools/agentic` 中 legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 服务与镜像层。
+1. 删除 [`tools/agentic/`](../../../tools/agentic/README.md) 中 legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 服务与镜像层。
 1. 删除相关检查器 token 要求。
 1. 删除脚本与文档中的对应描述与引用。
 
@@ -273,7 +273,7 @@ owner: <team_or_role>
 
 必须处理的核心路径（示例，不限于此）：
 
-1. `packages/di-effect-cli/src/di_effect_cli/agents/`（legacy control-plane 核心实现）
+1. [`packages/di-effect-cli/src/di_effect_cli/agents/`](../../../packages/di-effect-cli/src/di_effect_cli/agents/)（legacy control-plane 核心实现）
 1. [`packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py)
 1. [`scripts/run/run_agentic_workflow.py`](../../../scripts/run/run_agentic_workflow.py)（去 legacy-control-plane 中心化）
 1. [`scripts/maintenance/sync_skill_evolution_tasks.py`](../../../scripts/maintenance/sync_skill_evolution_tasks.py)（去 legacy control-plane task API 直调）
@@ -302,6 +302,7 @@ owner: <team_or_role>
 1. `docs/planning/cutover/*` 中涉及 legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter/legacy control-plane 的条目
 1. [`scripts/README.md`](../../../scripts/README.md)、
    [`tools/README.md`](../../../tools/README.md) 等入口文档中的旧机制描述
+
 1. skills 文档中历史 legacy control-plane 别名路径与命名残留（如 `skills/di-effect-control_plane-coordination/*`）
 
 ---
@@ -319,6 +320,7 @@ owner: <team_or_role>
 1. 建立“文档冲突矩阵”：主题、当前权威、冲突文档、处理动作。
 1. 对“未实现/自相矛盾”文档执行三分法：
    `修正`（仍有效） / `废弃`（短期保留） / `删除`（已无价值）。
+
 1. 使用 DocOS 批次执行，不做大爆炸改动。
 1. 每批必须带 evidence 和回滚说明。
 

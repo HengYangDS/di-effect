@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 from scripts.checks import check_config_layout
 
 # ============================================================================
@@ -352,7 +353,7 @@ def test_main_reuses_single_literal_scan_for_runtime_and_artifact_checks(monkeyp
         encoding='utf-8',
     )
     read_calls = []
-    messages = []
+    reports = []
 
     def _capture_read(path, *, encoding='utf-8-sig', errors='replace'):
         read_calls.append(path.relative_to(tmp_path).as_posix())
@@ -365,21 +366,81 @@ def test_main_reuses_single_literal_scan_for_runtime_and_artifact_checks(monkeyp
         lambda _root: {'scripts/sample.py'},
     )
     monkeypatch.setattr(check_config_layout, 'read_text', _capture_read)
-    monkeypatch.setattr(check_config_layout, 'emit_line', messages.append)
+    monkeypatch.setattr(
+        check_config_layout,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
 
     exit_code = check_config_layout.main()
 
     assert exit_code == 1
     assert read_calls == ['scripts/sample.py']
-    assert any(
-        'Runtime env path literal should use di_effect_tooling.repo.env constants' in item
-        for item in messages
+    assert reports == [
+        (
+            check_config_layout._render_failure_report(  # noqa: SLF001
+                issues=[
+                    'Runtime env path literal should use di_effect_tooling.repo.env constants: '
+                    'scripts/sample.py:1 (.config/env/tools/.env.tools.local)',
+                    'Work-tracking artifact path literal should use '
+                    'di_effect_tooling.repo.work_tracking_defaults constants: scripts/sample.py:2',
+                ],
+                changed_paths={'scripts/sample.py'},
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_skips_when_manifest_scope_has_no_governed_targets(monkeypatch, tmp_path):
+    messages = []
+
+    monkeypatch.setattr(check_config_layout, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_config_layout,
+        '_resolve_changed_scope',
+        lambda _root: {'docs/guide.md'},
     )
-    assert any(
-        'Work-tracking artifact path literal should use di_effect_tooling.repo.work_tracking_defaults constants'
-        in item
-        for item in messages
+    monkeypatch.setattr(
+        check_config_layout,
+        'emit_check_skip',
+        lambda title, *, reason: messages.append(
+            rendering_module.render_check_skip(title, reason=reason)
+        ),
     )
+
+    exit_code = check_config_layout.main()
+
+    assert exit_code == 0
+    assert messages == ['Config layout skipped: no governed config or layout files in scope.']
+
+
+def test_main_emits_success_when_scoped_checks_pass(monkeypatch, tmp_path):
+    messages = []
+
+    monkeypatch.setattr(check_config_layout, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_config_layout,
+        '_resolve_changed_scope',
+        lambda _root: {'.pre-commit-config.yaml'},
+    )
+    monkeypatch.setattr(check_config_layout, '_check_root_files', lambda _root: [])
+    monkeypatch.setattr(check_config_layout, '_check_config_root_entries', lambda _root: [])
+    monkeypatch.setattr(check_config_layout, '_check_deprecated_ide_module', lambda _root: [])
+    monkeypatch.setattr(check_config_layout, '_check_lint_baselines', lambda _root: [])
+    monkeypatch.setattr(check_config_layout, '_check_lint_layout', lambda _root: [])
+    monkeypatch.setattr(
+        check_config_layout,
+        'emit_check_success',
+        lambda title, *, detail=None: messages.append(
+            rendering_module.render_check_success(title, detail=detail)
+        ),
+    )
+
+    exit_code = check_config_layout.main()
+
+    assert exit_code == 0
+    assert messages == ['Config layout passed.']
 
 
 def test_check_work_tracking_artifact_path_literals_reports_hardcoded_literal(tmp_path):
@@ -454,122 +515,6 @@ def test_check_docs_artifact_path_literals_allows_ssot_module(tmp_path):
 
     issues = check_config_layout._check_docs_artifact_path_literals(tmp_path)  # noqa: SLF001
     assert issues == []
-
-
-def test_check_openspec_artifact_path_literals_reports_hardcoded_literal(tmp_path):
-    script_path = tmp_path / 'scripts' / 'run' / 'run_spec_toolchain_probe.py'
-    script_path.parent.mkdir(parents=True, exist_ok=True)
-    script_path.write_text(
-        "OUTPUT = 'var/artifacts/openspec/spec_toolchain_probe.live.json'\n",
-        encoding='utf-8',
-    )
-
-    issues = check_config_layout._check_openspec_artifact_path_literals(tmp_path)  # noqa: SLF001
-    assert any(
-        'OpenSpec artifact path literal should use di_effect_tooling.repo.openspec_artifact_defaults constants'
-        in issue
-        and 'scripts/run/run_spec_toolchain_probe.py:1' in issue
-        for issue in issues
-    )
-
-
-def test_check_openspec_artifact_path_literals_allows_ssot_module(tmp_path):
-    defaults_module = (
-        tmp_path
-        / 'packages'
-        / 'di-effect-tooling'
-        / 'src'
-        / 'di_effect_tooling'
-        / 'repo'
-        / 'openspec_artifact_defaults.py'
-    )
-    defaults_module.parent.mkdir(parents=True, exist_ok=True)
-    defaults_module.write_text(
-        "OPENSPEC_ARTIFACTS_ROOT = 'var/artifacts/openspec'\n",
-        encoding='utf-8',
-    )
-
-    issues = check_config_layout._check_openspec_artifact_path_literals(tmp_path)  # noqa: SLF001
-    assert issues == []
-
-
-def test_check_handoff_artifact_path_literals_reports_hardcoded_literal(tmp_path):
-    script_path = tmp_path / 'scripts' / 'checks' / 'check_handoff_recovery_contract.py'
-    script_path.parent.mkdir(parents=True, exist_ok=True)
-    script_path.write_text(
-        "OUTPUT = 'var/artifacts/handoffs/recovery_contract.json'\n",
-        encoding='utf-8',
-    )
-
-    issues = check_config_layout._check_handoff_artifact_path_literals(tmp_path)  # noqa: SLF001
-    assert any(
-        'Handoff artifact path literal should use di_effect_tooling.repo.collaboration_artifact_defaults constants'
-        in issue
-        and 'scripts/checks/check_handoff_recovery_contract.py:1' in issue
-        for issue in issues
-    )
-
-
-def test_check_agentic_compliance_maintenance_artifact_path_literals_report_literals(tmp_path):
-    script_path = tmp_path / 'scripts' / 'maintenance' / 'sample.py'
-    script_path.parent.mkdir(parents=True, exist_ok=True)
-    script_path.write_text(
-        '\n'.join(
-            [
-                "A = 'var/artifacts/agentic/visualizer/dashboard.json'",
-                "B = 'var/artifacts/compliance/collaboration-hardening.json'",
-                "C = 'var/artifacts/maintenance/style_opportunities.json'",
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
-    )
-
-    agentic_issues = check_config_layout._check_agentic_artifact_path_literals(tmp_path)  # noqa: SLF001
-    compliance_issues = check_config_layout._check_compliance_artifact_path_literals(  # noqa: SLF001
-        tmp_path
-    )
-    maintenance_issues = check_config_layout._check_maintenance_artifact_path_literals(  # noqa: SLF001
-        tmp_path
-    )
-
-    assert any('Agentic artifact path literal should use' in issue for issue in agentic_issues)
-    assert any(
-        'Compliance artifact path literal should use' in issue for issue in compliance_issues
-    )
-    assert any(
-        'Maintenance artifact path literal should use' in issue for issue in maintenance_issues
-    )
-
-
-def test_check_collaboration_artifact_path_literals_allow_ssot_module(tmp_path):
-    defaults_module = (
-        tmp_path
-        / 'packages'
-        / 'di-effect-tooling'
-        / 'src'
-        / 'di_effect_tooling'
-        / 'repo'
-        / 'collaboration_artifact_defaults.py'
-    )
-    defaults_module.parent.mkdir(parents=True, exist_ok=True)
-    defaults_module.write_text(
-        '\n'.join(
-            [
-                "HANDOFFS_ARTIFACTS_ROOT = 'var/artifacts/handoffs'",
-                "AGENTIC_ARTIFACTS_ROOT = 'var/artifacts/agentic'",
-                "COMPLIANCE_ARTIFACTS_ROOT = 'var/artifacts/compliance'",
-                "MAINTENANCE_ARTIFACTS_ROOT = 'var/artifacts/maintenance'",
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
-    )
-
-    assert check_config_layout._check_handoff_artifact_path_literals(tmp_path) == []  # noqa: SLF001
-    assert check_config_layout._check_agentic_artifact_path_literals(tmp_path) == []  # noqa: SLF001
-    assert check_config_layout._check_compliance_artifact_path_literals(tmp_path) == []  # noqa: SLF001
-    assert check_config_layout._check_maintenance_artifact_path_literals(tmp_path) == []  # noqa: SLF001
 
 
 def test_check_learning_artifact_path_literals_reports_hardcoded_literal(tmp_path):

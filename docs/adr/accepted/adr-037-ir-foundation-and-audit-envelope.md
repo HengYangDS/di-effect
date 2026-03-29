@@ -101,9 +101,11 @@ duplicate target values here.
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) /
   [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) /
   [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) semantics.
+
 - **Optional deps**: Heavy dependencies must remain in extensions or extras.
 - **SSOT**: Policy keys are owned by [`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) and
   [Policy DSL - Metadata Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys).
+
 - **Documentation**: New SSOT docs must be registered in [REGISTRY - Document Registry
   (SSOT)](../../operations/registry-guide.md).
 

@@ -16,6 +16,7 @@ implementation:
 
 - **DependencyGraph**: graph construction, topological sort, cycle detection, visualization (Mermaid
   \+ JSON)
+
 - **Injector**: core injector (Layer 4), supports Singleton/Transient/Request/Session scopes
 - **ThreadSafeInjector**: thread-safe injector with lock-free reads and locked Scope writes
 - **AsyncInjector**: async injector using asyncio.gather for concurrent resolution

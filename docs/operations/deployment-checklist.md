@@ -23,6 +23,7 @@ Current state: infrastructure ready, local build validated, deployment ready.
 - [x] HTML build successful (`python -m sphinx -b html docs var/artifacts/docs/html`). Status:
   Completed 2026-02-20 15:03. Output: 412 source files processed. Location:
   `var/artifacts/docs/html/`.
+
 - [x] Linkcheck validation passed
   (`python -m sphinx -b linkcheck docs var/artifacts/docs/linkcheck`). Status: Completed 2026-02-20.
   Result: no broken internal links. External issues: two dolphindb.com links (expected redirects).
@@ -31,6 +32,7 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
 - [x] [`.readthedocs.yml`](../../.readthedocs.yml) exists and configured (Sphinx 7.x, Python 3.12, MyST parser, Mermaid
   lexer).
+
 - [x] [`docs/conf.py`](../conf.py) configured (metadata, MyST, RTD theme, extensions).
 - [x] [`docs/index.rst`](../index.rst) exists (entry point + toctree).
 
@@ -50,6 +52,7 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
 - [ ] Create ReadTheDocs account (if needed). URL:
   [app.readthedocs.org](https://app.readthedocs.org/accounts/login/). Login via GitHub OAuth.
+
 - [ ] Import project. URL:
   [app.readthedocs.org/dashboard/import](https://app.readthedocs.org/accounts/login/?next=/dashboard/import/).
   Select repository `anthropics/di-effect` (or fork), project name `di-effect`.
@@ -57,18 +60,24 @@ Current state: infrastructure ready, local build validated, deployment ready.
 ### Project Configuration
 
 - [ ] Configure general settings (Admin -> Settings -> General):
+
   - Default branch: `master`
   - Default version: `latest`
   - Privacy level: Public (or Private if required)
+
 - [ ] Enable versions (Admin -> Versions):
+
   - Activate `master`
   - Activate `dev` (optional)
   - Enable tags for releases
+
 - [ ] Configure advanced settings (Admin -> Advanced Settings):
+
   - Python interpreter: CPython 3.x
   - Requirements file:
     [`.config/requirements/requirements-dev.txt`](../../.config/requirements/requirements-dev.txt)
     (optional)
+
   - Documentation type: Sphinx
   - Sphinx configuration file: [`docs/conf.py`](../conf.py)
 
@@ -76,11 +85,13 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
 - [ ] Verify `.readthedocs.yml` detection (Admin -> Advanced Settings should show "Using
   .readthedocs.yml").
+
 - [ ] Trigger initial build (Builds -> Build Version). Expect ~412 pages.
 
 ### Domain Setup (Optional)
 
 - [ ] Configure custom domain (Admin -> Domains). Example domain: `docs.di-effect.io`.
+
   - DNS: add CNAME `docs.di-effect.io` -> `di-effect.readthedocs.io`.
 
 ---
@@ -92,9 +103,11 @@ Current state: infrastructure ready, local build validated, deployment ready.
 - [ ] Verify homepage loads: `https://di-effect.readthedocs.io/`.
 - [ ] Confirm navigation: sidebar, toctree, search bar.
 - [ ] Verify key pages:
+
   - Docs README: `https://di-effect.readthedocs.io/en/latest/README.html`
   - Quick Start: `https://di-effect.readthedocs.io/en/latest/architecture/01_QUICK_START.html`
   - ADR Index: `https://di-effect.readthedocs.io/en/latest/adr/README.html`
+
 - [ ] Test search queries: "DI+Effect", "ADR-001", "Resource limits".
 - [ ] Verify Mermaid diagram rendering in ADRs and guides.
 
@@ -125,12 +138,14 @@ Current state: infrastructure ready, local build validated, deployment ready.
 ### Pre-commit Hooks
 
 - [x] Documentation pre-commit hooks active:
+
   - `check-doc-links`
   - `check-doc-size`
 
 ### CI Documentation Checks
 
 - [x] Documentation quality checks enforced in CI:
+
   - RUN-01 (policy gate) covers SSOT/doc checks
   - RUN-74A (doc-checks-fast) for change-only validation
   - RUN-74 (docs build) before release
@@ -334,6 +349,7 @@ Common issues and fixes:
 - Sphinx build fails with "Unknown directive: mermaid". Use fenced Mermaid blocks
   (```` ```mermaid ````) or add `sphinxcontrib-mermaid` to `di-effect-core[docs]` and
   [`docs/conf.py`](../conf.py) if directive rendering is required.
+
 - Links broken after deployment. Check relative paths (use `../` not `/`).
 - Search returns no results. Rebuild documentation to regenerate the search index.
 - Version switcher not working. Activate versions in ReadTheDocs admin panel.

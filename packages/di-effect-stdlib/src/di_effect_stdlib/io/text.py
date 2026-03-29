@@ -9,11 +9,11 @@ Boundary: No format parsing or validation.
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import Optional
 
 from di_effect_core.constants import DEFAULT_ENCODING
+from di_effect_stdlib.io._windows_long_path import normalize_windows_long_path
 
 # ============================================================================
 # Exports
@@ -24,12 +24,6 @@ __all__ = [
     'read_text_optional',
     'write_text',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_WINDOWS_LONG_PATH_THRESHOLD = 248
 
 # ============================================================================
 # Public API
@@ -107,17 +101,4 @@ def write_text(
 
 
 def _normalize_long_path(path: Path) -> Path:
-    if os.name != 'nt':
-        return path
-    try:
-        resolved = path.resolve()
-    except OSError:
-        resolved = path
-    path_str = str(resolved)
-    if path_str.startswith('\\\\?\\'):
-        return resolved
-    if len(path_str) < _WINDOWS_LONG_PATH_THRESHOLD:
-        return resolved
-    if path_str.startswith('\\\\'):
-        return Path('\\\\?\\UNC\\' + path_str.lstrip('\\'))
-    return Path('\\\\?\\' + path_str)
+    return normalize_windows_long_path(path)

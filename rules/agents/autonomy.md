@@ -12,17 +12,21 @@ for the SSOT protocol.
 - When unexpected or non-self changes are detected in multi-agent work, keep/include them and
   proceed if safe; include untracked files only when configured; log the assumption instead of
   pausing for confirmation.
+
 - In multi-agent unattended runs, include unrelated and untracked changes by default using agentic
   git guardrails (`auto_include_unrelated`, `auto_include_untracked`, `allow_untracked`,
   `max_files`, `max_lines`). Do not prompt; log assumptions only if the inclusion decision is
   ambiguous.
+
 - Prefer existing files over new ones; only add new files when required by policy.
 - Place normative guidance in SSOT, exploratory notes in research, and agent defaults in
   [`rules/agents/agents.md`](./agents.md).
+
 - Use existing naming conventions; otherwise use snake_case for filenames and Title Case for H1.
 - Write evidence under `var/evidence/<tag>/` when producing logs or snapshots.
 - Run [SSOT-09](../../docs/guides/reference/runbook-registry.md#ssot-checks-direct) after SSOT or
   guidelines changes to keep counts current.
+
 - Log assumptions in `var/evidence/<tag>/assumptions.json` when a decision is required.
 
 ---
@@ -30,12 +34,15 @@ for the SSOT protocol.
 ## Session Output (Required)
 
 - End every response with:
+
   - Completed: concrete actions and files touched.
   - Decisions: key choices made (with evidence references when applicable).
   - Assumptions/Evidence: assumptions logged and `var/evidence/<tag>/` references.
   - Risks/Blockers: anything that needs confirmation or follow-up.
+
 - Next Steps: comprehensive, multi-phase roadmap (near-term, mid-term, longer-term) with multiple
   items; avoid single-step suggestions for repo-wide scope.
+
 - When blocked, replace Completed with Progress and include a minimal question set (1-3 items) plus
   a recommended default for each.
 
@@ -54,10 +61,12 @@ for the SSOT protocol.
 - Use [RUN-53](../../docs/guides/reference/runbook-registry.md#maintenance) and
   [RUN-54](../../docs/guides/reference/runbook-registry.md#maintenance) defaults for long
   unattended runs.
+
 - Prefer [`.config/tooling/agents/profiles/unattended.toml`](../../.config/tooling/agents/profiles/unattended.toml)
   as the unattended git profile, or keep
   [`.config/tooling/agents/git.unattended.toml`](../../.config/tooling/agents/git.unattended.toml)
   aligned with the same semantics.
+
 - Always provide `--evidence-tag <tag>` and store outputs under `var/evidence/<tag>/`.
 - Fail fast on `revisit=true` and surface the follow-up explicitly in the summary.
 
@@ -78,7 +87,9 @@ for the SSOT protocol.
 
 ## Escalate Only When
 
-- Destructive actions delete or overwrite data outside `var/` or `tools/`.
+- Destructive actions delete or overwrite data outside `var/` or
+  [`tools/README.md`](../../tools/README.md).
+
 - Security-sensitive changes touch secrets, credentials, or auth flows.
 - Target scope is ambiguous across multiple packages or domains.
 - The change alters a public API or architecture contract without ADR alignment.

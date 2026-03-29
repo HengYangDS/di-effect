@@ -121,6 +121,7 @@ well-organized with 35 methods and 10 test cases.
 - ✅ Baseline management tools
   ([baseline.py](../../../scripts/benchmarks/baseline.py),
   [compare.py](../../../scripts/benchmarks/compare.py))
+
 - ✅ Regression detection (20% threshold)
 - ✅ Results stored in `var/benchmarks/`
 
@@ -175,6 +176,7 @@ testpaths = ["packages", "tests"]
 - **Total files**: 157 markdown documents
 - **Registry**: SSOT registry
   ([REGISTRY - Document Registry (SSOT)](../../operations/registry-guide.md)) maintained
+
 - **Structure**: Well-organized by domain (CORE, ADR, GUIDE, PLAN, DATA)
 - **Guides**: Comprehensive user and developer guides
 

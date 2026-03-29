@@ -48,8 +48,10 @@ Notes:
 - Production checkpoint/watermark storage is adapter-owned (e.g., Redis/PostgreSQL).
 - Redis store types include Redis-protocol engines (for example, Dragonfly); keep
   `checkpoint.store.type` as `redis` for portability.
+
 - If you need a local resolver, inject factories into `resolve_checkpoint_store` and keep
   `checkpoint.store.uri` in metadata.
+
 - For bootstraps, set `existing_zipper_rows = []` and the first batch will create version 1 rows.
 
 ### Zipper Merge Rules - CDC
@@ -58,6 +60,7 @@ Ordering:
 
 - Sort events per `pk` by `(source_ts, source_seq)` where `source_seq` is binlog file+pos or CDC
   offset.
+
 - Define a platform constant `FAR_FUTURE_TS` within DolphinDB's supported timestamp range.
 - If multiple events share the same `source_ts`, the largest `source_seq` wins for that timestamp.
 - If CDC lacks `source_seq`, derive a deterministic tie-breaker (e.g., `(ingest_ts, event_id)`), not
@@ -65,6 +68,7 @@ Ordering:
 
 1. If no current row exists, insert with `valid_from_ts = source_ts`, `valid_to_ts = FAR_FUTURE_TS`,
    `is_current = true`.
+
 1. If current row exists and payload changes:
 
 - close current row: `valid_to_ts = source_ts`, `is_current = false`

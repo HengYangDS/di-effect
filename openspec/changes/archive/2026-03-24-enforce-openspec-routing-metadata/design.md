@@ -76,8 +76,11 @@ Why:
 ## Risks / Trade-offs
 
 - Proposal authoring becomes slightly more structured.
+
   - Mitigation: keep the required fields to the minimum useful pair.
+
 - Contributors may initially write invalid metadata syntax.
+
   - Mitigation: encode the exact pattern in templates and fail with direct gate messages.
 
 ---

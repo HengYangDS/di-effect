@@ -23,6 +23,7 @@ or navigation aids only.
 - WHEN they determine its normative owner
 - THEN the owner MUST be the live capability named by the containing
   `openspec/specs/<capability>/spec.md` path
+
 - AND the repository MUST NOT require a second normative owner layer such as
   `Sub-capability`
 
@@ -30,6 +31,7 @@ or navigation aids only.
 
 - GIVEN the repository groups capabilities for navigation or publishes local capability
   profiles
+
 - WHEN those groups or profiles are rendered in documentation or evidence
 - THEN they MUST remain derived routing or navigation aids only
 - AND they MUST NOT override or supplement direct live capability ownership
@@ -38,9 +40,11 @@ or navigation aids only.
 
 - GIVEN a proposed work item changes requirements with more than one independent live
   capability invariant
+
 - WHEN those requirements are classified
 - THEN the work MUST be split into separate changes or separately classified change units
   before implementation
+
 - AND the proposal MUST NOT collapse the work into one ambiguous owner
 
 ### Requirement: Capability Topology Changes Require Explicit Promotion Evidence
@@ -74,6 +78,7 @@ boundary matrix.
 - WHEN maintainers inspect the live topology
 - THEN each live capability MUST declare a nonblank `family`, `owner_object`, and
   `primary_invariant`
+
 - AND the resulting owner tuple MUST remain unique across the live capability set
 
 #### Scenario: Routing guidance stays capability-local and lightweight
@@ -90,6 +95,7 @@ boundary matrix.
 - WHEN maintainers inspect a live requirement
 - THEN the containing `openspec/specs/<capability>/spec.md` path MUST remain the
   normative owner
+
 - AND the aggregated guidance MUST clarify routing criteria instead of becoming a second
   owner layer
 
@@ -157,6 +163,7 @@ central capability registry.
 
 - GIVEN repository tooling needs family, owner tuple, routing question, aliases, or
   facet hints for a live capability
+
 - WHEN it resolves capability topology metadata
 - THEN it MUST aggregate the metadata from capability-local profiles
 - AND a central registry file MUST NOT be required as the canonical source of that data

@@ -61,6 +61,7 @@ Two legitimate perspectives exist:
 
 - **Core safety view**: Basic resource limits (MAX_RESOLUTION_DEPTH, timeouts) prevent
   denial-of-service and should be in core
+
 - **Extension pattern view**: Resilience patterns (circuit breakers, retry, bulkhead) are
   operational concerns and belong in extensions
 
@@ -79,8 +80,10 @@ This ADR resolves the placement question definitively.
 
 - **Core independence**: Core must operate without mandatory extension dependencies
   ([ADR-020](adr-020-enterprise-architecture.md))
+
 - **Defense in depth**: Core must protect against pathological inputs (unbounded recursion, memory
   exhaustion)
+
 - **Extension autonomy**: Extensions evolve independently with semantic versioning
 - **No duplication**: Each capability has exactly one canonical implementation
 
@@ -108,6 +111,7 @@ This ADR resolves the placement question definitively.
 
 - Core depends on: compat, typing-extensions, packaging, pyrsistent, pluggy, lazy-object-proxy,
   cachetools
+
 - Extensions depend on core but not on each other
 - Users install extensions explicitly via extras (e.g., `pip install di-effect-perf[all]`)
 
@@ -129,8 +133,10 @@ This ADR defines which budgets apply to each package tier.
 - **Core independence**: No mandatory extensions ([ADR-020](adr-020-enterprise-architecture.md))
 - **Dependency policy**: Core may include curated dependencies; zero-dependency is not a goal
   ([ADR-020](adr-020-enterprise-architecture.md))
+
 - **Hook-based extensibility**: Extensions integrate through hooks
   ([ADR-011](adr-011-observability-strategy.md), [ADR-027](adr-027-hook-contracts.md))
+
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
 - **SSOT**: Package boundaries are defined here, not duplicated elsewhere
 
@@ -170,12 +176,16 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
 
 - `MAX_RESOLUTION_DEPTH`: Prevents unbounded recursion in dependency resolution (enforced in
   [`injector/resolve_ops/resolve.py`](../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py))
+
 - `MAX_DEPENDENCY_GRAPH_SIZE`: Prevents memory exhaustion from pathological graphs (enforced in
   [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py))
+
 - `DEFAULT_RESOLUTION_TIMEOUT_MS`: Guidance constant; actual timeout enforcement is in
   [`timeout.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/timeout.py)
+
 - `MAX_FACTORY_EXECUTION_TIME_MS`: Guidance constant; actual enforcement is in
   [`di-effect-perf`](../../../packages/di-effect-perf/README.md) or user code
+
 - `MAX_SINGLETON_CACHE_SIZE`: Enforced in
   [`scope/manager.py`](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py) to
   prevent unbounded cache growth
@@ -186,6 +196,7 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
   [`DIConfig.limits`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py) (a
   `ResourceLimits` object with `max_resolution_depth`, `max_graph_size`, `max_singletons`, and
   timeout guidance fields).
+
 - Setting any limit in `DIConfig.limits` to `None` disables enforcement for that limit.
 - Defaults remain the constants above when limits are not overridden.
 
@@ -253,16 +264,20 @@ resources.py         # psutil resource monitoring
 
 1. **Defense in depth**: Core must protect itself from denial-of-service without requiring
    extensions
+
 1. **Fail-safe defaults**: Limits are enforced by default; explicit opt-out is allowed per injector
    via `DIConfig.limits` (set a limit to `None`)
+
 1. **Zero coordination**: These limits prevent pathological behavior even when perf package is not
    installed
+
 1. **Exception taxonomy**: ResourceLimitError is a contract violation, not an operational failure
 
 ### Why Resilience Patterns Stay in Perf
 
 1. **Operational concerns**: Circuit breakers and retry policies are deployment-specific, not
    framework-level
+
 1. **External dependencies**: Resilience often integrates with external systems (Redis, monitoring)
 1. **Versioning independence**: Perf package evolves independently from core DI semantics
 1. **User choice**: Not all deployments need circuit breakers; they're optional by design
@@ -388,6 +403,7 @@ operational resilience and monitoring via hooks.
 1. Update `docs/ARCHITECTURE.md` to reference this ADR
 1. Add package responsibility matrix to [Enterprise
    Positioning](../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+
 1. Verify no duplicate resilience implementations exist in core
 
 ---
@@ -396,14 +412,19 @@ operational resilience and monitoring via hooks.
 
 - Existing [`constants.py`](../../../packages/di-effect-core/src/di_effect_core/constants.py)
   resource limits remain in core (unchanged)
+
 - Existing [`exceptions/resource.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/resource.py)
   exceptions remain in core (unchanged)
+
 - [`DIConfig.limits`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py)
   allows per-injector overrides; defaults remain the constants
+
 - Existing [`di-effect-perf`](../../../packages/di-effect-perf/README.md) resilience patterns remain
   (unchanged)
+
 - Existing [`di-effect-observability`](../../../packages/di-effect-observability/README.md)
   monitoring remains (unchanged)
+
 - Breaking change: remove global resource limit helpers in favor of per-injector
   [`DIConfig.limits`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py)
 

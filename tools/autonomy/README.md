@@ -8,15 +8,18 @@ Docker-only runtime substrate for unattended autonomy scheduling.
 
 - Explicit service lifecycle (`start|stop|restart|status|doctor`) through
   [`scripts/maintenance/manage_autonomy_runtime.py`](../../scripts/maintenance/manage_autonomy_runtime.py).
+
 - Runtime mode strategy: `auto` (Docker required) and `docker` (explicit).
 - Container UX tools: `tmux`, `jq`, `ripgrep`, `fd`, `yq`.
 - CI-parity helper inside container: `autonomy-ci-parity [fast|full]` (prefers `just` if
   available).
+
 - CI emulation helper inside container: `autonomy-ci-emulators [check|github|gitlab|both]`.
 - Installed CI tools in image: `act`, `gitlab-ci-local`, `actionlint`, `bun`.
 - Installed type gates in image (via dev requirements): `mypy` + `ty`.
 - Dedicated external tool runtime images are defined in [`tools/agentic/README.md`](../agentic/README.md); autonomy runtime
   remains focused on scheduler and gate execution.
+
 - Runtime entrypoint can auto-start Temporal stack and enforce Temporal doctor before scheduler
   loop when temporal primary dispatch is enabled.
 
@@ -26,15 +29,18 @@ Docker-only runtime substrate for unattended autonomy scheduling.
 
 - Canonical compose path / project name defaults live in
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py).
+
 - Canonical autonomy gate image is derived from tracked compose assets via
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_compose_metadata.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_compose_metadata.py).
+
 - `justfile` reads those values through
   `python -m di_effect_tooling.repo.print_tool_stack_default`, so operational commands do not need
   a second hard-coded copy.
+
 - Compose definition: [`tools/autonomy/docker-compose.autonomy-dev.yml`](docker-compose.autonomy-dev.yml)
 - Image definition: [`tools/autonomy/Dockerfile`](Dockerfile)
 - Services: `runtime`, `gate-dev`, `gate-ci`, `gate-docs`, `gate-security`
-- Entrypoint/scripts: `tools/autonomy/scripts/*`
+- Entrypoint/scripts: [`tools/autonomy/scripts/`](scripts/)
 
 ---
 
@@ -83,15 +89,20 @@ just docker-gate-prune
 
 - `manage_autonomy_runtime --runtime auto` does not fall back to local runtime. If Docker daemon
   or compose is unavailable, action fails.
+
 - Compose mounts `/var/run/docker.sock` into runtime container so `act` and
   `gitlab-ci-local` can run against host Docker daemon.
+
 - `docker-gate-up` and `manage_autonomy_runtime start/restart` both run post-up dangling-image
   cleanup via `scripts.maintenance.prune_autonomy_dangling_images` (scoped to
   `com.docker.compose.project=di-effect-autonomy`).
+
 - `manage_autonomy_runtime doctor --runtime auto --require-ci-emulation` enforces CI emulator
   readiness (`act`, `gitlab-ci-local`, docker socket access) when docker runtime is running.
+
 - Doctor report also exposes `docker_ci_toolchain.type_gates_ready` (`mypy` + `ty`) for runtime
   toolchain observability.
+
 - Host startup registration is not a runtime ownership surface under Docker FIRST policy.
 - Windows scheduled tasks (`di-effect-autonomous-*`) are outside the canonical runtime path.
   `manage_autonomy_service doctor` and `manage_autonomy_runtime doctor --require-orphan-free` flag

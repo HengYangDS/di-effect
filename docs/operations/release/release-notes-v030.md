@@ -39,46 +39,46 @@ not add new runtime layers.
 
 #### **Tier 1 - Core Runtime**
 
-- `di-effect-core`: Effect runtime + DI system
+- [`di-effect-core`](../../../packages/di-effect-core/README.md): Effect runtime + DI system
 
 #### **Tier 2 - Domain Extensions** (11 packages)
 
-- `di-effect-fp`: FP adapters (IO/State/Reader/Writer)
-- `di-effect-data`: Pipeline DSL + metadata policy
-- `di-effect-perf`: Performance/resilience extensions
-- `di-effect-async`: Async helpers + scoped utilities
-- `di-effect-validators`: Validation adapters
-- `di-effect-test`: Pytest fixtures
-- `di-effect-cli`: CLI adapters (rich/typer/tqdm)
-- `di-effect-text`: Text helpers (inflection/humanize)
-- `di-effect-security`: Security helpers (bcrypt/pyjwt/cryptography)
-- `di-effect-serialization`: Serialization (orjson/msgpack)
-- `di-effect-system`: System helpers (filelock)
-- `di-effect-collections`: Collection helpers (bidict)
+- [`di-effect-fp`](../../../packages/di-effect-fp/README.md): FP adapters (IO/State/Reader/Writer)
+- [`di-effect-data`](../../../packages/di-effect-data/README.md): Pipeline DSL + metadata policy
+- [`di-effect-perf`](../../../packages/di-effect-perf/README.md): Performance/resilience extensions
+- [`di-effect-async`](../../../packages/di-effect-async/README.md): Async helpers + scoped utilities
+- [`di-effect-validators`](../../../packages/di-effect-validators/README.md): Validation adapters
+- [`di-effect-test`](../../../packages/di-effect-test/README.md): Pytest fixtures
+- [`di-effect-cli`](../../../packages/di-effect-cli/README.md): CLI adapters (rich/typer/tqdm)
+- [`di-effect-text`](../../../packages/di-effect-text/README.md): Text helpers (inflection/humanize)
+- [`di-effect-security`](../../../packages/di-effect-security/README.md): Security helpers (bcrypt/pyjwt/cryptography)
+- [`di-effect-serialization`](../../../packages/di-effect-serialization/README.md): Serialization (orjson/msgpack)
+- [`di-effect-system`](../../../packages/di-effect-system/README.md): System helpers (filelock)
+- [`di-effect-collections`](../../../packages/di-effect-collections/README.md): Collection helpers (bidict)
 
 #### **Tier 3 - Integrations** (4 packages)
 
-- `di-effect-web`: Request scope + ASGI/WSGI helpers
-- `di-effect-db`: Session scope + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB
-- `di-effect-cloud`: boto3 helpers + credentials
-- `di-effect-stream`: Message scope + Kafka/RabbitMQ
+- [`di-effect-web`](../../../packages/di-effect-web/README.md): Request scope + ASGI/WSGI helpers
+- [`di-effect-db`](../../../packages/di-effect-db/README.md): Session scope + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB
+- [`di-effect-cloud`](../../../packages/di-effect-cloud/README.md): boto3 helpers + credentials
+- [`di-effect-stream`](../../../packages/di-effect-stream/README.md): Message scope + Kafka/RabbitMQ
 
 #### **Tier 4 - Advanced Extensions** (6 packages)
 
-- `di-effect-distributed`: Dask/Ray helpers
-- `di-effect-dataframe`: Pandas/Polars/Arrow IO
-- `di-effect-reactive`: Observable adapters
-- `di-effect-events`: Event sourcing (CQRS/event store)
-- `di-effect-saga`: Saga orchestration
-- `di-effect-observability`: OTel/Prometheus/structlog
+- [`di-effect-distributed`](../../../packages/di-effect-distributed/README.md): Dask/Ray helpers
+- [`di-effect-dataframe`](../../../packages/di-effect-dataframe/README.md): Pandas/Polars/Arrow IO
+- [`di-effect-reactive`](../../../packages/di-effect-reactive/README.md): Observable adapters
+- [`di-effect-events`](../../../packages/di-effect-events/README.md): Event sourcing (CQRS/event store)
+- [`di-effect-saga`](../../../packages/di-effect-saga/README.md): Saga orchestration
+- [`di-effect-observability`](../../../packages/di-effect-observability/README.md): OTel/Prometheus/structlog
 
 #### **Tier 5 - Enterprise Scenarios** (5 packages)
 
-- `di-effect-dataeng`: Data assets + transforms + quality
-- `di-effect-governance`: Catalog/lineage (DataHub/OpenLineage)
-- `di-effect-ai`: AI adapters (LangChain/LlamaIndex/MCP)
-- `di-effect-api`: gRPC helpers
-- `di-effect-orchestration`: Workflow engines (Airflow/Dagster/Prefect)
+- [`di-effect-dataeng`](../../../packages/di-effect-dataeng/README.md): Data assets + transforms + quality
+- [`di-effect-governance`](../../../packages/di-effect-governance/README.md): Catalog/lineage (DataHub/OpenLineage)
+- [`di-effect-ai`](../../../packages/di-effect-ai/README.md): AI adapters (LangChain/LlamaIndex/MCP)
+- [`di-effect-api`](../../../packages/di-effect-api/README.md): gRPC helpers
+- [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): Workflow engines (Airflow/Dagster/Prefect)
 
 ---
 
@@ -99,6 +99,7 @@ not add new runtime layers.
 ### Policy Gates
 
 - ✅ **27 automated checks** (all passing)
+
   - SSOT documentation validation (anchors, versions, CJK scan)
   - Tier dependency boundaries
   - Internal import consistency
@@ -111,6 +112,7 @@ not add new runtime layers.
 - ✅ **157 SSOT markdown files** with complete alignment
 - ✅ Code quality report:
   [`docs/guides/reference/code-quality-report.md`](../../guides/reference/code-quality-report.md)
+
 - ✅ Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - ✅ Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
@@ -134,22 +136,13 @@ not add new runtime layers.
 ```bash
 # Separate from normal tests (resolves xdist conflict)
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
 python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only -v
 
 # Save baseline
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
 python -m scripts.benchmarks.baseline save my-baseline
 
 # Compare against baseline
-
-- **Status**: Active
-- **Last Updated**: 2026-03-24
 
 python -m scripts.benchmarks.compare --threshold 0.20
 ```
@@ -222,10 +215,12 @@ class Service: ...
 - **Storage**: `var/benchmarks/` (URI: `file://./var/benchmarks`)
 - **Execution**: Separate from normal tests via `-o addopts=""`
 - **Tests**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md) plus
-  `tests/benchmarks/` benchmark cases (cache, compilation, resolution)
+  [`tests/benchmarks/`](../../../tests/benchmarks/) benchmark cases (cache, compilation, resolution)
+
 - **Scripts**:
   [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py),
   [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py)
+
 - **Documentation**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 
 ### Pre-commit Integration
@@ -239,7 +234,7 @@ Root artifact check prevents `.benchmarks/` in project root.
 - **Supported**: Python 3.6 - 3.13
 - **Tested**: Full matrix (py36, py37, py38, py39, py310, py311, py312, py313)
 - **Default Dev**: Python 3.12
-- **Compatibility Package**: `di-effect-compat` (backports + shims)
+- **Compatibility Package**: [`di-effect-compat`](../../../packages/di-effect-compat/README.md) (backports + shims)
 
 ---
 
@@ -275,15 +270,9 @@ published for your environment.
 ```bash
 # Install core package
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
 pip install git+ssh://git@<git-host>/<group>/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
 
 # Install with extensions
-
-- **Status**: Active
-- **Last Updated**: 2026-03-24
 
 pip install git+ssh://git@<git-host>/<group>/di-effect.git@v0.3.0#subdirectory=packages/di-effect-data
 ```
@@ -296,9 +285,6 @@ cd di-effect
 git checkout v0.3.0
 
 # Install packages in development mode
-
-- **Status**: Active
-- **Last Updated**: 2026-03-24
 
 pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data

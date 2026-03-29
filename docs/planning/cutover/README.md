@@ -47,8 +47,11 @@ The migration-window pointer files have been removed from `planning/02`; only ar
 ## Documents
 
 - Canonical single-entry master plan:
+
   - [Local-First Pluggable Architecture](../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
+
 - Required execution companions:
+
   - [Unattended Execution Full Roadmap](co-005-unattended-execution-full-roadmap.md)
   - [Cutover Stage Orchestration Protocol](co-009-cutover-stage-orchestration-protocol.md)
   - [Agentic Toolchain Runtime Stack](co-006-agentic-toolchain-runtime-stack.md)

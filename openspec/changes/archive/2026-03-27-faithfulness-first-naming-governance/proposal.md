@@ -15,10 +15,13 @@ In scope:
 
 - audit governed Markdown files, active OpenSpec change slugs, and script filename shells for
   naming that is semantically misleading, opaque, or historically overloaded;
+
 - codify a shared semantic naming policy for forbidden unstable tokens, forbidden rhetorical
   shells, registered series-prefix families, and path-scoped historical exceptions;
+
 - enforce that policy through a repository gate and align SSOT guidance with the same naming rule;
   and
+
 - publish a repository audit summary that explains root causes, residual debt, and the prevention
   and treatment model.
 
@@ -59,6 +62,7 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [.config/tooling/repo/semantic_naming.toml](../../../../.config/tooling/repo/semantic_naming.toml)
   - [packages/di-effect-tooling/src/di_effect_tooling/repo/semantic_naming_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/semantic_naming_policy.py)
   - [scripts/checks/check_non_semantic_naming.py](../../../../scripts/checks/check_non_semantic_naming.py)
@@ -68,7 +72,9 @@ changes or separately classified change units before implementation.
   - [docs/guides/design/design-style-guide.md](../../../../docs/guides/design/design-style-guide.md)
   - [docs/operations/notice.md](../../../../docs/operations/notice.md)
   - [var/evidence/2026-03-27-naming-ssot-audit/audit-summary.md](../../../../var/evidence/2026-03-27-naming-ssot-audit/audit-summary.md)
+
 - Interfaces, migrations, or operational risks:
+
   - New naming debt now fails through a tracked gate instead of relying on reviewer memory.
   - Frozen historical filenames remain available only through explicit path exceptions.
   - Future renames should use redirects and stable-path contracts instead of copying legacy shells

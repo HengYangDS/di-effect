@@ -53,9 +53,9 @@ pip install acryl-datahub        # For DataHub catalog emission
 
 ### Required Knowledge
 
-- ✅ Pipeline DSL basics (`examples/dsl_and_pipelines/`)
-- ✅ Data ingestion patterns (`examples/data_ingestion/`)
-- ✅ Production workflows (`quant_scenarios/`)
+- ✅ Pipeline DSL basics ([`examples/dsl_and_pipelines/`](../dsl_and_pipelines/README.md))
+- ✅ Data ingestion patterns ([`examples/data_ingestion/`](../data_ingestion/README.md))
+- ✅ Production workflows ([`quant_scenarios/`](../quant_scenarios/README.md))
 - ✅ Basic understanding of data governance concepts
 
 ### System Requirements
@@ -809,11 +809,14 @@ def extract_bars(): ...
 
 - **Governance API**:
   [`di_effect_governance`](../../packages/di-effect-governance/src/di_effect_governance/__init__.py)
+
   - `LineageGraph` - Lineage tracking
   - `CatalogEntry` - Catalog metadata
   - `emit_datahub_catalog()` - DataHub integration
+
 - **Quality API**:
   [`di_effect_dataeng.quality`](../../packages/di-effect-dataeng/src/di_effect_dataeng/quality/__init__.py)
+
   - `run_quality_checks()` - Builtin checks
   - `run_great_expectations_checks()` - GE integration
   - `run_soda_checks()` - Soda integration

@@ -7,7 +7,7 @@ truth without making any vendor-specific wrapper root canonical.
 
 - Core agent workflow rules: [rules/agents/agents.md](rules/agents/agents.md)
 - Shared and repo-local tracked skills: [skills/README.md](skills/README.md)
-- Machine-readable agent manifest: [docs/_meta/agent_manifest.json](docs/_meta/agent_manifest.json)
+- Machine-readable agent manifest: [docs/\_meta/agent_manifest.json](docs/_meta/agent_manifest.json)
 - OpenSpec change workflow and lifecycle guidance: [openspec/changes/README.md](openspec/changes/README.md)
 - MCP runtime and bridge guidance: [tools/mcp/README.md](tools/mcp/README.md)
 

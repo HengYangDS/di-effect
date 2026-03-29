@@ -46,8 +46,10 @@
 
 1. `repo-governance-operating-model.md` 拆分为主体+appendices 索引。
 1. appendices 再拆分为语义化两卷，消除 soft-size 超限告警：
+
    1. `...APPENDICES_CORE_SURFACES.md`（A-G）
    1. `...APPENDICES_ASSURANCE_AND_RULES.md`（H-K）
+
 1. SSOT registry / doc audit / docs toctree 已联动刷新并通过 gate。
 1. 提交并推送：`dce18c54`、`4e130ef8`。
 
@@ -57,20 +59,24 @@
 1. 新增校验脚本：`python -m scripts.checks.check_handoff_recovery_contract`。
 1. 产物路径固定：`var/artifacts/handoffs/recovery_contract.json`。
 1. `run_policy` 已接入两道门：
+
    1. `Generate handoff recovery contract`
    1. `Check handoff recovery contract`
+
 1. changed-only 引入 `handoff` 变更标志，避免非相关变更触发。
 1. 相关单测已补齐并通过。
 
 ### E：ready queue convergence（完成）
 
 1. 已闭环并推送 6 个 ready 项：
+
    1. `refactor-3152b7923add`：拆分 `resource_tool` health 执行子模块（提交：`e859763f`）。
    1. `skill-opp-coordination-9f3645ac`：补齐控制面 `AGENT_ID/--agent` 强约束（提交：`b892f766`）。
    1. `skill-opp-skills-platform-deee38f1`：补齐 `--work-provider control_plane` 与命令漂移防护（提交：`a8259a35`）。
    1. `skill-opp-quality-gates-be091882`：强化 changed-only 质量门禁分层（提交：`7bcf6ffe`）。
    1. `skill-opp-feature-delivery-cbe49560`：强化 feature delivery 的 changed-scope 优先执行顺序（提交：`312dceea`）。
    1. `skill-opp-docs-governance-a9914424`：补齐 `update_doc_auto_blocks` 漂移修复路径（提交：`3f4b5db6`）。
+
 1. 控制面投影已收敛到：`ready=0`、`merged=47`。
 
 ---
@@ -118,12 +124,17 @@
 ## 触发式验收增量证据（2026-03-21）
 
 1. `code_change`
+
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger code_change --run-id runmode_20260321_code_change`
    - 结果：`status=pass`，`failed_count=0`
+
 1. `control_plane_risk`
+
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger control_plane_risk --run-id runmode_20260321_control_plane_risk`
    - 结果：`status=pass`，`failed_count=0`
+
 1. `high_risk_or_regression`
+
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger high_risk_or_regression --run-id runmode_20260321_high_risk`
    - 结果：`status=pass`，`failed_count=0`
 

@@ -14,6 +14,7 @@ Package: di-effect-data
 - Pipeline DSL for data workflows; Reader adapters come from di-effect-fp.
 - DSL sugar for `extract_step`, `load_step`, `sql_step`, `dolphindb_step` with metadata policy
   registry.
+
 - Serialization hooks; validation integrates via di-effect-validators.
 
 Package: di-effect-dataframe

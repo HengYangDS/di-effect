@@ -13,6 +13,7 @@ handling.
 
 - **Spec/Plan/Runner Pattern**: Separate what-to-do (Spec) from how-to-do-it (Plan) from execution
   (Runner)
+
 - **@step Decorator**: Convert pure functions into pipeline steps with automatic dependency tracking
 - **Declarative Composition**: Build complex pipelines by composing simple steps
 - **Automatic Parallelization**: Independent steps run in parallel automatically
@@ -26,6 +27,7 @@ workflows, and ETL processes with type-safe composition and automatic optimizati
 
 - **Foundations**: Complete [`../foundations/injector_basics.py`](../foundations/injector_basics.py) and
   [`../foundations/result_basics.py`](../foundations/result_basics.py)
+
 - **Concepts**: Understand dependency injection and Result monad patterns
 - **Time**: 2-3 hours to complete all examples in order
 
@@ -166,7 +168,7 @@ If you're experienced with pipeline frameworks (Airflow, Luigi, Prefect):
 
 ### To Data Engineering:
 
-- `data_ingestion/*` - Use connectors in pipeline steps
+- [`data_ingestion/`](../data_ingestion/README.md) - Use connectors in pipeline steps
 - [`../cdc_and_pit/cdc_to_pit.py`](../cdc_and_pit/cdc_to_pit.py) - Build CDC processing pipelines
 - [`../data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py) - Combine multiple data sources
 
@@ -430,4 +432,5 @@ techniques.
 
 - **Total Examples**: 4 files (~800 lines)
 - **Time Investment**: 80 minutes for complete mastery
-- **Next Steps**: Apply to `quant_scenarios/` for real-world quantitative pipelines
+- **Next Steps**: Apply to [`quant_scenarios/`](../quant_scenarios/README.md) for real-world
+  quantitative pipelines

@@ -30,14 +30,19 @@ Today one capability can legitimately own multiple sub-capabilities, but its `sp
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec/specs/<capability>/spec.md` remains the only live normative truth surface;
   - `openspec/changes/<slug>/specs/<capability>/spec.md` remains the delta surface merged by official archive flow;
   - `openspec validate` remains the baseline lifecycle validator.
+
 - Repo-local extensions retained:
+
   - live `design.md` boundary docs remain the only checked routing registry for sub-capability names;
   - repo-local spec validators continue to enforce taxonomy and authoring policy on top of official OpenSpec;
   - repository templates add ownership metadata without redefining archive or folder semantics.
+
 - Rejected parallel workflow:
+
   - a separate requirement-routing registry file was rejected because it would duplicate truth already available from live boundary docs plus the requirement blocks themselves;
   - introducing per-sub-capability spec files was rejected because it would change live capability topology instead of tightening the existing two-level model.
 
@@ -47,12 +52,16 @@ Today one capability can legitimately own multiple sub-capabilities, but its `sp
 
 - Add one explicit metadata line to each live and delta requirement block: `- Sub-capability: <canonical-name>`.
   Rationale: requirement ownership must be visible exactly where current truth lives.
+
 - Treat the metadata as repo-local authoring policy layered on top of official OpenSpec requirement syntax.
   Rationale: this tightens governance without forking lifecycle semantics.
+
 - Validate ownership through the existing live boundary registry.
   Rationale: `design.md` already owns canonical sub-capability names, so the new metadata must resolve there rather than in a second registry.
+
 - Enforce the contract in `check_spec_deltas.py` and shared taxonomy helpers.
   Rationale: existing OpenSpec policy checks already own this boundary and should be extended rather than replaced.
+
 - Backfill all live capability specs in the same change.
   Rationale: partial adoption would leave the current-truth surface inconsistent and undermine the value of the new rule.
 
@@ -62,8 +71,10 @@ Today one capability can legitimately own multiple sub-capabilities, but its `sp
 
 - Authoring burden increases because every requirement now carries one extra metadata line.
   Mitigation: update both live and delta templates and make validation errors specific.
+
 - Existing live specs need a one-time classification pass.
   Mitigation: reuse the current boundary registry and classify each requirement against an already-declared sub-capability.
+
 - Capability-level `via=` in proposal metadata is still coarser than requirement-level ownership.
   Mitigation: keep proposal `via=` as the change-level route while requirement metadata becomes the accepted current-truth route after merge.
 

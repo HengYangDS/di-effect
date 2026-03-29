@@ -3,11 +3,8 @@
 ## DDB-14.04 Data Cost Optimization and Hot/Cold Tiering
 
 - Tier by access frequency and SLA.
-
 - Keep high-value features hot; move historical raw data cold.
-
 - Use aggregation and downsampling to reduce storage cost.
-
 - **Last Updated**: 2026-02-20
 
 ---

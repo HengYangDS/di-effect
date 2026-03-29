@@ -42,10 +42,13 @@
 
 1. `var/artifacts/work_tracking/master_switch_drill/final.live.json`
    当前 `status=pass`、`failed_count=0`。
+
 1. `var/artifacts/work_tracking/ops_cycle/w4_batch2.live.json`
    当前 `summary.status=pass`、`summary.failed_count=0`。
+
 1. `var/artifacts/work_tracking/stability_window/w4_batch2.live.json`
    当前 `summary.status=pass`、`summary.evaluated_runs=5`、`summary.peak_drift=0`。
+
 1. `var/artifacts/autonomy/cutover_stage_rollout_report.w4_batch2.rerun.json`
    当前 `ok=true`、`failed_stages=0`（8 stages）。
 

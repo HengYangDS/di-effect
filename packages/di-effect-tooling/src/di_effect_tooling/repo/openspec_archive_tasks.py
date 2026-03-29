@@ -9,20 +9,16 @@ Boundary: archive task text normalization only; no process or network access.
 # Imports
 # ============================================================================
 
-from pathlib import Path
 from typing import Dict
 from typing import List
 
-from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo._openspec_archive_common import CHECKBOX_OPEN_RE
 from di_effect_tooling.repo._openspec_archive_common import HISTORICAL_NOTE_RE
-from di_effect_tooling.repo._openspec_archive_common import PROPOSAL_NAME
-from di_effect_tooling.repo._openspec_archive_common import TASKS_NAME
 from di_effect_tooling.repo._openspec_archive_common import THEMATIC_BREAK_RE
 from di_effect_tooling.repo._openspec_archive_common import _normalize_archive_title
 from di_effect_tooling.repo._openspec_archive_common import _resolve_archive_title
 from di_effect_tooling.repo._openspec_archive_common import _today_utc
-from di_effect_tooling.repo.openspec_archive_inventory import collect_archive_change_dirs
+from di_effect_tooling.repo.openspec_archive_inventory import ArchiveSnapshot
 from di_effect_tooling.repo.openspec_tasks_status import parse_openspec_tasks_status
 
 # ============================================================================
@@ -40,22 +36,23 @@ __all__ = [
 # ============================================================================
 
 
-def plan_legacy_archive_tasks_sync(archive_root: Path) -> List[Dict[str, str]]:
+def plan_legacy_archive_tasks_sync(snapshot: ArchiveSnapshot) -> List[Dict[str, str]]:
     """Return plans for archive folders that need task artifact materialization or sync.
 
     Args:
-        archive_root (Path): Archive root directory to inspect.
+        snapshot (ArchiveSnapshot): Preloaded archive inventory snapshot.
 
     Returns:
         List[Dict[str, str]]: Planned task artifact materializations or status syncs.
     """
     plans: List[Dict[str, str]] = []
-    for folder in collect_archive_change_dirs(archive_root):
-        tasks_path = folder / TASKS_NAME
-        proposal_path = folder / PROPOSAL_NAME
+    for change_dir in snapshot.change_dirs:
+        folder = change_dir.path
+        tasks_path = change_dir.tasks_path
+        proposal_path = change_dir.proposal_path
         if not proposal_path.is_file():
             continue
-        proposal_text = read_text(proposal_path, encoding='utf-8-sig', errors='replace')
+        proposal_text = snapshot.text_for(proposal_path)
         title = _resolve_archive_title(proposal_text, folder.name)
         if not tasks_path.exists():
             plans.append(
@@ -67,7 +64,7 @@ def plan_legacy_archive_tasks_sync(archive_root: Path) -> List[Dict[str, str]]:
                 }
             )
             continue
-        tasks_text = read_text(tasks_path, encoding='utf-8-sig', errors='replace')
+        tasks_text = snapshot.text_for(tasks_path)
         if not _archive_tasks_need_sync(tasks_text):
             continue
         plans.append(

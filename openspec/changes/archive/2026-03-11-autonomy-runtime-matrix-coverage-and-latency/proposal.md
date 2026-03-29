@@ -63,9 +63,11 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 - Adjusted runtime doctor invocations to use a higher docker timeout budget.
 - Updated runtime container healthcheck to keep Temporal-doctor governance signal while adding resilient fallback when Temporal endpoint is unavailable.
 - Cut over autonomy full rollout from `--fast` to explicit profiles (`--profile smoke|fast|full`) with deterministic behavior:
+
   - `smoke`: minimal convergence subset for quick unattended validation.
   - `fast`: full stage topology with lightweight heavy-lane controls.
   - `full`: strict complete rollout with optional CI emulator matrix mode.
+
 - Added profile-aware operator entrypoints in `justfile` (`rollout-autonomy-smoke-script`, `rollout-autonomy-fast-script`, profile-parametrized `rollout-autonomy-full-script`).
 - Added rollout profile SLO guidance to SSOT autonomous execution protocol.
 
@@ -121,5 +123,6 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 - Added a final convergence cleanup for `.gitlab-ci-local/builds` immediately before the final policy gate to reduce transient residue failures.
 - Clarified documentation wording so `Python 3.8+` references are explicitly scoped to the `ty`
   supplemental type-check lane, not to repository runtime compatibility policy.
+
 - Replaced autonomy full rollout flag model with profile model (`smoke|fast|full`) and synchronized
   tests + justfile + SSOT operator guidance.

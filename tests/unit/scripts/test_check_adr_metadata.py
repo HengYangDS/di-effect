@@ -7,6 +7,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_adr_metadata as module
 
@@ -37,7 +38,7 @@ def test_run_emits_failure_report_for_metadata_mismatches(monkeypatch, tmp_path:
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'ADR metadata',
                 issues=['docs/ssot/adr/ADR-001-demo.md: missing Latest Version metadata'],
                 hint='keep Latest Version and Updated metadata aligned with Version History table data',

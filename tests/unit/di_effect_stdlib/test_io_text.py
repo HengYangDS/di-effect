@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import di_effect_stdlib.io._windows_long_path as windows_long_path
 import di_effect_stdlib.io.text as text_io
 
 # ============================================================================
@@ -38,3 +39,18 @@ def test_read_text_optional_existing(tmp_path):
     path = tmp_path / 'optional.txt'
     path.write_bytes(b'\xff')
     assert text_io.read_text_optional(path, errors='ignore', default='fallback') == ''
+
+
+def test_normalize_windows_long_path_skips_resolve_for_short_absolute_path(monkeypatch, tmp_path):
+    path = (tmp_path / 'note.txt').resolve()
+    calls = []
+
+    def _unexpected_resolve(self, *args, **kwargs):
+        calls.append(str(self))
+        raise AssertionError('resolve should not be called for absolute short paths')
+
+    monkeypatch.setattr(windows_long_path.os, 'name', 'nt')
+    monkeypatch.setattr(type(path), 'resolve', _unexpected_resolve)
+
+    assert windows_long_path.normalize_windows_long_path(path) == path
+    assert calls == []

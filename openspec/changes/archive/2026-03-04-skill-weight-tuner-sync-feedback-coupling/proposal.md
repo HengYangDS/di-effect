@@ -18,15 +18,21 @@ ssot_refs: []
 
 - Added closed-loop coupling from task-sync execution back into opportunity-weight tuning.
 - `tune_skill_opportunity_weights.py` now ingests:
+
   - latest `opportunity_tasks.json`
   - history snapshots `history/opportunity_tasks_*.json`
+
 - Added sync feedback metrics aggregation:
+
   - per-domain `positives`, `negatives`, `low_signal_skips`, `neutral_skips`
   - derived `quality` and `stability`
   - global feedback summary in tuning payload.
+
 - Updated tuning logic to apply feedback-aware adjustments:
+
   - global weight nudges for negative/unstable or high-quality stable feedback.
   - domain multiplier blending with feedback-derived multiplier (sample-gated).
+
 - Extended output payload with `sync_feedback_metrics` and feedback input paths to make learning
   traceable.
 

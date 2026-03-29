@@ -16,6 +16,7 @@
 
 - [x] 1.1 Record the reporting gap between retained universal-gate telemetry and operator-readable
   execution summaries.
+
 - [x] 1.2 Add proposal, design, task, and delta spec scaffolding for the reporting surface.
 
 ---
@@ -24,6 +25,7 @@
 
 - [x] 2.1 Add a report generator that summarizes universal-gate plan/run telemetry into JSON and
   Markdown outputs.
+
 - [x] 2.2 Derive source, stage, failure, proof-frequency, and tightening-cue views from the
   retained telemetry without changing universal-gate runtime behavior.
 

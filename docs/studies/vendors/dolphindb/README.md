@@ -1,13 +1,9 @@
 # DolphinDB Evaluation - Complete Studies Documentation
 
 - **Last Updated**: 2026-03-24
-
 - **Status**: Active Research
-
 - **Updated**: 2026-02-20
-
 - **Scope**: Complete evaluation of DolphinDB for quant platform integration
-
 - **Note**: Independent research; not part of the SSOT corpus
 
 ---

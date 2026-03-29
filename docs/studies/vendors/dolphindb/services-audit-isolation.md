@@ -17,4 +17,5 @@
 - Use the isolation model per DDB-10.02 in
   [`operations-metadata-isolation.md`](operations-metadata-isolation.md) for pools, quotas, and
   tenant boundaries.
+
 - Add audit coverage for cross-boundary reads/writes and test data promotion.

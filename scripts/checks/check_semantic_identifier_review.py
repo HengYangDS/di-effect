@@ -26,7 +26,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_usage
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -172,12 +172,16 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
         paths=[],
     )
     if any(token in {'-h', '--help'} for token in tokens):
-        emit_line(
-            'Usage: python -m scripts.checks.check_semantic_identifier_review '
-            '[--changed-only] [--base REF] [--head REF] [PATH ...]'
-        )
-        emit_line(
-            'Require reviewed semantics for vague module buckets, structured-key suffixes, and public identifier tokens.'
+        emit_check_usage(
+            'Semantic identifier review',
+            usage=(
+                'python -m scripts.checks.check_semantic_identifier_review '
+                '[--changed-only] [--base REF] [--head REF] [PATH ...]'
+            ),
+            description=(
+                'Require reviewed semantics for vague module buckets, structured-key suffixes, '
+                'and public identifier tokens.'
+            ),
         )
         return args, 0
 

@@ -7,6 +7,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_pyproject_layout as module
 
@@ -39,7 +40,7 @@ def test_run_emits_failure_report_for_layout_mismatches(monkeypatch, tmp_path: P
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Pyproject.toml layout',
                 rows=[('Packages', 1)],
                 issues=['packages/pkg-demo/pyproject.toml'],

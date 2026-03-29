@@ -13,12 +13,13 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -104,12 +105,13 @@ def run(
         return 0
     issues = _collect_issues(root, md_paths)
     if not issues:
-        emit_line('Doc import examples look valid.')
+        emit_check_success('Doc import examples')
         return 0
-    emit_line('Doc import examples are stale:')
-    for issue in issues:
-        emit_line('- {0}'.format(issue))
-    emit_line('Use real owning modules and symbols; do not document alias or non-existent imports.')
+    emit_check_failure_report(
+        'Doc import examples',
+        issues=issues,
+        hint='use real owning modules and symbols; do not document alias or non-existent imports',
+    )
     return 1
 
 

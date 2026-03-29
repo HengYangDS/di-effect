@@ -34,9 +34,11 @@ ssot_refs: []
 ## Spec Delta
 
 - Active control-plane projection contract now uses `state_projection` naming in:
+
   - API/method names
   - status/diagnostics payload keys
   - board rendering labels
+
 - No workflow policy, task lifecycle, or state transition semantics changed.
 - This is a terminology and contract-surface neutralization pass; behavior is preserved.
 
@@ -45,9 +47,12 @@ ssot_refs: []
 ## Risks
 
 - Low to medium:
+
   - External scripts that parse legacy projection payload keys may break if they were not updated.
   - Operator familiarity cost during short transition window.
+
 - Mitigations:
+
   - Unit tests updated for payload and board-output assertions.
   - Naming change isolated to active control-plane surfaces without changing transition logic.
 
@@ -65,6 +70,7 @@ ssot_refs: []
 
 - Revert the terminology-neutralization commit(s), restoring legacy projection symbols and payload keys.
 - Rerun:
+
   - `python -m pytest -q --no-cov tests/unit/di_effect_cli/test_agents_commands.py tests/unit/di_effect_cli/test_agents_core.py`
   - `python -m scripts.run.run_doc_checks_fast`
   - `python -m scripts.run.run_policy --mode fast --changed-only`

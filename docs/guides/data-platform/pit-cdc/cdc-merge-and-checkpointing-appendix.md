@@ -75,6 +75,7 @@ Notes:
 
 - `pk_bucket` should be computed upstream (e.g., `pk_hash % worker_count`) to avoid
   non-deterministic sharding.
+
 - Workers must not overlap `pk_bucket` ranges; this guarantees no write conflicts.
 - Use the same `worker_count` for both CDC ingest and zipper merge workers.
 

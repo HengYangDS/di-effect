@@ -13,6 +13,7 @@ Align helper-function docstrings with repository pydoclint rules so full policy 
 In scope:
 
 - Add missing `Args` and `Returns` sections to private helper docstrings in:
+
   - [packages/di-effect-tooling/src/di_effect_tooling/git/commands.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/git/commands.py)
   - [packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py)
 
@@ -27,11 +28,16 @@ Out of scope:
 ## Impact
 
 - Affected specs:
+
   - [OpenSpec quality-oriented spec group](../../../specs/README.md#quality-oriented)
+
 - Affected code/tests:
+
   - [packages/di-effect-tooling/src/di_effect_tooling/git/commands.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/git/commands.py)
   - [packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py)
+
 - Validation:
+
   - Keep the targeted checks for this change green before archive.
 
 ---

@@ -35,16 +35,20 @@ before capability topology changes.
 - WHEN the proposal sets `via=<sub-capability>`
 - THEN that label MUST resolve to a canonical sub-capability listed in the live
   `openspec/specs/<capability>/design.md` boundary doc
+
 - AND stale, invented, or historical alias labels MUST fail repo-local validation
 
 #### Scenario: Published taxonomy overview is derived from live boundary docs
 
 - GIVEN the repository publishes a human-readable OpenSpec taxonomy overview such as
   `openspec/specs/README.md`
+
 - WHEN that overview lists live capabilities, invariants, routing questions, or
   sub-capability ownership
+
 - THEN the published overview MUST be derived from the live
   `openspec/specs/<capability>/design.md` boundary docs
+
 - AND maintainers MUST NOT hand-maintain a second tracked taxonomy registry or capability
   map as independent truth
 
@@ -52,6 +56,7 @@ before capability topology changes.
 
 - GIVEN archived changes contain older `via=` labels that no longer match the current
   canonical sub-capability names
+
 - WHEN maintainers interpret routing history
 - THEN the live boundary docs MAY publish historical aliases for derived evidence use
 - AND those aliases MUST normalize only to one canonical live sub-capability owner
@@ -63,6 +68,7 @@ before capability topology changes.
 - WHEN those requirements are classified
 - THEN the work MUST be split into separate changes or separately classified change units
   before implementation
+
 - AND the proposal MUST NOT collapse the work into one ambiguous owner
 
 #### Scenario: New top-level capability is introduced

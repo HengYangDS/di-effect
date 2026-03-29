@@ -14,8 +14,12 @@ benchmarks use pytest + pytest-benchmark for consistency and standard tooling.
 
 1. **Reproducibility**: Same environment = same results
 1. **Standard Tooling**: Use pytest-benchmark (no custom runners)
-1. **Clear Separation**: Tests in `tests/benchmarks/`, tools in `scripts/benchmarks/`, data in
+1. **Clear Separation**: Tests in
+   [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md), tools in
+   [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py) and
+   [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py), data in
    `var/benchmarks/`
+
 1. **Regression Detection**: Compare against versioned baselines
 
 ---

@@ -13,12 +13,13 @@ from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -116,21 +117,19 @@ def run(
         rel_path = path.relative_to(root)
         if _should_skip_structure_checks(rel_path):
             continue
-        issues.extend(_check_file(path, str(rel_path)))
+        issues.extend(_check_file(path, rel_path.as_posix()))
 
     if issues:
-        emit_line('Markdown structure issues detected:')
-        for item in issues:
-            emit_line(f'- {item}')
-        emit_line(
-            'Keep thematic breaks before H2 headings and ensure tables have valid separators, '
-            '2-9 columns, and consistent column counts.'
+        emit_check_failure_report(
+            'Markdown structure',
+            issues=issues,
+            hint='keep thematic breaks before H2 headings and ensure tables use valid separators with consistent column counts',
         )
         return 1
 
     if cache_enabled and cache_entries is not None and fingerprint:
         _update_cache(cache_path, cache_entries, fingerprint)
-    emit_line('Markdown structure check passed.')
+    emit_check_success('Markdown structure')
     return 0
 
 

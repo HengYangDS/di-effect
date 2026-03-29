@@ -5,14 +5,14 @@
 # ============================================================================
 
 import ast
-import sys
 from pathlib import Path
 from typing import Iterable
 from typing import List
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.compat_public_api_policy import COMPAT_PUBLIC_API_TARGET_MODULES
 from di_effect_tooling.repo.layout import COMPAT_PACKAGE
@@ -94,14 +94,18 @@ def main() -> int:
             violations.append((path, line_no, issue))
 
     if violations:
-        emit_line('Compat public export violations detected:', file=sys.stderr)
-        for path, line_no, issue in violations:
-            rel = path.relative_to(root)
-            emit_line(f'- {rel}:{line_no}: {issue}', file=sys.stderr)
-        emit_line('Export public names directly; avoid private alias forwarding.', file=sys.stderr)
+        emit_check_failure_report(
+            'Compat public exports',
+            rows=[('Files', len({path.relative_to(root).as_posix() for path, _, _ in violations}))],
+            issues=[
+                '{0}:{1}: {2}'.format(path.relative_to(root).as_posix(), line_no, issue)
+                for path, line_no, issue in violations
+            ],
+            hint='export public names directly; avoid private alias forwarding',
+        )
         return 1
 
-    emit_line('Compat public export check passed.')
+    emit_check_success('Compat public exports')
     return 0
 
 

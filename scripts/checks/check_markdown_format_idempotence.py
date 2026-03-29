@@ -9,12 +9,13 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.mdformat import format_markdown
@@ -83,19 +84,42 @@ def _run(args: SimpleNamespace) -> int:
             failures.append(f'{path.relative_to(root).as_posix()}: {exc}')
 
     if failures:
-        emit_line('Markdown idempotence check failed with formatter errors:')
-        for item in failures:
-            emit_line(f'- {item}')
+        emit_check_failure_report(
+            'Markdown format idempotence',
+            rows=[
+                ('Files checked', len(candidates)),
+                ('Formatter errors', len(failures)),
+            ],
+            issues=failures,
+            hint='fix formatter runtime errors before checking markdown idempotence',
+        )
         return 1
 
     if non_idempotent:
-        emit_line('Markdown formatter is not idempotent for:')
-        for item in non_idempotent:
-            emit_line(f'- {item}')
+        emit_check_failure_report(
+            'Markdown format idempotence',
+            rows=[
+                ('Files checked', len(candidates)),
+                ('Non-idempotent files', len(non_idempotent)),
+            ],
+            issues=non_idempotent,
+            hint='run the canonical markdown formatter and commit the normalized output',
+            issue_title='Files',
+        )
         return 1
 
-    emit_line('Markdown formatter idempotence check passed.')
+    emit_check_success(
+        'Markdown format idempotence',
+        detail='checked {0}'.format(_render_file_count(len(candidates))),
+    )
     return 0
+
+
+def _render_file_count(count: int) -> str:
+    """Render one human-facing markdown file count."""
+    if count == 1:
+        return '1 markdown file'
+    return '{0} markdown files'.format(count)
 
 
 def _is_idempotent(*, path: Path, config_dir: Optional[Path]) -> bool:

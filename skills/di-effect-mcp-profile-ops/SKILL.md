@@ -38,6 +38,7 @@ commands.
 - If only agent task coordination is needed, use `$di-effect-control-plane-coordination`.
 - If MCP checks fail due environment/runtime issues, use `doctor --json` output as first triage
   artifact.
+
 - Use strict inspector mode before handing profile changes to broader team workflows.
 
 ---

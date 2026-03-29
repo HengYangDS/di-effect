@@ -1,11 +1,8 @@
 # ADR Audit Report: Pipeline DSL and Orchestration Alignment - Extension-only
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
-
 - The data-platform guide set ([Data Platform Guide](../../../guides/data-platform/README.md), [Data Platform
   Overview](../../../guides/data-platform/data-platform-overview.md), [Data Platform
   DSL](../../../guides/data-platform/dsl.md), [Data Platform
@@ -15,7 +12,6 @@
   `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is created, it must be derived from this set only.
 
 - Pipeline DSL stays in extensions; core has no parser and no new runtime layers.
-
 - PipelineSpec and StepSpec are immutable extension SSOTs (ADR-034) and compile to core Computation
   and Injector.
 
@@ -23,7 +19,6 @@
   conflation.
 
 - Orchestration adapters map PipelineSpec deterministically and preserve local Injector parity.
-
 - No implicit parallelism in the sync core path; concurrency is orchestrator-level or
   AsyncInjector-level.
 
@@ -63,12 +58,10 @@
   they may match but are not interchangeable.
 
 - Runtime overrides are explicit and logged; adapter defaults apply only when metadata is missing.
-
 - Runtime context is normalized (run_id, task_id, schedule_time, attempt, upstream_tasks) for
   traceability and parity tests.
 
 - Event run keys are deterministic (event.id plus optional partition) to support dedup in adapters.
-
 - Data passing defaults to materialized datasets; in-memory passing is local-only.
 
 **Continued**:

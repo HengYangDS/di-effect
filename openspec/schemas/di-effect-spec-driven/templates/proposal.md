@@ -38,6 +38,9 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - REPO_PATH
+
 - Interfaces, migrations, or operational risks:
+
   - RISK_OR_IMPACT_ITEM

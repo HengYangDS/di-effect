@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_openspec_artifact_paths as module
 
@@ -202,7 +203,7 @@ def test_main_emits_failure_report_for_legacy_artifact_markers(monkeypatch, tmp_
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'OpenSpec artifact path contract',
                 issues=[
                     "docs/contract.md:3 contains legacy marker 'artifacts/spec_toolchain_probe.live.json'"

@@ -19,8 +19,8 @@ change filenames.
 - Reading order is defined here, not by numeric IDs.
 - New ADRs append with the next available number.
 - Superseded ADRs remain but are excluded from the default reading order.
-- ADR files live under `adr/accepted/ADR-000-TITLE.md`; superseded ADRs are stored under
-  `adr/archives/`.
+- ADR files live under [`adr/accepted/`](accepted/) (`adr/accepted/ADR-000-TITLE.md`);
+  superseded ADRs are stored under [`adr/archives/`](archives/).
 
 ---
 

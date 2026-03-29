@@ -14,6 +14,7 @@
 - [Minimal Contracts](#minimal-contracts)
 - [Metric Versioning and Definition Governance
   (Minimal)](#metric-versioning-and-definition-governance-minimal)
+
 - [Query Governance and Limits (Minimal)](#query-governance-and-limits-minimal)
 - [Integration Patterns](#integration-patterns)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
@@ -115,6 +116,7 @@ Notes:
 
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata
   Keys.
+
 - `quality.*` are metadata keys; `quality.pass` is a signal emitted by the quality adapter.
 
 ---

@@ -5,7 +5,9 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.docs.mdformat as mdformat_utils  # noqa: PLR0402
 from scripts.checks import check_markdown_format_idempotence
@@ -67,3 +69,122 @@ def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
 
     assert exit_code == 0
     assert messages == ['Markdown format idempotence skipped: no markdown files to check.']
+
+
+def test_run_emits_failure_report_when_formatter_errors_occur(monkeypatch, tmp_path: Path):
+    reports = []
+    doc_path = tmp_path / 'docs' / 'guide.md'
+
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text('# Guide\n', encoding='utf-8')
+    monkeypatch.setattr(check_markdown_format_idempotence, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_markdown_format_idempotence,
+        'resolve_doc_paths',
+        lambda *args, **kwargs: [doc_path],
+    )
+    monkeypatch.setattr(
+        check_markdown_format_idempotence,
+        'resolve_mdformat_config_dir',
+        lambda root: None,
+    )
+    monkeypatch.setattr(
+        check_markdown_format_idempotence,
+        '_is_idempotent',
+        lambda **kwargs: (_ for _ in ()).throw(RuntimeError('formatter crashed')),
+    )
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = check_markdown_format_idempotence._run(SimpleNamespace(paths=[Path('docs')]))  # noqa: SLF001
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Markdown format idempotence',
+                rows=[('Files checked', 1), ('Formatter errors', 1)],
+                issues=['docs/guide.md: formatter crashed'],
+                hint='fix formatter runtime errors before checking markdown idempotence',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_failure_report_when_markdown_is_not_idempotent(monkeypatch, tmp_path: Path):
+    reports = []
+    doc_path = tmp_path / 'docs' / 'guide.md'
+
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text('# Guide\n', encoding='utf-8')
+    monkeypatch.setattr(check_markdown_format_idempotence, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_markdown_format_idempotence,
+        'resolve_doc_paths',
+        lambda *args, **kwargs: [doc_path],
+    )
+    monkeypatch.setattr(
+        check_markdown_format_idempotence,
+        'resolve_mdformat_config_dir',
+        lambda root: None,
+    )
+    monkeypatch.setattr(
+        check_markdown_format_idempotence,
+        '_is_idempotent',
+        lambda **kwargs: False,
+    )
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = check_markdown_format_idempotence._run(SimpleNamespace(paths=[Path('docs')]))  # noqa: SLF001
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Markdown format idempotence',
+                rows=[('Files checked', 1), ('Non-idempotent files', 1)],
+                issues=['docs/guide.md'],
+                hint='run the canonical markdown formatter and commit the normalized output',
+                issue_title='Files',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_markdown_is_idempotent(monkeypatch, tmp_path: Path):
+    messages = []
+    doc_path = tmp_path / 'docs' / 'guide.md'
+
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text('# Guide\n', encoding='utf-8')
+    monkeypatch.setattr(check_markdown_format_idempotence, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_markdown_format_idempotence,
+        'resolve_doc_paths',
+        lambda *args, **kwargs: [doc_path],
+    )
+    monkeypatch.setattr(
+        check_markdown_format_idempotence,
+        'resolve_mdformat_config_dir',
+        lambda root: None,
+    )
+    monkeypatch.setattr(
+        check_markdown_format_idempotence,
+        '_is_idempotent',
+        lambda **kwargs: True,
+    )
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_markdown_format_idempotence._run(SimpleNamespace(paths=[Path('docs')]))  # noqa: SLF001
+
+    assert exit_code == 0
+    assert messages == ['Markdown format idempotence passed: checked 1 markdown file.']

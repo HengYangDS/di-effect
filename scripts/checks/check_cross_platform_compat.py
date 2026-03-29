@@ -23,8 +23,10 @@ from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.cross_platform_compat_policy import (
@@ -433,6 +435,56 @@ def _resolve_input_path(root: Path, raw: str) -> Optional[Path]:
         return None
 
 
+def _render_repo_relative_path(root: Path, path: Path) -> str:
+    """Render one path relative to the repo root when possible."""
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _render_file_count(count: int) -> str:
+    """Render one human-facing file count."""
+    if count == 1:
+        return '1 file'
+    return '{0} files'.format(count)
+
+
+def _render_summary_rows(
+    *,
+    apply_fixes: bool,
+    modified: Sequence[str],
+    report_label: Optional[str],
+) -> List[tuple]:
+    """Build summary rows for a governed screen report."""
+    rows: List[tuple] = []
+    if apply_fixes:
+        rows.append(('Applied fixes', len(modified)))
+    if report_label is not None:
+        rows.append(('Report', report_label))
+    return rows
+
+
+def _render_success_detail(
+    *,
+    apply_fixes: bool,
+    modified: Sequence[str],
+    report_label: Optional[str],
+) -> Optional[str]:
+    """Render one compact success detail string."""
+    details: List[str] = []
+    if apply_fixes:
+        if modified:
+            details.append('applied safe fixes to {0}'.format(_render_file_count(len(modified))))
+        else:
+            details.append('no safe fixes were needed')
+    if report_label is not None:
+        details.append('report written to {0}'.format(report_label))
+    if not details:
+        return None
+    return '; '.join(details)
+
+
 def _resolve_scan_candidates(root: Path, args: SimpleNamespace) -> Optional[List[Path]]:
     """Resolve optional scan candidates from explicit paths or git diff scope."""
     if args.paths:
@@ -501,6 +553,46 @@ def _parse_args(argv: Sequence[str]) -> SimpleNamespace:
     return args
 
 
+def _run(args: SimpleNamespace, *, root: Path, rules: Dict[str, Any]) -> int:
+    """Execute the cross-platform compatibility check."""
+    candidates = _resolve_scan_candidates(root, args)
+    report_path = _resolve_report_path(args.report_path, root)
+    modified: List[str] = []
+
+    if args.apply_fixes:
+        modified = _apply_fixes(root, rules=rules, candidates=candidates)
+
+    issues = _collect_issues(root, rules=rules, candidates=candidates)
+    report_label = None
+    if report_path is not None:
+        payload = _build_report_payload(root=root, rules=rules, modified=modified, issues=issues)
+        _write_report(report_path, payload)
+        report_label = _render_repo_relative_path(root, report_path)
+
+    if issues:
+        emit_check_failure_report(
+            'Cross-platform compatibility',
+            rows=_render_summary_rows(
+                apply_fixes=args.apply_fixes,
+                modified=modified,
+                report_label=report_label,
+            ),
+            issues=issues,
+            hint='run with --fix to apply known-safe replacements for common drift patterns',
+        )
+        return 1
+
+    emit_check_success(
+        'Cross-platform compatibility',
+        detail=_render_success_detail(
+            apply_fixes=args.apply_fixes,
+            modified=modified,
+            report_label=report_label,
+        ),
+    )
+    return 0
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -508,37 +600,18 @@ def _parse_args(argv: Sequence[str]) -> SimpleNamespace:
 
 def main(argv: Sequence[str] = ()) -> int:
     """CLI entrypoint."""
-    parsed = _parse_args(list(argv) if argv else list(sys.argv[1:]))
-    root = repo_root()
-    rules = _load_rules(root)
-    candidates = _resolve_scan_candidates(root, parsed)
-    report_path = _resolve_report_path(parsed.report_path, root)
-    modified: List[str] = []
-
-    if parsed.apply_fixes:
-        modified = _apply_fixes(root, rules=rules, candidates=candidates)
-        if modified:
-            emit_line('Applied cross-platform safe fixes:')
-            for rel_path in modified:
-                emit_line(f'- {rel_path}')
-        else:
-            emit_line('No cross-platform safe fixes were needed.')
-
-    issues = _collect_issues(root, rules=rules, candidates=candidates)
-    if report_path is not None:
-        payload = _build_report_payload(root=root, rules=rules, modified=modified, issues=issues)
-        _write_report(report_path, payload)
-        emit_line(f'Report: {report_path}')
-
-    if issues:
-        emit_line('Cross-platform compatibility issues detected:')
-        for issue in issues:
-            emit_line(f'- {issue}')
-        emit_line('Run with --fix to apply known-safe replacements for common drift patterns.')
-        return 1
-
-    emit_line('Cross-platform compatibility check passed.')
-    return 0
+    try:
+        parsed = _parse_args(list(argv) if argv else list(sys.argv[1:]))
+        root = repo_root()
+        rules = _load_rules(root)
+        return _run(parsed, root=root, rules=rules)
+    except SystemExit as exc:
+        reason = str(exc).strip() or 'invalid arguments'
+        emit_check_error('Cross-platform compatibility', reason=reason)
+        return 2
+    except Exception as exc:  # pragma: no cover - defensive runtime path
+        emit_check_error('Cross-platform compatibility', reason=str(exc))
+        return 2
 
 
 if __name__ == '__main__':

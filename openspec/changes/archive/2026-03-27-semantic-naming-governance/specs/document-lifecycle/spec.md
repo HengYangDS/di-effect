@@ -14,6 +14,7 @@ allowlists from the same tracked naming policy.
 
 - GIVEN the doc naming policy lists governed-doc convention filenames such as `README.md` or
   `CHANGELOG.md`
+
 - WHEN the doc naming check refreshes its governed inventory under the tracked docs root
 - THEN any configured convention filename missing from that live governed surface MUST be reported
 - AND only live convention filenames MAY remain exempt in the governed docs lane

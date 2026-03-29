@@ -12,7 +12,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.cli.check_reporting import emit_check_error
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_usage
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.section_governance_policy import SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
@@ -35,10 +35,11 @@ def _parse_args(argv: Sequence[str]) -> Tuple[bool, List[str], int]:
     """Parse CLI arguments."""
     tokens = [token for token in argv if token]
     if any(token in {'-h', '--help'} for token in tokens):
-        emit_line(
-            'Usage: python -m scripts.checks.check_section_headers [--check|--fix] [PATH ...]'
+        emit_check_usage(
+            'Section headers',
+            usage='python -m scripts.checks.check_section_headers [--check|--fix] [PATH ...]',
+            description='Root config section governance check (root-critical profile).',
         )
-        emit_line('Root config section governance check (root-critical profile).')
         return False, [], 0
 
     fix = False

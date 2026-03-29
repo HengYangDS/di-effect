@@ -26,6 +26,7 @@
 - [x] Rename the remaining live exception-backed blueprint and ADR audit report documents
 - [x] Preserve Doc IDs, add redirects, regenerate DocOS views, and move active references to the
   new canonical paths
+
 - [x] Remove the now-empty semantic naming exception inventory and align `generate_ssot_views`
   default source plus active runbook command examples to filesystem
 

@@ -17,6 +17,7 @@ Notes:
 
 - Thresholds are defined in SSOT Default Thresholds (Minimal):
   [`../../../guides/data-platform/appendix.md`](../../../guides/data-platform/appendix.md).
+
 - Thresholds should be refined by asset class and venue.
 - Gold datasets block on violations; Silver/Bronze can degrade.
 - Use SSOT Default Thresholds (Minimal) as the canonical quality gate list; this table is an index.

@@ -11,7 +11,7 @@
 | Path                                                            | Purpose            | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | --------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [`.config/`](../../../.config/README.md)                        | Tooling configs    | Curated config surface. Source templates under [`.config/ci/`](../../../.config/ci/README.md), [`.config/env/`](../../../.config/env/README.md), [`.config/lint/`](../../../.config/lint/README.md), [`.config/ide/`](../../../.config/ide/README.md); generated manifests under [`.config/requirements/`](../../../.config/requirements/README.md); tooling env manifests under [`.config/tooling/`](../../../.config/tooling/README.md). |
-| `.ai/`                                                          | Local AI configs   | MCP client configuration and related local AI tooling metadata.                                                                                                                                                                                                                                                                                                                                                                            |
+| [`.ai/`](../../../.ai/)                                         | Local AI configs   | MCP client configuration and related local AI tooling metadata.                                                                                                                                                                                                                                                                                                                                                                            |
 | [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml)   | Pre-commit hooks   | Must live at repo root for default discovery by pre-commit.                                                                                                                                                                                                                                                                                                                                                                                |
 | [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml) | GitHub workflows   | Optional generated workflow file; keep source templates under [`.config/ci/README.md`](../../../.config/ci/README.md).                                                                                                                                                                                                                                                                                                                     |
 | [`.gitlab-ci.yml`](../../../.gitlab-ci.yml)                     | GitLab CI pipeline | Optional generated pipeline file; template source is [`.config/ci/gitlab-ci.yml.template`](../../../.config/ci/gitlab-ci.yml.template).                                                                                                                                                                                                                                                                                                    |
@@ -40,13 +40,18 @@
 
 - Prefer names that encode the stable domain object, not editorial posture, migration stage, or
   temporary status.
+
 - Default: lowercase `snake_case` for internal implementation directories that already follow a
   local internal convention.
+
 - User-facing domain roots and package roots use `kebab-case` (for example
-  `packages/di-effect-core`, `docs/guides/data-platform`).
+  [`packages/di-effect-core/README.md`](../../../packages/di-effect-core/README.md),
+  [`docs/guides/data-platform/README.md`](../data-platform/README.md)).
+
 - Explicit lifecycle containers are allowed only when the directory itself is the governed concept
-  (for example `docs/adr/accepted/`, `docs/adr/archives/`, `openspec/changes/archive/`); do not
+  (for example [`docs/adr/accepted/`](../../adr/accepted/), [`docs/adr/archives/`](../../adr/archives/), [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md)); do not
   invent new lifecycle folders without SSOT approval.
+
 - [`openspec/changes/`](../../../openspec/changes/): folder names use semantic `kebab-case`
   slugs; [`openspec/specs/`](../../../openspec/specs/): `<capability>/spec.md` plus optional
   sibling `design.md`.
@@ -58,20 +63,27 @@
 - Convention files keep their tracked canonical names only where the local surface requires them:
   `README.md`, `CHANGELOG.md`, `SKILL.md`, `CONTRIBUTING.md`, `LICENSE`. Repo-root
   [AGENTS.md](../../../AGENTS.md) is a stable entrypoint, not a general casing precedent.
+
 - Registered series prefixes are allowed only in their canonical folders:
   `adr-`, `dec-`, `aar-`, `bp-`, `co-`, `eco-`, `ir-`.
+
 - New series-prefix families require SSOT approval plus registration in
   [`.config/tooling/repo/semantic_naming.toml`](../../../.config/tooling/repo/semantic_naming.toml);
   do not invent ad hoc code families.
+
 - Paths encode stable identity. Status, freshness, compatibility windows, and ownership belong in
   metadata, the registry, redirects, and stable-path contracts rather than in improvised filename
   wording.
+
 - [`openspec/changes/`](../../../openspec/changes/): folder-per-change with `.openspec.yaml`,
   `proposal.md`, `tasks.md`, `design.md`.
+
 - [`openspec/specs/`](../../../openspec/specs/): `<capability>/spec.md` using
   Requirements/Scenarios format; optional `design.md` documents capability boundaries.
+
 - [`openspec/config.yaml`](../../../openspec/config.yaml): project-level configuration (schema,
   context, rules).
+
 - Templates: [`openspec/changes/template.md`](../../../openspec/changes/template.md) and
   [`openspec/specs/template.md`](../../../openspec/specs/template.md).
 
@@ -80,15 +92,20 @@
 - Name the object, not the editorial stance or temporary state. Avoid unstable tokens such as
   `current`, `latest`, `final`, `temp`, and rhetorical shells such as `full-picture` or
   `perfect-design` unless they are explicitly registered as historical debt.
+
 - Prefer domain nouns over process shells. Words such as `plan`, `roadmap`, `summary`, and
   `report` are acceptable only when they are the actual artifact type.
+
 - Keep one dominant concept per name; do not pack object, stage, audience, and migration intent
   into one slug.
+
 - When a historical or consumer-facing path must remain for compatibility, register it in
   [`docs/_meta/redirects.toml`](../../_meta/redirects.toml) or [`.config/tooling/repo/semantic_naming.toml`](../../../.config/tooling/repo/semantic_naming.toml) instead of
   normalizing the debt into a new default.
+
 - Registered semantic naming exceptions are path-bound debt records, not precedent. Remove them
   when the path disappears or when the current name no longer triggers the registered shell.
+
 - Validate naming through [`check_doc_naming.py`](../../../scripts/checks/check_doc_naming.py),
   [`check_doc_filename_casing.py`](../../../scripts/checks/check_doc_filename_casing.py), and
   [`check_non_semantic_naming.py`](../../../scripts/checks/check_non_semantic_naming.py).
@@ -104,7 +121,8 @@
   [`generate_dev_requirements.py`](../../../scripts/generate/generate_dev_requirements.py),
   [`generate_optional_requirement_groups.py`](../../../scripts/generate/generate_optional_requirement_groups.py),
   and the [justfile lockfile shortcuts](runbook-registry-justfile-and-ci.md).
-- Runtime artifacts belong under `var/`, never under `.config/`.
+
+- Runtime artifacts belong under `var/`, never under [`.config/`](../../../.config/).
 
 ---
 
@@ -137,6 +155,7 @@ Use MECE buckets; keep each output in exactly one place:
 - **Evidence**: `var/evidence/` (auditable runs, logs, snapshots).
 - **Artifacts**: `var/artifacts/` (generated assets and deliverables; docs builds under
   `var/artifacts/docs/`).
+
 - **Benchmarks**: `var/benchmarks/` (pytest-benchmark outputs and baselines).
 - **Reports**: `var/reports/` (test, coverage, quality reports).
 - **Caches**: `var/cache/` (disposable caches only).
@@ -162,6 +181,7 @@ regenerate with [RUN-16](runbook-registry.md) or `just docs`.
 - Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
 - Integration stack state (Postgres/MySQL/Redis/RabbitMQ/Redpanda/MSSQL/DolphinDB) lives under
   `var/tools/integration/`.
+
 - Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to a full path or PATH command name to override.
 - dbt outputs are routed via `DI_EFFECT_DBT_VAR` (default: `var/tools/dbt`).
 - Use [`normalize_tools_state.py`](../../../scripts/maintenance/normalize_tools_state.py) to
@@ -174,22 +194,31 @@ regenerate with [RUN-16](runbook-registry.md) or `just docs`.
 - All generated output must go under `var/`.
 - Dependency manifests and lockfiles (`.config/requirements/requirements-*.txt`,
   `.config/requirements/requirements-*.lock`) are versioned inputs, not runtime artifacts.
+
 - Runtime env templates live in [`.config/env/`](../../../.config/env/README.md); tooling env
   manifests (conda/venv) live in [`.config/tooling/`](../../../.config/tooling/README.md).
+
 - Lint configs live under [`.config/lint/`](../../../.config/lint/README.md) with tool-specific
-  files inside `python/`, `markdown/`, and `prose/`; baselines and Vale styles live under
+  files inside [`.config/lint/python/`](../../../.config/lint/python/README.md),
+  [`.config/lint/markdown/`](../../../.config/lint/markdown/README.md), and
+  [`.config/lint/prose/`](../../../.config/lint/prose/README.md); baselines and Vale styles live under
   [`rules/lint/`](../../../rules/lint/README.md).
+
 - Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`,
   `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`,
   `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
+
 - Tool state must not live under [`tools/`](../../../tools/)
   (guarded by [`check_tools_state.py`](../../../scripts/checks/check_tools_state.py)).
+
 - Tool caches (for example, `tools/**/__pycache__`) must be removed; use
   [`clean_artifacts.py`](../../../scripts/maintenance/clean_artifacts.py).
+
 - Rely on [`sitecustomize.py`](../../../sitecustomize.py) to route pycache/Hypothesis storage into
   `var/cache/`.
+
 - Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of
-  `tools/`.
+  [`tools/README.md`](../../../tools/README.md).
 
 ---
 
@@ -206,6 +235,7 @@ regenerate with [RUN-16](runbook-registry.md) or `just docs`.
   non-canonical roots (for example airflow, e2e artifacts, test reports) into canonical subtrees
   (such as `var/tools/integration/`, `var/artifacts/e2e/`, and `var/reports/tests/`) instead of
   deleting them.
+
 - Unknown `var/` entries are quarantined under `var/tmp/noncanonical/` for manual review.
 - [`clean_artifacts.py`](../../../scripts/maintenance/clean_artifacts.py) leaves `var/` untouched
   unless `--include-var` is set; use that flag only when intentional cleanup is required.

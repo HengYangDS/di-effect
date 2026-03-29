@@ -8,27 +8,27 @@
 - **Status**: Active
 - **Status Notes**: Aligned + metadata audit
 - **Version**: 0.6
-- **Source**: docs/ (this repo)
-- **Destination**: docs/ (this repo)
+- **Source**: [docs/](../../) (this repo)
+- **Destination**: [docs/](../../) (this repo)
 - **Reference map**: [Planning Index](../README.md)
 
 ## SSOT Baseline
 
-- Canonical source: docs/ (this repo).
+- Canonical source: [docs/](../../) (this repo).
 - Maintenance: update canonical docs via [`docs/README.md`](../../README.md); use [SSOT-09](../../guides/reference/runbook-registry.md) for count checks.
 
 ---
 
 ## Core Alignment (Docs -> Code)
 
-| Area                      | SSOT Doc                                       | Code                                       | Status | Notes                                          |
-| ------------------------- | ---------------------------------------------- | ------------------------------------------ | ------ | ---------------------------------------------- |
-| Result/Effect/Computation | docs/architecture/type-system.md               | packages/di-effect-core/src/di_effect_core | ✅     | Implemented in code; tests present             |
-| DI + Graph + Registry     | docs/architecture/implementation-reference.md  | packages/di-effect-core/src/di_effect_core | ✅     | Graph export + registry + injector implemented |
-| Scope + Lazy              | docs/architecture/implementation-reference.md  | packages/di-effect-core/src/di_effect_core | ✅     | Request + Session scopes implemented           |
-| Hooks + Plugins           | docs/architecture/implementation-reference.md  | core + di-effect-observability             | ✅     | Hook manager in core, OTel in extension        |
-| Compilation cache         | docs/architecture/lifecycle-and-diagnostics.md | core compiler + plan cache                 | ✅     | Progressive compilation implemented            |
-| Lifecycle/diagnostics     | docs/architecture/lifecycle-and-diagnostics.md | core injector/scope                        | ✅     | pre/post hooks in injector/scope               |
+| Area                      | SSOT Doc                                                                                          | Code                                                                                                | Status | Notes                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------- |
+| Result/Effect/Computation | [docs/architecture/type-system.md](../../architecture/type-system.md)                             | [packages/di-effect-core/src/di_effect_core/](../../../packages/di-effect-core/src/di_effect_core/) | ✅     | Implemented in code; tests present             |
+| DI + Graph + Registry     | [docs/architecture/implementation-reference.md](../../architecture/implementation-reference.md)   | [packages/di-effect-core/src/di_effect_core/](../../../packages/di-effect-core/src/di_effect_core/) | ✅     | Graph export + registry + injector implemented |
+| Scope + Lazy              | [docs/architecture/implementation-reference.md](../../architecture/implementation-reference.md)   | [packages/di-effect-core/src/di_effect_core/](../../../packages/di-effect-core/src/di_effect_core/) | ✅     | Request + Session scopes implemented           |
+| Hooks + Plugins           | [docs/architecture/implementation-reference.md](../../architecture/implementation-reference.md)   | core + di-effect-observability                                                                      | ✅     | Hook manager in core, OTel in extension        |
+| Compilation cache         | [docs/architecture/lifecycle-and-diagnostics.md](../../architecture/lifecycle-and-diagnostics.md) | core compiler + plan cache                                                                          | ✅     | Progressive compilation implemented            |
+| Lifecycle/diagnostics     | [docs/architecture/lifecycle-and-diagnostics.md](../../architecture/lifecycle-and-diagnostics.md) | core injector/scope                                                                                 | ✅     | pre/post hooks in injector/scope               |
 
 ---
 
@@ -42,28 +42,28 @@
 | di-effect-data          | [ADR-034](../../adr/accepted/adr-034-pipeline-dsl-specification.md)     | [packages/di-effect-data](../../../packages/di-effect-data/README.md)                   | ✅     | Pipeline DSL + metadata policy                                                              |
 | di-effect-orchestration | [ADR-035](../../adr/accepted/adr-035-orchestration-adapter-contract.md) | [packages/di-effect-orchestration](../../../packages/di-effect-orchestration/README.md) | ✅     | Airflow adapter implemented                                                                 |
 | di-effect-perf          | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-perf](../../../packages/di-effect-perf/README.md)                   | ✅     | Caching + optimization + resilience                                                         |
-| di-effect-test          | Ecosystem plan                                                          | packages/di-effect-test                                                                 | ✅     | Fixtures implemented                                                                        |
-| di-effect-async         | Ecosystem plan                                                          | packages/di-effect-async                                                                | ✅     | Async scope helpers + concurrency utilities                                                 |
-| di-effect-validators    | Ecosystem plan                                                          | packages/di-effect-validators                                                           | ✅     | Validation adapters + reports                                                               |
-| di-effect-cli           | Ecosystem plan                                                          | packages/di-effect-cli                                                                  | ✅     | CLI adapters (rich/typer/tqdm)                                                              |
-| di-effect-text          | Ecosystem plan                                                          | packages/di-effect-text                                                                 | ✅     | Text adapters (inflection/humanize)                                                         |
-| di-effect-security      | Ecosystem plan                                                          | packages/di-effect-security                                                             | ✅     | Crypto helpers (bcrypt/pyjwt/cryptography)                                                  |
-| di-effect-serialization | Ecosystem plan                                                          | packages/di-effect-serialization                                                        | ✅     | Serialization adapters (orjson/msgpack)                                                     |
-| di-effect-system        | Ecosystem plan                                                          | packages/di-effect-system                                                               | ✅     | System helpers (filelock)                                                                   |
-| di-effect-collections   | Ecosystem plan                                                          | packages/di-effect-collections                                                          | ✅     | Collection helpers (bidict)                                                                 |
-| di-effect-web           | Ecosystem plan                                                          | packages/di-effect-web                                                                  | ✅     | Request scope + context builders; framework adapters complete                               |
-| di-effect-db            | Ecosystem plan                                                          | packages/di-effect-db                                                                   | ✅     | Session scope + transaction helpers; Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors |
-| di-effect-cloud         | Ecosystem plan                                                          | packages/di-effect-cloud                                                                | ✅     | Env credentials + boto3 session/client/resource helpers + OSS optional helpers complete     |
-| di-effect-stream        | Ecosystem plan                                                          | packages/di-effect-stream                                                               | ✅     | Message scope + context builders; Kafka/RabbitMQ adapters complete                          |
-| di-effect-distributed   | Ecosystem plan                                                          | packages/di-effect-distributed                                                          | ✅     | Dask/Ray client helpers + lifecycle scopes                                                  |
-| di-effect-dataframe     | Ecosystem plan                                                          | packages/di-effect-dataframe                                                            | ✅     | Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO                                        |
-| di-effect-reactive      | Ecosystem plan                                                          | packages/di-effect-reactive                                                             | ✅     | Observable adapters + backpressure                                                          |
-| di-effect-events        | Ecosystem plan                                                          | packages/di-effect-events                                                               | ✅     | Event envelopes + in-memory store + Kafka/Postgres adapters                                 |
-| di-effect-saga          | Ecosystem plan                                                          | packages/di-effect-saga                                                                 | ✅     | Saga execution + compensation                                                               |
-| di-effect-dataeng       | Ecosystem plan                                                          | packages/di-effect-dataeng                                                              | ✅     | Data assets + transforms + quality checks                                                   |
-| di-effect-governance    | Ecosystem plan                                                          | packages/di-effect-governance                                                           | ✅     | Catalog + lineage primitives + DataHub/OpenLineage adapters                                 |
-| di-effect-ai            | Ecosystem plan                                                          | packages/di-effect-ai                                                                   | ✅     | Prompts/tools + OpenAI adapter (client.chat.completions.create only)                        |
-| di-effect-api           | Ecosystem plan                                                          | packages/di-effect-api                                                                  | ✅     | gRPC context + channel helpers                                                              |
+| di-effect-test          | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-test](../../../packages/di-effect-test/README.md)                   | ✅     | Fixtures implemented                                                                        |
+| di-effect-async         | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-async](../../../packages/di-effect-async/README.md)                 | ✅     | Async scope helpers + concurrency utilities                                                 |
+| di-effect-validators    | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-validators](../../../packages/di-effect-validators/README.md)       | ✅     | Validation adapters + reports                                                               |
+| di-effect-cli           | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-cli](../../../packages/di-effect-cli/README.md)                     | ✅     | CLI adapters (rich/typer/tqdm)                                                              |
+| di-effect-text          | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-text](../../../packages/di-effect-text/README.md)                   | ✅     | Text adapters (inflection/humanize)                                                         |
+| di-effect-security      | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-security](../../../packages/di-effect-security/README.md)           | ✅     | Crypto helpers (bcrypt/pyjwt/cryptography)                                                  |
+| di-effect-serialization | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-serialization](../../../packages/di-effect-serialization/README.md) | ✅     | Serialization adapters (orjson/msgpack)                                                     |
+| di-effect-system        | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-system](../../../packages/di-effect-system/README.md)               | ✅     | System helpers (filelock)                                                                   |
+| di-effect-collections   | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-collections](../../../packages/di-effect-collections/README.md)     | ✅     | Collection helpers (bidict)                                                                 |
+| di-effect-web           | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-web](../../../packages/di-effect-web/README.md)                     | ✅     | Request scope + context builders; framework adapters complete                               |
+| di-effect-db            | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-db](../../../packages/di-effect-db/README.md)                       | ✅     | Session scope + transaction helpers; Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors |
+| di-effect-cloud         | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-cloud](../../../packages/di-effect-cloud/README.md)                 | ✅     | Env credentials + boto3 session/client/resource helpers + OSS optional helpers complete     |
+| di-effect-stream        | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-stream](../../../packages/di-effect-stream/README.md)               | ✅     | Message scope + context builders; Kafka/RabbitMQ adapters complete                          |
+| di-effect-distributed   | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-distributed](../../../packages/di-effect-distributed/README.md)     | ✅     | Dask/Ray client helpers + lifecycle scopes                                                  |
+| di-effect-dataframe     | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-dataframe](../../../packages/di-effect-dataframe/README.md)         | ✅     | Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO                                        |
+| di-effect-reactive      | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-reactive](../../../packages/di-effect-reactive/README.md)           | ✅     | Observable adapters + backpressure                                                          |
+| di-effect-events        | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-events](../../../packages/di-effect-events/README.md)               | ✅     | Event envelopes + in-memory store + Kafka/Postgres adapters                                 |
+| di-effect-saga          | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-saga](../../../packages/di-effect-saga/README.md)                   | ✅     | Saga execution + compensation                                                               |
+| di-effect-dataeng       | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-dataeng](../../../packages/di-effect-dataeng/README.md)             | ✅     | Data assets + transforms + quality checks                                                   |
+| di-effect-governance    | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-governance](../../../packages/di-effect-governance/README.md)       | ✅     | Catalog + lineage primitives + DataHub/OpenLineage adapters                                 |
+| di-effect-ai            | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-ai](../../../packages/di-effect-ai/README.md)                       | ✅     | Prompts/tools + OpenAI adapter (client.chat.completions.create only)                        |
+| di-effect-api           | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-api](../../../packages/di-effect-api/README.md)                     | ✅     | gRPC context + channel helpers                                                              |
 
 ---
 
@@ -116,6 +116,7 @@ mismatch.
 - [ADR-034](../../adr/accepted/adr-034-pipeline-dsl-specification.md)/
   [ADR-035](../../adr/accepted/adr-035-orchestration-adapter-contract.md) parity + determinism
   gates completed (tests + [policy registry](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) sync).
+
 - [OK] Release artifacts built (sdist+wheel per package, v0.3.0).
 - [BLOCKED] Publish packages pending registry credentials (HATCH_INDEX_USER/HATCH_INDEX_AUTH).
 - Next: publish packages (credentials + registry target required).
@@ -126,9 +127,11 @@ mismatch.
 
 - Package metadata normalized to Markdown readme format (`file` + `content-type`) across all
   packages.
+
 - Optional extras remain MECE and `all` unions are complete ([RUN-05](../../guides/reference/runbook-registry.md)).
 - Dependency consistency and optional dependency usage checks pass ([RUN-02](../../guides/reference/runbook-registry.md)/[RUN-04](../../guides/reference/runbook-registry.md)).
 - Patch-level Python minima enforced via `python_full_version` markers where required.
 - Optional metadata (urls/keywords/classifiers) intentionally omitted; add only with uniform,
   repo-wide policy.
+
 - Evidence: `var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log`.

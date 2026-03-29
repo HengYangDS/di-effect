@@ -31,14 +31,19 @@ Use when hosted CI files are not tracked and Docker gate is the source of truth.
 1. Sync environment dependencies.
 1. Ensure Docker gate is running:
    `just docker-gate-up gate-ci`
+
 1. Optional image observability before CI:
    `just docker-gate-images`
+
 1. Run full CI gate in Docker:
    `just ci`
+
 1. Optional fast iteration loop (changed-only tests, no fallback full-test sweep):
    `just ci-fast`
+
 1. Optional custom gate route when a named recipe is not enough:
    `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full"`
+
 1. Review outputs under `var/reports/`.
 
 ### Pass Criteria
@@ -57,12 +62,16 @@ Use when one hosted platform is active and generated CI files are part of review
 ### Steps
 
 1. Generate hosted file from template:
+
    - GitHub: `python -m scripts.sync.sync_ci_templates --target github --force`
    - GitLab: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
+
 1. Verify template sync:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
+
 1. Run strict Docker gate:
    `just ci-strict`
+
 1. Open PR/MR with template source changes and generated file changes together.
 
 ### Pass Criteria
@@ -81,10 +90,13 @@ Use when both platforms run in parallel.
 
 1. Generate both hosted files:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --force`
+
 1. Run strict template check:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
+
 1. Run strict Docker gate:
    `just ci-strict`
+
 1. Compare platform run outputs (status, failed stage, artifact shape, runtime).
 1. Resolve any parity drift before merging.
 
@@ -102,6 +114,7 @@ Use when a CI template change causes unexpected failures.
 
 1. Revert template change in `.config/ci/*.template` (see
    [`.config/ci/README.md`](../../.config/ci/README.md)).
+
 1. Re-generate hosted file(s) from reverted template.
 1. Re-run strict template check.
 1. Re-run strict Docker gate.

@@ -23,8 +23,10 @@ migration.
 - Complete dependency governance with a third MECE contract family for `Module -> Module` edges.
 - Bind module contracts to RepoOS `Module` identities plus owning assembly IDs rather than raw
   paths alone.
+
 - Use `di-effect-tooling` as the first governed assembly because it currently carries the most
   mixed responsibilities.
+
 - Keep cross-assembly imports governed only by assembly contracts, not by duplicate module rules.
 
 **Non-Goals:**
@@ -38,15 +40,21 @@ migration.
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec new change`
   - `openspec status --change`
   - `openspec instructions <artifact>`
   - `openspec validate`
+
 - Repo-local extensions retained:
+
   - `.config/tooling/repo/*.toml` remains the canonical machine-policy surface for dependency
     contracts.
+
   - `scripts/checks/*.py` remains the proof lane that enforces those contracts locally and in CI.
+
 - Rejected parallel workflow:
+
   - A second hand-maintained architecture registry or package-split plan was rejected because it
     would duplicate RepoOS/OpenSpec truth and drift from the existing control plane.
 
@@ -55,18 +63,24 @@ migration.
 ## Decisions
 
 - Dependency governance is partitioned into three non-overlapping contract families:
+
   - `Assembly -> Assembly`: `assembly_dependency_contracts.toml`
   - `SourceScope -> Assembly`: `import_boundary_contracts.toml`
   - `Module -> Module` inside one assembly: `module_dependency_contracts.toml`
+
 - Module contracts bind each scope row to:
+
   - a RepoOS `mod:` ID
   - an owning `pkg:` assembly ID
   - one or more owned repo paths
   - an allowlist of target `mod:` IDs
+
 - Module contracts govern only same-assembly internal imports. Once an import resolves to another
   assembly, the checker defers to package metadata plus assembly dependency contracts.
+
 - Initial rollout is opt-in by assembly. The first governed assembly is `di-effect-tooling`, with
   explicit scopes for shared support, MCP runtime/servers/CLI, tools, and work-tracking slices.
+
 - Shared support modules are modeled explicitly instead of being left as accidental transitive
   dependencies inside unrelated directories.
 
@@ -75,12 +89,17 @@ migration.
 ## Risks / Trade-offs
 
 - Risk: module-scope authoring adds upfront policy maintenance.
+
   - Mitigation: keep rows coarse enough to be stable, use RepoOS IDs, and enforce non-overlapping
     owned-path matching.
+
 - Risk: the first governed assembly may expose previously hidden coupling.
+
   - Mitigation: treat that as intended signal, add explicit shared support scopes where coupling is
     real, and keep the first landing limited to one assembly.
+
 - Risk: directory-only ownership is too coarse for mixed folders.
+
   - Mitigation: allow explicit owned paths instead of forcing one-directory-per-scope.
 
 ---

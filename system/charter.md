@@ -4,7 +4,7 @@
 
 The repository needs one semantic center, not one more semantic island.
 
-`system/` exists to bind local truths, proofs, projections, and exceptions into one resolvable
+[`system/`](README.md) exists to bind local truths, proofs, projections, and exceptions into one resolvable
 kernel while leaving owner truth in its natural domain.
 
 ---

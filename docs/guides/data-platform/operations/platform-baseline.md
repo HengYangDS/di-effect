@@ -95,6 +95,7 @@ Notes:
 
 - Use [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md) for L1
   latency thresholds.
+
 - Keep panels tagged by `catalog.tier` and `ownership.team`.
 
 ---
@@ -383,6 +384,7 @@ Model:
 - Scripts are immutable artifacts stored in a registry (repo or service).
 - Pipelines reference script ids/paths; the script registry stores hashes (`script.hash`) for audit
   and rollback.
+
 - Execution resolves scripts via `SqlExecutor` or `DolphinDbClient` with platform-owned credentials.
 
 ---
@@ -424,6 +426,7 @@ registry = ScriptRegistry([artifact])
 - Scripts live under `resources/packs/<pack>/scripts/...` and are addressed via `res://` URIs.
 - Pipelines can reference resource URIs directly (e.g.,
   `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`).
+
 - The registry at [`resources/registry/resources.json`](../../../../resources/registry/resources.json) maps URIs to immutable `sha256:` content ids.
 - Release locks in [`resources/locks/release.lock.json`](../../../../resources/locks/release.lock.json) pin hashes for reproducible runs.
 - External or partner packs are added via [`resources/pack-sources.toml`](../../../../resources/pack-sources.toml) or `DI_EFFECT_PACKS_ROOTS`.
@@ -626,9 +629,11 @@ Notes:
 
 - Use [Integration Acceptance Checklist
   (Minimum)](../appendix.md#integration-acceptance-checklist-minimum) as the acceptance checklist.
+
 - Reference [Data Platform - Integration Recommendations](../integration-recommendations.md)
   for landing
   templates.
+
 - Use [Canary and Rollback Template
   (Minimal)](../appendix.md#canary-and-rollback-template-minimal) for canary/rollback template.
 

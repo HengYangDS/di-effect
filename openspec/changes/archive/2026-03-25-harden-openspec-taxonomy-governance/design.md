@@ -37,15 +37,20 @@ file beside the official OpenSpec structure.
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec status --change <slug> --json`
   - `openspec instructions <artifact> --change <slug> --json`
   - `openspec validate`
   - `openspec archive <slug>`
+
 - Repo-local extensions retained:
+
   - live capability `design.md` boundary docs under `openspec/specs/<capability>/`
   - `check_openspec_change_completeness.py`
   - `check_spec_deltas.py`
+
 - Rejected parallel workflow:
+
   - a dedicated `taxonomy.yaml` or other standalone registry file, because it would duplicate truth already present in live capability boundary docs and create another drift surface
 
 ---

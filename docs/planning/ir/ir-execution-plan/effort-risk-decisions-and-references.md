@@ -52,6 +52,7 @@ Primary cost drivers:
 - Final engine target for `adapter_enablement` (DuckDB or Polars) based on workload fit.
 - Substrait logical subset definition for full encoding (`cross_language_canonicalization` /
   `conformance_optimization`).
+
 - Governance lineage system of record for audit linkage.
 
 ---
@@ -61,4 +62,5 @@ Primary cost drivers:
 - [ADR-037](../../../adr/accepted/adr-037-ir-foundation-and-audit-envelope.md)
 - [Data Platform - Spec/Plan/Runner
   Architecture](../../../guides/data-platform/spec-plan-runner.md)
+
 - [IR Execution Architecture](../../../guides/data-platform/ir-execution-architecture.md)

@@ -3,9 +3,7 @@
 ## DDB-13.04 Data Catalog and Lineage Template
 
 - Catalog includes owner, schema_version, refresh_sla.
-
 - Lineage records input datasets, key scripts, and outputs.
-
 - **Last Updated**: 2026-02-20
 
 ---

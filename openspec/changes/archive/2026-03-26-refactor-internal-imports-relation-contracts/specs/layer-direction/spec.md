@@ -23,6 +23,7 @@ than through one package-tier ladder.
 - WHEN repository policy evaluates the static import edge
 - THEN the edge MUST resolve through declared package metadata plus the canonical assembly
   dependency contracts
+
 - AND the repository MUST NOT require a second package-tier matrix to justify that edge
 
 #### Scenario: Non-package import direction uses typed source scopes
@@ -31,5 +32,6 @@ than through one package-tier ladder.
 - WHEN repository policy evaluates that import
 - THEN the source MUST resolve through a typed source scope bound to RepoOS asset kind and surface
   role metadata
+
 - AND the allowed targets MUST come from an explicitly authored import-boundary contract rather
   than from a global layer ladder

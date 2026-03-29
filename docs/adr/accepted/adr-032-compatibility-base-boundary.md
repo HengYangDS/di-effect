@@ -79,6 +79,7 @@ keeping stable import paths and zero-overhead behavior on modern Python?
 
 - A separate distribution
   [`di-effect-compat`](../../../packages/di-effect-compat/README.md) can be released alongside core.
+
 - Core can depend on compat without adding an extra re-export layer.
 
 ### Non-Goals
@@ -98,18 +99,23 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6+; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
+
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   (wrapper with capability-driven slots
   guard for Generic + slots) for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
+
 - **Dependency reuse**: Prefer stdlib and packages in [`pyproject.toml`](../../../pyproject.toml); no bespoke compat
   frameworks.
+
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -142,6 +148,7 @@ backports and backend selection; core depends on compat directly and does not re
 
 - `contextvars` and `graphlib` use the stdlib import path; backport packages provide the same module
   name on older Python.
+
 - Core modules import compat symbols directly from `di_effect_compat` to avoid indirection.
 
 ---
@@ -174,10 +181,12 @@ backports and backend selection; core depends on compat directly and does not re
   [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
   and backend selectors from
   [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py).
+
 - Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for value objects; compat guards Generic + slots when
   unsupported.
+
 - Avoid direct imports of backport packages unless the module name matches stdlib.
 - Treat compat as the SSOT for compatibility policy; do not add ad-hoc version checks.
 - For `asyncio.run`/`create_task` on Python 3.6, use local shims per
@@ -236,12 +245,15 @@ flowchart LR
 - **Fallback path**: Use backport packages provided via [`pyproject.toml`](../../../pyproject.toml) markers.
 - **Fail-fast rule**: Required dependencies must raise explicit errors when missing; fallbacks are
   only for optional extras.
+
 - **Backend selection**: Fast path when optional backends are available; fallback is always present
   when required deps are installed ([ADR-029](adr-029-mapbackend-strategy.md)).
+
 - **Public import paths**:
   [`di_effect_compat.<capability>`](../../../packages/di-effect-compat/README.md) +
   [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py);
   core does not re-export.
+
 - **Asyncio shims**: For missing `asyncio.run`/`create_task` (3.6), use local shims as documented in
   [ADR-008](adr-008-backports-integration.md).
 

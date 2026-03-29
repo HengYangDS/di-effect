@@ -11,12 +11,13 @@ from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -178,6 +179,13 @@ def _scan_ssot_file(path: Path, root: Path) -> list:
     return _validate_fields(fields, rel_path=rel_path, h1_idx=h1_idx, is_adr=_is_adr_path(rel_path))
 
 
+def _render_file_count(count: int) -> str:
+    """Render one human-facing SSOT file count."""
+    if count == 1:
+        return '1 SSOT markdown file'
+    return '{0} SSOT markdown files'.format(count)
+
+
 def _run(args) -> int:
     """Run."""
     root = repo_root()
@@ -193,16 +201,17 @@ def _run(args) -> int:
         errors.extend(_scan_ssot_file(path, root))
 
     if errors:
-        emit_line('SSOT metadata issues detected:')
-        for item in errors:
-            emit_line(f'- {item}')
-        emit_line(
-            'Add metadata bullets after the H1 with Status, Last Updated (or Date),'
-            ' and Reference map.'
+        emit_check_failure_report(
+            'SSOT metadata',
+            rows=[('Files checked', len(ssot_files))],
+            issues=errors,
+            hint='add metadata bullets after the H1 with Status, Last Updated (or Date), and Reference map',
         )
         return 1
 
-    emit_line('SSOT metadata check passed.')
+    emit_check_success(
+        'SSOT metadata', detail='checked {0}'.format(_render_file_count(len(ssot_files)))
+    )
     return 0
 
 

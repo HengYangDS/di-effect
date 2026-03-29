@@ -17,6 +17,7 @@ one portable verification chain.
 - WHEN the drill executes its reusable steps
 - THEN it MUST call official OpenSpec CLI validation surfaces and the tracked MCP smoke
   surface for the `openspec` server
+
 - AND the retained host MCP proof MUST include an actual `openspec` MCP tool invocation
   rather than a readiness snapshot alone
 
@@ -26,6 +27,7 @@ one portable verification chain.
 - WHEN the drill verifies runtime-backed MCP proof
 - THEN it MUST execute the same `python -m di_effect_tooling.mcp smoke --servers openspec`
   contract inside the tracked `openspec` compose service
+
 - AND the retained report MUST preserve the container result as a separate evidence step
 
 #### Scenario: Drill retains bridge-status evidence separately
@@ -34,6 +36,7 @@ one portable verification chain.
 - WHEN it records supporting evidence
 - THEN it MUST retain bridge-status metadata as a separate diagnostic artifact or report
   section
+
 - AND bridge-status evidence MUST remain distinguishable from host or container MCP
   invocation evidence
 
@@ -41,6 +44,7 @@ one portable verification chain.
 
 - GIVEN the repository publishes Docker and runtime contracts for OpenSpec-capable
   tooling
+
 - WHEN the retained drill verifies runtime readiness
 - THEN it MUST reuse the existing runtime contract check surface
 - AND the retained drill MUST include the outcome in its consolidated verdict

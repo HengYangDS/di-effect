@@ -27,18 +27,18 @@ Repo = Truth + Rule + Realization + Proof + State
 
 ## Canonical Planes
 
-| Plane         | What it means                                      | Typical roots                                                                    |
-| ------------- | -------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `Truth`       | What the repository claims is true                 | `openspec/specs/`, `docs/adr/accepted/`, `docs/dec/accepted/`                    |
-| `Rule`        | What constrains or compiles the truth              | `.config/tooling/repo/meta/`, `rules/`, `docs/_meta/` for docs only              |
-| `Realization` | What materially implements or expresses the system | `packages/`, `docs/`, `skills/`, `examples/`, `scripts/`, `tools/`, `resources/` |
-| `Proof`       | What demonstrates the realizations are valid       | `tests/`, proof scripts, drills, checks, validation reports                      |
-| `State`       | What the system emits at runtime                   | `var/`                                                                           |
+| Plane         | What it means                                      | Typical roots                                                                                                                                                                                                                                                                   |
+| ------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Truth`       | What the repository claims is true                 | [`openspec/specs/`](../../../openspec/specs/README.md), [`docs/adr/accepted/`](../../adr/accepted/), [`docs/dec/accepted/`](../../dec/accepted/)                                                                                                                                |
+| `Rule`        | What constrains or compiles the truth              | [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md), [`rules/`](../../../rules/README.md), [`docs/_meta/`](../../_meta/) for docs only                                                                                                                 |
+| `Realization` | What materially implements or expresses the system | [`packages/`](../../../packages/), [`docs/`](../../README.md), [`skills/`](../../../skills/README.md), [`examples/`](../../../examples/README.md), [`scripts/`](../../../scripts/README.md), [`tools/`](../../../tools/README.md), [`resources/`](../../../resources/README.md) |
+| `Proof`       | What demonstrates the realizations are valid       | [`tests/`](../../../tests/), proof scripts, drills, checks, validation reports                                                                                                                                                                                                  |
+| `State`       | What the system emits at runtime                   | `var/`                                                                                                                                                                                                                                                                          |
 
 `DocOS != RepoOS`:
 
-- `docs/_meta/` remains the docs-domain control plane.
-- `.config/tooling/repo/meta/` becomes the repo-wide ontology and projection control plane.
+- [`docs/_meta/`](../../_meta/) remains the docs-domain control plane.
+- [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md) becomes the repo-wide ontology and projection control plane.
 - OpenSpec remains change and live behavior truth.
 - Runtime readiness and execution evidence remain in the runtime and proof planes.
 
@@ -90,21 +90,21 @@ The ontology is a typed hypergraph in practice, but the first landing only needs
 
 Top-level directories should no longer be interpreted as one tier ladder.
 
-| Path                         | Canonical role                                                    |
-| ---------------------------- | ----------------------------------------------------------------- |
-| `openspec/`                  | `Truth` surface for live capability specs and change intent       |
-| `.config/tooling/repo/meta/` | repo-wide `Rule` surface                                          |
-| `docs/_meta/`                | docs-domain `Rule` surface                                        |
-| `rules/`                     | operational `Rule` and stable entrypoint surface                  |
-| `packages/`                  | `Realization` assemblies and modules                              |
-| `docs/`                      | `Realization` narratives and decision truth subroots              |
-| `skills/`                    | `Realization` capability projections with agent-facing interfaces |
-| `examples/`                  | `Realization` narratives and runnable reference surfaces          |
-| `scripts/`                   | `Realization` actions                                             |
-| `tools/`                     | `Realization` environment shells                                  |
-| `resources/`                 | `Realization` resource packs                                      |
-| `tests/`                     | `Proof` sets                                                      |
-| `var/`                       | `State`                                                           |
+| Path                                                                         | Canonical role                                                    |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [`openspec/`](../../../openspec/)                                            | `Truth` surface for live capability specs and change intent       |
+| [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md) | repo-wide `Rule` surface                                          |
+| [`docs/_meta/`](../../_meta/)                                                | docs-domain `Rule` surface                                        |
+| [`rules/`](../../../rules/README.md)                                         | operational `Rule` and stable entrypoint surface                  |
+| [`packages/`](../../../packages/)                                            | `Realization` assemblies and modules                              |
+| [`docs/`](../../README.md)                                                   | `Realization` narratives and decision truth subroots              |
+| [`skills/`](../../../skills/README.md)                                       | `Realization` capability projections with agent-facing interfaces |
+| [`examples/`](../../../examples/README.md)                                   | `Realization` narratives and runnable reference surfaces          |
+| [`scripts/`](../../../scripts/README.md)                                     | `Realization` actions                                             |
+| [`tools/`](../../../tools/README.md)                                         | `Realization` environment shells                                  |
+| [`resources/`](../../../resources/README.md)                                 | `Realization` resource packs                                      |
+| [`tests/`](../../../tests/)                                                  | `Proof` sets                                                      |
+| `var/`                                                                       | `State`                                                           |
 
 ---
 
@@ -125,10 +125,13 @@ Responsibilities:
 
 - [`asset_kinds.toml`](../../../.config/tooling/repo/meta/asset_kinds.toml): canonical asset
   taxonomy and ID prefixes
+
 - [`relation_types.toml`](../../../.config/tooling/repo/meta/relation_types.toml): allowed
   relation vocabulary
+
 - [`surface_roles.toml`](../../../.config/tooling/repo/meta/surface_roles.toml): top-level and key
   subroot plane mapping
+
 - [`projection_contracts.toml`](../../../.config/tooling/repo/meta/projection_contracts.toml): how
   DocOS, architecture views, and reports derive from canonical inputs
 
@@ -163,7 +166,7 @@ Immediate rule:
 
 ### Wave 1: Canonical Inputs
 
-- Land the OpenSpec capability, ADR, blueprint, and `.config/tooling/repo/meta/` skeleton.
+- Land the OpenSpec capability, ADR, blueprint, and [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md) skeleton.
 - Correct global context files that still describe the repo as a package-tier ladder.
 - Freeze the new vocabulary.
 
@@ -176,7 +179,7 @@ Immediate rule:
 ### Wave 3: Policy Rewire
 
 - Replace tier-based internal import and layer policy with asset-kind and surface-role rules.
-- Reclassify tests/examples/scripts/tools in proof planning and runtime drills.
+- Reclassify [`tests/`](../../../tests/), [`examples/`](../../../examples/README.md), [`scripts/`](../../../scripts/README.md), and [`tools/`](../../../tools/README.md) in proof planning and runtime drills.
 
 ### Wave 4: Package and Tooling Split
 

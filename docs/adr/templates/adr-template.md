@@ -124,8 +124,10 @@ budgets apply; do not duplicate target values here.
 - **Project Standard**: \[e.g., di_effect_compat.attrs.frozen, no dataclasses; see
   [Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)\]
+
 - **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are SSOT in [`pyproject.toml`](../../../pyproject.toml)
   and lock files\]
+
 - **Version Policy**: [Old versions pinned, newer versions use ranges; see dependency constraints]
 - **SSOT**: [Dependencies/compatibility/versions/CI only referenced here, not duplicated]
 

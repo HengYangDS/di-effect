@@ -44,10 +44,13 @@ Key points:
 - Pipeline edges are explicit (`PipelineSpec.edges`) and remain separate from DI dependencies
   (StepSpec.fn signature); PipelineSpec/builders infer edges from `inputs/outputs` and merge with
   explicit edges.
+
 - Prefer implicit edges when `inputs/outputs` already imply the same topology; reserve explicit
   edges for non-IO control dependencies.
+
 - Spec/Plan/Runner is a protocol in core; PipelineCompiler and PipelineRunner are data-platform
   implementations.
+
 - Compilation validates metadata policies and fixes deterministic ordering before any execution.
 - Execution stays inside core Injector/Computation/Result; adapters only export or orchestrate.
 - RunContext is required for PIT-sensitive runs; enforce with `run.context.required=true` (or
@@ -79,8 +82,10 @@ Key takeaways:
 
 - The protocol is identical for data, ML, research, BI, and AI; scenarios only add metadata keys and
   adapters.
+
 - Deterministic compile and Result boundaries remain the invariant regardless of orchestration
   target.
+
 - See Unified Substrate Matrix in [Data Platform - Appendix](appendix.md) for the shared contract
   matrix.
 
@@ -92,13 +97,17 @@ Key takeaways:
 - Step order is derived via topological sort of the pipeline graph.
 - Spec objects are immutable; compilation produces a stable `PipelinePlan` with fixed `order` and
   `edges`.
+
 - Step metadata overrides pipeline metadata by key; no deep merge.
 - Policy keys are validated against the policy registry SSOT; CI is strict, runtime warns and
   preserves unknown keys.
+
 - When `inputs/outputs` include `ds://` datasets, `dataset.id` must match one of them and
   `release.version` is required ([SSOT-21](../reference/runbook-registry.md)).
+
 - When `run.context.required=true` (or `require_run_context=True`), missing RunContext fails
   validation (use for PIT and multi-market runs).
+
 - RunContext must include `calendar_id`, `symbology_id`, and `universe_id` when adapters enable
   reference services.
 
@@ -129,10 +138,13 @@ Canonical references:
 - Follow the global priority list in
   [Architecture Map and Progress Ledger](../../planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md) (publish + CI
   tier boundaries; profiling + label normalization; rollout templates + CDC/PIT smoke tests).
+
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering +
   Result boundary).
+
 - Add compiler determinism tests for edge normalization and metadata precedence.
 - Keep reference scenario framing aligned with 00_04 and
   [README.md#data-platform---overview](README.md#data-platform---overview).
+
 - Keep policy registry and [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys) aligned; validate with [SSOT-11](../reference/runbook-registry.md) in
   [Runbook Registry](../reference/runbook-registry.md).

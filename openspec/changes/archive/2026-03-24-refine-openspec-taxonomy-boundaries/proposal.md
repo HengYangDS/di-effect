@@ -17,8 +17,10 @@ In scope:
 
 - harden the live taxonomy around explicit sub-capability routing, a primary-invariant
   decision rule, and a split or merge scorecard;
+
 - clarify that official OpenSpec CLI surfaces and generated local bridges remain the
   semantic source of truth, while repo-local checks stay additive;
+
 - update OpenSpec config and templates so future changes carry routing intent instead of
   implicit category guesses.
 
@@ -46,13 +48,18 @@ None.
 ## Impact
 
 - Affected docs:
+
   - [openspec/config.yaml](../../../config.yaml)
   - [openspec/specs/README.md](../../../specs/README.md)
   - supporting capability boundary docs under [openspec/specs/](../../../specs)
   - [openspec/changes/README.md](../../README.md)
   - [openspec/changes/template.md](../../template.md)
+
 - Affected live spec:
+
   - [OpenSpec governance-oriented spec group](../../../specs/README.md#governance-oriented) via archive from this change
+
 - Risks or migrations:
+
   - contributors must describe primary invariant and sub-capability more explicitly in
     future OpenSpec proposals.

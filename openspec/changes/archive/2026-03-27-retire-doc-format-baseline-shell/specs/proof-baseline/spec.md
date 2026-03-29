@@ -13,9 +13,11 @@ once the tracked baseline payload reaches zero live entries.
 
 - GIVEN the repository no longer carries a tracked `doc_format` baseline file for known formatting
   debt
+
 - WHEN proof-baseline policy surfaces are refreshed
 - THEN the default `doc_format` policy MUST stop advertising a baseline path just to preserve a
   zero shell
+
 - AND doc-format checks without an explicit baseline path MUST treat the baseline set as empty
 - AND explicit custom baseline paths MUST remain supported and MUST fail fast when the path is
   missing

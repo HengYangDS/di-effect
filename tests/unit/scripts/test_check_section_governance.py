@@ -11,11 +11,11 @@ from types import SimpleNamespace
 from typing import Optional
 from typing import Tuple
 
-from di_effect_tooling.repo import section_governance_analysis as analysis
-from di_effect_tooling.repo import section_governance_exceptions as governance_exceptions
-from di_effect_tooling.repo import section_governance_policy as governance_policy
-from di_effect_tooling.repo import section_governance_reporting as governance_reporting
-from di_effect_tooling.repo import section_governance_targets as governance_targets
+import di_effect_tooling.repo.section_governance_analysis as analysis
+import di_effect_tooling.repo.section_governance_exceptions as governance_exceptions
+import di_effect_tooling.repo.section_governance_policy as governance_policy
+import di_effect_tooling.repo.section_governance_reporting as governance_reporting
+import di_effect_tooling.repo.section_governance_targets as governance_targets
 from di_effect_tooling.repo.section_governance_registry_models import Policy
 from di_effect_tooling.repo.section_governance_registry_models import SectionException
 from di_effect_tooling.repo.section_governance_result_models import FileResult

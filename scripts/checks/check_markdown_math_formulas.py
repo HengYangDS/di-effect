@@ -14,12 +14,13 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -111,23 +112,21 @@ def run(
             return 0
 
     for path in candidates:
-        rel_path = str(path.relative_to(root))
+        rel_path = path.relative_to(root).as_posix()
         text = read_text(path, encoding='utf-8-sig', errors='replace')
         issues.extend(_scan_math_issues(text, rel_path))
 
     if issues:
-        emit_line('Markdown math formula issues detected:')
-        for item in issues:
-            emit_line(f'- {item}')
-        emit_line(
-            'Fix malformed $$ blocks and remove formatter-induced escape sequences '
-            '(for example \\\\frac or \\_).'
+        emit_check_failure_report(
+            'Markdown math formulas',
+            issues=issues,
+            hint='fix malformed $$ blocks and remove formatter-induced escape sequences such as \\\\frac or \\_',
         )
         return 1
 
     if cache_enabled and cache_entries is not None and fingerprint:
         _update_cache(cache_path, cache_entries, fingerprint)
-    emit_line('Markdown math formula check passed.')
+    emit_check_success('Markdown math formulas')
     return 0
 
 

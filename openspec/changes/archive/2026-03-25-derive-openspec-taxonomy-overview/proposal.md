@@ -23,8 +23,10 @@ In scope:
 
 - derive the published taxonomy overview in `openspec/specs/README.md` from the live
   capability boundary docs under [openspec/specs/](../../../specs);
+
 - add repo-local sync and validation tooling that renders or checks the overview block by
   reusing the existing OpenSpec taxonomy parsing helpers;
+
 - wire the new overview validation into the existing OpenSpec policy and probe surfaces,
   and update focused workflow guidance or tests accordingly.
 
@@ -33,6 +35,7 @@ Out of scope:
 - introducing a second registry file for capabilities or sub-capabilities;
 - changing the top-level capability set or adding `active/` or `archive/` under
   `openspec/specs/`;
+
 - replacing official OpenSpec CLI lifecycle commands with repository-local workflow
   semantics.
 
@@ -57,6 +60,7 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [openspec/specs/README.md](../../../specs/README.md)
   - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_taxonomy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_taxonomy.py)
   - [scripts/checks/](../../../../scripts/checks)
@@ -65,8 +69,11 @@ changes or separately classified change units before implementation.
   - [scripts/run/run_spec_toolchain_probe.py](../../../../scripts/run/run_spec_toolchain_probe.py)
   - [tests/unit/di_effect_tooling/](../../../../tests/unit/di_effect_tooling)
   - [tests/unit/scripts/](../../../../tests/unit/scripts)
+
 - Interfaces, migrations, or operational risks:
+
   - maintainers will stop editing the published taxonomy overview block manually and instead
     update boundary docs first, then regenerate or validate the derived projection;
+
   - malformed boundary docs will now surface as overview sync failures, which is intentional
     because the boundary docs are already the canonical routing registry.

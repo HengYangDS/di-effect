@@ -12,7 +12,9 @@ dependencies clear and optional.
 Key outcomes:
 
 - Core remains the runtime and semantic foundation (five layers + DSL).
+
   - Field capabilities are absorbed into core contracts (no facade, no separate package).
+
 - Stdlib is split from core to avoid dependency inflation and cycles.
 - A 27-package extension panorama is defined with tiered dependency rules.
 
@@ -24,8 +26,10 @@ Key outcomes:
 - backports/map_backend move to di-effect-compat; core and stdlib depend on it.
 - Core exposes hooks; OpenTelemetry plugin lives in di-effect-observability; extensions provide
   sinks.
+
 - Field capabilities are absorbed into core contracts; no facade layer in core.
 - Result and Effect are the only FP abstractions in core today; IO/State/Reader/Writer live in
   di-effect-fp with a promotion path after evidence and review.
+
 - DolphinDB is a first-class data-platform connector via `dolphindb_step` (di-effect-data) and
   adapter support (di-effect-db).

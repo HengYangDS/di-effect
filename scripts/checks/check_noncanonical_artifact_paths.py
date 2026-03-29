@@ -9,8 +9,9 @@ from pathlib import Path
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.e2e_artifact_defaults import E2E_ARTIFACTS_ROOT
@@ -140,21 +141,22 @@ def main() -> int:  # noqa: C901
         for idx, line in enumerate(lines, 1):
             for marker in NONCANONICAL_MARKERS:
                 if marker in line:
-                    rel = path.relative_to(root)
+                    rel = path.relative_to(root).as_posix()
                     offenders.append(f"{rel}:{idx} contains non-canonical path '{marker}'")
                     break
 
     if offenders:
-        emit_line('Non-canonical artifact paths detected:')
-        for item in offenders:
-            emit_line(f'- {item}')
-        emit_line('Use var/evidence and {0}/* instead.'.format(E2E_ARTIFACTS_ROOT))
+        emit_check_failure_report(
+            'Non-canonical artifact paths',
+            issues=offenders,
+            hint='use var/evidence and {0}/* instead'.format(E2E_ARTIFACTS_ROOT),
+        )
         return 1
 
     if cache_entries is not None and cache_path is not None and fingerprint:
         cache_entries[_cache_key()] = {'fingerprint': fingerprint}
         _save_cache(cache_path, cache_entries)
-    emit_line('Non-canonical artifact path check passed.')
+    emit_check_success('Non-canonical artifact paths')
     return 0
 
 

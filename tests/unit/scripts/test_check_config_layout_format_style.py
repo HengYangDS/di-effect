@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_tooling.repo import config_layout_format_style
+import di_effect_tooling.repo.config_layout_format_style as config_layout_format_style
 
 # ============================================================================
 # Tests

@@ -29,7 +29,7 @@ Use this skill to initialize or refresh a role-based local agent team workflow i
 1. Confirm `agentic-team` install and gate pass for `plan/edit/validate/release`.
 1. Materialize role matrix and evidence rules.
 1. Confirm `var/tools/agents/team/role-matrix.json` is generated from template.
-1. Operate by seat contracts (see `rules/agents/coordination.md`).
+1. Operate by seat contracts (see [`rules/agents/coordination.md`](../../rules/agents/coordination.md)).
 1. Human (`yheng`) owns goals, constraints, and final trade-off decisions via IDE chat.
 1. Coordinator Agent owns orchestration: intake, clarify, model, project, dispatch, gate, close.
 1. `spec` seat owns proposal, delta spec, acceptance semantics.

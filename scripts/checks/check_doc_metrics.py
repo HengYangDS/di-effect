@@ -31,7 +31,7 @@ from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_success
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_json_document
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
@@ -538,7 +538,7 @@ def main() -> int:
         return 2
 
     if '--json' in sys.argv:
-        emit_line(json.dumps(metrics, indent=2, ensure_ascii=True, sort_keys=True))
+        emit_json_document(metrics)
     else:
         emit_report(collector.render_human_report(metrics_path=metrics_path_label))
         emit_check_success('Doc metrics', detail='saved metrics to {0}'.format(metrics_path_label))

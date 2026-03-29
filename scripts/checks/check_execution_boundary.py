@@ -14,7 +14,8 @@ from typing import Tuple
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.execution_boundary_policy import CI_PIPELINE_PATH
 from di_effect_tooling.repo.execution_boundary_policy import CI_PIPELINE_REQUIRED_MARKERS
@@ -437,11 +438,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     root = repo_root()
     issues = _collect_issues(root)
     if issues:
-        emit_line('Execution boundary violations:')
-        for issue in issues:
-            emit_line(f'- {issue}')
+        emit_check_failure_report(
+            'Execution boundary',
+            issues=issues,
+            hint='route host execution through the docker gate and keep agent profile contracts aligned',
+        )
         return 1
-    emit_line('Execution boundary check passed.')
+    emit_check_success('Execution boundary')
     return 0
 
 

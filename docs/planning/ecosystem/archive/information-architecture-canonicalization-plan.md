@@ -6,6 +6,7 @@
   [`docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`](../../../operations/blueprint/bp-001-repository-mechanism-landscape.md);
   [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md);
   [`docs/operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md`](../../../operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md)
+
 - **Archive Candidate**: Yes. Move to archive when DocOS governance flow and blueprint playbooks fully replace this file as operator entry.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
@@ -36,12 +37,13 @@ Legacy runtime brand terms in this file are historical planning residue only.
 
 ## Non-Negotiable Constraints
 
-- One normative design authority: OpenSpec (`openspec/specs/`, `openspec/changes/`, `openspec/decisions/`).
+- One normative design authority: OpenSpec ([`openspec/specs/`](../../../../openspec/specs/README.md), [`openspec/changes/`](../../../../openspec/changes/README.md), `openspec/decisions/`).
 - One primary work-control authority at a time: GitLab-first in the target state.
 - One critical runtime authority: Docker-first for gate-critical and release-critical lanes.
 - One documentation authority: SSOT registry-backed docs under `docs/ssot`.
 - No legacy residue after acceptance: no compatibility wrappers, re-export shims, or duplicate
   control planes.
+
 - Explicit exception boundary remains valid: keep `di-effect-compat` and py36+ compatibility
   mechanisms.
 
@@ -49,14 +51,14 @@ Legacy runtime brand terms in this file are historical planning residue only.
 
 ## Canonical Information Topology (Target)
 
-| Surface               | Canonical Role                                          | Examples                                            | Anti-Pattern to Eliminate                  |
-| --------------------- | ------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------ |
-| `openspec/specs/`     | Stable behavior specification                           | capability contracts, normative behavior            | implementation checklists mixed into specs |
-| `openspec/changes/`   | Time-scoped change proposals and deltas                 | feature change packets, migration deltas            | permanent policy docs parked in changes    |
-| `openspec/decisions/` | Decision records and rationale                          | governance, architecture, runtime decisions         | scattered rationale in ad-hoc docs         |
-| `docs/ssot/`          | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts          | duplicate source-of-truth semantics        |
-| `scripts/`            | Executable automation and checks                        | gates, sync tools, rollout scripts                  | policy hidden only in scripts              |
-| `tools/agentic/`      | Dockerized external tool runtime                        | OpenSpec/SpecFact images + archived legacy adapters | host-only critical execution               |
+| Surface                                                       | Canonical Role                                          | Examples                                            | Anti-Pattern to Eliminate                  |
+| ------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------ |
+| [`openspec/specs/`](../../../../openspec/specs/README.md)     | Stable behavior specification                           | capability contracts, normative behavior            | implementation checklists mixed into specs |
+| [`openspec/changes/`](../../../../openspec/changes/README.md) | Time-scoped change proposals and deltas                 | feature change packets, migration deltas            | permanent policy docs parked in changes    |
+| `openspec/decisions/`                                         | Decision records and rationale                          | governance, architecture, runtime decisions         | scattered rationale in ad-hoc docs         |
+| `docs/ssot/`                                                  | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts          | duplicate source-of-truth semantics        |
+| [`scripts/`](../../../../scripts/README.md)                   | Executable automation and checks                        | gates, sync tools, rollout scripts                  | policy hidden only in scripts              |
+| [`tools/agentic/`](../../../../tools/agentic/README.md)       | Dockerized external tool runtime                        | OpenSpec/SpecFact images + archived legacy adapters | host-only critical execution               |
 
 Rule:
 
@@ -68,15 +70,16 @@ Rule:
 
 ## OpenSpec Domain Contract
 
-### `openspec/specs/`
+### [`openspec/specs/`](../../../../openspec/specs/README.md)
 
 - Stores durable behavior truths after acceptance.
 - Must be stable and concise; avoid time-local migration chatter.
 
-### `openspec/changes/`
+### [`openspec/changes/`](../../../../openspec/changes/README.md)
 
 - Stores proposal packets before archival.
 - Every packet must include:
+
   - scope and non-goals,
   - affected openspec/specs/decisions,
   - rollout and rollback,
@@ -95,6 +98,7 @@ Rule:
 - Planning docs are execution overlays, not replacements for OpenSpec truths.
 - Naming must be semantic and stable; no opaque progress IDs as primary navigation.
 - Every new planning document must define:
+
   - purpose,
   - boundaries,
   - acceptance criteria,
@@ -107,9 +111,11 @@ Rule:
 ### Work Tracking Adapter Layer
 
 - Introduce and maintain a repository-native provider boundary:
+
   - GitLab provider as primary target,
   - YouTrack provider as adapter,
   - TaskMaster AI as decomposition/execution assistant.
+
 - Enforce single-master authority lock in stage gates.
 
 ### IDE Adapter Layer

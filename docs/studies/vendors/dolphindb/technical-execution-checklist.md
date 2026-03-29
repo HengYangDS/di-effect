@@ -12,8 +12,10 @@
   [poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md) (L1) and GOV-06.07
   in [../../platform/governance/sla-sla-baselines.md](../../platform/governance/sla-sla-baselines.md)
   (L2/L3).
+
 - Confirm integration surfaces and plugin requirements per DDB-03.09 in
   [integration-ecosystem.md](./integration-ecosystem.md).
+
 - Confirm plugin inventory priority list per DDB-03.09.07 in
   [integration-ecosystem.md](./integration-ecosystem.md).
 

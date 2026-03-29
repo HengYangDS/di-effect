@@ -51,9 +51,9 @@ pip install faker
 
 ### Required Knowledge
 
-- ✅ Pipeline DSL basics (`examples/dsl_and_pipelines/`)
-- ✅ Data ingestion patterns (`examples/data_ingestion/`)
-- ✅ CDC/PIT concepts (`examples/cdc_and_pit/`)
+- ✅ Pipeline DSL basics ([`examples/dsl_and_pipelines/`](../dsl_and_pipelines/README.md))
+- ✅ Data ingestion patterns ([`examples/data_ingestion/`](../data_ingestion/README.md))
+- ✅ CDC/PIT concepts ([`examples/cdc_and_pit/`](../cdc_and_pit/README.md))
 - ✅ SQL and database fundamentals
 
 ### System Requirements
@@ -315,7 +315,7 @@ python -m examples.data_fusion.multi_sink
 
 ### For Experienced Users
 
-Jump directly to `multi_source_pit.py` for the complete pattern combining:
+Jump directly to [`multi_source_pit.py`](multi_source_pit.py) for the complete pattern combining:
 
 - Multi-source fusion
 - CDC event normalization
@@ -384,7 +384,8 @@ production database configuration.
 
 **Challenge**: Automatically select latest data for each `(trade_date, symbol)` pair.
 
-**Solution**: `multi_source_fusion.py` + `multi_source_pit.py`
+**Solution**: [`multi_source_fusion.py`](multi_source_fusion.py) +
+[`multi_source_pit.py`](multi_source_pit.py)
 
 **Benefits**:
 
@@ -407,7 +408,7 @@ production database configuration.
 - Data vendor APIs (REST)
 - Internal analyst adjustments (PostgreSQL)
 
-**Extend `multi_source_pit.py`**:
+**Extend [`multi_source_pit.py`](multi_source_pit.py)**:
 
 ```python
 # Add third source
@@ -743,10 +744,13 @@ register_dolphindb_io(io_manager, client=ddb_client)
 
 - **Fusion API**:
   [`di_effect_data.fusion`](../../packages/di-effect-data/src/di_effect_data/fusion.py)
+
   - `merge_latest_rows()` - Timestamp-based merge
   - `build_multi_source_cdc_payload()` - CDC event normalization
+
 - **CDC/PIT API**:
   [`di_effect_data.cdc`](../../packages/di-effect-data/src/di_effect_data/cdc/__init__.py)
+
   - `merge_cdc_events()` - Zipper table generation
   - `build_checkpoint()` - Incremental checkpoint
 
@@ -758,7 +762,9 @@ register_dolphindb_io(io_manager, client=ddb_client)
 
 ### Papers & Articles
 
-- **Point-in-Time Data**: [Look-Ahead Bias](../cdc_and_pit/README.md)
+- **Point-in-Time Data**:
+  [Look-Ahead Bias and PIT Semantics](../cdc_and_pit/README.md#point-in-time-pit-semantics)
+
 - **Data Quality**: [ISO 8000 Data Quality](https://en.wikipedia.org/wiki/ISO_8000)
 - **Multi-Source Fusion**: [Data Fusion](https://en.wikipedia.org/wiki/Data_fusion)
 

@@ -46,8 +46,10 @@ existing checker (`check_opaque_stage_markers`) but it was not part of the fast 
 
 1. Make `check_opaque_stage_markers` a mandatory step in `run_doc_checks_fast` via the doc-check
    plan.
+
 1. Expand checker scope from a narrow file list to mixed file/directory targets, including the full
    `docs/ssot/planning/02` domain.
+
 1. Keep enforcement deterministic: missing configured paths are treated as explicit violations.
 
 ---

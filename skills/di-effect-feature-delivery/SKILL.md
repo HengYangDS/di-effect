@@ -20,6 +20,7 @@ repo quality policy.
 1. Open [rules/agents/agents.md](../../rules/agents/agents.md),
    [rules/guidelines/quick_reference.md](../../rules/guidelines/quick_reference.md), and
    [docs/guides/reference/runbook-registry.md](../../docs/guides/reference/runbook-registry.md).
+
 1. Define a narrow change envelope.
 1. Keep package boundaries explicit; avoid cross-package private imports.
 1. Keep generated outputs under `var/`; avoid new root artifacts.
@@ -30,8 +31,10 @@ repo quality policy.
 1. Use fast loop first (`RUN-11`, targeted pytest, or changed tests).
 1. For policy-sensitive edits, run `python -m scripts.run.run_policy --mode fast --changed-only`
    before full gates.
+
 1. Run quality gates required by impact level (see
    [Feature Delivery Reference](references/feature_delivery_reference.md)).
+
 1. Summarize with evidence.
 1. Report files changed, commands run, gate results, and unresolved risks.
 
@@ -43,7 +46,8 @@ repo quality policy.
 - If architecture contract or public API changes, update SSOT/ADR first, then code.
 - Prefer changed-scope loops (`run_changed_tests`, `run_policy --changed-only`) before full-suite
   closure to reduce noisy reruns.
-- If only docs/ are changed, use `$di-effect-ssot-doc-governance` instead.
+
+- If only [`docs/`](../../docs/README.md) are changed, use `$di-effect-ssot-doc-governance` instead.
 - If task board claiming/releasing is the core need, use `$di-effect-control-plane-coordination`.
 
 ---

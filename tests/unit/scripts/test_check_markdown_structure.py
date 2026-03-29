@@ -6,6 +6,9 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_markdown_structure
 
 # ============================================================================
@@ -29,3 +32,71 @@ def test_should_not_skip_structure_checks_for_authored_docs():
         )
         is False
     )
+
+
+def test_run_emits_failure_report_when_structure_issues_are_found(monkeypatch, tmp_path: Path):
+    reports = []
+    doc_path = tmp_path / 'docs' / 'guide.md'
+    issues = ['docs/guide.md:9 missing thematic break before H2 heading']
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(check_markdown_structure, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_markdown_structure, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_markdown_structure, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path]
+    )
+    monkeypatch.setattr(check_markdown_structure, '_check_file', lambda path, rel_path: issues)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = check_markdown_structure.run(  # type: ignore[misc]
+        None,
+        paths=[],
+        cache=False,
+        cache_path=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Markdown structure',
+                issues=issues,
+                hint='keep thematic breaks before H2 headings and ensure tables use valid separators with consistent column counts',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_structure_issues_are_absent(monkeypatch, tmp_path: Path):
+    messages = []
+    doc_path = tmp_path / 'docs' / 'guide.md'
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(check_markdown_structure, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_markdown_structure, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_markdown_structure, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path]
+    )
+    monkeypatch.setattr(check_markdown_structure, '_check_file', lambda path, rel_path: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_markdown_structure.run(  # type: ignore[misc]
+        None,
+        paths=[],
+        cache=False,
+        cache_path=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert messages == ['Markdown structure passed.']

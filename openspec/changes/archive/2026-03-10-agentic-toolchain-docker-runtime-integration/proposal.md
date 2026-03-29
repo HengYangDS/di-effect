@@ -32,6 +32,7 @@ gate contract checks.
 
 - Previous planning selected OpenSpec, legacy task orchestrator, legacy parallel spec runner, and
   SpecFact adapter roles but did not provide executable runtime surfaces in repository tooling.
+
 - Missing runtime assets caused a structural gap between strategy docs and actual operations.
 - Runtime governance requires explicit, testable contract checks rather than implicit assumptions.
 
@@ -65,14 +66,20 @@ gate contract checks.
 
 - Added agentic toolchain compose stack and runtime README under `tools/agentic/`.
 - Added dedicated Docker image targets for:
+
   - OpenSpec (`di-effect-agentic-openspec:local`)
   - legacy task orchestrator (`di-effect-agentic-taskmaster:local`)
+
 - legacy parallel execution helper (removed image)
+
   - SpecFact adapter (`di-effect-agentic-specfact:local`)
+
 - Removed external agentic CLI payload from autonomy runtime image to enforce runtime boundary
   separation.
+
 - Removed autonomy-runtime coupling from agentic stack (`tools/autonomy/scripts` reuse and
   autonomy-specific compose environment keys).
+
 - Added optional SpecFact install adapter via `DI_EFFECT_SPECFACT_PIP_REF`.
 - Added runtime contract check: `python -m scripts.checks.check_agentic_toolchain_runtime`.
 - Added rollout stage enforcement step for agentic runtime contract in `runtime_enforcement`.
@@ -86,6 +93,7 @@ gate contract checks.
 - Image build time increases due to added npm and pip dependencies.
 - If a provided SpecFact reference is invalid and `DI_EFFECT_SPECFACT_REQUIRED=true`, runtime
   healthcheck fails by design.
+
 - Tool upstream version changes may require pin updates for reproducibility.
 
 ---
@@ -102,6 +110,7 @@ gate contract checks.
   `docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md`
   `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
   `openspec/changes/archive/2026-03-10-agentic-toolchain-docker-runtime-integration/`
+
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_opaque_stage_markers`
@@ -112,6 +121,7 @@ gate contract checks.
   `docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md`
   `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md` `docs/ssot/REGISTRY.md`
   `openspec/changes/archive/2026-03-10-agentic-toolchain-docker-runtime-integration/`
+
 - `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going --env-file .config/env/tools/.env.tools.local`
 
 ---

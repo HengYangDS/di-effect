@@ -19,10 +19,13 @@ inventing a parallel workflow.
 
 1. Reuse the existing control-plane sync commands for refactor and skill opportunity lanes instead
    of introducing a new orchestration wrapper.
+
 1. Reuse the existing multi-agent CLI lifecycle for heartbeat, claim, board rendering, and release
    checks instead of creating synthetic board fixtures.
+
 1. Treat `run_problem_triggered_acceptance --trigger code_change` as the terminal evidence gate for
    this change because it composes doc checks and policy checks under the same run-mode contract.
+
 1. Keep the OpenSpec delta confined to the `quality` capability because the change records
    verification evidence and guardrail behavior rather than new product/runtime semantics.
 

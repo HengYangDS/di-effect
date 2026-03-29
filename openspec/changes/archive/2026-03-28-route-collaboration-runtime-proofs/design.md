@@ -43,12 +43,17 @@ commit routing.
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - change-local proposal, design, tasks, and delta specs
+
 - Repo-local extensions retained:
+
   - `system/profile.toml` as the governance-kernel routing profile
   - `check_agent_backend_contract.py` as the backend-neutral workflow proof leaf
   - `check_execution_boundary.py` as the runtime/git guardrail proof leaf
+
 - Rejected parallel workflow:
+
   - creating a new one-off collaboration proof runner instead of extending the existing leaves and
     routing them through the kernel profile
 
@@ -58,11 +63,14 @@ commit routing.
 
 - Add a dedicated `agent-backend-contract` proof set to the kernel profile and attach it to
   backend-neutral workflow entrypoints under `AGENTS.md`, `rules/agents/**`, and `skills/**`.
+
 - Reuse `execution-boundary` for collaboration git profiles because those profiles now embed
   universal-gate pre-commit routing and shared-worktree safety keys.
+
 - Extend `check_execution_boundary.py` only for the profiles with explicit shared-worktree or
   unattended alignment contracts: `git.toml`, `git.unattended.toml`, `profiles/interactive.toml`,
   and `profiles/unattended.toml`.
+
 - Leave `supervised.toml`, `docs-governance-batch.toml`, `score.toml`, and team templates out of
   this change because the repo does not yet publish equally explicit behavioral contracts for them.
 
@@ -73,6 +81,7 @@ commit routing.
 - Risk: some collaboration-runtime paths remain uncovered after this change.
   Mitigation: keep path scopes explicit and document the remaining gap rather than routing paths to
   an unrelated proof.
+
 - Risk: `check_execution_boundary.py` could become an arbitrary config linter.
   Mitigation: limit new assertions to documented guardrails: universal-gate pre-commit routing,
   shared-worktree branch-switch protection, and unattended profile alignment.

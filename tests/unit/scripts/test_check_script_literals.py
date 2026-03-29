@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_script_literals
 
@@ -91,7 +92,7 @@ def test_main_emits_failure_report_for_script_literals(monkeypatch, tmp_path: Pa
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Script literals',
                 issues=["scripts/checks/demo.py:1 contains hard-coded 'resource path'"],
                 hint='use resource.uri (res://) and resource pack entries instead of literal paths',

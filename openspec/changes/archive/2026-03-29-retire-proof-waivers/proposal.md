@@ -15,8 +15,10 @@ Those waivers hid real drift and kept proof lanes from reflecting the live repos
 
 - Converge quality tooling inventory coverage to zero uncovered checks and runs by routing through
   canonical policy plans, tracked justfile entrypoints, and compatibility-wrapper coverage.
+
 - Split oversized guides into same-named companion pages so parent docs keep stable entry anchors
   while detailed content moves out of the hard doc-size lane.
+
 - Regenerate derived quality and documentation artifacts after the waiver retirement.
 
 ---

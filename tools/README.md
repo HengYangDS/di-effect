@@ -21,8 +21,9 @@ Migration note (2026-03-17):
 - Compose naming convention:
   `name: di-effect-<stack>` for each compose file (stable Docker Desktop grouping, no cross-stack
   collision).
+
 - Container naming convention:
-  keep deterministic `container_name: di-effect-...` only when scripts/docs depend on direct
+  keep deterministic `container_name: di-effect-...` only when [scripts/docs/](../scripts/docs/) depend on direct
   `docker exec <container>` usage; otherwise prefer service names via `docker compose exec`.
 
 ---
@@ -30,7 +31,6 @@ Migration note (2026-03-17):
 ## Env
 
 - Tool stacks read from the local `.env.tools.local` override (copy from the tracked template [`.config/env/tools/.env.tools.example`](../.config/env/tools/.env.tools.example)).
-
 - [`.config/env/tools/.env.tools.example`](../.config/env/tools/.env.tools.example) is the SSOT for tool env defaults and direct env keys:
   every tracked runtime key used by `tools/**/docker-compose*.yml|yaml`, tool launcher scripts
   under `tools/**/scripts/*.sh`, and direct env consumers such as [`tools/dbt/dbt_project.yml`](dbt/dbt_project.yml) /
@@ -62,12 +62,16 @@ Migration note (2026-03-17):
 
 - Canonical stack posture lives in
   [`.config/tooling/repo/tool_stack_registry.toml`](../.config/tooling/repo/tool_stack_registry.toml).
+
 - `tier` answers whether a stack is `primary`, `extended`, or `exploratory`.
 - `proof_lane` answers whether the repo treats that stack as `default`, `scheduled`, or `manual`
   proof.
+
 - `default_enabled` distinguishes default-path stacks from opt-in surfaces.
-- [`scripts/checks/check_tool_stack_drift.py`](../scripts/checks/check_tool_stack_drift.py) enforces that every `tools/<stack>/` directory is
-  declared and that posture semantics stay consistent.
+- [`scripts/checks/check_tool_stack_drift.py`](../scripts/checks/check_tool_stack_drift.py)
+  enforces that every [`tools/`](./) stack directory (`tools/<stack>/`) is declared and that
+  posture semantics stay consistent.
+
 - `scheduled` is intentionally unused until a stack has recurring proof wired into the repo's
   actual execution lanes; config presence alone is not enough.
 
@@ -77,21 +81,27 @@ Migration note (2026-03-17):
 
 - List tracked operational surfaces:
   `python -m di_effect_tooling.tools.stacks list`
+
 - Inspect one stack:
   `python -m di_effect_tooling.tools.stacks show <stack>`
+
 - Start/stop/status common stacks through the canonical launcher:
   `python -m di_effect_tooling.tools.stacks up <stack>`
   `python -m di_effect_tooling.tools.stacks down <stack>`
   `python -m di_effect_tooling.tools.stacks ps <stack>`
+
 - Run arbitrary compose-backed actions through the registry surface:
   `python -m di_effect_tooling.tools.stacks run agentic exec -- openspec openspec --version`
+
 - Multi-variant stacks must select a variant explicitly:
   `python -m di_effect_tooling.tools.stacks up bi --variant metabase`
+
 - Specialized stacks keep their native semantics under the unified entrypoint:
   `autonomy` delegates to runtime managers,
   `mcp` delegates to `python -m di_effect_tooling.mcp`,
   `likec4` delegates to `python -m di_effect_tooling.tools.likec4`,
   and `dolphindb` delegates to tracked helper scripts.
+
 - `just` wrappers mirror the same surface:
   `tool-stacks`, `tool-stack-show`, `tool-stack-command`, `tool-stack-run`,
   `tool-stack-up`, `tool-stack-down`, and `tool-stack-ps`.
@@ -108,6 +118,7 @@ Layout order follows the same capability-domain SSOT as
 - [Agentic toolchain stack](agentic/README.md): OpenSpec runtime stack; state in `var/tools/agentic/`.
 - [Autonomy runtime](autonomy/README.md): Docker-only autonomy runtime stack (scheduler service + dev UX scripts);
   state in `var/tools/autonomy/`.
+
 - [MCP tooling](mcp/README.md): generated MCP examples and install docs; tracked MCP SSOT under [`.config/tooling/mcp/`](../.config/tooling/mcp/); runtime state in `var/tools/mcp/`.
 
 ### Shared Integrations
@@ -128,6 +139,7 @@ Layout order follows the same capability-domain SSOT as
 - [DataHub subtree](datahub/README.md): config; state in `var/tools/datahub/`.
 - [Data map stack](data_map/README.md): state in `var/tools/data_map/`. See [tools/data_map/README.md](data_map/README.md)
   for scripts.
+
 - [DolphinDB subtree](dolphindb/README.md): scripts; state in `var/tools/dolphindb/`.
 - [Lineage subtree](lineage/README.md): utilities; state in `var/tools/lineage/`.
 

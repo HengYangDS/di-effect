@@ -7,6 +7,7 @@ still blocks clean verification:
 
 - archived OpenSpec Markdown still contains UTF-8 BOM drift that `fix-byte-order-marker` removes on
   every full CI run; and
+
 - policy-governed MCP helper modules and local lint tests retain docstring or lint drift that keeps
   `pydoclint` and `ruff` red.
 
@@ -19,8 +20,10 @@ failing baseline behind repeated autofixes.
 
 - Normalize archived OpenSpec Markdown to canonical UTF-8 without BOM so proof lanes stop creating
   repeated archive drift.
+
 - Align targeted MCP helper docstrings and local lint fixtures with the current `proof-baseline`
   lint contract.
+
 - Keep the cleanup non-semantic: no runtime behavior or public API changes.
 
 ---

@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_path_resolution_wrappers as module
 
 # ============================================================================
@@ -63,3 +65,43 @@ def test_collect_issues_reports_stale_allowlist_wrapper(tmp_path: Path, monkeypa
     monkeypatch.setattr(module, 'FAIL_ON_STALE_ALLOWLIST', True)
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert 'stale_allowlist_wrapper:scripts/maintenance/sample.py:_resolve_path' in issues
+
+
+def test_main_emits_failure_report_when_wrapper_issues_are_found(monkeypatch, tmp_path: Path):
+    reports = []
+    issues = ['redundant_path_wrapper:scripts/maintenance/sample.py:_resolve_path']
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda root: issues)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Path-resolution wrappers',
+                issues=issues,
+                hint='call canonical resolver helpers directly and prune stale allowlist wrappers',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_wrapper_scan_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda root: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Path-resolution wrappers passed.']

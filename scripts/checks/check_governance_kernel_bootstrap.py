@@ -7,7 +7,7 @@
 from pathlib import Path
 
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.governance_kernel import GOVERNANCE_KERNEL_EXCEPTIONS_PATH
 from di_effect_tooling.repo.governance_kernel import GOVERNANCE_KERNEL_PROFILE_PATH
@@ -42,7 +42,7 @@ def main() -> int:
             hint='Run: python -m scripts.run.run_universal_gate --stage commit system/profile.toml',
         )
         return 1
-    emit_line('Governance kernel bootstrap check passed.')
+    emit_check_success('Governance kernel bootstrap')
     return 0
 
 

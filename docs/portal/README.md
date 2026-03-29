@@ -54,7 +54,7 @@ governance boundary with its own contracts, ownership, and quality gates.
 | [Skills Index](../../skills/README.md)                                                      | Skill definitions for the agentic team model                                                               |
 | [Skill Interface Example](../../skills/di-effect-ssot-doc-governance/agents/interface.yaml) | Representative machine-consumable skill spec; the full family lives under `skills/*/agents/interface.yaml` |
 
-### Specifications (`openspec/`)
+### Specifications ([`openspec/`](../../openspec/))
 
 | Entry point                                           | Description                                                       |
 | ----------------------------------------------------- | ----------------------------------------------------------------- |
@@ -67,7 +67,7 @@ governance boundary with its own contracts, ownership, and quality gates.
 Each package ships its own README. See:
 
 - [di-effect-tooling](../../packages/di-effect-tooling/README.md) — DocOS tooling, catalog, manifest generators
-- Individual package READMEs live at `packages/<name>/README.md`; use
+- Individual package READMEs live under [`packages/`](../../packages/) as `<name>/README.md`; use
   [Ecosystem Plan](../planning/ecosystem/eco-001-ecosystem-plan.md) for the package map.
 
 ### Configuration (.config)
@@ -86,17 +86,17 @@ Machine-readable policies and tool configurations:
 Collections group related documents that span multiple zones around a topic
 or audience.
 
-| Collection                | Entry point                                                    | Scope                                                 |
-| ------------------------- | -------------------------------------------------------------- | ----------------------------------------------------- |
-| **Getting Started**       | [Onboarding](../onboarding/getting-started.md)                 | New-user path across onboarding + architecture        |
-| **Architecture**          | [Framework Overview](../architecture/framework-overview.md)    | Core design docs                                      |
-| **Operations**            | [CI Contract](../operations/ci-contract.md)                    | CI, deployment, agentic workspace                     |
-| **Decisions**             | [ADR Index](../adr/README.md)                                  | ADRs + DECs                                           |
-| **Agent Operating Model** | [Agent Guide](../../rules/agents/agents.md)                    | Agent protocols across the rules and guides surfaces  |
-| **OpenSpec**              | [Spec Workflow](../guides/reference/spec-workflow.md)          | Spec workflow + capability-local specs in `openspec/` |
-| **Documentation System**  | [DocOS Design](../operations/blueprint/bp-003-docos-design.md) | DocOS operating model + adoption                      |
-| **Governance**            | [Rules Index](../../rules/README.md)                           | Cross-zone rules, guidelines, policies                |
-| **Research**              | [Research Index](../studies/README.md)                         | Vendor + platform research                            |
+| Collection                | Entry point                                                    | Scope                                                                    |
+| ------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Getting Started**       | [Onboarding](../onboarding/getting-started.md)                 | New-user path across onboarding + architecture                           |
+| **Architecture**          | [Framework Overview](../architecture/framework-overview.md)    | Core design docs                                                         |
+| **Operations**            | [CI Contract](../operations/ci-contract.md)                    | CI, deployment, agentic workspace                                        |
+| **Decisions**             | [ADR Index](../adr/README.md)                                  | ADRs + DECs                                                              |
+| **Agent Operating Model** | [Agent Guide](../../rules/agents/agents.md)                    | Agent protocols across the rules and guides surfaces                     |
+| **OpenSpec**              | [Spec Workflow](../guides/reference/spec-workflow.md)          | Spec workflow + capability-local specs in [`openspec/`](../../openspec/) |
+| **Documentation System**  | [DocOS Design](../operations/blueprint/bp-003-docos-design.md) | DocOS operating model + adoption                                         |
+| **Governance**            | [Rules Index](../../rules/README.md)                           | Cross-zone rules, guidelines, policies                                   |
+| **Research**              | [Research Index](../studies/README.md)                         | Vendor + platform research                                               |
 
 ---
 
@@ -124,5 +124,6 @@ The DocOS control plane maintains machine-readable metadata for all documents:
 - **Quality check**: `python -m scripts.run.run_docos_rollout --mode check --from batch-04 --to batch-04`
 - **Generate artifacts**: run `python` with
   [`scripts/docs/generate_docos_artifacts.py`](../../scripts/docs/generate_docos_artifacts.py) and
-  `--registry docs/_meta/registry.toml`
+  `--registry` [`docs/_meta/registry.toml`](../_meta/registry.toml)
+
 - **Search**: Built-in Sphinx search index

@@ -19,6 +19,7 @@ ssot_refs: []
 - Cleared repository-wide Ruff lint debt that blocked `run_policy --mode full`.
 - Fixed module-layout regressions introduced during lint autofix:
   import-time side-effect expressions and divider spacing/section structure drift.
+
 - Kept policy-loading behavior stable while making layout-compliant module state explicit.
 
 ---

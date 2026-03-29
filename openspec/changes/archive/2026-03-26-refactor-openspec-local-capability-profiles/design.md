@@ -44,19 +44,25 @@ retained proof step that reuses the same smoke command inside the existing conta
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec new change`
   - `openspec status --change <slug> --json`
   - `openspec instructions <artifact> --change <slug> --json`
   - `openspec validate --changes`
   - `openspec validate --specs`
   - `openspec archive`
+
 - Repo-local extensions retained:
+
   - `capability.toml` as capability-local support metadata beside live specs
   - repo-local checks for capability profile completeness, tuple uniqueness, alias
     extraction, facet validation, and taxonomy overview synchronization
+
   - history normalization policy for archived labels and facet drift
   - full-chain drill and retained evidence generation
+
 - Rejected parallel workflow:
+
   - keeping a large central capability registry as canonical truth was rejected because
     it duplicates live owners, encourages drift, and grows maintenance cost faster than
     the taxonomy itself.
@@ -120,13 +126,17 @@ retained proof step that reuses the same smoke command inside the existing conta
 
 - Create capability-local profiles for every live capability by splitting current
   registry metadata into `openspec/specs/<capability>/capability.toml`.
+
 - Replace central registry loading with a capability-profile aggregator and optional
   compatibility re-export.
+
 - Update taxonomy overview generation, routing signals, validation checks, and history
   normalization to read capability-local profiles.
+
 - Update live specs and OpenSpec docs to describe the new topology model.
 - Add a reusable container MCP smoke step to the retained full-chain drill using the
   existing agentic compose stack.
+
 - Run focused checks, full-chain drill, and targeted tests; then update task state.
 
 ---
@@ -135,5 +145,6 @@ retained proof step that reuses the same smoke command inside the existing conta
 
 - Whether the compatibility shims should be removed in the next follow-up change or after
   one release cycle.
+
 - Whether family descriptions should remain generated from capability-local profiles only
   or move into a tiny shared family-definition file if more projects reuse the pattern.

@@ -33,13 +33,18 @@
 ### 触发矩阵
 
 1. `code_change`
+
    - `run_doc_checks_fast`
    - `run_policy --mode fast --changed-only`
+
 1. `control_plane_risk`
+
    - `run_work_tracking_cutover_dry_run`
    - `run_work_tracking_master_switch_drill`
    - `run_work_tracking_dual_track_reconcile`
+
 1. `high_risk_or_regression`
+
    - `run_work_tracking_ops_cycle`
    - `run_work_tracking_stability_window`
    - `run_cutover_stage_rollout`
@@ -74,12 +79,15 @@
 ### 实施
 
 1. `capture_rollout_checkpoint` 新增 `--recovery-command`，并在 handoff 渲染以下章节：
+
    - `Work Items`
    - `In Progress`
    - `Evidence References`
    - `Spec References`
    - `Recommended Commands`
+
 1. `run_cutover_stage_rollout` 生成阶段 handoff 时：
+
    - 注入 stage-specific rollback hint
    - 注入默认恢复命令
    - 对失败步骤写入 `--blocked` 与失败命令恢复建议
@@ -94,9 +102,11 @@
 ## 验收门
 
 1. 单测：
+
    - `test_run_problem_triggered_acceptance.py`
    - `test_capture_rollout_checkpoint.py`
    - `test_run_cutover_stage_rollout.py`
+
 1. 文档门：`python -m scripts.run.run_doc_checks_fast`
 1. 策略门：`python -m scripts.run.run_policy --mode fast --changed-only`
 
@@ -113,12 +123,17 @@
 ## 实跑证据（2026-03-20）
 
 1. `code_change`
+
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger code_change --run-id stage1_stage2_live_smoke`
    - 结果：`status=pass`，`failed_count=0`
+
 1. `control_plane_risk`
+
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger control_plane_risk --run-id stage1_stage2_live_control_plane_risk`
    - 结果：`status=pass`，`failed_count=0`
+
 1. `high_risk_or_regression`
+
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger high_risk_or_regression --run-id stage1_stage2_live_high_risk`
    - 结果：`status=pass`，`failed_count=0`
 
@@ -132,12 +147,17 @@
 ## 增量实跑证据（2026-03-21）
 
 1. `code_change`
+
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger code_change --run-id runmode_20260321_code_change`
    - 结果：`status=pass`，`failed_count=0`
+
 1. `control_plane_risk`
+
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger control_plane_risk --run-id runmode_20260321_control_plane_risk`
    - 结果：`status=pass`，`failed_count=0`
+
 1. `high_risk_or_regression`
+
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger high_risk_or_regression --run-id runmode_20260321_high_risk`
    - 结果：`status=pass`，`failed_count=0`
 

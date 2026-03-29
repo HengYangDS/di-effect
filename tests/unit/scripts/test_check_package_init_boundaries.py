@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_package_init_boundaries as module
 
@@ -136,7 +137,7 @@ def test_main_reports_violations(tmp_path: Path, monkeypatch) -> None:
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Package init boundary',
                 issues=[
                     '{0}:1: {1}'.format(

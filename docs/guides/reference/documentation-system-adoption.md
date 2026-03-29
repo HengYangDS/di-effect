@@ -12,7 +12,7 @@ repository has a stable Markdown contract answering four questions without ambig
 
 1. Which DocOS documents are canonical?
 1. Which documents are reusable mechanism vs. repository-specific instantiation?
-1. Which non-`docs/` assets are part of the governed documentation surface?
+1. Which assets outside [`docs/`](../../README.md) are part of the governed documentation surface?
 1. Which items are implementation blueprints, not the canonical operating contract?
 
 This document is intentionally repository-specific. It turns the reusable operating model into a
@@ -41,29 +41,49 @@ These documents serve different roles and must not be collapsed into a single ov
 The following points are now considered formally sedimented in the project surface:
 
 1. **The reusable mechanism is canonical**.
+
    - [Documentation Operating Model](documentation-operating-model.md) is the general
      Documentation Operating Model.
+
    - It is no longer a temporary design note.
+
 1. **The project-specific adoption is canonical**.
+
    - This document is the repository adoption contract.
    - It explains how the general model is applied here.
+
 1. **The blueprint remains an implementation blueprint**.
+
    - [BP-003: DocOS Design](../../operations/blueprint/bp-003-docos-design.md) remains the local
      migration and restructuring blueprint.
+
    - It is normative for rollout sequencing, but it is not the reusable cross-project mechanism.
+
 1. **OpenSpec remains the normative spec/change layer**.
-   - [`openspec/`](../../../openspec/) is not replaced by DocOS.
+
+   - [`openspec/specs/README.md`](../../../openspec/specs/README.md) and
+     [`openspec/changes/README.md`](../../../openspec/changes/README.md) are not replaced by
+     DocOS.
+
    - DocOS consumes OpenSpec outputs and governs discoverability, indexing, and compatibility.
    - OpenSpec artifacts, work-tracking provider state, and runtime validation evidence are three
      different surfaces and must not be collapsed into one control bucket.
-1. **Non-`docs/` documentation assets are governed assets**.
-   - [`rules/`](../../../rules/README.md), [`skills/`](../../../skills/README.md), [`openspec/`](../../../openspec/),
-     [`packages/`](../../../packages/) package READMEs, [`tools/`](../../../tools/README.md) tool
-     READMEs, [`examples/`](../../../examples/README.md) example docs, and selected machine-doc
-     surfaces belong to the governed documentation system.
+
+1. **Documentation assets outside [`docs/`](../../README.md) are governed assets**.
+
+   - [`rules/`](../../../rules/README.md), [`skills/`](../../../skills/README.md),
+     [`openspec/specs/README.md`](../../../openspec/specs/README.md),
+     [`openspec/changes/README.md`](../../../openspec/changes/README.md), package READMEs under the
+     [`packages/`](../../../packages/) surface (`packages/di-effect-*/README.md`),
+     [`tools/`](../../../tools/README.md) tool READMEs,
+     [`examples/`](../../../examples/README.md) example docs, and selected machine-doc surfaces
+     belong to the governed documentation system.
+
 1. **Reusable DocOS capability belongs in packages before scripts**.
+
    - Shared DocOS control-plane logic should live under package modules such as
      `di_effect_tooling.docs.*`.
+
    - Repository scripts remain thin entrypoints for orchestration, rollout sequencing, and
      operator-facing execution.
 
@@ -73,16 +93,16 @@ The following points are now considered formally sedimented in the project surfa
 
 This repository adopts the following physical zones as first-class documentation zones:
 
-| Zone                                                                 | Status in this repository | Canonical role                                |
-| -------------------------------------------------------------------- | ------------------------- | --------------------------------------------- |
-| [`docs/`](../../README.md)                                           | canonical                 | portal-oriented project documentation hub     |
-| [`rules/`](../../../rules/README.md)                                 | canonical                 | operational authority and Agent entrypoints   |
-| [`skills/`](../../../skills/README.md)                               | canonical                 | capability-local documentation + machine docs |
-| [`openspec/`](../../../openspec/)                                    | canonical                 | normative specification/change corpus         |
-| [`packages/`](../../../packages/)                                    | governed                  | package-local explanatory surfaces            |
-| [`examples/`](../../../examples/README.md)                           | governed                  | example-local narrative surfaces              |
-| [`tools/`](../../../tools/README.md)                                 | governed                  | tool-local onboarding and operating notes     |
-| root / workflow templates / [`.config/`](../../../.config/README.md) | governed                  | collaboration and governance surfaces         |
+| Zone                                                                                                                                  | Status in this repository | Canonical role                                |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------------------------------------------- |
+| [`docs/`](../../README.md)                                                                                                            | canonical                 | portal-oriented project documentation hub     |
+| [`rules/`](../../../rules/README.md)                                                                                                  | canonical                 | operational authority and Agent entrypoints   |
+| [`skills/`](../../../skills/README.md)                                                                                                | canonical                 | capability-local documentation + machine docs |
+| [`openspec/specs/README.md`](../../../openspec/specs/README.md) + [`openspec/changes/README.md`](../../../openspec/changes/README.md) | canonical                 | normative specification/change corpus         |
+| [`packages/`](../../../packages/)                                                                                                     | governed                  | package-local explanatory surfaces            |
+| [`examples/`](../../../examples/README.md)                                                                                            | governed                  | example-local narrative surfaces              |
+| [`tools/`](../../../tools/README.md)                                                                                                  | governed                  | tool-local onboarding and operating notes     |
+| root / workflow templates / [`.config/`](../../../.config/README.md)                                                                  | governed                  | collaboration and governance surfaces         |
 
 `var/` is explicitly excluded from the design-input documentation system unless a specific artifact
 is intentionally promoted into a durable knowledge asset.
@@ -206,11 +226,14 @@ Use the canonical set in the following way:
 1. read this document for the repository adoption contract,
 1. read [BP-003: DocOS Design](../../operations/blueprint/bp-003-docos-design.md) for
    restructuring and migration logic,
+
 1. read [Spec Workflow](spec-workflow.md) when a change affects specs/change lifecycle,
 1. read [`rules/agents/agents.md`](../../../rules/agents/agents.md) when the consumer is an Agent
    or an Agent-integrated workflow,
+
 1. read the repository governance / work-tracking control-plane material when the change crosses
    YouTrack, GitLab, or delivery-state boundaries,
+
 1. read Docker/runtime operation material when the change affects executable validation or worker
    behavior.
 

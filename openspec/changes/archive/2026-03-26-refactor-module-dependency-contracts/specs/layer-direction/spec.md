@@ -23,15 +23,18 @@ than through one package-tier ladder.
 - WHEN repository policy evaluates the static import edge
 - THEN the edge MUST resolve through declared package metadata plus the canonical assembly
   dependency contracts
+
 - AND the repository MUST NOT require a second package-tier matrix to justify that edge
 
 #### Scenario: Assembly-internal import direction uses module dependency contracts
 
 - GIVEN one Python module inside a governed package assembly imports another module from the same
   assembly
+
 - WHEN repository policy evaluates that static import edge
 - THEN the source and target MUST resolve through typed RepoOS `Module` identities plus the owning
   assembly identity
+
 - AND the allowed edge MUST come from an explicitly authored module dependency contract rather than
   from directory folklore alone
 
@@ -41,5 +44,6 @@ than through one package-tier ladder.
 - WHEN repository policy evaluates that import
 - THEN the source MUST resolve through a typed source scope bound to RepoOS asset kind and surface
   role metadata
+
 - AND the allowed targets MUST come from an explicitly authored import-boundary contract rather
   than from a global layer ladder

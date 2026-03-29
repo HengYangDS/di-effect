@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_anchors
 from scripts.checks import check_doc_contracts
@@ -45,7 +46,7 @@ def test_reporting_public_error_aliases_match_internal_behavior(monkeypatch):
 
     monkeypatch.setattr(reporting_module, 'emit_line', _capture)
 
-    rendered = reporting_module.render_check_error('Doc anchors', reason='root not found: docs')
+    rendered = rendering_module.render_check_error('Doc anchors', reason='root not found: docs')
     reporting_module.emit_check_error('Doc anchors', reason='root not found: docs')
 
     assert rendered == 'Doc anchors error: root not found: docs.'
@@ -436,21 +437,25 @@ def test_section_governance_emits_error_when_dry_run_without_fix(monkeypatch):
         messages.append(message)
 
     monkeypatch.setattr(reporting_module, 'emit_line', _capture)
-    monkeypatch.setattr(
-        check_section_governance,
-        '_parse_args',
-        lambda _argv: (
-            SimpleNamespace(
-                dry_run=True,
-                fix=False,
-                init_missing_sections=False,
-                fail_on_regression=False,
-            ),
-            0,
-        ),
+    exit_code = check_section_governance._run(  # noqa: SLF001
+        check_section_governance.SectionGovernanceOptions(
+            check=False,
+            fix=False,
+            changed_only=False,
+            base=None,
+            head=None,
+            config='dummy.toml',
+            exceptions='dummy-exceptions.toml',
+            atlas_out=None,
+            profile=(),
+            warn_only=False,
+            dry_run=True,
+            init_missing_sections=False,
+            trend_baseline=None,
+            fail_on_regression=False,
+            paths=(),
+        )
     )
-
-    exit_code = check_section_governance.main([])
 
     assert exit_code == 2
     assert messages == ['Section governance error: --dry-run requires --fix.']

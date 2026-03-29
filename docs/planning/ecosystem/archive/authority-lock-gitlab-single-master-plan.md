@@ -6,6 +6,7 @@
   [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md);
   [`docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md);
   [`docs/operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md`](../../../operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md)
+
 - **Archive Candidate**: Yes. Move to archive when authority-lock operation is fully covered by blueprint runbooks and cutover evidence.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)

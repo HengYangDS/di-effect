@@ -9,6 +9,7 @@ Five-layer architecture, DSL design, concurrency model, core components, data fl
 
 - Read [Quick Start Guide](framework-overview.md#quick-start) and
   [Examples and FAQ](framework-overview.md#examples-and-faq)
+
 - Understand basic Monad and DI concepts
 - **Version**: 6.1 Final (ADR-aligned)
 

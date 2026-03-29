@@ -168,6 +168,7 @@ def get_global_hooks() -> HookManager:
 
 - `register()` validates plugin manifests and calls optional `setup()`; failures unregister the
   plugin.
+
 - `unregister()` calls optional `teardown()` before removing the plugin.
 - Hook handler exceptions are isolated per handler; one bad plugin does not block the rest.
 
@@ -188,8 +189,10 @@ def get_global_hooks() -> HookManager:
 
 - Core helper: `di_effect_core.hooks.plugins.Manifest` + `manifest_schema_json()` for CI and
   tooling.
+
 - Observability plugins can still expose `manifest()` returning `PluginManifest` (capabilities +
   event coverage).
+
 - Contract helper: `di_effect_observability.contracts.assert_manifest(plugin)` (extension layer).
 
 Example:
@@ -304,6 +307,7 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
 
 - Implemented in `di-effect-observability` and loaded only when optional OpenTelemetry deps are
   present.
+
 - Handles events by name; see
   [`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py) for full
   mapping.

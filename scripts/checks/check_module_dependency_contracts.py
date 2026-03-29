@@ -5,13 +5,13 @@
 # ============================================================================
 
 import ast
-import sys
 from pathlib import Path
 from typing import List
 from typing import Set
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.import_surface_analysis import module_name_for_path
 from di_effect_tooling.repo.import_surface_analysis import package_name_for_module
@@ -137,15 +137,6 @@ def _collect_module_scope_violations(root: Path) -> List[str]:
     return sorted(violations)
 
 
-def _print_violations(violations: List[str]) -> None:
-    """Print module dependency contract violations."""
-    if not violations:
-        return
-    emit_line('Module dependency contract violations detected:', file=sys.stderr)
-    for entry in violations:
-        emit_line(f'- {entry}', file=sys.stderr)
-
-
 # ============================================================================
 # Main
 # ============================================================================
@@ -156,9 +147,13 @@ def main() -> int:
     root = repo_root()
     violations = _collect_module_scope_violations(root)
     if not violations:
-        emit_line('Module dependency contract check passed.')
+        emit_check_success('Module dependency contracts')
         return 0
-    _print_violations(violations)
+    emit_check_failure_report(
+        'Module dependency contracts',
+        issues=violations,
+        hint='update module_dependency_contracts.toml [module_scope] or move imports to an allowed scope',
+    )
     return 1
 
 

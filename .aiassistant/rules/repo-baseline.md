@@ -14,8 +14,10 @@ not as an additional source of truth.
 - Read and follow [`AGENTS.md`](../../AGENTS.md) first.
 - Treat [`docs/README.md`](../../docs/README.md), [`docs/adr/adr-index.md`](../../docs/adr/adr-index.md),
   and [`rules/README.md`](../../rules/README.md) as the authority order described there.
+
 - Keep package boundaries intact. Extension-only behavior belongs in extension packages unless SSOT
   says otherwise.
+
 - Prefer tracked runbooks and repo scripts over ad-hoc commands.
 - Ignore generated or local-only state unless the task explicitly targets it: `.idea/`, `var/`,
   `.gitlab-ci-local/`, caches, build outputs.
@@ -24,7 +26,10 @@ not as an additional source of truth.
 
 ## Working focus
 
-- For code changes, prefer `packages/*/src`, `scripts/`, `tests/`, `docs/`, and `tools/`.
+- For code changes, prefer [`packages/`](../../packages/) sources (`packages/*/src`),
+  [`scripts/`](../../scripts/README.md), [`tests/`](../../tests/),
+  [`docs/`](../../docs/README.md), and [`tools/`](../../tools/README.md).
+
 - When changing APIs or architecture contracts, update SSOT/ADR first.
 - Do not treat vendor-specific roots such as `.codex/`, `.claude/`, or `.aiassistant/` as
   canonical repo truth.

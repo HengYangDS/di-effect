@@ -14,12 +14,13 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -118,23 +119,22 @@ def run(
         rel_path_obj = path.relative_to(root)
         text = read_text(path, encoding='utf-8-sig', errors='replace')
         lines = text.splitlines()
-        rel_path = str(rel_path_obj)
+        rel_path = rel_path_obj.as_posix()
         if _is_ssot_path(rel_path_obj):
             offenders.extend(_check_metadata_block(lines, rel_path))
         offenders.extend(_scan_line_rules(lines, rel_path))
 
     if offenders:
-        emit_line('Markdown line-break or metadata issues detected:')
-        for item in offenders:
-            emit_line(f'- {item}')
-        emit_line(
-            'Use bullet lists for metadata, avoid trailing backslashes, and split compact multi-metric lines.'
+        emit_check_failure_report(
+            'Markdown line-breaks',
+            issues=offenders,
+            hint='use bullet lists for metadata, avoid trailing backslashes, and split compact multi-metric lines',
         )
         return 1
 
     if cache_enabled and cache_entries is not None and fingerprint:
         _update_cache(cache_path, cache_entries, fingerprint)
-    emit_line('Markdown line-break and metadata check passed.')
+    emit_check_success('Markdown line-breaks')
     return 0
 
 

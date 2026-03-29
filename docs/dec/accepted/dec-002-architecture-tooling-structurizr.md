@@ -31,6 +31,7 @@ links:
 - Mermaid is the standard diagram format in this repo.
 - We need an explicit architecture modeling tool that can export Mermaid without introducing new
   diagram grammars.
+
 - Any architecture boundary change must remain in ADR/SSOT.
 
 ---

@@ -17,25 +17,37 @@ ssot_refs: []
 ## Summary
 
 - Expanded skill opportunity discovery signal coverage to reduce blind spots:
+
   - Added sync execution pressure signals from `opportunity_tasks` reports/history:
+
     - `sync_pressure_hits` from `not_promotion_ready`, `not_reopen_eligible`,
       `canary_create_limited`, `max_actions_reached`.
+
     - `sync_failed_hits` from failed sync actions.
     - `sync_noise_hits` from low-signal skip reasons.
+
   - Added causality feedback signals from unattended evidence
     (`skill-opportunity-causality.json`):
+
     - `causality_diverged_hits` from inferred `relation=diverged`.
     - `causality_aligned_hits` from inferred `relation=aligned`.
     - `causality_shift_hits` from non-stable ranking deltas.
+
 - Integrated the new signals into ranking, confidence, novelty, and ROI estimation:
+
   - Added scoring weights `sync_pressure_weight` and
     `causality_divergence_weight`.
+
   - Added sync pressure bonus, sync noise penalty, causality divergence/shift
     bonuses, and causality alignment moderation.
+
   - Extended rationale and report signal payload with new fields.
+
 - Extended discovery report structure with explicit diagnostics:
+
   - `sync_pressure` section (per-domain + totals).
   - `causality_feedback` section (per-domain + totals).
+
 - Updated operator references so unattended workflows explicitly include the new
   feedback loops.
 

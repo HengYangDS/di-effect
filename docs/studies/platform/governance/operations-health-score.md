@@ -23,5 +23,6 @@ Notes:
 - Thresholds for latency/freshness use GOV-06.07 in
   [sla-sla-baselines.md](./sla-sla-baselines.md) baselines; release gates use GOV-04.07 in
   [release-release-acceptance.md](./release-release-acceptance.md).
+
 - Status bands are defined in the SSOT runbook and referenced by GOV-04.08 in
   [operations-health-alerts.md](./operations-health-alerts.md).

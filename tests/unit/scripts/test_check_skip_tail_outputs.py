@@ -7,6 +7,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_adr_metadata
 from scripts.checks import check_cli_completions
@@ -289,7 +290,7 @@ def test_reporting_public_skip_aliases_match_internal_behavior(monkeypatch):
     messages = []
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
-    rendered = reporting_module.render_check_skip('Doc import examples', reason='cache hit')
+    rendered = rendering_module.render_check_skip('Doc import examples', reason='cache hit')
     reporting_module.emit_check_skip('Doc import examples', reason='cache hit')
 
     assert rendered == 'Doc import examples skipped: cache hit.'

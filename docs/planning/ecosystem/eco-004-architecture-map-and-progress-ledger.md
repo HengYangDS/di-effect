@@ -226,6 +226,7 @@ Sustainment:
 
 - Expand migration/enterprise rollout templates (completed 2026-02-24; see
   guides/usage/migration-guide.md).
+
 - Maintain data-platform CDC/PIT PoC smoke tests (last refresh 2026-02-25; evidence
   var/evidence/2026-02-25_cdc_pit_smoke/pipeline-specs.log).
 

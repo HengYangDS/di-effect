@@ -186,10 +186,14 @@ The PoC uses:
 - Example file: [`examples/data_ingestion/dolphindb_timeseries.py`](../../../../examples/data_ingestion/dolphindb_timeseries.py)
 - Smoke test:
   [`tests/integration/data_platform/test_data_platform_examples.py::test_memmap_poc_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+
 - Smoke test:
   [`tests/integration/data_platform/test_data_platform_examples.py::test_dolphindb_memmap_poc_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+
 - DSL policy keys: `memmap.*`, `source.*`, `sink.*` in [Policy DSL - Metadata
   Keys](../appendix.md#policy-dsl---metadata-keys)
+
 - Local run evidence:
   `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
+
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

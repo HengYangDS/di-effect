@@ -82,11 +82,7 @@ See:
 For overwrite-style snapshots (daily bars, positions, holdings), PIT is built by:
 
 - Capturing CDC events for each overwrite.
-
 - Maintaining a zipper table with `valid_from_ts` / `valid_to_ts`.
-
 - Querying with `valid_from_ts <= as_of < valid_to_ts` to avoid look-ahead.
-
 - [`examples/quant_scenarios/daily_factor_pipeline.py`](../../../../examples/quant_scenarios/daily_factor_pipeline.py)
-
 - [`docs/guides/data-platform/connectors/quant-daily-e2e.md`](../connectors/quant-daily-e2e.md)

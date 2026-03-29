@@ -89,8 +89,8 @@ authoritative while plan mismatches are reported.
 
 Make the universal gate authoritative for semantic routing:
 
-- `.githooks/pre-commit` calls `--stage commit`
-- `.githooks/pre-push` calls `--stage push`
+- [`.githooks/pre-commit`](../.githooks/pre-commit) calls `--stage commit`
+- [`.githooks/pre-push`](../.githooks/pre-push) calls `--stage push`
 - `just ci-fast` calls `--stage ci_fast`
 - `just ci` calls `--stage ci_full`
 - agent profiles replace hand-written `pre_commit_commands` with the same entrypoint

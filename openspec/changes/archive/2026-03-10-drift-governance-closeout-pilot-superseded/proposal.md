@@ -50,10 +50,12 @@ artifacts.
 ## Spec Delta
 
 1. Add SpecFact drift sync script with:
+
    - report normalization,
    - owner/SLA mapping,
    - idempotent issue marker,
    - dry-run and apply modes.
+
 1. Add `specfact drift issue sync lane` to cutover stage `drift_control`.
 1. Publish closeout pilot checklist and dry-run evidence contract.
 

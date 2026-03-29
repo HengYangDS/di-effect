@@ -18,12 +18,16 @@ ssot_refs: []
 
 - Replaced broad policy invocation in the Temporal governance shortest path rollout with targeted
   governance checks.
+
 - Kept strict Temporal-only guardrails while removing unrelated module-layout
   turbulence from rollout critical path.
+
 - Foundation governance lane now enforces:
+
   - `check_temporal_runtime_governance`
   - `check_execution_boundary`
   - `check_spec_deltas`
+
 - Updated unattended cycle runner to use the same targeted foundation gate sequence.
 
 ---

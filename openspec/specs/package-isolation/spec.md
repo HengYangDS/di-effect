@@ -37,6 +37,7 @@ with declared package metadata and canonical assembly dependency contracts.
 - WHEN repository validation inspects the assembly source tree
 - THEN the source and target MUST resolve through the owning assembly plus typed RepoOS `Module`
   identities
+
 - AND the internal edge MUST remain permitted by the canonical module dependency contracts
 
 #### Scenario: Package reshaping preserves repo ontology
@@ -45,5 +46,6 @@ with declared package metadata and canonical assembly dependency contracts.
 - WHEN the control plane and proofs are updated
 - THEN the package path MAY change without redefining the canonical owner of the underlying
   capability or asset
+
 - AND migration MUST be validated through declared assembly or module identities plus proof
   contracts instead of path folklore alone

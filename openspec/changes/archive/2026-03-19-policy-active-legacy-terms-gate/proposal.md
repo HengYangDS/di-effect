@@ -18,8 +18,10 @@ ssot_refs: []
 
 - Add policy env switch:
   `DI_EFFECT_POLICY_ACTIVE_SCOPE_LEGACY_TERMS`.
+
 - Wire `run_policy` to execute
   `scripts.checks.check_active_legacy_terms` when enabled.
+
 - Set `scheduled` policy mode default to enabled for this gate.
 - Update tools env template and policy tests.
 - Refresh execution-wave and planning index notes to reflect active-scope gate coverage.

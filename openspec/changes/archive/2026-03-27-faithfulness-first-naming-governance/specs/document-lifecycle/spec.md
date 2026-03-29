@@ -22,6 +22,7 @@ subject they identify instead of editorial posture, temporary state, or promisso
 - GIVEN an active change under `openspec/changes/`
 - WHEN the change folder name uses rhetorical or phase-shell shells such as `full-picture`,
   `perfect-design`, `planning02`, or `p5-p6`
+
 - THEN the semantic naming gate MUST reject the slug
 - AND the change name MUST be rewritten to the stable problem or contract it changes
 
@@ -56,6 +57,7 @@ exact path and rationale, and those exceptions MUST not widen the default naming
 - WHEN the repository keeps that path live
 - THEN the exact path, allowed tokens or patterns, and reason MUST be registered in
   machine-readable policy
+
 - AND the exception MUST remain limited to that path rather than acting as a general allowlist
 
 #### Scenario: new file tries to reuse a historical exception pattern
@@ -63,6 +65,7 @@ exact path and rationale, and those exceptions MUST not widen the default naming
 - GIVEN the semantic naming policy already records a historical exception
 - WHEN a new path introduces the same unstable token or rhetorical shell without its own approved
   exception entry
+
 - THEN the semantic naming gate MUST fail the new path
 - AND compatibility MUST be handled through redirects or stable-path contracts instead of copied
   debt

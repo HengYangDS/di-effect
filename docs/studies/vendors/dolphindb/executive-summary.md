@@ -111,6 +111,7 @@
 - **Impact**: High
 - **Probability**: Medium
 - **Mitigation**:
+
   - Phase 2 operations training (2 weeks)
   - Develop comprehensive runbooks
   - Gradual rollout (dev → staging → prod)
@@ -120,6 +121,7 @@
 - **Impact**: Medium
 - **Probability**: Low
 - **Mitigation**:
+
   - Validate all integrations in POC
   - Maintain PostgreSQL fallback option
   - Community engagement for support
@@ -129,6 +131,7 @@
 - **Impact**: High
 - **Probability**: Medium
 - **Mitigation**:
+
   - Capacity baseline in Phase 0
   - License negotiation with vendor
   - ROI analysis before Phase 3 scale
@@ -140,6 +143,7 @@
 - **Impact**: Medium
 - **Probability**: High
 - **Mitigation**:
+
   - Abstract behind adapter layer (see SSOT ADR-035)
   - Export formats to standard Parquet
   - Maintain data portability
@@ -149,8 +153,10 @@
 - **Impact**: Medium
 - **Probability**: Medium
 - **Mitigation**:
+
   - Structured learning path (see
     [`poc-planning-learning-path.md`](poc-planning-learning-path.md))
+
   - Internal documentation and examples
   - External training engagement
 
@@ -281,6 +287,7 @@ capacity planning.
 - Full evaluation: [vendors/dolphindb/README.md](README.md)
 - SSOT integration:
   [SQL and DolphinDB Connector](../../../guides/data-platform/connectors/sql-and-dolphindb.md)
+
 - SSOT POC:
   [RDBMS to DolphinDB PoC](../../../guides/data-platform/connectors/rdbms-to-dolphindb.md)
 

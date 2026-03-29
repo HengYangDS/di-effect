@@ -19,4 +19,5 @@ Notes:
 - Align KPI targets with SLA baselines per GOV-06.07 in
   [`sla-sla-baselines.md`](sla-sla-baselines.md) and incident windows per GOV-06.01 in
   [`operations-incident-escalation.md`](operations-incident-escalation.md).
+
 - Resolve KPI target placeholders via governance policy.

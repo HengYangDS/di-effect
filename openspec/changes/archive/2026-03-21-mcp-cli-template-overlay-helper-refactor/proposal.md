@@ -22,6 +22,7 @@ Refactored `mcp/cli.py` by adding:
 
 1. `_load_template_and_shared_overlay` for shared template rendering and optional profile overlay
    loading.
+
 1. `_merge_template_with_shared` for deterministic merge ordering (`shared` then `template`).
 
 Then reused these helpers in `install`, `render`, and `gate`.

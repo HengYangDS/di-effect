@@ -29,8 +29,10 @@ artifacts with the repository format-selection contract.
 
 - The curated skills file previously lived under `.config/tooling/agents/team/` and violated
   plain-text location policy.
+
 - The role-matrix JSON template existed as a stable machine contract but was not explicitly
   allowlisted.
+
 - Unattended pipelines were blocked by `check-format-selection`, causing avoidable operational
   stalls.
 
@@ -56,6 +58,7 @@ artifacts with the repository format-selection contract.
 
 - Consumers that hardcoded the previous curated-skills file path need to follow the updated default
   path.
+
 - Future template files may regress if format policy and template layout diverge again.
 
 ---

@@ -21,10 +21,10 @@ quantitative finance problems.
 
 **Must Complete First**:
 
-- `foundations/` - Dependency injection and error handling
-- `dsl_and_pipelines/` - Pipeline DSL patterns
-- `data_ingestion/` - Data source connectors
-- `cdc_and_pit/` - Point-in-time semantics
+- [`foundations/`](../foundations/README.md) - Dependency injection and error handling
+- [`dsl_and_pipelines/`](../dsl_and_pipelines/README.md) - Pipeline DSL patterns
+- [`data_ingestion/`](../data_ingestion/README.md) - Data source connectors
+- [`cdc_and_pit/`](../cdc_and_pit/README.md) - Point-in-time semantics
 
 **Knowledge Required**:
 
@@ -434,7 +434,7 @@ def detect_momentum_signal(
 
 **Run**: `python -m examples.quant_scenarios.fundamental_pit`
 
-**See**: Detailed documentation in `cdc_and_pit/README.md`
+**See**: Detailed documentation in [`cdc_and_pit/README.md`](../cdc_and_pit/README.md)
 
 **Key Insight**: Use `publish_date` not `report_date` for PIT lookups!
 
@@ -506,16 +506,23 @@ Learning focus:
 
 ### Prerequisites (Must Complete):
 
-- `foundations/injector_basics.py` - Dependency injection
-- `dsl_and_pipelines/pipeline.py` - Pipeline DSL
-- `data_ingestion/dolphindb_timeseries.py` - Time-series queries
-- `cdc_and_pit/cdc_to_pit.py` - PIT semantics
+- [`foundations/injector_basics.py`](../foundations/injector_basics.py) - Dependency injection
+- [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py) - Pipeline DSL
+- [`data_ingestion/dolphindb_timeseries.py`](../data_ingestion/dolphindb_timeseries.py) -
+  Time-series queries
+
+- [`cdc_and_pit/cdc_to_pit.py`](../cdc_and_pit/cdc_to_pit.py) - PIT semantics
 
 ### Related Examples:
 
-- `data_fusion/multi_source_pit.py` - Combine multiple PIT sources
-- `orchestration/factor_scheduler.py` - Schedule daily pipeline
-- `advanced_production/monitoring.py` - Production monitoring
+- [`data_fusion/multi_source_pit.py`](../data_fusion/multi_source_pit.py) - Combine multiple PIT
+  sources
+
+- [`orchestration/factor_scheduler.py`](../orchestration/factor_scheduler.py) - Schedule daily
+  pipeline
+
+- [`advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Production
+  monitoring
 
 ---
 
@@ -546,19 +553,12 @@ Timing detail notes:
   (~2s).
 
 - 09:01:12 Factor calculation: momentum, value, quality, size, volatility workers (parallel, ~30s).
-
 - 09:01:42 Post-processing: neutralization, standardization (z-score), winsorization (3σ) (~5s).
-
 - 09:01:47 Quality checks: distribution stats, IC calculation, anomaly detection (~3s).
-
 - 09:01:50 Storage: PostgreSQL insert, S3 Parquet upload, Redis latest factors (parallel, ~10s).
-
 - 09:02:00 Complete: log completion, Slack notification, dashboard update.
-
 - **Total Time**: ~1 minute (09:00 to 09:02)
-
 - **Success Rate**: 99.8%
-
 - **Key Metrics**: Completeness 99.9%, IC stability 0.7+, latency \<90s
 
 ---
@@ -789,28 +789,28 @@ backtest = BacktestEngine(
 
 ### Internal Docs:
 
-- `cdc_and_pit/README.md` - Detailed PIT semantics explanation
+- [`cdc_and_pit/README.md`](../cdc_and_pit/README.md) - Detailed PIT semantics explanation
 - [`examples/reference.md`](../reference.md) - Quick reference for factor patterns
 - [`docs/adr/adr-index.md`](../../docs/adr/adr-index.md) - System design decisions
 
 ### Related Examples: (continued)
 
-- `data_fusion/multi_source_pit.py` - Combine multiple PIT data sources
-- `orchestration/factor_scheduler.py` - Production scheduling patterns
-- `advanced_production/monitoring.py` - Pipeline monitoring and alerting
+- [`data_fusion/multi_source_pit.py`](../data_fusion/multi_source_pit.py) - Combine multiple PIT
+  data sources
+
+- [`orchestration/factor_scheduler.py`](../orchestration/factor_scheduler.py) - Production
+  scheduling patterns
+
+- [`advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Pipeline
+  monitoring and alerting
 
 ### Research Papers:
 
 - "Cross-sectional Factors in Chinese A-share Market" (2021)
-
 - "Point-in-Time Data and Look-ahead Bias" (Quantitative Finance, 2019)
-
 - "Market Microstructure in Chinese Equity Markets" (2020)
-
 - **Total Examples**: 4 files (~2,500 lines)
-
 - **Time Investment**: 3-4 hours for complete mastery
-
 - **Critical Skills**: Production patterns used by institutional quant funds
-
-- **Next Steps**: Deploy to production with `orchestration/` and `advanced_production/` patterns
+- **Next Steps**: Deploy to production with [`orchestration/`](../orchestration/README.md) and
+  [`advanced_production/`](../advanced_production/README.md) patterns

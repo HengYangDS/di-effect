@@ -17,9 +17,11 @@ ssot_refs: []
 ## Summary
 
 - Move full historical content for three thematic planning docs into archive path:
+
   - `docs/ssot/planning/00/archive/04-enterprise-agentic-full-picture-blueprint.md`
   - `docs/ssot/planning/00/archive/10-authority-lock-gitlab-single-master-plan.md`
   - `docs/ssot/planning/00/archive/13-information-architecture-canonicalization-plan.md`
+
 - Replace original paths under `docs/ssot/planning/02/` with compact pointer docs.
 - Keep migration-window rollback by preserving original filenames as pointers.
 - Update planning index and blueprint execution/queue docs to reflect `Applied (Pointer)` state.
@@ -73,6 +75,7 @@ ssot_refs: []
 
 - `git revert <commit-sha>` for this wave.
 - Or reverse move:
+
   - `git mv docs/ssot/planning/00/archive/04-enterprise-agentic-full-picture-blueprint.md docs/ssot/planning/02/`
   - `git mv docs/ssot/planning/00/archive/10-authority-lock-gitlab-single-master-plan.md docs/ssot/planning/02/`
   - `git mv docs/ssot/planning/00/archive/13-information-architecture-canonicalization-plan.md docs/ssot/planning/02/`

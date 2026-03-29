@@ -13,8 +13,10 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 - IR emission is mandatory; removed `DI_EFFECT_IR_MODE`, IR mode switching, and `ir.mode` envelope
   field. IR artifacts always attach to pipeline compile/export.
+
 - Removed session alias APIs: `tenant_scope`, `enter_session_scope`, and `enter_tenant_scope`
   (session scope only).
+
 - Removed DI DSL alias helpers `di.value` and `di.bind`; use `di.pure` and `di.use`.
 - Removed `Effect.bind` alias; use `flat_map` (operators remain).
 - Removed IO spec alias `http_source`; use `api_source`.
@@ -24,8 +26,10 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Removed test matrix gating in the test harness.
 - Renamed non-canonical artifact path lint to `check_noncanonical_artifact_paths.py`; cache envs are
   now `DI_EFFECT_ARTIFACT_PATHS_CACHE` / `DI_EFFECT_ARTIFACT_PATHS_CACHE_PATH`.
+
 - control-plane agent configs are TOML-only; JSON config loading removed (convert JSON configs to TOML
   manually).
+
 - Removed `DI_EFFECT_SCRIPTS_ROOTS` alias for resource roots; use `DI_EFFECT_RESOURCE_ROOTS`.
 - Integration bootstrap envs renamed to `MYSQL_BOOTSTRAP_USERS` and `DOLPHINDB_BOOTSTRAP_PASSWORDS`.
 - Default IR CAS root moved to `var/artifacts/ir-cas` (override with `DI_EFFECT_IR_CAS_ROOT`).
@@ -53,6 +57,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - **Tier 1 (Core)**: di-effect-core - runtime engine
 - **Tier 2 (Domain)**: 11 packages
   (fp/data/perf/async/validators/test/cli/text/security/serialization/system/collections)
+
 - **Tier 3 (Integration)**: 4 packages (web/db/cloud/stream)
 - **Tier 4 (Advanced)**: 6 packages (distributed/dataframe/reactive/events/saga/observability)
 - **Tier 5 (Enterprise)**: 5 packages (dataeng/governance/ai/api/orchestration)
@@ -85,7 +90,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Core parsing helpers for shared string/JSON parsing.
 - Core helper `pmap_utils.to_pmap` for shared PMap conversion.
 - Root artifact guard for non-canonical cache/report outputs (SSOT-23).
-- Tools state guard to keep `tools/` config-only (SSOT-24).
+- Tools state guard to keep [`tools/`](../../../tools/README.md) config-only (SSOT-24).
 - Tools state normalization helper for moving runtime data into `var/tools/` (RUN-52).
 - Orchestration adapters for Dagster, Prefect, and DolphinScheduler.
 - Shared orchestration export helpers for adapter implementations.
@@ -114,6 +119,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Airflow adapter now uses the shared orchestration optional loader.
 - Optional dependency import error handling is centralized via
   `di_effect_core.optional.require_optional`.
+
 - AdapterContext now lives in `di_effect_data.runtime` (imports updated).
 - gRPC optional dependency resolution now targets the `grpcio` distribution.
 - Web adapter header normalization now uses stdlib header mapping helpers.
@@ -125,27 +131,34 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - stdlib parsing helpers now live in `di_effect_core.config.parsing` (no stdlib re-export).
 - PipelineSpec/Builder now infer edges from step `inputs/outputs`, merging with explicit edges
   before falling back to linear chaining.
+
 - PipelineBuilder edges/connect/fanout accept step references (callables or StepSpec) to reduce name
   duplication.
+
 - Observability logging now safe-encodes event payloads/context for structured output.
 - Observability JSON formatter now safe-encodes data objects before serialization.
 - Data platform PoC examples now rely on edge inference from inputs/outputs where applicable
   (reduced edge duplication).
+
 - Ecosystem plan dependency tables now reflect compat/stdlib usage across tiers.
 - Internal package dependencies aligned with actual imports (add compat where used, drop unused
   deps).
+
 - Benchmark baseline refreshed on Python 3.13.
 - Cycle detection measurement now excludes import overhead for steadier timing.
 - Policy runner now regenerates the policy appendix from the in-repo registry.
 - SSOT docs are maintained in-repo; upstream tooling and flags removed.
 - Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts,
   architecture).
+
 - Env bootstrap and layout now route virtualenvs under `var/venvs` (root `.venv`/`venv` guarded).
 - Policy registry JSON export now skips rewrites when unchanged.
 - Computation now carries `map_backend_selection` and rebuilds metadata/dep maps with explicit
   backend selection.
+
 - Global MapBackend selection and stdlib config registries were removed; pass
   selections/sources/loaders explicitly.
+
 - DI DSL binding is explicit: `di.use(...)` now returns a bound facade; assign it (e.g.,
   `di = di.use(injector)`) before `@di.register`, `di.resolve`, or `di.run`.
 
@@ -191,6 +204,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Unified resilience guard chain in `di_effect_perf.resilience.guard`.
 - Tier 3 baseline packages: di-effect-web, di-effect-db, di-effect-cloud, di-effect-stream (scope
   helpers).
+
 - Web request context builders for headers/ASGI/WSGI.
 - Stream context builders for headers/message objects.
 - DB transaction scope helpers (sync + async).
@@ -202,6 +216,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - `RetryStrategy` is now immutable (`attrs.frozen`) with normalized `retry_on`.
 - Hook emission and computation wrapper now short-circuit when no listeners are registered,
   improving hot-path performance.
+
 - Execution plans now pre-split precompiled/lazy/dynamic dependencies for faster plan execution.
 - Removed `CircularDependencyError` alias; use `DependencyCycleError` exclusively.
 - Removed package-root re-exports in di-effect-ai/api/dataeng/governance; import modules directly.
@@ -221,6 +236,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 
 - Core + extension packages in a single monorepo (core, compat, stdlib, fp, data, perf, async,
   observability, test, orchestration).
+
 - SSOT docs under docs/ssot.
 - Full test matrix support for Python 3.6-3.13 with 100% line and branch coverage.
 - Benchmark runner and baseline comparison utilities.

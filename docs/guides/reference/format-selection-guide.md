@@ -49,12 +49,14 @@ These tool-bound files are allowed at repo root (generated files are optional):
 ## Plain Text and Runtime Formats (Strict)
 
 - `.txt` is conditional, not a default:
+
   - allowed for dependency requirement manifests (`requirements.txt`);
   - allowed for snapshot fixtures under `tests/snapshots/**`;
   - allowed under `var/` for runtime evidence artifacts;
   - optional file-level exceptions are allowed only when explicitly listed in
     [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml) and documented in
     `.config/tooling/repo/format_exceptions.toml`.
+
 - `.log` is runtime-only and must live under `var/`.
 - `.jsonl` is runtime-only and must live under `var/`.
 - For narrative/project documentation, use Markdown (`.md`) instead of generic `.txt`.
@@ -92,8 +94,10 @@ flowchart TB
 
 - TOML: [`pyproject.toml`](../../../pyproject.toml), [`resources/packs/examples/manifest.toml`](../../../resources/packs/examples/manifest.toml),
   [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)
+
 - JSON: [`resources/schema/`](../../../resources/schema/), [`resources/locks/release.lock.json`](../../../resources/locks/release.lock.json),
   [`tests/snapshots/`](../../../tests/snapshots/)
+
 - YAML: compose files under [`tools/`](../../../tools/), [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml),
   [`tools/dagster/dagster.yaml`](../../../tools/dagster/dagster.yaml), and per-skill
   `agents/interface.yaml` files under [`skills/`](../../../skills/README.md)
@@ -111,6 +115,7 @@ flowchart TB
 
 - When human-friendly TOML is the source of truth and JSON is required by tooling, keep TOML
   canonical and export JSON.
+
 - Example: [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) is
   authoritative; JSON export via [`scripts/generate/export_policy_registry_json.py`](../../../scripts/generate/export_policy_registry_json.py) writes
   [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json).
@@ -194,7 +199,7 @@ These are not default choices. Use only when ecosystem or contract constraints r
 1. Choose the format via the decision filters and tree.
 1. If changing format, define the source of truth and export path.
 1. Update loaders/adapters (core parsers remain TOML/JSON only).
-1. Add or update tests/snapshots to lock behavior.
+1. Add or update [`tests/snapshots/`](../../../tests/snapshots/) to lock behavior.
 1. Regenerate derived artifacts and keep outputs under `var/` unless SSOT requires versioning.
 1. Run `python -m scripts.checks.check_format_selection` (or `python -m scripts.run.run_policy`).
 1. Run `python -m scripts.run.run_doc_checks` when doc references change.
@@ -258,11 +263,13 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - Run `python -m scripts.run.run_compliance_report` to write
   `var/reports/compliance/format-compliance.json`.
+
 - Tracked baseline: [`resources/locks/format-compliance.baseline.json`](../../../resources/locks/format-compliance.baseline.json).
 - Add `--evidence-tag <tag>` to write `var/evidence/<tag>/compliance-report.log`.
 - Diff against a baseline with
   `python -m scripts.maintenance.diff_compliance_report --baseline resources/locks/format-compliance.baseline.json`
   to write `var/reports/compliance/format-compliance-diff.json`.
+
 - `python -m scripts.run.run_policy` generates the report during policy runs.
 - JSON allowlist enforcement policy lives in [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml)
   and is consumed by [`scripts/checks/check_format_selection.py`](../../../scripts/checks/check_format_selection.py).
@@ -273,15 +280,19 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - Path: `.config/tooling/repo/format_exceptions.toml` (create only when
   [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml) defines non-empty `txt.allowed_files`).
+
 - Missing default registry means no active format exceptions.
 - Purpose: track non-default format exceptions with explicit ownership and expiry.
 - Required fields per `[[exceptions]]` entry:
+
   - `path`
   - `format`
   - `owner`
   - `reason`
   - `expires_on` (`YYYY-MM-DD`)
+
 - Policy checks fail when:
+
   - the registry is malformed;
   - required fields are missing;
   - an exception is expired;
@@ -293,13 +304,16 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - Run `python -m scripts.maintenance.format_migration_audit` to write
   `var/reports/compliance/format-migration-audit.json` and a Markdown backlog report.
+
 - Use `--path <rel>` to scope to a subtree and `--owner <owner>` to filter by owner mapping IDs.
 - The report includes owners per entry and `counts_by_owner` for triage.
 - Use the backlog to prioritize JSON migrations and allowlist updates.
 - `scripts.maintenance.autonomous_evolve` runs this during sync steps.
 - Owner resolution source priority:
+
   - [`.config/tooling/repo/owners.toml`](../../../.config/tooling/repo/owners.toml) (preferred, free-form owner IDs);
   - fallback to `CODEOWNERS` if no owner registry is present.
+
 - Use `--owner <owner-id>` for owner-scoped backlog views.
 
 ---
@@ -309,6 +323,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 - `fast` and `local` policy modes run changed-scope format checks as blocking gates.
 - `full` and `scheduled` policy modes run full-repo format checks as blocking gates.
 - Relevant commands:
+
   - blocking (changed scope): `python -m scripts.checks.check_format_selection --changed-only`
   - blocking (full scope): `python -m scripts.checks.check_format_selection`
 
@@ -318,10 +333,13 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - Run `python -m scripts.maintenance.scaffold_format_templates` to generate TOML/YAML templates.
 - Default output: `var/templates/format/` (add `--include-json` for JSON).
-- YAML templates are tool-bound; keep outputs under `.config/`, `.github/`, `rules/`, `tools/`, or
-  `var/`.
+- YAML templates are tool-bound; keep outputs under [`.config/`](../../../.config/README.md),
+  [`.github/`](../../../.github/), [`rules/`](../../../rules/README.md),
+  [`tools/`](../../../tools/README.md), or `var/`.
+
 - Tracked TOML example: [`docs/studies/format_templates/config.example.toml`](../../studies/format_templates/config.example.toml) (note: `var/` is not
   versioned).
+
 - Validate templates with `python -m scripts.checks.check_format_template_schema` (report:
   `var/reports/compliance/format-template-schema.json`).
 
@@ -342,5 +360,6 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - [ADR-021: Configuration Adapter and Syntax Sugar
   Specification](../../adr/accepted/adr-021-config-dsl-syntax-sugar.md)
+
 - [ADR-026: Serde Serialization Strategy](../../adr/accepted/adr-026-serialization-strategy.md)
 - [CLI Config Precedence](cli-config-precedence.md)

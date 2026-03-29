@@ -25,14 +25,17 @@ from typing import Tuple
 import yaml
 
 from di_effect_compat.toml import tomllib
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 try:
     import jsonschema
@@ -120,7 +123,6 @@ def _check_machine_doc_schemas(
         docs = data.get('entries', [])
 
     violations: List[str] = []
-    checked = 0
     for entry in docs:
         if not isinstance(entry, dict):
             continue
@@ -144,12 +146,8 @@ def _check_machine_doc_schemas(
             continue
         try:
             _validate_machine_doc_schema(doc_data, schema)
-            checked += 1
         except _MachineDocSchemaValidationError as ve:
             violations.append(f'{epath}: {ve.message}')
-
-    if not violations:
-        emit_line(f'Machine doc schema check: {checked} docs validated, all passed.')
     return violations
 
 
@@ -304,18 +302,27 @@ def _validate_integer_minimal(
 
 def _run(args: SimpleNamespace) -> int:
     """Execute the machine document schema validation."""
-    violations = _check_machine_doc_schemas(
-        root=Path('.'),
-        registry_path=Path(args.registry),
-        schema_dir=Path(args.schema_dir),
-    )
+    root = repo_root()
+    try:
+        violations = _check_machine_doc_schemas(
+            root=root,
+            registry_path=Path(args.registry),
+            schema_dir=Path(args.schema_dir),
+        )
+    except Exception as exc:  # pragma: no cover - defensive runtime path
+        emit_check_error('Machine doc schema', reason=str(exc))
+        return 2
     if violations:
-        emit_line(f'Machine doc schema check: {len(violations)} violations')
-        for violation in violations[:20]:
-            emit_line(f'  {violation}')
+        issues = list(violations[:20])
         if len(violations) > 20:
-            emit_line(f'  ... and {len(violations) - 20} more')
+            issues.append('... and {0} more'.format(len(violations) - 20))
+        emit_check_failure_report(
+            'Machine doc schema',
+            issues=issues,
+            hint='fix machine document payloads or align them with the referenced JSON Schemas',
+        )
         return 1
+    emit_check_success('Machine doc schema')
     return 0
 
 

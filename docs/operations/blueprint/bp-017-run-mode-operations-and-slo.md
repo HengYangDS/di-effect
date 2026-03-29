@@ -97,8 +97,10 @@ python -m scripts.maintenance.run_cutover_stage_rollout `
 
 1. Every triggered execution must output a JSON report and write to `archive/latest/index`.
 1. Checkpoint/handoff must land in:
+
    - `var/evidence/rollout/checkpoints/`
    - `var/evidence/rollout/handoffs/`
+
 1. Historical cadence documents are retained for the record only; they are no longer used as task planning inputs.
 
 ---

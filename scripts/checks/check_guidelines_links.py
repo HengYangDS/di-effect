@@ -19,12 +19,13 @@ from typing import Optional
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -201,15 +202,14 @@ def _run(args: SimpleNamespace) -> int:
         offenders.extend(_collect_issues(path, root))
 
     if offenders:
-        emit_line('Unlinked guidelines references detected:')
-        for item in offenders:
-            emit_line(f'- {item}')
-        emit_line(
-            'Replace with markdown links (e.g., [rules/guidelines.md](../rules/guidelines.md)).'
+        emit_check_failure_report(
+            'Guidelines link check',
+            issues=offenders,
+            hint='replace with markdown links such as [rules/guidelines.md](../rules/guidelines.md)',
         )
         return 1
 
-    emit_line('Guidelines link check passed.')
+    emit_check_success('Guidelines link check')
     return 0
 
 

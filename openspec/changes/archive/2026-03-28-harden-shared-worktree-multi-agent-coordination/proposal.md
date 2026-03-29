@@ -35,12 +35,15 @@ This change strengthens the third layer without promoting it into a new SSOT.
 
 - Add shared-worktree coordination metadata to control-plane tasks:
   `shared_files`, `shared_file_owner_task_id`, and `commit_cadence_minutes`.
+
 - Classify file overlap into:
   blocked overlap, valid shared overlap, and invalid shared ownership.
+
 - Reject commits to shared files by non-owner tasks.
 - Reject shared-worktree branch switching when foreign active claims exist.
 - Defer push automation behind a cooldown gate instead of turning every commit into an immediate
   push attempt.
+
 - Surface cadence drift, push pending state, and shared-file ownership through diagnostics, status,
   and board views.
 

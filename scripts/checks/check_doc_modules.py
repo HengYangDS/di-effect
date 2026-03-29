@@ -14,12 +14,13 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -98,11 +99,13 @@ def run(
         return 0
     missing = _check_modules(md_paths, root)
     if not missing:
-        emit_line('Doc module commands look valid.')
+        emit_check_success('Doc module commands')
         return 0
-    emit_line('Doc module commands not found:')
-    for line in _format_missing(missing, root):
-        emit_line(line)
+    emit_check_failure_report(
+        'Doc module commands',
+        issues=_format_missing(missing, root),
+        hint='update python -m examples to reference existing local modules or mark placeholders explicitly',
+    )
     return 1
 
 
@@ -177,9 +180,8 @@ def _format_missing(entries: Sequence[Tuple[str, Path, int, str]], root: Path) -
     """Format missing module references for output."""
     lines: List[str] = []
     for module, path, line_no, line in entries:
-        rel = path.relative_to(root)
-        lines.append(f'- {module} ({rel}:{line_no})')
-        lines.append(f'  {line}')
+        rel = path.relative_to(root).as_posix()
+        lines.append('{0} ({1}:{2}) -> {3}'.format(module, rel, line_no, line.strip()))
     return lines
 
 

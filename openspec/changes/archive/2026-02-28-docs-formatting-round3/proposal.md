@@ -18,6 +18,7 @@ ssot_refs: []
 
 - Remove MyST toctree directive from [rules/guidelines.md](../../../../rules/guidelines.md) and
   replace with plain Markdown links.
+
 - Refresh the notebooks README issue link to point at the internal GitLab tracker.
 - Normalize wrapping in DolphinDB research docs via mdformat.
 

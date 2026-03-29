@@ -6,6 +6,7 @@
 
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_no_shims_or_deprecated as check_no_shims
 
@@ -77,7 +78,7 @@ def test_run_changed_only_fails_on_detected_markers(monkeypatch, tmp_path):
     assert check_no_shims._run(args) == 1  # noqa: SLF001
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 title,
                 issues=[issue_message],
                 hint=hint,

@@ -98,9 +98,11 @@ flowchart LR
   class l7,l8,l9 production;
 ```
 
-Legend: L1 foundations/ · L2 dsl_and_pipelines/ · L3 data_ingestion/ · L4 cdc_and_pit/ · L5
-quant_scenarios/ · L6 data_fusion/ · L7 governance_and_quality/ · L8 orchestration/ · L9
-advanced_production/
+Legend: L1 [foundations/](foundations/) · L2 [dsl_and_pipelines/](dsl_and_pipelines/) · L3
+[data_ingestion/](data_ingestion/) · L4 [cdc_and_pit/](cdc_and_pit/) · L5
+[quant_scenarios/](quant_scenarios/) · L6 [data_fusion/](data_fusion/) · L7
+[governance_and_quality/](governance_and_quality/) · L8 [orchestration/](orchestration/) · L9
+[advanced_production/](advanced_production/)
 
 Layer focus notes:
 
@@ -118,7 +120,7 @@ Layer focus notes:
 
 ## 📂 Directory Structure
 
-### foundations/ - Core Contracts
+### [foundations/](foundations/) - Core Contracts
 
 **Focus**: DI, Result, Effect, Computation core concepts
 
@@ -139,7 +141,7 @@ Layer focus notes:
 
 **Time Investment**: ~2 hours
 
-### dsl_and_pipelines/ - Pipeline DSL Core ⭐
+### [dsl_and_pipelines/](dsl_and_pipelines/) - Pipeline DSL Core ⭐
 
 **Focus**: Spec/Plan/Runner protocol, di-effect's core design
 
@@ -150,11 +152,11 @@ Layer focus notes:
 **Critical Files** (deep learning required):
 
 - [`pipeline.py`](dsl_and_pipelines/pipeline.py): Understand core Pipeline DSL construction
-- Dependencies: All foundations/ core concepts
+- Dependencies: All [foundations/](foundations/) core concepts
 
 **Time Investment**: ~1 hour
 
-### data_ingestion/ - Data Ingestion Layer
+### [data_ingestion/](data_ingestion/) - Data Ingestion Layer
 
 **Focus**: Various data source integration patterns
 
@@ -171,7 +173,7 @@ Layer focus notes:
 
 **Time Investment**: ~2 hours
 
-### cdc_and_pit/ - CDC & Point-in-Time Data ⭐ QUANT CORE
+### [cdc_and_pit/](cdc_and_pit/) - CDC & Point-in-Time Data ⭐ QUANT CORE
 
 **Focus**: Change Data Capture and Point-in-Time zipper tables
 
@@ -191,7 +193,7 @@ Layer focus notes:
 
 **Time Investment**: ~2.5 hours
 
-### quant_scenarios/ - Quantitative Business Scenarios ⭐ PRACTICAL
+### [quant_scenarios/](quant_scenarios/) - Quantitative Business Scenarios ⭐ PRACTICAL
 
 **Focus**: End-to-end real quantitative scenarios
 
@@ -208,6 +210,7 @@ Layer focus notes:
 
 - [`daily_factor_pipeline.py`](quant_scenarios/daily_factor_pipeline.py): Complete reference
   implementation
+
   - CDC event normalization
   - PIT zipper table construction
   - Multi-factor calculation
@@ -216,7 +219,7 @@ Layer focus notes:
 
 **Time Investment**: ~4 hours
 
-### data_fusion/ - Data Fusion Layer
+### [data_fusion/](data_fusion/) - Data Fusion Layer
 
 **Focus**: Multi-source data integration and alignment
 
@@ -228,7 +231,7 @@ Layer focus notes:
 
 **Time Investment**: ~2 hours
 
-### governance_and_quality/ - Governance & Quality
+### [governance_and_quality/](governance_and_quality/) - Governance & Quality
 
 **Focus**: Enterprise data governance and quality assurance
 
@@ -240,7 +243,7 @@ Layer focus notes:
 
 **Time Investment**: ~1.5 hours
 
-### orchestration/ - Production Orchestration
+### [orchestration/](orchestration/) - Production Orchestration
 
 **Focus**: Integration with production orchestration systems
 
@@ -250,11 +253,12 @@ Layer focus notes:
 | [`web_flask.py`](orchestration/web_flask.py)               | WSGI                  | Health and metadata API  | ~120  |
 
 **Note**: Demonstrates realistic quant platform orchestration with multi-service DI, caching, and
-error handling. Airflow/Dagster exports are handled via `di-effect-orchestration` package adapters
+error handling. Airflow/Dagster exports are handled via
+[`di-effect-orchestration`](../packages/di-effect-orchestration/README.md) package adapters
 
 **Time Investment**: ~30 minutes
 
-### advanced_production/ - Advanced Production Topics
+### [advanced_production/](advanced_production/) - Advanced Production Topics
 
 **Focus**: Production-grade advanced capabilities
 

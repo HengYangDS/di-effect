@@ -101,6 +101,7 @@ RUN-80 examples.data_fusion.multi_source_pit
 - CDC normalization is handled by `di_effect_data.fusion.build_multi_source_cdc_payload`.
 - PIT merge + checkpointing uses `di_effect_data.cdc.merge_cdc_events` and
   `di_effect_data.cdc.build_checkpoint`.
+
 - Metrics are stored in `cdc_metrics.json` to prove multi-source overlap handling.
 
 ---

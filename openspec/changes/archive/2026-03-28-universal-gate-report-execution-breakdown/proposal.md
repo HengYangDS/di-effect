@@ -22,10 +22,13 @@ In scope:
 
 - add a retained report generator that reads `universal_gate.plan` and `universal_gate.run`
   telemetry rows and emits JSON and Markdown summaries;
+
 - summarize runs by source, stage, and failure reason plus plan frequencies for claims, proof sets,
   projections, and construction sets;
+
 - derive lightweight tightening cues from observed proof-set planning without altering routing or
   execution; and
+
 - add targeted regression coverage for summary aggregation and rendering behavior.
 
 Out of scope:
@@ -57,11 +60,14 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [scripts/maintenance/generate_universal_gate_report.py](../../../../scripts/maintenance/generate_universal_gate_report.py)
   - [scripts/run/run_universal_gate.py](../../../../scripts/run/run_universal_gate.py)
   - [tests/unit/scripts/test_generate_universal_gate_report.py](../../../../tests/unit/scripts/test_generate_universal_gate_report.py)
   - [tests/unit/scripts/test_run_universal_gate.py](../../../../tests/unit/scripts/test_run_universal_gate.py)
   - [openspec/specs/proof-lane-execution/spec.md](../../../specs/proof-lane-execution/spec.md)
+
 - Interfaces, migrations, or operational risks:
+
   - this change adds a derived reporting surface only; it does not alter existing proof routing,
     caller defaults, or telemetry event contracts

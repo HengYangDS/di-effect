@@ -11,16 +11,19 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Sequence
 
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -83,20 +86,20 @@ def _is_int(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _load_schema(path: Path, errors: List[str]) -> Optional[dict]:
+def _load_schema(path: Path, *, label: str, errors: List[str]) -> Optional[dict]:
     """Load and validate the JSON schema payload."""
     try:
         raw = read_text(path, encoding='utf-8')
     except OSError:
-        errors.append('Schema not found: {0}'.format(path.as_posix()))
+        errors.append('Schema not found: {0}'.format(label))
         return None
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError as exc:
-        errors.append('Schema JSON invalid: {0} ({1})'.format(path.as_posix(), exc))
+        errors.append('Schema JSON invalid: {0} ({1})'.format(label, exc))
         return None
     if not isinstance(payload, dict):
-        errors.append('Schema must be a mapping: {0}'.format(path.as_posix()))
+        errors.append('Schema must be a mapping: {0}'.format(label))
         return None
     return payload
 
@@ -193,15 +196,15 @@ def _validate_schema(payload: object, schema: dict, path: str, errors: List[str]
     validator(payload, schema, path, errors)
 
 
-def _load_template(path: Path, errors: List[str]) -> Optional[dict]:
+def _load_template(path: Path, *, label: str, errors: List[str]) -> Optional[dict]:
     """Load a template TOML file into a mapping."""
     try:
         payload = load_toml_file(path.as_posix())
     except Exception as exc:
-        errors.append('Template TOML invalid: {0} ({1})'.format(path.as_posix(), exc))
+        errors.append('Template TOML invalid: {0} ({1})'.format(label, exc))
         return None
     if not isinstance(payload, dict):
-        errors.append('Template must be a mapping: {0}'.format(path.as_posix()))
+        errors.append('Template must be a mapping: {0}'.format(label))
         return None
     return payload
 
@@ -219,7 +222,8 @@ def _build_report(root: Path) -> Dict[str, object]:
     """Build the template schema validation report."""
     schema_errors: List[str] = []
     schema_path = (root / SCHEMA_PATH).resolve()
-    schema = _load_schema(schema_path, schema_errors)
+    schema_label = format_path(schema_path, root)
+    schema = _load_schema(schema_path, label=schema_label, errors=schema_errors)
     templates = _collect_templates(root)
     entries: List[Dict[str, object]] = []
     error_count = len(schema_errors)
@@ -229,17 +233,18 @@ def _build_report(root: Path) -> Dict[str, object]:
     for path in templates:
         entry_errors: List[str] = []
         status = 'ok'
+        path_label = format_path(path, root)
         if not path.exists():
-            entry_errors.append('Template missing: {0}'.format(path.as_posix()))
+            entry_errors.append('Template missing: {0}'.format(path_label))
             status = 'missing'
             missing_count += 1
         else:
-            payload = _load_template(path, entry_errors)
+            payload = _load_template(path, label=path_label, errors=entry_errors)
             if payload is not None:
                 if schema is None:
-                    entry_errors.append('Schema unavailable: {0}'.format(schema_path.as_posix()))
+                    entry_errors.append('Schema unavailable: {0}'.format(schema_label))
                 else:
-                    _validate_schema(payload, schema, path.as_posix(), entry_errors)
+                    _validate_schema(payload, schema, path_label, entry_errors)
         if entry_errors and status == 'ok':
             status = 'invalid'
             invalid_count += 1
@@ -248,7 +253,7 @@ def _build_report(root: Path) -> Dict[str, object]:
         error_count += len(entry_errors)
         entries.append(
             {
-                'path': format_path(path, root),
+                'path': path_label,
                 'status': status,
                 'errors': entry_errors,
             }
@@ -256,7 +261,7 @@ def _build_report(root: Path) -> Dict[str, object]:
 
     return {
         'generated_at': utc_now(),
-        'schema_path': format_path(schema_path, root),
+        'schema_path': schema_label,
         'schema_errors': schema_errors,
         'templates': entries,
         'total_templates': len(entries),
@@ -266,14 +271,12 @@ def _build_report(root: Path) -> Dict[str, object]:
     }
 
 
-def _write_report(report: Dict[str, object], output: Path, *, check: bool, root: Path) -> int:
-    """Write or check the report output."""
-    output = ensure_output_file(output)
+def _write_report(report: Dict[str, object], output: Path, *, check: bool) -> str:
+    """Write or check the report output and return the report file status."""
     content = json.dumps(report, indent=2, sort_keys=True) + '\n'
     if check:
         if not output.exists():
-            emit_line(f'Missing template schema report at {format_path(output, root)}.')
-            return 1
+            return 'missing'
         current = read_text(output, encoding='utf-8')
         report_payload = dict(report)
         try:
@@ -284,23 +287,102 @@ def _write_report(report: Dict[str, object], output: Path, *, check: bool, root:
             report_payload['generated_at'] = current_payload.get('generated_at')
         content = json.dumps(report_payload, indent=2, sort_keys=True) + '\n'
         if current != content:
-            emit_line('Format template schema report is out of date.')
-            return 1
-        emit_line('Format template schema report is up to date.')
-        return 0
+            return 'out_of_date'
+        return 'current'
     write_text(output, content, encoding='utf-8', newline='\n')
-    emit_line(f'Format template schema report: {format_path(output, root)}')
-    return 0
+    return 'written'
+
+
+def _collect_report_issues(report: Dict[str, object]) -> List[str]:
+    """Collect one flattened human-facing issue list from the report payload."""
+    issues: List[str] = []
+    issues.extend(str(item) for item in report.get('schema_errors', []))
+    for entry in report.get('templates', []):
+        if not isinstance(entry, dict):
+            continue
+        issues.extend(str(item) for item in entry.get('errors', []))
+    return issues
+
+
+def _render_report_status(status: str) -> str:
+    """Render one human-facing report file status label."""
+    labels = {
+        'current': 'current',
+        'missing': 'missing',
+        'out_of_date': 'out of date',
+        'written': 'written',
+    }
+    return labels.get(status, status.replace('_', ' '))
+
+
+def _render_report_issue(status: str, output_label: str) -> Optional[str]:
+    """Render one report-output issue when the file state is invalid."""
+    if status == 'missing':
+        return 'Report missing: {0}'.format(output_label)
+    if status == 'out_of_date':
+        return 'Report out of date: {0}'.format(output_label)
+    return None
+
+
+def _render_success_detail(status: str, output_label: str) -> Optional[str]:
+    """Render one success detail for the report output state."""
+    details = {
+        'current': 'report current at {0}'.format(output_label),
+        'written': 'report written to {0}'.format(output_label),
+    }
+    return details.get(status)
+
+
+def _render_summary_rows(
+    report: Dict[str, object],
+    *,
+    output_label: str,
+    output_status: str,
+) -> Sequence[tuple]:
+    """Build summary rows for the failure report."""
+    return [
+        ('Schema', report.get('schema_path')),
+        ('Templates', report.get('total_templates')),
+        ('Invalid templates', report.get('invalid_templates')),
+        ('Missing templates', report.get('missing_templates')),
+        ('Report', output_label),
+        ('Report status', _render_report_status(output_status)),
+    ]
 
 
 def _run(args, *, root: Path) -> int:
     """Run the schema report flow."""
-    report = _build_report(root)
-    exit_code = 1 if report.get('error_count', 0) else 0
-    write_code = _write_report(report, args.output, check=args.check, root=root)
-    if exit_code == 0:
-        return write_code
-    return exit_code if write_code == 0 else write_code
+    try:
+        output = ensure_output_file(args.output)
+        report = _build_report(root)
+        output_status = _write_report(report, output, check=args.check)
+    except Exception as exc:  # pragma: no cover - defensive runtime path
+        emit_check_error('Format template schema', reason=str(exc))
+        return 2
+
+    output_label = format_path(output, root)
+    issues = _collect_report_issues(report)
+    output_issue = _render_report_issue(output_status, output_label)
+    if output_issue is not None:
+        issues.insert(0, output_issue)
+    if issues:
+        emit_check_failure_report(
+            'Format template schema',
+            rows=_render_summary_rows(
+                report,
+                output_label=output_label,
+                output_status=output_status,
+            ),
+            issues=issues,
+            hint='fix template/schema violations and regenerate the report',
+        )
+        return 1
+
+    emit_check_success(
+        'Format template schema',
+        detail=_render_success_detail(output_status, output_label),
+    )
+    return 0
 
 
 # ============================================================================

@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_openspec_capability_profiles as module
 
@@ -38,7 +39,7 @@ def test_main_emits_failure_report_for_profile_alignment_issues(monkeypatch, tmp
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'OpenSpec capability profiles',
                 rows=[('Profiles', 1), ('Live capabilities', 1)],
                 issues=['openspec/specs/alpha/capability.toml: missing family metadata'],

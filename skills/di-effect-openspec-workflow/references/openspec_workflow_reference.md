@@ -4,15 +4,28 @@
 
 ## Canonical Surfaces
 
-- Live current truth: `openspec/specs/<capability>/spec.md`
-- Optional boundary map: `openspec/specs/<capability>/design.md`
-- Active change: `openspec/changes/<slug>/`
-- Archive: `openspec/changes/archive/<date-slug>/`
-- Default project-local schema: `openspec/schemas/di-effect-spec-driven/`
-- Shared tracked action skills: `skills/openspec-propose/`,
-  `skills/openspec-apply-change/`, `skills/openspec-archive-change/`,
-  `skills/openspec-explore/`
-- Repo-owned cross-agent workflow skill: `skills/di-effect-openspec-workflow/`
+- Live current truth: [`openspec/specs/`](../../../openspec/specs/README.md)
+  (`openspec/specs/<capability>/spec.md`)
+
+- Optional boundary map: [`openspec/specs/`](../../../openspec/specs/README.md)
+  (`openspec/specs/<capability>/design.md`)
+
+- Active change: [`openspec/changes/`](../../../openspec/changes/README.md)
+  (`openspec/changes/<slug>/`)
+
+- Archive: [`openspec/changes/archive/`](../../../openspec/changes/archive/)
+  (`openspec/changes/archive/<date-slug>/`)
+
+- Default project-local schema:
+  [`openspec/schemas/di-effect-spec-driven/`](../../../openspec/schemas/di-effect-spec-driven/)
+
+- Shared tracked action skills: [`skills/openspec-propose/`](../../openspec-propose/SKILL.md),
+  [`skills/openspec-apply-change/`](../../openspec-apply-change/SKILL.md),
+  [`skills/openspec-archive-change/`](../../openspec-archive-change/SKILL.md),
+  [`skills/openspec-explore/`](../../openspec-explore/SKILL.md)
+
+- Repo-owned cross-agent workflow skill:
+  [`skills/di-effect-openspec-workflow/`](../SKILL.md)
 
 ---
 

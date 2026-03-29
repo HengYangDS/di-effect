@@ -38,8 +38,8 @@ ssot_refs: []
 - [packages/di-effect-validators/src/di_effect_validators/adapters.py](../../../../packages/di-effect-validators/src/di_effect_validators/adapters.py)
 - [tests/unit/di_effect_compat/test_pydantic_compat.py](../../../../tests/unit/di_effect_compat/test_pydantic_compat.py)
 - [scripts/sync/sync_package_metadata_policy.py](../../../../scripts/sync/sync_package_metadata_policy.py)
-- docs/ssot/planning/00/01-ecosystem-plan.md
-- docs/ssot/guides/reference/package-metadata-policy.md
+- [docs/planning/ecosystem/eco-001-ecosystem-plan.md](../../../../docs/planning/ecosystem/eco-001-ecosystem-plan.md)
+- [docs/guides/reference/package-metadata-policy.md](../../../../docs/guides/reference/package-metadata-policy.md)
 
 ---
 

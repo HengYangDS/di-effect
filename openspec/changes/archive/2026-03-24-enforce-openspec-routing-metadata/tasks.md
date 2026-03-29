@@ -25,6 +25,7 @@
 
 - [x] 2.1 Extend `check_openspec_change_completeness` to require structured routing
   metadata in proposal capability bullets.
+
 - [x] 2.2 Add unit tests that cover missing `primary invariant=` and missing `via=`
   failures.
 
@@ -34,6 +35,7 @@
 
 - [x] 3.1 Update OpenSpec config, templates, and README guidance to show the structured
   metadata format.
+
 - [x] 3.2 Re-run markdown formatting and validation for the affected OpenSpec docs.
 
 ---

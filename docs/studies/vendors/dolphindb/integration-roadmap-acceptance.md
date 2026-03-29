@@ -15,7 +15,6 @@
   [../../platform/governance/sla-sla-baselines.md](../../platform/governance/sla-sla-baselines.md)).
 
 - Phases are internal adoption gates; confirm implementation status in SSOT and code.
-
 - **Last Updated**: 2026-03-27
 
 ---

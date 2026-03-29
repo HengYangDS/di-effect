@@ -295,8 +295,10 @@ strict checking.
 - [ ] No local `TypeVar('R')` definitions
 - [ ] [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) exists and contains
   all core types
+
 - [ ] Do not re-export type vars in `__init__.py` (use
   [`di_effect_core.types`](../../../packages/di-effect-core/src/di_effect_core/types.py) only)
+
 - [ ] [RUN-90](../../guides/reference/runbook-registry.md#code-quality-local) passes
 
 #### Variance rules - ADR-017 no HKT

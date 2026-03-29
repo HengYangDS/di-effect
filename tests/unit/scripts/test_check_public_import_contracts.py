@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_public_import_contracts as module
 
@@ -385,7 +386,7 @@ def test_main_emits_failure_report_for_contract_violations(monkeypatch, tmp_path
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Public import contract',
                 issues=['README.md:2: public symbol `Injector` must use canonical import'],
                 hint='use canonical concrete-module imports; do not add package-root alias surfaces',

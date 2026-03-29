@@ -18,16 +18,22 @@ ssot_refs: []
 
 - Added baseline-driven `ty` gating to unblock strict governance convergence
   without masking new type regressions.
+
 - Introduced a tracked `ty` baseline artifact under `rules/lint/baselines/`.
 - Updated `run_ty` unit tests to cover baseline-pass and baseline-regression behavior.
 
 **From Scope:**
 
 - Updated runner:
+
   - [scripts/run/run_ty.py](../../../../scripts/run/run_ty.py)
+
 - Added baseline artifact:
+
   - `rules/lint/baselines/ty-baseline.json`
+
 - Updated tests:
+
   - [tests/unit/scripts/test_run_ty.py](../../../../tests/unit/scripts/test_run_ty.py)
 
 ---
@@ -47,9 +53,11 @@ ssot_refs: []
 ## Spec Delta
 
 - `run_ty` now supports:
+
   - `--baseline`
   - `--refresh-baseline`
   - `--fail-on-new/--warn-only`
+
 - Default behavior is now fail-on-new against tracked baseline, not fail-on-history.
 - `ty` output is normalized via concise format to produce stable baseline fingerprints.
 

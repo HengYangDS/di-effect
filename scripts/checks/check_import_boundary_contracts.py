@@ -6,7 +6,6 @@
 
 import ast
 import os
-import sys
 from pathlib import Path
 from typing import Iterable
 from typing import List
@@ -15,7 +14,10 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -292,13 +294,40 @@ def _collect_source_scope_violations(root: Path) -> List[str]:
     return _collect_boundary_violations(root)[1]
 
 
-def _print_violations(header: str, violations: List[str]) -> None:
-    """Print one class of import-boundary violations."""
-    if not violations:
-        return
-    emit_line(header, file=sys.stderr)
-    for entry in violations:
-        emit_line(f'- {entry}', file=sys.stderr)
+def _render_failure_report(
+    internal_violations: List[str],
+    source_scope_violations: List[str],
+) -> str:
+    """Render a structured import-boundary failure report."""
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('Core internal violations', len(internal_violations)),
+                ('Source-scope violations', len(source_scope_violations)),
+                ('Issues', len(internal_violations) + len(source_scope_violations)),
+            ],
+        )
+    ]
+    if internal_violations:
+        sections.append(
+            render_section('Core Internal Boundary Violations', bullets=internal_violations)
+        )
+    if source_scope_violations:
+        sections.append(
+            render_section('Source-Scope Contract Violations', bullets=source_scope_violations)
+        )
+    sections.append(
+        render_section(
+            'Hint',
+            bullets=[
+                'remove forbidden core-internal imports or primitive shadowing outside exempt boundaries',
+                'update import_boundary_contracts.toml [source_scope] when allowed package dependencies change',
+            ],
+        )
+    )
+    return render_report('Import boundary contracts', sections)
 
 
 # ============================================================================
@@ -312,16 +341,12 @@ def main() -> int:
     internal_boundary_violations, source_scope_violations = _collect_boundary_violations(root)
 
     if not internal_boundary_violations and not source_scope_violations:
-        emit_line('Import boundary contract check passed.')
+        emit_check_success('Import boundary contracts')
         return 0
 
-    _print_violations(
-        'Core internal boundary violations detected:',
-        internal_boundary_violations,
-    )
-    _print_violations(
-        'Import boundary contract violations detected:',
-        source_scope_violations,
+    emit_report(
+        _render_failure_report(internal_boundary_violations, source_scope_violations),
+        level='error',
     )
     return 1
 

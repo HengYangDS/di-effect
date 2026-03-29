@@ -21,9 +21,11 @@ ssot_refs: []
 - Move lint baselines and Vale style rules into `rules/lint` to keep `.config` config-only.
 - Group lint configs under `.config/lint/{python,markdown,prose}/` with tool-specific filenames
   (Bandit, Import Linter, docstrings, markdownlint, mdformat, codespell, vale).
+
 - Make the domain subdirectory layout the canonical lint config policy.
 - Use `PYTHON_DATAENG_LOCK` to pin the dataeng optional lockfile (override default Python when
   needed).
+
 - Rename the PyCharm module template to `project.iml` and update sync paths.
 - Expand `.config` documentation to clarify classification and env/tooling rules.
 
@@ -93,6 +95,7 @@ ssot_refs: []
 
 - Prefer `just precommit-fast` and `just test-changed*` during iteration, then run RUN-96 before
   release.
+
 - Vale + pydoclint baselines now live under `rules/lint/baselines/`.
 - PyCharm template module file is now `project.iml` under `.config/ide/pycharm/`.
 

@@ -30,10 +30,13 @@ infrastructure alive after the debt is already gone.
 
 - Treat a missing tracked `ty` baseline as "no debt is grandfathered"; any live `ty` finding stays
   blocking.
+
 - Treat a missing tracked `vale` baseline as an empty alert set so current findings surface
   directly.
+
 - Remove the tracked `ty` baseline policy, report, wave-plan, and justfile surfaces instead of
   preserving governance around a zero-entry file.
+
 - Remove stale `pydoclint` and `vale` baseline references from allowlists and runbooks once the
   tracked files are deleted.
 
@@ -43,8 +46,10 @@ infrastructure alive after the debt is already gone.
 
 - [Risk] Deleting a baseline artifact can expose hidden runtime assumptions. -> Mitigation: update
   runners first, then delete tracked files, then re-run policy.
+
 - [Risk] Generated docs may drift after command and config removal. -> Mitigation: regenerate the
   quality inventory, governance mapping, and format-selection guide in the same change.
+
 - [Risk] Teams may still expect the old refresh commands. -> Mitigation: remove stale runbook
   entries so the official surface no longer advertises them.
 

@@ -27,8 +27,10 @@ Reduced gate noise and tightened hook cost based on changed scope.
 1. `run_policy --list-verbose` preserves full run/skip plus command detail.
 1. `run_policy` execution now emits group-level run/skip summaries and suppresses per-step skip spam
    unless verbose mode is enabled.
+
 1. `pre-push` smoke path now checks CI templates only when pushed changes touch template-related
    scope, and runs template checks in parallel.
+
 1. `pre-commit` now defaults to a fast lane that skips heavy doc hooks (`vale`, `doc-checks-fast`),
    and extends root-artifact check cache TTL to reduce repeated-run overhead.
 
@@ -87,8 +89,10 @@ strict-mode governance and required markers intact.
 1. Revert this change note and the modified policy/hook files.
 1. Restore old pre-push smoke path through `run_ci_pipeline --check-hosted-templates` for non-strict
    mode.
+
 1. Set `DI_EFFECT_PRE_COMMIT_ENFORCE_DOC_HEAVY=1` (or revert `.githooks/pre-commit`) to re-enable
    heavy doc hooks during commit.
+
 1. Restore full per-step list and per-step skip emission in policy listing/execution.
 
 ---

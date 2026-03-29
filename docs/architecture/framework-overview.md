@@ -60,10 +60,13 @@ freshness signals and review obligations across docs, see
 
 - Monorepo packages live under [`packages/`](../../packages/) (see inventory below); shared tooling
   lives in [`scripts/`](../../scripts/).
+
 - Core runtime lives in [`packages/di-effect-core`](../../packages/di-effect-core/README.md);
   extension packages live alongside core.
+
 - SSOT governance is enforced via policy gates and pre-commit hooks (see
   [Runbook Registry](../guides/reference/runbook-registry.md)).
+
 - Roadmap and release status live under [planning](../planning/README.md) and
   [release](../operations/release/README.md).
 
@@ -124,7 +127,7 @@ the parent file as the entry point.
 | [Hooks and Plugin System](implementation-reference/hooks-and-plugin-system.md) + [Testing and Acceptance Standards](implementation-reference/testing-and-acceptance-standards.md)                                                                                                        | Plugin system, testing standards               |
 | [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#compilation-optimization-and-caching) + [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md#lifecycle-and-diagnostics)                                                                                          | Performance and diagnostics implementation     |
 | [Implementation Guide](implementation-roadmap.md)                                                                                                                                                                                                                                        | 178                                            |
-| [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                                                                                                                  | 201                                            |
+| [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                                                                                                                  | 211                                            |
 | [Planning Directory](../planning/README.md)                                                                                                                                                                                                                                              | 61                                             |
 
 ### ADR Summary
@@ -261,6 +264,7 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for details.
 - Active milestones and owners live in [Planning Directory](../planning/README.md).
 - Release status and notes live in [Release Hub](../operations/release/README.md) and
   [Changelog](../operations/release/CHANGELOG.md).
+
 - Doc freshness and review obligations live in [Documentation Audit](#documentation-audit).
 
 ### Appendix

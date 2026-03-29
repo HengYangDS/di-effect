@@ -17,6 +17,7 @@ This document is split into focused sections:
 - [Local Run Parity](#local-run-parity)
 - [Optional Adapter Hooks -
   Airflow/Dagster/Prefect/DolphinScheduler](#optional-adapter-hooks---airflowdagsterprefectdolphinscheduler)
+
 - [Pipeline Validation - Optional](#pipeline-validation---optional)
 - [Extension Packaging - Proposed](#extension-packaging---proposed)
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
@@ -28,24 +29,16 @@ For cross-links and navigation, use the section index above.
 ## Contents
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
-
 - [Triggers and Events](#triggers-and-events)
-
 - [Adapter Contract and Mapping](#adapter-contract-and-mapping)
-
 - [Local Run Parity](#local-run-parity)
-
 - [Optional Adapter Hooks -
   Airflow/Dagster/Prefect/DolphinScheduler](#optional-adapter-hooks---airflowdagsterprefectdolphinscheduler)
 
 - [Pipeline Validation - Optional](#pipeline-validation---optional)
-
 - [Extension Packaging - Proposed](#extension-packaging---proposed)
-
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
 
 ---
@@ -136,12 +129,14 @@ Notes:
 
 - Adapters derive deterministic run keys from `event.id` plus optional partition for event-triggered
   exports.
+
 - Missing fields default to `None`.
 - Use `backfill.dedup_key` to derive `event.id` and pass run keys to sensors or automations.
 - Prefer dataset triggers when `trigger.source=dataset`.
 - Airflow dataset triggers require `outlets`.
 - Prefect API paths differ across 2.x/3.x and Cloud/Server; prefer the SDK or confirm whether
   `PREFECT_API_URL` already includes `/api`.
+
 - DolphinScheduler API paths and auth headers are deployment/version-specific; prefer SDK where
   possible.
 
@@ -285,6 +280,7 @@ Notes:
 
 - CLI entrypoint example: [RUN-80](../reference/runbook-registry.md) with module `pipeline_runner` and args
   `mypkg.pipelines etl_pipeline extract`.
+
 - Orchestrators pass runtime context as overrides after normalization.
 - DI providers are configured before invoking steps.
 
@@ -374,8 +370,10 @@ Notes:
 
 - Use [Integration Acceptance Checklist
   (Minimum)](appendix.md#integration-acceptance-checklist-minimum) as the acceptance checklist.
+
 - Integration landing guidance is in
   [Data Platform - Integration Recommendations](integration-recommendations.md).
+
 - Source resilience evidence is required only when `source.candidates` is configured.
 
 ---
@@ -650,8 +648,10 @@ Notes:
 - Publish a compatibility matrix in core docs.
 - Redis connector targets the Redis protocol; Redis-compatible engines (for example, Dragonfly) are
   supported when used as drop-in replacements and metadata still uses `redis`.
+
 - The ecosystem plan treats io/sql/quality/catalog/lineage/sla/backfill/resource as future
   verticals.
+
 - Until a surface area justifies a package, keep them as modules inside `di-effect-dataeng`,
   `di-effect-governance`, or `di-effect-orchestration` (see
   [Ecosystem Plan (Monorepo + Extensions)](../../planning/ecosystem/eco-001-ecosystem-plan.md)).

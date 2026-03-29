@@ -9,6 +9,7 @@ from pathlib import Path
 from types import ModuleType
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_anchors as module
 
@@ -75,7 +76,7 @@ def test_run_emits_failure_report_for_broken_anchor_references(monkeypatch, tmp_
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Doc anchors',
                 issues=['{0} -> guide.md#missing (missing anchor in guide.md)'.format(doc_path)],
                 hint='update links or headings so markdown anchor targets resolve within the selected docs root',

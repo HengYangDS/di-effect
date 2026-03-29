@@ -26,7 +26,7 @@ from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.inventory import CliEntry
 from di_effect_tooling.cli.inventory import iter_cli_scripts
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_passthrough
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
@@ -734,7 +734,7 @@ def _emit_logs(verbose: bool, logs: List[str]) -> None:
     """
     if verbose and logs:
         for message in logs:
-            emit_line(message)
+            emit_passthrough(message)
 
 
 def _timing_stats(timings: List[dict]) -> Tuple[int, float, float, int]:

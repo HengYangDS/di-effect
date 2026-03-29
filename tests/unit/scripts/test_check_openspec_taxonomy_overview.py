@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
@@ -136,7 +137,7 @@ def test_main_fails_when_overview_drifts(tmp_path, monkeypatch):
     assert module.main() == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'OpenSpec taxonomy overview',
                 issues=[
                     '{0} generated taxonomy overview is out of sync with live capability specs.'.format(

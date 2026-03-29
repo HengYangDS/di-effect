@@ -76,6 +76,7 @@ automated tooling, and diagnostics?
 - **Export-only**: Graph export is diagnostic; storage is external.
 - **Stable IDs**: Node identifiers include DepKey metadata
   ([ADR-030](adr-030-dependency-key-policy.md)).
+
 - **Small payloads**: Export payloads are intended for review and CI, not huge analytics.
 
 ### Non-Goals
@@ -95,13 +96,16 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Immutability**: Export must not modify graph state ([ADR-001](adr-001-immutability.md)).
 - **Scope semantics**: Scope naming follows [ADR-005](adr-005-scope-abstraction.md).
 - **DepKey identity**: Key metadata follows [ADR-030](adr-030-dependency-key-policy.md).
 - **Observability**: Return data only, no prints or writes
   ([ADR-011](adr-011-observability-strategy.md)).
+
 - **Dependency Policy**: Avoid heavy rendering libraries in the core export path; optional renderers
   belong in extensions.
+
 - **Dependency reuse**: Use stdlib `json` with optional `orjson` (performance extra, Python 3.7+
   only); reuse networkx for graph analysis when needed.
 
@@ -109,11 +113,13 @@ This ADR defines which budgets apply.
 
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
+
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -138,8 +144,10 @@ This ADR defines which budgets apply.
 - **Edge direction**: dependency -> dependent.
 - **Node identifier**: `key_id` uses `kind:canonical` (for example `type:pkg.Class`,
   `name:cache.redis`).
+
 - **Key metadata**: JSON includes `{kind, canonical, display, module, qualname}` for TypeKey and
   `{kind, canonical, display}` for NameKey.
+
 - **Ordering**: sort nodes and edges by key_id.
 
 ### Statistics Semantics - SSOT
@@ -148,6 +156,7 @@ This ADR defines which budgets apply.
 - **edge_count**: number of edges in the graph.
 - **scope_distribution**: mapping of scope name -> count (normalize prior `scoped` to `request`;
   include `session`).
+
 - **is_dag**: True if the graph is acyclic.
 - **avg_dependencies**: average number of dependencies per node.
 - **max_dependencies**: tuple of (node_id, node_name, dep_count) for the most dependent node, or

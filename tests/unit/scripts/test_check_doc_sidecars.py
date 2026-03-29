@@ -10,10 +10,13 @@ Boundary: Uses temporary files only; no network, subprocess, or repo writes.
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import List
 
-from scripts.checks.check_doc_sidecars import _check_doc_sidecars
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
+from scripts.checks import check_doc_sidecars as module
 
 # ============================================================================
 # Helpers
@@ -57,7 +60,7 @@ def test_valid_sidecar_passes(tmp_path: Path):
             {'path': 'skills/test/agents/interface.yaml', 'type': 'machine-config'},
         ],
     )
-    violations = _check_doc_sidecars(root=root)
+    violations = module._check_doc_sidecars(root=root)
     assert violations == []
 
 
@@ -74,7 +77,7 @@ def test_missing_sidecar_reports_violation(tmp_path: Path):
             {'path': '.config/tooling/repo/bom.toml', 'type': 'machine-policy'},
         ],
     )
-    violations = _check_doc_sidecars(root=root)
+    violations = module._check_doc_sidecars(root=root)
     assert len(violations) == 1
     assert 'missing sidecar' in violations[0]
 
@@ -97,7 +100,7 @@ def test_sidecar_missing_field_reports_violation(tmp_path: Path):
             {'path': '.config/tooling/repo/bom.toml', 'type': 'machine-policy'},
         ],
     )
-    violations = _check_doc_sidecars(root=root)
+    violations = module._check_doc_sidecars(root=root)
     assert len(violations) == 2
     assert any('description' in v for v in violations)
     assert any('doc_type' in v for v in violations)
@@ -110,5 +113,68 @@ def test_non_machine_entries_skipped(tmp_path: Path):
             {'path': 'docs/README.md', 'type': 'guide'},
         ],
     )
-    violations = _check_doc_sidecars(root=root)
+    violations = module._check_doc_sidecars(root=root)
     assert violations == []
+
+
+def test_run_emits_failure_report_when_sidecar_violations_exist(monkeypatch):
+    reports = []
+    violations = ['skills/test/agents/interface.yaml: missing sidecar interface.yaml.meta.toml']
+
+    monkeypatch.setattr(module, 'repo_root', lambda: Path('/repo'))
+    monkeypatch.setattr(module, '_check_doc_sidecars', lambda **kwargs: violations)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module._run(SimpleNamespace(registry='docs/_meta/registry.toml'))  # noqa: SLF001
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Doc sidecars',
+                issues=violations,
+                hint=(
+                    'add sidecar metadata files with owner, description, and doc_type '
+                    'for each machine document'
+                ),
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_sidecars_are_valid(monkeypatch):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: Path('/repo'))
+    monkeypatch.setattr(module, '_check_doc_sidecars', lambda **kwargs: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run(SimpleNamespace(registry='docs/_meta/registry.toml'))  # noqa: SLF001
+
+    assert exit_code == 0
+    assert messages == ['Doc sidecars passed.']
+
+
+def test_run_emits_error_when_registry_read_fails(monkeypatch):
+    messages = []
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: Path('/repo'))
+    monkeypatch.setattr(
+        module,
+        '_check_doc_sidecars',
+        lambda **kwargs: (_ for _ in ()).throw(FileNotFoundError('registry missing')),
+    )
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+
+    exit_code = module._run(SimpleNamespace(registry='docs/_meta/registry.toml'))  # noqa: SLF001
+
+    assert exit_code == 2
+    assert messages == ['Doc sidecars error: registry missing.']

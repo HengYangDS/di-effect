@@ -28,6 +28,7 @@ contract checks.
 
 - The selected collaboration stack includes legacy goal synthesis adapter alongside OpenSpec, legacy
   task orchestrator, legacy parallel spec runner, and SpecFact.
+
 - Runtime support must be explicit in repository infrastructure, not only in planning narrative.
 - Optional adapters must remain bounded by environment policy and healthcheck semantics.
 
@@ -54,10 +55,13 @@ contract checks.
 
 - Added `agentic-gsd` image stage and `gsd` compose service.
 - Added policy env keys:
+
   - `DI_EFFECT_GSD_PIP_REF`
   - `DI_EFFECT_GSD_REQUIRED`
+
 - Updated runtime contract checker and tests to require legacy goal synthesis adapter topology
   markers.
+
 - Updated SSOT planning docs to treat legacy goal synthesis adapter as an optional adapter in the
   toolchain runtime stack.
 
@@ -67,6 +71,7 @@ contract checks.
 
 - If `DI_EFFECT_GSD_REQUIRED=true` is set without a valid install reference, service healthcheck
   fails by design.
+
 - Different legacy goal synthesis adapter distributions may expose a non-`gsd` CLI binary name; this
   requires policy update before enabling hard requirement mode.
 

@@ -17,9 +17,9 @@ lint policy.
 ## Workflow
 
 1. Classify document type before editing.
-1. Treat `docs/` as normative SSOT.
-1. Treat `rules/` as guidance entrypoints linked to SSOT.
-1. Treat `docs/studies/` as exploratory and non-normative.
+1. Treat [`docs/`](../../docs/README.md) as normative SSOT.
+1. Treat [`rules/`](../../rules/README.md) as guidance entrypoints linked to SSOT.
+1. Treat [`docs/studies/`](../../docs/studies/) as exploratory and non-normative.
 1. Apply metadata and structure rules.
 1. Keep required metadata blocks current (`Status`, `Last Updated`, `Reference map` where required).
 1. Keep naming and index links consistent with local conventions.
@@ -41,6 +41,7 @@ lint policy.
 - If a change modifies architecture contracts, update SSOT/ADR first.
 - If a change is code-centric with minor docs updates, use `$di-effect-feature-delivery` and run
   doc checks as part of closure.
+
 - Prefer changed-scope policy loops before full policy to keep doc-governance triage tight.
 - Keep docs native Markdown; avoid Sphinx/MyST directives in `.md`.
 

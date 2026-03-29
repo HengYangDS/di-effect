@@ -21,7 +21,11 @@ from di_effect_compat.toml import tomllib
 from di_effect_data.ir.constants import DEFAULT_IR_CAS_ROOT
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.lint.paths import LINT_DIR
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_SSOT_EXEMPT_KEYS
@@ -264,6 +268,16 @@ _ALLOWLIST_DOMAIN_RE = re.compile(
 )
 CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
 _RUNTIME_ENV_LITERAL_POLICY_KEY = 'runtime_env'
+CHECK_TITLE = 'Config layout'
+CONFIG_LAYOUT_SCOPE_MANIFEST = 'manifest-scoped'
+CONFIG_LAYOUT_SCOPE_REPO = 'repo-wide'
+CONFIG_LAYOUT_HINT_BULLETS = (
+    'keep runtime templates in .config/env and tooling envs under .config/tooling',
+    'keep lint configs under .config/lint/{python,markdown,prose} with approved filenames',
+    'keep learning automation in .config/tooling/automation and avoid .txt agent automation config',
+    'map tools and integration compose variables, endpoint ports, and local-env pointers to the tracked .config/env templates',
+    'use shared defaults modules for governed env, artifact, and tool-stack paths instead of hard-coded literals',
+)
 
 # ============================================================================
 # Helpers
@@ -1751,6 +1765,32 @@ def _check_lint_forbidden_paths(root: Path) -> list:
     return issues
 
 
+def _scope_label(changed_paths: Optional[Set[str]]) -> str:
+    """Return the human-facing scope label for this run."""
+    if changed_paths is None:
+        return CONFIG_LAYOUT_SCOPE_REPO
+    return CONFIG_LAYOUT_SCOPE_MANIFEST
+
+
+def _render_failure_report(*, issues: List[str], changed_paths: Optional[Set[str]]) -> str:
+    """Render one structured config-layout failure report."""
+    return render_report(
+        CHECK_TITLE,
+        [
+            render_section(
+                'Summary',
+                rows=[
+                    ('Status', 'failed'),
+                    ('Scope', _scope_label(changed_paths)),
+                    ('Issues', len(issues)),
+                ],
+            ),
+            render_section('Issues', bullets=issues),
+            render_section('Hint', bullets=CONFIG_LAYOUT_HINT_BULLETS),
+        ],
+    )
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -1811,6 +1851,21 @@ def main() -> int:
         allowed_files=ARTIFACT_LITERAL_ALLOWED_FILES,
     )
     shared_integration_env_scope = tools_env_scope or integration_env_scope
+    active_scopes = (
+        config_scope,
+        runtime_env_scope,
+        tools_env_scope,
+        integration_env_scope,
+        lint_scope,
+        learning_scope,
+        agent_automation_scope,
+        tooling_repo_scope,
+        runtime_literal_scope,
+        artifact_literal_scope,
+    )
+    if changed_paths is not None and not any(active_scopes):
+        emit_check_skip(CHECK_TITLE, reason='no governed config or layout files in scope')
+        return 0
     issues = []
     literal_issues_by_policy: Dict[str, List[str]] = {}
     if runtime_literal_scope or artifact_literal_scope:
@@ -1863,24 +1918,13 @@ def main() -> int:
         issues.extend(_check_lint_layout(root))
 
     if issues:
-        emit_line('Config layout violations detected:')
-        for issue in issues:
-            emit_line(f'- {issue}')
-        emit_line(
-            'Keep runtime templates in .config/env, tooling envs in .config/tooling, and lint configs under'
-            ' .config/lint/{python,markdown,prose} with the approved filenames; learning automation config'
-            ' must stay in .config/tooling/automation, agent automation config must avoid .txt, and'
-            ' tools/integration compose variables must map to their .config/env templates, with canonical'
-            ' tools env section order and local-env pointer keys preserved, shared integration env keys'
-            ' aligned between tools/integration templates except documented network-address variants, tool env defaults defined only'
-            ' in the tracked tools env example (including tool shell launchers), compose-published host ports env-governed,'
-            ' host-facing endpoint URLs/DSNs aligned with their canonical port keys, DataHub Kafka internal/broker/host ports coherent, and lineage runtime env aliases mapped through'
-            ' tools/lineage/docker-compose.marquez.yml. Use shared defaults modules for governed'
-            ' artifact/tool-stack paths instead of hard-coded literals.'
+        emit_report(
+            _render_failure_report(issues=issues, changed_paths=changed_paths),
+            level='error',
         )
         return 1
 
-    emit_line('Config layout check passed.')
+    emit_check_success(CHECK_TITLE)
     return 0
 
 

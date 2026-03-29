@@ -19,9 +19,11 @@ ssot_refs: []
 - Added a shared telemetry parsing kernel for UTC timestamps, numeric coercion, and clamp logic.
 - Rewired multiple maintenance/runtime scripts to consume the telemetry kernel while preserving local
   private helper names as compatibility wrappers.
+
 - Added a shared opportunity-trend kernel for score trend labeling and previous snapshot mapping.
 - Added a shared policy runtime kernel for policy-step construction, step filtering, and step-level
   environment overrides.
+
 - Rewired `run_policy` to consume the policy runtime kernel while keeping existing private API surface.
 
 ---
@@ -51,17 +53,22 @@ ssot_refs: []
 ## Spec Delta
 
 - Introduced shared public helpers in `di_effect_tooling.workflow.telemetry`:
+
   - `parse_utc_timestamp`
   - `parse_float`
   - `parse_float_or_default`
   - `parse_int`
   - `parse_int_or_default`
   - `clamp_float`
+
 - Introduced shared public helpers in `di_effect_tooling.workflow.opportunity_trends`:
+
   - `build_previous_score_map`
   - `build_previous_item_map`
   - `apply_score_trends`
+
 - Introduced shared public helpers in `di_effect_tooling.workflow.policy_runtime`:
+
   - `build_step`
   - `should_run_step`
   - `resolve_step_env`
@@ -90,6 +97,7 @@ ssot_refs: []
   `scripts/maintenance/autonomous_evolve.py`
   `scripts/run/run_agentic_workflow.py`
   `scripts/run/run_policy.py`
+
 - `python -m pytest --no-cov`
   `tests/unit/scripts/test_discover_refactor_opportunities.py`
   `tests/unit/scripts/test_discover_skill_opportunities.py`

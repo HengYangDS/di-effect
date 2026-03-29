@@ -16,7 +16,8 @@ from typing import Union
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.path_resolution_wrappers_policy import (
     PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPERS,
@@ -202,11 +203,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     root = repo_root()
     issues = _collect_issues(root)
     if issues:
-        emit_line('Path-resolution wrapper violations:')
-        for issue in issues:
-            emit_line(f'- {issue}')
+        emit_check_failure_report(
+            'Path-resolution wrappers',
+            issues=issues,
+            hint='call canonical resolver helpers directly and prune stale allowlist wrappers',
+        )
         return 1
-    emit_line('Path-resolution wrapper check passed.')
+    emit_check_success('Path-resolution wrappers')
     return 0
 
 

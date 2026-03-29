@@ -8,17 +8,23 @@
 1. Apply the Rule of Three; avoid abstraction before the third duplication.
 1. Classify the change as **core** or **extension**; core changes must preserve the five-layer
    engine and Result/Effect boundary.
+
 1. For extension DSLs or adapters, add extension-level ADRs and keep core unchanged; define metadata
    schema, validation mode, and parity tests.
+
 1. Update the policy registry (SSOT) and regenerate Policy DSL - Metadata Keys as the mirror;
    update optional JSON exports if present; document conflict rules and runtime context
    normalization.
+
 1. Use the [ADR Template](../../templates/adr-template.md) and capture constraints, boundaries,
    acceptance gates, and migration notes if breaking.
+
 1. Ensure minimal app-facing surface and testability are explicitly preserved; document any added
    steps for application code.
+
 1. Validate app-layer minimization patterns
    ([Application-Layer Minimization Patterns - SSOT](../../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+
    - [Core Code Examples - Application Patterns](../../../guides/usage/application-patterns.md))
      remain satisfied; update guides if needed.
 

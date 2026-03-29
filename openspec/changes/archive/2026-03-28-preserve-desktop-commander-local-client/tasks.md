@@ -36,6 +36,7 @@
 
 - [x] 2.1 Run targeted MCP unit tests covering target adaptation, install, sync, and render
   contract behavior.
+
 - [x] 2.2 Run the repo-local MCP sync plus render-contract validation after the rule change.
 - [x] 2.3 Refresh AI and Junie MCP configs and verify `desktop-commander` is present in both.
 - [x] 2.4 Reproduce the desktop-commander smoke false negative and verify the narrowed shutdown

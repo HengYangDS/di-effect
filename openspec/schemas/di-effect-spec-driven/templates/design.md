@@ -23,10 +23,15 @@
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - OFFICIAL_SURFACE_OR_ARTIFACT
+
 - Repo-local extensions retained:
+
   - REPO_LOCAL_POLICY_OR_HELPER
+
 - Rejected parallel workflow:
+
   - REJECTED_OPTION_AND_REASON
 
 ---

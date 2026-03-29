@@ -22,11 +22,12 @@ from typing import Optional
 from typing import Set
 
 from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import is_translation_backup
@@ -270,12 +271,14 @@ def _run(args) -> int:
         errors.extend(_validate_naming(path, root))
 
     if errors:
-        emit_line('Doc naming validation errors:')
-        for error in errors:
-            emit_line(f'- {error}')
+        emit_check_failure_report(
+            'Doc naming',
+            issues=errors,
+            hint='rename markdown files to governed kebab-case, ordered-series, or ADR naming patterns',
+        )
         return 1
 
-    emit_line('Doc naming validation passed.')
+    emit_check_success('Doc naming')
     return 0
 
 

@@ -22,8 +22,10 @@ In scope:
 
 - make `check_import_boundary_contracts.py` honor `DI_EFFECT_CHANGED_FILES_MANIFEST` when the
   policy runtime materializes changed scope
+
 - keep full import-boundary scans repo-wide while allowing safe repo-backed file discovery and one
   AST read pass per file
+
 - add regression tests for manifest-scoped behavior and the single-pass main execution path
 
 Out of scope:
@@ -51,9 +53,12 @@ None.
 ## Impact
 
 - Affected code/tests:
+
   - [scripts/checks/check_import_boundary_contracts.py](../../../../scripts/checks/check_import_boundary_contracts.py)
   - [tests/unit/scripts/test_check_import_boundary_contracts.py](../../../../tests/unit/scripts/test_check_import_boundary_contracts.py)
   - `openspec/changes/speed-up-import-boundary-runtime/`
+
 - Interfaces, migrations, or operational risks:
+
   - manifest-scoped execution must remain opt-in through the existing policy runtime contract and
     must not narrow standalone or full-mode scans by default

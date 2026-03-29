@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.git.commands as git_commands
 from scripts.checks import check_import_boundary_contracts as module
 
@@ -162,7 +163,7 @@ def test_main_collects_both_violation_sets_in_single_read_pass(tmp_path: Path, m
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'read_text', _counting_read_text)
-    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(module, 'emit_report', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(
         module,
         '_ORDERED_SOURCE_SCOPE_ROWS',
@@ -179,3 +180,40 @@ def test_main_collects_both_violation_sets_in_single_read_pass(tmp_path: Path, m
 
     assert exit_code == 1
     assert read_calls == [tmp_path / 'scripts' / 'runner.py']
+
+
+def test_main_emits_structured_failure_report(monkeypatch, tmp_path: Path):
+    reports = []
+    internal = ['scripts/runner.py:1: forbidden core-internal module import']
+    source_scope = ['scripts/runner.py:2: import boundary contract violation']
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module, '_collect_boundary_violations', lambda root: (internal, source_scope)
+    )
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            module._render_failure_report(internal, source_scope),  # noqa: SLF001
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_boundary_checks_are_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_boundary_violations', lambda root: ([], []))
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Import boundary contracts passed.']

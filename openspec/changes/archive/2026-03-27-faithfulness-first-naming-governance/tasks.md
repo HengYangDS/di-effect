@@ -26,6 +26,8 @@
 
 - [x] Add a tracked semantic naming policy with registered series prefixes and path-scoped
   historical exceptions
+
 - [x] Enforce faithfulness-first naming through the non-semantic naming gate and focused unit
   coverage
+
 - [x] Publish the audit summary and run focused validation for semantic naming governance

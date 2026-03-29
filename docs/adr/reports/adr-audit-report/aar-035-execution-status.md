@@ -1,11 +1,8 @@
 # ADR Audit Report: Execution Status
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
-
 - ADR_AUDIT_REPORT updated for post-acceptance SSOT/MECE: invariants, overlap diagnostics, gap
   register with acceptance gates, Field capability map, target end state (including performance
   budget references), and future ADR workflow.
@@ -18,12 +15,10 @@
   deterministic parity requirements.
 
 - Observability boundary wording clarified to tie hook taxonomy to ADR-027.
-
 - Archive ADR delta review integrated; historical recommendations are mapped to current ADR
   boundaries with explicit acceptance/rejection.
 
 - App-layer minimization and curated dependency policy reinforced; zero-dependency is not a goal.
-
 - Data-platform guide set explicitly reaffirmed as the intended DSL/orchestration source; policy
   registry SSOT and Policy DSL - Metadata Keys mirror reinforced.
 
@@ -37,6 +32,5 @@
   export validation are enabled; Policy DSL - Metadata Keys mirror verification remains required.
 
 - ADR_TEMPLATE updated with the ADR seed template and trigger checklist.
-
 - Executive Intent, First-Principles Frame, constraints/objectives, optimization model, decision
   precedence, and pipeline export gate wording tightened for concision while preserving scope.

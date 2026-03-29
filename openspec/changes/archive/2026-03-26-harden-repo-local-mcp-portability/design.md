@@ -25,6 +25,7 @@ directly runnable.
 - Make `.ai/mcp/mcp.json` commit-safe under the cross-platform gate.
 - Preserve repo-local runtime behavior by using repo-relative path tokens instead of
   non-runnable sample markers.
+
 - Limit the normalization scope to the repo-local sync path.
 - Prove the behavior with focused regression tests.
 
@@ -39,14 +40,19 @@ directly runnable.
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec new change`
   - `openspec status --change <slug> --json`
   - `openspec validate`
+
 - Repo-local extensions retained:
+
   - `scripts/sync/sync_local_mcp_config.py`
   - the repo-local tracked consumer file `.ai/mcp/mcp.json`
   - the MCP template/env contract helpers already owned by repo tooling
+
 - Rejected parallel workflow:
+
   - Hand-editing `.ai/mcp/mcp.json` or relaxing cross-platform checks was rejected
     because the local file remains a consumer projection and must not become a second
     source of truth.

@@ -174,23 +174,23 @@ def test_main_emits_human_report_and_success(monkeypatch, tmp_path: Path):
     ]
 
 
-def test_main_emits_pure_json_when_requested(monkeypatch, tmp_path: Path):
-    messages = []
+def test_main_emits_pure_json_when_requested(monkeypatch, tmp_path: Path, capsys):
     reports = []
     _seed_docs(tmp_path)
     metrics_path = tmp_path / module.DOC_METRICS_METRICS_PATH
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module.sys, 'argv', ['check_doc_metrics.py', '--json'])
-    monkeypatch.setattr(module, 'emit_line', messages.append)
+    monkeypatch.setenv('DI_EFFECT_LOG_JSON', '1')
     monkeypatch.setattr(
         module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
     )
 
     exit_code = module.main()
+    captured = capsys.readouterr()
 
     assert exit_code == 0
     assert reports == []
-    assert len(messages) == 1
-    assert json.loads(messages[0]) == json.loads(metrics_path.read_text(encoding='utf-8'))
-    assert metrics_path.read_text(encoding='utf-8') == messages[0] + '\n'
+    assert captured.err == ''
+    assert json.loads(captured.out) == json.loads(metrics_path.read_text(encoding='utf-8'))
+    assert captured.out == metrics_path.read_text(encoding='utf-8')

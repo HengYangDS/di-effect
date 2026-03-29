@@ -22,8 +22,12 @@ methodology prevents look-ahead bias. PIT semantics are industry standard for co
 
 ## Prerequisites
 
-- **Foundations**: Complete `foundations/result_basics.py` (error handling)
-- **Pipelines**: Complete `dsl_and_pipelines/pipeline.py` (pipeline DSL)
+- **Foundations**: Complete [`foundations/result_basics.py`](../foundations/result_basics.py)
+  (error handling)
+
+- **Pipelines**: Complete [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py)
+  (pipeline DSL)
+
 - **Knowledge**: Understand SQL, database triggers, event sourcing concepts
 - **Time**: 1.5 hours to complete all examples
 
@@ -528,14 +532,22 @@ Learning focus:
 
 ### From Foundations:
 
-- `foundations/result_patterns.py` - Error handling for CDC parsing failures
-- `dsl_and_pipelines/pipeline.py` - Build CDC processing pipelines
+- [`foundations/result_patterns.py`](../foundations/result_patterns.py) - Error handling for CDC
+  parsing failures
+
+- [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py) - Build CDC processing
+  pipelines
 
 ### To Production:
 
-- `quant_scenarios/daily_factor_pipeline.py` - Use PIT fundamentals in production
-- `data_fusion/multi_source_pit.py` - Combine multiple PIT sources
-- `advanced_production/streaming.py` - Real-time CDC streaming
+- [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
+  Use PIT fundamentals in production
+
+- [`data_fusion/multi_source_pit.py`](../data_fusion/multi_source_pit.py) - Combine multiple PIT
+  sources
+
+- [`advanced_production/streaming.py`](../advanced_production/streaming.py) - Real-time CDC
+  streaming
 
 ---
 
@@ -764,22 +776,22 @@ except Exception as e:
 
 ### Related Examples:
 
-- `quant_scenarios/daily_factor_pipeline.py` - Use PIT data in production
-- `data_fusion/multi_source_pit.py` - Combine multiple PIT sources
-- `data_ingestion/dolphindb_timeseries.py` - Store PIT data in time-series DB
+- [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
+  Use PIT data in production
+
+- [`data_fusion/multi_source_pit.py`](../data_fusion/multi_source_pit.py) - Combine multiple PIT
+  sources
+
+- [`data_ingestion/dolphindb_timeseries.py`](../data_ingestion/dolphindb_timeseries.py) -
+  Store PIT data in time-series DB
 
 ### External Resources:
 
 - CDC Debezium: <https://debezium.io/documentation/>
-
 - SCD Type 2: <https://en.wikipedia.org/wiki/Slowly_changing_dimension>
-
 - MySQL Binlog: <https://en.wikipedia.org/wiki/Binary_log>
-
 - **Total Examples**: 3 files (~800 lines)
-
 - **Time Investment**: 1.5 hours for complete mastery
-
 - **Critical Skill**: Preventing look-ahead bias is mandatory for institutional quant funds
-
-- **Next Steps**: Apply PIT semantics to `quant_scenarios/` production pipelines
+- **Next Steps**: Apply PIT semantics to
+  [`quant_scenarios/`](../quant_scenarios/README.md) production pipelines

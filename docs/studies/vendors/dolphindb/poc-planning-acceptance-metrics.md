@@ -20,6 +20,7 @@ Notes:
   ([docs/guides/data-platform/operations/hot-path-sla-5s.md](../../../guides/data-platform/operations/hot-path-sla-5s.md))
   and
   `policy.sla.l1.baseline_s`.
+
 - Backlog and watermark limits also follow the hot path SLA runbook.
 
 ### DDB-07.05.02 Throughput and mixed workload
@@ -43,6 +44,7 @@ Notes:
 
 - Quality gate defaults live in
   [docs/guides/data-platform/appendix.md](../../../guides/data-platform/appendix.md).
+
 - Reconciliation and lineage thresholds live in
   [docs/guides/data-platform/operations/governance-and-compliance.md](../../../guides/data-platform/operations/governance-and-compliance.md).
 

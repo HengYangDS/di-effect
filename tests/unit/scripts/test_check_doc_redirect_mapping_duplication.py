@@ -6,6 +6,7 @@
 
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_redirect_mapping_duplication as module
 
@@ -228,7 +229,7 @@ def test_run_emits_failure_report_when_duplications_are_found(monkeypatch):
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Doc redirect mapping duplication',
                 issues=['source.py: explicit mapping duplicates redirect SSOT'],
             ),

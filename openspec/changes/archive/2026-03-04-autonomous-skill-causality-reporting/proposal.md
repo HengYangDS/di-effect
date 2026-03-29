@@ -17,13 +17,17 @@ ssot_refs: []
 ## Summary
 
 - Added autonomous-cycle causal comparison reporting for skill evolution:
+
   - captures pre/post snapshots of `opportunity_weights.json` and `opportunities.json`
   - computes global/domain weight deltas
   - computes opportunity ranking/score deltas
   - infers domain-level linkage between multiplier shifts and score shifts.
+
 - `autonomous_evolve` now writes:
+
   - `var/evidence/<tag>/skill-opportunity-causality.json`
   - embeds report payload and path into `autonomous-evolve.json` summary.
+
 - Added step-status awareness (`ok|failed|missing`) for
   `tune_skill_opportunity_weights`, `discover_skill_opportunities`, and
   `sync_skill_evolution_tasks` to gate analysis readiness.

@@ -122,6 +122,7 @@ run_pipeline_with_io(spec, io_manager)
 - `SQL_DIALECT = "mysql"` shows the intended SQL dialect for the script path.
 - The DolphinDB sink writes to `sink.path` in the demo (file-backed fallback); production wiring
   injects a real `DolphinDbClient`.
+
 - CDC + PIT are Stage 1 items; this PoC is the Stage 0 batch closure anchor.
 
 ---
@@ -131,4 +132,5 @@ run_pipeline_with_io(spec, io_manager)
 - Example file: [`examples/data_ingestion/rdbms_connector.py`](../../../../examples/data_ingestion/rdbms_connector.py)
 - Smoke test:
   [`tests/integration/data_platform/test_data_platform_examples.py::test_rdbms_poc_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+
 - Evidence artifacts: `plugin_inventory.json`, `connector_versions.json`

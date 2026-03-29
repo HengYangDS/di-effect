@@ -10,7 +10,8 @@ work-tracking control plane, and provider boundaries.
 DEC records are **not** Architecture Decision Records (ADR). ADRs cover core framework
 design choices and live in [`docs/adr/`](../adr/README.md).
 
-Superseded records are kept under `archives/` and are not part of the default reading order.
+Superseded records are kept under [`archives/`](archives/) and are not part of the default reading
+order.
 New DECs should be created from the [DEC template](templates/dec-template.md).
 
 ## Index

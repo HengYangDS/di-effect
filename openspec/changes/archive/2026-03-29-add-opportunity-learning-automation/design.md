@@ -26,10 +26,15 @@ Autonomous maintenance previously tuned skill opportunities inline and synced re
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - Active change artifacts under `openspec/changes/add-opportunity-learning-automation/`.
+
 - Repo-local extensions retained:
+
   - Shared repo artifact defaults and autonomous evolve helpers that implement the proof-lane behavior.
+
 - Rejected parallel workflow:
+
   - Separate ad hoc docs-only approval for the tuning bundle, because the behavior already changes executable proof-lane orchestration.
 
 ---
@@ -46,8 +51,11 @@ Autonomous maintenance previously tuned skill opportunities inline and synced re
 ## Risks / Trade-offs
 
 - Risk: bundling more tune steps increases unattended lane breadth.
+
   - Mitigation: keep profile-driven canary/full policy controls and covered unit tests.
+
 - Risk: compatibility access for legacy constants can drift silently.
+
   - Mitigation: keep the compatibility shim minimal and local to one defaults module.
 
 ---

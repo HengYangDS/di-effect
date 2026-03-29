@@ -30,19 +30,26 @@ In scope:
 - split shadow git materialization into a copied control plane and a reused object store
 - resolve the source git object directory for both local-container and host-driven docker
   execution paths
+
 - skip `.git/objects/**` during snapshot transfer when the source object directory can be
   resolved safely
+
 - write `.git/objects/info/alternates` inside the shadow repo so git-aware commands can
   reuse the source object store without losing correctness
+
 - extract one shared hook shadow lifecycle helper so hook entrypoints stay thin while reusing
   the same prepare/cleanup contract
+
 - allow one hook invocation to reuse one prepared explicit shadow root across consecutive
   Docker-backed steps that share the same host-visible repo snapshot boundary
+
 - refresh the same explicit shadow root after host-side git/index mutations before later
   git-aware reruns reuse that location
+
 - extend `pre-commit` to reuse one prepared shadow root across its eligible semantic batch
 - keep an automatic fallback to the previous full-copy behavior when object-directory
   resolution is unavailable
+
 - add regression tests for alternates wiring, same-invocation shadow reuse, and refresh-after-
   mutation behavior
 
@@ -75,6 +82,7 @@ None.
 ## Impact
 
 - Affected code/tests:
+
   - `.githooks/_shadow_batch.py`
   - `.githooks/pre-commit`
   - `.githooks/_pre_commit_execution.py`
@@ -85,10 +93,14 @@ None.
   - `tests/unit/scripts/test_pre_commit_hook.py`
   - `tests/unit/scripts/test_pre_push_hook.py`
   - `openspec/changes/optimize-shadow-git-materialization/`
+
 - Interfaces, migrations, or operational risks:
+
   - Git alternates reuse the source object store only when the object directory can be
     resolved safely.
+
   - Same-invocation shadow reuse is limited to explicitly prepared roots and must stop or
     rematerialize before any later step that depends on host mutations made after the prepared
     snapshot.
+
   - Resolution failures preserve correctness by falling back to the previous full-copy path.

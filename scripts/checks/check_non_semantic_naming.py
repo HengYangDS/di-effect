@@ -18,7 +18,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_success
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_usage
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -69,12 +69,15 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
         paths=[],
     )
     if any(token in {'-h', '--help'} for token in tokens):
-        emit_line(
-            'Usage: python -m scripts.checks.check_non_semantic_naming '
-            '[--changed-only] [--base REF] [--head REF] [PATH ...]'
-        )
-        emit_line(
-            'Check governed file names, OpenSpec change slugs, and semantic naming exceptions.'
+        emit_check_usage(
+            'Semantic naming',
+            usage=(
+                'python -m scripts.checks.check_non_semantic_naming '
+                '[--changed-only] [--base REF] [--head REF] [PATH ...]'
+            ),
+            description=(
+                'Check governed file names, OpenSpec change slugs, and semantic naming exceptions.'
+            ),
         )
         return args, 0
 

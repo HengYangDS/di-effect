@@ -39,18 +39,23 @@ The repository also already demonstrates the right direction in several local do
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec new change`
   - `openspec status --change <slug> --json`
   - `openspec instructions <artifact> --change <slug> --json`
   - `openspec validate --changes`
   - `openspec archive`
+
 - Repo-local extensions retained:
+
   - live capability truth at `openspec/specs/<capability>/spec.md`
   - DocOS control plane under `docs/_meta/` for documentation-domain governance only
   - repo-wide meta plane under `.config/tooling/repo/meta/` for ontology, surface, and projection contracts
   - ADR and blueprint documents as SSOT for architectural rationale and rollout sequence
   - repository validators and generated views that compile from canonical inputs instead of becoming truth themselves
+
 - Rejected parallel workflow:
+
   - a package-first architecture model was rejected because it treats storage layout as ontology and cannot describe proofs, narratives, runtime shells, or generated views cleanly
   - a single giant `architecture_graph.toml` was rejected because it recentralizes all truth into one brittle file and fights locality
   - collapsing DocOS into whole-repo metadata was rejected because documentation governance is a domain control plane, not the canonical owner of every repo asset

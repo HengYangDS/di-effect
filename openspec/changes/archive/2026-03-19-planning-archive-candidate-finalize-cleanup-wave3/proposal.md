@@ -17,10 +17,12 @@ ssot_refs: []
 ## Summary
 
 - Skip migration observation window and remove pointer files:
+
   - `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
   - `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
   - `docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md`
   - `docs/ssot/planning/02/13-information-architecture-canonicalization-plan.md`
+
 - Rewrite active links to archive paths or blueprint authority.
 - Update queue roadmap/docs registry and dry-run script to the finalized state.
 

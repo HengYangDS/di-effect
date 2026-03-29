@@ -15,6 +15,7 @@ the step-by-step checklist.
 1. **Dependency gating**: optional dependencies are lazy and version-checked at first use.
 1. **Policy mapping**: precedence and conflict rules are deterministic; strict in CI; runtime warns
    and preserves unknown keys.
+
 1. **Runtime context normalization**: standardize run_id, task_id, schedule_time, attempt,
    upstream_tasks.
 

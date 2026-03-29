@@ -3,13 +3,9 @@
 ## DDB-14.10 TSDB/OLAP Index and Sort Strategy
 
 - TSDB: high ingest + time-series queries; prefer `sym+ts` sortKey.
-
 - OLAP: wide analytics and batch aggregation; avoid frequent small writes.
-
 - Queries must include partition keys for pruning.
-
 - Avoid high-cardinality sort keys that hurt ingest.
-
 - **Last Updated**: 2026-02-20
 
 ---

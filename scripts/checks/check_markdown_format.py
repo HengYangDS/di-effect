@@ -19,12 +19,13 @@ from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -133,14 +134,16 @@ def run(
         errors.extend(_scan_fences_and_headings(lines, rel_path))
 
     if errors:
-        emit_line('Markdown format issues detected:')
-        for item in errors:
-            emit_line(f'- {item}')
+        emit_check_failure_report(
+            'Markdown format',
+            issues=errors,
+            hint='keep H1/title rules, use lowercase fenced code-block languages, and avoid prompt or blank-edge fences',
+        )
         return 1
 
     if cache_enabled and cache_entries is not None and fingerprint:
         _update_cache(cache_path, cache_entries, fingerprint)
-    emit_line('Markdown format check passed.')
+    emit_check_success('Markdown format')
     return 0
 
 
@@ -248,6 +251,11 @@ def _first_non_empty(lines: list, start: int = 0) -> tuple:
     return None, None
 
 
+def _display_rel_path(rel_path: Path) -> str:
+    """Return one repo-relative path using POSIX separators for human output."""
+    return rel_path.as_posix()
+
+
 def _is_front_matter(line: str) -> bool:
     """Return True when the line starts front matter."""
     return line.strip() == '---'
@@ -263,28 +271,31 @@ def _find_front_matter_end(lines: list, start: int) -> int:
 
 def _check_ssot_title(rel_path: Path, title: str) -> list:
     """Return check ssot title."""
+    display_rel_path = _display_rel_path(rel_path)
     if (
         rel_path.parts[:2] == ('docs', 'ssot')
         and title
         and not (title[0].isupper() or title[0].isdigit())
     ):
-        return [f'{rel_path}: H1 title must start with uppercase letter or digit']
+        return [f'{display_rel_path}: H1 title must start with uppercase letter or digit']
     return []
 
 
 def _check_ssot_special_files(rel_path: Path, title: str) -> list:
     """Return check ssot special files."""
+    display_rel_path = _display_rel_path(rel_path)
     if rel_path == Path('docs/README.md') and not title.startswith('DI+Effect'):
-        return [f"{rel_path}: H1 title must start with 'DI+Effect'"]
+        return [f"{display_rel_path}: H1 title must start with 'DI+Effect'"]
     if rel_path == Path('docs/operations/registry-guide.md') and not title.startswith('REGISTRY'):
-        return [f"{rel_path}: H1 title must start with 'REGISTRY'"]
+        return [f"{display_rel_path}: H1 title must start with 'REGISTRY'"]
     if rel_path == Path('docs/operations/notice.md') and not title.startswith('SSOT'):
-        return [f"{rel_path}: H1 title must start with 'SSOT'"]
+        return [f"{display_rel_path}: H1 title must start with 'SSOT'"]
     return []
 
 
 def _check_adr_title(rel_path: Path, title: str) -> list:
     """Return check adr title."""
+    display_rel_path = _display_rel_path(rel_path)
     errors: list = []
     if rel_path.parts[:3] != ('docs', 'ssot', 'adr') or _is_adr_section_file(rel_path):
         return errors
@@ -292,16 +303,16 @@ def _check_adr_title(rel_path: Path, title: str) -> list:
     if adr_match:
         expected = f'ADR-{adr_match.group(1)}'
         if not title.startswith(expected):
-            errors.append(f"{rel_path}: H1 title must start with '{expected}'")
+            errors.append(f"{display_rel_path}: H1 title must start with '{expected}'")
         return errors
     if rel_path.name == 'README.md':
         if not title.startswith(('Architecture Decision Records', 'ADR')):
             errors.append(
-                f"{rel_path}: H1 title must start with 'Architecture Decision Records' or 'ADR'"
+                f"{display_rel_path}: H1 title must start with 'Architecture Decision Records' or 'ADR'"
             )
         return errors
     if not title.startswith('ADR'):
-        errors.append(f"{rel_path}: H1 title must start with 'ADR'")
+        errors.append(f"{display_rel_path}: H1 title must start with 'ADR'")
     return errors
 
 
@@ -323,6 +334,7 @@ def _is_adr_section_file(rel_path: Path) -> bool:
 
 def _check_core_series_title(rel_path: Path, title: str) -> list:
     """Return check core series title."""
+    display_rel_path = _display_rel_path(rel_path)
     parts = rel_path.parts
     if parts[:3] == ('docs', 'ssot', 'core') and len(parts) >= CORE_PARTS_MIN:
         series = parts[3]
@@ -331,19 +343,21 @@ def _check_core_series_title(rel_path: Path, title: str) -> list:
             and rel_path.name not in {'README.md', '00_STATUS.md'}
             and not title.startswith(series)
         ):
-            return [f"{rel_path}: H1 title must start with '{series}'"]
+            return [f"{display_rel_path}: H1 title must start with '{series}'"]
     return []
 
 
 def _check_root_readme(rel_path: Path, title: str) -> list:
     """Return check root readme."""
+    display_rel_path = _display_rel_path(rel_path)
     if rel_path == Path('README.md') and not title.startswith('di-effect'):
-        return [f"{rel_path}: H1 title must start with 'di-effect'"]
+        return [f"{display_rel_path}: H1 title must start with 'di-effect'"]
     return []
 
 
 def _check_package_readme(rel_path: Path, title: str) -> list:
     """Return check package readme."""
+    display_rel_path = _display_rel_path(rel_path)
     parts = rel_path.parts
     if (
         len(parts) == PACKAGE_README_PARTS
@@ -352,7 +366,7 @@ def _check_package_readme(rel_path: Path, title: str) -> list:
     ):
         expected = parts[1]
         if not title.startswith(expected):
-            return [f"{rel_path}: H1 title must start with '{expected}'"]
+            return [f"{display_rel_path}: H1 title must start with '{expected}'"]
     return []
 
 
@@ -383,11 +397,12 @@ def _front_matter_start(lines: list) -> tuple:
 
 def _check_h1(lines: list, rel_path: Path) -> list:
     """Return check h1."""
+    display_rel_path = _display_rel_path(rel_path)
     first_idx, first_line, errors = _front_matter_start(lines)
     if first_line is None:
         return errors
     if not first_line.startswith('# '):
-        errors.append(f'{rel_path}:{first_idx + 1} missing H1 heading at document start')
+        errors.append(f'{display_rel_path}:{first_idx + 1} missing H1 heading at document start')
         return errors
     title = first_line[2:].strip()
     errors.extend(_check_heading_prefix(rel_path, title))
@@ -396,6 +411,7 @@ def _check_h1(lines: list, rel_path: Path) -> list:
 
 def _heading_space_error(rel_path: Path, line_no: int, stripped: str) -> Optional[str]:
     """Return heading space error."""
+    display_rel_path = _display_rel_path(rel_path)
     if not stripped.startswith('#'):
         return None
     count = 0
@@ -407,7 +423,7 @@ def _heading_space_error(rel_path: Path, line_no: int, stripped: str) -> Optiona
     if 1 <= count <= MAX_HEADING_LEVEL:
         tail = stripped[count:]
         if tail and not tail.startswith(' '):
-            return f'{rel_path}:{line_no} heading missing space after #'
+            return f'{display_rel_path}:{line_no} heading missing space after #'
     return None
 
 
@@ -420,6 +436,7 @@ def _is_allowed_fence_lang(token: str) -> bool:
 
 def _check_code_blocks(lines: list, rel_path: Path) -> list:
     """Check code block formatting and language identifiers."""
+    display_rel_path = _display_rel_path(rel_path)
     errors = []
     in_frontmatter = bool(lines) and lines[0].strip() == '---'
     in_fence = False
@@ -447,32 +464,40 @@ def _check_code_blocks(lines: list, rel_path: Path) -> list:
                 lang_line = line_no
                 if fence_char == '~':
                     errors.append(
-                        f'{rel_path}:{line_no} code fences must use backticks, not tildes'
+                        f'{display_rel_path}:{line_no} code fences must use backticks, not tildes'
                     )
                 if not lang:
-                    errors.append(f'{rel_path}:{line_no} code fence missing language identifier')
+                    errors.append(
+                        f'{display_rel_path}:{line_no} code fence missing language identifier'
+                    )
                 else:
                     if len(tail.split()) > 1:
                         errors.append(
-                            f'{rel_path}:{line_no} code fence language must be a single token'
+                            f'{display_rel_path}:{line_no} code fence language must be a single token'
                         )
                     if lang != lang.lower():
-                        errors.append(f'{rel_path}:{line_no} code fence language must be lowercase')
+                        errors.append(
+                            f'{display_rel_path}:{line_no} code fence language must be lowercase'
+                        )
                     if not _is_allowed_fence_lang(lang):
                         errors.append(
-                            f'{rel_path}:{line_no} unsupported code fence language "{lang}"'
+                            f'{display_rel_path}:{line_no} unsupported code fence language "{lang}"'
                         )
                 continue
             if fence_chars[0] == fence_char and len(fence_chars) >= fence_len:
                 if tail:
                     errors.append(
-                        f'{rel_path}:{line_no} closing code fence must not include trailing text'
+                        f'{display_rel_path}:{line_no} closing code fence must not include trailing text'
                     )
                 if block_lines:
                     if block_lines[0].strip() == '':
-                        errors.append(f'{rel_path}:{lang_line} code block starts with a blank line')
+                        errors.append(
+                            f'{display_rel_path}:{lang_line} code block starts with a blank line'
+                        )
                     if block_lines[-1].strip() == '':
-                        errors.append(f'{rel_path}:{lang_line} code block ends with a blank line')
+                        errors.append(
+                            f'{display_rel_path}:{lang_line} code block ends with a blank line'
+                        )
                 in_fence = False
                 fence_char = ''
                 fence_len = 0
@@ -488,20 +513,25 @@ def _check_code_blocks(lines: list, rel_path: Path) -> list:
         stripped = line.lstrip()
         if lang == 'bash':
             if stripped.startswith(BASH_PROMPT_PREFIXES):
-                errors.append(f'{rel_path}:{line_no} bash blocks must not include prompts')
+                errors.append(f'{display_rel_path}:{line_no} bash blocks must not include prompts')
             if stripped.startswith('>>>'):
-                errors.append(f'{rel_path}:{line_no} bash blocks must not include REPL prompts')
+                errors.append(
+                    f'{display_rel_path}:{line_no} bash blocks must not include REPL prompts'
+                )
         if lang == 'powershell' and stripped.startswith(POWERSHELL_PROMPT_PREFIXES):
-            errors.append(f'{rel_path}:{line_no} powershell blocks must not include prompts')
+            errors.append(
+                f'{display_rel_path}:{line_no} powershell blocks must not include prompts'
+            )
 
     if in_fence:
-        errors.append(f'{rel_path}:{lang_line} unclosed code fence')
+        errors.append(f'{display_rel_path}:{lang_line} unclosed code fence')
 
     return errors
 
 
 def _scan_fences_and_headings(lines: list, rel_path: Path) -> list:
     """Return scan fences and headings."""
+    display_rel_path = _display_rel_path(rel_path)
     errors = []
     fence = None
     fence_len = 0
@@ -523,7 +553,7 @@ def _scan_fences_and_headings(lines: list, rel_path: Path) -> list:
         stripped = line.lstrip()
         error = _heading_space_error(rel_path, line_no, stripped)
         if error:
-            errors.append(error)
+            errors.append(error.replace(_display_rel_path(rel_path), display_rel_path, 1))
 
     return errors
 

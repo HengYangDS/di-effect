@@ -9,52 +9,30 @@
 ## Contents
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
   (5s)](hot-path-sla-5s.md)
 
 - [Scope](#scope)
-
 - [SLOs and Budget](#slos-and-budget)
-
 - [Error Budget and Go-No-Go (Minimal)](#error-budget-and-go-no-go-minimal)
-
 - [Signals and Dashboards](#signals-and-dashboards)
-
 - [Alert Tiering](#alert-tiering)
-
 - [Consumer SLO Mapping](#consumer-slo-mapping)
-
 - [Dataset Overrides](#dataset-overrides)
-
 - [Audit Payload Template](#audit-payload-template)
-
 - [Data Map Status Template](#data-map-status-template)
-
 - [Dataset Health Score](#dataset-health-score)
-
 - [Health Alert Routing (Minimal)](#health-alert-routing-minimal)
-
 - [Backlog Limit Baselines](#backlog-limit-baselines)
-
 - [Override Approval Checklist](#override-approval-checklist)
-
 - [Escalation Playbook](#escalation-playbook)
-
 - [Incident Communications](#incident-communications)
-
 - [Degradation Ladder](#degradation-ladder)
-
 - [Backfill and Reconcile](#backfill-and-reconcile)
-
 - [Failover and Resilience](#failover-and-resilience)
-
 - [Daily Checklist](#daily-checklist)
-
 - [Ownership and On-Call](#ownership-and-on-call)
-
 - [Related References](#related-references)
 
 ---
@@ -129,6 +107,7 @@ Error budget (example, monthly):
 - Window: 1 minute.
 - Target: 99.9% of windows meet `hot.e2e_latency_ms` p99 \<= 5000 and `hot.publish_error_rate` \<=
   1%.
+
 - Budget: `total_windows * 0.1%` (20 trading days * 390 minutes = 7800 windows -> 7-8 windows).
 - Track by dataset when possible; roll up by `catalog.tier`.
 
@@ -707,9 +686,7 @@ On-call:
 ## Related References
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
   (5s)](hot-path-sla-5s.md)
 

@@ -74,14 +74,19 @@ flowchart TB
 **Options**:
 
 1. **Algolia DocSearch** (recommended)
+
    - Free for open source
    - Excellent search UX
    - Straightforward integration
+
 1. **Local search** (MkDocs/Docusaurus)
+
    - No external dependencies
    - Works offline
    - Slower indexing
+
 1. **Elasticsearch**
+
    - Self-hosted
    - Powerful search
    - More complex setup

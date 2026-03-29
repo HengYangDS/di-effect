@@ -17,8 +17,10 @@ ssot_refs: []
 ## Summary
 
 - Implemented foundation-stage CI policy for format selection:
+
   - changed-file checks are blocking;
   - full-repo scan runs in warning-only mode.
+
 - Added exception registry (`.config/tooling/repo/format_exceptions.toml`) with owner/reason/expiry.
 - Added owner mapping registry (`.config/tooling/repo/owners.toml`) for migration audit bucketing.
 - Extended migration audit to resolve owners from registry first (fallback: CODEOWNERS).

@@ -9,6 +9,7 @@ Purpose: reusable templates for multi-role agent collaboration bootstrap.
 - [`role-matrix.template.json`](role-matrix.template.json):
   canonical role responsibilities, seat activation rules, quantitative-domain activation matrix,
   required MCP servers, and done-evidence rules.
+
 - [`.config/requirements/skills.curated.txt`](../../../requirements/skills.curated.txt):
   recommended curated skills to install from `openai/skills`.
 
@@ -31,10 +32,13 @@ The script writes runtime output to:
 
 - Stable control surface:
   `1 human + 1 coordinator + (6 core worker seats + 2 optional expansion seats)`.
+
 - Core worker seats:
   `spec`, `design`, `build`, `verify`, `ship`, `knowledge`.
+
 - Optional expansion seats:
   `guard`, `run`.
+
 - Scenario domains such as `Tech`, `Data`, `Research`, `ML`, and `Trade` do not replace seats;
   they activate different subsets of the same seat model.
 

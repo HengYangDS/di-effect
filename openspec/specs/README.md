@@ -34,9 +34,12 @@ openspec/specs/
 
 - Current truth lives only at `openspec/specs/<capability>/spec.md`.
 - There is no `active/` or `archive/` split under `openspec/specs/`.
-- Active and archived state belong to change folders under `openspec/changes/`.
+- Active and archived state belong to change folders under
+  [`openspec/changes/`](../changes/README.md).
+
 - Official OpenSpec organizes specs directly by capability. This repository follows that
   model directly: one live capability equals one live spec file owner.
+
 - Optional `design.md` files may live beside a capability spec when extra implementation
   or migration context helps, but they are supporting docs only. `spec.md` remains the
   only normative requirements surface.
@@ -51,13 +54,17 @@ This repository keeps ownership single-layered:
 - The containing `openspec/specs/<capability>/spec.md` path is the normative owner.
 - The sibling `capability.toml` may publish routing metadata and owner tuples, but it
   never becomes a second owner layer.
+
 - If work spans multiple independent capability invariants, split it into multiple
   changes or separately classified change units.
+
 - Dynamic context such as lifecycle stage, semantic surface, execution packaging,
   authority layer, or consumer belongs in optional proposal facets, not in the owner tree.
+
 - A new capability is justified only when the owner object, primary invariant, or
   authoritative semantic layer changes. Facet-only variation stays inside the existing
   capability.
+
 - Archived history interpretation stays in the derived layer only. Historical route and
   facet normalization live in
   [`.config/tooling/repo/openspec_history_normalization.toml`](../../.config/tooling/repo/openspec_history_normalization.toml)
@@ -67,15 +74,16 @@ The former broad concern buckets (`governance`, `architecture`, `agentic`, `qual
 may still be used in docs as navigation groupings, but they are not capability owners.
 
 Tracked routing metadata lives in the shared family catalog
-[`openspec/specs/families.toml`](families.toml) and each sibling
-`openspec/specs/<capability>/capability.toml`.
+[`openspec/specs/families.toml`](families.toml) and each sibling capability profile under
+[`openspec/specs/`](./) (`openspec/specs/<capability>/capability.toml`).
 
 ---
 
 ## Live Capability Overview
 
 The table below is a derived projection of the live capability specs under
-`openspec/specs/<capability>/spec.md`. Edit the live specs first, then refresh this
+[`openspec/specs/`](./) (`openspec/specs/<capability>/spec.md`). Edit the live specs first, then
+refresh this
 block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 
 <!-- BEGIN GENERATED: openspec-taxonomy-overview -->
@@ -247,11 +255,16 @@ These groups are for human navigation only. They do not create a second ownershi
 1. Choose the one live capability whose failure mode best matches that invariant.
 1. Check the sibling `capability.toml` owner tuple and routing question if neighboring
    capabilities look similar.
-1. Put the change under `openspec/changes/<slug>/specs/<capability>/spec.md`.
+
+1. Put the change under [`openspec/changes/`](../changes/README.md)
+   (`openspec/changes/<slug>/specs/<capability>/spec.md`).
+
 1. Record any orthogonal dynamic context with optional `facet:<axis>=<value>` metadata in
    the proposal.
+
 1. Do not create a new capability for facet-only variation; create one only when the
    owner object, primary invariant, or authoritative semantic layer changes.
+
 1. Record secondary impacts in proposal, design, or tasks instead of duplicating owners.
 
 One live requirement, one live capability owner.
@@ -321,8 +334,10 @@ Specs change through the delta spec mechanism in change folders:
 
 1. A change at `openspec/changes/<slug>/specs/<capability>/spec.md` proposes ADDED,
    MODIFIED, REMOVED, or RENAMED requirements.
+
 1. On archive (`openspec archive <slug>` or `/opsx:archive`), deltas merge into the
    main spec here.
+
 1. Implementation status stays in the change-local `tasks.md`; specs themselves do not
    carry `active/` or `archive/` state.
 
@@ -373,10 +388,15 @@ The project-level [`openspec/config.yaml`](../config.yaml) provides:
 
 1. Prove that no existing live capability can own the primary invariant cleanly.
 1. Capture the invariant and reason in `proposal.md` under `### New Capabilities`.
-1. Add `openspec/changes/<slug>/specs/<capability>/spec.md` using [`template.md`](template.md).
+1. Add the delta spec under [`openspec/changes/`](../changes/README.md)
+   (`openspec/changes/<slug>/specs/<capability>/spec.md`) using [`template.md`](template.md).
+
 1. Add `design.md` to the change when the new capability needs boundary, migration, or
    rollout rationale.
-1. Add `openspec/specs/<capability>/capability.toml` when the new capability is
-   materialized, and update `openspec/specs/families.toml` only if a new family is
-   introduced.
-1. Archive the change to materialize `openspec/specs/<capability>/spec.md`.
+
+1. Add the capability profile under [`openspec/specs/`](./)
+   (`openspec/specs/<capability>/capability.toml`) when the new capability is materialized, and
+   update [`openspec/specs/families.toml`](families.toml) only if a new family is introduced.
+
+1. Archive the change to materialize the live spec under [`openspec/specs/`](./)
+   (`openspec/specs/<capability>/spec.md`).

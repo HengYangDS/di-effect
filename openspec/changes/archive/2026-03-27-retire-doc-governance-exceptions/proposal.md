@@ -16,6 +16,7 @@ In scope:
 
 - split oversized documentation into focused companion documents while preserving stable source
   anchors in the original files;
+
 - retire the docs-root size path exemptions once the affected documents no longer require them;
 - remove stale filename-based size exemptions that no longer resolve to governed documents; and
 - shrink the doc naming exception list to the remaining live convention filename.
@@ -55,6 +56,7 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - `docs/.size_exemptions.txt`
   - [.config/tooling/repo/doc_size.toml](../../../../.config/tooling/repo/doc_size.toml)
   - [.config/tooling/repo/doc_naming.toml](../../../../.config/tooling/repo/doc_naming.toml)
@@ -66,7 +68,9 @@ changes or separately classified change units before implementation.
   - [docs/architecture/lifecycle-and-diagnostics-health-checks.md](../../../../docs/architecture/lifecycle-and-diagnostics-health-checks.md)
   - [docs/guides/data-platform/README.md](../../../../docs/guides/data-platform/README.md)
   - [docs/guides/data-platform/platform-architecture-and-contracts.md](../../../../docs/guides/data-platform/platform-architecture-and-contracts.md)
+
 - Interfaces, migrations, or operational risks:
+
   - Stable source anchors remain in the original docs so existing inbound links keep working.
   - Doc size warnings may remain for large overview docs, but the path-based waiver set is retired.
 

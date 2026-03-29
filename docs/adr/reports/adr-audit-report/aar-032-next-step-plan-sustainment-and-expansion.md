@@ -11,6 +11,7 @@
 - Snapshot ADR set before further edits.
 - Keep [ADR Index](../../adr-index.md) and [ADR: Dependency
   Map - di-effect-core](../../adr-dependency-map.md) aligned with accepted ADRs.
+
 - Keep data-platform guides aligned with ADR-034/ADR-035 and Policy DSL - Metadata Keys.
 - Keep app-layer minimization patterns aligned with [Enterprise
   Positioning](../../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
@@ -26,6 +27,7 @@
 
 - Implement Tier 3/4/5 adapters and integrations
   (web/db/cloud/stream/distributed/dataframe/governance).
+
 - Add parity suites per orchestrator beyond the baseline adapter.
 
 ### Phase 3: Long-horizon quality

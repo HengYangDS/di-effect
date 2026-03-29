@@ -13,15 +13,13 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 
-from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo._openspec_archive_common import LEGACY_ACTIVE_CHANGE_RE
 from di_effect_tooling.repo._openspec_archive_common import LEGACY_ACTIVE_CHANGE_ROOT_RE
 from di_effect_tooling.repo._openspec_archive_common import LEGACY_TEXT_REPLACEMENTS
 from di_effect_tooling.repo._openspec_archive_common import SPEC_DELTA_DIRECT_RE
 from di_effect_tooling.repo._openspec_archive_common import SPEC_DELTA_SUPERSEDES_RE
-from di_effect_tooling.repo._openspec_archive_common import _repo_root_from_archive_root
 from di_effect_tooling.repo._openspec_archive_common import _resolve_change_reference
-from di_effect_tooling.repo.openspec_archive_inventory import collect_archive_change_dirs
+from di_effect_tooling.repo.openspec_archive_inventory import ArchiveSnapshot
 
 # ============================================================================
 # Exports
@@ -34,23 +32,20 @@ __all__ = ['plan_archive_reference_sync']
 # ============================================================================
 
 
-def plan_archive_reference_sync(archive_root: Path) -> List[Dict[str, str]]:
+def plan_archive_reference_sync(snapshot: ArchiveSnapshot) -> List[Dict[str, str]]:
     """Return plans for archive markdown files that still contain legacy path residue.
 
     Args:
-        archive_root (Path): Archive root directory to inspect.
+        snapshot (ArchiveSnapshot): Preloaded archive inventory snapshot.
 
     Returns:
         List[Dict[str, str]]: Planned archive markdown rewrites.
     """
-    root = _repo_root_from_archive_root(archive_root)
     plans: List[Dict[str, str]] = []
-    for folder in collect_archive_change_dirs(archive_root):
-        for path in sorted(folder.rglob('*.md')):
-            if not path.is_file():
-                continue
-            text = read_text(path, encoding='utf-8-sig', errors='replace')
-            normalized = _normalize_archive_markdown(text, root=root)
+    for change_dir in snapshot.change_dirs:
+        for path in change_dir.markdown_files:
+            text = snapshot.text_for(path)
+            normalized = _normalize_archive_markdown(text, root=snapshot.repo_root)
             if normalized == text:
                 continue
             plans.append({'path': path.as_posix(), 'content': normalized})

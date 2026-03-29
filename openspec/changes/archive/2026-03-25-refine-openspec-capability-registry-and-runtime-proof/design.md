@@ -12,6 +12,7 @@ The remaining ambiguity has three roots:
 1. Several live specs still leak backend-neutral agent concerns across the wrong owners, so the taxonomy is not yet clean even if the registry improves.
 1. The retained OpenSpec drill proves CLI and repo-local validation layers, but it still underuses official schema and template surfaces, and the current MCP smoke path for `openspec` only exercises bridge-status metadata rather than an actual MCP tool call that runs the official `openspec` surface.
 1. Historical routing evidence still conflates three different situations:
+
    - archived entries that can be normalized cleanly,
    - archived entries that are genuinely ambiguous under the new taxonomy,
    - and archived facet metadata that uses obsolete axes or values.
@@ -28,6 +29,7 @@ The remaining ambiguity has three roots:
 - Keep dynamic routing axes orthogonal so semantic surface, execution packaging, and authority do not collapse into one another.
 - Add a separate archived-history interpretation layer so historical route cleanup and
   historical facet cleanup do not contaminate live capability ownership.
+
 - Reuse more of the official OpenSpec surface so repo-local scaffolding proves itself against official schema and template resolution rather than only against local checks.
 - Reuse existing MCP smoke, bridge-status, and runtime-contract checks inside the retained OpenSpec full-chain drill.
 - Keep the model portable across agent backends and reusable across projects.
@@ -43,6 +45,7 @@ The remaining ambiguity has three roots:
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec new change <slug>`
   - `openspec status --change <slug> --json`
   - `openspec instructions <artifact> --change <slug> --json`
@@ -53,13 +56,17 @@ The remaining ambiguity has three roots:
   - `openspec validate --specs`
   - `openspec archive <slug>`
   - `openspec show --json`
+
 - Repo-local extensions retained:
+
   - capability registry, orthogonal facet policy, and taxonomy projection checks
   - direct-capability routing validation and historical alias normalization
   - archive closeout wrapper and legacy cleanup
   - retained drill composition and evidence formatting
   - MCP runtime override that chooses the meaningful smoke probe for the local `openspec` server
+
 - Rejected parallel workflow:
+
   - a repo-local replacement for OpenSpec lifecycle or a second capability-owner registry was rejected because it would duplicate authority and drift from the official tool.
 
 ---
@@ -149,6 +156,7 @@ The remaining ambiguity has three roots:
 - Extend the retained drill with official schema resolution, schema validation, and template materialization checks.
 - Update the drill, routing reports, live specs, docs, and tests to use the refined model,
   including topology-health review signals and explicit archived-history classifications.
+
 - Archive the change after live specs and generated projections are synchronized.
 
 ---

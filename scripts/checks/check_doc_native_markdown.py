@@ -12,12 +12,13 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -87,13 +88,14 @@ def run(
         offenders.extend(_scan_lines(text.splitlines(), rel_path.as_posix()))
 
     if offenders:
-        emit_line('Non-native Markdown syntax detected:')
-        for item in offenders:
-            emit_line(f'- {item}')
-        emit_line('Remove Sphinx/MyST directives or move them to .rst files.')
+        emit_check_failure_report(
+            'Native Markdown syntax',
+            issues=offenders,
+            hint='remove Sphinx/MyST directives or move them to .rst files',
+        )
         return 1
 
-    emit_line('Native Markdown syntax check passed.')
+    emit_check_success('Native Markdown syntax')
     return 0
 
 

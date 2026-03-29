@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_var_layout as module
 
@@ -42,7 +43,7 @@ def test_main_emits_failure_report_for_unexpected_var_entries(monkeypatch, tmp_p
     )
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Var layout',
                 issues=expected_issues,
                 hint='use RUN-50 to normalize the var/ layout',

@@ -11,8 +11,11 @@ Boundary: Uses temporary files only; no network, subprocess, or repo writes.
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
-from scripts.checks.check_machine_doc_schema import _check_machine_doc_schemas
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
+from scripts.checks import check_machine_doc_schema as module
 
 # ============================================================================
 # Helpers
@@ -85,7 +88,7 @@ def test_valid_skill_yaml_passes(tmp_path: Path):
         'type = "machine-config"\ndomain = "skills"\n',
         encoding='utf-8',
     )
-    violations = _check_machine_doc_schemas(
+    violations = module._check_machine_doc_schemas(
         root,
         registry_path=Path('docs/_meta/registry.toml'),
     )
@@ -107,7 +110,7 @@ def test_invalid_skill_yaml_detected(tmp_path: Path):
         'type = "machine-config"\ndomain = "skills"\n',
         encoding='utf-8',
     )
-    violations = _check_machine_doc_schemas(
+    violations = module._check_machine_doc_schemas(
         root,
         registry_path=Path('docs/_meta/registry.toml'),
     )
@@ -130,7 +133,7 @@ def test_valid_policy_toml_passes(tmp_path: Path):
         'type = "machine-policy"\ndomain = "config"\n',
         encoding='utf-8',
     )
-    violations = _check_machine_doc_schemas(
+    violations = module._check_machine_doc_schemas(
         root,
         registry_path=Path('docs/_meta/registry.toml'),
     )
@@ -152,9 +155,84 @@ def test_invalid_policy_toml_detected(tmp_path: Path):
         'type = "machine-policy"\ndomain = "config"\n',
         encoding='utf-8',
     )
-    violations = _check_machine_doc_schemas(
+    violations = module._check_machine_doc_schemas(
         root,
         registry_path=Path('docs/_meta/registry.toml'),
     )
     assert len(violations) == 1
     assert 'meta' in violations[0]
+
+
+def test_run_emits_failure_report_when_machine_doc_violations_exist(monkeypatch):
+    reports = []
+    violations = ['skills/test/agents/interface.yaml: "interface" is a required property']
+
+    monkeypatch.setattr(module, 'repo_root', lambda: Path('/repo'))
+    monkeypatch.setattr(module, '_check_machine_doc_schemas', lambda **kwargs: violations)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            registry='docs/_meta/registry.toml',
+            schema_dir='resources/schema/docos',
+        )
+    )
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Machine doc schema',
+                issues=violations,
+                hint='fix machine document payloads or align them with the referenced JSON Schemas',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_machine_doc_schemas_are_valid(monkeypatch):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: Path('/repo'))
+    monkeypatch.setattr(module, '_check_machine_doc_schemas', lambda **kwargs: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            registry='docs/_meta/registry.toml',
+            schema_dir='resources/schema/docos',
+        )
+    )
+
+    assert exit_code == 0
+    assert messages == ['Machine doc schema passed.']
+
+
+def test_run_emits_error_when_machine_doc_schema_runtime_fails(monkeypatch):
+    messages = []
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: Path('/repo'))
+    monkeypatch.setattr(
+        module,
+        '_check_machine_doc_schemas',
+        lambda **kwargs: (_ for _ in ()).throw(RuntimeError('schema load failed')),
+    )
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            registry='docs/_meta/registry.toml',
+            schema_dir='resources/schema/docos',
+        )
+    )
+
+    assert exit_code == 2
+    assert messages == ['Machine doc schema error: schema load failed.']

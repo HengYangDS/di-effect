@@ -31,8 +31,10 @@ roadmap as the authoritative full-picture execution contract.
 
 - Existing planning documents define strong pieces (blueprint, matrix, roadmap) but did not provide
   one consolidated execution authority contract with stream-level closure rules.
+
 - Unattended batch execution needs anti-local-optimization guardrails that force multi-stream
   progress, not only local document or naming cleanup.
+
 - The repository needs one explicit statement for GitLab-first authority, Docker-first critical
   runtime, OpenSpec truth, and IDE-neutral adapter boundaries.
 
@@ -73,6 +75,7 @@ roadmap as the authoritative full-picture execution contract.
   `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
   `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
   `openspec/changes/archive/2026-03-10-enterprise-agentic-master-full-picture-plan/`
+
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_opaque_stage_markers`
@@ -81,6 +84,7 @@ roadmap as the authoritative full-picture execution contract.
   `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
   `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
   `openspec/changes/archive/2026-03-10-enterprise-agentic-master-full-picture-plan/`
+
 - `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going --env-file .config/env/tools/.env.tools.local`
 
 ---
@@ -97,6 +101,7 @@ roadmap as the authoritative full-picture execution contract.
 - No runtime migration is required.
 - Operators should switch full-picture references to
   `planning/02/07-enterprise-agentic-master-execution-plan.md` as the master execution authority.
+
 - Existing lower-level planning documents remain valid and are now subordinate companion artifacts.
 
 ---

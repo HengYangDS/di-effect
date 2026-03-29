@@ -5,6 +5,7 @@
 - **Scope**: Human + Agents operating system for this repo
 - **Non-Normative**: Research draft; SSOT updates required before enforcement
 - Related:
+
   - [`rules/agents/coordination.md`](../../rules/agents/coordination.md)
   - [`rules/agents/autonomy.md`](../../rules/agents/autonomy.md)
   - [`docs/guides/reference/autonomous-execution.md`](../guides/reference/autonomous-execution.md)
@@ -70,11 +71,16 @@ Proposed config layout:
 Profile intent:
 
 1. `interactive` (default for local coding)
+
    - strict scope boundaries
    - no unrelated/untracked auto-include
+
 1. `supervised` (agent executes, human approves commit/release)
+
    - limited auto-include allowed within declared task scope
+
 1. `unattended` (scheduled automation)
+
    - auto-include enabled with tight commit budgets
    - mandatory assumption logging and revisit handling
 
@@ -208,12 +214,17 @@ Transition rules:
 ## Human Gates (Only Three)
 
 1. Scope Gate
+
    - Trigger: unclear ownership/scope/API impact.
    - Output: approved TaskContract with scope lock.
+
 1. Architecture/API Gate
+
    - Trigger: public API or ADR-impacting change.
    - Output: ADR/SSOT alignment decision.
+
 1. Release Gate
+
    - Trigger: merge/push to protected branch.
    - Output: explicit go/no-go with rollback handle.
 
@@ -237,6 +248,7 @@ Concrete mapping (current repo):
 1. `python -m di_effect_cli.agents.cli task add <task_id> "<title>" --scope <scope>`
    `--goal "<goal>" --acceptance "<criterion-1>" --acceptance "<criterion-2>"`
    `--risk-budget <low|medium|high> --owner <agent_id>`
+
 1. `python -m di_effect_cli.agents.cli claim <task_id> --sync-files`
 1. `python -m scripts.run.run_policy --mode fast`
 1. `python -m scripts.run.run_changed_tests --fast`
@@ -254,8 +266,10 @@ For unattended cycles:
 
 1. `python -m di_effect_cli.agents.cli autopilot --json-lines`
    `--git-config <profile>`
+
 1. `python -m scripts.maintenance.autonomous_evolve --profile daily`
    `--evidence-tag <tag> --fail-on-revisit`
+
 1. `python -m scripts.maintenance.summarize_assumptions --path var/evidence`
    `--fail-on-revisit`
 

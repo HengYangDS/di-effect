@@ -76,6 +76,7 @@ flowchart LR
 
 1. **Composition pattern**: Computation wraps Effect and adds dependency metadata and extension
    hooks.
+
 1. **Lazy analysis**: cached_property delays dependency analysis to avoid startup cost.
 1. **Three-step extraction**: signature reflection -> type hints -> explicit marker parsing.
 1. **Independence**: no Injector references, single responsibility.
@@ -260,8 +261,10 @@ flowchart LR
 1. **Clear execution flow**: User computation -> resolve dependencies -> run -> return Result[E, T].
 1. **Component separation**: Layer 3 manages registration and lifecycle, Layer 4 orchestrates and
    executes.
+
 1. **Variant inheritance**: ThreadSafeInjector and AsyncInjector inherit the base class and add
    features.
+
 1. **Return Result**: Follows ADR-004, business errors are returned explicitly.
 
 **Key takeaway**: The DI injector centrally manages dependencies.

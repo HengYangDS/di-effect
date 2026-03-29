@@ -10,7 +10,6 @@
   must be validated.
 
 - L2/L3: unified batch/stream, OLAP/TSDB, and PIT processing align with factor scale and backfills.
-
 - Governance and ecosystem: ACL and SSO are mature; lineage, data map, and quality need external
   tooling or extensions.
 
@@ -29,8 +28,10 @@
 
 - Baseline facts and limits: per DDB-01.09 in
   [fit-assessment-version-facts.md](./fit-assessment-version-facts.md).
+
 - Sources: Official documentation and release notes in DDB-90.01 in
   [references-readme.md](./references-readme.md).
+
 - Revalidate the baseline on each new release.
 - Other versioned references in this research set assume this baseline.
 - Python API release notes baseline is 3.0.3, which drops Python 3.6 and 3.7; confirm runtime impact

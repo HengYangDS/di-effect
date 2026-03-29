@@ -21,9 +21,11 @@ ssot_refs: []
   `run_work_tracking_daily_reconcile`,
   `run_work_tracking_stability_window`,
   `run_work_tracking_master_switch_snapshot`.
+
 - Persist cycle-level `archive/latest/index` report artifacts.
 - Add unit tests:
   `tests/unit/scripts/test_run_work_tracking_ops_cycle.py`.
+
 - Update env example and blueprint execution-wave status.
 
 ---

@@ -29,6 +29,7 @@ that re-derives those allowlists from the current AST. That design now conflicts
 - Remove the duplicate package-tier matrix from `internal_imports`.
 - Bind non-package boundary contracts to RepoOS asset kinds, surface roles, and typed source scope
   IDs.
+
 - Eliminate sync-generated path allowlists so the contract stays explicitly authored SSOT.
 - Keep compatibility wrappers while making the new canonical surfaces explicit.
 
@@ -43,21 +44,28 @@ that re-derives those allowlists from the current AST. That design now conflicts
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec new change refactor-internal-imports-relation-contracts`
   - `openspec instructions proposal --change refactor-internal-imports-relation-contracts --json`
   - `openspec instructions specs --change refactor-internal-imports-relation-contracts --json`
   - `openspec instructions design --change refactor-internal-imports-relation-contracts --json`
   - `openspec instructions tasks --change refactor-internal-imports-relation-contracts --json`
   - `openspec validate --changes`
+
 - Repo-local extensions retained:
+
   - canonical boundary policy under `.config/tooling/repo/`
   - RepoOS validation through `repo_ontology.py`
   - compatibility wrappers for `internal_imports` policy and check entrypoints
+
 - Rejected parallel workflow:
+
   - keeping the old `internal_imports.toml` layer matrix was rejected because it duplicates package
     dependency truth and reintroduces repo-wide tier semantics
+
   - keeping sync-generated path allowlists was rejected because it makes canonical policy a derived
     view of the current implementation
+
   - introducing a second giant repo catalog for every source scope was rejected because this change
     only needs stable typed source scopes for boundary enforcement, not a new monolithic control
     plane
@@ -114,13 +122,17 @@ that re-derives those allowlists from the current AST. That design now conflicts
 
 - Add the new OpenSpec delta specs and tasks for package import contracts and typed boundary
   relations.
+
 - Introduce `.config/tooling/repo/import_boundary_contracts.toml` and a strict loader validated
   against RepoOS asset kinds and surface roles.
+
 - Split `check_internal_imports.py` into canonical `check_package_import_contracts.py` and
   `check_import_boundary_contracts.py`, then turn `check_internal_imports.py` into a compatibility
   wrapper.
+
 - Remove `sync_internal_imports_policy.py` from canonical policy flow and update `run_policy`,
   config layout, docs, and tests.
+
 - Run targeted unit tests and OpenSpec validation, then archive the change once live specs are in
   sync.
 
@@ -130,5 +142,6 @@ that re-derives those allowlists from the current AST. That design now conflicts
 
 - Should package import contracts eventually move from assembly-level checking to module-level
   checking once `Module` IDs become operational in RepoOS?
+
 - Should `examples/` eventually split into multiple typed narrative scopes instead of one root
   source scope once example governance becomes explicit?

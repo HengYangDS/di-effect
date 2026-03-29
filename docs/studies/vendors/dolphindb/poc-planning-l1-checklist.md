@@ -8,6 +8,7 @@
 
 - Separate tick/snapshot/minute tables; append to minute_base + minute_patch and expose a merged
   view.
+
 - Normalize event_time/ingest_time with strict window and watermark control.
 - Low-latency engine for L1 hot path; unified batch/stream for L2/L3 corrections.
 
@@ -28,4 +29,5 @@
 - Use the quantified thresholds per DDB-07.05 in
   [poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md) for L1/L2/L3
   acceptance.
+
 - Validate incremental enrichment, patch, and PIT replay consistency.

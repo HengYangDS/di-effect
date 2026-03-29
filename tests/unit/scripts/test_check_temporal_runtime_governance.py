@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_temporal_runtime_governance as module
 
 # ============================================================================
@@ -101,3 +103,45 @@ def test_collect_issues_passes_for_temporal_only_layout(tmp_path: Path):
     _write(tmp_path / 'scripts' / 'maintenance' / 'manage_autonomy_runtime.py', 'x = 1\n')
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert issues == []
+
+
+def test_main_emits_failure_report_when_runtime_governance_issues_are_found(
+    monkeypatch, tmp_path: Path
+):
+    reports = []
+    issues = ['forbidden_token:run_local_scheduler:scripts/maintenance/sample.py']
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda root: issues)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Temporal runtime governance',
+                issues=issues,
+                hint='keep Temporal-only runtime surfaces and block legacy local-scheduler residue',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_runtime_governance_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda root: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Temporal runtime governance passed.']

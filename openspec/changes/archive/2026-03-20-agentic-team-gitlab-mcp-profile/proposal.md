@@ -19,12 +19,15 @@ ssot_refs: []
 - Add `agentic-team-gitlab` profile in MCP assembly, extending `agentic-memory`.
 - Bind `work_tracking=gitlab` for that profile and keep edit-stage gate behavior aligned with
   `agentic-team`.
+
 - Include the new profile in `contract_profiles`.
 - Add assembly/CLI/workflow tests to cover overlay loading, gate requirements, and provider/profile
   alignment.
+
 - Update bootstrap help hints and workspace/blueprint docs with the new profile usage.
 - Switch cutover stage rollout GitLab master mapping to `agentic-team-gitlab`
   to keep provider-bound profile semantics consistent.
+
 - Extend cutover/master-switch/ops-cycle scripts to auto-resolve MCP profile by provider
   (`youtrack -> agentic-team`, `gitlab -> agentic-team-gitlab`) and remove hidden
   `agentic-team` hardcoding in GitLab lanes.
@@ -36,6 +39,7 @@ ssot_refs: []
 - `run_agentic_workflow` enforces `work_provider == MCP profile work_tracking provider`.
 - Existing `agentic-team` is intentionally YouTrack-bound, causing expected mismatch when running
   GitLab provider flows.
+
 - A dedicated GitLab variant removes mismatch without weakening contract checks.
 
 ---

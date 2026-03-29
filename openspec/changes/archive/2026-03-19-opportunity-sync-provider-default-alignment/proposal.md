@@ -18,10 +18,12 @@ ssot_refs: []
 
 - Update `sync_refactor_opportunity_tasks` task operation helpers to resolve provider through
   `_resolve_work_provider`.
+
 - Update `sync_skill_evolution_tasks` task operation helpers to use the same provider resolver.
 - Change missing-attribute fallback from `decp2` to `gitlab` in both scripts.
 - Change task-adapter shared fallback in `di_effect_tooling.work_tracking.tasks` from `decp2` to
   `gitlab`.
+
 - Add unit tests to lock the new fallback behavior.
 
 ---

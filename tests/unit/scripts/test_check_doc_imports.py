@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_doc_imports as module
@@ -204,3 +205,73 @@ def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path) -> None:
 
     assert exit_code == 0
     assert messages == ['Doc import examples skipped: no markdown files to check.']
+
+
+def test_run_emits_failure_report_when_import_examples_are_stale(
+    monkeypatch, tmp_path: Path
+) -> None:
+    reports = []
+    issues = [
+        'README.md:2: import module `di_effect_demo.missing` does not exist in repository sources'
+    ]
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'resolve_doc_paths',
+        lambda *args, **kwargs: [tmp_path / 'README.md'],
+    )
+    monkeypatch.setattr(module, '_collect_issues', lambda root, md_paths: issues)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.run(  # type: ignore[misc]
+        None,
+        paths=['docs'],
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Doc import examples',
+                issues=issues,
+                hint='use real owning modules and symbols; do not document alias or non-existent imports',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_import_examples_are_valid(monkeypatch, tmp_path: Path) -> None:
+    messages = []
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'resolve_doc_paths',
+        lambda *args, **kwargs: [tmp_path / 'README.md'],
+    )
+    monkeypatch.setattr(module, '_collect_issues', lambda root, md_paths: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.run(  # type: ignore[misc]
+        None,
+        paths=['docs'],
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert messages == ['Doc import examples passed.']

@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_path_guidance as module
 
 # ============================================================================
@@ -183,3 +185,46 @@ def test_collect_issues_ignores_bare_filenames_outside_navigation_context(tmp_pa
     )
 
     assert issues == []
+
+
+def test_main_emits_failure_report_when_guidance_issues_exist(monkeypatch, tmp_path: Path):
+    reports = []
+    issues = ['README.md:1: host-specific absolute path must be removed']
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda root: issues)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Doc path guidance',
+                issues=issues,
+                hint=(
+                    'use markdown links for repo paths and avoid stale or host-specific '
+                    'path references'
+                ),
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_guidance_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda root: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Doc path guidance passed.']

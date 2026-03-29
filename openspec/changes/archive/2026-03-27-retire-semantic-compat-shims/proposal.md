@@ -25,12 +25,15 @@ In scope:
 
 - Create an active OpenSpec change that owns retirement of the two remaining semantic compatibility
   shims by `2026-06-30` and remains open until both shims plus their policy rows are removed.
+
 - Require every `compatibility_surface` entry in semantic identifier review policy to declare the
   active OpenSpec `change_slug` that owns its removal plus the explicit repo paths, if any, that may
   retain legacy imports during the migration window.
+
 - Extend the semantic identifier review gate so compatibility-surface exceptions fail when the
   linked active change is missing, in addition to the existing candidate/import/notice/sunset
   checks.
+
 - Extend the public import contract gate so deprecated compatibility import paths fail outside the
   semantic allowlist recorded on the compatibility-surface inventory.
 
@@ -61,6 +64,7 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [.config/tooling/repo/semantic_identifier_review.toml](../../../../.config/tooling/repo/semantic_identifier_review.toml)
   - [packages/di-effect-tooling/src/di_effect_tooling/repo/semantic_identifier_review_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/semantic_identifier_review_policy.py)
   - [scripts/checks/check_semantic_identifier_review.py](../../../../scripts/checks/check_semantic_identifier_review.py)
@@ -69,7 +73,9 @@ changes or separately classified change units before implementation.
   - [tests/unit/scripts/test_check_semantic_identifier_review.py](../../../../tests/unit/scripts/test_check_semantic_identifier_review.py)
   - [tests/unit/scripts/test_check_public_import_contracts.py](../../../../tests/unit/scripts/test_check_public_import_contracts.py)
   - [scripts/README.md](../../../../scripts/README.md)
+
 - Interfaces, migrations, or operational risks:
+
   - Compatibility-surface policy rows become invalid unless they point at a live retirement change.
   - The two retained shims stay explicitly temporary and remain removable on or before `2026-06-30`.
   - OpenSpec completeness stays owned by the existing OpenSpec gates rather than being duplicated in

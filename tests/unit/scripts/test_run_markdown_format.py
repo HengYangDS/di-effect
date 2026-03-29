@@ -69,3 +69,27 @@ def test_collapse_extra_blank_lines_tightens_adjacent_list_items_with_builtins_t
     assert (
         result == '- Uses `builtins.open` for monkeypatch compatibility.\n- Keeps docs copyable.\n'
     )
+
+
+def test_restore_required_blank_lines_separates_mixed_list_blocks():
+    source = '- Metadata entry\n1. Ordered follow-up\n'
+
+    result = mdformat_utils._restore_required_blank_lines(source)  # noqa: SLF001
+
+    assert result == '- Metadata entry\n\n1. Ordered follow-up\n'
+
+
+def test_restore_required_blank_lines_separates_nested_list_sequences():
+    source = '1. Parent item\n- Nested note\n1. Next parent item\n'
+
+    result = mdformat_utils._restore_required_blank_lines(source)  # noqa: SLF001
+
+    assert result == '1. Parent item\n\n- Nested note\n\n1. Next parent item\n'
+
+
+def test_restore_required_blank_lines_keeps_fence_boundaries_inside_lists():
+    source = '- Emulator command:\n```bash\njust act\n```\n- Next item\n'
+
+    result = mdformat_utils._restore_required_blank_lines(source)  # noqa: SLF001
+
+    assert result == '- Emulator command:\n\n```bash\njust act\n```\n\n- Next item\n'

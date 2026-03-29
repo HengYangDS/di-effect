@@ -6,6 +6,7 @@
 
 - Ingest: market feeds into `st_tick_raw` with `event_time/ingest_time`, dedup and watermark
   control.
+
 - Normalize: write to `tick_norm` with standardized IDs and `valid_from/valid_to`.
 - Aggregate: time-series engine builds `minute_base`, records `watermark_lag_s`.
 - Patch: `minute_patch` for late ticks with `patch_backlog_rows` thresholds.

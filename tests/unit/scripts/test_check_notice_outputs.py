@@ -7,8 +7,9 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
-from di_effect_tooling.repo import section_governance_targets
+import di_effect_tooling.repo.section_governance_targets as section_governance_targets
 from scripts.checks import check_cross_platform_compat
 from scripts.checks import check_doc_freshness
 from scripts.checks import check_doc_redirect_mapping_duplication
@@ -29,7 +30,7 @@ def test_reporting_public_notice_aliases_match_internal_behavior(monkeypatch):
     messages = []
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
-    rendered = reporting_module.render_check_notice(
+    rendered = rendering_module.render_check_notice(
         'Module layout',
         notice='unable to resolve git diff; falling back to full scan',
     )

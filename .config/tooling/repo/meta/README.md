@@ -22,6 +22,7 @@ It does not replace:
 1. `layer` is reserved for the accepted
    [di-effect-core](../../../../packages/di-effect-core/README.md) semantic layers defined in
    [ADR-002](../../../../docs/adr/accepted/adr-002-effect-five-layer.md).
+
 1. Generated views do not own truth.
 
 ---

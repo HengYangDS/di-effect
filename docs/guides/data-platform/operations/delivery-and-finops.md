@@ -9,18 +9,13 @@
 ## Contents
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Data Platform - Operations Runbook - Delivery and
   FinOps](#data-platform---operations-runbook---delivery-and-finops)
 
 - [Data Product Release Flow (L1/L2/L3)](#data-product-release-flow-l1l2l3)
-
 - [Cost Controls and FinOps](#cost-controls-and-finops)
-
 - [Monitoring Dashboard Layout (Minimum)](#monitoring-dashboard-layout-minimum)
-
 - [Self-Serve Portal and UX](#self-serve-portal-and-ux)
 
 ---
@@ -141,8 +136,10 @@ Notes:
 - Use [Integration Acceptance Checklist
   (Minimum)](../appendix.md#integration-acceptance-checklist-minimum) for minimum acceptance
   evidence.
+
 - Use [Signal Dictionary (Minimal)](../appendix.md#signal-dictionary-minimal) for signal
   dictionary.
+
 - Keep a rollback plan and a single owner (`ownership.team`).
 - Use [Canary and Rollback Template
   (Minimal)](../appendix.md#canary-and-rollback-template-minimal) for canary/rollback template.

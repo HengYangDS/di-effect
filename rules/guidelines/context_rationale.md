@@ -20,6 +20,7 @@ version handling.
 - Use the compatibility layer ([SSOT Reference Map](appendices/ssot_reference_map.md)) and typing
   backports; do not import backport
   packages directly.
+
 - Use capability modules (single import path); do not add runtime version checks in call sites.
 - The authoritative mapping lives in the
   [compatibility boundary ADR](../../docs/adr/accepted/adr-032-compatibility-base-boundary.md)
@@ -30,17 +31,23 @@ version handling.
 
 - The compat boundary is the sole import path for backports and runtime shims; do not import
   backport packages directly.
+
 - Use stdlib import paths; the compat boundary provides fallbacks when stdlib coverage is missing
   (see [SSOT Reference Map](appendices/ssot_reference_map.md)).
+
 - Compat shims preserve public names; avoid private alias re-exports or underscore renames unless an
   ADR/API change requires it.
+
 - Required dependencies must fail fast when missing; fallbacks are only for optional extras (see
   [ADR-032](../../docs/adr/accepted/adr-032-compatibility-base-boundary.md)/
   [ADR-029](../../docs/adr/accepted/adr-029-mapbackend-strategy.md)).
+
 - Non-canonical compat paths are banned; use capability modules instead
   ([SSOT Reference Map](appendices/ssot_reference_map.md)).
+
 - Map backend selection must go through the compat boundary; do not hard-code backends
   ([SSOT Reference Map](appendices/ssot_reference_map.md)).
+
 - Do not import backport packages directly in business logic; route everything through the compat
   boundary.
 
@@ -48,19 +55,24 @@ version handling.
 
 - For boundary changes (core, compat, policy, metadata), identify the governing ADR/SSOT entry
   before editing.
+
 - If an ADR exists, follow it; if change conflicts, update the ADR first or request explicit
   confirmation.
+
 - Avoid speculative refactors; changes must tie to a bug, failing test, or explicit request.
 
 #### Imports and Public API
 
 - Import explicit submodules; do not use top-level package-root re-exports (`__all__` stays empty at
   top-level roots). Subpackage facades are allowed when splitting.
+
 - `__all__` is an **exports** declaration (the surface), not the Public API implementation block.
 - `__all__` stays unannotated (no type hints or type comments); keep a plain list literal or empty
   list.
+
 - Core public API additions update the API registry
   ([SSOT Reference Map](appendices/ssot_reference_map.md)).
+
 - TypeVars are SSOT in the
   [TypeVar registry](../../packages/di-effect-core/src/di_effect_core/types.py)
   ([SSOT Reference Map](appendices/ssot_reference_map.md)); never redeclare or re-export them.
@@ -102,9 +114,11 @@ version handling.
 - Module docstring: what it does and how to use it (see
   [Project Example Snippets: Docstring Format](appendices/project_example_snippets.md#docstring-format)
   for the module template).
+
 - Imports order: stdlib -> third-party -> first-party.
 - Exports: `__all__` lists exported symbols; top-level package roots keep `__all__` empty; private
   modules may set `__all__ = []`.
+
 - Types and constants first; implementations last. Example (project-flavored): see Project Example
   Snippets: Module Structure.
 
@@ -112,65 +126,86 @@ version handling.
 
 - Module docstring first line states a single responsibility; if it cannot, split per the Module
   Split Strategy.
+
 - Repo-wide code governance is path-classified by
   [`rules/lint/module_layout.schema.json`](../lint/module_layout.schema.json); do not hardcode
   scope in checks. The schema is the SSOT for governed targets, context mapping, helper section
   names, size thresholds, split triggers, and narrow import-time exceptions.
+
 - Library modules (packages/): docstring -> imports (if any) -> dependency guard (optional) ->
   **exports** (`__all__`, if any) -> types/constants -> exceptions/protocols -> public API (public
   defs) -> private helpers -> module state.
+
 - Dependency guard = optional/backport import selection or runtime dependency gating; keep it free
   of business logic.
+
 - If all imports are conditional, keep them inside the dependency guard and omit a separate Imports
   section.
+
 - Optional `Type Checking` section (for `if TYPE_CHECKING`) comes immediately after Imports and
   before dependency guard/local imports.
+
 - Tests (tests/): imports -> test data -> fixtures -> fakes -> helpers -> tests grouped by behavior;
   do not interleave helpers between tests.
+
 - Entrypoints (packages/ entrypoints): imports -> type checking (optional) -> local imports (if
   any) -> exports (if any) -> types/constants -> config -> CLI -> public API -> helpers -> module
   state -> Main. If a `__main__` block exists, a `main()` function is required, and both must live
   in the Main section.
-- Operational framework entrypoints outside `packages/` also use the Entrypoint context: root
+
+- Operational framework entrypoints outside [`packages/`](../../packages/) also use the Entrypoint context: root
   [conftest.py](../../conftest.py), root [sitecustomize.py](../../sitecustomize.py),
   [docs/conf.py](../../docs/conf.py), executable `.githooks/*`, and any library
   helper promoted by a `__main__` guard.
+
 - `.githooks/*.py` defaults to Library context unless a `__main__` guard promotes it to Entrypoint.
-- Scripts/tools/examples (scripts/, tools/, examples/): imports -> type checking (optional) -> local
+- Scripts/tools/examples ([`scripts/`](../../scripts/README.md), [`tools/`](../../tools/README.md),
+  [`examples/`](../../examples/README.md)): imports -> type checking (optional) -> local
   imports (if any) -> exports (if any) -> types/constants -> config -> CLI -> public API (examples
   only, when teaching) -> helpers -> definitions (optional) -> tests (optional) -> module state ->
   Main. If a `__main__` block exists, a `main()` function is required, and both must live in the
   Main section.
+
 - In scripts/tools/entrypoints that use Typer, define `app = typer.Typer(...)` and CLI
   option/argument constants in the CLI section, never in Imports or Config.
+
 - In Typer scripts/tools/entrypoints, place `@app.command`/`@app.callback` functions in the CLI
   section; keep helper functions in Helpers, and keep Main limited to `main()` plus the
   `if __name__` block below.
+
 - Script/tool helper visibility: scripts/tools allow public only for CLI command/callbacks and
   `main()`; all other helpers must be private (prefix `_`). Entrypoints may expose public framework
   hooks or exported callables in a Public API section, but Helpers remains private-only. Examples may
   expose public helpers only when they are the teaching API or referenced externally; otherwise keep
-  helpers private. Shared helpers must live under `scripts/_shared` with explicit exports, and
+  helpers private. Shared helpers must live under [`scripts/_shared/`](../../scripts/_shared/)
+  with explicit exports, and
   public helpers belong in a Public API section (not Helpers).
+
 - Scripts/tools/examples may include a `Definitions` section (for exported DAGs/graphs) before
   Tests/Module State; keep it limited to assembling exported definitions.
+
 - Keep module state in one contiguous block at the end; do not interleave caches/config with public
   APIs.
+
 - Import-time side effects (I/O, network, filesystem, env mutation) are banned in library modules;
   keep them in functions. **Exception:** orchestration definition modules (for example,
-  `tools/**/flows` and `tools/airflow/dags`) may construct DAGs/Definitions at import time but must
+  `tools/**/flows` and [`tools/airflow/dags/`](../../tools/airflow/dags/)) may construct
+  DAGs/Definitions at import time but must
   remain deterministic and side-effect-light (no I/O/network; `sys.path` bootstrap only if
   required).
+
 - Entrypoints may use only schema-declared import-time calls. Current narrow exceptions are startup
   bootstrap calls such as `configure_pycache_prefix`,
   [sitecustomize.py](../../sitecustomize.py) invoking `_run_startup()`, and
   [docs/conf.py](../../docs/conf.py) invoking `warnings.filterwarnings(...)`. New exceptions
   require schema and SSOT
   updates first.
+
 - Scripts include a bootstrap block only when they must set `sys.path` or call
   `configure_pycache_prefix`; otherwise omit it. Prefer shared bootstrap helpers; invoke from
   `main()`/CLI or definition builders, and keep the block \<= 10 lines with no other logic or
   imports.
+
 - Omit any section that has no content; never create empty divider sections.
 - Section ordering is schema-driven; update
   [`rules/lint/module_layout.schema.json`](../lint/module_layout.schema.json) when introducing new
@@ -180,20 +215,28 @@ version handling.
 
 - Section headers are a closed, context-specific vocabulary. Canonical names and ordering live in
   [`rules/lint/module_layout.schema.json`](../lint/module_layout.schema.json).
+
 - Use exact Title Case names; do not abbreviate or pluralize. Header names are case-sensitive and
   must match the schema exactly. Allowed aliases are only those listed in the schema (currently
   `Types & Constants` -> `Types and Constants`).
+
 - Each header has a content contract. Do not mix responsibilities across headers; if a section is
   empty, omit it entirely.
+
 - Examples follow the same schema-bound header vocabulary as scripts. If a new header is required,
   update the schema and this section before introducing it in code.
+
 - Unknown headers are violations for library/script/test/example contexts.
 - Header names are exact strings: no trailing punctuation, no composite headers, no
   "Misc/Other/Utilities". If it does not fit, split the content or introduce a new schema entry.
+
 - A header is present only if it has at least one top-level statement that belongs to its contract.
   Comment-only sections count as empty and must be removed.
+
 - Use exactly one helper header per file: `Private Helpers` for library modules, `Helpers` for
-  scripts/tests/examples.
+  [`scripts/`](../../scripts/README.md), [`tests/`](../../tests/), and
+  [`examples/`](../../examples/README.md).
+
 - When an item could belong to multiple headers, use the intent table below and keep `__all__` in
   Exports. Do not move constants/types into Public API solely to make them "feel public".
 
@@ -201,10 +244,13 @@ Header order (canonical):
 
 - Library (packages/): Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports ->
   Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State
+
 - Entrypoint (packages/ entrypoints): Imports -> Type Checking -> Local Imports -> Exports -> Types
   and Constants -> Config -> CLI -> Public API -> Helpers -> Module State -> Main
+
 - Script (scripts/): Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants ->
   Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main
+
 - Tool (tools/): same as Script
 - Example (examples/): same as Script
 - Test (tests/): Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Helpers -> Tests ->
@@ -214,15 +260,20 @@ Header intent (what belongs where):
 
 - Imports: top-level, always-on imports only (stdlib -> third-party -> first-party). No runtime
   logic.
+
 - Type Checking: `if TYPE_CHECKING:` blocks and typing-only imports/constants. No runtime imports
   or logic.
+
 - Dependency Guard: optional/backport gating and dependency selection (for example,
   `try/except ImportError`, `optional(...)`, or version switches). Keep free of business logic.
+
 - Local Imports: runtime or late imports to avoid cycles/heavy deps. Keep minimal and justified.
 - Exports: `__all__` only. When dividers are used, `__all__` must be defined inside Exports and the
   section must contain no other top-level statements.
+
 - Types and Constants: type aliases, module constants, and simple type containers (for example,
   `TypedDict`/`NamedTuple`/`Enum`). No behavior.
+
 - Exceptions: custom exception classes only.
 - Protocols: `Protocol` definitions only.
 - Config: configuration defaults, env var keys, and config dataclasses. No I/O.
@@ -230,6 +281,7 @@ Header intent (what belongs where):
 - Public API: exported functions/classes meant for external use (or teaching API in examples).
 - Private Helpers / Helpers: private helpers, fixtures, factories, utilities. Must not contain
   public defs.
+
 - Test Data: static datasets or parameters used by tests.
 - Fixtures: pytest fixtures and setup/teardown helpers.
 - Fakes: test doubles (`Fake*`, `Stub*`, `Mock*`, `Spy*`).
@@ -247,6 +299,7 @@ Header tie-breakers (if multiple could apply):
 - Type aliases and simple type containers always belong in Types and Constants.
 - Public API contains callable/instantiable behavior only (functions/classes), never constants,
   exceptions, protocols, or type aliases.
+
 - Module State is for runtime/mutable state; if it is a constant/config default, it belongs in
   Types and Constants or Config.
 
@@ -258,8 +311,10 @@ Header tie-breakers (if multiple could apply):
 1. If a new header is required, update
    [`rules/lint/module_layout.schema.json`](../lint/module_layout.schema.json) and this section
    before introducing it in code. If you cannot update the schema, stop and ask.
+
 1. Use `python -m scripts.maintenance.normalize_module_layout --apply` when reordering or divider
    spacing would be noisy.
+
 1. Run [RUN-95](../../docs/guides/reference/runbook-registry.md#code-quality-local). For direct
    invocation, use `DI_EFFECT_MODULE_LAYOUT_FULL=1` for full scans;
    [`RUN-01 --mode full`](../../docs/guides/reference/runbook-registry.md#policy--quality-gates)
@@ -267,17 +322,24 @@ Header tie-breakers (if multiple could apply):
 
 #### Public vs Private Ordering (Enforced)
 
-- Applies to library modules (packages/). Scripts/tests/examples follow their context layout.
+- Applies to library modules ([`packages/`](../../packages/)). [`scripts/`](../../scripts/README.md),
+  [`tests/`](../../tests/), and [`examples/`](../../examples/README.md) follow their context layout.
+
 - Public = top-level symbol without a leading underscore that is intended for import/use outside the
   module. Private = leading underscore or nested helper that is not part of the API surface.
+
 - Public API comes first; private helpers follow. Helpers sections must be private-only; public
   functions/classes may not live under Helpers.
+
 - If a helper is used by exactly one public entrypoint, nest it inside that entrypoint; otherwise
   keep helpers in the private section.
+
 - Keep `__all__` in sync with public definitions; do not export private names.
 - Dunder methods stay with their owning class; do not interleave unrelated private helpers between
   public methods.
-- Scripts/tools: only CLI command/callbacks and `main()` are public; all other helpers are private.
+
+- In [`scripts/`](../../scripts/README.md) and [`tools/`](../../tools/README.md), only CLI
+  command/callbacks and `main()` are public; all other helpers are private.
   Examples: default to private helpers; public helpers are allowed only when they are part of the
   teaching API and must include a docstring that explains intended use.
 
@@ -285,8 +347,10 @@ Header tie-breakers (if multiple could apply):
 
 - Class docstring -> class constants/type aliases -> `__slots__` / attrs fields ->
   `__init__`/`__attrs_post_init__`.
+
 - Public properties and methods next, ordered by usage flow (build -> configure -> execute ->
   serialize/cleanup).
+
 - Keep property getter/setter together; keep dunder methods with the public API they implement.
 - Private helpers last; if a helper serves one public method, keep it adjacent and label it.
 - For classes >200 LOC, add one-line comment headers in Title Case to separate groups (no divider
@@ -299,10 +363,13 @@ Header tie-breakers (if multiple could apply):
 - Verify layout compliance with
   [RUN-95](../../docs/guides/reference/runbook-registry.md#code-quality-local)
   ([SSOT Reference Map](appendices/ssot_reference_map.md)).
+
 - The layout check enforces docstring/import ordering, **all** placement, public-before-private,
   module-state-at-end, no import-time expressions, and divider rules.
+
 - Scope guard: "touch" means an intentional content change. Do not introduce format-only edits or
   repo-wide layout normalization without explicit instruction.
+
 - If layout compliance would touch many files or primarily reorders blocks, stop and request a
   narrower scope before proceeding.
 
@@ -317,22 +384,29 @@ Header tie-breakers (if multiple could apply):
 - Use standardized dividers when they improve scanning.
 - Dividers required when a module has >= 2 content sections (excluding imports); line count
   irrelevant.
+
 - Do not add empty sections; if there are no imports, omit the Imports divider entirely.
 - Docstring-only modules do not require dividers.
 - For small modules, keep the number of sections minimal to avoid visual noise; when there are two
   sections, dividers are still required.
+
 - Use this style and Title Case headings:
+
   - `# ============================================================================`
   - `# Section Name`
   - `# ============================================================================`
+
 - Do not insert blank lines between the divider line and the section header line inside a divider
   block.
+
 - Surround each divider block with a single blank line above and below, except at file start/end.
 - If a divider is adjacent to a top-level `def`/`class` (nearest top-level neighbor), enforce the
   PEP8 two-blank-line rule between them; the two-blank-line rule overrides the single-blank-line
   divider rule.
+
 - Do not place a divider between consecutive top-level `def`/`class` blocks; dividers only separate
   sections (Imports/Exports/etc).
+
 - Section names must be unique within a module; do not repeat a section header.
 - Do not mix divider styles in a single file.
 - When you introduce dividers in a file, normalize the entire file to the same divider style.
@@ -343,28 +417,39 @@ Header tie-breakers (if multiple could apply):
 
 - A logical block is a contiguous section of related statements or definitions (section or
   sub-block). Do not mix public and private items in the same block.
+
 - Separate each logical block with a blank line; no block exceeds 40 lines without a blank line or a
   one-line header.
+
 - When a file grows beyond the soft threshold, group related helpers under one-line comment headers
   in Title Case (no divider lines).
+
 - Do not mix unrelated concerns in one block; split into helpers or modules instead.
 - Order blocks by usage flow (top-to-bottom narrative), not alphabetical order.
 
 #### Docstring Format
 
-- **Scope**: Required for module-level public functions/classes in `packages/`. Methods only need
+- **Scope**: Required for module-level public functions/classes in [`packages/`](../../packages/).
+  Methods only need
   docstrings when behavior is non-obvious or they represent an external contract.
+
 - **Context-specific rule**:
-  - `packages/` (library): public top-level functions/classes require docstrings; private helpers
+
+  - [`packages/`](../../packages/) (library): public top-level functions/classes require docstrings; private helpers
     may omit only when behavior is self-evident.
-  - `scripts/` + `tools/` (operational): all top-level functions/classes require docstrings,
+
+  - [`scripts/`](../../scripts/README.md) + [`tools/`](../../tools/README.md) (operational): all top-level functions/classes require docstrings,
     including private helpers (default one-line unless non-obvious).
-  - `examples/` (teaching): all top-level functions/classes require docstrings; follow
+
+  - [`examples/`](../../examples/README.md) (teaching): all top-level functions/classes require docstrings; follow
     [`examples/CONTRIBUTING.md`](../../examples/CONTRIBUTING.md) module template + Google style.
+
 - **Style**: Google docstring format (Summary + sections). Use Google section labels and keep
   sections minimal and relevant.
+
 - **Public API rule**: Public APIs default to the standard multi-line docstring. A one-line
   docstring is allowed only when **all** of the following are true:
+
   - Behavior is self-explanatory from name/signature and adds no extra contract.
   - Pure/passthrough logic (no IO, no mutation of external state).
   - No optional behavior flags or branching semantics.
@@ -372,13 +457,17 @@ Header tie-breakers (if multiple could apply):
   - No documented exceptions beyond obvious built-ins.
   - Return value is obvious from name/signature. Private helpers should use a one-line summary
     unless the behavior is fully self-explanatory from the name/signature.
+
 - **Private helper rule**: Default to a one-line summary. Use multi-line only when the helper has
   non-obvious behavior (side effects, branching semantics, or error contracts). If a private
   docstring is multi-line, it **must** include a `Notes:` or `Raises:` section to justify why a
   one-line summary is insufficient.
+
 - **Decision tree**: Self-evident behavior -> omit or one-line. Non-obvious behavior or error
   contract -> multi-line with `Notes:` or `Raises:`. If neither applies, collapse to one line.
+
 - **Standard template** (sections in order; omit only when truly not applicable):
+
   - Summary line (single sentence stating **purpose** and **what**).
   - Blank line.
   - `Args:` list each parameter with intent (not merely type).
@@ -386,21 +475,28 @@ Header tie-breakers (if multiple could apply):
   - `Raises:` document explicit exceptions raised.
   - `Examples:` 1–3 lines; keep examples minimal and realistic.
   - `Notes:` optional; capture design rationale, constraints, or non-obvious trade-offs.
+
 - **Content rules (DRY/MECE)**:
+
   - Do not restate types or parameter names already obvious from the signature.
   - Do not rephrase implementation steps; explain intent, contracts, and edge cases.
   - Focus on “why this exists” and “what guarantee it provides,” not “how it is implemented.”
+
 - **Precision**: Avoid repeating the symbol name; explain what is non-obvious.
 - **Comments**: Use comments only for non-obvious implementation details; do not restate docstrings.
 - **Comment intent**: Explain why, constraints, invariants, or performance/security rationale.
 - **Comment placement**: Keep comments adjacent to the smallest block they explain; avoid narrative
   paragraphs and trailing commentary.
+
 - Module docstring template (enforced for packages/):
+
   - Line 1: single-responsibility summary.
   - Then 2-3 labeled lines in this order, one sentence each:
+
     - `Responsibility:` what the module owns and **why** it exists (include a rationale clause).
     - `Usage:` how callers use the module (high-level, not API enumeration).
     - `Boundary:` what is out of scope or intentionally not handled.
+
   - Keep module docstrings 4-6 lines total; move detailed lists to SSOT docs.
   - Avoid repeating public class/function names unless needed to disambiguate. Example
     (project-flavored): see
@@ -412,8 +508,10 @@ Header tie-breakers (if multiple could apply):
 - Imports are single-line groups (stdlib/third-party/first-party) per ruff isort rules.
 - Two blank lines between top-level defs/classes; one blank line between logical blocks inside
   functions.
+
 - Function layout: guard/validate -> normalize -> core logic -> side effects -> return. Keep error
   handling adjacent to the logic it protects.
+
 - Keep line length \<= 100; let the formatter enforce it.
 
 #### Exception Handling (Enforced)
@@ -421,12 +519,16 @@ Header tie-breakers (if multiple could apply):
 - Avoid `except Exception` or bare `except`; capture explicit exception types.
 - Use `DEFAULT_SAFE_EXCEPTIONS` for safe wrappers (Result/IO/batch/saga/reactive) instead of broad
   catches.
+
 - Optional dependency imports should catch `ImportError` (and `DependencyError` from optional
   helpers).
+
 - Adapter/plugin interface checks raise `AttributeError` when required attributes/methods are
   missing or non-callable; reserve `TypeError` for invalid argument types/values.
+
 - Use `di_effect_core.optional.core.require_callable` for adapter/plugin callability checks to
   centralize AttributeError semantics.
+
 - Adapter/plugin boundaries may catch `Exception` only to normalize third-party error taxonomies;
   keep scope narrow, document the boundary, and use a named tuple constant (e.g.,
   `_VALIDATOR_FALLBACK_EXCEPTIONS`).
@@ -436,6 +538,7 @@ Header tie-breakers (if multiple could apply):
 - Never run formatters on the repo root. Always pass explicit paths or a changed-only file list.
 - If a formatter would touch files outside the current task scope, stop and narrow the target list
   first.
+
 - Treat any mass formatting as a scope expansion that requires explicit instruction and a clear file
   list.
 
@@ -526,6 +629,7 @@ Ratios are directional targets, not absolute requirements.
 - Library code: soft 600 lines, hard 900 lines.
 - Operational code (entrypoints, scripts, tools, examples, `.githooks`, root framework entrypoints,
   docs config): soft 800 lines, hard 1200 lines.
+
 - Tests: soft 800 lines, hard 1200 lines.
 
 Soft threshold: split required per the Module Split Strategy and now fails as a hard gate. Hard
@@ -550,13 +654,17 @@ Hard trigger (same PR, no exception):
 Placement rules (deterministic):
 
 - Use same-package modules when ALL are true:
+
   - Split yields \<= 3 modules.
   - All modules are public (module name does not start with `_` and each module defines a non-empty
     `__all__`).
+
   - No shared private helpers/types are needed (used by >= 2 modules and not listed in `__all__`).
   - Import graph is acyclic with max depth 1 (no module imports another module that imports a
     third).
+
 - Use a subpackage when ANY are true:
+
   - Split yields 4+ modules.
   - Any shared private helpers/types are needed (used by >= 2 modules and not listed in `__all__`).
   - Any internal-only modules are needed (name starts with `_` or `__all__` is empty).
@@ -567,9 +675,11 @@ Execution rules:
 - Same-package split: delete the original file and create responsibility-named modules in the same
   directory (no `<module>_<variant>`). Update imports and `__all__` to reflect the new public
   surface.
+
 - Subpackage split: replace the file with `<module>/__init__.py` (minimal = package docstring +
   imports + `__all__` listing submodules intended for external import, or `__all__ = []` when none;
   no symbol re-exports unless SSOT-approved) and add responsibility-named modules inside.
+
 - Mirror tests under `tests/.../<module>/` with `test_<part>.py` files.
 - Keep shared types in `types.py`; keep shared helpers in `_shared.py`.
 
@@ -590,6 +700,7 @@ Naming rules:
 - Opt-in suites are gated by env flags
   ([Operational Flags and Commands](appendices/operational_flags_and_commands.md)); do not import
   opt-in deps at module import time (import inside the test/fixture).
+
 - Real connector runs require explicit opt-in plus service env vars
   ([Operational Flags and Commands](appendices/operational_flags_and_commands.md)).
 
@@ -601,12 +712,14 @@ Default matrix runs must be green with **zero skips**. Opt-in suites are deselec
 
 - Tests must emit machine-readable summaries/reports under the test-report path
   ([Artifact Paths](appendices/artifact_paths.md)).
+
 - Keep all outputs under the artifact root (see repo hygiene).
 
 #### Diff Coverage
 
 - Generate `coverage.json` via the test gate, then run the diff coverage gate
   ([SSOT Reference Map](appendices/ssot_reference_map.md)).
+
 - Use the diff-base override env flag when the default base is not correct
   ([Operational Flags and Commands](appendices/operational_flags_and_commands.md)).
 
@@ -650,6 +763,7 @@ secure vaults.
 
 - Profiling evidence collected (cProfile/tracemalloc)
 - At least one trigger is true:
+
   - Function > 10ms AND > 100 calls/s (> 1s total impact)
   - OR memory > 100MB AND growing unbounded
   - OR user latency > 100ms (perceptible delay)
@@ -687,6 +801,7 @@ Extract and abstract common patterns. Single point of change.
 - **Error channel**: Business failures use `Result.failure`; framework failures raise `Error`
   subclasses; convert only at boundaries
   ([ADR-028](../../docs/adr/accepted/adr-028-error-channel-policy.md)).
+
 - **Output**: Core returns data only; emit telemetry via hooks/plugins
   ([ADR-011](../../docs/adr/accepted/adr-011-observability-strategy.md)).
 
@@ -700,32 +815,39 @@ reproducible. Canonical output map: [Artifact Paths](appendices/artifact_paths.m
 
 - Never create root artifacts (examples in [Artifact Paths](appendices/artifact_paths.md)).
 - Do not add new top-level roots without updating architecture/SSOT; keep the root stable.
-- `tools/` is config-only; runtime state lives under the artifact root
+- [`tools/`](../../tools/README.md) is config-only; runtime state lives under the artifact root
   ([Artifact Paths](appendices/artifact_paths.md)).
+
 - Use project cache-routing hooks
   ([Operational Flags and Commands](appendices/operational_flags_and_commands.md)).
+
 - Use repo hygiene scripts per the [runbook registry](../../docs/guides/reference/runbook-registry.md)
   ([SSOT Reference Map](appendices/ssot_reference_map.md)).
 
 ### Documentation and SSOT
 
-SSOT documents live under the SSOT root ([SSOT Reference Map](appendices/ssot_reference_map.md))
+SSOT documents live under the SSOT root ([`docs/`](../../docs/README.md); [SSOT Reference Map](appendices/ssot_reference_map.md))
 and are policy-gated. Rationale: SSOT prevents conflicting guidance and enables automated
 validation. **SSOT metadata (required):**
 
 - After H1: **Status**, **Last Updated/Date**, **Reference map** (domain map or parent doc for split
   sections).
+
 - Docs must be registered in [REGISTRY](../../docs/_meta/registry.toml)
   ([SSOT Reference Map](appendices/ssot_reference_map.md)) with Doc IDs.
+
 - Maintain doc counts after edits ([SSOT Reference Map](appendices/ssot_reference_map.md)).
   **Style rules:**
+
 - Use ATX headings only; keep heading hierarchy intact.
 - Use `---` only between H2 sections (and to close front matter); do not use between H3/H4 sections.
 - Follow Mermaid/table/code conventions in the
   [Design Style Guide](../../docs/guides/design/design-style-guide.md)
   ([SSOT Reference Map](appendices/ssot_reference_map.md)).
+
 - Use numeric prefixes once (folder or file, not both); never renumber existing docs. **Lint rules
   (SSOT):**
+
 - Follow SSOT lint rules in full; see [SSOT Reference Map](appendices/ssot_reference_map.md). Run
   SSOT checks per the [runbook registry](../../docs/guides/reference/runbook-registry.md). Docs
   build output goes to the artifact root ([Artifact Paths](appendices/artifact_paths.md)); see the
@@ -741,29 +863,40 @@ explicit deps prevent drift and surprise breakages. **PEP 621 metadata (SSOT):**
 - Keep version, `requires-python`, license, readme, authors, and build-system uniform; see policy
   specifics in [SSOT Reference Map](appendices/ssot_reference_map.md). **pyproject layout
   (SSOT):**
+
 - Section order, dependency grouping, and extras ordering must follow the
   [Package Metadata Policy](../../docs/guides/reference/package-metadata-policy.md)
   ([SSOT Reference Map](appendices/ssot_reference_map.md)).
+
 - Never hand-reorder pyproject sections or dependency groups; use the layout generator/check in
   [SSOT Reference Map](appendices/ssot_reference_map.md).
+
 - Compatibility packages group dependencies by capability (foundation, immutables, async/context,
   decorators/dispatch, importlib metadata/resources, graph/timezone, TOML) rather than Python
   version order.
+
 - For conditional variants of the same dependency, list the baseline (smaller Python) constraint
   first and the modern constraint second; keep variants adjacent.
+
 - Version ranges always use ascending bounds (`>=min,<max`) for both `requires-python` and
   dependency specifiers. **Dependency rules:**
+
 - Declare direct deps only; transitive deps are not a contract.
 - Internal imports (`di_effect_*`) require pyproject deps (dependencies/optional-dependencies);
   enforce via policy checks ([SSOT Reference Map](appendices/ssot_reference_map.md)).
+
 - Dependency marker sets must be consistent across packages; do not mix marker variants for the same
   dependency.
+
 - Within a package, a dependency must use the same marker set across dependency groups (dependencies
   vs extras).
+
 - Optional deps must use project optional-dep helpers and be declared in extras with minimum
   versions; see [SSOT Reference Map](appendices/ssot_reference_map.md) for details.
+
 - Optional dependency handles created via `optional()` are private module state; prefix with `_` and
   do not export.
+
 - Extras are MECE; `all` is the union of extras and must be complete and consistent across packages.
 - `all` is derived from extras; list only `{package}[extra]` entries and never raw dependencies.
 - `all` must list extras in the same order they appear in `project.optional-dependencies`.
@@ -786,10 +919,13 @@ precedence reduce environmental surprises. **Framework & options:**
 
 - Use Typer (shared CLI utilities); argparse is banned
   ([CLI Config Precedence](../../docs/guides/reference/cli-config-precedence.md)).
+
 - Apply shared options and precedence rules defined by the
   [CLI Config Precedence](../../docs/guides/reference/cli-config-precedence.md) policy.
+
 - Config precedence: CLI options > env vars > config file > defaults. **Checks & tooling:**
 - Run CLI checks per policy
   ([CLI Config Precedence](../../docs/guides/reference/cli-config-precedence.md)).
+
 - Update completions per runbook; use the CLI scaffolding tool when adding or renaming CLI
   commands ([CLI Config Precedence](../../docs/guides/reference/cli-config-precedence.md)).

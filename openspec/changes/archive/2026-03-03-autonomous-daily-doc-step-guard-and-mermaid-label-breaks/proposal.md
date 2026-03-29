@@ -19,9 +19,11 @@ ssot_refs: []
 - Guarded `autonomous_evolve` sync-stage doc mutation steps behind
   profile doc enablement, so `daily`/`weekly` no longer execute heavy
   doc mutation in sync when `docs=False`.
+
 - Improved Mermaid long-label detection to treat `<br/>` as explicit
   visual breaks, preventing false positives for intentionally wrapped
   labels.
+
 - Updated an example Mermaid diagram to use wrapped labels that satisfy
   the checker and remain readable.
 
@@ -49,6 +51,7 @@ ssot_refs: []
 
 - Operational contract refinement: sync-stage document mutation is now
   contingent on profile docs enablement.
+
 - Mermaid label-length contract refinement: effective label length is
   computed per visible line segment split by `<br/>`.
 
@@ -59,6 +62,7 @@ ssot_refs: []
 - Mermaid label detection now depends on HTML break-tag conventions
   (`<br>` / `<br/>`); nonstandard line break encoding may still be
   counted as long labels.
+
 - Daily/weekly runs now avoid sync-stage doc mutation by default, which
   reduces churn but also reduces automatic doc tidying frequency.
 

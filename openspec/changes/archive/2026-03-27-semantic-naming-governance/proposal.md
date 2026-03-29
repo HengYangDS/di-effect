@@ -15,8 +15,10 @@ In scope:
 
 - extend the tracked doc naming policy with the governed docs root, live docs convention files,
   repo-wide Markdown convention files, and root-level allowlist paths;
+
 - make `check_doc_naming.py`, `check_doc_filename_casing.py`, and policy runners consume those
   shared naming surfaces; and
+
 - rename generated DocOS health-report output to the governed kebab-case path so generated docs
   follow the same semantic naming contract.
 
@@ -56,6 +58,7 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [.config/tooling/repo/doc_naming.toml](../../../../.config/tooling/repo/doc_naming.toml)
   - [packages/di-effect-tooling/src/di_effect_tooling/repo/doc_naming_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/doc_naming_policy.py)
   - [scripts/checks/check_doc_naming.py](../../../../scripts/checks/check_doc_naming.py)
@@ -67,7 +70,9 @@ changes or separately classified change units before implementation.
   - [tests/unit/di_effect_tooling/test_doc_naming_policy.py](../../../../tests/unit/di_effect_tooling/test_doc_naming_policy.py)
   - [tests/unit/scripts/test_check_doc_naming.py](../../../../tests/unit/scripts/test_check_doc_naming.py)
   - [tests/unit/scripts/test_check_doc_filename_casing.py](../../../../tests/unit/scripts/test_check_doc_filename_casing.py)
+
 - Interfaces, migrations, or operational risks:
+
   - Naming allowlists now come from one tracked policy surface instead of script-local constants.
   - Generated DocOS health reporting moves to `docs/_meta/health-report.md`, so callers must stop
     targeting the legacy underscore path.

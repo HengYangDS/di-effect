@@ -214,9 +214,11 @@ In GitLab Release form:
 After release creation:
 
 1. **Verify Release Page**
+
    - URL: `YOUR_RELEASE_URL`
    - Check release notes rendered correctly
    - Verify wheel files are downloadable
+
 1. **Test Download**
 
 ```bash
@@ -257,8 +259,8 @@ Installation:
 pip install git+ssh://git@<git-host>/<group>/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
 
 Documentation:
-- Installation Guide: docs/INSTALL.md
-- Quick Start: docs/QUICKSTART.md
+- Getting Started: docs/onboarding/getting-started.md
+- Quick Start: docs/architecture/framework-overview-quick-start-and-examples.md
 - Release Notes: docs/operations/release/release-notes-v030.md
 
 Questions? See your issue tracker or contact the team.
@@ -266,6 +268,8 @@ Questions? See your issue tracker or contact the team.
 Best regards,
 [Your Name]
 ```
+
+Stable documentation targets for this template: [Getting Started](../../onboarding/getting-started.md), [Quick Start and Examples](../../architecture/framework-overview-quick-start-and-examples.md), and [Release Notes](release-notes-v030.md).
 
 ---
 
@@ -302,15 +306,9 @@ Using GitLab CLI (if installed):
 ```bash
 # Install GitLab CLI
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
 pip install python-gitlab
 
 # Create release via API
-
-- **Status**: Active
-- **Last Updated**: 2026-03-24
 
 gitlab release create v0.3.0 \
   --tag-name v0.3.0 \

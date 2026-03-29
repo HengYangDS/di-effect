@@ -10,17 +10,25 @@ Archive a completed change with official OpenSpec semantics first, then apply th
 ## Workflow
 
 1. Select the change.
+
    - Use the explicit slug when provided.
    - Otherwise inspect `openspec list --json` and choose from active changes only.
+
 1. Review completion state.
+
    - Run `openspec status --change <slug> --json`.
    - Read `tasks.md` and confirm whether all checkboxes are complete.
+
 1. Decide whether spec updates should be applied during archive.
+
    - Default: archive without `--skip-specs` so official spec materialization runs.
    - Use `--skip-specs` only when live specs are already synced or the change is doc, tooling, or workflow-only.
+
 1. Prefer the repo-local wrapper for closeout.
+
    - Run `python -m scripts.maintenance.archive_openspec_change <slug> --yes`.
    - If step 3 requires it, add `--skip-specs`.
+
 1. Re-run the relevant validation or drill commands if the archive affects current-truth docs, taxonomy, or evidence.
 
 ---

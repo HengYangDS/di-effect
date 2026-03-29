@@ -30,8 +30,10 @@ canonical docs that should not reintroduce opaque stage tokens.
 
 - Opaque stage-number naming in canonical doc paths weakens readability and machine
   interpretability.
+
 - Governance guardrails should protect not only planning docs but also core and guide entrypoints
   that define runtime execution narratives.
+
 - Data-platform runner guidance previously referenced opaque lane shorthand even though canonical
   planning docs already moved to semantic language.
 
@@ -54,7 +56,9 @@ canonical docs that should not reintroduce opaque stage tokens.
 - Health-check section title and inline code docstring now use `runtime tiers` wording.
 - Data-platform runner next-step summary removes opaque shorthand in favor of semantic action
   wording.
+
 - Opaque stage marker gate now includes:
+
   - `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md`
   - `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md`
   - `docs/ssot/guides/data-platform/spec-plan-runner.md`
@@ -76,6 +80,7 @@ canonical docs that should not reintroduce opaque stage tokens.
   `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md`
   `docs/ssot/guides/data-platform/spec-plan-runner.md`
   `openspec/changes/archive/2026-03-09-runtime-tiers-and-opaque-gate-expansion/`
+
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_opaque_stage_markers`

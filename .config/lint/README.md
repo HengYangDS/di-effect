@@ -15,7 +15,7 @@ Centralized linting and formatting configs used by repo tooling and pre-commit h
 
 Lint configs are organized by domain-specific subdirectories.
 
-### Python (`.config/lint/python/`)
+### Python ([`.config/lint/python/`](python/README.md))
 
 - [`README.md`](python/README.md): Entry point for Python lint configs.
 - [`bandit.toml`](python/bandit.toml): Bandit config (`scripts.run.run_bandit`).
@@ -24,7 +24,7 @@ Lint configs are organized by domain-specific subdirectories.
 - [`docstr-coverage-strict.yaml`](python/docstr-coverage-strict.yaml): Strict docstring coverage
   (changed-only policy).
 
-### Markdown (`.config/lint/markdown/`)
+### Markdown ([`.config/lint/markdown/`](markdown/README.md))
 
 - [`README.md`](markdown/README.md): Entry point for Markdown lint configs.
 - [`.markdownlint-cli2.yaml`](markdown/.markdownlint-cli2.yaml): markdownlint config (`scripts.checks.check_markdown_lint`).
@@ -32,7 +32,7 @@ Lint configs are organized by domain-specific subdirectories.
 - [`mdformat.toml`](markdown/mdformat.toml): mdformat config (`scripts.run.run_markdown_format`), with explicit
   extensions/codeformatters to avoid environment drift.
 
-### Prose (`.config/lint/prose/`)
+### Prose ([`.config/lint/prose/`](prose/README.md))
 
 - [`README.md`](prose/README.md): Entry point for prose lint configs.
 - [`codespell.ini`](prose/codespell.ini): codespell config (pre-commit codespell hook).
@@ -41,24 +41,27 @@ Lint configs are organized by domain-specific subdirectories.
   [`project_strict`](../../rules/lint/vale/styles/project_strict/) applies to
   [`rules/`](../../rules/) and [`docs/guides/reference/`](../../docs/guides/reference/)).
 
-### YAML (`.config/lint/yaml/`)
+### YAML ([`.config/lint/yaml/`](yaml/README.md))
 
 - [`README.md`](yaml/README.md): Entry point for YAML lint configs.
 - [`yamllint.yaml`](yaml/yamllint.yaml): yamllint rules (document-start disabled, 500-col warning, consistent seq
   indentation, relaxed truthy).
+
 - [`spectral.yaml`](yaml/spectral.yaml): minimal Spectral ruleset to validate JSON/YAML files as draft-07 JSON Schema
   (used by the `spectral` pre-commit hook on [`resources/schema/`](../../resources/schema/) with pinned
   `@stoplight/spectral-cli` version).
+
 - JSON schema validation also runs via `check-jsonschema` (pre-commit) against
   [`resources/schema/`](../../resources/schema/) `*.json` with the draft-07 metaschema.
 
-### TOML (`.config/lint/toml/`)
+### TOML ([`.config/lint/toml/`](toml/README.md))
 
 - [`README.md`](toml/README.md): Entry point for TOML lint configs.
 - [`taplo.toml`](toml/taplo.toml): taplo format/lint config (2-space indent, 120-col width, no
   key reorder).
   Readability-first profile keeps multi-element arrays multiline and normalizes
   inline table readability while preserving stable key order.
+
 - [`format-style.toml`](toml/format-style.toml): Global formatting profile SSOT (shared
   JSON/YAML/TOML/LF rules).
   Includes markdown/yaml readability keys that are validated against mdformat,
@@ -87,12 +90,15 @@ Lint configs are organized by domain-specific subdirectories.
 
 - Pre-commit config lives at repo root:
   [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml).
+
 - Markdown/prose guides: [`markdown/README.md`](markdown/README.md),
   [`prose/README.md`](prose/README.md).
+
 - Docstrings guidance: [`python/README.md`](python/README.md).
 - Mode-specific policy-gate scheduling and Python lint scopes are configured in
   [`.config/tooling/repo/lint_gates.toml`](../tooling/repo/lint_gates.toml) (`[policy_gates]`,
   `[python_quality]`).
+
 - Quality-tooling inventory outputs and policy scheduling are configured in
   [`.config/tooling/repo/lint_gates.toml`](../tooling/repo/lint_gates.toml)
   (`[quality_inventory]`).

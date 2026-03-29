@@ -7,6 +7,7 @@
 import json
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_resource_script_locations as module
 
@@ -138,7 +139,7 @@ def test_main_emits_failure_report_for_script_placement_violations(
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Resource script location',
                 issues=[
                     'resources/outside.sql outside resources/packs (move into a resource pack)',

@@ -46,11 +46,13 @@ Environment overrides:
 - `DI_EFFECT_PACKS_ROOTS`: additional pack roots (path-separated)
 - `DI_EFFECT_PACK_SOURCES_FILE`: TOML file listing extra pack roots (defaults to
   [`resources/pack-sources.toml`](pack-sources.toml) if present)
+
 - `DI_EFFECT_RESOURCE_REGISTRY`: explicit registry path
 - `DI_EFFECT_RESOURCE_LOCK`: optional lock file
 - `DI_EFFECT_RESOURCE_ROOTS`: additional lookup roots
 - `DI_EFFECT_RESOURCE_STRICT`: require registry for URIs (default true; set to `0` to allow
   fallback)
+
 - `DI_EFFECT_RESOURCE_NO_VERIFY`: skip hash verification
 - `DI_EFFECT_RESOURCE_AUDIT_PATH`: append JSONL audit records for each resolution
 

@@ -4,6 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks.check_doc_depth import _find_deep_directories as find_deep_directories
 from scripts.checks.check_doc_depth import _run
@@ -84,7 +85,7 @@ def test_run_emits_failure_report_for_deep_directories(monkeypatch, tmp_path: Pa
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Doc depth',
                 rows=[('Root', tmp_path.as_posix()), ('Max depth', 3)],
                 issues=['depth=4 a/b/c/d'],

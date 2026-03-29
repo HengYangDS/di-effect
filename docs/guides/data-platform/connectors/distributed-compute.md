@@ -9,22 +9,15 @@
 ## Contents
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Data Platform - Connectors and IO - Distributed
   Compute](#data-platform---connectors-and-io---distributed-compute)
 
 - [Compute and DataFrame Integrations](#compute-and-dataframe-integrations)
-
 - [Distributed Result Boundaries](#distributed-result-boundaries)
-
 - [Data Flow Mapping - Dask/Ray/Polars/Arrow](#data-flow-mapping---daskraypolarsarrow)
-
 - [Data Carrier Patterns - Quick](#data-carrier-patterns---quick)
-
 - [Distributed Retry and Idempotency](#distributed-retry-and-idempotency)
-
 - [Distributed Execution Cheatsheet](#distributed-execution-cheatsheet)
 
 ---
@@ -731,6 +724,7 @@ Notes:
 - `source.failover.mode=auto` switches to the next healthy candidate; `manual` blocks and alerts.
 - `source.degrade.policy=last_success` uses the last successful snapshot or cached dataset if within
   `source.degrade.max_staleness_s`; `stop` fails fast.
+
 - Degraded runs must be recorded in the audit sink with the chosen fallback source.
 
 Failover flow (swimlane, minimal):

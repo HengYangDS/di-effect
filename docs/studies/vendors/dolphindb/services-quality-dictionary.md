@@ -22,4 +22,5 @@
   [`monitoring-domain-dictionary.md`](monitoring-domain-dictionary.md)) and contracts (per
   DDB-11.05 in
   [`services-contracts-versioning.md`](services-contracts-versioning.md)).
+
 - Extend rules with `Q-FIELD-NNN` identifiers per domain.

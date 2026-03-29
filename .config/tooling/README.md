@@ -8,6 +8,7 @@ Developer tooling environment manifests (not runtime `.env` templates).
 
 - **Role**: Source manifests for local dev tooling.
 - **Consumers**: [ENV-01](../../docs/guides/reference/runbook-registry.md#environment-setup)
+
   - bootstrap tooling.
 
 ---
@@ -16,6 +17,7 @@ Developer tooling environment manifests (not runtime `.env` templates).
 
 - Tooling env manifests (for example, Conda
   [`.config/tooling/conda/environment.yml`](conda/environment.yml)) live here.
+
 - Runtime `.env` templates must stay in [`.config/env/`](../env/README.md).
 
 ---
@@ -24,6 +26,7 @@ Developer tooling environment manifests (not runtime `.env` templates).
 
 - Conda base dev env: [`.config/tooling/conda/environment.yml`](conda/environment.yml)
   ([ENV-01](../../docs/guides/reference/runbook-registry.md#environment-setup)).
+
 - MCP runtime overrides: [`.config/tooling/mcp/runtime.toml`](mcp/runtime.toml).
 - Repo layout overrides: [`.config/tooling/repo/layout.toml`](repo/layout.toml).
 - Section governance policy: [`.config/tooling/repo/section_governance.toml`](repo/section_governance.toml).
@@ -59,9 +62,11 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - Optional format exception registry: `.config/tooling/repo/format_exceptions.toml` (create only
   when [`.config/tooling/repo/format_selection.toml`](repo/format_selection.toml) adds explicit
   `txt` file exceptions).
+
 - Optional section governance exception registry:
   `.config/tooling/repo/section_governance_exceptions.toml` (create only for temporary, expiring
   waivers; missing by default means zero waivers).
+
 - Owner mapping registry: [`.config/tooling/repo/owners.toml`](repo/owners.toml).
 - Lint/doc gates policy: [`.config/tooling/repo/lint_gates.toml`](repo/lint_gates.toml).
 - Autonomous learning config (SSOT): [`.config/tooling/automation/learning.toml`](automation/learning.toml).

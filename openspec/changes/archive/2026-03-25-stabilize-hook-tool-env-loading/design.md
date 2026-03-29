@@ -35,13 +35,18 @@ fix needs the same style of bridge instead of a second shell fallback path.
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec status --change <slug> --json`
   - `openspec instructions <artifact> --change <slug> --json`
   - `openspec archive <slug>`
+
 - Repo-local extensions retained:
+
   - `di_effect_tooling.repo.env.resolve_tools_env_file` and `load_env_file`
   - a hook-local dynamic-import bridge so hooks can consume repo helpers before package installation assumptions
+
 - Rejected parallel workflow:
+
   - shell-side fallback literals or `${VAR:-default}` compose defaults, because they would recreate a second tracked default source outside `.env.tools.example`
 
 ---

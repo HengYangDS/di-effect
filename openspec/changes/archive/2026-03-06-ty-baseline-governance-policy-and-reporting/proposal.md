@@ -24,9 +24,12 @@ ssot_refs: []
 **From Scope:**
 
 - Added:
+
   - `scripts/checks/check_ty_baseline.py`
   - `scripts/maintenance/generate_ty_baseline_report.py`
+
 - Updated:
+
   - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
   - [justfile](../../../../justfile)
 
@@ -47,15 +50,22 @@ ssot_refs: []
 ## Spec Delta
 
 - New command: `python -m scripts.checks.check_ty_baseline`
+
   - Validates baseline schema, sorting, and duplicate entries.
   - Enforces no-growth policy versus base ref by default.
+
 - New command: `python -m scripts.maintenance.generate_ty_baseline_report`
+
   - Emits JSON/Markdown summary of baseline distribution.
   - Supports `--check` mode for reproducible artifact verification.
+
 - Policy integration:
+
   - Added `Check ty baseline policy`.
   - Added `Check ty baseline report`.
+
 - Local automation:
+
   - Added `just ty-baseline-refresh`.
   - Added `just ty-baseline-check`.
   - Added `just ty-baseline-report`.

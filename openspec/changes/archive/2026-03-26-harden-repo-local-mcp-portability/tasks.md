@@ -26,10 +26,13 @@
 
 - [x] 1.1 Normalize repo-root absolute command and argument values in repo-local MCP sync
   output.
+
 - [x] 1.2 Normalize repo-root absolute environment path values, including `PYTHONPATH`,
   into repo-relative tokens when safe.
+
 - [x] 1.3 Replace direct secret-bearing MCP env keys in the tracked repo-local projection
   with safe example values from the tracked MCP/env contract.
+
 - [x] 1.4 Add focused regression coverage for repo-local MCP portability normalization.
 
 ---

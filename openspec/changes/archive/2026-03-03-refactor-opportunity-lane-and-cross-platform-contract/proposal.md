@@ -45,6 +45,7 @@ ssot_refs: []
 
 - Added runnable maintenance modules for refactor opportunity detection and
   legacy control-plane v2 task synchronization.
+
 - Added configurable cross-platform compatibility policy source.
 
 ---
@@ -53,6 +54,7 @@ ssot_refs: []
 
 - New maintenance automation may create noisy opportunities if telemetry
   thresholds are tuned too low.
+
 - Cross-platform policy drift can occur if config and docs are not updated
   together.
 
@@ -75,6 +77,7 @@ ssot_refs: []
 
 - Run `python -m scripts.maintenance.discover_refactor_opportunities` to refresh
   ranked opportunities.
+
 - Run `python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply` to
   project accepted opportunities into legacy control-plane v2 tasks.
 

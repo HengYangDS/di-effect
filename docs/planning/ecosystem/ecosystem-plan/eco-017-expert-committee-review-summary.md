@@ -1,23 +1,14 @@
 # Expert Committee Review (Summary)
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
-
 - **Review date**: 2026-01-25
-
 - **Format**: Architecture committee paper review Committee:
-
 - Core architect (DI/Effect)
-
 - Runtime engineer (concurrency)
-
 - Platform engineer (observability)
-
 - Data engineer (data stack)
-
 - QA lead (testing strategy)
 
 Findings:

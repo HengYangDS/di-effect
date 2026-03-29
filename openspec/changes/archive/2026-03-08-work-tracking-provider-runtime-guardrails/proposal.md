@@ -62,6 +62,7 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 
 - Adds policy/runtime implementation details for the provider boundary defined by
   [OpenSpec agentic-oriented spec group](../../../specs/README.md#agentic-oriented).
+
 - Adds checkpoint capture execution contract to support cross-dialog continuity protocol.
 - Enforces MCP-profile/work-provider consistency during agentic workflow startup.
 
@@ -86,6 +87,7 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 
 - Work-tracking provider defaults to `gitlab`; YouTrack and legacy control-plane v2 remain
   selectable via policy.
+
 - Checkpoint artifacts are written under `var/state/rollout/` for handoff recovery.
 
 ---
@@ -93,6 +95,7 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 ## Evidence
 
 - Unit tests:
+
   - [tests/unit/di_effect_tooling/test_mcp_assembly.py](../../../../tests/unit/di_effect_tooling/test_mcp_assembly.py)
   - [tests/unit/di_effect_tooling/test_work_tracking_policy.py](../../../../tests/unit/di_effect_tooling/test_work_tracking_policy.py)
   - [tests/unit/di_effect_tooling/test_work_tracking_provider.py](../../../../tests/unit/di_effect_tooling/test_work_tracking_provider.py)
@@ -100,13 +103,17 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
   - [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)
   - [tests/unit/scripts/test_capture_rollout_checkpoint.py](../../../../tests/unit/scripts/test_capture_rollout_checkpoint.py)
   - [tests/unit/scripts/test_run_work_tracking_provider.py](../../../../tests/unit/scripts/test_run_work_tracking_provider.py)
+
 - Governance checks:
+
   - `python -m scripts.checks.check_execution_boundary`
   - `python -m scripts.checks.check_section_governance --check`
   - `python -m scripts.checks.check_policy_ssot_guard`
   - `python -m scripts.checks.check_mcp_render_contract`
   - `python -m scripts.checks.check_config_layout`
+
 - Runtime smoke:
+
   - `python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile agentic-team-gitlab --work-provider gitlab --skip-work-tracking --skip-install-mcp --skip-mcp-gates --skip-role-matrix --dry-run`
   - `python scripts/run/run_agentic_workflow.py --help`
 

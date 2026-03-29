@@ -7,6 +7,8 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_module_dependency_contracts as module
 
 # ============================================================================
@@ -173,3 +175,43 @@ def test_collect_module_scope_violations_ignores_cross_assembly_imports(
     violations = module._collect_module_scope_violations(tmp_path)  # noqa: SLF001
 
     assert violations == []
+
+
+def test_main_emits_failure_report_when_violations_are_found(monkeypatch, tmp_path: Path):
+    reports = []
+    violations = [
+        'packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/demo.py:1: violation'
+    ]
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_module_scope_violations', lambda root: violations)
+    monkeypatch.setattr(
+        reporting_module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Module dependency contracts',
+                issues=violations,
+                hint='update module_dependency_contracts.toml [module_scope] or move imports to an allowed scope',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_no_violations_are_found(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_module_scope_violations', lambda root: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Module dependency contracts passed.']

@@ -23,9 +23,11 @@ cutover to Temporal as the single scheduler ownership path.
 
 - Scheduling ownership:
   [`scripts/maintenance/manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py).
+
 - Runtime ownership: Docker compose services indexed in
   [`tools/autonomy/README.md`](../../../tools/autonomy/README.md) (`runtime`, gate services,
   Temporal stack).
+
 - Namespace ownership: canonical namespace is `di-effect` with explicit retention/owner metadata.
 - Worker ownership:
   [`scripts/maintenance/run_temporal_worker.py`](../../../scripts/maintenance/run_temporal_worker.py)
@@ -33,6 +35,7 @@ cutover to Temporal as the single scheduler ownership path.
   `di-effect.single-agent-cycle`, `di-effect.opportunity-discovery`,
   `di-effect.learning-tune`, `di-effect.learning-ingest`,
   `di-effect.learning-memory-maintenance` (plus backward-compatible `di-effect.command`).
+
 - Host startup tasks, host schedulers, and local daemon loops are non-canonical and treated as
   residue only.
 
@@ -140,6 +143,7 @@ Primary scaling knobs:
 - Separate heavy lanes into dedicated task queues when contention appears.
 - Tune schedule intervals per lane (`single-agent-cycle`, `opportunity-discovery`, `learning-*`)
   rather than adding host timers.
+
 - Enforce failure-rate and running-workflow thresholds via `manage_temporal_runtime doctor`.
 
 Preferred modernization path:

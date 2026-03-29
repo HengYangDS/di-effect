@@ -3,13 +3,9 @@
 ## DDB-06.01 Anti-Patterns and No-Go Zones
 
 - Unpartitioned massive tables queried directly.
-
 - Streaming and batch backfills sharing the same resource pool.
-
 - Real-time paths without idempotency guarantees.
-
 - Critical stream tables without HA.
-
 - **Last Updated**: 2026-02-20
 
 ---

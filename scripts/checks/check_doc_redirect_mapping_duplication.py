@@ -19,7 +19,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_usage
 from di_effect_tooling.docs.control_plane import load_redirect_entries
 from di_effect_tooling.docs.control_plane import resolve_redirect_target
 from di_effect_tooling.git.commands import git_changed_files
@@ -56,13 +56,16 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
         paths=[],
     )
     if any(token in {'-h', '--help'} for token in tokens):
-        emit_line(
-            'Usage: python -m scripts.checks.check_doc_redirect_mapping_duplication '
-            '[--changed-only] [--base REF] [--head REF] [--redirects PATH] [PATH ...]'
-        )
-        emit_line(
-            'Check that explicit compatibility mapping tables do not duplicate or conflict '
-            'with docs/_meta/redirects.toml.'
+        emit_check_usage(
+            'Doc redirect mapping duplication',
+            usage=(
+                'python -m scripts.checks.check_doc_redirect_mapping_duplication '
+                '[--changed-only] [--base REF] [--head REF] [--redirects PATH] [PATH ...]'
+            ),
+            description=(
+                'Check that explicit compatibility mapping tables do not duplicate or conflict '
+                'with docs/_meta/redirects.toml.'
+            ),
         )
         return args, 0
 

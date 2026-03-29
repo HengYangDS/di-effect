@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_visibility_paths as module
@@ -124,7 +125,7 @@ def test_run_emits_failure_report_for_private_import_violations(monkeypatch, tmp
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Private import boundary',
                 issues=[
                     'packages/di-effect-core/src/di_effect_core/service.py: line 1: private import from di_effect_stdlib: di_effect_stdlib._private.module'

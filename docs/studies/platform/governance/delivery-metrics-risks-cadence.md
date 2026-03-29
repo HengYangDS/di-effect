@@ -3,9 +3,7 @@
 ## GOV-13.06 Phase Acceptance Metrics
 
 - SLA pass rate, quality gate pass rate, and MTTR targets.
-
 - Evidence pack completeness and audit compliance.
-
 - **Last Updated**: 2026-02-20
 
 ---

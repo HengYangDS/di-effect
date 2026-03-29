@@ -42,6 +42,7 @@ Why this shape:
 
 - The failure mode is no longer "server must be removed"; it is "shared-core server must
   survive target adaptation".
+
 - Contract coverage needs to guard both the tracked rule and the generated `.ai` projection.
 
 ### 3. Ignore broken-resource noise after successful desktop-commander handshakes
@@ -55,6 +56,7 @@ Why this shape:
 - The server is already proven usable at the MCP protocol level before teardown starts.
 - The failure mode is isolated to stdio shutdown, so it should not mask real startup,
   listing, or tool-call failures.
+
 - The ignore rule stays narrow by matching only broken-resource leaves after a successful
   payload has already been built.
 

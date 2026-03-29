@@ -31,8 +31,10 @@ names and section links with the stage model.
 
 - Opaque numeric phase labels in active planning surfaces were inconsistent with the stage-oriented
   governance model already used in control-plane documents.
+
 - Semantic stage names improve readability for human reviewers and reduce ambiguity for multi-agent
   automation.
+
 - File names should reflect current semantics, not historical rollout wording.
 
 ---
@@ -57,6 +59,7 @@ names and section links with the stage model.
 - Post-month planning now references semantic stage ids: `adapter_enablement`,
   `governance_consistency`, `cross_language_canonicalization`, `manifest_migration`,
   `conformance_optimization`.
+
 - Evidence path examples in planning docs now use `ir_stage_*` naming.
 
 ---
@@ -78,6 +81,7 @@ names and section links with the stage model.
   `docs/ssot/planning/01/ir-execution-plan/05-5-stage-2-6-detailed-plan.md`
   `docs/ssot/planning/01/ir-execution-plan/06-6-stage-2-6-execution-breakdown.md`
   `docs/ssot/planning/01/ir-execution-plan/08-8-effort-risk-decisions-and-references.md`
+
 - `python -m scripts.checks.check_opaque_stage_markers`
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`

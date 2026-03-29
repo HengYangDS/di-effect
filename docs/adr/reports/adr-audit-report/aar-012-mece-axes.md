@@ -11,6 +11,7 @@
 1. **Lifecycle**: scope model, cache behavior, cleanup protocols.
 1. **Compatibility and dependency policy**: backports, backends, curated dependencies, optional
    extras, Python version range.
+
 1. **Observability**: hooks taxonomy, payload contracts, extension boundaries.
 
 **Continued**:
@@ -20,4 +21,5 @@
 1. **Evolvability**: readability, maintainability, flexibility, extensibility constraints.
 1. **Integration and policy governance**: adapter contracts, metadata governance/validation, optional
    dependencies, ecosystem alignment, DSL and orchestration boundaries.
+
 1. **Functional boundary**: Result/Effect in core, FP adapters in extensions only.

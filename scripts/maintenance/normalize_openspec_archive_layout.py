@@ -18,8 +18,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo._openspec_archive_common import OPENSPEC_ARCHIVE_ROOT
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_archive_cleanup import apply_archive_cleanup
-from di_effect_tooling.repo.openspec_archive_inventory import collect_archive_bucket_dirs
-from di_effect_tooling.repo.openspec_archive_inventory import collect_legacy_archive_redirect_files
+from di_effect_tooling.repo.openspec_archive_inventory import collect_archive_snapshot
 from di_effect_tooling.repo.openspec_archive_migration import apply_legacy_archive_normalization
 from di_effect_tooling.repo.openspec_archive_migration import plan_legacy_archive_normalization
 from di_effect_tooling.repo.openspec_archive_references import plan_archive_reference_sync
@@ -78,12 +77,13 @@ def _run(args: SimpleNamespace) -> int:
     """Plan or apply legacy archive normalization."""
     root = repo_root()
     archive_root = root / OPENSPEC_ARCHIVE_ROOT
-    plans, skipped = plan_legacy_archive_normalization(archive_root)
-    task_plans = plan_legacy_archive_tasks_sync(archive_root)
-    reference_plans = plan_archive_reference_sync(archive_root)
-    redirect_paths = collect_legacy_archive_redirect_files(archive_root)
-    bucket_dirs = collect_archive_bucket_dirs(archive_root)
-    rename_plans = plan_noncanonical_archive_renames(archive_root)
+    snapshot = collect_archive_snapshot(archive_root)
+    plans, skipped = plan_legacy_archive_normalization(snapshot)
+    task_plans = plan_legacy_archive_tasks_sync(snapshot)
+    reference_plans = plan_archive_reference_sync(snapshot)
+    redirect_paths = list(snapshot.legacy_redirect_files)
+    bucket_dirs = list(snapshot.bucket_dirs)
+    rename_plans = plan_noncanonical_archive_renames(snapshot)
     if (
         not plans
         and not skipped

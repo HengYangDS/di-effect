@@ -18,6 +18,7 @@ ssot_refs: []
 
 - Added a Python-based local CI entrypoint
   (`scripts.run.run_ci_pipeline`) to mirror hosted CI baseline checks.
+
 - Updated justfile and CI templates/docs to promote Python-first orchestration under `.config/ci/`.
 - Extended script helpers and tests for gitleaks, diagram workflow, and CI template synchronization.
 
@@ -63,6 +64,7 @@ ssot_refs: []
   `tests/unit/scripts/test_run_diagram_design_workflow.py`
   `tests/unit/scripts/test_cleanup_branches_hook.py`
   `tests/unit/scripts/test_sync_ci_templates.py -q --no-cov`
+
 - `pre-commit run doc-checks-fast --all-files`
 
 ---

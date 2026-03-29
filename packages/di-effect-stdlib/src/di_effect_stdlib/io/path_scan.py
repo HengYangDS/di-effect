@@ -21,6 +21,7 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.io._windows_long_path import normalize_windows_long_path
 from di_effect_stdlib.io.paths import normalize_path
 
 # ============================================================================
@@ -74,7 +75,6 @@ DEFAULT_SKIP_PARTS: FrozenSet[str] = frozenset(
         'var',
     }
 )
-_WINDOWS_LONG_PATH_THRESHOLD = 248
 
 # ============================================================================
 # Public API
@@ -283,20 +283,7 @@ def _normalize_skip_values(values: Optional[Set[str]]) -> Set[str]:
 
 
 def _normalize_long_path(path: Path) -> Path:
-    if os.name != 'nt':
-        return path
-    try:
-        resolved = path.resolve()
-    except OSError:
-        resolved = path
-    path_str = str(resolved)
-    if path_str.startswith('\\\\?\\'):
-        return resolved
-    if len(path_str) < _WINDOWS_LONG_PATH_THRESHOLD:
-        return resolved
-    if path_str.startswith('\\\\'):
-        return Path('\\\\?\\UNC\\' + path_str.lstrip('\\'))
-    return Path('\\\\?\\' + path_str)
+    return normalize_windows_long_path(path)
 
 
 def _safe_exists(path: Path) -> bool:

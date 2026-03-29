@@ -9,8 +9,9 @@ from typing import Dict
 from typing import List
 from typing import Set
 
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -64,13 +65,14 @@ def main() -> int:
         offenders.extend(_check_layer(tests_root / layer, allowed))
 
     if offenders:
-        emit_line('Unexpected test files found at layer root:')
-        for entry in offenders:
-            emit_line(f'- {entry.relative_to(root)}')
-        emit_line('Move tests under tests/<layer>/<component>/ or tests/e2e/<domain>/.')
+        emit_check_failure_report(
+            'Test layout',
+            issues=[entry.relative_to(root).as_posix() for entry in offenders],
+            hint='move tests under tests/<layer>/<component>/ or tests/e2e/<domain>/',
+        )
         return 1
 
-    emit_line('Test layout check passed.')
+    emit_check_success('Test layout')
     return 0
 
 

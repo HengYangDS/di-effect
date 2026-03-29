@@ -31,9 +31,7 @@ strategies.
 ## Prerequisites
 
 - Read [Core Type System Specification](type-system.md)
-
 - Understand DI injector basics
-
 - **Version**: 6.7 Final (based on 35 ADRs, including extension contracts)
 
 ---
@@ -269,23 +267,31 @@ class Injector:
 - LRU cache with `compile_cache_size` bound.
 - Optional shared plan cache across Injectors (`share_plan_cache=True`) uses a process-local cache
   and requires consistent `compile_cache_size`.
+
 - Plan cache stats (hits/misses/evictions) are exposed via `Injector.plan_cache_stats()` for
   diagnostics.
+
 - Plan cache maintenance: `Injector.plan_cache_prune(strict=False)` removes invalid plans
   (alias/registration drift). Use `strict=True` to prune version-incompatible plans;
   `di-effect doctor plan --prune` exposes the same behavior.
+
 - Plan cache policy: set `DIConfig.plan_cache_policy` to `valid` (default) or `compatible` to choose
   the default prune mode; `DIConfig.plan_cache_auto_prune=True` prunes on snapshot/diagnostics and
   emits `di.plan.prune`.
+
 - Cache keys include registry/graph identity + versions to avoid reusing stale plans after registry
   or graph mutations.
+
 - ExecutionPlan snapshots alias resolution + registration versions to detect incompatible plan
   reuse.
+
 - ExecutionPlan exposes a deterministic `plan_id` fingerprint plus `to_dict()`/`to_json()` schema
   snapshots for diagnostics.
+
 - ExecutionPlan pre-splits dependencies into `precompiled`, `lazy`, `dynamic` lists; hot path uses
   precomputed keys/registrations and avoids per-dependency branching. Overrides are skipped once per
   list.
+
 - `Injector.run_plan(plan, strict=True)` validates plan compatibility and raises `ContractError`
   with version/mismatch details; `mismatch_samples` includes a small alias/registration sample for
   debugging. Pass `strict=False` only for controlled migrations or testing.
@@ -311,6 +317,7 @@ class Injector:
 
 - ScopedCache remains managed by ScopeManager by default; GlobalCache is an optional overlay, not a
   replacement.
+
 - Cache entries must include scope identifiers to avoid cross-scope pollution.
 
 ### Usage scenario
@@ -481,17 +488,11 @@ descriptive only.
 Read [Lifecycle and Diagnostics](#lifecycle-and-diagnostics) for:
 
 - Constructor injection
-
 - Lazy[T] cycle handling
-
 - Lifecycle protocols
-
 - Error diagnostics enhancements
-
 - **Copyright**: (c) 2026 di-effect Project
-
 - **License**: Apache 2.0
-
 - **Maintenance**: Active Development
 
 ---
@@ -499,15 +500,10 @@ Read [Lifecycle and Diagnostics](#lifecycle-and-diagnostics) for:
 ## This Document Covers
 
 - [Constructor injection](#constructor-injection)
-
 - [Lazy[T] cycle handling](#lazyt-cycle-handling)
-
 - [Lifecycle protocol](#lifecycle-protocol)
-
 - [Enhanced error diagnostics](#enhanced-error-diagnostics)
-
 - [Completeness checks](#completeness-checks)
-
 - [Health checks - Runtime tiers](#health-checks---runtime-tiers)
 
 ---

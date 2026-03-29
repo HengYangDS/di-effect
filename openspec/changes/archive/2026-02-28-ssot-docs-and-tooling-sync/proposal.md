@@ -30,18 +30,18 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- docs/ (SSOT, ADRs, rules mirror, release guidance, generated toctree)
-- packages/di-effect-cli (doctor commands/output)
-- packages/di-effect-data (io_spec, pipeline, metadata, streaming)
-- packages/di-effect-stdlib (resource registry/resolver)
-- examples/ (PIT/CDC and quant scenarios)
+- [docs/](../../../../docs/) (SSOT, ADRs, rules mirror, release guidance, generated toctree)
+- [packages/di-effect-cli/](../../../../packages/di-effect-cli/) (doctor commands/output)
+- [packages/di-effect-data/](../../../../packages/di-effect-data/) (io_spec, pipeline, metadata, streaming)
+- [packages/di-effect-stdlib/](../../../../packages/di-effect-stdlib/) (resource registry/resolver)
+- [examples/](../../../../examples/) (PIT/CDC and quant scenarios)
 
 ---
 
 ## Spec Delta
 
-- Docs mirror added for `rules/` to satisfy Sphinx crossrefs; canonical sources remain under
-  `rules/`.
+- Docs mirror added for [rules/](../../../../rules/) to satisfy Sphinx crossrefs; canonical sources remain under
+  [rules/](../../../../rules/).
 
 ---
 

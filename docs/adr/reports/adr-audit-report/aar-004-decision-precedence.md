@@ -12,6 +12,7 @@ Resolve conflicts in this order:
    [Policy DSL - Metadata
    Keys](../../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is the
    documentation mirror; optional machine-readable exports are derived from the policy registry.
+
 1. [`pyproject.toml`](../../../../pyproject.toml) for dependency ranges and extras; [`tox.ini`](../../../../tox.ini) for the Python support matrix.
 1. [Ecosystem Plan (Monorepo + Extensions)](../../../planning/ecosystem/eco-001-ecosystem-plan.md)
 1. [Framework Overview](../../../architecture/framework-overview.md)

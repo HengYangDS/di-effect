@@ -15,7 +15,8 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -114,11 +115,13 @@ def main() -> int:
     lock_files = _iter_lock_files(root)
     issues = _collect_issues(lock_files, root)
     if issues:
-        emit_line('Lock platform marker violations:')
-        for issue in issues:
-            emit_line(f'- {issue}')
+        emit_check_failure_report(
+            'Lock platform markers',
+            issues=issues,
+            hint='add platform markers to platform-specific lock entries',
+        )
         return 1
-    emit_line('Lock platform marker check passed.')
+    emit_check_success('Lock platform markers')
     return 0
 
 

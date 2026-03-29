@@ -29,6 +29,7 @@ If conflicts exist, obey the highest authority.
 - Agent execution protocol: [rules/agents/](./agents/agents.md)
 - Engineering guidance: [rules/guidelines.md](./guidelines.md) (content under
   [rules/guidelines/](./guidelines/))
+
 - Lint baselines and schemas: [rules/lint/](./lint/README.md)
 - Operational commands and registries: [Docs Index](../docs/README.md) and
   [Runbook Registry](../docs/guides/reference/runbook-registry.md)
@@ -53,6 +54,7 @@ rules-based agent entrypoint lives in
 
 - Control-plane coordination is the standard protocol; see
   [rules/agents/coordination.md](./agents/coordination.md).
+
 - Coordination state is stored under `var/tools/agents/`.
 
 ---
@@ -61,6 +63,7 @@ rules-based agent entrypoint lives in
 
 - When a rule becomes tool- or environment-specific, move it into SSOT and
   link from rules.
+
 - Update rules before changing automation or execution defaults.
 - Keep links current; remove redundant statements when SSOT/ADR already covers
   the topic.

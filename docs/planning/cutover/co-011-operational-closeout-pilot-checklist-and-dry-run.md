@@ -34,13 +34,16 @@ This pilot checklist is kept for migration closeout traceability. Current implem
 
 - Branch is synchronized with remote and has no unintended dirty files.
 - Provider boundary is ready:
+
   - `DI_EFFECT_GITLAB_URL`
   - `DI_EFFECT_GITLAB_TOKEN`
   - `DI_EFFECT_GITLAB_PROJECT_ID`
+
 - Drift evidence pipeline:
 - `var/artifacts/openspec/spec_toolchain_probe.live.json` must exist and report `status=pass`.
 - Rollout env overlay is available: `.config/env/tools/.env.tools.local` (seed from
   [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example)).
+
 - Command sources:
   [`sync_tools_env_local.py`](../../../scripts/maintenance/sync_tools_env_local.py),
   [`run_work_tracking_provider.py`](../../../scripts/run/run_work_tracking_provider.py),

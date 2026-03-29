@@ -5,8 +5,11 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Tuple
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_tooling.repo.tool_stack_registry_policy import ToolStackLauncherProfile
 from di_effect_tooling.repo.tool_stack_registry_policy import ToolStackRegistryEntry
 from scripts.checks import check_tool_stack_drift
@@ -406,3 +409,78 @@ def test_collect_default_constant_issues_flags_undeclared_compose_path(
         "ALPHA_COMPOSE_REL='tools/alpha/docker-compose.alpha.yml' is not declared in "
         '.config/tooling/repo/tool_stack_registry.toml'
     ]
+
+
+def test_run_emits_failure_report_when_tool_stack_drift_is_detected(monkeypatch, tmp_path: Path):
+    reports = []
+    args = SimpleNamespace(paths=[], changed_only=False, base=None, head=None)
+    offenders = ['scripts/demo.py:1 contains hard-coded autonomy runtime image']
+
+    monkeypatch.setattr(check_tool_stack_drift, '_resolve_scan_paths', lambda root, args: [])
+    monkeypatch.setattr(check_tool_stack_drift, '_compiled_literal_patterns', lambda root: ((), ()))
+    monkeypatch.setattr(check_tool_stack_drift, '_collect_registry_issues', lambda root: offenders)
+    monkeypatch.setattr(check_tool_stack_drift, '_collect_default_constant_issues', lambda root: [])
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = check_tool_stack_drift._run(args, root=tmp_path)  # noqa: SLF001
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Tool-stack drift',
+                issues=offenders,
+                hint=(
+                    'import tool-stack defaults from di_effect_tooling.repo.tool_stack_defaults or '
+                    'read them via di_effect_tooling.repo.print_tool_stack_default; keep '
+                    '.config/tooling/repo/tool_stack_registry.toml aligned with tools/.'
+                ),
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_tool_stack_drift_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+    args = SimpleNamespace(paths=[], changed_only=False, base=None, head=None)
+
+    monkeypatch.setattr(check_tool_stack_drift, '_resolve_scan_paths', lambda root, args: [])
+    monkeypatch.setattr(check_tool_stack_drift, '_compiled_literal_patterns', lambda root: ((), ()))
+    monkeypatch.setattr(check_tool_stack_drift, '_collect_registry_issues', lambda root: [])
+    monkeypatch.setattr(check_tool_stack_drift, '_collect_default_constant_issues', lambda root: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_tool_stack_drift._run(args, root=tmp_path)  # noqa: SLF001
+
+    assert exit_code == 0
+    assert messages == ['Tool-stack drift passed.']
+
+
+def test_main_emits_error_when_tool_stack_drift_runtime_fails(monkeypatch, tmp_path: Path):
+    messages = []
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+    monkeypatch.setattr(
+        check_tool_stack_drift,
+        '_parse_args',
+        lambda argv: SimpleNamespace(paths=[], changed_only=False, base=None, head=None),
+    )
+    monkeypatch.setattr(check_tool_stack_drift, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_tool_stack_drift,
+        '_run',
+        lambda args, root: (_ for _ in ()).throw(RuntimeError('registry unavailable')),
+    )
+
+    exit_code = check_tool_stack_drift.main([])
+
+    assert exit_code == 2
+    assert messages == ['Tool-stack drift error: registry unavailable.']

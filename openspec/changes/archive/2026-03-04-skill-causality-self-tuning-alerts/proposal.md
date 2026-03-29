@@ -17,28 +17,42 @@ ssot_refs: []
 ## Summary
 
 - Extended `tune_skill_opportunity_weights.py` with causality-feedback ingestion:
+
   - Added `--causality-report-glob` input (default:
     `var/evidence/*/skill-opportunity-causality.json`).
+
   - Added `causality_feedback_metrics` in tuner output payload.
   - Added causality-aware global adjustments:
+
     - `causality_high_divergence`
     - `causality_high_shift`
     - `causality_high_alignment`
+
   - Added causality-aware domain multiplier blending via
     `_domain_causality_multiplier`.
+
   - Added new scoring fields with drift-guard support:
+
     - `sync_pressure_weight`
     - `causality_divergence_weight`
+
 - Extended `autonomous_evolve.py` causality report:
+
   - Included new scoring fields in weight delta analysis.
   - Added historical persistent-drift detection:
+
     - `divergence_alerts`
     - `auto_denoise_recommendations`
+
   - Added counts for divergence alerts in report metrics.
+
 - Added tests for:
+
   - causality metric aggregation and tuning behavior
   - autonomous causality divergence alert generation
+
 - Updated operational references in:
+
   - [scripts/README.md](../../../../scripts/README.md)
   - [skills/di-effect-skill-evolution-ops/SKILL.md](../../../../skills/di-effect-skill-evolution-ops/SKILL.md)
   - [skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md](../../../../skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md)

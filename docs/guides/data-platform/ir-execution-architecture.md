@@ -143,6 +143,7 @@ Emission occurs in two primary paths.
 - Pipeline compile path: `PipelineCompiler.compile_spec` emits IR and attaches artifacts to
   `PipelinePlan.ir`. Evidence:
   [packages/di-effect-data/src/di_effect_data/pipeline/plan.py](../../../packages/di-effect-data/src/di_effect_data/pipeline/plan.py).
+
 - Orchestration export path: `build_export_payload` emits IR and attaches artifacts to
   `payload['ir']` for adapter exports. Evidence:
   [packages/di-effect-orchestration/src/di_effect_orchestration/export.py](../../../packages/di-effect-orchestration/src/di_effect_orchestration/export.py).
@@ -336,9 +337,7 @@ Evidence targets:
   ```
 
 - Test file: [tests/unit/di_effect_orchestration/test_export_contract.py](../../../tests/unit/di_effect_orchestration/test_export_contract.py).
-
 - Result: export contract test passed; CAS artifacts present under `var/artifacts/ir-cas/`.
-
 - Evidence: `var/evidence/ir-cas-validation-20260228/run-tests.log`
 
 ### Developer Experience, Coverage, and Cost
@@ -372,4 +371,5 @@ IR-first adapters are gated by parity tests and audit envelope validation.
 - [ADR-037](../../adr/accepted/adr-037-ir-foundation-and-audit-envelope.md)
 - [IR Execution Plan (Pipeline + Query IR + Audit
   Envelope)](../../planning/ir/ir-001-execution-plan.md)
+
 - [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)

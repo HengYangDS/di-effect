@@ -40,6 +40,7 @@ requires hard stage gates to prevent dual-master drift and hidden operator state
 
 - The master provider (as declared in the control plane lock) is the only authoritative
   lifecycle source for task state transitions.
+
 - `WorkProvider` / `ControlPlanePort` boundary is mandatory for all task lifecycle writes.
 - Non-master providers are optional and adapter-only.
 - Stage checkpoints with evidence are mandatory at provider and authority boundaries.
@@ -51,6 +52,7 @@ requires hard stage gates to prevent dual-master drift and hidden operator state
 
 - Soft governance with best-effort provider preflight (rejected — insufficient for
   unattended execution).
+
 - Dual-master during migration with manual reconciliation (rejected — drift risk).
 
 ---
@@ -78,5 +80,6 @@ requires hard stage gates to prevent dual-master drift and hidden operator state
 - Control plane lock: [`scripts/checks/check_work_tracking_control_plane_lock.py`](../../../scripts/checks/check_work_tracking_control_plane_lock.py)
 - Control-plane coordination spec:
   [`openspec/specs/control-plane-coordination/spec.md`](../../../openspec/specs/control-plane-coordination/spec.md)
+
 - Provider boundary spec:
   [`openspec/specs/provider-boundaries/spec.md`](../../../openspec/specs/provider-boundaries/spec.md)

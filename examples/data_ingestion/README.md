@@ -22,7 +22,9 @@ setting up data sources.
 
 ## Prerequisites
 
-- **Foundations**: Complete `foundations/injector_basics.py` (dependency injection)
+- **Foundations**: Complete [`foundations/injector_basics.py`](../foundations/injector_basics.py)
+  (dependency injection)
+
 - **Knowledge**: Basic SQL, understanding of database connections
 - **Time**: 2 hours to complete all examples
 
@@ -413,19 +415,28 @@ Learning focus:
 
 ### From Foundations:
 
-- `foundations/injector_basics.py` - DI for connection management
-- `foundations/result_patterns.py` - Error handling for I/O failures
+- [`foundations/injector_basics.py`](../foundations/injector_basics.py) - DI for connection
+  management
+
+- [`foundations/result_patterns.py`](../foundations/result_patterns.py) - Error handling for I/O
+  failures
 
 ### To Pipeline DSL:
 
-- `dsl_and_pipelines/pipeline.py` - Use connectors in pipeline steps
-- `dsl_and_pipelines/pipeline_steps.py` - Compose data ingestion logic
+- [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py) - Use connectors in
+  pipeline steps
+
+- [`dsl_and_pipelines/pipeline_steps.py`](../dsl_and_pipelines/pipeline_steps.py) - Compose data
+  ingestion logic
 
 ### To Production:
 
-- `quant_scenarios/daily_factor_pipeline.py` - Complete E2E with multiple sources
-- `cdc_and_pit/binlog_realtime.py` - CDC event ingestion
-- `data_fusion/multi_source_fusion.py` - Combine multiple data sources
+- [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
+  Complete E2E with multiple sources
+
+- [`cdc_and_pit/binlog_realtime.py`](../cdc_and_pit/binlog_realtime.py) - CDC event ingestion
+- [`data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py) - Combine multiple
+  data sources
 
 ---
 
@@ -591,7 +602,7 @@ async def fetch_data():
 1. Reduce concurrent queries
 1. Check for connection leaks (unclosed connections)
 
-**See**: `rdbms_connector.py` (connection pool configuration)
+**See**: [`rdbms_connector.py`](#rdbms_connectorpy) (connection pool configuration)
 
 ### Q: DolphinDB query is slow despite partitioning
 
@@ -601,7 +612,7 @@ async def fetch_data():
 1. You're not selecting unnecessary columns (use specific columns, not `SELECT *`)
 1. Date range is reasonable (\<1 month for minute data)
 
-**See**: `dolphindb_timeseries.py` (optimization section)
+**See**: [`dolphindb_timeseries.py`](#dolphindb_timeseriespy) (optimization section)
 
 ### Q: S3 multipart upload fails intermittently
 
@@ -627,20 +638,21 @@ def upload_with_retry(bucket, key, data):
 
 ### Related Examples:
 
-- `cdc_and_pit/binlog_realtime.py` - Real-time CDC from MySQL
-- `quant_scenarios/daily_factor_pipeline.py` - Multi-source production pipeline
-- `data_fusion/multi_source_fusion.py` - Combine multiple data sources
+- [`cdc_and_pit/binlog_realtime.py`](../cdc_and_pit/binlog_realtime.py) - Real-time CDC from
+  MySQL
+
+- [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
+  Multi-source production pipeline
+
+- [`data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py) - Combine multiple
+  data sources
 
 ### External Docs:
 
 - DolphinDB: <https://docs.dolphindb.com/>
-
 - psycopg2: <https://www.psycopg.org/docs/>
-
 - boto3 (S3): <https://boto3.amazonaws.com/v1/documentation/api/latest/index.html>
-
 - **Total Examples**: 8 files (~1,500 lines)
-
 - **Time Investment**: 2 hours for complete mastery
-
-- **Next Steps**: Apply to `cdc_and_pit/` for CDC event ingestion patterns
+- **Next Steps**: Apply to [`cdc_and_pit/`](../cdc_and_pit/README.md) for CDC event ingestion
+  patterns

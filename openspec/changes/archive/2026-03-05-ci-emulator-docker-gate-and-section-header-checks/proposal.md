@@ -45,9 +45,11 @@ ssot_refs: []
 ## Spec Delta
 
 - Local CI emulator entrypoints now fail fast on host unless:
+
   - running in Docker gate (`DI_EFFECT_IN_DOCKER_GATE=1`), or
   - running in hosted CI (`CI/GITHUB_ACTIONS/GITLAB_CI=true`), or
   - explicit break-glass (`DI_EFFECT_ALLOW_HOST_GATES=1`).
+
 - Root config style conformance is now governed by `scripts.checks.check_section_headers`
   and wired into pre-commit, lint, format, and policy gates.
 
@@ -57,6 +59,7 @@ ssot_refs: []
 
 - Low: new gate may block developers with misconfigured Docker runtime until they use Docker gate
   or break-glass mode.
+
 - Low: root section-header normalizer can touch formatting in root config files; covered by tests.
 
 ---
@@ -66,6 +69,7 @@ ssot_refs: []
 - `python -m ruff check scripts/checks/check_section_headers.py scripts/run/run_ci_emulators.py`
 - `python -m pytest tests/unit/scripts/test_run_ci_emulators.py`
   `tests/unit/scripts/test_check_section_headers.py -q --no-cov`
+
 - `python -m scripts.checks.check_section_headers --check justfile .pre-commit-config.yaml .config/ci/README.md`
 - `python -m scripts.run.run_compliance_report`
 - `python -m scripts.maintenance.update_doc_auto_blocks`
@@ -83,6 +87,7 @@ ssot_refs: []
 - Use Docker gate for emulator runs:
   `docker compose -f tools/autonomy/docker-compose.autonomy-dev.yml up -d dev-gate`
   then `docker compose ... exec -T dev-gate python -m scripts.run.run_ci_emulators ...`.
+
 - Keep `DI_EFFECT_ALLOW_HOST_GATES=1` only for emergency break-glass usage.
 
 ---

@@ -1,11 +1,8 @@
 # ADR Audit Report: Scope and Inputs
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
-
 - Scope: di-effect-core ADRs (ADR-001 to ADR-033) plus extension boundary ADRs (ADR-034 to ADR-035)
   for pipeline/orchestration alignment with core and guides.
 
@@ -18,14 +15,17 @@
   - [Policy DSL - Metadata
     Keys](../../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) (documentation
     mirror generated from the policy registry)
+
   - [Data Platform Guide](../../../guides/data-platform/README.md), [Data Platform
     Overview](../../../guides/data-platform/data-platform-overview.md), [Data Platform
     DSL](../../../guides/data-platform/dsl.md), and [Data Platform
     Adapters](../../../guides/data-platform/adapters.md) (intended human-facing DSL/orchestration
     source)
+
   - [Enterprise
     Positioning](../../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
     (app-layer minimization patterns)
+
   - [Code Examples](../../../guides/usage/code-examples.md) (minimal app workflow exemplars)
   - [Ecosystem Plan (Monorepo + Extensions)](../../../planning/ecosystem/eco-001-ecosystem-plan.md)
 

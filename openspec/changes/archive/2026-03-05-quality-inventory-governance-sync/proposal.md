@@ -18,24 +18,31 @@ ssot_refs: []
 
 - Externalized quality-inventory scheduling and artifact paths into repository
   governance policy configuration.
+
 - Added and wired package-metadata policy loader so package metadata checks no
   longer rely on hardcoded canonical source assumptions.
+
 - Synced SSOT registry and runbook registry to include new governance operating
   model and quality tooling inventory artifacts.
 
 **From Scope:**
 
 - New code paths:
+
   - `di_effect_tooling.repo.package_metadata_policy`
   - [scripts/generate/generate_quality_tool_inventory.py](../../../../scripts/generate/generate_quality_tool_inventory.py)
+
 - Updated policy/config wiring:
+
   - [.config/tooling/repo/config_layout.toml](../../../../.config/tooling/repo/config_layout.toml)
   - [packages/di-effect-tooling/src/di_effect_tooling/lint/gate_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/lint/gate_policy.py)
   - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
   - [scripts/checks/check_doc_anchors.py](../../../../scripts/checks/check_doc_anchors.py)
   - [scripts/checks/check_doc_native_markdown.py](../../../../scripts/checks/check_doc_native_markdown.py)
   - [scripts/checks/check_package_metadata.py](../../../../scripts/checks/check_package_metadata.py)
+
 - Synced artifacts and docs:
+
   - [docs/\_generated/quality_tooling_inventory.md](../../../../docs/_generated/quality_tooling_inventory.md)
   - [var/reports/quality/quality_tooling_inventory.json](../../../../var/reports/quality/quality_tooling_inventory.json)
   - `docs/ssot/_meta/registry.toml`

@@ -48,4 +48,5 @@ Active workflows must follow the current
 
 - Superseded by:
   [DEC-008: OpenSpec-Only SDD Toolchain](../accepted/dec-008-openspec-only-sdd-toolchain.md)
+
 - Current workflow: [Spec Workflow](../../guides/reference/spec-workflow.md)

@@ -8,14 +8,19 @@ Config-only stack for the data map app and helper scripts. Runtime state lives u
 ## Scripts
 
 - [`scripts/generate_snapshot.py`](scripts/generate_snapshot.py): Build a data map snapshot from the demo pipeline.
+
   - Output: `var/tools/data_map/data_map.json` (or `DI_EFFECT_DATA_MAP_OUT_DIR`).
   - Optional health overrides: `DI_EFFECT_DATA_MAP_HEALTH_PATH`.
+
 - [`scripts/generate_health_overrides.py`](scripts/generate_health_overrides.py): Generate health override payloads.
+
   - `DI_EFFECT_DATA_MAP_HEALTH_DATASETS`: Comma list of dataset ids.
   - `DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE`: JSON template or mapping path.
   - `DI_EFFECT_DATA_MAP_HEALTH_OUT`: Output path (default:
     `var/tools/data_map/health_overrides.json`).
+
 - [`scripts/run_local.py`](scripts/run_local.py): Cross-platform runner for overrides + snapshot + optional API server.
+
   - `--serve` starts the local API server (requires `uvicorn`).
 
 Optional dependencies:
@@ -47,6 +52,7 @@ Optional dependencies:
 
 - Optional: point the service at a custom snapshot with `DI_EFFECT_DATA_MAP_PATH`.
 - Example flow:
+
   - `python tools/data_map/scripts/run_local.py --serve`
   - `curl http://localhost:<DATA_MAP_PORT>/data-map`
 
@@ -56,10 +62,13 @@ Optional dependencies:
 
 - Reuse [tools/data_map/scripts/run_local.py](scripts/run_local.py) for local snapshot generation and
   override-only flows.
+
 - Reuse an existing snapshot without overrides:
   `python tools/data_map/scripts/run_local.py --skip-overrides --data-map-path var/tools/data_map/data_map.json`
+
 - Write outputs to a custom directory:
   `python tools/data_map/scripts/run_local.py --out-dir var/tools/data_map/custom`
+
 - Generate overrides only: `python tools/data_map/scripts/run_local.py --skip-snapshot`
 
 ---

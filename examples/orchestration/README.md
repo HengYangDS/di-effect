@@ -16,9 +16,15 @@ clean, testable workflows.
 
 ## Prerequisites
 
-- **Foundations**: Complete `foundations/injector_scopes.py` (SINGLETON scope)
-- **Pipelines**: Complete `dsl_and_pipelines/spec_plan_runner.py`
-- **Data Ingestion**: Complete `data_ingestion/database.py` (connectors)
+- **Foundations**: Complete [`foundations/injector_scopes.py`](../foundations/injector_scopes.py)
+  (SINGLETON scope)
+
+- **Pipelines**: Complete
+  [`dsl_and_pipelines/spec_plan_runner.py`](../dsl_and_pipelines/spec_plan_runner.py)
+
+- **Data Ingestion**: Complete [`data_ingestion/database.py`](../data_ingestion/database.py)
+  (connectors)
+
 - **Knowledge**: Understanding of production deployment patterns
 
 **Time**: 30 minutes
@@ -556,7 +562,7 @@ class ServiceB:
         self.a = a
 ```
 
-**See**: `foundations/lazy_dependencies.py`
+**See**: [`foundations/lazy_dependencies.py`](../foundations/lazy_dependencies.py)
 
 ### Q: How to add monitoring/observability?
 
@@ -587,7 +593,7 @@ class FactorScheduler:
         return result
 ```
 
-**See**: `advanced_production/monitoring.py`
+**See**: [`advanced_production/monitoring.py`](../advanced_production/monitoring.py)
 
 ---
 
@@ -600,22 +606,19 @@ class FactorScheduler:
 
 ### Related Examples:
 
-- `quant_scenarios/daily_factor_pipeline.py` - Complete production pipeline
-- `foundations/injector_scopes.py` - SINGLETON vs TRANSIENT
-- `advanced_production/monitoring.py` - Add observability
+- [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
+  Complete production pipeline
+
+- [`foundations/injector_scopes.py`](../foundations/injector_scopes.py) - SINGLETON vs TRANSIENT
+- [`advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Add observability
 
 ### External Resources:
 
 - Airflow: <https://airflow.apache.org/docs/>
-
 - Dagster: <https://docs.dagster.io/>
-
 - di-effect-orchestration package: Airflow/Dagster adapters
-
 - **Total Examples**: 1 file (485 lines)
-
 - **Time Investment**: 30 minutes
-
 - **Key Takeaway**: Use di-effect for service lifecycle, Airflow/Dagster for scheduling
-
-- **Next Steps**: Add monitoring with `advanced_production/monitoring.py`
+- **Next Steps**: Add monitoring with
+  [`advanced_production/monitoring.py`](../advanced_production/monitoring.py)

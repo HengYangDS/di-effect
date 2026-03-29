@@ -50,6 +50,7 @@ None.
 ## Impact
 
 - Affected code/tests:
+
   - [skills/](../../../../skills)
   - [docs/\_meta/registry.toml](../../../../docs/_meta/registry.toml)
   - [docs/\_meta/catalog.json](../../../../docs/_meta/catalog.json)
@@ -60,6 +61,8 @@ None.
   - [packages/di-effect-tooling/src/di_effect_tooling/docs/manifest.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/docs/manifest.py)
   - [tests/unit/di_effect_tooling/](../../../../tests/unit/di_effect_tooling)
   - [tests/unit/scripts/](../../../../tests/unit/scripts)
+
 - Interfaces, migrations, or operational risks:
+
   - tracked skill machine docs will move from `agents/openai.yaml` to `agents/interface.yaml`, so registry and generated inventory outputs must stay synchronized in one change;
   - backend-specific hosts may still keep local wrappers, but they will consume the neutral tracked interface instead of redefining repository truth.

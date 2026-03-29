@@ -17,19 +17,27 @@ ssot_refs: []
 ## Summary
 
 - Upgraded skill opportunity discovery with cross-domain conflict awareness:
+
   - Added `conflict_hits` event signal when a single event maps to multiple domains.
   - Added conflict penalty to base scoring to reduce ambiguous/noisy opportunity inflation.
   - Added conflict impact to confidence estimation and rationale output.
+
 - Added cross-run novelty decay:
+
   - Discovery now reads previous opportunity snapshots before ranking.
   - Persistent flat/down opportunities automatically receive novelty attenuation via
     `novelty_decay` to avoid long-tail queue crowding.
+
 - Added adaptive domain weighting from sync outcomes:
+
   - Discovery now learns bounded domain multipliers from recent
     `opportunity_tasks.json` and history snapshots.
+
   - Positive create/reopen outcomes increase domain weight moderately.
   - Repeated low-signal skips/failed outcomes dampen domain weight moderately.
+
 - Extended report payload:
+
   - `sync_feedback` diagnostics now embedded in discovery JSON.
   - Inputs now include sync feedback data sources.
   - Opportunity signals now include `conflict_hits`; scoring metadata includes

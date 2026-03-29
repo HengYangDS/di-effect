@@ -13,7 +13,8 @@ from typing import Set
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
@@ -184,11 +185,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     root = repo_root()
     issues = _collect_issues(root)
     if issues:
-        emit_line('Temporal runtime governance violations:')
-        for issue in issues:
-            emit_line(f'- {issue}')
+        emit_check_failure_report(
+            'Temporal runtime governance',
+            issues=issues,
+            hint='keep Temporal-only runtime surfaces and block legacy local-scheduler residue',
+        )
         return 1
-    emit_line('Temporal runtime governance check passed.')
+    emit_check_success('Temporal runtime governance')
     return 0
 
 

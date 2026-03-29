@@ -13,8 +13,11 @@ Keep scheduler behavior aligned with "disable backfill" intent when `catchup_win
 In scope:
 
 - [scripts/maintenance/manage_temporal_schedules.py](../../../../scripts/maintenance/manage_temporal_schedules.py)
+
   - Resolve catchup window so non-positive values map to an effectively disabled backfill window.
+
 - [tests/unit/scripts/test_manage_temporal_schedules.py](../../../../tests/unit/scripts/test_manage_temporal_schedules.py)
+
   - Update expectations for the catchup-window resolution behavior.
 
 Out of scope:
@@ -27,11 +30,16 @@ Out of scope:
 ## Impact
 
 - Affected specs:
+
   - [OpenSpec agentic-oriented spec group](../../../specs/README.md#agentic-oriented)
+
 - Affected code/tests:
+
   - [scripts/maintenance/manage_temporal_schedules.py](../../../../scripts/maintenance/manage_temporal_schedules.py)
   - [tests/unit/scripts/test_manage_temporal_schedules.py](../../../../tests/unit/scripts/test_manage_temporal_schedules.py)
+
 - Validation:
+
   - Keep the targeted checks for this change green before archive.
 
 ---

@@ -17,6 +17,10 @@ from typing import Tuple
 if TYPE_CHECKING:
     from di_effect_data.pipeline.spec.core import PipelineSpec
 
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
+
 # ============================================================================
 # Config
 # ============================================================================
@@ -123,6 +127,37 @@ def _bootstrap() -> Path:
     return SCRIPT_ROOT
 
 
+def _run() -> int:
+    """Execute the pipeline-spec validation check."""
+    script_root = _bootstrap()
+    from di_effect_tooling.repo.pythonpath import apply_sys_path
+
+    apply_sys_path(script_root)
+    try:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            specs = _collect_specs(Path(tmpdir))
+        ok, errors = _validate_specs(specs)
+    except (AttributeError, ImportError, OSError, ValueError) as exc:
+        emit_check_error('Pipeline specs', reason=str(exc))
+        return 2
+    if ok:
+        emit_check_success(
+            'Pipeline specs',
+            detail='validated under strict profile ({0} spec(s))'.format(len(specs)),
+        )
+        return 0
+    emit_check_failure_report(
+        'Pipeline specs',
+        rows=[
+            ('Profile', 'strict'),
+            ('Specs', len(specs)),
+        ],
+        issues=list(errors),
+        hint='update example pipeline specs or policy exceptions to satisfy strict validation',
+    )
+    return 1
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -130,21 +165,7 @@ def _bootstrap() -> Path:
 
 def main() -> int:
     """CLI entrypoint."""
-    script_root = _bootstrap()
-    from di_effect_tooling.cli.output import emit_line
-    from di_effect_tooling.repo.pythonpath import apply_sys_path
-
-    apply_sys_path(script_root)
-    with tempfile.TemporaryDirectory() as tmpdir:
-        specs = _collect_specs(Path(tmpdir))
-    ok, errors = _validate_specs(specs)
-    if ok:
-        emit_line('OK: pipeline specs validated under strict profile.')
-        return 0
-    emit_line('ERROR: pipeline spec validation failed:', file=sys.stderr)
-    for item in errors:
-        emit_line(f' - {item}', file=sys.stderr)
-    return 1
+    return _run()
 
 
 if __name__ == '__main__':

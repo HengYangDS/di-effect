@@ -81,12 +81,15 @@ deterministic behavior, version validation, thread safety, and observability?
 - Provide `optional_available(optional_proxy, override=None)` for SSOT availability checks.
 - Provide `require_optional(optional_proxy, feature, label, module=None)` for consistent optional
   import handling.
+
 - Version validation uses PEP 440 specifiers and `importlib.metadata` via backports.
 - Version lookup uses a bounded LRU cache to avoid repeated metadata calls.
 - Provide an opt-in hook adapter (`optional_with_hooks`) that emits `di.optional.resolve`
   ([ADR-027](adr-027-hook-contracts.md)).
+
 - All errors are surfaced as
   [`di_effect_core.exceptions.DependencyError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/optional.py).
+
 - Optional adapters must expose explicit mapping for scope, error boundary, and observability hooks
   (when enabled).
 
@@ -94,11 +97,14 @@ deterministic behavior, version validation, thread safety, and observability?
 
 - [`di_effect_core.exceptions.DependencyError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/optional.py)
   exists and is the canonical error type.
+
 - [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
   provides `version()` for package lookup (backports shim remains available).
+
 - [`di_effect_core.hooks.core.HookManager`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)
   is the plugin manager; optional hook emission uses it
   ([ADR-027](adr-027-hook-contracts.md)).
+
 - `lazy-object-proxy` and `packaging` are core dependencies.
 
 ### Non-Goals
@@ -119,16 +125,19 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Dependency Policy**: `pluggy`, `packaging`, and `lazy-object-proxy` are allowed in core.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Error Type**: Use
   [`di_effect_core.exceptions.DependencyError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/optional.py)
   only.
+
 - **Backports**: Version lookup must use
   [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
   (backports shim remains available)
   ([ADR-008](adr-008-backports-integration.md), [ADR-032](adr-032-compatibility-base-boundary.md)).
+
 - **Extension index**: Optional extensions are listed in
   [ADR-020](adr-020-enterprise-architecture.md).
 
@@ -139,13 +148,17 @@ This ADR defines which budgets apply.
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+
 - **Compat boundary**: Backport packages are accessed via `di_effect_compat`; stdlib path is used
   when identical ([ADR-032](adr-032-compatibility-base-boundary.md)).
+
 - **Isolation**: The module does not import optional packages at import time.
 - **Observability safety**: Hook failures must not raise
   ([ADR-011](adr-011-observability-strategy.md)).
+
 - **Error policy**: Optional dependency failures are framework exceptions
   ([ADR-028](adr-028-error-channel-policy.md)).
+
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -200,6 +213,7 @@ an opt-in observability adapter that emits `di.optional.resolve`.
 1. **Boundary mapping**: Operational failures raise core exceptions; business failures use Result.
 1. **Observability mapping**: Adapters emit core hook payloads via optional hooks
    ([ADR-027](adr-027-hook-contracts.md)).
+
 1. **Dependency gating**: Optional dependencies are lazy and version-checked at first use.
 
 **Notes**:
@@ -209,6 +223,7 @@ an opt-in observability adapter that emits `di.optional.resolve`.
 - Hook calls (via `optional_with_hooks`) are invoked after state is finalized.
 - Hook dispatch (via `optional_with_hooks`) is wrapped to prevent plugin exceptions from propagating
   ([ADR-011](adr-011-observability-strategy.md)).
+
 - Proxy `__repr__` includes name, spec, status, and version for debugging.
 - Orchestration adapters follow the extension adapter contract; pipeline policy registry
   ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) rules follow the pipeline spec.
@@ -221,6 +236,7 @@ an opt-in observability adapter that emits `di.optional.resolve`.
 
 - **Strengths**: Full feature parity with prior behavior; clear user ergonomics; observable
   outcomes.
+
 - **Constraints**: Introduces additional dependencies in core (allowed by policy).
 
 ### Manual try/except at call sites
@@ -294,6 +310,7 @@ flowchart LR
 1. Import
    [`di_effect_core.optional.core`](../../../packages/di-effect-core/src/di_effect_core/optional/core.py)
    across supported Python versions.
+
 1. Verify `.available` and `.require()` semantics for missing and installed dependencies.
 1. Validate hook emission on success and failure when using `optional_with_hooks`.
 1. Validate version mismatch errors include installed and required versions.
@@ -307,6 +324,7 @@ flowchart LR
   [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
   for version lookup across Python versions (backports shim remains
   available).
+
 - Use PEP 440 validation via `packaging.SpecifierSet`.
 - Keep error semantics aligned with `DependencyError`.
 - Maintain API parity with prior optional loader to ease migration.

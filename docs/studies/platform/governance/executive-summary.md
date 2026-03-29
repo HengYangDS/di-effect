@@ -1,13 +1,9 @@
 # Platform Governance Framework - Executive Summary
 
 - **Last Updated**: 2026-03-24
-
 - **Status**: Draft
-
 - **Updated**: 2026-02-19
-
 - **Purpose**: Fast reference for governance standards and templates
-
 - **Audience**: Platform owners, compliance officers, operations teams
 
 ---

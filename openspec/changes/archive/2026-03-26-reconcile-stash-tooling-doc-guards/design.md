@@ -23,9 +23,11 @@ document the narrowed scope explicitly so the change can be archived cleanly.
 
 - Recover only the still-valid stash residue that improves current repository
   validation and generated documentation behavior.
+
 - Make tracked documentation entrypoints repo-neutral and host-independent.
 - Reuse shared validation helpers instead of script-local resolution where the recovered
   logic overlaps existing infrastructure.
+
 - Treat tool-stack posture as a typed launcher contract that can be validated and
   reported.
 
@@ -34,6 +36,7 @@ document the narrowed scope explicitly so the change can be archived cleanly.
 - Replay the stash file list verbatim.
 - Restore unrelated example, handoff, or package files just because they appeared in
   the old stash snapshot.
+
 - Use this change to redefine package boundaries or the long-term tooling architecture.
 - Replace official OpenSpec CLI lifecycle semantics.
 
@@ -42,21 +45,29 @@ document the narrowed scope explicitly so the change can be archived cleanly.
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec status --change <slug> --json`
   - `openspec validate --changes`
   - `openspec validate --all`
   - `openspec archive`
+
 - Repo-local extensions retained:
+
   - `scripts/checks/check_doc_imports.py`, `scripts/checks/check_doc_path_guidance.py`,
     and `scripts/run/doc_checks_plan.py` as the repo-local doc-guard lane
+
   - `docs/guides/reference/runbook-registry.md` plus
     `scripts/sync/sync_cli_inventory.py` as the repo-neutral navigation surface
+
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py`
     and `scripts/generate/generate_quality_tool_inventory.py` for launcher-aware tool
     posture
+
   - `scripts/checks/check_py36_compat.py` using shared diff-base resolution for
     changed-only scans
+
 - Rejected parallel workflow:
+
   - Replaying the residual stash as a second source of truth was rejected because it
     would overwrite newer owners and produce a recovery set that is less correct than
     current `dev`.
@@ -117,8 +128,10 @@ document the narrowed scope explicitly so the change can be archived cleanly.
 - Trim proposal/tasks/spec scope to the actual staged recovery set.
 - Add a lightweight design document that records the selective-recovery model and its
   boundaries.
+
 - Re-run targeted unit tests and guard scripts for docs, launcher posture, inventory
   generation, and changed-only Python validation.
+
 - Validate the change with OpenSpec, then archive it through the repo-local wrapper
   around the official CLI.
 
@@ -128,5 +141,6 @@ document the narrowed scope explicitly so the change can be archived cleanly.
 
 - Whether remaining non-reconciled stash residue should be discarded permanently or
   reopened as separate narrowly scoped changes.
+
 - Whether launcher contracts should later graduate from this recovery change into a
   broader tooling-governance capability.

@@ -38,6 +38,7 @@
 1. **Understand**: Characterization tests (> 80%), bug patterns, dependency map
 1. **Define**: Check SOLID/DRY/MECE (fix if > 2 violations), match patterns (> 30% complexity
    reduction)
+
 1. **Implement**: Single principle/commit, tests green, reversible, < 200 lines diff
 1. **Validate**: LOC -20% (DRY), CCN < 10, coupling -30% (DI), test speed < 10% slower
 
@@ -63,6 +64,7 @@ flags + rollout
 
 - When adding an extension point, add or reuse a Protocol; do not add concrete-only extension
   points.
+
 - Hook coverage >= 80% of lifecycle events (start, success, failure, teardown).
 - At least one reference plugin exists for each lifecycle event hook.
 

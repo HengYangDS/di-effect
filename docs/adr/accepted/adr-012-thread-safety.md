@@ -89,13 +89,16 @@ This ADR defines which budgets apply.
 - **Scope writes**: Locks apply to mutable Scope store only.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
+
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+
 - **Dependency Policy**: Use stdlib locking primitives; avoid bespoke concurrency stacks.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 
@@ -103,8 +106,10 @@ This ADR defines which budgets apply.
 
 - **Backend consistency**: MapBackend selection is process-wide and must not vary across threads
   ([ADR-029](adr-029-mapbackend-strategy.md)).
+
 - **Scope binding**: Scope remains version-bound
   ([ADR-001](adr-001-immutability.md), [ADR-005](adr-005-scope-abstraction.md)).
+
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

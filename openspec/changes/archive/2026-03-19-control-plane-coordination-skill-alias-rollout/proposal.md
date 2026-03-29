@@ -18,8 +18,10 @@ ssot_refs: []
 
 - Add new skill package `skills/di-effect-control-plane-coordination/` based on existing
   coordination workflow content with neutral naming.
+
 - Switch active role templates and bootstrap defaults from
   `di-effect-decp2-coordination` to `di-effect-control-plane-coordination`.
+
 - Update skill opportunity runtime mapping and cross-skill references to point to the new name.
 - Remove `di-effect-decp2-coordination` compatibility alias files after migration.
 

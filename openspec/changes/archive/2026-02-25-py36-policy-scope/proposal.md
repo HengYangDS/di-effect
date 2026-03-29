@@ -60,8 +60,10 @@ ssot_refs: []
 - Markdown structure can reuse cached results for unchanged markdown targets in fast policy runs.
 - Markdown format checks can reuse cached results for unchanged markdown targets in fast policy
   runs.
+
 - Markdown line-break checks can reuse cached results for unchanged markdown targets in fast policy
   runs.
+
 - CLI inventory checks can reuse cached results for unchanged CLI sources in fast policy runs.
 - CLI completions can reuse cached results for unchanged CLI targets in fast policy runs.
 - CLI completions now compute cache inputs from path-scoped targets without scanning the full repo.
@@ -71,6 +73,7 @@ ssot_refs: []
 - CLI inventory can parse in parallel via `DI_EFFECT_CLI_INVENTORY_JOBS`.
 - Module layout checks can reuse cached results for unchanged changed-only targets in fast policy
   runs.
+
 - BOM/line ending checks can reuse cached results for unchanged sources in fast policy runs.
 - BOM/line ending checks are path-scoped in changed-only policy runs.
 - CLI inventory cache inputs now avoid unrelated script changes.
@@ -111,7 +114,7 @@ ssot_refs: []
 - [scripts/checks/check_markdown_format.py](../../../../scripts/checks/check_markdown_format.py)
 - [scripts/checks/check_markdown_line_breaks.py](../../../../scripts/checks/check_markdown_line_breaks.py)
 - [scripts/sync/sync_cli_inventory.py](../../../../scripts/sync/sync_cli_inventory.py)
-- docs/ssot/guides/reference/runbook-registry.md
+- [docs/guides/reference/runbook-registry.md](../../../../docs/guides/reference/runbook-registry.md)
 - [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
 
 ---
@@ -123,42 +126,59 @@ ssot_refs: []
 - Fast policy runs skip openspec/changes/ markdown checks unless `DI_EFFECT_POLICY_CHANGES_MD=1`.
 - CLI smoke caching uses `DI_EFFECT_CLI_SMOKE_CACHE` (and optional
   `DI_EFFECT_CLI_SMOKE_CACHE_PATH`).
+
 - Markdown lint caching uses `DI_EFFECT_MARKDOWN_LINT_CACHE` (and optional
   `DI_EFFECT_MARKDOWN_LINT_CACHE_PATH`).
+
 - Markdown format caching uses `DI_EFFECT_MDFORMAT_CACHE` (and optional
   `DI_EFFECT_MDFORMAT_CACHE_PATH`).
+
 - Markdown structure caching uses `DI_EFFECT_MARKDOWN_STRUCTURE_CACHE` (and optional
   `DI_EFFECT_MARKDOWN_STRUCTURE_CACHE_PATH`).
+
 - Markdown format check caching uses `DI_EFFECT_MARKDOWN_FORMAT_CACHE` (and optional
   `DI_EFFECT_MARKDOWN_FORMAT_CACHE_PATH`).
+
 - Markdown line-break caching uses `DI_EFFECT_MARKDOWN_LINE_BREAKS_CACHE` (and optional
   `DI_EFFECT_MARKDOWN_LINE_BREAKS_CACHE_PATH`).
+
 - CLI inventory caching uses `DI_EFFECT_CLI_INVENTORY_CACHE` (and optional
   `DI_EFFECT_CLI_INVENTORY_CACHE_PATH`).
+
 - CLI completions caching uses `DI_EFFECT_CLI_COMPLETIONS_CACHE` (and optional
   `DI_EFFECT_CLI_COMPLETIONS_CACHE_PATH`).
+
 - CLI inventory parsing supports `DI_EFFECT_CLI_INVENTORY_JOBS`.
 - CLI script detection caching uses `DI_EFFECT_CLI_SCRIPT_CACHE` (and optional
   `DI_EFFECT_CLI_SCRIPT_CACHE_PATH`).
+
 - CLI inventory timing output uses `DI_EFFECT_CLI_INVENTORY_TIMING`.
 - CLI inventory docstring caching uses `DI_EFFECT_CLI_DOCSTRING_CACHE` (and optional
   `DI_EFFECT_CLI_DOCSTRING_CACHE_PATH`).
+
 - CLI inventory can skip formatting when unchanged via
   `DI_EFFECT_CLI_INVENTORY_SKIP_FORMAT_IF_UNCHANGED`.
+
 - CLI config wiring caching uses `DI_EFFECT_CLI_CONFIG_CACHE` (and optional
   `DI_EFFECT_CLI_CONFIG_CACHE_PATH`).
+
 - CLI framework caching uses `DI_EFFECT_CLI_FRAMEWORK_CACHE` (and optional
   `DI_EFFECT_CLI_FRAMEWORK_CACHE_PATH`).
+
 - CLI plugins caching uses `DI_EFFECT_CLI_PLUGINS_CACHE` (and optional
   `DI_EFFECT_CLI_PLUGINS_CACHE_PATH`).
+
 - Plugin manifest schema caching uses `DI_EFFECT_PLUGIN_MANIFEST_CACHE` (and optional
   `DI_EFFECT_PLUGIN_MANIFEST_CACHE_PATH`).
+
 - Non-canonical artifact path caching uses `DI_EFFECT_ARTIFACT_PATHS_CACHE` (and optional
   `DI_EFFECT_ARTIFACT_PATHS_CACHE_PATH`).
+
 - Local policy mode supports `DI_EFFECT_POLICY_MODE=local` (or `--mode local`).
 - Local policy mode reuses fast-policy cache env overrides.
 - Module layout caching uses `DI_EFFECT_MODULE_LAYOUT_CACHE` (and optional
   `DI_EFFECT_MODULE_LAYOUT_CACHE_PATH`).
+
 - BOM/line ending caching uses `DI_EFFECT_BOM_CACHE` (and optional `DI_EFFECT_BOM_CACHE_PATH`).
 - BOM/line ending checks accept optional path arguments for changed-only runs.
 

@@ -420,7 +420,9 @@ config_dict = config.to_dict()
 
 - [Architecture Decision Record: Resource
   Limits](../../adr/accepted/adr-036-resource-limits-placement.md)
+
 - Resource Limit Exceptions:
   [`packages/di-effect-core/src/di_effect_core/exceptions/resource.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/resource.py)
+
 - [Benchmark Guide](benchmarks.md)
 - [Metrics Aggregation Guide](metrics-aggregation.md)

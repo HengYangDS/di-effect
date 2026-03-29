@@ -17,7 +17,7 @@ from typing import List
 from typing import Optional
 
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFF_RECOVERY_CONTRACT_JSON
 from di_effect_tooling.repo.collaboration_artifact_defaults import SESSION_HANDOFF_REPORTS_ROOT
@@ -249,7 +249,7 @@ def main() -> int:
             issues=issues,
         )
         return 1
-    emit_line('Handoff recovery contract check passed.')
+    emit_check_success('Handoff recovery contract')
     return 0
 
 

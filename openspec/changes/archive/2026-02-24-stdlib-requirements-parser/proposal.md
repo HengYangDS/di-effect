@@ -18,6 +18,7 @@ ssot_refs: []
 
 - Removed the duplicate requirement-name parser from `scripts/_shared/_script_utils.py` and rely on
   `di_effect_stdlib.packaging.requirements`.
+
 - Extended the stdlib parser to normalize direct-reference specs (`name @ url`).
 - Added unit tests for requirement parsing behavior.
 

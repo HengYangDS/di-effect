@@ -21,6 +21,7 @@ ssot_refs: []
 - Hardened `check_execution_boundary` to fail when mapped recipes do not target expected services.
 - Routed `just` CI/test/emulator lanes to `ci-gate`, docs lanes to
   `docs-gate`, and security scans to `security-gate`.
+
 - Added matching gate services in autonomy compose runtime and updated execution-boundary tests.
 
 ---
@@ -63,6 +64,7 @@ ssot_refs: []
 - `python -m scripts.run.run_tests --no-coverage --no-report`
   `tests/unit/scripts/test_check_execution_boundary.py`
   `tests/unit/di_effect_tooling/test_execution_boundary_policy.py`
+
 - `DI_EFFECT_PRE_PUSH_STRICT=1 python .githooks/pre-push`
 
 ---

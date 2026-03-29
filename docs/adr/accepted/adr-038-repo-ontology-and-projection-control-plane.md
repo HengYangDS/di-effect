@@ -116,6 +116,7 @@ they are primary in runtime behavior and proof.
 
 - `layer` is reserved for the accepted core semantic layers from
   [ADR-002](adr-002-effect-five-layer.md).
+
 - Paths remain storage coordinates, not canonical identity.
 - Packages are realization surfaces, not the global architecture ontology.
 - `DocOS != RepoOS`; docs governance stays local while repo-wide ontology remains distinct.
@@ -169,11 +170,11 @@ they are primary in runtime behavior and proof.
 
 ## Alternatives
 
-| Option                                           | Assessment                                                         | Conclusion  |
-| ------------------------------------------------ | ------------------------------------------------------------------ | ----------- |
-| Keep package tiers as repo-wide truth            | simple but semantically wrong for proofs, tools, docs, and runtime | Not adopted |
-| Centralize all repo metadata under `docs/_meta/` | overextends docs governance into non-doc domains                   | Not adopted |
-| One giant central graph file as canonical truth  | destroys locality and becomes a drift hotspot                      | Not adopted |
+| Option                                                           | Assessment                                                         | Conclusion  |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------ | ----------- |
+| Keep package tiers as repo-wide truth                            | simple but semantically wrong for proofs, tools, docs, and runtime | Not adopted |
+| Centralize all repo metadata under [`docs/_meta/`](../../_meta/) | overextends docs governance into non-doc domains                   | Not adopted |
+| One giant central graph file as canonical truth                  | destroys locality and becomes a drift hotspot                      | Not adopted |
 
 ---
 

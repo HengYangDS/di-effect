@@ -64,6 +64,7 @@ explicit boundaries, and low cognitive load for enterprise teams?
 
 - **Semantic invariant**: Extensions must be definable in terms of core Result algebra without
   introducing new constructors or semantics.
+
 - **Behavioral invariant**: Extensions must not introduce implicit exception capture, implicit
   truthiness, or metadata loss.
 
@@ -71,6 +72,7 @@ explicit boundaries, and low cognitive load for enterprise teams?
 
 - **Explicit boundaries**: Extension functions must be exact by default; Safe variants remain
   explicit and scoped.
+
 - **No short aliases**: Avoid `ok/err` and synonym overloads in the extension surface.
 - **Optional import**: Extensions must not be imported by default into core namespaces.
 - **Composable**: Extensions must preserve short-circuit semantics and metadata propagation.
@@ -82,14 +84,17 @@ explicit boundaries, and low cognitive load for enterprise teams?
 
 - **Core SSOT**: [ADR-023](adr-023-result-type-definition.md) remains the single source of truth for
   Result semantics.
+
 - **Enterprise usage**: Explicit naming is favored over brevity for reviewability.
 
 ### Non-Goals
 
 - **Compat naming**: returns-style aliases (alias for flat_map, alt, lash) are not part of the
   default extension surface.
+
 - **Do-notation**: Generator-based do-notation is out of scope due to plugin and control-flow
   complexity.
+
 - **Async Result**: async variants remain outside di-effect-core.
 
 ### Performance and Stability Targets
@@ -103,18 +108,23 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   with slots; no dataclasses; follow
   [Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
+
 - **TypeVar Policy**: Must follow [ADR-009](adr-009-type-variable-management.md) TypeVar Registry
   and naming conventions.
+
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml)
   and lock files; older versions may be pinned while newer versions use compatible ranges.
+
 - **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and [`pyproject.toml`](../../../pyproject.toml); this
   ADR only references them.
+
 - **Dependency reuse**: Extensions should remain dependency-free; optional adapters may reuse
   existing helper libs in extensions only.
 

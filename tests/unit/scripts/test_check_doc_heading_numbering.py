@@ -3,6 +3,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_heading_numbering as module
 from scripts.checks.check_doc_heading_numbering import _EXEMPT_DIR_PARTS
@@ -74,7 +75,7 @@ def test_run_emits_failure_report_for_numbered_headings(monkeypatch, tmp_path: P
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Heading numbering',
                 rows=[('Root', tmp_path.resolve().as_posix())],
                 issues=['doc.md:3: ## 1 First'],

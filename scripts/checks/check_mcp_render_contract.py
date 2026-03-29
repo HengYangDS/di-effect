@@ -15,7 +15,7 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.mcp.runtime.assembly import McpAssembly
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.mcp.runtime.catalog import load_mcp_catalog
@@ -453,7 +453,10 @@ def main() -> int:
             issues=issues,
         )
         return 1
-    emit_line('MCP render contract check passed.')
+    emit_check_success(
+        'MCP render contract',
+        detail='validated {0} contract profile(s)'.format(len(contract_profiles)),
+    )
     return 0
 
 

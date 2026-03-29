@@ -41,8 +41,10 @@ The `run_policy` document naming step MUST enforce naming rules only within the 
 
 - GIVEN a policy execution that includes
   [`scripts/checks/check_doc_naming.py`](../../../scripts/checks/check_doc_naming.py)
+
 - WHEN [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py) builds the command
   arguments
+
 - THEN it MUST pass `--root docs`
 - AND the naming check MUST evaluate only the governed docs surface
 
@@ -51,19 +53,25 @@ The `run_policy` document naming step MUST enforce naming rules only within the 
 - GIVEN legacy documentation outside the governed docs root
 - WHEN the SSOT naming gate runs through
   [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py)
+
 - THEN those files MUST remain outside the enforced scope
 - AND the naming rule itself stays unchanged
 
 ### Requirement: CLI Inventory Sync Preserves Authored Content
 
-Generated CLI inventory synchronization MUST update only the designated generated block in the runbook surface.
+Generated CLI inventory synchronization MUST update only the designated generated block in the
+runbook surface.
 
-#### Scenario: CLI inventory sync refreshes generated output
+#### Scenario: governed docs refresh canonical SSOT references without changing authored meaning
 
-- GIVEN a runbook document with an explicit generated inventory block
-- WHEN the CLI inventory sync command runs
-- THEN it MUST rewrite only the generated block contents
-- AND authored content outside that boundary MUST remain unchanged
+- GIVEN a governed document references one canonical repo control surface, generated view, or SSOT
+  entrypoint
+
+- WHEN maintainers run the tracked hygiene refresh for that document
+- THEN the stored form MAY replace raw path prose with a stable tracked link to the same canonical
+  surface
+
+- AND authored meaning outside that structural reference normalization MUST remain unchanged
 
 ### Requirement: DocOS And RepoOS Stay Separate
 
@@ -93,6 +101,7 @@ restructured so the original path no longer requires the exception.
 - GIVEN `.size_exemptions.txt` lists a governed document path under `docs/`
 - AND the document is split into companion docs so the original path falls below the hard size
   threshold
+
 - WHEN the documentation size policy inputs are refreshed
 - THEN the stale path exemption MUST be removed
 - AND the extracted content MUST remain under canonical `docs/` paths
@@ -116,6 +125,7 @@ resolve those allowlists from the same tracked naming policy.
 
 - GIVEN the doc naming policy lists governed-doc convention filenames such as `README.md` or
   `CHANGELOG.md`
+
 - WHEN the doc naming check refreshes its governed inventory under the tracked docs root
 - THEN any configured convention filename missing from that live governed surface MUST be reported
 - AND only live convention filenames MAY remain exempt in the governed docs lane
@@ -126,6 +136,7 @@ resolve those allowlists from the same tracked naming policy.
 - WHEN the doc naming check scans the governed docs surface
 - THEN any configured directory segment that no longer appears in live governed doc paths MUST be
   reported
+
 - AND the default ordered-directory inventory MUST remain empty until a reviewed numbered series
   actually exists
 
@@ -136,15 +147,18 @@ resolve those allowlists from the same tracked naming policy.
 - THEN it MUST read those allowlists from the tracked doc naming policy
 - AND it MUST accept conventional repo-root basenames such as `LICENSE` without forcing a Markdown
   suffix
+
 - AND script-local hard-coded exception inventories MUST not be the source of truth
 
 #### Scenario: repo-wide allowlist inventory stays aligned to live repo files
 
 - GIVEN the tracked doc naming policy lists repo convention filenames or root-allowed Markdown
   paths
+
 - WHEN the casing lane refreshes its live repository inventory
 - THEN any configured repo filename or root-allowed path missing from the live repo surface MUST be
   reported
+
 - AND only live repo-root allowlist entries MAY remain exempt
 
 #### Scenario: generated DocOS health reporting uses semantic kebab-case output
@@ -172,6 +186,7 @@ subject they identify instead of editorial posture, temporary state, or promisso
 - GIVEN an active change under `openspec/changes/`
 - WHEN the change folder name uses rhetorical or phase-shell shells such as `full-picture`,
   `perfect-design`, `planning02`, or `p5-p6`
+
 - THEN the semantic naming gate MUST reject the slug
 - AND the change name MUST be rewritten to the stable problem or contract it changes
 
@@ -230,6 +245,7 @@ preserve current-truth identity and compatibility in the same change.
 - WHEN the repository keeps that path live
 - THEN the exact path, accountable owner, reason, review expiry, active change slug, and allowed
   tokens or patterns MUST be registered in machine-readable policy
+
 - AND the exception MUST remain limited to that path rather than acting as a general allowlist
 
 #### Scenario: live naming exceptions stay inside the review window guardrail
@@ -253,6 +269,7 @@ preserve current-truth identity and compatibility in the same change.
 - GIVEN the semantic naming policy already records a historical exception
 - WHEN a new path introduces the same unstable token or rhetorical shell without its own approved
   exception entry
+
 - THEN the semantic naming gate MUST fail the new path
 - AND compatibility MUST be handled through redirects or stable-path contracts instead of copied
   debt
@@ -263,6 +280,7 @@ preserve current-truth identity and compatibility in the same change.
 - WHEN the rename wave updates repository current truth
 - THEN the document registry MUST preserve the existing Doc ID while updating the canonical path and
   title
+
 - AND a compatibility redirect from the retired path to the new canonical path MUST be published
   for the tracked compatibility window
 
@@ -270,6 +288,7 @@ preserve current-truth identity and compatibility in the same change.
 
 - GIVEN a historical naming exception path has been renamed to a semantically faithful canonical
   path
+
 - WHEN maintainers regenerate DocOS views and refresh active references
 - THEN active docs, scripts, and tests MUST resolve to the new canonical path
 - AND the retired exception entry MUST be removed from the machine-readable naming policy in that
@@ -279,8 +298,10 @@ preserve current-truth identity and compatibility in the same change.
 
 - GIVEN every previously exception-backed live governed document has been renamed to a semantically
   faithful canonical path
+
 - WHEN maintainers update registry state, redirects, and active references in the same retirement
   wave
+
 - THEN the semantic naming exception inventory MAY become empty
 - AND no dormant waiver rows may remain in machine-readable policy once the live debt is gone
 
@@ -313,6 +334,7 @@ or expires.
 
 - GIVEN a tracked doc naming exception with `expires_on` inside
   `governance.review_window_days` of the current UTC date
+
 - WHEN `di_effect_tooling.repo.doc_naming_policy` loads the policy
 - THEN policy loading MUST fail with the exception identity and remaining days
 - AND maintainers MUST renew or retire the entry before the naming gates can pass

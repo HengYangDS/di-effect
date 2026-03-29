@@ -9,6 +9,7 @@ agents can load only the pieces they need.
 
 1. Start with [rules/guidelines/quick_reference.md](guidelines/quick_reference.md) for the
    checklist.
+
 1. Jump to the relevant layer file for deeper guidance.
 1. Open appendices only when you need tables, commands, or examples:
    [rules/guidelines/appendices/README.md](guidelines/appendices/README.md).
@@ -21,15 +22,20 @@ agents can load only the pieces they need.
 - Scope + rules system: [rules/guidelines/scope_boundary.md](guidelines/scope_boundary.md)
 - Quick reference (summary + thresholds):
   [rules/guidelines/quick_reference.md](guidelines/quick_reference.md)
+
 - Layer 1: Decision lookup (AI quick ref):
   [rules/guidelines/decision_lookup.md](guidelines/decision_lookup.md)
+
 - Layer 2: Implementation reference:
   [rules/guidelines/implementation_reference.md](guidelines/implementation_reference.md)
+
 - Layer 3: Context and rationale:
   [rules/guidelines/context_rationale.md](guidelines/context_rationale.md)
+
 - Layer 4: Advanced topics: [rules/guidelines/advanced_topics.md](guidelines/advanced_topics.md)
 - Layer 5: Quality assurance:
   [rules/guidelines/quality_assurance.md](guidelines/quality_assurance.md)
+
 - Appendices index: [rules/guidelines/appendices/README.md](guidelines/appendices/README.md)
 - Document metadata: [rules/guidelines/metadata.md](guidelines/metadata.md)
 
@@ -47,5 +53,6 @@ agents can load only the pieces they need.
 
 - Agent execution protocol: [rules/agents/agents.md](agents/agents.md),
   [rules/agents/autonomy.md](agents/autonomy.md)
+
 - Lint policy: [rules/lint/README.md](lint/README.md)
 - SSOT root: [docs/](../docs/)

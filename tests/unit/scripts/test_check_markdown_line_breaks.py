@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_markdown_line_breaks
 
 # ============================================================================
@@ -37,3 +40,89 @@ def test_compact_metric_line_ignores_list_item():
         22,
     )
     assert issues == []
+
+
+def test_run_emits_failure_report_when_line_break_issues_are_found(monkeypatch, tmp_path):
+    reports = []
+    doc_path = tmp_path / 'docs' / 'guide.md'
+    issues = ['docs/guide.md:7 ends with a backslash']
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(
+        check_markdown_line_breaks, 'apply_cli_options', lambda *args, **kwargs: None
+    )
+    monkeypatch.setattr(check_markdown_line_breaks, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_markdown_line_breaks,
+        'resolve_doc_paths',
+        lambda *args, **kwargs: [doc_path],
+    )
+    monkeypatch.setattr(
+        check_markdown_line_breaks, 'read_text', lambda *args, **kwargs: '# Title\n'
+    )
+    monkeypatch.setattr(check_markdown_line_breaks, '_is_ssot_path', lambda rel_path_obj: False)
+    monkeypatch.setattr(
+        check_markdown_line_breaks, '_scan_line_rules', lambda lines, rel_path: issues
+    )
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = check_markdown_line_breaks.run(  # type: ignore[misc]
+        None,
+        paths=[],
+        cache=False,
+        cache_path=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Markdown line-breaks',
+                issues=issues,
+                hint='use bullet lists for metadata, avoid trailing backslashes, and split compact multi-metric lines',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_line_break_issues_are_absent(monkeypatch, tmp_path):
+    messages = []
+    doc_path = tmp_path / 'docs' / 'guide.md'
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(
+        check_markdown_line_breaks, 'apply_cli_options', lambda *args, **kwargs: None
+    )
+    monkeypatch.setattr(check_markdown_line_breaks, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_markdown_line_breaks,
+        'resolve_doc_paths',
+        lambda *args, **kwargs: [doc_path],
+    )
+    monkeypatch.setattr(
+        check_markdown_line_breaks, 'read_text', lambda *args, **kwargs: '# Title\n'
+    )
+    monkeypatch.setattr(check_markdown_line_breaks, '_is_ssot_path', lambda rel_path_obj: False)
+    monkeypatch.setattr(check_markdown_line_breaks, '_scan_line_rules', lambda lines, rel_path: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_markdown_line_breaks.run(  # type: ignore[misc]
+        None,
+        paths=[],
+        cache=False,
+        cache_path=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert messages == ['Markdown line-breaks passed.']

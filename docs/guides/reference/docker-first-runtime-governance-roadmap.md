@@ -47,10 +47,13 @@ Runtime process inventory (container):
 - PID 1: container init + autonomy entrypoint.
 - PID 7: `python -m scripts.maintenance.manage_temporal_schedules apply ...` (reconcile loop).
 - Active child lane example (explicit maintenance commit path):
+
   - `python -m scripts.maintenance.autonomous_evolve --profile daily --commit ...`
   - policy/check runners spawned by evolve lanes (for example
     [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py) with `--fast`).
+
 - Temporal worker inventory (container):
+
   - PID 1: container init + worker entrypoint.
   - PID 7: `python -m scripts.maintenance.run_temporal_worker --address temporal:7233 ...`.
 
@@ -63,9 +66,11 @@ Scheduler jobs (current):
 - `learning-memory-maintenance`
 - Managed Temporal schedule scope:
   `single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance`.
+
 - Responsibility split:
   `single-agent-cycle` executes architect/executor/verifier/governor lanes in scheduled mode,
   while `opportunity-discovery` runs scout discovery lanes (refactor + skill opportunities).
+
 - Temporal dispatch evidence path:
   `var/artifacts/autonomy/temporal_dispatch.jsonl`.
 
@@ -132,12 +137,17 @@ Current decision:
 Authoritative policy:
 
 - Host cron / Windows Task Scheduler:
+
   - Allowed only for residue cleanup checks/removal.
   - Any new host scheduler apply/create path is blocked by policy.
+
 - Runtime container loop:
+
   - Owns lifecycle and health control.
   - Must not establish host startup persistence.
+
 - Temporal:
+
   - Owns lane command execution, retries, and workflow status lifecycle.
   - Doctor gates enforce workflow-running and submission-failure thresholds.
 
@@ -208,6 +218,7 @@ Safety gates:
 
 - Complete `observability_visibility` and `throughput_isolation` control/execution decoupling
   pilot.
+
 - Stabilize resource isolation and concurrency policy.
 
 90 days:

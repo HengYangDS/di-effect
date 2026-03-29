@@ -50,6 +50,7 @@ ssot_refs: []
 - Removed `Effect.bind`; `zip` and `__rshift__` now use `flat_map` directly.
 - Removed `tenant_scope`, `enter_session_scope`, and `enter_tenant_scope` aliases; use
   `session_scope`/`enter_session`.
+
 - Removed `http_source`; use `api_source`.
 - Removed `fuse_maps_async`; use `fuse_maps_sync`.
 - Renamed DolphinDB `dolphindb_module` overrides to `module`.
@@ -91,8 +92,10 @@ python -m pytest \
 
 - Replace `di.value`/`DiContext.value` -> `di.pure`, `di.bind` -> `di.use`, and `Effect.bind` ->
   `flat_map`.
+
 - Replace `tenant_scope`/`enter_session_scope`/`enter_tenant_scope` ->
   `session_scope`/`enter_session`.
+
 - Replace `http_source` -> `api_source`, `fuse_maps_async` -> `fuse_maps_sync`.
 - Replace `dolphindb_module` -> `module` in DolphinDB helper calls.
 - Use `python -m scripts.run.run_matrix_tests`; the matrix flag has been removed.

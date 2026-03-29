@@ -12,7 +12,6 @@ Boundary: Reads git history and env vars; does not modify repo state.
 import contextlib
 import os
 import re
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -23,6 +22,9 @@ from typing import Tuple
 
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -83,43 +85,7 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    range_value = args.range_value
-    root = _repo_root()
-    types, subject_max = _load_config(root)
-    pattern = _build_regex(types)
-    env = os.environ
-    is_ci = bool(env.get('CI') or env.get('CI_PIPELINE_SOURCE'))
-    max_count = 0
-    if range_value:
-        rev_range = range_value
-    elif is_ci:
-        rev_range = _resolve_range('', env)
-    else:
-        rev_range = _resolve_local_range(root) or 'HEAD'
-        if rev_range == 'HEAD':
-            max_count = 1
-    subjects = _collect_subjects(root, rev_range, max_count=max_count)
-    mr_title = _normalize_mr_title(env.get('CI_MERGE_REQUEST_TITLE', ''))
-    errors: List[str] = []
-    for sha, subject in subjects:
-        reason = _validate_subject(subject, pattern, subject_max)
-        if reason:
-            errors.append('{0}: {1} ({2})'.format(sha[:12], subject, reason))
-    if mr_title:
-        reason = _validate_subject(mr_title, pattern, subject_max)
-        if reason:
-            errors.append('MR title: {0} ({1})'.format(mr_title, reason))
-    if errors:
-        sys.stderr.write('ERROR: Commit subjects must follow Conventional Commits.\n')
-        sys.stderr.write('Examples:\n')
-        sys.stderr.write('  feat(scope): task_id | summary\n')
-        sys.stderr.write('  fix: summary\n')
-        sys.stderr.write('Allowed types: {0}\n'.format(', '.join(types)))
-        sys.stderr.write('Invalid commits:\n')
-        for error in errors:
-            sys.stderr.write('  {0}\n'.format(error))
-        return 1
-    return 0
+    return _run(args.range_value)
 
 
 # ============================================================================
@@ -266,6 +232,58 @@ def _validate_subject(subject: str, pattern: Pattern, subject_max: int) -> Optio
     if not pattern.match(subject):
         return 'invalid format'
     return None
+
+
+def _run(range_value: str) -> int:
+    """Execute commit-subject validation."""
+    root = _repo_root()
+    types, subject_max = _load_config(root)
+    pattern = _build_regex(types)
+    env = os.environ
+    is_ci = bool(env.get('CI') or env.get('CI_PIPELINE_SOURCE'))
+    max_count = 0
+    if range_value:
+        rev_range = range_value
+    elif is_ci:
+        rev_range = _resolve_range('', env)
+    else:
+        rev_range = _resolve_local_range(root) or 'HEAD'
+        if rev_range == 'HEAD':
+            max_count = 1
+    try:
+        subjects = _collect_subjects(root, rev_range, max_count=max_count)
+    except RuntimeError as exc:
+        emit_check_error('Commit subjects', reason=str(exc))
+        return 2
+    mr_title = _normalize_mr_title(env.get('CI_MERGE_REQUEST_TITLE', ''))
+    errors: List[str] = []
+    for sha, subject in subjects:
+        reason = _validate_subject(subject, pattern, subject_max)
+        if reason:
+            errors.append('{0}: {1} ({2})'.format(sha[:12], subject, reason))
+    if mr_title:
+        reason = _validate_subject(mr_title, pattern, subject_max)
+        if reason:
+            errors.append('MR title: {0} ({1})'.format(mr_title, reason))
+    if errors:
+        emit_check_failure_report(
+            'Commit subjects',
+            rows=[
+                ('Range', rev_range),
+                ('Allowed types', ', '.join(types)),
+                ('Subject max', subject_max),
+                ('Invalid subjects', len(errors)),
+            ],
+            issues=errors,
+            hint='examples: feat(scope): task_id | summary; fix: summary',
+            issue_title='Invalid commits',
+        )
+        return 1
+    emit_check_success(
+        'Commit subjects',
+        detail='validated {0} commit subject(s)'.format(len(subjects) + (1 if mr_title else 0)),
+    )
+    return 0
 
 
 # ============================================================================

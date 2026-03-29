@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_legacy_selector_residue as module
 
 # ============================================================================
@@ -43,3 +45,43 @@ def test_collect_issues_accepts_stage_selector_surface(tmp_path: Path):
         targets=('scripts/maintenance/run_single_agent_orchestrator.py',),
     )
     assert issues == []
+
+
+def test_main_emits_failure_report_when_legacy_selector_issues_exist(monkeypatch, tmp_path: Path):
+    reports = []
+    issues = ['scripts/maintenance/run_single_agent_orchestrator.py:1: forbidden token "--phase"']
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda root: issues)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Legacy selector residue',
+                issues=issues,
+                hint='replace legacy phase selectors with stage terminology in active autonomy execution surfaces',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_legacy_selector_surface_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda root: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Legacy selector residue passed.']

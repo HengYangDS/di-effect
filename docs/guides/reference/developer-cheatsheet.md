@@ -17,6 +17,7 @@ This document is split into focused sections:
 - [CLI Troubleshooting](#cli-troubleshooting)
 - [App-Layer Minimization - Quick
   Picks](#app-layer-minimization---quick-picks)
+
 - [Testing Patterns](#testing-patterns)
 - [Integration Test Environment](#integration-test-environment)
 - [Debugging Tips](#debugging-tips)
@@ -25,8 +26,10 @@ This document is split into focused sections:
 - [ADR Quick Index](#adr-quick-index)
 - [Documentation Consistency Checks - when updating ADR/core
   docs](#documentation-consistency-checks---when-updating-adrcore-docs)
+
 - [Package Metadata Checks - when updating
   pyproject.toml](#package-metadata-checks---when-updating-pyprojecttoml)
+
 - [Common Pitfalls](#common-pitfalls)
 - [Coding Conventions](#coding-conventions)
 - [Quick Links](#quick-links)
@@ -400,6 +403,7 @@ Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to ov
 
 - **Optional adapters**: integrations live in extensions, lazy-loaded per
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
+
 - **Test harness packs**: shared `build_test_injector()` helpers with overrides.
 - **Package reuse**: prefer cachetools/tenacity/structlog/toolz over bespoke utilities.
 - **Provider manifests**: declare ProviderSpec lists and loop-register (data-driven, diff-friendly).
@@ -534,6 +538,7 @@ Notes:
 - Redis URL can target Redis-protocol engines (for example, Dragonfly).
 - See [`.config/env/integration/.env.integration.example`](../../../.config/env/integration/.env.integration.example) for a template; [RUN-41](runbook-registry.md) reads
   `.config/env/integration/.env.integration.local` when present.
+
 - Use [RUN-40](runbook-registry.md) with `up --profile heavy` to
   start MSSQL/DolphinDB (optional but recommended for full coverage).
 
@@ -955,11 +960,14 @@ Rules of thumb:
 
 - [`packages/`](../../../packages/): public top-level APIs always have docstrings; private helpers
   default to one-line.
+
 - [`scripts/`](../../../scripts/README.md) + [`tools/`](../../../tools/README.md): all top-level
   functions/classes
   are documented (private included).
+
 - [`examples/`](../../../examples/README.md): all top-level functions/classes are documented;
   module docstring uses the example template.
+
 - Signature-level docstring lint (pydoclint) targets [`packages/`](../../../packages/) only;
   scripts/tools/examples use module layout enforcement for presence and private multi-line reasons.
 

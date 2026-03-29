@@ -91,12 +91,15 @@ This ADR defines which budgets apply.
 - **Runtime**: Use asyncio only; no alternative event loops.
 - **Backports**: Use a local `to_thread` shim (executor-backed) on Python 3.6-3.8; shared backports
   must follow [ADR-008](adr-008-backports-integration.md).
+
 - **Async context managers**: Use `asynccontextmanager` from
   [ADR-008](adr-008-backports-integration.md) (async-generator backport on Python < 3.7).
+
 - **Context propagation**: Request scope uses contextvars (stdlib or backport).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
@@ -285,6 +288,7 @@ Notes:
 - AsyncInjector is opt-in; sync Injector remains the default.
 - Ordering follows a stable dependency sequence (sorted by name). If order must match signature
   order, ensure the dependency map preserves insertion order.
+
 - The to_thread shim is local (see
   [`di_effect_core.concurrency.asyncio`](../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py))
   and avoids extra dependencies.

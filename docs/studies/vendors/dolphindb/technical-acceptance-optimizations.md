@@ -3,15 +3,10 @@
 ## DDB-06.08 Key Acceptance Metrics
 
 - Ingest throughput (rows/s, MB/s).
-
 - Query latency (P95/P99).
-
 - Stream latency (end-to-end lag).
-
 - Failover time.
-
 - Resource utilization.
-
 - **Last Updated**: 2026-02-20
 
 ---

@@ -25,7 +25,7 @@ contracts are governed by:
 
 Tool-boundary clarification:
 
-1. This document records repo-local canonicalization for `openspec/specs` and `openspec/changes`.
+1. This document records repo-local canonicalization for [`openspec/specs/`](../../../openspec/specs/README.md) and [`openspec/changes/`](../../../openspec/changes/README.md).
 1. Decisions have been migrated out of OpenSpec to [DEC](../../dec/README.md) (see Batch 3).
 1. Official-tool invocation and boundary rules are defined in:
    [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md).
@@ -36,11 +36,11 @@ Tool-boundary clarification:
 
 OpenSpec now follows the official layout:
 
-| Surface                               | Format                               | Count | Notes                                                                                                   |
-| ------------------------------------- | ------------------------------------ | ----- | ------------------------------------------------------------------------------------------------------- |
-| `openspec/specs/<capability>/spec.md` | capability-local spec (Requirements) | 19    | live capability families are grouped in [`openspec/specs/README.md`](../../../openspec/specs/README.md) |
-| `openspec/changes/<slug>/`            | folder-per-change (proposal)         | 1     | current active change folders                                                                           |
-| `openspec/changes/archive/`           | archived flat + folder changes       | ~90   | historical                                                                                              |
+| Surface                                                                    | Format                               | Count | Notes                                                                                                   |
+| -------------------------------------------------------------------------- | ------------------------------------ | ----- | ------------------------------------------------------------------------------------------------------- |
+| `openspec/specs/<capability>/spec.md`                                      | capability-local spec (Requirements) | 19    | live capability families are grouped in [`openspec/specs/README.md`](../../../openspec/specs/README.md) |
+| `openspec/changes/<slug>/`                                                 | folder-per-change (proposal)         | 1     | current active change folders                                                                           |
+| [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md) | archived flat + folder changes       | ~90   | historical                                                                                              |
 
 ---
 
@@ -52,7 +52,7 @@ Moved numbered spec files from `openspec/specs/000x-*.md` to a temporary `specs/
 
 ### Batch 2 (Completed — changes flat→active/archive)
 
-Moved flat change notes into `openspec/changes/` and `openspec/changes/archive/`.
+Moved flat change notes into [`openspec/changes/`](../../../openspec/changes/README.md) and [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md).
 
 ### Batch 3 (Completed — official OpenSpec alignment)
 
@@ -69,14 +69,17 @@ Final alignment to the official OpenSpec layout:
 Batch-3 completed actions:
 
 1. `openspec/decisions/` directory removed — decisions are not part of official OpenSpec;
-1. decision files migrated to the [DEC surface](../../dec/README.md) (`docs/dec/accepted/` and
-   `docs/dec/archives/`);
+1. decision files migrated to the [DEC surface](../../dec/README.md) ([`docs/dec/accepted/`](../../dec/accepted/) and
+   [`docs/dec/archives/`](../../dec/archives/));
+
 1. flat numbered specs consolidated into capability-local specs (`openspec/specs/<capability>/spec.md`);
 1. live ownership moved to capability-local surfaces; broad concern buckets remain navigation
    groupings, not spec owners;
+
 1. all flat change files archived; active changes now use folder-per-change format;
 1. [check_spec_deltas.py](../../../scripts/checks/check_spec_deltas.py) rewritten to validate
    capability-local specs and change folders;
+
 1. PR/MR templates, workflow docs, and repo layout docs updated.
 
 ---
@@ -94,7 +97,8 @@ Policy:
 - changes use folder-per-change with required `proposal.md`;
 - tooling and process decisions live in [DEC](../../dec/README.md); architecture ADRs remain in
   [ADR](../../adr/README.md);
-- archived changes move to `openspec/changes/archive/<date>/`;
+
+- archived changes move to [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md) `<date>/`;
 - all path moves require link rewrites in the same commit.
 
 ---

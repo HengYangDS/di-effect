@@ -13,20 +13,27 @@ points to the domain map (or the parent document for split sections).
 - [ADR-032 Compatibility Base Boundary](../../../docs/adr/accepted/adr-032-compatibility-base-boundary.md)
 - Package Metadata Policy:
   [`docs/guides/reference/package-metadata-policy.md`](../../../docs/guides/reference/package-metadata-policy.md)
+
 - CLI Config Precedence:
   [`docs/guides/reference/cli-config-precedence.md`](../../../docs/guides/reference/cli-config-precedence.md)
+
 - Runbook Registry:
   [`docs/guides/reference/runbook-registry.md`](../../../docs/guides/reference/runbook-registry.md)
+
 - Module layout check:
   [RUN-95](../../../docs/guides/reference/runbook-registry.md#code-quality-local)
   ([`scripts/checks/check_module_layout.py`](../../../scripts/checks/check_module_layout.py))
+
 - Autonomy defaults registry:
   [`rules/agents/autonomy.md`](../../agents/autonomy.md)
+
 - Ecosystem Plan (tier boundaries):
   [`docs/planning/ecosystem/eco-001-ecosystem-plan.md`](../../../docs/planning/ecosystem/eco-001-ecosystem-plan.md)
+
 - REGISTRY: [`docs/operations/registry-guide.md`](../../../docs/operations/registry-guide.md)
 - Design Style Guide:
   [`docs/guides/design/design-style-guide.md`](../../../docs/guides/design/design-style-guide.md)
+
 - TypeVar registry:
   [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)
 
@@ -40,6 +47,7 @@ points to the domain map (or the parent document for split sections).
 - Project attrs wrapper: `di_effect_compat.attrs.frozen`.
 - Key compat entrypoints: `attrs`, `cache`, `contextlib`, `datetime`, `dispatch`, `metadata`,
   `pathlib`, `resources`, `strings`, `toml`, `zoneinfo`, `constants`, `map_backend`.
+
 - Typing backports: `typing_extensions` (Protocol/Literal/ParamSpec).
 - Process execution compat: use `di_effect_tooling.process.commands.run_command` on repo Python
   surfaces; use `stdout/stderr=subprocess.PIPE` plus `universal_newlines=True` in self-contained
@@ -51,6 +59,7 @@ points to the domain map (or the parent document for split sections).
 - Do not use `<br>`, trailing `\\`, or unseparated thematic breaks.
 - Keep heading levels consistent; tables require valid separators and 2-9 columns;
   escape `\\|` in table cells.
+
 - No BOM; UTF-8 only.
 
 #### SSOT metadata checks:
@@ -101,18 +110,23 @@ points to the domain map (or the parent document for split sections).
 - Tests: [RUN-10](../../../docs/guides/reference/runbook-registry.md#tests).
 - Fast iteration: [RUN-11](../../../docs/guides/reference/runbook-registry.md#tests)
   (no coverage, maxfail=1).
+
 - Diff selection: [RUN-12](../../../docs/guides/reference/runbook-registry.md#tests).
 - Matrix: [RUN-13](../../../docs/guides/reference/runbook-registry.md#tests) (3.6-3.13).
 - Python 3.6 syntax:
   [RUN-06](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates).
+
 - Type check: [RUN-90](../../../docs/guides/reference/runbook-registry.md#code-quality-local)
   (mypy).
+
 - Lint: [RUN-91](../../../docs/guides/reference/runbook-registry.md#code-quality-local) (ruff).
 - Format:
   [RUN-92](../../../docs/guides/reference/runbook-registry.md#code-quality-local)
   (ruff format --check).
+
 - Coverage:
   [RUN-94](../../../docs/guides/reference/runbook-registry.md#code-quality-local).
+
 - Layout:
   [RUN-95](../../../docs/guides/reference/runbook-registry.md#code-quality-local)
   (module layout lint).
@@ -122,21 +136,27 @@ points to the domain map (or the parent document for split sections).
 - SSOT docs edits:
   [SSOT-01/02/03/09/18/19/25/26](../../../docs/guides/reference/runbook-registry.md#ssot-checks-direct)
   (or [RUN-01](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates)).
+
 - Dependencies/pyproject:
   [RUN-02..05](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates),
   [RUN-08](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates);
   internal deps ->
   [SSOT-15/16](../../../docs/guides/reference/runbook-registry.md#ssot-checks-direct).
+
 - Dependency sync helpers:
   [RUN-65/66/67](../../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync).
+
 - CLI scripts/options:
   [SSOT-10/10A/10D/10E](../../../docs/guides/reference/runbook-registry.md#ssot-checks-direct);
   [RUN-37](../../../docs/guides/reference/runbook-registry.md#ops--tooling).
+
 - Diff coverage gate:
   [RUN-07](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates)
   (requires `coverage.json`).
+
 - Mutation gate: [RUN-14](../../../docs/guides/reference/runbook-registry.md#tests) (mutmut).
 - Repo hygiene:
   [RUN-50/51/52](../../../docs/guides/reference/runbook-registry.md#maintenance).
+
 - Docs build:
   [RUN-16](../../../docs/guides/reference/runbook-registry.md#docs--publishing).

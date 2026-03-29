@@ -43,6 +43,7 @@ None.
 ## Impact
 
 - Affected code/tests:
+
   - [openspec/specs/](../../../specs)
   - [openspec/schemas/di-effect-spec-driven/templates/spec.md](../../../schemas/di-effect-spec-driven/templates/spec.md)
   - [openspec/specs/template.md](../../../specs/template.md)
@@ -50,6 +51,8 @@ None.
   - [scripts/checks/check_spec_deltas.py](../../../../scripts/checks/check_spec_deltas.py)
   - [tests/unit/di_effect_tooling/](../../../../tests/unit/di_effect_tooling)
   - [tests/unit/scripts/](../../../../tests/unit/scripts)
+
 - Interfaces, migrations, or operational risks:
+
   - existing live specs must be backfilled with canonical ownership metadata in one coherent pass or validation will intentionally fail;
   - the repository keeps official OpenSpec lifecycle semantics unchanged, but repo-local spec authoring becomes stricter because ownership metadata is now part of the current-truth contract.

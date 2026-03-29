@@ -15,12 +15,14 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import resolve_diff_base
@@ -192,10 +194,18 @@ def _load_coverage(
     if not coverage_json.exists():
         raise FileNotFoundError(str(coverage_json))
     payload = json.loads(read_text(coverage_json, encoding='utf-8'))
+    if not isinstance(payload, dict):
+        reason = 'coverage report must be a JSON object: {0}'.format(coverage_json)
+        raise TypeError(reason)
     files = payload.get('files', {})
+    if not isinstance(files, dict):
+        reason = 'coverage report "files" must be a JSON object: {0}'.format(coverage_json)
+        raise TypeError(reason)
     executed_map: Dict[str, Set[int]] = {}
     measured_map: Dict[str, Set[int]] = {}
     for path, info in files.items():
+        if not isinstance(info, dict):
+            continue
         executed = set(info.get('executed_lines', []))
         missing = set(info.get('missing_lines', []))
         excluded = set(info.get('excluded_lines', []))
@@ -220,7 +230,6 @@ def _summarize(
     executed_map: Dict[str, Set[int]],
     measured_map: Dict[str, Set[int]],
     root: Path,
-    show_missing: bool,
 ) -> Tuple[int, int, List[str]]:
     """Return summarize.
 
@@ -250,9 +259,14 @@ def _summarize(
             total += 1
             if line_no in executed:
                 covered += 1
-            elif show_missing:
-                missing_lines.append(f'{rel_path}:{line_no}')
+            else:
+                missing_lines.append('{0}:{1}'.format(normalize_slash_path(rel_path), line_no))
     return covered, total, missing_lines
+
+
+def _render_percentage(value: float) -> str:
+    """Render one coverage percentage."""
+    return '{0:.2f}%'.format(value)
 
 
 def _run(args) -> int:
@@ -267,26 +281,61 @@ def _run(args) -> int:
     coverage_path = Path(args.coverage_json)
     if not coverage_path.is_absolute():
         coverage_path = root / coverage_path
-    executed_map, measured_map = _load_coverage(root, coverage_path)
-    covered, total, missing_lines = _summarize(
-        changed,
-        executed_map,
-        measured_map,
-        root,
-        args.show_missing,
-    )
+    try:
+        executed_map, measured_map = _load_coverage(root, coverage_path)
+    except FileNotFoundError:
+        emit_check_error(
+            'Diff coverage',
+            reason='coverage report not found: {0}'.format(coverage_path),
+        )
+        return 2
+    except json.JSONDecodeError as exc:
+        emit_check_error(
+            'Diff coverage',
+            reason='invalid coverage JSON: {0} ({1}: line {2} column {3})'.format(
+                coverage_path,
+                exc.msg,
+                exc.lineno,
+                exc.colno,
+            ),
+        )
+        return 2
+    except (OSError, TypeError, ValueError) as exc:
+        emit_check_error('Diff coverage', reason=str(exc))
+        return 2
+    covered, total, missing_lines = _summarize(changed, executed_map, measured_map, root)
     if total == 0:
         emit_check_skip('Diff coverage', reason='no executable Python lines changed')
         return 0
     percentage = (covered / total) * 100.0
-    emit_line(f'Diff coverage: {percentage:.2f}% ({covered}/{total} lines)')
-    if missing_lines and args.show_missing:
-        emit_line('Missing lines:')
-        for item in missing_lines:
-            emit_line(f'- {item}')
     if percentage < args.fail_under:
-        emit_line(f'FAIL: diff coverage {percentage:.2f}% is below {args.fail_under:.2f}%')
+        emit_check_failure_report(
+            'Diff coverage',
+            rows=[
+                ('Coverage', _render_percentage(percentage)),
+                ('Covered lines', covered),
+                ('Changed lines', total),
+                ('Threshold', _render_percentage(args.fail_under)),
+                ('Missing lines', len(missing_lines)),
+            ],
+            issues=missing_lines if args.show_missing else (),
+            hint=(
+                None
+                if args.show_missing or not missing_lines
+                else 'rerun with --show-missing to list uncovered changed lines'
+            ),
+            issue_title='Missing lines',
+        )
         return 1
+    emit_check_success(
+        'Diff coverage',
+        detail='{0} ({1}/{2} lines) against threshold {3}'.format(
+            _render_percentage(percentage),
+            covered,
+            total,
+            _render_percentage(args.fail_under),
+        ),
+    )
     return 0
 
 

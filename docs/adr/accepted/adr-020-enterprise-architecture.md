@@ -69,6 +69,7 @@ dependency-robust while extensions remain discoverable and governed?
 - Extension contract versioning (hooks and public APIs).
 - Compatibility boundary with a dedicated compat package
   ([ADR-032](adr-032-compatibility-base-boundary.md)).
+
 - Minimal app workflow remains extension-free and testable.
 - App-layer minimization patterns are documented and must remain valid
   ([Application-Layer Minimization Patterns - SSOT](../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
@@ -83,6 +84,7 @@ dependency-robust while extensions remain discoverable and governed?
 - **Semantic versioning**: Core and extensions follow semantic versioning.
 - **Entry points**: Plugins register via entry points
   ([ADR-025](adr-025-optional-dependencies.md)).
+
 - **Doc index**: A central extension index is maintained in core docs.
 
 ### Non-Goals
@@ -104,16 +106,21 @@ This ADR defines which budgets apply.
 - **Hook-based extensibility**: Extensions integrate through hooks
   ([ADR-011](adr-011-observability-strategy.md),
   [ADR-027](adr-027-hook-contracts.md), [ADR-015](adr-015-opentelemetry.md)).
+
 - **Dependency Versions**: Dependency ranges are SSOT in
   [pyproject.toml](../../../pyproject.toml).
+
 - **Compat boundary**: Runtime backports and backend selection live in
   [`di-effect-compat`](../../../packages/di-effect-compat/README.md)
   ([ADR-032](adr-032-compatibility-base-boundary.md)).
+
 - **Stdlib boundary**: Core does not depend on
   [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md); stdlib depends on compat and
   may depend on core types.
+
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a design goal.
 
@@ -122,11 +129,13 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
+
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -147,10 +156,13 @@ This ADR defines which budgets apply.
 
 - Optional capabilities are grouped as extras defined in pyproject (for example config, validation,
   performance, immutables, parallel) to keep core focused and dependency-robust.
+
 - Stdlib provides config/serde/logging utilities; core does not depend on stdlib; stdlib may depend
   on compat and core types.
+
 - Extension packages should reuse existing dependencies (dynaconf, structlog, prometheus,
   opentelemetry, networkx) rather than reimplementing stacks.
+
 - Extension packages follow semantic versioning and publish compatibility ranges for core versions.
 - Compatibility backports and backend selectors live in
   [`di-effect-compat`](../../../packages/di-effect-compat/README.md); core depends on compat
@@ -176,12 +188,15 @@ This ADR defines which budgets apply.
 
 - Keep optional capability dependencies out of the core import path; use the optional loader
   ([ADR-025](adr-025-optional-dependencies.md)).
+
 - Release extensions as separately versioned packages.
 - Provide a single index of supported extensions.
 - Use [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md) for shared utilities
   (config/serde/logging); keep core free of stdlib dependencies.
+
 - Prefer extras-based installation for optional dependencies shared by core/stdlib; use separate
   packages for large integrations.
+
 - Keep app-layer minimization patterns aligned with [Enterprise
   Positioning](../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
   and [Code Examples](../../guides/usage/code-examples.md); do not add facades or implicit
@@ -451,6 +466,7 @@ Notes:
 - If an extension exposes extras, align them to optional groups in pyproject (SSOT).
 - Stdlib modules (config/serde/logging) live in `di-effect-stdlib` and are not listed in the
   extension index.
+
 - See [Ecosystem Plan (Monorepo + Extensions)](../../planning/ecosystem/eco-001-ecosystem-plan.md) for the full
   package panorama.
 

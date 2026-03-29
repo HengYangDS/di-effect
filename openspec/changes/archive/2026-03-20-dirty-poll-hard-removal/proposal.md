@@ -56,10 +56,12 @@ ssot_refs: []
 
 - Unattended Temporal job set no longer includes `dirty_poll`.
 - Runtime control-plane only schedules:
+
   - `single_agent_cycle`
   - `learning_tune`
   - `learning_ingest`
   - `learning_memory_maintenance`
+
 - Dirty-poll CLI/runtime flags are removed from schedule manager and autonomy-service wrapper.
 
 ---
@@ -67,8 +69,11 @@ ssot_refs: []
 ## Risks
 
 - Low:
+
   - Operators previously relying on implicit dirty-worktree polling must switch to explicit maintenance commands.
+
 - Mitigation:
+
   - Keep `single_agent_cycle` and explicit `autonomous_evolve --commit` pathways documented and operational.
 
 ---

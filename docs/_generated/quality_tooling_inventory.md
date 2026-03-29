@@ -1,7 +1,7 @@
 # Quality Tooling Inventory
 
 - **Last Updated**: 2026-03-29
-- Generated at (UTC): 2026-03-29T11:24:48Z
+- Generated at (UTC): 2026-03-29T18:16:44Z
 - Policy steps: 144
 - Policy tools: 130
 - Pre-commit hooks: 54
@@ -27,7 +27,7 @@
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
 - direct-referenced scripts: 170
-- transitively covered scripts: 312
+- transitively covered scripts: 309
 - uncovered check scripts: 0
 - uncovered run scripts: 0
 

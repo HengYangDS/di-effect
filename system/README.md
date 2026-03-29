@@ -29,8 +29,10 @@ governance.
 - [`charter.md`](charter.md): concise constitutional text for humans.
 - [`kernel.schema.json`](./kernel.schema.json):
   allowed kernel graph node and edge kinds for machines.
+
 - [`profile.toml`](profile.toml): claim bindings, proof closures, projection closures, stage
   policy.
+
 - [`exceptions.toml`](exceptions.toml): central exception registry policy and empty-state baseline.
 - [`universal_gate_mvp.md`](universal_gate_mvp.md): MVP design and rollout path for the compiled
   universal gate.

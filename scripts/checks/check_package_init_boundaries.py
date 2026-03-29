@@ -17,7 +17,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_success
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_usage
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.package_init_boundary_analysis import (
     MODULE_GETATTR_MESSAGE as _MODULE_GETATTR_MESSAGE,
@@ -61,11 +61,14 @@ def _parse_args(argv: Optional[Sequence[str]]) -> Tuple[SimpleNamespace, int]:
         help_requested=False,
     )
     if any(token in {'-h', '--help'} for token in tokens):
-        emit_line(
-            'Usage: python -m scripts.checks.check_package_init_boundaries '
-            '[--changed-only] [--base REF] [--head REF] [PATH ...]'
+        emit_check_usage(
+            'Package init boundary',
+            usage=(
+                'python -m scripts.checks.check_package_init_boundaries '
+                '[--changed-only] [--base REF] [--head REF] [PATH ...]'
+            ),
+            description='Reject forwarding-style package __init__ surfaces in package sources.',
         )
-        emit_line('Reject forwarding-style package __init__ surfaces in package sources.')
         args.help_requested = True
         return args, 0
 

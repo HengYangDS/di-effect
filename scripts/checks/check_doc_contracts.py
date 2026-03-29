@@ -16,11 +16,14 @@ from typing import Sequence
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import resolve_repo_path
@@ -95,17 +98,65 @@ def _run(args: SimpleNamespace) -> int:
     contracts = [item for item in payload.get('contracts', []) if isinstance(item, dict)]
     docs = resolve_doc_paths(scan_root, paths=args.paths or None, repo_root=root)
     findings = _collect_findings(root, docs, contracts)
+    contracts_label = _render_repo_relative_path(root, contracts_path)
     if findings:
-        emit_line('Doc contract findings:')
-        for finding in findings:
-            emit_line('- {0}'.format(finding))
+        emit_report(
+            _render_findings_report(
+                findings=findings,
+                contracts_label=contracts_label,
+                warn_only=args.warn_only,
+            ),
+            level='warning' if args.warn_only else 'error',
+        )
         if args.warn_only:
-            emit_line('warn-only enabled; not failing.')
             return 0
         return 1
 
-    emit_line('Doc contract checks passed.')
+    emit_check_success('Doc contracts')
     return 0
+
+
+def _render_findings_report(
+    *,
+    findings: Sequence[str],
+    contracts_label: str,
+    warn_only: bool,
+) -> str:
+    """Render a structured findings report."""
+    status = 'warning' if warn_only else 'failed'
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', status),
+                ('Contracts', contracts_label),
+                ('Findings', len(findings)),
+            ],
+        ),
+        render_section('Findings', bullets=findings),
+    ]
+    if warn_only:
+        sections.append(
+            render_section('Notice', bullets=['warn-only enabled; not failing this run'])
+        )
+    else:
+        sections.append(
+            render_section(
+                'Hint',
+                bullets=[
+                    'update metadata fields, heading depth, or H1 layout to satisfy matching DocOS contracts'
+                ],
+            )
+        )
+    return render_report('Doc contracts', sections)
+
+
+def _render_repo_relative_path(root: Path, path: Path) -> str:
+    """Render one path relative to the repo root when possible."""
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def _collect_findings(root: Path, docs: Sequence[Path], contracts: Sequence[dict]) -> List[str]:

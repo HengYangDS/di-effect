@@ -27,8 +27,10 @@ canonical retirement metadata or active change linkage.
 
 - GIVEN a compatibility-surface row records the deprecated legacy module plus any temporary
   `allowed_legacy_import_paths`
+
 - WHEN docs, examples, or Python source surfaces import that legacy module from a path outside the
   allowlist
+
 - THEN the public import contract gate MUST fail
 - AND the failure MUST recommend the canonical module import instead
 

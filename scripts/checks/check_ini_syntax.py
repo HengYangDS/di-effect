@@ -17,7 +17,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_usage
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -37,8 +37,11 @@ def _parse_args(argv: Sequence[str]) -> Tuple[List[str], int]:
     """Parse CLI path arguments."""
     tokens = [item for item in argv if item]
     if any(item in {'-h', '--help'} for item in tokens):
-        emit_line('Usage: python -m scripts.checks.check_ini_syntax [PATH ...]')
-        emit_line('Validate INI/CFG syntax for repo files or provided paths.')
+        emit_check_usage(
+            'INI syntax',
+            usage='python -m scripts.checks.check_ini_syntax [PATH ...]',
+            description='Validate INI/CFG syntax for repo files or provided paths.',
+        )
         return [], 0
     unsupported = sorted({item for item in tokens if item.startswith('-')})
     if unsupported:

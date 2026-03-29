@@ -80,9 +80,11 @@ once the tracked baseline payload reaches zero live entries.
 
 - GIVEN the repository no longer carries a tracked `doc_format` baseline file for known formatting
   debt
+
 - WHEN proof-baseline policy surfaces are refreshed
 - THEN the default `doc_format` policy MUST stop advertising a baseline path just to preserve a
   zero shell
+
 - AND doc-format checks without an explicit baseline path MUST treat the baseline set as empty
 - AND explicit custom baseline paths MUST remain supported and MUST fail fast when the path is
   missing
@@ -94,7 +96,9 @@ longer carry active waiver entries.
 
 #### Scenario: format exception registry carries zero active txt exceptions
 
-- GIVEN `format_selection.toml` defines no explicit tracked `.txt` file exceptions
+- GIVEN [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml)
+  defines no explicit tracked `.txt` file exceptions
+
 - WHEN proof-baseline policy artifacts are refreshed
 - THEN the tracked `format_exceptions.toml` registry and its sidecar metadata MUST be removed
 - AND a missing default format exception registry MUST mean no active format exceptions
@@ -105,6 +109,7 @@ longer carry active waiver entries.
 - WHEN section-governance policy surfaces are refreshed
 - THEN the tracked `section_governance_exceptions.toml` registry and its sidecar metadata MUST be
   removed
+
 - AND a missing default section-governance exception registry MUST mean no active waivers
 
 #### Scenario: doc-size path exemption list carries zero live paths
@@ -137,8 +142,10 @@ canonical retirement metadata or active change linkage.
 
 - GIVEN a compatibility-surface row records the deprecated legacy module plus any temporary
   `allowed_legacy_import_paths`
+
 - WHEN docs, examples, or Python source surfaces import that legacy module from a path outside the
   allowlist
+
 - THEN the public import contract gate MUST fail
 - AND the failure MUST recommend the canonical module import instead
 
@@ -152,22 +159,28 @@ canonical retirement metadata or active change linkage.
 ### Requirement: Proof Lanes Retire Recurring Hygiene Residue
 
 Tracked files touched by proof-baseline hooks MUST be stored in their canonical encoding,
-formatting, and docstring state so repeated proof runs do not create avoidable workspace drift.
+formatting, docstring, and markdown-spacing state so repeated proof runs do not create avoidable
+workspace drift.
 
-#### Scenario: archived OpenSpec markdown still carries UTF-8 BOM residue
+#### Scenario: markdown formatting compacts redundant blank lines after protected blocks restore
 
-- GIVEN a tracked archived change Markdown file remains part of repository history
-- WHEN the proof-baseline formatting hooks evaluate that file
-- THEN the canonical stored form MUST be UTF-8 without BOM
-- AND the repository MUST not rely on repeated CI autofixes to remove that residue every run
+- GIVEN a governed Markdown file is formatted through the repository markdown pipeline
+- AND the file contains frontmatter, fenced code blocks, math blocks, or adjacent list items
+- WHEN formatting completes
+- THEN redundant blank lines outside those protected regions MUST collapse to the canonical stored
+  form
 
-#### Scenario: helper docstring compliance cleanup preserves behavior
+- AND subsequent proof runs MUST not keep rewriting the same spacing drift
 
-- GIVEN a governed helper module is updated only to satisfy lint, formatter, or docstring policy
-- WHEN maintainers refresh that tracked source
-- THEN runtime behavior and public API semantics MUST remain unchanged
-- AND the proof-baseline lane MUST observe the cleaned source instead of reintroducing the same
-  hygiene drift on subsequent runs
+#### Scenario: generated quality inventory stays policy-compliant through private helper wrappers
+
+- GIVEN the quality tooling inventory generator reuses helper logic across `scripts/`
+- WHEN proof-baseline governance evaluates script layout and generated inventory coverage
+- THEN helper wrappers used only for script-surface composition MUST remain private to the script
+  context
+
+- AND the generated inventory projection MUST still preserve correct proof-step and tool coverage
+  counts
 
 ### Requirement: Quality Inventory Coverage Resolves Through Canonical Proof Entry Points
 
@@ -188,3 +201,24 @@ already-covered proof lanes.
 - WHEN maintainers publish it through the tracked justfile surface
 - THEN the quality tooling inventory MUST count that run entrypoint as covered
 - AND uncovered run counts MUST converge to zero without exception groups
+
+### Requirement: Quality Inventory And Advisory Proof Surfaces Reuse Canonical Tooling Runtimes
+
+Quality inventory generation and advisory proof surfaces MUST reuse canonical package-owned tooling
+runtimes for external tool catalogs, script coverage, and rendered inventory output.
+
+#### Scenario: external quality governance reuses one canonical catalog
+
+- GIVEN advisory audits, hosted-CI style discovery, and quality inventory generation inspect
+  mature external quality tools
+
+- WHEN they need target discovery, advisory planning, or provider metadata
+- THEN they MUST reuse one canonical package-owned external quality tool catalog
+- AND the repository MUST not keep script-private duplicate catalogs for the same tool set
+
+#### Scenario: quality inventory coverage reuses one canonical script-coverage runtime
+
+- GIVEN `scripts.generate.generate_quality_tool_inventory` regenerates the proof inventory
+- WHEN it computes script coverage and rendered Markdown output
+- THEN it MUST reuse canonical package-owned coverage and rendering helpers
+- AND deleted script-local helper modules MUST not remain as live proof-helper ownership surfaces

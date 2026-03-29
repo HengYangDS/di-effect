@@ -64,8 +64,10 @@ structures and only rebuild when registry or graph versions change.
 - Cached signature and dependency analysis to avoid repeated reflection.
 - Deterministic plan normalization for unordered inputs
   ([ADR-001](adr-001-immutability.md) ExecutionPlan Canonicalization Contract).
+
 - Retention-aware invalidation aligned with Scope version binding
   ([ADR-001](adr-001-immutability.md), [ADR-005](adr-005-scope-abstraction.md)).
+
 - Stable topological ordering for dependency graphs (stdlib or backport graphlib).
 
 ### Assumptions
@@ -79,6 +81,7 @@ structures and only rebuild when registry or graph versions change.
 - **JIT compilation**: No bytecode generation or runtime code emission.
 - **Cross-process cache**: Plan caching is process-local
   ([ADR-016](adr-016-global-cache.md) is optional).
+
 - **Heuristic invalidation**: No timestamp-based or probabilistic invalidation.
 
 ### Performance and Stability Targets
@@ -94,14 +97,17 @@ This ADR defines which budgets apply.
 - **Hashability**: Execution plan tokens are canonical ([ADR-001](adr-001-immutability.md)).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module
   path) per [ADR-008](adr-008-backports-integration.md)/
   [ADR-032](adr-032-compatibility-base-boundary.md).
+
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
 
@@ -122,9 +128,11 @@ reuse.
 - ExecutionPlan dependency tokens must be stable across backends and Python versions.
 - Plan cache keys are process-local (comp_key) and not persisted; cross-process stability is a
   non-goal.
+
 - Signature and dependency analysis are cached per callable; compilation reuses cached metadata.
 - Plan cache is per-Injector by default; optional shared plan cache is allowed within a process when
   explicitly enabled.
+
 - Shared plan cache requires a consistent maxsize across all Injectors in the process.
 - ExecutionPlan pre-splits dependencies into `precompiled`, `lazy`, and `dynamic` lists.
 - Precompiled entries store dependency keys/registrations to avoid registry lookups on hot paths.
@@ -299,6 +307,7 @@ Notes:
 
 - Use stdlib graphlib when available; fall back to graphlib_backport with the same import path
   semantics.
+
 - Topological order feeds canonicalization and cache keys.
 
 ---

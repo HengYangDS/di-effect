@@ -21,12 +21,15 @@ could still execute with changed-only scope.
 
 1. Lane semantics outrank step defaults.
    `run_policy --mode full` owns the execution contract for governed full-scan steps.
+
 1. Direct-step ergonomics remain local.
    `RUN-95` may keep its direct changed-only default outside the full lane, with
    `DI_EFFECT_MODULE_LAYOUT_FULL=1` as the explicit full-scan opt-in.
+
 1. Orchestrators own explicit overrides.
    If a governed step needs env injection to preserve repo-wide semantics inside a full lane, the
    orchestration layer must provide it and make the resulting contract auditable.
+
 1. Operator docs must name the distinction.
    RUN-01 documents lane semantics; RUN-95 and quick guides document direct-command behavior
    without redefining RUN-01.

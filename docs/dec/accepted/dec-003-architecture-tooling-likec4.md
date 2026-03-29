@@ -24,6 +24,7 @@ links:
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
 - Keep tool configuration in [`tools/likec4/`](../../../tools/likec4/) and runtime state in
   `var/tools/likec4`.
+
 - Baseline Node on the active LTS line as defined by [`.node-version`](../../../.node-version).
 
 ---
@@ -33,6 +34,7 @@ links:
 - Mermaid is the standard diagram format in this repo.
 - We need an explicit architecture modeling tool that exports Mermaid without introducing new
   diagram grammars.
+
 - Team workflows require reproducible tooling with pinned versions.
 
 ---
@@ -44,6 +46,7 @@ links:
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
 - Keep tool configuration in [`tools/likec4/`](../../../tools/likec4/) and runtime state in
   `var/tools/likec4`.
+
 - Baseline Node on the active LTS line as defined by [`.node-version`](../../../.node-version).
 
 ---

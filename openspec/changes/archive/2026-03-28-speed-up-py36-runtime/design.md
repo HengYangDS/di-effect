@@ -33,14 +33,19 @@ redundant work inside one checker invocation.
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec new change <slug>`
   - `openspec validate --changes`
   - `openspec archive <slug>`
+
 - Repo-local extensions retained:
+
   - `scripts/checks/check_py36_compat.py`
   - `scripts.run.run_policy`
   - `di_effect_tooling.repo.python_ast_scan`
+
 - Rejected parallel workflow:
+
   - a py36-specific policy runner or parallel subprocess lane, because it would add another runtime
     dialect before exhausting single-process structural waste
 
@@ -51,12 +56,15 @@ redundant work inside one checker invocation.
 - Decision: one py36 parse is enough when the host runtime supports syntax downleveling.
   On Python 3.8+, parse directly with `feature_version=6` and reuse that tree for all subsequent
   checks.
+
 - Decision: older runtimes keep the existing fallback semantics.
   On Python versions without `feature_version`, parse once with the host interpreter and keep the
   current manual compatibility checks.
+
 - Decision: import context and annotation checks should be consolidated.
   Future-annotations detection, import alias collection, and annotation compatibility checks should
   share the same tree traversal context instead of walking the same tree through several helpers.
+
 - Decision: file discovery is not the primary hotspot here.
   The checker should keep the simpler existing full-scan enumeration path in this round rather than
   introducing a git-backed fast path with negligible payoff.
@@ -67,9 +75,11 @@ redundant work inside one checker invocation.
 
 - Risk: `feature_version=6` could change parse behavior for edge syntax cases.
   Mitigation: keep targeted regression tests for accepted and rejected syntax classes.
+
 - Risk: consolidating helper passes could accidentally change first-hit ordering.
   Mitigation: preserve the previous issue precedence: future annotations, PEP 604, PEP 585, then
   runtime generic incompatibility.
+
 - Risk: optimization gains may still leave py36 as a top full-mode step.
   Mitigation: land the structural reduction first and use the new timing data to decide whether
   parallelization or further specialization is justified.

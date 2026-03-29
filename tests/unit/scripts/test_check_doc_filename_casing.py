@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_filename_casing as module
 from scripts.checks.check_doc_filename_casing import _CONVENTION_FILES
@@ -166,7 +167,7 @@ def test_run_emits_failure_report_for_filename_casing_violations(
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Filename casing',
                 rows=[('Root', tmp_path.as_posix())],
                 issues=['docs/MyDoc.md'],

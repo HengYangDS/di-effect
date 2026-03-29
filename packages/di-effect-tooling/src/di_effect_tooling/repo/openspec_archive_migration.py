@@ -16,7 +16,6 @@ from typing import Dict
 from typing import List
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.repo._openspec_archive_common import FILENAME_DATE_RE
 from di_effect_tooling.repo._openspec_archive_common import METADATA_NAME
@@ -26,7 +25,7 @@ from di_effect_tooling.repo._openspec_archive_common import _display_archive_pat
 from di_effect_tooling.repo._openspec_archive_common import _frontmatter_created_date
 from di_effect_tooling.repo._openspec_archive_common import _is_legacy_archive_redirect
 from di_effect_tooling.repo._openspec_archive_common import _render_metadata
-from di_effect_tooling.repo.openspec_archive_inventory import collect_legacy_flat_archive_files
+from di_effect_tooling.repo.openspec_archive_inventory import ArchiveSnapshot
 
 # ============================================================================
 # Exports
@@ -43,22 +42,25 @@ __all__ = [
 # ============================================================================
 
 
-def plan_legacy_archive_normalization(archive_root: Path) -> Tuple[List[Dict[str, str]], List[str]]:
+def plan_legacy_archive_normalization(
+    snapshot: ArchiveSnapshot,
+) -> Tuple[List[Dict[str, str]], List[str]]:
     """Build normalization plans for legacy flat archive notes.
 
     Args:
-        archive_root (Path): Archive root directory to inspect.
+        snapshot (ArchiveSnapshot): Preloaded archive inventory snapshot.
 
     Returns:
         Tuple[List[Dict[str, str]], List[str]]: Planned migrations and skipped-action notes.
     """
     plans: List[Dict[str, str]] = []
     skipped: List[str] = []
-    for source in collect_legacy_flat_archive_files(archive_root):
+    archive_root = snapshot.archive_root
+    for source in snapshot.legacy_flat_files:
         target_dir = archive_root / source.stem
         proposal_path = target_dir / PROPOSAL_NAME
         metadata_path = target_dir / METADATA_NAME
-        text = read_text(source, encoding='utf-8-sig', errors='replace')
+        text = snapshot.text_for(source)
         if target_dir.exists():
             if _is_legacy_archive_redirect(text):
                 continue

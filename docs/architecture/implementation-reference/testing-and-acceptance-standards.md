@@ -15,6 +15,7 @@ This document is the final part of the 03 series and focuses on **testing and qu
 
 - **Failure scenario testing**: P1-5 priority, covering factory exceptions, concurrent failures, and
   async cancellations
+
 - **Completeness checks**: ADR coverage, code statistics, type checking
 
 ---
@@ -337,21 +338,21 @@ async def test_async_partial_failure_rollback() -> Any:
 
 ### ADR implementation checklist
 
-| ADR | Decision                      | Location                                                                                              |
-| --- | ----------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 001 | Immutability                  | di_effect_compat.attrs.frozen + collections/pmap.py (result/, graph/)                                 |
-| 002 | Five-layer architecture       | result/ + runtime/effect.py + computation/core.py + registry/ + injector/                             |
-| 004 | Injector.run() returns Result | injector/core.py                                                                                      |
-| 005 | Scope abstraction             | scope/manager.py + scope/state.py                                                                     |
-| 007 | Exception system              | exceptions/ (base.py + subclasses)                                                                    |
-| 008 | Backports integration         | computation/core.py, injector/asyncio.py                                                              |
-| 010 | AsyncInjector                 | injector/asyncio.py (asyncio.gather)                                                                  |
-| 012 | ThreadSafeInjector            | injector/threading.py (Scope writes locked)                                                           |
-| 013 | Progressive compilation       | compiler/core.py + injector/plan_ops                                                                  |
-| 015 | OpenTelemetry plugin          | hooks/core.py + packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py |
-| 018 | Graph export + visualization  | graph/core.py (Mermaid/JSON/stats)                                                                    |
-| 023 | Result type definition        | result/base.py                                                                                        |
-| B-3 | Lazy[T] cycle breaking        | runtime/lazy.py (lazy-object-proxy)                                                                   |
+| ADR | Decision                      | Location                                                                                                                                                                                                |
+| --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 001 | Immutability                  | di_effect_compat.attrs.frozen + collections/pmap.py (result/, graph/)                                                                                                                                   |
+| 002 | Five-layer architecture       | result/ + runtime/effect.py + computation/core.py + registry/ + injector/                                                                                                                               |
+| 004 | Injector.run() returns Result | injector/core.py                                                                                                                                                                                        |
+| 005 | Scope abstraction             | scope/manager.py + scope/state.py                                                                                                                                                                       |
+| 007 | Exception system              | exceptions/ (base.py + subclasses)                                                                                                                                                                      |
+| 008 | Backports integration         | computation/core.py, injector/asyncio.py                                                                                                                                                                |
+| 010 | AsyncInjector                 | injector/asyncio.py (asyncio.gather)                                                                                                                                                                    |
+| 012 | ThreadSafeInjector            | injector/threading.py (Scope writes locked)                                                                                                                                                             |
+| 013 | Progressive compilation       | compiler/core.py + injector/plan_ops                                                                                                                                                                    |
+| 015 | OpenTelemetry plugin          | hooks/core.py + [packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py) |
+| 018 | Graph export + visualization  | graph/core.py (Mermaid/JSON/stats)                                                                                                                                                                      |
+| 023 | Result type definition        | result/base.py                                                                                                                                                                                          |
+| B-3 | Lazy[T] cycle breaking        | runtime/lazy.py (lazy-object-proxy)                                                                                                                                                                     |
 
 ### Code statistics
 

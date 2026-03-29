@@ -47,6 +47,7 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 - [Multi-Threading Concurrency](advanced-features.md#multi-threading-concurrency) -
   `CONCURRENT-001`
+
 - [Async Execution](advanced-features.md#async-execution) - `ASYNC-001`
 - [Constructor Injection](advanced-features.md#constructor-injection) - `CONSTRUCTOR-001`
 
@@ -55,6 +56,7 @@ The examples have been organized into 5 focused modules for better maintainabili
 - [Computation Type](advanced-features.md#computation-type) - `COMPUTATION-001`
 - [Centralized TypeVar Management](conventions-types.md#centralized-typevar-management) -
   `TYPEVAR-001`
+
 - [Variance Decision Rules](conventions-types.md#variance-decision-rules) - `VARIANCE-001`
 
 ### Testing
@@ -66,6 +68,7 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 - [Progressive Compilation](optimization-error.md#progressive-compilation) -
   `PERF-COMPILE-001`
+
 - [Signature Cache](optimization-error.md#signature-cache) - `PERF-CACHE-001`
 
 ### Error Handling

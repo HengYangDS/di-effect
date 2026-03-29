@@ -118,8 +118,9 @@ def format_markdown(path: Path, content: str, *, config_dir: Optional[Path]) -> 
     )
     restored = _restore_math_blocks(formatted, protected_math_blocks)
     normalized = _collapse_extra_blank_lines(restored)
+    stabilized = _restore_required_blank_lines(normalized)
     newline = detect_newline_type(content, opts['end_of_line'])
-    return normalized.replace('\n', newline)
+    return stabilized.replace('\n', newline)
 
 
 # ============================================================================
@@ -206,9 +207,9 @@ def _consume_fence_line(
 
 def _is_list_item_pair(previous: str, upcoming: str) -> bool:
     """Return whether a blank line separates two adjacent list items."""
-    return bool(
-        previous and upcoming and _LIST_ITEM_RE.match(previous) and _LIST_ITEM_RE.match(upcoming)
-    )
+    previous_item = _parse_list_item(previous)
+    upcoming_item = _parse_list_item(upcoming)
+    return bool(previous_item is not None and previous_item == upcoming_item)
 
 
 def _should_skip_blank_line(
@@ -277,9 +278,237 @@ def _collapse_extra_blank_lines(markdown: str) -> str:
     return '\n'.join(collapsed)
 
 
+def _restore_required_blank_lines(markdown: str) -> str:
+    """Restore blank lines required around fences and between distinct list blocks."""
+    if '\n' not in markdown:
+        return markdown
+
+    lines = markdown.split('\n')
+    restored: List[str] = []
+    in_frontmatter = False
+    in_fence = False
+    fence_char = ''
+    fence_len = 0
+    previous_kind = ''
+    previous_list_item: Optional[Tuple[str, int]] = None
+
+    for idx, line in enumerate(lines):
+        stripped = line.strip()
+        next_nonblank = _next_nonblank_line(lines, start=idx + 1)
+
+        consumed, in_frontmatter = _consume_frontmatter_line(
+            idx,
+            stripped,
+            line,
+            restored,
+            in_frontmatter=in_frontmatter,
+        )
+        if consumed:
+            previous_kind, previous_list_item = _restored_frontmatter_state(
+                stripped,
+                previous_kind=previous_kind,
+                previous_list_item=previous_list_item,
+            )
+            continue
+
+        (
+            consumed,
+            in_fence,
+            fence_char,
+            fence_len,
+            previous_kind,
+            previous_list_item,
+        ) = _consume_restored_fence_line(
+            line,
+            restored,
+            next_nonblank=next_nonblank,
+            in_fence=in_fence,
+            fence_char=fence_char,
+            fence_len=fence_len,
+            previous_kind=previous_kind,
+            previous_list_item=previous_list_item,
+        )
+        if consumed:
+            continue
+
+        if in_fence:
+            restored.append(line)
+            continue
+
+        previous_kind, previous_list_item = _consume_restored_content_line(
+            line,
+            restored,
+            previous_kind=previous_kind,
+            previous_list_item=previous_list_item,
+        )
+
+    return '\n'.join(restored)
+
+
+def _restored_frontmatter_state(
+    stripped: str,
+    *,
+    previous_kind: str,
+    previous_list_item: Optional[Tuple[str, int]],
+) -> Tuple[str, Optional[Tuple[str, int]]]:
+    """Return restored-state updates after consuming one frontmatter line."""
+    if stripped:
+        return 'frontmatter', None
+    return previous_kind, previous_list_item
+
+
+def _consume_restored_fence_line(
+    line: str,
+    restored: List[str],
+    *,
+    next_nonblank: str,
+    in_fence: bool,
+    fence_char: str,
+    fence_len: int,
+    previous_kind: str,
+    previous_list_item: Optional[Tuple[str, int]],
+) -> Tuple[bool, bool, str, int, str, Optional[Tuple[str, int]]]:
+    """Consume one fence boundary line when present and update restored state."""
+    fence_match = _FENCE_RE.match(line)
+    if fence_match is None:
+        return (
+            False,
+            in_fence,
+            fence_char,
+            fence_len,
+            previous_kind,
+            previous_list_item,
+        )
+    fence_chars = fence_match.group(1)
+    if not in_fence:
+        _append_required_blank_line(restored)
+        restored.append(line)
+        return True, True, fence_chars[0], len(fence_chars), 'opening_fence', None
+    if fence_chars[0] != fence_char or len(fence_chars) < fence_len:
+        return (
+            False,
+            in_fence,
+            fence_char,
+            fence_len,
+            previous_kind,
+            previous_list_item,
+        )
+    restored.append(line)
+    if next_nonblank:
+        _append_required_blank_line(restored)
+    return True, False, '', 0, 'closing_fence', None
+
+
+def _consume_restored_content_line(
+    line: str,
+    restored: List[str],
+    *,
+    previous_kind: str,
+    previous_list_item: Optional[Tuple[str, int]],
+) -> Tuple[str, Optional[Tuple[str, int]]]:
+    """Consume one non-frontmatter, non-fence line and update restored state."""
+    stripped = line.strip()
+    if not stripped:
+        _append_optional_blank_line(restored, line)
+        return previous_kind, previous_list_item
+    current_list_item = _parse_list_item(line)
+    if current_list_item is not None:
+        if _needs_blank_before_list(
+            restored,
+            previous_kind=previous_kind,
+            previous_list_item=previous_list_item,
+            current_list_item=current_list_item,
+        ):
+            restored.append('')
+        restored.append(line)
+        return 'list', current_list_item
+    if _needs_blank_before_other(
+        restored,
+        previous_kind=previous_kind,
+        previous_list_item=previous_list_item,
+        current_line=line,
+    ):
+        restored.append('')
+    restored.append(line)
+    return 'other', None
+
+
+def _append_required_blank_line(lines: List[str]) -> None:
+    """Append one blank line when the output tail is currently nonblank."""
+    if not lines:
+        return
+    if lines[-1].strip():
+        lines.append('')
+
+
+def _append_optional_blank_line(lines: List[str], line: str) -> None:
+    """Append one blank line when the output tail is currently nonblank."""
+    if not lines:
+        return
+    if lines[-1].strip():
+        lines.append(line)
+
+
+def _next_nonblank_line(lines: List[str], *, start: int) -> str:
+    """Return the next nonblank line content after one index."""
+    for idx in range(start, len(lines)):
+        if lines[idx].strip():
+            return lines[idx]
+    return ''
+
+
+def _parse_list_item(line: str) -> Optional[Tuple[str, int]]:
+    """Return list marker family and indent width for one list item line."""
+    match = _LIST_ITEM_RE.match(line)
+    if match is None:
+        return None
+    indent = len(match.group('indent'))
+    marker_kind = 'ul' if match.group('ul') else 'ol'
+    return marker_kind, indent
+
+
+def _leading_indent_width(line: str) -> int:
+    """Return one line's leading whitespace width."""
+    return len(line) - len(line.lstrip())
+
+
+def _needs_blank_before_list(
+    lines: List[str],
+    *,
+    previous_kind: str,
+    previous_list_item: Optional[Tuple[str, int]],
+    current_list_item: Tuple[str, int],
+) -> bool:
+    """Return whether a list item needs a separating blank line."""
+    if not lines or not lines[-1].strip():
+        return False
+    if previous_kind == 'closing_fence':
+        return True
+    if previous_kind != 'list':
+        return True
+    return previous_list_item != current_list_item
+
+
+def _needs_blank_before_other(
+    lines: List[str],
+    *,
+    previous_kind: str,
+    previous_list_item: Optional[Tuple[str, int]],
+    current_line: str,
+) -> bool:
+    """Return whether a non-list block needs a separating blank line."""
+    if not lines or not lines[-1].strip():
+        return False
+    if previous_kind == 'closing_fence':
+        return True
+    if previous_kind != 'list' or previous_list_item is None:
+        return False
+    return _leading_indent_width(current_line) <= previous_list_item[1]
+
+
 # ============================================================================
 # Module State
 # ============================================================================
 
 _FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
-_LIST_ITEM_RE = re.compile(r'^(?:[-*+]\s+|\d+\.\s+)')
+_LIST_ITEM_RE = re.compile(r'^(?P<indent>\s*)(?:(?P<ul>[-*+])\s+|(?P<ol>\d+\.)\s+)')

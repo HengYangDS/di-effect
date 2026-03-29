@@ -56,6 +56,7 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [docs/operations/blueprint/bp-001-repository-mechanism-landscape.md](../../../../docs/operations/blueprint/bp-001-repository-mechanism-landscape.md)
   - [docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md](../../../../docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md)
   - [docs/planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md](../../../../docs/planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md)
@@ -66,9 +67,12 @@ changes or separately classified change units before implementation.
   - [scripts/checks/check_opaque_stage_markers.py](../../../../scripts/checks/check_opaque_stage_markers.py)
   - [tests/unit/di_effect_tooling/test_semantic_naming_policy.py](../../../../tests/unit/di_effect_tooling/test_semantic_naming_policy.py)
   - [tests/unit/scripts/test_normalize_research_legacy_links.py](../../../../tests/unit/scripts/test_normalize_research_legacy_links.py)
+
 - Interfaces, migrations, or operational risks:
+
   - Direct links remain valid only if active references are rewritten; redirects are compatibility,
     not a substitute for current-truth updates.
+
   - Registry path changes must land before DocOS generation so existing Doc IDs do not drift.
   - Retired exception entries now disappear immediately, which makes any missed old reference fail
     fast in validation instead of silently persisting.

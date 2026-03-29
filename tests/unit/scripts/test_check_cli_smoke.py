@@ -29,6 +29,16 @@ def test_should_check_version_does_not_match_versions_plural():
     assert not check_cli_smoke._should_check_version(output)  # noqa: SLF001
 
 
+def test_emit_logs_bypasses_json_wrapping(monkeypatch, capsys):
+    monkeypatch.setenv('DI_EFFECT_LOG_JSON', '1')
+
+    check_cli_smoke._emit_logs(True, ['line one', 'line two'])  # noqa: SLF001
+
+    captured = capsys.readouterr()
+    assert captured.out == 'line one\nline two\n'
+    assert captured.err == ''
+
+
 def test_run_skips_when_no_cli_entries(monkeypatch, tmp_path):
     messages = []
     monkeypatch.setattr(check_cli_smoke, 'repo_root', lambda: tmp_path)

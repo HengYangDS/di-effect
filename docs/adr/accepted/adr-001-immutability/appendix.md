@@ -171,10 +171,13 @@ MapBackend semantics contract and parity assertions are defined in
 - Versioned core structures carry a monotonically increasing `version` (or `version_id`).
 - Default retention window keeps current + previous versions (2) to support rollback without
   unbounded growth.
+
 - For canary/hot updates, retention can be widened via config (max generations or TTL), with
   explicit release when a version is retired.
+
 - Old versions are released when no active Scope references them; after release, GC should leave \<=
   1 retained.
+
 - Scope binds to a registry version; switching versions requires a new Scope or explicit reset/clear
   to avoid mixed-version instances.
 
@@ -182,6 +185,7 @@ MapBackend semantics contract and parity assertions are defined in
 
 - Compiler must normalize unordered inputs (maps/sets) into stable, ordered representations (e.g.,
   sorted tuples).
+
 - Do not rely on dict insertion order (not guaranteed in Python 3.6).
 - Tokens must be hashable and deterministic; no mutable objects or process-randomized identifiers.
 - Canonicalization must be verified via property tests across backends and Python versions

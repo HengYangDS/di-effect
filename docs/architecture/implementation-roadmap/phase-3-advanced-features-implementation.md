@@ -16,6 +16,7 @@
 - **Next**: [Phase 4: Production Ready Implementation - 5 Days](phase-4-production-ready-implementation.md)
 - **Parent**: [Implementation Guide](../implementation-roadmap.md#implementation-guide)
 - **Related**:
+
   - [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md) - Progressive compilation
   - [ADR-016](../../adr/accepted/adr-016-global-cache.md) - Global cache
   - [ADR-006](../../adr/accepted/adr-006-constructor-injection.md) - Constructor injection
@@ -59,8 +60,10 @@ flowchart LR
 
 1. **Dual track**: Performance optimization (compilation+cache) and developer experience
    (injection+Lazy+diagnostics)
+
 1. **Performance goal**: compilation speedup targets in [Benchmark Guide](../../guides/perf/benchmarks.md) + optional
    GlobalCache cross-instance sharing
+
 1. **Experience improvements**: Constructor injection, Lazy cycle breaking, lifecycle management
 1. **8 days total**: 3 days performance + 5 days experience, full advanced feature coverage
 

@@ -62,6 +62,7 @@ Only the task named by `shared_file_owner_task_id` may commit that shared file.
 
 - GIVEN task `task-a` and task `task-b` both include [`pyproject.toml`](../../../pyproject.toml)
   in `task.files`
+
 - AND both tasks declare [`pyproject.toml`](../../../pyproject.toml) in `shared_files`
 - AND both tasks declare `shared_file_owner_task_id=task-a`
 - WHEN `task-a` plans a commit that includes [`pyproject.toml`](../../../pyproject.toml)
@@ -72,6 +73,7 @@ Only the task named by `shared_file_owner_task_id` may commit that shared file.
 
 - GIVEN task `task-a` and task `task-b` both include [`pyproject.toml`](../../../pyproject.toml)
   in `task.files`
+
 - AND both tasks declare [`pyproject.toml`](../../../pyproject.toml) in `shared_files`
 - AND both tasks declare `shared_file_owner_task_id=task-a`
 - WHEN `task-b` plans a commit that includes [`pyproject.toml`](../../../pyproject.toml)
@@ -138,6 +140,7 @@ universal-gate pre-commit entrypoint and shared-worktree safety guardrails in th
   MUST prepend
   `python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_interactive`
   in `pre_commit_commands`
+
 - AND [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
   MUST prepend
   `python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended`
@@ -151,8 +154,33 @@ universal-gate pre-commit entrypoint and shared-worktree safety guardrails in th
 - THEN the tracked unattended profile MUST preserve the same values for
   `branch_strategy`, `auto_include_unrelated`, `auto_include_untracked`, `auto_commit`, `auto_push`,
   `protect_shared_worktree_branch_switch`, and `push_cooldown_seconds`
+
 - AND [`.config/tooling/agents/git.toml`](../../../.config/tooling/agents/git.toml),
   [`.config/tooling/agents/git.unattended.toml`](../../../.config/tooling/agents/git.unattended.toml),
   [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml),
   and [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
   MUST keep `protect_shared_worktree_branch_switch = true`
+
+### Requirement: Isolated Worktree Control-Plane Commands Bind to the Current Checkout Root
+
+Control-plane commands MUST resolve their repository root from the current checkout when they
+run inside a recognizable repo checkout, even if the Python package was loaded from a different
+installed checkout. Default control-plane state paths under `var/tools/agents/` MUST follow the
+same resolved checkout root.
+
+#### Scenario: isolated worktree command prefers the current checkout root
+
+- GIVEN an operator runs `python -m di_effect_cli.agents.cli ...` from a nested directory inside
+  an isolated `git worktree`
+
+- AND the loaded `di_effect_cli` package may live under a different canonical checkout
+- WHEN the control-plane resolves its repo root and default state paths
+- THEN it MUST use the current checkout root discovered from the command's working directory
+- AND the default control-plane state paths MUST live under that checkout's `var/tools/agents/`
+
+#### Scenario: non-checkout invocation falls back to the canonical installed root
+
+- GIVEN the current working directory is not inside a recognizable repository checkout
+- WHEN the control-plane resolves its repo root
+- THEN it MAY fall back to the canonical installed-package checkout root
+- AND that fallback MUST preserve existing non-checkout behavior

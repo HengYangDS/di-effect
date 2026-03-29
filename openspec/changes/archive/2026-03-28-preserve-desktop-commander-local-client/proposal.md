@@ -23,8 +23,10 @@ In scope:
 - Keep the existing semantic-memory replacement rule for local-client targets.
 - Update MCP contract checks, install/sync behavior expectations, and repo-local MCP docs
   so `desktop-commander` is preserved end to end.
+
 - Prevent MCP smoke from misclassifying `desktop-commander` as failed when the server
   completed handshake successfully and only emitted a shutdown-time broken-resource error.
+
 - Refresh the tracked repo-local `.ai/mcp/mcp.json` projection so it contains
   `desktop-commander`.
 
@@ -55,6 +57,7 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [.config/tooling/mcp/targets.toml](../../../../.config/tooling/mcp/targets.toml)
   - [scripts/checks/check_mcp_render_contract.py](../../../../scripts/checks/check_mcp_render_contract.py)
   - [scripts/sync/sync_local_mcp_config.py](../../../../scripts/sync/sync_local_mcp_config.py)
@@ -65,8 +68,11 @@ separate changes or separately classified change units before implementation.
   - [tests/unit/scripts/test_sync_local_mcp_config.py](../../../../tests/unit/scripts/test_sync_local_mcp_config.py)
   - [.ai/mcp/mcp.json](../../../../.ai/mcp/mcp.json)
   - [tools/mcp/README.md](../../../../tools/mcp/README.md)
+
 - Interfaces, migrations, or operational risks:
+
   - AI, Junie, and repo-local MCP configs will now retain `desktop-commander` after target
     adaptation.
+
   - Contract and doctor checks must reject future regressions that remove
     `desktop-commander` from local-client projections.

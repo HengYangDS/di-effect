@@ -7,6 +7,7 @@
 from pathlib import Path
 
 from di_effect_tooling.repo.openspec_archive_cleanup import apply_archive_cleanup
+from di_effect_tooling.repo.openspec_archive_inventory import collect_archive_snapshot
 from di_effect_tooling.repo.openspec_archive_inventory import collect_legacy_archive_redirect_files
 from di_effect_tooling.repo.openspec_archive_inventory import collect_legacy_flat_archive_files
 from di_effect_tooling.repo.openspec_archive_inventory import collect_noncanonical_archive_dirs
@@ -23,6 +24,10 @@ from di_effect_tooling.repo.openspec_archive_tasks import plan_legacy_archive_ta
 def _write(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding='utf-8')
+
+
+def _snapshot(archive_root: Path):
+    return collect_archive_snapshot(archive_root)
 
 
 # ============================================================================
@@ -61,7 +66,7 @@ def test_plan_legacy_archive_normalization_uses_frontmatter_date(tmp_path: Path)
         + '\n',
     )
 
-    plans, skipped = plan_legacy_archive_normalization(archive_root)
+    plans, skipped = plan_legacy_archive_normalization(_snapshot(archive_root))
 
     assert skipped == []
     assert len(plans) == 1
@@ -89,7 +94,7 @@ def test_apply_legacy_archive_normalization_creates_folder_and_redirect(tmp_path
         )
         + '\n',
     )
-    plans, skipped = plan_legacy_archive_normalization(archive_root)
+    plans, skipped = plan_legacy_archive_normalization(_snapshot(archive_root))
 
     actions = apply_legacy_archive_normalization(plans)
 
@@ -121,10 +126,10 @@ def test_plan_legacy_archive_normalization_ignores_compat_redirects(tmp_path: Pa
         + '\n',
     )
 
-    plans, _skipped = plan_legacy_archive_normalization(archive_root)
+    plans, _skipped = plan_legacy_archive_normalization(_snapshot(archive_root))
     apply_legacy_archive_normalization(plans)
 
-    repeat_plans, repeat_skipped = plan_legacy_archive_normalization(archive_root)
+    repeat_plans, repeat_skipped = plan_legacy_archive_normalization(_snapshot(archive_root))
 
     assert repeat_plans == []
     assert repeat_skipped == []
@@ -149,7 +154,7 @@ def test_plan_legacy_archive_tasks_sync_detects_missing_tasks(tmp_path: Path):
     _write(proposal_path, '# Demo Change\n')
     _write(archive_root / '2026-03-20-demo' / '.openspec.yaml', 'schema: spec-driven\n')
 
-    plans = plan_legacy_archive_tasks_sync(archive_root)
+    plans = plan_legacy_archive_tasks_sync(_snapshot(archive_root))
 
     assert len(plans) == 1
     assert plans[0]['mode'] == 'materialize'
@@ -185,7 +190,7 @@ def test_plan_legacy_archive_tasks_sync_detects_incomplete_archived_tasks(tmp_pa
         + '\n',
     )
 
-    plans = plan_legacy_archive_tasks_sync(archive_root)
+    plans = plan_legacy_archive_tasks_sync(_snapshot(archive_root))
 
     assert len(plans) == 1
     assert plans[0]['mode'] == 'sync-status'
@@ -229,7 +234,7 @@ def test_apply_archive_cleanup_preserves_canonical_completed_work_separator(
 
     tasks_text = (change_root / 'tasks.md').read_text(encoding='utf-8')
     assert actions == []
-    assert plan_legacy_archive_tasks_sync(archive_root) == []
+    assert plan_legacy_archive_tasks_sync(_snapshot(archive_root)) == []
     assert '\n- Historical Note: normalized archive\n\n---\n\n## Completed Work\n' in tasks_text
 
 
@@ -266,7 +271,7 @@ def test_apply_archive_cleanup_dedupes_completed_work_heading(tmp_path: Path):
 
     tasks_text = (change_root / 'tasks.md').read_text(encoding='utf-8')
     assert tasks_text.count('## Completed Work') == 1
-    assert plan_legacy_archive_tasks_sync(archive_root) == []
+    assert plan_legacy_archive_tasks_sync(_snapshot(archive_root)) == []
 
 
 def test_apply_archive_cleanup_normalizes_legacy_underscore_separators(tmp_path: Path):
@@ -306,7 +311,7 @@ def test_apply_archive_cleanup_normalizes_legacy_underscore_separators(tmp_path:
         '______________________________________________________________________' not in tasks_text
     )
     assert '\n---\n\n## Completed Work\n\n- [x] 1.1 Demo\n' in tasks_text
-    assert plan_legacy_archive_tasks_sync(archive_root) == []
+    assert plan_legacy_archive_tasks_sync(_snapshot(archive_root)) == []
 
 
 def test_collect_noncanonical_archive_dirs_detects_root_level_residue(tmp_path: Path):
@@ -341,7 +346,7 @@ def test_plan_archive_reference_sync_detects_legacy_archive_paths(tmp_path: Path
         'schema: spec-driven\n',
     )
 
-    plans = plan_archive_reference_sync(archive_root)
+    plans = plan_archive_reference_sync(_snapshot(archive_root))
 
     assert len(plans) == 1
     assert plans[0]['path'].endswith('2026-03-20-demo/proposal.md')
@@ -370,7 +375,7 @@ def test_plan_archive_reference_sync_dedupes_self_supersedes_after_path_rewrite(
     )
     _write(archive_root / '2026-03-20-demo' / '.openspec.yaml', 'schema: spec-driven\n')
 
-    plans = plan_archive_reference_sync(archive_root)
+    plans = plan_archive_reference_sync(_snapshot(archive_root))
 
     assert len(plans) == 1
     content = plans[0]['content']
@@ -400,7 +405,7 @@ def test_plan_archive_reference_sync_preserves_nested_spec_delta_bullets(tmp_pat
     )
     _write(archive_root / '2026-03-20-demo' / '.openspec.yaml', 'schema: spec-driven\n')
 
-    plans = plan_archive_reference_sync(archive_root)
+    plans = plan_archive_reference_sync(_snapshot(archive_root))
 
     assert plans == []
 
@@ -492,7 +497,7 @@ def test_apply_archive_cleanup_materializes_tasks_and_prunes_redirects(tmp_path:
         + '\n',
     )
 
-    plans, skipped = plan_legacy_archive_normalization(archive_root)
+    plans, skipped = plan_legacy_archive_normalization(_snapshot(archive_root))
     assert skipped == []
     apply_legacy_archive_normalization(plans)
 

@@ -44,6 +44,7 @@ governance text, and avoidable operational overhead.
 
 1. Keep multiple SDD authoring tools in active use: rejected due to governance ambiguity and
    duplicated maintenance burden.
+
 1. Replace OpenSpec with another authoring tool: rejected due to migration cost and existing
    OpenSpec adoption across repo-local workflows.
 

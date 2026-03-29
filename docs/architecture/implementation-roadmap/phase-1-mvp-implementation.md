@@ -36,6 +36,7 @@ flowchart LR
 
 1. **Dependency chain**: exceptions/base -> result/base -> registry/registry -> injector/core ->
    graph/core, implemented in order
+
 1. **Core modules**: 5 foundation modules form the framework base, each taking 1-2.5 days
 1. **Testing throughout**: Test immediately after each module implementation
 1. **MVP goal**: Produce a demonstrable basic DI system in 10 days

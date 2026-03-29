@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_artifact_path_defaults as module
 
@@ -129,7 +130,7 @@ def test_main_emits_failure_report_for_artifact_path_default_violations(
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Artifact path defaults',
                 issues=['missing_required_import:di_effect_tooling.repo.autonomy_defaults:demo.py'],
             ),

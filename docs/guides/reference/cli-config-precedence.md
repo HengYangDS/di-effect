@@ -96,7 +96,6 @@ Use doctor to generate a config template (TOML by default):
   ```
 
 - Add `--template-format json` for JSON output.
-
 - Use `--template-output path/to/config.toml` (or `--config` when templating) to write to a file.
 
 You can also scaffold via `di-effect init`:

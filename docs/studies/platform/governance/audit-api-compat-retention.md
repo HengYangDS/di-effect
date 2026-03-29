@@ -3,11 +3,8 @@
 ## GOV-12.09 API/SDK Compatibility and Migration
 
 - Maintain compatibility matrices by version.
-
 - Provide migration guides and deprecation windows.
-
 - Run contract tests across SDK versions.
-
 - **Last Updated**: 2026-02-20
 
 ---

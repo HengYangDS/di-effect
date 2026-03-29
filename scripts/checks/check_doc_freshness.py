@@ -24,13 +24,14 @@ from di_effect_compat.datetime import date_fromisoformat
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -145,11 +146,13 @@ def run(
     if args.propose_archive and stale_details:
         _write_archive_proposal(root, stale_details)
     if failures:
-        emit_line('Freshness violations:')
-        for item in failures:
-            emit_line(f'- {item}')
+        emit_check_failure_report(
+            'Document freshness',
+            issues=failures,
+            hint='update freshness metadata or archive stale docs according to the governance policy',
+        )
         return 1
-    emit_line('Document freshness check passed.')
+    emit_check_success('Document freshness')
     return 0
 
 
@@ -335,13 +338,12 @@ def _check_docs(
         metadata = _read_metadata(path, doc_class.metadata_field)
         if metadata is None:
             if doc_class.metadata_required:
-                failures.append(
-                    '{0}: missing {1}'.format(path.relative_to(root), doc_class.metadata_field)
-                )
+                rel_path = path.relative_to(root).as_posix()
+                failures.append('{0}: missing {1}'.format(rel_path, doc_class.metadata_field))
             continue
         delta = (today - metadata).days
         if doc_class.max_age_days and delta > doc_class.max_age_days:
-            rel = str(path.relative_to(root))
+            rel = path.relative_to(root).as_posix()
             failures.append(
                 '{0}: {1} is {2} days old (max {3})'.format(
                     rel,
@@ -398,7 +400,20 @@ def _write_archive_proposal(root: Path, stale: List[Dict[str, object]]) -> None:
         'candidates': stale,
     }
     out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding='utf-8')
-    emit_line(f'Archive proposal written: {out_path.relative_to(root)} ({len(stale)} candidates)')
+    emit_check_notice(
+        'Document freshness',
+        notice='archive proposal written: {0} ({1})'.format(
+            out_path.relative_to(root).as_posix(),
+            _render_candidate_count(len(stale)),
+        ),
+    )
+
+
+def _render_candidate_count(count: int) -> str:
+    """Render one human-facing candidate count label."""
+    if count == 1:
+        return '1 candidate'
+    return '{0} candidates'.format(count)
 
 
 # ============================================================================

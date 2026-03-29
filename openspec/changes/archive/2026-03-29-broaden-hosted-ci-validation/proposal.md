@@ -21,17 +21,23 @@ In scope:
 
 - add a shared `scripts.maintenance.hosted_ci_validation` entrypoint that validates GitHub
   workflows with `actionlint` and GitLab pipelines with `glab ci lint`
+
 - keep `scripts.maintenance.gitlab_ci_validation` as the GitLab-focused leaf helper while
   aligning it with the standard config-aware Typer entrypoint contract
+
 - promote the local CI pipeline stage from `gitlab_ci_lint` to `hosted_ci_lint`
 - preserve the legacy `--skip-gitlab-ci-lint` CLI flag as a compatibility alias while
   standardizing the new stage and option naming around hosted CI
+
 - register the new shared hosted-CI validator in a canonical external quality tool catalog
   reused by advisory audits and quality inventory generation
+
 - keep `glab ci lint` as the primary GitLab hosted validator while retaining
   `gitlab-ci-local` only as a local fallback surface
+
 - preserve direct `python scripts/...` execution for hosted-CI-adjacent entrypoints that
   import repo-local `scripts.*` modules
+
 - add regression coverage for provider selection, skip behavior, pipeline stage wiring,
   external quality catalog reuse, and direct script entrypoint bootstrap ordering
 
@@ -63,11 +69,15 @@ None.
 ## Impact
 
 - Affected code/tests:
+
   - `scripts/maintenance/hosted_ci_validation.py`
   - `scripts/maintenance/gitlab_ci_validation.py`
   - `scripts/maintenance/external_quality_tools.py`
   - `scripts/generate/generate_quality_tool_inventory.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_analysis.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_common.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_lint_configs.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_script_coverage.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_tool_stacks.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_markdown.py`
   - `scripts/run/run_quality_advisory_audits.py`
   - `scripts/run/run_ci_pipeline.py`
@@ -79,7 +89,9 @@ None.
   - `tests/unit/scripts/test_run_quality_advisory_audits.py`
   - `tests/unit/scripts/test_script_entrypoint_bootstrap.py`
   - `openspec/changes/broaden-hosted-ci-validation/`
+
 - Interfaces, migrations, or operational risks:
+
   - `--skip-gitlab-ci-lint` remains accepted as a compatibility alias.
   - The new hosted-CI stage broadens validation scope but keeps the same downstream gate
     ordering.

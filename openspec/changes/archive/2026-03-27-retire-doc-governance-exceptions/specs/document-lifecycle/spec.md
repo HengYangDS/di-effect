@@ -14,6 +14,7 @@ restructured so the original path no longer requires the exception.
 - GIVEN `.size_exemptions.txt` lists a governed document path under `docs/`
 - AND the document is split into companion docs so the original path falls below the hard size
   threshold
+
 - WHEN the documentation size policy inputs are refreshed
 - THEN the stale path exemption MUST be removed
 - AND the extracted content MUST remain under canonical `docs/` paths

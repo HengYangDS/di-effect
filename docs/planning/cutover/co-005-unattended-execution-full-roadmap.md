@@ -100,11 +100,13 @@ python -m scripts.maintenance.run_cutover_stage_rollout --fast --env-file .confi
 ## Evidence Contract
 
 - Each stage must attach:
+
   - gate results
   - test results
   - OpenSpec references
   - checkpoint and handoff ids
   - rollback hint
+
 - Missing evidence blocks stage closure.
 
 ---

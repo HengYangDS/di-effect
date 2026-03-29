@@ -10,7 +10,7 @@ Back: [Completeness Appendices Index](repo-governance-operating-model-appendices
 
 Part 1 includes appendices A-G (config, lint, CI, hooks, pre-commit ids, scripts, packages).
 
-### Appendix A: Policy Config Files (`.config/tooling/repo`, 33)
+### Appendix A: Policy Config Files (33 repo policy manifests)
 
 - [`.config/tooling/repo/artifacts.toml`](../../../.config/tooling/repo/artifacts.toml)
 - [`.config/tooling/repo/cli_framework.toml`](../../../.config/tooling/repo/cli_framework.toml)
@@ -46,7 +46,7 @@ Part 1 includes appendices A-G (config, lint, CI, hooks, pre-commit ids, scripts
 - [`.config/tooling/repo/section_governance.toml`](../../../.config/tooling/repo/section_governance.toml)
 - [`.config/tooling/repo/spec_deltas.toml`](../../../.config/tooling/repo/spec_deltas.toml)
 
-### Appendix B: Lint Config Files (`.config/lint`, 19)
+### Appendix B: Lint Config Files ([`.config/lint/README.md`](../../../.config/lint/README.md), 19)
 
 - [`.config/lint/markdown/.markdownlint-cli2.yaml`](../../../.config/lint/markdown/.markdownlint-cli2.yaml)
 - [`.config/lint/markdown/mdformat.toml`](../../../.config/lint/markdown/mdformat.toml)
@@ -68,7 +68,7 @@ Part 1 includes appendices A-G (config, lint, CI, hooks, pre-commit ids, scripts
 - [`.config/lint/yaml/spectral.yaml`](../../../.config/lint/yaml/spectral.yaml)
 - [`.config/lint/yaml/yamllint.yaml`](../../../.config/lint/yaml/yamllint.yaml)
 
-### Appendix C: CI Config and Templates (`.config/ci`, 11)
+### Appendix C: CI Config and Templates ([`.config/ci/README.md`](../../../.config/ci/README.md), 11)
 
 - [`.config/ci/act.local.matrix.yml`](../../../.config/ci/act.local.matrix.yml)
 - [`.config/ci/act.local.yml`](../../../.config/ci/act.local.yml)
@@ -146,7 +146,7 @@ Part 1 includes appendices A-G (config, lint, CI, hooks, pre-commit ids, scripts
 - `doc-checks-fast`
 - `check-doc-metrics`
 
-### Appendix F: Script Inventory (`scripts`, excluding `__pycache__`, 225)
+### Appendix F: Script Inventory ([`scripts/`](../../../scripts/README.md), excluding `__pycache__`, 225)
 
 | Domain        | File Count |
 | ------------- | ---------: |
@@ -395,36 +395,36 @@ Full script file list:
 - [`scripts/sync/sync_tooling_lists.py`](../../../scripts/sync/sync_tooling_lists.py)
 - [`scripts/sync/update_design_doc_counts.py`](../../../scripts/sync/update_design_doc_counts.py)
 
-### Appendix G: Package Inventory (`packages`, 31)
+### Appendix G: Package Inventory (31 package README entrypoints)
 
-- `packages/di-effect-ai`
-- `packages/di-effect-api`
-- `packages/di-effect-async`
-- `packages/di-effect-cli`
-- `packages/di-effect-cloud`
-- `packages/di-effect-collections`
-- `packages/di-effect-compat`
-- `packages/di-effect-core`
-- `packages/di-effect-data`
-- `packages/di-effect-dataeng`
-- `packages/di-effect-dataframe`
-- `packages/di-effect-db`
-- `packages/di-effect-distributed`
-- `packages/di-effect-events`
-- `packages/di-effect-fp`
-- `packages/di-effect-governance`
-- `packages/di-effect-observability`
-- `packages/di-effect-orchestration`
-- `packages/di-effect-perf`
-- `packages/di-effect-reactive`
-- `packages/di-effect-saga`
-- `packages/di-effect-security`
-- `packages/di-effect-serialization`
-- `packages/di-effect-stdlib`
-- `packages/di-effect-stream`
-- `packages/di-effect-system`
-- `packages/di-effect-test`
-- `packages/di-effect-text`
-- `packages/di-effect-tooling`
-- `packages/di-effect-validators`
-- `packages/di-effect-web`
+- [`packages/di-effect-ai/README.md`](../../../packages/di-effect-ai/README.md)
+- [`packages/di-effect-api/README.md`](../../../packages/di-effect-api/README.md)
+- [`packages/di-effect-async/README.md`](../../../packages/di-effect-async/README.md)
+- [`packages/di-effect-cli/README.md`](../../../packages/di-effect-cli/README.md)
+- [`packages/di-effect-cloud/README.md`](../../../packages/di-effect-cloud/README.md)
+- [`packages/di-effect-collections/README.md`](../../../packages/di-effect-collections/README.md)
+- [`packages/di-effect-compat/README.md`](../../../packages/di-effect-compat/README.md)
+- [`packages/di-effect-core/README.md`](../../../packages/di-effect-core/README.md)
+- [`packages/di-effect-data/README.md`](../../../packages/di-effect-data/README.md)
+- [`packages/di-effect-dataeng/README.md`](../../../packages/di-effect-dataeng/README.md)
+- [`packages/di-effect-dataframe/README.md`](../../../packages/di-effect-dataframe/README.md)
+- [`packages/di-effect-db/README.md`](../../../packages/di-effect-db/README.md)
+- [`packages/di-effect-distributed/README.md`](../../../packages/di-effect-distributed/README.md)
+- [`packages/di-effect-events/README.md`](../../../packages/di-effect-events/README.md)
+- [`packages/di-effect-fp/README.md`](../../../packages/di-effect-fp/README.md)
+- [`packages/di-effect-governance/README.md`](../../../packages/di-effect-governance/README.md)
+- [`packages/di-effect-observability/README.md`](../../../packages/di-effect-observability/README.md)
+- [`packages/di-effect-orchestration/README.md`](../../../packages/di-effect-orchestration/README.md)
+- [`packages/di-effect-perf/README.md`](../../../packages/di-effect-perf/README.md)
+- [`packages/di-effect-reactive/README.md`](../../../packages/di-effect-reactive/README.md)
+- [`packages/di-effect-saga/README.md`](../../../packages/di-effect-saga/README.md)
+- [`packages/di-effect-security/README.md`](../../../packages/di-effect-security/README.md)
+- [`packages/di-effect-serialization/README.md`](../../../packages/di-effect-serialization/README.md)
+- [`packages/di-effect-stdlib/README.md`](../../../packages/di-effect-stdlib/README.md)
+- [`packages/di-effect-stream/README.md`](../../../packages/di-effect-stream/README.md)
+- [`packages/di-effect-system/README.md`](../../../packages/di-effect-system/README.md)
+- [`packages/di-effect-test/README.md`](../../../packages/di-effect-test/README.md)
+- [`packages/di-effect-text/README.md`](../../../packages/di-effect-text/README.md)
+- [`packages/di-effect-tooling/README.md`](../../../packages/di-effect-tooling/README.md)
+- [`packages/di-effect-validators/README.md`](../../../packages/di-effect-validators/README.md)
+- [`packages/di-effect-web/README.md`](../../../packages/di-effect-web/README.md)

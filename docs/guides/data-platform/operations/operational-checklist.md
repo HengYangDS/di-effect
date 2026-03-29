@@ -33,6 +33,7 @@ Key takeaways:
   Policy DSL - Metadata Keys in
   [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the documentation
   mirror; signals are emitted by adapters and hooks.
+
 - Hot path SLA handling is centralized in [Data Platform - Operations Runbook - Hot Path SLA
   (5s)](hot-path-sla-5s.md).
 
@@ -49,15 +50,20 @@ Detail checklist:
 
 - **Code-as-config**: metadata in code -> PipelineSpec; env overrides via typed config;
   dynaconf/python-dotenv/pydantic v1.
+
 - **Versioning**: `release.version` tagged; breaking schema => new version; backfills pinned to
   release; rollback via adapter runbooks.
+
 - **Change window**: release freeze calendar; emergency override requires approval; log
   `change_window_id` + `freeze.override_id`.
+
 - **Observability/Lineage**: Result metadata for tracing/audit; tags + `ownership.team` route
   signals; `inputs/outputs` export lineage; hooks/logs emitted by adapters; runtime context
   normalized.
+
 - **Dependency map**: maintain critical dependency list + owners; drill annually; store evidence in
   the audit sink.
+
 - **Adapter compatibility**: preserve order + edges; map retries/timeouts; preserve Result
   boundaries; DI stays inside task execution; runtime overrides allowed; local parity; stable export
   ids; respect parallelism/checkpoint; enforce resource/SLA; redaction/governance on outputs/logs.
@@ -85,6 +91,7 @@ Notes:
 
 - For non-L1 datasets, apply tier thresholds via [Tier-to-Threshold Matrix
   (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
+
 - Any active P1 incident defaults to no-go.
 
 ---
@@ -206,8 +213,10 @@ Checklist:
 
 - Run [RUN-42](../../reference/runbook-registry.md) to recreate MySQL users if Airflow tasks log
   `Access denied for user 'app'@...`.
+
 - Verify `DI_EFFECT_IT_MYSQL_USER`/`DI_EFFECT_IT_MYSQL_PASSWORD` against
   `.config/env/integration/.env.integration.local`.
+
 - Switch to `DI_EFFECT_IT_MYSQL_USER=admin` when using the default integration stack.
 
 ---
@@ -224,6 +233,7 @@ Checklist:
 - Stop Airflow ([RUN-28](../../reference/runbook-registry.md) `down`), remove
   `var/tools/integration/postgres`, then restart [RUN-33](../../reference/runbook-registry.md) and
   [RUN-28](../../reference/runbook-registry.md).
+
 - Recreate Airflow users if needed (`airflow users create` runs in the compose entrypoint).
 
 ---
@@ -239,6 +249,7 @@ Checklist:
 
 - Use [RUN-29](../../reference/runbook-registry.md) with `airflow dags list --local` when
   inspecting DAGs.
+
 - Clear or replace old runs with [RUN-26](../../reference/runbook-registry.md) `--replace` if the
   logical date is already used.
 
@@ -255,5 +266,6 @@ Checklist:
 
 - Trigger with a UTC timestamp or explicit offset (example:
   `--logical-date 2026-02-10T01:58:03+00:00`).
+
 - Clear stuck future-dated runs with [RUN-26](../../reference/runbook-registry.md)
   `clean --states queued,running` before re-triggering.

@@ -20,14 +20,17 @@ from typing import List
 from typing import Optional
 
 from di_effect_compat.toml import tomllib
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Types and Constants
@@ -97,7 +100,6 @@ def _check_doc_sidecars(
         docs = data.get('entries', [])
 
     violations: List[str] = []
-    checked = 0
 
     for entry in docs:
         if not isinstance(entry, dict):
@@ -127,10 +129,6 @@ def _check_doc_sidecars(
                 violations.append(
                     f'{epath}: sidecar missing required field "{field}"',
                 )
-        checked += 1
-
-    if not violations:
-        emit_line(f'Doc sidecar check: {checked} sidecars validated, all passed.')
     return violations
 
 
@@ -141,17 +139,26 @@ def _check_doc_sidecars(
 
 def _run(args: SimpleNamespace) -> int:
     """Execute the machine document sidecar validation."""
-    violations = _check_doc_sidecars(
-        root=Path('.'),
-        registry_path=Path(args.registry),
-    )
+    root = repo_root()
+    try:
+        violations = _check_doc_sidecars(
+            root=root,
+            registry_path=Path(args.registry),
+        )
+    except Exception as exc:  # pragma: no cover - defensive runtime path
+        emit_check_error('Doc sidecars', reason=str(exc))
+        return 2
     if violations:
-        emit_line(f'Doc sidecar check: {len(violations)} violations')
-        for violation in violations[:20]:
-            emit_line(f'  {violation}')
+        issues = list(violations[:20])
         if len(violations) > 20:
-            emit_line(f'  ... and {len(violations) - 20} more')
+            issues.append('... and {0} more'.format(len(violations) - 20))
+        emit_check_failure_report(
+            'Doc sidecars',
+            issues=issues,
+            hint='add sidecar metadata files with owner, description, and doc_type for each machine document',
+        )
         return 1
+    emit_check_success('Doc sidecars')
     return 0
 
 

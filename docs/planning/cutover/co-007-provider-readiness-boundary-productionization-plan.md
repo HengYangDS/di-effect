@@ -89,12 +89,17 @@ python scripts/ops/capture_rollout_checkpoint.py --stage provider_readiness --ne
 ## Evidence Contract
 
 - Policy evidence:
+
   - provider policy checks
   - policy/config guard outputs
+
 - Runtime evidence:
+
   - preflight output
   - mismatch failure output
+
 - Recovery evidence:
+
   - checkpoint id
   - handoff id
   - next-action field

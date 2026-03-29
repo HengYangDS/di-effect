@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_agentic_toolchain_runtime as module
 
@@ -134,7 +135,7 @@ def test_main_emits_failure_report_when_runtime_contract_drifts(monkeypatch, tmp
     assert exit_code == 1
     assert reports == [
         (
-            reporting_module.render_check_failure_report(
+            rendering_module.render_check_failure_report(
                 'Agentic toolchain runtime contract',
                 issues=['missing required file: tools/agentic/Dockerfile'],
                 hint=(

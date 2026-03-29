@@ -37,18 +37,23 @@ principle than it is in practice.
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - `openspec new change`
   - `openspec status --change <slug> --json`
   - `openspec instructions <artifact> --change <slug> --json`
   - `openspec validate`
   - `openspec archive`
+
 - Repo-local extensions retained:
+
   - `openspec/schemas/di-effect-spec-driven/`
   - `skills/openspec-*` shared workflow skills
   - `skills/di-effect-openspec-workflow/` repository-specific extension skill
   - `scripts.maintenance.archive_openspec_change`
   - repository checks for capability completeness, archive cleanup, and backend neutrality
+
 - Rejected parallel workflow:
+
   - any design that re-centers `.codex/`, `.claude/`, or another vendor root as repository
     truth, because it would duplicate lifecycle semantics already owned by official OpenSpec
     and destroy cross-agent reuse.
@@ -60,17 +65,21 @@ principle than it is in practice.
 - Introduce tracked shared OpenSpec action skills under `skills/openspec-*`.
   Rationale: the generic workflow contract should live in one tracked location that any
   backend can consume.
+
 - Keep `skills/di-effect-openspec-workflow/` as the repository extension layer rather than
   the only OpenSpec workflow skill.
   Rationale: this preserves cross-project reuse by separating generic CLI workflow from
   di-effect-specific policy.
+
 - Modify live `agentic` and `governance` specs to remove Codex-specific root directory
   requirements.
   Rationale: the spec layer must describe durable behavior, not one host's generated local
   implementation detail.
+
 - Add a live guidance validator that fails when tracked surfaces depend on `.codex/`,
   `.claude/`, or vendor-specific OpenSpec init commands.
   Rationale: without an automated gate, backend bias will re-enter through docs and skills.
+
 - Rename runtime defaults from `codex-local` to `agent-local` and
   `codex_session_handoffs` to `agent_session_handoffs`.
   Rationale: default values should reflect the actual abstraction boundary.
@@ -82,9 +91,11 @@ principle than it is in practice.
 - Existing local habits may still rely on `.codex/`.
   Mitigation: keep local adapters optional and untracked, but stop treating them as the
   canonical workflow.
+
 - A stricter neutrality gate can fail existing live docs if scope is too broad.
   Mitigation: scope the check to tracked current-truth workflow surfaces, not archives or
   historical research.
+
 - Renaming handoff roots can break callers that hard-code old paths.
   Mitigation: update all governed defaults and tests in the same change.
 

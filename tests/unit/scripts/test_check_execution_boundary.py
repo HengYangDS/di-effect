@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_execution_boundary as module
 
 # ============================================================================
@@ -333,3 +335,43 @@ def test_collect_issues_passes_for_minimal_boundary(tmp_path: Path):
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert issues == []
+
+
+def test_main_emits_failure_report_when_boundary_issues_are_found(monkeypatch, tmp_path: Path):
+    reports = []
+    issues = ['justfile uses host python directly: policy']
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda root: issues)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Execution boundary',
+                issues=issues,
+                hint='route host execution through the docker gate and keep agent profile contracts aligned',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_boundary_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda root: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Execution boundary passed.']

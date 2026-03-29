@@ -1,15 +1,10 @@
 # Core Type Implementation Appendix
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-24
-
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
-
 - **Back**: [Implementation Reference](../implementation-reference.md)
-
 - **Document Series**: 03 Implementation Guide (Appendix)
-
 - **Parent**: [Core Type Implementation](core-type-implementation.md)
 
 ## result/base.py

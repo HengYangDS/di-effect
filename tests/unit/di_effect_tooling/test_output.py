@@ -198,6 +198,22 @@ def test_emit_report_json(monkeypatch):
     assert payload['level'] == 'warning'
 
 
+def test_emit_passthrough_bypasses_json_wrapping(monkeypatch):
+    module = _reload_output()
+    monkeypatch.setenv(module.LOG_JSON_ENV, '1')
+    buffer = StringIO()
+    module.emit_passthrough('line one\nline two', stream=buffer)
+    assert buffer.getvalue() == 'line one\nline two\n'
+
+
+def test_emit_json_document_bypasses_json_wrapping(monkeypatch):
+    module = _reload_output()
+    monkeypatch.setenv(module.LOG_JSON_ENV, '1')
+    buffer = StringIO()
+    module.emit_json_document({'b': 2, 'a': 1}, stream=buffer)
+    assert buffer.getvalue() == '{\n  "a": 1,\n  "b": 2\n}\n'
+
+
 def test_emit_line_ignores_invalid_stream_error(monkeypatch):
     module = _reload_output()
 

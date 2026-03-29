@@ -16,6 +16,7 @@ In scope:
 
 - rename the remaining live exception-backed SSOT documents under blueprint and ADR audit report
   surfaces to semantically faithful canonical paths;
+
 - preserve existing Doc IDs while updating registry titles, redirects, and active references;
 - remove the now-empty semantic naming exception inventory from the tracked policy surface;
 - teach retired-path normalization tooling about this final live-debt wave; and
@@ -26,6 +27,7 @@ Out of scope:
 
 - rewriting archive-only historical proposals that intentionally preserve their original command or
   filename evidence;
+
 - changing numbered series families or forbidden token inventories; and
 - repo-wide rename work outside the remaining live exception paths.
 
@@ -58,6 +60,7 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
+
   - [docs/operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md](../../../../docs/operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md)
   - [docs/adr/reports/adr-audit-report.md](../../../../docs/adr/reports/adr-audit-report.md)
   - [docs/adr/reports/adr-audit-report/aar-021-target-architecture.md](../../../../docs/adr/reports/adr-audit-report/aar-021-target-architecture.md)
@@ -70,9 +73,12 @@ changes or separately classified change units before implementation.
   - [tests/unit/di_effect_tooling/test_semantic_naming_policy.py](../../../../tests/unit/di_effect_tooling/test_semantic_naming_policy.py)
   - [tests/unit/scripts/test_generate_ssot_views.py](../../../../tests/unit/scripts/test_generate_ssot_views.py)
   - [tests/unit/scripts/test_normalize_research_legacy_links.py](../../../../tests/unit/scripts/test_normalize_research_legacy_links.py)
+
 - Interfaces, migrations, or operational risks:
+
   - Direct references must converge with redirects and DocOS regeneration in the same wave so Doc
     IDs do not drift.
+
   - Operators invoking `generate_ssot_views` without `--source` will now get filesystem mode by
     default, which matches active rollout automation and eliminates the stale `registry-md`
     fallback from default behavior.

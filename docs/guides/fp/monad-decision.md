@@ -179,12 +179,12 @@ def inc(x: int) -> State[int, int]:
 
 ## References
 
-- ADR-002: Five-Layer Effect Architecture
-- ADR-003: Effect Standardization
-- ADR-023: Result Type Definition
-- ADR-022: Operator Overloading and Monad Laws
-- guides/reference/glossary.md (Effect/Result definitions)
-- packages/di-effect-fp (IO/State/Reader/Writer implementations)
+- [ADR-002: Five-Layer Effect Architecture](../../adr/accepted/adr-002-effect-five-layer.md)
+- [ADR-003: Effect Standardization](../../adr/accepted/adr-003-effect-standardization.md)
+- [ADR-023: Result Type Definition](../../adr/accepted/adr-023-result-type-definition.md)
+- [ADR-022: Operator Overloading and Monad Laws](../../adr/accepted/adr-022-operator-overloading.md)
+- [guides/reference/glossary.md](../reference/glossary.md) (Effect/Result definitions)
+- [packages/di-effect-fp/README.md](../../../packages/di-effect-fp/README.md) (IO/State/Reader/Writer implementations)
 
 ---
 
