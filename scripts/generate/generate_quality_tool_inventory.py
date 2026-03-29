@@ -35,29 +35,26 @@ from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
-from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.governance_kernel import load_governance_kernel_profile
-from di_effect_tooling.repo.quality_tool_inventory_analysis import (
-    collect_lint_config_inventory as _collect_lint_config_inventory_impl,
-)
-from di_effect_tooling.repo.quality_tool_inventory_analysis import (
-    collect_script_inventory as _collect_script_inventory_impl,
-)
-from di_effect_tooling.repo.quality_tool_inventory_analysis import (
-    collect_tool_stack_inventory as _collect_tool_stack_inventory_impl,
-)
-from di_effect_tooling.repo.quality_tool_inventory_markdown import (
-    render_quality_tool_inventory_markdown as _render_markdown_impl,
-)
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
 from di_effect_tooling.repo.tool_stack_runtime_surface import TOOL_STACK_LAUNCHER_KINDS
 from di_effect_tooling.repo.tool_stack_runtime_surface import tool_stack_runtime_surface
 
-# Config
+try:
+    from scripts.generate._quality_tool_inventory_constants import QUALITY_COMMAND_TOKENS
+    from scripts.generate._quality_tool_inventory_constants import QUALITY_RECIPE_LINE_RE
+    from scripts.generate._quality_tool_inventory_constants import QUALITY_RECIPE_TOKENS
+    from scripts.generate._quality_tool_inventory_runtime import _bootstrap_repo_runtime
+except ImportError:  # pragma: no cover - direct script execution
+    from _quality_tool_inventory_constants import QUALITY_COMMAND_TOKENS
+    from _quality_tool_inventory_constants import QUALITY_RECIPE_LINE_RE
+    from _quality_tool_inventory_constants import QUALITY_RECIPE_TOKENS
+    from _quality_tool_inventory_runtime import _bootstrap_repo_runtime
 
-SCRIPT_ROOT = bootstrap_script(Path(__file__))
-from scripts.maintenance import external_quality_tools  # noqa: E402
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 _POLICY_MODES = ('local', 'full', 'scheduled')
 _PRE_COMMIT_PATH = Path('.pre-commit-config.yaml')
@@ -71,50 +68,6 @@ _DEPRECATED_ARTIFACT_PATHS = (
 _PLACEHOLDER_PATHS = (
     Path('docs/_static/.gitkeep'),
     Path('docs/_templates/.gitkeep'),
-)
-
-collect_lint_config_inventory = _collect_lint_config_inventory_impl
-_RECIPE_LINE_RE = re.compile(r'^([A-Za-z0-9][A-Za-z0-9_-]*)(?:\s+[^:]+)?:(?:\s+.*)?$')
-_QUALITY_RECIPE_TOKENS = (
-    'check',
-    'lint',
-    'format',
-    'policy',
-    'quality',
-    'governance',
-    'precommit',
-    'doc',
-    'type',
-    'compliance',
-    'security',
-)
-_QUALITY_COMMAND_TOKENS = (
-    'scripts/checks/',
-    'scripts.checks.',
-    'scripts/run/run_',
-    'scripts.run.run_',
-    'ruff',
-    'mypy',
-    'ty',
-    'pre_commit',
-    'bandit',
-    'pip_audit',
-    'import_linter',
-    'markdownlint',
-    'mdformat',
-    'docformatter',
-    'pydoclint',
-    'docstr_coverage',
-    'vale',
-    'codespell',
-    'yamllint',
-    'actionlint',
-    'hadolint',
-    'shfmt',
-    'taplo',
-    'spectral',
-    'gitleaks',
-    'glab ci lint',
 )
 
 # ============================================================================
@@ -258,6 +211,19 @@ def _normalize_command_tokens(command: Sequence[str], *, root: Optional[Path] = 
             continue
         normalized.append(cleaned)
     return normalized
+
+
+def _collect_lint_config_inventory(root: Path) -> Dict[str, object]:
+    """Load and run the tracked lint-config inventory helper."""
+    _bootstrap_repo_runtime(Path(__file__))
+    from di_effect_tooling.repo.quality_tool_inventory_lint_configs import (
+        collect_lint_config_inventory as impl,
+    )
+
+    return impl(root)
+
+
+collect_lint_config_inventory = _collect_lint_config_inventory
 
 
 def _split_shell_like_command(command: str) -> List[str]:
@@ -488,7 +454,7 @@ def _parse_justfile_recipes(content: str) -> Dict[str, List[str]]:
         current = None
         if ':=' in line:
             continue
-        match = _RECIPE_LINE_RE.match(line)
+        match = QUALITY_RECIPE_LINE_RE.match(line)
         if not match:
             continue
         name = match.group(1)
@@ -500,10 +466,10 @@ def _parse_justfile_recipes(content: str) -> Dict[str, List[str]]:
 def _is_quality_recipe(name: str, commands: Sequence[str]) -> bool:
     """Return True when a just recipe is quality-oriented."""
     lowered_name = name.lower()
-    if any(token in lowered_name for token in _QUALITY_RECIPE_TOKENS):
+    if any(token in lowered_name for token in QUALITY_RECIPE_TOKENS):
         return True
     body = '\n'.join(commands).lower()
-    return any(token in body for token in _QUALITY_COMMAND_TOKENS)
+    return any(token in body for token in QUALITY_COMMAND_TOKENS)
 
 
 def _command_tool_token(command: str) -> str:
@@ -556,7 +522,12 @@ def _collect_script_inventory(
     justfile_inventory: Dict[str, object],
 ) -> Dict[str, object]:
     """Compatibility wrapper for script inventory collection."""
-    return _collect_script_inventory_impl(
+    _bootstrap_repo_runtime(Path(__file__))
+    from di_effect_tooling.repo.quality_tool_inventory_script_coverage import (
+        collect_script_inventory as impl,
+    )
+
+    return impl(
         root,
         policy_inventory,
         pre_commit_inventory,
@@ -567,6 +538,9 @@ def _collect_script_inventory(
 
 def _collect_external_quality_tool_inventory(root: Path) -> Dict[str, object]:
     """Collect external quality tool catalog coverage for inventory artifacts."""
+    _bootstrap_repo_runtime(Path(__file__))
+    from scripts.maintenance import external_quality_tools
+
     tools = external_quality_tools._external_quality_tool_catalog(root)  # noqa: SLF001
     return {
         'tool_count': len(tools),
@@ -580,7 +554,12 @@ def _collect_external_quality_tool_inventory(root: Path) -> Dict[str, object]:
 
 def _collect_tool_stack_inventory() -> Dict[str, object]:
     """Compatibility wrapper for tool stack inventory collection."""
-    return _collect_tool_stack_inventory_impl(
+    _bootstrap_repo_runtime(Path(__file__))
+    from di_effect_tooling.repo.quality_tool_inventory_tool_stacks import (
+        collect_tool_stack_inventory as impl,
+    )
+
+    return impl(
         tool_stack_registry=TOOL_STACK_REGISTRY,
         launcher_kinds=TOOL_STACK_LAUNCHER_KINDS,
         runtime_surface_fn=tool_stack_runtime_surface,
@@ -589,7 +568,12 @@ def _collect_tool_stack_inventory() -> Dict[str, object]:
 
 def _render_markdown(payload: Dict[str, object]) -> str:
     """Compatibility wrapper for markdown rendering."""
-    return _render_markdown_impl(payload)
+    _bootstrap_repo_runtime(Path(__file__))
+    from di_effect_tooling.repo.quality_tool_inventory_markdown import (
+        render_quality_tool_inventory_markdown as impl,
+    )
+
+    return impl(payload)
 
 
 def _build_payload(root: Path) -> Dict[str, object]:
@@ -882,6 +866,7 @@ def _run(args: SimpleNamespace) -> int:
 
 def main() -> int:
     """Run CLI."""
+    _bootstrap_repo_runtime(Path(__file__))
     return run_app(app)
 
 

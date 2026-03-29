@@ -1,7 +1,7 @@
 # Quality Tooling Inventory
 
 - **Last Updated**: 2026-03-29
-- Generated at (UTC): 2026-03-29T10:29:09Z
+- Generated at (UTC): 2026-03-29T10:47:58Z
 - Policy steps: 144
 - Policy tools: 130
 - Pre-commit hooks: 54
@@ -27,7 +27,7 @@
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
 - direct-referenced scripts: 170
-- transitively covered scripts: 313
+- transitively covered scripts: 312
 - uncovered check scripts: 0
 - uncovered run scripts: 0
 
@@ -207,19 +207,25 @@
 
 ## Tool Stack Posture
 
-| Tier          | Count |
+Tier
+
+| Value         | Count |
 | ------------- | ----: |
 | `primary`     |     3 |
 | `extended`    |    11 |
 | `exploratory` |     3 |
 
-| Proof Lane  | Count |
+Proof Lane
+
+| Value       | Count |
 | ----------- | ----: |
 | `default`   |     3 |
 | `scheduled` |     0 |
 | `manual`    |    14 |
 
-| Launcher          | Count |
+Launcher
+
+| Value             | Count |
 | ----------------- | ----: |
 | `compose`         |    13 |
 | `runtime-manager` |     1 |
