@@ -4,11 +4,13 @@
 # Imports
 # ============================================================================
 
+import io
 from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
 
+from scripts.run import docker_shadow_materialization
 from scripts.run import run_docker_shadow_exec
 
 # ============================================================================
@@ -53,14 +55,13 @@ def test_snapshot_paths_include_manifest_event_log_and_skip_git_locks(monkeypatc
             return ['tracked.py', 'untracked.py']
         raise AssertionError(args)
 
-    monkeypatch.setattr(run_docker_shadow_exec, '_run_git_null_lines', _fake_git_null_lines)
-
-    paths = run_docker_shadow_exec._snapshot_paths(  # noqa: SLF001
+    paths = docker_shadow_materialization._snapshot_paths(
         tmp_path,
         {
             run_docker_shadow_exec.CHANGED_FILES_MANIFEST_ENV: manifest_rel,
             run_docker_shadow_exec.MCP_EVENT_LOG_PATH_ENV: event_log_rel,
         },
+        run_git_null_lines_fn=_fake_git_null_lines,
     )
 
     assert 'tracked.py' in paths
@@ -73,11 +74,49 @@ def test_snapshot_paths_include_manifest_event_log_and_skip_git_locks(monkeypatc
     assert event_log_rel in paths
 
 
+def test_snapshot_paths_skip_git_objects_when_alternates_are_enabled(
+    monkeypatch,
+    tmp_path: Path,
+):
+    git_dir = tmp_path / '.git'
+    (git_dir / 'objects' / 'pack').mkdir(parents=True, exist_ok=True)
+    (git_dir / 'refs' / 'heads').mkdir(parents=True, exist_ok=True)
+    (git_dir / 'HEAD').write_text('ref: refs/heads/dev\n', encoding='utf-8')
+    (git_dir / 'index').write_text('index\n', encoding='utf-8')
+    (git_dir / 'refs' / 'heads' / 'dev').write_text('abc123\n', encoding='utf-8')
+    (git_dir / 'objects' / 'pack' / 'pack-demo.pack').write_text('pack\n', encoding='utf-8')
+
+    paths = docker_shadow_materialization._snapshot_paths(
+        tmp_path,
+        {},
+        run_git_null_lines_fn=lambda *_args: [],
+        include_git_objects=False,
+    )
+
+    assert '.git/HEAD' in paths
+    assert '.git/index' in paths
+    assert '.git/refs/heads/dev' in paths
+    assert '.git/objects/pack/pack-demo.pack' not in paths
+
+
+def test_write_git_alternates_file_local_creates_expected_payload(tmp_path: Path):
+    shadow_root = tmp_path / 'shadow'
+    shadow_root.mkdir(parents=True, exist_ok=True)
+
+    docker_shadow_materialization._write_git_alternates_file_local(
+        shadow_root,
+        '/workspace/.git/objects',
+    )
+
+    alternates = shadow_root / '.git' / 'objects' / 'info' / 'alternates'
+    assert alternates.read_text(encoding='utf-8') == '/workspace/.git/objects\n'
+
+
 def test_parse_shadow_worktree_delta_status_splits_modified_deleted_and_untracked():
     payload = b' M scripts/run/run_docker_shadow_exec.py\0D  old/obsolete.py\0?? new/untracked.py\0'
 
-    modified, deleted, untracked = run_docker_shadow_exec._parse_shadow_worktree_delta_status(  # noqa: SLF001
-        payload
+    modified, deleted, untracked = (
+        docker_shadow_materialization._parse_shadow_worktree_delta_status(payload)
     )
 
     assert modified == ['scripts/run/run_docker_shadow_exec.py']
@@ -88,8 +127,8 @@ def test_parse_shadow_worktree_delta_status_splits_modified_deleted_and_untracke
 def test_parse_shadow_worktree_delta_status_treats_rename_as_delete_and_copy():
     payload = b'R  old/name.py\0new/name.py\0'
 
-    modified, deleted, untracked = run_docker_shadow_exec._parse_shadow_worktree_delta_status(  # noqa: SLF001
-        payload
+    modified, deleted, untracked = (
+        docker_shadow_materialization._parse_shadow_worktree_delta_status(payload)
     )
 
     assert modified == ['new/name.py']
@@ -116,6 +155,128 @@ def test_collect_shadow_worktree_delta_local_uses_single_status_probe(monkeypatc
     assert modified == ['packages/demo.py']
     assert deleted == []
     assert untracked == ['tests/new_demo.py']
+
+
+def test_materialize_shadow_local_reuses_source_git_objects(monkeypatch, tmp_path: Path):
+    source_root = tmp_path / 'source'
+    shadow_root = tmp_path / 'shadow'
+    source_root.mkdir(parents=True, exist_ok=True)
+    captured = {}
+
+    class _FakeProcess:
+        def __init__(self, command, **kwargs):  # noqa: ANN001
+            captured['popen_command'] = list(command)
+            captured['popen_kwargs'] = dict(kwargs)
+            self.stdin = io.BytesIO()
+            self.stderr = io.BytesIO()
+
+        def wait(self):  # noqa: ANN201
+            return 0
+
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_reset_shadow_root_local',
+        lambda path: path.mkdir(parents=True, exist_ok=True),
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_resolve_git_objects_dir_local',
+        lambda _root, **_kwargs: '/workspace/.git/objects',
+    )
+
+    def _fake_snapshot_paths(root: Path, env, *, run_git_null_lines_fn, include_git_objects):  # noqa: ANN001
+        captured['snapshot_root'] = root
+        captured['snapshot_env'] = dict(env)
+        captured['include_git_objects'] = include_git_objects
+        _ = run_git_null_lines_fn
+        return ['tracked.py', '.git/HEAD']
+
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_snapshot_paths',
+        _fake_snapshot_paths,
+    )
+
+    def _fake_stream_snapshot_tar(source_root: Path, rel_paths, sink):  # noqa: ANN001
+        captured['stream_root'] = source_root
+        captured['stream_paths'] = list(rel_paths)
+        sink.write(b'archive')
+
+    monkeypatch.setattr(run_docker_shadow_exec, '_stream_snapshot_tar', _fake_stream_snapshot_tar)
+    monkeypatch.setattr(run_docker_shadow_exec.subprocess, 'Popen', _FakeProcess)
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_write_git_alternates_file_local',
+        lambda root, objects_dir: captured.setdefault('alternates', (root, objects_dir)),
+    )
+
+    run_docker_shadow_exec._materialize_shadow_local(  # noqa: SLF001
+        source_root,
+        shadow_root,
+        {'EXTRA': '1'},
+    )
+
+    assert captured['snapshot_root'] == source_root
+    assert captured['include_git_objects'] is False
+    assert captured['stream_paths'] == ['tracked.py', '.git/HEAD']
+    assert captured['alternates'] == (shadow_root, '/workspace/.git/objects')
+
+
+def test_materialize_shadow_local_falls_back_to_copying_git_objects(monkeypatch, tmp_path: Path):
+    source_root = tmp_path / 'source'
+    shadow_root = tmp_path / 'shadow'
+    source_root.mkdir(parents=True, exist_ok=True)
+    captured = {}
+
+    class _FakeProcess:
+        def __init__(self, *_args, **_kwargs):
+            self.stdin = io.BytesIO()
+            self.stderr = io.BytesIO()
+
+        def wait(self):  # noqa: ANN201
+            return 0
+
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_reset_shadow_root_local',
+        lambda path: path.mkdir(parents=True, exist_ok=True),
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_resolve_git_objects_dir_local',
+        lambda _root, **_kwargs: None,
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_snapshot_paths',
+        lambda _root, _env, *, run_git_null_lines_fn, include_git_objects: (
+            captured.setdefault(
+                'include_git_objects',
+                include_git_objects,
+            )
+            or ['tracked.py']
+        ),
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_stream_snapshot_tar',
+        lambda _source_root, _rel_paths, sink: sink.write(b'archive'),
+    )
+    monkeypatch.setattr(run_docker_shadow_exec.subprocess, 'Popen', _FakeProcess)
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_write_git_alternates_file_local',
+        lambda *_args, **_kwargs: captured.setdefault('alternates', True),
+    )
+
+    run_docker_shadow_exec._materialize_shadow_local(  # noqa: SLF001
+        source_root,
+        shadow_root,
+        {},
+    )
+
+    assert captured['include_git_objects'] is True
+    assert 'alternates' not in captured
 
 
 def test_cli_routes_to_container_mode_when_docker_marker(monkeypatch):
@@ -370,3 +531,67 @@ def test_collect_shadow_worktree_delta_host_uses_single_status_probe(monkeypatch
     assert modified == []
     assert deleted == ['docs/old.md']
     assert untracked == ['docs/new.md']
+
+
+def test_materialize_shadow_host_reuses_source_git_objects(monkeypatch, tmp_path: Path):
+    captured = {}
+
+    class _FakeProcess:
+        def __init__(self, command, **kwargs):  # noqa: ANN001
+            captured['popen_command'] = list(command)
+            captured['popen_kwargs'] = dict(kwargs)
+            self.stdin = io.BytesIO()
+            self.stderr = io.BytesIO()
+
+        def wait(self):  # noqa: ANN201
+            return 0
+
+    monkeypatch.setattr(run_docker_shadow_exec, '_reset_shadow_root_host', lambda *_args: None)
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_resolve_git_objects_dir_host',
+        lambda _root, *, service, **_kwargs: '/workspace/.git/objects',
+    )
+
+    def _fake_snapshot_paths(root: Path, env, *, run_git_null_lines_fn, include_git_objects):  # noqa: ANN001
+        captured['snapshot_root'] = root
+        captured['snapshot_env'] = dict(env)
+        captured['include_git_objects'] = include_git_objects
+        _ = run_git_null_lines_fn
+        return ['tracked.py', '.git/HEAD']
+
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_snapshot_paths',
+        _fake_snapshot_paths,
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_stream_snapshot_tar',
+        lambda source_root, rel_paths, sink: sink.write(b'archive'),
+    )
+    monkeypatch.setattr(run_docker_shadow_exec.subprocess, 'Popen', _FakeProcess)
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_write_git_alternates_file_host',
+        lambda root, *, service, shadow_root, source_objects_dir, **_kwargs: captured.setdefault(
+            'alternates',
+            (root, service, shadow_root, source_objects_dir),
+        ),
+    )
+
+    run_docker_shadow_exec._materialize_shadow_host(  # noqa: SLF001
+        tmp_path,
+        'gate-dev',
+        '/tmp/shadow-root',
+        {'EXTRA': '1'},
+    )
+
+    assert captured['snapshot_root'] == tmp_path
+    assert captured['include_git_objects'] is False
+    assert captured['alternates'] == (
+        tmp_path,
+        'gate-dev',
+        '/tmp/shadow-root',
+        '/workspace/.git/objects',
+    )
