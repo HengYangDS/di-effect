@@ -85,7 +85,7 @@ def run(  # noqa: PLR0913
     validate_backend: str = typer.Option(
         _DEFAULTS.validate_backend,
         '--validate-backend',
-        help='Optional preflight validator: none|auto|glab.',
+        help='Optional preflight validator: none|auto|glab|gitlab-ci-local.',
     ),
     validate_dry_run: bool = typer.Option(
         _DEFAULTS.validate_dry_run,

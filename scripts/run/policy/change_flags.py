@@ -124,6 +124,17 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         ),
         'ci_templates': _has_prefix(normalized, ['.config/ci/', '.github/', '.gitlab/'])
         or '.gitlab-ci.yml' in normalized,
+        'hosted_ci': _has_prefix(normalized, ['.github/workflows/', '.gitlab/'])
+        or any(
+            path
+            in {
+                '.gitlab-ci.yml',
+                'scripts/maintenance/hosted_ci_validation.py',
+                'scripts/maintenance/gitlab_ci_validation.py',
+                'scripts/maintenance/external_quality_tools.py',
+            }
+            for path in normalized
+        ),
         'mcp': _has_prefix(
             normalized,
             [

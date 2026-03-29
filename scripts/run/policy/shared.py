@@ -121,6 +121,8 @@ def _classify_step_group(step: dict) -> str:
             'tool-stack',
             'var ',
             'cross-platform',
+            'ci template',
+            'hosted ci',
             'config',
             'tools state',
             'test layout',

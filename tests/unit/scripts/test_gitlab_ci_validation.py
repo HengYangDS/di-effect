@@ -35,18 +35,32 @@ def test_available_gitlab_validators_reports_glab_only(monkeypatch):
         'find_executable',
         lambda name: '/usr/bin/{0}'.format(name) if name == 'glab' else None,
     )
+    monkeypatch.setattr(module, 'resolve_npx_command', lambda *_args, **_kwargs: None)
 
     assert module.available_gitlab_validators() == ('glab',)
+    monkeypatch.setattr(module, '_glab_auth_usable', lambda _root=None: True)
     assert module.resolve_gitlab_validator_backend('auto') == 'glab'
 
 
 def test_resolve_auto_requires_glab(monkeypatch):
     monkeypatch.setattr(module, 'find_executable', lambda _name: None)
+    monkeypatch.setattr(module, 'resolve_npx_command', lambda *_args, **_kwargs: None)
 
     with pytest.raises(SystemExit) as exc:
         module.resolve_gitlab_validator_backend('auto')
 
     assert exc.value.code == 127
+
+
+def test_resolve_auto_falls_back_to_gitlab_ci_local_when_glab_auth_unusable(monkeypatch):
+    monkeypatch.setattr(
+        module,
+        'find_executable',
+        lambda name: '/usr/bin/{0}'.format(name) if name in {'glab', 'gitlab-ci-local'} else None,
+    )
+    monkeypatch.setattr(module, '_glab_auth_usable', lambda _root=None: False)
+
+    assert module.resolve_gitlab_validator_backend('auto') == 'gitlab-ci-local'
 
 
 def test_build_glab_validation_command_includes_official_flags(monkeypatch, tmp_path: Path):
@@ -80,8 +94,34 @@ def test_build_glab_validation_command_includes_official_flags(monkeypatch, tmp_
     ]
 
 
+def test_build_gitlab_ci_local_validation_command_uses_list_mode(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(
+        module, '_resolve_gitlab_ci_local_command', lambda: ['/usr/bin/gitlab-ci-local']
+    )
+
+    command = module.build_gitlab_validation_command(
+        root=tmp_path,
+        validator='gitlab-ci-local',
+        pipeline_file='.gitlab-ci.yml',
+        dry_run=True,
+        include_jobs=True,
+        extra_args=['--variable', 'demo=1'],
+    )
+
+    assert command == [
+        '/usr/bin/gitlab-ci-local',
+        '--file',
+        '.gitlab-ci.yml',
+        '--list',
+        '--variable',
+        'demo=1',
+    ]
+
+
 def test_invalid_backend_rejected():
-    with pytest.raises(ValueError, match='validator must be one of: auto, glab, none'):
+    with pytest.raises(
+        ValueError, match='validator must be one of: auto, glab, gitlab-ci-local, none'
+    ):
         module.build_gitlab_validation_command(
             root=Path('.'),
             validator='bogus',

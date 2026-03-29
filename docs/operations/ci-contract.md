@@ -22,18 +22,24 @@ Execution steps and pass criteria are captured in [CI Execution Checklist](ci-ch
 
 - Preferred local gate aliases: `just ci`, `just ci-fast`, `just ci-strict`
 - Preferred local emulator aliases: `just act`, `just gitlab-ci-local`
+- Implementation entrypoints:
+  [`scripts/run/run_ci_pipeline.py`](../../scripts/run/run_ci_pipeline.py),
+  [`scripts/run/run_act.py`](../../scripts/run/run_act.py), and
+  [`scripts/run/run_gitlab_ci_local.py`](../../scripts/run/run_gitlab_ci_local.py)
 - Raw module entrypoints when task-runner aliases are unavailable:
   - Local full gate: `python -m scripts.run.run_ci_pipeline --mode full`
   - Local fast gate: `python -m scripts.run.run_ci_pipeline --mode fast`
   - Local strict gate (hosted files must exist and match templates):
     `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
   - GitHub Actions: `python -m scripts.run.run_act`
-  - GitLab CI: `python -m scripts.run.run_gitlab_ci_local`
-- Docker gate compose/project defaults are resolved by `justfile` from
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`.
+- GitLab CI: `python -m scripts.run.run_gitlab_ci_local`
+- Docker gate compose/project defaults are resolved by [`justfile`](../../justfile) from
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py).
 
 Hosted template sync:
 
+- Source implementation:
+  [`scripts/sync/sync_ci_templates.py`](../../scripts/sync/sync_ci_templates.py)
 - Generate GitHub CI: `python -m scripts.sync.sync_ci_templates --target github --force`
 - Generate GitLab CI: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
 - Check template drift:
@@ -62,7 +68,8 @@ Default output paths:
 
 ## Hosted CI Policy
 
-- Source of truth is always `.config/ci/*.template`.
+- Source of truth is always the templates documented in
+  [`.config/ci/README.md`](../../.config/ci/README.md) (`.config/ci/*.template`).
 - Generated hosted files are derived artifacts.
 - Do not hand-edit generated hosted CI files.
 - Template changes must be followed by sync and drift check.

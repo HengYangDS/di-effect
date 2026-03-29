@@ -11,10 +11,15 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import external_quality_tools
@@ -23,9 +28,8 @@ from scripts.maintenance import external_quality_tools
 # Config
 # ============================================================================
 
-VALID_GITLAB_VALIDATORS = frozenset(
-    {'auto', *external_quality_tools.GITLAB_VALIDATOR_TOOL_NAMES, 'none'}
-)
+LOCAL_GITLAB_VALIDATOR = 'gitlab-ci-local'
+VALID_GITLAB_VALIDATORS = frozenset({'auto', 'glab', LOCAL_GITLAB_VALIDATOR, 'none'})
 DEFAULT_GITLAB_PIPELINE_FILES = external_quality_tools.DEFAULT_GITLAB_PIPELINE_FILES
 
 # ============================================================================
@@ -47,11 +51,12 @@ EXTRA_ARGS_OPTION = typer.Option(
 
 @app.command()
 def run(
+    ctx: typer.Context,
     pipeline_file: Optional[List[str]] = PIPELINE_FILE_OPTION,
     validator: str = typer.Option(
         'auto',
         '--validator',
-        help='Validator backend: auto|glab|none.',
+        help='Validator backend: auto|glab|gitlab-ci-local|none.',
     ),
     dry_run: bool = typer.Option(
         False,
@@ -69,6 +74,9 @@ def run(
         help='Git ref for glab ci lint.',
     ),
     extra_args: Optional[List[str]] = EXTRA_ARGS_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Validate one or more GitLab CI pipeline files."""
     args = SimpleNamespace(
@@ -78,6 +86,14 @@ def run(
         include_jobs=include_jobs,
         ref=ref,
         extra_args=extra_args,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
     )
     return _run_cli(args)
 
@@ -94,17 +110,72 @@ def _list_gitlab_ci_targets(root: Path) -> List[Path]:
 
 def _gitlab_validator_available(name: str) -> bool:
     """Return True when a validator backend executable is available."""
+    normalized = str(name or '').strip().lower()
+    if normalized == LOCAL_GITLAB_VALIDATOR:
+        return _gitlab_ci_local_available()
     return external_quality_tools._gitlab_validator_available(name, resolver=find_executable)
 
 
 def _available_gitlab_validators() -> Tuple[str, ...]:
     """Return available GitLab validation backends in preference order."""
-    return external_quality_tools._available_gitlab_validators(resolver=find_executable)
+    available = []
+    if _gitlab_validator_available('glab'):
+        available.append('glab')
+    if _gitlab_validator_available(LOCAL_GITLAB_VALIDATOR):
+        available.append(LOCAL_GITLAB_VALIDATOR)
+    return tuple(available)
+
+
+def _gitlab_ci_local_available() -> bool:
+    """Return True when gitlab-ci-local can be launched."""
+    if find_executable(LOCAL_GITLAB_VALIDATOR) or find_executable('glci'):
+        return True
+    return (
+        resolve_npx_command(
+            LOCAL_GITLAB_VALIDATOR,
+            install_hint='Install with `npm i -g gitlab-ci-local`.',
+            required=False,
+        )
+        is not None
+    )
+
+
+def _resolve_gitlab_ci_local_command() -> List[str]:
+    """Resolve gitlab-ci-local launcher command."""
+    primary = find_executable(LOCAL_GITLAB_VALIDATOR)
+    if primary:
+        return [primary]
+    alias = find_executable('glci')
+    if alias:
+        return [alias]
+    resolved = resolve_npx_command(
+        LOCAL_GITLAB_VALIDATOR,
+        install_hint='Install with `npm i -g gitlab-ci-local`.',
+        required=False,
+    )
+    if resolved is None:
+        raise SystemExit(127)
+    return list(resolved)
+
+
+def _glab_auth_usable(root: Optional[Path] = None) -> bool:
+    """Return True when glab authentication is usable for API-backed linting."""
+    executable = find_executable('glab')
+    if not executable:
+        return False
+    result = run_command(
+        [executable, 'auth', 'status'],
+        cwd=root if root is not None else repo_root(),
+        check=False,
+        capture_output=True,
+    )
+    return int(result.returncode) == 0
 
 
 def _resolve_gitlab_validator_backend(
     requested: str,
     *,
+    root: Optional[Path] = None,
     dry_run: bool = False,
     include_jobs: bool = False,
     ref: str = '',
@@ -112,13 +183,23 @@ def _resolve_gitlab_validator_backend(
     """Resolve requested backend to a concrete validator."""
     normalized = str(requested or '').strip().lower() or 'auto'
     if normalized not in VALID_GITLAB_VALIDATORS:
-        raise ValueError('validator must be one of: auto, glab, none')
+        raise ValueError('validator must be one of: auto, glab, gitlab-ci-local, none')
     if normalized == 'none':
         return 'none'
     _ = (dry_run, include_jobs, ref)
-    if not _gitlab_validator_available('glab'):
+    if normalized == 'auto':
+        if _gitlab_validator_available('glab') and _glab_auth_usable(root):
+            return 'glab'
+        if _gitlab_validator_available(LOCAL_GITLAB_VALIDATOR):
+            return LOCAL_GITLAB_VALIDATOR
         raise SystemExit(127)
-    return 'glab'
+    if normalized == 'glab':
+        if not _gitlab_validator_available('glab'):
+            raise SystemExit(127)
+        return 'glab'
+    if not _gitlab_validator_available(LOCAL_GITLAB_VALIDATOR):
+        raise SystemExit(127)
+    return LOCAL_GITLAB_VALIDATOR
 
 
 def _build_gitlab_validation_command(
@@ -135,6 +216,7 @@ def _build_gitlab_validation_command(
     _ = root
     backend = _resolve_gitlab_validator_backend(
         validator,
+        root=root,
         dry_run=dry_run,
         include_jobs=include_jobs,
         ref=ref,
@@ -145,18 +227,21 @@ def _build_gitlab_validation_command(
         token = str(item).strip()
         if token:
             args.append(token)
-    _ = backend
-    executable = find_executable('glab')
-    if not executable:
-        raise SystemExit(127)
-    command = [executable, 'ci', 'lint', pipeline]
-    if dry_run:
-        command.append('--dry-run')
-    if include_jobs:
-        command.append('--include-jobs')
-    ref_token = str(ref or '').strip()
-    if ref_token:
-        command.extend(['--ref', ref_token])
+    if backend == 'glab':
+        executable = find_executable('glab')
+        if not executable:
+            raise SystemExit(127)
+        command = [executable, 'ci', 'lint', pipeline]
+        if dry_run:
+            command.append('--dry-run')
+        if include_jobs:
+            command.append('--include-jobs')
+        ref_token = str(ref or '').strip()
+        if ref_token:
+            command.extend(['--ref', ref_token])
+        command.extend(args)
+        return command
+    command = [*_resolve_gitlab_ci_local_command(), '--file', pipeline, '--list']
     command.extend(args)
     return command
 
