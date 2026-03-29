@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 8/9 completed
+- Progress: 10/11 completed
 - Last Updated: 2026-03-29
 
 ---
@@ -29,6 +29,9 @@
   quality inventory coverage/rendering into canonical package-owned repo modules.
 - [x] 1.3 Thin the affected script entrypoints to Typer orchestration surfaces and delete obsolete
   script-local shared helper modules.
+- [x] 1.4 Keep `di_effect_tooling.mcp smoke` bound to the current checkout root for runtime
+  evidence and smoke output paths even when installed or user-level configs still point at a
+  different checkout.
 
 ---
 
@@ -38,6 +41,8 @@
 - [x] 2.2 Run targeted `ruff check`, module layout, and script-private-access validation on the
   touched runtime and proof surfaces.
 - [x] 2.3 Regenerate `docs/_generated/quality_tooling_inventory.md` and verify the inventory check.
+- [x] 2.4 Run targeted MCP smoke/runtime regression coverage and a changed-only policy pass with
+  fresh MCP service invocation evidence written under the active checkout.
 
 ---
 

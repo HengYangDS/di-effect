@@ -33,6 +33,7 @@ from di_effect_tooling.repo.paths.output import ensure_output_dir
 from di_effect_tooling.repo.paths.tools_state import resolve_tools_state_subdir
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.root import resolve_repo_root as resolve_checkout_root
 
 anyio: Any = None
 ClientSession: Any = None
@@ -87,7 +88,7 @@ def resolve_config(
     Returns:
         Tuple[Dict[str, object], str, str]: Config payload, repo root, and python path.
     """
-    resolved_root = repo_root_path or ''
+    resolved_root = repo_root_path or _current_checkout_root() or ''
     config = None
     if config_path:
         config = _load_config_from_path(config_path)
@@ -253,6 +254,36 @@ def _infer_repo_root_from_config(config: Dict[str, object]) -> Optional[str]:
         if isinstance(cwd, str) and cwd:
             return cwd
     return None
+
+
+def _current_checkout_root() -> Optional[str]:
+    """Return the active checkout root when running inside a repo checkout.
+
+    Returns:
+        Optional[str]: Current checkout root path, or None outside a checkout.
+    """
+    candidate = resolve_checkout_root(Path.cwd())
+    if _looks_like_checkout_root(candidate):
+        return str(candidate)
+    return None
+
+
+def _looks_like_checkout_root(path: Path) -> bool:
+    """Return whether one path looks like a concrete repo checkout root.
+
+    Args:
+        path (Path): Candidate repository root path.
+
+    Returns:
+        bool: True when the path looks like a real checkout root.
+    """
+    return (
+        path.is_dir()
+        and (path / '.git').exists()
+        and (path / 'pyproject.toml').is_file()
+        and (path / 'packages').is_dir()
+        and (path / '.config' / 'tooling').is_dir()
+    )
 
 
 def _resolve_layout(repo_root_path: str, layout: Optional[RepoLayout]) -> RepoLayout:

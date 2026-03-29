@@ -93,7 +93,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-327"
+doc_id = "DOC-ROOT-331"
 path = "_generated/governance_mapping.md"
 title = "Governance Mapping"
 type = "spec"
@@ -115,18 +115,6 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
-
-[[documents]]
-doc_id = "DOC-ROOT-337"
-path = "_generated/repo_ontology_summary.md"
-title = "Repo Ontology Summary"
-type = "spec"
-domain = "ROOT"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-notes = "Generated summary view over canonical RepoOS inputs"
 
 [[documents]]
 doc_id = "DOC-ROOT-330"

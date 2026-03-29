@@ -144,3 +144,66 @@ def test_check_server_ignores_broken_resource_error_after_success(monkeypatch, t
     assert payload['name'] == 'desktop-commander'
     assert payload['tool_names'] == ['get_config']
     assert payload['tool_error'] is False
+
+
+def test_resolve_config_prefers_current_checkout_root_over_config_inference(
+    monkeypatch, tmp_path: Path
+):
+    checkout_root = tmp_path / 'checkout'
+    checkout_root.mkdir()
+    config_root = tmp_path / 'config-root'
+    config_root.mkdir()
+    monkeypatch.setattr(smoke_module, '_current_checkout_root', lambda: str(checkout_root))
+    monkeypatch.setattr(
+        smoke_module,
+        '_load_config_from_path',
+        lambda _path: {
+            'mcpServers': {
+                'di-effect-ssot': {
+                    'command': 'python',
+                    'args': ['-m', 'server', '--root', str(config_root)],
+                }
+            }
+        },
+    )
+
+    config, resolved_root, resolved_python = smoke_module.resolve_config(
+        repo_root_path=None,
+        mcp_python=None,
+        python_cmd='python',
+        ensure_venv_flag=False,
+        config_path='ignored.json',
+    )
+
+    assert resolved_root == str(checkout_root.resolve())
+    assert resolved_python == 'python'
+    assert config['mcpServers']['di-effect-ssot']['args'][-1] == str(config_root)
+
+
+def test_resolve_config_uses_config_inference_when_no_checkout_root(monkeypatch, tmp_path: Path):
+    config_root = tmp_path / 'config-root'
+    config_root.mkdir()
+    monkeypatch.setattr(smoke_module, '_current_checkout_root', lambda: None)
+    monkeypatch.setattr(
+        smoke_module,
+        '_load_config_from_path',
+        lambda _path: {
+            'mcpServers': {
+                'di-effect-ssot': {
+                    'command': 'python',
+                    'args': ['-m', 'server', '--root', str(config_root)],
+                }
+            }
+        },
+    )
+
+    _config, resolved_root, resolved_python = smoke_module.resolve_config(
+        repo_root_path=None,
+        mcp_python=None,
+        python_cmd='python',
+        ensure_venv_flag=False,
+        config_path='ignored.json',
+    )
+
+    assert resolved_root == str(config_root.resolve())
+    assert resolved_python == 'python'
