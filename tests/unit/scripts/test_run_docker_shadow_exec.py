@@ -49,10 +49,8 @@ def test_snapshot_paths_include_manifest_event_log_and_skip_git_locks(monkeypatc
     (git_dir / 'hooks' / 'pre-commit').write_text('#!/bin/sh\n', encoding='utf-8')
 
     def _fake_git_null_lines(_root, args):  # noqa: ANN001
-        if args[:2] == ['ls-files', '--cached']:
-            return ['tracked.py']
-        if args[:2] == ['ls-files', '--others']:
-            return ['untracked.py']
+        if args == ['ls-files', '--cached', '--others', '--exclude-standard', '-z']:
+            return ['tracked.py', 'untracked.py']
         raise AssertionError(args)
 
     monkeypatch.setattr(run_docker_shadow_exec, '_run_git_null_lines', _fake_git_null_lines)

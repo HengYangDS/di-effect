@@ -276,8 +276,91 @@ def test_run_parallel_named_steps_reuses_shared_shadow_root_in_docker_mode(
         assert env is None
 
 
+def test_run_serial_named_steps_reuses_shared_shadow_root_in_docker_mode(
+    monkeypatch, tmp_path: Path
+) -> None:
+    records = []
+
+    def _fake_run(command, *, cwd, env=None):  # noqa: ANN001
+        records.append((list(command), cwd, env))
+        return 0
+
+    def _fake_shadow_command(  # noqa: ANN001
+        *,
+        command,
+        python_executable,
+        module_name,
+        service,
+        sync_back,
+        env=None,
+        shadow_root=None,
+        reuse_shadow_root=False,
+    ):
+        _ = (python_executable, module_name, sync_back, env)
+        return [
+            'shadow-run',
+            service,
+            str(shadow_root or ''),
+            'reuse=1' if reuse_shadow_root else 'reuse=0',
+            *list(command),
+        ]
+
+    def _fake_shadow_admin_command(  # noqa: ANN001
+        *, action, python_executable, module_name, service, shadow_root, env=None
+    ):
+        _ = (python_executable, module_name, env)
+        return ['shadow-admin', action, service, shadow_root]
+
+    monkeypatch.setattr(pre_push_hook, '_run', _fake_run)
+    monkeypatch.setattr(pre_push_hook, '_shared_docker_shadow_command', _fake_shadow_command)
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_shared_docker_shadow_admin_command',
+        _fake_shadow_admin_command,
+    )
+
+    code, stage_seconds = pre_push_hook._run_serial_named_steps(  # noqa: SLF001
+        tmp_path,
+        steps=[
+            {
+                'host_mode': False,
+                'label': '[semantic] docker-only check A',
+                'command': ['python', '-m', 'scripts.run.run_policy'],
+                'shared_shadow_safe': True,
+                'soft_fail': False,
+                'stage_key': 'serial_steps',
+            },
+            {
+                'host_mode': False,
+                'label': '[semantic] docker-only check B',
+                'command': ['python', '-m', 'scripts.run.run_changed_tests'],
+                'shared_shadow_safe': True,
+                'soft_fail': False,
+                'stage_key': 'serial_steps',
+            },
+        ],
+        shared_env={'DI_EFFECT_CHANGED_FILES_MANIFEST': 'var/tools/autonomous/cache/pre-push.txt'},
+    )
+
+    assert code == 0
+    assert 'serial_steps' in stage_seconds
+    admin_records = [record for record in records if record[0][0] == 'shadow-admin']
+    run_records = [record for record in records if record[0][0] == 'shadow-run']
+    assert admin_records[0][0][:2] == ['shadow-admin', 'prepare']
+    assert admin_records[-1][0][:2] == ['shadow-admin', 'cleanup']
+    shared_root = admin_records[0][0][-1]
+    assert shared_root == admin_records[-1][0][-1]
+    assert len(run_records) == 2
+    for command, cwd, env in run_records:
+        assert command[0:2] == ['shadow-run', 'gate-dev']
+        assert command[2] == shared_root
+        assert 'reuse=1' in command
+        assert cwd == tmp_path
+        assert env is None
+
+
 def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path: Path):
-    captured = {}
+    serial_batches = []
     parallel_calls = []
     monkeypatch.delenv(pre_push_hook.PRE_PUSH_STRICT_ENV, raising=False)  # noqa: SLF001
     monkeypatch.delenv(pre_push_hook.PRE_PUSH_HARDENING_ENV, raising=False)  # noqa: SLF001
@@ -303,15 +386,16 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
         lambda **kwargs: int(kwargs['exit_code']),
     )
 
-    def _fake_run_named_step(  # noqa: ANN001
-        _root, *, host_mode, label, command, shared_env=None, soft_fail=False
+    def _fake_run_serial_named_steps(  # noqa: ANN001
+        _root, *, steps, shared_env=None
     ):
-        captured['host_mode'] = host_mode
-        captured['label'] = label
-        captured['command'] = list(command)
-        captured['shared_env'] = dict(shared_env or {})
-        captured['soft_fail'] = soft_fail
-        return 0
+        serial_batches.append(
+            {
+                'steps': [dict(step) for step in steps],
+                'shared_env': dict(shared_env or {}),
+            }
+        )
+        return 0, {'serial_steps': 0.0}
 
     def _fake_run_parallel_named_steps(  # noqa: ANN001
         _root, *, host_mode, steps, shared_env=None, shared_shadow
@@ -326,23 +410,25 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
         )
         return 0
 
-    monkeypatch.setattr(pre_push_hook, '_run_named_step', _fake_run_named_step)
+    monkeypatch.setattr(pre_push_hook, '_run_serial_named_steps', _fake_run_serial_named_steps)
     monkeypatch.setattr(pre_push_hook, '_run_parallel_named_steps', _fake_run_parallel_named_steps)
 
     code = pre_push_hook.main()
 
     assert code == 0
-    assert captured['host_mode'] is True
-    assert captured['label'] == '[semantic] universal gate mirror'
-    assert captured['command'][:3] == [sys.executable, '-m', 'scripts.run.run_universal_gate']
-    assert captured['soft_fail'] is True
+    assert len(serial_batches) == 1
+    serial_step = serial_batches[0]['steps'][0]
+    assert serial_step['host_mode'] is True
+    assert serial_step['label'] == '[semantic] universal gate mirror'
+    assert serial_step['command'][:3] == [sys.executable, '-m', 'scripts.run.run_universal_gate']
+    assert serial_step['soft_fail'] is True
     assert parallel_calls == []
 
 
 def test_main_strict_mode_skips_docker_gate_with_direct_host_safe_steps(
     monkeypatch, tmp_path: Path
 ):
-    serial_calls = []
+    serial_batches = []
     parallel_calls = []
 
     monkeypatch.setenv(pre_push_hook.PRE_PUSH_STRICT_ENV, '1')  # noqa: SLF001
@@ -368,19 +454,16 @@ def test_main_strict_mode_skips_docker_gate_with_direct_host_safe_steps(
         lambda **kwargs: int(kwargs['exit_code']),
     )
 
-    def _fake_run_named_step(  # noqa: ANN001
-        _root, *, host_mode, label, command, shared_env=None, soft_fail=False
+    def _fake_run_serial_named_steps(  # noqa: ANN001
+        _root, *, steps, shared_env=None
     ):
-        serial_calls.append(
+        serial_batches.append(
             {
-                'host_mode': host_mode,
-                'label': label,
-                'command': list(command),
+                'steps': [dict(step) for step in steps],
                 'shared_env': dict(shared_env or {}),
-                'soft_fail': soft_fail,
             }
         )
-        return 0
+        return 0, {'serial_steps': 0.0}
 
     def _fake_run_parallel_named_steps(  # noqa: ANN001
         _root, *, host_mode, steps, shared_env=None, shared_shadow
@@ -395,12 +478,13 @@ def test_main_strict_mode_skips_docker_gate_with_direct_host_safe_steps(
         )
         return 0
 
-    monkeypatch.setattr(pre_push_hook, '_run_named_step', _fake_run_named_step)
+    monkeypatch.setattr(pre_push_hook, '_run_serial_named_steps', _fake_run_serial_named_steps)
     monkeypatch.setattr(pre_push_hook, '_run_parallel_named_steps', _fake_run_parallel_named_steps)
 
     code = pre_push_hook.main()
 
     assert code == 0
+    serial_calls = [step for batch in serial_batches for step in batch['steps']]
     assert [call['label'] for call in serial_calls] == [
         '[structural] collaboration hardening check',
         '[semantic] universal gate mirror',

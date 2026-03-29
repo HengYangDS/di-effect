@@ -331,8 +331,9 @@ def _snapshot_paths(root: Path, env: Dict[str, str]) -> List[str]:
             seen.add(token)
             paths.append(token)
 
-    _append(_run_git_null_lines(root, ['ls-files', '--cached', '-z']))
-    _append(_run_git_null_lines(root, ['ls-files', '--others', '--exclude-standard', '-z']))
+    _append(
+        _run_git_null_lines(root, ['ls-files', '--cached', '--others', '--exclude-standard', '-z'])
+    )
     _append(_git_metadata_paths(root))
     _append(_extra_snapshot_paths(root, env))
     return paths

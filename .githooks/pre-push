@@ -39,6 +39,7 @@ from _hook_steps import runnable_group_steps as _runnable_group_steps
 from _hook_steps import steps_require_docker_gate as _steps_require_docker_gate
 from _pre_push_execution import _run_named_step as _run_named_step_impl
 from _pre_push_execution import _run_parallel_named_steps as _run_parallel_named_steps_impl
+from _pre_push_execution import _run_serial_named_steps as _run_serial_named_steps_impl
 from _pre_push_flow import _build_pre_push_steps as _build_pre_push_steps_impl
 from _pre_push_flow import _build_shared_env as _build_shared_env_impl
 from _pre_push_scope import _collect_push_changed_files as _collect_push_changed_files_impl
@@ -466,12 +467,32 @@ def _run_parallel_named_steps(
     )
 
 
+def _run_serial_named_steps(
+    root: Path,
+    *,
+    steps: Sequence[dict],
+    shared_env: Optional[dict] = None,
+) -> Tuple[int, Dict[str, float]]:
+    """Run serial pre-push steps and reuse one prepared shadow root when safe."""
+    return _run_serial_named_steps_impl(
+        root,
+        steps=steps,
+        shared_env=shared_env,
+        run_command=_run,
+        docker_shadow_command=_shared_docker_shadow_command,
+        docker_shadow_admin_command=_shared_docker_shadow_admin_command,
+        python_executable=sys.executable,
+        module_name=DOCKER_SHADOW_EXEC_MODULE,
+        service=DOCKER_GATE_SERVICE,
+    )
+
+
 # ============================================================================
 # Main
 # ============================================================================
 
 
-def main() -> int:  # noqa: C901, PLR0915
+def main() -> int:  # noqa: C901
     """Run pre-push gates."""
     root = _repo_root()
     started_total = time.monotonic()
@@ -583,24 +604,31 @@ def main() -> int:  # noqa: C901, PLR0915
                     if code != 0:
                         return _finish(code)
                     continue
-                for step in group_steps:
-                    step_host_mode = host_mode or bool(step.get('host_safe'))
-                    started_step = time.monotonic()
-                    code = _run_named_step(
-                        root,
-                        host_mode=step_host_mode,
-                        label='[{0}] {1}'.format(group, step['label']),
-                        command=(
-                            step['command_host'] if step_host_mode else step['command_docker']
-                        ),
-                        shared_env=shared_env,
-                        soft_fail=bool(step.get('soft_fail', False)),
+                serial_code, serial_stage_seconds = _run_serial_named_steps(
+                    root,
+                    steps=[
+                        {
+                            'host_mode': host_mode or bool(step.get('host_safe')),
+                            'label': '[{0}] {1}'.format(group, step['label']),
+                            'command': (
+                                step['command_host']
+                                if host_mode or bool(step.get('host_safe'))
+                                else step['command_docker']
+                            ),
+                            'shared_shadow_safe': bool(step.get('shared_shadow_safe', False)),
+                            'soft_fail': bool(step.get('soft_fail', False)),
+                            'stage_key': str(step.get('stage_key', 'serial_steps')),
+                        }
+                        for step in group_steps
+                    ],
+                    shared_env=shared_env,
+                )
+                for stage_key, elapsed in serial_stage_seconds.items():
+                    stage_seconds[stage_key] = float(stage_seconds.get(stage_key, 0.0)) + float(
+                        elapsed
                     )
-                    elapsed = max(0.0, time.monotonic() - started_step)
-                    stage_key = str(step.get('stage_key', 'serial_steps'))
-                    stage_seconds[stage_key] = float(stage_seconds.get(stage_key, 0.0)) + elapsed
-                    if code != 0:
-                        return _finish(code)
+                if serial_code != 0:
+                    return _finish(serial_code)
     except TimeoutError:
         sys.stderr.write(
             'ERROR: Timed out waiting for git operations guard lock '

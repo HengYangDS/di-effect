@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from pathlib import Path
 from typing import Callable
+from typing import Dict
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -53,7 +54,7 @@ def _emit_captured_output(stdout: str, stderr: str) -> None:
 
 
 def _shared_shadow_root() -> str:
-    """Return one explicit shared shadow root path for a parallel hook batch."""
+    """Return one explicit shared shadow root path for one reusable hook batch."""
     return '{0}-{1}-{2}'.format(_SHARED_SHADOW_ROOT_PREFIX, os.getpid(), time.time_ns())
 
 
@@ -62,6 +63,7 @@ def _prepare_shared_shadow_root(
     root: Path,
     host_mode: bool,
     shared_shadow: bool,
+    batch_label: str,
     shared_env: Optional[dict],
     run_command: Callable[..., int],
     docker_shadow_admin_command: Callable[..., Sequence[str]],
@@ -69,12 +71,15 @@ def _prepare_shared_shadow_root(
     module_name: str,
     service: str,
 ) -> Tuple[Optional[str], int]:
-    """Prepare one shared shadow root for a parallel docker batch when requested."""
+    """Prepare one shared shadow root for one reusable docker batch when requested."""
     if host_mode or not shared_shadow:
         return None, 0
     shadow_root = _shared_shadow_root()
     sys.stdout.write(
-        '[pre-push] preparing shared shadow root for parallel batch: {0}\n'.format(shadow_root)
+        '[pre-push] preparing shared shadow root for {0}: {1}\n'.format(
+            batch_label,
+            shadow_root,
+        )
     )
     prepare_code = run_command(
         docker_shadow_admin_command(
@@ -174,6 +179,8 @@ def _run_named_step(  # noqa: PLR0913 - explicit pre-push step orchestration inp
     command: Sequence[str],
     shared_env: Optional[dict] = None,
     soft_fail: bool = False,
+    shadow_root: Optional[str] = None,
+    reuse_shadow_root: bool = False,
     run_command: Callable[..., int],
     docker_shadow_command: Callable[..., Sequence[str]],
     python_executable: str,
@@ -193,8 +200,8 @@ def _run_named_step(  # noqa: PLR0913 - explicit pre-push step orchestration inp
             service=service,
             env=shared_env,
             sync_back='none',
-            shadow_root=None,
-            reuse_shadow_root=False,
+            shadow_root=shadow_root,
+            reuse_shadow_root=reuse_shadow_root,
         )
     )
     code = run_command(active_command, cwd=root, env=shared_env if host_mode else None)
@@ -212,6 +219,188 @@ def _run_named_step(  # noqa: PLR0913 - explicit pre-push step orchestration inp
             return 0
         sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
     return code
+
+
+def _uses_shared_shadow(step: dict) -> bool:
+    """Return whether one serial step can safely reuse one prepared shadow root."""
+    return not bool(step.get('host_mode')) and bool(step.get('shared_shadow_safe'))
+
+
+def _count_shared_shadow_segment(steps: Sequence[dict], start_index: int) -> int:
+    """Count consecutive serial steps that can reuse one shared shadow root."""
+    count = 0
+    for index in range(start_index, len(steps)):
+        if not _uses_shared_shadow(steps[index]):
+            break
+        count += 1
+    return count
+
+
+def _add_stage_seconds(stage_seconds: Dict[str, float], stage_key: str, elapsed: float) -> None:
+    """Accumulate one elapsed duration under one stable stage key."""
+    stage_seconds[stage_key] = float(stage_seconds.get(stage_key, 0.0)) + float(elapsed)
+
+
+def _prepare_serial_shadow_segment(
+    *,
+    root: Path,
+    steps: Sequence[dict],
+    index: int,
+    shared_shadow_root: Optional[str],
+    shared_env: Optional[dict],
+    run_command: Callable[..., int],
+    docker_shadow_admin_command: Callable[..., Sequence[str]],
+    python_executable: str,
+    module_name: str,
+    service: str,
+) -> Tuple[Optional[str], Optional[str], int, float]:
+    """Prepare one shared shadow root for one eligible serial segment."""
+    if shared_shadow_root is not None or _count_shared_shadow_segment(steps, index) <= 1:
+        return shared_shadow_root, None, 0, 0.0
+    stage_key = str(steps[index].get('stage_key', 'serial_steps'))
+    started = time.monotonic()
+    shadow_root, prepare_code = _prepare_shared_shadow_root(
+        root=root,
+        host_mode=False,
+        shared_shadow=True,
+        batch_label='serial batch',
+        shared_env=shared_env,
+        run_command=run_command,
+        docker_shadow_admin_command=docker_shadow_admin_command,
+        python_executable=python_executable,
+        module_name=module_name,
+        service=service,
+    )
+    return shadow_root, stage_key, int(prepare_code), time.monotonic() - started
+
+
+def _cleanup_serial_shadow_segment(
+    *,
+    root: Path,
+    shared_shadow_root: Optional[str],
+    run_command: Callable[..., int],
+    docker_shadow_admin_command: Callable[..., Sequence[str]],
+    python_executable: str,
+    module_name: str,
+    service: str,
+) -> Tuple[Optional[str], Optional[str], float]:
+    """Clean one prepared serial shared shadow root and return elapsed time."""
+    if shared_shadow_root is None:
+        return None, None, 0.0
+    started = time.monotonic()
+    _cleanup_shared_shadow_root(
+        root=root,
+        shadow_root=shared_shadow_root,
+        run_command=run_command,
+        docker_shadow_admin_command=docker_shadow_admin_command,
+        python_executable=python_executable,
+        module_name=module_name,
+        service=service,
+    )
+    return None, None, time.monotonic() - started
+
+
+def _run_serial_named_steps(
+    root: Path,
+    *,
+    steps: Sequence[dict],
+    shared_env: Optional[dict] = None,
+    run_command: Callable[..., int],
+    docker_shadow_command: Callable[..., Sequence[str]],
+    docker_shadow_admin_command: Callable[..., Sequence[str]],
+    python_executable: str,
+    module_name: str,
+    service: str,
+) -> Tuple[int, Dict[str, float]]:
+    """Run named steps serially and reuse one shared shadow root for eligible segments."""
+    stage_seconds: Dict[str, float] = {}
+    if not steps:
+        return 0, stage_seconds
+
+    shared_shadow_root: Optional[str] = None
+    shared_shadow_stage_key: Optional[str] = None
+
+    try:
+        for index, step in enumerate(steps):
+            if _uses_shared_shadow(step):
+                (
+                    shared_shadow_root,
+                    prepared_stage_key,
+                    prepare_code,
+                    prepare_elapsed,
+                ) = _prepare_serial_shadow_segment(
+                    root=root,
+                    steps=steps,
+                    index=index,
+                    shared_shadow_root=shared_shadow_root,
+                    shared_env=shared_env,
+                    run_command=run_command,
+                    docker_shadow_admin_command=docker_shadow_admin_command,
+                    python_executable=python_executable,
+                    module_name=module_name,
+                    service=service,
+                )
+                if prepared_stage_key:
+                    shared_shadow_stage_key = prepared_stage_key
+                    _add_stage_seconds(stage_seconds, prepared_stage_key, prepare_elapsed)
+                if prepare_code != 0:
+                    return int(prepare_code), stage_seconds
+            stage_key = str(step.get('stage_key', 'serial_steps'))
+            started = time.monotonic()
+            code = _run_named_step(
+                root,
+                host_mode=bool(step.get('host_mode')),
+                label=str(step.get('label', 'unnamed step')),
+                command=tuple(step.get('command', ()) or ()),
+                shared_env=shared_env,
+                soft_fail=bool(step.get('soft_fail', False)),
+                shadow_root=shared_shadow_root if _uses_shared_shadow(step) else None,
+                reuse_shadow_root=bool(shared_shadow_root and _uses_shared_shadow(step)),
+                run_command=run_command,
+                docker_shadow_command=docker_shadow_command,
+                python_executable=python_executable,
+                module_name=module_name,
+                service=service,
+            )
+            _add_stage_seconds(stage_seconds, stage_key, time.monotonic() - started)
+            next_uses_shared_shadow = index + 1 < len(steps) and _uses_shared_shadow(
+                steps[index + 1]
+            )
+            if shared_shadow_root is not None and not next_uses_shared_shadow:
+                pending_stage_key = shared_shadow_stage_key
+                (
+                    shared_shadow_root,
+                    shared_shadow_stage_key,
+                    cleanup_elapsed,
+                ) = _cleanup_serial_shadow_segment(
+                    root=root,
+                    shared_shadow_root=shared_shadow_root,
+                    run_command=run_command,
+                    docker_shadow_admin_command=docker_shadow_admin_command,
+                    python_executable=python_executable,
+                    module_name=module_name,
+                    service=service,
+                )
+                if pending_stage_key:
+                    _add_stage_seconds(stage_seconds, pending_stage_key, cleanup_elapsed)
+            if code != 0:
+                return int(code), stage_seconds
+    finally:
+        pending_stage_key = shared_shadow_stage_key
+        shared_shadow_root, shared_shadow_stage_key, cleanup_elapsed = (
+            _cleanup_serial_shadow_segment(
+                root=root,
+                shared_shadow_root=shared_shadow_root,
+                run_command=run_command,
+                docker_shadow_admin_command=docker_shadow_admin_command,
+                python_executable=python_executable,
+                module_name=module_name,
+                service=service,
+            )
+        )
+        if pending_stage_key:
+            _add_stage_seconds(stage_seconds, pending_stage_key, cleanup_elapsed)
+    return 0, stage_seconds
 
 
 def _run_parallel_named_steps(  # noqa: PLR0913 - explicit parallel pre-push wiring
@@ -260,6 +449,7 @@ def _run_parallel_named_steps(  # noqa: PLR0913 - explicit parallel pre-push wir
         root=root,
         host_mode=host_mode,
         shared_shadow=shared_shadow,
+        batch_label='parallel batch',
         shared_env=shared_env,
         run_command=run_command,
         docker_shadow_admin_command=docker_shadow_admin_command,
