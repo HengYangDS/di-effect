@@ -244,6 +244,7 @@ def _build_pre_commit_steps(
             enabled=has_staged_paths,
             detail=mirror_detail,
             host_safe=_host_safe('universal_gate_mirror'),
+            shared_shadow_safe=True,
             stage_key='hook_stage',
         ),
         _build_hook_step(
@@ -253,6 +254,7 @@ def _build_pre_commit_steps(
             enabled=semantic_enabled,
             detail=semantic_detail,
             host_safe=_host_safe('pre_commit_hook_stage'),
+            shared_shadow_safe=True,
             stage_key='hook_stage',
         ),
     ]

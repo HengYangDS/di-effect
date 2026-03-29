@@ -16,6 +16,7 @@ from types import SimpleNamespace
 
 from di_effect_tooling.repo.paths.tools_state import resolve_tools_state_subdir
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.root import resolve_repo_root
 
 # ============================================================================
 # Exports
@@ -38,7 +39,7 @@ def get_paths() -> SimpleNamespace:
     Returns:
         SimpleNamespace: Namespace with repo root and control-plane storage paths.
     """
-    root = repo_root()
+    root = _resolve_control_plane_root()
     base_dir = Path(os.environ.get('AGENTS_DIR') or resolve_tools_state_subdir(root, 'agents'))
     return SimpleNamespace(
         root=root,
@@ -63,3 +64,38 @@ def ensure_layout() -> None:
     if not paths.events_file.exists():
         with paths.events_file.open('w', encoding='utf-8', newline='\n') as handle:
             handle.write('')
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _resolve_control_plane_root() -> Path:
+    """Prefer the current checkout root when commands run inside one checkout.
+
+    Returns:
+        Path: Resolved control-plane repository root.
+    """
+    checkout_root = resolve_repo_root(Path.cwd())
+    if _is_control_plane_checkout_root(checkout_root):
+        return checkout_root
+    return repo_root()
+
+
+def _is_control_plane_checkout_root(path: Path) -> bool:
+    """Return whether one path looks like a control-plane checkout root.
+
+    Args:
+        path (Path): Candidate repository root path.
+
+    Returns:
+        bool: True when the path looks like one repo checkout root.
+    """
+    return (
+        path.is_dir()
+        and (path / '.git').exists()
+        and (path / 'pyproject.toml').is_file()
+        and (path / 'packages').is_dir()
+        and (path / '.config' / 'tooling' / 'agents').is_dir()
+    )

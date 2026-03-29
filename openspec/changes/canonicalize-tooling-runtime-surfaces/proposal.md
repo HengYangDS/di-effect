@@ -30,6 +30,8 @@ In scope:
 - remove obsolete script-local shared helper modules once package surfaces own the behavior
 - refresh generated quality inventory artifacts and regression coverage around the new canonical
   surfaces
+- make MCP smoke/config resolution keep the current checkout root and `var/tools/mcp/` evidence
+  paths when installed or user-level config payloads still point at another checkout
 - preserve direct `python scripts/...` execution through correct bootstrap ordering
 
 Out of scope:
@@ -55,7 +57,8 @@ None.
   facet:execution=host,container; facet:consumer=agent,hybrid; facet:authority=repo-local
 - `runtime-readiness`: change=Docker autonomy runtime probes, doctor/status actions, and GitLab
   validator readiness helpers MUST reuse shared package runtimes so host and container flows keep
-  one readiness contract; facet:lifecycle=runtime,validation; facet:surface=cli,docs;
+  one readiness contract, and MCP smoke/evidence surfaces MUST bind to the active checkout root
+  when launched inside a worktree or other recognizable checkout; facet:lifecycle=runtime,validation; facet:surface=cli,docs;
   facet:execution=host,container; facet:consumer=agent,hybrid; facet:authority=repo-local
 - `proof-baseline`: change=quality inventory and advisory proof surfaces MUST reuse one canonical
   package-owned tool catalog and script-coverage runtime instead of script-private helper layers;
@@ -67,6 +70,7 @@ None.
 ## Impact
 
 - Affected code/tests:
+  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy_runtime_docker*.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/docker_ci_toolchain_status.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/gitlab_ci_validation_runtime.py`
@@ -80,6 +84,7 @@ None.
   - `scripts/run/run_gitlab_ci_local.py`
   - `scripts/run/run_quality_advisory_audits.py`
   - `scripts/generate/generate_quality_tool_inventory.py`
+  - `tests/unit/di_effect_tooling/test_mcp_smoke.py`
   - targeted unit tests under `tests/unit/di_effect_tooling/` and `tests/unit/scripts/`
 - Interfaces, migrations, or operational risks:
   - direct script execution remains supported, but script-local shared helper modules are removed
@@ -88,3 +93,5 @@ None.
     generated output
   - Docker runtime and GitLab validation flows now share package-owned readiness helpers across
     host and container entrypoints
+  - MCP smoke now records readiness evidence under the active checkout's `var/tools/mcp/` tree
+    even when an installed or user-level config still encodes another checkout root

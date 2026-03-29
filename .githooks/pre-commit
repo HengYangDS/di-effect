@@ -19,6 +19,7 @@ from typing import Sequence
 from typing import Tuple
 
 from _docker_gate import _compose_base_command as _shared_compose_base_command
+from _docker_gate import _docker_shadow_admin_command as _shared_docker_shadow_admin_command
 from _docker_gate import _docker_shadow_command as _shared_docker_shadow_command
 from _docker_gate import _ensure_docker_gate as _shared_ensure_docker_gate
 from _git_locking import git_ops_guard as _shared_git_ops_guard
@@ -32,6 +33,7 @@ from _hook_steps import has_runnable_steps as _has_runnable_steps
 from _hook_steps import runnable_group_steps as _runnable_group_steps
 from _hook_steps import steps_require_docker_gate as _steps_require_docker_gate
 from _pre_commit_execution import _run_pre_commit_result as _run_pre_commit_result_impl
+from _pre_commit_execution import _run_pre_commit_step_groups as _run_pre_commit_step_groups_impl
 from _pre_commit_execution import _run_pre_commit_with_autofix as _run_pre_commit_with_autofix_impl
 from _pre_commit_flow import _build_pre_commit_env as _build_pre_commit_env_impl
 from _pre_commit_flow import _build_pre_commit_steps as _build_pre_commit_steps_impl
@@ -566,6 +568,8 @@ def _run_pre_commit_result(
     host_mode: bool,
     manifest_rel_path: Optional[str] = None,
     target_paths: Optional[Sequence[str]] = None,
+    shadow_root: Optional[str] = None,
+    reuse_shadow_root: bool = False,
 ) -> subprocess.CompletedProcess:
     """Run pre-commit using host or docker gate depending on policy."""
     return _run_pre_commit_result_impl(
@@ -573,6 +577,8 @@ def _run_pre_commit_result(
         host_mode=host_mode,
         manifest_rel_path=manifest_rel_path,
         target_paths=target_paths,
+        shadow_root=shadow_root,
+        reuse_shadow_root=reuse_shadow_root,
         resolve_pre_commit_config_path=_resolve_pre_commit_config_path,
         completed_process=_completed_process,
         build_pre_commit_env=_build_pre_commit_env,
@@ -594,6 +600,8 @@ def _run_pre_commit_for_scope(
     host_mode: bool,
     manifest_rel_path: Optional[str] = None,
     target_paths: Sequence[str],
+    shadow_root: Optional[str] = None,
+    reuse_shadow_root: bool = False,
 ) -> subprocess.CompletedProcess:
     """Run one scoped pre-commit attempt with Windows argv fallback."""
     try:
@@ -602,6 +610,8 @@ def _run_pre_commit_for_scope(
             host_mode=host_mode,
             manifest_rel_path=manifest_rel_path,
             target_paths=target_paths,
+            shadow_root=shadow_root,
+            reuse_shadow_root=reuse_shadow_root,
         )
     except OSError as exc:
         if not target_paths or not _is_windows_argv_limit_error(exc):
@@ -615,6 +625,8 @@ def _run_pre_commit_for_scope(
             host_mode=host_mode,
             manifest_rel_path=manifest_rel_path,
             target_paths=[],
+            shadow_root=shadow_root,
+            reuse_shadow_root=reuse_shadow_root,
         )
 
 
@@ -624,6 +636,8 @@ def _run_universal_gate_mirror(
     host_mode: bool,
     stage: str,
     manifest_rel_path: Optional[str] = None,
+    shadow_root: Optional[str] = None,
+    reuse_shadow_root: bool = False,
 ) -> int:
     """Run universal gate mirror in observe-only mode by default."""
     env = _build_universal_gate_env(manifest_rel_path=manifest_rel_path)
@@ -656,6 +670,8 @@ def _run_universal_gate_mirror(
                 service=DOCKER_GATE_SERVICE,
                 env=env,
                 sync_back='none',
+                shadow_root=shadow_root,
+                reuse_shadow_root=reuse_shadow_root,
             ),
             repo_root=repo_root,
         )
@@ -691,6 +707,8 @@ def _run_pre_commit_with_autofix(
     host_mode: bool,
     staged_paths: Sequence[str],
     manifest_rel_path: Optional[str] = None,
+    shadow_root: Optional[str] = None,
+    reuse_shadow_root: bool = False,
 ) -> int:
     """Run pre-commit and auto-restage hook-fixed files within a bounded retry budget."""
     return _run_pre_commit_with_autofix_impl(
@@ -698,6 +716,8 @@ def _run_pre_commit_with_autofix(
         host_mode=host_mode,
         staged_paths=staged_paths,
         manifest_rel_path=manifest_rel_path,
+        shadow_root=shadow_root,
+        reuse_shadow_root=reuse_shadow_root,
         env_int=_env_int,
         autofix_retry_env=PRE_COMMIT_AUTOFIX_RETRY_ENV,
         autofix_retry_default=PRE_COMMIT_AUTOFIX_RETRY_DEFAULT,
@@ -774,7 +794,7 @@ def _check_violations(staged_paths: Sequence[str]) -> Dict[str, List[str]]:
 # ============================================================================
 
 
-def main() -> int:  # noqa: C901, PLR0912, PLR0915
+def main() -> int:  # noqa: C901
     """Run staged-file validation and repo checks."""
     repo_root = _repo_root()
     started_total = time.monotonic()
@@ -843,47 +863,26 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
     try:
         with _git_ops_guard(repo_root):
             runnable_steps = _runnable_group_steps(steps)
-            hook_code = 0
-            for group, group_steps in runnable_steps.items():
-                if not group_steps:
-                    continue
-                sys.stdout.write(
-                    '[pre-commit][{0}] running {1} step(s)...\n'.format(group, len(group_steps))
-                )
-                for step in group_steps:
-                    step_host_mode = host_mode or bool(step.get('host_safe'))
-                    started_step = time.monotonic()
-                    label = str(step['label'])
-                    if label == 'root artifact heal':
-                        code = _run_root_artifact_heal(repo_root, host_mode=step_host_mode)
-                    elif label == 'root artifact policy':
-                        code = _run_root_artifact_policy(repo_root, host_mode=step_host_mode)
-                    elif label == 'universal gate mirror':
-                        code = _run_universal_gate_mirror(
-                            repo_root,
-                            host_mode=step_host_mode,
-                            stage='commit',
-                            manifest_rel_path=manifest_rel_path,
-                        )
-                    else:
-                        code = _run_pre_commit_with_autofix(
-                            repo_root,
-                            host_mode=step_host_mode,
-                            staged_paths=staged_paths,
-                            manifest_rel_path=manifest_rel_path,
-                        )
-                    elapsed = max(0.0, time.monotonic() - started_step)
-                    stage_key = str(step.get('stage_key', 'hook_stage'))
-                    stage_seconds[stage_key] = float(stage_seconds.get(stage_key, 0.0)) + elapsed
-                    sys.stdout.write(
-                        '[pre-commit] {0} finished in {1:.2f}s\n'.format(
-                            label,
-                            elapsed,
-                        )
-                    )
-                    if code != 0:
-                        hook_code = int(code)
-                        return _finish(hook_code)
+            hook_code = _run_pre_commit_step_groups_impl(
+                repo_root,
+                runnable_steps=runnable_steps,
+                host_mode=host_mode,
+                staged_paths=staged_paths,
+                manifest_rel_path=manifest_rel_path,
+                stage_seconds=stage_seconds,
+                build_universal_gate_env=_build_universal_gate_env,
+                run_root_artifact_heal=_run_root_artifact_heal,
+                run_root_artifact_policy=_run_root_artifact_policy,
+                run_universal_gate_mirror=_run_universal_gate_mirror,
+                run_pre_commit_with_autofix=_run_pre_commit_with_autofix,
+                run_command=_hook_run_command,
+                docker_shadow_admin_command=_shared_docker_shadow_admin_command,
+                python_executable=sys.executable,
+                docker_shadow_exec_module=DOCKER_SHADOW_EXEC_MODULE,
+                docker_gate_service=DOCKER_GATE_SERVICE,
+            )
+            if hook_code != 0:
+                return _finish(hook_code)
             final_code = _finish(hook_code)
             sys.stdout.write('[pre-commit] total {0:.2f}s\n'.format(stage_seconds['total']))
             return final_code

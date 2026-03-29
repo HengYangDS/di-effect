@@ -70,6 +70,7 @@ def test_build_pre_commit_steps_includes_universal_gate_mirror(monkeypatch):
     assert mirror['enabled'] is True
     assert mirror['detail'] == 'observe-only semantic routing'
     assert mirror['host_safe'] is True
+    assert mirror['shared_shadow_safe'] is True
 
 
 def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path: Path):
@@ -102,8 +103,15 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
     )
 
     def _fake_run_universal_gate_mirror(  # noqa: ANN001
-        _repo_root, *, host_mode, stage, manifest_rel_path=None
+        _repo_root,
+        *,
+        host_mode,
+        stage,
+        manifest_rel_path=None,
+        shadow_root=None,
+        reuse_shadow_root=False,
     ):
+        _ = (shadow_root, reuse_shadow_root)
         captured['host_mode'] = host_mode
         captured['stage'] = stage
         captured['manifest_rel_path'] = manifest_rel_path
@@ -289,6 +297,46 @@ def test_run_pre_commit_result_uses_fast_config_for_docker_scope(monkeypatch, tm
     assert '.pre-commit-fast.yaml' in captured['command']
 
 
+def test_run_pre_commit_result_reuses_explicit_shadow_root_in_docker_mode(
+    monkeypatch,
+    tmp_path: Path,
+):
+    (tmp_path / '.pre-commit-fast.yaml').write_text('repos: []\n', encoding='utf-8')
+    captured = {}
+
+    def fake_run_with_index_lock_retry_result(command, *, repo_root, env=None):  # noqa: ANN001
+        captured['command'] = list(command)
+        captured['repo_root'] = repo_root
+        captured['env'] = dict(env or {})
+        return subprocess.CompletedProcess(
+            list(command),
+            0,
+            stdout='',
+            stderr='',
+        )
+
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_run_with_index_lock_retry_result',
+        fake_run_with_index_lock_retry_result,
+    )
+
+    result = pre_commit_hook._run_pre_commit_result(  # noqa: SLF001
+        tmp_path,
+        host_mode=False,
+        manifest_rel_path='var/tools/autonomous/cache/pre-commit-changed-files.txt',
+        target_paths=['pkg/demo.py'],
+        shadow_root='/tmp/di-effect-shadow/shared-pre-commit',
+        reuse_shadow_root=True,
+    )
+
+    assert result.returncode == 0
+    assert captured['repo_root'] == tmp_path
+    assert '--shadow-root' in captured['command']
+    assert '/tmp/di-effect-shadow/shared-pre-commit' in captured['command']
+    assert '--reuse-shadow-root' in captured['command']
+
+
 def test_run_root_artifact_heal_uses_host_even_when_docker_mode(monkeypatch, tmp_path: Path):
     captured = {}
 
@@ -354,8 +402,15 @@ def test_run_pre_commit_with_autofix_falls_back_when_windows_argv_too_long(
     monkeypatch.setattr(pre_commit_hook, '_env_int', lambda *_a, **_kw: 0)
 
     def fake_run_pre_commit_result(
-        repo_root, *, host_mode, manifest_rel_path=None, target_paths=None
+        repo_root,
+        *,
+        host_mode,
+        manifest_rel_path=None,
+        target_paths=None,
+        shadow_root=None,
+        reuse_shadow_root=False,
     ):
+        _ = (shadow_root, reuse_shadow_root)
         calls.append(list(target_paths or []))
         if target_paths:
             exc = OSError('argv too long')
@@ -462,8 +517,15 @@ def test_run_pre_commit_with_autofix_reruns_only_autostaged_paths_for_autofix_on
     )
 
     def fake_run_pre_commit_result(
-        repo_root, *, host_mode, manifest_rel_path=None, target_paths=None
+        repo_root,
+        *,
+        host_mode,
+        manifest_rel_path=None,
+        target_paths=None,
+        shadow_root=None,
+        reuse_shadow_root=False,
     ):
+        _ = (repo_root, host_mode, manifest_rel_path, shadow_root, reuse_shadow_root)
         calls.append(list(target_paths or []))
         return next(results)
 
@@ -479,6 +541,312 @@ def test_run_pre_commit_with_autofix_reruns_only_autostaged_paths_for_autofix_on
     assert result == 0
     assert staged_chunks == [['docs/fixed.md']]
     assert calls == [['docs/fixed.md', 'packages/demo.py'], ['docs/fixed.md']]
+
+
+def test_run_pre_commit_with_autofix_rematerializes_shadow_root_after_host_stage(
+    monkeypatch,
+    tmp_path,
+):
+    calls = []
+    unstaged_states = iter(
+        [
+            [],
+            ['docs/fixed.md'],
+            [],
+        ]
+    )
+    results = iter(
+        [
+            subprocess.CompletedProcess(
+                ['pre-commit', 'run'],
+                1,
+                stdout='\n'.join(
+                    [
+                        'fix end of files.........................................................Failed',
+                        '- hook id: end-of-file-fixer',
+                        '- exit code: 1',
+                        '- files were modified by this hook',
+                    ]
+                ),
+                stderr='',
+            ),
+            subprocess.CompletedProcess(
+                ['pre-commit', 'run'],
+                0,
+                stdout='',
+                stderr='',
+            ),
+        ]
+    )
+
+    monkeypatch.setattr(
+        pre_commit_hook, '_unstaged_files', lambda _repo_root: next(unstaged_states)
+    )
+    monkeypatch.setattr(pre_commit_hook, '_env_int', lambda *_a, **_kw: 1)
+    monkeypatch.setattr(pre_commit_hook, '_stage_paths', lambda *_a, **_kw: 0)
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_write_changed_files_manifest',
+        lambda _repo_root, _paths: 'var/tools/autonomous/cache/pre-commit-changed-files.txt',
+    )
+
+    def fake_run_pre_commit_result(  # noqa: ANN001
+        repo_root,
+        *,
+        host_mode,
+        manifest_rel_path=None,
+        target_paths=None,
+        shadow_root=None,
+        reuse_shadow_root=False,
+    ):
+        _ = (repo_root, host_mode, manifest_rel_path)
+        calls.append(
+            {
+                'target_paths': list(target_paths or []),
+                'shadow_root': shadow_root,
+                'reuse_shadow_root': reuse_shadow_root,
+            }
+        )
+        return next(results)
+
+    monkeypatch.setattr(pre_commit_hook, '_run_pre_commit_result', fake_run_pre_commit_result)
+
+    result = pre_commit_hook._run_pre_commit_with_autofix(  # noqa: SLF001
+        tmp_path,
+        host_mode=False,
+        staged_paths=['docs/fixed.md', 'packages/demo.py'],
+        manifest_rel_path=None,
+        shadow_root='/tmp/di-effect-shadow/shared-pre-commit',
+        reuse_shadow_root=True,
+    )
+
+    assert result == 0
+    assert calls == [
+        {
+            'target_paths': ['docs/fixed.md', 'packages/demo.py'],
+            'shadow_root': '/tmp/di-effect-shadow/shared-pre-commit',
+            'reuse_shadow_root': True,
+        },
+        {
+            'target_paths': ['docs/fixed.md'],
+            'shadow_root': '/tmp/di-effect-shadow/shared-pre-commit',
+            'reuse_shadow_root': False,
+        },
+    ]
+
+
+def test_main_reuses_shared_shadow_root_across_docker_semantic_batch(
+    monkeypatch,
+    tmp_path: Path,
+):
+    shadow_admin_calls = []
+    hook_run_calls = []
+    mirror_calls = []
+    pre_commit_calls = []
+
+    monkeypatch.setattr(pre_commit_hook, '_repo_root', lambda: tmp_path)
+    monkeypatch.setattr(pre_commit_hook, '_staged_files', lambda: ['packages/demo.py'])
+    monkeypatch.setattr(pre_commit_hook, '_check_violations', lambda _paths: {})
+    monkeypatch.setattr(pre_commit_hook, '_should_run_root_artifact_check', lambda _root: False)
+    monkeypatch.setattr(pre_commit_hook, '_should_use_host_pre_commit', lambda _root: False)
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_resolve_pre_commit_config_path',
+        lambda _root: tmp_path / '.pre-commit-config.yaml',
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_build_pre_commit_steps',
+        lambda **_kwargs: [
+            {
+                'label': 'universal gate mirror',
+                'group': 'semantic',
+                'enabled': True,
+                'detail': 'observe-only semantic routing',
+                'host_safe': False,
+                'shared_shadow_safe': True,
+                'stage_key': 'hook_stage',
+            },
+            {
+                'label': 'pre-commit hook stage',
+                'group': 'semantic',
+                'enabled': True,
+                'detail': 'staged scope present',
+                'host_safe': False,
+                'shared_shadow_safe': True,
+                'stage_key': 'hook_stage',
+            },
+        ],
+    )
+    monkeypatch.setattr(pre_commit_hook, '_emit_execution_plan', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(pre_commit_hook, '_reap_stale_index_lock', lambda _root: None)
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_write_changed_files_manifest',
+        lambda _root, _paths: 'var/tools/autonomous/cache/pre-commit-changed-files.txt',
+    )
+    monkeypatch.setattr(pre_commit_hook, '_ensure_docker_gate', lambda _root: 0)
+    monkeypatch.setattr(pre_commit_hook, '_git_ops_guard', lambda _root: nullcontext())
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_build_universal_gate_env',
+        lambda *, manifest_rel_path=None: {
+            pre_commit_hook.CHANGED_FILES_MANIFEST_ENV: manifest_rel_path  # noqa: SLF001
+        },
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_finalize_pre_commit',
+        lambda **kwargs: int(kwargs['exit_code']),
+    )
+
+    def _fake_shadow_admin_command(  # noqa: ANN001
+        *, action, python_executable, module_name, service, shadow_root, env=None
+    ):
+        _ = (python_executable, module_name)
+        shadow_admin_calls.append(
+            {
+                'action': action,
+                'service': service,
+                'shadow_root': shadow_root,
+                'env': dict(env or {}),
+            }
+        )
+        return ['shadow-admin', action, service, shadow_root]
+
+    def _fake_hook_run_command(command, *, cwd, capture=False):  # noqa: ANN001
+        hook_run_calls.append(
+            {
+                'command': list(command),
+                'cwd': cwd,
+                'capture': capture,
+            }
+        )
+        return 0
+
+    def _fake_run_universal_gate_mirror(  # noqa: ANN001
+        _repo_root,
+        *,
+        host_mode,
+        stage,
+        manifest_rel_path=None,
+        shadow_root=None,
+        reuse_shadow_root=False,
+    ):
+        mirror_calls.append(
+            {
+                'host_mode': host_mode,
+                'stage': stage,
+                'manifest_rel_path': manifest_rel_path,
+                'shadow_root': shadow_root,
+                'reuse_shadow_root': reuse_shadow_root,
+            }
+        )
+        return 0
+
+    def _fake_run_pre_commit_with_autofix(  # noqa: ANN001
+        _repo_root,
+        *,
+        host_mode,
+        staged_paths,
+        manifest_rel_path=None,
+        shadow_root=None,
+        reuse_shadow_root=False,
+    ):
+        pre_commit_calls.append(
+            {
+                'host_mode': host_mode,
+                'staged_paths': list(staged_paths),
+                'manifest_rel_path': manifest_rel_path,
+                'shadow_root': shadow_root,
+                'reuse_shadow_root': reuse_shadow_root,
+            }
+        )
+        return 0
+
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_shared_docker_shadow_admin_command',
+        _fake_shadow_admin_command,
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_hook_run_command',
+        _fake_hook_run_command,
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_run_universal_gate_mirror',
+        _fake_run_universal_gate_mirror,
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_run_pre_commit_with_autofix',
+        _fake_run_pre_commit_with_autofix,
+    )
+
+    code = pre_commit_hook.main()
+    shared_shadow_root = shadow_admin_calls[0]['shadow_root']
+
+    assert code == 0
+    assert shadow_admin_calls == [
+        {
+            'action': 'prepare',
+            'service': 'gate-dev',
+            'shadow_root': shared_shadow_root,
+            'env': {
+                pre_commit_hook.CHANGED_FILES_MANIFEST_ENV: (  # noqa: SLF001
+                    'var/tools/autonomous/cache/pre-commit-changed-files.txt'
+                )
+            },
+        },
+        {
+            'action': 'cleanup',
+            'service': 'gate-dev',
+            'shadow_root': shared_shadow_root,
+            'env': {},
+        },
+    ]
+    assert hook_run_calls == [
+        {
+            'command': [
+                'shadow-admin',
+                'prepare',
+                'gate-dev',
+                shared_shadow_root,
+            ],
+            'cwd': tmp_path,
+            'capture': False,
+        },
+        {
+            'command': [
+                'shadow-admin',
+                'cleanup',
+                'gate-dev',
+                shared_shadow_root,
+            ],
+            'cwd': tmp_path,
+            'capture': False,
+        },
+    ]
+    assert mirror_calls == [
+        {
+            'host_mode': False,
+            'stage': 'commit',
+            'manifest_rel_path': 'var/tools/autonomous/cache/pre-commit-changed-files.txt',
+            'shadow_root': shared_shadow_root,
+            'reuse_shadow_root': True,
+        }
+    ]
+    assert pre_commit_calls == [
+        {
+            'host_mode': False,
+            'staged_paths': ['packages/demo.py'],
+            'manifest_rel_path': 'var/tools/autonomous/cache/pre-commit-changed-files.txt',
+            'shadow_root': shared_shadow_root,
+            'reuse_shadow_root': True,
+        }
+    ]
 
 
 def test_build_pre_commit_env_skips_expensive_semantic_hooks_by_default(monkeypatch):
