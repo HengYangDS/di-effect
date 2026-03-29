@@ -29,8 +29,23 @@ QUALITY_EXTERNAL_TOOL_CATALOG = (
         'runtime_probe': True,
         'entrypoints': (
             'scripts.maintenance.style_opportunity_autopilot',
+            'scripts.maintenance.hosted_ci_validation',
             'scripts.run.run_quality_advisory_audits',
             'scripts.maintenance.manage_autonomy_runtime',
+        ),
+    },
+    {
+        'name': 'glab',
+        'category': 'validator',
+        'target_kind': 'gitlab-pipelines',
+        'target_selector': 'gitlab-ci',
+        'auto_fix': False,
+        'runtime_probe': True,
+        'entrypoints': (
+            'scripts.maintenance.gitlab_ci_validation',
+            'scripts.maintenance.hosted_ci_validation',
+            'scripts.run.run_gitlab_ci_local',
+            'scripts.run.run_quality_advisory_audits',
         ),
     },
     {

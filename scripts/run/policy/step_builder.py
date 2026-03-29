@@ -54,6 +54,7 @@ _build_work_tracking_commands = policy_work_tracking_commands._build_work_tracki
 _env_int = policy_work_tracking_commands._env_int
 _POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV = policy_constants.POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV
 _POLICY_NON_SEMANTIC_NAMING_ENV = policy_constants.POLICY_NON_SEMANTIC_NAMING_ENV
+_POLICY_SKIP_HOSTED_CI_ENV = policy_constants.POLICY_SKIP_HOSTED_CI_ENV
 _SECTION_GOVERNANCE_STAGE_WARN = policy_constants.SECTION_GOVERNANCE_STAGE_WARN
 _SECTION_GOVERNANCE_STAGE_CHANGED = policy_constants.SECTION_GOVERNANCE_STAGE_CHANGED
 _SECTION_GOVERNANCE_STAGE_FULL = policy_constants.SECTION_GOVERNANCE_STAGE_FULL
@@ -124,6 +125,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     env_get_bool_fn=None,
 ) -> List[dict]:
     """Return policy steps."""
+    env_get_bool = env_get_bool_fn or get_env_bool
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
     module_layout_command = [sys.executable, 'scripts/checks/check_module_layout.py']
     package_init_boundaries_command = [
@@ -324,6 +326,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         'scripts/checks/check_format_selection.py',
     ]
     include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
+    hosted_ci_validation_enabled = not env_get_bool(_POLICY_SKIP_HOSTED_CI_ENV, default=False)
     py36_step = _build_py36_step(
         root,
         changed_only=changed_only,

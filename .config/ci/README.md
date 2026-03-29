@@ -2,7 +2,8 @@
 
 CI templates for policy, tests, and compatibility gates. The repository keeps these as source
 artifacts and defaults to local CI execution (`just ci`, or
-`python -m scripts.run.run_ci_pipeline --mode full` when task runners are unavailable).
+`python -m scripts.run.run_ci_pipeline --mode full` when task runners are unavailable; source:
+[`scripts/run/run_ci_pipeline.py`](../../scripts/run/run_ci_pipeline.py)).
 
 ---
 
@@ -30,21 +31,19 @@ artifacts and defaults to local CI execution (`just ci`, or
 ## Activation
 
 - Generate GitHub workflow: `python -m scripts.sync.sync_ci_templates --target github --force`
-
 - Generate GitLab pipeline: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
-
 - Validate template drift: `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`
-
 - Check GitHub/GitLab template logic consistency:
   `python -m scripts.checks.check_ci_template_consistency`
 
 - Enforce generated file presence while checking:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
 
+- Hosted template sync source:
+  [`scripts/sync/sync_ci_templates.py`](../../scripts/sync/sync_ci_templates.py)
+
 - Local full gate (platform-agnostic): `python -m scripts.run.run_ci_pipeline --mode full`
-
 - Task-runner aliases (recommended): `just ci` (`just ci-fast`, `just ci-strict`)
-
 - Docker gate compose/project defaults are resolved by [`justfile`](../../justfile) from
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py);
   prefer `just` commands or `just docker-gate-exec ...` over raw
@@ -70,7 +69,8 @@ artifacts and defaults to local CI execution (`just ci`, or
   `--auto-discover-refactor-opportunities --auto-sync-refactor-tasks`
   `--auto-discover-skill-opportunities --auto-sync-skill-tasks`
 
-- Cross-platform check report:
+- Cross-platform check report via
+  [`scripts/checks/check_cross_platform_compat.py`](../../scripts/checks/check_cross_platform_compat.py):
   `python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json`
 
 - Local full gate with proactive docs opportunity scan:
@@ -81,12 +81,14 @@ artifacts and defaults to local CI execution (`just ci`, or
   ```bash
   just act
   ```
-
 - GitLab local emulator (preferred):
 
   ```bash
   just gitlab-ci-local
   ```
+- Emulator source entrypoints:
+  [`scripts/run/run_act.py`](../../scripts/run/run_act.py) and
+  [`scripts/run/run_gitlab_ci_local.py`](../../scripts/run/run_gitlab_ci_local.py)
 
 - Unified emulator entrypoints (preferred):
 
@@ -96,25 +98,21 @@ artifacts and defaults to local CI execution (`just ci`, or
   just ci-emulators-github
   just ci-emulators-gitlab
   ```
-
 - Local GitHub emulator compatibility matrix lane (py36-py313):
 
   ```bash
   just ci-emulators-github-matrix
   ```
-
 - Local GitLab emulator compatibility matrix lane (py36-py313):
 
   ```bash
   just ci-emulators-gitlab-matrix
   ```
-
 - Run both local matrix lanes:
 
   ```bash
   just ci-emulators-matrix
   ```
-
 - Advanced Docker-gate escape hatches without reintroducing compose literals:
 
   ```bash
@@ -122,7 +120,6 @@ artifacts and defaults to local CI execution (`just ci`, or
   just gitlab-ci-local-args args="--list"
   just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode both"
   ```
-
 - Host execution for emulator scripts is break-glass only: set
   `DI_EFFECT_ALLOW_HOST_GATES=1` for emergency use.
 
@@ -194,10 +191,14 @@ artifacts and defaults to local CI execution (`just ci`, or
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
   `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates install Node
   from [`.node-version`](../../.node-version) (NodeSource) to avoid distro-package drift.
-- Docs jobs run `scripts.run.run_doc_checks` (linkcheck only on schedules) and
-  `scripts.checks.check_doc_metrics`; they require Node/npm for Mermaid rendering.
-- Architecture jobs run `scripts.run.run_architecture_graphs` (changed-only by default, full on
-  schedules) and emit artifacts under `var/artifacts/diagrams` and `var/reports/architecture`.
+- Docs jobs run [`scripts/run/run_doc_checks.py`](../../scripts/run/run_doc_checks.py)
+  (linkcheck only on schedules) and
+  [`scripts/checks/check_doc_metrics.py`](../../scripts/checks/check_doc_metrics.py); they
+  require Node/npm for Mermaid rendering.
+- Architecture jobs run
+  [`scripts/run/run_architecture_graphs.py`](../../scripts/run/run_architecture_graphs.py)
+  (changed-only by default, full on schedules) and emit artifacts under
+  `var/artifacts/diagrams` and `var/reports/architecture`.
 - Scheduled benchmark jobs (GitHub schedule/GitLab schedules) restore a cached baseline from
   `var/benchmarks/.baseline`, compare against new results, and refresh the baseline on success.
 

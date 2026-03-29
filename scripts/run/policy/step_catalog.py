@@ -85,6 +85,7 @@ def _build_base_steps(context: dict) -> List[dict]:
     tool_stack_drift_command = context['tool_stack_drift_command']
     script_literals_command = context['script_literals_command']
     cross_platform_compat_command = context['cross_platform_compat_command']
+    hosted_ci_validation_enabled = context['hosted_ci_validation_enabled']
     steps = [
         _make_step(
             'Validate policy registry',
@@ -416,6 +417,23 @@ def _build_base_steps(context: dict) -> List[dict]:
             'Check CI template consistency',
             [sys.executable, 'scripts/checks/check_ci_template_consistency.py'],
             requires=['ci_templates'],
+        ),
+        *(
+            [
+                _make_step(
+                    'Check hosted CI definitions',
+                    [
+                        sys.executable,
+                        '-m',
+                        'scripts.maintenance.hosted_ci_validation',
+                        '--gitlab-dry-run',
+                        '--gitlab-include-jobs',
+                    ],
+                    requires=['hosted_ci'],
+                )
+            ]
+            if hosted_ci_validation_enabled
+            else []
         ),
         _make_step(
             'Check format selection (changed, blocking)',

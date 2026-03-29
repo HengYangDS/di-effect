@@ -27,6 +27,7 @@ def test_build_change_flags_includes_ci_templates_and_mcp_flags():
         ]
     )
     assert flags['ci_templates'] is True
+    assert flags['hosted_ci'] is True
     assert flags['mcp'] is True
     assert flags['scripts'] is True
     assert flags['tools'] is True
@@ -34,6 +35,17 @@ def test_build_change_flags_includes_ci_templates_and_mcp_flags():
     assert flags['markdown'] is True
     assert flags['quality_inventory'] is True
     assert flags['governance_reporting'] is True
+
+
+def test_build_change_flags_detects_hosted_ci_validator_scope():
+    flags = run_policy._build_change_flags(  # noqa: SLF001
+        [
+            'scripts/maintenance/hosted_ci_validation.py',
+            'scripts/maintenance/gitlab_ci_validation.py',
+        ]
+    )
+
+    assert flags['hosted_ci'] is True
 
 
 def test_build_change_flags_keep_quality_and_governance_false_for_unrelated_markdown():
