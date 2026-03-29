@@ -37,29 +37,28 @@ from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.governance_kernel import load_governance_kernel_profile
+from di_effect_tooling.repo.quality_tool_inventory_analysis import (
+    collect_lint_config_inventory as _collect_lint_config_inventory_impl,
+)
+from di_effect_tooling.repo.quality_tool_inventory_analysis import (
+    collect_script_inventory as _collect_script_inventory_impl,
+)
+from di_effect_tooling.repo.quality_tool_inventory_analysis import (
+    collect_tool_stack_inventory as _collect_tool_stack_inventory_impl,
+)
+from di_effect_tooling.repo.quality_tool_inventory_markdown import (
+    render_quality_tool_inventory_markdown as _render_markdown_impl,
+)
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
 from di_effect_tooling.repo.tool_stack_runtime_surface import TOOL_STACK_LAUNCHER_KINDS
 from di_effect_tooling.repo.tool_stack_runtime_surface import tool_stack_runtime_surface
-from scripts._shared.quality_tool_inventory_analysis import (
-    collect_external_quality_tool_inventory as _collect_external_quality_tool_inventory,
-)
-from scripts._shared.quality_tool_inventory_analysis import collect_lint_config_inventory
-from scripts._shared.quality_tool_inventory_analysis import (
-    collect_script_inventory as _collect_script_inventory_impl,
-)
-from scripts._shared.quality_tool_inventory_analysis import (
-    collect_tool_stack_inventory as _collect_tool_stack_inventory_impl,
-)
-from scripts._shared.quality_tool_inventory_markdown import (
-    render_quality_tool_inventory_markdown as _render_markdown,
-)
 
-# ============================================================================
 # Config
-# ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+from scripts.maintenance import external_quality_tools  # noqa: E402
+
 _POLICY_MODES = ('local', 'full', 'scheduled')
 _PRE_COMMIT_PATH = Path('.pre-commit-config.yaml')
 _JUSTFILE_PATH = Path('justfile')
@@ -74,6 +73,7 @@ _PLACEHOLDER_PATHS = (
     Path('docs/_templates/.gitkeep'),
 )
 
+collect_lint_config_inventory = _collect_lint_config_inventory_impl
 _RECIPE_LINE_RE = re.compile(r'^([A-Za-z0-9][A-Za-z0-9_-]*)(?:\s+[^:]+)?:(?:\s+.*)?$')
 _QUALITY_RECIPE_TOKENS = (
     'check',
@@ -163,9 +163,7 @@ def run(
     return _run(args)
 
 
-# ============================================================================
 # Helpers
-# ============================================================================
 
 
 def _safe_string(value: object) -> str:
@@ -567,6 +565,19 @@ def _collect_script_inventory(
     )
 
 
+def _collect_external_quality_tool_inventory(root: Path) -> Dict[str, object]:
+    """Collect external quality tool catalog coverage for inventory artifacts."""
+    tools = external_quality_tools._external_quality_tool_catalog(root)  # noqa: SLF001
+    return {
+        'tool_count': len(tools),
+        'targeted_tool_count': sum(1 for item in tools if int(item.get('target_count', 0)) > 0),
+        'target_count': sum(int(item.get('target_count', 0)) for item in tools),
+        'runtime_probe_count': sum(1 for item in tools if bool(item.get('runtime_probe'))),
+        'auto_fix_count': sum(1 for item in tools if bool(item.get('auto_fix'))),
+        'tools': tools,
+    }
+
+
 def _collect_tool_stack_inventory() -> Dict[str, object]:
     """Compatibility wrapper for tool stack inventory collection."""
     return _collect_tool_stack_inventory_impl(
@@ -574,6 +585,11 @@ def _collect_tool_stack_inventory() -> Dict[str, object]:
         launcher_kinds=TOOL_STACK_LAUNCHER_KINDS,
         runtime_surface_fn=tool_stack_runtime_surface,
     )
+
+
+def _render_markdown(payload: Dict[str, object]) -> str:
+    """Compatibility wrapper for markdown rendering."""
+    return _render_markdown_impl(payload)
 
 
 def _build_payload(root: Path) -> Dict[str, object]:
