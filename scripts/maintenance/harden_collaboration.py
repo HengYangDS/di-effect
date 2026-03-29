@@ -34,22 +34,26 @@ from di_effect_tooling.repo.collaboration_artifact_defaults import (
 from di_effect_tooling.repo.collaboration_artifact_defaults import (
     COMPLIANCE_COLLABORATION_HARDENING_MARKDOWN,
 )
-from di_effect_tooling.repo.pythonpath import apply_pythonpath
-from di_effect_tooling.repo.root import repo_root
-from scripts.maintenance._harden_collaboration_opportunity_engine import CHANGED_FILES_MANIFEST_ENV
-from scripts.maintenance._harden_collaboration_opportunity_engine import (
+from di_effect_tooling.repo.collaboration_hardening_opportunity_engine import (
+    CHANGED_FILES_MANIFEST_ENV,
+)
+from di_effect_tooling.repo.collaboration_hardening_opportunity_engine import (
     OPPORTUNITY_ENGINE_REWRITE_PROBES,
 )
-from scripts.maintenance._harden_collaboration_opportunity_engine import (
+from di_effect_tooling.repo.collaboration_hardening_opportunity_engine import (
     OPPORTUNITY_ENGINE_REWRITE_SCOPE_PREFIXES,
 )
-from scripts.maintenance._harden_collaboration_opportunity_engine import OPPORTUNITY_ENGINE_TARGETS
-from scripts.maintenance._harden_collaboration_opportunity_engine import (
-    _ensure_opportunity_engine_contract as _ensure_opportunity_engine_contract_impl,
+from di_effect_tooling.repo.collaboration_hardening_opportunity_engine import (
+    OPPORTUNITY_ENGINE_TARGETS,
 )
-from scripts.maintenance._harden_collaboration_opportunity_engine import (
-    _probe_opportunity_engine_rewrites as _probe_opportunity_engine_rewrites_impl,
+from di_effect_tooling.repo.collaboration_hardening_opportunity_engine import (
+    ensure_opportunity_engine_contract as _ensure_opportunity_engine_contract_impl,
 )
+from di_effect_tooling.repo.collaboration_hardening_opportunity_engine import (
+    probe_opportunity_engine_rewrites as _probe_opportunity_engine_rewrites_impl,
+)
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Config

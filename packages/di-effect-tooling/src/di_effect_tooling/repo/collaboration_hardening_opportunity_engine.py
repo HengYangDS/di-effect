@@ -34,8 +34,8 @@ __all__ = [
     'OPPORTUNITY_ENGINE_REWRITE_PROBES',
     'OPPORTUNITY_ENGINE_REWRITE_SCOPE_PREFIXES',
     'OPPORTUNITY_ENGINE_TARGETS',
-    '_ensure_opportunity_engine_contract',
-    '_probe_opportunity_engine_rewrites',
+    'ensure_opportunity_engine_contract',
+    'probe_opportunity_engine_rewrites',
 ]
 
 # ============================================================================
@@ -77,11 +77,11 @@ OPPORTUNITY_ENGINE_REWRITE_PROBES = (
 )
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
-def _ensure_opportunity_engine_contract(
+def ensure_opportunity_engine_contract(
     *,
     root: Path,
     apply: bool,
@@ -210,7 +210,7 @@ def _ensure_opportunity_engine_contract(
     )
 
 
-def _probe_opportunity_engine_rewrites(
+def probe_opportunity_engine_rewrites(
     *,
     root: Path,
     apply: bool,
@@ -293,7 +293,7 @@ def _probe_opportunity_engine_rewrites(
             fixable=False,
             details='{0}; drift does not match known contract issues'.format(drift_details),
         )
-    repaired = _ensure_opportunity_engine_contract(
+    repaired = ensure_opportunity_engine_contract(
         root=root,
         apply=True,
         finding_factory=finding_factory,
@@ -320,6 +320,11 @@ def _probe_opportunity_engine_rewrites(
         fixable=True,
         details='{0}; auto-repaired via opportunity_engine_contract'.format(drift_details),
     )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _load_changed_files_scope(
@@ -363,6 +368,11 @@ def _scope_touches_prefixes(
 
 def _opportunity_engine_contract_issues(*, engine_text: str, docs_text: str) -> List[str]:
     """Collect public-contract drift issues for opportunity engine integration."""
+    return _engine_contract_issues(engine_text) + _docs_contract_issues(docs_text)
+
+
+def _engine_contract_issues(engine_text: str) -> List[str]:
+    """Collect opportunity-engine implementation drift issues."""
     issues: List[str] = []
     if re.search(r'^\s*def run_command_specs\(', engine_text, flags=re.MULTILINE):
         issues.append('public def run_command_specs() detected')
@@ -384,6 +394,12 @@ def _opportunity_engine_contract_issues(*, engine_text: str, docs_text: str) -> 
         flags=re.MULTILINE,
     ):
         issues.append('missing public alias execute_opportunity_cycle = _execute_opportunity_cycle')
+    return issues
+
+
+def _docs_contract_issues(docs_text: str) -> List[str]:
+    """Collect doc-consumer drift issues for the opportunity engine."""
+    issues: List[str] = []
     if re.search(
         r'^\s*from scripts\._internal\.opportunity_engine import _?execute_opportunity_cycle\s*$',
         docs_text,

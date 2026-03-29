@@ -272,6 +272,14 @@ scope is unavailable.
 - THEN the script MUST run the rewrite probe commands conservatively
 - AND it MUST continue validating rewrite drift before declaring success
 
+#### Scenario: rewrite governance logic can live in the tooling library surface
+
+- GIVEN collaboration hardening needs reusable contract or rewrite-probe helpers
+- WHEN the repository factors that logic out of the script entrypoint
+- THEN the reusable helpers MAY live under `di_effect_tooling.repo`
+- AND the script entrypoint MUST retain the orchestration responsibility instead of importing
+  private helpers from another script module
+
 ### Requirement: Full Policy Mode Reuses Safe Read-Only Acceleration
 
 The repository MUST limit bounded read-only parallelism, cache-backed env overrides, and equivalent
