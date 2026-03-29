@@ -27,11 +27,14 @@ __all__ = [
 
 
 def repo_root() -> Path:
-    """Return the repository root from this package location.
+    """Return the active repository root for the current checkout context.
 
     Returns:
         Path: Resolved repository root.
     """
+    checkout_root = resolve_repo_root(Path.cwd())
+    if _is_repo_checkout_root(checkout_root):
+        return checkout_root
     return resolve_repo_root(Path(__file__))
 
 
@@ -58,3 +61,26 @@ def resolve_repo_root(start: Optional[Path] = None) -> Path:
         if (parent / 'pyproject.toml').is_file():
             return parent
     return candidate
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _is_repo_checkout_root(path: Path) -> bool:
+    """Return whether one path looks like a repo checkout root.
+
+    Args:
+        path (Path): Candidate repository root path.
+
+    Returns:
+        bool: True when the path looks like one checkout root for this repo.
+    """
+    return (
+        path.is_dir()
+        and (path / '.git').exists()
+        and (path / 'pyproject.toml').is_file()
+        and (path / 'packages').is_dir()
+        and (path / '.config' / 'tooling').is_dir()
+    )
