@@ -1,7 +1,8 @@
 # Agent Autonomy Defaults
 
 Purpose: reduce agent back-and-forth by codifying safe defaults for execution. See
-`docs/guides/reference/autonomous-execution.md` for the SSOT protocol.
+[`docs/guides/reference/autonomous-execution.md`](../../docs/guides/reference/autonomous-execution.md)
+for the SSOT protocol.
 
 ---
 
@@ -17,10 +18,11 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
   ambiguous.
 - Prefer existing files over new ones; only add new files when required by policy.
 - Place normative guidance in SSOT, exploratory notes in research, and agent defaults in
-  `rules/agents/`.
+  [`rules/agents/agents.md`](./agents.md).
 - Use existing naming conventions; otherwise use snake_case for filenames and Title Case for H1.
 - Write evidence under `var/evidence/<tag>/` when producing logs or snapshots.
-- Run SSOT-09 after SSOT or guidelines changes to keep counts current.
+- Run [SSOT-09](../../docs/guides/reference/runbook-registry.md#ssot-checks-direct) after SSOT or
+  guidelines changes to keep counts current.
 - Log assumptions in `var/evidence/<tag>/assumptions.json` when a decision is required.
 
 ---
@@ -49,9 +51,13 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
 
 ## Unattended Run Profile
 
-- Use RUN-53 and RUN-54 defaults for long unattended runs.
-- Prefer `.config/tooling/agents/profiles/unattended.toml` as the unattended git profile, or keep
-  `.config/tooling/agents/git.unattended.toml` aligned with the same semantics.
+- Use [RUN-53](../../docs/guides/reference/runbook-registry.md#maintenance) and
+  [RUN-54](../../docs/guides/reference/runbook-registry.md#maintenance) defaults for long
+  unattended runs.
+- Prefer [`.config/tooling/agents/profiles/unattended.toml`](../../.config/tooling/agents/profiles/unattended.toml)
+  as the unattended git profile, or keep
+  [`.config/tooling/agents/git.unattended.toml`](../../.config/tooling/agents/git.unattended.toml)
+  aligned with the same semantics.
 - Always provide `--evidence-tag <tag>` and store outputs under `var/evidence/<tag>/`.
 - Fail fast on `revisit=true` and surface the follow-up explicitly in the summary.
 
@@ -64,7 +70,8 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
 - Capture 2-3 Option Cards in `var/evidence/<tag>/options/` before convergence.
 - Update SSOT/ADR before code when contracts change.
 - Run policy + test gates after convergence; summarize outcomes.
-- Apply default convergence gates from `docs/guides/reference/autonomous-execution.md`
+- Apply default convergence gates from
+  [`docs/guides/reference/autonomous-execution.md`](../../docs/guides/reference/autonomous-execution.md)
   unless the charter overrides them.
 
 ---

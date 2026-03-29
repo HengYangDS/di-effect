@@ -152,6 +152,9 @@ Manifest (example):
 
 Run:
 
+Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
+`examples.data_ingestion.memmap_storage`.
+
 ```text
 RUN-80 examples.data_ingestion.memmap_storage
 ```

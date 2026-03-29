@@ -286,13 +286,13 @@ Reusable Package Layer（可复用实现层）
 
 除 Diátaxis 外，每个资产还要标记其知识类别：
 
-| knowledge class | 含义                    | 典型例子                                     |
-| --------------- | ----------------------- | -------------------------------------------- |
-| `canonical`     | 项目级权威说明          | `docs/**`、核心架构文档                      |
-| `co_located`    | 必须贴近消费者的说明    | `rules/`, `skills/`, `packages/*/README.md`  |
-| `machine`       | 机器直接消费的规范/配置 | `skills/*/agents/interface.yaml`, MCP config |
-| `generated`     | 自动生成、不可手工编辑  | API docs、catalog.json                       |
-| `historical`    | 归档、审计、历史资料    | OpenSpec archive、ADR archive                |
+| knowledge class | 含义                    | 典型例子                                                                                                                                                                                                                     |
+| --------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `canonical`     | 项目级权威说明          | `docs/**`、核心架构文档                                                                                                                                                                                                      |
+| `co_located`    | 必须贴近消费者的说明    | `rules/`, `skills/`, `packages/*/README.md`                                                                                                                                                                                  |
+| `machine`       | 机器直接消费的规范/配置 | [Skills Index](../../../skills/README.md) 中各 skill 的 [`interface.yaml`](../../../skills/di-effect-ssot-doc-governance/agents/interface.yaml)；[`assembly.toml`](../../../.config/tooling/mcp/assembly.toml) 等 MCP config |
+| `generated`     | 自动生成、不可手工编辑  | API docs、catalog.json                                                                                                                                                                                                       |
+| `historical`    | 归档、审计、历史资料    | OpenSpec archive、ADR archive                                                                                                                                                                                                |
 
 ### “三重身份”模型
 
@@ -372,10 +372,10 @@ last_updated = "2026-03-22"
 - [`rules/agents/coordination.md`](../../../rules/agents/coordination.md)
 - [`rules/guidelines.md`](../../../rules/guidelines.md)
 - [`docs/README.md`](../../README.md)（若未来迁移，必须保留兼容入口）
-- 关键 runbook / repo layout / autonomous execution 文档
+- 关键 [runbook registry](../../guides/reference/runbook-registry.md)、[repo layout](../../guides/reference/repo-layout.md)、[autonomous execution](../../guides/reference/autonomous-execution.md) 文档
 - `openspec/specs/*/spec.md`
 - [`openspec/changes/template.md`](../../../openspec/changes/template.md)
-- `skills/*/agents/interface.yaml`
+- [Skills Index](../../../skills/README.md) 中各 skill 的 [`interface.yaml`](../../../skills/di-effect-ssot-doc-governance/agents/interface.yaml)（对应 `skills/*/agents/interface.yaml`）
 
 原则：
 
@@ -444,7 +444,7 @@ archive 不是垃圾桶，而是受控历史层：
 - `check_doc_catalog_sync`：portal navigation 与 registry 不一致时报错
 - `check_doc_zone_rules`：例如 `rules/`、`skills/`、`openspec/` 的专属契约
 - `check_doc_renderability`：渲染型文档必须能被 Sphinx/MyST 正常纳入
-- [`check_machine_doc_schema.py`](../../../scripts/checks/check_machine_doc_schema.py)：对 skill YAML、MCP config、policy TOML 做 schema 校验
+- [`check_machine_doc_schema.py`](../../../scripts/checks/check_machine_doc_schema.py)：对 skill YAML、[`assembly.toml`](../../../.config/tooling/mcp/assembly.toml) 等 MCP config、以及代表性 [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml) 这类 policy TOML 做 schema 校验
 
 ### 生成产物
 

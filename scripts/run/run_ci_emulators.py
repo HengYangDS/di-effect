@@ -27,6 +27,7 @@ from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_CI_GATE_SERVICE
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from scripts.maintenance import gitlab_ci_validation
 from scripts.run import run_act
 from scripts.run import run_gitlab_ci_local
 
@@ -229,6 +230,7 @@ def _collect_readiness() -> Dict[str, object]:
 
     act_available = bool(find_executable('act'))
     gitlab_available = _gitlab_ci_local_available()
+    gitlab_validator_backends = list(gitlab_ci_validation.available_gitlab_validators())
     act_ready = bool(act_available and docker_available and docker_daemon_ready)
     gitlab_ready = bool(gitlab_available and docker_available and docker_daemon_ready)
     return {
@@ -237,6 +239,8 @@ def _collect_readiness() -> Dict[str, object]:
         'docker_error': docker_error,
         'act_available': act_available,
         'gitlab_ci_local_available': gitlab_available,
+        'gitlab_validator_available': bool(gitlab_validator_backends),
+        'gitlab_validator_backends': gitlab_validator_backends,
         'act_ready': act_ready,
         'gitlab_ready': gitlab_ready,
         'both_ready': bool(act_ready and gitlab_ready),
@@ -319,12 +323,13 @@ def _emit_readiness(readiness: Dict[str, object]) -> None:
     emit_line(
         (
             'CI emulators readiness: docker={0}/{1} act={2} gitlab-ci-local={3} '
-            'act_ready={4} gitlab_ready={5}'
+            'gitlab-validator={4} act_ready={5} gitlab_ready={6}'
         ).format(
             readiness.get('docker_available'),
             readiness.get('docker_daemon_ready'),
             readiness.get('act_available'),
             readiness.get('gitlab_ci_local_available'),
+            ','.join(list(readiness.get('gitlab_validator_backends') or [])) or 'none',
             readiness.get('act_ready'),
             readiness.get('gitlab_ready'),
         )

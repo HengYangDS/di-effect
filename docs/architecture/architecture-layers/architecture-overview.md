@@ -83,17 +83,17 @@ flowchart LR
   management -> Layer 4 Injector
 - **Concurrency** - single-threaded -> multi-threaded (lock-free reads, locked Scope writes) ->
   async (`asyncio.gather`)
-- **Foundation** - pyrsistent/graphlib/di_effect_compat modules (networkx optional) and other base
-  dependencies
+- **Foundation** - pyrsistent/graphlib/[di-effect-compat](../../../packages/di-effect-compat/README.md)
+  modules (networkx optional) and other base dependencies
 
 #### Layer responsibilities
 
-| Layer         | Component                              | Responsibility                                                        | ADR     |
-| ------------- | -------------------------------------- | --------------------------------------------------------------------- | ------- |
-| **User Code** | Application code                       | Business logic, dependency definitions                                | -       |
-| **DSL Layer** | di.\* API                              | User-facing API                                                       | -       |
-| **Layer 0**   | Result[E, T]                           | Explicit error boundary                                               | ADR-023 |
-| **Layer 1**   | Effect[R, E, T]                        | Pure composition (ctx + Result)                                       | ADR-002 |
-| **Layer 2**   | Computation[R, E, T]                   | Extension metadata and policy attachment (policy wrapper over Effect) | ADR-002 |
-| **Layer 3**   | Dependency management (Registry/Scope) | Dependency management and lifecycle                                   | ADR-005 |
-| **Layer 4**   | Injector                               | Runtime orchestration and execution                                   | ADR-004 |
+| Layer         | Component                              | Responsibility                                                        | ADR                                                             |
+| ------------- | -------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **User Code** | Application code                       | Business logic, dependency definitions                                | -                                                               |
+| **DSL Layer** | di.\* API                              | User-facing API                                                       | -                                                               |
+| **Layer 0**   | Result[E, T]                           | Explicit error boundary                                               | [ADR-023](../../adr/accepted/adr-023-result-type-definition.md) |
+| **Layer 1**   | Effect[R, E, T]                        | Pure composition (ctx + Result)                                       | [ADR-002](../../adr/accepted/adr-002-effect-five-layer.md)      |
+| **Layer 2**   | Computation[R, E, T]                   | Extension metadata and policy attachment (policy wrapper over Effect) | [ADR-002](../../adr/accepted/adr-002-effect-five-layer.md)      |
+| **Layer 3**   | Dependency management (Registry/Scope) | Dependency management and lifecycle                                   | [ADR-005](../../adr/accepted/adr-005-scope-abstraction.md)      |
+| **Layer 4**   | Injector                               | Runtime orchestration and execution                                   | [ADR-004](../../adr/accepted/adr-004-di-run-return.md)          |

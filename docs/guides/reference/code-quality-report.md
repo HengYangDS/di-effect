@@ -30,31 +30,31 @@ Coverage: 96.31%
 
 ### Package Breakdown
 
-| Package          | Coverage | Status             |
-| ---------------- | -------- | ------------------ |
-| di-effect-core   | 88.09%   | ✅ Excellent       |
-| di-effect-stdlib | 95%+     | ✅ Excellent       |
-| di-effect-data   | 95%+     | ✅ Excellent       |
-| di-effect-compat | ~50%     | ⚠️ Needs attention |
-| di-effect-ai     | 100%     | ✅ Perfect         |
-| di-effect-api    | 100%     | ✅ Perfect         |
-| di-effect-cli    | 100%     | ✅ Perfect         |
-| di-effect-web    | 100%     | ✅ Perfect         |
+| Package                                                          | Coverage | Status             |
+| ---------------------------------------------------------------- | -------- | ------------------ |
+| [di-effect-core](../../../packages/di-effect-core/README.md)     | 88.09%   | ✅ Excellent       |
+| [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md) | 95%+     | ✅ Excellent       |
+| [di-effect-data](../../../packages/di-effect-data/README.md)     | 95%+     | ✅ Excellent       |
+| [di-effect-compat](../../../packages/di-effect-compat/README.md) | ~50%     | ⚠️ Needs attention |
+| [di-effect-ai](../../../packages/di-effect-ai/README.md)         | 100%     | ✅ Perfect         |
+| [di-effect-api](../../../packages/di-effect-api/README.md)       | 100%     | ✅ Perfect         |
+| [di-effect-cli](../../../packages/di-effect-cli/README.md)       | 100%     | ✅ Perfect         |
+| [di-effect-web](../../../packages/di-effect-web/README.md)       | 100%     | ✅ Perfect         |
 
 ### Low Coverage Areas
 
-#### di-effect-compat Package
+#### [di-effect-compat Package](../../../packages/di-effect-compat/README.md)
 
 **Purpose**: Python version compatibility shims
 
-| File         | Coverage | Reason                    |
-| ------------ | -------- | ------------------------- |
-| dispatch.py  | 0%       | Import fallbacks untested |
-| resources.py | 0%       | Import fallbacks untested |
-| toml.py      | 0%       | Import fallbacks untested |
-| zoneinfo.py  | 0%       | Import fallbacks untested |
-| cache.py     | 46%      | Partial coverage          |
-| metadata.py  | 47%      | Partial coverage          |
+| File                                                                                 | Coverage | Reason                    |
+| ------------------------------------------------------------------------------------ | -------- | ------------------------- |
+| [dispatch.py](../../../packages/di-effect-compat/src/di_effect_compat/dispatch.py)   | 0%       | Import fallbacks untested |
+| [resources.py](../../../packages/di-effect-compat/src/di_effect_compat/resources.py) | 0%       | Import fallbacks untested |
+| [toml.py](../../../packages/di-effect-compat/src/di_effect_compat/toml.py)           | 0%       | Import fallbacks untested |
+| [zoneinfo.py](../../../packages/di-effect-compat/src/di_effect_compat/zoneinfo.py)   | 0%       | Import fallbacks untested |
+| [cache.py](../../../packages/di-effect-compat/src/di_effect_compat/cache.py)         | 46%      | Partial coverage          |
+| [metadata.py](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)   | 47%      | Partial coverage          |
 
 **Analysis**: These files contain version-specific import logic. Low coverage is expected when
 running on Python 3.13 where all modern imports succeed. The `pragma: no cover` markers are
@@ -92,12 +92,12 @@ Complexity: All checks passed! ✅
 
 Files over 400 lines requiring periodic review:
 
-| File                      | Lines | Complexity | Status             |
-| ------------------------- | ----- | ---------- | ------------------ |
-| scope/manager.py          | 665   | ✅ Pass    | Well-structured    |
-| doctor/config.py          | 499   | ✅ Pass    | CLI config         |
-| injector/core.py          | 431   | ✅ Pass    | Core injector      |
-| io_connectors/registry.py | 423   | ✅ Pass    | Connector registry |
+| File                                                                                                             | Lines | Complexity | Status             |
+| ---------------------------------------------------------------------------------------------------------------- | ----- | ---------- | ------------------ |
+| [scope/manager.py](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py)                         | 665   | ✅ Pass    | Well-structured    |
+| [doctor/config.py](../../../packages/di-effect-cli/src/di_effect_cli/doctor/config.py)                           | 499   | ✅ Pass    | CLI config         |
+| [injector/core.py](../../../packages/di-effect-core/src/di_effect_core/injector/core.py)                         | 431   | ✅ Pass    | Core injector      |
+| [io_connectors/registry.py](../../../packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/registry.py) | 423   | ✅ Pass    | Connector registry |
 
 **Analysis**: All large files pass complexity checks. The scope manager (665 lines) is
 well-organized with 35 methods and 10 test cases.
@@ -118,7 +118,9 @@ well-organized with 35 methods and 10 test cases.
 ### Benchmark Infrastructure
 
 - ✅ 9 performance tests (resolution, cache, compilation)
-- ✅ Baseline management tools (baseline.py, compare.py)
+- ✅ Baseline management tools
+  ([baseline.py](../../../scripts/benchmarks/baseline.py),
+  [compare.py](../../../scripts/benchmarks/compare.py))
 - ✅ Regression detection (20% threshold)
 - ✅ Results stored in `var/benchmarks/`
 
@@ -171,7 +173,8 @@ testpaths = ["packages", "tests"]
 ### Documentation Statistics
 
 - **Total files**: 157 markdown documents
-- **Registry**: SSOT registry (REGISTRY.md) maintained
+- **Registry**: SSOT registry
+  ([REGISTRY - Document Registry (SSOT)](../../operations/registry-guide.md)) maintained
 - **Structure**: Well-organized by domain (CORE, ADR, GUIDE, PLAN, DATA)
 - **Guides**: Comprehensive user and developer guides
 
@@ -243,8 +246,8 @@ All passing:
 - Mypy type check (SSOT)
 - IDE settings sync
 - Package metadata policy
-- TypeVar imports check (SSOT-13)
-- Module layout check (RUN-95)
+- TypeVar imports check ([SSOT-13](runbook-registry.md))
+- Module layout check ([RUN-95](runbook-registry.md))
 - Documentation links
 - Root artifact check
 

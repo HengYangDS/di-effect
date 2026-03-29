@@ -408,7 +408,9 @@ Key takeaways:
 
 Notes:
 
-- Policy keys live in the policy registry (`di_effect_data/pkgdata/policy/registry.toml`) (SSOT);
+- Policy keys live in the policy registry
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml))
+  (SSOT);
   [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the documentation
   mirror; metrics are emitted by adapters and hooks.
 - Prefer adapter defaults only when metadata is missing.

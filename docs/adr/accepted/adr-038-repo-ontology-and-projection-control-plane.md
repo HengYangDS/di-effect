@@ -6,12 +6,14 @@
 - **Decision Date**: 2026-03-26
 - **Updated**: 2026-03-26
 - **Latest Version**: 1.0
-- **Scope**: di-effect / Global / Repository Architecture
+- **Scope**: [di-effect](../../../README.md) / Global / Repository Architecture
 - **Constraints**: See [Constraints](#constraints)
 - **Last Updated**: 2026-03-26
 - **Reference map**: [ADR Index](../adr-index.md)
 
-> **Boundary Statement**: This ADR defines repo-wide ontology and control-plane semantics; the accepted `di-effect-core` Layer 0-4 semantic model in ADR-002 remains unchanged.
+> **Boundary Statement**: This ADR defines repo-wide ontology and control-plane semantics; the accepted
+> [`di-effect-core`](../../../packages/di-effect-core/README.md) Layer 0-4 semantic model in
+> [ADR-002](adr-002-effect-five-layer.md) remains unchanged.
 >
 > **Ops Note**: `DocOS != RepoOS`. [`docs/_meta/`](../../_meta/) remains the documentation-domain control plane, while repo-wide ontology inputs live under [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/).
 >
@@ -37,7 +39,12 @@
 
 The repository has grown beyond a package-only or docs-only architecture model. Live capability truth sits in OpenSpec, documentation already has a dedicated control plane, resources already use logical identifiers, and runtime proof already spans Docker-first drills, tests, and generated evidence. At the same time, repo-wide terminology still over-relies on package tiers and folder names.
 
-That mismatch creates drift. `layer` language is reused at incompatible scales, packages become architecture owners by accident, `di-effect-tooling` accumulates unrelated responsibilities, and surfaces such as [`tests/`](../../../tests/), [`examples/`](../../../examples/), [`scripts/`](../../../scripts/), and [`tools/`](../../../tools/) are treated as secondary even when they are primary in runtime behavior and proof.
+That mismatch creates drift. `layer` language is reused at incompatible scales, packages become
+architecture owners by accident,
+[`di-effect-tooling`](../../../packages/di-effect-tooling/README.md) accumulates unrelated
+responsibilities, and surfaces such as [`tests/`](../../../tests/), [`examples/`](../../../examples/),
+[`scripts/`](../../../scripts/), and [`tools/`](../../../tools/) are treated as secondary even when
+they are primary in runtime behavior and proof.
 
 ---
 
@@ -67,7 +74,7 @@ That mismatch creates drift. `layer` language is reused at incompatible scales, 
 
 ### Non-Goals
 
-- Redefining the core semantic layers in ADR-002.
+- Redefining the core semantic layers in [ADR-002](adr-002-effect-five-layer.md).
 - Introducing one giant central architecture graph file as the sole truth surface.
 - Performing the full package split or validator migration in the same ADR.
 
@@ -107,7 +114,8 @@ That mismatch creates drift. `layer` language is reused at incompatible scales, 
 
 **Notes**:
 
-- `layer` is reserved for the accepted core semantic layers from ADR-002.
+- `layer` is reserved for the accepted core semantic layers from
+  [ADR-002](adr-002-effect-five-layer.md).
 - Paths remain storage coordinates, not canonical identity.
 - Packages are realization surfaces, not the global architecture ontology.
 - `DocOS != RepoOS`; docs governance stays local while repo-wide ontology remains distinct.
@@ -144,12 +152,12 @@ That mismatch creates drift. `layer` language is reused at incompatible scales, 
 
 ### Risks and Mitigations
 
-| Risk                                                     | Impact                                      | Level  | Mitigation                                                                              |
-| -------------------------------------------------------- | ------------------------------------------- | ------ | --------------------------------------------------------------------------------------- |
-| Terminology migration is partial for a while             | mixed language across docs and policy       | Medium | freeze the vocabulary in ADR/OpenSpec first, then migrate policy and guides in waves    |
-| Repo meta plane is confused with DocOS                   | duplicated or conflicting metadata          | Medium | make `DocOS != RepoOS` explicit and keep domain-specific control planes local           |
-| `di-effect-tooling` remains overloaded during transition | continued conceptual drift                  | Medium | declare the target RepoOS slices and migrate by wave rather than by ad hoc accumulation |
-| Validators lag the new design                            | temporary gap between truth and enforcement | Medium | land canonical inputs first and migrate validators as follow-on implementation work     |
+| Risk                                                                                                      | Impact                                      | Level  | Mitigation                                                                              |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------ | --------------------------------------------------------------------------------------- |
+| Terminology migration is partial for a while                                                              | mixed language across docs and policy       | Medium | freeze the vocabulary in ADR/OpenSpec first, then migrate policy and guides in waves    |
+| Repo meta plane is confused with DocOS                                                                    | duplicated or conflicting metadata          | Medium | make `DocOS != RepoOS` explicit and keep domain-specific control planes local           |
+| [`di-effect-tooling`](../../../packages/di-effect-tooling/README.md) remains overloaded during transition | continued conceptual drift                  | Medium | declare the target RepoOS slices and migrate by wave rather than by ad hoc accumulation |
+| Validators lag the new design                                                                             | temporary gap between truth and enforcement | Medium | land canonical inputs first and migrate validators as follow-on implementation work     |
 
 ### Cost and Scope
 
@@ -171,8 +179,8 @@ That mismatch creates drift. `layer` language is reused at incompatible scales, 
 
 ## References
 
-- **ADR-002**: Five-Layer Effect Architecture
-- **ADR-020**: Enterprise Architecture and Ecosystem Layout
+- [ADR-002](adr-002-effect-five-layer.md): Five-Layer Effect Architecture
+- [ADR-020](adr-020-enterprise-architecture.md): Enterprise Architecture and Ecosystem Layout
 - **Documentation Operating Model**: [`documentation-operating-model.md`](../../guides/reference/documentation-operating-model.md)
 - **Documentation System Adoption**: [`documentation-system-adoption.md`](../../guides/reference/documentation-system-adoption.md)
 - **Resources**: [`resources/README.md`](../../../resources/README.md)

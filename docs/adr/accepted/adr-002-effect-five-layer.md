@@ -7,14 +7,16 @@
 - **Updated**: 2026-02-28
 - **Last Updated**: 2026-03-01
 - **Latest Version**: 3.5
-- **Scope**: di-effect-core / Core
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the layered architecture from type foundation to runtime
-> execution; business code and plugins are out of scope; it applies to di-effect-core.
+> execution; business code and plugins are out of scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
-> **Ops Note**: Type and data structure SSOTs live in ADR-001, ADR-009, and ADR-023.
+> **Ops Note**: Type and data structure SSOTs live in
+> [ADR-001](adr-001-immutability.md), [ADR-009](adr-009-type-variable-management.md), and
+> [ADR-023](adr-023-result-type-definition.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -69,12 +71,14 @@ enabling enterprise-grade extension and runtime orchestration?
 
 - **Layered responsibilities**: Computation semantics, dependency management, and runtime execution
   are isolated.
-- **Type alignment**: R/E/T semantics are consistent with ADR-009 and ADR-023.
+- **Type alignment**: R/E/T semantics are consistent with
+  [ADR-009](adr-009-type-variable-management.md) and
+  [ADR-023](adr-023-result-type-definition.md).
 - **Extension safety**: Observability and policy hooks do not pollute core composition.
 - **Testability**: Each layer can be tested independently.
 - **Evolution**: Layer boundaries remain stable across major versions.
-- **Runtime isolation**: Layer 3/4 respects Scope version binding and retention policy (ADR-001,
-  ADR-005).
+- **Runtime isolation**: Layer 3/4 respects Scope version binding and retention policy
+  ([ADR-001](adr-001-immutability.md), [ADR-005](adr-005-scope-abstraction.md)).
 - **Minimal app workflow**: Register -> resolve/run -> handle Result or framework exceptions without
   extensions.
 
@@ -94,7 +98,8 @@ enabling enterprise-grade extension and runtime orchestration?
 ### Non-Goals
 
 - **Business-layer enforcement**: User architectures are not constrained by this layering.
-- **Additional core effect types**: Type expansion is handled in ADR-003.
+- **Additional core effect types**: Type expansion is handled in
+  [ADR-003](adr-003-effect-standardization.md).
 
 ### Performance and Stability Targets
 
@@ -107,14 +112,15 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Follow
   [Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate);
-  use di_effect_compat.attrs.frozen for simple value objects; no dataclasses.
-- **Immutability**: Core data structures follow ADR-001.
-- **TypeVar Policy**: Core type variables follow ADR-009.
-- **Result Semantics**: Result is defined in ADR-023.
+  use [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) for simple value objects; no dataclasses.
+- **Immutability**: Core data structures follow [ADR-001](adr-001-immutability.md).
+- **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
+- **Result Semantics**: Result is defined in [ADR-023](adr-023-result-type-definition.md).
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml)
   and lock files.
 
@@ -151,7 +157,8 @@ This ADR defines which budgets apply.
 **Notes**:
 
 - Functor/Monad laws are Layer 1 capabilities, not a separate layer.
-- Core type set is defined in ADR-003; this table is a layering view only.
+- Core type set is defined in [ADR-003](adr-003-effect-standardization.md); this table is a
+  layering view only.
 - Computation hosts metadata and policy hooks, but does not execute.
 - Runtime orchestration remains isolated from pure composition.
 - Runtime layers enforce Scope version binding and avoid mixed-version instances.
@@ -264,7 +271,7 @@ remains unconstrained.
 
 **Acceptance**: Implementation stage only.
 
-1. Public type signatures match ADR-009 and ADR-023.
+1. Public type signatures match [ADR-009](adr-009-type-variable-management.md) and [ADR-023](adr-023-result-type-definition.md).
 1. Computation extensions do not alter Effect semantics.
 1. Core examples cover Layer 0-4 minimal paths.
 
@@ -282,18 +289,18 @@ remains unconstrained.
 
 ## References
 
-- **ADR-001**: Immutability for core data structures
-- **ADR-003**: Effect standardization
-- **ADR-004**: Injector.run return type
-- **ADR-009**: TypeVar management
-- **ADR-011**: Observability strategy
-- **ADR-027**: Hook contracts and event taxonomy
-- **ADR-013**: Progressive compilation
+- **[ADR-001](adr-001-immutability.md)**: Immutability for core data structures
+- **[ADR-003](adr-003-effect-standardization.md)**: Effect standardization
+- **[ADR-004](adr-004-di-run-return.md)**: Injector.run return type
+- **[ADR-009](adr-009-type-variable-management.md)**: TypeVar management
+- **[ADR-011](adr-011-observability-strategy.md)**: Observability strategy
+- **[ADR-027](adr-027-hook-contracts.md)**: Hook contracts and event taxonomy
+- **[ADR-013](adr-013-progressive-compilation.md)**: Progressive compilation
 
 **Continued**:
 
-- **ADR-022**: Operator overloading and laws
-- **ADR-023**: Result type definition
+- **[ADR-022](adr-022-operator-overloading.md)**: Operator overloading and laws
+- **[ADR-023](adr-023-result-type-definition.md)**: Result type definition
 
 ---
 

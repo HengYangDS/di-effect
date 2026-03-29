@@ -49,10 +49,10 @@ governance boundary with its own contracts, ownership, and quality gates.
 
 ### Skills (skills)
 
-| Entry point                            | Description                                                       |
-| -------------------------------------- | ----------------------------------------------------------------- |
-| [Skills Index](../../skills/README.md) | Skill definitions for the agentic team model                      |
-| Skill interface configs                | `skills/*/agents/interface.yaml` — machine-consumable skill specs |
+| Entry point                                                                                 | Description                                                                                                |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| [Skills Index](../../skills/README.md)                                                      | Skill definitions for the agentic team model                                                               |
+| [Skill Interface Example](../../skills/di-effect-ssot-doc-governance/agents/interface.yaml) | Representative machine-consumable skill spec; the full family lives under `skills/*/agents/interface.yaml` |
 
 ### Specifications (`openspec/`)
 
@@ -77,6 +77,7 @@ Machine-readable policies and tool configurations:
 - [Tooling Config Index](../../.config/tooling/README.md)
 - Lint policies: [`.config/lint/`](../../.config/lint/)
 - CI config: [`.config/ci/`](../../.config/ci/)
+- MCP assembly: [`tools/mcp/README.md`](../../tools/mcp/README.md) + [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml)
 
 ---
 

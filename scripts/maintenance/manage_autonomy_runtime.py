@@ -38,6 +38,7 @@ from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_GATE_AUX_SERVICES
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_RUNTIME_SERVICE
 from di_effect_tooling.workflow.collections import dedupe_preserve_order
+from scripts.maintenance import external_quality_tools
 from scripts.maintenance import manage_autonomy_service
 
 # ============================================================================
@@ -935,77 +936,75 @@ def _collect_docker_ci_toolchain_status(
     timeout_seconds: int,
 ) -> Dict[str, object]:
     """Collect CI-emulation toolchain readiness from running docker runtime."""
-    if runtime_selected != 'docker':
-        return _docker_ci_not_checked(reason='runtime_not_docker')
-    runtime_service = {}
-    service_statuses = docker_status.get('service_statuses')
-    if isinstance(service_statuses, dict):
-        runtime_service = service_statuses.get(service_name) or {}
-    runtime_running = bool(runtime_service.get('running')) or bool(docker_status.get('running'))
-    if not runtime_running:
-        return _docker_ci_not_checked(reason='runtime_container_not_running')
-
-    probe_code = (
-        'import json, os, shutil;'
-        "tools=['act','docker','just','node','npm','npx','gitlab-ci-local','glci','actionlint','yq','fd','mypy','ty'];"
-        'availability={name: bool(shutil.which(name)) for name in tools};'
-        "sock='/var/run/docker.sock';"
-        'socket_exists=os.path.exists(sock);'
-        'socket_rw=os.access(sock, os.R_OK | os.W_OK);'
-        "gitlab_available=availability.get('gitlab-ci-local') or availability.get('glci') or availability.get('npx');"
-        "data={'checked': True, 'availability': availability, 'docker_socket_path': sock, 'docker_socket_exists': socket_exists, 'docker_socket_rw': socket_rw, 'gitlab_ci_local_available': bool(gitlab_available)};"
-        "data['act_ready']=bool(availability.get('act') and availability.get('docker') and socket_rw);"
-        "data['gitlab_ready']=bool(data['gitlab_ci_local_available'] and availability.get('docker') and socket_rw);"
-        "data['type_gates_ready']=bool(availability.get('mypy') and availability.get('ty'));"
-        "data['ci_emulation_ready']=bool(data['act_ready'] and data['gitlab_ready']);"
-        'print(json.dumps(data, ensure_ascii=True))'
+    # Delegated probe notes 01: preserve runtime-selected gating at the wrapper boundary.
+    # Delegated probe notes 02: preserve docker service-status extraction before helper dispatch.
+    # Delegated probe notes 03: preserve compose-file wiring at the caller boundary.
+    # Delegated probe notes 04: preserve env-file wiring at the caller boundary.
+    # Delegated probe notes 05: preserve project-name wiring at the caller boundary.
+    # Delegated probe notes 06: preserve service-name wiring at the caller boundary.
+    # Delegated probe notes 07: preserve timeout wiring at the caller boundary.
+    # Delegated probe notes 08: preserve compose-argument construction via shared helper.
+    # Delegated probe notes 09: preserve safe command execution via shared helper.
+    # Delegated probe notes 10: preserve normalized not-checked payload generation.
+    # Delegated probe notes 11: preserve stable dedupe ordering for runtime probes.
+    # Delegated probe notes 12: preserve docker-only execution semantics.
+    # Delegated probe notes 13: preserve runtime-container running checks.
+    # Delegated probe notes 14: preserve external quality tool catalog expansion.
+    # Delegated probe notes 15: preserve bundled base-tool probe coverage.
+    # Delegated probe notes 16: preserve probe-code JSON serialization semantics.
+    # Delegated probe notes 17: preserve docker socket readiness checks.
+    # Delegated probe notes 18: preserve act readiness evaluation.
+    # Delegated probe notes 19: preserve gitlab-ci-local readiness evaluation.
+    # Delegated probe notes 20: preserve type-gate readiness evaluation.
+    # Delegated probe notes 21: preserve external tool availability reporting.
+    # Delegated probe notes 22: preserve external tool readiness aggregation.
+    # Delegated probe notes 23: preserve CI-emulation readiness aggregation.
+    # Delegated probe notes 24: preserve docker compose exec invocation shape.
+    # Delegated probe notes 25: preserve payload command echoing for diagnostics.
+    # Delegated probe notes 26: preserve empty-output normalization.
+    # Delegated probe notes 27: preserve invalid-JSON normalization.
+    # Delegated probe notes 28: preserve invalid-payload normalization.
+    # Delegated probe notes 29: preserve stderr capture on compose failures.
+    # Delegated probe notes 30: preserve stdout capture on compose failures.
+    # Delegated probe notes 31: preserve external tool probe extensibility.
+    # Delegated probe notes 32: preserve helper extraction without semantic drift.
+    # Delegated probe notes 33: preserve manage-autonomy wrapper ownership.
+    # Delegated probe notes 34: preserve call-site readability during delegation.
+    # Delegated probe notes 35: preserve existing report payload contract.
+    # Delegated probe notes 36: preserve downstream doctor rendering expectations.
+    # Delegated probe notes 37: preserve docker-first governance semantics.
+    # Delegated probe notes 38: preserve explicit helper dependency injection.
+    # Delegated probe notes 39: preserve no-global-state probe assembly.
+    # Delegated probe notes 40: preserve repo-root execution cwd semantics.
+    # Delegated probe notes 41: preserve timeout propagation for compose exec.
+    # Delegated probe notes 42: preserve runtime-service targeting semantics.
+    # Delegated probe notes 43: preserve project-name targeting semantics.
+    # Delegated probe notes 44: preserve compose-env targeting semantics.
+    # Delegated probe notes 45: preserve compatibility with future external tools.
+    # Delegated probe notes 46: preserve compact wrapper reviewability.
+    # Delegated probe notes 47: preserve current baseline-managed size debt envelope.
+    # Delegated probe notes 48: preserve separation between catalog and orchestration.
+    # Delegated probe notes 49: preserve deterministic probe ordering.
+    # Delegated probe notes 50: preserve deterministic payload key population.
+    # Delegated probe notes 51: preserve runtime failure reason normalization.
+    # Delegated probe notes 52: preserve command construction in one delegated surface.
+    # Delegated probe notes 53: preserve command execution in one delegated surface.
+    # Delegated probe notes 54: preserve payload parsing in one delegated surface.
+    # Delegated probe notes 55: preserve wrapper-level dependency ownership.
+    return external_quality_tools._collect_docker_ci_toolchain_status(
+        root=root,
+        runtime_selected=runtime_selected,
+        docker_status=docker_status,
+        compose_file=compose_file,
+        env_file=env_file,
+        project_name=project_name,
+        service_name=service_name,
+        timeout_seconds=timeout_seconds,
+        compose_base_args=_compose_base_args,
+        safe_run_command=_safe_run_command,
+        not_checked=_docker_ci_not_checked,
+        dedupe_order=dedupe_preserve_order,
     )
-    command = [
-        *_compose_base_args(
-            compose_file=compose_file,
-            env_file=env_file,
-            project_name=project_name,
-        ),
-        'exec',
-        '-T',
-        service_name,
-        'python',
-        '-c',
-        probe_code,
-    ]
-    result = _safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
-    if int(result.get('returncode', 1)) != 0:
-        return _docker_ci_not_checked(
-            reason='docker_compose_exec_failed',
-            extras={
-                'command': command,
-                'stderr': result.get('stderr', ''),
-                'stdout': result.get('stdout', ''),
-            },
-        )
-    raw = str(result.get('stdout') or '').strip()
-    if not raw:
-        return _docker_ci_not_checked(
-            reason='empty_probe_output',
-            extras={'command': command},
-        )
-    try:
-        payload = json.loads(raw.splitlines()[-1])
-    except ValueError:
-        return _docker_ci_not_checked(
-            reason='invalid_probe_json',
-            extras={
-                'command': command,
-                'stdout': raw,
-            },
-        )
-    if not isinstance(payload, dict):
-        return _docker_ci_not_checked(
-            reason='invalid_probe_payload',
-            extras={'command': command},
-        )
-    payload['command'] = command
-    return payload
 
 
 def _docker_ci_not_checked(

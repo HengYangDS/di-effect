@@ -7,7 +7,7 @@
 - **Updated**: 2026-02-28
 - **Last Updated**: 2026-03-01
 - **Latest Version**: 3.6
-- **Scope**: di-effect-core / Core / type system
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / type system
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
@@ -15,7 +15,7 @@
 > user code and plugins are out of scope.
 >
 > **Ops Note**: No dual-path dependencies; enforcement is via review and type-checking policy
-> (runtime backports are handled in ADR-008).
+> (runtime backports are handled in [ADR-008](adr-008-backports-integration.md)).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -71,7 +71,8 @@ composable, and stable across modules under Python 3.6-3.13?
 
 - **SSOT registry**: Core TypeVars are defined once in the registry; core modules import them
   directly (no local redefinitions or renamed re-exports).
-- **Single import path**: Core and user code import TypeVars from `di_effect_core.types`; the
+- **Single import path**: Core and user code import TypeVars from
+  [`di_effect_core.types`](../../../packages/di-effect-core/src/di_effect_core/types.py); the
   package root does not re-export them.
 - **Naming discipline**: Public APIs use T/U/V (values) and E/F (errors); A/B are reserved for
   theory only.
@@ -112,7 +113,7 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are
-  handled in ADR-008.
+  handled in [ADR-008](adr-008-backports-integration.md).
 - **Project Standard**: Follow
   [Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#type-system); no PEP 695
@@ -142,11 +143,11 @@ local-only TypeVars governed by Rule of Three.
 
 ### Key Object Mapping - SSOT
 
-| Component           | Data Structure                                              | Rationale                                          |
-| ------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
-| TypeVar Registry    | Module `di_effect_core.types` (R, E, T, E_contra, T_contra) | Single binding for core semantics                  |
-| Local Mapping Names | Local names (U, V, F)                                       | Clear intent in combinators without polluting SSOT |
-| Read-only Views     | Local covariant Protocols                                   | Safe covariance without changing core invariance   |
+| Component           | Data Structure                                                                                                              | Rationale                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| TypeVar Registry    | Module [`di_effect_core.types`](../../../packages/di-effect-core/src/di_effect_core/types.py) (R, E, T, E_contra, T_contra) | Single binding for core semantics                  |
+| Local Mapping Names | Local names (U, V, F)                                                                                                       | Clear intent in combinators without polluting SSOT |
+| Read-only Views     | Local covariant Protocols                                                                                                   | Safe covariance without changing core invariance   |
 
 **Notes**: A/B are reserved for theoretical laws and must not appear in public API signatures.
 Read-only covariant Protocols are allowed only as local views and must not shadow registry names.
@@ -274,8 +275,8 @@ TypeVars but cannot shadow core names.
 
 ## References
 
-- **ADR-008**: Runtime backports (out of scope here)
-- **ADR-023**: Result type definition depends on this TypeVar policy
+- **[ADR-008](adr-008-backports-integration.md)**: Runtime backports (out of scope here)
+- **[ADR-023](adr-023-result-type-definition.md)**: Result type definition depends on this TypeVar policy
 - PEP 483: The Theory of Type Hints
 - PEP 484: Type Hints
 - typing_extensions documentation
@@ -352,17 +353,17 @@ not the registry definition.
 
 ### Naming Conventions - SSOT
 
-| Use Case                | Name(s)            | Notes                                               |
-| ----------------------- | ------------------ | --------------------------------------------------- |
-| Environment/dependency  | R                  | Dependency/context only                             |
-| Dependency key          | K, KType, KName    | DepKey and key wrappers (ADR-030)                   |
-| Success value (current) | T                  | Primary value type                                  |
-| Success value (mapped)  | U, V               | Use for map/flat_map results                        |
-| Error (current)         | E                  | Primary error type (bound to Exception in core)     |
-| Error (mapped)          | F                  | Use for map_error or error transforms               |
-| Contravariant inputs    | T_contra, E_contra | Callback inputs only; `E_contra` bound to Exception |
-| Read-only views         | T_co, E_co         | Local Protocols only; do not re-export              |
-| Theory-only symbols     | A, B               | Laws/proofs only; never in public API               |
+| Use Case                | Name(s)            | Notes                                                                 |
+| ----------------------- | ------------------ | --------------------------------------------------------------------- |
+| Environment/dependency  | R                  | Dependency/context only                                               |
+| Dependency key          | K, KType, KName    | DepKey and key wrappers ([ADR-030](adr-030-dependency-key-policy.md)) |
+| Success value (current) | T                  | Primary value type                                                    |
+| Success value (mapped)  | U, V               | Use for map/flat_map results                                          |
+| Error (current)         | E                  | Primary error type (bound to Exception in core)                       |
+| Error (mapped)          | F                  | Use for map_error or error transforms                                 |
+| Contravariant inputs    | T_contra, E_contra | Callback inputs only; `E_contra` bound to Exception                   |
+| Read-only views         | T_co, E_co         | Local Protocols only; do not re-export                                |
+| Theory-only symbols     | A, B               | Laws/proofs only; never in public API                                 |
 
 ---
 

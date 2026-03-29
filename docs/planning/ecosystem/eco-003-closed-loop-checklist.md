@@ -62,15 +62,15 @@ Baseline evidence applies to all packages unless a boundary is noted in
 
 > **Section Goal**: Record the current verification footprint.
 
-| Item                  | Value                                          | Evidence                                                            |
-| --------------------- | ---------------------------------------------- | ------------------------------------------------------------------- |
-| Packages              | 30                                             | `packages/`                                                         |
-| Unit test suites      | 30                                             | `tests/unit/di_effect_*`                                            |
-| Integration suites    | 5                                              | `tests/integration`                                                 |
-| Total tests           | 1436 (1 deselected; zero skips; stubs default) | var/reports/tests logs                                              |
-| Coverage              | 96.52% (line)                                  | var/reports/tests logs                                              |
-| Matrix                | py36-py313                                     | var/reports/tests/matrix logs                                       |
-| Policy gates (RUN-01) | Pass                                           | var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log |
+| Item                                                                | Value                                          | Evidence                                                            |
+| ------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------- |
+| Packages                                                            | 30                                             | `packages/`                                                         |
+| Unit test suites                                                    | 30                                             | `tests/unit/di_effect_*`                                            |
+| Integration suites                                                  | 5                                              | `tests/integration`                                                 |
+| Total tests                                                         | 1436 (1 deselected; zero skips; stubs default) | var/reports/tests logs                                              |
+| Coverage                                                            | 96.52% (line)                                  | var/reports/tests logs                                              |
+| Matrix                                                              | py36-py313                                     | var/reports/tests/matrix logs                                       |
+| Policy gates ([RUN-01](../../guides/reference/runbook-registry.md)) | Pass                                           | var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log |
 
 ---
 
@@ -170,5 +170,5 @@ Baseline boundaries (apply to all extension packages unless noted):
 - Run the internal import gate to keep pyproject dependencies honest.
 - Run the BOM gate to prevent encoding drift.
 - Run SSOT doc validation (anchors, version history, CJK scan, counts, architecture).
-- Use RUN-01 in [Runbook Registry](../../guides/reference/runbook-registry.md) to execute
+- Use [RUN-01](../../guides/reference/runbook-registry.md) to execute
   the full gate set in one pass.

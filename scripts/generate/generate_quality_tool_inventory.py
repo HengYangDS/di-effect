@@ -9,7 +9,6 @@ Boundary: Read repository metadata and command plans; does not execute quality g
 # Imports
 # ============================================================================
 
-import ast
 import json
 import re
 import shlex
@@ -18,11 +17,9 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import Set
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -44,6 +41,14 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
 from di_effect_tooling.repo.tool_stack_runtime_surface import TOOL_STACK_LAUNCHER_KINDS
 from di_effect_tooling.repo.tool_stack_runtime_surface import tool_stack_runtime_surface
+from scripts.quality_tool_inventory_analysis import _collect_lint_config_inventory
+from scripts.quality_tool_inventory_analysis import (
+    _collect_script_inventory as _collect_script_inventory_impl,
+)
+from scripts.quality_tool_inventory_analysis import (
+    _collect_tool_stack_inventory as _collect_tool_stack_inventory_impl,
+)
+from scripts.quality_tool_inventory_markdown import _render_quality_tool_inventory_markdown
 
 # ============================================================================
 # Config
@@ -53,17 +58,6 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _POLICY_MODES = ('local', 'full', 'scheduled')
 _PRE_COMMIT_PATH = Path('.pre-commit-config.yaml')
 _JUSTFILE_PATH = Path('justfile')
-_GITHOOK_ENTRYPOINTS = (
-    Path('.githooks/commit-msg'),
-    Path('.githooks/post-merge'),
-    Path('.githooks/post-rewrite'),
-    Path('.githooks/pre-commit'),
-    Path('.githooks/pre-push'),
-)
-_LINT_CONFIG_ROOT = Path('.config/lint')
-_CHECKS_ROOT = Path('scripts/checks')
-_RUN_ROOT = Path('scripts/run')
-_SCRIPTS_ROOT = Path('scripts')
 _DEFAULT_OUTPUT_JSON = Path(QUALITY_INVENTORY_OUTPUT_JSON)
 _DEFAULT_OUTPUT_MD = Path(QUALITY_INVENTORY_OUTPUT_MD)
 _DEPRECATED_ARTIFACT_PATHS = (
@@ -109,28 +103,14 @@ _QUALITY_COMMAND_TOKENS = (
     'vale',
     'codespell',
     'yamllint',
+    'actionlint',
+    'hadolint',
+    'shfmt',
     'taplo',
     'spectral',
     'gitleaks',
+    'glab ci lint',
 )
-_SCRIPT_MODULE_LITERAL_RE = re.compile(r'\bscripts\.(?:checks|run)\.[A-Za-z0-9_\.]+\b')
-_SCRIPT_PATH_LITERAL_RE = re.compile(r'\bscripts/(?:checks|run)/[A-Za-z0-9_\-/]+\.py\b')
-_COMPATIBILITY_SCRIPT_ALIASES = {
-    'scripts/checks/check_internal_imports.py': (
-        'scripts/checks/check_package_import_contracts.py',
-        'scripts/checks/check_module_dependency_contracts.py',
-        'scripts/checks/check_import_boundary_contracts.py',
-    ),
-    'scripts/checks/check_layered_defaults.py': (
-        'scripts/checks/check_action_profile_contracts.py',
-    ),
-    'scripts/checks/check_openspec_capability_registry.py': (
-        'scripts/checks/check_openspec_capability_profiles.py',
-    ),
-    'scripts/checks/check_tier_dependencies.py': (
-        'scripts/checks/check_assembly_dependency_contracts.py',
-    ),
-}
 
 # ============================================================================
 # CLI
@@ -286,28 +266,6 @@ def _split_shell_like_command(command: str) -> List[str]:
         return shlex.split(text)
     except ValueError:
         return text.split()
-
-
-def _collect_governance_kernel_profile_script_paths(root: Path) -> Set[str]:
-    """Collect canonical proof wrapper script paths from the governance kernel profile."""
-    try:
-        profile = load_governance_kernel_profile(root)
-    except FileNotFoundError:
-        return set()
-    script_paths: Set[str] = set()
-    for section_name in ('proof_sets', 'projection_sets', 'construction_sets'):
-        section = profile.get(section_name)
-        if not isinstance(section, dict):
-            continue
-        for item in section.values():
-            if not isinstance(item, dict):
-                continue
-            for command in _string_list(item.get('commands')):
-                tokens = _normalize_command_tokens(_split_shell_like_command(command), root=root)
-                for script_path in _command_to_script_paths(tokens):
-                    if script_path.startswith(('scripts/checks/', 'scripts/run/')):
-                        script_paths.add(script_path)
-    return script_paths
 
 
 def _run_policy_list(root: Path, mode: str) -> dict:
@@ -588,309 +546,34 @@ def _collect_justfile_inventory(root: Path) -> Dict[str, object]:
     }
 
 
-def _collect_lint_config_inventory(root: Path) -> Dict[str, object]:
-    """Collect lint configuration files under .config/lint."""
-    lint_root = root / _LINT_CONFIG_ROOT
-    files: List[str] = []
-    if lint_root.exists():
-        for path in sorted(lint_root.rglob('*'), key=lambda item: item.as_posix().lower()):
-            if not path.is_file():
-                continue
-            files.append(path.relative_to(root).as_posix())
-    return {'file_count': len(files), 'files': files}
-
-
-def _extract_script_string_refs(value: str, known_paths: Set[str]) -> Set[str]:
-    """Extract script path references from a string literal."""
-    refs: Set[str] = set()
-    stripped = value.strip().replace('\\', '/')
-    if not stripped:
-        return refs
-    path_token = _module_token_to_script_path(stripped)
-    if path_token and path_token in known_paths:
-        refs.add(path_token)
-    normalized_path = _normalize_script_token(stripped)
-    if normalized_path in known_paths:
-        refs.add(normalized_path)
-    for token in _SCRIPT_MODULE_LITERAL_RE.finditer(stripped):
-        path_token = _module_token_to_script_path(token.group(0))
-        if path_token in known_paths:
-            refs.add(path_token)
-    for token in _SCRIPT_PATH_LITERAL_RE.finditer(stripped):
-        path_token = _normalize_script_token(token.group(0))
-        if path_token in known_paths:
-            refs.add(path_token)
-    return refs
-
-
-def _extract_script_refs_from_python(
-    path: Path,
-    *,
-    root: Path,
-    known_paths: Set[str],
-) -> List[str]:
-    """Extract referenced script modules/paths from a Python file."""
-    rel = path.relative_to(root).as_posix()
-    source = read_text(path, encoding='utf-8', errors='replace')
-    refs: Set[str] = set()
-
-    try:
-        tree = ast.parse(source, filename=rel)
-    except SyntaxError:
-        return []
-
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                path_token = _module_token_to_script_path(alias.name)
-                if path_token in known_paths:
-                    refs.add(path_token)
-        elif isinstance(node, ast.ImportFrom):
-            if node.module:
-                base_token = _module_token_to_script_path(node.module)
-                if base_token in known_paths:
-                    refs.add(base_token)
-                if node.module.startswith('scripts.'):
-                    for alias in node.names:
-                        if alias.name == '*':
-                            continue
-                        joined = _module_token_to_script_path(
-                            '{0}.{1}'.format(node.module, alias.name)
-                        )
-                        if joined in known_paths:
-                            refs.add(joined)
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-            refs.update(_extract_script_string_refs(node.value, known_paths))
-    refs.discard(rel)
-    return sorted(refs)
-
-
-def _build_script_reference_graph(root: Path, script_paths: Iterable[str]) -> Dict[str, List[str]]:
-    """Build a static graph of script-to-script references across scripts/."""
-    known_paths = set(script_paths)
-    graph: Dict[str, List[str]] = {}
-    for rel in sorted(known_paths):
-        path = root / rel
-        if not path.is_file():
-            graph[rel] = []
-            continue
-        graph[rel] = _extract_script_refs_from_python(path, root=root, known_paths=known_paths)
-    return graph
-
-
-def _expand_script_references(seeds: Set[str], graph: Dict[str, List[str]]) -> Set[str]:
-    """Expand direct script references through the static script graph."""
-    covered = {seed for seed in seeds if seed in graph}
-    queue = list(covered)
-    while queue:
-        current = queue.pop()
-        for ref in graph.get(current, []):
-            if ref in covered:
-                continue
-            covered.add(ref)
-            queue.append(ref)
-    return covered | {seed for seed in seeds if seed not in graph}
-
-
-def _expand_compatibility_aliases(covered: Set[str], known_paths: Set[str]) -> Set[str]:
-    """Mark compatibility wrappers as covered once their canonical targets are covered."""
-    expanded = set(covered)
-    changed = True
-    while changed:
-        changed = False
-        for alias, targets in _COMPATIBILITY_SCRIPT_ALIASES.items():
-            if alias in expanded or alias not in known_paths:
-                continue
-            if any(target not in known_paths for target in targets):
-                continue
-            if all(target in expanded for target in targets):
-                expanded.add(alias)
-                changed = True
-    return expanded
-
-
-def _collect_githook_entrypoint_script_refs(root: Path, known_paths: Set[str]) -> Set[str]:
-    """Collect script refs from canonical Git hook entrypoints."""
-    refs: Set[str] = set()
-    for rel_path in _GITHOOK_ENTRYPOINTS:
-        path = root / rel_path
-        if not path.is_file():
-            continue
-        refs.update(_extract_script_refs_from_python(path, root=root, known_paths=known_paths))
-    return refs
-
-
 def _collect_script_inventory(
     root: Path,
     policy_inventory: Dict[str, object],
     pre_commit_inventory: Dict[str, object],
     justfile_inventory: Dict[str, object],
 ) -> Dict[str, object]:
-    """Collect script coverage inventory for checks/run wrappers."""
-    all_script_paths = sorted(
-        (
-            path.relative_to(root).as_posix()
-            for path in (root / _SCRIPTS_ROOT).rglob('*.py')
-            if path.is_file()
-        ),
-        key=str.lower,
+    """Compatibility wrapper for script inventory collection."""
+    return _collect_script_inventory_impl(
+        root,
+        policy_inventory,
+        pre_commit_inventory,
+        justfile_inventory,
+        load_governance_kernel_profile_fn=load_governance_kernel_profile,
     )
-    check_scripts = sorted(
-        (path for path in all_script_paths if path.startswith('scripts/checks/check_')),
-        key=str.lower,
-    )
-    run_scripts = sorted(
-        (path for path in all_script_paths if path.startswith('scripts/run/run_')),
-        key=str.lower,
-    )
-    known_paths = set(all_script_paths)
-    referenced = set()
-    for step in policy_inventory.get('steps', []):
-        if not isinstance(step, dict):
-            continue
-        for script_path in _string_list(step.get('script_paths')):
-            referenced.add(script_path)
-    for hook in pre_commit_inventory.get('hooks', []):
-        if not isinstance(hook, dict):
-            continue
-        token = _safe_string(hook.get('tool'))
-        token = _normalize_script_token(token)
-        if token.startswith('scripts/') and token.endswith('.py'):
-            referenced.add(token)
-    for recipe in justfile_inventory.get('recipes', []):
-        if not isinstance(recipe, dict):
-            continue
-        commands = recipe.get('commands')
-        if not isinstance(commands, list):
-            continue
-        for command_item in commands:
-            if not isinstance(command_item, dict):
-                continue
-            token = _safe_string(command_item.get('tool'))
-            token = _normalize_script_token(token)
-            if token.startswith('scripts/') and token.endswith('.py'):
-                referenced.add(token)
-    referenced |= _collect_githook_entrypoint_script_refs(root, known_paths)
-    script_graph = _build_script_reference_graph(root, all_script_paths)
-    covered = _expand_script_references(referenced, script_graph)
-    covered = _expand_compatibility_aliases(covered, known_paths)
-    if 'scripts/run/run_universal_gate.py' in covered:
-        covered |= _expand_script_references(
-            _collect_governance_kernel_profile_script_paths(root),
-            script_graph,
-        )
-        covered = _expand_compatibility_aliases(covered, known_paths)
-    missing_checks = [path for path in check_scripts if path not in covered]
-    missing_runs = [path for path in run_scripts if path not in covered]
-    return {
-        'check_script_count': len(check_scripts),
-        'run_script_count': len(run_scripts),
-        'direct_referenced_script_count': len(referenced),
-        'covered_script_count': len(covered),
-        'check_scripts': check_scripts,
-        'run_scripts': run_scripts,
-        'uncovered_check_scripts': missing_checks,
-        'uncovered_run_scripts': missing_runs,
-    }
 
 
 def _collect_tool_stack_inventory() -> Dict[str, object]:
-    """Collect canonical tool stack posture inventory."""
-    tier_counts = {
-        'primary': 0,
-        'extended': 0,
-        'exploratory': 0,
-    }
-    proof_lane_counts = {
-        'default': 0,
-        'scheduled': 0,
-        'manual': 0,
-    }
-    areas = set()
-    default_enabled_stacks = []
-    launcher_counts = dict.fromkeys(TOOL_STACK_LAUNCHER_KINDS, 0)
-    launchable_count = 0
-    compose_launcher_count = 0
-    delegated_launcher_count = 0
-    multi_variant_count = 0
-    profiled_launcher_count = 0
-    curated_action_count = 0
-    entries: List[Dict[str, object]] = []
-    for item in TOOL_STACK_REGISTRY:
-        surface = tool_stack_runtime_surface(item)
-        areas.add(item.area)
-        tier_counts[item.tier] = int(tier_counts.get(item.tier, 0)) + 1
-        proof_lane_counts[item.proof_lane] = int(proof_lane_counts.get(item.proof_lane, 0)) + 1
-        launcher_counts[surface.launcher] = int(launcher_counts.get(surface.launcher, 0)) + 1
-        if item.default_enabled:
-            default_enabled_stacks.append(item.name)
-        if surface.unified_launcher:
-            launchable_count += 1
-        if surface.launcher == 'compose':
-            compose_launcher_count += 1
-        if surface.delegated_launcher:
-            delegated_launcher_count += 1
-        if surface.multi_variant:
-            multi_variant_count += 1
-        if surface.launcher_profiles:
-            profiled_launcher_count += 1
-        if any(not profile.passthrough_actions for profile in surface.launcher_profiles):
-            curated_action_count += 1
-        entries.append(
-            {
-                'name': item.name,
-                'area': item.area,
-                'tier': item.tier,
-                'proof_lane': item.proof_lane,
-                'default_enabled': bool(item.default_enabled),
-                'launcher': surface.launcher,
-                'launcher_targets': list(surface.launcher_targets),
-                'unified_launcher': bool(surface.unified_launcher),
-                'variant_names': list(surface.variant_names),
-                'readme': item.readme,
-                'compose': list(item.compose),
-                'launcher_profile_count': len(surface.launcher_profiles),
-                'launcher_profiles': [
-                    {
-                        'variant': profile.variant,
-                        'target': profile.target,
-                        'actions': list(profile.actions),
-                        'action_aliases': [
-                            '{0}={1}'.format(alias, action)
-                            for alias, action in profile.action_aliases
-                        ],
-                        'default_args': list(profile.default_args),
-                        'example_actions': list(profile.example_actions),
-                        'passthrough_actions': bool(profile.passthrough_actions),
-                        'forward_action': bool(profile.forward_action),
-                    }
-                    for profile in surface.launcher_profiles
-                ],
-            }
-        )
-    entries.sort(key=lambda row: (str(row['area']), str(row['name'])))
-    default_enabled_stacks.sort()
-    stack_count = len(entries)
-    launcher_coverage_pct = (
-        0.0 if stack_count == 0 else round((launchable_count / stack_count) * 100.0, 2)
+    """Compatibility wrapper for tool stack inventory collection."""
+    return _collect_tool_stack_inventory_impl(
+        tool_stack_registry=TOOL_STACK_REGISTRY,
+        launcher_kinds=TOOL_STACK_LAUNCHER_KINDS,
+        runtime_surface_fn=tool_stack_runtime_surface,
     )
-    return {
-        'stack_count': stack_count,
-        'area_count': len(areas),
-        'default_enabled_count': len(default_enabled_stacks),
-        'default_enabled_stacks': default_enabled_stacks,
-        'launchable_count': launchable_count,
-        'launcher_coverage_pct': launcher_coverage_pct,
-        'compose_launcher_count': compose_launcher_count,
-        'delegated_launcher_count': delegated_launcher_count,
-        'multi_variant_count': multi_variant_count,
-        'profiled_launcher_count': profiled_launcher_count,
-        'curated_action_count': curated_action_count,
-        'launcher_counts': launcher_counts,
-        'tier_counts': tier_counts,
-        'proof_lane_counts': proof_lane_counts,
-        'stacks': entries,
-    }
+
+
+def _render_markdown(payload: Dict[str, object]) -> str:
+    """Compatibility wrapper for markdown rendering."""
+    return _render_quality_tool_inventory_markdown(payload)
 
 
 def _build_payload(root: Path) -> Dict[str, object]:
@@ -962,308 +645,6 @@ def _build_payload(root: Path) -> Dict[str, object]:
         'tool_stacks': tool_stack_inventory,
         'script_coverage': script_inventory,
     }
-
-
-def _table_cell(value: str) -> str:
-    """Escape markdown table cell."""
-    return value.replace('|', '\\|')
-
-
-def _render_markdown(payload: Dict[str, object]) -> str:
-    """Render payload to Markdown."""
-    summary = payload.get('summary', {})
-    policy = payload.get('policy', {})
-    pre_commit = payload.get('pre_commit', {})
-    justfile = payload.get('justfile', {})
-    lint_configs = payload.get('lint_configs', {})
-    tool_stacks = payload.get('tool_stacks', {})
-    coverage = payload.get('script_coverage', {})
-
-    lines = [
-        '# Quality Tooling Inventory',
-        '',
-        '- **Last Updated**: {0}'.format(str(payload.get('generated_at_utc', 'unknown'))[:10]),
-        '- Generated at (UTC): {0}'.format(payload.get('generated_at_utc', 'unknown')),
-        '- Policy steps: {0}'.format(summary.get('policy_step_count', 0)),
-        '- Policy tools: {0}'.format(summary.get('policy_tool_count', 0)),
-        '- Pre-commit hooks: {0}'.format(summary.get('pre_commit_hook_count', 0)),
-        '- Pre-commit tools: {0}'.format(summary.get('pre_commit_tool_count', 0)),
-        '- just recipes (quality): {0}'.format(summary.get('just_recipe_count', 0)),
-        '- just commands (quality): {0}'.format(summary.get('just_command_count', 0)),
-        '- lint config files: {0}'.format(summary.get('lint_config_file_count', 0)),
-        '- tool stacks: {0}'.format(summary.get('tool_stack_count', 0)),
-        '- primary tool stacks: {0}'.format(summary.get('primary_tool_stack_count', 0)),
-        '- exploratory tool stacks: {0}'.format(summary.get('exploratory_tool_stack_count', 0)),
-        '- default-enabled tool stacks: {0}'.format(
-            summary.get('default_enabled_tool_stack_count', 0)
-        ),
-        '- launchable tool stacks: {0}'.format(summary.get('launchable_tool_stack_count', 0)),
-        '- launcher coverage: {0}%'.format(summary.get('launcher_coverage_pct', 0.0)),
-        '- compose-launcher stacks: {0}'.format(
-            summary.get('compose_launcher_tool_stack_count', 0)
-        ),
-        '- delegated-launcher stacks: {0}'.format(
-            summary.get('delegated_launcher_tool_stack_count', 0)
-        ),
-        '- multi-variant tool stacks: {0}'.format(summary.get('multi_variant_tool_stack_count', 0)),
-        '- profiled-launcher stacks: {0}'.format(
-            summary.get('profiled_launcher_tool_stack_count', 0)
-        ),
-        '- curated-action stacks: {0}'.format(summary.get('curated_action_tool_stack_count', 0)),
-        '- readme-only tool stacks: {0}'.format(summary.get('readme_only_tool_stack_count', 0)),
-        '- default-proof tool stacks: {0}'.format(summary.get('default_proof_tool_stack_count', 0)),
-        '- direct-referenced scripts: {0}'.format(summary.get('direct_referenced_script_count', 0)),
-        '- transitively covered scripts: {0}'.format(summary.get('covered_script_count', 0)),
-        '- uncovered check scripts: {0}'.format(summary.get('uncovered_check_script_count', 0)),
-        '- uncovered run scripts: {0}'.format(summary.get('uncovered_run_script_count', 0)),
-        '',
-        '---',
-        '',
-        '## Policy Mode Summary',
-        '',
-        '| Mode | Listed Steps | Will Run Steps |',
-        '| --- | ---: | ---: |',
-    ]
-    for item in policy.get('mode_summaries', []):
-        if not isinstance(item, dict):
-            continue
-        lines.append(
-            '| {0} | {1} | {2} |'.format(
-                item.get('mode', ''),
-                item.get('step_count', 0),
-                item.get('will_run_count', 0),
-            )
-        )
-
-    lines.extend(
-        [
-            '',
-            '---',
-            '',
-            '## Policy Steps',
-            '',
-            '| Label | Tool | Will Run Modes | Requires | Command |',
-            '| --- | --- | --- | --- | --- |',
-        ]
-    )
-    for step in policy.get('steps', []):
-        if not isinstance(step, dict):
-            continue
-        lines.append(
-            '| {0} | `{1}` | `{2}` | `{3}` | `{4}` |'.format(
-                _table_cell(_safe_string(step.get('label'))),
-                _table_cell(_safe_string(step.get('tool'))),
-                _table_cell(','.join(_string_list(step.get('modes_will_run')))),
-                _table_cell(','.join(_string_list(step.get('requires')))),
-                _table_cell(' '.join(_string_list(step.get('command')))),
-            )
-        )
-
-    lines.extend(
-        [
-            '',
-            '---',
-            '',
-            '## Tool Stack Posture',
-            '',
-            '| Tier | Count |',
-            '| --- | ---: |',
-        ]
-    )
-    for tier in ('primary', 'extended', 'exploratory'):
-        count = 0
-        tier_counts = tool_stacks.get('tier_counts', {})
-        if isinstance(tier_counts, dict):
-            count = int(tier_counts.get(tier, 0))
-        lines.append('| `{0}` | {1} |'.format(tier, count))
-
-    lines.extend(
-        [
-            '',
-            '| Proof Lane | Count |',
-            '| --- | ---: |',
-        ]
-    )
-    for proof_lane in ('default', 'scheduled', 'manual'):
-        count = 0
-        proof_lane_counts = tool_stacks.get('proof_lane_counts', {})
-        if isinstance(proof_lane_counts, dict):
-            count = int(proof_lane_counts.get(proof_lane, 0))
-        lines.append('| `{0}` | {1} |'.format(proof_lane, count))
-
-    lines.extend(
-        [
-            '',
-            '| Launcher | Count |',
-            '| --- | ---: |',
-        ]
-    )
-    launcher_counts = tool_stacks.get('launcher_counts', {})
-    if not isinstance(launcher_counts, dict):
-        launcher_counts = {}
-    for launcher in TOOL_STACK_LAUNCHER_KINDS:
-        lines.append('| `{0}` | {1} |'.format(launcher, int(launcher_counts.get(launcher, 0))))
-
-    lines.extend(
-        [
-            '',
-            '| Stack | Tier | Proof Lane | Default Enabled | Area | Launcher | Variants | Profiles | Compose Files | Readme |',
-            '| --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |',
-        ]
-    )
-    for stack in tool_stacks.get('stacks', []):
-        if not isinstance(stack, dict):
-            continue
-        compose = ','.join(_string_list(stack.get('compose')))
-        variants = ','.join(_string_list(stack.get('variant_names')))
-        lines.append(
-            '| `{0}` | `{1}` | `{2}` | {3} | `{4}` | `{5}` | `{6}` | {7} | `{8}` | `{9}` |'.format(
-                _table_cell(_safe_string(stack.get('name'))),
-                _table_cell(_safe_string(stack.get('tier'))),
-                _table_cell(_safe_string(stack.get('proof_lane'))),
-                'yes' if bool(stack.get('default_enabled')) else 'no',
-                _table_cell(_safe_string(stack.get('area'))),
-                _table_cell(_safe_string(stack.get('launcher'))),
-                _table_cell(variants),
-                int(stack.get('launcher_profile_count', 0)),
-                _table_cell(compose),
-                _table_cell(_safe_string(stack.get('readme'))),
-            )
-        )
-
-    delegated_profile_rows = []
-    for stack in tool_stacks.get('stacks', []):
-        if not isinstance(stack, dict):
-            continue
-        for profile in stack.get('launcher_profiles', []):
-            if not isinstance(profile, dict):
-                continue
-            delegated_profile_rows.append((stack, profile))
-    if delegated_profile_rows:
-        lines.extend(
-            [
-                '',
-                '### Delegated Launcher Profiles',
-                '',
-                '| Stack | Variant | Target | Mode | Actions | Aliases | Default Args | Example Actions | Forward Action |',
-                '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
-            ]
-        )
-        for stack, profile in delegated_profile_rows:
-            mode = 'passthrough' if bool(profile.get('passthrough_actions')) else 'declared'
-            actions = ','.join(_string_list(profile.get('actions')))
-            aliases = ','.join(_string_list(profile.get('action_aliases')))
-            default_args = ' '.join(_string_list(profile.get('default_args')))
-            examples = ','.join(_string_list(profile.get('example_actions')))
-            lines.append(
-                '| `{0}` | `{1}` | `{2}` | `{3}` | `{4}` | `{5}` | `{6}` | `{7}` | {8} |'.format(
-                    _table_cell(_safe_string(stack.get('name'))),
-                    _table_cell(_safe_string(profile.get('variant'))),
-                    _table_cell(_safe_string(profile.get('target'))),
-                    mode,
-                    _table_cell(actions),
-                    _table_cell(aliases),
-                    _table_cell(default_args),
-                    _table_cell(examples),
-                    'yes' if bool(profile.get('forward_action')) else 'no',
-                )
-            )
-
-    lines.extend(
-        [
-            '',
-            '---',
-            '',
-            '## Pre-commit Hooks',
-            '',
-            '| Repo | Hook | Tool | Stages | Entry |',
-            '| --- | --- | --- | --- | --- |',
-        ]
-    )
-    for hook in pre_commit.get('hooks', []):
-        if not isinstance(hook, dict):
-            continue
-        lines.append(
-            '| {0} | `{1}` | `{2}` | `{3}` | `{4}` |'.format(
-                _table_cell(_safe_string(hook.get('repo'))),
-                _table_cell(_safe_string(hook.get('id'))),
-                _table_cell(_safe_string(hook.get('tool'))),
-                _table_cell(','.join(_string_list(hook.get('stages')))),
-                _table_cell(_safe_string(hook.get('entry'))),
-            )
-        )
-
-    lines.extend(
-        [
-            '',
-            '---',
-            '',
-            '## just Quality Recipes',
-            '',
-            '| Recipe | Command | Tool |',
-            '| --- | --- | --- |',
-        ]
-    )
-    for recipe in justfile.get('recipes', []):
-        if not isinstance(recipe, dict):
-            continue
-        name = _safe_string(recipe.get('name'))
-        commands = recipe.get('commands')
-        if not isinstance(commands, list) or not commands:
-            lines.append('| `{0}` |  |  |'.format(_table_cell(name)))
-            continue
-        for command in commands:
-            if not isinstance(command, dict):
-                continue
-            lines.append(
-                '| `{0}` | `{1}` | `{2}` |'.format(
-                    _table_cell(name),
-                    _table_cell(_safe_string(command.get('command'))),
-                    _table_cell(_safe_string(command.get('tool'))),
-                )
-            )
-
-    lines.extend(
-        [
-            '',
-            '---',
-            '',
-            '## Lint Config Files',
-            '',
-        ]
-    )
-    for rel in lint_configs.get('files', []):
-        if not isinstance(rel, str):
-            continue
-        lines.append('- `{0}`'.format(rel))
-
-    lines.extend(
-        [
-            '',
-            '---',
-            '',
-            '## Uncovered Scripts',
-            '',
-            '### checks/',
-        ]
-    )
-    for rel in coverage.get('uncovered_check_scripts', []):
-        if not isinstance(rel, str):
-            continue
-        lines.append('- `{0}`'.format(rel))
-
-    lines.extend(
-        [
-            '',
-            '### run/',
-        ]
-    )
-    for rel in coverage.get('uncovered_run_scripts', []):
-        if not isinstance(rel, str):
-            continue
-        lines.append('- `{0}`'.format(rel))
-
-    return '\n'.join(lines).strip() + '\n'
 
 
 def _normalize_json_for_compare(payload: Dict[str, object]) -> str:
@@ -1442,7 +823,7 @@ def _run(args: SimpleNamespace) -> int:
     output_md = args.output_md if args.output_md.is_absolute() else (root / args.output_md)
     markdown = format_markdown(
         output_md,
-        _render_markdown(payload),
+        _render_quality_tool_inventory_markdown(payload),
         config_dir=resolve_mdformat_config_dir(root),
     )
     if bool(args.check):

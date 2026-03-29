@@ -1,7 +1,7 @@
 # Runtime Env Templates
 
 Runtime `.env` templates for applications and integration stacks. Tool environments live under
-[`.config/env/tools/README.md`](tools/README.md).
+[`.config/env/tools/`](tools/README.md).
 
 ---
 
@@ -34,7 +34,8 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
   `DI_EFFECT_IT_DOLPHINDB_URL`.
 - Runtime configs that consume container-only aliases (for example [`tools/lineage/marquez.yml`](../../tools/lineage/marquez.yml))
   must receive those aliases from their companion compose service instead of embedding defaults.
-- Python source files must reference runtime env paths via `di_effect_tooling.repo.env`
+- Python source files must reference runtime env paths via
+  [`di_effect_tooling.repo.env`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/env.py)
   constants (for example `TOOLS_ENV_LOCAL_REL`), not hard-coded path literals.
 - Compose-published host ports must be env-governed. If a service keeps a fixed in-container port,
   track the published port separately (for example `*_HOST_PORT`) instead of hard-coding `1234:1234`

@@ -144,14 +144,14 @@ _imports = (
 
 - Header order (canonical):
 
-| Context                           | Header order                                                                                                                                                                |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library (packages/)               | Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports -> Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State |
-| Entrypoint (packages/ entrypoint) | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Module State -> Main                               |
-| Script (scripts/)                 | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main       |
-| Tool (tools/)                     | same as Script                                                                                                                                                              |
-| Example (examples/)               | same as Script                                                                                                                                                              |
-| Test (tests/)                     | Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Helpers -> Tests -> Module State                                                                              |
+| Context                                                 | Header order                                                                                                                                                                |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Library ([packages/](../../../packages/))               | Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports -> Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State |
+| Entrypoint ([packages/](../../../packages/) entrypoint) | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Module State -> Main                               |
+| Script ([scripts/](../../../scripts/))                  | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main       |
+| Tool ([tools/](../../../tools/))                        | same as Script                                                                                                                                                              |
+| Example ([examples/](../../../examples/))               | same as Script                                                                                                                                                              |
+| Test ([tests/](../../../tests/))                        | Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Helpers -> Tests -> Module State                                                                              |
 
 - Section header names are strict: library modules use `Private Helpers`;
   entrypoints/scripts/tools/examples/tests use `Helpers` (do not mix).
@@ -195,11 +195,11 @@ _imports = (
 - No empty or repeated section headers.
 
 - If reordering or spacing would be noisy, use
-  `python -m scripts.maintenance.normalize_module_layout --apply`.
+  [`normalize_module_layout.py`](../../../scripts/maintenance/normalize_module_layout.py).
 
-- Run RUN-95 after layout work. For direct RUN-95 invocation, use
-  `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans; `RUN-01 --mode full` already preserves
-  repo-wide module-layout semantics.
+- Run [`check_module_layout.py`](../../../scripts/checks/check_module_layout.py) after layout work.
+  For direct [RUN-95](runbook-registry.md) invocation, use `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans;
+  [`RUN-01 --mode full`](runbook-registry.md) already preserves repo-wide module-layout semantics.
 
 ---
 
@@ -555,10 +555,9 @@ Notes:
 - E2E tests are deselected unless `DI_EFFECT_IT_REAL=1` and required service env vars are set.
 - Optional dependencies must be installed for the corresponding connector.
 - Redis URL can target Redis-protocol engines (for example, Dragonfly).
-- See [`.config/env/integration/.env.integration.example`](../../../.config/env/integration/.env.integration.example) for a template; RUN-41 in
-  [Runbook Registry](runbook-registry.md) reads
+- See [`.config/env/integration/.env.integration.example`](../../../.config/env/integration/.env.integration.example) for a template; [RUN-41](runbook-registry.md) reads
   `.config/env/integration/.env.integration.local` when present.
-- Use RUN-40 in [Runbook Registry](runbook-registry.md) with `up --profile heavy` to
+- Use [RUN-40](runbook-registry.md) with `up --profile heavy` to
   start MSSQL/DolphinDB (optional but recommended for full coverage).
 
 ---
@@ -815,7 +814,7 @@ result = await async_injector.run(handler)
 
 - Dependency naming follows `dep` / `ctx` / `resolved_dependencies`
 
-- SSOT metadata block is required after H1 (SSOT-26 in [Runbook Registry](runbook-registry.md))
+- SSOT metadata block is required after H1 ([SSOT-26](runbook-registry.md))
 
 ---
 
@@ -831,7 +830,9 @@ result = await async_injector.run(handler)
 
 - Extras are MECE; `all` is the full union
 
-- Run RUN-02..RUN-05, RUN-08, and RUN-65..RUN-67 (see [Runbook Registry](runbook-registry.md))
+- Run [RUN-02](runbook-registry.md), [RUN-03](runbook-registry.md), [RUN-04](runbook-registry.md),
+  [RUN-05](runbook-registry.md), [RUN-08](runbook-registry.md), [RUN-65](runbook-registry.md),
+  [RUN-66](runbook-registry.md), and [RUN-67](runbook-registry.md)
 
 ---
 
@@ -985,12 +986,14 @@ def resolve(self, dep_type: Type[T]) -> T:
 
 Rules of thumb:
 
-- `packages/`: public top-level APIs always have docstrings; private helpers default to one-line.
-- `scripts/` + `tools/`: all top-level functions/classes are documented (private included).
-- `examples/`: all top-level functions/classes are documented; module docstring uses the example
-  template.
-- Signature-level docstring lint (pydoclint) targets `packages/` only; scripts/tools/examples use
-  module layout enforcement for presence and private multi-line reasons.
+- [`packages/`](../../../packages/): public top-level APIs always have docstrings; private helpers
+  default to one-line.
+- [`scripts/`](../../../scripts/) + [`tools/`](../../../tools/): all top-level functions/classes
+  are documented (private included).
+- [`examples/`](../../../examples/): all top-level functions/classes are documented; module
+  docstring uses the example template.
+- Signature-level docstring lint (pydoclint) targets [`packages/`](../../../packages/) only;
+  scripts/tools/examples use module layout enforcement for presence and private multi-line reasons.
 
 ---
 

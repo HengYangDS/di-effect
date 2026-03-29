@@ -7,12 +7,13 @@
 - **Decision Date**: 2026-01-23
 - **Updated**: 2026-01-26
 - **Latest Version**: 7.1
-- **Scope**: di-effect-core / Core
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR governs operator overloads and required algebraic laws; config
-> adapter syntax sugar is governed by ADR-021; core method semantics remain primary.
+> adapter syntax sugar is governed by [ADR-021](adr-021-config-dsl-syntax-sugar.md); core method
+> semantics remain primary.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -85,14 +86,18 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **TypeVar Policy**: Type variables follow ADR-009.
-- **Result Semantics**: Result laws follow ADR-023.
-- **Thread Safety**: Operators do not alter concurrency strategy (ADR-012).
+- **TypeVar Policy**: Type variables follow [ADR-009](adr-009-type-variable-management.md).
+- **Result Semantics**: Result laws follow [ADR-023](adr-023-result-type-definition.md).
+- **Thread Safety**: Operators do not alter concurrency strategy
+  ([ADR-012](adr-012-thread-safety.md)).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Operator Precedence**: Python operator precedence rules are SSOT for grouping.
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
@@ -244,10 +249,10 @@ Selection is based on lawfulness, precedence, and operator semantics in Python.
 
 ## References
 
-- **ADR-002**: Five-layer effect architecture
-- **ADR-003**: Effect standardization
-- **ADR-023**: Result type definition
-- **ADR-021**: Configuration Adapter and Syntax Sugar Specification
+- [ADR-002](adr-002-effect-five-layer.md): Five-layer effect architecture
+- [ADR-003](adr-003-effect-standardization.md): Effect standardization
+- [ADR-023](adr-023-result-type-definition.md): Result type definition
+- [ADR-021](adr-021-config-dsl-syntax-sugar.md): Configuration Adapter and Syntax Sugar Specification
 
 ---
 
@@ -292,10 +297,12 @@ For operator laws, only the `Result` layer matters; the context and execution st
 
 Note: `R` is the context parameter and is threaded unchanged by all operators.
 
-Result is assumed as `Result[E, T] = Failure(E) | Success(T)` (see ADR-023).
+Result is assumed as `Result[E, T] = Failure(E) | Success(T)` (see
+[ADR-023](adr-023-result-type-definition.md)).
 
-Async note: the laws apply to the Result value after awaiting; AsyncInjector does not alter operator
-semantics.
+Async note: the laws apply to the Result value after awaiting;
+[`AsyncInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/asyncio.py) does
+not alter operator semantics.
 
 Definitions:
 

@@ -17,7 +17,8 @@ Evidence-first optimization = Profile before optimize; do not add hot-path abstr
 
 ### Non-Negotiables
 
-- Keep the repo root clean; all generated output must live under the artifact root (Artifact Paths).
+- Keep the repo root clean; all generated output must live under the artifact root
+  ([Artifact Paths](appendices/artifact_paths.md)).
 - No import-time side effects in library modules.
 - Explicit exports (`__all__`), no top-level package-root re-exports.
 - Module layout headers are schema-bound; unknown headers are violations for library, script, test,
@@ -37,9 +38,11 @@ DI markers required: Inject/Param/Value/ConfigKey
 
 ### Defaults and Gates
 
-- Run the policy + test gates; canonical commands live in the runbook registry (SSOT Reference Map).
+- Run the policy + test gates; canonical commands live in the
+  [runbook registry](../../docs/guides/reference/runbook-registry.md) and
+  [SSOT Reference Map](appendices/ssot_reference_map.md).
 - Zero-skip rule for the default test matrix; opt-in suites are deselected, not skipped.
-- Use diff coverage when gating changes (SSOT Reference Map).
+- Use diff coverage when gating changes ([SSOT Reference Map](appendices/ssot_reference_map.md)).
 
 ### Autonomous Execution (Agents)
 
@@ -59,7 +62,8 @@ DI markers required: Inject/Param/Value/ConfigKey
 | Complexity                                | CCN \<=10; inheritance depth \<=3                                                           |
 | Optimize trigger                          | >10ms & >100 calls/s OR user latency >100ms OR memory >100MB & growing unbounded            |
 
-Details: see Sections 3.1-3.3 and the appendices.
+Details: see [Layer 3: Context and Rationale](context_rationale.md) and the
+[appendices](appendices/README.md).
 
 ---
 

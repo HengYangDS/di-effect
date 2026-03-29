@@ -21,6 +21,9 @@ Quick-start code paths, ADR summary, and API reference extracted from the overvi
 
 ### Install
 
+Canonical environment setup: [ENV-10](../guides/reference/runbook-registry.md) for core dependency
+versions and [ENV-11](../guides/reference/runbook-registry.md) for optional capabilities.
+
 ```bash
 ## The framework is implemented in di-effect-core
 ## Dependency versions in pyproject.toml are the SSOT
@@ -140,19 +143,19 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ### Core ADRs - first 11
 
-| ADR     | Decision                       | Key Impact                                                      |
-| ------- | ------------------------------ | --------------------------------------------------------------- |
-| **001** | Pyrsistent immutability        | DependencyGraph uses pmap/pset                                  |
-| **002** | Five-layer Effect architecture | Result/Effect/Computation/Registry/Scope/Injector split         |
-| **003** | Effect standardization         | Keep it simple, no Effect expansion in 1.0                      |
-| **004** | Injector.run returns Result    | Business errors are explicit; framework errors raise exceptions |
-| **005** | Scope abstraction              | SINGLETON/TRANSIENT/REQUEST/SESSION lifecycles                  |
-| **006** | Constructor injection          | @di.injectable/@di.register decorators                          |
-| **007** | Exception taxonomy             | Framework errors inherit Error base                             |
-| **008** | Backports integration          | Python 3.6-3.13 compatibility                                   |
-| **009** | Type variable management       | Central TypeVar registry (R, E, T; A/B only theoretical)        |
-| **010** | Async processing               | AsyncInjector with `asyncio.gather`                             |
-| **011** | Observability strategy         | Return, Do Not Print (return data objects)                      |
+| ADR                                                             | Decision                       | Key Impact                                                                                                            |
+| --------------------------------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| [**001**](../adr/accepted/adr-001-immutability.md)              | Pyrsistent immutability        | DependencyGraph uses pmap/pset                                                                                        |
+| [**002**](../adr/accepted/adr-002-effect-five-layer.md)         | Five-layer Effect architecture | Result/Effect/Computation/Registry/Scope/Injector split                                                               |
+| [**003**](../adr/accepted/adr-003-effect-standardization.md)    | Effect standardization         | Keep it simple, no Effect expansion in 1.0                                                                            |
+| [**004**](../adr/accepted/adr-004-di-run-return.md)             | Injector.run returns Result    | Business errors are explicit; framework errors raise exceptions                                                       |
+| [**005**](../adr/accepted/adr-005-scope-abstraction.md)         | Scope abstraction              | SINGLETON/TRANSIENT/REQUEST/SESSION lifecycles                                                                        |
+| [**006**](../adr/accepted/adr-006-constructor-injection.md)     | Constructor injection          | @di.injectable/@di.register decorators                                                                                |
+| [**007**](../adr/accepted/adr-007-exceptions-implementation.md) | Exception taxonomy             | Framework errors inherit Error base                                                                                   |
+| [**008**](../adr/accepted/adr-008-backports-integration.md)     | Backports integration          | Python 3.6-3.13 compatibility                                                                                         |
+| [**009**](../adr/accepted/adr-009-type-variable-management.md)  | Type variable management       | Central [TypeVar registry](../../packages/di-effect-core/src/di_effect_core/types.py) (R, E, T; A/B only theoretical) |
+| [**010**](../adr/accepted/adr-010-async-processing.md)          | Async processing               | AsyncInjector with `asyncio.gather`                                                                                   |
+| [**011**](../adr/accepted/adr-011-observability-strategy.md)    | Observability strategy         | Return, Do Not Print (return data objects)                                                                            |
 
 ### Auto-Accepted Items - 6 non-controversial
 
@@ -167,41 +170,41 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ### Other Key Decisions - ADR-007 to ADR-033
 
-| ADR     | Decision                     | Notes                                                                              |
-| ------- | ---------------------------- | ---------------------------------------------------------------------------------- |
-| **007** | Exception taxonomy           | Framework errors inherit Error base                                                |
-| **008** | Backports integration        | Python 3.6-3.13 compatibility                                                      |
-| **009** | Type variable management     | Central TypeVar registry (R, E, T; A/B only theoretical)                           |
-| **010** | Async processing             | AsyncInjector with `asyncio.gather`                                                |
-| **011** | Observability strategy       | Return, Do Not Print (return data objects)                                         |
-| **012** | Thread safety                | ThreadSafeInjector (lock-free reads, locked Scope writes)                          |
-| **013** | Progressive compilation      | Versioned plan, speedup targets in [Benchmark Guide](../guides/perf/benchmarks.md) |
-| **014** | Parallel resolution          | Not in 1.0 (use AsyncInjector)                                                     |
-| **015** | OpenTelemetry                | Pluggy hooks support (extension-only)                                              |
-| **016** | Global cache                 | Optional GlobalCache overlay (process-local; HybridCache extension-only)           |
-| **017** | HKT simulation               | Not in 1.0 (ecosystem not mature)                                                  |
-| **018** | Graph export + visualization | Mermaid + JSON formats + stats output                                              |
-| **020** | Enterprise architecture      | Multi-repo strategy plan                                                           |
-| **021** | Config adapter               | Typed config via dynaconf/python-dotenv; no custom parser                          |
-| **022** | Operator laws                | Result/Effect operator laws + law checks                                           |
-| **023** | Result definition            | Success/Failure algebra; explicit error channel                                    |
-| **024** | Result extensions            | Non-core combinators live in extensions                                            |
-| **025** | Optional dependencies        | Lazy imports; adapter rules; no core bloat                                         |
-| **026** | Serialization                | Safe JSON encoding with size/recursion bounds                                      |
-| **027** | Hook taxonomy                | Hook names + payload contracts (core emits)                                        |
-| **028** | Error channel strategy       | Business errors in Result; framework errors as exceptions                          |
-| **029** | MapBackend strategy          | Compat-owned backends; core uses stable map API                                    |
-| **030** | DepKey policy                | TypeKey/NameKey + alias rules (deterministic identity)                             |
-| **031** | Field capability absorption  | No facade; absorb capabilities into core contracts                                 |
-| **032** | Compat boundary              | `di-effect-compat` is public; no core re-exports                                   |
-| **033** | Cycle policy                 | Deterministic cycle handling + Lazy[T] rules                                       |
+| ADR                                                               | Decision                     | Notes                                                                                                                 |
+| ----------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [**007**](../adr/accepted/adr-007-exceptions-implementation.md)   | Exception taxonomy           | Framework errors inherit Error base                                                                                   |
+| [**008**](../adr/accepted/adr-008-backports-integration.md)       | Backports integration        | Python 3.6-3.13 compatibility                                                                                         |
+| [**009**](../adr/accepted/adr-009-type-variable-management.md)    | Type variable management     | Central [TypeVar registry](../../packages/di-effect-core/src/di_effect_core/types.py) (R, E, T; A/B only theoretical) |
+| [**010**](../adr/accepted/adr-010-async-processing.md)            | Async processing             | AsyncInjector with `asyncio.gather`                                                                                   |
+| [**011**](../adr/accepted/adr-011-observability-strategy.md)      | Observability strategy       | Return, Do Not Print (return data objects)                                                                            |
+| [**012**](../adr/accepted/adr-012-thread-safety.md)               | Thread safety                | ThreadSafeInjector (lock-free reads, locked Scope writes)                                                             |
+| [**013**](../adr/accepted/adr-013-progressive-compilation.md)     | Progressive compilation      | Versioned plan, speedup targets in [Benchmark Guide](../guides/perf/benchmarks.md)                                    |
+| [**014**](../adr/accepted/adr-014-parallel-resolution.md)         | Parallel resolution          | Not in 1.0 (use AsyncInjector)                                                                                        |
+| [**015**](../adr/accepted/adr-015-opentelemetry.md)               | OpenTelemetry                | Pluggy hooks support (extension-only)                                                                                 |
+| [**016**](../adr/accepted/adr-016-global-cache.md)                | Global cache                 | Optional GlobalCache overlay (process-local; HybridCache extension-only)                                              |
+| [**017**](../adr/accepted/adr-017-hkt-simulation.md)              | HKT simulation               | Not in 1.0 (ecosystem not mature)                                                                                     |
+| [**018**](../adr/accepted/adr-018-graph-persistence.md)           | Graph export + visualization | Mermaid + JSON formats + stats output                                                                                 |
+| [**020**](../adr/accepted/adr-020-enterprise-architecture.md)     | Enterprise architecture      | Multi-repo strategy plan                                                                                              |
+| [**021**](../adr/accepted/adr-021-config-dsl-syntax-sugar.md)     | Config adapter               | Typed config via dynaconf/python-dotenv; no custom parser                                                             |
+| [**022**](../adr/accepted/adr-022-operator-overloading.md)        | Operator laws                | Result/Effect operator laws + law checks                                                                              |
+| [**023**](../adr/accepted/adr-023-result-type-definition.md)      | Result definition            | Success/Failure algebra; explicit error channel                                                                       |
+| [**024**](../adr/accepted/adr-024-result-extensions.md)           | Result extensions            | Non-core combinators live in extensions                                                                               |
+| [**025**](../adr/accepted/adr-025-optional-dependencies.md)       | Optional dependencies        | Lazy imports; adapter rules; no core bloat                                                                            |
+| [**026**](../adr/accepted/adr-026-serialization-strategy.md)      | Serialization                | Safe JSON encoding with size/recursion bounds                                                                         |
+| [**027**](../adr/accepted/adr-027-hook-contracts.md)              | Hook taxonomy                | Hook names + payload contracts (core emits)                                                                           |
+| [**028**](../adr/accepted/adr-028-error-channel-policy.md)        | Error channel strategy       | Business errors in Result; framework errors as exceptions                                                             |
+| [**029**](../adr/accepted/adr-029-mapbackend-strategy.md)         | MapBackend strategy          | Compat-owned backends; core uses stable map API                                                                       |
+| [**030**](../adr/accepted/adr-030-dependency-key-policy.md)       | DepKey policy                | TypeKey/NameKey + alias rules (deterministic identity)                                                                |
+| [**031**](../adr/accepted/adr-031-field-capability-absorption.md) | Field capability absorption  | No facade; absorb capabilities into core contracts                                                                    |
+| [**032**](../adr/accepted/adr-032-compatibility-base-boundary.md) | Compat boundary              | `di-effect-compat` is public; no core re-exports                                                                      |
+| [**033**](../adr/accepted/adr-033-dependency-cycle-policy.md)     | Cycle policy                 | Deterministic cycle handling + Lazy[T] rules                                                                          |
 
 ### Extension Boundary ADRs - Accepted
 
-| ADR     | Decision                       | Notes                                                              |
-| ------- | ------------------------------ | ------------------------------------------------------------------ |
-| **034** | Pipeline DSL specification     | Extension-only PipelineSpec/StepSpec + metadata schema             |
-| **035** | Orchestration adapter contract | Deterministic export ordering + parity tests; adapter policy rules |
+| ADR                                                                  | Decision                       | Notes                                                              |
+| -------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------ |
+| [**034**](../adr/accepted/adr-034-pipeline-dsl-specification.md)     | Pipeline DSL specification     | Extension-only PipelineSpec/StepSpec + metadata schema             |
+| [**035**](../adr/accepted/adr-035-orchestration-adapter-contract.md) | Orchestration adapter contract | Deterministic export ordering + parity tests; adapter policy rules |
 
 ---
 
@@ -213,11 +216,11 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 > **Important**: The framework provides three decorators for different purposes.
 
-| Decorator        | Purpose                     | Target       | ADR     |
-| ---------------- | --------------------------- | ------------ | ------- |
-| `@di.injectable` | Declare dependency function | **Function** | ADR-006 |
-| `@di.pure`       | Wrap pure computation       | **Function** | ADR-006 |
-| `@di.register`   | Register dependency class   | **Class**    | ADR-006 |
+| Decorator        | Purpose                     | Target       | ADR                                                         |
+| ---------------- | --------------------------- | ------------ | ----------------------------------------------------------- |
+| `@di.injectable` | Declare dependency function | **Function** | [ADR-006](../adr/accepted/adr-006-constructor-injection.md) |
+| `@di.pure`       | Wrap pure computation       | **Function** | [ADR-006](../adr/accepted/adr-006-constructor-injection.md) |
+| `@di.register`   | Register dependency class   | **Class**    | [ADR-006](../adr/accepted/adr-006-constructor-injection.md) |
 
 ```python
 ## @di.injectable - decorate a function to declare dependencies

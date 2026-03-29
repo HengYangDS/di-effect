@@ -10,27 +10,27 @@
 
 | Path                                                          | Purpose            | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.config/`                                                    | Tooling configs    | Curated config surface. Source templates under [`.config/ci/`](../../../.config/ci/README.md), [`.config/env/`](../../../.config/env/README.md), [`.config/lint/`](../../../.config/lint/README.md), [`.config/ide/`](../../../.config/ide/README.md); generated manifests under [`.config/requirements/`](../../../.config/requirements/README.md); tooling env manifests under [`.config/tooling/`](../../../.config/tooling/README.md). |
+| [`.config/`](../../../.config/)                               | Tooling configs    | Curated config surface. Source templates under [`.config/ci/`](../../../.config/ci/README.md), [`.config/env/`](../../../.config/env/README.md), [`.config/lint/`](../../../.config/lint/README.md), [`.config/ide/`](../../../.config/ide/README.md); generated manifests under [`.config/requirements/`](../../../.config/requirements/README.md); tooling env manifests under [`.config/tooling/`](../../../.config/tooling/README.md). |
 | `.ai/`                                                        | Local AI configs   | MCP client configuration and related local AI tooling metadata.                                                                                                                                                                                                                                                                                                                                                                            |
 | [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml) | Pre-commit hooks   | Must live at repo root for default discovery by pre-commit.                                                                                                                                                                                                                                                                                                                                                                                |
 | `.github/`                                                    | GitHub workflows   | Optional generated workflows (for example `.github/workflows/ci.yml`); keep source templates under `.config/ci/`.                                                                                                                                                                                                                                                                                                                          |
 | `.gitlab-ci.yml`                                              | GitLab CI pipeline | Optional generated pipeline file; template source is [`.config/ci/gitlab-ci.yml.template`](../../../.config/ci/gitlab-ci.yml.template).                                                                                                                                                                                                                                                                                                    |
-| `.githooks/`                                                  | Git hooks          | Enable with `git config core.hooksPath .githooks`.                                                                                                                                                                                                                                                                                                                                                                                         |
-| [`docs/`](../../README.md)                                    | Documentation      | SSOT lives in [docs/README.md](../../README.md); research notes live in `docs/studies/` (non-normative).                                                                                                                                                                                                                                                                                                                                   |
+| [`.githooks/`](../../../.githooks/)                           | Git hooks          | Enable with `git config core.hooksPath .githooks`.                                                                                                                                                                                                                                                                                                                                                                                         |
+| [`docs/`](../../README.md)                                    | Documentation      | SSOT lives in [docs/README.md](../../README.md); research notes live in [`docs/studies/`](../../studies/README.md) (non-normative).                                                                                                                                                                                                                                                                                                        |
 | [`openspec/config.yaml`](../../../openspec/config.yaml)       | OpenSpec config    | Project-level OpenSpec configuration: default schema, context injection, per-artifact rules. See [customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).                                                                                                                                                                                                                                             |
 | [`openspec/specs/`](../../../openspec/specs/README.md)        | Specs              | Capability-organized behavior specs (`<capability>/spec.md`), source of truth for live system behavior. See [openspec/specs/README.md](../../../openspec/specs/README.md).                                                                                                                                                                                                                                                                 |
 | [`openspec/changes/`](../../../openspec/changes/README.md)    | Changes            | Folder-per-change proposals with artifacts (`.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`, delta specs). See [openspec/changes/README.md](../../../openspec/changes/README.md).                                                                                                                                                                                                                                                 |
 | [`docs/adr/`](../../adr/README.md)                            | ADR                | Architecture Decision Records. See [ADR Index](../../adr/adr-index.md).                                                                                                                                                                                                                                                                                                                                                                    |
 | [`docs/dec/`](../../dec/README.md)                            | DEC                | Tooling and process decisions. See [DEC Index](../../dec/README.md). Separate from ADR.                                                                                                                                                                                                                                                                                                                                                    |
-| `examples/`                                                   | Examples           | Runtime artifacts go to `var/`. See [examples/README.md](../../../examples/README.md).                                                                                                                                                                                                                                                                                                                                                     |
-| `packages/`                                                   | Monorepo packages  | src layout per package.                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `rules/`                                                      | Policy rules       | Guidelines, lint baselines, and Vale styles.                                                                                                                                                                                                                                                                                                                                                                                               |
+| [`examples/`](../../../examples/)                             | Examples           | Runtime artifacts go to `var/`. See [examples/README.md](../../../examples/README.md).                                                                                                                                                                                                                                                                                                                                                     |
+| [`packages/`](../../../packages/)                             | Monorepo packages  | src layout per package.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| [`rules/`](../../../rules/)                                   | Policy rules       | Guidelines, lint baselines, and Vale styles.                                                                                                                                                                                                                                                                                                                                                                                               |
 | [`scripts/`](../../../scripts/README.md)                      | Automation         | See RUN/ENV registry and [scripts/README.md](../../../scripts/README.md).                                                                                                                                                                                                                                                                                                                                                                  |
-| `skills/`                                                     | Local AI skills    | Tracked, agent-agnostic workflow skills (`SKILL.md` bundles) for reusable repo execution, including shared OpenSpec action skills and di-effect-specific policy extensions. See [skills/README.md](../../../skills/README.md).                                                                                                                                                                                                             |
-| `tests/`                                                      | Test suites        | Outputs go to `var/reports/tests/`.                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `tools/`                                                      | Tool configs       | Compose files, templates; no state.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| [`skills/`](../../../skills/)                                 | Local AI skills    | Tracked, agent-agnostic workflow skills (`SKILL.md` bundles) for reusable repo execution, including shared OpenSpec action skills and di-effect-specific policy extensions. See [skills/README.md](../../../skills/README.md).                                                                                                                                                                                                             |
+| [`tests/`](../../../tests/)                                   | Test suites        | Outputs go to `var/reports/tests/`.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| [`tools/`](../../../tools/)                                   | Tool configs       | Compose files, templates; no state.                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `var/`                                                        | Runtime artifacts  | Canonical location below.                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `sitecustomize.py`                                            | Runtime hook       | Routes pycache/Hypothesis to `var/cache/`.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| [`sitecustomize.py`](../../../sitecustomize.py)               | Runtime hook       | Routes pycache/Hypothesis to `var/cache/`.                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ---
 
@@ -47,8 +47,9 @@
 - Explicit lifecycle containers are allowed only when the directory itself is the governed concept
   (for example `docs/adr/accepted/`, `docs/adr/archives/`, `openspec/changes/archive/`); do not
   invent new lifecycle folders without SSOT approval.
-- `openspec/changes/`: folder names use semantic `kebab-case` slugs; `openspec/specs/`:
-  `<capability>/spec.md` plus optional sibling `design.md`.
+- [`openspec/changes/`](../../../openspec/changes/): folder names use semantic `kebab-case`
+  slugs; [`openspec/specs/`](../../../openspec/specs/): `<capability>/spec.md` plus optional
+  sibling `design.md`.
 
 ### Markdown Files
 
@@ -60,14 +61,19 @@
 - Registered series prefixes are allowed only in their canonical folders:
   `adr-`, `dec-`, `aar-`, `bp-`, `co-`, `eco-`, `ir-`.
 - New series-prefix families require SSOT approval plus registration in
-  `.config/tooling/repo/semantic_naming.toml`; do not invent ad hoc code families.
+  [`.config/tooling/repo/semantic_naming.toml`](../../../.config/tooling/repo/semantic_naming.toml);
+  do not invent ad hoc code families.
 - Paths encode stable identity. Status, freshness, compatibility windows, and ownership belong in
   metadata, the registry, redirects, and stable-path contracts rather than in improvised filename
   wording.
-- `openspec/changes/`: folder-per-change with `.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`.
-- `openspec/specs/`: `<capability>/spec.md` using Requirements/Scenarios format; optional `design.md` documents capability boundaries.
-- `openspec/config.yaml`: project-level configuration (schema, context, rules).
-- Templates: `template.md` in `openspec/changes/` and `openspec/specs/`.
+- [`openspec/changes/`](../../../openspec/changes/): folder-per-change with `.openspec.yaml`,
+  `proposal.md`, `tasks.md`, `design.md`.
+- [`openspec/specs/`](../../../openspec/specs/): `<capability>/spec.md` using
+  Requirements/Scenarios format; optional `design.md` documents capability boundaries.
+- [`openspec/config.yaml`](../../../openspec/config.yaml): project-level configuration (schema,
+  context, rules).
+- Templates: [`openspec/changes/template.md`](../../../openspec/changes/template.md) and
+  [`openspec/specs/template.md`](../../../openspec/specs/template.md).
 
 ### Naming Rules
 
@@ -83,18 +89,21 @@
   normalizing the debt into a new default.
 - Registered semantic naming exceptions are path-bound debt records, not precedent. Remove them
   when the path disappears or when the current name no longer triggers the registered shell.
-- Validate naming through `python -m scripts.checks.check_doc_naming`,
-  `python -m scripts.checks.check_doc_filename_casing`, and
-  `python -m scripts.checks.check_non_semantic_naming`.
+- Validate naming through [`check_doc_naming.py`](../../../scripts/checks/check_doc_naming.py),
+  [`check_doc_filename_casing.py`](../../../scripts/checks/check_doc_filename_casing.py), and
+  [`check_non_semantic_naming.py`](../../../scripts/checks/check_non_semantic_naming.py).
 
 ---
 
 ## Config Governance
 
-- `.config/` is a curated surface: only approved directories + README.
+- [`.config/`](../../../.config/) is a curated surface: only approved directories + README.
 - Source templates live under `.config/{ci,env,ide,lint,tooling}`.
-- Generated manifests live under `.config/requirements` and are refreshed by
-  RUN-61/RUN-63/RUN-72/RUN-73.
+- Generated manifests live under [`.config/requirements/`](../../../.config/requirements/README.md)
+  and are refreshed by
+  [`generate_dev_requirements.py`](../../../scripts/generate/generate_dev_requirements.py),
+  [`generate_optional_requirement_groups.py`](../../../scripts/generate/generate_optional_requirement_groups.py),
+  and the [justfile lockfile shortcuts](runbook-registry-justfile-and-ci.md).
 - Runtime artifacts belong under `var/`, never under `.config/`.
 
 ---
@@ -136,24 +145,27 @@ Use MECE buckets; keep each output in exactly one place:
 - **Tmp**: `var/tmp/` (scratch space and non-canonical migrations).
 - **Venvs**: `var/venvs/` (local environments).
 
-The `var/` top level must contain only canonical directories. SSOT-27 enforces this; use RUN-50 to
-normalize and move strays into the canonical tree.
+The `var/` top level must contain only canonical directories.
+[`check_var_layout.py`](../../../scripts/checks/check_var_layout.py) enforces this; use
+[`normalize_var_layout.py`](../../../scripts/maintenance/normalize_var_layout.py) to normalize and
+move strays into the canonical tree.
 
 Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are not committed;
-regenerate with RUN-16 or `just docs`.
+regenerate with [RUN-16](runbook-registry.md) or `just docs`.
 
 ---
 
 ## Tools Layout (Config vs State)
 
-- `tools/` stores config and compose definitions only.
+- [`tools/`](../../../tools/) stores config and compose definitions only.
 - See [tools/README.md](../../../tools/README.md) for the config-to-state mapping.
 - Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
 - Integration stack state (Postgres/MySQL/Redis/RabbitMQ/Redpanda/MSSQL/DolphinDB) lives under
   `var/tools/integration/`.
 - Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to a full path or PATH command name to override.
 - dbt outputs are routed via `DI_EFFECT_DBT_VAR` (default: `var/tools/dbt`).
-- Use RUN-52 to normalize tool state when it lands under `tools/`.
+- Use [`normalize_tools_state.py`](../../../scripts/maintenance/normalize_tools_state.py) to
+  normalize tool state when it lands under [`tools/`](../../../tools/).
 
 ---
 
@@ -169,9 +181,12 @@ regenerate with RUN-16 or `just docs`.
 - Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`,
   `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`,
   `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
-- Tool state must not live under `tools/` (guarded by SSOT-24).
-- Tool caches (for example, `tools/**/__pycache__`) must be removed; use RUN-51.
-- Rely on `sitecustomize.py` to route pycache/Hypothesis storage into `var/cache/`.
+- Tool state must not live under [`tools/`](../../../tools/)
+  (guarded by [`check_tools_state.py`](../../../scripts/checks/check_tools_state.py)).
+- Tool caches (for example, `tools/**/__pycache__`) must be removed; use
+  [`clean_artifacts.py`](../../../scripts/maintenance/clean_artifacts.py).
+- Rely on [`sitecustomize.py`](../../../sitecustomize.py) to route pycache/Hypothesis storage into
+  `var/cache/`.
 - Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of
   `tools/`.
 
@@ -179,16 +194,17 @@ regenerate with RUN-16 or `just docs`.
 
 ## Maintenance
 
-- Normalize layout: RUN-50.
-- Clean root artifacts: RUN-51.
+- Normalize layout: [`normalize_var_layout.py`](../../../scripts/maintenance/normalize_var_layout.py).
+- Clean root artifacts: [`clean_artifacts.py`](../../../scripts/maintenance/clean_artifacts.py).
 
 ---
 
 ## Retention and Quarantine Exceptions
 
-- `scripts.maintenance.normalize_var_layout` moves known non-canonical roots (for example airflow,
-  e2e artifacts, test reports) into canonical subtrees (such as `var/tools/integration/`,
-  `var/artifacts/e2e/`, and `var/reports/tests/`) instead of deleting them.
+- [`normalize_var_layout.py`](../../../scripts/maintenance/normalize_var_layout.py) moves known
+  non-canonical roots (for example airflow, e2e artifacts, test reports) into canonical subtrees
+  (such as `var/tools/integration/`, `var/artifacts/e2e/`, and `var/reports/tests/`) instead of
+  deleting them.
 - Unknown `var/` entries are quarantined under `var/tmp/noncanonical/` for manual review.
-- `scripts.maintenance.clean_artifacts` leaves `var/` untouched unless `--include-var` is set; use
-  that flag only when intentional cleanup is required.
+- [`clean_artifacts.py`](../../../scripts/maintenance/clean_artifacts.py) leaves `var/` untouched
+  unless `--include-var` is set; use that flag only when intentional cleanup is required.

@@ -329,11 +329,12 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 ## Audit Cadence
 
-- Run RUN-59 monthly and before each release to refresh the compliance report.
+- Run [RUN-59](runbook-registry.md) monthly and before each release to refresh the compliance report.
 - `scripts.maintenance.autonomous_evolve` runs the compliance report during sync steps by default.
 - Use evidence tags like `format-audit-YYYYMM` to keep audit history grouped.
 - Use the report to decide whether any JSON migrations are required.
-- Run RUN-59B monthly (or alongside RUN-59) to keep the migration backlog current.
+- Run [RUN-59B](runbook-registry.md) monthly (or alongside [RUN-59](runbook-registry.md)) to keep
+  the migration backlog current.
 
 ---
 

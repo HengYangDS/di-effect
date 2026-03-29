@@ -220,7 +220,7 @@ Notes:
 >
 > **Metadata keys**:
 >
-> - SSOT: `di_effect_data/pkgdata/policy/registry.toml` (policy registry).
+> - SSOT: [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) (policy registry).
 > - Policy DSL - Metadata Keys in
 >   [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys)
 >   is the documentation mirror.

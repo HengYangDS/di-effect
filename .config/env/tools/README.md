@@ -20,11 +20,13 @@ Runtime env templates for tool stacks.
 - Compose contract source of truth: every `${VAR}` referenced by
   `tools/**/docker-compose*.yml|yaml` and every direct env consumer key used by
   [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml) / [`tools/dbt/profiles.yml`](../../../tools/dbt/profiles.yml) must be declared in
-  [`.env.tools.example`](.env.tools.example) (enforced by `python -m scripts.checks.check_config_layout`).
+  [`.env.tools.example`](.env.tools.example) (enforced by
+  [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py)).
 - MCP template contract: every direct env placeholder referenced by
-  `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp*.json` must also be declared in
-  [`.env.tools.example`](.env.tools.example). Derived placeholders are limited to the documented MySQL/MSSQL render
-  outputs owned by `di_effect_tooling.mcp.runtime.config`.
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/)
+  `mcp*.json` must also be declared in [`.env.tools.example`](.env.tools.example). Derived
+  placeholders are limited to the documented MySQL/MSSQL render outputs owned by
+  [`di_effect_tooling.mcp.runtime.config`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py).
 - Shared integration alignment: overlapping connection/auth defaults that also exist in
   [`.config/env/integration/.env.integration.example`](../integration/.env.integration.example) must stay identical, except documented
   network-address variants where tools run inside the compose network
@@ -41,9 +43,11 @@ Runtime env templates for tool stacks.
   [`.env.tools.example`](.env.tools.example) must point to `.config/env/tools/.env.tools.local` so
   scripts and local overrides stay aligned.
 - Code contract source of truth: Python code should import env path constants from
-  `di_effect_tooling.repo.env` (for example `TOOLS_ENV_LOCAL_REL`, `TOOLS_ENV_EXAMPLE_REL`)
+  [`di_effect_tooling.repo.env`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env.py)
+  (for example `TOOLS_ENV_LOCAL_REL`, `TOOLS_ENV_EXAMPLE_REL`)
   instead of hard-coded `.config/env/...` strings.
 - Synchronization tool:
+  [`scripts/maintenance/sync_tools_env_local.py`](../../../scripts/maintenance/sync_tools_env_local.py)
 
 ```bash
 python -m scripts.maintenance.sync_tools_env_local --check
@@ -87,8 +91,10 @@ Template keys are grouped in this sequence for review/readability:
 1. Work-tracking and cutover gates (`GitLab`, `YouTrack`, stability/cutover gates)
 
 Section order (including DAG adjacency) is enforced by
-`python -m scripts.checks.check_config_layout` and defined in
-`di_effect_tooling.repo.env.TOOLS_ENV_SECTION_ORDER`.
+[`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py) and
+defined in
+[`di_effect_tooling.repo.env`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env.py)
+(`TOOLS_ENV_SECTION_ORDER`).
 
 ---
 

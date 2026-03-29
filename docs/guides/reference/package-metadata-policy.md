@@ -118,7 +118,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - `[tool.hatch.build.targets.wheel.force-include]` and
   `[tool.hatch.build.targets.sdist.force-include]` map `../../LICENSE` -> `LICENSE` and
   `../../NOTICE` -> `NOTICE`.
-- Keep this in sync with RUN-67.
+- Keep this in sync with [RUN-67](runbook-registry.md).
 
 ---
 
@@ -168,7 +168,7 @@ If a dependency fails any criterion, do not add it; refactor or consolidate exis
 This registry lists extras that appear in more than one package. Single-package extras are owned by
 the package that defines them and are not listed here.
 
-Auto-generated table. Run RUN-65 to refresh.
+Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 
 <!-- extras-shared:start -->
 
@@ -186,7 +186,7 @@ Auto-generated table. Run RUN-65 to refresh.
 <!-- extras-shared:end -->
 
 When a new extra becomes multi-package, add its note in
-[`scripts/sync/sync_package_metadata_policy.py`](../../../scripts/sync/sync_package_metadata_policy.py) and rerun RUN-65.
+[`scripts/sync/sync_package_metadata_policy.py`](../../../scripts/sync/sync_package_metadata_policy.py) and rerun [RUN-65](runbook-registry.md).
 
 ---
 
@@ -195,7 +195,7 @@ When a new extra becomes multi-package, add its note in
 Every package that defines extras must include `all` as the union. The table below omits `all` and
 lists only capability extras.
 
-Auto-generated table. Run RUN-65 to refresh.
+Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 
 <!-- extras-per-package:start -->
 
@@ -252,24 +252,25 @@ Uniform metadata across all packages:
 
 Checks passing:
 
-- RUN-02 (dependency consistency)
-- RUN-03 (package metadata consistency)
-- RUN-04 (optional dependency usage)
-- RUN-05 (optional extras MECE/SSOT)
-- RUN-08 (package build target consistency)
+- [RUN-02](runbook-registry.md) (dependency consistency)
+- [RUN-03](runbook-registry.md) (package metadata consistency)
+- [RUN-04](runbook-registry.md) (optional dependency usage)
+- [RUN-05](runbook-registry.md) (optional extras MECE/SSOT)
+- [RUN-08](runbook-registry.md) (package build target consistency)
 
 ---
 
 ## Automation
 
-- RUN-02: dependency consistency gate.
-- RUN-02C: pyproject layout gate.
-- RUN-03: package metadata consistency gate.
-- RUN-04: optional dependency usage gate.
-- RUN-05: optional extras MECE gate.
-- RUN-61..RUN-63: regenerate requirements and extras lists.
-- RUN-65: sync package metadata extras tables.
-- RUN-66: sync package metadata fields
+- [RUN-02](runbook-registry.md): dependency consistency gate.
+- [RUN-02C](runbook-registry.md): pyproject layout gate.
+- [RUN-03](runbook-registry.md): package metadata consistency gate.
+- [RUN-04](runbook-registry.md): optional dependency usage gate.
+- [RUN-05](runbook-registry.md): optional extras MECE gate.
+- [RUN-61](runbook-registry.md), [RUN-62](runbook-registry.md), [RUN-63](runbook-registry.md):
+  regenerate requirements and extras lists.
+- [RUN-65](runbook-registry.md): sync package metadata extras tables.
+- [RUN-66](runbook-registry.md): sync package metadata fields
   (version/requires-python/license/readme/authors/build-system).
-- RUN-67: sync package build targets (Hatch wheel include/sources).
-- RUN-69: generate canonical pyproject layouts.
+- [RUN-67](runbook-registry.md): sync package build targets (Hatch wheel include/sources).
+- [RUN-69](runbook-registry.md): generate canonical pyproject layouts.

@@ -7,12 +7,12 @@
 - **Updated**: 2026-02-28
 - **Last Updated**: 2026-03-01
 - **Latest Version**: 2.3
-- **Scope**: di-effect-core / Core
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the async execution path without changing synchronous
-> semantics; it applies to di-effect-core.
+> semantics; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -90,14 +90,16 @@ This ADR defines which budgets apply.
 
 - **Runtime**: Use asyncio only; no alternative event loops.
 - **Backports**: Use a local `to_thread` shim (executor-backed) on Python 3.6-3.8; shared backports
-  must follow ADR-008.
-- **Async context managers**: Use `asynccontextmanager` from ADR-008 (async-generator backport on
-  Python < 3.7).
+  must follow [ADR-008](adr-008-backports-integration.md).
+- **Async context managers**: Use `asynccontextmanager` from
+  [ADR-008](adr-008-backports-integration.md) (async-generator backport on Python < 3.7).
 - **Context propagation**: Request scope uses contextvars (stdlib or backport).
-- **TypeVar Policy**: Core type variables follow ADR-009.
+- **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
@@ -111,15 +113,18 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Provide an AsyncInjector with gather-based concurrency; sync dependencies run
-via a local to_thread shim (executor-backed) when needed.
+**Selected Approach**: Provide an
+[`AsyncInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/asyncio.py)
+with gather-based concurrency; sync dependencies run via a local
+[`to_thread`](../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py)
+shim (executor-backed) when needed.
 
 ### Key Properties Coverage
 
-| Invariant       | How the design guarantees it                 |
-| --------------- | -------------------------------------------- |
-| Semantic parity | Async path mirrors sync resolution semantics |
-| Explicit opt-in | Separate AsyncInjector API                   |
+| Invariant       | How the design guarantees it                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------- |
+| Semantic parity | Async path mirrors sync resolution semantics                                                            |
+| Explicit opt-in | Separate [`AsyncInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/asyncio.py) API |
 
 ---
 
@@ -197,7 +202,7 @@ flowchart LR
 - **Default path**: Sync Injector remains the primary API.
 - **Async path**: AsyncInjector is optional and explicit.
 - **Fallback**: Provide an executor-backed `to_thread` shim on Python 3.6-3.8; any shared backport
-  must follow ADR-008.
+  must follow [ADR-008](adr-008-backports-integration.md).
 
 ---
 
@@ -212,9 +217,9 @@ flowchart LR
 
 ## References
 
-- **ADR-008**: Backports integration
-- **ADR-012**: Thread safety strategy
-- **ADR-013**: Progressive compilation
+- **[ADR-008](adr-008-backports-integration.md)**: Backports integration
+- **[ADR-012](adr-012-thread-safety.md)**: Thread safety strategy
+- **[ADR-013](adr-013-progressive-compilation.md)**: Progressive compilation
 
 ---
 
@@ -280,8 +285,9 @@ Notes:
 - AsyncInjector is opt-in; sync Injector remains the default.
 - Ordering follows a stable dependency sequence (sorted by name). If order must match signature
   order, ensure the dependency map preserves insertion order.
-- The to_thread shim is local (see `di_effect_core.concurrency.asyncio`) and avoids extra
-  dependencies.
+- The to_thread shim is local (see
+  [`di_effect_core.concurrency.asyncio`](../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py))
+  and avoids extra dependencies.
 
 ---
 

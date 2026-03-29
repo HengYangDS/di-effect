@@ -7,12 +7,12 @@
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-02-01
 - **Latest Version**: 1.7
-- **Scope**: di-effect-core / Global / ecosystem
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Global / ecosystem
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines ecosystem layering and package boundaries; core semantics
-> are unaffected; it applies to di-effect-core.
+> are unaffected; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -67,7 +67,8 @@ dependency-robust while extensions remain discoverable and governed?
 - Governance for third-party integrations.
 - Compatibility matrix across core and extensions.
 - Extension contract versioning (hooks and public APIs).
-- Compatibility boundary with a dedicated compat package (ADR-032).
+- Compatibility boundary with a dedicated compat package
+  ([ADR-032](adr-032-compatibility-base-boundary.md)).
 - Minimal app workflow remains extension-free and testable.
 - App-layer minimization patterns are documented and must remain valid
   ([Application-Layer Minimization Patterns - SSOT](../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
@@ -80,7 +81,8 @@ dependency-robust while extensions remain discoverable and governed?
 ### Assumptions
 
 - **Semantic versioning**: Core and extensions follow semantic versioning.
-- **Entry points**: Plugins register via entry points (ADR-025).
+- **Entry points**: Plugins register via entry points
+  ([ADR-025](adr-025-optional-dependencies.md)).
 - **Doc index**: A central extension index is maintained in core docs.
 
 ### Non-Goals
@@ -99,12 +101,17 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Core independence**: No mandatory extensions in the core package.
-- **Hook-based extensibility**: Extensions integrate through hooks (ADR-011, ADR-027, ADR-015).
+- **Hook-based extensibility**: Extensions integrate through hooks
+  ([ADR-011](adr-011-observability-strategy.md),
+  [ADR-027](adr-027-hook-contracts.md), [ADR-015](adr-015-opentelemetry.md)).
 - **Dependency Versions**: Dependency ranges are SSOT in
   [pyproject.toml](../../../pyproject.toml).
-- **Compat boundary**: Runtime backports and backend selection live in `di-effect-compat` (ADR-032).
-- **Stdlib boundary**: Core does not depend on `di-effect-stdlib`; stdlib depends on compat and may
-  depend on core types.
+- **Compat boundary**: Runtime backports and backend selection live in
+  [`di-effect-compat`](../../../packages/di-effect-compat/README.md)
+  ([ADR-032](adr-032-compatibility-base-boundary.md)).
+- **Stdlib boundary**: Core does not depend on
+  [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md); stdlib depends on compat and
+  may depend on core types.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
@@ -112,9 +119,12 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
-  ADR-008.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
+  [ADR-008](adr-008-backports-integration.md).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
@@ -125,13 +135,13 @@ This ADR defines which budgets apply.
 
 **Selected Approach**: A five-tier ecosystem layout with dedicated compat and stdlib foundations.
 
-| Tier       | Role                                      | Examples                                        |
-| ---------- | ----------------------------------------- | ----------------------------------------------- |
-| Compat     | Runtime backports and backends            | di-effect-compat                                |
-| Core       | Core kernel                               | di-effect-core                                  |
-| Stdlib     | Optional utilities (no runtime semantics) | di-effect-stdlib                                |
-| Extensions | Optional packages                         | Observability, performance, data, orchestration |
-| Ecosystem  | Third-party plugins                       | Industry adapters, partner tooling              |
+| Tier       | Role                                      | Examples                                                                                                                                                                                                                                                                                   |
+| ---------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Compat     | Runtime backports and backends            | [di-effect-compat](../../../packages/di-effect-compat/README.md)                                                                                                                                                                                                                           |
+| Core       | Core kernel                               | [di-effect-core](../../../packages/di-effect-core/README.md)                                                                                                                                                                                                                               |
+| Stdlib     | Optional utilities (no runtime semantics) | [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md)                                                                                                                                                                                                                           |
+| Extensions | Optional packages                         | [di-effect-observability](../../../packages/di-effect-observability/README.md), [di-effect-perf](../../../packages/di-effect-perf/README.md), [di-effect-data](../../../packages/di-effect-data/README.md), [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md) |
+| Ecosystem  | Third-party plugins                       | Industry adapters, partner tooling                                                                                                                                                                                                                                                         |
 
 **Notes**:
 
@@ -142,8 +152,9 @@ This ADR defines which budgets apply.
 - Extension packages should reuse existing dependencies (dynaconf, structlog, prometheus,
   opentelemetry, networkx) rather than reimplementing stacks.
 - Extension packages follow semantic versioning and publish compatibility ranges for core versions.
-- Compatibility backports and backend selectors live in `di-effect-compat`; core depends on compat
-  directly (ADR-032).
+- Compatibility backports and backend selectors live in
+  [`di-effect-compat`](../../../packages/di-effect-compat/README.md); core depends on compat
+  directly ([ADR-032](adr-032-compatibility-base-boundary.md)).
 
 ---
 
@@ -164,11 +175,11 @@ This ADR defines which budgets apply.
 ## Selection Guidance
 
 - Keep optional capability dependencies out of the core import path; use the optional loader
-  (ADR-025).
+  ([ADR-025](adr-025-optional-dependencies.md)).
 - Release extensions as separately versioned packages.
 - Provide a single index of supported extensions.
-- Use di-effect-stdlib for shared utilities (config/serde/logging); keep core free of stdlib
-  dependencies.
+- Use [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md) for shared utilities
+  (config/serde/logging); keep core free of stdlib dependencies.
 - Prefer extras-based installation for optional dependencies shared by core/stdlib; use separate
   packages for large integrations.
 - Keep app-layer minimization patterns aligned with [Enterprise
@@ -249,11 +260,11 @@ stdlib and extensions may depend on core/compat and integrate via hooks and expl
 
 ## References
 
-- **ADR-002**: Five-layer effect architecture
-- **ADR-011**: Observability strategy
-- **ADR-015**: OpenTelemetry integration
-- **ADR-025**: Optional dependencies
-- **ADR-032**: Compatibility base boundary
+- **[ADR-002](adr-002-effect-five-layer.md)**: Five-layer effect architecture
+- **[ADR-011](adr-011-observability-strategy.md)**: Observability strategy
+- **[ADR-015](adr-015-opentelemetry.md)**: OpenTelemetry integration
+- **[ADR-025](adr-025-optional-dependencies.md)**: Optional dependencies
+- **[ADR-032](adr-032-compatibility-base-boundary.md)**: Compatibility base boundary
 
 ---
 

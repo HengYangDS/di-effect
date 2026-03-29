@@ -28,6 +28,8 @@ In scope:
   `.githooks/_pre_push_execution.py`
 - collapse duplicate tracked and untracked snapshot probes in
   `scripts.run.run_docker_shadow_exec`
+- collapse shadow worktree sync-back delta discovery from three git probes into one
+  porcelain-status probe
 - add regression tests for serial shadow reuse and the combined snapshot path probe
 
 Out of scope:
@@ -48,7 +50,8 @@ None.
 
 - `proof-lane-execution`: change=read-only hook serial batches may reuse one prepared
   shadow root segment and shadow snapshot discovery may avoid duplicate `git ls-files`
-  probes without reducing proof scope; facet:lifecycle=validation,runtime;
+  probes while sync-back delta discovery may reuse one porcelain-status probe without
+  reducing proof scope; facet:lifecycle=validation,runtime;
   facet:surface=cli; facet:execution=host,container; facet:consumer=human,agent;
   facet:authority=repo-local
 

@@ -1182,7 +1182,7 @@ def _build_learning_tune_command() -> List[str]:
     return [
         sys.executable,
         '-m',
-        'scripts.maintenance.tune_skill_opportunity_weights',
+        'scripts.maintenance.run_opportunity_learning_tune',
         '--profile',
         'unattended',
     ]

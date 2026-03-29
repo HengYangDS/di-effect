@@ -45,6 +45,7 @@ _AUTONOMY_TARGETS: Sequence[str] = (
 _OPPORTUNITY_TARGETS: Sequence[str] = (
     'scripts/maintenance/autonomous_evolve.py',
     'scripts/maintenance/autonomous_evolve_causality.py',
+    'scripts/maintenance/autonomous_evolve_refactor_causality.py',
     'scripts/maintenance/build_repo_graph_index.py',
     'scripts/maintenance/discover_refactor_opportunities.py',
     'scripts/maintenance/discover_skill_opportunities.py',
@@ -52,6 +53,8 @@ _OPPORTUNITY_TARGETS: Sequence[str] = (
     'scripts/maintenance/skill_opportunity_runtime.py',
     'scripts/maintenance/sync_refactor_opportunity_tasks.py',
     'scripts/maintenance/sync_skill_evolution_tasks.py',
+    'scripts/maintenance/tune_refactor_opportunity_weights.py',
+    'scripts/maintenance/tune_refactor_sync_policy.py',
     'scripts/maintenance/tune_skill_opportunity_weights.py',
     'scripts/maintenance/tune_skill_sync_policy.py',
     'scripts/run/run_agentic_workflow.py',

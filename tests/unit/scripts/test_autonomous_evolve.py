@@ -80,6 +80,17 @@ def test_sync_steps_include_sync_policy_tuning_step():
     assert 'tune_skill_sync_policy' in names
 
 
+def test_sync_steps_include_refactor_learning_steps():
+    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+        include_docs=False,
+        skill_tune_profile='unattended',
+        mcp_profile='agentic-memory',
+    )
+    names = [str(step.get('name', '')) for step in steps]
+    assert 'tune_refactor_opportunity_weights' in names
+    assert 'tune_refactor_sync_policy' in names
+
+
 def test_sync_steps_unattended_uses_canary_policy_sync_mode():
     steps = autonomous_evolve._sync_steps(  # noqa: SLF001
         include_docs=False,
@@ -96,6 +107,26 @@ def test_sync_steps_unattended_uses_canary_policy_sync_mode():
     assert '--apply-mode' in command
     assert 'canary' in command
     assert '--canary-create-limit' in command
+    assert '1' in command
+
+
+def test_sync_steps_refactor_sync_uses_policy_canary_mode():
+    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+        include_docs=False,
+        skill_tune_profile='unattended',
+        mcp_profile='agentic-memory',
+    )
+    sync_step = next(
+        step for step in steps if str(step.get('name', '')) == 'sync_refactor_opportunity_tasks'
+    )
+    command = sync_step.get('command')
+    assert isinstance(command, list)
+    assert '--policy-json' in command
+    assert 'var/artifacts/refactor/opportunity_sync_policy.json' in command
+    assert '--apply-mode' in command
+    assert 'canary' in command
+    assert '--canary-create-limit' in command
+    assert '--destructive-create-limit' in command
     assert '1' in command
 
 
@@ -293,6 +324,71 @@ def test_build_skill_causality_report_adds_divergence_alerts(tmp_path: Path):
     recommendations = report.get('auto_denoise_recommendations')
     assert isinstance(recommendations, list)
     assert any(str(item.get('domain') or '') == 'docs-governance' for item in recommendations)
+
+
+def test_build_refactor_causality_report_detects_weight_and_rank_changes():
+    before_snapshot = {
+        'weights': {
+            'signal_weights': {'module_size': 1.0, 'event_churn': 1.0},
+            'domain_multipliers': {'core-architecture': 1.0},
+        },
+        'opportunities': [
+            {
+                'id': 'refactor-a',
+                'domain': 'core-architecture',
+                'rank': 1,
+                'score': 80,
+                'priority_score': 80,
+            },
+            {
+                'id': 'refactor-b',
+                'domain': 'quality-gates',
+                'rank': 2,
+                'score': 70,
+                'priority_score': 70,
+            },
+        ],
+    }
+    after_snapshot = {
+        'weights': {
+            'signal_weights': {'module_size': 1.1, 'event_churn': 1.0},
+            'domain_multipliers': {'core-architecture': 1.1},
+        },
+        'opportunities': [
+            {
+                'id': 'refactor-b',
+                'domain': 'quality-gates',
+                'rank': 1,
+                'score': 85,
+                'priority_score': 85,
+            },
+            {
+                'id': 'refactor-a',
+                'domain': 'core-architecture',
+                'rank': 2,
+                'score': 90,
+                'priority_score': 90,
+            },
+        ],
+    }
+    steps = [
+        {'name': 'tune_refactor_opportunity_weights', 'exit_code': 0},
+        {'name': 'discover_refactor_opportunities', 'exit_code': 0},
+        {'name': 'sync_refactor_opportunity_tasks', 'exit_code': 0},
+    ]
+    report = autonomous_evolve._build_refactor_causality_report(  # noqa: SLF001
+        before_snapshot=before_snapshot,
+        after_snapshot=after_snapshot,
+        steps=steps,
+    )
+    assert report['analysis_ready'] is True
+    assert report['weights_changed'] is True
+    assert report['opportunity_ranking_changed'] is True
+    signal_changes = report['weight_deltas']['signal']
+    assert any(str(item.get('signal') or '') == 'module_size' for item in signal_changes)
+    domain_changes = report['weight_deltas']['domain']
+    assert any(str(item.get('domain') or '') == 'core-architecture' for item in domain_changes)
+    assert any(str(item.get('relation') or '') == 'aligned' for item in report['inferred_links'])
 
 
 def test_status_paths_handles_regular_and_rename_entries():

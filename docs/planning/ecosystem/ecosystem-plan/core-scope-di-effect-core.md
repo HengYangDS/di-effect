@@ -6,7 +6,8 @@
 
 Baseline module set (current layout):
 
-- `__init__.py`, `constants.py`, `types.py`, `py.typed`
+- `__init__.py`, `constants.py`,
+  [`types.py`](../../../../packages/di-effect-core/src/di_effect_core/types.py), `py.typed`
 - `runtime/` (di.py, effect.py, lazy.py, wrapping.py)
 - `result/` (base.py, outcomes.py, combinators.py, helpers.py, inspectors.py, logging.py, safe.py)
 - `computation/` (core.py)
@@ -88,10 +89,11 @@ Path normalization:
 ### Functional Abstractions Policy (IO/State/Reader)
 
 - Core exposes Result and Effect as the only FP abstractions today; no additional monad types or
-  runtime layers (ADR-003).
+  runtime layers ([ADR-003](../../../adr/accepted/adr-003-effect-standardization.md)).
 - Computation is a policy wrapper over Effect, not an FP abstraction.
 - IO/State/Reader/Writer live in extensions as thin wrappers compiled to Effect.
 - Future: core may absorb IO/State/Reader if enterprise adoption and performance checks justify it;
   otherwise keep in di-effect-fp.
-- No HKT or typeclass machinery in core (ADR-017); prefer explicit adapters.
+- No HKT or typeclass machinery in core
+  ([ADR-017](../../../adr/accepted/adr-017-hkt-simulation.md)); prefer explicit adapters.
 - Apply the Rule of Three before promoting an FP abstraction to a shared package.

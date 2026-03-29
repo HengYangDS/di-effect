@@ -31,3 +31,13 @@ snapshot boundary.
   `git ls-files --cached --others --exclude-standard -z` probe
 - AND it MUST still include both tracked and untracked repo files, required git metadata, and
   retained runtime artifact inputs in the final snapshot
+
+#### Scenario: sync-back delta discovery reuses one porcelain-status probe
+
+- GIVEN `scripts.run.run_docker_shadow_exec` runs with `--sync-back worktree`
+- WHEN it inspects the shadow repo to decide which paths to copy back or delete on the host
+- THEN it MAY derive modified, deleted, untracked, and rename results from one
+  `git status --porcelain=v1 -z --untracked-files=all` probe
+- AND rename results MUST still preserve delete-old plus copy-new semantics
+- AND the copy-back phase MUST preserve the same host-visible worktree result as the previous
+  multi-probe implementation

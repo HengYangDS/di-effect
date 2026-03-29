@@ -7,7 +7,7 @@
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-02-11
 - **Latest Version**: 1.2
-- **Scope**: di-effect-data / Module / pipeline DSL
+- **Scope**: [di-effect-data](../../../packages/di-effect-data/README.md) / Module / pipeline DSL
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
@@ -15,7 +15,8 @@
 > only; core runtime semantics are unchanged and no orchestration runtime is added to core.
 >
 > **Ops Note**: Pipeline edges are distinct from DI dependencies; compilation targets core
-> Computation and Injector.
+> [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) and
+> [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py).
 >
 > **Usage**: Treat the DSL as code-as-config; start from invariants, then constraints, then design.
 
@@ -73,14 +74,19 @@ execution and orchestrator export without changing core runtime semantics?
   metadata keys.
 - **Precedence**: Step metadata overrides pipeline metadata; adapter defaults only apply when
   metadata is missing.
-- **Typed config boundary**: External config is typed and provided via ADR-021 adapters; no custom
-  parser in core.
-- **Compile target**: Compilation targets core Computation and Injector with explicit boundaries.
+- **Typed config boundary**: External config is typed and provided via
+  [ADR-021](adr-021-config-dsl-syntax-sugar.md) adapters; no custom parser in core.
+- **Compile target**: Compilation targets core
+  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) and
+  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) with explicit
+  boundaries.
 
 ### Assumptions
 
-- Steps are callables or Computation/Effect wrappers with DI dependencies declared via explicit
-  markers in type annotations.
+- Steps are callables or
+  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) /
+  [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) wrappers with
+  DI dependencies declared via explicit markers in type annotations.
 - Orchestrators map pipeline edges; DI resolution remains inside step execution.
 
 ### Non-Goals
@@ -100,22 +106,30 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
-- **Core boundary**: Core semantics defined in ADR-002/ADR-023/ADR-028 remain unchanged.
-- **Config boundary**: Config adapters are defined in ADR-021; no custom parser in core.
-- **Dependency identity**: Named dependencies use NameKey and Path (ADR-030).
+- **Core boundary**: Core semantics defined in [ADR-002](adr-002-effect-five-layer.md),
+  [ADR-023](adr-023-result-type-definition.md), and
+  [ADR-028](adr-028-error-channel-policy.md) remain unchanged.
+- **Config boundary**: Config adapters are defined in
+  [ADR-021](adr-021-config-dsl-syntax-sugar.md); no custom parser in core.
+- **Dependency identity**: Named dependencies use NameKey and Path
+  ([ADR-030](adr-030-dependency-key-policy.md)).
 
 **Continued**:
 
 - **Metadata SSOT**: The policy registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) is the
   SSOT for approved metadata keys; [Policy DSL - Metadata
   Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is the documentation
-  mirror; ADR-034/ADR-035 define validation profiles and precedence.
+  mirror; this ADR and [ADR-035](adr-035-orchestration-adapter-contract.md) define validation
+  profiles and precedence.
 - **Metadata exports**: Machine-readable JSON exports are optional, extension-owned, and derived
   from the policy registry.
 
@@ -124,7 +138,9 @@ This ADR defines which budgets apply.
 ## Decision
 
 **Selected Approach**: Define an immutable PipelineSpec and StepSpec contract with explicit metadata
-schema and graph separation, compiled to core Computation and Injector.
+schema and graph separation, compiled to core
+[`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) and
+[`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py).
 
 ### Key Properties Coverage
 
@@ -136,12 +152,12 @@ schema and graph separation, compiled to core Computation and Injector.
 
 ### Key Object Mapping - SSOT
 
-| Component    | Data Structure                | Rationale                                |
-| ------------ | ----------------------------- | ---------------------------------------- |
-| StepSpec     | di_effect_compat.attrs.frozen | Immutable step definition                |
-| PipelineSpec | di_effect_compat.attrs.frozen | Immutable pipeline definition            |
-| Metadata     | PMap[str, object]             | Policy and integration hooks (immutable) |
-| Edges        | Tuple\[Tuple[str, str], ...\] | Pipeline graph, not DI graph             |
+| Component    | Data Structure                                                                                      | Rationale                                |
+| ------------ | --------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| StepSpec     | [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) | Immutable step definition                |
+| PipelineSpec | [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) | Immutable pipeline definition            |
+| Metadata     | PMap[str, object]                                                                                   | Policy and integration hooks (immutable) |
+| Edges        | Tuple\[Tuple[str, str], ...\]                                                                       | Pipeline graph, not DI graph             |
 
 **Notes**:
 
@@ -152,7 +168,11 @@ schema and graph separation, compiled to core Computation and Injector.
   inferred or provided, builders fall back to linear chaining.
 - Builder edge helpers accept step references (callables or StepSpec) and will register referenced
   steps to avoid duplication.
-- StepSpec `fn` may be a callable, Computation, or Effect; builders normalize to Computation for
+- StepSpec `fn` may be a callable,
+  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py), or
+  [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py); builders
+  normalize to
+  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) for
   local execution.
 - Metadata validation is strict in CI; runtime warns and preserves unknown keys.
 
@@ -193,8 +213,8 @@ schema and graph separation, compiled to core Computation and Injector.
   ADRs; generated from the policy registry.
 - **JSON (optional export)**: Deterministic but unfriendly for human authoring (no comments,
   verbose); keep as derived export only.
-- **YAML (config-only)**: YAML remains acceptable for environment overrides via ADR-021; it is not
-  used for policy registry SSOT.
+- **YAML (config-only)**: YAML remains acceptable for environment overrides via
+  [ADR-021](adr-021-config-dsl-syntax-sugar.md); it is not used for policy registry SSOT.
 
 ---
 
@@ -238,7 +258,7 @@ canonical checklist.
 
 1. Determinism tests (spec build/compile) pass and export ordering is stable.
 1. Local Injector parity checks pass for representative pipelines (adapter parity gating is owned by
-   ADR-035).
+   [ADR-035](adr-035-orchestration-adapter-contract.md)).
 1. Policy registry lint passes in CI (strict); runtime warns and preserves unknown keys.
 
 ---
@@ -254,12 +274,12 @@ canonical checklist.
 
 ## References
 
-- **ADR-002**: Five-layer effect architecture
-- **ADR-021**: Config adapter and syntax sugar
-- **ADR-023**: Result type definition
-- **ADR-028**: Error channel policy
-- **ADR-030**: Dependency key policy
-- **ADR-020**: Enterprise architecture and ecosystem layout
+- [ADR-002](adr-002-effect-five-layer.md): Five-layer effect architecture
+- [ADR-021](adr-021-config-dsl-syntax-sugar.md): Config adapter and syntax sugar
+- [ADR-023](adr-023-result-type-definition.md): Result type definition
+- [ADR-028](adr-028-error-channel-policy.md): Error channel policy
+- [ADR-030](adr-030-dependency-key-policy.md): Dependency key policy
+- [ADR-020](adr-020-enterprise-architecture.md): Enterprise architecture and ecosystem layout
 
 ---
 

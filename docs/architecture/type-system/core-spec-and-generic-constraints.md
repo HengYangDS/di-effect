@@ -128,9 +128,9 @@ R = TypeVar("R", covariant=True)  # incorrect variance
 | `T_contra` | contravariant | none        | value callback input               | 02.02 Section 5.2 |
 
 **Note**: A/B are only used for theory and law explanation; they do not appear in public API or the
-registry (ADR-009).
+registry ([ADR-009](../../adr/accepted/adr-009-type-variable-management.md)).
 
-##### types.py Design Standard
+##### [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) Design Standard
 
 **File location**: [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)
 
@@ -151,7 +151,9 @@ Maintenance guide:
 - Updating existing definitions requires updating all references
 
 Notes:
-- File name is types.py (not _types.py), no stdlib conflict
+- File name is
+  [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) (not `_types.py`), no
+  stdlib conflict
 - Import via di_effect_core.types everywhere (core and users)
 """
 
@@ -283,13 +285,19 @@ SSOT-13 # TypeVar import gate (see runbook registry)
 RUN-90
 ```
 
+See [Runbook Registry](../../guides/reference/runbook-registry.md#ssot-checks-direct) for
+`SSOT-13` and [RUN-90](../../guides/reference/runbook-registry.md#code-quality-local) for mypy
+strict checking.
+
 **Checklist**:
 
 - [ ] All modules import type vars from `di_effect_core.types`
 - [ ] No local `TypeVar('R')` definitions
-- [ ] `types.py` exists and contains all core types
-- [ ] Do not re-export type vars in `__init__.py` (use `di_effect_core.types` only)
-- [ ] RUN-90 passes
+- [ ] [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) exists and contains
+  all core types
+- [ ] Do not re-export type vars in `__init__.py` (use
+  [`di_effect_core.types`](../../../packages/di-effect-core/src/di_effect_core/types.py) only)
+- [ ] [RUN-90](../../guides/reference/runbook-registry.md#code-quality-local) passes
 
 #### Variance rules - ADR-017 no HKT
 

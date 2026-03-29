@@ -40,6 +40,7 @@ def test_is_quality_recipe_matches_name_and_command():
         module._is_quality_recipe('build', ['python -m scripts.checks.check_ini_syntax'])  # noqa: SLF001
         is True
     )
+    assert module._is_quality_recipe('build', ['glab ci lint .gitlab-ci.yml']) is True  # noqa: SLF001
     assert module._is_quality_recipe('deploy', ['python -m scripts.ops.airflow_ops']) is False  # noqa: SLF001
 
 

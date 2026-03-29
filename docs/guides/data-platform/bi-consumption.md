@@ -179,12 +179,12 @@ Notes:
 Key takeaways:
 
 - These services are optional and run outside the core.
-- Compose files live under `tools/bi/` for quick local validation.
+- Compose files live under [tools/bi/](../../../tools/bi/README.md) for quick local validation.
 
-| Service  | Compose                                                                                          | URL                     | Default                                  |
-| -------- | ------------------------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------- |
-| Metabase | [`tools/bi/docker-compose.metabase.yml`](../../../tools/bi/docker-compose.metabase.yml) (RUN-33) | `http://localhost:3002` | first-run setup (use `admin/__SET_ME__`) |
-| Superset | [`tools/bi/docker-compose.superset.yml`](../../../tools/bi/docker-compose.superset.yml) (RUN-33) | `http://localhost:8088` | `admin/__SET_ME__`                       |
+| Service  | Compose                                                                                                                              | URL                     | Default                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------- |
+| Metabase | [`tools/bi/docker-compose.metabase.yml`](../../../tools/bi/docker-compose.metabase.yml) ([RUN-33](../reference/runbook-registry.md)) | `http://localhost:3002` | first-run setup (use `admin/__SET_ME__`) |
+| Superset | [`tools/bi/docker-compose.superset.yml`](../../../tools/bi/docker-compose.superset.yml) ([RUN-33](../reference/runbook-registry.md)) | `http://localhost:8088` | `admin/__SET_ME__`                       |
 
 Notes:
 

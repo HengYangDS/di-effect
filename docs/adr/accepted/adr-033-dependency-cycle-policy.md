@@ -7,18 +7,21 @@
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-01-26
 - **Latest Version**: 1.0
-- **Scope**: di-effect-core / Core / dependency graph
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / dependency graph
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines how dependency cycles are detected and handled; it does
 > not alter dependency graph export formats.
 >
-> **Ops Note**: Error payloads follow ADR-007 and ADR-028; DepKey identity is defined in ADR-030.
+> **Ops Note**: Error payloads follow [ADR-007](adr-007-exceptions-implementation.md) and
+> [ADR-028](adr-028-error-channel-policy.md); DepKey identity is defined in
+> [ADR-030](adr-030-dependency-key-policy.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Cycles are framework errors unless explicitly broken by Lazy edges.
+> **Usage**: Cycles are framework errors unless explicitly broken by
+> [`Lazy`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py) edges.
 
 ---
 
@@ -73,7 +76,7 @@ explicit lazy breaks?
 
 ### Assumptions
 
-- Dependency graphs use DepKey identity (ADR-030).
+- Dependency graphs use DepKey identity ([ADR-030](adr-030-dependency-key-policy.md)).
 - graphlib or graphlib_backport provides deterministic cycle detection.
 - Lazy dependencies are declared explicitly by the provider signature or registration.
 
@@ -94,12 +97,18 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Use `graphlib` stdlib or `graphlib_backport` on Python < 3.9 (ADR-008).
-- **DepKey identity**: Dependency identity uses DepKey wrappers (ADR-030).
-- **Error policy**: Dependency cycles are framework errors (ADR-028).
-- **Exceptions**: Use core exception types for cycle errors (ADR-007).
-- **Immutability**: Graph structures are immutable (ADR-001).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Use `graphlib` stdlib or `graphlib_backport` on Python < 3.9
+  ([ADR-008](adr-008-backports-integration.md)).
+- **DepKey identity**: Dependency identity uses DepKey wrappers
+  ([ADR-030](adr-030-dependency-key-policy.md)).
+- **Error policy**: Dependency cycles are framework errors
+  ([ADR-028](adr-028-error-channel-policy.md)).
+- **Exceptions**: Use core exception types for cycle errors
+  ([ADR-007](adr-007-exceptions-implementation.md)).
+- **Immutability**: Graph structures are immutable ([ADR-001](adr-001-immutability.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
@@ -126,19 +135,21 @@ with runtime guards.
 
 ### Key Object Mapping - SSOT
 
-| Component    | Data Structure         | Rationale                  |
-| ------------ | ---------------------- | -------------------------- |
-| Strong edge  | DepKey -> DepKey       | Required dependency        |
-| Lazy edge    | DepKey -> Lazy[DepKey] | Explicit cycle break       |
-| Cycle error  | DependencyCycleError   | Structured diagnostics     |
-| Cycle report | List[DepKey]           | Stable, ordered cycle path |
+| Component    | Data Structure                                                                                                                                                | Rationale                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Strong edge  | [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) -> [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)  | Required dependency        |
+| Lazy edge    | [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) -> [`Lazy`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py) | Explicit cycle break       |
+| Cycle error  | [`DependencyCycleError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/cycle.py)                                                             | Structured diagnostics     |
+| Cycle report | Ordered [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) sequence                                                                 | Stable, ordered cycle path |
 
 **Notes**:
 
 - Cycle detection runs on the strong-edge graph only.
 - Lazy edges are removed from cycle detection but are guarded at runtime.
-- If Lazy resolution re-enters a currently resolving key, raise DependencyCycleError with a lazy
-  marker.
+- If [`Lazy`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py) resolution
+  re-enters a currently resolving key, raise
+  [`DependencyCycleError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/cycle.py)
+  with a lazy marker.
 
 ---
 
@@ -164,7 +175,8 @@ with runtime guards.
 ## Selection Guidance
 
 - If a dependency is required at construction time, keep it as a strong edge.
-- If a dependency is only needed after construction, wrap it as Lazy.
+- If a dependency is only needed after construction, wrap it as
+  [`Lazy`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py).
 - Treat any strong-edge cycle as a framework error.
 
 ### Derivation Steps - From Invariants to Design
@@ -219,7 +231,8 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Cycle detection rejects strong-edge cycles with stable path output.
-1. Lazy guard detects re-entrant resolution and raises DependencyCycleError.
+1. Lazy guard detects re-entrant resolution and raises
+   [`DependencyCycleError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/cycle.py).
 1. Cycle diagnostics include DepKey metadata and entrypoint key.
 
 ---
@@ -235,11 +248,11 @@ flowchart LR
 
 ## References
 
-- **ADR-007**: Exceptions implementation strategy
-- **ADR-008**: Backports integration
-- **ADR-028**: Error channel policy
-- **ADR-030**: Dependency key policy
-- **ADR-001**: Immutability for core data structures
+- [ADR-007](adr-007-exceptions-implementation.md): Exceptions implementation strategy
+- [ADR-008](adr-008-backports-integration.md): Backports integration
+- [ADR-028](adr-028-error-channel-policy.md): Error channel policy
+- [ADR-030](adr-030-dependency-key-policy.md): Dependency key policy
+- [ADR-001](adr-001-immutability.md): Immutability for core data structures
 
 ---
 

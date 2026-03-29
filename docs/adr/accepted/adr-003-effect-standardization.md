@@ -7,15 +7,16 @@
 - **Updated**: 2026-02-28
 - **Last Updated**: 2026-03-01
 - **Latest Version**: 2.3
-- **Scope**: di-effect-core / Core
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the core Effect type set for 1.x; Result and Effect are
 > the only FP abstractions in core; Computation is a policy wrapper; user abstractions are out of
-> scope; it applies to di-effect-core.
+> scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
-> **Ops Note**: Layering and Result semantics are SSOT in ADR-002 and ADR-023.
+> **Ops Note**: Layering and Result semantics are SSOT in
+> [ADR-002](adr-002-effect-five-layer.md) and [ADR-023](adr-023-result-type-definition.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -96,14 +97,15 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009), runtime gaps use
-  ADR-008.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)), runtime gaps use
+  [ADR-008](adr-008-backports-integration.md).
+- **Project Standard**: Use [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-- **Layering**: Architecture boundaries are defined in ADR-002.
-- **TypeVar Policy**: Core type variables follow ADR-009.
-- **Result Semantics**: Result is defined in ADR-023.
+- **Layering**: Architecture boundaries are defined in [ADR-002](adr-002-effect-five-layer.md).
+- **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
+- **Result Semantics**: Result is defined in [ADR-023](adr-023-result-type-definition.md).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml) and
   lock files.
 
@@ -220,11 +222,11 @@ Computation remains a core policy wrapper rather than an FP abstraction.
 
 ## References
 
-- **ADR-002**: Five-layer effect architecture
-- **ADR-009**: TypeVar management
-- **ADR-017**: HKT simulation (rejected)
-- **ADR-023**: Result type definition
-- **ADR-027**: Hook contracts and event taxonomy
+- **[ADR-002](adr-002-effect-five-layer.md)**: Five-layer effect architecture
+- **[ADR-009](adr-009-type-variable-management.md)**: TypeVar management
+- **[ADR-017](adr-017-hkt-simulation.md)**: HKT simulation (rejected)
+- **[ADR-023](adr-023-result-type-definition.md)**: Result type definition
+- **[ADR-027](adr-027-hook-contracts.md)**: Hook contracts and event taxonomy
 
 ---
 
@@ -269,7 +271,8 @@ def run_computation(env: R, comp: "Computation[R, E, T]") -> Result[E, T]:
 
 Notes:
 
-- Result is defined in ADR-023; Effect and Computation are the only core types.
+- Result is defined in [ADR-023](adr-023-result-type-definition.md); Effect and Computation are the
+  only core types.
 - Extensions add helpers but do not introduce new core types.
 
 #### Extension Helper Sketch - Illustrative Only

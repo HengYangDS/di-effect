@@ -91,6 +91,9 @@ spec = (
 
 Run:
 
+Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
+`examples.data_ingestion.rdbms_connector`.
+
 ```text
 RUN-80 examples.data_ingestion.rdbms_connector
 ```

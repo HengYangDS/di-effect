@@ -39,7 +39,8 @@ Repository proof keeps two MCP evidence layers separate:
     runtime defaults, smoke/doctor policy, and host launcher normalization policy.
 - Packaged component JSON under
   [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/)
-  `mcp*.shared.json` is a tracked generated materialization layer derived from `catalog.toml`
+  `mcp*.shared.json` is a tracked generated materialization layer derived from
+  [`.config/tooling/mcp/catalog.toml`](../../.config/tooling/mcp/catalog.toml)
   for concrete command payloads consumed by render/install flows.
 - The base template
   [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json)
@@ -48,7 +49,8 @@ Repository proof keeps two MCP evidence layers separate:
   copy/bootstrap use.
   It is not an authority surface and must not be edited as if it were source.
 - Legacy combined examples are intentionally removed; profile-level composition truth belongs to
-  `assembly.toml` plus `explain-profile`, not hand-merged example JSON.
+  [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml) plus
+  `explain-profile`, not hand-merged example JSON.
 
 ---
 
@@ -97,7 +99,8 @@ Repository proof keeps two MCP evidence layers separate:
 - `memory-local` defaults `MEMORY_DB_PATH` to `var/tools/mcp/memory/memory.db` when no environment override is provided.
 - `local-skills` uses `SKILLS_DIR`; default render target is `<repo>/skills`.
 - Repo-local AI config lives at [`.ai/mcp/mcp.json`](../../.ai/mcp/mcp.json) and is maintained via
-  `python -m scripts.sync.sync_local_mcp_config` or `just mcp-local-sync`.
+  [`scripts/sync/sync_local_mcp_config.py`](../../scripts/sync/sync_local_mcp_config.py) or
+  `just mcp-local-sync`.
 - Repo-local `.ai` rendering applies tracked target rules after SSOT profile composition:
   `memory` is replaced with the stdio-safe fallback while `desktop-commander` remains present for
   the `local-client` target family.
@@ -109,9 +112,9 @@ Repository proof keeps two MCP evidence layers separate:
 - `python -m di_effect_tooling.mcp install` applies the same tracked target rules when writing
   AI Assistant or Junie MCP config files.
 - Refresh generated packaged MCP component overlays with:
-  `python -m scripts.sync.sync_mcp_pkgdata`.
+  [`scripts/sync/sync_mcp_pkgdata.py`](../../scripts/sync/sync_mcp_pkgdata.py).
 - Refresh generated example projections with:
-  `python -m scripts.sync.sync_mcp_examples`.
+  [`scripts/sync/sync_mcp_examples.py`](../../scripts/sync/sync_mcp_examples.py).
 - Install the home AI Assistant MCP config with `just mcp-ai-install`.
 - Smoke the home AI Assistant MCP config with `just mcp-ai-smoke`.
 - Refresh and validate the home AI Assistant MCP config end-to-end with `just mcp-ai-refresh`.

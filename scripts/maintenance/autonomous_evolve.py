@@ -33,10 +33,12 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import autonomous_evolve_causality as causality_helpers
+from scripts.maintenance import autonomous_evolve_refactor_causality as refactor_causality_helpers
 from scripts.maintenance import autonomous_evolve_runtime as runtime_helpers
 
 # ============================================================================
@@ -93,6 +95,14 @@ SKILL_CAUSALITY_REPORT_NAME = causality_helpers.SKILL_CAUSALITY_REPORT_NAME
 CAUSALITY_HISTORY_GLOB = causality_helpers.CAUSALITY_HISTORY_GLOB
 CAUSALITY_ALERT_HISTORY_LIMIT = causality_helpers.CAUSALITY_ALERT_HISTORY_LIMIT
 CAUSALITY_ALERT_MIN_STREAK = causality_helpers.CAUSALITY_ALERT_MIN_STREAK
+REFACTOR_WEIGHTS_ARTIFACT = refactor_causality_helpers.REFACTOR_WEIGHTS_ARTIFACT
+REFACTOR_OPPORTUNITIES_ARTIFACT = refactor_causality_helpers.REFACTOR_OPPORTUNITIES_ARTIFACT
+REFACTOR_CAUSALITY_REPORT_NAME = refactor_causality_helpers.REFACTOR_CAUSALITY_REPORT_NAME
+REFACTOR_CAUSALITY_HISTORY_GLOB = refactor_causality_helpers.REFACTOR_CAUSALITY_HISTORY_GLOB
+REFACTOR_CAUSALITY_ALERT_HISTORY_LIMIT = (
+    refactor_causality_helpers.REFACTOR_CAUSALITY_ALERT_HISTORY_LIMIT
+)
+REFACTOR_CAUSALITY_ALERT_MIN_STREAK = refactor_causality_helpers.REFACTOR_CAUSALITY_ALERT_MIN_STREAK
 MANUAL_WINDOW_LOCK_RELATIVE = Path('var/tools/autonomous/locks/manual-window.lock')
 
 _DEFAULTS = SimpleNamespace(
@@ -631,6 +641,8 @@ class _SummaryContext(NamedTuple):
     git_after: List[str]
     skill_causality_report: Dict[str, object]
     skill_causality_report_path: Optional[str]
+    refactor_causality_report: Dict[str, object]
+    refactor_causality_report_path: Optional[str]
 
 
 class _ChangeBudgetResult(NamedTuple):
@@ -668,6 +680,8 @@ def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[
         'git_status_after': ctx.git_after,
         'skill_causality_report': ctx.skill_causality_report,
         'skill_causality_report_path': ctx.skill_causality_report_path,
+        'refactor_causality_report': ctx.refactor_causality_report,
+        'refactor_causality_report_path': ctx.refactor_causality_report_path,
     }
     with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
@@ -695,6 +709,9 @@ _safe_int = causality_helpers._safe_int
 _safe_float = causality_helpers._safe_float
 _parse_ts = causality_helpers._parse_ts
 _load_json = causality_helpers._load_json
+_capture_refactor_snapshot = refactor_causality_helpers._capture_refactor_snapshot
+_build_refactor_causality_report = refactor_causality_helpers._build_refactor_causality_report
+_write_refactor_causality_report = refactor_causality_helpers._write_refactor_causality_report
 
 
 def _sync_steps(
@@ -704,164 +721,14 @@ def _sync_steps(
     mcp_profile: str,
 ) -> List[Dict[str, object]]:
     """Return sync steps."""
-    apply_mode, canary_create_limit = _sync_apply_mode(skill_tune_profile)
-    sync_skill_command: List[str] = [
-        sys.executable,
-        'scripts/maintenance/sync_skill_evolution_tasks.py',
-        '--apply',
-        '--policy-json',
-        SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
-        '--apply-mode',
-        apply_mode,
-    ]
-    if apply_mode == 'canary':
-        sync_skill_command.extend(['--canary-create-limit', str(canary_create_limit)])
-    steps = [
-        {
-            'name': 'mcp_gate_validate',
-            'command': [
-                sys.executable,
-                '-m',
-                'di_effect_tooling.mcp',
-                'gate',
-                '--profile',
-                mcp_profile,
-                '--stage',
-                'validate',
-                '--strict',
-                '--json',
-            ],
-        },
-        {
-            'name': 'harden_collaboration',
-            'command': [
-                sys.executable,
-                'scripts/maintenance/harden_collaboration.py',
-                '--apply',
-                '--refresh-cli-metadata',
-            ],
-        },
-        {
-            'name': 'sync_tooling_lists',
-            'command': [sys.executable, 'scripts/sync/sync_tooling_lists.py'],
-        },
-        {
-            'name': 'sync_package_metadata',
-            'command': [sys.executable, 'scripts/sync/sync_package_metadata.py'],
-        },
-        {
-            'name': 'sync_package_metadata_policy',
-            'command': [sys.executable, 'scripts/sync/sync_package_metadata_policy.py'],
-        },
-        {
-            'name': 'sync_format_selection_guide',
-            'command': [sys.executable, 'scripts/sync/sync_format_selection_guide.py'],
-        },
-        {
-            'name': 'sync_package_build_targets',
-            'command': [sys.executable, 'scripts/sync/sync_package_build_targets.py'],
-        },
-        {
-            'name': 'generate_dev_requirements',
-            'command': [sys.executable, 'scripts/generate/generate_dev_requirements.py'],
-        },
-        {
-            'name': 'generate_optional_requirement_groups',
-            'command': [sys.executable, 'scripts/generate/generate_optional_requirement_groups.py'],
-        },
-        {
-            'name': 'generate_policy_appendix',
-            'command': [sys.executable, 'scripts/generate/generate_policy_appendix.py'],
-        },
-        {
-            'name': 'export_policy_registry_json',
-            'command': [sys.executable, 'scripts/generate/export_policy_registry_json.py'],
-        },
-        {
-            'name': 'run_compliance_report',
-            'command': [sys.executable, 'scripts/run/run_compliance_report.py'],
-        },
-        {
-            'name': 'format_migration_audit',
-            'command': [sys.executable, 'scripts/maintenance/format_migration_audit.py'],
-        },
-        {
-            'name': 'style_opportunity_autopilot',
-            'command': [
-                sys.executable,
-                '-m',
-                'scripts.maintenance.style_opportunity_autopilot',
-                '--apply',
-            ],
-        },
-        {
-            'name': 'run_markdown_format',
-            'command': [
-                sys.executable,
-                '-m',
-                'scripts.run.run_markdown_format',
-                '--include-ssot',
-            ],
-        },
-        {
-            'name': 'normalize_line_endings',
-            'command': [sys.executable, 'scripts/maintenance/normalize_line_endings.py'],
-        },
-        {
-            'name': 'update_design_doc_counts',
-            'command': [sys.executable, 'scripts/sync/update_design_doc_counts.py'],
-        },
-        {
-            'name': 'tune_skill_opportunity_weights',
-            'command': [
-                sys.executable,
-                'scripts/maintenance/tune_skill_opportunity_weights.py',
-                '--profile',
-                skill_tune_profile,
-            ],
-        },
-        {
-            'name': 'discover_skill_opportunities',
-            'command': [sys.executable, 'scripts/maintenance/discover_skill_opportunities.py'],
-        },
-        {
-            'name': 'tune_skill_sync_policy',
-            'command': [
-                sys.executable,
-                'scripts/maintenance/tune_skill_sync_policy.py',
-                '--profile',
-                skill_tune_profile,
-            ],
-        },
-        {
-            'name': 'discover_refactor_opportunities',
-            'command': [sys.executable, 'scripts/maintenance/discover_refactor_opportunities.py'],
-        },
-        {
-            'name': 'sync_skill_evolution_tasks',
-            'command': sync_skill_command,
-        },
-        {
-            'name': 'sync_refactor_opportunity_tasks',
-            'command': [
-                sys.executable,
-                'scripts/maintenance/sync_refactor_opportunity_tasks.py',
-                '--apply',
-            ],
-        },
-    ]
-    if include_docs:
-        return steps
-    return [step for step in steps if str(step.get('name', '')) not in SYNC_DOC_STEP_NAMES]
-
-
-def _sync_apply_mode(skill_tune_profile: str) -> Tuple[str, int]:
-    """Map tune profile to unattended apply mode for skill task sync."""
-    if skill_tune_profile == 'interactive':
-        return 'full', 0
-    if skill_tune_profile == 'supervised':
-        return 'canary', 2
-    return 'canary', 1
+    return runtime_helpers._sync_steps(
+        include_docs=include_docs,
+        skill_tune_profile=skill_tune_profile,
+        mcp_profile=mcp_profile,
+        sync_doc_step_names=SYNC_DOC_STEP_NAMES,
+        skills_policy_json=SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
+        refactor_policy_json=REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
+    )
 
 
 def _maintenance_steps(
@@ -1167,6 +1034,7 @@ def _run_cycle(
     exit_code = 0
     git_before = _git_status()
     before_skill_snapshot = _capture_skill_snapshot(root)
+    before_refactor_snapshot = _capture_refactor_snapshot(root)
     change_budget = _ChangeBudgetResult(
         max_changed_files=max_changed_files,
         introduced_changed_files=0,
@@ -1193,6 +1061,7 @@ def _run_cycle(
         finished_at = _utc_now()
         git_after = _git_status()
         after_skill_snapshot = _capture_skill_snapshot(root)
+        after_refactor_snapshot = _capture_refactor_snapshot(root)
         skill_causality_report = _build_skill_causality_report(
             before_snapshot=before_skill_snapshot,
             after_snapshot=after_skill_snapshot,
@@ -1202,6 +1071,16 @@ def _run_cycle(
         skill_causality_report_path = _write_skill_causality_report(
             evidence,
             skill_causality_report,
+        )
+        refactor_causality_report = _build_refactor_causality_report(
+            before_snapshot=before_refactor_snapshot,
+            after_snapshot=after_refactor_snapshot,
+            steps=steps,
+            root=root,
+        )
+        refactor_causality_report_path = _write_refactor_causality_report(
+            evidence,
+            refactor_causality_report,
         )
         change_budget = _evaluate_change_budget(
             git_before=git_before,
@@ -1240,6 +1119,10 @@ def _run_cycle(
             skill_causality_report_path=(
                 str(skill_causality_report_path) if skill_causality_report_path else None
             ),
+            refactor_causality_report=refactor_causality_report,
+            refactor_causality_report_path=(
+                str(refactor_causality_report_path) if refactor_causality_report_path else None
+            ),
         )
         summary_path = _write_summary(evidence, summary_ctx)
         status = 'success' if exit_code == 0 else 'failed'
@@ -1256,6 +1139,9 @@ def _run_cycle(
                 'summary': str(summary_path) if summary_path else None,
                 'skill_causality_report': (
                     str(skill_causality_report_path) if skill_causality_report_path else None
+                ),
+                'refactor_causality_report': (
+                    str(refactor_causality_report_path) if refactor_causality_report_path else None
                 ),
             },
         )

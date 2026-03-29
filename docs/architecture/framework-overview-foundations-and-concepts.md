@@ -339,7 +339,7 @@ else:
 | **Dependency management** | Manual creation, globals | Automatic resolution, lifecycle management                                           |
 | **Error handling**        | Nested try/except        | Result[E, T] monad                                                                   |
 | **Testing**               | Hard (global state)      | Isolated (override injection)                                                        |
-| **Type safety**           | Partial                  | 100% (RUN-90)                                                                        |
+| **Type safety**           | Partial                  | 100% ([RUN-90](../guides/reference/runbook-registry.md))                             |
 | **Concurrency**           | Manual locks             | Three-tier model                                                                     |
 | **Performance**           | N/A                      | Targets in [Benchmark Guide](../guides/perf/benchmarks.md) (progressive compilation) |
 | **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                                                |
@@ -348,7 +348,7 @@ else:
 
 ## Core Concepts
 
-### Five-Layer Architecture - ADR-002
+### Five-Layer Architecture - [ADR-002](../adr/accepted/adr-002-effect-five-layer.md)
 
 > **Section Goal**: Understand the five-layer separation of responsibilities and the user-facing
 > path.
@@ -378,13 +378,13 @@ error/success boundary, Layer 1 provides pure composition semantics, Layer 2 is 
 over Effect carrying dependencies and extension metadata, Layer 3 handles dependency management, and
 Layer 4 orchestrates runtime resolution and execution.
 
-| Layer   | Component              | Responsibility                              | Notes                               |
-| ------- | ---------------------- | ------------------------------------------- | ----------------------------------- |
-| Layer 0 | `Result[E, T]`         | Explicit error boundary                     | Variance rules in ADR-009           |
-| Layer 1 | `Effect[R, E, T]`      | Pure composition (ctx + Result)             | Compose only, no execution          |
-| Layer 2 | `Computation[R, E, T]` | Dependency declaration + extension metadata | Policy wrapper over Effect          |
-| Layer 3 | Registry/Scope         | Registry/Scope/Provider                     | Dependency management and lifecycle |
-| Layer 4 | `Injector`             | Resolution + execution orchestration        | Concurrency support                 |
+| Layer   | Component              | Responsibility                              | Notes                                                                            |
+| ------- | ---------------------- | ------------------------------------------- | -------------------------------------------------------------------------------- |
+| Layer 0 | `Result[E, T]`         | Explicit error boundary                     | Variance rules in [ADR-009](../adr/accepted/adr-009-type-variable-management.md) |
+| Layer 1 | `Effect[R, E, T]`      | Pure composition (ctx + Result)             | Compose only, no execution                                                       |
+| Layer 2 | `Computation[R, E, T]` | Dependency declaration + extension metadata | Policy wrapper over Effect                                                       |
+| Layer 3 | Registry/Scope         | Registry/Scope/Provider                     | Dependency management and lifecycle                                              |
+| Layer 4 | `Injector`             | Resolution + execution orchestration        | Concurrency support                                                              |
 
 ```python
 from di_effect_core.runtime.effect import Effect
@@ -439,25 +439,25 @@ at boundaries or in tests. Business flows should prefer `fold` or combinators
 
 #### Key ADR Decisions
 
-**ADR-002**: Five-layer architecture
+**[ADR-002](../adr/accepted/adr-002-effect-five-layer.md)**: Five-layer architecture
 
 - **Decision**: Decouple pure composition from runtime execution, with clear layers.
 - **Reason**: Stable semantics, testable, evolvable.
 - **Impact**: Composition layers do not depend on injector or executor.
 
-**ADR-004**: `Injector.run()` returns Result
+**[ADR-004](../adr/accepted/adr-004-di-run-return.md)**: `Injector.run()` returns Result
 
 - **Decision**: `Injector.run() -> Result[E, T]`; framework errors still raise exceptions.
 - **Reason**: Business errors are composable; framework errors fail fast.
 - **Impact**: No nested Result, no exception swallowing.
 
-**ADR-010 + ADR-012**: Three-tier concurrency model
+**[ADR-010](../adr/accepted/adr-010-async-processing.md) + [ADR-012](../adr/accepted/adr-012-thread-safety.md)**: Three-tier concurrency model
 
 - **Tier 1**: Injector (single-threaded, default)
 - **Tier 2**: ThreadSafeInjector (multi-threaded, lock-free reads, locked Scope writes)
 - **Tier 3**: AsyncInjector (async, `asyncio.gather` concurrency)
 
-**ADR-007**: Exception taxonomy
+**[ADR-007](../adr/accepted/adr-007-exceptions-implementation.md)**: Exception taxonomy
 
 - **Decision**: Framework errors inherit from `di_effect_core.exceptions.Error`.
 - **Benefit**: Structured context and consistent observability; business errors stay in Result.

@@ -7,15 +7,16 @@
 - **Updated**: 2026-02-28
 - **Last Updated**: 2026-03-01
 - **Latest Version**: 2.3
-- **Scope**: di-effect-core / Core
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the return semantics and error boundary for Injector.run;
-> it applies to di-effect-core.
+> it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
-> **Ops Note**: Result semantics are SSOT in ADR-023; framework exception hierarchy is defined in
-> ADR-007.
+> **Ops Note**: Result semantics are SSOT in
+> [ADR-023](adr-023-result-type-definition.md); framework exception hierarchy is defined in
+> [ADR-007](adr-007-exceptions-implementation.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -91,17 +92,24 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Result Semantics**: Result[E, T] follows ADR-023; error channel policy follows ADR-028.
-- **Exception Hierarchy**: Framework exceptions follow ADR-007.
-- **TypeVar Policy**: Type variables follow ADR-009.
+- **Result Semantics**: Result[E, T] follows [ADR-023](adr-023-result-type-definition.md); error
+  channel policy follows [ADR-028](adr-028-error-channel-policy.md).
+- **Exception Hierarchy**: Framework exceptions follow
+  [ADR-007](adr-007-exceptions-implementation.md).
+- **TypeVar Policy**: Type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
-  ADR-008.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
+  [ADR-008](adr-008-backports-integration.md).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-- **Observability**: Exceptions and Result logs use safe encoding (ADR-011, ADR-023).
+- **Observability**: Exceptions and Result logs use safe encoding
+  ([ADR-011](adr-011-observability-strategy.md),
+  [ADR-023](adr-023-result-type-definition.md)).
 
 **Continued**:
 
@@ -209,7 +217,9 @@ boundary as Result failures.
 **Acceptance**: Implementation stage only.
 
 1. Injector.run never returns nested Result.
-1. Framework exceptions inherit from `di_effect_core.exceptions.Error` (ADR-007).
+1. Framework exceptions inherit from
+   [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)
+   ([ADR-007](adr-007-exceptions-implementation.md)).
 1. AsyncInjector.run returns Awaitable\[Result[E, T]\] with no nested Result.
 
 ---
@@ -225,11 +235,11 @@ boundary as Result failures.
 
 ## References
 
-- **ADR-002**: Five-layer effect architecture
-- **ADR-007**: Exceptions implementation strategy
-- **ADR-009**: TypeVar management
-- **ADR-023**: Result type definition
-- **ADR-028**: Error channel policy
+- **[ADR-002](adr-002-effect-five-layer.md)**: Five-layer effect architecture
+- **[ADR-007](adr-007-exceptions-implementation.md)**: Exceptions implementation strategy
+- **[ADR-009](adr-009-type-variable-management.md)**: TypeVar management
+- **[ADR-023](adr-023-result-type-definition.md)**: Result type definition
+- **[ADR-028](adr-028-error-channel-policy.md)**: Error channel policy
 
 ---
 

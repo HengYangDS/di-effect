@@ -81,6 +81,9 @@ spec = pipeline("a_share_daily_cdc_pit").steps(extract, merge_zipper, ...).build
 
 Run:
 
+Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
+`examples.cdc_and_pit.cdc_to_pit`.
+
 ```text
 RUN-80 examples.cdc_and_pit.cdc_to_pit
 ```

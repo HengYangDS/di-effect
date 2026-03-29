@@ -21,6 +21,7 @@ from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from scripts.maintenance import gitlab_ci_validation
 
 # ============================================================================
 # Config
@@ -33,6 +34,11 @@ _DEFAULTS = SimpleNamespace(
     list_jobs=False,
     dry_run=False,
     extra_args=None,
+    validate_backend='none',
+    validate_dry_run=False,
+    validate_include_jobs=False,
+    validate_ref='',
+    validate_extra_args=None,
 )
 
 # ============================================================================
@@ -44,6 +50,11 @@ EXTRA_ARGS_OPTION = typer.Option(
     _DEFAULTS.extra_args,
     '--extra-arg',
     help='Additional gitlab-ci-local args (repeatable).',
+)
+VALIDATE_EXTRA_ARGS_OPTION = typer.Option(
+    _DEFAULTS.validate_extra_args,
+    '--validate-extra-arg',
+    help='Additional arg for GitLab CI validator backend (repeatable).',
 )
 
 
@@ -71,6 +82,27 @@ def run(  # noqa: PLR0913
         help='Run in dry-run mode.',
     ),
     extra_args: Optional[List[str]] = EXTRA_ARGS_OPTION,
+    validate_backend: str = typer.Option(
+        _DEFAULTS.validate_backend,
+        '--validate-backend',
+        help='Optional preflight validator: none|auto|glab.',
+    ),
+    validate_dry_run: bool = typer.Option(
+        _DEFAULTS.validate_dry_run,
+        '--validate-dry-run',
+        help='Use official dry-run simulation when validator backend supports it.',
+    ),
+    validate_include_jobs: bool = typer.Option(
+        _DEFAULTS.validate_include_jobs,
+        '--validate-include-jobs',
+        help='Include resolved jobs in validator output when backend supports it.',
+    ),
+    validate_ref: str = typer.Option(
+        _DEFAULTS.validate_ref,
+        '--validate-ref',
+        help='Git ref for official validator backend.',
+    ),
+    validate_extra_args: Optional[List[str]] = VALIDATE_EXTRA_ARGS_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -82,6 +114,11 @@ def run(  # noqa: PLR0913
         list_jobs=list_jobs,
         dry_run=dry_run,
         extra_args=extra_args,
+        validate_backend=validate_backend,
+        validate_dry_run=validate_dry_run,
+        validate_include_jobs=validate_include_jobs,
+        validate_ref=validate_ref,
+        validate_extra_args=validate_extra_args,
     )
     apply_cli_options(
         ctx,
@@ -102,6 +139,22 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Execute gitlab-ci-local command."""
     root = repo_root()
+    validate_backend = str(getattr(args, 'validate_backend', 'none') or 'none')
+    if validate_backend != 'none':
+        try:
+            validate_code = gitlab_ci_validation.run_gitlab_validation(
+                root=root,
+                validator=validate_backend,
+                pipeline_file=str(args.pipeline_file),
+                dry_run=bool(getattr(args, 'validate_dry_run', False)),
+                include_jobs=bool(getattr(args, 'validate_include_jobs', False)),
+                ref=str(getattr(args, 'validate_ref', '') or ''),
+                extra_args=list(getattr(args, 'validate_extra_args', []) or []),
+            )
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc)) from exc
+        if validate_code != 0:
+            return validate_code
     command = _build_command(root=root, args=args)
     result = run_command(command, cwd=root, check=False)
     return int(result.returncode)

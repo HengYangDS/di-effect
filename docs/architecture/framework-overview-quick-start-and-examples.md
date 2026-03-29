@@ -72,14 +72,14 @@ Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 #### Benchmark Results
 
-| Scenario                            | Performance        | Comparison                                                  |
-| ----------------------------------- | ------------------ | ----------------------------------------------------------- |
-| DI resolution (not compiled)        | Baseline           | Baseline                                                    |
-| DI resolution (compiled, ADR-013)   | Faster             | Targets in [Benchmark Guide](../guides/perf/benchmarks.md)  |
-| Compilation overhead (one-time)     | Workload-dependent | Measure via [Benchmark Guide](../guides/perf/benchmarks.md) |
-| AsyncInjector concurrent resolution | Faster             | I/O overlap benefit                                         |
-| Effect.map chain (10 steps)         | In-memory          | Measure via [Benchmark Guide](../guides/perf/benchmarks.md) |
-| ThreadSafeInjector overhead         | Bounded            | Measure via [Benchmark Guide](../guides/perf/benchmarks.md) |
+| Scenario                                                                                | Performance        | Comparison                                                  |
+| --------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------- |
+| DI resolution (not compiled)                                                            | Baseline           | Baseline                                                    |
+| DI resolution (compiled, [ADR-013](../adr/accepted/adr-013-progressive-compilation.md)) | Faster             | Targets in [Benchmark Guide](../guides/perf/benchmarks.md)  |
+| Compilation overhead (one-time)                                                         | Workload-dependent | Measure via [Benchmark Guide](../guides/perf/benchmarks.md) |
+| AsyncInjector concurrent resolution                                                     | Faster             | I/O overlap benefit                                         |
+| Effect.map chain (10 steps)                                                             | In-memory          | Measure via [Benchmark Guide](../guides/perf/benchmarks.md) |
+| ThreadSafeInjector overhead                                                             | Bounded            | Measure via [Benchmark Guide](../guides/perf/benchmarks.md) |
 
 #### Memory Usage
 
@@ -149,6 +149,10 @@ See [Implementation Guide](implementation-roadmap.md):
 #### Contribute
 
 Development happens in the `di-effect` monorepo. Clone the repo and enter it, then:
+
+Canonical development commands: [ENV-04](../guides/reference/runbook-registry.md),
+[ENV-12](../guides/reference/runbook-registry.md), [RUN-10](../guides/reference/runbook-registry.md),
+and [RUN-90](../guides/reference/runbook-registry.md).
 
 ```bash
 ## Install dev dependencies
@@ -575,23 +579,35 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 #### Which Python versions are supported?
 
-- **Supported versions**: Python 3.6-3.13 (via compat modules)
-- **compat modules** (`di_effect_compat` + metadata):
-- `cache`, `cached_property` -> `di_effect_compat.cache`
-- `singledispatchmethod` -> `di_effect_compat.dispatch`
-- `asynccontextmanager`, `nullcontext` -> `di_effect_compat.contextlib`
-- `importlib.metadata` -> `di_effect_compat.metadata`
-- `importlib.resources` -> `di_effect_compat.resources`
+- **Supported versions**: Python 3.6-3.13 (via
+  [compat modules](../../packages/di-effect-compat/src/di_effect_compat/))
+- **compat modules** ([`di_effect_compat`](../../packages/di-effect-compat/src/di_effect_compat/)
+  - metadata):
+- `cache`, `cached_property` ->
+  [`di_effect_compat.cache`](../../packages/di-effect-compat/src/di_effect_compat/cache.py)
+- `singledispatchmethod` ->
+  [`di_effect_compat.dispatch`](../../packages/di-effect-compat/src/di_effect_compat/dispatch.py)
+- `asynccontextmanager`, `nullcontext` ->
+  [`di_effect_compat.contextlib`](../../packages/di-effect-compat/src/di_effect_compat/contextlib.py)
+- `importlib.metadata` ->
+  [`di_effect_compat.metadata`](../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
+- `importlib.resources` ->
+  [`di_effect_compat.resources`](../../packages/di-effect-compat/src/di_effect_compat/resources.py)
 
 **Continued**:
 
-- `zoneinfo` -> `di_effect_compat.zoneinfo`
-- `tomllib` -> `di_effect_compat.toml`
+- `zoneinfo` ->
+  [`di_effect_compat.zoneinfo`](../../packages/di-effect-compat/src/di_effect_compat/zoneinfo.py)
+- `tomllib` ->
+  [`di_effect_compat.toml`](../../packages/di-effect-compat/src/di_effect_compat/toml.py)
 - **Notes**:
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
-- `asyncio.to_thread` uses a local shim (not in compat modules)
-- Typing extensions always come from `typing_extensions` (ADR-009)
-- **Type checking**: RUN-90 passes 100%
+- [`asyncio.to_thread`](../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py)
+  uses a local shim (not in compat modules)
+- Typing extensions always come from `typing_extensions`
+  ([ADR-009](../adr/accepted/adr-009-type-variable-management.md))
+- **Type checking**: [RUN-90](../guides/reference/runbook-registry.md#code-quality-local) passes
+  100%
 
 #### How do I migrate existing code?
 

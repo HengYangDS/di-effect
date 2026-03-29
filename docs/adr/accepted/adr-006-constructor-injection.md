@@ -7,12 +7,12 @@
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-29
 - **Latest Version**: 2.3
-- **Scope**: di-effect-core / Core
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the core injection strategy; user construction flows may
-> differ; it applies to di-effect-core.
+> differ; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -98,12 +98,18 @@ This ADR defines which budgets apply.
 - **Type Hints**: Public APIs must be typed
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#code-standards)).
-- **Immutability**: Core objects favor di_effect_compat.attrs.frozen where appropriate (ADR-001).
-- **TypeVar Policy**: Core type variables follow ADR-009.
+- **Immutability**: Core objects favor
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  where appropriate
+  ([ADR-001](adr-001-immutability.md)).
+- **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency reuse**: Use makefun/wrapt from [`pyproject.toml`](../../../pyproject.toml) for signature-safe helpers.
@@ -215,8 +221,8 @@ inspects user objects outside registration.
 
 ## References
 
-- **ADR-005**: Scope abstraction
-- **ADR-009**: TypeVar management
+- **[ADR-005](adr-005-scope-abstraction.md)**: Scope abstraction
+- **[ADR-009](adr-009-type-variable-management.md)**: TypeVar management
 
 ---
 

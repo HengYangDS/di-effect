@@ -37,7 +37,8 @@ explicit exception.
 
 #### Code Quality Audit
 
-- [ ] RUN-95 layout check passes or exception is documented.
+- [ ] [RUN-95](../../docs/guides/reference/runbook-registry.md#code-quality-local) layout check
+  passes or exception is documented.
 - [ ] CCN \<= 10 for all touched functions or refactor/justify.
 - [ ] No import-time side effects in library modules.
 - [ ] Public APIs meet docstring requirements.

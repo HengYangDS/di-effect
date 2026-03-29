@@ -25,10 +25,21 @@ def test_stage_commands_include_all_foundation_stage_labels():
         'learning_loop',
         'governance_consistency',
     }
+    assert any(row['label'] == 'tune refactor opportunity weights' for row in commands)
     tox_row = next(row for row in commands if row['label'] == 'run tox docker matrix')
     command = list(tox_row['command'])
     assert command[:2] == ['docker', 'compose']
     assert 'runtime' in command
+
+
+def test_stage_commands_sync_steps_use_policy_json():
+    commands = run_autonomy_foundation_rollout._stage_commands(fast=False)  # noqa: SLF001
+    refactor_sync = next(row for row in commands if row['label'] == 'sync refactor tasks')
+    skill_sync = next(row for row in commands if row['label'] == 'sync skill evolution tasks')
+    assert '--policy-json' in refactor_sync['command']
+    assert 'var/artifacts/refactor/opportunity_sync_policy.json' in refactor_sync['command']
+    assert '--policy-json' in skill_sync['command']
+    assert 'var/artifacts/skills/opportunity_sync_policy.json' in skill_sync['command']
 
 
 def test_stage_commands_fast_uses_partial_tox_matrix():

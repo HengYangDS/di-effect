@@ -7,14 +7,16 @@
 - **Updated**: 2026-02-28
 - **Last Updated**: 2026-03-01
 - **Latest Version**: 1.1
-- **Scope**: di-effect-core / Core / error boundary
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / error boundary
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the error channel policy for di-effect-core (exceptions
 > vs Result); domain error modeling and external exception hierarchies are out of scope.
 >
-> **Ops Note**: Result semantics are SSOT in ADR-023; framework exceptions are SSOT in ADR-007.
+> **Ops Note**: Result semantics are SSOT in
+> [ADR-023](adr-023-result-type-definition.md); framework exceptions are SSOT in
+> [ADR-007](adr-007-exceptions-implementation.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -90,15 +92,22 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Result Semantics**: Result core and Safe API are SSOT in ADR-023.
-- **Exception Hierarchy**: Framework exceptions are SSOT in ADR-007.
-- **Safe encoding**: Structured logs use ADR-026 safe encoding.
-- **Hook safety**: Hook errors are swallowed (ADR-027).
+- **Result Semantics**: Result core and Safe API are SSOT in
+  [ADR-023](adr-023-result-type-definition.md).
+- **Exception Hierarchy**: Framework exceptions are SSOT in
+  [ADR-007](adr-007-exceptions-implementation.md).
+- **Safe encoding**: Structured logs use
+  [ADR-026](adr-026-serialization-strategy.md) safe encoding.
+- **Hook safety**: Hook errors are swallowed
+  ([ADR-027](adr-027-hook-contracts.md)).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
-  ADR-008.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
+  [ADR-008](adr-008-backports-integration.md).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
@@ -117,28 +126,30 @@ failures, with explicit conversion at defined boundaries only.
 
 ### Key Properties Coverage
 
-| Invariant           | How the design guarantees it                |
-| ------------------- | ------------------------------------------- |
-| Boundary clarity    | Framework errors raise exceptions (ADR-007) |
-| Explicit conversion | Only Safe APIs capture exceptions (ADR-023) |
+| Invariant           | How the design guarantees it                                                        |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| Boundary clarity    | Framework errors raise exceptions ([ADR-007](adr-007-exceptions-implementation.md)) |
+| Explicit conversion | Only Safe APIs capture exceptions ([ADR-023](adr-023-result-type-definition.md))    |
 
 ### Error Channel Matrix - SSOT
 
-| Scenario                                | Channel        | Notes                                     |
-| --------------------------------------- | -------------- | ----------------------------------------- |
-| DI misconfiguration (missing binding)   | Exception      | Raise `DependencyNotFoundError` (ADR-007) |
-| Scope mismatch / version conflict       | Exception      | Raise `ContractError` (ADR-007)           |
-| Optional dependency missing / mismatch  | Exception      | Raise `DependencyError` (ADR-025)         |
-| Config validation failure               | Exception      | Raise config-specific `Error` (ADR-021)   |
-| Domain/business validation failure      | Result Failure | Return `Result.failure` (ADR-023)         |
-| User function throws (explicit capture) | Result Failure | Capture via `safe/attempt` (ADR-023)      |
-| Hook or plugin failures                 | Swallowed      | Never propagate (ADR-027)                 |
+| Scenario                                | Channel        | Notes                                                                                                                                                           |
+| --------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DI misconfiguration (missing binding)   | Exception      | Raise [`DependencyNotFoundError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/missing.py) ([ADR-007](adr-007-exceptions-implementation.md))  |
+| Scope mismatch / version conflict       | Exception      | Raise [`ContractError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/contract.py) ([ADR-007](adr-007-exceptions-implementation.md))           |
+| Optional dependency missing / mismatch  | Exception      | Raise [`DependencyError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/optional.py) ([ADR-025](adr-025-optional-dependencies.md))             |
+| Config validation failure               | Exception      | Raise config-specific [`ConfigError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/config.py) ([ADR-021](adr-021-config-dsl-syntax-sugar.md)) |
+| Domain/business validation failure      | Result Failure | Return [`Result.failure`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) ([ADR-023](adr-023-result-type-definition.md))                    |
+| User function throws (explicit capture) | Result Failure | Capture via [`attempt`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py) ([ADR-023](adr-023-result-type-definition.md))                      |
+| Hook or plugin failures                 | Swallowed      | Never propagate ([ADR-027](adr-027-hook-contracts.md))                                                                                                          |
 
 **Notes**:
 
-- `Injector.run` returns `Result[E, T]` for business errors and raises framework exceptions
-  (ADR-004).
-- Framework exceptions must inherit from `di_effect_core.exceptions.Error`.
+- [`Injector.run`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) returns
+  `Result[E, T]` for business errors and raises framework exceptions
+  ([ADR-004](adr-004-di-run-return.md)).
+- Framework exceptions must inherit from
+  [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py).
 - Result failures are values; exceptions are control flow only for framework errors.
 - Framework error payloads must include key identity and resolution path when available.
 
@@ -226,10 +237,10 @@ exceptions by default.
 
 ### Risks and Mitigations
 
-| Risk              | Impact                   | Level  | Mitigation                  |
-| ----------------- | ------------------------ | ------ | --------------------------- |
-| Misclassification | Wrong channel usage      | Medium | Review checklist + examples |
-| Nested Results    | Confusing error handling | Medium | Explicit ban in ADR-004     |
+| Risk              | Impact                   | Level  | Mitigation                                          |
+| ----------------- | ------------------------ | ------ | --------------------------------------------------- |
+| Misclassification | Wrong channel usage      | Medium | Review checklist + examples                         |
+| Nested Results    | Confusing error handling | Medium | Explicit ban in [ADR-004](adr-004-di-run-return.md) |
 
 **Acceptance**: Implementation stage only.
 
@@ -250,13 +261,13 @@ exceptions by default.
 
 ## References
 
-- **ADR-004**: Injector.run return semantics
-- **ADR-007**: Exceptions implementation strategy
-- **ADR-021**: Config adapter strategy
-- **ADR-023**: Result type definition
-- **ADR-025**: Optional dependencies
-- **ADR-026**: Serde safe encoding contract
-- **ADR-027**: Hook contracts and event taxonomy
+- [ADR-004](adr-004-di-run-return.md): Injector.run return semantics
+- [ADR-007](adr-007-exceptions-implementation.md): Exceptions implementation strategy
+- [ADR-021](adr-021-config-dsl-syntax-sugar.md): Config adapter strategy
+- [ADR-023](adr-023-result-type-definition.md): Result type definition
+- [ADR-025](adr-025-optional-dependencies.md): Optional dependencies
+- [ADR-026](adr-026-serialization-strategy.md): Serde safe encoding contract
+- [ADR-027](adr-027-hook-contracts.md): Hook contracts and event taxonomy
 
 ---
 

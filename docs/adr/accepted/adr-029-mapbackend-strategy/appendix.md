@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [adr-029-mapbackend-strategy.md](../../adr-index.md)
+- **Reference map**: [ADR-029](../adr-029-mapbackend-strategy.md)
 
 ---
 
@@ -228,8 +228,8 @@ payload = {
 
 **Reproduction Steps**:
 
-- Python 3.6 dependency install (fallback path): ENV-12
-- Fast path dependency: ENV-13
+- Python 3.6 dependency install (fallback path): [ENV-12](../../../guides/reference/runbook-registry.md)
+- Fast path dependency: [ENV-13](../../../guides/reference/runbook-registry.md)
 - Micro performance check (Python 3.6): run the MapBackend performance harness with size=1000,
   loops=50000, repeats=15.
 

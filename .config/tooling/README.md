@@ -57,7 +57,8 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - Governance reporting policy: [`.config/tooling/repo/governance_reporting.toml`](repo/governance_reporting.toml).
 - Python 3.6 compatibility policy: [`.config/tooling/repo/py36_compat.toml`](repo/py36_compat.toml).
 - Optional format exception registry: `.config/tooling/repo/format_exceptions.toml` (create only
-  when `format_selection.toml` adds explicit `txt` file exceptions).
+  when [`.config/tooling/repo/format_selection.toml`](repo/format_selection.toml) adds explicit
+  `txt` file exceptions).
 - Optional section governance exception registry:
   `.config/tooling/repo/section_governance_exceptions.toml` (create only for temporary, expiring
   waivers; missing by default means zero waivers).

@@ -7,12 +7,12 @@
 - **Decision Date**: 2026-01-22
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.2
-- **Scope**: di-effect-core / Core
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines core observability hooks and logging boundaries; user
-> logging policy is out of scope; it applies to di-effect-core.
+> logging policy is out of scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -89,12 +89,17 @@ This ADR defines which budgets apply.
 
 - **Dependency Policy**: No mandatory logging integration; core must run without enabling any sink.
 - **Return, do not print**: Core returns data objects only.
-- **Safe encoding**: Safe encoder contract and adapters are SSOT in ADR-026.
-- **Hook contracts**: Hook names and payload schema are SSOT in ADR-027.
+- **Safe encoding**: Safe encoder contract and adapters are SSOT in
+  [ADR-026](adr-026-serialization-strategy.md).
+- **Hook contracts**: Hook names and payload schema are SSOT in
+  [ADR-027](adr-027-hook-contracts.md).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
@@ -118,15 +123,16 @@ plugins.
 
 - Core does not import metrics/tracing SDKs directly; plugins own sink integration. Structured
   logging may use structlog helpers but remains opt-in at runtime.
-- Safe encoder is the default path for structured payloads (ADR-026).
+- Safe encoder is the default path for structured payloads
+  ([ADR-026](adr-026-serialization-strategy.md)).
 - Core events include registry_version, graph_version, and scope name when applicable.
 
 ### Key Object Mapping - SSOT
 
-| Component      | Mechanism             | Rationale                 |
-| -------------- | --------------------- | ------------------------- |
-| Event emission | Hook interface        | Decouples core from sinks |
-| Log payload    | Safe encoder contract | Prevents logging failures |
+| Component      | Mechanism                                                                                                                                              | Rationale                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
+| Event emission | [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)                                                       | Decouples core from sinks |
+| Log payload    | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py) ([ADR-026](adr-026-serialization-strategy.md)) | Prevents logging failures |
 
 ---
 
@@ -208,9 +214,9 @@ flowchart LR
 
 ## References
 
-- **ADR-015**: OpenTelemetry integration
-- **ADR-026**: Serde safe encoding contract
-- **ADR-027**: Hook contracts and event taxonomy
+- **[ADR-015](adr-015-opentelemetry.md)**: OpenTelemetry integration
+- **[ADR-026](adr-026-serialization-strategy.md)**: Serde safe encoding contract
+- **[ADR-027](adr-027-hook-contracts.md)**: Hook contracts and event taxonomy
 - structlog: <https://www.structlog.org/en/stable/>
 - prometheus-client: <https://pypi.org/project/prometheus-client/>
 

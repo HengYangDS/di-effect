@@ -7,12 +7,12 @@
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-02-19
 - **Latest Version**: 2.3
-- **Scope**: di-effect-core / Core
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the core Scope lifecycle abstraction; user-defined
-> lifecycles are out of scope; it applies to di-effect-core.
+> lifecycles are out of scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -101,14 +101,18 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Context Isolation**: Request scope uses `contextvars`; Python 3.6 uses the `contextvars`
-  backport with the same import path (no compat wrapper), per ADR-008.
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+  backport with the same import path (no compat wrapper), per
+  [ADR-008](adr-008-backports-integration.md).
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-- **Immutability**: Core DI components follow ADR-001; MapBackend selection/semantics follow
-  ADR-029.
-- **Thread Safety**: Scope write paths follow ADR-012.
+- **Immutability**: Core DI components follow [ADR-001](adr-001-immutability.md); MapBackend
+  selection/semantics follow [ADR-029](adr-029-mapbackend-strategy.md).
+- **Thread Safety**: Scope write paths follow [ADR-012](adr-012-thread-safety.md).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -134,7 +138,9 @@ This ADR defines which budgets apply.
 
 - Scope is version-bound; avoid mixed-version instances by requiring a new Scope or explicit reset
   on version changes.
-- Scope storage uses MapBackend (ADR-029) and replaces the internal map on writes (Copy-on-Write).
+- Scope storage uses [MapBackend](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
+  ([ADR-029](adr-029-mapbackend-strategy.md)) and replaces the internal map on writes
+  (Copy-on-Write).
 - Request scope is managed via context manager APIs that reset ContextVar tokens on exit.
 - Session scope mirrors Request semantics with explicit enter/exit and a `clear_session()` reset for
   tenant lifecycle changes.
@@ -228,11 +234,11 @@ manipulates scope storage directly.
 
 ## References
 
-- **ADR-001**: Immutability for core data structures
-- **ADR-029**: MapBackend strategy and diagnostics
-- **ADR-008**: Backports integration
-- **ADR-012**: Thread safety strategy
-- **ADR-032**: Compatibility base boundary
+- **[ADR-001](adr-001-immutability.md)**: Immutability for core data structures
+- **[ADR-029](adr-029-mapbackend-strategy.md)**: MapBackend strategy and diagnostics
+- **[ADR-008](adr-008-backports-integration.md)**: Backports integration
+- **[ADR-012](adr-012-thread-safety.md)**: Thread safety strategy
+- **[ADR-032](adr-032-compatibility-base-boundary.md)**: Compatibility base boundary
 
 ---
 

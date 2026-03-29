@@ -79,7 +79,8 @@ Part 2 includes appendices H-K (tests, runtime policy modules, runbooks, rules).
 
 ### Appendix J: Governance Runbook Sections ([`docs/guides/reference/runbook-registry.md`](runbook-registry.md), 10)
 
-Runbooks are aggregated as section anchors under the canonical runbook registry.
+Runbooks are aggregated as section anchors under the canonical
+[runbook registry](runbook-registry.md).
 
 - [`docs/guides/reference/runbook-registry.md#environment-setup`](runbook-registry.md#environment-setup)
 - [`docs/guides/reference/runbook-registry.md#runbook-index` (Policy + Quality Gates)](runbook-registry.md#runbook-index)

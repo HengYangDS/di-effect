@@ -88,31 +88,34 @@ Notes:
 
 Key takeaways:
 
-- Each service has a docker compose file under `tools/` (RUN-33; Airflow uses RUN-28).
+- Each service has a docker compose file under [`tools/`](../../../tools/)
+  ([RUN-33](../reference/runbook-registry.md); Airflow uses
+  [RUN-28](../reference/runbook-registry.md)).
 - Most compose files share the external network `tools_default` for cross-service interop.
 - These are local/demo defaults; pin versions and harden secrets for prod.
 
-| Capability     | Service          | Compose                                                                                                                                      | URL                      | Default                                  |
-| -------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------- |
-| Orchestration  | Airflow 3        | [`tools/airflow/docker-compose.airflow.yml`](../../../tools/airflow/docker-compose.airflow.yml) (RUN-28)                                     | `http://localhost:8084`  | `admin/__SET_ME__`                       |
-| Orchestration  | Dagster          | [`tools/dagster/docker-compose.dagster.yml`](../../../tools/dagster/docker-compose.dagster.yml) (RUN-33)                                     | `http://localhost:3000`  | no auth (local)                          |
-| Orchestration  | Prefect          | [`tools/prefect/docker-compose.prefect.yml`](../../../tools/prefect/docker-compose.prefect.yml) (RUN-33)                                     | `http://localhost:4200`  | basic auth `admin/__SET_ME__`            |
-| Orchestration  | DolphinScheduler | [`tools/dolphinscheduler/docker-compose.dolphinscheduler.yml`](../../../tools/dolphinscheduler/docker-compose.dolphinscheduler.yml) (RUN-33) | `http://localhost:12345` | bootstrap to `admin/__SET_ME__`          |
-| Transformation | dbt docs         | [`tools/dbt/docker-compose.dbt.yml`](../../../tools/dbt/docker-compose.dbt.yml) (RUN-33)                                                     | `http://localhost:8085`  | no auth (local)                          |
-| Lineage        | Marquez API      | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) (RUN-33)                                     | `http://localhost:5000`  | no auth (local)                          |
-| Lineage UI     | Marquez Web      | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) (RUN-33)                                     | `http://localhost:3001`  | no auth (local)                          |
-| Catalog        | DataHub GMS      | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) (RUN-33)                                     | `http://localhost:8086`  | no auth (local)                          |
-| Catalog UI     | DataHub UI       | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) (RUN-33)                                     | `http://localhost:9002`  | `admin/__SET_ME__`                       |
-| Data map       | FastAPI data map | [`tools/data_map/docker-compose.data-map.yml`](../../../tools/data_map/docker-compose.data-map.yml) (RUN-33)                                 | `http://localhost:8000`  | no auth (local)                          |
-| BI             | Metabase         | [`tools/bi/docker-compose.metabase.yml`](../../../tools/bi/docker-compose.metabase.yml) (RUN-33)                                             | `http://localhost:3002`  | first-run setup (use `admin/__SET_ME__`) |
-| BI             | Superset         | [`tools/bi/docker-compose.superset.yml`](../../../tools/bi/docker-compose.superset.yml) (RUN-33)                                             | `http://localhost:8088`  | `admin/__SET_ME__`                       |
-| Monitoring     | Prometheus       | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) (RUN-33)                         | `http://localhost:9090`  | no auth (local)                          |
-| Monitoring     | Grafana          | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) (RUN-33)                         | `http://localhost:3003`  | `admin/__SET_ME__`                       |
+| Capability     | Service          | Compose                                                                                                                                                                          | URL                      | Default                                  |
+| -------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------- |
+| Orchestration  | Airflow 3        | [`tools/airflow/docker-compose.airflow.yml`](../../../tools/airflow/docker-compose.airflow.yml) ([RUN-28](../reference/runbook-registry.md))                                     | `http://localhost:8084`  | `admin/__SET_ME__`                       |
+| Orchestration  | Dagster          | [`tools/dagster/docker-compose.dagster.yml`](../../../tools/dagster/docker-compose.dagster.yml) ([RUN-33](../reference/runbook-registry.md))                                     | `http://localhost:3000`  | no auth (local)                          |
+| Orchestration  | Prefect          | [`tools/prefect/docker-compose.prefect.yml`](../../../tools/prefect/docker-compose.prefect.yml) ([RUN-33](../reference/runbook-registry.md))                                     | `http://localhost:4200`  | basic auth `admin/__SET_ME__`            |
+| Orchestration  | DolphinScheduler | [`tools/dolphinscheduler/docker-compose.dolphinscheduler.yml`](../../../tools/dolphinscheduler/docker-compose.dolphinscheduler.yml) ([RUN-33](../reference/runbook-registry.md)) | `http://localhost:12345` | bootstrap to `admin/__SET_ME__`          |
+| Transformation | dbt docs         | [`tools/dbt/docker-compose.dbt.yml`](../../../tools/dbt/docker-compose.dbt.yml) ([RUN-33](../reference/runbook-registry.md))                                                     | `http://localhost:8085`  | no auth (local)                          |
+| Lineage        | Marquez API      | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) ([RUN-33](../reference/runbook-registry.md))                                     | `http://localhost:5000`  | no auth (local)                          |
+| Lineage UI     | Marquez Web      | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) ([RUN-33](../reference/runbook-registry.md))                                     | `http://localhost:3001`  | no auth (local)                          |
+| Catalog        | DataHub GMS      | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) ([RUN-33](../reference/runbook-registry.md))                                     | `http://localhost:8086`  | no auth (local)                          |
+| Catalog UI     | DataHub UI       | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) ([RUN-33](../reference/runbook-registry.md))                                     | `http://localhost:9002`  | `admin/__SET_ME__`                       |
+| Data map       | FastAPI data map | [`tools/data_map/docker-compose.data-map.yml`](../../../tools/data_map/docker-compose.data-map.yml) ([RUN-33](../reference/runbook-registry.md))                                 | `http://localhost:8000`  | no auth (local)                          |
+| BI             | Metabase         | [`tools/bi/docker-compose.metabase.yml`](../../../tools/bi/docker-compose.metabase.yml) ([RUN-33](../reference/runbook-registry.md))                                             | `http://localhost:3002`  | first-run setup (use `admin/__SET_ME__`) |
+| BI             | Superset         | [`tools/bi/docker-compose.superset.yml`](../../../tools/bi/docker-compose.superset.yml) ([RUN-33](../reference/runbook-registry.md))                                             | `http://localhost:8088`  | `admin/__SET_ME__`                       |
+| Monitoring     | Prometheus       | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) ([RUN-33](../reference/runbook-registry.md))                         | `http://localhost:9090`  | no auth (local)                          |
+| Monitoring     | Grafana          | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) ([RUN-33](../reference/runbook-registry.md))                         | `http://localhost:3003`  | `admin/__SET_ME__`                       |
 
 Notes:
 
-- Create the shared network once if needed (RUN-27).
-- Run the integration stack first if you want DB dependencies (RUN-40; add `--profile heavy` for
+- Create the shared network once if needed ([RUN-27](../reference/runbook-registry.md)).
+- Run the integration stack first if you want DB dependencies
+  ([RUN-40](../reference/runbook-registry.md); add `--profile heavy` for
   MSSQL/DolphinDB).
 - Tool state is persisted under `var/tools/<tool>` for local stacks (Integration:
   `var/tools/integration/*`, DataHub: `var/tools/datahub/*`, Prefect: `var/tools/prefect`, Marquez:
@@ -266,7 +269,8 @@ Notes:
 
 - Use [Canary and Rollback Template
   (Minimal)](appendix.md#canary-and-rollback-template-minimal) for canary and rollback templates.
-- Store validation evidence alongside PoC runs (see RUN-21).
+- Store validation evidence alongside PoC runs (see
+  [RUN-21](../reference/runbook-registry.md)).
 
 ---
 

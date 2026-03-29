@@ -9,16 +9,18 @@
 
 ### Overview
 
-This guide covers the implementation of centralized type variable management (ADR-009).
+This guide covers the implementation of centralized type variable management
+([ADR-009](../../adr/accepted/adr-009-type-variable-management.md)).
 
 **Goals**:
 
-- Centralize all TypeVar definitions in `types.py`
+- Centralize all TypeVar definitions in
+  [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)
 - Eliminate scattered local TypeVar definitions
 - Ensure type consistency across modules
 - Enable automated lint checks
 
-#### Creating types.py Core File
+#### Creating [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) Core File
 
 ```python
 ## packages/di-effect-core/src/di_effect_core/types.py
@@ -97,17 +99,19 @@ __all__ = [
 
 #### Implementation Checklist
 
-Status note (2026-01-28): core TypeVar registry is implemented; tooling tasks are optional and may
-be added later.
+Status note (2026-01-28): core
+[TypeVar registry](../../../packages/di-effect-core/src/di_effect_core/types.py) is implemented;
+tooling tasks are optional and may be added later.
 
 - [OK] Create [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) with canonical TypeVars
   (R/E/T/K/etc)
 - [OK] Add `__all__` export list
-- [OK] Migrate canonical TypeVar definitions into `types.py`
+- [OK] Migrate canonical TypeVar definitions into
+  [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)
 - [OK] Update imports in core modules to use canonical TypeVars
 - [OK] Add pre-commit hook
 - [OK] Add CI check
-- [ ] Run RUN-90 and fix any issues
+- [ ] Run [RUN-90](../../guides/reference/runbook-registry.md#code-quality-local) and fix any issues
 - [OK] Update documentation
 
 #### FAQ
@@ -119,8 +123,9 @@ ensures SSOT.
 **Q: What about third-party TypeVars?** A: Only centralize framework-defined TypeVars. Third-party
 types (e.g., from typing_extensions) are imported as-is.
 
-**Q: Can I add new TypeVars?** A: Yes, add them to `types.py` with documentation. Follow the naming
-convention and update `__all__`.
+**Q: Can I add new TypeVars?** A: Yes, add them to
+[`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) with documentation.
+Follow the naming convention and update `__all__`.
 
 ---
 

@@ -13,6 +13,8 @@ runtime still kept paying repeated setup costs around the shadow repo:
   Docker-backed steps could not
 - every shadow materialization asked git for tracked files and untracked files in separate
   subprocess calls before building the tar stream
+- every `sync_back='worktree'` run asked the shadow repo for modified, deleted, and
+  untracked paths through three separate git subprocesses before it could copy results back
 
 The invariant is unchanged: proof coverage and scope must stay the same. Only the repeated
 snapshot work should shrink.
@@ -29,6 +31,8 @@ snapshot work should shrink.
   execution helper
 - reduce one redundant git subprocess from each shadow materialization without changing the
   selected snapshot set
+- reduce shadow sync-back delta discovery to one git subprocess while preserving modified,
+  deleted, untracked, and rename semantics
 
 **Non-Goals:**
 
@@ -67,6 +71,11 @@ snapshot work should shrink.
 - Decision: snapshot enumeration should collapse duplicate tracked and untracked probes.
   - Rationale: one combined `git ls-files --cached --others --exclude-standard -z` query
     returns the same file universe with one less subprocess per materialization.
+- Decision: sync-back delta discovery should use one porcelain-status parser as the single
+  truth surface.
+  - Rationale: `git status --porcelain=v1 -z --untracked-files=all` can describe modified,
+    deleted, untracked, and rename states in one pass, which removes duplicate probing and
+    centralizes path classification logic.
 - Decision: `pre-commit` remains unchanged in this round.
   - Rationale: `sync_back='worktree'` means host state and shadow state can diverge between
     autofix retries, so a correct reuse strategy needs a separate design.
@@ -93,6 +102,7 @@ snapshot work should shrink.
 - add serial shared-shadow execution to `.githooks/_pre_push_execution.py`
 - route `.githooks/pre-push` serial groups through the helper
 - collapse snapshot file discovery to one combined git probe
+- collapse sync-back delta discovery to one porcelain-status probe and one shared parser
 - validate with targeted Ruff and hook-shadow unit tests
 
 ---

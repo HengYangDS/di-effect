@@ -7,12 +7,13 @@
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-03-01
 - **Latest Version**: 1.6
-- **Scope**: di-effect-core / Core / map_backend
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / map_backend
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines MapBackend selection, semantics, and diagnostics; compat
-> boundary is defined in ADR-032; immutability and version semantics are defined in ADR-001.
+> boundary is defined in [ADR-032](adr-032-compatibility-base-boundary.md); immutability and
+> version semantics are defined in [ADR-001](adr-001-immutability.md).
 >
 > **Ops Note**: Dependency ranges and extras are SSOT in [`pyproject.toml`](../../../pyproject.toml).
 >
@@ -101,15 +102,19 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6+; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
-  ADR-008.
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
+  [ADR-008](adr-008-backports-integration.md).
 
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
 
-- **Compat boundary**: MapBackend selection lives in `di_effect_compat.map_backend`; core depends on
-  compat directly (ADR-032).
+- **Compat boundary**: MapBackend selection lives in
+  [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py);
+  core depends on compat directly ([ADR-032](adr-032-compatibility-base-boundary.md)).
 
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
@@ -131,15 +136,17 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 **Notes**:
 
-- Selection logic is implemented in `di_effect_compat.map_backend` (ADR-032).
+- Selection logic is implemented in
+  [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
+  ([ADR-032](adr-032-compatibility-base-boundary.md)).
 - Core code imports the compat selector directly; compat is the public import path.
 
 ### Key Properties Coverage
 
-| Invariant            | How the design guarantees it                                   |
-| -------------------- | -------------------------------------------------------------- |
-| Stable semantics     | Shared contract + parity tests (MapBackend semantics contract) |
-| Deterministic choice | Cached selection per process (Compatibility Strategy)          |
+| Invariant            | How the design guarantees it                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| Stable semantics     | Shared contract + parity tests ([ADR-029 appendix](adr-029-mapbackend-strategy/appendix.md)) |
+| Deterministic choice | Cached selection per process ([Compatibility Strategy](#compatibility-strategy))             |
 
 #### Key Object Mapping - SSOT
 
@@ -155,7 +162,8 @@ path, pyrsistent fallback) and a strict semantics contract.
 - `get(key, default)` returns the default when missing; `__getitem__` raises `KeyError`.
 - `set` and `update` return new backend instances; originals stay unchanged.
 - Iteration order is not guaranteed; `to_dict()` returns a shallow copy.
-- Full contract and parity assertions: see the appendix.
+- Full contract and parity assertions: see the
+  [ADR-029 appendix](adr-029-mapbackend-strategy/appendix.md).
 
 ---
 
@@ -175,12 +183,16 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 ## Selection Guidance
 
-- Use `map_backend()` for all core maps; never instantiate backend classes directly.
+- Use [`map_backend()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
+  for all core maps; never instantiate backend classes directly.
 
 - Do not rely on iteration order; sort when deterministic output is needed.
 
-- Use `select_map_backend()` to pin a backend explicitly and pass the selection into
-  `map_backend()`/`map_backend_info()`; global selection is removed.
+- Use [`select_map_backend()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
+  to pin a backend explicitly and pass the selection into
+  [`map_backend()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py) /
+  [`map_backend_info()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py);
+  global selection is removed.
 
 ### Derivation Steps - From Invariants to Design
 
@@ -248,12 +260,13 @@ hidden behind the compat boundary.
 - **Fallback path**: `pyrsistent.pmap` when the C extension is unavailable.
 - **Fail-fast rule**: `pyrsistent` and `pyrsistent.typing` are required; missing them is a hard
   error.
-- **Unified interface**: `MapBackend` Protocol with consistent semantics (MapBackend semantics
-  contract).
+- **Unified interface**: `MapBackend` Protocol with consistent semantics
+  ([ADR-029 appendix](adr-029-mapbackend-strategy/appendix.md)).
 - **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global
   state.
-- **Compat location**: Selector implementation lives in `di_effect_compat.map_backend`; core imports
-  compat directly.
+- **Compat location**: Selector implementation lives in
+  [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py);
+  core imports compat directly.
 
 ---
 
@@ -269,15 +282,15 @@ hidden behind the compat boundary.
 
 ## References
 
-- **ADR-001**: Immutability for core data structures
+- [ADR-001](adr-001-immutability.md): Immutability for core data structures
 
-- **ADR-011**: Observability strategy
+- [ADR-011](adr-011-observability-strategy.md): Observability strategy
 
-- **ADR-012**: Thread safety strategy
+- [ADR-012](adr-012-thread-safety.md): Thread safety strategy
 
-- **ADR-027**: Hook contracts and event taxonomy
+- [ADR-027](adr-027-hook-contracts.md): Hook contracts and event taxonomy
 
-- **ADR-032**: Compatibility base boundary
+- [ADR-032](adr-032-compatibility-base-boundary.md): Compatibility base boundary
 
 - immutables: <https://github.com/MagicStack/immutables>
 
@@ -287,7 +300,7 @@ hidden behind the compat boundary.
 
 ## Appendix
 
-See adr-029-mapbackend-strategy/appendix.md for the selection sketch, full
+See the [ADR-029 appendix](adr-029-mapbackend-strategy/appendix.md) for the selection sketch, full
 semantics contract, diagnostics payload, and performance notes.
 
 ---

@@ -57,7 +57,7 @@ Canonical fields:
 - `steps`
 - `run_context` (optional)
 
-Evidence: `packages/di-effect-data/src/di_effect_data/ir/pipeline.py`.
+Evidence: [packages/di-effect-data/src/di_effect_data/ir/pipeline.py](../../../packages/di-effect-data/src/di_effect_data/ir/pipeline.py).
 
 ### Query IR (Schema v1)
 
@@ -79,7 +79,7 @@ SQL step payload fields:
 - `sql.text.hash` (optional)
 - `sql.text` (optional)
 
-Evidence: `packages/di-effect-data/src/di_effect_data/ir/query.py`.
+Evidence: [packages/di-effect-data/src/di_effect_data/ir/query.py](../../../packages/di-effect-data/src/di_effect_data/ir/query.py).
 
 ### Audit Envelope
 
@@ -98,7 +98,7 @@ Optional fields:
 - `engine.target`
 - `engine.version`
 
-Evidence: `packages/di-effect-data/src/di_effect_data/ir/envelope.py`.
+Evidence: [packages/di-effect-data/src/di_effect_data/ir/envelope.py](../../../packages/di-effect-data/src/di_effect_data/ir/envelope.py).
 
 ---
 
@@ -111,11 +111,11 @@ used by both pipeline and query builders.
 
 Evidence:
 
-- `packages/di-effect-data/src/di_effect_data/ir/canonical.py`
-- `packages/di-effect-data/src/di_effect_data/ir/pipeline.py`
-- `packages/di-effect-data/src/di_effect_data/ir/query.py`
-- `packages/di-effect-data/src/di_effect_data/ir/cas.py`
-- `packages/di-effect-data/src/di_effect_data/script_registry.py`
+- [packages/di-effect-data/src/di_effect_data/ir/canonical.py](../../../packages/di-effect-data/src/di_effect_data/ir/canonical.py)
+- [packages/di-effect-data/src/di_effect_data/ir/pipeline.py](../../../packages/di-effect-data/src/di_effect_data/ir/pipeline.py)
+- [packages/di-effect-data/src/di_effect_data/ir/query.py](../../../packages/di-effect-data/src/di_effect_data/ir/query.py)
+- [packages/di-effect-data/src/di_effect_data/ir/cas.py](../../../packages/di-effect-data/src/di_effect_data/ir/cas.py)
+- [packages/di-effect-data/src/di_effect_data/script_registry.py](../../../packages/di-effect-data/src/di_effect_data/script_registry.py)
 
 ---
 
@@ -132,7 +132,7 @@ Layout:
 
 Each file is newline-terminated JSON with deterministic key ordering.
 
-Evidence: `packages/di-effect-data/src/di_effect_data/ir/cas.py`.
+Evidence: [packages/di-effect-data/src/di_effect_data/ir/cas.py](../../../packages/di-effect-data/src/di_effect_data/ir/cas.py).
 
 ---
 
@@ -141,10 +141,11 @@ Evidence: `packages/di-effect-data/src/di_effect_data/ir/cas.py`.
 Emission occurs in two primary paths.
 
 - Pipeline compile path: `PipelineCompiler.compile_spec` emits IR and attaches artifacts to
-  `PipelinePlan.ir`. Evidence: `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`.
+  `PipelinePlan.ir`. Evidence:
+  [packages/di-effect-data/src/di_effect_data/pipeline/plan.py](../../../packages/di-effect-data/src/di_effect_data/pipeline/plan.py).
 - Orchestration export path: `build_export_payload` emits IR and attaches artifacts to
   `payload['ir']` for adapter exports. Evidence:
-  `packages/di-effect-orchestration/src/di_effect_orchestration/export.py`.
+  [packages/di-effect-orchestration/src/di_effect_orchestration/export.py](../../../packages/di-effect-orchestration/src/di_effect_orchestration/export.py).
 
 ---
 
@@ -153,7 +154,7 @@ Emission occurs in two primary paths.
 - IR emission is always on for compile and export paths.
 - Failures raise `RuntimeError` and stop the run for compile/export callers.
 
-Evidence: `packages/di-effect-data/src/di_effect_data/ir/runtime.py`.
+Evidence: [packages/di-effect-data/src/di_effect_data/ir/runtime.py](../../../packages/di-effect-data/src/di_effect_data/ir/runtime.py).
 
 ---
 
@@ -167,7 +168,7 @@ DolphinDB integration remains SQL-native; Substrait is not required to execute i
 IR layer provides a stable semantic contract that can be translated into engine-specific SQL or
 physical plans in adapter space.
 
-Evidence: ADR-037 and `packages/di-effect-data/src/di_effect_data/ir/query.py`.
+Evidence: ADR-037 and [packages/di-effect-data/src/di_effect_data/ir/query.py](../../../packages/di-effect-data/src/di_effect_data/ir/query.py).
 
 ---
 
@@ -319,9 +320,9 @@ Evidence targets:
 
 ### Runbooks
 
-- RUN-84: Emit IR artifacts for data platform examples.
-- RUN-85: Emit IR artifacts for the golden path run.
-- RUN-86: IR unit tests.
+- [RUN-84](../reference/runbook-registry.md): Emit IR artifacts for data platform examples.
+- [RUN-85](../reference/runbook-registry.md): Emit IR artifacts for the golden path run.
+- [RUN-86](../reference/runbook-registry.md): IR unit tests.
 
 ### Runtime Validation (2026-02-28)
 

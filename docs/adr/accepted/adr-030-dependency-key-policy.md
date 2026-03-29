@@ -7,15 +7,16 @@
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-01-26
 - **Latest Version**: 1.1
-- **Scope**: di-effect-core / Core / dependency identity
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / dependency identity
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines how dependencies are identified in the registry, graph,
 > and injector; it does not define runtime behavior or business naming conventions.
 >
-> **Ops Note**: Graph export must include key metadata (ADR-018); error payloads include key
-> diagnostics (ADR-007).
+> **Ops Note**: Graph export must include key metadata
+> ([ADR-018](adr-018-graph-persistence.md)); error payloads include key diagnostics
+> ([ADR-007](adr-007-exceptions-implementation.md)).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -98,11 +99,14 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-- **Immutability**: Keys are immutable and hashable (ADR-001).
+- **Immutability**: Keys are immutable and hashable ([ADR-001](adr-001-immutability.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke identity
   frameworks.
@@ -112,35 +116,40 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Define `DepKey = TypeKey | NameKey` with explicit aliasing, deterministic
-normalization at API boundaries, and canonical string identity.
+**Selected Approach**: Define `DepKey` as
+[`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) |
+[`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) with explicit
+aliasing, deterministic normalization at API boundaries, and canonical string identity.
 
 ### Key Properties Coverage
 
-| Invariant              | How the design guarantees it                                                    |
-| ---------------------- | ------------------------------------------------------------------------------- |
-| Deterministic identity | Explicit key wrappers with canonical identity                                   |
-| Explicitness           | Deterministic normalization (type -> TypeKey); no implicit type/name conversion |
+| Invariant              | How the design guarantees it                                                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deterministic identity | Explicit key wrappers with canonical identity                                                                                                         |
+| Explicitness           | Deterministic normalization (type -> [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)); no implicit type/name conversion |
 
 ### Key Object Mapping - SSOT
 
-| Component | Data Structure                                                | Rationale                         |
-| --------- | ------------------------------------------------------------- | --------------------------------- |
-| DepKey    | Union of TypeKey and NameKey                                  | Explicit key type boundary        |
-| TypeKey   | di_effect_compat.attrs.frozen wrapper around `type`           | Stable, hashable identity         |
-| NameKey   | di_effect_compat.attrs.frozen wrapper around canonical string | Stable, collision-safe names      |
-| Path      | Tuple of segments -> NameKey                                  | Deterministic naming from paths   |
-| Alias map | Map[DepKey, DepKey]                                           | Explicit bridge between key kinds |
+| Component                                                                     | Data Structure                                                                                                                                                           | Rationale                         |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| DepKey                                                                        | Union of [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Explicit key type boundary        |
+| [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) wrapper around `type`                                                | Stable, hashable identity         |
+| [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) wrapper around canonical string                                      | Stable, collision-safe names      |
+| Path                                                                          | Tuple of segments -> NameKey                                                                                                                                             | Deterministic naming from paths   |
+| Alias map                                                                     | Map[DepKey, DepKey]                                                                                                                                                      | Explicit bridge between key kinds |
 
 **Notes**:
 
-- `TypeKey` uses the type object as identity; canonical string is `module.qualname`.
-- `NameKey` uses a canonical dot-separated string; case-sensitive and normalized to remove empty
+- [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) uses the type object
+  as identity; canonical string is `module.qualname`.
+- [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) uses a canonical
+  dot-separated string; case-sensitive and normalized to remove empty
   segments.
 - `Path` is a sequence of name segments; `Path -> NameKey` is a pure function.
 - Aliasing is explicit and stored in registry metadata; no auto-conversion between key kinds.
-- Public APIs may accept bare Python types as shorthand for `TypeKey`; internal storage is always
-  `DepKey`.
+- Public APIs may accept bare Python types as shorthand for
+  [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py); internal storage is
+  always `DepKey`.
 
 ---
 
@@ -166,12 +175,18 @@ normalization at API boundaries, and canonical string identity.
 
 ## Selection Guidance
 
-- Use `TypeKey` for type-based registrations and constructor injection.
-- Use `NameKey` for configuration-driven or alias-based dependencies.
+- Use [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) for type-based
+  registrations and constructor injection.
+- Use [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) for
+  configuration-driven or alias-based dependencies.
 - Use `Path` when constructing hierarchical names; avoid manual string concatenation.
-- Use alias mapping to bridge TypeKey and NameKey; never rely on implicit conversion.
-- Bare Python types are allowed at API boundaries as shorthand for `TypeKey`; never pass raw strings
-  where a `NameKey` is required.
+- Use alias mapping to bridge
+  [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and
+  [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py); never rely on
+  implicit conversion.
+- Bare Python types are allowed at API boundaries as shorthand for
+  [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py); never pass raw
+  strings where a `NameKey` is required.
 
 ### Derivation Steps - From Invariants to Design
 
@@ -239,13 +254,13 @@ flowchart LR
 
 ## References
 
-- **ADR-005**: Scope abstraction
-- **ADR-007**: Exceptions implementation strategy
-- **ADR-018**: Dependency graph export format
-- **ADR-031**: Field capability absorption (no facade)
-- **ADR-028**: Error channel policy
-- **ADR-001**: Immutability for core data structures
-- **ADR-009**: Type variable management
+- [ADR-005](adr-005-scope-abstraction.md): Scope abstraction
+- [ADR-007](adr-007-exceptions-implementation.md): Exceptions implementation strategy
+- [ADR-018](adr-018-graph-persistence.md): Dependency graph export format
+- [ADR-031](adr-031-field-capability-absorption.md): Field capability absorption (no facade)
+- [ADR-028](adr-028-error-channel-policy.md): Error channel policy
+- [ADR-001](adr-001-immutability.md): Immutability for core data structures
+- [ADR-009](adr-009-type-variable-management.md): Type variable management
 
 ---
 

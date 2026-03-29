@@ -224,7 +224,8 @@ createFunctionView('calc_daily_factor_asof')
 
 > **Section Goal**: Provide a reproducible runbook for local E2E validation.
 
-Start integration services (RUN-40; add `--profile heavy` for MSSQL/DolphinDB).
+Start integration services ([RUN-40](../../reference/runbook-registry.md); add `--profile heavy`
+for MSSQL/DolphinDB).
 
 Env vars (minimum):
 
@@ -287,6 +288,9 @@ PY
 
 Run the demo:
 
+Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
+`examples.quant_scenarios.daily_factor_pipeline`.
+
 ```text
 RUN-80 examples.quant_scenarios.daily_factor_pipeline
 ```
@@ -304,6 +308,8 @@ RUN-80 examples.quant_scenarios.daily_factor_pipeline
 - **Date**: 2026-02-03 (local)
 - **Trade date**: 2026-01-02
 - **Artifacts dir**: `var/artifacts/e2e/<trade_date>/` Command (with env):
+- Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
+  `examples.quant_scenarios.daily_factor_pipeline`.
 
 ```text
 DI_EFFECT_IT_MYSQL_HOST=localhost
@@ -361,8 +367,8 @@ Notes:
 - **Date**: 2026-02-03 (local)
 - **Python**: 3.12
 - **Trade date**: 2026-01-02
-- **Artifacts dir**: `var/artifacts/e2e/py312/<trade_date>/` Command (conda env `py312`; RUN-21 with
-  `--include-e2e`):
+- **Artifacts dir**: `var/artifacts/e2e/py312/<trade_date>/` Command (conda env `py312`;
+  [RUN-21](../../reference/runbook-registry.md) with `--include-e2e`):
 
 ```text
 DI_EFFECT_IT_MYSQL_HOST=host
@@ -439,15 +445,18 @@ payload = adapter.export(spec)
 
 Airflow DAG (local docker):
 
-- Compose: [`tools/airflow/docker-compose.airflow.yml`](../../../../tools/airflow/docker-compose.airflow.yml) (RUN-28)
+- Compose: [`tools/airflow/docker-compose.airflow.yml`](../../../../tools/airflow/docker-compose.airflow.yml)
+  ([RUN-28](../../reference/runbook-registry.md))
 - DAG file: [`tools/airflow/dags/quant_daily_dag.py`](../../../../tools/airflow/dags/quant_daily_dag.py)
 - Default URL: `http://localhost:8084` (admin/SET_ME)
-- MySQL dependency: start RUN-33 (integration stack) so `mysql` + `mysql-bootstrap` create
-  `admin`/`app` users; override `DI_EFFECT_IT_MYSQL_*` for external DBs.
-- Airflow metadata DB: RUN-33 provides `postgres` (LocalExecutor + Postgres).
+- MySQL dependency: start [RUN-33](../../reference/runbook-registry.md) (integration stack) so
+  `mysql` + `mysql-bootstrap` create `admin`/`app` users; override `DI_EFFECT_IT_MYSQL_*` for
+  external DBs.
+- Airflow metadata DB: [RUN-33](../../reference/runbook-registry.md) provides `postgres`
+  (LocalExecutor + Postgres).
 - Airflow 3 runtime (API server replaces the previous webserver).
 - DolphinDB is off by default in the Airflow compose; set `DI_EFFECT_E2E_USE_DOLPHINDB=1` only when
-  RUN-40 is started with `--profile heavy`.
+  [RUN-40](../../reference/runbook-registry.md) is started with `--profile heavy`.
 
 The DAG is compiled from a PipelineSpec (SSOT) via the Airflow adapter and uses the compiled plan
 order (topological). For the fine-grained run, each step is executed as a task (XCom-backed):
@@ -491,25 +500,28 @@ Fine-grained compilation (other orchestrators):
 
 Run (local):
 
-- Bring up Airflow stack (RUN-28).
-- Pause/unpause/trigger DAG `a_share_daily_factor` via RUN-26 (preferred) or RUN-29.
+- Bring up Airflow stack ([RUN-28](../../reference/runbook-registry.md)).
+- Pause/unpause/trigger DAG `a_share_daily_factor` via
+  [RUN-26](../../reference/runbook-registry.md) (preferred) or
+  [RUN-29](../../reference/runbook-registry.md).
 - Use `airflow dags list --local` to avoid duplicate rows (Airflow 3 retains multiple serialized DAG
   versions).
 - Airflow enforces unique `(dag_id, logical_date)`; choose a new `--logical-date` or use
-  `RUN-26 --replace` to clear the old run before re-triggering.
+  [RUN-26](../../reference/runbook-registry.md) `--replace` to clear the old run before
+  re-triggering.
 - If you see `Logical date is in future`, pass a UTC logical date or include an explicit offset
   (example: `--logical-date 2026-02-10T01:58:03+00:00`).
-- For CLI-triggered runs, use `RUN-26 --wait --check-artifacts` to block until the run reaches a
-  terminal state and verify outputs.
-- If you see `Access denied for user 'app'`, rerun `mysql-bootstrap` (RUN-33) or switch
-  `DI_EFFECT_IT_MYSQL_USER=admin`.
+- For CLI-triggered runs, use [RUN-26](../../reference/runbook-registry.md)
+  `--wait --check-artifacts` to block until the run reaches a terminal state and verify outputs.
+- If you see `Access denied for user 'app'`, rerun `mysql-bootstrap`
+  ([RUN-33](../../reference/runbook-registry.md)) or switch `DI_EFFECT_IT_MYSQL_USER=admin`.
 
 ---
 
 ## Troubleshooting (MySQL auth)
 
 - Symptom: `Access denied for user 'app'@...` in Airflow task logs.
-- Fix: run RUN-42 to recreate MySQL users, then confirm
+- Fix: run [RUN-42](../../reference/runbook-registry.md) to recreate MySQL users, then confirm
   `DI_EFFECT_IT_MYSQL_USER`/`DI_EFFECT_IT_MYSQL_PASSWORD` match
   `.config/env/integration/.env.integration.local`.
 - Local workaround: use `DI_EFFECT_IT_MYSQL_USER=admin` for the integration stack defaults.

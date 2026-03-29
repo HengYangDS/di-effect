@@ -7,12 +7,13 @@
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-02-14
 - **Latest Version**: 3.10
-- **Scope**: di-effect-core / Module / runtime backports
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / runtime backports
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR covers runtime stdlib and feature backports for di-effect-core;
-> typing backports are handled in ADR-009; the compat boundary is defined in ADR-032.
+> typing backports are handled in [ADR-009](adr-009-type-variable-management.md); the compat
+> boundary is defined in [ADR-032](adr-032-compatibility-base-boundary.md).
 >
 > **Ops Note**: Dependency ranges and environment markers are SSOT in
 > [pyproject.toml](../../../pyproject.toml); fallback behavior is defined in
@@ -53,10 +54,15 @@ Several stdlib features are missing on older versions, and distributing ad-hoc v
 the codebase increases complexity and behavior drift risk.
 
 The framework therefore needs a dedicated compat layer that provides stable import paths under
-`di_effect_compat` (per-capability modules like `di_effect_compat.cache`,
-`di_effect_compat.contextlib`, `di_effect_compat.resources`, `di_effect_compat.zoneinfo`,
-`di_effect_compat.toml`, `di_effect_compat.attrs`), uses stdlib when available, and falls back to
-proven backport packages only when needed.
+[`di_effect_compat`](../../../packages/di-effect-compat/src/di_effect_compat/__init__.py)
+(per-capability modules like
+[`di_effect_compat.cache`](../../../packages/di-effect-compat/src/di_effect_compat/cache.py),
+[`di_effect_compat.contextlib`](../../../packages/di-effect-compat/src/di_effect_compat/contextlib.py),
+[`di_effect_compat.resources`](../../../packages/di-effect-compat/src/di_effect_compat/resources.py),
+[`di_effect_compat.zoneinfo`](../../../packages/di-effect-compat/src/di_effect_compat/zoneinfo.py),
+[`di_effect_compat.toml`](../../../packages/di-effect-compat/src/di_effect_compat/toml.py),
+[`di_effect_compat.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)),
+uses stdlib when available, and falls back to proven backport packages only when needed.
 
 ---
 
@@ -69,7 +75,9 @@ consistent, and maintainable way across Python 3.6+?
 
 - **Zero overhead**: When stdlib is available, use it directly with no wrapper cost.
 - **Stable import paths**: All versions import runtime backports through
-  `di_effect_compat.<capability>` modules (and `di_effect_compat.metadata` for importlib metadata).
+  `di_effect_compat.<capability>` modules (and
+  [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
+  for importlib metadata).
 - **Behavioral parity**: Fallbacks preserve the observable behavior used by the core.
 - **Deterministic selection**: Feature detection is used instead of version checks.
 
@@ -79,14 +87,16 @@ consistent, and maintainable way across Python 3.6+?
   asynccontextmanager, nullcontext, importlib metadata/resources, ZoneInfo, tomllib).
 - Ensure `entry_points` supports parameters (for example `group`) and fall back when it does not.
 - Expose a controlled public surface via `__all__`.
-- Keep typing backports out of this module (handled by ADR-009).
+- Keep typing backports out of this module
+  ([ADR-009](adr-009-type-variable-management.md)).
 - Keep `contextvars` on the stdlib import path (backport provides the same module name).
 - Keep `graphlib` on the stdlib import path; `graphlib_backport` provides the module on Python < 3.9
   (no re-export).
 - Expose runtime backports via
   `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` in the compat
-  boundary (ADR-032) as the public import paths; importlib metadata helpers live in
-  `di_effect_compat.metadata`.
+  boundary ([ADR-032](adr-032-compatibility-base-boundary.md)) as the public import paths;
+  importlib metadata helpers live in
+  [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py).
 
 **Continued**:
 
@@ -103,7 +113,8 @@ consistent, and maintainable way across Python 3.6+?
 ### Non-Goals
 
 - Full stdlib coverage for older versions.
-- Typing backports (use `typing_extensions` per ADR-009).
+- Typing backports (use `typing_extensions` per
+  [ADR-009](adr-009-type-variable-management.md)).
 - Version-based branching in call sites.
 - Modules whose backport import behavior is identical to stdlib (for example `graphlib`) are
   excluded from compat wrappers.
@@ -123,7 +134,9 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed for runtime stdlib/feature gaps; typing backports only via
   `typing_extensions`.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Prefer stdlib implementations when available; use backports only for
@@ -136,35 +149,39 @@ This ADR defines which budgets apply.
 **Continued**:
 
 - **Compat boundary**: Runtime backports live in
-  `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}`; importlib metadata
-  helpers live in `di_effect_compat.metadata`; core depends on compat directly (ADR-032).
+  [`di_effect_compat.<capability>`](../../../packages/di-effect-compat/README.md); importlib metadata
+  helpers live in
+  [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py);
+  core depends on compat directly ([ADR-032](adr-032-compatibility-base-boundary.md)).
 
 ---
 
 ## Decision
 
-**Selected Approach**: Provide per-capability compat modules under `di_effect_compat`
+**Selected Approach**: Provide per-capability compat modules under
+[`di_effect_compat`](../../../packages/di-effect-compat/src/di_effect_compat/__init__.py)
 (attrs/cache/contextlib/dispatch/resources/toml/zoneinfo) with stdlib-first, backport-fallback
-imports; keep importlib metadata helpers in `di_effect_compat.metadata`.
+imports; keep importlib metadata helpers in
+[`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py).
 
 ### Key Properties Coverage
 
-| Invariant               | How the design guarantees it                                                                         |
-| ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| Zero overhead           | Import stdlib directly when available                                                                |
-| Stable import paths     | Use `di_effect_compat.<capability>` modules (and `di_effect_compat.metadata` for importlib metadata) |
-| Behavioral parity       | Fallback packages chosen for compatible semantics                                                    |
-| Deterministic selection | Try/except feature detection, not version checks                                                     |
+| Invariant               | How the design guarantees it                                                                                                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Zero overhead           | Import stdlib directly when available                                                                                                                                                                                       |
+| Stable import paths     | Use [`di_effect_compat.<capability>`](../../../packages/di-effect-compat/README.md) modules (and [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py) for importlib metadata) |
+| Behavioral parity       | Fallback packages chosen for compatible semantics                                                                                                                                                                           |
+| Deterministic selection | Try/except feature detection, not version checks                                                                                                                                                                            |
 
 ### Key Object Mapping - SSOT
 
-| Component           | Data Structure                                                               | Rationale                                |
-| ------------------- | ---------------------------------------------------------------------------- | ---------------------------------------- |
-| Runtime backports   | `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` | Centralized backports by capability      |
-| Metadata helpers    | `di_effect_compat.metadata`                                                  | importlib.metadata/entry_points boundary |
-| Public import paths | `di_effect_compat.<capability>` + `di_effect_compat.metadata`                | Stable import paths for users            |
-| Public API          | `__all__` in each compat module                                              | SSOT for allowed backports               |
-| Entry points shim   | Signature-based fallback                                                     | Ensures parameter support consistency    |
+| Component           | Data Structure                                                                                                                                                                       | Rationale                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| Runtime backports   | [`di_effect_compat.<capability>`](../../../packages/di-effect-compat/README.md)                                                                                                      | Centralized backports by capability      |
+| Metadata helpers    | [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)                                                                                   | importlib.metadata/entry_points boundary |
+| Public import paths | [`di_effect_compat.<capability>`](../../../packages/di-effect-compat/README.md) + [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py) | Stable import paths for users            |
+| Public API          | `__all__` in each compat module                                                                                                                                                      | SSOT for allowed backports               |
+| Entry points shim   | Signature-based fallback                                                                                                                                                             | Ensures parameter support consistency    |
 
 ### Public API Mapping - SSOT
 
@@ -191,6 +208,17 @@ imports; keep importlib metadata helpers in `di_effect_compat.metadata`.
 - `asyncio.to_thread` compatibility is provided by a local shim in the async module, not in compat
   modules.
 
+**Canonical module entrypoints**:
+
+- [`di_effect_compat.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+- [`di_effect_compat.cache`](../../../packages/di-effect-compat/src/di_effect_compat/cache.py)
+- [`di_effect_compat.contextlib`](../../../packages/di-effect-compat/src/di_effect_compat/contextlib.py)
+- [`di_effect_compat.dispatch`](../../../packages/di-effect-compat/src/di_effect_compat/dispatch.py)
+- [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
+- [`di_effect_compat.resources`](../../../packages/di-effect-compat/src/di_effect_compat/resources.py)
+- [`di_effect_compat.toml`](../../../packages/di-effect-compat/src/di_effect_compat/toml.py)
+- [`di_effect_compat.zoneinfo`](../../../packages/di-effect-compat/src/di_effect_compat/zoneinfo.py)
+
 ---
 
 ## Rationale
@@ -214,7 +242,8 @@ imports; keep importlib metadata helpers in `di_effect_compat.metadata`.
 
 ## Selection Guidance
 
-1. If a feature is typing-only, route it to ADR-009 (typing_extensions).
+1. If a feature is typing-only, route it to [ADR-009](adr-009-type-variable-management.md)
+   (`typing_extensions`).
 1. If stdlib is present but behavior differs by version, add feature detection and fallback.
 1. If stdlib and backport behavior are equivalent, import stdlib first and fall back via try/except.
 1. If the backport import path mirrors stdlib behavior (for example `graphlib`), do not re-export
@@ -256,8 +285,10 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Compatibility logic is confined to
-`di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` (runtime backports) and
-`di_effect_compat.metadata`; core modules import compat directly.
+`di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` (runtime backports)
+and
+[`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py);
+core modules import compat directly.
 
 ---
 
@@ -280,7 +311,8 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. CI imports `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` and
-   `di_effect_compat.metadata` across the compatibility window.
+   [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
+   across the compatibility window.
 1. `entry_points` parameter support is validated on old and new versions.
 1. Backport dependencies resolve via [`pyproject.toml`](../../../pyproject.toml) markers.
 
@@ -294,8 +326,11 @@ flowchart LR
   accepting stdlib.
 - **Direct exports**: Compat capability modules export public names directly; no private alias
   re-exports.
-- **Dependency Policy**: Versions and markers are defined in [`pyproject.toml`](../../../pyproject.toml).
-- **Optional dependencies**: Optional loaders must use `di_effect_compat.metadata` (ADR-025).
+- **Dependency Policy**: Versions and markers are defined in
+  [`pyproject.toml`](../../../pyproject.toml).
+- **Optional dependencies**: Optional loaders must use
+  [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
+  ([ADR-025](adr-025-optional-dependencies.md)).
 - **Graphlib import path**: `graphlib_backport` supplies stdlib import semantics on Python < 3.9; do
   not re-export.
 - **Asyncio helpers**: For Python 3.6, replace `asyncio.run` with `loop.run_until_complete` and
@@ -316,9 +351,9 @@ flowchart LR
 
 ## References
 
-- **ADR-009**: Type Variable Management (typing backports)
-- **ADR-025**: Optional Dependencies (Lazy Resolution)
-- **ADR-032**: Compatibility base boundary
+- **[ADR-009](adr-009-type-variable-management.md)**: Type Variable Management (typing backports)
+- **[ADR-025](adr-025-optional-dependencies.md)**: Optional Dependencies (Lazy Resolution)
+- **[ADR-032](adr-032-compatibility-base-boundary.md)**: Compatibility base boundary
 - typing_extensions: <https://pypi.org/project/typing-extensions/>
 - importlib_metadata: <https://pypi.org/project/importlib-metadata/>
 - importlib_resources: <https://pypi.org/project/importlib-resources/>

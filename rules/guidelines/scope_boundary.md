@@ -44,4 +44,4 @@
   [`rules/agents/autonomy.md`](../agents/autonomy.md), and
   [`rules/agents/coordination.md`](../agents/coordination.md).
 - Lint policy: [`rules/lint/README.md`](../lint/README.md).
-- Canonical operations: `docs/` (runbooks and enforcement).
+- Canonical operations: [docs/](../../docs/README.md) (runbooks and enforcement).

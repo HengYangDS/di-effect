@@ -116,7 +116,8 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 | **Mutation Score**        | ≥80%   | Tests catch real bugs          |
 | **Cyclomatic Complexity** | ≤10    | Keep functions simple          |
 
-**Validation**: Run `RUN-10` (test gate) after each phase.
+**Validation**: Run [RUN-10](../guides/reference/runbook-registry.md) (test gate via
+[`scripts/run/run_tests.py`](../../scripts/run/run_tests.py)) after each phase.
 
 ---
 
@@ -150,7 +151,9 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 - ✅ Production runbooks written
 - ✅ Documentation: Operations guide
 
-**Final Validation**: All 24 SSOT policy checks passing (`RUN-01`).
+**Final Validation**: All 24 SSOT policy checks passing
+([RUN-01](../guides/reference/runbook-registry.md) via
+[`scripts/run/run_policy.py`](../../scripts/run/run_policy.py)).
 
 ---
 

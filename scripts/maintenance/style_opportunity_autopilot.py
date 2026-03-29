@@ -13,6 +13,7 @@ and existing formatters/lints, then offers a safe auto-fix loop:
 
 import json
 import re
+import shutil
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -39,18 +40,25 @@ from di_effect_tooling.repo.collaboration_artifact_defaults import (
 )
 from di_effect_tooling.repo.root import repo_root
 from scripts.checks import check_config_layout
+from scripts.maintenance import external_quality_tools
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_SCOPE = ['.config/lint']
+DEFAULT_SCOPE = ['.config/lint', '.github/workflows', 'scripts', 'tools']
 DEFAULT_REPORT_JSON = Path(MAINTENANCE_STYLE_OPPORTUNITIES_JSON)
 INLINE_ARRAY_ISSUE_RE = re.compile(
     r'^(?P<path>.+?\.toml):(?P<line>\d+)\s+inline arrays with >=\s*(?P<min>\d+)\s+items must be multiline$'
 )
 MDFORMAT_UNFORMATTED_RE = re.compile(r'^File "(?P<path>.+)" is not formatted\.$')
+ACTIONLINT_DIAGNOSTIC_RE = re.compile(
+    r'^(?P<path>.+?):(?P<line>\d+):(?P<column>\d+):\s*(?P<message>.+)$'
+)
+HADOLINT_DIAGNOSTIC_RE = re.compile(
+    r'^(?P<path>.+?):(?P<line>\d+)(?::(?P<column>\d+))?\s+(?P<message>.+)$'
+)
 
 # ============================================================================
 # CLI
@@ -161,6 +169,7 @@ def _discover(root: Path, scope_paths: Sequence[Path]) -> Dict[str, object]:
     """Discover opportunities and unresolved blockers in the current workspace."""
     opportunities: List[Dict[str, object]] = []
     blockers: List[Dict[str, object]] = []
+    tooling: List[Dict[str, object]] = []
 
     config_issues = check_config_layout._check_format_style_consistency(root)  # noqa: SLF001
     inline_opps, config_blockers = _classify_config_issues(config_issues, scope_paths)
@@ -187,10 +196,32 @@ def _discover(root: Path, scope_paths: Sequence[Path]) -> Dict[str, object]:
                 'returncode': md_result.returncode,
             }
         )
+    shell_opps, shell_blockers, shell_tooling = _discover_shell_format_opportunities(
+        root,
+        scope_paths,
+    )
+    opportunities.extend(shell_opps)
+    blockers.extend(shell_blockers)
+    tooling.append(shell_tooling)
+    workflow_opps, workflow_blockers, workflow_tooling = _discover_actionlint_opportunities(
+        root,
+        scope_paths,
+    )
+    opportunities.extend(workflow_opps)
+    blockers.extend(workflow_blockers)
+    tooling.append(workflow_tooling)
+    docker_opps, docker_blockers, docker_tooling = _discover_hadolint_opportunities(
+        root,
+        scope_paths,
+    )
+    opportunities.extend(docker_opps)
+    blockers.extend(docker_blockers)
+    tooling.append(docker_tooling)
 
     return {
         'opportunities': opportunities,
         'blockers': blockers,
+        'tooling': tooling,
         'summary': _build_summary(opportunities, blockers),
     }
 
@@ -214,6 +245,13 @@ def _apply(root: Path, discovery: Dict[str, object]) -> List[Dict[str, object]]:
             str(item.get('path'))
             for item in opportunities
             if isinstance(item, dict) and item.get('kind') == 'markdown-not-formatted'
+        }
+    )
+    shell_files = sorted(
+        {
+            str(item.get('path'))
+            for item in opportunities
+            if isinstance(item, dict) and item.get('kind') == 'shell-not-formatted'
         }
     )
 
@@ -243,12 +281,255 @@ def _apply(root: Path, discovery: Dict[str, object]) -> List[Dict[str, object]]:
             }
         )
 
+    if shell_files and shutil.which('shfmt'):
+        command = ['shfmt', '-w', *[str(root / Path(path)) for path in shell_files]]
+        result = run_command(command, cwd=root, capture_output=True)
+        steps.append(
+            {
+                'name': 'shfmt',
+                'status': 'ok' if result.returncode == 0 else 'failed',
+                'returncode': result.returncode,
+                'targets': shell_files,
+            }
+        )
+
     return steps
 
 
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _discover_shell_format_opportunities(
+    root: Path,
+    scope_paths: Sequence[Path],
+) -> Tuple[List[Dict[str, object]], List[Dict[str, object]], Dict[str, object]]:
+    """Discover shell formatting opportunities via shfmt when available."""
+    targets = [
+        rel for rel in _list_shell_style_targets(root) if _path_in_scope(root, rel, scope_paths)
+    ]
+    available = shutil.which('shfmt') is not None
+    tooling = {
+        'tool': 'shfmt',
+        'available': available,
+        'scanned_targets': len(targets),
+        'auto_fix': True,
+    }
+    if not available or not targets:
+        tooling['skipped_reason'] = 'tool_unavailable' if not available else 'no_targets'
+        return [], [], tooling
+    command = ['shfmt', '-l', *[str(root / rel) for rel in targets]]
+    result = run_command(command, cwd=root, capture_output=True)
+    opportunities = _parse_path_listing_output(
+        result.stdout or '',
+        root=root,
+        scope_paths=scope_paths,
+        kind='shell-not-formatted',
+        auto_fix='shfmt',
+    )
+    tooling['findings'] = len(opportunities)
+    tooling['returncode'] = result.returncode
+    blockers: List[Dict[str, object]] = []
+    if result.returncode not in (0, 1):
+        blockers.append(
+            {
+                'kind': 'shell-format-check-error',
+                'message': 'shfmt -l failed unexpectedly',
+                'returncode': result.returncode,
+            }
+        )
+    return opportunities, blockers, tooling
+
+
+def _discover_actionlint_opportunities(
+    root: Path,
+    scope_paths: Sequence[Path],
+) -> Tuple[List[Dict[str, object]], List[Dict[str, object]], Dict[str, object]]:
+    """Discover GitHub workflow lint opportunities via actionlint when available."""
+    targets = [
+        rel for rel in _list_workflow_style_targets(root) if _path_in_scope(root, rel, scope_paths)
+    ]
+    available = shutil.which('actionlint') is not None
+    tooling = {
+        'tool': 'actionlint',
+        'available': available,
+        'scanned_targets': len(targets),
+        'auto_fix': False,
+    }
+    if not available or not targets:
+        tooling['skipped_reason'] = 'tool_unavailable' if not available else 'no_targets'
+        return [], [], tooling
+    command = ['actionlint', *[str(root / rel) for rel in targets]]
+    result = run_command(command, cwd=root, capture_output=True)
+    opportunities = _parse_diagnostic_output(
+        result.stdout or '',
+        result.stderr or '',
+        root=root,
+        scope_paths=scope_paths,
+        regex=ACTIONLINT_DIAGNOSTIC_RE,
+        kind='github-workflow-lint',
+        tool='actionlint',
+        auto_fix=None,
+    )
+    tooling['findings'] = len(opportunities)
+    tooling['returncode'] = result.returncode
+    blockers: List[Dict[str, object]] = []
+    if result.returncode not in (0, 1):
+        blockers.append(
+            {
+                'kind': 'github-workflow-lint-error',
+                'message': 'actionlint failed unexpectedly',
+                'returncode': result.returncode,
+            }
+        )
+    return opportunities, blockers, tooling
+
+
+def _discover_hadolint_opportunities(
+    root: Path,
+    scope_paths: Sequence[Path],
+) -> Tuple[List[Dict[str, object]], List[Dict[str, object]], Dict[str, object]]:
+    """Discover Dockerfile lint opportunities via hadolint when available."""
+    targets = [
+        rel
+        for rel in _list_dockerfile_style_targets(root)
+        if _path_in_scope(root, rel, scope_paths)
+    ]
+    available = shutil.which('hadolint') is not None
+    tooling = {
+        'tool': 'hadolint',
+        'available': available,
+        'scanned_targets': len(targets),
+        'auto_fix': False,
+    }
+    if not available or not targets:
+        tooling['skipped_reason'] = 'tool_unavailable' if not available else 'no_targets'
+        return [], [], tooling
+    opportunities: List[Dict[str, object]] = []
+    blockers: List[Dict[str, object]] = []
+    hadolint_failures = 0
+    for rel in targets:
+        command = ['hadolint', str(root / rel)]
+        result = run_command(command, cwd=root, capture_output=True)
+        opportunities.extend(
+            _parse_diagnostic_output(
+                result.stdout or '',
+                result.stderr or '',
+                root=root,
+                scope_paths=scope_paths,
+                regex=HADOLINT_DIAGNOSTIC_RE,
+                kind='dockerfile-lint',
+                tool='hadolint',
+                auto_fix=None,
+            )
+        )
+        if result.returncode not in (0, 1):
+            hadolint_failures += 1
+            blockers.append(
+                {
+                    'kind': 'dockerfile-lint-error',
+                    'message': 'hadolint failed unexpectedly for {0}'.format(rel.as_posix()),
+                    'returncode': result.returncode,
+                }
+            )
+    tooling['findings'] = len(opportunities)
+    tooling['returncode'] = 1 if opportunities else 0
+    tooling['command_failures'] = hadolint_failures
+    return opportunities, blockers, tooling
+
+
+def _parse_path_listing_output(
+    output: str,
+    *,
+    root: Path,
+    scope_paths: Sequence[Path],
+    kind: str,
+    auto_fix: Optional[str],
+) -> List[Dict[str, object]]:
+    """Parse file-per-line output from tools like shfmt -l."""
+    opportunities: List[Dict[str, object]] = []
+    seen: Set[str] = set()
+    for line in output.splitlines():
+        rel_path = _to_rel_path(line.strip(), root)
+        if rel_path is None:
+            continue
+        rel_text = rel_path.as_posix()
+        if rel_text in seen:
+            continue
+        if not _path_in_scope(root, rel_path, scope_paths):
+            continue
+        seen.add(rel_text)
+        opportunities.append(
+            {
+                'kind': kind,
+                'path': rel_text,
+                'message': line.strip(),
+                'auto_fix': auto_fix,
+            }
+        )
+    return opportunities
+
+
+def _parse_diagnostic_output(
+    stdout: str,
+    stderr: str,
+    *,
+    root: Path,
+    scope_paths: Sequence[Path],
+    regex: re.Pattern,
+    kind: str,
+    tool: str,
+    auto_fix: Optional[str],
+) -> List[Dict[str, object]]:
+    """Parse line-oriented diagnostics from external quality tools."""
+    opportunities: List[Dict[str, object]] = []
+    seen: Set[str] = set()
+    for line in '\n'.join([stdout, stderr]).splitlines():
+        match = regex.match(line.strip())
+        if not match:
+            continue
+        rel_path = _to_rel_path(match.group('path'), root)
+        if rel_path is None or not _path_in_scope(root, rel_path, scope_paths):
+            continue
+        rel_text = rel_path.as_posix()
+        issue_key = '{0}:{1}:{2}:{3}'.format(
+            rel_text,
+            match.groupdict().get('line') or '',
+            match.groupdict().get('column') or '',
+            match.groupdict().get('message') or '',
+        )
+        if issue_key in seen:
+            continue
+        seen.add(issue_key)
+        row = {
+            'kind': kind,
+            'path': rel_text,
+            'message': match.group('message').strip(),
+            'auto_fix': auto_fix,
+            'tool': tool,
+        }
+        if match.groupdict().get('line'):
+            row['line'] = int(match.group('line'))
+        if match.groupdict().get('column'):
+            row['column'] = int(match.group('column'))
+        opportunities.append(row)
+    return opportunities
+
+
+def _list_workflow_style_targets(root: Path) -> List[Path]:
+    """List repo-relative GitHub workflow files for style/audit checks."""
+    return external_quality_tools._list_workflow_style_targets(root)
+
+
+def _list_shell_style_targets(root: Path) -> List[Path]:
+    """List repo-relative shell-script targets for style/audit checks."""
+    return external_quality_tools._list_shell_style_targets(root)
+
+
+def _list_dockerfile_style_targets(root: Path) -> List[Path]:
+    """List repo-relative Dockerfile targets for style/audit checks."""
+    return external_quality_tools._list_dockerfile_style_targets(root)
 
 
 def _classify_config_issues(

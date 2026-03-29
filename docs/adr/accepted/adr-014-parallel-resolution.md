@@ -7,17 +7,17 @@
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.2
-- **Scope**: di-effect-core / Core
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR addresses parallel resolution in the synchronous injector only;
-> it applies to di-effect-core.
+> it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
 > **Usage**: The synchronous injector remains single-threaded; async resolution is covered in
-> ADR-010.
+> [ADR-010](adr-010-async-processing.md).
 
 ---
 
@@ -60,11 +60,12 @@ adds complexity to the core path.
 ### Functional Requirements
 
 - Avoid performance regressions in the default path.
-- Preserve compatibility with async resolution in ADR-010.
+- Preserve compatibility with async resolution in [ADR-010](adr-010-async-processing.md).
 
 ### Assumptions
 
-- **Sync default**: Most workloads remain sync; async is opt-in (ADR-010).
+- **Sync default**: Most workloads remain sync; async is opt-in
+  ([ADR-010](adr-010-async-processing.md)).
 - **Deterministic graphs**: Dependency order is meaningful for diagnostics.
 - **GIL impact**: CPU-bound parallelism is constrained in CPython.
 
@@ -89,8 +90,11 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: If revisited, prefer stdlib `concurrent.futures` or optional `joblib` over
   custom pools.
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
@@ -207,8 +211,8 @@ parallelism is handled by AsyncInjector.
 
 ## References
 
-- **ADR-010**: Async processing
-- **ADR-012**: Thread safety strategy
+- **[ADR-010](adr-010-async-processing.md)**: Async processing
+- **[ADR-012](adr-012-thread-safety.md)**: Thread safety strategy
 
 ---
 
@@ -267,7 +271,8 @@ def resolve_parallel(dependencies: Any, resolve: Any) -> Any:
 Notes:
 
 - Rejected due to GIL limits, determinism risk, and overlap with AsyncInjector.
-- If revisited, use stdlib executors or optional joblib (ADR-014 Constraints).
+- If revisited, use stdlib executors or optional joblib
+  ([Constraints](#constraints)).
 
 ### Re-evaluation Triggers - Enterprise
 

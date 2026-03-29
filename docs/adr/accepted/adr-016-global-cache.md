@@ -7,12 +7,12 @@
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.2
-- **Scope**: di-effect-core / Core
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines optional cross-Injector caching; default Injector
-> isolation remains unchanged; it applies to di-effect-core.
+> isolation remains unchanged; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -94,8 +94,11 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer `cachetools` (pyproject) for eviction strategies.
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
@@ -108,16 +111,21 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Provide an optional GlobalCache, disabled by default.
+**Selected Approach**: Provide an optional
+[`GlobalCache`](../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py),
+disabled by default.
 
 **Notes**:
 
 - GlobalCache is process-local; no cross-process sharing.
 - Cache keys must include version identifiers to avoid mixed-version instances.
 - Cache entries must include a scope identifier when used for scoped providers.
-- ScopedCache is always used by ScopeManager; GlobalCache is an optional overlay, not a replacement.
+- ScopedCache is always used by
+  [`ScopeManager`](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py);
+  [`GlobalCache`](../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py)
+  is an optional overlay, not a replacement.
 - HybridCache (global + scoped) is optional and belongs in a performance extension (for example
-  `di-effect-perf`), not core.
+  [di-effect-perf](../../../packages/di-effect-perf/README.md)), not core.
 
 ---
 
@@ -200,8 +208,8 @@ unchanged.
 
 ## References
 
-- **ADR-005**: Scope abstraction
-- **ADR-013**: Progressive compilation
+- **[ADR-005](adr-005-scope-abstraction.md)**: Scope abstraction
+- **[ADR-013](adr-013-progressive-compilation.md)**: Progressive compilation
 - cachetools: <https://pypi.org/project/cachetools/>
 
 ---

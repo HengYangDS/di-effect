@@ -96,6 +96,9 @@ The example runs a real ETL flow with only stdlib IO:
 
 Run:
 
+Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
+`examples.data_fusion.multi_sink`.
+
 ```text
 RUN-80 examples.data_fusion.multi_sink
 ```

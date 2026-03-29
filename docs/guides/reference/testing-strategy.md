@@ -26,9 +26,9 @@ for exact CLI invocations; this guide focuses on intent.
 
 ## Policy Gates (SSOT)
 
-- RUN-01 is the full policy gate (SSOT + deps + docs).
-- RUN-08 checks package build targets (Hatch wheel include/sources).
-- SSOT-26 enforces metadata blocks after the H1 in SSOT docs.
+- [RUN-01](runbook-registry.md) is the full policy gate (SSOT + deps + docs).
+- [RUN-08](runbook-registry.md) checks package build targets (Hatch wheel include/sources).
+- [SSOT-26](runbook-registry.md) enforces metadata blocks after the H1 in SSOT docs.
 
 ---
 
@@ -87,11 +87,11 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 
 Test summaries:
 
-- RUN-10 emits `summary.json` and `summary.md` (defaults to `var/reports/tests/summary.*`).
+- [RUN-10](runbook-registry.md) emits `summary.json` and `summary.md` (defaults to `var/reports/tests/summary.*`).
 - Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and
   `DI_EFFECT_TEST_REPORT_NAME`.
 - Allure paths are recorded in the summary when `--allure` is used.
-- JUnit/Coverage paths are recorded in the summary when run via RUN-10 (including `--coverage-json`
+- JUnit/Coverage paths are recorded in the summary when run via [RUN-10](runbook-registry.md) (including `--coverage-json`
   outputs).
 - `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with
   `--junit-xml` or `--coverage-xml`.
@@ -110,9 +110,9 @@ Test summaries:
 - E2E artifacts: `var/artifacts/e2e/` (pipeline payloads and output files).
 - Local data: `var/data/` (DuckDB/SQLite files for integration tests).
 - Tool state: `var/tools/<tool>/` (Integration/Airflow/Dagster/DataHub/dbt/BI).
-- Use RUN-50 in [Runbook Registry](runbook-registry.md) to move non-canonical outputs into
+- Use [RUN-50](runbook-registry.md) to move non-canonical outputs into
   the canonical tree.
-- Use RUN-51 in [Runbook Registry](runbook-registry.md) to remove non-canonical root
+- Use [RUN-51](runbook-registry.md) to remove non-canonical root
   artifacts.
 
 ---
@@ -131,16 +131,16 @@ Test summaries:
 
 Canonical CLI forms live in [Runbook Registry](runbook-registry.md). Guidance:
 
-- Fast iteration uses RUN-11 (`--fast`: no coverage, maxfail=1).
-- Focused runs use RUN-10 with coverage/workers/maxfail overrides.
-- Diff-based selection uses RUN-12; use `--print-only` to preview.
+- Fast iteration uses [RUN-11](runbook-registry.md) (`--fast`: no coverage, maxfail=1).
+- Focused runs use [RUN-10](runbook-registry.md) with coverage/workers/maxfail overrides.
+- Diff-based selection uses [RUN-12](runbook-registry.md); use `--print-only` to preview.
 - justfile shortcuts wrap the same runbook commands.
 
 ---
 
 ## Diff Coverage
 
-Use RUN-10 to emit `coverage.json`, then gate diffs with RUN-07. See
+Use [RUN-10](runbook-registry.md) to emit `coverage.json`, then gate diffs with [RUN-07](runbook-registry.md). See
 [Runbook Registry](runbook-registry.md) for the canonical commands.
 
 ---
@@ -148,7 +148,7 @@ Use RUN-10 to emit `coverage.json`, then gate diffs with RUN-07. See
 ## Coverage Targets and Hotspots
 
 - Targets: line >= 95%, branch >= 90%, critical paths >= 100%.
-- Use `var/reports/tests/coverage.xml` (RUN-10) to identify hotspots before adding regressions.
+- Use `var/reports/tests/coverage.xml` ([RUN-10](runbook-registry.md)) to identify hotspots before adding regressions.
 
 Current hotspot clusters to prioritize when adding regression tests:
 
@@ -162,7 +162,7 @@ Current hotspot clusters to prioritize when adding regression tests:
 
 ## Mutation Testing
 
-- RUN-14 runs optional mutation tests (requires `mutmut`).
+- [RUN-14](runbook-registry.md) runs optional mutation tests (requires `mutmut`).
 
 ---
 
@@ -196,7 +196,7 @@ unless explicitly enabled. Use `@pytest.mark.requires_env(...)` /
 
 ## Matrix Execution
 
-- RUN-13 auto-discovers conda envs and constrains versions from `di-effect-core` `requires-python`.
+- [RUN-13](runbook-registry.md) auto-discovers conda envs and constrains versions from `di-effect-core` `requires-python`.
 - It honors `CONDA_EXE`, `CONDA_PREFIX`, and `MAMBA_ROOT_PREFIX`, then falls back to
   `conda info --base` if available.
 - Env names `py36`, `py37`, ... resolve to `<conda-base>/envs/<name>` (covers D: installs without

@@ -7,12 +7,12 @@
 - **Updated**: 2026-02-28
 - **Last Updated**: 2026-03-01
 - **Latest Version**: 1.5
-- **Scope**: di-effect-core / Modules / result.combinators + result.inspectors
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Modules / result.combinators + result.inspectors
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines non-core Result combinators and optional ergonomics;
-> Result core semantics remain governed by ADR-023.
+> Result core semantics remain governed by [ADR-023](adr-023-result-type-definition.md).
 >
 > **Ops Note**: Extensions are opt-in imports; core remains the default surface.
 >
@@ -74,12 +74,14 @@ explicit boundaries, and low cognitive load for enterprise teams?
 - **No short aliases**: Avoid `ok/err` and synonym overloads in the extension surface.
 - **Optional import**: Extensions must not be imported by default into core namespaces.
 - **Composable**: Extensions must preserve short-circuit semantics and metadata propagation.
-- **No overlap**: sequence/traverse stay in Result core (ADR-023); extensions only add derived
+- **No overlap**: sequence/traverse stay in Result core
+  ([ADR-023](adr-023-result-type-definition.md)); extensions only add derived
   ergonomics.
 
 ### Assumptions
 
-- **Core SSOT**: ADR-023 remains the single source of truth for Result semantics.
+- **Core SSOT**: [ADR-023](adr-023-result-type-definition.md) remains the single source of truth for
+  Result semantics.
 - **Enterprise usage**: Explicit naming is favored over brevity for reviewability.
 
 ### Non-Goals
@@ -102,10 +104,13 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-- **Project Standard**: Use di_effect_compat.attrs.frozen with slots; no dataclasses; follow
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  with slots; no dataclasses; follow
   [Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
-- **TypeVar Policy**: Must follow ADR-009 TypeVar Registry and naming conventions.
+- **TypeVar Policy**: Must follow [ADR-009](adr-009-type-variable-management.md) TypeVar Registry
+  and naming conventions.
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml)
   and lock files; older versions may be pinned while newer versions use compatible ranges.
 - **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and [`pyproject.toml`](../../../pyproject.toml); this
@@ -130,10 +135,10 @@ only.
 
 ### Key Object Mapping - SSOT
 
-| Component         | Data Structure                                                          | Rationale                       |
-| ----------------- | ----------------------------------------------------------------------- | ------------------------------- |
-| Result extensions | Pure functions                                                          | Optional ergonomics, no state   |
-| Extension modules | `di_effect_core.result.combinators`, `di_effect_core.result.inspectors` | Avoids core namespace pollution |
+| Component         | Data Structure                                                                                                                                                                                                                   | Rationale                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Result extensions | Pure functions                                                                                                                                                                                                                   | Optional ergonomics, no state   |
+| Extension modules | [`di_effect_core.result.combinators`](../../../packages/di-effect-core/src/di_effect_core/result/combinators.py), [`di_effect_core.result.inspectors`](../../../packages/di-effect-core/src/di_effect_core/result/inspectors.py) | Avoids core namespace pollution |
 
 ### Extension API Surface - SSOT
 
@@ -264,8 +269,8 @@ flowchart LR
 
 ## References
 
-- **ADR-023**: Result core definition and boundaries
-- **ADR-009**: TypeVar governance and naming
+- **[ADR-023](adr-023-result-type-definition.md)**: Result core definition and boundaries
+- **[ADR-009](adr-009-type-variable-management.md)**: TypeVar governance and naming
 
 ---
 

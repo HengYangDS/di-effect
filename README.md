@@ -179,8 +179,9 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
 ### Environment and Dependencies
 
 - Conda environment: [`.config/tooling/conda/environment.yml`](.config/tooling/conda/environment.yml).
-- Env bootstrap helper: `ENV-00` (see runbook for options).
-- Dev deps bundle: `ENV-04` (SSOT: pyproject.toml `tool.di_effect.dev_requirements`).
+- Env bootstrap helper: [ENV-00](docs/guides/reference/runbook-registry.md) (see runbook for options).
+- Dev deps bundle: [ENV-04](docs/guides/reference/runbook-registry.md) (SSOT:
+  [`pyproject.toml`](pyproject.toml) `tool.di_effect.dev_requirements`).
 - Recommended dev sync: `uv pip sync .config/requirements/requirements-dev.lock` (pinned, reproducible).
 - Optional deps: [`.config/requirements/requirements-optional-pydantic1.txt`](.config/requirements/requirements-optional-pydantic1.txt) (pydantic\<2).
 - Optional deps (pydantic>=2 base): [`.config/requirements/requirements-optional-pydantic2.txt`](.config/requirements/requirements-optional-pydantic2.txt).
@@ -189,53 +190,83 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
   [`.config/requirements/requirements-optional-pydantic2-governance.txt`](.config/requirements/requirements-optional-pydantic2-governance.txt),
   [`.config/requirements/requirements-optional-pydantic2-db.txt`](.config/requirements/requirements-optional-pydantic2-db.txt),
   [`.config/requirements/requirements-optional-pydantic2-dataeng.txt`](.config/requirements/requirements-optional-pydantic2-dataeng.txt).
-- Use `RUN-73` for optional lockfiles.
-- uv lockfiles: [`.config/requirements/requirements-dev.lock`](.config/requirements/requirements-dev.lock) (plus optional lockfiles via `RUN-72`).
-- Build a package: `RUN-97`.
-- Install editable: `ENV-12`.
-- Optional: install `immutables` for the fastest map backend (`ENV-13`; Windows may require Visual
+- Use [RUN-73](docs/guides/reference/runbook-registry.md) for optional lockfiles.
+- uv lockfiles: [`.config/requirements/requirements-dev.lock`](.config/requirements/requirements-dev.lock)
+  (plus optional lockfiles via [RUN-72](docs/guides/reference/runbook-registry.md)).
+- Build a package: [RUN-97](docs/guides/reference/runbook-registry.md).
+- Install editable: [ENV-12](docs/guides/reference/runbook-registry.md).
+- Optional: install `immutables` for the fastest map backend
+  ([ENV-13](docs/guides/reference/runbook-registry.md); Windows may require Visual
   C++ Build Tools if no wheel exists).
 - Integration env template: [`.config/env/integration/.env.integration.example`](.config/env/integration/.env.integration.example) (copy to the local `.env.integration.local` override or export vars; keep the local file untracked).
 
 ### Quality and Commands
 
-- justfile shortcuts: `RUN-70` (policy), `RUN-71` (test), `RUN-72` (lock), `RUN-73` (lock-optional),
-  `RUN-75..RUN-79` (check/lint/format/type-check).
-- Policy gates: `RUN-01`.
-- Policy gate details: `RUN-02..RUN-07` and `SSOT-15..SSOT-21` (see runbook for full list).
-- Tests: `RUN-10`/`RUN-11`/`RUN-13`/`RUN-15`.
-- Format + lint + type-check: `RUN-90`/`RUN-91`/`RUN-92` (or `just format` / `just lint`).
-- Docs build (Sphinx): `RUN-16`.
-- Examples + services: `RUN-20`/`RUN-21`/`RUN-23` (WSGI smoke: `RUN-22`).
-- Maintenance: `RUN-50`/`RUN-51` (see runbook for dry-run variants).
-- Integration stack + suite: `RUN-40`/`RUN-41`.
-- Smoke scripts (env-gated): `RUN-24`/`RUN-25` (set `DI_EFFECT_SMOKE_ENABLE=1`).
-- Run tox quality gates: `RUN-98`.
+- justfile shortcuts: [RUN-70](docs/guides/reference/runbook-registry.md) (policy),
+  [RUN-71](docs/guides/reference/runbook-registry.md) (test),
+  [RUN-72](docs/guides/reference/runbook-registry.md) (lock),
+  [RUN-73](docs/guides/reference/runbook-registry.md) (lock-optional),
+  [RUN-75](docs/guides/reference/runbook-registry.md) to
+  [RUN-79](docs/guides/reference/runbook-registry.md) (check/lint/format/type-check).
+- Policy gates: [RUN-01](docs/guides/reference/runbook-registry.md).
+- Policy gate details: [RUN-02](docs/guides/reference/runbook-registry.md) to
+  [RUN-07](docs/guides/reference/runbook-registry.md) and
+  [SSOT-15](docs/guides/reference/runbook-registry.md) to
+  [SSOT-21](docs/guides/reference/runbook-registry.md) (see runbook for full list).
+- Tests: [RUN-10](docs/guides/reference/runbook-registry.md) /
+  [RUN-11](docs/guides/reference/runbook-registry.md) /
+  [RUN-13](docs/guides/reference/runbook-registry.md) /
+  [RUN-15](docs/guides/reference/runbook-registry.md).
+- Format + lint + type-check: [RUN-90](docs/guides/reference/runbook-registry.md) /
+  [RUN-91](docs/guides/reference/runbook-registry.md) /
+  [RUN-92](docs/guides/reference/runbook-registry.md) (or `just format` / `just lint`).
+- Docs build (Sphinx): [RUN-16](docs/guides/reference/runbook-registry.md).
+- Examples + services: [RUN-20](docs/guides/reference/runbook-registry.md) /
+  [RUN-21](docs/guides/reference/runbook-registry.md) /
+  [RUN-23](docs/guides/reference/runbook-registry.md) (WSGI smoke:
+  [RUN-22](docs/guides/reference/runbook-registry.md)).
+- Maintenance: [RUN-50](docs/guides/reference/runbook-registry.md) /
+  [RUN-51](docs/guides/reference/runbook-registry.md) (see runbook for dry-run variants).
+- Integration stack + suite: [RUN-40](docs/guides/reference/runbook-registry.md) /
+  [RUN-41](docs/guides/reference/runbook-registry.md).
+- Smoke scripts (env-gated): [RUN-24](docs/guides/reference/runbook-registry.md) /
+  [RUN-25](docs/guides/reference/runbook-registry.md) (set `DI_EFFECT_SMOKE_ENABLE=1`).
+- Run tox quality gates: [RUN-98](docs/guides/reference/runbook-registry.md).
 
 ### Tooling and IDE
 
-- Local full gate: `python -m scripts.run.run_ci_pipeline --mode full` (optional alias: `just ci`).
+- Local full gate: [`scripts/run/run_ci_pipeline.py`](scripts/run/run_ci_pipeline.py)
+  (`python -m scripts.run.run_ci_pipeline --mode full`; optional alias: `just ci`).
 - CI templates: [`.config/ci/`](.config/ci/) (GitLab/GitHub + local CI template).
-- Generate hosted CI files on demand:
+- Generate hosted CI files on demand with
+  [`scripts/sync/sync_ci_templates.py`](scripts/sync/sync_ci_templates.py):
   `python -m scripts.sync.sync_ci_templates --target github --force` or
   `python -m scripts.sync.sync_ci_templates --target gitlab --force`.
-- Check hosted CI drift vs templates:
+- Check hosted CI drift vs templates with
+  [`scripts/sync/sync_ci_templates.py`](scripts/sync/sync_ci_templates.py):
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
 - Optional tooling configs: [`.config/tooling/README.md`](.config/tooling/README.md) and [`.pre-commit-config.yaml`](.pre-commit-config.yaml).
 - Command registry: [docs/guides/reference/runbook-registry.md](docs/guides/reference/runbook-registry.md) (ENV/RUN/SSOT IDs +
   canonical CLI).
-- IDE sync (PyCharm): `just ide-sync` updates the PyCharm settings tree under [`.config/ide/`](.config/ide/README.md); apply locally with
-  `python -m scripts.run.run_ide_apply` (or `just ide-apply`, or
-  `python -m scripts.sync.sync_ide_settings --ide-dir .idea`); check with `just ide-check`.
-- Regenerate requirements (from pyproject), tooling, policy appendices: `RUN-61..RUN-64`.
-- SSOT maintenance: update canonical docs via [docs/README.md](docs/README.md); use `SSOT-09` for count checks.
+- IDE sync (PyCharm): `just ide-sync` updates the PyCharm settings tree under
+  [`.config/ide/`](.config/ide/README.md); apply locally with
+  [`scripts/run/run_ide_apply.py`](scripts/run/run_ide_apply.py) (or `just ide-apply`, or
+  [`scripts/sync/sync_ide_settings.py`](scripts/sync/sync_ide_settings.py) with `--ide-dir .idea`);
+  check with `just ide-check`.
+- Regenerate requirements (from pyproject), tooling, policy appendices:
+  [RUN-61](docs/guides/reference/runbook-registry.md) to
+  [RUN-64](docs/guides/reference/runbook-registry.md).
+- SSOT maintenance: update canonical docs via [docs/README.md](docs/README.md); use
+  [SSOT-09](docs/guides/reference/runbook-registry.md) for count checks.
 
 ---
 
 ## Autonomous Workflow
 
-- Run unattended maintenance and policy checks with `RUN-53`.
-- Summarize and gate assumption defaults with `RUN-54`.
+- Run unattended maintenance and policy checks with
+  [RUN-53](docs/guides/reference/runbook-registry.md).
+- Summarize and gate assumption defaults with
+  [RUN-54](docs/guides/reference/runbook-registry.md).
 - Review `var/evidence/<tag>/assumptions.json` and `assumptions-summary.txt` for revisit items.
 
 Example (daily):

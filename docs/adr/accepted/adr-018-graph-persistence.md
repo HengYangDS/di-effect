@@ -7,14 +7,15 @@
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.3
-- **Scope**: di-effect-core / Module / graph export and statistics
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / graph export and statistics
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines export formats and statistics outputs; storage,
-> transport, and rendering are out of scope; it applies to di-effect-core.
+> transport, and rendering are out of scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
-> **Ops Note**: Exports return strings only and perform no I/O (ADR-011).
+> **Ops Note**: Exports return strings only and perform no I/O
+> ([ADR-011](adr-011-observability-strategy.md)).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -73,7 +74,8 @@ automated tooling, and diagnostics?
 ### Assumptions
 
 - **Export-only**: Graph export is diagnostic; storage is external.
-- **Stable IDs**: Node identifiers include DepKey metadata (ADR-030).
+- **Stable IDs**: Node identifiers include DepKey metadata
+  ([ADR-030](adr-030-dependency-key-policy.md)).
 - **Small payloads**: Export payloads are intended for review and CI, not huge analytics.
 
 ### Non-Goals
@@ -93,10 +95,11 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Immutability**: Export must not modify graph state (ADR-001).
-- **Scope semantics**: Scope naming follows ADR-005.
-- **DepKey identity**: Key metadata follows ADR-030.
-- **Observability**: Return data only, no prints or writes (ADR-011).
+- **Immutability**: Export must not modify graph state ([ADR-001](adr-001-immutability.md)).
+- **Scope semantics**: Scope naming follows [ADR-005](adr-005-scope-abstraction.md).
+- **DepKey identity**: Key metadata follows [ADR-030](adr-030-dependency-key-policy.md).
+- **Observability**: Return data only, no prints or writes
+  ([ADR-011](adr-011-observability-strategy.md)).
 - **Dependency Policy**: Avoid heavy rendering libraries in the core export path; optional renderers
   belong in extensions.
 - **Dependency reuse**: Use stdlib `json` with optional `orjson` (performance extra, Python 3.7+
@@ -104,8 +107,11 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
@@ -119,13 +125,13 @@ This ADR defines which budgets apply.
 
 ### Key Object Mapping - SSOT
 
-| Component      | Data Structure         | Rationale                             |
-| -------------- | ---------------------- | ------------------------------------- |
-| Mermaid export | Flowchart text         | Human review in Markdown              |
-| JSON export    | Structured dict        | CI analysis and tooling               |
-| Metadata       | node_count, edge_count | Stable diagnostics                    |
-| Statistics     | GraphStatistics object | Monitoring and debugging              |
-| Key metadata   | Node key object        | Preserve DepKey type and canonical ID |
+| Component      | Data Structure                                                                                                                                                | Rationale                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Mermaid export | [`DependencyGraph.to_mermaid`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py)                                                             | Human review in Markdown              |
+| JSON export    | [`DependencyGraph.to_json`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py)                                                                | CI analysis and tooling               |
+| Metadata       | node_count, edge_count                                                                                                                                        | Stable diagnostics                    |
+| Statistics     | [`GraphStatistics`](../../../packages/di-effect-core/src/di_effect_core/graph/models.py)                                                                      | Monitoring and debugging              |
+| Key metadata   | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) / [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Preserve DepKey type and canonical ID |
 
 ### Export Semantics - SSOT
 
@@ -168,7 +174,8 @@ This ADR defines which budgets apply.
 - Use Mermaid for documentation and PR review.
 - Use JSON for CI rules and tooling.
 - Export both when possible.
-- Use GraphStatistics for monitoring and diagnostics.
+- Use [`GraphStatistics`](../../../packages/di-effect-core/src/di_effect_core/graph/models.py)
+  for monitoring and diagnostics.
 
 ### Derivation Steps - From Invariants to Design
 
@@ -256,10 +263,10 @@ flowchart LR
 
 ## References
 
-- **ADR-001**: Immutability for core data structures
-- **ADR-005**: Scope abstraction
-- **ADR-011**: Observability strategy
-- **ADR-030**: Dependency key policy
+- **[ADR-001](adr-001-immutability.md)**: Immutability for core data structures
+- **[ADR-005](adr-005-scope-abstraction.md)**: Scope abstraction
+- **[ADR-011](adr-011-observability-strategy.md)**: Observability strategy
+- **[ADR-030](adr-030-dependency-key-policy.md)**: Dependency key policy
 - Mermaid: <https://mermaid.js.org/>
 - networkx: <https://networkx.org/>
 - orjson: <https://pypi.org/project/orjson/>

@@ -7,7 +7,7 @@
 - **Decision Date**: 2026-01-24
 - **Updated**: 2026-02-19
 - **Latest Version**: 1.5
-- **Scope**: di-effect-core / Module / serde
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / serde
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
@@ -15,8 +15,9 @@
 > including evaluation of third-party serializers; it does not define API schema validation or
 > network payload contracts.
 >
-> **Ops Note**: Dependency ranges and extras are SSOT in [`pyproject.toml`](../../../pyproject.toml); optional integration uses
-> `optional.py`.
+> **Ops Note**: Dependency ranges and extras are SSOT in
+> [`pyproject.toml`](../../../pyproject.toml); optional integration uses
+> [`di_effect_core.optional.core`](../../../packages/di-effect-core/src/di_effect_core/optional/core.py).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -111,9 +112,12 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
-  ADR-008.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
+  [ADR-008](adr-008-backports-integration.md).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Core remains stdlib-first; optional adapters are explicit and lazy.
@@ -125,8 +129,11 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Optional dependency handling**: Lazy and explicit via `optional.py` (see ADR-025).
-- **Hook safety**: Hook failures must not raise (see ADR-011).
+- **Optional dependency handling**: Lazy and explicit via
+  [`di_effect_core.optional.core`](../../../packages/di-effect-core/src/di_effect_core/optional/core.py)
+  (see [ADR-025](adr-025-optional-dependencies.md)).
+- **Hook safety**: Hook failures must not raise
+  (see [ADR-011](adr-011-observability-strategy.md)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -135,8 +142,9 @@ This ADR defines which budgets apply.
 
 **Selected Approach**: Keep the internal safe encoder and JSON integration as the core serialization
 path, and allow optional adapters for third-party serializers via an opt-in hook wrapper
-(`serde.hooks.safe_encode_with_hooks`) and lazy optional dependencies. Marshmallow and similar
-schema frameworks are not core dependencies.
+([`serde.hooks.safe_encode_with_hooks`](../../../packages/di-effect-core/src/di_effect_core/serde/hooks.py))
+and lazy optional dependencies. Marshmallow and similar schema frameworks are not core
+dependencies.
 
 ### Key Properties Coverage
 
@@ -148,13 +156,13 @@ schema frameworks are not core dependencies.
 
 ### Key Object Mapping - SSOT
 
-| Component                            | Data Structure | Rationale                                    |
-| ------------------------------------ | -------------- | -------------------------------------------- |
-| `serde.safe_encode`                  | Function       | Safe best-effort encoder for logs            |
-| `serde.SafeJSONEncoder`              | Class          | JSON integration via stdlib                  |
-| `serde.hooks.safe_encode_with_hooks` | Function       | Hook-aware encoder wrapper                   |
-| `plugins.hook.encode`                | Hook           | Extension point for custom encoders (opt-in) |
-| `optional`                           | Proxy          | Optional adapters with lazy import           |
+| Component                                                                                                  | Data Structure | Rationale                                    |
+| ---------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------- |
+| [`serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)                   | Function       | Safe best-effort encoder for logs            |
+| [`serde.SafeJSONEncoder`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)               | Class          | JSON integration via stdlib                  |
+| [`serde.hooks.safe_encode_with_hooks`](../../../packages/di-effect-core/src/di_effect_core/serde/hooks.py) | Function       | Hook-aware encoder wrapper                   |
+| `plugins.hook.encode`                                                                                      | Hook           | Extension point for custom encoders (opt-in) |
+| [`optional`](../../../packages/di-effect-core/src/di_effect_core/optional/core.py)                         | Proxy          | Optional adapters with lazy import           |
 
 **Notes**:
 
@@ -304,10 +312,10 @@ flowchart LR
 
 ## References
 
-- **ADR-011**: Observability Strategy
-- **ADR-023**: Result Type Definition (uses safe encoder contract)
-- **ADR-025**: Optional Dependencies
-- **ADR-027**: Hook contracts and event taxonomy
+- **[ADR-011](adr-011-observability-strategy.md)**: Observability Strategy
+- **[ADR-023](adr-023-result-type-definition.md)**: Result Type Definition (uses safe encoder contract)
+- **[ADR-025](adr-025-optional-dependencies.md)**: Optional Dependencies
+- **[ADR-027](adr-027-hook-contracts.md)**: Hook contracts and event taxonomy
 - [`pyproject.toml`](../../../pyproject.toml)
 - [`tox.ini`](../../../tox.ini)
 - `SECURITY.md`

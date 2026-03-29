@@ -7,12 +7,12 @@
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.2
-- **Scope**: di-effect-core / Core
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines thread-safety rules for core registries/scopes and
-> Injectors; user concurrency models are out of scope; it applies to di-effect-core.
+> Injectors; user concurrency models are out of scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -66,7 +66,7 @@ overhead on single-threaded use?
 
 ### Assumptions
 
-- **Immutable core**: Registry/graph/plan are immutable (ADR-001).
+- **Immutable core**: Registry/graph/plan are immutable ([ADR-001](adr-001-immutability.md)).
 - **Explicit opt-in**: ThreadSafeInjector is selected explicitly by users.
 - **Single-process**: Thread safety is per-process; no cross-process coordination.
 
@@ -85,12 +85,15 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Immutability**: Core structures are immutable (ADR-001).
+- **Immutability**: Core structures are immutable ([ADR-001](adr-001-immutability.md)).
 - **Scope writes**: Locks apply to mutable Scope store only.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Use stdlib locking primitives; avoid bespoke concurrency stacks.
@@ -99,8 +102,9 @@ This ADR defines which budgets apply.
 **Continued**:
 
 - **Backend consistency**: MapBackend selection is process-wide and must not vary across threads
-  (ADR-029).
-- **Scope binding**: Scope remains version-bound (ADR-001, ADR-005).
+  ([ADR-029](adr-029-mapbackend-strategy.md)).
+- **Scope binding**: Scope remains version-bound
+  ([ADR-001](adr-001-immutability.md), [ADR-005](adr-005-scope-abstraction.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -108,12 +112,15 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Provide an explicit ThreadSafeInjector; default Injector remains
-non-thread-safe.
+**Selected Approach**: Provide an explicit
+[`ThreadSafeInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/threading.py);
+default [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py)
+remains non-thread-safe.
 
 **Notes**:
 
-- ThreadSafeInjector must not allow mixed-version instances within a Scope.
+- [`ThreadSafeInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/threading.py)
+  must not allow mixed-version instances within a Scope.
 
 ### Key Properties Coverage
 
@@ -205,9 +212,9 @@ threads.
 
 ## References
 
-- **ADR-001**: Immutability for core data structures
-- **ADR-005**: Scope abstraction
-- **ADR-029**: MapBackend strategy and diagnostics
+- **[ADR-001](adr-001-immutability.md)**: Immutability for core data structures
+- **[ADR-005](adr-005-scope-abstraction.md)**: Scope abstraction
+- **[ADR-029](adr-029-mapbackend-strategy.md)**: MapBackend strategy and diagnostics
 
 ---
 
@@ -260,7 +267,9 @@ class ScopeStore:
 Notes:
 
 - Lock is only held on writes; reads remain lock-free.
-- This pattern relies on MapBackend semantics (ADR-029).
+- This pattern relies on
+  [MapBackend](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py) semantics
+  ([ADR-029](adr-029-mapbackend-strategy.md)).
 
 ---
 

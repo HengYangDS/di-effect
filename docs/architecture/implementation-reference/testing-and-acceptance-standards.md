@@ -380,6 +380,9 @@ Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 
 ### Type checking
 
+Canonical type gate: [RUN-90](../../guides/reference/runbook-registry.md) via
+[`scripts/run/run_mypy.py`](../../../scripts/run/run_mypy.py).
+
 ```bash
 RUN-90
 

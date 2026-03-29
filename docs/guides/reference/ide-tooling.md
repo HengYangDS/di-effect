@@ -19,10 +19,13 @@
 - [`.editorconfig`](../../../.editorconfig) is the source of truth for indentation and line endings.
 - [`.config/ide/pycharm/`](../../../.config/ide/pycharm/) stores the tracked PyCharm template (generated from SSOT).
 - The template also normalizes core project metadata such as module linkage and VCS root mapping.
-- `run_ide_apply` and [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py) `--ide-dir .idea` treat the tracked template as the source
+- [`scripts/run/run_ide_apply.py`](../../../scripts/run/run_ide_apply.py) (`python -m scripts.run.run_ide_apply`) and
+  [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py) `--ide-dir .idea` treat the tracked template as the source
   for dedicated shared PyCharm files such as Ruff, Mypy, code style, and inspection profiles, so
   local drift in those files is overwritten on apply.
-- Runbooks: [Runbook Registry](runbook-registry.md) (RUN-90..92).
+- Runbooks: [Runbook Registry](runbook-registry.md) ([RUN-90](runbook-registry.md) via
+  [`scripts/run/run_mypy.py`](../../../scripts/run/run_mypy.py); [RUN-91](runbook-registry.md) /
+  [RUN-92](runbook-registry.md) via [`pyproject.toml`](../../../pyproject.toml) + Ruff).
 
 ---
 
@@ -32,7 +35,8 @@
 - Ensure the project/module SDK resolves to a real local interpreter. [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py) only
   syncs the SDK name reference; it does not provision interpreters on the machine.
 - Do not rely on PyCharm language level for Python 3.6 compatibility. Current PyCharm releases
-  support Python 3.9+ syntax in the IDE; use RUN-06 as the canonical Python 3.6 syntax gate.
+  support Python 3.9+ syntax in the IDE; use [`scripts/checks/check_py36_compat.py`](../../../scripts/checks/check_py36_compat.py)
+  ([RUN-06](runbook-registry.md)) as the canonical Python 3.6 syntax gate.
 - Optional hardening: the tracked template ships an additional inspection profile named
   `Python 3.6 Compatibility` that enables `PyCompatibilityInspection` for Python 3.6. It is
   intentionally not the default profile because it adds IDE-only warnings beyond CLI parity.
@@ -58,7 +62,8 @@ Use Ruff as the only formatter to guarantee CLI parity.
 This guarantees IDE Reformat == `python -m ruff format`.
 
 Note: Ruff only supports Python 3.7+ syntax; runtime compatibility remains 3.6. Use the Python 3.6
-syntax gate (RUN-06) for enforcement.
+syntax gate ([`scripts/checks/check_py36_compat.py`](../../../scripts/checks/check_py36_compat.py),
+[RUN-06](runbook-registry.md)) for enforcement.
 
 ---
 
@@ -67,7 +72,8 @@ syntax gate (RUN-06) for enforcement.
 - Use [`pyproject.toml`](../../../pyproject.toml) for MyPy settings.
 - Use the project interpreter, or set `DI_EFFECT_MYPY_PYTHON` to a Python with mypy installed.
 - Run type checks from the IDE using the same interpreter as the CLI.
-- CLI equivalent: `python -m scripts.run.run_mypy` (RUN-90).
+- CLI equivalent: [`scripts/run/run_mypy.py`](../../../scripts/run/run_mypy.py)
+  (`python -m scripts.run.run_mypy`, [RUN-90](runbook-registry.md)).
 
 ---
 
@@ -114,6 +120,15 @@ create a dedicated inspection profile:
   `python -m di_effect_tooling.mcp doctor`,
   `python -m scripts.run.run_ty`,
   `python -m ruff check ...`, and `python -m ruff format --check ...`.
+- Concrete entrypoints behind these shared configs include
+  [`scripts/run/run_ai_ide_audit.py`](../../../scripts/run/run_ai_ide_audit.py),
+  [`scripts/run/run_ide_apply.py`](../../../scripts/run/run_ide_apply.py),
+  [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py),
+  [`scripts/run/run_mypy.py`](../../../scripts/run/run_mypy.py),
+  [`scripts/run/run_tests.py`](../../../scripts/run/run_tests.py),
+  [`scripts/run/run_changed_tests.py`](../../../scripts/run/run_changed_tests.py),
+  [`scripts/run/run_ty.py`](../../../scripts/run/run_ty.py), and MCP install/smoke flows under
+  [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/).
 - When these files are written by an external sync step, PyCharm may not show them immediately until
   it reloads external changes for the project.
 
@@ -140,10 +155,12 @@ create a dedicated inspection profile:
 
 Run the sync script to keep the tracked template aligned with SSOT:
 
-- `python -m scripts.sync.sync_ide_settings --ide-dir .config/ide/pycharm`
-- `just ide-sync` (justfile shortcut; syncs the template)
-- `just ide-apply` (justfile shortcut; applies the template to `.idea`)
-- Preferred apply path (cross-platform): `python -m scripts.run.run_ide_apply`
+- Template sync script: [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py)
+  with `--ide-dir .config/ide/pycharm`
+- Shortcut in [`justfile`](../../../justfile): `just ide-sync` (syncs the template)
+- Shortcut in [`justfile`](../../../justfile): `just ide-apply` (applies the template to `.idea`)
+- Preferred apply path (cross-platform): [`scripts/run/run_ide_apply.py`](../../../scripts/run/run_ide_apply.py)
+  (`python -m scripts.run.run_ide_apply`)
 - `python -m scripts.run.run_ide_apply` passes through `--ruff-mode`, `--ruff-path`, `--mypy-path`,
   `--run-on-save`, `--no-run-on-save`, and `--check`.
 
@@ -155,33 +172,36 @@ Optional overrides (env or flags):
 - `DI_EFFECT_IDE_MYPY_PATH` / `--mypy-path`: set the Mypy executable path.
 - `--ruff-mode project`: bind Ruff to the project SDK instead of global.
 - `--run-on-save` / `--no-run-on-save`: toggle Ruff run on save.
-- Policy gate: `python -m scripts.run.run_policy` runs the IDE sync check against
+- Policy gate: [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py)
+  (`python -m scripts.run.run_policy`) runs the IDE sync check against
   [`.config/ide/pycharm/`](../../../.config/ide/pycharm/).
-- Pre-commit: hook id `ide-settings-check` runs
+- Pre-commit: hook id `ide-settings-check` in [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml) runs
   `sync_ide_settings.py --check --ide-dir .config/ide/pycharm`.
-- justfile check: `just ide-check` (equivalent to SSOT-29; checks the template).
+- Shortcut in [`justfile`](../../../justfile): `just ide-check` (equivalent to
+  [SSOT-29](runbook-registry.md); checks the template).
 
 To apply the template locally after opening the project in PyCharm:
 
-- `just ide-apply`
-- `python -m scripts.sync.sync_ide_settings --ide-dir .idea`
-- `python -m scripts.run.run_ide_apply`
+- [`justfile`](../../../justfile): `just ide-apply`
+- [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py) with `--ide-dir .idea`
+- [`scripts/run/run_ide_apply.py`](../../../scripts/run/run_ide_apply.py)
 
 To audit local `.idea` drift without writing changes:
 
-- `python -m scripts.sync.sync_ide_settings --check --ide-dir .idea`
-- `python -m scripts.run.run_ide_apply --check`
+- [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py) with
+  `--check --ide-dir .idea`
+- [`scripts/run/run_ide_apply.py`](../../../scripts/run/run_ide_apply.py) with `--check`
 - The check path now prints the exact out-of-date IDE files instead of only returning a generic
   drift message.
 
 To audit AI Assistant / Junie baseline plus the remaining manual UI-only settings:
 
-- `python -m scripts.run.run_ai_ide_audit`
-- `python -m scripts.run.run_ai_ide_audit --with-mcp`
+- [`scripts/run/run_ai_ide_audit.py`](../../../scripts/run/run_ai_ide_audit.py)
+- [`scripts/run/run_ai_ide_audit.py`](../../../scripts/run/run_ai_ide_audit.py) with `--with-mcp`
 - Shared PyCharm run configuration:
-  `python -m scripts.run.run_ai_ide_audit`
+  [`scripts/run/run_ai_ide_audit.py`](../../../scripts/run/run_ai_ide_audit.py)
 - Shared PyCharm run configuration:
-  `python -m scripts.run.run_ai_ide_audit --with-mcp`
+  [`scripts/run/run_ai_ide_audit.py`](../../../scripts/run/run_ai_ide_audit.py) with `--with-mcp`
 - This audit checks the repo-owned AI baseline ([`.aiignore`](../../../.aiignore), tracked AI rules, Junie guidance,
   Junie technologies, and shared AI/MCP run configurations) and then prints the manual PyCharm
   settings that still have to be confirmed in the IDE UI.
@@ -191,7 +211,7 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 - `--with-mcp` extends the audit with `python -m di_effect_tooling.mcp doctor`,
   `python -m di_effect_tooling.mcp smoke --use-ai-config`, and
   `python -m di_effect_tooling.mcp smoke --use-junie-config`, so one command can validate both the
-  IDE baseline and home MCP runtime health.
+  IDE baseline and home MCP runtime health. See also [MCP runtime guidance](../../../tools/mcp/README.md).
 
 ---
 
@@ -200,7 +220,8 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 - Ruff Format enabled for Reformat.
 - Ruff import optimization enabled; PyCharm import optimizer disabled.
 - MyPy uses [`pyproject.toml`](../../../pyproject.toml) and the same interpreter as CLI.
-- RUN-06 remains the canonical Python 3.6 compatibility gate.
+- [`scripts/checks/check_py36_compat.py`](../../../scripts/checks/check_py36_compat.py)
+  ([RUN-06](runbook-registry.md)) remains the canonical Python 3.6 compatibility gate.
 - Shared run configurations use project files and default to `$PROJECT_DIR$`.
 
 ---
@@ -227,7 +248,8 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   implementation, docs governance, OpenSpec work, and MCP tooling paths.
 - Shared run configurations now include AI Assistant / Junie MCP install + smoke flows and MCP
   doctor, so the IDE can refresh agent tooling without remembering `just` targets.
-- `python -m scripts.run.run_ai_ide_audit` is the repo entrypoint for checking the AI-specific
+- [`scripts/run/run_ai_ide_audit.py`](../../../scripts/run/run_ai_ide_audit.py) is the repo
+  entrypoint for checking the AI-specific
   shared baseline, verifying that the same AI/MCP run configurations are present in local
   `.idea/runConfigurations`, and printing the remaining manual PyCharm settings that cannot be read
   from tracked project files.
@@ -262,12 +284,19 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 - Add or open [`.aiassistant/rules/repo-baseline.md`](../../../.aiassistant/rules/repo-baseline.md), then mark it as **Always** for repo-wide
   behavior unless you intentionally want narrower file-pattern scoping.
 - Recommended file-pattern attachments:
-  [`.aiassistant/rules/python-implementation.md`](../../../.aiassistant/rules/python-implementation.md) -> `packages/**`, `scripts/**`, `tests/**`, [`conftest.py`](../../../conftest.py),
-  [`sitecustomize.py`](../../../sitecustomize.py)
-  [`.aiassistant/rules/docs-governance.md`](../../../.aiassistant/rules/docs-governance.md) -> `docs/**`, `rules/**`
-  [`.aiassistant/rules/openspec-workflow.md`](../../../.aiassistant/rules/openspec-workflow.md) -> `openspec/**`
-  [`.aiassistant/rules/mcp-tooling.md`](../../../.aiassistant/rules/mcp-tooling.md) -> `.config/tooling/mcp/**`, `tools/mcp/**`, `.ai/mcp/**`,
-  `packages/di-effect-tooling/src/di_effect_tooling/mcp/**`
+  - [`.aiassistant/rules/python-implementation.md`](../../../.aiassistant/rules/python-implementation.md) -> `packages/**` rooted at
+    [`packages/`](../../../packages/), `scripts/**` rooted at [`scripts/`](../../../scripts/),
+    `tests/**` rooted at [`tests/`](../../../tests/), plus [`conftest.py`](../../../conftest.py)
+    and [`sitecustomize.py`](../../../sitecustomize.py)
+  - [`.aiassistant/rules/docs-governance.md`](../../../.aiassistant/rules/docs-governance.md) -> `docs/**` rooted at [`docs/`](../../../docs/),
+    `rules/**` rooted at [`rules/`](../../../rules/)
+  - [`.aiassistant/rules/openspec-workflow.md`](../../../.aiassistant/rules/openspec-workflow.md) -> `openspec/**` rooted at
+    [`openspec/`](../../../openspec/)
+  - [`.aiassistant/rules/mcp-tooling.md`](../../../.aiassistant/rules/mcp-tooling.md) -> `.config/tooling/mcp/**` rooted at
+    [`.config/tooling/mcp/`](../../../.config/tooling/mcp/), `tools/mcp/**` rooted at
+    [`tools/mcp/`](../../../tools/mcp/), `.ai/mcp/**` rooted at [`.ai/mcp/`](../../../.ai/mcp/),
+    and `packages/di-effect-tooling/src/di_effect_tooling/mcp/**` rooted at
+    [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/)
 - If you add more rule files later, prefer **By file patterns** for language- or subtree-specific
   guidance and use **By model decision** only for narrowly scoped conditional rules.
 - Point **Path to rules for AI Self-Review** at [`.aiassistant/rules/self-review.md`](../../../.aiassistant/rules/self-review.md).
@@ -283,11 +312,12 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   servers at **Project** level and enable **Automatically enable new and changed MCP servers**.
 - Use the shared MCP run configurations to install and smoke-test the home AI Assistant config
   before assuming broken chat behavior is a model issue.
-- If `run_ai_ide_audit --with-mcp` or `python -m di_effect_tooling.mcp doctor` reports stale MCP
+- If [`scripts/run/run_ai_ide_audit.py`](../../../scripts/run/run_ai_ide_audit.py) with `--with-mcp` or
+  `python -m di_effect_tooling.mcp doctor` reports stale MCP
   configs, refresh in this order:
   `python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm`
   `python -m di_effect_tooling.mcp install --clients junie --profile agentic-memory --skip-pycharm`
-  `python -m scripts.sync.sync_local_mcp_config`
+  [`scripts/sync/sync_local_mcp_config.py`](../../../scripts/sync/sync_local_mcp_config.py)
   then re-run `python -m di_effect_tooling.mcp doctor`.
 
 ### One-time Junie project settings

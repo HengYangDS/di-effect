@@ -15,8 +15,12 @@ Runtime layers:
 
 Core invariants:
 
-- Immutability for core data structures (ADR-001).
-- Return data objects, do not print (ADR-011).
+- Immutability for core data structures
+  ([ADR-001](../../../adr/accepted/adr-001-immutability.md)).
+- Return data objects, do not print
+  ([ADR-011](../../../adr/accepted/adr-011-observability-strategy.md)).
 - No circular dependencies inside core.
-- TypeVar registry is centralized (ADR-009).
-- Optional integrations are implemented as plugins, not hard deps (ADR-015).
+- [TypeVar registry](../../../../packages/di-effect-core/src/di_effect_core/types.py) is
+  centralized ([ADR-009](../../../adr/accepted/adr-009-type-variable-management.md)).
+- Optional integrations are implemented as plugins, not hard deps
+  ([ADR-015](../../../adr/accepted/adr-015-opentelemetry.md)).

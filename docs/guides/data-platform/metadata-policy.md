@@ -20,12 +20,13 @@
 
 Notes:
 
-- Policy keys are defined by the policy registry (`di_effect_data/pkgdata/policy/registry.toml`) (SSOT);
-  Policy DSL - Metadata Keys in [Policy DSL - Metadata
+- Policy keys are defined by the policy registry
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) (SSOT);
+  [Policy DSL - Metadata
   Keys](appendix.md#policy-dsl---metadata-keys)
   is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
 - When `inputs/outputs` include `ds://` datasets, `dataset.id` + `release.version` are required;
-  `dataset.*` mirrors `catalog.*` + `governance.*` (SSOT-21).
+  `dataset.*` mirrors `catalog.*` + `governance.*` ([SSOT-21](../reference/runbook-registry.md)).
 - `ds://` is a logical dataset identifier for metadata and lineage; use `dfs://` only for DolphinDB
   database paths (for example `ddb.database`).
 - `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or
@@ -86,7 +87,9 @@ Rules:
 1. Set `resource.type=sql` or `resource.type=ddb` and remove deprecated keys.
 1. Update YAML overrides and runtime metadata to pass `resource.uri`; keep
    `sql.params`/`ddb.params`.
-1. Run `python -m scripts.checks.check_script_literals` and `python -m scripts.run.run_policy`.
+1. Run `python -m scripts.checks.check_script_literals` and `python -m scripts.run.run_policy`
+   via [scripts/checks/check_script_literals.py](../../../scripts/checks/check_script_literals.py)
+   and [scripts/run/run_policy.py](../../../scripts/run/run_policy.py).
 1. Verify strict resource resolution is enabled by default; pack-relative fallbacks are removed.
 1. Canary a run and verify `di-effect resources resolve` points at the expected file.
 1. Remove deprecated file paths from tracked example scripts and

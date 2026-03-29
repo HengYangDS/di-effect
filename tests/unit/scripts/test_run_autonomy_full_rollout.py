@@ -35,6 +35,26 @@ def test_stage_commands_include_all_autonomy_full_stage_labels():
         'convergence',
     }
     assert any(row['label'] == 'ci pipeline parity lane' for row in commands)
+    assert any(row['label'] == 'tune refactor opportunity weights' for row in commands)
+    assert any(row['label'] == 'tune refactor sync policy' for row in commands)
+
+
+def test_stage_commands_sync_steps_use_policy_json():
+    commands = run_autonomy_full_rollout._stage_commands(profile='full')  # noqa: SLF001
+    refactor_sync_rows = [row for row in commands if row['label'] == 'sync refactor tasks']
+    skill_sync_rows = [row for row in commands if row['label'] == 'sync skill evolution tasks']
+    assert len(refactor_sync_rows) >= 1
+    assert len(skill_sync_rows) >= 1
+    assert all('--policy-json' in row['command'] for row in refactor_sync_rows)
+    assert all(
+        'var/artifacts/refactor/opportunity_sync_policy.json' in row['command']
+        for row in refactor_sync_rows
+    )
+    assert all('--policy-json' in row['command'] for row in skill_sync_rows)
+    assert all(
+        'var/artifacts/skills/opportunity_sync_policy.json' in row['command']
+        for row in skill_sync_rows
+    )
 
 
 def test_stage_commands_fast_uses_lightweight_controls():

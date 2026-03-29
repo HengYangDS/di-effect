@@ -123,7 +123,8 @@ Notes:
 
 ## Evidence bundle (execution)
 
-- Batch runner: RUN-21 in [Runbook Registry](../reference/runbook-registry.md)
+- Batch runner: [RUN-21](../reference/runbook-registry.md) in
+  [Runbook Registry](../reference/runbook-registry.md)
 - Smoke tests: [`tests/integration/data_platform/test_data_platform_examples.py`](../../../tests/integration/data_platform/test_data_platform_examples.py) (stage0-5 + CDC/PIT
   \+ binlog)
 - Optional E2E: [`examples/quant_scenarios/daily_factor_pipeline.py`](../../../examples/quant_scenarios/daily_factor_pipeline.py) +

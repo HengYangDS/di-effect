@@ -101,6 +101,9 @@ Optional binlog params (via `source.params`):
 
 Run:
 
+Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
+`examples.cdc_and_pit.binlog_realtime`.
+
 ```text
 RUN-80 examples.cdc_and_pit.binlog_realtime
 ```

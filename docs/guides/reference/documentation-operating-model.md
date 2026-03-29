@@ -42,7 +42,8 @@ but automation cannot govern.
 
 ## Scope
 
-This operating model governs **documentation assets**, not only the `docs/` directory.
+This operating model governs **documentation assets**, not only the [`docs/`](../../)
+directory.
 
 In the general case, governed assets include:
 
@@ -61,11 +62,11 @@ explicitly promotes them into long-lived knowledge assets.
 
 The model is split into three planes.
 
-| Plane            | Responsibility                                               | Typical tools                                                                                          |
-| ---------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| Storage plane    | Persist documentation close to its natural consumer boundary | repo directories such as `docs/`, `rules/`, `skills/`, `packages/`, `examples/`, `tools/`, `openspec/` |
-| Control plane    | Classify, validate, index, and protect document assets       | registry, taxonomy, contracts, stable paths, ownership, manifests                                      |
-| Experience plane | Render and navigate content for humans and automation        | Sphinx/MyST portal, search, landing pages, generated indexes                                           |
+| Plane            | Responsibility                                               | Typical tools                                                                                                                                                                                                                                |
+| ---------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storage plane    | Persist documentation close to its natural consumer boundary | repo directories such as [`docs/`](../../), [`rules/`](../../../rules/), [`skills/`](../../../skills/), [`packages/`](../../../packages/), [`examples/`](../../../examples/), [`tools/`](../../../tools/), [`openspec/`](../../../openspec/) |
+| Control plane    | Classify, validate, index, and protect document assets       | registry, taxonomy, contracts, stable paths, ownership, manifests                                                                                                                                                                            |
+| Experience plane | Render and navigate content for humans and automation        | Sphinx/MyST portal, search, landing pages, generated indexes                                                                                                                                                                                 |
 
 The key design rule is:
 
@@ -90,15 +91,15 @@ DocOS must integrate with those adjacent planes, but it must not absorb them.
 
 This operating model assumes that repositories naturally contain multiple documentation zones.
 
-| Zone        | General role                                         | Why it should often remain separate                   |
-| ----------- | ---------------------------------------------------- | ----------------------------------------------------- |
-| `docs/`     | project-level canonical docs and portal sources      | optimized for human browsing and long-form reference  |
-| `rules/`    | operational authority, governance, Agent entrypoints | requires stable direct paths and high-trust semantics |
-| `skills/`   | capability-local instructions plus machine docs      | belongs with the packaged capability unit             |
-| `openspec/` | normative specs and change artifacts                 | belongs to the spec workflow, not the doc portal      |
-| `packages/` | package-local README and design notes                | best maintained next to code boundaries               |
-| `examples/` | example-local narrative and runnable snippets        | keeps explanation and example code together           |
-| `tools/`    | tool-local onboarding and operating notes            | best understood next to the tool surface              |
+| Zone                              | General role                                         | Why it should often remain separate                   |
+| --------------------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
+| [`docs/`](../../)                 | project-level canonical docs and portal sources      | optimized for human browsing and long-form reference  |
+| [`rules/`](../../../rules/)       | operational authority, governance, Agent entrypoints | requires stable direct paths and high-trust semantics |
+| [`skills/`](../../../skills/)     | capability-local instructions plus machine docs      | belongs with the packaged capability unit             |
+| [`openspec/`](../../../openspec/) | normative specs and change artifacts                 | belongs to the spec workflow, not the doc portal      |
+| [`packages/`](../../../packages/) | package-local README and design notes                | best maintained next to code boundaries               |
+| [`examples/`](../../../examples/) | example-local narrative and runnable snippets        | keeps explanation and example code together           |
+| [`tools/`](../../../tools/)       | tool-local onboarding and operating notes            | best understood next to the tool surface              |
 
 The model is portable because the zone names can change per repository. What matters is that:
 
@@ -291,7 +292,7 @@ A reusable repository pattern is:
 This is the portable answer to the false binary of either:
 
 - chaotic distributed docs, or
-- one giant `docs/` directory.
+- one giant [`docs/`](../../) directory.
 
 ---
 

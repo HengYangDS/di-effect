@@ -7,7 +7,7 @@
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.3
-- **Scope**: di-effect-observability / Module / observability extensions
+- **Scope**: [di-effect-observability](../../../packages/di-effect-observability/README.md) / Module / observability extensions
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
@@ -95,12 +95,17 @@ This ADR defines which budgets apply.
   dependencies.
 - **Exporter boundary**: Exporters and vendor SDKs are never core dependencies; they live in
   extensions or application code.
-- **Hook mechanism**: Observability uses hook interfaces (ADR-011, ADR-027).
-- **Extension index**: Official extensions are listed in ADR-020.
+- **Hook mechanism**: Observability uses hook interfaces
+  ([ADR-011](adr-011-observability-strategy.md), [ADR-027](adr-027-hook-contracts.md)).
+- **Extension index**: Official extensions are listed in
+  [ADR-020](adr-020-enterprise-architecture.md).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: Allowed; typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
@@ -209,9 +214,9 @@ flowchart LR
 
 ## References
 
-- **ADR-011**: Observability strategy
-- **ADR-020**: Enterprise architecture and ecosystem layout
-- **ADR-027**: Hook contracts and event taxonomy
+- **[ADR-011](adr-011-observability-strategy.md)**: Observability strategy
+- **[ADR-020](adr-020-enterprise-architecture.md)**: Enterprise architecture and ecosystem layout
+- **[ADR-027](adr-027-hook-contracts.md)**: Hook contracts and event taxonomy
 - OpenTelemetry: <https://opentelemetry.io/>
 
 ---
@@ -244,7 +249,8 @@ Notes:
 
 - Plugin is optional; if tracing is not configured, it becomes a no-op.
 - Core runtime path does not import OpenTelemetry; only the plugin module does.
-- Plugin import path: `di_effect_observability.plugins.opentelemetry`.
+- Plugin import path:
+  [`di_effect_observability.plugins.opentelemetry`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py).
 
 #### Span Naming and Attributes - Illustrative Only
 

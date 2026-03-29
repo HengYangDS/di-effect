@@ -17,7 +17,7 @@ Migration note (2026-03-17):
 - Keep the tools tree config-only; never commit logs, DBs, or caches here.
 - Route tool state to `var/tools/<tool>/` (compose mounts should follow this).
 - Ensure `PYTHONPYCACHEPREFIX=var/cache/pycache` so bytecode does not land in the tools tree.
-- If state appears under the tools tree, move it with RUN-52; remove caches with RUN-51.
+- If state appears under the tools tree, move it with [RUN-52](../docs/guides/reference/runbook-registry.md); remove caches with [RUN-51](../docs/guides/reference/runbook-registry.md).
 - Compose naming convention:
   `name: di-effect-<stack>` for each compose file (stable Docker Desktop grouping, no cross-stack
   collision).

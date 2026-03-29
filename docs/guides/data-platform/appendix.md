@@ -109,8 +109,10 @@ For cross-links and navigation, use the section index above.
 
 > **Goal**: Standardize metadata keys across adapters and extensions.
 >
-> **SSOT**: The policy registry (`di_effect_data/pkgdata/policy/registry.toml`) defines the approved
-> metadata keys; Policy DSL - Metadata Keys is the documentation mirror. **Derived export**:
+> **SSOT**: The policy registry
+> ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml))
+> defines the approved metadata keys; [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) is
+> the documentation mirror. **Derived export**:
 > Machine-readable JSON exports are optional and extension-owned; when present they are derived from
 > the policy registry.
 
@@ -142,8 +144,8 @@ Notes:
 ### Pipeline and Step Keys - Compact
 
 Do not edit derived exports by hand. Update the policy registry
-(`di_effect_data/pkgdata/policy/registry.toml`) and regenerate Policy DSL - Metadata Keys and optional
-exports.
+([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml))
+and regenerate [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) and optional exports.
 
 <!-- REGISTRY:BEGIN -->
 
@@ -395,11 +397,11 @@ Notes:
 
 - Use strict mode in CI for fast feedback; runtime warns and preserves unknown keys for
   availability.
-- `validate_policy_semantics` follows Semantic Validation Rules - Summary.
+- `validate_policy_semantics` follows [Semantic Validation Rules - Summary](#semantic-validation-rules---summary).
 - Include semantic lint for `trigger.*` and `backfill.*` during registration.
-- CI should lint the policy registry (SSOT-11 in
+- CI should lint the policy registry ([SSOT-11](../reference/runbook-registry.md) in
   [Runbook Registry](../reference/runbook-registry.md)).
-- Verify Policy DSL - Metadata Keys mirror alignment. Optional JSON export generation uses SSOT-12
+- Verify [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) mirror alignment. Optional JSON export generation uses [SSOT-12](../reference/runbook-registry.md)
   in
   [Runbook Registry](../reference/runbook-registry.md).
 

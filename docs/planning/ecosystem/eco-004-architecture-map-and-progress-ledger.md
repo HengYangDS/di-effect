@@ -110,14 +110,14 @@ connectors + governance + observability.
 
 > **Section Goal**: Define the single authoritative artifacts per concept.
 
-| Concept               | Canonical Artifact        | Owner                  | Notes                       |
-| --------------------- | ------------------------- | ---------------------- | --------------------------- |
-| Runtime semantics     | Result/Effect/Computation | di-effect-core         | One engine only             |
-| Dependency graph      | DependencyGraph + DepKey  | di-effect-core         | Explicit TypeKey/NameKey    |
-| Pipeline structure    | PipelineSpec + StepSpec   | di-effect-data         | Stable schema, compile-only |
-| Metadata policy       | MetadataPolicy + registry | di-effect-data         | Validation order fixed      |
-| Observability signals | Hook payloads + schema    | di-effect-core         | Exporters are extensions    |
-| Doc index             | REGISTRY.md               | Architecture Committee | SSOT registry for all docs  |
+| Concept               | Canonical Artifact                                                        | Owner                  | Notes                       |
+| --------------------- | ------------------------------------------------------------------------- | ---------------------- | --------------------------- |
+| Runtime semantics     | Result/Effect/Computation                                                 | di-effect-core         | One engine only             |
+| Dependency graph      | DependencyGraph + DepKey                                                  | di-effect-core         | Explicit TypeKey/NameKey    |
+| Pipeline structure    | PipelineSpec + StepSpec                                                   | di-effect-data         | Stable schema, compile-only |
+| Metadata policy       | MetadataPolicy + registry                                                 | di-effect-data         | Validation order fixed      |
+| Observability signals | Hook payloads + schema                                                    | di-effect-core         | Exporters are extensions    |
+| Doc index             | [REGISTRY - Document Registry (SSOT)](../../operations/registry-guide.md) | Architecture Committee | SSOT registry for all docs  |
 
 SSOT rules:
 

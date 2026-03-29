@@ -4,9 +4,11 @@
 # Imports
 # ============================================================================
 
+import shutil
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 from typing import Optional
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -20,6 +22,8 @@ from di_effect_tooling.lint.gate_policy import QUALITY_ADVISORY_DIFF_COVERAGE_JS
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.steps import run_labeled_command
+from scripts.maintenance import gitlab_ci_validation
+from scripts.maintenance import style_opportunity_autopilot as style_tools
 
 # ============================================================================
 # Config
@@ -127,6 +131,11 @@ def _run(args: SimpleNamespace) -> int:
     if section_exit != 0:
         failures.append(('section_headers', section_exit))
 
+    for label, command, failure_name in _optional_external_audits(root):
+        exit_code = run_labeled_command(label, command, cwd=root)
+        if exit_code != 0:
+            failures.append((failure_name, exit_code))
+
     if not failures:
         emit_line('Advisory quality audits passed.')
         return 0
@@ -137,6 +146,80 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('warn-only enabled; advisory findings are non-blocking.')
         return 0
     return 1
+
+
+def _optional_external_audits(root: Path) -> List[tuple]:
+    """Build optional mature-tool advisory checks when tools and targets exist."""
+    audits = []
+
+    workflow_targets = style_tools._list_workflow_style_targets(root)  # noqa: SLF001
+    if not workflow_targets:
+        emit_line('Advisory: GitHub workflow lint skipped (no workflow targets).')
+    elif shutil.which('actionlint') is None:
+        emit_line('Advisory: GitHub workflow lint skipped (actionlint unavailable).')
+    else:
+        audits.append(
+            (
+                'Advisory: GitHub workflow lint',
+                ['actionlint', *[str(root / rel) for rel in workflow_targets]],
+                'actionlint',
+            )
+        )
+
+    docker_targets = style_tools._list_dockerfile_style_targets(root)  # noqa: SLF001
+    if not docker_targets:
+        emit_line('Advisory: Dockerfile lint skipped (no Dockerfile targets).')
+    elif shutil.which('hadolint') is None:
+        emit_line('Advisory: Dockerfile lint skipped (hadolint unavailable).')
+    else:
+        for rel in docker_targets:
+            audits.append(
+                (
+                    'Advisory: Dockerfile lint ({0})'.format(rel.as_posix()),
+                    ['hadolint', str(root / rel)],
+                    'hadolint:{0}'.format(rel.as_posix()),
+                )
+            )
+
+    shell_targets = style_tools._list_shell_style_targets(root)  # noqa: SLF001
+    if not shell_targets:
+        emit_line('Advisory: shell format drift skipped (no shell targets).')
+    elif shutil.which('shfmt') is None:
+        emit_line('Advisory: shell format drift skipped (shfmt unavailable).')
+    else:
+        audits.append(
+            (
+                'Advisory: shell format drift',
+                ['shfmt', '-d', *[str(root / rel) for rel in shell_targets]],
+                'shfmt',
+            )
+        )
+
+    gitlab_targets = gitlab_ci_validation.list_gitlab_ci_targets(root)
+    available_gitlab = gitlab_ci_validation.available_gitlab_validators()
+    if not gitlab_targets:
+        emit_line('Advisory: GitLab CI validation skipped (no pipeline targets).')
+    elif not available_gitlab:
+        emit_line('Advisory: GitLab CI validation skipped (glab unavailable).')
+    else:
+        for rel in gitlab_targets:
+            audits.append(
+                (
+                    'Advisory: GitLab CI validation ({0})'.format(rel.as_posix()),
+                    gitlab_ci_validation.build_gitlab_validation_command(
+                        root=root,
+                        validator='glab',
+                        pipeline_file=rel.as_posix(),
+                        dry_run=True,
+                        include_jobs=True,
+                        ref='',
+                        extra_args=(),
+                    ),
+                    'gitlab-ci-validate:{0}'.format(rel.as_posix()),
+                )
+            )
+
+    return audits
 
 
 # ============================================================================

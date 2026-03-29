@@ -1,7 +1,7 @@
 # Layer 2: Implementation Reference
 
-**Note:** Examples are illustrative only. Do not copy import paths or IDs from them. Use SSOT
-Reference Map for authoritative paths and policy IDs.
+**Note:** Examples are illustrative only. Do not copy import paths or IDs from them. Use
+[SSOT Reference Map](appendices/ssot_reference_map.md) for authoritative paths and policy IDs.
 
 ---
 
@@ -12,13 +12,16 @@ Reference Map for authoritative paths and policy IDs.
 #### Protocol vs ABC (See [Decision Matrix (Summary)](decision_lookup.md#decision-matrix-summary) for decision criteria)
 
 Rule: use Protocol for behavioral contracts; use ABC only when sharing implementation. Example
-(project-flavored): see Project Example Snippets: Protocol vs ABC.
+(project-flavored): see
+[Project Example Snippets: Protocol vs ABC](appendices/project_example_snippets.md#protocol-vs-abc).
 
 #### Composition Over Inheritance (Required when inheritance depth > 3)
 
 Rule: inheritance depth > 3 is not allowed; refactor to composition with behaviors that stay within
-class size thresholds ([Module Size Thresholds](context_rationale.md#module-size-thresholds-soft-hard)). Example (project-flavored): see Project Example Snippets:
-Composition Over Inheritance.
+class size thresholds
+([Module Size Thresholds](context_rationale.md#module-size-thresholds-soft-hard)). Example
+(project-flavored): see
+[Project Example Snippets: Composition Over Inheritance](appendices/project_example_snippets.md#composition-over-inheritance).
 
 #### Paradigm Selection Matrix
 
@@ -48,41 +51,48 @@ flowchart TB
 #### Strategy - Multiple algorithms, runtime selection
 
 Rule: use Strategy when multiple algorithms are selected at runtime; keep a stable algorithm
-protocol. Example (project-flavored): see Project Example Snippets: Strategy Pattern.
+protocol. Example (project-flavored): see
+[Project Example Snippets: Strategy Pattern](appendices/project_example_snippets.md#strategy-pattern).
 
 #### Observer - Multiple components react to event
 
 Rule: decouple publishers from subscribers using hooks/events; listeners must not depend on each
-other. Example (project-flavored): see Project Example Snippets: Observer Pattern.
+other. Example (project-flavored): see
+[Project Example Snippets: Observer Pattern](appendices/project_example_snippets.md#observer-pattern).
 
 #### Adapter - Interface compatibility
 
 Rule: keep the external surface stable while mapping to modern domain types; isolate translation in
-one adapter. Example (project-flavored): see Project Example Snippets: Adapter Pattern.
+one adapter. Example (project-flavored): see
+[Project Example Snippets: Adapter Pattern](appendices/project_example_snippets.md#adapter-pattern).
 
 ### Dependency Injection (3-Layer Model)
 
 Rule: start with type-level contracts, add hooks for extensibility, then lazy-load optional deps.
-Example (project-flavored): see Project Example Snippets: DI 3-Layer Model.
+Example (project-flavored): see
+[Project Example Snippets: DI 3-Layer Model](appendices/project_example_snippets.md#di-3-layer-model).
 
 ### Dependency Markers and Parameter Semantics
 
 Rule: mark every dependency parameter with Inject/Param/Value/ConfigKey; unmarked params are
 runtime-only.
 
-Example (project-flavored): see Project Example Snippets: Dependency Markers.
+Example (project-flavored): see
+[Project Example Snippets: Dependency Markers](appendices/project_example_snippets.md#dependency-markers).
 
 ### Lazy Dependencies and Cycle Breaks
 
 Rule: cycles are errors unless explicitly broken with `Lazy`.
 
-Example (project-flavored): see Project Example Snippets: Lazy Cycle Break.
+Example (project-flavored): see
+[Project Example Snippets: Lazy Cycle Break](appendices/project_example_snippets.md#lazy-cycle-break).
 
 ### Core Runtime Contracts (Result, Effect, Computation, Injector)
 
 Rule: Result and Effect are the core contracts; keep error channels explicit.
 
-Example (project-flavored): see Project Example Snippets: Core Runtime Contracts.
+Example (project-flavored): see
+[Project Example Snippets: Core Runtime Contracts](appendices/project_example_snippets.md#core-runtime-contracts).
 
 Rules:
 

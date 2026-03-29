@@ -33,29 +33,29 @@ REFACTOR_ARTIFACTS_ROOT = 'var/artifacts/refactor'
 REFACTOR_OPPORTUNITIES_JSON = REFACTOR_ARTIFACTS_ROOT + '/opportunities.json'
 REFACTOR_OPPORTUNITIES_MARKDOWN = REFACTOR_ARTIFACTS_ROOT + '/opportunities.md'
 REFACTOR_GRAPH_INDEX_JSON = REFACTOR_ARTIFACTS_ROOT + '/graph_index.json'
-REFACTOR_ABSTRACTION_RECOMMENDATIONS_JSON = (
+_REFACTOR_ABSTRACTION_RECOMMENDATIONS_JSON = (
     REFACTOR_ARTIFACTS_ROOT + '/abstraction_recommendations.json'
 )
-REFACTOR_ABSTRACTION_RECOMMENDATIONS_MARKDOWN = (
+_REFACTOR_ABSTRACTION_RECOMMENDATIONS_MARKDOWN = (
     REFACTOR_ARTIFACTS_ROOT + '/abstraction_recommendations.md'
 )
 REFACTOR_OPPORTUNITY_TASKS_JSON = REFACTOR_ARTIFACTS_ROOT + '/opportunity_tasks.json'
 REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON = REFACTOR_ARTIFACTS_ROOT + '/opportunity_sync_policy.json'
 REFACTOR_OPPORTUNITY_WEIGHTS_JSON = REFACTOR_ARTIFACTS_ROOT + '/opportunity_weights.json'
-REFACTOR_HISTORY_DIR = REFACTOR_ARTIFACTS_ROOT + '/history'
-REFACTOR_HISTORY_OPPORTUNITIES_GLOB = REFACTOR_HISTORY_DIR + '/opportunities_*.json'
-REFACTOR_HISTORY_OPPORTUNITY_TASKS_GLOB = REFACTOR_HISTORY_DIR + '/opportunity_tasks_*.json'
+_REFACTOR_HISTORY_DIR = REFACTOR_ARTIFACTS_ROOT + '/history'
+_REFACTOR_HISTORY_OPPORTUNITIES_GLOB = _REFACTOR_HISTORY_DIR + '/opportunities_*.json'
+_REFACTOR_HISTORY_OPPORTUNITY_TASKS_GLOB = _REFACTOR_HISTORY_DIR + '/opportunity_tasks_*.json'
 
 # Skill opportunities
 SKILLS_ARTIFACTS_ROOT = 'var/artifacts/skills'
 SKILLS_OPPORTUNITIES_JSON = SKILLS_ARTIFACTS_ROOT + '/opportunities.json'
-SKILLS_OPPORTUNITIES_MARKDOWN = SKILLS_ARTIFACTS_ROOT + '/opportunities.md'
+_SKILLS_OPPORTUNITIES_MARKDOWN = SKILLS_ARTIFACTS_ROOT + '/opportunities.md'
 SKILLS_OPPORTUNITY_TASKS_JSON = SKILLS_ARTIFACTS_ROOT + '/opportunity_tasks.json'
 SKILLS_OPPORTUNITY_SYNC_POLICY_JSON = SKILLS_ARTIFACTS_ROOT + '/opportunity_sync_policy.json'
-SKILLS_OPPORTUNITY_WEIGHTS_JSON = SKILLS_ARTIFACTS_ROOT + '/opportunity_weights.json'
-SKILLS_HISTORY_DIR = SKILLS_ARTIFACTS_ROOT + '/history'
-SKILLS_HISTORY_OPPORTUNITIES_GLOB = SKILLS_HISTORY_DIR + '/opportunities_*.json'
-SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB = SKILLS_HISTORY_DIR + '/opportunity_tasks_*.json'
+_SKILLS_OPPORTUNITY_WEIGHTS_JSON = SKILLS_ARTIFACTS_ROOT + '/opportunity_weights.json'
+_SKILLS_HISTORY_DIR = SKILLS_ARTIFACTS_ROOT + '/history'
+_SKILLS_HISTORY_OPPORTUNITIES_GLOB = _SKILLS_HISTORY_DIR + '/opportunities_*.json'
+_SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB = _SKILLS_HISTORY_DIR + '/opportunity_tasks_*.json'
 
 # ============================================================================
 # Public API
@@ -73,3 +73,31 @@ def refactor_opportunity_tasks_runtime_json(provider_token: str) -> str:
     """
     token = str(provider_token or '').strip().lower() or 'unknown'
     return REFACTOR_ARTIFACTS_ROOT + '/opportunity_tasks.{0}_runtime.json'.format(token)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def __getattr__(name: str) -> str:
+    """Provide compatibility access for legacy path constants."""
+    legacy_constants = (
+        ('REFACTOR_ABSTRACTION_RECOMMENDATIONS_JSON', _REFACTOR_ABSTRACTION_RECOMMENDATIONS_JSON),
+        (
+            'REFACTOR_ABSTRACTION_RECOMMENDATIONS_MARKDOWN',
+            _REFACTOR_ABSTRACTION_RECOMMENDATIONS_MARKDOWN,
+        ),
+        ('REFACTOR_HISTORY_DIR', _REFACTOR_HISTORY_DIR),
+        ('REFACTOR_HISTORY_OPPORTUNITIES_GLOB', _REFACTOR_HISTORY_OPPORTUNITIES_GLOB),
+        ('REFACTOR_HISTORY_OPPORTUNITY_TASKS_GLOB', _REFACTOR_HISTORY_OPPORTUNITY_TASKS_GLOB),
+        ('SKILLS_HISTORY_DIR', _SKILLS_HISTORY_DIR),
+        ('SKILLS_HISTORY_OPPORTUNITIES_GLOB', _SKILLS_HISTORY_OPPORTUNITIES_GLOB),
+        ('SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB', _SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB),
+        ('SKILLS_OPPORTUNITIES_MARKDOWN', _SKILLS_OPPORTUNITIES_MARKDOWN),
+        ('SKILLS_OPPORTUNITY_WEIGHTS_JSON', _SKILLS_OPPORTUNITY_WEIGHTS_JSON),
+    )
+    for key, value in legacy_constants:
+        if name == key:
+            return value
+    raise AttributeError(name)

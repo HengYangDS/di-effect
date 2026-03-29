@@ -30,13 +30,13 @@ Repository governance is a closed-loop control system:
 
 ## Governance in One View
 
-| Plane                  | Function                                         | Canonical Surface                                          |
-| ---------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
-| Policy declaration     | Define invariant rules once                      | `.config/tooling/repo/*.toml`                              |
-| Runtime policy loading | Convert policy files into executable constraints | `di_effect_tooling` policy modules + loaders               |
-| Gate orchestration     | Execute deterministic gate sequences             | `justfile`, `scripts/run/*`, `.githooks/*`, hosted CI jobs |
-| Gate enforcement       | Check policy, code, docs, and structure          | `scripts/checks/*`, pre-commit hooks, test runners         |
-| Evidence               | Produce audit artifacts and decision records     | `var/reports/*`, `var/artifacts/*`, `var/evidence/*`       |
+| Plane                  | Function                                         | Canonical Surface                                                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Policy declaration     | Define invariant rules once                      | [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml), [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), and related `.config/tooling/repo/*.toml` files |
+| Runtime policy loading | Convert policy files into executable constraints | `di_effect_tooling` policy modules + loaders                                                                                                                                                        |
+| Gate orchestration     | Execute deterministic gate sequences             | `justfile`, `scripts/run/*`, `.githooks/*`, hosted CI jobs                                                                                                                                          |
+| Gate enforcement       | Check policy, code, docs, and structure          | `scripts/checks/*`, pre-commit hooks, test runners                                                                                                                                                  |
+| Evidence               | Produce audit artifacts and decision records     | `var/reports/*`, `var/artifacts/*`, `var/evidence/*`                                                                                                                                                |
 
 ---
 
@@ -46,7 +46,7 @@ Repository governance is a closed-loop control system:
 
 - Local CI gates are container-first by default.
 - Commit/push hooks route gate execution through Docker services.
-- Boundary conformance is itself checked by code (`check_execution_boundary.py`).
+- Boundary conformance is itself checked by code ([`check_execution_boundary.py`](../../../scripts/checks/check_execution_boundary.py)).
 - Break-glass path is explicit and auditable: `DI_EFFECT_ALLOW_HOST_GATES=1`.
 
 ### Why this matters

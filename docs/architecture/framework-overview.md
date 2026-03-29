@@ -46,13 +46,13 @@ freshness signals and review obligations across docs, see
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 7 total, 0 failed, 0 errors, 0 skipped
+- Tests (latest junit): 122 total, 0 failed, 0 errors, 0 skipped
 - Test collection: collection summary unavailable
 - Coverage (line-rate): 89.43% vs fail-under 95.00% (below threshold)
 - ADRs: 37 total (37 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: failed, end 2026-03-28T16:25:45Z, report commit 6f7e576a, current head 7963417f, report dirty true, stale vs current HEAD
+- Test evidence: failed, end 2026-03-28T16:25:45Z, report commit 6f7e576a, current head a8735d60, report dirty true, stale vs current HEAD
 
 <!-- /DOC-AUTO -->
 
@@ -62,7 +62,8 @@ freshness signals and review obligations across docs, see
   lives in [`scripts/`](../../scripts/).
 - Core runtime lives in [`packages/di-effect-core`](../../packages/di-effect-core/README.md);
   extension packages live alongside core.
-- SSOT governance is enforced via policy gates and pre-commit hooks (see runbook registry).
+- SSOT governance is enforced via policy gates and pre-commit hooks (see
+  [Runbook Registry](../guides/reference/runbook-registry.md)).
 - Roadmap and release status live under [planning](../planning/README.md) and
   [release](../operations/release/README.md).
 
@@ -187,19 +188,19 @@ flowchart LR
 
 #### Key technology stack
 
-| Area             | Technology        | Purpose                   | Notes               |
-| ---------------- | ----------------- | ------------------------- | ------------------- |
-| Core             | di-effect-compat  | Compatibility shims       | Internal dependency |
-| Core             | typing-extensions | Typing support            | Required            |
-| Core             | packaging         | Version/metadata handling | Required            |
-| Data structures  | pyrsistent        | Persistent collections    | Required            |
-| Plugin runtime   | pluggy            | Hook system               | Required            |
-| Laziness         | lazy-object-proxy | Lazy wrappers             | Required            |
-| Caching          | cachetools        | Plan cache and TTLs       | Required            |
-| Graph (optional) | networkx          | Graph analysis            | `graph` extra       |
-| Perf (optional)  | makefun           | Signature preservation    | `makefun` extra     |
-| Serde (optional) | orjson            | Faster JSON               | `orjson` extra      |
-| Wrapping (opt)   | wrapt             | Decorator helpers         | `wrapt` extra       |
+| Area             | Technology                                                    | Purpose                   | Notes               |
+| ---------------- | ------------------------------------------------------------- | ------------------------- | ------------------- |
+| Core             | [di-effect-compat](../../packages/di-effect-compat/README.md) | Compatibility shims       | Internal dependency |
+| Core             | typing-extensions                                             | Typing support            | Required            |
+| Core             | packaging                                                     | Version/metadata handling | Required            |
+| Data structures  | pyrsistent                                                    | Persistent collections    | Required            |
+| Plugin runtime   | pluggy                                                        | Hook system               | Required            |
+| Laziness         | lazy-object-proxy                                             | Lazy wrappers             | Required            |
+| Caching          | cachetools                                                    | Plan cache and TTLs       | Required            |
+| Graph (optional) | networkx                                                      | Graph analysis            | `graph` extra       |
+| Perf (optional)  | makefun                                                       | Signature preservation    | `makefun` extra     |
+| Serde (optional) | orjson                                                        | Faster JSON               | `orjson` extra      |
+| Wrapping (opt)   | wrapt                                                         | Decorator helpers         | `wrapt` extra       |
 
 ### Quality Assurance
 

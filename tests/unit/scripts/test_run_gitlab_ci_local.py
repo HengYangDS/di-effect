@@ -6,6 +6,9 @@
 
 from types import SimpleNamespace
 
+import pytest
+
+from di_effect_tooling.cli.runtime import typer
 from scripts.run import run_gitlab_ci_local
 
 # ============================================================================
@@ -121,3 +124,105 @@ def test_run_executes_command(monkeypatch, tmp_path):
     )
     assert code == 0
     assert captured['command'][0] == 'gitlab-ci-local'
+
+
+def test_run_executes_validation_before_local_command(monkeypatch, tmp_path):
+    captured = {}
+    monkeypatch.setattr(run_gitlab_ci_local, 'repo_root', lambda: tmp_path)
+
+    def _fake_validate(**kwargs):  # noqa: ANN001
+        captured['validation'] = kwargs
+        return 0
+
+    def _fake_run(command, **_kwargs):  # noqa: ANN001
+        captured['command'] = list(command)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(
+        run_gitlab_ci_local.gitlab_ci_validation,
+        'run_gitlab_validation',
+        _fake_validate,
+    )
+    monkeypatch.setattr(
+        run_gitlab_ci_local,
+        '_build_command',
+        lambda **_kwargs: ['gitlab-ci-local', '--list'],
+    )
+    monkeypatch.setattr(run_gitlab_ci_local, 'run_command', _fake_run)
+
+    code = run_gitlab_ci_local._run(  # noqa: SLF001
+        SimpleNamespace(
+            pipeline_file='.gitlab-ci.yml',
+            job='',
+            list_jobs=True,
+            dry_run=False,
+            extra_args=[],
+            validate_backend='auto',
+            validate_dry_run=True,
+            validate_include_jobs=True,
+            validate_ref='main',
+            validate_extra_args=['--format', 'json'],
+        )
+    )
+
+    assert code == 0
+    assert captured['validation']['validator'] == 'auto'
+    assert captured['validation']['pipeline_file'] == '.gitlab-ci.yml'
+    assert captured['validation']['dry_run'] is True
+    assert captured['command'][0] == 'gitlab-ci-local'
+
+
+def test_run_short_circuits_when_validation_fails(monkeypatch, tmp_path):
+    monkeypatch.setattr(run_gitlab_ci_local, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        run_gitlab_ci_local.gitlab_ci_validation,
+        'run_gitlab_validation',
+        lambda **_kwargs: 2,
+    )
+    monkeypatch.setattr(
+        run_gitlab_ci_local,
+        '_build_command',
+        lambda **_kwargs: (_ for _ in ()).throw(AssertionError('should not build command')),
+    )
+
+    code = run_gitlab_ci_local._run(  # noqa: SLF001
+        SimpleNamespace(
+            pipeline_file='.gitlab-ci.yml',
+            job='',
+            list_jobs=False,
+            dry_run=False,
+            extra_args=[],
+            validate_backend='glab',
+            validate_dry_run=False,
+            validate_include_jobs=False,
+            validate_ref='',
+            validate_extra_args=[],
+        )
+    )
+
+    assert code == 2
+
+
+def test_run_wraps_validation_configuration_errors(monkeypatch, tmp_path):
+    monkeypatch.setattr(run_gitlab_ci_local, 'repo_root', lambda: tmp_path)
+
+    def _raise(**_kwargs):  # noqa: ANN001
+        raise ValueError('unsupported validator flags')
+
+    monkeypatch.setattr(run_gitlab_ci_local.gitlab_ci_validation, 'run_gitlab_validation', _raise)
+
+    with pytest.raises(typer.BadParameter, match='unsupported validator flags'):
+        run_gitlab_ci_local._run(  # noqa: SLF001
+            SimpleNamespace(
+                pipeline_file='.gitlab-ci.yml',
+                job='',
+                list_jobs=False,
+                dry_run=False,
+                extra_args=[],
+                validate_backend='glab',
+                validate_dry_run=True,
+                validate_include_jobs=False,
+                validate_ref='',
+                validate_extra_args=[],
+            )
+        )

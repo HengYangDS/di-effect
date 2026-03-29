@@ -27,7 +27,8 @@ research archive, and provides role-based entry points.
 
 Purpose: formal, binding, versioned design decisions and specifications.
 
-- Location: [`architecture/`, `guides/`, `adr/`, `dec/`, `planning/`](architecture/README.md)
+- Location: [architecture/](architecture/README.md), [guides/](guides/README.md),
+  [adr/](adr/README.md), [dec/](dec/README.md), [planning/](planning/README.md)
 - Authors: Architecture Committee
 - Status: Draft / Accepted / Superseded
 - Usage: foundation for code implementation and architecture review
@@ -129,6 +130,8 @@ flowchart LR
 
 Build the full documentation site (HTML):
 
+Canonical docs build: [RUN-16](guides/reference/runbook-registry.md).
+
 ```bash
 # Install documentation dependencies
 python -m pip install -e "packages/di-effect-core[docs]"
@@ -149,6 +152,10 @@ Entry points:
 ### Documentation Checks
 
 Run SSOT validation gates (see [NOTICE.md](operations/notice.md)):
+
+Canonical full gate: [RUN-01](guides/reference/runbook-registry.md). Doc-specific checks include
+[SSOT-01](guides/reference/runbook-registry.md), [SSOT-02](guides/reference/runbook-registry.md),
+and [SSOT-03](guides/reference/runbook-registry.md).
 
 ```bash
 # Full policy gate (RUN-01)
@@ -199,7 +206,8 @@ Contribution workflow:
 
 1. Check existing docs in [Registry Guide](operations/registry-guide.md)
 1. Create or update documentation
-1. Run validation: `python -m scripts.run.run_policy`
+1. Run validation: `python -m scripts.run.run_policy` (see
+   [Runbook Registry](guides/reference/runbook-registry.md))
 1. Register new docs in [Registry Guide](operations/registry-guide.md)
 1. Update relevant indexes
 

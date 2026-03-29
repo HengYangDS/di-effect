@@ -7,7 +7,7 @@
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-02-18
 - **Latest Version**: 1.4
-- **Scope**: di-effect-core / Core / hooks
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / hooks
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
@@ -16,7 +16,7 @@
 > configuration.
 >
 > **Ops Note**: Hook contracts and event taxonomy are SSOT here; implementations live in
-> `di_effect_core.hooks.core`.
+> [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -79,7 +79,8 @@ minimizes overhead, and supports long-term extensibility?
 
 ### Assumptions
 
-- **Pluggy**: Hooks are implemented via pluggy in `di_effect_core.hooks.core`.
+- **Pluggy**: Hooks are implemented via pluggy in
+  [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py).
 - **Optionality**: Hooks are no-op when no plugins are registered.
 
 ### Non-Goals
@@ -99,14 +100,19 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Backports**: typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency reuse**: Use pluggy (core dependency) for hook contracts.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
-- **Safe encoding**: Payloads must be safe-encodable (ADR-026).
-- **Error policy**: Hook errors are swallowed (ADR-028).
+- **Safe encoding**: Payloads must be safe-encodable
+  ([ADR-026](adr-026-serialization-strategy.md)).
+- **Error policy**: Hook errors are swallowed
+  ([ADR-028](adr-028-error-channel-policy.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -123,10 +129,10 @@ emissions.
 
 ### Key Properties Coverage
 
-| Invariant            | How the design guarantees it                                 |
-| -------------------- | ------------------------------------------------------------ |
-| Stable taxonomy      | Single hook list in this ADR and `di_effect_core.hooks.core` |
-| No-raise hook safety | Emission wrapper suppresses plugin exceptions                |
+| Invariant            | How the design guarantees it                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Stable taxonomy      | Single hook list in this ADR and [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py) |
+| No-raise hook safety | Emission wrapper suppresses plugin exceptions                                                                                     |
 
 ### Hook Interface - SSOT
 
@@ -173,7 +179,8 @@ Additional optional keys must be namespaced (example: `otel.span_id`).
 
 **Notes**:
 
-- Payloads must be JSON-safe or safe-encodable (ADR-026).
+- Payloads must be JSON-safe or safe-encodable
+  ([ADR-026](adr-026-serialization-strategy.md)).
 - Event payload fields and envelope schema are additive-only; removing fields is a breaking change.
 - `context` is a mapping to keep emission overhead minimal; do not allocate large objects in hot
   paths.
@@ -200,8 +207,9 @@ Additional optional keys must be namespaced (example: `otel.span_id`).
 - Keep payloads small and deterministic; avoid high-cardinality values.
 - Use `context` for optional fields instead of widening core signatures.
 - Keep app-layer minimization patterns intact; hooks must not add implicit runtime wiring.
-- Use `di_effect_core.optional.hooks.optional_with_hooks` when optional resolution events are
-  required.
+- Use
+  [`di_effect_core.optional.hooks.optional_with_hooks`](../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py)
+  when optional resolution events are required.
 
 ### Decision Tree
 
@@ -269,8 +277,9 @@ flowchart LR
 
 **Acceptance**: Implementation stage only.
 
-1. Hook specs in `di_effect_core.hooks.core` expose `on_event` and `encode`, and event taxonomy
-   matches this ADR.
+1. Hook specs in
+   [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)
+   expose `on_event` and `encode`, and event taxonomy matches this ADR.
 1. Hook emission is wrapped and never raises.
 1. Payload schemas are covered by unit tests.
 
@@ -287,10 +296,10 @@ flowchart LR
 
 ## References
 
-- **ADR-011**: Observability strategy
-- **ADR-015**: OpenTelemetry integration
-- **ADR-025**: Optional dependencies
-- **ADR-028**: Error channel policy
+- **[ADR-011](adr-011-observability-strategy.md)**: Observability strategy
+- **[ADR-015](adr-015-opentelemetry.md)**: OpenTelemetry integration
+- **[ADR-025](adr-025-optional-dependencies.md)**: Optional dependencies
+- **[ADR-028](adr-028-error-channel-policy.md)**: Error channel policy
 - pluggy: <https://pypi.org/project/pluggy/>
 
 ---

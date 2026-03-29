@@ -34,7 +34,7 @@ This roadmap is the executable subset approved for immediate delivery. Status is
 - [OK] Add `tox.ini` as the Python matrix SSOT.
 - [Removed] CI workflows disabled; run tests/doc checks/policy locally.
 - [OK] Capture performance baselines and publish reports (optional CI job).
-- [OK] Enforce SSOT metadata lint + package build target gate (SSOT-26 + RUN-08).
+- [OK] Enforce SSOT metadata lint + package build target gate ([SSOT-26](../../guides/reference/runbook-registry.md) + [RUN-08](../../guides/reference/runbook-registry.md)).
 
 ### Stage 2: Core/Design Closure
 

@@ -24,7 +24,8 @@ developer-local secrets.
   overrides.
 - Compose contract source of truth: every `${VAR}` referenced by
   [`tools/integration/docker-compose.integration.yml`](../../../tools/integration/docker-compose.integration.yml) must be declared in
-  [`.env.integration.example`](.env.integration.example) (enforced by `python -m scripts.checks.check_config_layout`).
+  [`.env.integration.example`](.env.integration.example) (enforced by
+  [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py)).
 - Shared integration keys that also exist in [`.config/env/tools/.env.tools.example`](../tools/.env.tools.example) must keep the
   same defaults/placeholders, except documented network-address variants where tools use
   in-container service names but integration uses `localhost` host entrypoints
@@ -32,7 +33,8 @@ developer-local secrets.
   `DI_EFFECT_IT_REDIS_URL`, `DI_EFFECT_IT_KAFKA_BOOTSTRAP`, `DI_EFFECT_IT_RABBITMQ_URL`,
   `DI_EFFECT_IT_DOLPHINDB_URL`).
 - Code contract source of truth: Python code should import integration env path constants from
-  `di_effect_tooling.repo.env` (for example `INTEGRATION_ENV_LOCAL_REL`,
+  [`di_effect_tooling.repo.env`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env.py)
+  (for example `INTEGRATION_ENV_LOCAL_REL`,
   `INTEGRATION_ENV_EXAMPLE_REL`) instead of hard-coded `.config/env/...` strings.
 - Published-port rule: integration compose host ports must be env-governed from
   [`.env.integration.example`](.env.integration.example), and address-bearing DSNs/URLs must keep their ports aligned with the

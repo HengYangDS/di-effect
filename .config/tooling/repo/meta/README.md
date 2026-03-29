@@ -3,13 +3,14 @@
 - **Last Updated**: 2026-03-27
 - **Status**: Active
 
-This directory is the repo-wide ontology and projection control plane.
+This directory is the repo-wide ontology and projection control plane described in
+[ADR-038](../../../../docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md).
 
 It does not replace:
 
-- `openspec/` as live capability and change truth,
-- `docs/_meta/` as the documentation-domain control plane,
-- `rules/` as stable operational entrypoints,
+- [`openspec/`](../../../../openspec/) as live capability and change truth,
+- [`docs/_meta/`](../../../../docs/_meta/) as the documentation-domain control plane,
+- [`rules/`](../../../../rules/) as stable operational entrypoints,
 - or `var/` as runtime state and evidence.
 
 ---
@@ -18,7 +19,9 @@ It does not replace:
 
 1. One invariant, one owner, many derived projections.
 1. Paths are storage coordinates, not canonical identity.
-1. `layer` is reserved for the accepted `di-effect-core` semantic layers.
+1. `layer` is reserved for the accepted
+   [di-effect-core](../../../../packages/di-effect-core/README.md) semantic layers defined in
+   [ADR-002](../../../../docs/adr/accepted/adr-002-effect-five-layer.md).
 1. Generated views do not own truth.
 
 ---

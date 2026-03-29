@@ -29,7 +29,8 @@ Key takeaways:
 - Versioning and observability are non-optional.
 - Compatibility must be preserved across adapters.
 - Policy keys follow the policy registry
-  (`di_effect_data/pkgdata/policy/registry.toml`); Policy DSL - Metadata Keys in
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml));
+  Policy DSL - Metadata Keys in
   [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the documentation
   mirror; signals are emitted by adapters and hooks.
 - Hot path SLA handling is centralized in [Data Platform - Operations Runbook - Hot Path SLA
@@ -203,7 +204,8 @@ Key takeaways:
 
 Checklist:
 
-- Run RUN-42 to recreate MySQL users if Airflow tasks log `Access denied for user 'app'@...`.
+- Run [RUN-42](../../reference/runbook-registry.md) to recreate MySQL users if Airflow tasks log
+  `Access denied for user 'app'@...`.
 - Verify `DI_EFFECT_IT_MYSQL_USER`/`DI_EFFECT_IT_MYSQL_PASSWORD` against
   `.config/env/integration/.env.integration.local`.
 - Switch to `DI_EFFECT_IT_MYSQL_USER=admin` when using the default integration stack.
@@ -219,8 +221,9 @@ Key takeaways:
 
 Checklist:
 
-- Stop Airflow (RUN-28 `down`), remove `var/tools/integration/postgres`, then restart RUN-33 and
-  RUN-28.
+- Stop Airflow ([RUN-28](../../reference/runbook-registry.md) `down`), remove
+  `var/tools/integration/postgres`, then restart [RUN-33](../../reference/runbook-registry.md) and
+  [RUN-28](../../reference/runbook-registry.md).
 - Recreate Airflow users if needed (`airflow users create` runs in the compose entrypoint).
 
 ---
@@ -234,8 +237,10 @@ Key takeaways:
 
 Checklist:
 
-- Use `RUN-29` with `airflow dags list --local` when inspecting DAGs.
-- Clear or replace old runs with `RUN-26 --replace` if the logical date is already used.
+- Use [RUN-29](../../reference/runbook-registry.md) with `airflow dags list --local` when
+  inspecting DAGs.
+- Clear or replace old runs with [RUN-26](../../reference/runbook-registry.md) `--replace` if the
+  logical date is already used.
 
 ---
 
@@ -250,4 +255,5 @@ Checklist:
 
 - Trigger with a UTC timestamp or explicit offset (example:
   `--logical-date 2026-02-10T01:58:03+00:00`).
-- Clear stuck future-dated runs with `RUN-26 clean --states queued,running` before re-triggering.
+- Clear stuck future-dated runs with [RUN-26](../../reference/runbook-registry.md)
+  `clean --states queued,running` before re-triggering.

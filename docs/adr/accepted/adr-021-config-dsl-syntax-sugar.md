@@ -7,12 +7,15 @@
 - **Decision Date**: 2026-01-22
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.2
-- **Scope**: di-effect-core / Module / configuration layer
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / configuration layer
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the config adapter layer and syntax sugar policy for
-> configuration; operator syntax sugar is governed by ADR-022; core Effect semantics are unchanged.
+> configuration; operator syntax sugar is governed by
+> [ADR-022](adr-022-operator-overloading.md); core
+> [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) semantics are
+> unchanged.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -67,14 +70,19 @@ without compromising type safety?
 - Clear boundary between config layer and core APIs.
 - Validation and mapping tools for configuration input.
 - Use standard formats (TOML/JSON/.env) with existing parsers/backports, not custom parsers.
-- Map configuration into typed di_effect_compat.attrs.frozen objects before execution.
+- Map configuration into typed
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  objects before execution.
 - Support layered config (defaults, env overrides, secrets) without custom DSLs.
 
 ### Assumptions
 
 - **Optional layer**: Config adapter is opt-in; core runs without it.
-- **Validation first**: Config is validated before Injector execution.
-- **Typed models**: Config maps to di_effect_compat.attrs.frozen or validated models.
+- **Validation first**: Config is validated before
+  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) execution.
+- **Typed models**: Config maps to
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  or validated models.
 
 ### Non-Goals
 
@@ -97,10 +105,14 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1
   for validation (optional extras `config` and `validation`).
-- **Error policy**: Config errors are framework errors (ADR-028) and must be safe-loggable (ADR-011,
-  ADR-026).
-- **Backports**: Allowed; parsing uses stdlib/backports (ADR-008) when needed.
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **Error policy**: Config errors are framework errors
+  ([ADR-028](adr-028-error-channel-policy.md)) and must be safe-loggable
+  ([ADR-011](adr-011-observability-strategy.md), [ADR-026](adr-026-serialization-strategy.md)).
+- **Backports**: Allowed; parsing uses stdlib/backports
+  ([ADR-008](adr-008-backports-integration.md)) when needed.
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
@@ -120,7 +132,10 @@ custom DSL in core.
 
 - Config layer parses TOML/JSON/.env via stdlib/backports or optional dependencies.
 - YAML parsing is out of core scope; users may supply their own parser if needed.
-- The adapter maps config to typed di_effect_compat.attrs.frozen models before Injector execution.
+- The adapter maps config to typed
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  models before
+  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) execution.
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic
   v1).
 
@@ -211,11 +226,11 @@ the Injector.
 
 ## References
 
-- **ADR-002**: Five-layer effect architecture
-- **ADR-017**: HKT simulation (rejected)
-- **ADR-022**: Operator overloading (syntax sugar boundary)
-- **ADR-026**: Serde safe encoding contract
-- **ADR-028**: Error channel policy
+- [ADR-002](adr-002-effect-five-layer.md): Five-layer effect architecture
+- [ADR-017](adr-017-hkt-simulation.md): HKT simulation (rejected)
+- [ADR-022](adr-022-operator-overloading.md): Operator overloading (syntax sugar boundary)
+- [ADR-026](adr-026-serialization-strategy.md): Serde safe encoding contract
+- [ADR-028](adr-028-error-channel-policy.md): Error channel policy
 - dynaconf: <https://www.dynaconf.com/>
 - python-dotenv: <https://pypi.org/project/python-dotenv/>
 
@@ -279,7 +294,8 @@ def load_settings() -> DatabaseConfig:
 Notes:
 
 - Config validation happens before Injector execution.
-- Config errors use framework exceptions (ADR-007).
+- Config errors use framework exceptions
+  ([ADR-007](adr-007-exceptions-implementation.md)).
 
 #### Layered Config Pipeline Sketch - Illustrative Only
 
@@ -339,7 +355,9 @@ class ApiConfig(BaseModel):
 Notes:
 
 - Pydantic v1 is the validated option for Python 3.6 compatibility.
-- Pydantic v1 is optional and stays outside core; map to di_effect_compat.attrs.frozen if needed.
+- Pydantic v1 is optional and stays outside core; map to
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  if needed.
 - Avoid pydantic v2 in core due to Python 3.6 support constraints.
 
 ---

@@ -70,9 +70,11 @@ For cross-links and navigation, use the section index above.
 
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
-- Generate: see RUN-37 in [Runbook Registry](runbook-registry.md).
+- Generate: see [RUN-37](runbook-registry.md) in [Runbook Registry](runbook-registry.md) or use
+  [`scripts/generate/generate_completions.py`](../../../scripts/generate/generate_completions.py).
 
-- Check: see SSOT-10D in [Runbook Registry](runbook-registry.md).
+- Check: see [SSOT-10D](runbook-registry.md) in [Runbook Registry](runbook-registry.md) or use
+  [`scripts/checks/check_cli_completions.py`](../../../scripts/checks/check_cli_completions.py).
 
 - Scaffold: `di-effect init --completions --shell powershell`.
 
@@ -262,10 +264,10 @@ first with `di = di.use(Injector())`.
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
 - [`examples/foundations/injector_basics.py`](../../../examples/foundations/injector_basics.py)
-  (run: RUN-80 `examples.foundations.injector_basics`)
+  (run: [RUN-80](runbook-registry.md) `examples.foundations.injector_basics`)
 
 - [`examples/foundations/injector_async.py`](../../../examples/foundations/injector_async.py)
-  (run: RUN-80 `examples.foundations.injector_async`)
+  (run: [RUN-80](runbook-registry.md) `examples.foundations.injector_async`)
 
 - Full list: [`examples/README.md`](../../../examples/README.md)
 
@@ -284,18 +286,18 @@ first with `di = di.use(Injector())`.
 
 - Key decisions:
 
-  - ADR-001 immutability
-  - ADR-002 five-layer architecture
-  - ADR-004 Injector.run returns Result
-  - ADR-009 TypeVar registry
-  - ADR-020 enterprise architecture
-  - ADR-023 Result definition
-  - ADR-028 error channel strategy
-  - ADR-029 MapBackend
-  - ADR-030 DepKey policy
-  - ADR-031 Field capability absorption (no facade)
-  - ADR-032 compat boundary
-  - ADR-033 cycle policy
+  - [ADR-001 immutability](../../adr/accepted/adr-001-immutability.md)
+  - [ADR-002 five-layer architecture](../../adr/accepted/adr-002-effect-five-layer.md)
+  - [ADR-004 Injector.run returns Result](../../adr/accepted/adr-004-di-run-return.md)
+  - [ADR-009 TypeVar registry](../../adr/accepted/adr-009-type-variable-management.md)
+  - [ADR-020 enterprise architecture](../../adr/accepted/adr-020-enterprise-architecture.md)
+  - [ADR-023 Result definition](../../adr/accepted/adr-023-result-type-definition.md)
+  - [ADR-028 error channel strategy](../../adr/accepted/adr-028-error-channel-policy.md)
+  - [ADR-029 MapBackend](../../adr/accepted/adr-029-mapbackend-strategy.md)
+  - [ADR-030 DepKey policy](../../adr/accepted/adr-030-dependency-key-policy.md)
+  - [ADR-031 Field capability absorption (no facade)](../../adr/accepted/adr-031-field-capability-absorption.md)
+  - [ADR-032 compat boundary](../../adr/accepted/adr-032-compatibility-base-boundary.md)
+  - [ADR-033 cycle policy](../../adr/accepted/adr-033-dependency-cycle-policy.md)
 
 ---
 
@@ -599,14 +601,19 @@ async def run_async() -> Any:
 
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
-- Full policy gate: RUN-01 in [Runbook Registry](runbook-registry.md).
+- Full policy gate: [RUN-01](runbook-registry.md) in [Runbook Registry](runbook-registry.md) via
+  [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py).
 
 - Preview gate list: `python -m scripts.run.run_policy --list` (`--json` for machine output;
   implementation: [run_policy.py](../../../scripts/run/run_policy.py)).
 
-- Build target gate: RUN-08 (Hatch wheel include/sources).
+- Build target gate: [RUN-08](runbook-registry.md) (Hatch wheel include/sources) via
+  [`scripts/checks/check_package_build_targets.py`](../../../scripts/checks/check_package_build_targets.py).
 
-- Metadata sync: RUN-66 (package metadata) and RUN-67 (build targets).
+- Metadata sync: [RUN-66](runbook-registry.md) (package metadata) via
+  [`scripts/sync/sync_package_metadata.py`](../../../scripts/sync/sync_package_metadata.py) and
+  [RUN-67](runbook-registry.md) (build targets) via
+  [`scripts/sync/sync_package_build_targets.py`](../../../scripts/sync/sync_package_build_targets.py).
 
 - Script literal guard: `python -m scripts.checks.check_script_literals`
   ([check_script_literals.py](../../../scripts/checks/check_script_literals.py)).
@@ -614,7 +621,7 @@ async def run_async() -> Any:
 - Format selection guard: `python -m scripts.checks.check_format_selection`
   ([check_format_selection.py](../../../scripts/checks/check_format_selection.py)).
 
-- Metadata block lint: SSOT-26
+- Metadata block lint: [SSOT-26](runbook-registry.md)
   ([check_ssot_metadata.py](../../../scripts/checks/check_ssot_metadata.py)) in
   [Runbook Registry](runbook-registry.md).
 

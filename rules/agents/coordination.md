@@ -88,7 +88,8 @@ When `OpenSpec` change reaches executable-ready state (proposal + tasks + at lea
 1. Coordinator creates a **YouTrack parent issue** linked to the `OpenSpec` change:
 
    - Title: `[OpenSpec] <change-name>`
-   - Custom field `openspec_change_id`: folder name from `openspec/changes/`
+   - Custom field `openspec_change_id`: folder name from
+     [`openspec/changes/`](../../openspec/changes/README.md)
    - Description links to the `proposal.md`
 
 1. Coordinator creates **role-scoped subtasks** under the parent for each activated seat:
@@ -172,11 +173,17 @@ Human (IDE) ──► Coordinator
 - `var/tools/agents/.lock` (global local lock)
 - `var/tools/agents/git.lock` (git automation lock)
 - Task `files` should be repo-relative with forward slashes (for cross-platform overlap checks).
-- Scoring config lives at `.config/tooling/agents/score.toml` (override with `--score-config`).
-- Git config lives at `.config/tooling/agents/git.toml` (override with `--git-config`); keep
-  long-lived unattended overrides in `.config/tooling/agents/git.unattended.toml`.
-- Profile templates live under `.config/tooling/agents/profiles/` (`interactive`, `supervised`,
-  `unattended`) and are recommended for mode-specific `--git-config` selection.
+- Scoring config lives at
+  [`.config/tooling/agents/score.toml`](../../.config/tooling/agents/score.toml)
+  (override with `--score-config`).
+- Git config lives at
+  [`.config/tooling/agents/git.toml`](../../.config/tooling/agents/git.toml)
+  (override with `--git-config`); keep long-lived unattended overrides in
+  [`.config/tooling/agents/git.unattended.toml`](../../.config/tooling/agents/git.unattended.toml).
+- Profile templates live under
+  [`.config/tooling/agents/profiles/`](../../.config/tooling/agents/profiles/README.md)
+  (`interactive`, `supervised`, `unattended`) and are recommended for mode-specific
+  `--git-config` selection.
 - Priority contributes via `priority_weight` in the score config.
 - Override the coordination root with `AGENTS_DIR` (environment variable) for shared storage.
 
@@ -287,7 +294,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
 - `commit --json-tag <tag>`: add a stable tag field to JSON output for routing.
 - Automation integrations should prefer `--json-lines` to avoid pretty-printed JSON.
 - `autopilot --auto-commit`: optionally auto-commit (and auto-push) when configured in
-  `.config/tooling/agents/git.toml`.
+  [`.config/tooling/agents/git.toml`](../../.config/tooling/agents/git.toml).
 - `autopilot --auto-commit-plan`: emit commit plans (JSON) without writing to git; suppresses
   non-JSON output for machine consumption.
 - `autopilot --json-lines`: emit only JSONL output and suppress human-readable logs.
@@ -361,8 +368,8 @@ Design goals: safe multi-agent commits, minimal conflicts, predictable cadence.
 ## Unattended Inclusion Policy
 
 - Multi-agent unattended runs include unrelated and untracked changes by default.
-- Enforce via `.config/tooling/agents/git.toml` or
-  `.config/tooling/agents/git.unattended.toml`:
+- Enforce via [`.config/tooling/agents/git.toml`](../../.config/tooling/agents/git.toml) or
+  [`.config/tooling/agents/git.unattended.toml`](../../.config/tooling/agents/git.unattended.toml):
   - `auto_include_unrelated=true`
   - `auto_include_untracked=true`
   - `allow_untracked=true` (optional if `auto_include_untracked` is enabled)

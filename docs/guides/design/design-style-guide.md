@@ -194,7 +194,7 @@ Minimal metadata block for new docs (example):
 
 Note: Use a relative link appropriate to the doc location; if the map is the doc itself, use
 `Reference map: This document`. All SSOT docs must include a metadata block after the H1 with
-Status, Last Updated/Date, and Reference map; this is enforced by SSOT-26.
+Status, Last Updated/Date, and Reference map; this is enforced by [SSOT-26](../reference/runbook-registry.md).
 
 ---
 
@@ -701,7 +701,7 @@ flowchart LR
 
 **Purpose**: catch labels longer than 18 characters before review.
 
-**Preferred check**: SSOT-04 in [Runbook Registry](../reference/runbook-registry.md).
+**Preferred check**: [SSOT-04](../reference/runbook-registry.md).
 
 ---
 
@@ -722,8 +722,8 @@ Rules:
 | ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | 1.26    | 2026-03-27 | Relax matrix-style table lint to allow up to 9 columns while keeping 2-5 as the default and 8-9 as justified exceptions.     |
 | 1.25    | 2026-03-02 | Strengthen table rules (2-7 columns, alignment, headers/units, and clarity) with tighter lint guidance.                      |
-| 1.24    | 2026-02-08 | Require Status + Last Updated/Date in SSOT metadata blocks (SSOT-26)                                                         |
-| 1.23    | 2026-02-08 | Require metadata blocks with Reference map (SSOT-26)                                                                         |
+| 1.24    | 2026-02-08 | Require Status + Last Updated/Date in SSOT metadata blocks ([SSOT-26](../reference/runbook-registry.md))                     |
+| 1.23    | 2026-02-08 | Require metadata blocks with Reference map ([SSOT-26](../reference/runbook-registry.md))                                     |
 | 1.22    | 2026-02-08 | Add structure lint rules for heading hierarchy and table column consistency                                                  |
 | 1.21    | 2026-02-08 | Expand thematic break guidance to `***` and `___`                                                                            |
 | 1.20    | 2026-02-08 | Require blank line before thematic breaks to avoid setext headings                                                           |

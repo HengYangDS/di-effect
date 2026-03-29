@@ -17,10 +17,12 @@ from scripts.run import run_ci_emulators as emulators
 
 def test_collect_readiness_not_ready_when_docker_missing(monkeypatch):
     monkeypatch.setattr(emulators, 'find_executable', lambda _name: None)
+    monkeypatch.setattr(emulators.gitlab_ci_validation, 'available_gitlab_validators', lambda: ())
     readiness = emulators._collect_readiness()  # noqa: SLF001
     assert readiness['docker_available'] is False
     assert readiness['act_ready'] is False
     assert readiness['gitlab_ready'] is False
+    assert readiness['gitlab_validator_available'] is False
 
 
 def test_collect_readiness_ready_when_all_available(monkeypatch):
@@ -38,12 +40,18 @@ def test_collect_readiness_ready_when_all_available(monkeypatch):
         stderr = ''
 
     monkeypatch.setattr(emulators, 'find_executable', _fake_find)
+    monkeypatch.setattr(
+        emulators.gitlab_ci_validation,
+        'available_gitlab_validators',
+        lambda: ('glab',),
+    )
     monkeypatch.setattr(emulators, 'resolve_npx_command', lambda *args, **kwargs: None)
     monkeypatch.setattr(emulators, 'run_command', lambda *args, **kwargs: _Result())  # noqa: ARG005
     readiness = emulators._collect_readiness()  # noqa: SLF001
     assert readiness['docker_daemon_ready'] is True
     assert readiness['act_ready'] is True
     assert readiness['gitlab_ready'] is True
+    assert readiness['gitlab_validator_backends'] == ['glab']
 
 
 def test_collect_readiness_accepts_npx_gitlab_fallback(monkeypatch):
@@ -65,6 +73,7 @@ def test_collect_readiness_accepts_npx_gitlab_fallback(monkeypatch):
         'resolve_npx_command',
         lambda package, *, install_hint, required=False: ['/usr/bin/npx', '--yes', package],
     )
+    monkeypatch.setattr(emulators.gitlab_ci_validation, 'available_gitlab_validators', lambda: ())
     monkeypatch.setattr(emulators, 'run_command', lambda *args, **kwargs: _Result())  # noqa: ARG005
 
     readiness = emulators._collect_readiness()  # noqa: SLF001

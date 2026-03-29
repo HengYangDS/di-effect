@@ -7,19 +7,24 @@
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.0
-- **Scope**: di-effect-core / Core / capability absorption
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / capability absorption
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR removes the Field facade from core and absorbs its capabilities
 > into core contracts only; no new runtime layer is introduced.
 >
-> **Ops Note**: DepKey identity is defined in ADR-030; hook contracts are in ADR-027; graph export
-> is in ADR-018.
+> **Ops Note**: DepKey identity is defined in
+> [ADR-030](adr-030-dependency-key-policy.md); hook contracts are in
+> [ADR-027](adr-027-hook-contracts.md); graph export is in
+> [ADR-018](adr-018-graph-persistence.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Use Registry, DependencyGraph, and Injector directly; no facade is required.
+> **Usage**: Use [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py),
+> [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py), and
+> [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) directly; no
+> facade is required.
 
 ---
 
@@ -62,7 +67,8 @@ facade and keeping a single, explicit runtime surface?
 ### First-Principles Requirements - Invariants
 
 - **Single runtime surface**: Core exposes one set of runtime contracts only.
-- **Explicit identity**: Name and type keys are explicit (ADR-030).
+- **Explicit identity**: Name and type keys are explicit
+  ([ADR-030](adr-030-dependency-key-policy.md)).
 - **Determinism**: Graph operations and resolution remain deterministic.
 
 ### Functional Requirements
@@ -95,13 +101,18 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **DepKey identity**: Use DepKey wrappers (ADR-030).
-- **Error policy**: Framework failures are exceptions; business failures use Result (ADR-028,
-  ADR-023).
-- **Hook contracts**: Use the same hook taxonomy and payloads (ADR-027).
-- **Graph semantics**: DependencyGraph is authoritative (ADR-018).
-- **Immutability**: Core data structures remain immutable (ADR-001).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
+- **DepKey identity**: Use DepKey wrappers ([ADR-030](adr-030-dependency-key-policy.md)).
+- **Error policy**: Framework failures are exceptions; business failures use Result
+  ([ADR-028](adr-028-error-channel-policy.md), [ADR-023](adr-023-result-type-definition.md)).
+- **Hook contracts**: Use the same hook taxonomy and payloads
+  ([ADR-027](adr-027-hook-contracts.md)).
+- **Graph semantics**:
+  [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py) is
+  authoritative ([ADR-018](adr-018-graph-persistence.md)).
+- **Immutability**: Core data structures remain immutable ([ADR-001](adr-001-immutability.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
@@ -116,24 +127,28 @@ This ADR defines which budgets apply.
 ## Decision
 
 **Selected Approach**: Remove the Field facade from core and absorb its capabilities directly into
-core contracts (Registry, DependencyGraph, Injector, DepKey).
+core contracts
+([`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py),
+[`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py),
+[`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py),
+[`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)).
 
 ### Key Properties Coverage
 
-| Invariant              | How the design guarantees it                     |
-| ---------------------- | ------------------------------------------------ |
-| Single runtime surface | No facade layer; only core contracts             |
-| Explicit identity      | NameKey and TypeKey only, with explicit aliasing |
-| Determinism            | Graph operations remain pure and ordered         |
+| Invariant              | How the design guarantees it                                                                                                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Single runtime surface | No facade layer; only core contracts                                                                                                                                                         |
+| Explicit identity      | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) only, with explicit aliasing |
+| Determinism            | Graph operations remain pure and ordered                                                                                                                                                     |
 
 ### Capability Mapping - SSOT
 
-| Prior capability      | Core contract             | Notes                            |
-| --------------------- | ------------------------- | -------------------------------- |
-| Named keys            | NameKey + Path            | Canonical dot-separated identity |
-| Particles             | Registry registrations    | No wrapper type in core          |
-| entangle              | DependencyGraph edge APIs | Explicit graph operations        |
-| observe / observe_all | Injector resolve / run    | Direct calls, no facade          |
+| Prior capability      | Core contract                                                                                        | Notes                            |
+| --------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Named keys            | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) + Path                 | Canonical dot-separated identity |
+| Particles             | [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py) registrations | No wrapper type in core          |
+| entangle              | [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py) edge APIs     | Explicit graph operations        |
+| observe / observe_all | [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) resolve / run     | Direct calls, no facade          |
 
 **Notes**:
 
@@ -159,8 +174,12 @@ core contracts (Registry, DependencyGraph, Injector, DepKey).
 
 ## Selection Guidance
 
-- Use Registry, DependencyGraph, and Injector directly.
-- Use NameKey and Path for named dependencies; TypeKey for type-based DI.
+- Use [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py),
+  [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py), and
+  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) directly.
+- Use [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and Path for
+  named dependencies; [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)
+  for type-based DI.
 - Use explicit alias mappings when bridging key kinds.
 - Provide any prior naming as optional extensions, never in core.
 
@@ -231,13 +250,13 @@ flowchart LR
 
 ## References
 
-- **ADR-001**: Immutability for core data structures
-- **ADR-018**: Dependency graph export format
-- **ADR-023**: Result type definition
-- **ADR-027**: Hook contracts and event taxonomy
-- **ADR-028**: Error channel policy
-- **ADR-030**: Dependency key policy
-- **ADR-020**: Enterprise architecture and ecosystem layout
+- [ADR-001](adr-001-immutability.md): Immutability for core data structures
+- [ADR-018](adr-018-graph-persistence.md): Dependency graph export format
+- [ADR-023](adr-023-result-type-definition.md): Result type definition
+- [ADR-027](adr-027-hook-contracts.md): Hook contracts and event taxonomy
+- [ADR-028](adr-028-error-channel-policy.md): Error channel policy
+- [ADR-030](adr-030-dependency-key-policy.md): Dependency key policy
+- [ADR-020](adr-020-enterprise-architecture.md): Enterprise architecture and ecosystem layout
 
 ---
 

@@ -27,7 +27,8 @@ Root artifact examples (do not place at repo root; keep under `var/`):
 
 Test report outputs (examples):
 
-- RUN-10 emits `summary.json` + `summary.md` under `var/reports/tests/`.
+- [RUN-10](../../../docs/guides/reference/runbook-registry.md#tests) emits `summary.json` +
+  `summary.md` under `var/reports/tests/`.
 - Allure output defaults to `var/reports/tests/allure-results/` and
   `var/reports/tests/allure-report/`.
 - JUnit and coverage XML default to `var/reports/tests/` unless overridden.

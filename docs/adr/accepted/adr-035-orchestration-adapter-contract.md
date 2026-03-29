@@ -7,7 +7,7 @@
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-01-26
 - **Latest Version**: 1.0
-- **Scope**: di-effect-orchestration / Module / orchestration adapters
+- **Scope**: [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md) / Module / orchestration adapters
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
@@ -15,7 +15,8 @@
 > core runtime semantics and layers remain unchanged.
 >
 > **Ops Note**: Orchestrator dependencies are optional and lazy; adapters must degrade gracefully
-> when dependencies are missing.
+> when dependencies are missing
+> ([ADR-025](adr-025-optional-dependencies.md)).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -50,7 +51,8 @@ Multiple orchestrators must be supported without changing core runtime semantics
 dependencies into the core. A stable adapter contract prevents drift, keeps exports deterministic,
 and preserves local execution parity for testability and minimal application code.
 
-The pipeline DSL (ADR-034) defines an orchestrator-neutral spec; this ADR defines how adapters
+The pipeline DSL ([ADR-034](adr-034-pipeline-dsl-specification.md)) defines an orchestrator-neutral
+spec; this ADR defines how adapters
 translate that spec into orchestrator-native constructs while preserving error boundaries,
 observability, and dependency resolution inside task execution.
 
@@ -77,7 +79,8 @@ core semantics while enabling multi-orchestrator exports?
 - **Metadata preservation**: Validation is strict in CI; runtime warns and preserves unknown keys.
 - **Audit and ownership**: `audit.*` and `ownership.*` metadata are preserved and exported without
   mutation when present.
-- **Validation profile**: Adapters enforce the ADR-034 profile in CI (base or governance);
+- **Validation profile**: Adapters enforce the [ADR-034](adr-034-pipeline-dsl-specification.md)
+  profile in CI (base or governance);
   governance requires `audit.sink` and `ownership.team`.
 - **Profile selection**: Adapters accept a validation profile (default: base) and CI can override to
   governance.
@@ -114,48 +117,57 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Backports**: typing-only backports use `typing_extensions` (ADR-009).
-- **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses
+- **Backports**: typing-only backports use `typing_extensions`
+  ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use
+  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+  for value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
-- **Core boundary**: Core semantics in ADR-002/ADR-023/ADR-028 remain unchanged.
-- **Config boundary**: Config adapters are defined in ADR-021; no custom parser in core.
-- **Dependency identity**: Named dependencies use NameKey and Path (ADR-030).
+- **Core boundary**: Core semantics in [ADR-002](adr-002-effect-five-layer.md),
+  [ADR-023](adr-023-result-type-definition.md), and
+  [ADR-028](adr-028-error-channel-policy.md) remain unchanged.
+- **Config boundary**: Config adapters are defined in
+  [ADR-021](adr-021-config-dsl-syntax-sugar.md); no custom parser in core.
+- **Dependency identity**: Named dependencies use NameKey and Path
+  ([ADR-030](adr-030-dependency-key-policy.md)).
 
 **Continued**:
 
-- **Optional dependencies**: Follow ADR-025; adapters are lazy and degrade gracefully.
+- **Optional dependencies**: Follow [ADR-025](adr-025-optional-dependencies.md); adapters are lazy
+  and degrade gracefully.
 
 ---
 
 ## Decision
 
-**Selected Approach**: Define an orchestration adapter contract as a Protocol that consumes
-PipelineSpec and produces orchestrator-native artifacts with deterministic ordering, explicit policy
-precedence, and parity tests.
+**Selected Approach**: Define an orchestration adapter contract as a Protocol that consumes the
+[ADR-034 pipeline spec](adr-034-pipeline-dsl-specification.md) and produces orchestrator-native
+artifacts with deterministic ordering, explicit policy precedence, and parity tests.
 
 ### Key Properties Coverage
 
-| Invariant      | How the design guarantees it                          |
-| -------------- | ----------------------------------------------------- |
-| Determinism    | Stable ordering and deterministic export identifiers  |
-| Parity         | Adapter parity tests against local Injector execution |
-| Extension-only | Adapters live in extensions; core remains unchanged   |
+| Invariant      | How the design guarantees it                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Determinism    | Stable ordering and deterministic export identifiers                                                                            |
+| Parity         | Adapter parity tests against local [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) execution |
+| Extension-only | Adapters live in extensions; core remains unchanged                                                                             |
 
 ### Key Object Mapping - SSOT
 
-| Component            | Data Structure                | Rationale                                   |
-| -------------------- | ----------------------------- | ------------------------------------------- |
-| OrchestrationAdapter | Protocol                      | Small, testable adapter surface             |
-| AdapterContext       | di_effect_compat.attrs.frozen | Immutable runtime context                   |
-| ExportArtifact       | Mapping[str, object]          | Orchestrator-neutral export summary         |
-| ValidationProfile    | str                           | CI enforcement profile (base or governance) |
+| Component            | Data Structure                                                                                      | Rationale                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| OrchestrationAdapter | Protocol                                                                                            | Small, testable adapter surface             |
+| AdapterContext       | [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) | Immutable runtime context                   |
+| ExportArtifact       | Mapping[str, object]                                                                                | Orchestrator-neutral export summary         |
+| ValidationProfile    | str                                                                                                 | CI enforcement profile (base or governance) |
 
 **Notes**:
 
-- Adapters must not mutate PipelineSpec or StepSpec.
+- Adapters must not mutate the
+  [ADR-034 pipeline spec](adr-034-pipeline-dsl-specification.md).
 - Policy precedence is enforced in adapter logic, not in core.
 - Metadata key validation follows the policy registry
   ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) as the SSOT; CI enforces policy registry lint
@@ -299,8 +311,7 @@ canonical checklist.
 1. Parity tests pass (local Injector vs orchestrator export).
 1. Metadata validation runs in CI with strict mode; runtime warns and preserves unknown keys.
 1. Governance profile in CI requires `audit.sink` and `ownership.team`.
-1. Policy registry lint passes (SSOT-11 in
-   [Runbook Registry](../../guides/reference/runbook-registry.md)).
+1. Policy registry lint passes ([SSOT-11](../../guides/reference/runbook-registry.md)).
 1. Event-triggered exports use deterministic run keys derived from event.id plus optional partition.
 
 ---
@@ -316,13 +327,13 @@ canonical checklist.
 
 ## References
 
-- **ADR-034**: Pipeline DSL Specification
-- **ADR-025**: Optional Dependencies
-- **ADR-027**: Hook Contracts and Event Taxonomy
-- **ADR-028**: Error Channel Policy
-- **ADR-030**: Dependency Key Policy
-- **ADR-021**: Configuration Adapter and Syntax Sugar Specification
-- **ADR-020**: Enterprise Architecture
+- [ADR-034](adr-034-pipeline-dsl-specification.md): Pipeline DSL Specification
+- [ADR-025](adr-025-optional-dependencies.md): Optional Dependencies
+- [ADR-027](adr-027-hook-contracts.md): Hook Contracts and Event Taxonomy
+- [ADR-028](adr-028-error-channel-policy.md): Error Channel Policy
+- [ADR-030](adr-030-dependency-key-policy.md): Dependency Key Policy
+- [ADR-021](adr-021-config-dsl-syntax-sugar.md): Configuration Adapter and Syntax Sugar Specification
+- [ADR-020](adr-020-enterprise-architecture.md): Enterprise Architecture
 
 ---
 

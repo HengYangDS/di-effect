@@ -26,6 +26,8 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_FOUNDATION_ROLLOUT_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
@@ -266,6 +268,8 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
                 '-m',
                 'scripts.maintenance.sync_refactor_opportunity_tasks',
                 '--apply',
+                '--policy-json',
+                REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
             ],
         },
         {
@@ -333,8 +337,48 @@ def _stage_commands(*, fast: bool, ci_emulators_mode: str = 'check') -> List[Dic
         },
         {
             'stage': 'learning_loop',
+            'label': 'tune skill sync policy',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.tune_skill_sync_policy',
+                '--profile',
+                'unattended',
+            ],
+        },
+        {
+            'stage': 'learning_loop',
+            'label': 'tune refactor opportunity weights',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.tune_refactor_opportunity_weights',
+                '--profile',
+                'unattended',
+            ],
+        },
+        {
+            'stage': 'learning_loop',
+            'label': 'tune refactor sync policy',
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.tune_refactor_sync_policy',
+                '--profile',
+                'unattended',
+            ],
+        },
+        {
+            'stage': 'learning_loop',
             'label': 'sync skill evolution tasks',
-            'command': [python, '-m', 'scripts.maintenance.sync_skill_evolution_tasks', '--apply'],
+            'command': [
+                python,
+                '-m',
+                'scripts.maintenance.sync_skill_evolution_tasks',
+                '--apply',
+                '--policy-json',
+                SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
+            ],
         },
         {
             'stage': 'governance_consistency',

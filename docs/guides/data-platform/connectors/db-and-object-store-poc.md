@@ -141,6 +141,9 @@ run_pipeline_with_io(spec, io_manager)
 
 Run:
 
+Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
+`examples.data_ingestion.hybrid_storage`.
+
 ```text
 RUN-80 examples.data_ingestion.hybrid_storage
 ```

@@ -39,7 +39,9 @@ Use when:
 
 Notes:
 
-- Key names are defined by the policy registry (`di_effect_data/pkgdata/policy/registry.toml`) (SSOT).
+- Key names are defined by the policy registry
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml))
+  (SSOT).
   Policy DSL - Metadata Keys in [Policy DSL - Metadata
   Keys](../appendix.md#policy-dsl---metadata-keys)
   mirrors the registry for documentation.

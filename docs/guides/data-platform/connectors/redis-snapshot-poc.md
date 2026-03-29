@@ -97,6 +97,9 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Execution Notes
 
+Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
+`examples.data_ingestion.redis_snapshot`.
+
 - The example uses a stubbed Redis client to keep the PoC dependency-free.
 - `source.uri` is required by policy even when a client is injected.
 - Redis-protocol engines (for example, Dragonfly) can be used as drop-in options; keep

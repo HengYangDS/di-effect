@@ -8,7 +8,9 @@ Generated dependency snapshots derived from [`pyproject.toml`](../../pyproject.t
 
 - **Role**: Generated outputs (do not edit by hand).
 - **Consumers**: [Environment Setup](../../docs/guides/reference/runbook-registry.md#environment-setup)
-  (ENV-02/03/04/17/18) + CI install steps.
+  ([ENV-02](../../docs/guides/reference/runbook-registry.md), [ENV-03](../../docs/guides/reference/runbook-registry.md),
+  [ENV-04](../../docs/guides/reference/runbook-registry.md), [ENV-17](../../docs/guides/reference/runbook-registry.md),
+  [ENV-18](../../docs/guides/reference/runbook-registry.md)) + CI install steps.
 
 ---
 

@@ -32,6 +32,8 @@ Optional dependencies:
 
 ## Quickstart
 
+- Local helper script: [tools/data_map/scripts/run_local.py](scripts/run_local.py).
+- Local compose stack: [tools/data_map/docker-compose.data-map.yml](docker-compose.data-map.yml).
 - Generate overrides + snapshot (cross-platform): `python tools/data_map/scripts/run_local.py`
 - Start the local API server: `python tools/data_map/scripts/run_local.py --serve`
 - Run the local data map service:
@@ -50,6 +52,8 @@ Optional dependencies:
 
 ## Advanced Usage
 
+- Reuse [tools/data_map/scripts/run_local.py](scripts/run_local.py) for local snapshot generation and
+  override-only flows.
 - Reuse an existing snapshot without overrides:
   `python tools/data_map/scripts/run_local.py --skip-overrides --data-map-path var/tools/data_map/data_map.json`
 - Write outputs to a custom directory:

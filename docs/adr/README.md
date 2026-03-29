@@ -80,20 +80,46 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
 
 ### By topic
 
-- **Core architecture**: ADR-001 -> ADR-029 -> ADR-002 -> ADR-003
-- **Dependency injection**: ADR-005 -> ADR-006 -> ADR-004
-- **Dependency identity and cycles**: ADR-030 -> ADR-033
-- **Field capability absorption**: ADR-031 -> ADR-005 -> ADR-006
-- **Dependency management**: ADR-025 -> ADR-008
-- **Error handling**: ADR-028 -> ADR-023 -> ADR-024 -> ADR-007 -> ADR-004
-- **Concurrency and performance**: ADR-010 -> ADR-012 -> ADR-013 -> ADR-014
+- **Core architecture**: [ADR-001](accepted/adr-001-immutability.md) ->
+  [ADR-029](accepted/adr-029-mapbackend-strategy.md) ->
+  [ADR-002](accepted/adr-002-effect-five-layer.md) ->
+  [ADR-003](accepted/adr-003-effect-standardization.md)
+- **Dependency injection**: [ADR-005](accepted/adr-005-scope-abstraction.md) ->
+  [ADR-006](accepted/adr-006-constructor-injection.md) ->
+  [ADR-004](accepted/adr-004-di-run-return.md)
+- **Dependency identity and cycles**: [ADR-030](accepted/adr-030-dependency-key-policy.md) ->
+  [ADR-033](accepted/adr-033-dependency-cycle-policy.md)
+- **Field capability absorption**:
+  [ADR-031](accepted/adr-031-field-capability-absorption.md) ->
+  [ADR-005](accepted/adr-005-scope-abstraction.md) ->
+  [ADR-006](accepted/adr-006-constructor-injection.md)
+- **Dependency management**: [ADR-025](accepted/adr-025-optional-dependencies.md) ->
+  [ADR-008](accepted/adr-008-backports-integration.md)
+- **Error handling**: [ADR-028](accepted/adr-028-error-channel-policy.md) ->
+  [ADR-023](accepted/adr-023-result-type-definition.md) ->
+  [ADR-024](accepted/adr-024-result-extensions.md) ->
+  [ADR-007](accepted/adr-007-exceptions-implementation.md) ->
+  [ADR-004](accepted/adr-004-di-run-return.md)
+- **Concurrency and performance**:
+  [ADR-010](accepted/adr-010-async-processing.md) ->
+  [ADR-012](accepted/adr-012-thread-safety.md) ->
+  [ADR-013](accepted/adr-013-progressive-compilation.md) ->
+  [ADR-014](accepted/adr-014-parallel-resolution.md)
 
 **Continued**:
 
-- **Observability**: ADR-027 -> ADR-011 -> ADR-015
-- **Compatibility boundary**: ADR-032 -> ADR-008 -> ADR-029
-- **Serialization**: ADR-026 -> ADR-025 -> ADR-023
-- **Pipeline and orchestration**: ADR-034 -> ADR-035 -> ADR-020
+- **Observability**: [ADR-027](accepted/adr-027-hook-contracts.md) ->
+  [ADR-011](accepted/adr-011-observability-strategy.md) ->
+  [ADR-015](accepted/adr-015-opentelemetry.md)
+- **Compatibility boundary**: [ADR-032](accepted/adr-032-compatibility-base-boundary.md) ->
+  [ADR-008](accepted/adr-008-backports-integration.md) ->
+  [ADR-029](accepted/adr-029-mapbackend-strategy.md)
+- **Serialization**: [ADR-026](accepted/adr-026-serialization-strategy.md) ->
+  [ADR-025](accepted/adr-025-optional-dependencies.md) ->
+  [ADR-023](accepted/adr-023-result-type-definition.md)
+- **Pipeline and orchestration**: [ADR-034](accepted/adr-034-pipeline-dsl-specification.md) ->
+  [ADR-035](accepted/adr-035-orchestration-adapter-contract.md) ->
+  [ADR-020](accepted/adr-020-enterprise-architecture.md)
 
 ---
 

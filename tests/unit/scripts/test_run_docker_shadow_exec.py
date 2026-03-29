@@ -73,6 +73,51 @@ def test_snapshot_paths_include_manifest_event_log_and_skip_git_locks(monkeypatc
     assert event_log_rel in paths
 
 
+def test_parse_shadow_worktree_delta_status_splits_modified_deleted_and_untracked():
+    payload = b' M scripts/run/run_docker_shadow_exec.py\0D  old/obsolete.py\0?? new/untracked.py\0'
+
+    modified, deleted, untracked = run_docker_shadow_exec._parse_shadow_worktree_delta_status(  # noqa: SLF001
+        payload
+    )
+
+    assert modified == ['scripts/run/run_docker_shadow_exec.py']
+    assert deleted == ['old/obsolete.py']
+    assert untracked == ['new/untracked.py']
+
+
+def test_parse_shadow_worktree_delta_status_treats_rename_as_delete_and_copy():
+    payload = b'R  old/name.py\0new/name.py\0'
+
+    modified, deleted, untracked = run_docker_shadow_exec._parse_shadow_worktree_delta_status(  # noqa: SLF001
+        payload
+    )
+
+    assert modified == ['new/name.py']
+    assert deleted == ['old/name.py']
+    assert untracked == []
+
+
+def test_collect_shadow_worktree_delta_local_uses_single_status_probe(monkeypatch, tmp_path: Path):
+    captured = {}
+
+    def _fake_git_capture_bytes(root: Path, args):  # noqa: ANN001
+        captured['root'] = root
+        captured['args'] = list(args)
+        return b' M packages/demo.py\0?? tests/new_demo.py\0'
+
+    monkeypatch.setattr(run_docker_shadow_exec, '_run_git_capture_bytes', _fake_git_capture_bytes)
+
+    modified, deleted, untracked = run_docker_shadow_exec._collect_shadow_worktree_delta_local(  # noqa: SLF001
+        tmp_path
+    )
+
+    assert captured['root'] == tmp_path
+    assert captured['args'] == ['status', '--porcelain=v1', '-z', '--untracked-files=all']
+    assert modified == ['packages/demo.py']
+    assert deleted == []
+    assert untracked == ['tests/new_demo.py']
+
+
 def test_cli_routes_to_container_mode_when_docker_marker(monkeypatch):
     captured = {}
 
@@ -292,3 +337,36 @@ def test_run_host_uses_ephemeral_shadow_root_for_default(monkeypatch, tmp_path: 
     assert captured['materialize'].startswith(run_docker_shadow_exec.DEFAULT_SHADOW_ROOT + '-')
     assert captured['run'][1] == captured['materialize']
     assert captured['cleanup'] == captured['materialize']
+
+
+def test_collect_shadow_worktree_delta_host_uses_single_status_probe(monkeypatch, tmp_path: Path):
+    captured = {}
+
+    def _fake_run_shadow_git_capture_bytes(root: Path, *, service, shadow_root, args):  # noqa: ANN001
+        captured['root'] = root
+        captured['service'] = service
+        captured['shadow_root'] = shadow_root
+        captured['args'] = list(args)
+        return b' D docs/old.md\0?? docs/new.md\0'
+
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_run_shadow_git_capture_bytes',
+        _fake_run_shadow_git_capture_bytes,
+    )
+
+    modified, deleted, untracked = run_docker_shadow_exec._collect_shadow_worktree_delta_host(  # noqa: SLF001
+        tmp_path,
+        service='gate-dev',
+        shadow_root='/tmp/shadow-root',
+    )
+
+    assert captured == {
+        'root': tmp_path,
+        'service': 'gate-dev',
+        'shadow_root': '/tmp/shadow-root',
+        'args': ['status', '--porcelain=v1', '-z', '--untracked-files=all'],
+    }
+    assert modified == []
+    assert deleted == ['docs/old.md']
+    assert untracked == ['docs/new.md']

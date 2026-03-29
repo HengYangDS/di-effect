@@ -163,6 +163,12 @@ def test_build_cycle_command_can_disable_curator_role():
     assert '--disable-curator-role' in command
 
 
+def test_build_learning_tune_command_uses_bundle_runner():
+    command = module._build_learning_tune_command()  # noqa: SLF001
+    assert command[:2] == [module.sys.executable, '-m']
+    assert 'scripts.maintenance.run_opportunity_learning_tune' in command
+
+
 def test_resolve_schedule_specs_learning_lane_disables_inline_curator():
     args = _args(
         temporal_jobs='single-agent-cycle,learning-tune',

@@ -26,11 +26,12 @@ If conflicts exist, obey the highest authority.
 
 ## Placement Taxonomy
 
-- Agent execution protocol: [rules/agents/](./agents/)
+- Agent execution protocol: [rules/agents/](./agents/agents.md)
 - Engineering guidance: [rules/guidelines.md](./guidelines.md) (content under
   [rules/guidelines/](./guidelines/))
-- Lint baselines and schemas: [rules/lint/](./lint/)
-- Operational commands and registries: [docs/](../docs/) (runbooks)
+- Lint baselines and schemas: [rules/lint/](./lint/README.md)
+- Operational commands and registries: [Docs Index](../docs/README.md) and
+  [Runbook Registry](../docs/guides/reference/runbook-registry.md)
 
 The lowercase root activation filename is prohibited.
 The neutral host activation entrypoint is [AGENTS.md](../AGENTS.md), and the

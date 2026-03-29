@@ -2,15 +2,17 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [adr-001-immutability.md](../../adr-index.md)
+- **Reference map**: [ADR-001](../adr-001-immutability.md)
 
 ---
 
 ## Design Prototypes - Representative Examples
 
 **Notes**: Registry, ExecutionPlan, Scope, DependencyGraph, and Registration/Computation use
-`MapBackend` as the map abstraction; selection and semantics are defined in ADR-029. Prototypes are
-illustrative only and do not override ADR requirements.
+[`MapBackend`](../../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py) as the
+map abstraction; selection and semantics are defined in
+[ADR-029](../adr-029-mapbackend-strategy.md). Prototypes are illustrative only and do not override
+ADR requirements.
 
 ### Registry - Mutable shell + MapBackend
 
@@ -142,7 +144,7 @@ class Computation:
     hooks: Tuple[Any, ...] = ()
 ```
 
-#### Simple value objects - di_effect_compat.attrs.frozen
+#### Simple value objects - [`di_effect_compat.attrs.frozen`](../../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
 
 ```python
 from di_effect_compat.attrs import frozen
@@ -156,11 +158,13 @@ class Config:
 
 #### MapBackend Strategy - moved
 
-MapBackend selection, implementation sketches, and diagnostics are defined in ADR-029.
+MapBackend selection, implementation sketches, and diagnostics are defined in
+[ADR-029](../adr-029-mapbackend-strategy.md).
 
 #### MapBackend Semantics - moved
 
-MapBackend semantics contract and parity assertions are defined in ADR-029.
+MapBackend semantics contract and parity assertions are defined in
+[ADR-029](../adr-029-mapbackend-strategy.md).
 
 #### Version Retention and Scope Binding - Enterprise Default
 
@@ -185,7 +189,7 @@ MapBackend semantics contract and parity assertions are defined in ADR-029.
 
 #### Backend Diagnostics Payload - moved
 
-Backend diagnostics payload is defined in ADR-029.
+Backend diagnostics payload is defined in [ADR-029](../adr-029-mapbackend-strategy.md).
 
 #### Retention Configuration Sketch - Enterprise
 
@@ -209,5 +213,5 @@ Notes:
 
 ### Performance and Test Results - moved
 
-MapBackend microbench results are defined in ADR-029. System-level targets remain in "Performance
-and Stability Targets".
+MapBackend microbench results are defined in [ADR-029](../adr-029-mapbackend-strategy.md).
+System-level targets remain in "Performance and Stability Targets".

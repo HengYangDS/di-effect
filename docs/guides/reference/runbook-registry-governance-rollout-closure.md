@@ -6,7 +6,8 @@
 - **Back**: [Runbook Registry](runbook-registry.md)
 - **Up**: [Runbook Index](runbook-registry.md#runbook-index)
 
-Governance rollout stages, evidence gates, and zero-residual closure rules extracted from the runbook registry entrypoint.
+Governance rollout stages, evidence gates, and zero-residual closure rules extracted from the
+[runbook registry](runbook-registry.md) entrypoint.
 
 ## Contents
 

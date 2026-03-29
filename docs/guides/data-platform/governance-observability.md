@@ -147,7 +147,8 @@ Notes:
 
 Key takeaways:
 
-- Metadata keys are validated by the policy registry (`di_effect_data/pkgdata/policy/registry.toml`);
+- Metadata keys are validated by the policy registry
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml));
   signals are emitted by hooks/adapters. Policy DSL - Metadata Keys in
   [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys) is the documentation
   mirror.
@@ -167,7 +168,7 @@ Signal families (minimal):
 Rules:
 
 - Signals are not metadata keys; do not add them to the policy registry
-  (`di_effect_data/pkgdata/policy/registry.toml`).
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)).
 - Always include `release.version` and `run_id` when available.
 - Keep signal names short and scoped to a clear owner.
 
@@ -337,7 +338,7 @@ Notes:
 - Logs are redacted by governance policy.
 - Lineage and observability export do not require script content access.
 - `script.hash` is emitted from the script registry/audit payloads, not the policy registry
-  (`di_effect_data/pkgdata/policy/registry.toml`).
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)).
 - Audit fields are safe-encoded; PII is redacted per `governance.redact_keys`.
 
 ---
@@ -665,7 +666,7 @@ PoC (data map + lineage + quality engines):
   - Built-in checks: `di_effect_dataeng.quality`
   - Optional adapters: Great Expectations + Soda Core (`di_effect_dataeng.quality.engines`)
   - Optional engines are only executed when installed; the PoC reports availability.
-  - Install extras (ENV-05, ENV-06).
+  - Install extras ([ENV-05](../reference/runbook-registry.md), [ENV-06](../reference/runbook-registry.md)).
 
 DataHub emit PoC (catalog payloads):
 
@@ -673,7 +674,7 @@ DataHub emit PoC (catalog payloads):
 - Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
 - Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
 - Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
-- Install adapter (ENV-07).
+- Install adapter ([ENV-07](../reference/runbook-registry.md)).
 
 Quality + SLI policy keys:
 
@@ -756,25 +757,25 @@ Key takeaways:
 - Lineage + data map services are optional and decoupled.
 - Monitoring is adapter-driven; these stacks are demo defaults.
 
-| Capability  | Service          | Compose                                                                                                              | URL                     | Default            |
-| ----------- | ---------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------ |
-| Lineage API | Marquez          | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) (RUN-33)             | `http://localhost:5000` | no auth (local)    |
-| Lineage UI  | Marquez Web      | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) (RUN-33)             | `http://localhost:3001` | no auth (local)    |
-| Catalog API | DataHub GMS      | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) (RUN-33)             | `http://localhost:8086` | no auth (local)    |
-| Catalog UI  | DataHub UI       | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) (RUN-33)             | `http://localhost:9002` | `admin/__SET_ME__` |
-| Data map    | FastAPI data map | [`tools/data_map/docker-compose.data-map.yml`](../../../tools/data_map/docker-compose.data-map.yml) (RUN-33)         | `http://localhost:8000` | no auth (local)    |
-| Monitoring  | Prometheus       | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) (RUN-33) | `http://localhost:9090` | no auth (local)    |
-| Monitoring  | Grafana          | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) (RUN-33) | `http://localhost:3003` | `admin/__SET_ME__` |
+| Capability  | Service          | Compose                                                                                                                                                  | URL                     | Default            |
+| ----------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------ |
+| Lineage API | Marquez          | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) ([RUN-33](../reference/runbook-registry.md))             | `http://localhost:5000` | no auth (local)    |
+| Lineage UI  | Marquez Web      | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) ([RUN-33](../reference/runbook-registry.md))             | `http://localhost:3001` | no auth (local)    |
+| Catalog API | DataHub GMS      | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) ([RUN-33](../reference/runbook-registry.md))             | `http://localhost:8086` | no auth (local)    |
+| Catalog UI  | DataHub UI       | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) ([RUN-33](../reference/runbook-registry.md))             | `http://localhost:9002` | `admin/__SET_ME__` |
+| Data map    | FastAPI data map | [`tools/data_map/docker-compose.data-map.yml`](../../../tools/data_map/docker-compose.data-map.yml) ([RUN-33](../reference/runbook-registry.md))         | `http://localhost:8000` | no auth (local)    |
+| Monitoring  | Prometheus       | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) ([RUN-33](../reference/runbook-registry.md)) | `http://localhost:9090` | no auth (local)    |
+| Monitoring  | Grafana          | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) ([RUN-33](../reference/runbook-registry.md)) | `http://localhost:3003` | `admin/__SET_ME__` |
 
 Notes:
 
 - Most compose files share the external network `tools_default`.
-- Create the network once if missing (RUN-27).
+- Create the network once if missing ([RUN-27](../reference/runbook-registry.md)).
 - DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch
   with port offsets.
 - DataHub images default to the Huawei mirror; override `DATAHUB_*_IMAGE` vars to use upstream
   registries.
-- UI credentials are sourced from `tools/datahub/user.props`.
+- UI credentials are sourced from [tools/datahub/user.props](../../../tools/datahub/user.props).
 
 ---
 

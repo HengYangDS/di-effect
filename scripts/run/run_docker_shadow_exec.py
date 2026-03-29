@@ -61,6 +61,9 @@ _SYNC_ENV_PATHS = (
     CHANGED_FILES_MANIFEST_ENV,
     MCP_EVENT_LOG_PATH_ENV,
 )
+_STATUS_UNTRACKED_TOKEN = '??'
+_STATUS_IGNORED_TOKEN = '!!'
+_STATUS_RENAME_MARKERS = frozenset({'R', 'C'})
 
 # ============================================================================
 # CLI
@@ -272,8 +275,8 @@ def _run_capture(
     return int(result.returncode), bytes(result.stdout or b''), bytes(result.stderr or b'')
 
 
-def _run_git_null_lines(root: Path, args: Sequence[str]) -> List[str]:
-    """Run one git command that emits NUL-delimited relative paths."""
+def _run_git_capture_bytes(root: Path, args: Sequence[str]) -> bytes:
+    """Run one git command and return captured binary stdout."""
     code, stdout, stderr = _run_capture(['git', *args], cwd=root)
     if code != 0:
         message = 'git command failed ({0}): {1}'.format(
@@ -281,7 +284,12 @@ def _run_git_null_lines(root: Path, args: Sequence[str]) -> List[str]:
             stderr.decode('utf-8', errors='replace').strip(),
         )
         raise RuntimeError(message)
-    return _split_null_lines(stdout)
+    return stdout
+
+
+def _run_git_null_lines(root: Path, args: Sequence[str]) -> List[str]:
+    """Run one git command that emits NUL-delimited relative paths."""
+    return _split_null_lines(_run_git_capture_bytes(root, args))
 
 
 def _split_null_lines(payload: bytes) -> List[str]:
@@ -297,6 +305,67 @@ def _split_null_lines(payload: bytes) -> List[str]:
         seen.add(token)
         items.append(token)
     return items
+
+
+def _normalize_shadow_rel_path(raw: bytes) -> str:
+    """Return one normalized repo-relative path token from one git byte payload."""
+    return raw.decode('utf-8', errors='replace').strip().replace('\\', '/')
+
+
+def _append_shadow_path(
+    items: List[str],
+    seen: Set[str],
+    raw_path: str,
+) -> None:
+    """Append one normalized repo-relative path once."""
+    token = str(raw_path or '').strip().replace('\\', '/')
+    if not token or token in seen:
+        return
+    seen.add(token)
+    items.append(token)
+
+
+def _parse_shadow_worktree_delta_status(payload: bytes) -> Tuple[List[str], List[str], List[str]]:
+    """Parse one `git status --porcelain=v1 -z` payload into sync-back path buckets."""
+    modified: List[str] = []
+    deleted: List[str] = []
+    untracked: List[str] = []
+    modified_seen: Set[str] = set()
+    deleted_seen: Set[str] = set()
+    untracked_seen: Set[str] = set()
+    entries = payload.split(b'\0')
+    index = 0
+    while index < len(entries):
+        raw_entry = entries[index]
+        index += 1
+        if not raw_entry:
+            continue
+        status_entry = raw_entry.decode('utf-8', errors='replace')
+        if len(status_entry) < 3:
+            continue
+        status = status_entry[:2]
+        path = _normalize_shadow_rel_path(raw_entry[3:])
+        if not path:
+            continue
+        if status == _STATUS_IGNORED_TOKEN:
+            continue
+        if status == _STATUS_UNTRACKED_TOKEN:
+            _append_shadow_path(untracked, untracked_seen, path)
+            continue
+        if any(marker in status for marker in _STATUS_RENAME_MARKERS):
+            if index >= len(entries):
+                raise RuntimeError('Malformed git status rename entry in shadow worktree delta.')
+            target = _normalize_shadow_rel_path(entries[index])
+            index += 1
+            if 'R' in status:
+                _append_shadow_path(deleted, deleted_seen, path)
+            _append_shadow_path(modified, modified_seen, target)
+            continue
+        if 'D' in status:
+            _append_shadow_path(deleted, deleted_seen, path)
+            continue
+        _append_shadow_path(modified, modified_seen, path)
+    return modified, deleted, untracked
 
 
 def _parse_env_entries(entries: Sequence[str]) -> Dict[str, str]:
@@ -578,13 +647,41 @@ def _collect_shadow_worktree_delta_local(
     shadow_root: Path,
 ) -> Tuple[List[str], List[str], List[str]]:
     """Return modified, deleted, and untracked shadow paths."""
-    modified = _run_git_null_lines(shadow_root, ['diff', '--name-only', '-z'])
-    deleted = _run_git_null_lines(shadow_root, ['diff', '--name-only', '--diff-filter=D', '-z'])
-    untracked = _run_git_null_lines(
+    payload = _run_git_capture_bytes(
         shadow_root,
-        ['ls-files', '--others', '--exclude-standard', '-z'],
+        ['status', '--porcelain=v1', '-z', '--untracked-files=all'],
     )
-    return modified, deleted, untracked
+    return _parse_shadow_worktree_delta_status(payload)
+
+
+def _run_shadow_git_capture_bytes(
+    root: Path,
+    *,
+    service: str,
+    shadow_root: str,
+    args: Sequence[str],
+) -> bytes:
+    """Run one git command inside the docker shadow repo and return binary stdout."""
+    command_env = _shadow_command_env({}, shadow_root)
+    code, stdout, stderr = _run_capture(
+        [
+            *_compose_base_command(root),
+            'exec',
+            '-T',
+            *_docker_env_args(command_env),
+            service,
+            ENTRYPOINT_SCRIPT,
+            'git',
+            *list(args),
+        ],
+        cwd=root,
+    )
+    if code != 0:
+        message = 'Failed to inspect docker shadow delta: {0}'.format(
+            stderr.decode('utf-8', errors='replace').strip()
+        )
+        raise RuntimeError(message)
+    return stdout
 
 
 def _collect_shadow_worktree_delta_host(
@@ -594,33 +691,13 @@ def _collect_shadow_worktree_delta_host(
     shadow_root: str,
 ) -> Tuple[List[str], List[str], List[str]]:
     """Return modified, deleted, and untracked paths from the shadow repo in docker."""
-
-    def _capture_git(args: Sequence[str]) -> List[str]:
-        command_env = _shadow_command_env({}, shadow_root)
-        code, stdout, stderr = _run_capture(
-            [
-                *_compose_base_command(root),
-                'exec',
-                '-T',
-                *_docker_env_args(command_env),
-                service,
-                ENTRYPOINT_SCRIPT,
-                'git',
-                *list(args),
-            ],
-            cwd=root,
-        )
-        if code != 0:
-            message = 'Failed to inspect docker shadow delta: {0}'.format(
-                stderr.decode('utf-8', errors='replace').strip()
-            )
-            raise RuntimeError(message)
-        return _split_null_lines(stdout)
-
-    modified = _capture_git(['diff', '--name-only', '-z'])
-    deleted = _capture_git(['diff', '--name-only', '--diff-filter=D', '-z'])
-    untracked = _capture_git(['ls-files', '--others', '--exclude-standard', '-z'])
-    return modified, deleted, untracked
+    payload = _run_shadow_git_capture_bytes(
+        root,
+        service=service,
+        shadow_root=shadow_root,
+        args=['status', '--porcelain=v1', '-z', '--untracked-files=all'],
+    )
+    return _parse_shadow_worktree_delta_status(payload)
 
 
 def _copy_shadow_paths_back_host(
