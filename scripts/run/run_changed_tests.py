@@ -89,6 +89,8 @@ _TEST_ENV_STRIP_PREFIXES = (
     'DI_EFFECT_PRE_COMMIT_',
     'DI_EFFECT_PRE_PUSH_',
 )
+_HOOK_PRE_COMMIT_TESTS = (Path('tests') / 'unit' / 'scripts' / 'test_pre_commit_hook.py',)
+_HOOK_PRE_PUSH_TESTS = (Path('tests') / 'unit' / 'scripts' / 'test_pre_push_hook.py',)
 
 # ============================================================================
 # CLI
@@ -306,7 +308,7 @@ def _load_changed_files_manifest(root: Path, manifest_path: str) -> List[str]:
     if not candidate.exists():
         return []
 
-    payload_text = candidate.read_text(encoding='utf-8')
+    payload_text = candidate.read_text(encoding='utf-8-sig')
     rows: List[str] = []
     if candidate.suffix.lower() == '.json':
         try:
@@ -351,16 +353,42 @@ def _load_impact_map() -> List[dict]:
         tests = entry.get('tests')
         if not match or not tests:
             continue
-        normalized.append({'match': match, 'tests': list(tests)})
+        normalized.append(
+            {
+                'match': match,
+                'tests': list(tests),
+                'fallback': bool(entry.get('fallback', False)),
+            }
+        )
     return normalized
 
 
-def _collect_from_impact_map(root: Path, path: str, mappings: List[dict]) -> List[Path]:
+def _unique_existing_paths(paths: Sequence[Path]) -> List[Path]:
+    """Return unique existing paths while preserving order."""
+    selected: List[Path] = []
+    seen: Set[Path] = set()
+    for path in paths:
+        if path in seen or not path.exists():
+            continue
+        seen.add(path)
+        selected.append(path)
+    return selected
+
+
+def _collect_from_impact_map(
+    root: Path,
+    path: str,
+    mappings: List[dict],
+    *,
+    fallback: bool,
+) -> List[Path]:
     """Collect from impact map."""
     selected: List[Path] = []
     if not mappings:
         return selected
     for mapping in mappings:
+        if bool(mapping.get('fallback', False)) != fallback:
+            continue
         pattern = mapping.get('match')
         tests = mapping.get('tests', [])
         if not pattern or not tests:
@@ -370,11 +398,77 @@ def _collect_from_impact_map(root: Path, path: str, mappings: List[dict]) -> Lis
                 candidate = root / test
                 if candidate.exists():
                     selected.append(candidate)
-    return selected
+    return _unique_existing_paths(selected)
 
 
-def _map_package_tests(root: Path, package_name: str) -> List[Path]:
-    """Map package tests."""
+def _collect_test_path_targets(root: Path, path: str) -> List[Path]:
+    """Collect direct targets for files already under tests/."""
+    if not path.startswith(f'{TESTS_DIRNAME}/'):
+        return []
+    candidate = root / Path(path)
+    if not candidate.exists():
+        return []
+    if candidate.is_dir():
+        return [candidate]
+    if candidate.suffix != '.py':
+        return []
+    if candidate.name.startswith('test_'):
+        return [candidate]
+    return [candidate.parent]
+
+
+def _script_test_stems(path: str) -> List[str]:
+    """Return candidate script test stems from a repo-relative script path."""
+    if not path.startswith('scripts/') or not path.endswith('.py'):
+        return []
+    script_parts = Path(path).with_suffix('').parts[1:]
+    if not script_parts:
+        return []
+    candidates = [script_parts[-1], '_'.join(script_parts)]
+    seen: Set[str] = set()
+    normalized: List[str] = []
+    for candidate in candidates:
+        token = str(candidate).strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        normalized.append(token)
+    return normalized
+
+
+def _collect_script_tests(root: Path, path: str) -> List[Path]:
+    """Collect precise mirrored tests for script changes."""
+    selected: List[Path] = []
+    for stem in _script_test_stems(path):
+        candidate = root / 'tests' / 'unit' / 'scripts' / f'test_{stem}.py'
+        if candidate.exists():
+            selected.append(candidate)
+    return _unique_existing_paths(selected)
+
+
+def _collect_hook_tests(root: Path, path: str) -> List[Path]:
+    """Collect precise hook tests for tracked .githooks modules."""
+    if not path.startswith('.githooks/'):
+        return []
+    basename = Path(path).name
+    selected: List[Path] = []
+    if basename == 'pre-commit' or basename.startswith('_pre_commit'):
+        selected.extend(root / relative for relative in _HOOK_PRE_COMMIT_TESTS)
+    if basename == 'pre-push' or basename.startswith('_pre_push'):
+        selected.extend(root / relative for relative in _HOOK_PRE_PUSH_TESTS)
+    if basename == '_hook_steps.py':
+        selected.append(root / 'tests' / 'unit' / 'scripts' / 'test_hook_steps.py')
+    if basename == '_tool_stack_defaults.py':
+        selected.append(
+            root / 'tests' / 'unit' / 'scripts' / 'test_tool_stack_defaults_hook_module.py'
+        )
+    if basename == '_cleanup_branches.py':
+        selected.append(root / 'tests' / 'unit' / 'scripts' / 'test_cleanup_branches_hook.py')
+    return _unique_existing_paths(selected)
+
+
+def _package_test_roots(root: Path, package_name: str) -> List[Path]:
+    """Return unit/property test roots for one tracked package."""
     if not package_name.startswith('di-effect-'):
         return []
     module = package_name.replace('di-effect-', 'di_effect_')
@@ -385,15 +479,70 @@ def _map_package_tests(root: Path, package_name: str) -> List[Path]:
     return [path for path in candidates if path.exists()]
 
 
-def _collect_from_path(root: Path, path: str) -> List[Path]:
-    """Return collect from path."""
-    if path.startswith(f'{TESTS_DIRNAME}/'):
-        candidate = root / Path(path)
-        if candidate.exists():
-            if candidate.is_file() and candidate.suffix != '.py':
-                return []
-            return [candidate]
+def _package_test_stems(path: str) -> Tuple[str, List[str]]:
+    """Return candidate package test stems from a repo-relative package path."""
+    parts = path.split('/')
+    if len(parts) < 5 or parts[0] != PACKAGES_DIRNAME:
+        return '', []
+    package_name = parts[1]
+    if not package_name.startswith('di-effect-'):
+        return package_name, []
+    module = package_name.replace('di-effect-', 'di_effect_')
+    try:
+        src_index = parts.index('src')
+    except ValueError:
+        return package_name, []
+    if src_index + 1 >= len(parts) or parts[src_index + 1] != module:
+        return package_name, []
+    module_parts = parts[src_index + 2 :]
+    if not module_parts or not module_parts[-1].endswith('.py'):
+        return package_name, []
+    module_parts = [*module_parts[:-1], Path(module_parts[-1]).stem]
+    candidates = [module_parts[-1], '_'.join(module_parts)]
+    if len(module_parts) >= 2:
+        candidates.append('_'.join(module_parts[-2:]))
+    seen: Set[str] = set()
+    normalized: List[str] = []
+    for candidate in candidates:
+        token = str(candidate).strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        normalized.append(token)
+    return package_name, normalized
+
+
+def _collect_package_test_files(root: Path, path: str) -> List[Path]:
+    """Collect precise mirrored tests for package source changes."""
+    package_name, stems = _package_test_stems(path)
+    if not package_name or not stems:
         return []
+    selected: List[Path] = []
+    for test_root in _package_test_roots(root, package_name):
+        for stem in stems:
+            candidate = test_root / f'test_{stem}.py'
+            if candidate.exists():
+                selected.append(candidate)
+    return _unique_existing_paths(selected)
+
+
+def _map_package_tests(root: Path, package_name: str) -> List[Path]:
+    """Map package tests."""
+    return _package_test_roots(root, package_name)
+
+
+def _collect_precise_targets(root: Path, path: str) -> List[Path]:
+    """Collect precise direct targets for one changed path."""
+    selected: List[Path] = []
+    selected.extend(_collect_test_path_targets(root, path))
+    selected.extend(_collect_script_tests(root, path))
+    selected.extend(_collect_hook_tests(root, path))
+    selected.extend(_collect_package_test_files(root, path))
+    return _unique_existing_paths(selected)
+
+
+def _collect_fallback_targets(root: Path, path: str) -> List[Path]:
+    """Collect conservative fallback targets for one changed path."""
     if path.startswith(f'{EXAMPLES_DIRNAME}/'):
         integration_path = root / TESTS_DIRNAME / 'integration'
         return [integration_path] if integration_path.exists() else []
@@ -415,8 +564,17 @@ def _collect_tests(
     selected: Set[Path] = set()
     for raw_path in files:
         path = _normalize_path(raw_path)
-        selected.update(_collect_from_path(root, path))
-        selected.update(_collect_from_impact_map(root, path, impact_map))
+        precise_targets = _collect_precise_targets(root, path)
+        mapped_targets = _collect_from_impact_map(root, path, impact_map, fallback=False)
+        if precise_targets or mapped_targets:
+            selected.update(precise_targets)
+            selected.update(mapped_targets)
+            continue
+        fallback_targets = _collect_from_impact_map(root, path, impact_map, fallback=True)
+        if fallback_targets:
+            selected.update(fallback_targets)
+            continue
+        selected.update(_collect_fallback_targets(root, path))
     if include_integration:
         selected.add(root / TESTS_DIRNAME / 'integration')
     if include_e2e:

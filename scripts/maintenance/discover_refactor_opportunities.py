@@ -35,16 +35,12 @@ from di_effect_tooling.docs.paths import is_ssot_doc_path
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_MARKDOWN
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_WEIGHTS_JSON
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.workflow.jsonio import load_json_object
-from di_effect_tooling.workflow.jsonio import load_jsonl_objects
-from di_effect_tooling.workflow.jsonio import utc_now_timestamp
 from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
 from di_effect_tooling.workflow.opportunity_trends import apply_score_trends
-from di_effect_tooling.workflow.telemetry import parse_float_or_default
-from di_effect_tooling.workflow.telemetry import parse_int_or_default
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
+from scripts.maintenance import refactor_opportunity_scoring as opportunity_scoring
 from scripts.maintenance import refactor_profile_signals as profile_signals
 from scripts.maintenance import refactor_ssot_signals as ssot_signals
 
@@ -60,6 +56,7 @@ TARGET_COVERAGE_DEFAULT = 0.75
 
 OUTPUT_JSON_DEFAULT = REFACTOR_OPPORTUNITIES_JSON
 OUTPUT_MARKDOWN_DEFAULT = REFACTOR_OPPORTUNITIES_MARKDOWN
+SCORING_WEIGHTS_PATH_DEFAULT = REFACTOR_OPPORTUNITY_WEIGHTS_JSON
 EVENTS_PATH_DEFAULT = 'var/tools/agents/events.log'
 QUALITY_TRENDS_PATH_DEFAULT = 'var/reports/quality/quality-trends.jsonl'
 COVERAGE_XML_PATH_DEFAULT = 'var/reports/tests/coverage.xml'
@@ -96,18 +93,6 @@ GENERIC_FRAGMENTATION_STEMS = profile_signals.GENERIC_FRAGMENTATION_STEMS
 DRY_MIN_BODY_LINES = profile_signals.DRY_MIN_BODY_LINES
 DRY_MIN_BODY_CHARS = profile_signals.DRY_MIN_BODY_CHARS
 SEMANTIC_MIN_FUNCTION_LINES = profile_signals.SEMANTIC_MIN_FUNCTION_LINES
-
-ACTION_PRINCIPLE_LABELS = {
-    'consolidate-ssot-authority': 'SSOT',
-    'extract-shared-kernel': 'DRY',
-    'split-by-responsibility': 'SOLID',
-    'split-by-responsibility-destructive': 'SOLID',
-    'unify-shared-substrate': 'MECE',
-    'remove-reexport-shims': 'No-Shim',
-    'remove-deprecated-surface': 'No-Deprecated',
-    'introduce-ir-substrate': 'MECE',
-    'pilot-rust-offload': 'Performance',
-}
 
 SIGNAL_PRINCIPLES = {
     'module_size': ['SOLID'],
@@ -160,6 +145,11 @@ def run(  # noqa: PLR0913
         '--output-markdown',
         help='Output path for markdown report.',
     ),
+    scoring_weights_path: str = typer.Option(
+        SCORING_WEIGHTS_PATH_DEFAULT,
+        '--scoring-weights-path',
+        help='Scoring weights JSON path from tune_refactor_opportunity_weights.',
+    ),
     events_path: str = typer.Option(
         EVENTS_PATH_DEFAULT,
         '--events-path',
@@ -208,6 +198,7 @@ def run(  # noqa: PLR0913
     args = SimpleNamespace(
         output_json=output_json,
         output_markdown=output_markdown,
+        scoring_weights_path=scoring_weights_path,
         events_path=events_path,
         quality_trends_path=quality_trends_path,
         coverage_xml_path=coverage_xml_path,
@@ -238,6 +229,7 @@ def run(  # noqa: PLR0913
     previous = root / args.previous_report_path if args.previous_report_path else output_json_path
     payload = _build_report(
         root=root,
+        scoring_weights_path=root / args.scoring_weights_path,
         events_path=root / args.events_path,
         quality_trends_path=root / args.quality_trends_path,
         coverage_xml_path=root / args.coverage_xml_path,
@@ -267,6 +259,7 @@ def run(  # noqa: PLR0913
 def _build_report(  # noqa: PLR0913
     *,
     root: Path,
+    scoring_weights_path: Path,
     events_path: Path,
     quality_trends_path: Path,
     coverage_xml_path: Path,
@@ -280,6 +273,7 @@ def _build_report(  # noqa: PLR0913
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
     catalog: Dict[str, Dict[str, object]] = {}
     python_profiles = _collect_python_profiles(root)
+    scoring = opportunity_scoring._load_scoring_weights(scoring_weights_path)
 
     size_signals = _collect_module_size_signals(root)
     churn_signals = _collect_churn_signals(events_path, cutoff=cutoff)
@@ -319,17 +313,19 @@ def _build_report(  # noqa: PLR0913
             layering_signals,
             style_signals,
         ],
+        scoring=scoring,
     )
     if quality_signal is not None:
-        _merge_signals(catalog, [quality_signal])
+        _merge_signals(catalog, [quality_signal], scoring=scoring)
 
     opportunities = _finalize_opportunities(catalog)
-    previous = _load_json(previous_report_path)
+    previous = opportunity_scoring._load_json(previous_report_path)
     _apply_trends(opportunities, previous)
+    _apply_stability(opportunities, previous)
     opportunities = _select_top_with_principle_coverage(opportunities, top=top)
     metrics = _build_metrics(opportunities, catalog)
     return {
-        'generated_at': _utc_now(),
+        'generated_at': opportunity_scoring._utc_now(),
         'window_days': window_days,
         'inputs': {
             'root': str(root),
@@ -337,7 +333,9 @@ def _build_report(  # noqa: PLR0913
             'quality_trends_path': str(quality_trends_path),
             'coverage_xml_path': str(coverage_xml_path),
             'cross_platform_report_path': str(cross_platform_report_path),
+            'scoring_weights_path': str(scoring_weights_path),
         },
+        'scoring': scoring,
         'metrics': metrics,
         'opportunities': opportunities,
     }
@@ -378,10 +376,10 @@ def _collect_module_size_signals(root: Path) -> List[Dict[str, object]]:
 
 def _collect_churn_signals(events_path: Path, *, cutoff: datetime) -> List[Dict[str, object]]:
     """Collect file churn signals from control-plane events."""
-    rows = _load_jsonl(events_path)
+    rows = opportunity_scoring._load_jsonl(events_path)
     counts: Dict[str, int] = {}
     for row in rows:
-        when = _parse_ts(str(row.get('ts') or ''))
+        when = opportunity_scoring._parse_ts(str(row.get('ts') or ''))
         if when is None or when < cutoff:
             continue
         for path in _iter_event_files(row):
@@ -420,10 +418,10 @@ def _collect_coverage_signals(coverage_xml_path: Path, *, target: float) -> List
         filename = str(node.attrib.get('filename') or '').replace('\\', '/')
         if not filename or filename.startswith('var/'):
             continue
-        rate = _safe_float(node.attrib.get('line-rate'), default=1.0)
+        rate = opportunity_scoring._safe_float(node.attrib.get('line-rate'), default=1.0)
         if rate >= target:
             continue
-        lines_valid = _safe_int(node.attrib.get('lines-valid'), default=0)
+        lines_valid = opportunity_scoring._safe_int(node.attrib.get('lines-valid'), default=0)
         if lines_valid < 20:
             continue
         gap = max(0.0, target - rate)
@@ -447,11 +445,13 @@ def _collect_quality_signal(
     quality_trends_path: Path, *, cutoff: datetime
 ) -> Optional[Dict[str, object]]:
     """Collect aggregate quality gate failure signal."""
-    rows = _load_jsonl(quality_trends_path)
+    rows = opportunity_scoring._load_jsonl(quality_trends_path)
     failures = 0
     check_failures: Dict[str, int] = {}
     for row in rows:
-        when = _parse_ts(str(row.get('timestamp') or row.get('generated_at') or ''))
+        when = opportunity_scoring._parse_ts(
+            str(row.get('timestamp') or row.get('generated_at') or '')
+        )
         if when is None or when < cutoff:
             continue
         checks = row.get('checks')
@@ -486,7 +486,7 @@ def _collect_quality_signal(
 
 def _collect_cross_platform_signals(report_path: Path) -> List[Dict[str, object]]:
     """Collect cross-platform regression signals from checker report."""
-    payload = _load_json(report_path)
+    payload = opportunity_scoring._load_json(report_path)
     if bool(payload.get('ok', True)):
         return []
     issues = payload.get('issues')
@@ -629,10 +629,10 @@ def _collect_ssot_churn_overlap_signals(
     events_path: Path, *, cutoff: datetime
 ) -> List[Dict[str, object]]:
     """Collect SSOT shadow signals when SSOT and non-SSOT docs churn together."""
-    rows = _load_jsonl(events_path)
+    rows = opportunity_scoring._load_jsonl(events_path)
     overlap_hits: Dict[str, int] = {}
     for row in rows:
-        when = _parse_ts(str(row.get('ts') or ''))
+        when = opportunity_scoring._parse_ts(str(row.get('ts') or ''))
         if when is None or when < cutoff:
             continue
         files = list(_iter_event_files(row))
@@ -668,9 +668,13 @@ def _collect_ssot_churn_overlap_signals(
 
 
 def _merge_signals(
-    catalog: Dict[str, Dict[str, object]], signals: Iterable[Dict[str, object]]
+    catalog: Dict[str, Dict[str, object]],
+    signals: Iterable[Dict[str, object]],
+    *,
+    scoring: Optional[Dict[str, object]] = None,
 ) -> None:
     """Merge normalized signal rows into an opportunity catalog."""
+    resolved_scoring = scoring or {}
     for signal in signals:
         key = str(signal.get('key') or '')
         if not key:
@@ -689,9 +693,16 @@ def _merge_signals(
                 'actions': [],
             }
             catalog[key] = bucket
-        contribution = int(signal.get('score') or 0)
-        bucket['score'] = int(bucket.get('score') or 0) + contribution
         signal_name = str(signal.get('signal') or 'unknown')
+        domain = str(signal.get('domain') or bucket.get('domain') or 'feature-delivery')
+        raw_contribution = int(signal.get('score') or 0)
+        contribution = opportunity_scoring._weighted_signal_score(
+            raw_score=raw_contribution,
+            signal_name=signal_name,
+            domain=domain,
+            scoring=resolved_scoring,
+        )
+        bucket['score'] = int(bucket.get('score') or 0) + contribution
         signals_list = bucket['signals']
         if isinstance(signals_list, list) and signal_name not in signals_list:
             signals_list.append(signal_name)
@@ -703,9 +714,24 @@ def _merge_signals(
             signal_rows.append(
                 {
                     'type': signal_name,
+                    'raw_score': raw_contribution,
                     'score': contribution,
                     'action': str(signal.get('action') or ''),
                     'destructive_candidate': bool(signal.get('destructive_candidate', False)),
+                    'signal_weight': round(
+                        opportunity_scoring._signal_weight(
+                            signal_name=signal_name,
+                            scoring=resolved_scoring,
+                        ),
+                        4,
+                    ),
+                    'domain_multiplier': round(
+                        opportunity_scoring._domain_multiplier(
+                            domain=domain,
+                            scoring=resolved_scoring,
+                        ),
+                        4,
+                    ),
                     'details': signal.get('details', {}),
                 }
             )
@@ -720,10 +746,12 @@ def _merge_signals(
 def _merge_signal_batches(
     catalog: Dict[str, Dict[str, object]],
     batches: Sequence[Iterable[Dict[str, object]]],
+    *,
+    scoring: Optional[Dict[str, object]] = None,
 ) -> None:
     """Merge multiple signal batches into catalog in deterministic input order."""
     for batch in batches:
-        _merge_signals(catalog, batch)
+        _merge_signals(catalog, batch, scoring=scoring)
 
 
 def _collect_profile_signals_with_domain(
@@ -748,7 +776,7 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
         actions = bucket.get('actions') if isinstance(bucket.get('actions'), list) else []
         primary_action = str(actions[0]) if actions else 'refactor'
         risk_budget = 'high' if destructive else ('medium' if score >= 25 else 'low')
-        priority = _priority_from_score(score=score, destructive=destructive)
+        priority = opportunity_scoring._priority_from_score(score=score, destructive=destructive)
         signal_rows = _normalize_signal_rows(bucket.get('signal_rows'))
         principles = _derive_principles(
             signals=list(bucket.get('signals') or []),
@@ -756,11 +784,12 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
             primary_action=primary_action,
         )
         confidence = _confidence_from_evidence(score=score, signal_rows=signal_rows)
+        confidence_score = _confidence_score(confidence)
         utility = build_linear_utility(
             positive_terms=_signal_utility_terms(signal_rows=signal_rows, fallback_score=score),
             scale=1.0,
         )
-        summary = _build_summary(
+        summary = opportunity_scoring._build_summary(
             path=path, domain=domain, score=score, primary_action=primary_action
         )
         files = [str(path)] if isinstance(path, str) and path else []
@@ -773,11 +802,13 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
                 'domain': domain,
                 'score': score,
                 'priority': priority,
+                'priority_score': score,
                 'signals': list(bucket.get('signals') or []),
                 'details': bucket.get('details') or {},
                 'signal_rows': signal_rows,
                 'principles': principles,
                 'confidence': confidence,
+                'confidence_score': confidence_score,
                 'utility': utility,
                 'utility_score': float(utility.get('utility_score') or 0.0),
                 'destructive_candidate': destructive,
@@ -788,8 +819,12 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
                 'action': primary_action,
                 'summary': summary,
                 'files': files,
-                'goal': _goal_for_opportunity(path=path, domain=domain, action=primary_action),
-                'acceptance': _acceptance_for_opportunity(
+                'goal': opportunity_scoring._goal_for_opportunity(
+                    path=path,
+                    domain=domain,
+                    action=primary_action,
+                ),
+                'acceptance': opportunity_scoring._acceptance_for_opportunity(
                     destructive=destructive,
                     path=path,
                     action=primary_action,
@@ -842,7 +877,7 @@ def _derive_principles(
 ) -> List[str]:
     """Derive principle labels from signals and action intent."""
     labels: Set[str] = set()
-    action_label = ACTION_PRINCIPLE_LABELS.get(primary_action)
+    action_label = opportunity_scoring.ACTION_PRINCIPLE_LABELS.get(primary_action)
     if isinstance(action_label, str) and action_label:
         labels.add(action_label)
     for name in signals:
@@ -862,6 +897,15 @@ def _confidence_from_evidence(*, score: int, signal_rows: Sequence[Dict[str, obj
     if score >= 24 and len(signal_rows) >= 2:
         return 'medium'
     return 'low'
+
+
+def _confidence_score(confidence: str) -> float:
+    """Map confidence labels to a numeric score for policy tuning."""
+    if confidence == 'high':
+        return 0.85
+    if confidence == 'medium':
+        return 0.65
+    return 0.40
 
 
 def _select_top_with_principle_coverage(
@@ -941,6 +985,35 @@ def _apply_trends(
     )
 
 
+def _apply_stability(
+    opportunities: List[Dict[str, object]],
+    previous_payload: Dict[str, object],
+) -> None:
+    """Attach stability and promotion metadata for unattended refactor sync."""
+    previous = previous_payload.get('opportunities')
+    previous_runs: Dict[str, int] = {}
+    if isinstance(previous, list):
+        for item in previous:
+            if not isinstance(item, dict):
+                continue
+            item_id = str(item.get('id') or '')
+            if not item_id:
+                continue
+            previous_runs[item_id] = int(item.get('stability_runs') or 1)
+    for item in opportunities:
+        item_id = str(item.get('id') or '')
+        previous_run_count = previous_runs.get(item_id, 0)
+        stability_runs = previous_run_count + 1 if previous_run_count > 0 else 1
+        destructive = bool(item.get('destructive_candidate', False))
+        confidence = str(item.get('confidence') or 'low')
+        score = int(item.get('score') or 0)
+        promotion_ready = stability_runs >= 2 or score >= 45
+        if destructive:
+            promotion_ready = stability_runs >= 2 and confidence != 'low'
+        item['stability_runs'] = stability_runs
+        item['promotion_ready'] = promotion_ready
+
+
 def _build_metrics(
     opportunities: List[Dict[str, object]],
     catalog: Dict[str, Dict[str, object]],
@@ -1002,6 +1075,17 @@ def _write_reports(
     write_text(
         output_markdown_path,
         _render_markdown(payload),
+        encoding='utf-8',
+        newline='\n',
+    )
+    history_dir = output_json_path.parent / 'history'
+    history_dir.mkdir(parents=True, exist_ok=True)
+    history_path = history_dir / 'opportunities_{0}.json'.format(
+        datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
+    )
+    write_text(
+        history_path,
+        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
         encoding='utf-8',
         newline='\n',
     )
@@ -1160,142 +1244,6 @@ def _extract_issue_path(issue: str) -> Optional[str]:
         return None
     normalized = _normalize_path(head)
     return normalized or None
-
-
-def _priority_from_score(*, score: int, destructive: bool) -> int:
-    """Map score to control-plane priority scale 0..5."""
-    if destructive and score >= 35:
-        return 4
-    if score >= 45:
-        return 4
-    if score >= 30:
-        return 3
-    if score >= 20:
-        return 2
-    return 1
-
-
-def _build_summary(*, path: object, domain: str, score: int, primary_action: str) -> str:
-    """Build human-readable summary."""
-    target = str(path) if isinstance(path, str) and path else domain
-    principle = ACTION_PRINCIPLE_LABELS.get(primary_action)
-    if principle:
-        return 'Opportunity detected on {0}: action={1} [{2}], score={3}.'.format(
-            target,
-            primary_action,
-            principle,
-            score,
-        )
-    return 'Opportunity detected on {0}: action={1}, score={2}.'.format(
-        target,
-        primary_action,
-        score,
-    )
-
-
-def _goal_for_opportunity(*, path: object, domain: str, action: str) -> str:
-    """Build task goal text."""
-    target = str(path) if isinstance(path, str) and path else domain
-    if action == 'consolidate-ssot-authority':
-        return (
-            'Consolidate duplicate documentation authority for {0} so SSOT stays unique '
-            'and downstream docs become derived views only.'
-        ).format(target)
-    if action == 'extract-shared-kernel':
-        return 'Extract reusable shared kernel for {0} and remove duplicate logic copies.'.format(
-            target
-        )
-    if action in {'split-by-responsibility', 'split-by-responsibility-destructive'}:
-        return (
-            'Split {0} by cohesive responsibilities (SOLID/SRP) and enforce explicit boundaries.'
-        ).format(target)
-    if action == 'unify-shared-substrate':
-        return (
-            'Unify overlapping implementations for {0} into a single substrate with clear extension points.'
-        ).format(target)
-    if action == 'introduce-ir-substrate':
-        return (
-            'Introduce a canonical IR substrate for {0} to unify parse/normalize/plan semantics '
-            'across domains with one contract.'
-        ).format(target)
-    if action == 'pilot-rust-offload':
-        return (
-            'Pilot Rust offload for hotspot logic in {0} with strict parity checks and rollback hooks.'
-        ).format(target)
-    if action in {'remove-reexport-shims', 'remove-deprecated-surface'}:
-        return (
-            'Remove compatibility layers around {0}; no deprecated aliases, re-exports, or shims remain.'
-        ).format(target)
-    return 'Reduce structural risk and improve reuse for {0} via {1}.'.format(target, action)
-
-
-def _acceptance_for_opportunity(
-    *, destructive: bool, path: object, action: str = 'refactor'
-) -> List[str]:
-    """Build task acceptance criteria."""
-    target = str(path) if isinstance(path, str) and path else 'target scope'
-    acceptance = [
-        '{0} change passes policy + tests + docs checks.'.format(target),
-        'Evidence and assumptions are captured under var/evidence/<tag>.',
-    ]
-    if action in {
-        'consolidate-ssot-authority',
-        'extract-shared-kernel',
-        'unify-shared-substrate',
-        'remove-reexport-shims',
-        'remove-deprecated-surface',
-        'split-by-responsibility-destructive',
-        'introduce-ir-substrate',
-        'pilot-rust-offload',
-    }:
-        acceptance.append(
-            'No deprecated aliases, compatibility shims, or re-export-only layers remain in touched scope.'
-        )
-    if action == 'consolidate-ssot-authority':
-        acceptance.append(
-            'SSOT path remains authoritative; duplicate shadow docs are removed or linked.'
-        )
-    if action == 'introduce-ir-substrate':
-        acceptance.append(
-            'IR schema and adapters are centralized; call sites consume IR instead of bespoke intermediates.'
-        )
-    if action == 'pilot-rust-offload':
-        acceptance.append(
-            'Rust path demonstrates measured speedup and behavior parity with Python baseline tests.'
-        )
-    if destructive:
-        acceptance.append('Creative charter is present and convergence gates pass.')
-    return acceptance
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load JSON file with safe fallback."""
-    return load_json_object(path)
-
-
-def _load_jsonl(path: Path) -> List[Dict[str, object]]:
-    """Load JSONL rows from disk."""
-    return load_jsonl_objects(path)
-
-
-def _parse_ts(value: str) -> Optional[datetime]:
-    """Parse UTC timestamp value."""
-    return parse_utc_timestamp(value)
-
-
-def _safe_float(value: object, *, default: float) -> float:
-    """Parse float value with fallback."""
-    return parse_float_or_default(value, default=default)
-
-
-def _safe_int(value: object, *, default: int) -> int:
-    """Parse int value with fallback."""
-    return parse_int_or_default(value, default=default)
-
-
-def _utc_now() -> str:
-    """Return current UTC timestamp."""
-    return utc_now_timestamp()
 
 
 # ============================================================================

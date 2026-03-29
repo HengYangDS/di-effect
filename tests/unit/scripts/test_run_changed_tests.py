@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import codecs
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -45,6 +46,12 @@ def _build_args(fallback: str) -> SimpleNamespace:
         print_only=False,
         pytest_args=None,
     )
+
+
+def _write_file(path: Path, content: str = 'pass\n') -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding='utf-8')
+    return path
 
 
 # ============================================================================
@@ -201,6 +208,23 @@ def test_run_uses_manifest_scope_when_provided(monkeypatch, tmp_path):
     ]
 
 
+def test_load_changed_files_manifest_strips_utf8_bom(tmp_path: Path):
+    manifest = tmp_path / 'changed_files_manifest.txt'
+    manifest.write_bytes(
+        codecs.BOM_UTF8
+        + b'packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity_defaults.py\n'
+    )
+
+    files = run_changed_tests._load_changed_files_manifest(  # noqa: SLF001
+        tmp_path,
+        'changed_files_manifest.txt',
+    )
+
+    assert files == [
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity_defaults.py'
+    ]
+
+
 def test_build_test_env_strips_manifest_and_sets_property_flag(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(
         run_changed_tests,
@@ -266,3 +290,152 @@ def test_run_uses_fallback_targets_when_no_impacted_tests(
     assert captured['command'] is not None
     basetemp_index = captured['command'].index('--basetemp')
     assert captured['command'][basetemp_index + 1] == run_changed_tests._RUN_TESTS_BASETEMP  # noqa: SLF001
+
+
+def test_collect_tests_prefers_exact_script_targets_over_fallback_mapping(tmp_path: Path):
+    exact = _write_file(
+        tmp_path / 'tests' / 'unit' / 'scripts' / 'test_run_changed_tests.py',
+        'def test_exact():\n    assert True\n',
+    )
+    fallback_dir = tmp_path / 'tests' / 'unit' / 'scripts'
+
+    selected = run_changed_tests._collect_tests(  # noqa: SLF001
+        tmp_path,
+        ['scripts/run/run_changed_tests.py'],
+        include_integration=False,
+        include_e2e=False,
+        impact_map=[
+            {
+                'match': 'scripts/**',
+                'tests': ['tests/unit/scripts'],
+                'fallback': True,
+            },
+        ],
+    )
+
+    assert selected == {exact}
+    assert fallback_dir not in selected
+
+
+def test_collect_tests_adds_companion_mappings_without_reintroducing_fallback(tmp_path: Path):
+    exact = _write_file(
+        tmp_path / 'tests' / 'unit' / 'scripts' / 'test_bootstrap_agentic_team_workspace.py',
+        'def test_exact():\n    assert True\n',
+    )
+    host = _write_file(
+        tmp_path
+        / 'tests'
+        / 'unit'
+        / 'scripts'
+        / 'test_bootstrap_agentic_team_workspace_host_resolution.py',
+        'def test_host():\n    assert True\n',
+    )
+    port = _write_file(
+        tmp_path
+        / 'tests'
+        / 'unit'
+        / 'scripts'
+        / 'test_bootstrap_agentic_team_workspace_port_wait.py',
+        'def test_port():\n    assert True\n',
+    )
+    fallback_dir = tmp_path / 'tests' / 'unit' / 'scripts'
+
+    selected = run_changed_tests._collect_tests(  # noqa: SLF001
+        tmp_path,
+        ['scripts/ops/bootstrap_agentic_team_workspace.py'],
+        include_integration=False,
+        include_e2e=False,
+        impact_map=[
+            {
+                'match': 'scripts/ops/bootstrap_agentic_team_workspace.py',
+                'tests': [
+                    'tests/unit/scripts/test_bootstrap_agentic_team_workspace_host_resolution.py',
+                    'tests/unit/scripts/test_bootstrap_agentic_team_workspace_port_wait.py',
+                ],
+            },
+            {
+                'match': 'scripts/**',
+                'tests': ['tests/unit/scripts'],
+                'fallback': True,
+            },
+        ],
+    )
+
+    assert selected == {exact, host, port}
+    assert fallback_dir not in selected
+
+
+def test_collect_tests_uses_explicit_package_mapping_before_package_fallback(tmp_path: Path):
+    package_dir = tmp_path / 'tests' / 'unit' / 'di_effect_tooling'
+    package_dir.mkdir(parents=True, exist_ok=True)
+    mapped = _write_file(
+        tmp_path / 'tests' / 'unit' / 'scripts' / 'test_harden_collaboration.py',
+        'def test_mapped():\n    assert True\n',
+    )
+
+    selected = run_changed_tests._collect_tests(  # noqa: SLF001
+        tmp_path,
+        [
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_hardening_opportunity_engine.py'
+        ],
+        include_integration=False,
+        include_e2e=False,
+        impact_map=[
+            {
+                'match': 'packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_hardening_opportunity_engine.py',
+                'tests': ['tests/unit/scripts/test_harden_collaboration.py'],
+            },
+        ],
+    )
+
+    assert selected == {mapped}
+    assert package_dir not in selected
+
+
+def test_collect_tests_resolves_flattened_package_module_name(tmp_path: Path):
+    exact = _write_file(
+        tmp_path / 'tests' / 'unit' / 'di_effect_tooling' / 'test_git_commands.py',
+        'def test_git_commands():\n    assert True\n',
+    )
+
+    selected = run_changed_tests._collect_tests(  # noqa: SLF001
+        tmp_path,
+        ['packages/di-effect-tooling/src/di_effect_tooling/git/commands.py'],
+        include_integration=False,
+        include_e2e=False,
+        impact_map=[],
+    )
+
+    assert selected == {exact}
+
+
+def test_collect_tests_maps_pre_push_hook_module_to_pre_push_tests(tmp_path: Path):
+    exact = _write_file(
+        tmp_path / 'tests' / 'unit' / 'scripts' / 'test_pre_push_hook.py',
+        'def test_pre_push():\n    assert True\n',
+    )
+
+    selected = run_changed_tests._collect_tests(  # noqa: SLF001
+        tmp_path,
+        ['.githooks/_pre_push_flow.py'],
+        include_integration=False,
+        include_e2e=False,
+        impact_map=[],
+    )
+
+    assert selected == {exact}
+
+
+def test_collect_tests_uses_parent_directory_for_test_support_modules(tmp_path: Path):
+    support_dir = tmp_path / 'tests' / 'unit' / 'scripts'
+    _write_file(support_dir / '_run_policy_support.py')
+
+    selected = run_changed_tests._collect_tests(  # noqa: SLF001
+        tmp_path,
+        ['tests/unit/scripts/_run_policy_support.py'],
+        include_integration=False,
+        include_e2e=False,
+        impact_map=[],
+    )
+
+    assert selected == {support_dir}

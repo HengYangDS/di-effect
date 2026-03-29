@@ -186,8 +186,10 @@ artifacts and defaults to local CI execution (`just ci`, or
   (coverage fail-under tolerance).
 - Pip-audit defaults are set via `DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT` and
   `DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR` to stabilize networked audits.
-- `run_changed_tests` can use [`.config/ci/test-impact-map.toml`](test-impact-map.toml) to map
-  script/tool changes to test targets; update mappings to match local coverage expectations.
+- `run_changed_tests` derives exact mirrored tests first, then applies explicit entries from
+  [`.config/ci/test-impact-map.toml`](test-impact-map.toml), and only then uses
+  `fallback = true` mappings or package-level safety-net scope; keep explicit mappings aligned with
+  real coverage dependencies.
 - LikeC4 Mermaid generation is opt-in via `DI_EFFECT_LIKEC4=1`; outputs land in
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
   `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates install Node

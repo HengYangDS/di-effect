@@ -397,6 +397,42 @@ and MUST use a managed short pytest temp root so Windows proof paths remain boun
   temp root
   changed-only scope
 
+### Requirement: Changed-Test Proof Prefers Precise Targets Before Fallback Scope
+
+The repository MUST prefer exact mirrored tests and explicit impact-map companions before falling
+back to coarse directory targets when `python -m scripts.run.run_changed_tests` resolves impacted
+proof for changed files.
+
+#### Scenario: exact mirrored script test suppresses generic fallback
+
+- GIVEN `scripts/run/run_changed_tests.py` changes
+- AND the selector can resolve `tests/unit/scripts/test_run_changed_tests.py`
+- AND the impact map still defines a generic fallback for `scripts/**`
+- WHEN impacted tests are collected
+- THEN the selector MUST include the exact mirrored test file
+- AND it MUST NOT include the generic `tests/unit/scripts` fallback directory for that path
+
+#### Scenario: explicit impact companions extend exact selection without reintroducing coarse scope
+
+- GIVEN `scripts/ops/bootstrap_agentic_team_workspace.py` changes
+- AND the selector can resolve `tests/unit/scripts/test_bootstrap_agentic_team_workspace.py`
+- AND the impact map declares additional stable companion tests for host resolution, port waits,
+  and role matrix behavior
+- WHEN impacted tests are collected
+- THEN the selector MUST include both the exact mirrored test and the declared companion tests
+- AND it MUST still suppress unrelated fallback directories for that path
+
+#### Scenario: explicit package-to-script dependency suppresses package-wide fallback
+
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_hardening_opportunity_engine.py`
+  changes
+- AND the impact map declares `tests/unit/scripts/test_harden_collaboration.py` as the stable
+  dependent proof
+- WHEN impacted tests are collected
+- THEN the selector MUST include that declared dependent proof
+- AND it MUST NOT fall back to the whole `tests/unit/di_effect_tooling` package directory for that
+  path
+
 ### Requirement: Universal Gate Handoff Proof Routing Stays Surface-Specific
 
 The repository MUST keep `handoff-recovery-contract` in the compiled universal gate scoped to

@@ -6,8 +6,6 @@
 
 import hashlib
 import json
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -25,6 +23,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.work_tracking.tasks import create_work_item
@@ -32,10 +31,9 @@ from di_effect_tooling.work_tracking.tasks import load_work_item_state
 from di_effect_tooling.work_tracking.tasks import provider_capabilities
 from di_effect_tooling.work_tracking.tasks import transition_work_item
 from di_effect_tooling.work_tracking.tasks import update_work_item
-from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
 from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
-from di_effect_tooling.workflow.opportunity_decision import resolve_utility_payload
+from scripts.maintenance import refactor_opportunity_sync_support as sync_support
 
 # ============================================================================
 # Config
@@ -45,9 +43,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 OPPORTUNITIES_JSON_DEFAULT = REFACTOR_OPPORTUNITIES_JSON
 REPORT_JSON_DEFAULT = REFACTOR_OPPORTUNITY_TASKS_JSON
-SCORE_THRESHOLD_DEFAULT = 24
-REACTIVATE_THRESHOLD_DEFAULT = 36
-MAX_ACTIONS_DEFAULT = 4
+POLICY_JSON_DEFAULT = REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON
+APPLY_MODES = {'full', 'canary'}
 OPEN_STATUSES = {'now', 'next', 'blocked'}
 DONE_STATUS = 'done'
 MANAGED_TASK_PREFIX = 'refactor-'
@@ -75,20 +72,50 @@ def run(  # noqa: PLR0913
         '--report-json',
         help='Output report JSON path.',
     ),
-    score_threshold: int = typer.Option(
-        SCORE_THRESHOLD_DEFAULT,
+    score_threshold: Optional[int] = typer.Option(
+        None,
         '--score-threshold',
-        help='Minimum score required to create/reopen task.',
+        help='Minimum score required to create/reopen task (policy/default when omitted).',
     ),
-    reactivate_threshold: int = typer.Option(
-        REACTIVATE_THRESHOLD_DEFAULT,
+    reactivate_threshold: Optional[int] = typer.Option(
+        None,
         '--reactivate-threshold',
-        help='Minimum score to reopen done tasks even when trend is not up/new.',
+        help='Minimum score to reopen done tasks (policy/default when omitted).',
     ),
-    max_actions: int = typer.Option(
-        MAX_ACTIONS_DEFAULT,
+    max_actions: Optional[int] = typer.Option(
+        None,
         '--max-actions',
-        help='Maximum task create/reopen actions per run.',
+        help='Maximum task create/reopen actions per run (policy/default when omitted).',
+    ),
+    min_priority: Optional[int] = typer.Option(
+        None,
+        '--min-priority',
+        help='Minimum task priority required to create/reopen task (policy/default when omitted).',
+    ),
+    min_utility_score: Optional[float] = typer.Option(
+        None,
+        '--min-utility-score',
+        help='Minimum utility score required to create/reopen task (policy/default when omitted).',
+    ),
+    policy_json: str = typer.Option(
+        POLICY_JSON_DEFAULT,
+        '--policy-json',
+        help='Policy JSON path from tune_refactor_sync_policy.py.',
+    ),
+    apply_mode: Optional[str] = typer.Option(
+        None,
+        '--apply-mode',
+        help='Apply mode: full or canary (policy/default when omitted).',
+    ),
+    canary_create_limit: Optional[int] = typer.Option(
+        None,
+        '--canary-create-limit',
+        help='Maximum create actions per run in canary mode (policy/default when omitted).',
+    ),
+    destructive_create_limit: Optional[int] = typer.Option(
+        None,
+        '--destructive-create-limit',
+        help='Maximum destructive create actions per run (policy/default when omitted).',
     ),
     status: str = typer.Option(
         'next',
@@ -141,6 +168,12 @@ def run(  # noqa: PLR0913
         score_threshold=score_threshold,
         reactivate_threshold=reactivate_threshold,
         max_actions=max_actions,
+        min_priority=min_priority,
+        min_utility_score=min_utility_score,
+        policy_json=policy_json,
+        apply_mode=apply_mode,
+        canary_create_limit=canary_create_limit,
+        destructive_create_limit=destructive_create_limit,
         status=status,
         scope=scope,
         owner=owner,
@@ -158,12 +191,22 @@ def run(  # noqa: PLR0913
         log_json=log_json,
         script_path=Path(__file__),
     )
-    if args.score_threshold < 1:
+    if args.score_threshold is not None and args.score_threshold < 1:
         raise typer.BadParameter('score-threshold must be >= 1')
-    if args.reactivate_threshold < 1:
+    if args.reactivate_threshold is not None and args.reactivate_threshold < 1:
         raise typer.BadParameter('reactivate-threshold must be >= 1')
-    if args.max_actions < 1:
+    if args.max_actions is not None and args.max_actions < 1:
         raise typer.BadParameter('max-actions must be >= 1')
+    if args.min_priority is not None and args.min_priority < 1:
+        raise typer.BadParameter('min-priority must be >= 1')
+    if args.min_utility_score is not None and args.min_utility_score < 0.0:
+        raise typer.BadParameter('min-utility-score must be >= 0')
+    if args.apply_mode is not None and str(args.apply_mode) not in APPLY_MODES:
+        raise typer.BadParameter('apply-mode must be full or canary')
+    if args.canary_create_limit is not None and args.canary_create_limit < 1:
+        raise typer.BadParameter('canary-create-limit must be >= 1')
+    if args.destructive_create_limit is not None and args.destructive_create_limit < 1:
+        raise typer.BadParameter('destructive-create-limit must be >= 1')
     return _run(args)
 
 
@@ -172,7 +215,12 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     input_path = root / args.opportunities_json
     report_path = root / args.report_json
-    opportunities = _load_opportunities(input_path)
+    policy_path = root / str(getattr(args, 'policy_json', POLICY_JSON_DEFAULT))
+    opportunities = sync_support._load_opportunities(input_path)
+    thresholds = sync_support._resolve_thresholds(
+        args=args,
+        policy_payload=sync_support._load_json(policy_path),
+    )
     capabilities = provider_capabilities(args.work_provider)
     provider_name = str(capabilities['provider'])
     state_warning = ''
@@ -196,21 +244,40 @@ def _run(args: SimpleNamespace) -> int:
     plan, planning = _build_plan_with_diagnostics(
         opportunities=opportunities,
         tasks=tasks,
-        score_threshold=args.score_threshold,
-        reactivate_threshold=args.reactivate_threshold,
-        max_actions=args.max_actions,
+        score_threshold=thresholds['score_threshold'],
+        reactivate_threshold=thresholds['reactivate_threshold'],
+        max_actions=thresholds['max_actions'],
+        min_priority=thresholds['min_priority'],
+        min_utility_score=thresholds['min_utility_score'],
+        apply_mode=thresholds['apply_mode'],
+        canary_create_limit=thresholds['canary_create_limit'],
+        destructive_create_limit=thresholds['destructive_create_limit'],
         prune_stale=bool(getattr(args, 'prune_stale', False)),
     )
     actions = _apply_plan(plan, args) if apply_effective else _preview_actions(plan)
     failed = [item for item in actions if item.get('status') == 'failed']
     payload = {
-        'generated_at': _utc_now(),
+        'generated_at': sync_support._utc_now(),
         'apply': apply_effective,
         'inputs': {
             'opportunities_json': str(input_path),
-            'score_threshold': args.score_threshold,
-            'reactivate_threshold': args.reactivate_threshold,
-            'max_actions': args.max_actions,
+            'policy_json': str(policy_path),
+            'score_threshold': thresholds['score_threshold'],
+            'reactivate_threshold': thresholds['reactivate_threshold'],
+            'max_actions': thresholds['max_actions'],
+            'min_priority': thresholds['min_priority'],
+            'min_utility_score': thresholds['min_utility_score'],
+            'apply_mode': thresholds['apply_mode'],
+            'canary_create_limit': thresholds['canary_create_limit'],
+            'destructive_create_limit': thresholds['destructive_create_limit'],
+            'score_threshold_source': thresholds['sources']['score_threshold'],
+            'reactivate_threshold_source': thresholds['sources']['reactivate_threshold'],
+            'max_actions_source': thresholds['sources']['max_actions'],
+            'min_priority_source': thresholds['sources']['min_priority'],
+            'min_utility_score_source': thresholds['sources']['min_utility_score'],
+            'apply_mode_source': thresholds['sources']['apply_mode'],
+            'canary_create_limit_source': thresholds['sources']['canary_create_limit'],
+            'destructive_create_limit_source': thresholds['sources']['destructive_create_limit'],
             'status': args.status,
             'scope': args.scope,
             'owner': args.owner,
@@ -238,11 +305,13 @@ def _run(args: SimpleNamespace) -> int:
     report_path.write_text(
         json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n', encoding='utf-8'
     )
+    sync_support._write_history(report_path, payload)
     emit_line(
-        'Refactor opportunity task sync: planned={0}, failed={1}, mode={2}, provider={3}, report={4}'.format(
+        'Refactor opportunity task sync: planned={0}, failed={1}, mode={2}/{3}, provider={4}, report={5}'.format(
             len(plan),
             len(failed),
             'apply' if apply_effective else 'dry-run',
+            thresholds['apply_mode'],
             provider_name,
             report_path,
         )
@@ -257,6 +326,11 @@ def _build_plan(  # noqa: PLR0913
     score_threshold: int,
     reactivate_threshold: int,
     max_actions: int,
+    min_priority: int = sync_support.MIN_PRIORITY_DEFAULT,
+    min_utility_score: float = sync_support.MIN_UTILITY_SCORE_DEFAULT,
+    apply_mode: str = sync_support.APPLY_MODE_DEFAULT,
+    canary_create_limit: int = sync_support.CANARY_CREATE_LIMIT_DEFAULT,
+    destructive_create_limit: int = sync_support.DESTRUCTIVE_CREATE_LIMIT_DEFAULT,
     prune_stale: bool = False,
 ) -> List[Dict[str, object]]:
     """Plan create/reopen actions from ranked opportunities."""
@@ -266,6 +340,11 @@ def _build_plan(  # noqa: PLR0913
         score_threshold=score_threshold,
         reactivate_threshold=reactivate_threshold,
         max_actions=max_actions,
+        min_priority=min_priority,
+        min_utility_score=min_utility_score,
+        apply_mode=apply_mode,
+        canary_create_limit=canary_create_limit,
+        destructive_create_limit=destructive_create_limit,
         prune_stale=prune_stale,
     )
     return plan
@@ -278,6 +357,11 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
     score_threshold: int,
     reactivate_threshold: int,
     max_actions: int,
+    min_priority: int = sync_support.MIN_PRIORITY_DEFAULT,
+    min_utility_score: float = sync_support.MIN_UTILITY_SCORE_DEFAULT,
+    apply_mode: str = sync_support.APPLY_MODE_DEFAULT,
+    canary_create_limit: int = sync_support.CANARY_CREATE_LIMIT_DEFAULT,
+    destructive_create_limit: int = sync_support.DESTRUCTIVE_CREATE_LIMIT_DEFAULT,
     prune_stale: bool = False,
 ) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
     """Plan create/reopen actions with deterministic diagnostics."""
@@ -285,6 +369,8 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
     skipped: List[Dict[str, object]] = []
     skip_reasons: Dict[str, int] = {}
     considered = 0
+    create_planned = 0
+    destructive_create_planned = 0
     opportunity_rows = [item for item in opportunities if isinstance(item, dict)]
     active_task_ids = {_task_id_for_opportunity(item) for item in opportunity_rows}
     for item in opportunity_rows:
@@ -292,17 +378,38 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
             continue
         considered += 1
         score = int(item.get('score') or 0)
-        resolved_utility = _resolve_opportunity_utility(item=item, score=score)
+        resolved_utility = sync_support._resolve_opportunity_utility(item=item, score=score)
         utility = resolved_utility['utility']
         utility_score = float(resolved_utility['utility_score'])
+        priority = int(item.get('priority') or _priority_from_score(score))
         if score < score_threshold:
-            _append_skip(
+            sync_support._append_skip(
                 skipped=skipped,
                 skip_reasons=skip_reasons,
                 opportunity=item,
                 reason='below_score_threshold',
                 utility=utility,
                 details={'score_threshold': score_threshold, 'score': score},
+            )
+            continue
+        if priority < min_priority:
+            sync_support._append_skip(
+                skipped=skipped,
+                skip_reasons=skip_reasons,
+                opportunity=item,
+                reason='below_priority_threshold',
+                utility=utility,
+                details={'min_priority': min_priority, 'priority': priority},
+            )
+            continue
+        if utility_score < min_utility_score:
+            sync_support._append_skip(
+                skipped=skipped,
+                skip_reasons=skip_reasons,
+                opportunity=item,
+                reason='below_utility_score',
+                utility=utility,
+                details={'min_utility_score': round(float(min_utility_score), 3)},
             )
             continue
         task_id = _task_id_for_opportunity(item)
@@ -312,7 +419,7 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
         if current:
             status = str(current.get('status') or 'next')
             if status in OPEN_STATUSES:
-                _append_skip(
+                sync_support._append_skip(
                     skipped=skipped,
                     skip_reasons=skip_reasons,
                     opportunity=item,
@@ -325,7 +432,7 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
             if status == 'done' and (score >= reactivate_threshold or trend in {'new', 'up'}):
                 operation = 'reopen'
             else:
-                _append_skip(
+                sync_support._append_skip(
                     skipped=skipped,
                     skip_reasons=skip_reasons,
                     opportunity=item,
@@ -338,7 +445,49 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
                     },
                 )
                 continue
+        else:
+            if not bool(item.get('promotion_ready', True)):
+                sync_support._append_skip(
+                    skipped=skipped,
+                    skip_reasons=skip_reasons,
+                    opportunity=item,
+                    reason='not_promotion_ready',
+                    utility=utility,
+                    details={'stability_runs': int(item.get('stability_runs') or 1)},
+                )
+                continue
+        destructive = bool(item.get('destructive_candidate', False))
+        if (
+            apply_mode == 'canary'
+            and operation == 'create'
+            and create_planned >= canary_create_limit
+        ):
+            sync_support._append_skip(
+                skipped=skipped,
+                skip_reasons=skip_reasons,
+                opportunity=item,
+                reason='canary_create_limited',
+                utility=utility,
+                details={'canary_create_limit': canary_create_limit},
+            )
+            continue
+        if (
+            operation == 'create'
+            and destructive
+            and destructive_create_planned >= destructive_create_limit
+        ):
+            sync_support._append_skip(
+                skipped=skipped,
+                skip_reasons=skip_reasons,
+                opportunity=item,
+                reason='destructive_create_limited',
+                utility=utility,
+                details={'destructive_create_limit': destructive_create_limit},
+            )
+            continue
         selection_reasons = ['score_threshold']
+        selection_reasons.append('priority_threshold')
+        selection_reasons.append('utility_threshold')
         if operation == 'reopen':
             selection_reasons.append('reactivate_threshold_or_trend')
         else:
@@ -352,9 +501,16 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
                 'status': status or 'missing',
                 'score_threshold': score_threshold,
                 'reactivate_threshold': reactivate_threshold,
+                'min_priority': min_priority,
+                'min_utility_score': round(float(min_utility_score), 3),
+                'apply_mode': apply_mode,
             },
         )
         planned.append({'operation': operation, **spec})
+        if operation == 'create':
+            create_planned += 1
+            if destructive:
+                destructive_create_planned += 1
         if len(planned) >= max_actions:
             skip_reasons['max_actions_reached'] = (
                 int(skip_reasons.get('max_actions_reached') or 0) + 1
@@ -372,6 +528,11 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
         stale_planned = len(stale_candidates)
         planned.extend(stale_candidates)
     diagnostics = {
+        'apply_mode': apply_mode,
+        'canary_create_limit': canary_create_limit if apply_mode == 'canary' else None,
+        'canary_create_planned': create_planned,
+        'destructive_create_limit': destructive_create_limit,
+        'destructive_create_planned': destructive_create_planned,
         'considered': considered,
         'planned': len(planned),
         'stale_candidates_total': stale_candidates_total,
@@ -503,19 +664,24 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         normalized_files = [str(opportunity.get('path'))]
     risk_budget = 'high' if destructive else ('medium' if score >= 30 else 'low')
     priority = int(opportunity.get('priority') or _priority_from_score(score))
-    resolved_utility = _resolve_opportunity_utility(item=opportunity, score=score)
+    resolved_utility = sync_support._resolve_opportunity_utility(
+        item=opportunity,
+        score=score,
+    )
     utility_score = float(resolved_utility['utility_score'])
     goal = str(
         opportunity.get('goal')
         or 'Improve maintainability and reuse for {0} via {1}.'.format(target, action)
     )
     return {
+        'opportunity_id': str(opportunity.get('id') or ''),
         'task_id': task_id,
         'title': 'Refactor: {0}'.format(target),
         'goal': goal,
         'acceptance': [str(item) for item in acceptance],
         'risk_budget': risk_budget,
         'priority': max(0, min(5, priority)),
+        'domain': str(opportunity.get('domain') or ''),
         'files': normalized_files,
         'score': score,
         'destructive_candidate': destructive,
@@ -523,6 +689,11 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         'action': action,
         'trend': str(opportunity.get('trend') or 'new'),
         'utility_score': round(float(utility_score), 3),
+        'signals': [
+            str(name) for name in opportunity.get('signals', []) if isinstance(name, str) and name
+        ],
+        'stability_runs': int(opportunity.get('stability_runs') or 1),
+        'promotion_ready': bool(opportunity.get('promotion_ready', True)),
     }
 
 
@@ -610,12 +781,18 @@ def _is_managed_open_refactor_task(task_id: str, task: Dict) -> bool:
 def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str, object]:
     """Build action record payload."""
     return {
+        'opportunity_id': item.get('opportunity_id'),
         'task_id': item.get('task_id'),
+        'domain': item.get('domain'),
         'title': item.get('title'),
+        'priority': item.get('priority'),
         'score': item.get('score'),
         'trend': item.get('trend'),
         'destructive_candidate': bool(item.get('destructive_candidate', False)),
         'utility_score': item.get('utility_score'),
+        'stability_runs': item.get('stability_runs', 1),
+        'promotion_ready': item.get('promotion_ready', True),
+        'signals': item.get('signals', []),
         'operation': item.get('operation'),
         'status': status,
         'exit_code': code,
@@ -623,76 +800,6 @@ def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str,
         'summary': item.get('summary'),
         'selection_trace': item.get('selection_trace'),
     }
-
-
-def _load_opportunities(path: Path) -> List[Dict[str, object]]:
-    """Load opportunities list from a report file."""
-    if not path.exists():
-        return []
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return []
-    rows = payload.get('opportunities')
-    if not isinstance(rows, list):
-        return []
-    return [item for item in rows if isinstance(item, dict)]
-
-
-def _utc_now() -> str:
-    """Return current UTC timestamp."""
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-
-
-def _resolve_opportunity_utility(*, item: Dict[str, object], score: int) -> Dict[str, object]:
-    """Resolve normalized utility payload for refactor opportunity planning."""
-    trend = str(item.get('trend') or '')
-    trend_bonus = 2.0 if trend in {'new', 'up'} else 0.0
-    destructive_penalty = 1.0 if bool(item.get('destructive_candidate', False)) else 0.0
-    return resolve_utility_payload(
-        utility=item.get('utility'),
-        utility_score=item.get('utility_score'),
-        fallback_positive_terms={
-            'score': float(score),
-            'trend_bonus': trend_bonus,
-        },
-        fallback_penalty_terms={'destructive_candidate': destructive_penalty},
-        fallback_scale=1.0,
-        fallback_score=float(score),
-    )
-
-
-def _append_skip(
-    *,
-    skipped: List[Dict[str, object]],
-    skip_reasons: Dict[str, int],
-    opportunity: Dict[str, object],
-    reason: str,
-    utility: Dict[str, object],
-    details: Dict[str, object],
-) -> None:
-    """Append skipped-opportunity diagnostic payload."""
-    key = str(reason).strip() or 'unknown'
-    skip_reasons[key] = int(skip_reasons.get(key) or 0) + 1
-    item = {
-        'opportunity_id': _opportunity_id(opportunity),
-        'path': str(opportunity.get('path') or ''),
-        'domain': str(opportunity.get('domain') or ''),
-        'score': int(opportunity.get('score') or 0),
-        'trend': str(opportunity.get('trend') or ''),
-        'reason': key,
-        'utility_score': float(utility.get('utility_score') or 0.0),
-    }
-    item['filter_trace'] = build_filter_trace(reason=key, utility=utility, details=details)
-    skipped.append(item)
-
-
-def _opportunity_id(opportunity: Dict[str, object]) -> str:
-    """Return stable opportunity id for diagnostics."""
-    value = str(opportunity.get('id') or '').strip()
-    if value:
-        return value
-    return _task_id_for_opportunity(opportunity)
 
 
 # ============================================================================
