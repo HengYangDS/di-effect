@@ -135,7 +135,10 @@ def test_run_named_step_uses_shadow_exec_in_docker_mode(monkeypatch, tmp_path: P
         host_mode=False,
         label='[semantic] universal gate mirror',
         command=['python', '-m', 'scripts.run.run_universal_gate', '--stage', 'push'],
-        shared_env={'DI_EFFECT_CHANGED_FILES_MANIFEST': 'var/tools/autonomous/cache/pre-push.txt'},
+        shared_env={
+            'DI_EFFECT_CHANGED_FILES_MANIFEST': 'var/tools/autonomous/cache/pre-push.txt',
+            'PATH': r'C:\Windows\System32',
+        },
     )
 
     assert code == 0
@@ -147,6 +150,11 @@ def test_run_named_step_uses_shadow_exec_in_docker_mode(monkeypatch, tmp_path: P
     assert '--sync-back' in captured['command']
     assert 'none' in captured['command']
     assert '--env' in captured['command']
+    assert (
+        'DI_EFFECT_CHANGED_FILES_MANIFEST=var/tools/autonomous/cache/pre-push.txt'
+        in captured['command']
+    )
+    assert 'PATH=C:\\Windows\\System32' not in captured['command']
     assert captured['cwd'] == tmp_path
     assert captured['env'] is None
 

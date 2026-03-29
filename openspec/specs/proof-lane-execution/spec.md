@@ -104,6 +104,20 @@ POSIX-compatible tracked entrypoint inside gate containers.
 - THEN the entrypoint MUST still initialize repo-local env and Python path wiring successfully
 - AND proof-lane commands MUST execute without requiring `bash` to exist in the container
 
+#### Scenario: shadow env forwarding drops host-only process overrides
+
+- GIVEN a hook or repo script forwards host environment entries into
+  `scripts.run.run_docker_shadow_exec`
+- AND the forwarded env includes host-only process overrides such as `PATH`, `PATHEXT`,
+  `PYTHONHOME`, `PYTHONPATH`, or `USERPROFILE`
+- WHEN the shadow command environment is constructed for Docker-backed execution
+- THEN those host-only overrides MUST be dropped before the command is re-executed in the gate
+  runtime
+- AND repo-scoped execution variables such as `DI_EFFECT_CHANGED_FILES_MANIFEST` MUST still
+  survive
+- AND the shadow runtime MUST still derive `AUTONOMY_REPO_ROOT` and `PYTHONPYCACHEPREFIX` from the
+  effective shadow root
+
 ### Requirement: OpenSpec Full-Chain Drill Exercises CLI, MCP, And Runtime Contracts
 
 The repository MUST provide one retained OpenSpec full-chain drill that reuses official

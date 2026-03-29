@@ -123,6 +123,27 @@ def test_resolve_shadow_root_preserves_explicit_path():
     assert (resolved, ephemeral) == ('/tmp/custom-shadow', False)
 
 
+def test_shadow_command_env_filters_blocklisted_host_env():
+    env = run_docker_shadow_exec._shadow_command_env(  # noqa: SLF001
+        {
+            'PATH': r'C:\Windows\System32',
+            'PYTHONHOME': r'C:\Python312',
+            run_docker_shadow_exec.CHANGED_FILES_MANIFEST_ENV: (
+                'var/tools/autonomous/cache/pre-push.txt'
+            ),
+        },
+        '/tmp/shadow-root',
+    )
+
+    assert 'PATH' not in env
+    assert 'PYTHONHOME' not in env
+    assert env[run_docker_shadow_exec.CHANGED_FILES_MANIFEST_ENV] == (
+        'var/tools/autonomous/cache/pre-push.txt'
+    )
+    assert env['AUTONOMY_REPO_ROOT'] == '/tmp/shadow-root'
+    assert env['PYTHONPYCACHEPREFIX'] == '/tmp/shadow-root/var/cache/pycache'
+
+
 def test_run_host_uses_ephemeral_shadow_root_for_default(monkeypatch, tmp_path: Path):
     captured = {}
     monkeypatch.setattr(run_docker_shadow_exec, 'repo_root', lambda: tmp_path)

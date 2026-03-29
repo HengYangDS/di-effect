@@ -45,6 +45,8 @@ from _repo_env import resolve_tools_env_file
 from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
 
+from di_effect_tooling.repo.shadow_env import DOCKER_SHADOW_ENV_BLOCKLIST
+
 # ============================================================================
 # Config
 # ============================================================================
@@ -83,24 +85,6 @@ DOCKER_PYTHON_CANDIDATES: Tuple[str, ...] = ('python', 'python3')
 # Marker mirrored in the entrypoint so execution-boundary validation can assert
 # strict CI still includes the hosted-template check without traversing helpers.
 PRE_PUSH_STRICT_TEMPLATE_MARKER = '--check-hosted-templates'
-DOCKER_ENV_BLOCKLIST: Set[str] = {
-    'PATH',
-    'PATHEXT',
-    'PYTHONHOME',
-    'PYTHONPATH',
-    'VIRTUAL_ENV',
-    'HOME',
-    'USERPROFILE',
-    'APPDATA',
-    'LOCALAPPDATA',
-    'TEMP',
-    'TMP',
-    'PWD',
-    'COMSPEC',
-    'WINDIR',
-    'SYSTEMROOT',
-    'PSMODULEPATH',
-}
 PARALLEL_TEMPLATE_WORKER_CAP = 2
 _ZERO_GIT_SHA = '0' * 40
 PUSH_STDIN_REF_FIELD_COUNT = 4
@@ -284,7 +268,7 @@ def _run_in_docker_gate_capture(root: Path, command: Sequence[str]) -> Tuple[int
         root,
         command,
         env=None,
-        env_blocklist=DOCKER_ENV_BLOCKLIST,
+        env_blocklist=DOCKER_SHADOW_ENV_BLOCKLIST,
         compose_relative=DOCKER_GATE_COMPOSE_RELATIVE,
         project_name=DOCKER_GATE_PROJECT_NAME,
         service=DOCKER_GATE_SERVICE,

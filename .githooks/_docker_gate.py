@@ -22,6 +22,8 @@ from typing import Sequence
 from typing import TextIO
 from typing import Tuple
 
+from di_effect_tooling.repo.shadow_env import sanitize_shadow_env
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -268,12 +270,8 @@ def _docker_shadow_command(
         '--sync-back',
         sync_back,
     ]
-    if env:
-        for key in sorted(env):
-            value = str(env[key] or '').strip()
-            if not value:
-                continue
-            wrapper.extend(['--env', '{0}={1}'.format(key, value)])
+    for key, value in sorted(sanitize_shadow_env(env).items()):
+        wrapper.extend(['--env', '{0}={1}'.format(key, value)])
     wrapper.append('--')
     wrapper.extend(list(command))
     return wrapper

@@ -37,6 +37,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import resolve_tools_env_file
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.shadow_env import sanitize_shadow_env
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 
@@ -455,7 +456,7 @@ def _materialize_shadow_host(
 
 def _shadow_command_env(base_env: Dict[str, str], shadow_root: str) -> Dict[str, str]:
     """Build the environment used for one shadow command."""
-    env = dict(base_env)
+    env = sanitize_shadow_env(base_env)
     env[DOCKER_SHADOW_ACTIVE_ENV] = '1'
     env['AUTONOMY_REPO_ROOT'] = str(shadow_root)
     env['PYTHONPYCACHEPREFIX'] = '{0}/var/cache/pycache'.format(str(shadow_root).rstrip('/'))
