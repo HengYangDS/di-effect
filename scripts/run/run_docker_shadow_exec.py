@@ -21,11 +21,9 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import Set
 from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -40,6 +38,7 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.shadow_env import sanitize_shadow_env
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from scripts.run import docker_shadow_materialization
 
 # ============================================================================
 # Config
@@ -55,15 +54,6 @@ CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
 MCP_EVENT_LOG_PATH_ENV = 'DI_EFFECT_MCP_EVENT_LOG_PATH'
 SYNC_BACK_NONE = 'none'
 SYNC_BACK_WORKTREE = 'worktree'
-_GIT_HOOKS_PREFIX = '.git/hooks/'
-_GIT_LOCK_SUFFIX = '.lock'
-_SYNC_ENV_PATHS = (
-    CHANGED_FILES_MANIFEST_ENV,
-    MCP_EVENT_LOG_PATH_ENV,
-)
-_STATUS_UNTRACKED_TOKEN = '??'
-_STATUS_IGNORED_TOKEN = '!!'
-_STATUS_RENAME_MARKERS = frozenset({'R', 'C'})
 
 # ============================================================================
 # CLI
@@ -289,83 +279,7 @@ def _run_git_capture_bytes(root: Path, args: Sequence[str]) -> bytes:
 
 def _run_git_null_lines(root: Path, args: Sequence[str]) -> List[str]:
     """Run one git command that emits NUL-delimited relative paths."""
-    return _split_null_lines(_run_git_capture_bytes(root, args))
-
-
-def _split_null_lines(payload: bytes) -> List[str]:
-    """Return stable decoded lines from one NUL-delimited byte payload."""
-    items: List[str] = []
-    seen = set()
-    for raw in payload.split(b'\0'):
-        if not raw:
-            continue
-        token = raw.decode('utf-8', errors='replace').strip().replace('\\', '/')
-        if not token or token in seen:
-            continue
-        seen.add(token)
-        items.append(token)
-    return items
-
-
-def _normalize_shadow_rel_path(raw: bytes) -> str:
-    """Return one normalized repo-relative path token from one git byte payload."""
-    return raw.decode('utf-8', errors='replace').strip().replace('\\', '/')
-
-
-def _append_shadow_path(
-    items: List[str],
-    seen: Set[str],
-    raw_path: str,
-) -> None:
-    """Append one normalized repo-relative path once."""
-    token = str(raw_path or '').strip().replace('\\', '/')
-    if not token or token in seen:
-        return
-    seen.add(token)
-    items.append(token)
-
-
-def _parse_shadow_worktree_delta_status(payload: bytes) -> Tuple[List[str], List[str], List[str]]:
-    """Parse one `git status --porcelain=v1 -z` payload into sync-back path buckets."""
-    modified: List[str] = []
-    deleted: List[str] = []
-    untracked: List[str] = []
-    modified_seen: Set[str] = set()
-    deleted_seen: Set[str] = set()
-    untracked_seen: Set[str] = set()
-    entries = payload.split(b'\0')
-    index = 0
-    while index < len(entries):
-        raw_entry = entries[index]
-        index += 1
-        if not raw_entry:
-            continue
-        status_entry = raw_entry.decode('utf-8', errors='replace')
-        if len(status_entry) < 3:
-            continue
-        status = status_entry[:2]
-        path = _normalize_shadow_rel_path(raw_entry[3:])
-        if not path:
-            continue
-        if status == _STATUS_IGNORED_TOKEN:
-            continue
-        if status == _STATUS_UNTRACKED_TOKEN:
-            _append_shadow_path(untracked, untracked_seen, path)
-            continue
-        if any(marker in status for marker in _STATUS_RENAME_MARKERS):
-            if index >= len(entries):
-                raise RuntimeError('Malformed git status rename entry in shadow worktree delta.')
-            target = _normalize_shadow_rel_path(entries[index])
-            index += 1
-            if 'R' in status:
-                _append_shadow_path(deleted, deleted_seen, path)
-            _append_shadow_path(modified, modified_seen, target)
-            continue
-        if 'D' in status:
-            _append_shadow_path(deleted, deleted_seen, path)
-            continue
-        _append_shadow_path(modified, modified_seen, path)
-    return modified, deleted, untracked
+    return docker_shadow_materialization._split_null_lines(_run_git_capture_bytes(root, args))
 
 
 def _parse_env_entries(entries: Sequence[str]) -> Dict[str, str]:
@@ -385,70 +299,6 @@ def _parse_env_entries(entries: Sequence[str]) -> Dict[str, str]:
             raise ValueError(message)
         env[key] = value
     return env
-
-
-def _snapshot_paths(root: Path, env: Dict[str, str]) -> List[str]:
-    """Return one stable repo snapshot path list."""
-    seen: Set[str] = set()
-    paths: List[str] = []
-
-    def _append(items: Iterable[str]) -> None:
-        for raw in items:
-            token = str(raw or '').strip().replace('\\', '/')
-            if not token or token in seen:
-                continue
-            seen.add(token)
-            paths.append(token)
-
-    _append(
-        _run_git_null_lines(root, ['ls-files', '--cached', '--others', '--exclude-standard', '-z'])
-    )
-    _append(_git_metadata_paths(root))
-    _append(_extra_snapshot_paths(root, env))
-    return paths
-
-
-def _git_metadata_paths(root: Path) -> List[str]:
-    """Return `.git` metadata paths required for shadow git operations."""
-    git_root = root / '.git'
-    if git_root.is_file():
-        return ['.git']
-    if not git_root.exists():
-        return []
-    items: List[str] = []
-    for path in sorted(git_root.rglob('*')):
-        if path.is_dir():
-            continue
-        rel = path.relative_to(root).as_posix()
-        name = path.name
-        if rel.startswith(_GIT_HOOKS_PREFIX):
-            continue
-        if name.endswith(_GIT_LOCK_SUFFIX):
-            continue
-        items.append(rel)
-    return items
-
-
-def _extra_snapshot_paths(root: Path, env: Dict[str, str]) -> List[str]:
-    """Return extra repo-relative paths referenced by known shadow-sensitive env vars."""
-    items: List[str] = []
-    for key in _SYNC_ENV_PATHS:
-        raw = str(env.get(key, '') or '').strip()
-        if not raw:
-            continue
-        candidate = Path(raw)
-        if candidate.is_absolute():
-            try:
-                rel = candidate.resolve().relative_to(root.resolve()).as_posix()
-            except (OSError, ValueError):
-                continue
-        else:
-            rel = candidate.as_posix()
-        target = (root / rel).resolve()
-        if not target.exists():
-            continue
-        items.append(rel)
-    return items
 
 
 def _reset_shadow_root_local(path: Path) -> None:
@@ -514,7 +364,16 @@ def _stream_snapshot_tar(
 def _materialize_shadow_local(source_root: Path, shadow_root: Path, env: Dict[str, str]) -> None:
     """Materialize the selected repo snapshot into one local shadow root."""
     _reset_shadow_root_local(shadow_root)
-    rel_paths = _snapshot_paths(source_root, env)
+    source_objects_dir = docker_shadow_materialization._resolve_git_objects_dir_local(
+        source_root,
+        run_git_capture_bytes_fn=_run_git_capture_bytes,
+    )
+    rel_paths = docker_shadow_materialization._snapshot_paths(
+        source_root,
+        env,
+        run_git_null_lines_fn=_run_git_null_lines,
+        include_git_objects=source_objects_dir is None,
+    )
     process = subprocess.Popen(  # noqa: S603
         ['tar', '-xf', '-', '-C', str(shadow_root)],
         stdin=subprocess.PIPE,
@@ -534,6 +393,11 @@ def _materialize_shadow_local(source_root: Path, shadow_root: Path, env: Dict[st
             stderr.decode('utf-8', errors='replace').strip()
         )
         raise RuntimeError(message)
+    if source_objects_dir is not None:
+        docker_shadow_materialization._write_git_alternates_file_local(
+            shadow_root,
+            source_objects_dir,
+        )
 
 
 def _materialize_shadow_host(
@@ -541,7 +405,19 @@ def _materialize_shadow_host(
 ) -> None:
     """Materialize the selected repo snapshot into the running gate container."""
     _reset_shadow_root_host(root, service, shadow_root)
-    rel_paths = _snapshot_paths(root, env)
+    source_objects_dir = docker_shadow_materialization._resolve_git_objects_dir_host(
+        root,
+        service=service,
+        compose_base_command_fn=_compose_base_command,
+        run_capture_fn=_run_capture,
+        entrypoint_script=ENTRYPOINT_SCRIPT,
+    )
+    rel_paths = docker_shadow_materialization._snapshot_paths(
+        root,
+        env,
+        run_git_null_lines_fn=_run_git_null_lines,
+        include_git_objects=source_objects_dir is None,
+    )
     command = [
         *_compose_base_command(root),
         'exec',
@@ -573,6 +449,15 @@ def _materialize_shadow_host(
             stderr.decode('utf-8', errors='replace').strip()
         )
         raise RuntimeError(message)
+    if source_objects_dir is not None:
+        docker_shadow_materialization._write_git_alternates_file_host(
+            root,
+            service=service,
+            shadow_root=shadow_root,
+            source_objects_dir=source_objects_dir,
+            compose_base_command_fn=_compose_base_command,
+            run_process_fn=_run_process,
+        )
 
 
 def _shadow_command_env(base_env: Dict[str, str], shadow_root: str) -> Dict[str, str]:
@@ -651,7 +536,7 @@ def _collect_shadow_worktree_delta_local(
         shadow_root,
         ['status', '--porcelain=v1', '-z', '--untracked-files=all'],
     )
-    return _parse_shadow_worktree_delta_status(payload)
+    return docker_shadow_materialization._parse_shadow_worktree_delta_status(payload)
 
 
 def _run_shadow_git_capture_bytes(
@@ -697,7 +582,7 @@ def _collect_shadow_worktree_delta_host(
         shadow_root=shadow_root,
         args=['status', '--porcelain=v1', '-z', '--untracked-files=all'],
     )
-    return _parse_shadow_worktree_delta_status(payload)
+    return docker_shadow_materialization._parse_shadow_worktree_delta_status(payload)
 
 
 def _copy_shadow_paths_back_host(
