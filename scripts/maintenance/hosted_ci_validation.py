@@ -20,13 +20,16 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
-from scripts.maintenance import external_quality_tools
-from scripts.maintenance import gitlab_ci_validation
 
 # ============================================================================
 # Config
 # ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+from scripts.maintenance import external_quality_tools  # noqa: E402
+from scripts.maintenance import gitlab_ci_validation  # noqa: E402
 
 VALID_HOSTED_CI_TARGETS = frozenset({'all', 'github', 'gitlab'})
 

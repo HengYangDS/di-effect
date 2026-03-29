@@ -25,13 +25,14 @@ from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_CI_GATE_SERVICE
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
-from scripts.run.policy.constants import POLICY_SKIP_HOSTED_CI_ENV
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+from scripts.run.policy.constants import POLICY_SKIP_HOSTED_CI_ENV  # noqa: E402
+
 VALID_MODES = {'full', 'fast'}
 CROSS_PLATFORM_REPORT_PATH = 'var/reports/compliance/cross-platform-compat.json'
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'

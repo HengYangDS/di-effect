@@ -33,6 +33,17 @@ QUALITY_EXTERNAL_TOOL_CATALOG = (
             'scripts.run.run_quality_advisory_audits',
             'scripts.maintenance.manage_autonomy_runtime',
         ),
+        'skip_messages': {
+            'no_targets': 'Advisory: GitHub workflow lint skipped (no workflow targets).',
+            'unavailable': 'Advisory: GitHub workflow lint skipped (actionlint unavailable).',
+        },
+        'advisory': {
+            'mode': 'aggregate_paths',
+            'label': 'Advisory: GitHub workflow lint',
+            'failure_name': 'actionlint',
+            'command_prefix': ('actionlint',),
+            'target_mode': 'absolute',
+        },
     },
     {
         'name': 'glab',
@@ -47,6 +58,20 @@ QUALITY_EXTERNAL_TOOL_CATALOG = (
             'scripts.run.run_gitlab_ci_local',
             'scripts.run.run_quality_advisory_audits',
         ),
+        'skip_messages': {
+            'no_targets': 'Advisory: GitLab CI validation skipped (no pipeline targets).',
+            'unavailable': 'Advisory: GitLab CI validation skipped (glab unavailable).',
+        },
+        'advisory': {
+            'mode': 'gitlab_validation',
+            'label_template': 'Advisory: GitLab CI validation ({target})',
+            'failure_name_template': 'gitlab-ci-validate:{target}',
+            'validator': 'glab',
+            'dry_run': True,
+            'include_jobs': True,
+            'ref': '',
+            'extra_args': (),
+        },
     },
     {
         'name': 'hadolint',
@@ -60,6 +85,17 @@ QUALITY_EXTERNAL_TOOL_CATALOG = (
             'scripts.run.run_quality_advisory_audits',
             'scripts.maintenance.manage_autonomy_runtime',
         ),
+        'skip_messages': {
+            'no_targets': 'Advisory: Dockerfile lint skipped (no Dockerfile targets).',
+            'unavailable': 'Advisory: Dockerfile lint skipped (hadolint unavailable).',
+        },
+        'advisory': {
+            'mode': 'per_target_paths',
+            'label_template': 'Advisory: Dockerfile lint ({target})',
+            'failure_name_template': 'hadolint:{target}',
+            'command_prefix': ('hadolint',),
+            'target_mode': 'absolute',
+        },
     },
     {
         'name': 'shfmt',
@@ -73,6 +109,17 @@ QUALITY_EXTERNAL_TOOL_CATALOG = (
             'scripts.run.run_quality_advisory_audits',
             'scripts.maintenance.manage_autonomy_runtime',
         ),
+        'skip_messages': {
+            'no_targets': 'Advisory: shell format drift skipped (no shell targets).',
+            'unavailable': 'Advisory: shell format drift skipped (shfmt unavailable).',
+        },
+        'advisory': {
+            'mode': 'aggregate_paths',
+            'label': 'Advisory: shell format drift',
+            'failure_name': 'shfmt',
+            'command_prefix': ('shfmt', '-d'),
+            'target_mode': 'absolute',
+        },
     },
 )
 DEFAULT_GITLAB_PIPELINE_FILES = (
@@ -197,9 +244,31 @@ def _selector_targets(root: Path, selector: str) -> List[Path]:
     return []
 
 
+def _external_quality_tool_available(
+    name: str,
+    *,
+    resolver: Optional[Callable[[str], Optional[str]]] = None,
+) -> bool:
+    """Return True when one external quality tool executable is available."""
+    normalized = str(name or '').strip().lower()
+    if not normalized:
+        return False
+    resolve = find_executable if resolver is None else resolver
+    return bool(resolve(normalized))
+
+
 def _external_quality_tool_names() -> Tuple[str, ...]:
     """Return stable external quality tool names."""
     return tuple(str(item['name']) for item in QUALITY_EXTERNAL_TOOL_CATALOG)
+
+
+def _external_quality_tool_definition(name: str) -> Dict[str, object]:
+    """Return one raw external quality tool definition by name."""
+    normalized = str(name or '').strip().lower()
+    for item in QUALITY_EXTERNAL_TOOL_CATALOG:
+        if str(item.get('name') or '').strip().lower() == normalized:
+            return dict(item)
+    return {}
 
 
 def _external_quality_tool_catalog(root: Optional[Path] = None) -> List[Dict[str, object]]:
@@ -217,10 +286,147 @@ def _external_quality_tool_catalog(root: Optional[Path] = None) -> List[Dict[str
         }
         if root is not None:
             targets = _selector_targets(root, row['target_selector'])
+            row['targets'] = [path.as_posix() for path in targets]
             row['target_count'] = len(targets)
             row['sample_targets'] = [path.as_posix() for path in targets[:5]]
         rows.append(row)
     return rows
+
+
+def _external_audit_skip_message(name: str, *, no_targets: bool) -> str:
+    """Return the canonical skip message for one external advisory audit."""
+    definition = _external_quality_tool_definition(name)
+    skip_messages = definition.get('skip_messages')
+    if isinstance(skip_messages, dict):
+        key = 'no_targets' if no_targets else 'unavailable'
+        message = str(skip_messages.get(key) or '').strip()
+        if message:
+            return message
+    suffix = 'no targets' if no_targets else 'tool unavailable'
+    return 'Advisory: external quality audit skipped ({0}: {1}).'.format(name or 'unknown', suffix)
+
+
+def _external_quality_tool_target_tokens(
+    *,
+    root: Path,
+    targets: List[Path],
+    target_mode: str,
+) -> List[str]:
+    """Return target command tokens for one advisory command shape."""
+    if target_mode == 'relative':
+        return [path.as_posix() for path in targets]
+    return [str(root / path) for path in targets]
+
+
+def _format_external_quality_tool_template(template: str, target: Path) -> str:
+    """Format one advisory template with a stable target token."""
+    return str(template or '').format(target=target.as_posix())
+
+
+def _build_external_quality_tool_audits(
+    *,
+    root: Path,
+    name: str,
+    targets: List[Path],
+) -> List[Tuple[str, List[str], str]]:
+    """Build advisory audit rows for one external quality tool."""
+    definition = _external_quality_tool_definition(name)
+    advisory = definition.get('advisory')
+    if not isinstance(advisory, dict):
+        return []
+    mode = str(advisory.get('mode') or '').strip().lower()
+    target_mode = str(advisory.get('target_mode') or 'absolute').strip().lower() or 'absolute'
+    command_prefix = [
+        str(token).strip()
+        for token in list(advisory.get('command_prefix') or ())
+        if str(token).strip()
+    ]
+    if mode == 'aggregate_paths':
+        label = str(advisory.get('label') or '').strip()
+        failure_name = str(advisory.get('failure_name') or '').strip()
+        if not label or not failure_name or not command_prefix:
+            return []
+        return [
+            (
+                label,
+                [
+                    *command_prefix,
+                    *_external_quality_tool_target_tokens(
+                        root=root, targets=targets, target_mode=target_mode
+                    ),
+                ],
+                failure_name,
+            )
+        ]
+    if mode == 'per_target_paths':
+        label_template = str(advisory.get('label_template') or '').strip()
+        failure_name_template = str(advisory.get('failure_name_template') or '').strip()
+        if not label_template or not failure_name_template or not command_prefix:
+            return []
+        return [
+            (
+                _format_external_quality_tool_template(label_template, rel),
+                [
+                    *command_prefix,
+                    *_external_quality_tool_target_tokens(
+                        root=root, targets=[rel], target_mode=target_mode
+                    ),
+                ],
+                _format_external_quality_tool_template(failure_name_template, rel),
+            )
+            for rel in targets
+        ]
+    if mode == 'gitlab_validation':
+        from scripts.maintenance import gitlab_ci_validation
+
+        label_template = str(advisory.get('label_template') or '').strip()
+        failure_name_template = str(advisory.get('failure_name_template') or '').strip()
+        validator = str(advisory.get('validator') or '').strip()
+        if not label_template or not failure_name_template or not validator:
+            return []
+        return [
+            (
+                _format_external_quality_tool_template(label_template, rel),
+                gitlab_ci_validation.build_gitlab_validation_command(
+                    root=root,
+                    validator=validator,
+                    pipeline_file=rel.as_posix(),
+                    dry_run=bool(advisory.get('dry_run')),
+                    include_jobs=bool(advisory.get('include_jobs')),
+                    ref=str(advisory.get('ref') or ''),
+                    extra_args=tuple(advisory.get('extra_args') or ()),
+                ),
+                _format_external_quality_tool_template(failure_name_template, rel),
+            )
+            for rel in targets
+        ]
+    return []
+
+
+def _plan_external_quality_tool_audits(
+    root: Path,
+    *,
+    availability_checker: Optional[Callable[[str], bool]] = None,
+) -> Tuple[List[Tuple[str, List[str], str]], List[str]]:
+    """Plan advisory audits and skip messages from the shared external tool catalog."""
+    audits: List[Tuple[str, List[str], str]] = []
+    skipped: List[str] = []
+    checker = (
+        _external_quality_tool_available if availability_checker is None else availability_checker
+    )
+    for tool in _external_quality_tool_catalog(root):
+        if not isinstance(tool, dict):
+            continue
+        name = str(tool.get('name') or '').strip().lower()
+        targets = [Path(item) for item in tool.get('targets', []) if isinstance(item, str)]
+        if not targets:
+            skipped.append(_external_audit_skip_message(name, no_targets=True))
+            continue
+        if not checker(name):
+            skipped.append(_external_audit_skip_message(name, no_targets=False))
+            continue
+        audits.extend(_build_external_quality_tool_audits(root=root, name=name, targets=targets))
+    return audits, skipped
 
 
 def _collect_docker_ci_toolchain_status(

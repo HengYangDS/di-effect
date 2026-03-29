@@ -41,14 +41,19 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
 from di_effect_tooling.repo.tool_stack_runtime_surface import TOOL_STACK_LAUNCHER_KINDS
 from di_effect_tooling.repo.tool_stack_runtime_surface import tool_stack_runtime_surface
-from scripts.quality_tool_inventory_analysis import _collect_lint_config_inventory
-from scripts.quality_tool_inventory_analysis import (
-    _collect_script_inventory as _collect_script_inventory_impl,
+from scripts._shared.quality_tool_inventory_analysis import (
+    collect_external_quality_tool_inventory as _collect_external_quality_tool_inventory,
 )
-from scripts.quality_tool_inventory_analysis import (
-    _collect_tool_stack_inventory as _collect_tool_stack_inventory_impl,
+from scripts._shared.quality_tool_inventory_analysis import collect_lint_config_inventory
+from scripts._shared.quality_tool_inventory_analysis import (
+    collect_script_inventory as _collect_script_inventory_impl,
 )
-from scripts.quality_tool_inventory_markdown import _render_quality_tool_inventory_markdown
+from scripts._shared.quality_tool_inventory_analysis import (
+    collect_tool_stack_inventory as _collect_tool_stack_inventory_impl,
+)
+from scripts._shared.quality_tool_inventory_markdown import (
+    render_quality_tool_inventory_markdown as _render_markdown,
+)
 
 # ============================================================================
 # Config
@@ -571,17 +576,13 @@ def _collect_tool_stack_inventory() -> Dict[str, object]:
     )
 
 
-def _render_markdown(payload: Dict[str, object]) -> str:
-    """Compatibility wrapper for markdown rendering."""
-    return _render_quality_tool_inventory_markdown(payload)
-
-
 def _build_payload(root: Path) -> Dict[str, object]:
     """Build quality tooling inventory payload."""
     policy_inventory = _collect_policy_inventory(root)
     pre_commit_inventory = _collect_pre_commit_inventory(root)
     justfile_inventory = _collect_justfile_inventory(root)
-    lint_config_inventory = _collect_lint_config_inventory(root)
+    lint_config_inventory = collect_lint_config_inventory(root)
+    external_quality_tool_inventory = _collect_external_quality_tool_inventory(root)
     tool_stack_inventory = _collect_tool_stack_inventory()
     script_inventory = _collect_script_inventory(
         root,
@@ -597,6 +598,16 @@ def _build_payload(root: Path) -> Dict[str, object]:
         'just_recipe_count': int(justfile_inventory.get('recipe_count', 0)),
         'just_command_count': int(justfile_inventory.get('command_count', 0)),
         'lint_config_file_count': int(lint_config_inventory.get('file_count', 0)),
+        'external_quality_tool_count': int(external_quality_tool_inventory.get('tool_count', 0)),
+        'targeted_external_quality_tool_count': int(
+            external_quality_tool_inventory.get('targeted_tool_count', 0)
+        ),
+        'external_quality_tool_target_count': int(
+            external_quality_tool_inventory.get('target_count', 0)
+        ),
+        'runtime_probe_external_quality_tool_count': int(
+            external_quality_tool_inventory.get('runtime_probe_count', 0)
+        ),
         'tool_stack_count': int(tool_stack_inventory.get('stack_count', 0)),
         'primary_tool_stack_count': int(
             dict(tool_stack_inventory.get('tier_counts', {})).get('primary', 0)
@@ -642,6 +653,7 @@ def _build_payload(root: Path) -> Dict[str, object]:
         'pre_commit': pre_commit_inventory,
         'justfile': justfile_inventory,
         'lint_configs': lint_config_inventory,
+        'external_quality_tools': external_quality_tool_inventory,
         'tool_stacks': tool_stack_inventory,
         'script_coverage': script_inventory,
     }
@@ -823,7 +835,7 @@ def _run(args: SimpleNamespace) -> int:
     output_md = args.output_md if args.output_md.is_absolute() else (root / args.output_md)
     markdown = format_markdown(
         output_md,
-        _render_quality_tool_inventory_markdown(payload),
+        _render_markdown(payload),
         config_dir=resolve_mdformat_config_dir(root),
     )
     if bool(args.check):
