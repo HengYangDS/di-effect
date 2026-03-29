@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 11/12 completed
+- State: archived
+- Progress: 12/12 completed
 - Last Updated: 2026-03-29
+
+---
+
+## Completed Work
 
 ---
 
@@ -40,5 +44,5 @@
   runtime surface.
 - [x] 2.2 Reproduce host-vs-Docker fast-lane timing on a representative local batch,
   including the scoped-runner comparison.
-- [ ] 2.3 Push the fast-lane update to `origin/dev` and record the resulting ref and
+- [x] 2.3 Push the fast-lane update to `origin/dev` and record the resulting ref and
   remaining timing trade-offs.

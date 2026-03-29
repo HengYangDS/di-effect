@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 10/11 completed
+- State: archived
+- Progress: 11/11 completed
 - Last Updated: 2026-03-29
+
+---
+
+## Completed Work
 
 ---
 
@@ -44,5 +48,5 @@
 
 ## Closeout
 
-- [ ] 3.1 Push the change to `origin/dev` and archive it after the live capability spec absorbs
+- [x] 3.1 Push the change to `origin/dev` and archive it after the live capability spec absorbs
   the retained delta.

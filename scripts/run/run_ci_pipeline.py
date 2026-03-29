@@ -130,6 +130,11 @@ def run(
         '--skip-skill-task-sync',
         help='Skip skill opportunity task sync stage.',
     ),
+    skip_gitlab_ci_lint: bool = typer.Option(
+        False,
+        '--skip-gitlab-ci-lint',
+        help='Skip official GitLab CI lint stage.',
+    ),
     skip_pre_commit: bool = typer.Option(
         False,
         '--skip-pre-commit',
@@ -167,6 +172,7 @@ def run(
         skip_refactor_task_sync=skip_refactor_task_sync,
         skip_skill_opportunity_scan=skip_skill_opportunity_scan,
         skip_skill_task_sync=skip_skill_task_sync,
+        skip_gitlab_ci_lint=skip_gitlab_ci_lint,
         skip_pre_commit=skip_pre_commit,
         skip_policy=skip_policy,
         skip_tests=skip_tests,
@@ -205,6 +211,7 @@ def run(
         skip_refactor_task_sync=args.skip_refactor_task_sync,
         skip_skill_opportunity_scan=args.skip_skill_opportunity_scan,
         skip_skill_task_sync=args.skip_skill_task_sync,
+        skip_gitlab_ci_lint=args.skip_gitlab_ci_lint,
         skip_pre_commit=args.skip_pre_commit,
         skip_policy=args.skip_policy,
         skip_tests=args.skip_tests,
@@ -355,6 +362,8 @@ def _build_steps(
             }
         )
 
+    steps.append(_build_gitlab_ci_lint_step())
+
     pre_commit = [sys.executable, '-m', 'pre_commit', 'run']
     if mode == 'full':
         pre_commit.extend(['--all-files', '--hook-stage', 'manual', '--color', 'always'])
@@ -382,6 +391,21 @@ def _build_steps(
         ]
     )
     return steps
+
+
+def _build_gitlab_ci_lint_step() -> Dict[str, object]:
+    """Build official GitLab CI lint stage using the shared validator module."""
+    return {
+        'name': 'gitlab_ci_lint',
+        'label': 'Validating GitLab CI definitions',
+        'command': [
+            sys.executable,
+            '-m',
+            'scripts.maintenance.gitlab_ci_validation',
+            '--dry-run',
+            '--include-jobs',
+        ],
+    }
 
 
 def _build_universal_gate_step(mode: str) -> Dict[str, object]:
@@ -485,6 +509,7 @@ def _select_steps(
     skip_refactor_task_sync: bool = False,
     skip_skill_opportunity_scan: bool = False,
     skip_skill_task_sync: bool = False,
+    skip_gitlab_ci_lint: bool = False,
     skip_pre_commit: bool,
     skip_policy: bool,
     skip_tests: bool,
@@ -498,6 +523,7 @@ def _select_steps(
         'refactor_task_sync': skip_refactor_task_sync,
         'skill_opportunity_scan': skip_skill_opportunity_scan,
         'skill_task_sync': skip_skill_task_sync,
+        'gitlab_ci_lint': skip_gitlab_ci_lint,
         'pre_commit': skip_pre_commit,
         'policy': skip_policy,
         'tests': skip_tests,

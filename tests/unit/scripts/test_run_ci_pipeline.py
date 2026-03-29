@@ -17,26 +17,36 @@ from scripts.run import run_ci_pipeline
 
 def test_build_steps_full_mode():
     steps = run_ci_pipeline._build_steps('full')  # noqa: SLF001
-    assert [step['name'] for step in steps] == ['universal_gate', 'pre_commit', 'policy', 'tests']
+    assert [step['name'] for step in steps] == [
+        'universal_gate',
+        'gitlab_ci_lint',
+        'pre_commit',
+        'policy',
+        'tests',
+    ]
     assert steps[0]['command'][-3:] == ['ci_full', '--source', 'ci_pipeline']
     assert steps[0]['required'] is False
-    assert '--all-files' in steps[1]['command']
-    assert '--mode' in steps[2]['command']
-    assert steps[2]['command'][-1] == 'full'
-    assert steps[3]['command'][-1] == 'scripts.run.run_tests'
+    assert steps[1]['command'][1:3] == ['-m', 'scripts.maintenance.gitlab_ci_validation']
+    assert '--dry-run' in steps[1]['command']
+    assert '--include-jobs' in steps[1]['command']
+    assert '--all-files' in steps[2]['command']
+    assert '--mode' in steps[3]['command']
+    assert steps[3]['command'][-1] == 'full'
+    assert steps[4]['command'][-1] == 'scripts.run.run_tests'
 
 
 def test_build_steps_fast_mode():
     steps = run_ci_pipeline._build_steps('fast')  # noqa: SLF001
     assert steps[0]['name'] == 'universal_gate'
     assert steps[0]['command'][-3:] == ['ci_fast', '--source', 'ci_pipeline']
-    assert '--all-files' not in steps[1]['command']
-    assert 'local' in steps[2]['command']
-    assert '--changed-only' in steps[2]['command']
-    assert 'scripts.run.run_changed_tests' in steps[3]['command']
-    assert '--fast' in steps[3]['command']
-    assert '--fallback' in steps[3]['command']
-    assert 'none' in steps[3]['command']
+    assert steps[1]['name'] == 'gitlab_ci_lint'
+    assert '--all-files' not in steps[2]['command']
+    assert 'local' in steps[3]['command']
+    assert '--changed-only' in steps[3]['command']
+    assert 'scripts.run.run_changed_tests' in steps[4]['command']
+    assert '--fast' in steps[4]['command']
+    assert '--fallback' in steps[4]['command']
+    assert 'none' in steps[4]['command']
 
 
 def test_build_steps_includes_template_check_when_enabled():
@@ -65,11 +75,12 @@ def test_select_steps_filters_requested_stages():
         skip_refactor_task_sync=False,
         skip_skill_opportunity_scan=False,
         skip_skill_task_sync=False,
+        skip_gitlab_ci_lint=False,
         skip_pre_commit=True,
         skip_policy=False,
         skip_tests=True,
     )
-    assert [step['name'] for step in selected] == ['universal_gate', 'policy']
+    assert [step['name'] for step in selected] == ['universal_gate', 'gitlab_ci_lint', 'policy']
 
 
 def test_select_steps_can_skip_template_check_stage():
@@ -83,12 +94,14 @@ def test_select_steps_can_skip_template_check_stage():
         skip_refactor_task_sync=False,
         skip_skill_opportunity_scan=False,
         skip_skill_task_sync=False,
+        skip_gitlab_ci_lint=False,
         skip_pre_commit=False,
         skip_policy=False,
         skip_tests=False,
     )
     assert [step['name'] for step in selected] == [
         'universal_gate',
+        'gitlab_ci_lint',
         'pre_commit',
         'policy',
         'tests',
@@ -102,6 +115,7 @@ def test_build_steps_can_include_docs_opportunity_scan():
     assert 'scripts.maintenance.auto_optimize_docs' in steps[1]['command']
     assert '--detect-only' in steps[1]['command']
     assert '--fail-on-unfixed' in steps[1]['command']
+    assert steps[2]['name'] == 'gitlab_ci_lint'
 
 
 def test_build_steps_can_include_cross_platform_autofix():
@@ -112,6 +126,7 @@ def test_build_steps_can_include_cross_platform_autofix():
     assert '--fix' in steps[1]['command']
     assert '--report-path' in steps[1]['command']
     assert 'var/reports/compliance/cross-platform-compat.json' in steps[1]['command']
+    assert steps[2]['name'] == 'gitlab_ci_lint'
 
 
 def test_build_steps_can_include_refactor_scan_and_task_sync():
@@ -126,6 +141,7 @@ def test_build_steps_can_include_refactor_scan_and_task_sync():
     assert steps[2]['name'] == 'refactor_task_sync'
     assert 'scripts.maintenance.sync_refactor_opportunity_tasks' in steps[2]['command']
     assert '--apply' in steps[2]['command']
+    assert steps[3]['name'] == 'gitlab_ci_lint'
 
 
 def test_select_steps_can_skip_refactor_stages():
@@ -143,12 +159,14 @@ def test_select_steps_can_skip_refactor_stages():
         skip_refactor_task_sync=True,
         skip_skill_opportunity_scan=False,
         skip_skill_task_sync=False,
+        skip_gitlab_ci_lint=False,
         skip_pre_commit=False,
         skip_policy=False,
         skip_tests=False,
     )
     assert [step['name'] for step in selected] == [
         'universal_gate',
+        'gitlab_ci_lint',
         'pre_commit',
         'policy',
         'tests',
@@ -180,6 +198,7 @@ def test_build_steps_can_include_skill_scan_and_task_sync():
     assert steps[2]['name'] == 'skill_task_sync'
     assert 'scripts.maintenance.sync_skill_evolution_tasks' in steps[2]['command']
     assert '--apply' in steps[2]['command']
+    assert steps[3]['name'] == 'gitlab_ci_lint'
 
 
 def test_select_steps_can_skip_skill_stages():
@@ -197,6 +216,32 @@ def test_select_steps_can_skip_skill_stages():
         skip_refactor_task_sync=False,
         skip_skill_opportunity_scan=True,
         skip_skill_task_sync=True,
+        skip_gitlab_ci_lint=False,
+        skip_pre_commit=False,
+        skip_policy=False,
+        skip_tests=False,
+    )
+    assert [step['name'] for step in selected] == [
+        'universal_gate',
+        'gitlab_ci_lint',
+        'pre_commit',
+        'policy',
+        'tests',
+    ]
+
+
+def test_select_steps_can_skip_gitlab_ci_lint_stage():
+    steps = run_ci_pipeline._build_steps('full')  # noqa: SLF001
+    selected = run_ci_pipeline._select_steps(  # noqa: SLF001
+        steps,
+        skip_template_check=False,
+        skip_docs_opportunity_scan=False,
+        skip_cross_platform_autofix=False,
+        skip_refactor_opportunity_scan=False,
+        skip_refactor_task_sync=False,
+        skip_skill_opportunity_scan=False,
+        skip_skill_task_sync=False,
+        skip_gitlab_ci_lint=True,
         skip_pre_commit=False,
         skip_policy=False,
         skip_tests=False,

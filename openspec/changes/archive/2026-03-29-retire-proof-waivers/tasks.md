@@ -2,9 +2,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 4/5 completed
-- Last Updated: 2026-03-27
+- State: archived
+- Progress: 5/5 completed
+- Last Updated: 2026-03-29
+
+---
+
+## Completed Work
 
 ---
 
@@ -26,4 +30,4 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Re-run full policy and CI lanes, then archive the change after proof is green.
+- [x] 3.1 Re-run full policy and CI lanes, then archive the change after proof is green.

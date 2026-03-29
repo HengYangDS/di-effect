@@ -5,13 +5,18 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import external_quality_tools
 
 # ============================================================================
@@ -22,6 +27,60 @@ VALID_GITLAB_VALIDATORS = frozenset(
     {'auto', *external_quality_tools.GITLAB_VALIDATOR_TOOL_NAMES, 'none'}
 )
 DEFAULT_GITLAB_PIPELINE_FILES = external_quality_tools.DEFAULT_GITLAB_PIPELINE_FILES
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Validate GitLab CI definitions with glab ci lint.', add_completion=False)
+PIPELINE_FILE_OPTION = typer.Option(
+    None,
+    '--pipeline-file',
+    help='Pipeline file to validate (repeatable). Defaults to discovered GitLab CI targets.',
+)
+EXTRA_ARGS_OPTION = typer.Option(
+    None,
+    '--extra-arg',
+    help='Additional glab ci lint arg (repeatable).',
+)
+
+
+@app.command()
+def run(
+    pipeline_file: Optional[List[str]] = PIPELINE_FILE_OPTION,
+    validator: str = typer.Option(
+        'auto',
+        '--validator',
+        help='Validator backend: auto|glab|none.',
+    ),
+    dry_run: bool = typer.Option(
+        False,
+        '--dry-run',
+        help='Use official dry-run simulation output.',
+    ),
+    include_jobs: bool = typer.Option(
+        False,
+        '--include-jobs',
+        help='Include resolved jobs in validator output.',
+    ),
+    ref: str = typer.Option(
+        '',
+        '--ref',
+        help='Git ref for glab ci lint.',
+    ),
+    extra_args: Optional[List[str]] = EXTRA_ARGS_OPTION,
+) -> int:
+    """Validate one or more GitLab CI pipeline files."""
+    args = SimpleNamespace(
+        pipeline_file=pipeline_file,
+        validator=validator,
+        dry_run=dry_run,
+        include_jobs=include_jobs,
+        ref=ref,
+        extra_args=extra_args,
+    )
+    return _run_cli(args)
+
 
 # ============================================================================
 # Helpers
@@ -126,6 +185,50 @@ def _run_gitlab_validation(
     return int(result.returncode)
 
 
+def _resolve_pipeline_targets(root: Path, raw_pipeline_files: Optional[Sequence[str]]) -> List[str]:
+    """Resolve pipeline-file inputs or fall back to discovered GitLab CI targets."""
+    targets: List[str] = []
+    if raw_pipeline_files:
+        for item in list(raw_pipeline_files):
+            token = str(item or '').strip()
+            if token:
+                targets.append(Path(token).as_posix())
+        return targets
+    return [path.as_posix() for path in _list_gitlab_ci_targets(root)]
+
+
+def _run_cli(args: SimpleNamespace) -> int:
+    """Execute validation across resolved GitLab CI targets."""
+    root = repo_root()
+    validator = str(getattr(args, 'validator', 'auto') or 'auto').strip().lower() or 'auto'
+    if validator == 'none':
+        emit_line('GitLab CI validation skipped (validator=none).')
+        return 0
+    targets = _resolve_pipeline_targets(root, getattr(args, 'pipeline_file', None))
+    if not targets:
+        emit_line('GitLab CI validation skipped (no pipeline targets).')
+        return 0
+    try:
+        for pipeline_file in targets:
+            exit_code = _run_gitlab_validation(
+                root=root,
+                validator=validator,
+                pipeline_file=pipeline_file,
+                dry_run=bool(getattr(args, 'dry_run', False)),
+                include_jobs=bool(getattr(args, 'include_jobs', False)),
+                ref=str(getattr(args, 'ref', '') or ''),
+                extra_args=list(getattr(args, 'extra_args', []) or []),
+            )
+            if exit_code != 0:
+                return exit_code
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    except SystemExit as exc:
+        return int(exc.code or 1)
+    emit_line('GitLab CI validation passed for {0} target(s).'.format(len(targets)))
+    return 0
+
+
 def __getattr__(name: str):
     """Provide compatibility access for legacy GitLab CI helper names."""
     legacy_members = (
@@ -140,3 +243,17 @@ def __getattr__(name: str):
         if name == key:
             return value
     raise AttributeError(name)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

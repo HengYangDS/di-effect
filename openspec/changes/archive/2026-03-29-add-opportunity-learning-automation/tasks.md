@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 7/8 completed
+- State: archived
+- Progress: 8/8 completed
 - Last Updated: 2026-03-29
+
+---
+
+## Completed Work
 
 ---
 
@@ -29,4 +33,4 @@
 ## Validation
 
 - [x] 2.1 Run targeted Ruff and module-layout checks for the changed Python surfaces.
-- [ ] 2.2 Re-run pre-commit and update OpenSpec status after the spec delta lands.
+- [x] 2.2 Re-run pre-commit and update OpenSpec status after the spec delta lands.

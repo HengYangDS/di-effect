@@ -7,12 +7,16 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
-
 ## Requirements
-
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
-The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged files do not overlap unstaged working-tree edits.
+The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged
+files do not overlap unstaged working-tree edits, MUST narrow autofix-only retries to the
+auto-fixed file set, and MUST default ordinary local commit traffic to a tracked fast-lane
+config with host-preferred execution while preserving the canonical full config and Docker
+fallback for heavy enforcement. When that fast-lane config is selected, the hook MUST keep
+hook-applied modification detection scoped to the resolved file set instead of probing the
+entire repository diff surface.
 
 #### Scenario: No staged or unstaged overlap
 
@@ -20,6 +24,8 @@ The repository pre-commit hook MUST prefer explicit file-scoped execution only w
 - WHEN `.githooks/pre-commit` selects its execution mode
 - THEN it MUST invoke the file-scoped fast path
 - AND the hook reports that the fast path was used
+- AND the hook MUST select the tracked fast-lane config unless heavy enforcement is enabled
+- AND it MUST prefer host execution when the local pre-commit toolchain is available
 
 #### Scenario: Overlap forces staged-index fallback
 
@@ -35,6 +41,39 @@ The repository pre-commit hook MUST prefer explicit file-scoped execution only w
 - WHEN `.githooks/pre-commit` selects its execution mode
 - THEN it MUST fall back to staged-index execution
 - AND the hook reports that file-scoped mode was unsafe for the platform
+
+#### Scenario: Autofix-only retry narrows to modified files
+
+- GIVEN a file-scoped pre-commit run fails only because hook fixers modified tracked files
+- WHEN `.githooks/pre-commit` stages those files and retries the hook lane
+- THEN it MUST rerun only the auto-fixed file subset
+- AND it MUST preserve the broader original scope when any non-autofix failure is present
+
+#### Scenario: Heavy enforcement selects the canonical full config
+
+- GIVEN `DI_EFFECT_PRE_COMMIT_ENFORCE_HEAVY=1` or `DI_EFFECT_PRE_COMMIT_ENFORCE_DOC_HEAVY=1`
+- WHEN `.githooks/pre-commit` resolves the pre-commit config path
+- THEN it MUST use `.pre-commit-config.yaml`
+- AND the fast-lane config MUST remain a default local optimization rather than a heavy-proof
+  replacement
+
+#### Scenario: Docker fallback remains available for fast-lane commits
+
+- GIVEN the default fast lane is selected
+- AND the operator forces Docker-backed execution or the host pre-commit toolchain is absent
+- WHEN `.githooks/pre-commit` resolves its runtime path
+- THEN it MUST fall back to Docker-backed execution
+- AND the fast-lane config MUST still remain the selected proof surface unless heavy
+  enforcement is enabled
+
+#### Scenario: Fast-lane runner avoids repository-wide diff probes
+
+- GIVEN `.githooks/pre-commit` selects `.pre-commit-fast.yaml`
+- AND the hook has a resolved changed-file manifest for the current scope
+- WHEN it dispatches the fast-lane pre-commit runner
+- THEN hook-applied modification detection MUST be limited to the resolved scope files
+- AND the runner MUST continue using pre-commit-managed hook environments and file selectors
+- AND the canonical full config MUST remain on stock pre-commit orchestration semantics
 
 ### Requirement: Changed-Only Hook Batches Respect Stable Package Boundaries
 
@@ -86,56 +125,41 @@ Docker-backed git hook lanes MUST resolve the canonical repository tools env fil
 
 ### Requirement: Docker Shadow Execution Isolated And POSIX-Compatible
 
-Docker-backed shadow execution MUST isolate default shadow worktrees per invocation and MUST use a
-POSIX-compatible tracked entrypoint inside gate containers.
+Docker-backed shadow execution MUST isolate default shadow worktrees per invocation, MUST use a
+POSIX-compatible tracked entrypoint inside gate containers, and MAY reuse one explicit shadow root
+only when the active hook batch proves that the affected commands share the same read-only repo
+snapshot boundary.
 
-#### Scenario: parallel shadow runs do not collide on the default root
+#### Scenario: serial read-only hook checks reuse one prepared shadow root segment
 
-- GIVEN two proof-lane commands execute through `scripts.run.run_docker_shadow_exec`
-- AND neither caller overrides `--shadow-root`
-- WHEN both commands materialize their container-local shadow worktrees concurrently
-- THEN each invocation MUST resolve a distinct effective shadow root
-- AND one shadow materialization MUST NOT fail because another invocation already created files
-
-#### Scenario: gate container runs the tracked entrypoint without bash
-
-- GIVEN the gate container provides POSIX `sh` but does not guarantee `bash`
-- WHEN docker-backed shadow execution launches the tracked autonomy entrypoint
-- THEN the entrypoint MUST still initialize repo-local env and Python path wiring successfully
-- AND proof-lane commands MUST execute without requiring `bash` to exist in the container
-
-#### Scenario: shadow env forwarding drops host-only process overrides
-
-- GIVEN a hook or repo script forwards host environment entries into
-  `scripts.run.run_docker_shadow_exec`
-- AND the forwarded env includes host-only process overrides such as `PATH`, `PATHEXT`,
-  `PYTHONHOME`, `PYTHONPATH`, or `USERPROFILE`
-- WHEN the shadow command environment is constructed for Docker-backed execution
-- THEN those host-only overrides MUST be dropped before the command is re-executed in the gate
-  runtime
-- AND repo-scoped execution variables such as `DI_EFFECT_CHANGED_FILES_MANIFEST` MUST still
-  survive
-- AND the shadow runtime MUST still derive `AUTONOMY_REPO_ROOT` and `PYTHONPYCACHEPREFIX` from the
-  effective shadow root
-
-#### Scenario: shadow snapshot includes repo-scoped runtime artifact inputs
-
-- GIVEN a hook or repo script forwards `DI_EFFECT_MCP_EVENT_LOG_PATH` into
-  `scripts.run.run_docker_shadow_exec`
-- AND the env points at a repo-relative runtime artifact such as `var/tools/mcp/events.jsonl`
-- WHEN the shadow workspace is materialized for Docker-backed execution
-- THEN the referenced runtime artifact path MUST be copied into the shadow root
-- AND nested checks inside the shadow runtime MUST be able to read the same retained evidence
-
-#### Scenario: parallel read-only hook checks reuse one prepared shadow root
-
-- GIVEN a hook stage contains multiple parallel-safe read-only commands against the same tracked
-  repo snapshot
+- GIVEN a hook stage contains consecutive serial read-only commands against the same tracked repo
+  snapshot
+- AND those commands are explicitly marked safe to share one shadow root
 - WHEN the stage executes through Docker-backed shadow execution
-- THEN the hook MAY prepare one explicit shadow root for the batch and reuse it across the parallel
-  workers
-- AND each worker MUST skip re-materializing that already-prepared shadow root
-- AND the hook MUST clean the shared shadow root after the batch finishes
+- THEN the hook MAY prepare one explicit shadow root for that serial segment and reuse it across
+  the consecutive commands
+- AND each reused command MUST skip re-materializing that already-prepared shadow root
+- AND the hook MUST clean the shared shadow root before crossing into a non-reusable or
+  host-executed step
+
+#### Scenario: shadow snapshot discovery merges tracked and untracked git probes
+
+- GIVEN `scripts.run.run_docker_shadow_exec` materializes one shadow workspace
+- WHEN it resolves the repo file snapshot before building the tar stream
+- THEN it MAY collect tracked and untracked repo files through one combined
+  `git ls-files --cached --others --exclude-standard -z` probe
+- AND it MUST still include both tracked and untracked repo files, required git metadata, and
+  retained runtime artifact inputs in the final snapshot
+
+#### Scenario: sync-back delta discovery reuses one porcelain-status probe
+
+- GIVEN `scripts.run.run_docker_shadow_exec` runs with `--sync-back worktree`
+- WHEN it inspects the shadow repo to decide which paths to copy back or delete on the host
+- THEN it MAY derive modified, deleted, untracked, and rename results from one
+  `git status --porcelain=v1 -z --untracked-files=all` probe
+- AND rename results MUST still preserve delete-old plus copy-new semantics
+- AND the copy-back phase MUST preserve the same host-visible worktree result as the previous
+  multi-probe implementation
 
 ### Requirement: OpenSpec Full-Chain Drill Exercises CLI, MCP, And Runtime Contracts
 
@@ -541,3 +565,59 @@ routing, and tightening signals.
   source set
 - AND the report MUST remain descriptive telemetry output rather than silently changing proof
   routing or execution behavior
+
+### Requirement: Opportunity Learning Bundle Tunes Skill And Refactor Lanes
+
+The proof lane MUST run opportunity learning through one bundled orchestration that tunes both skill and refactor lanes, prepares refactor sync policy inputs, and records refactor causality evidence before the unattended run is summarized.
+
+#### Scenario: Autonomous evolve includes bundled refactor learning and sync preparation
+
+- GIVEN `autonomous_evolve.py` builds unattended sync steps
+- WHEN the operator enables opportunity learning in the proof lane
+- THEN the step list MUST include refactor opportunity weight tuning and refactor sync-policy tuning before `sync_refactor_opportunity_tasks`
+- AND the refactor sync command MUST honor the shared policy artifact path and canary limits derived from the learning profile
+
+#### Scenario: Temporal learning schedules invoke the shared bundle runner
+
+- GIVEN `manage_temporal_schedules.py` builds the `learning-tune` command
+- WHEN the schedule is materialized for unattended execution
+- THEN it MUST invoke `scripts.maintenance.run_opportunity_learning_tune`
+- AND the bundle runner MUST execute both skill and refactor tuning commands with the selected profile
+
+#### Scenario: Autonomous evolve summary includes refactor causality evidence
+
+- GIVEN a proof-lane cycle runs refactor tuning and refactor opportunity discovery
+- WHEN the cycle writes its evidence summary
+- THEN the summary MUST include the refactor causality report payload and report path
+- AND the refactor causality report MUST compare weight drift and ranking drift across the before/after snapshots
+
+### Requirement: Full Policy Mode Preserves Governed Full-Scan Semantics
+
+The repository MUST preserve repo-wide semantics when it runs
+`python -m scripts.run.run_policy --mode full`; every governed proof-lane step whose normative
+contract is repo-wide MUST execute with repo-wide scope and MUST NOT silently degrade to
+changed-only semantics.
+
+#### Scenario: module layout stays repo-wide in full policy mode
+
+- GIVEN `python -m scripts.run.run_policy --mode full`
+- AND module layout is part of the governed full proof lane
+- WHEN the step command is materialized for execution
+- THEN the step MUST execute without changed-only scope
+- AND any required step-local override MUST be supplied by the policy runtime rather than by the
+  operator
+- AND the resulting evidence MUST reflect repo-wide execution semantics
+
+#### Scenario: fast changed-only policy keeps explicit scoped behavior
+
+- GIVEN `python -m scripts.run.run_policy --mode fast --changed-only`
+- WHEN a diff-aware proof step is eligible for changed-only execution
+- THEN the lane MAY pass changed-only arguments or env overrides to that step
+- AND the scoped behavior MUST remain explicit in the lane contract
+
+#### Scenario: direct module-layout invocation keeps its local ergonomic default
+
+- GIVEN an operator runs `python -m scripts.checks.check_module_layout` directly
+- WHEN no explicit `DI_EFFECT_MODULE_LAYOUT_FULL=1` override is set
+- THEN the command MAY default to changed-only execution for local iteration
+- AND that direct-command default MUST NOT redefine the semantics of `run_policy --mode full`

@@ -189,7 +189,7 @@ Agent 需要的不是“更多散文”，而是：
 
 ### Agent 友好约束
 
-1. `rules/agents/agents.md`、`rules/guidelines.md`、关键 SSOT/Runbook 路径必须进入稳定路径名单。
+1. [`rules/agents/agents.md`](../../../rules/agents/agents.md)、[`rules/guidelines.md`](../../../rules/guidelines.md)、关键 SSOT/Runbook 路径必须进入稳定路径名单。
 1. 任何 redirect 不能替代 Agent 真实入口；需要真实文件仍然存在，或提供真实兼容 shim。
 1. 非 Markdown 的 machine docs 必须有 sidecar 或 registry 元数据，不能成为盲区。
 1. 门户导航、registry、checks 必须能覆盖 `docs/` 外的文档。
@@ -373,7 +373,7 @@ last_updated = "2026-03-22"
 - [`rules/guidelines.md`](../../../rules/guidelines.md)
 - [`docs/README.md`](../../README.md)（若未来迁移，必须保留兼容入口）
 - 关键 [runbook registry](../../guides/reference/runbook-registry.md)、[repo layout](../../guides/reference/repo-layout.md)、[autonomous execution](../../guides/reference/autonomous-execution.md) 文档
-- `openspec/specs/*/spec.md`
+- [OpenSpec Specs](../../../openspec/specs/README.md) 中各 capability 的 `spec.md`（对应 `openspec/specs/*/spec.md`）
 - [`openspec/changes/template.md`](../../../openspec/changes/template.md)
 - [Skills Index](../../../skills/README.md) 中各 skill 的 [`interface.yaml`](../../../skills/di-effect-ssot-doc-governance/agents/interface.yaml)（对应 `skills/*/agents/interface.yaml`）
 
