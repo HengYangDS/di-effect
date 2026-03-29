@@ -89,6 +89,24 @@ SYNC_BACK_OPTION = typer.Option(
     help='Whether to copy shadow worktree edits back to the host repo after execution.',
 )
 
+PREPARE_ONLY_OPTION = typer.Option(
+    False,
+    '--prepare-only',
+    help='Materialize one explicit shadow root and exit without running a command.',
+)
+
+CLEANUP_ONLY_OPTION = typer.Option(
+    False,
+    '--cleanup-only',
+    help='Remove one explicit shadow root and exit without running a command.',
+)
+
+REUSE_SHADOW_ROOT_OPTION = typer.Option(
+    False,
+    '--reuse-shadow-root',
+    help='Reuse one explicit shadow root without re-materializing or cleaning it up.',
+)
+
 ENV_OPTION = typer.Option(
     None,
     '--env',
@@ -126,12 +144,39 @@ def _resolve_shadow_root(raw: str) -> Tuple[str, bool]:
     return '{0}-{1}'.format(token.rstrip('/'), suffix), True
 
 
+def _validate_parsed_modes(parsed) -> None:
+    """Validate lifecycle flags and command requirements."""
+    if parsed.prepare_only and parsed.cleanup_only:
+        raise ValueError(
+            'run_docker_shadow_exec does not allow both --prepare-only and --cleanup-only.'
+        )
+    if parsed.reuse_shadow_root and (parsed.prepare_only or parsed.cleanup_only):
+        raise ValueError(
+            'run_docker_shadow_exec does not allow --reuse-shadow-root with prepare/cleanup modes.'
+        )
+    requires_explicit_shadow_root = (
+        bool(parsed.prepare_only) or bool(parsed.cleanup_only) or bool(parsed.reuse_shadow_root)
+    )
+    shadow_root = str(parsed.shadow_root or '').strip()
+    if requires_explicit_shadow_root and shadow_root == DEFAULT_SHADOW_ROOT:
+        raise ValueError(
+            'run_docker_shadow_exec requires an explicit --shadow-root for prepare/cleanup/reuse modes.'
+        )
+    if parsed.command and (parsed.prepare_only or parsed.cleanup_only):
+        raise ValueError('run_docker_shadow_exec lifecycle modes do not accept a command after --.')
+    if not parsed.command and not (parsed.prepare_only or parsed.cleanup_only):
+        raise ValueError('run_docker_shadow_exec requires one command after --.')
+
+
 @app.command()
 def run(
     ctx: typer.Context,
     service: str = SERVICE_OPTION,
     shadow_root: str = SHADOW_ROOT_OPTION,
     sync_back: str = SYNC_BACK_OPTION,
+    prepare_only: bool = PREPARE_ONLY_OPTION,
+    cleanup_only: bool = CLEANUP_ONLY_OPTION,
+    reuse_shadow_root: bool = REUSE_SHADOW_ROOT_OPTION,
     env_entries: Optional[List[str]] = ENV_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -139,12 +184,13 @@ def run(
 ) -> int:
     """Run one command inside a Docker-local shadow repo."""
     command = _normalize_remainder(list(ctx.args or []))
-    if not command:
-        raise ValueError('run_docker_shadow_exec requires one command after --.')
     parsed = SimpleNamespace(
         service=str(service),
         shadow_root=str(shadow_root),
         sync_back=_normalize_sync_back(sync_back),
+        prepare_only=bool(prepare_only),
+        cleanup_only=bool(cleanup_only),
+        reuse_shadow_root=bool(reuse_shadow_root),
         env_entries=list(env_entries or []),
         command=command,
     )
@@ -156,6 +202,7 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
+    _validate_parsed_modes(parsed)
     if os.environ.get(DOCKER_GATE_MARKER_ENV) == '1':
         return _run_container(parsed)
     return _run_host(parsed)
@@ -459,8 +506,14 @@ def _shadow_command_env(base_env: Dict[str, str], shadow_root: str) -> Dict[str,
     env = sanitize_shadow_env(base_env)
     env[DOCKER_SHADOW_ACTIVE_ENV] = '1'
     env['AUTONOMY_REPO_ROOT'] = str(shadow_root)
-    env['PYTHONPYCACHEPREFIX'] = '{0}/var/cache/pycache'.format(str(shadow_root).rstrip('/'))
+    env['PYTHONPYCACHEPREFIX'] = _shadow_pycache_prefix(shadow_root)
     return env
+
+
+def _shadow_pycache_prefix(shadow_root: str) -> str:
+    """Return one per-invocation pycache path rooted under the shadow repo."""
+    suffix = '{0}-{1}'.format(os.getpid(), time.time_ns())
+    return '{0}/var/cache/pycache/{1}'.format(str(shadow_root).rstrip('/'), suffix)
 
 
 def _docker_env_args(env: Dict[str, str]) -> List[str]:
@@ -688,8 +741,15 @@ def _run_host(parsed) -> int:
     root = repo_root()
     env = _parse_env_entries(parsed.env_entries)
     shadow_root, ephemeral = _resolve_shadow_root(str(parsed.shadow_root))
+    if parsed.cleanup_only:
+        _remove_shadow_root_host(root, str(parsed.service), shadow_root)
+        return 0
     try:
-        _materialize_shadow_host(root, parsed.service, shadow_root, env)
+        if parsed.prepare_only:
+            _materialize_shadow_host(root, parsed.service, shadow_root, env)
+            return 0
+        if not parsed.reuse_shadow_root:
+            _materialize_shadow_host(root, parsed.service, shadow_root, env)
         code = _run_shadow_command_host(
             root,
             service=str(parsed.service),
@@ -705,7 +765,7 @@ def _run_host(parsed) -> int:
             )
         return int(code)
     finally:
-        if ephemeral:
+        if ephemeral and not parsed.prepare_only and not parsed.reuse_shadow_root:
             with contextlib.suppress(RuntimeError):
                 _remove_shadow_root_host(root, str(parsed.service), shadow_root)
 
@@ -716,15 +776,22 @@ def _run_container(parsed) -> int:
     shadow_root_raw, ephemeral = _resolve_shadow_root(str(parsed.shadow_root))
     shadow_root = Path(shadow_root_raw)
     env = _parse_env_entries(parsed.env_entries)
+    if parsed.cleanup_only:
+        _remove_shadow_root_local(shadow_root)
+        return 0
     try:
-        _materialize_shadow_local(source_root, shadow_root, env)
+        if parsed.prepare_only:
+            _materialize_shadow_local(source_root, shadow_root, env)
+            return 0
+        if not parsed.reuse_shadow_root:
+            _materialize_shadow_local(source_root, shadow_root, env)
         return _run_shadow_command_local(
             shadow_root=shadow_root,
             command=parsed.command,
             env=env,
         )
     finally:
-        if ephemeral:
+        if ephemeral and not parsed.prepare_only and not parsed.reuse_shadow_root:
             _remove_shadow_root_local(shadow_root)
 
 

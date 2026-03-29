@@ -22,6 +22,7 @@ from typing import Set
 from typing import Tuple
 
 from _docker_gate import _compose_base_command as _shared_compose_base_command
+from _docker_gate import _docker_shadow_admin_command as _shared_docker_shadow_admin_command
 from _docker_gate import _docker_shadow_command as _shared_docker_shadow_command
 from _docker_gate import _ensure_docker_gate as _shared_ensure_docker_gate
 from _docker_gate import _resolve_docker_python as _shared_resolve_docker_python
@@ -446,6 +447,7 @@ def _run_parallel_named_steps(
     host_mode: bool,
     steps: Sequence[Tuple[str, Sequence[str]]],
     shared_env: Optional[dict] = None,
+    shared_shadow: bool,
 ) -> int:
     """Run named steps in parallel and emit deterministic output."""
     return _run_parallel_named_steps_impl(
@@ -453,10 +455,12 @@ def _run_parallel_named_steps(
         host_mode=host_mode,
         steps=steps,
         shared_env=shared_env,
+        shared_shadow=shared_shadow,
         worker_cap=PARALLEL_TEMPLATE_WORKER_CAP,
         run_command=_run,
         run_capture=_run_capture,
         docker_shadow_command=_shared_docker_shadow_command,
+        docker_shadow_admin_command=_shared_docker_shadow_admin_command,
         python_executable=sys.executable,
         module_name=DOCKER_SHADOW_EXEC_MODULE,
         service=DOCKER_GATE_SERVICE,
@@ -563,6 +567,9 @@ def main() -> int:  # noqa: C901
                         host_mode=host_mode,
                         steps=prefixed_steps,
                         shared_env=shared_env,
+                        shared_shadow=all(
+                            bool(step.get('shared_shadow_safe')) for step in group_steps
+                        ),
                     )
                     elapsed = max(0.0, time.monotonic() - started_parallel)
                     stage_key = str(group_steps[0].get('stage_key', 'template_steps'))

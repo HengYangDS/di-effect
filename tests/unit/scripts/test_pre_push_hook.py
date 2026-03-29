@@ -70,6 +70,7 @@ def test_build_pre_push_steps_disables_integration_steps_in_strict_mode():
     assert integration
     assert all(step['enabled'] is False for step in integration)
     assert all(step['detail'] == 'strict mode owns semantic validation' for step in integration)
+    assert all(step['shared_shadow_safe'] is True for step in integration)
 
 
 def test_build_pre_push_steps_includes_universal_gate_mirror(monkeypatch):
@@ -157,6 +158,87 @@ def test_run_named_step_uses_shadow_exec_in_docker_mode(monkeypatch, tmp_path: P
     assert 'PATH=C:\\Windows\\System32' not in captured['command']
     assert captured['cwd'] == tmp_path
     assert captured['env'] is None
+
+
+def test_run_parallel_named_steps_reuses_shared_shadow_root_in_docker_mode(
+    monkeypatch, tmp_path: Path
+) -> None:
+    records = []
+
+    def _fake_run(command, *, cwd, env=None):  # noqa: ANN001
+        records.append(('run', list(command), cwd, env))
+        return 0
+
+    def _fake_capture(command, *, cwd, env=None):  # noqa: ANN001
+        records.append(('capture', list(command), cwd, env))
+        return (0, '', '')
+
+    def _fake_shadow_command(  # noqa: ANN001
+        *,
+        command,
+        python_executable,
+        module_name,
+        service,
+        sync_back,
+        env=None,
+        shadow_root=None,
+        reuse_shadow_root=False,
+    ):
+        _ = (python_executable, module_name, sync_back, env)
+        return [
+            'shadow-run',
+            service,
+            str(shadow_root or ''),
+            'reuse=1' if reuse_shadow_root else 'reuse=0',
+            *list(command),
+        ]
+
+    def _fake_shadow_admin_command(  # noqa: ANN001
+        *, action, python_executable, module_name, service, shadow_root, env=None
+    ):
+        _ = (python_executable, module_name, env)
+        return ['shadow-admin', action, service, shadow_root]
+
+    monkeypatch.setattr(pre_push_hook, '_run', _fake_run)
+    monkeypatch.setattr(pre_push_hook, '_run_capture', _fake_capture)
+    monkeypatch.setattr(pre_push_hook, '_shared_docker_shadow_command', _fake_shadow_command)
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_shared_docker_shadow_admin_command',
+        _fake_shadow_admin_command,
+    )
+
+    code = pre_push_hook._run_parallel_named_steps(  # noqa: SLF001
+        tmp_path,
+        host_mode=False,
+        steps=[
+            (
+                '[integration] hosted CI template sync check',
+                ['python', '-m', 'scripts.sync.sync_ci_templates'],
+            ),
+            (
+                '[integration] hosted CI template logic consistency',
+                ['python', '-m', 'scripts.checks.check_ci_template_consistency'],
+            ),
+        ],
+        shared_env={'DI_EFFECT_CHANGED_FILES_MANIFEST': 'var/tools/autonomous/cache/pre-push.txt'},
+        shared_shadow=True,
+    )
+
+    assert code == 0
+    run_records = [record for record in records if record[0] == 'run']
+    capture_records = [record for record in records if record[0] == 'capture']
+    assert run_records[0][1][:2] == ['shadow-admin', 'prepare']
+    assert run_records[-1][1][:2] == ['shadow-admin', 'cleanup']
+    shared_root = run_records[0][1][-1]
+    assert shared_root == run_records[-1][1][-1]
+    assert len(capture_records) == 2
+    for _kind, command, cwd, env in capture_records:
+        assert command[0:2] == ['shadow-run', 'gate-dev']
+        assert command[2] == shared_root
+        assert 'reuse=1' in command
+        assert cwd == tmp_path
+        assert env is None
 
 
 def test_hook_uses_shared_tool_stack_defaults():

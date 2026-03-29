@@ -118,6 +118,16 @@ POSIX-compatible tracked entrypoint inside gate containers.
 - AND the shadow runtime MUST still derive `AUTONOMY_REPO_ROOT` and `PYTHONPYCACHEPREFIX` from the
   effective shadow root
 
+#### Scenario: parallel read-only hook checks reuse one prepared shadow root
+
+- GIVEN a hook stage contains multiple parallel-safe read-only commands against the same tracked
+  repo snapshot
+- WHEN the stage executes through Docker-backed shadow execution
+- THEN the hook MAY prepare one explicit shadow root for the batch and reuse it across the parallel
+  workers
+- AND each worker MUST skip re-materializing that already-prepared shadow root
+- AND the hook MUST clean the shared shadow root after the batch finishes
+
 ### Requirement: OpenSpec Full-Chain Drill Exercises CLI, MCP, And Runtime Contracts
 
 The repository MUST provide one retained OpenSpec full-chain drill that reuses official

@@ -141,7 +141,103 @@ def test_shadow_command_env_filters_blocklisted_host_env():
         'var/tools/autonomous/cache/pre-push.txt'
     )
     assert env['AUTONOMY_REPO_ROOT'] == '/tmp/shadow-root'
-    assert env['PYTHONPYCACHEPREFIX'] == '/tmp/shadow-root/var/cache/pycache'
+    assert env['PYTHONPYCACHEPREFIX'].startswith('/tmp/shadow-root/var/cache/pycache/')
+
+
+def test_validate_parsed_modes_requires_explicit_shadow_root_for_reuse():
+    with pytest.raises(ValueError, match='explicit --shadow-root'):
+        run_docker_shadow_exec._validate_parsed_modes(  # noqa: SLF001
+            type(
+                'Parsed',
+                (),
+                {
+                    'prepare_only': False,
+                    'cleanup_only': False,
+                    'reuse_shadow_root': True,
+                    'shadow_root': run_docker_shadow_exec.DEFAULT_SHADOW_ROOT,
+                    'command': ['python', '-m', 'scripts.run.run_universal_gate'],
+                },
+            )()
+        )
+
+
+def test_run_host_prepare_only_materializes_without_command(monkeypatch, tmp_path: Path):
+    captured = {}
+    monkeypatch.setattr(run_docker_shadow_exec, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_docker_shadow_exec, '_parse_env_entries', lambda _entries: {})
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_materialize_shadow_host',
+        lambda _root, _service, shadow_root, _env: captured.setdefault('materialize', shadow_root),
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_run_shadow_command_host',
+        lambda *_args, **_kwargs: captured.setdefault('run', True),
+    )
+
+    exit_code = run_docker_shadow_exec._run_host(  # noqa: SLF001
+        type(
+            'Parsed',
+            (),
+            {
+                'service': 'gate-dev',
+                'shadow_root': '/tmp/shared-shadow',
+                'sync_back': run_docker_shadow_exec.SYNC_BACK_NONE,
+                'prepare_only': True,
+                'cleanup_only': False,
+                'reuse_shadow_root': False,
+                'env_entries': [],
+                'command': [],
+            },
+        )()
+    )
+
+    assert exit_code == 0
+    assert captured['materialize'] == '/tmp/shared-shadow'
+    assert 'run' not in captured
+
+
+def test_run_host_reuse_shadow_root_skips_materialize(monkeypatch, tmp_path: Path):
+    captured = {}
+    monkeypatch.setattr(run_docker_shadow_exec, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_docker_shadow_exec, '_parse_env_entries', lambda _entries: {})
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_materialize_shadow_host',
+        lambda *_args, **_kwargs: captured.setdefault('materialize', True),
+    )
+
+    def _fake_run_shadow_command_host(_root, *, service, shadow_root, command, env):  # noqa: ANN001
+        captured['run'] = (service, shadow_root, list(command), dict(env))
+        return 0
+
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_run_shadow_command_host',
+        _fake_run_shadow_command_host,
+    )
+
+    exit_code = run_docker_shadow_exec._run_host(  # noqa: SLF001
+        type(
+            'Parsed',
+            (),
+            {
+                'service': 'gate-dev',
+                'shadow_root': '/tmp/shared-shadow',
+                'sync_back': run_docker_shadow_exec.SYNC_BACK_NONE,
+                'prepare_only': False,
+                'cleanup_only': False,
+                'reuse_shadow_root': True,
+                'env_entries': [],
+                'command': ['python', '-m', 'scripts.run.run_universal_gate'],
+            },
+        )()
+    )
+
+    assert exit_code == 0
+    assert 'materialize' not in captured
+    assert captured['run'][1] == '/tmp/shared-shadow'
 
 
 def test_run_host_uses_ephemeral_shadow_root_for_default(monkeypatch, tmp_path: Path):
@@ -177,6 +273,9 @@ def test_run_host_uses_ephemeral_shadow_root_for_default(monkeypatch, tmp_path: 
                 'service': 'gate-dev',
                 'shadow_root': run_docker_shadow_exec.DEFAULT_SHADOW_ROOT,
                 'sync_back': run_docker_shadow_exec.SYNC_BACK_NONE,
+                'prepare_only': False,
+                'cleanup_only': False,
+                'reuse_shadow_root': False,
                 'env_entries': [],
                 'command': ['python', '-m', 'scripts.run.run_universal_gate'],
             },

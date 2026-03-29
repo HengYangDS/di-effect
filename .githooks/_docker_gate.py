@@ -259,6 +259,8 @@ def _docker_shadow_command(
     service: str,
     sync_back: str,
     env: Optional[Dict[str, str]] = None,
+    shadow_root: Optional[str] = None,
+    reuse_shadow_root: bool = False,
 ) -> List[str]:
     """Build the host-side shadow execution wrapper command."""
     wrapper = [
@@ -270,10 +272,43 @@ def _docker_shadow_command(
         '--sync-back',
         sync_back,
     ]
+    if shadow_root:
+        wrapper.extend(['--shadow-root', str(shadow_root)])
+    if reuse_shadow_root:
+        wrapper.append('--reuse-shadow-root')
     for key, value in sorted(sanitize_shadow_env(env).items()):
         wrapper.extend(['--env', '{0}={1}'.format(key, value)])
     wrapper.append('--')
     wrapper.extend(list(command))
+    return wrapper
+
+
+def _docker_shadow_admin_command(
+    *,
+    action: str,
+    python_executable: str,
+    module_name: str,
+    service: str,
+    shadow_root: str,
+    env: Optional[Dict[str, str]] = None,
+) -> List[str]:
+    """Build one host-side shadow lifecycle wrapper command."""
+    action_name = str(action or '').strip().lower()
+    if action_name not in {'prepare', 'cleanup'}:
+        message = 'Unsupported docker shadow lifecycle action: {0}'.format(action)
+        raise ValueError(message)
+    wrapper = [
+        python_executable,
+        '-m',
+        module_name,
+        '--service',
+        service,
+        '--shadow-root',
+        str(shadow_root),
+    ]
+    for key, value in sorted(sanitize_shadow_env(env).items()):
+        wrapper.extend(['--env', '{0}={1}'.format(key, value)])
+    wrapper.append('--prepare-only' if action_name == 'prepare' else '--cleanup-only')
     return wrapper
 
 

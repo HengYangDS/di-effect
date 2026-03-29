@@ -151,6 +151,7 @@ def _build_pre_push_steps(
             enabled=(not strict_mode) and template_checks_required,
             detail=integration_detail,
             parallel_safe=True,
+            shared_shadow_safe=True,
             stage_key='template_steps',
             command_host=[
                 python_executable,
@@ -175,6 +176,7 @@ def _build_pre_push_steps(
             enabled=(not strict_mode) and template_checks_required,
             detail=integration_detail,
             parallel_safe=True,
+            shared_shadow_safe=True,
             stage_key='template_steps',
             command_host=[
                 python_executable,
