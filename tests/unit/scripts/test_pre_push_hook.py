@@ -58,7 +58,7 @@ def test_resolve_docker_python_prefers_cached_candidate(monkeypatch, tmp_path: P
     assert seen[0] == ['python3', '--version']
 
 
-def test_build_pre_push_steps_disables_integration_steps_in_strict_mode():
+def test_build_pre_push_steps_routes_strict_mode_to_direct_host_safe_proof_steps():
     steps = pre_push_hook._build_pre_push_steps(  # noqa: SLF001
         strict_mode=True,
         run_hardening=True,
@@ -66,12 +66,29 @@ def test_build_pre_push_steps_disables_integration_steps_in_strict_mode():
         docker_python='python',
     )
 
-    integration = [step for step in steps if step['group'] == 'integration']
+    step_map = {step['step_id']: step for step in steps}
 
-    assert integration
-    assert all(step['enabled'] is False for step in integration)
-    assert all(step['detail'] == 'strict mode owns semantic validation' for step in integration)
-    assert all(step['shared_shadow_safe'] is True for step in integration)
+    assert 'fast_local_ci_strict' not in step_map
+    assert step_map['policy_fast_changed_only']['enabled'] is True
+    assert step_map['policy_fast_changed_only']['host_safe'] is True
+    assert step_map['policy_fast_changed_only']['command_host'][-3:] == [
+        '--mode',
+        'local',
+        '--changed-only',
+    ]
+    assert step_map['changed_tests_fast']['enabled'] is True
+    assert step_map['changed_tests_fast']['host_safe'] is True
+    assert step_map['changed_tests_fast']['command_host'][-3:] == ['--fast', '--fallback', 'none']
+    assert step_map['hosted_ci_template_sync_check']['enabled'] is True
+    assert step_map['hosted_ci_template_logic_consistency']['enabled'] is True
+    assert (
+        step_map['hosted_ci_template_sync_check']['detail']
+        == 'strict mode owns semantic validation'
+    )
+    assert (
+        step_map['hosted_ci_template_logic_consistency']['detail']
+        == 'strict mode owns semantic validation'
+    )
 
 
 def test_build_pre_push_steps_includes_universal_gate_mirror(monkeypatch):
@@ -93,18 +110,20 @@ def test_build_pre_push_steps_includes_universal_gate_mirror(monkeypatch):
     assert mirror['command_docker'][-4:] == ['--stage', 'push', '--source', 'hook_pre_push']
 
 
-def test_build_pre_push_steps_marks_strict_fast_ci_as_docker_only():
+def test_build_pre_push_steps_keeps_non_strict_template_checks_scoped():
     steps = pre_push_hook._build_pre_push_steps(  # noqa: SLF001
-        strict_mode=True,
-        run_hardening=True,
+        strict_mode=False,
+        run_hardening=False,
         template_checks_required=False,
         docker_python='python',
     )
 
-    strict_ci = next(step for step in steps if step['label'] == 'fast local CI (strict)')
+    step_map = {step['step_id']: step for step in steps}
 
-    assert strict_ci['enabled'] is True
-    assert strict_ci['host_safe'] is False
+    assert step_map['policy_fast_changed_only']['enabled'] is False
+    assert step_map['changed_tests_fast']['enabled'] is False
+    assert step_map['hosted_ci_template_sync_check']['enabled'] is False
+    assert step_map['hosted_ci_template_logic_consistency']['enabled'] is False
 
 
 def test_run_named_step_soft_fails_when_requested(monkeypatch, tmp_path: Path, capsys) -> None:
@@ -300,6 +319,85 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
     assert captured['label'] == '[semantic] universal gate mirror'
     assert captured['command'][:3] == [sys.executable, '-m', 'scripts.run.run_universal_gate']
     assert captured['soft_fail'] is True
+
+
+def test_main_strict_mode_skips_docker_gate_with_direct_host_safe_steps(
+    monkeypatch, tmp_path: Path
+):
+    serial_calls = []
+    parallel_calls = []
+
+    monkeypatch.setenv(pre_push_hook.PRE_PUSH_STRICT_ENV, '1')  # noqa: SLF001
+    monkeypatch.setattr(pre_push_hook, '_repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_resolve_template_check_scope',
+        lambda _root: (set(), False),
+    )
+    monkeypatch.setattr(pre_push_hook, '_emit_execution_plan', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(pre_push_hook, '_reap_stale_index_lock', lambda _root: None)
+    monkeypatch.setattr(pre_push_hook, '_build_shared_env', lambda _root, _changed: {})
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_ensure_docker_gate',
+        lambda _root: (_ for _ in ()).throw(AssertionError('docker gate should not start')),
+    )
+    monkeypatch.setattr(pre_push_hook, '_git_ops_guard', lambda _root: nullcontext())
+    monkeypatch.setattr(pre_push_hook, '_pre_push_guard', lambda _root: nullcontext())
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_finalize_pre_push',
+        lambda **kwargs: int(kwargs['exit_code']),
+    )
+
+    def _fake_run_named_step(  # noqa: ANN001
+        _root, *, host_mode, label, command, shared_env=None, soft_fail=False
+    ):
+        serial_calls.append(
+            {
+                'host_mode': host_mode,
+                'label': label,
+                'command': list(command),
+                'shared_env': dict(shared_env or {}),
+                'soft_fail': soft_fail,
+            }
+        )
+        return 0
+
+    def _fake_run_parallel_named_steps(  # noqa: ANN001
+        _root, *, host_mode, steps, shared_env=None, shared_shadow
+    ):
+        parallel_calls.append(
+            {
+                'host_mode': host_mode,
+                'steps': [(label, list(command)) for label, command in steps],
+                'shared_env': dict(shared_env or {}),
+                'shared_shadow': shared_shadow,
+            }
+        )
+        return 0
+
+    monkeypatch.setattr(pre_push_hook, '_run_named_step', _fake_run_named_step)
+    monkeypatch.setattr(pre_push_hook, '_run_parallel_named_steps', _fake_run_parallel_named_steps)
+
+    code = pre_push_hook.main()
+
+    assert code == 0
+    assert [call['label'] for call in serial_calls] == [
+        '[structural] collaboration hardening check',
+        '[semantic] universal gate mirror',
+        '[semantic] policy changed-only check',
+        '[semantic] changed tests fast check',
+    ]
+    assert all(call['host_mode'] is True for call in serial_calls)
+    assert serial_calls[1]['soft_fail'] is True
+    assert len(parallel_calls) == 1
+    assert parallel_calls[0]['host_mode'] is True
+    assert parallel_calls[0]['shared_shadow'] is False
+    assert [label for label, _command in parallel_calls[0]['steps']] == [
+        '[integration] hosted CI template sync check',
+        '[integration] hosted CI template logic consistency',
+    ]
 
 
 def test_hook_uses_shared_tool_stack_defaults():

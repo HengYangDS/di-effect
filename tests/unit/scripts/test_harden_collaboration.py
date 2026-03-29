@@ -348,3 +348,27 @@ def test_probe_opportunity_engine_rewrites_applies_contract_fix(monkeypatch, tmp
         'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle'
         in docs.read_text(encoding='utf-8')
     )
+
+
+def test_probe_opportunity_engine_rewrites_skips_when_scope_is_irrelevant(
+    monkeypatch, tmp_path: Path
+):
+    manifest = tmp_path / 'var' / 'tools' / 'autonomous' / 'cache' / 'changed.txt'
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text('packages/di-effect-core/src/di_effect_core/demo.py\n', encoding='utf-8')
+    monkeypatch.setenv(
+        harden_collaboration.CHANGED_FILES_MANIFEST_ENV,  # noqa: SLF001
+        manifest.relative_to(tmp_path).as_posix(),
+    )
+    monkeypatch.setattr(
+        harden_collaboration,
+        '_run_repo_command',
+        lambda **_kwargs: (_ for _ in ()).throw(AssertionError('probe should be skipped')),
+    )
+
+    finding = harden_collaboration._probe_opportunity_engine_rewrites(  # noqa: SLF001
+        root=tmp_path, apply=False
+    )
+
+    assert finding['status'] == 'pass'
+    assert 'scope skip:' in str(finding['details'])

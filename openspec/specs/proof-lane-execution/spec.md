@@ -232,6 +232,46 @@ derive a merge-base from the tracked remote default head.
 - AND the hook MUST diff from that base to the local commit before deciding whether template checks
   are required
 
+### Requirement: Strict Pre-Push Uses Direct Host-Safe Proof Steps When Available
+
+The repository strict pre-push lane MUST decompose hosted-template validation, changed-only policy,
+and changed-test proof into direct host-safe steps whenever those proof surfaces are explicitly marked
+host-safe, rather than routing the same proof back through Docker-first CI orchestration.
+
+#### Scenario: strict pre-push skips Docker gate for host-safe direct proof
+
+- GIVEN strict pre-push enables universal-gate planning, hosted CI template checks, changed-only
+  policy, and changed-test proof
+- AND every runnable strict pre-push step is declared host-safe by the tracked execution-boundary
+  policy
+- WHEN `.githooks/pre-push` selects its execution plan
+- THEN it MUST skip Docker gate startup
+- AND it MUST execute the direct proof commands instead of wrapping them through
+  `run_ci_pipeline --mode fast --check-hosted-templates`
+
+### Requirement: Collaboration Rewrite Probes Respect Known Changed Scope
+
+The repository collaboration-hardening rewrite probes MUST honor the shared changed-files manifest
+when the current scope is known, skipping unrelated rewrite probes while remaining conservative when
+scope is unavailable.
+
+#### Scenario: rewrite probes skip when changed scope misses governance surfaces
+
+- GIVEN `scripts.maintenance.harden_collaboration` receives a concrete
+  `DI_EFFECT_CHANGED_FILES_MANIFEST`
+- AND no changed path touches the configured opportunity-engine governance surfaces
+- WHEN the rewrite probes are evaluated
+- THEN the script MUST record a pass outcome that explains the scope skip
+- AND it MUST avoid executing the expensive rewrite probe commands
+
+#### Scenario: rewrite probes stay conservative when scope is unknown
+
+- GIVEN `scripts.maintenance.harden_collaboration` does not receive a concrete changed-files
+  manifest
+- WHEN the rewrite probes are evaluated
+- THEN the script MUST run the rewrite probe commands conservatively
+- AND it MUST continue validating rewrite drift before declaring success
+
 ### Requirement: Full Policy Mode Reuses Safe Read-Only Acceleration
 
 The repository MUST limit bounded read-only parallelism, cache-backed env overrides, and equivalent
