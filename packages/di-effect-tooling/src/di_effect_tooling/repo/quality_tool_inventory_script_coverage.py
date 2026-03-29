@@ -12,6 +12,7 @@ Boundary: Static filesystem and AST analysis only; no script execution.
 import ast
 import re
 from pathlib import Path
+from typing import Callable
 from typing import Dict
 from typing import Iterable
 from typing import Iterator
@@ -38,34 +39,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_GITHOOK_ENTRYPOINTS = (
-    Path('.githooks/commit-msg'),
-    Path('.githooks/post-merge'),
-    Path('.githooks/post-rewrite'),
-    Path('.githooks/pre-commit'),
-    Path('.githooks/pre-push'),
-)
-_SCRIPTS_ROOT = Path('scripts')
-_SCRIPT_MODULE_LITERAL_RE = re.compile(r'\bscripts\.(?:checks|run)\.[A-Za-z0-9_\.]+\b')
-_SCRIPT_PATH_LITERAL_RE = re.compile(r'\bscripts/(?:checks|run)/[A-Za-z0-9_\-/]+\.py\b')
-_COMPATIBILITY_SCRIPT_ALIASES = {
-    'scripts/checks/check_internal_imports.py': (
-        'scripts/checks/check_package_import_contracts.py',
-        'scripts/checks/check_module_dependency_contracts.py',
-        'scripts/checks/check_import_boundary_contracts.py',
-    ),
-    'scripts/checks/check_layered_defaults.py': (
-        'scripts/checks/check_action_profile_contracts.py',
-    ),
-    'scripts/checks/check_openspec_capability_registry.py': (
-        'scripts/checks/check_openspec_capability_profiles.py',
-    ),
-    'scripts/checks/check_tier_dependencies.py': (
-        'scripts/checks/check_assembly_dependency_contracts.py',
-    ),
-}
-_SCRIPT_PREFIXES = ('scripts/checks/', 'scripts/run/')
-_GOVERNANCE_SECTIONS = ('proof_sets', 'projection_sets', 'construction_sets')
+GovernanceKernelProfileLoader = Callable[[Path], Dict[str, object]]
 
 # ============================================================================
 # Public API
@@ -78,7 +52,7 @@ def collect_script_inventory(
     pre_commit_inventory: Dict[str, object],
     justfile_inventory: Dict[str, object],
     *,
-    load_governance_kernel_profile_fn=load_governance_kernel_profile,
+    load_governance_kernel_profile_fn: GovernanceKernelProfileLoader = load_governance_kernel_profile,
 ) -> Dict[str, object]:
     """Collect script coverage inventory for checks and run wrappers.
 
@@ -87,7 +61,8 @@ def collect_script_inventory(
         policy_inventory (Dict[str, object]): Policy inventory payload.
         pre_commit_inventory (Dict[str, object]): Pre-commit inventory payload.
         justfile_inventory (Dict[str, object]): justfile inventory payload.
-        load_governance_kernel_profile_fn: Governance-kernel loader override for tests.
+        load_governance_kernel_profile_fn (GovernanceKernelProfileLoader):
+            Governance-kernel loader override for tests.
 
     Returns:
         Dict[str, object]: Coverage summary for check/run scripts.
@@ -131,7 +106,14 @@ def collect_script_inventory(
 
 
 def _collect_all_script_paths(root: Path) -> List[str]:
-    """Collect all Python scripts under scripts/."""
+    """Collect tracked Python script paths under ``scripts/``.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        List[str]: Sorted repo-relative Python script paths.
+    """
     return sorted(
         (
             path.relative_to(root).as_posix()
@@ -143,12 +125,27 @@ def _collect_all_script_paths(root: Path) -> List[str]:
 
 
 def _collect_prefixed_script_paths(paths: Iterable[str], prefix: str) -> List[str]:
-    """Collect script paths under one prefix."""
+    """Collect repo-relative script paths under one prefix.
+
+    Args:
+        paths (Iterable[str]): Candidate repo-relative script paths.
+        prefix (str): Required repo-relative prefix.
+
+    Returns:
+        List[str]: Sorted script paths that start with the prefix.
+    """
     return sorted((path for path in paths if path.startswith(prefix)), key=str.lower)
 
 
 def _iter_governance_section_commands(section: object) -> Iterator[str]:
-    """Yield normalized commands from one governance-kernel section."""
+    """Yield normalized commands from one governance-kernel section.
+
+    Args:
+        section (object): Candidate governance-kernel section payload.
+
+    Yields:
+        str: Non-empty command strings declared under the section.
+    """
     if not isinstance(section, dict):
         return
     for item in section.values():
@@ -161,13 +158,27 @@ def _iter_governance_section_commands(section: object) -> Iterator[str]:
 
 
 def _iter_governance_commands(profile: Dict[str, object]) -> Iterator[str]:
-    """Yield normalized commands from tracked governance-kernel sections."""
+    """Yield normalized commands from tracked governance-kernel sections.
+
+    Args:
+        profile (Dict[str, object]): Governance-kernel profile payload.
+
+    Yields:
+        str: Non-empty command strings declared under tracked sections.
+    """
     for section_name in _GOVERNANCE_SECTIONS:
         yield from _iter_governance_section_commands(profile.get(section_name))
 
 
 def _governance_command_script_refs(command: str) -> Set[str]:
-    """Extract script refs from one governance-kernel command string."""
+    """Extract script refs from one governance-kernel command string.
+
+    Args:
+        command (str): Governance-kernel command string.
+
+    Returns:
+        Set[str]: Repo-relative script refs declared by the command.
+    """
     refs = {
         path
         for path in _extract_script_string_refs(command, None)
@@ -181,9 +192,18 @@ def _governance_command_script_refs(command: str) -> Set[str]:
 def _collect_governance_kernel_profile_script_paths(
     root: Path,
     *,
-    load_governance_kernel_profile_fn=load_governance_kernel_profile,
+    load_governance_kernel_profile_fn: GovernanceKernelProfileLoader = load_governance_kernel_profile,
 ) -> Set[str]:
-    """Collect canonical proof wrapper script paths from the governance kernel profile."""
+    """Collect canonical proof-wrapper script paths from the governance kernel profile.
+
+    Args:
+        root (Path): Repository root.
+        load_governance_kernel_profile_fn (GovernanceKernelProfileLoader):
+            Governance-kernel loader override for tests.
+
+    Returns:
+        Set[str]: Repo-relative script paths referenced by governance-kernel commands.
+    """
     try:
         profile = load_governance_kernel_profile_fn(root)
     except FileNotFoundError:
@@ -195,12 +215,28 @@ def _collect_governance_kernel_profile_script_paths(
 
 
 def _path_allowed(path_token: str, known_paths: Optional[Set[str]]) -> bool:
-    """Return whether one script path is allowed under the known set."""
+    """Return whether one script path is allowed under the known set.
+
+    Args:
+        path_token (str): Candidate repo-relative script path.
+        known_paths (Optional[Set[str]]): Optional allowlist of known script paths.
+
+    Returns:
+        bool: True when the path is allowed under the known set.
+    """
     return known_paths is None or path_token in known_paths
 
 
 def _extract_matched_module_refs(value: str, known_paths: Optional[Set[str]]) -> Set[str]:
-    """Extract script refs from embedded scripts.* module literals."""
+    """Extract script refs from embedded ``scripts.*`` module literals.
+
+    Args:
+        value (str): Raw string value to scan.
+        known_paths (Optional[Set[str]]): Optional allowlist of known script paths.
+
+    Returns:
+        Set[str]: Repo-relative script refs matched from module literals.
+    """
     refs: Set[str] = set()
     for token in _SCRIPT_MODULE_LITERAL_RE.finditer(value):
         path_token = module_token_to_script_path(token.group(0))
@@ -210,7 +246,15 @@ def _extract_matched_module_refs(value: str, known_paths: Optional[Set[str]]) ->
 
 
 def _extract_matched_path_refs(value: str, known_paths: Optional[Set[str]]) -> Set[str]:
-    """Extract script refs from embedded scripts/... path literals."""
+    """Extract script refs from embedded ``scripts/...`` path literals.
+
+    Args:
+        value (str): Raw string value to scan.
+        known_paths (Optional[Set[str]]): Optional allowlist of known script paths.
+
+    Returns:
+        Set[str]: Repo-relative script refs matched from path literals.
+    """
     refs: Set[str] = set()
     for token in _SCRIPT_PATH_LITERAL_RE.finditer(value):
         path_token = normalize_script_token(token.group(0))
@@ -220,7 +264,15 @@ def _extract_matched_path_refs(value: str, known_paths: Optional[Set[str]]) -> S
 
 
 def _extract_script_string_refs(value: str, known_paths: Optional[Set[str]]) -> Set[str]:
-    """Extract script path references from one string literal."""
+    """Extract script path references from one string literal.
+
+    Args:
+        value (str): Raw string literal content.
+        known_paths (Optional[Set[str]]): Optional allowlist of known script paths.
+
+    Returns:
+        Set[str]: Repo-relative script refs extracted from the string.
+    """
     refs: Set[str] = set()
     stripped = safe_string(value).replace('\\', '/')
     if not stripped:
@@ -237,7 +289,15 @@ def _extract_script_string_refs(value: str, known_paths: Optional[Set[str]]) -> 
 
 
 def _parse_python_tree(path: Path, *, root: Path) -> Optional[ast.Module]:
-    """Parse one Python file into an AST."""
+    """Parse one Python file into an AST.
+
+    Args:
+        path (Path): Python file path to parse.
+        root (Path): Repository root used for filename normalization.
+
+    Returns:
+        Optional[ast.Module]: Parsed AST or ``None`` when parsing fails.
+    """
     rel = path.relative_to(root).as_posix()
     source = read_text(path, encoding='utf-8', errors='replace')
     try:
@@ -247,7 +307,15 @@ def _parse_python_tree(path: Path, *, root: Path) -> Optional[ast.Module]:
 
 
 def _refs_from_import(node: ast.Import, known_paths: Set[str]) -> Set[str]:
-    """Extract known script refs from one import node."""
+    """Extract known script refs from one import node.
+
+    Args:
+        node (ast.Import): Import node to inspect.
+        known_paths (Set[str]): Known repo-relative script paths.
+
+    Returns:
+        Set[str]: Known repo-relative script refs declared by the import.
+    """
     refs: Set[str] = set()
     for alias in node.names:
         path_token = module_token_to_script_path(alias.name)
@@ -257,7 +325,15 @@ def _refs_from_import(node: ast.Import, known_paths: Set[str]) -> Set[str]:
 
 
 def _refs_from_import_from(node: ast.ImportFrom, known_paths: Set[str]) -> Set[str]:
-    """Extract known script refs from one import-from node."""
+    """Extract known script refs from one import-from node.
+
+    Args:
+        node (ast.ImportFrom): Import-from node to inspect.
+        known_paths (Set[str]): Known repo-relative script paths.
+
+    Returns:
+        Set[str]: Known repo-relative script refs declared by the import.
+    """
     refs: Set[str] = set()
     module = safe_string(node.module)
     if not module:
@@ -277,7 +353,15 @@ def _refs_from_import_from(node: ast.ImportFrom, known_paths: Set[str]) -> Set[s
 
 
 def _refs_from_ast_node(node: ast.AST, known_paths: Set[str]) -> Set[str]:
-    """Extract known script refs from one AST node."""
+    """Extract known script refs from one AST node.
+
+    Args:
+        node (ast.AST): AST node to inspect.
+        known_paths (Set[str]): Known repo-relative script paths.
+
+    Returns:
+        Set[str]: Known repo-relative script refs extracted from the node.
+    """
     if isinstance(node, ast.Import):
         return _refs_from_import(node, known_paths)
     if isinstance(node, ast.ImportFrom):
@@ -293,7 +377,16 @@ def _extract_script_refs_from_python(
     root: Path,
     known_paths: Set[str],
 ) -> List[str]:
-    """Extract referenced script modules and paths from one Python file."""
+    """Extract referenced script modules and paths from one Python file.
+
+    Args:
+        path (Path): Python file path to inspect.
+        root (Path): Repository root.
+        known_paths (Set[str]): Known repo-relative script paths.
+
+    Returns:
+        List[str]: Sorted known script refs extracted from the file.
+    """
     tree = _parse_python_tree(path, root=root)
     if tree is None:
         return []
@@ -306,7 +399,15 @@ def _extract_script_refs_from_python(
 
 
 def _build_script_reference_graph(root: Path, script_paths: Iterable[str]) -> Dict[str, List[str]]:
-    """Build a static graph of script-to-script references across scripts/."""
+    """Build a static graph of script-to-script references across ``scripts/``.
+
+    Args:
+        root (Path): Repository root.
+        script_paths (Iterable[str]): Repo-relative script paths to inspect.
+
+    Returns:
+        Dict[str, List[str]]: Repo-relative script path to referenced script path list.
+    """
     known_paths = set(script_paths)
     graph: Dict[str, List[str]] = {}
     for rel in sorted(known_paths):
@@ -319,7 +420,15 @@ def _build_script_reference_graph(root: Path, script_paths: Iterable[str]) -> Di
 
 
 def _expand_script_references(seeds: Set[str], graph: Dict[str, List[str]]) -> Set[str]:
-    """Expand direct script references through the static script graph."""
+    """Expand direct script references through the static script graph.
+
+    Args:
+        seeds (Set[str]): Directly referenced repo-relative script paths.
+        graph (Dict[str, List[str]]): Static script-to-script reference graph.
+
+    Returns:
+        Set[str]: Covered repo-relative script paths after transitive expansion.
+    """
     covered = {seed for seed in seeds if seed in graph}
     queue = list(covered)
     while queue:
@@ -333,7 +442,15 @@ def _expand_script_references(seeds: Set[str], graph: Dict[str, List[str]]) -> S
 
 
 def _expand_compatibility_aliases(covered: Set[str], known_paths: Set[str]) -> Set[str]:
-    """Mark compatibility wrappers as covered once their canonical targets are covered."""
+    """Mark compatibility wrappers as covered once canonical targets are covered.
+
+    Args:
+        covered (Set[str]): Covered repo-relative script paths.
+        known_paths (Set[str]): Known repo-relative script paths.
+
+    Returns:
+        Set[str]: Covered repo-relative script paths including compatibility aliases.
+    """
     expanded = set(covered)
     changed = True
     while changed:
@@ -350,7 +467,15 @@ def _expand_compatibility_aliases(covered: Set[str], known_paths: Set[str]) -> S
 
 
 def _collect_githook_entrypoint_script_refs(root: Path, known_paths: Set[str]) -> Set[str]:
-    """Collect script refs from canonical Git hook entrypoints."""
+    """Collect script refs from canonical Git hook entrypoints.
+
+    Args:
+        root (Path): Repository root.
+        known_paths (Set[str]): Known repo-relative script paths.
+
+    Returns:
+        Set[str]: Repo-relative script refs extracted from Git hook entrypoints.
+    """
     refs: Set[str] = set()
     for rel_path in _GITHOOK_ENTRYPOINTS:
         path = root / rel_path
@@ -361,9 +486,16 @@ def _collect_githook_entrypoint_script_refs(root: Path, known_paths: Set[str]) -
 
 
 def _collect_policy_script_refs(policy_inventory: Dict[str, object]) -> Set[str]:
-    """Collect directly referenced scripts from policy inventory rows."""
+    """Collect directly referenced scripts from policy inventory rows.
+
+    Args:
+        policy_inventory (Dict[str, object]): Policy inventory payload.
+
+    Returns:
+        Set[str]: Repo-relative script refs declared by policy inventory rows.
+    """
     referenced: Set[str] = set()
-    for step in policy_inventory.get('steps', []):
+    for step in _object_list(policy_inventory.get('steps')):
         if not isinstance(step, dict):
             continue
         for script_path in string_list(step.get('script_paths')):
@@ -372,9 +504,16 @@ def _collect_policy_script_refs(policy_inventory: Dict[str, object]) -> Set[str]
 
 
 def _collect_pre_commit_script_refs(pre_commit_inventory: Dict[str, object]) -> Set[str]:
-    """Collect directly referenced scripts from pre-commit inventory rows."""
+    """Collect directly referenced scripts from pre-commit inventory rows.
+
+    Args:
+        pre_commit_inventory (Dict[str, object]): Pre-commit inventory payload.
+
+    Returns:
+        Set[str]: Repo-relative script refs declared by pre-commit rows.
+    """
     referenced: Set[str] = set()
-    for hook in pre_commit_inventory.get('hooks', []):
+    for hook in _object_list(pre_commit_inventory.get('hooks')):
         if not isinstance(hook, dict):
             continue
         token = normalize_script_token(safe_string(hook.get('tool')))
@@ -384,9 +523,16 @@ def _collect_pre_commit_script_refs(pre_commit_inventory: Dict[str, object]) -> 
 
 
 def _collect_justfile_script_refs(justfile_inventory: Dict[str, object]) -> Set[str]:
-    """Collect directly referenced scripts from justfile inventory rows."""
+    """Collect directly referenced scripts from justfile inventory rows.
+
+    Args:
+        justfile_inventory (Dict[str, object]): justfile inventory payload.
+
+    Returns:
+        Set[str]: Repo-relative script refs declared by justfile rows.
+    """
     referenced: Set[str] = set()
-    for recipe in justfile_inventory.get('recipes', []):
+    for recipe in _object_list(justfile_inventory.get('recipes')):
         if not isinstance(recipe, dict):
             continue
         commands = recipe.get('commands')
@@ -401,6 +547,12 @@ def _collect_justfile_script_refs(justfile_inventory: Dict[str, object]) -> Set[
     return referenced
 
 
+def _object_list(value: object) -> List[object]:
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    return []
+
+
 def _collect_direct_referenced_scripts(
     root: Path,
     *,
@@ -409,7 +561,18 @@ def _collect_direct_referenced_scripts(
     pre_commit_inventory: Dict[str, object],
     justfile_inventory: Dict[str, object],
 ) -> Set[str]:
-    """Collect directly referenced scripts across orchestration surfaces."""
+    """Collect directly referenced scripts across orchestration surfaces.
+
+    Args:
+        root (Path): Repository root.
+        known_paths (Set[str]): Known repo-relative script paths.
+        policy_inventory (Dict[str, object]): Policy inventory payload.
+        pre_commit_inventory (Dict[str, object]): Pre-commit inventory payload.
+        justfile_inventory (Dict[str, object]): justfile inventory payload.
+
+    Returns:
+        Set[str]: Repo-relative scripts directly referenced across orchestration surfaces.
+    """
     referenced = _collect_policy_script_refs(policy_inventory)
     referenced.update(_collect_pre_commit_script_refs(pre_commit_inventory))
     referenced.update(_collect_justfile_script_refs(justfile_inventory))
@@ -423,9 +586,21 @@ def _resolve_covered_scripts(
     known_paths: Set[str],
     referenced: Set[str],
     graph: Dict[str, List[str]],
-    load_governance_kernel_profile_fn,
+    load_governance_kernel_profile_fn: GovernanceKernelProfileLoader,
 ) -> Set[str]:
-    """Resolve covered scripts from direct references and transitive expansion."""
+    """Resolve covered scripts from direct references and transitive expansion.
+
+    Args:
+        root (Path): Repository root.
+        known_paths (Set[str]): Known repo-relative script paths.
+        referenced (Set[str]): Directly referenced repo-relative script paths.
+        graph (Dict[str, List[str]]): Static script-to-script reference graph.
+        load_governance_kernel_profile_fn (GovernanceKernelProfileLoader):
+            Governance-kernel loader override for tests.
+
+    Returns:
+        Set[str]: Repo-relative covered script paths after expansion and compatibility mapping.
+    """
     covered = _expand_script_references(referenced, graph)
     covered = _expand_compatibility_aliases(covered, known_paths)
     if 'scripts/run/run_universal_gate.py' not in covered:
@@ -436,3 +611,33 @@ def _resolve_covered_scripts(
     )
     covered.update(_expand_script_references(governance_paths, graph))
     return _expand_compatibility_aliases(covered, known_paths)
+
+
+_GITHOOK_ENTRYPOINTS = (
+    Path('.githooks/commit-msg'),
+    Path('.githooks/post-merge'),
+    Path('.githooks/post-rewrite'),
+    Path('.githooks/pre-commit'),
+    Path('.githooks/pre-push'),
+)
+_SCRIPTS_ROOT = Path('scripts')
+_SCRIPT_MODULE_LITERAL_RE = re.compile(r'\bscripts\.(?:checks|run)\.[A-Za-z0-9_\.]+\b')
+_SCRIPT_PATH_LITERAL_RE = re.compile(r'\bscripts/(?:checks|run)/[A-Za-z0-9_\-/]+\.py\b')
+_COMPATIBILITY_SCRIPT_ALIASES = {
+    'scripts/checks/check_internal_imports.py': (
+        'scripts/checks/check_package_import_contracts.py',
+        'scripts/checks/check_module_dependency_contracts.py',
+        'scripts/checks/check_import_boundary_contracts.py',
+    ),
+    'scripts/checks/check_layered_defaults.py': (
+        'scripts/checks/check_action_profile_contracts.py',
+    ),
+    'scripts/checks/check_openspec_capability_registry.py': (
+        'scripts/checks/check_openspec_capability_profiles.py',
+    ),
+    'scripts/checks/check_tier_dependencies.py': (
+        'scripts/checks/check_assembly_dependency_contracts.py',
+    ),
+}
+_SCRIPT_PREFIXES = ('scripts/checks/', 'scripts/run/')
+_GOVERNANCE_SECTIONS = ('proof_sets', 'projection_sets', 'construction_sets')

@@ -19,6 +19,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.lint.gate_policy import QUALITY_ADVISORY_DIFF_COVERAGE_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.external_quality_tool_advisory import plan_external_quality_tool_audits
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.steps import run_labeled_command
 
@@ -27,7 +28,6 @@ from di_effect_tooling.workflow.steps import run_labeled_command
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-from scripts.maintenance import external_quality_tools  # noqa: E402
 
 _DEFAULTS = SimpleNamespace(
     warn_only=True,
@@ -148,7 +148,7 @@ def _run(args: SimpleNamespace) -> int:
 
 def _optional_external_audits(root: Path) -> List[tuple]:
     """Build optional mature-tool advisory checks when tools and targets exist."""
-    audits, skipped = external_quality_tools._plan_external_quality_tool_audits(root)  # noqa: SLF001
+    audits, skipped = plan_external_quality_tool_audits(root)
     for message in skipped:
         emit_line(message)
     return audits

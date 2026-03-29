@@ -9,9 +9,13 @@ Boundary: Pure registry serialization only; no launcher execution or filesystem 
 # Imports
 # ============================================================================
 
+from typing import Any
+from typing import Callable
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Optional
+from typing import cast
 
 from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
 from di_effect_tooling.repo.tool_stack_runtime_surface import TOOL_STACK_LAUNCHER_KINDS
@@ -26,26 +30,38 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+RuntimeSurfaceResolver = Callable[[Any], Any]
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
 def collect_tool_stack_inventory(
     *,
-    tool_stack_registry: Iterable[object] = TOOL_STACK_REGISTRY,
+    tool_stack_registry: Optional[Iterable[Any]] = None,
     launcher_kinds: Iterable[str] = TOOL_STACK_LAUNCHER_KINDS,
-    runtime_surface_fn=tool_stack_runtime_surface,
+    runtime_surface_fn: RuntimeSurfaceResolver = tool_stack_runtime_surface,
 ) -> Dict[str, object]:
     """Collect canonical tool-stack posture inventory.
 
     Args:
-        tool_stack_registry (Iterable[object]): Canonical stack registry entries to summarize.
+        tool_stack_registry (Optional[Iterable[Any]]): Canonical stack registry entries to summarize.
         launcher_kinds (Iterable[str]): Ordered launcher kinds used for summary counts.
-        runtime_surface_fn: Adapter that maps registry entries to runtime launcher surfaces.
+        runtime_surface_fn (RuntimeSurfaceResolver):
+            Adapter that maps registry entries to runtime launcher surfaces.
 
     Returns:
         Dict[str, object]: Summary payload for tiers, proof lanes, launchers, and stacks.
     """
+    registry = (
+        cast(Iterable[Any], TOOL_STACK_REGISTRY)
+        if tool_stack_registry is None
+        else tool_stack_registry
+    )
     tier_counts = _empty_tier_counts()
     proof_lane_counts = _empty_proof_lane_counts()
     areas = set()
@@ -58,7 +74,7 @@ def collect_tool_stack_inventory(
     profiled_launcher_count = 0
     curated_action_count = 0
     entries: List[Dict[str, object]] = []
-    for item in tool_stack_registry:
+    for item in registry:
         surface = runtime_surface_fn(item)
         areas.add(item.area)
         tier_counts[item.tier] = int(tier_counts.get(item.tier, 0)) + 1
@@ -110,7 +126,11 @@ def collect_tool_stack_inventory(
 
 
 def _empty_tier_counts() -> Dict[str, int]:
-    """Return empty tier counters."""
+    """Return empty tier counters.
+
+    Returns:
+        Dict[str, int]: Tier counter mapping initialized to zero.
+    """
     return {
         'primary': 0,
         'extended': 0,
@@ -119,7 +139,11 @@ def _empty_tier_counts() -> Dict[str, int]:
 
 
 def _empty_proof_lane_counts() -> Dict[str, int]:
-    """Return empty proof-lane counters."""
+    """Return empty proof-lane counters.
+
+    Returns:
+        Dict[str, int]: Proof-lane counter mapping initialized to zero.
+    """
     return {
         'default': 0,
         'scheduled': 0,
@@ -127,8 +151,15 @@ def _empty_proof_lane_counts() -> Dict[str, int]:
     }
 
 
-def _serialize_launcher_profile(profile) -> Dict[str, object]:
-    """Serialize one launcher profile to JSON-like data."""
+def _serialize_launcher_profile(profile: Any) -> Dict[str, object]:
+    """Serialize one launcher profile to JSON-like data.
+
+    Args:
+        profile (Any): Launcher profile object exposed by the runtime surface.
+
+    Returns:
+        Dict[str, object]: JSON-like launcher profile payload.
+    """
     return {
         'variant': profile.variant,
         'target': profile.target,
@@ -143,8 +174,16 @@ def _serialize_launcher_profile(profile) -> Dict[str, object]:
     }
 
 
-def _serialize_tool_stack(item, surface) -> Dict[str, object]:
-    """Serialize one tool-stack entry to JSON-like data."""
+def _serialize_tool_stack(item: Any, surface: Any) -> Dict[str, object]:
+    """Serialize one tool-stack entry to JSON-like data.
+
+    Args:
+        item (Any): Tool-stack registry entry.
+        surface (Any): Runtime launcher surface for the entry.
+
+    Returns:
+        Dict[str, object]: JSON-like tool-stack payload.
+    """
     return {
         'name': item.name,
         'area': item.area,

@@ -1,8 +1,8 @@
-"""Collect lint-config inventory for quality tooling reports.
+"""Quality inventory lint-config collector.
 
-Responsibility: Discover tracked lint configuration files for quality inventory reporting.
-Usage: Call collect_lint_config_inventory from quality inventory assembly code.
-Boundary: Filesystem reads only within the repository checkout; no process execution.
+Responsibility: Enumerate tracked lint configuration files under the repo SSOT tree.
+Usage: Call collect_lint_config_inventory from inventory/report generators.
+Boundary: Filesystem reads only; no config mutation or process execution.
 """
 
 # ============================================================================
@@ -22,22 +22,20 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and Constants
+# Public API
 # ============================================================================
-
-_LINT_CONFIG_ROOT = Path('.config/lint')
 
 
 def collect_lint_config_inventory(root: Path) -> Dict[str, object]:
-    """Collect lint configuration files under `.config/lint`.
+    """Collect lint configuration files under .config/lint.
 
     Args:
-        root (Path): Repository root used to resolve the lint-config directory.
+        root (Path): Repository root.
 
     Returns:
-        Dict[str, object]: Inventory payload with file count and relative file paths.
+        Dict[str, object]: File count and ordered repo-relative file paths.
     """
-    lint_root = root / _LINT_CONFIG_ROOT
+    lint_root = root / Path('.config/lint')
     files: List[str] = []
     if lint_root.exists():
         for path in sorted(lint_root.rglob('*'), key=lambda item: item.as_posix().lower()):

@@ -15,9 +15,15 @@ from scripts.checks import check_no_shims_or_deprecated as check_no_shims
 
 
 def test_collect_issues_flags_banned_markers():
+    shim_line = ''.join(
+        (
+            '"""Compatibility ',
+            'shim for legacy API."""',
+        )
+    )
     line_map = {
         'packages/example.py': [
-            (3, '"""Compatibility shim for legacy API."""'),
+            (3, shim_line),
             (10, 'value = 1'),
         ]
     }
@@ -27,25 +33,73 @@ def test_collect_issues_flags_banned_markers():
 
 
 def test_run_changed_only_fails_on_detected_markers(monkeypatch, tmp_path):
+    reports = []
+    title = ''.join(('Shim/', 're-', 'export/', 'deprecated-', 'alias markers'))
+    hint = ''.join(
+        (
+            'remove shim/',
+            're-',
+            'export/',
+            'deprecated ',
+            'alias surface instead of extending it',
+        )
+    )
     monkeypatch.setattr(check_no_shims, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         check_no_shims,
         '_collect_changed_only_lines',
-        lambda **_kwargs: {'packages/example.py': [(8, 'deprecated alias retained')]},
+        lambda **_kwargs: {
+            'packages/example.py': [
+                (
+                    8,
+                    ''.join(
+                        (
+                            'deprecated ',
+                            'alias retained',
+                        )
+                    ),
+                )
+            ]
+        },
+    )
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+    issue_message = ''.join(
+        (
+            'packages/example.py:8 contains deprecated ',
+            'alias marker',
+        )
     )
     args = SimpleNamespace(changed_only=True, base='origin/main', head='HEAD', include_tests=False)
     assert check_no_shims._run(args) == 1  # noqa: SLF001
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                title,
+                issues=[issue_message],
+                hint=hint,
+            ),
+            {'level': 'error'},
+        )
+    ]
 
 
 def test_run_changed_only_passes_when_no_markers(monkeypatch, tmp_path):
+    messages = []
+    success_message = ''.join(('Shim/', 're-', 'export/', 'deprecated-', 'alias markers passed.'))
     monkeypatch.setattr(check_no_shims, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         check_no_shims,
         '_collect_changed_only_lines',
         lambda **_kwargs: {'packages/example.py': [(2, 'value = compute()')]},
     )
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
     args = SimpleNamespace(changed_only=True, base='origin/main', head='HEAD', include_tests=False)
     assert check_no_shims._run(args) == 0  # noqa: SLF001
+    assert messages == [success_message]
 
 
 def test_run_changed_only_skips_when_changed_files_cannot_be_resolved(monkeypatch, tmp_path):

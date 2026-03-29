@@ -1,8 +1,8 @@
-"""Shared helpers for quality tooling inventory modules.
+"""Quality inventory common helpers.
 
-Responsibility: Normalize script, command, and Markdown-table tokens for inventory helpers.
-Usage: Import from quality inventory analysis and rendering helpers.
-Boundary: Pure string and path normalization only; no filesystem or process access.
+Responsibility: Normalize shared tokens and table cells for inventory modules.
+Usage: Import safe_string/string_list/script-token helpers from repo inventory code.
+Boundary: Pure normalization helpers only; no filesystem or process mutation.
 """
 
 # ============================================================================
@@ -34,13 +34,13 @@ __all__ = [
 
 
 def safe_string(value: object) -> str:
-    """Normalize one optional string-like value.
+    """Return normalized string representation.
 
     Args:
-        value (object): Candidate value that may or may not be a string.
+        value (object): Raw candidate value.
 
     Returns:
-        str: Trimmed string value, or an empty string when the input is not a string.
+        str: Trimmed string when value is a string; otherwise empty.
     """
     if not isinstance(value, str):
         return ''
@@ -48,13 +48,13 @@ def safe_string(value: object) -> str:
 
 
 def string_list(value: object) -> List[str]:
-    """Normalize one optional list of strings.
+    """Return list of non-empty strings.
 
     Args:
-        value (object): Candidate value that may or may not be a list of strings.
+        value (object): Raw candidate list.
 
     Returns:
-        List[str]: Non-empty trimmed string items from the input list.
+        List[str]: Ordered non-empty string items.
     """
     if not isinstance(value, list):
         return []
@@ -69,13 +69,13 @@ def string_list(value: object) -> List[str]:
 
 
 def normalize_script_token(token: str) -> str:
-    """Normalize one script or module token into a repo-relative script path.
+    """Normalize a script/module token into a repo-relative script path.
 
     Args:
-        token (str): Script path or `scripts.*` module token.
+        token (str): Script path or module token.
 
     Returns:
-        str: Normalized repo-relative script path token.
+        str: Normalized repo-relative script token.
     """
     cleaned = token.strip().replace('\\', '/')
     if cleaned.endswith('.py'):
@@ -86,14 +86,13 @@ def normalize_script_token(token: str) -> str:
 
 
 def module_token_to_script_path(token: str) -> str:
-    """Convert one `scripts.*` module token into a repo-relative script path.
+    """Convert a scripts.* module token into a repo-relative script path.
 
     Args:
-        token (str): Script module token.
+        token (str): Candidate scripts.* module token.
 
     Returns:
-        str: Repo-relative script path when the token resolves to `scripts/...`, else an empty
-            string.
+        str: Repo-relative script path when token matches one script module.
     """
     normalized = normalize_script_token(token)
     if normalized.startswith('scripts/') and normalized.endswith('.py'):
@@ -102,13 +101,13 @@ def module_token_to_script_path(token: str) -> str:
 
 
 def looks_like_python_executable(token: str) -> bool:
-    """Return whether one token looks like a Python executable path.
+    """Return whether one token points to a Python executable.
 
     Args:
-        token (str): Command token to inspect.
+        token (str): Candidate executable token.
 
     Returns:
-        bool: True when the token points to a Python executable name or path.
+        bool: True when the basename starts with ``python``.
     """
     cleaned = token.strip().replace('\\', '/')
     if not cleaned:
@@ -125,11 +124,11 @@ def normalize_command_tokens(
     """Normalize command tokens for cross-platform stability.
 
     Args:
-        command (Sequence[str]): Command tokens to normalize.
-        root (Optional[Path]): Repository root used to relativize absolute paths.
+        command (Sequence[str]): Raw command tokens.
+        root (Optional[Path]): Optional repo root used to relativize absolute paths.
 
     Returns:
-        List[str]: Normalized command tokens with stable Python executable and path handling.
+        List[str]: Normalized token sequence.
     """
     root_prefix = ''
     if root is not None:
@@ -151,12 +150,12 @@ def normalize_command_tokens(
 
 
 def table_cell(value: str) -> str:
-    """Escape one Markdown table cell value.
+    """Escape one Markdown table cell.
 
     Args:
-        value (str): Raw table cell text.
+        value (str): Raw cell text.
 
     Returns:
-        str: Escaped cell text safe for pipe-delimited Markdown tables.
+        str: Escaped Markdown-safe cell text.
     """
     return value.replace('|', '\\|')

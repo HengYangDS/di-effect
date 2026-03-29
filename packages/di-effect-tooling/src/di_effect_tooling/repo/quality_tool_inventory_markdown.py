@@ -41,17 +41,18 @@ def render_quality_tool_inventory_markdown(payload: Dict[str, object]) -> str:
     Returns:
         str: Canonical Markdown report text.
     """
-    summary = dict(payload.get('summary', {}))
+    summary = _object_dict(payload.get('summary'))
+    policy = _object_dict(payload.get('policy'))
     sections = [
         _summary_lines(payload, summary),
-        _policy_mode_lines(dict(payload.get('policy', {}))),
-        _policy_step_lines(dict(payload.get('policy', {}))),
-        _external_quality_lines(dict(payload.get('external_quality_tools', {}))),
-        _tool_stack_lines(dict(payload.get('tool_stacks', {}))),
-        _pre_commit_lines(dict(payload.get('pre_commit', {}))),
-        _justfile_lines(dict(payload.get('justfile', {}))),
-        _lint_config_lines(dict(payload.get('lint_configs', {}))),
-        _uncovered_script_lines(dict(payload.get('script_coverage', {}))),
+        _policy_mode_lines(policy),
+        _policy_step_lines(policy),
+        _external_quality_lines(_object_dict(payload.get('external_quality_tools'))),
+        _tool_stack_lines(_object_dict(payload.get('tool_stacks'))),
+        _pre_commit_lines(_object_dict(payload.get('pre_commit'))),
+        _justfile_lines(_object_dict(payload.get('justfile'))),
+        _lint_config_lines(_object_dict(payload.get('lint_configs'))),
+        _uncovered_script_lines(_object_dict(payload.get('script_coverage'))),
     ]
     lines: List[str] = []
     for index, section in enumerate(sections):
@@ -66,13 +67,38 @@ def render_quality_tool_inventory_markdown(payload: Dict[str, object]) -> str:
 # ============================================================================
 
 
+def _object_dict(value: object) -> Dict[str, object]:
+    if isinstance(value, dict):
+        return value
+    return {}
+
+
+def _coerce_int(value: object) -> int:
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return 0
+    return 0
+
+
+def _object_list(value: object) -> List[object]:
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    return []
+
+
 def _divider_lines() -> List[str]:
-    """Return the standard section divider block."""
     return ['', '---', '']
 
 
 def _summary_lines(payload: Dict[str, object], summary: Dict[str, object]) -> List[str]:
-    """Render top-level summary lines."""
     return [
         '# Quality Tooling Inventory',
         '',
@@ -124,14 +150,13 @@ def _summary_lines(payload: Dict[str, object], summary: Dict[str, object]) -> Li
 
 
 def _policy_mode_lines(policy: Dict[str, object]) -> List[str]:
-    """Render policy-mode summary lines."""
     lines = [
         '## Policy Mode Summary',
         '',
         '| Mode | Listed Steps | Will Run Steps |',
         '| --- | ---: | ---: |',
     ]
-    for item in policy.get('mode_summaries', []):
+    for item in _object_list(policy.get('mode_summaries')):
         if not isinstance(item, dict):
             continue
         lines.append(
@@ -145,14 +170,13 @@ def _policy_mode_lines(policy: Dict[str, object]) -> List[str]:
 
 
 def _policy_step_lines(policy: Dict[str, object]) -> List[str]:
-    """Render policy-step table lines."""
     lines = [
         '## Policy Steps',
         '',
         '| Label | Tool | Will Run Modes | Requires | Command |',
         '| --- | --- | --- | --- | --- |',
     ]
-    for step in policy.get('steps', []):
+    for step in _object_list(policy.get('steps')):
         if not isinstance(step, dict):
             continue
         lines.append(
@@ -168,14 +192,13 @@ def _policy_step_lines(policy: Dict[str, object]) -> List[str]:
 
 
 def _external_quality_lines(external_quality: Dict[str, object]) -> List[str]:
-    """Render external-quality tool table lines."""
     lines = [
         '## External Quality Tools',
         '',
         '| Tool | Category | Target Kind | Selector | Targets | Runtime Probe | Auto Fix | Entrypoints | Sample Targets |',
         '| --- | --- | --- | --- | ---: | --- | --- | --- | --- |',
     ]
-    for tool in external_quality.get('tools', []):
+    for tool in _object_list(external_quality.get('tools')):
         if not isinstance(tool, dict):
             continue
         lines.append(
@@ -184,7 +207,7 @@ def _external_quality_lines(external_quality: Dict[str, object]) -> List[str]:
                 table_cell(safe_string(tool.get('category'))),
                 table_cell(safe_string(tool.get('target_kind'))),
                 table_cell(safe_string(tool.get('target_selector'))),
-                int(tool.get('target_count', 0)),
+                _coerce_int(tool.get('target_count', 0)),
                 'yes' if bool(tool.get('runtime_probe')) else 'no',
                 'yes' if bool(tool.get('auto_fix')) else 'no',
                 table_cell(','.join(string_list(tool.get('entrypoints')))),
@@ -199,7 +222,6 @@ def _count_table_lines(
     keys: Sequence[str],
     counts: Dict[str, object],
 ) -> List[str]:
-    """Render a simple count table with canonical keys."""
     lines = [
         title,
         '',
@@ -207,17 +229,16 @@ def _count_table_lines(
         '| --- | ---: |',
     ]
     for key in keys:
-        lines.append('| `{0}` | {1} |'.format(key, int(counts.get(key, 0))))
+        lines.append('| `{0}` | {1} |'.format(key, _coerce_int(counts.get(key, 0))))
     return lines
 
 
 def _tool_stack_rows(tool_stacks: Dict[str, object]) -> List[str]:
-    """Render tool-stack detail rows."""
     lines = [
         '| Stack | Tier | Proof Lane | Default Enabled | Area | Launcher | Variants | Profiles | Compose Files | Readme |',
         '| --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |',
     ]
-    for stack in tool_stacks.get('stacks', []):
+    for stack in _object_list(tool_stacks.get('stacks')):
         if not isinstance(stack, dict):
             continue
         lines.append(
@@ -229,7 +250,7 @@ def _tool_stack_rows(tool_stacks: Dict[str, object]) -> List[str]:
                 table_cell(safe_string(stack.get('area'))),
                 table_cell(safe_string(stack.get('launcher'))),
                 table_cell(','.join(string_list(stack.get('variant_names')))),
-                int(stack.get('launcher_profile_count', 0)),
+                _coerce_int(stack.get('launcher_profile_count', 0)),
                 table_cell(','.join(string_list(stack.get('compose')))),
                 table_cell(safe_string(stack.get('readme'))),
             )
@@ -240,19 +261,17 @@ def _tool_stack_rows(tool_stacks: Dict[str, object]) -> List[str]:
 def _delegated_profile_rows(
     tool_stacks: Dict[str, object],
 ) -> List[Tuple[Dict[str, object], Dict[str, object]]]:
-    """Collect delegated-launcher profile rows."""
     rows: List[Tuple[Dict[str, object], Dict[str, object]]] = []
-    for stack in tool_stacks.get('stacks', []):
+    for stack in _object_list(tool_stacks.get('stacks')):
         if not isinstance(stack, dict):
             continue
-        for profile in stack.get('launcher_profiles', []):
+        for profile in _object_list(stack.get('launcher_profiles')):
             if isinstance(profile, dict):
                 rows.append((stack, profile))
     return rows
 
 
 def _delegated_profile_lines(tool_stacks: Dict[str, object]) -> List[str]:
-    """Render delegated-launcher profile lines."""
     rows = _delegated_profile_rows(tool_stacks)
     if not rows:
         return []
@@ -281,11 +300,10 @@ def _delegated_profile_lines(tool_stacks: Dict[str, object]) -> List[str]:
 
 
 def _tool_stack_lines(tool_stacks: Dict[str, object]) -> List[str]:
-    """Render tool-stack posture lines."""
     lines = ['## Tool Stack Posture', '']
-    tier_counts = dict(tool_stacks.get('tier_counts', {}))
-    proof_lane_counts = dict(tool_stacks.get('proof_lane_counts', {}))
-    launcher_counts = dict(tool_stacks.get('launcher_counts', {}))
+    tier_counts = _object_dict(tool_stacks.get('tier_counts'))
+    proof_lane_counts = _object_dict(tool_stacks.get('proof_lane_counts'))
+    launcher_counts = _object_dict(tool_stacks.get('launcher_counts'))
     lines.extend(_count_table_lines('Tier', ('primary', 'extended', 'exploratory'), tier_counts))
     lines.extend([''])
     lines.extend(
@@ -303,14 +321,13 @@ def _tool_stack_lines(tool_stacks: Dict[str, object]) -> List[str]:
 
 
 def _pre_commit_lines(pre_commit: Dict[str, object]) -> List[str]:
-    """Render pre-commit hook lines."""
     lines = [
         '## Pre-commit Hooks',
         '',
         '| Repo | Hook | Tool | Stages | Entry |',
         '| --- | --- | --- | --- | --- |',
     ]
-    for hook in pre_commit.get('hooks', []):
+    for hook in _object_list(pre_commit.get('hooks')):
         if not isinstance(hook, dict):
             continue
         lines.append(
@@ -326,14 +343,13 @@ def _pre_commit_lines(pre_commit: Dict[str, object]) -> List[str]:
 
 
 def _justfile_lines(justfile: Dict[str, object]) -> List[str]:
-    """Render justfile quality-recipe lines."""
     lines = [
         '## just Quality Recipes',
         '',
         '| Recipe | Command | Tool |',
         '| --- | --- | --- |',
     ]
-    for recipe in justfile.get('recipes', []):
+    for recipe in _object_list(justfile.get('recipes')):
         if not isinstance(recipe, dict):
             continue
         name = safe_string(recipe.get('name'))
@@ -355,26 +371,24 @@ def _justfile_lines(justfile: Dict[str, object]) -> List[str]:
 
 
 def _lint_config_lines(lint_configs: Dict[str, object]) -> List[str]:
-    """Render lint-config list lines."""
     lines = ['## Lint Config Files', '']
-    for rel in lint_configs.get('files', []):
+    for rel in _object_list(lint_configs.get('files')):
         if isinstance(rel, str):
             lines.append('- `{0}`'.format(rel))
     return lines
 
 
 def _uncovered_script_lines(coverage: Dict[str, object]) -> List[str]:
-    """Render uncovered-script list lines."""
     lines = [
         '## Uncovered Scripts',
         '',
         '### checks/',
     ]
-    for rel in coverage.get('uncovered_check_scripts', []):
+    for rel in _object_list(coverage.get('uncovered_check_scripts')):
         if isinstance(rel, str):
             lines.append('- `{0}`'.format(rel))
     lines.extend(['', '### run/'])
-    for rel in coverage.get('uncovered_run_scripts', []):
+    for rel in _object_list(coverage.get('uncovered_run_scripts')):
         if isinstance(rel, str):
             lines.append('- `{0}`'.format(rel))
     return lines

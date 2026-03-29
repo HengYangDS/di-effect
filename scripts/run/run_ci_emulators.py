@@ -23,11 +23,12 @@ from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.gitlab_ci_validation_runtime import available_gitlab_validators
+from di_effect_tooling.repo.gitlab_ci_validation_runtime import gitlab_ci_local_available
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_CI_GATE_SERVICE
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
-from scripts.maintenance import gitlab_ci_validation
 from scripts.run import run_act
 from scripts.run import run_gitlab_ci_local
 
@@ -229,8 +230,16 @@ def _collect_readiness() -> Dict[str, object]:
             docker_error = str(docker_result.stderr or docker_result.stdout or '').strip()
 
     act_available = bool(find_executable('act'))
-    gitlab_available = _gitlab_ci_local_available()
-    gitlab_validator_backends = list(gitlab_ci_validation.available_gitlab_validators())
+    gitlab_available = gitlab_ci_local_available(
+        resolver=find_executable,
+        npx_resolver=resolve_npx_command,
+    )
+    gitlab_validator_backends = list(
+        available_gitlab_validators(
+            resolver=find_executable,
+            npx_resolver=resolve_npx_command,
+        )
+    )
     act_ready = bool(act_available and docker_available and docker_daemon_ready)
     gitlab_ready = bool(gitlab_available and docker_available and docker_daemon_ready)
     return {
@@ -245,20 +254,6 @@ def _collect_readiness() -> Dict[str, object]:
         'gitlab_ready': gitlab_ready,
         'both_ready': bool(act_ready and gitlab_ready),
     }
-
-
-def _gitlab_ci_local_available() -> bool:
-    """Return True when any supported gitlab-ci-local launcher is available."""
-    if find_executable('gitlab-ci-local') or find_executable('glci'):
-        return True
-    return (
-        resolve_npx_command(
-            'gitlab-ci-local',
-            install_hint='Install with `npm i -g gitlab-ci-local`.',
-            required=False,
-        )
-        is not None
-    )
 
 
 def _is_hosted_ci_environment() -> bool:

@@ -332,7 +332,11 @@ def test_collect_tool_stack_inventory_summarizes_registry(monkeypatch):
         ),
     )
 
-    payload = module._collect_tool_stack_inventory()  # noqa: SLF001
+    payload = module._collect_tool_stack_inventory(  # noqa: SLF001
+        tool_stack_registry=module.TOOL_STACK_REGISTRY,
+        launcher_kinds=module.TOOL_STACK_LAUNCHER_KINDS,
+        runtime_surface_fn=module.tool_stack_runtime_surface,
+    )
 
     assert payload['stack_count'] == 2
     assert payload['default_enabled_count'] == 1
@@ -375,7 +379,7 @@ def test_build_payload_includes_external_quality_tool_inventory(monkeypatch, tmp
         '_collect_justfile_inventory',
         lambda _root: {'recipe_count': 3, 'command_count': 5},
     )
-    monkeypatch.setattr(module, 'collect_lint_config_inventory', lambda _root: {'file_count': 4})
+    monkeypatch.setattr(module, '_collect_lint_config_inventory', lambda _root: {'file_count': 4})
     monkeypatch.setattr(
         module,
         '_collect_external_quality_tool_inventory',
@@ -391,7 +395,7 @@ def test_build_payload_includes_external_quality_tool_inventory(monkeypatch, tmp
     monkeypatch.setattr(
         module,
         '_collect_tool_stack_inventory',
-        lambda: {
+        lambda **_kwargs: {
             'stack_count': 6,
             'tier_counts': {'primary': 2, 'exploratory': 1},
             'default_enabled_count': 2,
@@ -484,6 +488,7 @@ def test_collect_script_inventory_expands_transitive_script_references(tmp_path:
         },
         pre_commit_inventory={'hooks': []},
         justfile_inventory={'recipes': []},
+        load_governance_kernel_profile_fn=module.load_governance_kernel_profile,
     )
 
     assert inventory['check_script_count'] == 2
@@ -609,6 +614,7 @@ def test_collect_script_inventory_marks_compatibility_wrappers_as_covered(tmp_pa
         },
         pre_commit_inventory={'hooks': []},
         justfile_inventory={'recipes': []},
+        load_governance_kernel_profile_fn=module.load_governance_kernel_profile,
     )
 
     assert inventory['uncovered_check_scripts'] == []
@@ -671,6 +677,7 @@ def test_collect_script_inventory_marks_governance_kernel_proof_commands_as_cove
         },
         pre_commit_inventory={'hooks': []},
         justfile_inventory={'recipes': []},
+        load_governance_kernel_profile_fn=module.load_governance_kernel_profile,
     )
 
     assert inventory['direct_referenced_script_count'] == 1

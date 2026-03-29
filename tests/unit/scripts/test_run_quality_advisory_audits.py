@@ -75,8 +75,8 @@ def test_run_strict_fail_blocks_on_section_header_findings(monkeypatch, tmp_path
 
 def test_optional_external_audits_include_mature_tools_when_available(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(
-        module.external_quality_tools,
-        '_plan_external_quality_tool_audits',
+        module,
+        'plan_external_quality_tool_audits',
         lambda _root: (
             [
                 ('Advisory: GitHub workflow lint', ['actionlint'], 'actionlint'),
@@ -103,8 +103,8 @@ def test_optional_external_audits_include_gitlab_ci_validation_when_available(
     monkeypatch, tmp_path: Path
 ):
     monkeypatch.setattr(
-        module.external_quality_tools,
-        '_plan_external_quality_tool_audits',
+        module,
+        'plan_external_quality_tool_audits',
         lambda _root: (
             [
                 (
@@ -127,8 +127,8 @@ def test_optional_external_audits_include_gitlab_ci_validation_when_available(
 def test_optional_external_audits_emit_skip_messages_from_catalog(monkeypatch, tmp_path: Path):
     emitted = []
     monkeypatch.setattr(
-        module.external_quality_tools,
-        '_plan_external_quality_tool_audits',
+        module,
+        'plan_external_quality_tool_audits',
         lambda _root: (
             [],
             [

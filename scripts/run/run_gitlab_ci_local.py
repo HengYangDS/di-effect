@@ -20,8 +20,8 @@ from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.gitlab_ci_validation_runtime import run_gitlab_validation
 from di_effect_tooling.repo.root import repo_root
-from scripts.maintenance import gitlab_ci_validation
 
 # ============================================================================
 # Config
@@ -142,7 +142,7 @@ def _run(args: SimpleNamespace) -> int:
     validate_backend = str(getattr(args, 'validate_backend', 'none') or 'none')
     if validate_backend != 'none':
         try:
-            validate_code = gitlab_ci_validation.run_gitlab_validation(
+            validate_code = run_gitlab_validation(
                 root=root,
                 validator=validate_backend,
                 pipeline_file=str(args.pipeline_file),

@@ -21,6 +21,9 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.external_quality_tool_catalog import list_gitlab_ci_targets
+from di_effect_tooling.repo.external_quality_tool_catalog import list_workflow_style_targets
+from di_effect_tooling.repo.gitlab_ci_validation_runtime import run_gitlab_validation
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -28,8 +31,6 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-from scripts.maintenance import external_quality_tools  # noqa: E402
-from scripts.maintenance import gitlab_ci_validation  # noqa: E402
 
 VALID_HOSTED_CI_TARGETS = frozenset({'all', 'github', 'gitlab'})
 
@@ -155,10 +156,7 @@ def _resolve_github_workflow_targets(
     normalized = _normalize_relative_targets(raw_workflows)
     if normalized:
         return normalized
-    return [
-        path.as_posix()
-        for path in external_quality_tools._list_workflow_style_targets(root)  # noqa: SLF001
-    ]
+    return [path.as_posix() for path in list_workflow_style_targets(root)]
 
 
 def _resolve_gitlab_pipeline_targets(
@@ -169,7 +167,7 @@ def _resolve_gitlab_pipeline_targets(
     normalized = _normalize_relative_targets(raw_pipelines)
     if normalized:
         return normalized
-    return [path.as_posix() for path in gitlab_ci_validation.list_gitlab_ci_targets(root)]
+    return [path.as_posix() for path in list_gitlab_ci_targets(root)]
 
 
 def _build_github_validation_command(
@@ -223,7 +221,7 @@ def _run_gitlab_validation_targets(
 ) -> int:
     """Execute GitLab validation across resolved pipeline targets."""
     for pipeline_file in pipeline_files:
-        exit_code = gitlab_ci_validation.run_gitlab_validation(
+        exit_code = run_gitlab_validation(
             root=root,
             validator=validator,
             pipeline_file=pipeline_file,
