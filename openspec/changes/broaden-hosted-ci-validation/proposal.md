@@ -67,8 +67,8 @@ None.
   - `scripts/maintenance/gitlab_ci_validation.py`
   - `scripts/maintenance/external_quality_tools.py`
   - `scripts/generate/generate_quality_tool_inventory.py`
-  - `scripts/quality_tool_inventory_analysis.py`
-  - `scripts/quality_tool_inventory_markdown.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_analysis.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_markdown.py`
   - `scripts/run/run_quality_advisory_audits.py`
   - `scripts/run/run_ci_pipeline.py`
   - `tests/unit/scripts/test_hosted_ci_validation.py`
