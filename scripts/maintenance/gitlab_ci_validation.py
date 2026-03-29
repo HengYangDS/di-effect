@@ -21,12 +21,15 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
-from scripts.maintenance import external_quality_tools
 
 # ============================================================================
 # Config
 # ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+from scripts.maintenance import external_quality_tools  # noqa: E402
 
 LOCAL_GITLAB_VALIDATOR = 'gitlab-ci-local'
 VALID_GITLAB_VALIDATORS = frozenset({'auto', 'glab', LOCAL_GITLAB_VALIDATOR, 'none'})

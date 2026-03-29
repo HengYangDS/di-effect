@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 8/9 completed
+- Progress: 11/12 completed
 - Last Updated: 2026-03-29
 
 ---
@@ -30,6 +30,11 @@
   the standard config-aware Typer contract.
 - [x] 1.3 Promote the local CI stage and skip option naming from GitLab-only to hosted-CI
   terminology while preserving the legacy alias.
+- [x] 1.4 Reuse one canonical external quality tool catalog for hosted-CI-adjacent advisory
+  audits and quality inventory reporting, with `glab` as the primary GitLab hosted validator
+  and `gitlab-ci-local` retained only as a local fallback.
+- [x] 1.5 Preserve direct `python scripts/...` execution for hosted-CI-adjacent entrypoints
+  that import repo-local `scripts.*` modules.
 
 ---
 
@@ -39,6 +44,8 @@
 - [x] 2.2 Run targeted `pytest --no-cov` for the updated hosted-CI, GitLab, and local-CI
   tests.
 - [x] 2.3 Run targeted `ruff check` for the touched validator, pipeline, and test files.
+- [x] 2.4 Add regression coverage for external quality inventory/advisory catalog reuse and
+  direct script entrypoint bootstrap execution.
 
 ---
 

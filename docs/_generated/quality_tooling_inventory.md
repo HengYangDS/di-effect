@@ -1,14 +1,18 @@
 # Quality Tooling Inventory
 
 - **Last Updated**: 2026-03-29
-- Generated at (UTC): 2026-03-29T00:20:12Z
-- Policy steps: 143
-- Policy tools: 129
+- Generated at (UTC): 2026-03-29T10:14:27Z
+- Policy steps: 144
+- Policy tools: 130
 - Pre-commit hooks: 54
 - Pre-commit tools: 52
 - just recipes (quality): 100
 - just commands (quality): 207
 - lint config files: 23
+- external quality tools: 4
+- targeted external quality tools: 4
+- external quality targets: 20
+- runtime-probed external quality tools: 4
 - tool stacks: 17
 - primary tool stacks: 3
 - exploratory tool stacks: 3
@@ -22,8 +26,8 @@
 - curated-action stacks: 2
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced scripts: 169
-- transitively covered scripts: 303
+- direct-referenced scripts: 170
+- transitively covered scripts: 313
 - uncovered check scripts: 0
 - uncovered run scripts: 0
 
@@ -33,9 +37,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          130 |            117 |
-| full      |          130 |            123 |
-| scheduled |          131 |            130 |
+| local     |          131 |            118 |
+| full      |          131 |            124 |
+| scheduled |          132 |            131 |
 
 ---
 
@@ -110,6 +114,7 @@
 | Check governance mapping                   | `scripts/generate/generate_governance_mapping.py`           | `full,local,scheduled` | `governance_reporting`                         | `python scripts/generate/generate_governance_mapping.py --check`                                                                                              |
 | Check guidelines links                     | `scripts/checks/check_guidelines_links.py`                  | `full,local,scheduled` | `markdown`                                     | `python scripts/checks/check_guidelines_links.py`                                                                                                             |
 | Check handoff recovery contract            | `scripts/checks/check_handoff_recovery_contract.py`         | `full,local,scheduled` | `handoff,scripts`                              | `python scripts/checks/check_handoff_recovery_contract.py`                                                                                                    |
+| Check hosted CI definitions                | `scripts.maintenance.hosted_ci_validation`                  | `full,local,scheduled` | `hosted_ci`                                    | `python -m scripts.maintenance.hosted_ci_validation --gitlab-dry-run --gitlab-include-jobs`                                                                   |
 | Check import boundary contracts            | `scripts/checks/check_import_boundary_contracts.py`         | `full,local,scheduled` | `config,examples,packages,scripts,tests,tools` | `python scripts/checks/check_import_boundary_contracts.py`                                                                                                    |
 | Check import linter                        | `scripts.run.run_import_linter`                             | `full,local,scheduled` | `packages`                                     | `python -m scripts.run.run_import_linter`                                                                                                                     |
 | Check lock platform markers                | `scripts/checks/check_lock_platform_markers.py`             | `full,local,scheduled` | `requirements`                                 | `python scripts/checks/check_lock_platform_markers.py`                                                                                                        |
@@ -186,6 +191,17 @@
 | Heal MCP memory root pollution             | `scripts/maintenance/heal_mcp_memory_root_pollution.py`     | `full,local,scheduled` | \`\`                                           | `python scripts/maintenance/heal_mcp_memory_root_pollution.py`                                                                                                |
 | Run full doc checks                        | `scripts/run/run_doc_checks.py`                             | `scheduled`            | `docs`                                         | `python scripts/run/run_doc_checks.py`                                                                                                                        |
 | Validate policy registry                   | `scripts/checks/validate_policy_registry.py`                | `full,local,scheduled` | `policy`                                       | `python scripts/checks/validate_policy_registry.py`                                                                                                           |
+
+---
+
+## External Quality Tools
+
+| Tool         | Category    | Target Kind        | Selector     | Targets | Runtime Probe | Auto Fix | Entrypoints                                                                                                                                                                    | Sample Targets                                                                                                                                                                                         |
+| ------------ | ----------- | ------------------ | ------------ | ------: | ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `actionlint` | `linter`    | `github-workflows` | `workflow`   |       1 | yes           | no       | `scripts.maintenance.style_opportunity_autopilot,scripts.maintenance.hosted_ci_validation,scripts.run.run_quality_advisory_audits,scripts.maintenance.manage_autonomy_runtime` | `.github/workflows/ci.yml`                                                                                                                                                                             |
+| `glab`       | `validator` | `gitlab-pipelines` | `gitlab-ci`  |       3 | yes           | no       | `scripts.maintenance.gitlab_ci_validation,scripts.maintenance.hosted_ci_validation,scripts.run.run_gitlab_ci_local,scripts.run.run_quality_advisory_audits`                    | `.gitlab-ci.yml,.config/ci/gitlab-ci.local.yml,.config/ci/gitlab-ci.local.matrix.yml`                                                                                                                  |
+| `hadolint`   | `linter`    | `dockerfiles`      | `dockerfile` |       3 | yes           | no       | `scripts.maintenance.style_opportunity_autopilot,scripts.run.run_quality_advisory_audits,scripts.maintenance.manage_autonomy_runtime`                                          | `tools/agentic/Dockerfile,tools/autonomy/Dockerfile,tools/dagster/Dockerfile`                                                                                                                          |
+| `shfmt`      | `formatter` | `shell-scripts`    | `shell`      |      13 | yes           | yes      | `scripts.maintenance.style_opportunity_autopilot,scripts.run.run_quality_advisory_audits,scripts.maintenance.manage_autonomy_runtime`                                          | `tools/airflow/scripts/run_airflow.sh,tools/autonomy/scripts/autonomy_tmux.sh,tools/autonomy/scripts/entrypoint.sh,tools/autonomy/scripts/run_ci_emulators.sh,tools/autonomy/scripts/run_ci_parity.sh` |
 
 ---
 

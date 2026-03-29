@@ -26,8 +26,14 @@ In scope:
 - promote the local CI pipeline stage from `gitlab_ci_lint` to `hosted_ci_lint`
 - preserve the legacy `--skip-gitlab-ci-lint` CLI flag as a compatibility alias while
   standardizing the new stage and option naming around hosted CI
-- register the new shared hosted-CI validator in the external quality tool entrypoint map
-- add regression coverage for provider selection, skip behavior, and pipeline stage wiring
+- register the new shared hosted-CI validator in a canonical external quality tool catalog
+  reused by advisory audits and quality inventory generation
+- keep `glab ci lint` as the primary GitLab hosted validator while retaining
+  `gitlab-ci-local` only as a local fallback surface
+- preserve direct `python scripts/...` execution for hosted-CI-adjacent entrypoints that
+  import repo-local `scripts.*` modules
+- add regression coverage for provider selection, skip behavior, pipeline stage wiring,
+  external quality catalog reuse, and direct script entrypoint bootstrap ordering
 
 Out of scope:
 
@@ -60,10 +66,18 @@ None.
   - `scripts/maintenance/hosted_ci_validation.py`
   - `scripts/maintenance/gitlab_ci_validation.py`
   - `scripts/maintenance/external_quality_tools.py`
+  - `scripts/generate/generate_quality_tool_inventory.py`
+  - `scripts/quality_tool_inventory_analysis.py`
+  - `scripts/quality_tool_inventory_markdown.py`
+  - `scripts/run/run_quality_advisory_audits.py`
   - `scripts/run/run_ci_pipeline.py`
   - `tests/unit/scripts/test_hosted_ci_validation.py`
   - `tests/unit/scripts/test_gitlab_ci_validation.py`
   - `tests/unit/scripts/test_run_ci_pipeline.py`
+  - `tests/unit/scripts/test_external_quality_tools.py`
+  - `tests/unit/scripts/test_generate_quality_tool_inventory.py`
+  - `tests/unit/scripts/test_run_quality_advisory_audits.py`
+  - `tests/unit/scripts/test_script_entrypoint_bootstrap.py`
   - `openspec/changes/broaden-hosted-ci-validation/`
 - Interfaces, migrations, or operational risks:
   - `--skip-gitlab-ci-lint` remains accepted as a compatibility alias.

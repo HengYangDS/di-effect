@@ -30,3 +30,32 @@ that can cover GitHub and GitLab providers without thickening the pipeline entry
 - WHEN the operator selects `--target github`, `--target gitlab`, or `--target all`
 - THEN the validator MUST run only the selected provider validations
 - AND GitLab validation MUST continue to reuse the focused GitLab helper layer
+
+### Requirement: Hosted CI Governance Reuses One Canonical External Tool Catalog
+
+Hosted-CI-adjacent governance surfaces MUST reuse one canonical external quality tool catalog
+for mature tool metadata, target discovery, and provider execution posture.
+
+#### Scenario: advisory and inventory surfaces share one tool catalog
+
+- GIVEN advisory audits and quality inventory generation inspect mature external quality tools
+- WHEN they build their plans or reports
+- THEN they MUST reuse one canonical catalog for tool metadata and discovered targets
+- AND GitHub workflows MUST remain governed through `actionlint`
+- AND GitLab hosted validation MUST prefer `glab ci lint`
+- AND `gitlab-ci-local` MAY remain available only as a local fallback surface
+
+#### Scenario: inventory artifacts report external quality tool coverage
+
+- GIVEN `scripts.generate.generate_quality_tool_inventory` builds its payload
+- WHEN mature external quality tools are discovered
+- THEN the inventory MUST include external quality tool counts and target counts
+- AND it MUST render the discovered external quality tools in the generated Markdown artifact
+
+#### Scenario: direct script entrypoints remain executable
+
+- GIVEN an operator runs `python scripts/generate/generate_quality_tool_inventory.py --help`
+  or another hosted-CI-adjacent script entrypoint that imports repo-local `scripts.*` modules
+- WHEN the entrypoint initializes
+- THEN it MUST bootstrap the repo-local import context before importing those script modules
+- AND direct script execution MUST succeed without requiring package-style invocation
