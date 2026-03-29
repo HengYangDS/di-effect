@@ -15,7 +15,8 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.python_ast_scan import iter_import_targets
 from di_effect_tooling.repo.root import repo_root
@@ -142,11 +143,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     root = repo_root()
     issues = _collect_issues(root)
     if issues:
-        emit_line('Script private-access violations:')
-        for issue in issues:
-            emit_line(f'- {issue}')
+        emit_check_failure_report('Script private access', issues=issues)
         return 1
-    emit_line('Script private-access check passed.')
+    emit_check_success('Script private access')
     return 0
 
 

@@ -43,12 +43,8 @@ def test_build_github_validation_command_includes_extra_args(monkeypatch, tmp_pa
 def test_run_cli_skips_when_no_targets_exist(monkeypatch, tmp_path: Path):
     emitted = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(
-        module.external_quality_tools,
-        '_list_workflow_style_targets',
-        lambda _root: [],
-    )  # noqa: SLF001
-    monkeypatch.setattr(module.gitlab_ci_validation, 'list_gitlab_ci_targets', lambda _root: [])
+    monkeypatch.setattr(module, 'list_workflow_style_targets', lambda _root: [])
+    monkeypatch.setattr(module, 'list_gitlab_ci_targets', lambda _root: [])
     monkeypatch.setattr(module, 'emit_line', emitted.append)
 
     exit_code = module._run_cli(  # noqa: SLF001
@@ -82,15 +78,9 @@ def test_run_cli_runs_github_and_gitlab_validators(monkeypatch, tmp_path: Path):
     calls = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
-        module.external_quality_tools,
-        '_list_workflow_style_targets',
-        lambda _root: [Path('.github/workflows/ci.yml')],
-    )  # noqa: SLF001
-    monkeypatch.setattr(
-        module.gitlab_ci_validation,
-        'list_gitlab_ci_targets',
-        lambda _root: [Path('.gitlab-ci.yml')],
+        module, 'list_workflow_style_targets', lambda _root: [Path('.github/workflows/ci.yml')]
     )
+    monkeypatch.setattr(module, 'list_gitlab_ci_targets', lambda _root: [Path('.gitlab-ci.yml')])
     monkeypatch.setattr(module, 'emit_line', emitted.append)
 
     def _fake_run_github(**kwargs):  # noqa: ANN001
@@ -151,10 +141,8 @@ def test_run_cli_runs_github_and_gitlab_validators(monkeypatch, tmp_path: Path):
 def test_run_cli_returns_127_when_actionlint_missing(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
-        module.external_quality_tools,
-        '_list_workflow_style_targets',
-        lambda _root: [Path('.github/workflows/ci.yml')],
-    )  # noqa: SLF001
+        module, 'list_workflow_style_targets', lambda _root: [Path('.github/workflows/ci.yml')]
+    )
     monkeypatch.setattr(module, 'find_executable', lambda _name: None)
 
     exit_code = module._run_cli(  # noqa: SLF001

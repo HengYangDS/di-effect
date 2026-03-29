@@ -138,11 +138,7 @@ def test_run_executes_validation_before_local_command(monkeypatch, tmp_path):
         captured['command'] = list(command)
         return SimpleNamespace(returncode=0)
 
-    monkeypatch.setattr(
-        run_gitlab_ci_local.gitlab_ci_validation,
-        'run_gitlab_validation',
-        _fake_validate,
-    )
+    monkeypatch.setattr(run_gitlab_ci_local, 'run_gitlab_validation', _fake_validate)
     monkeypatch.setattr(
         run_gitlab_ci_local,
         '_build_command',
@@ -174,11 +170,7 @@ def test_run_executes_validation_before_local_command(monkeypatch, tmp_path):
 
 def test_run_short_circuits_when_validation_fails(monkeypatch, tmp_path):
     monkeypatch.setattr(run_gitlab_ci_local, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(
-        run_gitlab_ci_local.gitlab_ci_validation,
-        'run_gitlab_validation',
-        lambda **_kwargs: 2,
-    )
+    monkeypatch.setattr(run_gitlab_ci_local, 'run_gitlab_validation', lambda **_kwargs: 2)
     monkeypatch.setattr(
         run_gitlab_ci_local,
         '_build_command',
@@ -209,7 +201,7 @@ def test_run_wraps_validation_configuration_errors(monkeypatch, tmp_path):
     def _raise(**_kwargs):  # noqa: ANN001
         raise ValueError('unsupported validator flags')
 
-    monkeypatch.setattr(run_gitlab_ci_local.gitlab_ci_validation, 'run_gitlab_validation', _raise)
+    monkeypatch.setattr(run_gitlab_ci_local, 'run_gitlab_validation', _raise)
 
     with pytest.raises(typer.BadParameter, match='unsupported validator flags'):
         run_gitlab_ci_local._run(  # noqa: SLF001

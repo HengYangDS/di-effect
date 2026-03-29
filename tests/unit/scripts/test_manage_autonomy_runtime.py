@@ -10,6 +10,9 @@ from types import SimpleNamespace
 
 from scripts.maintenance import manage_autonomy_runtime as module
 
+docker_module = module.docker_runtime
+docker_services_module = module.docker_runtime_services
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -25,10 +28,10 @@ def test_probe_docker_keeps_doctor_compatible_when_compose_missing(
             return {'returncode': 0, 'stdout': 'ok', 'stderr': ''}
         raise AssertionError(command)
 
-    monkeypatch.setattr(module, 'find_executable', lambda name: '/usr/bin/docker')
-    monkeypatch.setattr(module, '_safe_run_command', fake_safe_run)
+    monkeypatch.setattr(docker_module, 'find_executable', lambda name: '/usr/bin/docker')
+    monkeypatch.setattr(docker_module, '_safe_run_command', fake_safe_run)
 
-    payload = module._probe_docker(timeout_seconds=5)  # noqa: SLF001
+    payload = docker_module.probe_docker_runtime(timeout_seconds=5)
     assert payload['available'] is True
     assert payload['compose_available'] is False
     assert payload['reason'] == 'docker_compose_unavailable'
@@ -47,7 +50,7 @@ def test_dispatch_docker_start_requires_compose_plugin(tmp_path: Path) -> None:
         force=True,
     )
 
-    payload = module._dispatch_docker(  # noqa: SLF001
+    payload = docker_module.dispatch_docker_runtime_action(
         root=tmp_path,
         action='start',
         compose_file=compose_file,
@@ -80,8 +83,8 @@ def test_dispatch_docker_doctor_does_not_require_compose_plugin(
         force=True,
     )
     monkeypatch.setattr(
-        module,
-        '_collect_docker_status',
+        docker_services_module,
+        'collect_docker_runtime_status',
         lambda **kwargs: {  # noqa: ARG005
             'running': True,
             'healthy': True,
@@ -94,12 +97,12 @@ def test_dispatch_docker_doctor_does_not_require_compose_plugin(
         },
     )
     monkeypatch.setattr(
-        module,
+        docker_module,
         '_docker_exec_autonomy_service',
         lambda **kwargs: {'exit_code': 0, 'stdout': '', 'stderr': ''},  # noqa: ARG005
     )
 
-    payload = module._dispatch_docker(  # noqa: SLF001
+    payload = docker_module.dispatch_docker_runtime_action(
         root=tmp_path,
         action='doctor',
         compose_file=compose_file,
@@ -127,9 +130,9 @@ def test_docker_up_marks_failure_when_post_up_prune_fails(monkeypatch, tmp_path:
         _ = command
         return responses.pop(0)
 
-    monkeypatch.setattr(module, '_safe_run_command', fake_safe_run)
+    monkeypatch.setattr(docker_services_module, '_safe_run_command', fake_safe_run)
 
-    payload = module._docker_up(  # noqa: SLF001
+    payload = docker_services_module.docker_up_runtime(
         root=tmp_path,
         compose_file=tmp_path / 'docker-compose.yml',
         env_file=None,
@@ -148,8 +151,8 @@ def test_dispatch_action_docker_start_does_not_mutate_local_scheduler_state(
 ) -> None:
     docker_calls = []
     monkeypatch.setattr(
-        module,
-        '_dispatch_docker',
+        docker_module,
+        'dispatch_docker_runtime_action',
         lambda **kwargs: (
             docker_calls.append(kwargs) or {'exit_code': 0, 'issues': [], 'details': kwargs}
         ),
@@ -179,7 +182,7 @@ def test_dispatch_action_docker_start_does_not_mutate_local_scheduler_state(
 
 
 def test_resolve_required_services_always_includes_gate_set() -> None:
-    services = module._resolve_required_services(  # noqa: SLF001
+    services = docker_services_module.resolve_required_services(
         primary_service='runtime',
         raw='runtime,custom',
     )
@@ -192,7 +195,7 @@ def test_resolve_required_services_always_includes_gate_set() -> None:
 
 
 def test_resolve_required_services_uses_primary_service_ssot_when_raw_missing() -> None:
-    services = module._resolve_required_services(  # noqa: SLF001
+    services = docker_services_module.resolve_required_services(
         primary_service='custom-runtime',
         raw='',
     )
@@ -219,8 +222,8 @@ def test_dispatch_docker_doctor_fails_when_required_gate_not_running(
         force=True,
     )
     monkeypatch.setattr(
-        module,
-        '_collect_docker_status',
+        docker_services_module,
+        'collect_docker_runtime_status',
         lambda **kwargs: {  # noqa: ARG005
             'running': False,
             'healthy': False,
@@ -236,11 +239,11 @@ def test_dispatch_docker_doctor_fails_when_required_gate_not_running(
         },
     )
     monkeypatch.setattr(
-        module,
+        docker_module,
         '_docker_exec_autonomy_service',
         lambda **kwargs: {'exit_code': 0, 'stdout': '', 'stderr': ''},  # noqa: ARG005
     )
-    payload = module._dispatch_docker(  # noqa: SLF001
+    payload = docker_module.dispatch_docker_runtime_action(
         root=tmp_path,
         action='doctor',
         compose_file=compose_file,
@@ -269,9 +272,11 @@ def test_wait_for_runtime_exec_ready_polls_until_running(monkeypatch, tmp_path: 
             'running': True,
         },
     ]
-    monkeypatch.setattr(module, '_collect_docker_status', lambda **kwargs: statuses.pop(0))  # noqa: ARG005
-    monkeypatch.setattr(module.time, 'sleep', lambda _seconds: None)
-    payload = module._wait_for_runtime_exec_ready(  # noqa: SLF001
+    monkeypatch.setattr(
+        docker_services_module, 'collect_docker_runtime_status', lambda **kwargs: statuses.pop(0)
+    )  # noqa: ARG005
+    monkeypatch.setattr(docker_services_module.time, 'sleep', lambda _seconds: None)
+    payload = docker_services_module.wait_for_runtime_exec_ready(
         service_name='runtime',
         compose_file=tmp_path / 'docker-compose.yml',
         env_file=None,
@@ -292,9 +297,11 @@ def test_wait_for_required_services_ready_polls_until_healthy(monkeypatch, tmp_p
             'all_required_healthy': True,
         },
     ]
-    monkeypatch.setattr(module, '_collect_docker_status', lambda **kwargs: statuses.pop(0))  # noqa: ARG005
-    monkeypatch.setattr(module.time, 'sleep', lambda _seconds: None)
-    payload = module._wait_for_required_services_ready(  # noqa: SLF001
+    monkeypatch.setattr(
+        docker_services_module, 'collect_docker_runtime_status', lambda **kwargs: statuses.pop(0)
+    )  # noqa: ARG005
+    monkeypatch.setattr(docker_services_module.time, 'sleep', lambda _seconds: None)
+    payload = docker_services_module.wait_for_required_services_ready(
         service_name='runtime',
         required_services=['runtime', 'gate-ci'],
         compose_file=tmp_path / 'docker-compose.yml',
@@ -320,13 +327,15 @@ def test_dispatch_docker_start_fails_when_required_services_not_ready(
         cleanup_mcp=False,
         force=True,
     )
-    monkeypatch.setattr(module, '_docker_up', lambda **kwargs: {'exit_code': 0, 'issues': []})  # noqa: ARG005
     monkeypatch.setattr(
-        module,
-        '_wait_for_required_services_ready',
+        docker_services_module, 'docker_up_runtime', lambda **kwargs: {'exit_code': 0, 'issues': []}
+    )  # noqa: ARG005
+    monkeypatch.setattr(
+        docker_services_module,
+        'wait_for_required_services_ready',
         lambda **kwargs: {'ready': False},  # noqa: ARG005
     )
-    payload = module._dispatch_docker(  # noqa: SLF001
+    payload = docker_module.dispatch_docker_runtime_action(
         root=tmp_path,
         action='start',
         compose_file=compose_file,
@@ -358,15 +367,21 @@ def test_dispatch_docker_recover_fails_when_runtime_exec_not_ready(
         cleanup_mcp=False,
         force=True,
     )
-    monkeypatch.setattr(module, '_docker_down', lambda **kwargs: {'exit_code': 0, 'issues': []})  # noqa: ARG005
-    monkeypatch.setattr(module, '_docker_up', lambda **kwargs: {'exit_code': 0, 'issues': []})  # noqa: ARG005
     monkeypatch.setattr(
-        module,
-        '_wait_for_required_services_ready',
+        docker_module, '_docker_down', lambda **kwargs: {'exit_code': 0, 'issues': []}
+    )  # noqa: ARG005
+    monkeypatch.setattr(
+        docker_services_module, 'docker_up_runtime', lambda **kwargs: {'exit_code': 0, 'issues': []}
+    )  # noqa: ARG005
+    monkeypatch.setattr(
+        docker_services_module,
+        'wait_for_required_services_ready',
         lambda **kwargs: {'ready': True},  # noqa: ARG005
     )
-    monkeypatch.setattr(module, '_wait_for_runtime_exec_ready', lambda **kwargs: {'ready': False})  # noqa: ARG005
-    payload = module._dispatch_docker(  # noqa: SLF001
+    monkeypatch.setattr(
+        docker_services_module, 'wait_for_runtime_exec_ready', lambda **kwargs: {'ready': False}
+    )  # noqa: ARG005
+    payload = docker_module.dispatch_docker_runtime_action(
         root=tmp_path,
         action='recover',
         compose_file=compose_file,
