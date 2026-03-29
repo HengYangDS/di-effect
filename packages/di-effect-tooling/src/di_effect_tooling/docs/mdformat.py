@@ -117,8 +117,14 @@ def format_markdown(path: Path, content: str, *, config_dir: Optional[Path]) -> 
         ),
     )
     restored = _restore_math_blocks(formatted, protected_math_blocks)
+    normalized = _collapse_extra_blank_lines(restored)
     newline = detect_newline_type(content, opts['end_of_line'])
-    return restored.replace('\n', newline)
+    return normalized.replace('\n', newline)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:
@@ -140,3 +146,140 @@ def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:
     for idx, block in enumerate(blocks):
         restored = restored.replace('@@DI_EFFECT_MATH_BLOCK_{0}@@'.format(idx), block)
     return restored
+
+
+def _build_next_nonblank_lines(lines: List[str]) -> List[str]:
+    """Precompute the next nonblank line content for each input line."""
+    next_nonblank = [''] * len(lines)
+    future_nonblank = ''
+    for idx in range(len(lines) - 1, -1, -1):
+        next_nonblank[idx] = future_nonblank
+        if lines[idx].strip():
+            future_nonblank = lines[idx].lstrip()
+    return next_nonblank
+
+
+def _consume_frontmatter_line(
+    idx: int,
+    stripped: str,
+    line: str,
+    collapsed: List[str],
+    *,
+    in_frontmatter: bool,
+) -> Tuple[bool, bool]:
+    """Append frontmatter lines and return updated frontmatter state."""
+    if idx == 0 and stripped == '---':
+        collapsed.append(line)
+        return True, True
+    if not in_frontmatter:
+        return False, False
+
+    collapsed.append(line)
+    return True, stripped != '---'
+
+
+def _consume_fence_line(
+    line: str,
+    collapsed: List[str],
+    *,
+    in_fence: bool,
+    fence_char: str,
+    fence_len: int,
+) -> Tuple[bool, bool, str, int]:
+    """Append fenced-block lines and return updated fence state."""
+    fence_match = _FENCE_RE.match(line)
+    if fence_match:
+        fence_chars = fence_match.group(1)
+        if not in_fence:
+            collapsed.append(line)
+            return True, True, fence_chars[0], len(fence_chars)
+        if fence_chars[0] == fence_char and len(fence_chars) >= fence_len:
+            collapsed.append(line)
+            return True, False, '', 0
+        collapsed.append(line)
+        return True, in_fence, fence_char, fence_len
+    if in_fence:
+        collapsed.append(line)
+        return True, in_fence, fence_char, fence_len
+    return False, in_fence, fence_char, fence_len
+
+
+def _is_list_item_pair(previous: str, upcoming: str) -> bool:
+    """Return whether a blank line separates two adjacent list items."""
+    return bool(
+        previous and upcoming and _LIST_ITEM_RE.match(previous) and _LIST_ITEM_RE.match(upcoming)
+    )
+
+
+def _should_skip_blank_line(
+    collapsed: List[str],
+    *,
+    previous_nonblank: str,
+    upcoming_nonblank: str,
+) -> bool:
+    """Return whether the current blank line is redundant."""
+    if not collapsed:
+        return True
+    if collapsed[-1].strip() == '':
+        return True
+    return _is_list_item_pair(previous_nonblank, upcoming_nonblank)
+
+
+def _collapse_extra_blank_lines(markdown: str) -> str:
+    """Collapse redundant blank lines outside frontmatter and fenced code blocks."""
+    if '\n\n' not in markdown:
+        return markdown
+
+    lines = markdown.split('\n')
+    next_nonblank_lines = _build_next_nonblank_lines(lines)
+    collapsed: List[str] = []
+    in_frontmatter = False
+    in_fence = False
+    fence_char = ''
+    fence_len = 0
+    last_nonblank = ''
+
+    for idx, line in enumerate(lines):
+        stripped = line.strip()
+        consumed, in_frontmatter = _consume_frontmatter_line(
+            idx,
+            stripped,
+            line,
+            collapsed,
+            in_frontmatter=in_frontmatter,
+        )
+        if consumed:
+            continue
+
+        consumed, in_fence, fence_char, fence_len = _consume_fence_line(
+            line,
+            collapsed,
+            in_fence=in_fence,
+            fence_char=fence_char,
+            fence_len=fence_len,
+        )
+        if consumed:
+            continue
+
+        if stripped:
+            collapsed.append(line)
+            last_nonblank = line.lstrip()
+            continue
+
+        if _should_skip_blank_line(
+            collapsed,
+            previous_nonblank=last_nonblank,
+            upcoming_nonblank=next_nonblank_lines[idx],
+        ):
+            continue
+        collapsed.append(line)
+
+    return '\n'.join(collapsed)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
+_LIST_ITEM_RE = re.compile(r'^(?:[-*+]\s+|\d+\.\s+)')

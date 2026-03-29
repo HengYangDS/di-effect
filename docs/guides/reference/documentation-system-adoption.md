@@ -57,10 +57,10 @@ The following points are now considered formally sedimented in the project surfa
    - OpenSpec artifacts, work-tracking provider state, and runtime validation evidence are three
      different surfaces and must not be collapsed into one control bucket.
 1. **Non-`docs/` documentation assets are governed assets**.
-   - [`rules/`](../../../rules/), [`skills/`](../../../skills/), [`openspec/`](../../../openspec/),
-     [`packages/`](../../../packages/) package READMEs, [`tools/`](../../../tools/) tool READMEs,
-     [`examples/`](../../../examples/) example docs, and selected machine-doc surfaces belong to
-     the governed documentation system.
+   - [`rules/`](../../../rules/README.md), [`skills/`](../../../skills/README.md), [`openspec/`](../../../openspec/),
+     [`packages/`](../../../packages/) package READMEs, [`tools/`](../../../tools/README.md) tool
+     READMEs, [`examples/`](../../../examples/README.md) example docs, and selected machine-doc
+     surfaces belong to the governed documentation system.
 1. **Reusable DocOS capability belongs in packages before scripts**.
    - Shared DocOS control-plane logic should live under package modules such as
      `di_effect_tooling.docs.*`.
@@ -73,16 +73,16 @@ The following points are now considered formally sedimented in the project surfa
 
 This repository adopts the following physical zones as first-class documentation zones:
 
-| Zone                                                        | Status in this repository | Canonical role                                |
-| ----------------------------------------------------------- | ------------------------- | --------------------------------------------- |
-| [`docs/`](../../)                                           | canonical                 | portal-oriented project documentation hub     |
-| [`rules/`](../../../rules/)                                 | canonical                 | operational authority and Agent entrypoints   |
-| [`skills/`](../../../skills/)                               | canonical                 | capability-local documentation + machine docs |
-| [`openspec/`](../../../openspec/)                           | canonical                 | normative specification/change corpus         |
-| [`packages/`](../../../packages/)                           | governed                  | package-local explanatory surfaces            |
-| [`examples/`](../../../examples/)                           | governed                  | example-local narrative surfaces              |
-| [`tools/`](../../../tools/)                                 | governed                  | tool-local onboarding and operating notes     |
-| root / workflow templates / [`.config/`](../../../.config/) | governed                  | collaboration and governance surfaces         |
+| Zone                                                                 | Status in this repository | Canonical role                                |
+| -------------------------------------------------------------------- | ------------------------- | --------------------------------------------- |
+| [`docs/`](../../README.md)                                           | canonical                 | portal-oriented project documentation hub     |
+| [`rules/`](../../../rules/README.md)                                 | canonical                 | operational authority and Agent entrypoints   |
+| [`skills/`](../../../skills/README.md)                               | canonical                 | capability-local documentation + machine docs |
+| [`openspec/`](../../../openspec/)                                    | canonical                 | normative specification/change corpus         |
+| [`packages/`](../../../packages/)                                    | governed                  | package-local explanatory surfaces            |
+| [`examples/`](../../../examples/README.md)                           | governed                  | example-local narrative surfaces              |
+| [`tools/`](../../../tools/README.md)                                 | governed                  | tool-local onboarding and operating notes     |
+| root / workflow templates / [`.config/`](../../../.config/README.md) | governed                  | collaboration and governance surfaces         |
 
 `var/` is explicitly excluded from the design-input documentation system unless a specific artifact
 is intentionally promoted into a durable knowledge asset.

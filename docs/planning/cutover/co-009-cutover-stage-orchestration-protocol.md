@@ -18,8 +18,8 @@ evidence and per-stage recovery checkpoints.
 This protocol remains as migration orchestration context. For current canonical program and cleanup
 sequence, use:
 
-- `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
-- `docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`
+- [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
+- [`bp-007-w0-baseline-freeze-conflict-matrix.md`](../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
 
 ---
 
@@ -52,7 +52,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --env-file .config/env/t
 | `authority_lock`       | GitLab-first control-plane lock         | dual-master sentinel and workflow summary contract check                              |
 | `runtime_enforcement`  | Docker-first boundary lock              | execution boundary check, agentic runtime contract check, and host-rejection sentinel |
 | `docs_governance`      | Docs and policy orchestration readiness | DocOS rollout check and policy inventory lane                                         |
-| `drift_control`        | Drift governance activation             | pipeline contract check, policy SSOT guard, and repo-native drift evidence lane        |
+| `drift_control`        | Drift governance activation             | pipeline contract check, policy SSOT guard, and repo-native drift evidence lane       |
 | `legacy_erasure`       | Legacy residue hard cleanup             | legacy marker gate and no-backup-residue gate                                         |
 | `operational_closeout` | Operational close                       | policy inventory snapshot and docs fast lane                                          |
 

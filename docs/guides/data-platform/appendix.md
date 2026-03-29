@@ -49,23 +49,14 @@ For cross-links and navigation, use the section index above.
 ## Contents
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Data Platform - Appendix](appendix.md)
-
 - [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys)
-
 - [Policy Validation - Metadata Lint](#policy-validation---metadata-lint)
-
 - [Policy Compatibility Matrix](#policy-compatibility-matrix)
-
 - [Adapter Policy Implementation](#adapter-policy-implementation)
-
 - [Metadata Example - Full ETL](#metadata-example---full-etl)
-
 - [Policy Enforcement Flow](#policy-enforcement-flow)
-
 - [Adapter Policy Snippets](#adapter-policy-snippets)
 
 **Continued**:
@@ -138,7 +129,8 @@ Notes:
 
 - Do not reuse metric names as metadata keys.
 - Audit events must include `event`, `actor`, `resource`, `timestamp`.
-- Registry format: TOML is the policy registry SSOT; Policy DSL - Metadata Keys is the
+- Registry format: TOML is the policy registry SSOT; [Policy DSL - Metadata
+  Keys](#policy-dsl---metadata-keys) is the
   documentation mirror; JSON exports are optional; YAML is config-only.
 
 ### Pipeline and Step Keys - Compact
@@ -327,7 +319,6 @@ Notes:
 ### Mapping and Key Rules
 
 - **Core mappings**: `partition.*`, `quality.*`, `checkpoint.*`, `resource.*`, `schema.*`.
-
 - **Also mapped**: `governance.*`, `audit.*`, `ownership.*`, `sla.*`, `backfill.*`, `sql.*`,
   `ddb.*`.
 
@@ -335,11 +326,8 @@ Notes:
   Reserved key rules:
 
 - Keys are dot-separated and lower-case.
-
 - Unknown keys are preserved even if ignored.
-
 - Adapters must not mutate metadata (derive new fields instead).
-
 - Governance profile requires `ownership.team` and `audit.sink`; `ownership.contact` is strongly
   recommended.
 

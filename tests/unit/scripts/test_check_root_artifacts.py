@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_root_artifacts
 
 # ============================================================================
@@ -86,3 +87,90 @@ def test_split_offenders_keeps_non_transient_root_pycache_as_hard_fail(tmp_path:
 
     assert hard_fail == [pycache_dir]
     assert deferred == []
+
+
+def test_main_emits_failure_report_for_root_artifacts(monkeypatch, tmp_path: Path):
+    reports = []
+    sqlite = tmp_path / 'cache.db'
+    sqlite.write_text('', encoding='utf-8')
+
+    monkeypatch.setattr(check_root_artifacts, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        check_root_artifacts,
+        '_collect_root_artifacts',
+        lambda _root: [sqlite],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        check_root_artifacts,
+        '_split_offenders',
+        lambda offenders: (offenders, []),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = check_root_artifacts.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Root artifact check',
+                issues=['cache.db'],
+                hint='use var/ and RUN-51 to clean root artifacts',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_notice_for_deferred_root_artifacts(monkeypatch, tmp_path: Path):
+    messages = []
+    deferred = tmp_path / '__pycache__'
+    deferred.mkdir()
+
+    monkeypatch.setattr(check_root_artifacts, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        check_root_artifacts,
+        '_collect_root_artifacts',
+        lambda _root: [deferred],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        check_root_artifacts,
+        '_split_offenders',
+        lambda offenders: ([], offenders),
+    )  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_root_artifacts.main()
+
+    assert exit_code == 0
+    assert messages == [
+        'Root artifact check notice: {0}.'.format(
+            check_root_artifacts._deferred_notice([deferred], tmp_path)  # noqa: SLF001
+        )
+    ]
+
+
+def test_main_emits_success_when_root_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(check_root_artifacts, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        check_root_artifacts,
+        '_collect_root_artifacts',
+        lambda _root: [],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        check_root_artifacts,
+        '_split_offenders',
+        lambda offenders: ([], []),
+    )  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_root_artifacts.main()
+
+    assert exit_code == 0
+    assert messages == ['Root artifact check passed.']

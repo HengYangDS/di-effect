@@ -7,6 +7,7 @@
 import json
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_quality_tooling_inventory as module
 
 # ============================================================================
@@ -34,7 +35,12 @@ def test_find_unknown_paths_respects_allowed_groups():
     assert unknown == ['scripts/run/run_unknown_tool.py']
 
 
-def test_run_accepts_group_based_allowlist(tmp_path):
+def test_run_accepts_group_based_allowlist(monkeypatch, tmp_path):
+    messages = []
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
     inventory = tmp_path / 'quality_inventory.json'
     inventory.write_text(
         json.dumps(
@@ -57,6 +63,8 @@ def test_run_accepts_group_based_allowlist(tmp_path):
     original_allowed_runs = module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS
     original_allowed_run_groups = module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS
     try:
+        monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+        monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
         module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS = (
             'scripts/checks/check_section_headers.py',
         )
@@ -84,3 +92,92 @@ def test_run_accepts_group_based_allowlist(tmp_path):
         module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS = original_allowed_run_groups
 
     assert exit_code == 0
+    assert messages == [
+        'Quality tooling inventory coverage passed: uncovered checks 1/1, uncovered run scripts 2/2.'
+    ]
+
+
+def test_run_emits_failure_report_for_unknown_and_over_limit(monkeypatch, tmp_path):
+    reports = []
+    inventory = tmp_path / 'quality_inventory.json'
+    inventory.write_text(
+        json.dumps(
+            {
+                'script_coverage': {
+                    'uncovered_check_scripts': ['scripts/checks/check_unknown_policy.py'],
+                    'uncovered_run_scripts': ['scripts/run/run_unknown_tool.py'],
+                }
+            }
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS', ())
+    monkeypatch.setattr(module, 'QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS', ())
+    monkeypatch.setattr(module, 'QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS', ())
+    monkeypatch.setattr(module, 'QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS', ())
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            inventory=str(inventory),
+            max_uncovered_checks=0,
+            max_uncovered_runs=0,
+            warn_only=False,
+        )
+    )
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            module._render_failure_report(  # noqa: SLF001
+                inventory_path=inventory,
+                root=tmp_path,
+                uncovered_checks=['scripts/checks/check_unknown_policy.py'],
+                uncovered_runs=['scripts/run/run_unknown_tool.py'],
+                unknown_checks=['scripts/checks/check_unknown_policy.py'],
+                unknown_runs=['scripts/run/run_unknown_tool.py'],
+                violations=[
+                    'Found uncovered checks not in allowlist.',
+                    'Found uncovered run scripts not in allowlist.',
+                    'Uncovered checks count 1 exceeds max 0.',
+                    'Uncovered run scripts count 1 exceeds max 0.',
+                ],
+                max_uncovered_checks=0,
+                max_uncovered_runs=0,
+                warn_only=False,
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_error_when_script_coverage_is_missing(monkeypatch, tmp_path):
+    messages = []
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
+    inventory = tmp_path / 'quality_inventory.json'
+    inventory.write_text(json.dumps({'checks': []}) + '\n', encoding='utf-8')
+
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            inventory=str(inventory),
+            max_uncovered_checks=0,
+            max_uncovered_runs=0,
+            warn_only=False,
+        )
+    )
+
+    assert exit_code == 2
+    assert messages == [
+        'Quality tooling inventory coverage error: missing script_coverage in quality_inventory.json.'
+    ]

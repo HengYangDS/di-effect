@@ -132,3 +132,60 @@ def test_main_ok(tmp_path: Path) -> None:
     )
     rc = module.main(['--registry', str(reg), '--zones', str(docs)])
     assert rc == 0
+
+
+def test_run_emits_success_when_all_markdown_files_are_registered(
+    monkeypatch, tmp_path: Path
+) -> None:
+    messages = []
+    reg = tmp_path / 'registry.toml'
+    docs = tmp_path / 'docs'
+    readme_path = docs / 'README.md'
+    _touch_md(docs, 'README.md')
+    reg.write_text(
+        f'[[docs]]\npath = "{readme_path.as_posix()}"\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(registry=str(reg), zones=[str(docs)])
+    )
+
+    assert exit_code == 0
+    assert messages == ['Doc orphan check passed: all markdown files are registered (1 entries).']
+
+
+def test_run_emits_failure_report_when_orphans_are_found(monkeypatch, tmp_path: Path) -> None:
+    reports = []
+    reg = tmp_path / 'registry.toml'
+    docs = tmp_path / 'docs'
+    readme_path = docs / 'README.md'
+    orphan_path = docs / 'orphan.md'
+    _touch_md(docs, 'README.md')
+    _touch_md(docs, 'orphan.md')
+    reg.write_text(
+        f'[[docs]]\npath = "{readme_path.as_posix()}"\n',
+        encoding='utf-8',
+    )
+
+    def _capture(report, **kwargs):
+        reports.append((report, kwargs))
+
+    monkeypatch.setattr(module, 'emit_report', _capture)
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(registry=str(reg), zones=[str(docs)])
+    )
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            module._render_orphan_report(  # noqa: SLF001
+                zones=(str(docs),),
+                registered={readme_path.as_posix()},
+                orphans=[orphan_path.as_posix()],
+            ),
+            {'level': 'error'},
+        )
+    ]

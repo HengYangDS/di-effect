@@ -2,13 +2,13 @@
   "alerts": [
     {
       "check": "project_strict.VagueExecution",
-      "line": 59,
+      "line": 65,
       "message": "Avoid vague execution qualifier 'when needed'. Specify the trigger or condition.",
       "path": "docs/adr/accepted/adr-008-backports-integration.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 115,
+      "line": 120,
       "message": "Avoid vague execution qualifier 'when needed'. Specify the trigger or condition.",
       "path": "docs/adr/accepted/adr-010-async-processing.md"
     },
@@ -20,55 +20,55 @@
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 136,
+      "line": 143,
       "message": "Avoid vague execution qualifier 'when needed'. Specify the trigger or condition.",
       "path": "docs/adr/accepted/adr-012-thread-safety.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 120,
+      "line": 123,
       "message": "Avoid vague execution qualifier 'when needed'. Specify the trigger or condition.",
       "path": "docs/adr/accepted/adr-017-hkt-simulation.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 103,
+      "line": 106,
       "message": "Avoid vague execution qualifier 'when needed'. Specify the trigger or condition.",
       "path": "docs/adr/accepted/adr-018-graph-persistence.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 102,
+      "line": 112,
       "message": "Avoid vague execution qualifier 'when needed'. Specify the trigger or condition.",
       "path": "docs/adr/accepted/adr-021-config-dsl-syntax-sugar.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 122,
+      "line": 134,
       "message": "Avoid vague execution qualifier 'if needed'. Specify the trigger or condition.",
       "path": "docs/adr/accepted/adr-021-config-dsl-syntax-sugar.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 342,
+      "line": 360,
       "message": "Avoid vague execution qualifier 'if needed'. Specify the trigger or condition.",
       "path": "docs/adr/accepted/adr-021-config-dsl-syntax-sugar.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 165,
+      "line": 170,
       "message": "Avoid vague execution qualifier 'as needed'. Specify the trigger or condition.",
       "path": "docs/adr/accepted/adr-024-result-extensions.md"
     },
     {
       "check": "project_strict.RelativeTime",
-      "line": 140,
+      "line": 150,
       "message": "Avoid relative time term 'currently'. Use absolute dates or defined SLAs.",
       "path": "docs/adr/accepted/adr-033-dependency-cycle-policy.md"
     },
     {
       "check": "project_strict.RelativeTime",
-      "line": 72,
+      "line": 77,
       "message": "Avoid relative time term 'later'. Use absolute dates or defined SLAs.",
       "path": "docs/adr/accepted/adr-037-ir-foundation-and-audit-envelope.md"
     },
@@ -110,7 +110,7 @@
     },
     {
       "check": "project_strict.RelativeTime",
-      "line": 101,
+      "line": 104,
       "message": "Avoid relative time term 'later'. Use absolute dates or defined SLAs.",
       "path": "docs/architecture/implementation-roadmap/type-system-implementation-guide.md"
     },
@@ -164,19 +164,19 @@
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 114,
+      "line": 116,
       "message": "Avoid vague execution qualifier 'if needed'. Specify the trigger or condition.",
       "path": "docs/guides/data-platform/integration-recommendations.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 122,
+      "line": 125,
       "message": "Avoid vague execution qualifier 'as needed'. Specify the trigger or condition.",
       "path": "docs/guides/data-platform/integration-recommendations.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 126,
+      "line": 129,
       "message": "Avoid vague execution qualifier 'as needed'. Specify the trigger or condition.",
       "path": "docs/guides/data-platform/integration-recommendations.md"
     },
@@ -194,7 +194,7 @@
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 224,
+      "line": 227,
       "message": "Avoid vague execution qualifier 'if needed'. Specify the trigger or condition.",
       "path": "docs/guides/data-platform/operations/operational-checklist.md"
     },
@@ -236,25 +236,25 @@
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 351,
+      "line": 346,
       "message": "Avoid vague execution qualifier 'if needed'. Specify the trigger or condition.",
       "path": "docs/guides/design/design-style-guide.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 403,
+      "line": 398,
       "message": "Avoid vague execution qualifier 'if needed'. Specify the trigger or condition.",
       "path": "docs/guides/design/design-style-guide.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 506,
+      "line": 501,
       "message": "Avoid vague execution qualifier 'As needed'. Specify the trigger or condition.",
       "path": "docs/guides/design/design-style-guide.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 507,
+      "line": 502,
       "message": "Avoid vague execution qualifier 'As needed'. Specify the trigger or condition.",
       "path": "docs/guides/design/design-style-guide.md"
     },
@@ -296,19 +296,19 @@
     },
     {
       "check": "project_strict.RelativeTime",
-      "line": 101,
+      "line": 107,
       "message": "Avoid relative time term 'currently'. Use absolute dates or defined SLAs.",
       "path": "docs/guides/reference/ide-tooling.md"
     },
     {
       "check": "project_strict.RelativeTime",
-      "line": 271,
+      "line": 300,
       "message": "Avoid relative time term 'later'. Use absolute dates or defined SLAs.",
       "path": "docs/guides/reference/ide-tooling.md"
     },
     {
       "check": "project_strict.RelativeTime",
-      "line": 325,
+      "line": 355,
       "message": "Avoid relative time term 'currently'. Use absolute dates or defined SLAs.",
       "path": "docs/guides/reference/ide-tooling.md"
     },
@@ -320,13 +320,13 @@
     },
     {
       "check": "project_strict.RelativeTime",
-      "line": 126,
+      "line": 129,
       "message": "Avoid relative time term 'currently'. Use absolute dates or defined SLAs.",
       "path": "docs/guides/reference/spec-workflow.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 396,
+      "line": 408,
       "message": "Avoid vague execution qualifier 'if needed'. Specify the trigger or condition.",
       "path": "docs/guides/reference/spec-workflow.md"
     },
@@ -338,13 +338,13 @@
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 39,
+      "line": 38,
       "message": "Avoid vague execution qualifier 'if needed'. Specify the trigger or condition.",
       "path": "docs/onboarding/contributing.md"
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 148,
+      "line": 147,
       "message": "Avoid vague execution qualifier 'as required'. Specify the trigger or condition.",
       "path": "docs/onboarding/contributing.md"
     },
@@ -374,13 +374,13 @@
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 114,
+      "line": 120,
       "message": "Avoid vague execution qualifier 'if needed'. Specify the trigger or condition.",
       "path": "docs/operations/ci-checklist.md"
     },
     {
       "check": "project_strict.RelativeTime",
-      "line": 75,
+      "line": 87,
       "message": "Avoid relative time term 'later'. Use absolute dates or defined SLAs.",
       "path": "docs/operations/ci-contract.md"
     },
@@ -392,7 +392,7 @@
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 157,
+      "line": 159,
       "message": "Avoid vague execution qualifier 'if needed'. Specify the trigger or condition.",
       "path": "docs/operations/deployment-checklist.md"
     },
@@ -404,7 +404,7 @@
     },
     {
       "check": "project_strict.RelativeTime",
-      "line": 90,
+      "line": 91,
       "message": "Avoid relative time term 'today'. Use absolute dates or defined SLAs.",
       "path": "docs/planning/ecosystem/ecosystem-plan/core-scope-di-effect-core.md"
     },
@@ -422,7 +422,7 @@
     },
     {
       "check": "project_strict.VagueExecution",
-      "line": 23,
+      "line": 24,
       "message": "Avoid vague execution qualifier 'as needed'. Specify the trigger or condition.",
       "path": "docs/studies/platform/governance/sla-sla-contracts.md"
     },
@@ -452,7 +452,7 @@
     },
     {
       "check": "project_strict.RelativeTime",
-      "line": 173,
+      "line": 184,
       "message": "Avoid relative time term 'currently'. Use absolute dates or defined SLAs.",
       "path": "rules/guidelines/context_rationale.md"
     }

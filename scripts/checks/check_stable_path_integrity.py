@@ -19,11 +19,12 @@ from typing import List
 from typing import Optional
 
 from di_effect_compat.toml import tomllib
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -88,7 +89,7 @@ def _check_stable_path_integrity(
     """Return list of violation messages (empty == pass)."""
     sp_file = root / stable_paths_file
     if not sp_file.is_file():
-        return [f'stable_paths file not found: {sp_file}']
+        return ['stable_paths file not found: {0}'.format(sp_file.as_posix())]
 
     data = tomllib.loads(sp_file.read_text('utf-8'))
     entries = data.get('stable_path', [])
@@ -121,12 +122,15 @@ def _run(args: SimpleNamespace) -> int:
         stable_paths_file=Path(args.stable_paths),
     )
     if violations:
-        emit_line(f'Stable path integrity: {len(violations)} violations')
-        for violation in violations:
-            emit_line(f'  {violation}')
+        emit_check_failure_report(
+            'Stable path integrity',
+            rows=[('Stable paths file', Path(args.stable_paths).as_posix())],
+            issues=violations,
+            hint='restore missing stable paths or update the stable path registry only through approved governance',
+        )
         return 1
 
-    emit_line('Stable path integrity: all paths exist.')
+    emit_check_success('Stable path integrity', detail='all declared stable paths exist')
     return 0
 
 

@@ -33,8 +33,8 @@ repo.
 
 - Legacy control-plane baseline semantics define governance, contracts, gates, and learning loops.
 - `control-plane` was used as runtime coordination kernel and automation execution path.
-- `MCP` provides cross-agent and cross-IDE interoperability.
-- `SKILLS` provide reusable, tested operational knowledge.
+- [MCP](../../../tools/mcp/README.md) provides cross-agent and cross-IDE interoperability.
+- [SKILLS](../../../skills/README.md) provide reusable, tested operational knowledge.
 
 The design goal is autonomous-by-default execution with bounded risk and full traceability.
 
@@ -189,7 +189,7 @@ All other stages execute autonomously under the selected policy profile.
 
 ### L3 Skills Memory
 
-- Promote repeated, high-value memory patterns into `skills/`.
+- Promote repeated, high-value memory patterns into [tracked skills](../../../skills/README.md).
 - Each skill must include trigger guidance, deterministic scripts when needed, and contract tests.
 
 Memory entry minimum metadata:
@@ -216,7 +216,9 @@ Memory entry minimum metadata:
 
 The model is IDE-agnostic by design:
 
-- Core control surface: `CLI + MCP + control-plane state`.
+- Core control surface:
+  [CLI](../../../packages/di-effect-cli/src/di_effect_cli/agents/cli.py) +
+  [MCP](../../../tools/mcp/README.md) + control-plane state.
 - IDE clients are adapters only.
 - PyCharm, AI Assistant, Junie, and other MCP-capable clients share the same runtime semantics.
 

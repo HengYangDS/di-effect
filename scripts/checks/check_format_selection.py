@@ -19,11 +19,14 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.format.checks import collect_extension_violations_scoped
@@ -116,17 +119,107 @@ def _resolve_scope_paths(
     return _normalize_paths(changed), None
 
 
-def _emit_allowed_prefixes() -> None:
-    """Emit allowed prefixes."""
+def _render_allowed_prefix_bullets() -> List[str]:
+    """Return allowed extension-prefix bullets."""
+    bullets = []
     for ext, prefixes in sorted(EXT_ALLOWLIST.items()):
         prefix_list = ', '.join(sorted(prefixes)) if prefixes else '(none)'
-        emit_line(f'- {ext}: {prefix_list}')
+        bullets.append('{0}: {1}'.format(ext, prefix_list))
+    return bullets
 
 
-def _emit_allowed_root_files() -> None:
-    """Emit allowed root files."""
-    for name in sorted(ROOT_ALLOWED_FILES):
-        emit_line(f'- {name}')
+def _render_allowed_root_file_bullets() -> List[str]:
+    """Return allowed root-file bullets."""
+    return [str(name) for name in sorted(ROOT_ALLOWED_FILES)]
+
+
+def _render_scope_label(*, changed_only: bool, scoped_paths: Optional[List[str]]) -> str:
+    """Return one stable scope label for the current run."""
+    if not changed_only:
+        return 'full'
+    return 'changed ({0} file(s))'.format(len(scoped_paths or []))
+
+
+def _render_failure_report(
+    violations: List[Tuple[str, str]],
+    json_violations: List[Tuple[str, str]],
+    json_allowlist_violations: List[str],
+    exception_issues: List[str],
+    *,
+    changed_only: bool,
+    scoped_paths: Optional[List[str]],
+) -> str:
+    """Render one human-facing format-selection failure report."""
+    issue_total = (
+        len(violations)
+        + len(json_violations)
+        + len(json_allowlist_violations)
+        + len(exception_issues)
+    )
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                (
+                    'Scope',
+                    _render_scope_label(changed_only=changed_only, scoped_paths=scoped_paths),
+                ),
+                ('Issues', issue_total),
+                ('Extension violations', len(violations)),
+                ('JSON violations', len(json_violations)),
+                ('JSON allowlist violations', len(json_allowlist_violations)),
+                ('Format exception issues', len(exception_issues)),
+            ],
+        )
+    ]
+    if violations:
+        sections.append(
+            render_section(
+                'Extension violations',
+                bullets=['{0} ({1})'.format(rel, ext) for rel, ext in sorted(violations)],
+            )
+        )
+    if json_violations:
+        sections.append(
+            render_section(
+                'JSON violations',
+                bullets=['{0}: {1}'.format(rel, reason) for rel, reason in sorted(json_violations)],
+            )
+        )
+    if json_allowlist_violations:
+        sections.append(
+            render_section(
+                'JSON allowlist violations',
+                bullets=sorted(json_allowlist_violations),
+            )
+        )
+    if exception_issues:
+        sections.append(
+            render_section(
+                'Format exception registry issues',
+                bullets=sorted(exception_issues),
+            )
+        )
+    sections.append(
+        render_section(
+            'Allowed prefixes by extension',
+            bullets=_render_allowed_prefix_bullets(),
+        )
+    )
+    sections.append(
+        render_section(
+            'Allowed root files',
+            bullets=_render_allowed_root_file_bullets(),
+        )
+    )
+    sections.append(
+        render_section(
+            'Hint',
+            bullets=['see docs/guides/reference/format-selection-guide.md for policy'],
+        )
+    )
+    return render_report('Format selection', sections)
 
 
 def _emit_violations(
@@ -138,7 +231,7 @@ def _emit_violations(
     changed_only: bool,
     scoped_paths: Optional[List[str]],
 ) -> int:
-    """Emit format-selection violations."""
+    """Emit format-selection results."""
     if (
         not violations
         and not json_violations
@@ -147,37 +240,24 @@ def _emit_violations(
     ):
         if changed_only:
             count = len(scoped_paths or [])
-            emit_line(f'Format selection check passed (changed scope: {count} file(s)).')
+            emit_check_success(
+                'Format selection', detail='changed scope: {0} file(s)'.format(count)
+            )
         else:
-            emit_line('Format selection check passed.')
+            emit_check_success('Format selection')
         return 0
 
-    emit_line('Format selection violations (use TOML/JSON or tool-bound locations):')
-    for rel, ext in sorted(violations):
-        emit_line(f'- {rel} ({ext})')
-    if json_violations:
-        emit_line('')
-        emit_line('JSON format violations (migrate to TOML):')
-        for rel, reason in sorted(json_violations):
-            emit_line(f'- {rel}: {reason}')
-    if json_allowlist_violations:
-        emit_line('')
-        emit_line('JSON allowlist violations (move to TOML/YAML or approved location):')
-        for rel in sorted(json_allowlist_violations):
-            emit_line(f'- {rel}')
-    if exception_issues:
-        emit_line('')
-        emit_line('Format exception registry violations:')
-        for issue in sorted(exception_issues):
-            emit_line(f'- {issue}')
-    emit_line('')
-    emit_line('Allowed prefixes by extension:')
-    _emit_allowed_prefixes()
-    emit_line('')
-    emit_line('Allowed root files:')
-    _emit_allowed_root_files()
-    emit_line('')
-    emit_line('See docs/guides/reference/format-selection-guide.md for policy.')
+    emit_report(
+        _render_failure_report(
+            violations,
+            json_violations,
+            json_allowlist_violations,
+            exception_issues,
+            changed_only=changed_only,
+            scoped_paths=scoped_paths,
+        ),
+        level='error',
+    )
     return 1
 
 

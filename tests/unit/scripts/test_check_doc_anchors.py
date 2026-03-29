@@ -1,0 +1,120 @@
+"""Tests for scripts.checks.check_doc_anchors."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import sys
+from pathlib import Path
+from types import ModuleType
+from types import SimpleNamespace
+
+import di_effect_tooling.cli.check_reporting as reporting_module
+from scripts.checks import check_doc_anchors as module
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _install_fake_myst_slugify(monkeypatch) -> None:
+    """Install minimal myst_parser modules needed by the check."""
+    myst_module = ModuleType('myst_parser')
+    mdit_module = ModuleType('myst_parser.mdit_to_docutils')
+    base_module = ModuleType('myst_parser.mdit_to_docutils.base')
+    base_module.default_slugify = lambda value: str(value).strip().lower().replace(' ', '-')  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, 'myst_parser', myst_module)
+    monkeypatch.setitem(sys.modules, 'myst_parser.mdit_to_docutils', mdit_module)
+    monkeypatch.setitem(sys.modules, 'myst_parser.mdit_to_docutils.base', base_module)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_run_emits_failure_report_for_broken_anchor_references(monkeypatch, tmp_path: Path):
+    reports = []
+    docs_root = tmp_path / 'docs'
+    redirects_path = tmp_path / 'docs' / '_meta' / 'redirects.toml'
+    doc_path = docs_root / 'guide.md'
+    docs_root.mkdir(parents=True, exist_ok=True)
+    redirects_path.parent.mkdir(parents=True, exist_ok=True)
+    redirects_path.write_text('', encoding='utf-8')
+    doc_path.write_text('# Guide\n', encoding='utf-8')
+    _install_fake_myst_slugify(monkeypatch)
+
+    monkeypatch.setattr(module, 'resolve_docs_root', lambda raw, repo_root=None: Path(raw))  # noqa: SLF001
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'load_redirect_entries', lambda _path: [])  # noqa: SLF001
+    monkeypatch.setattr(module, '_iter_md_files', lambda *args, **kwargs: [doc_path])  # noqa: SLF001
+    monkeypatch.setattr(module, '_build_heading_slugs', lambda _md_files, _slugify: {})  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_find_broken_links',
+        lambda *args, **kwargs: [(doc_path, 'guide.md#missing', 'missing anchor in guide.md')],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            root=str(docs_root),
+            include_archives=False,
+            include_translation_backup=False,
+            exclude_dirs='',
+            only_readmes=False,
+            redirects=str(redirects_path),
+            paths=[],
+        )
+    )
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Doc anchors',
+                issues=['{0} -> guide.md#missing (missing anchor in guide.md)'.format(doc_path)],
+                hint='update links or headings so markdown anchor targets resolve within the selected docs root',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_all_anchor_references_resolve(monkeypatch, tmp_path: Path):
+    messages = []
+    docs_root = tmp_path / 'docs'
+    redirects_path = tmp_path / 'docs' / '_meta' / 'redirects.toml'
+    doc_path = docs_root / 'guide.md'
+    docs_root.mkdir(parents=True, exist_ok=True)
+    redirects_path.parent.mkdir(parents=True, exist_ok=True)
+    redirects_path.write_text('', encoding='utf-8')
+    doc_path.write_text('# Guide\n', encoding='utf-8')
+    _install_fake_myst_slugify(monkeypatch)
+
+    monkeypatch.setattr(module, 'resolve_docs_root', lambda raw, repo_root=None: Path(raw))  # noqa: SLF001
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'load_redirect_entries', lambda _path: [])  # noqa: SLF001
+    monkeypatch.setattr(module, '_iter_md_files', lambda *args, **kwargs: [doc_path])  # noqa: SLF001
+    monkeypatch.setattr(module, '_build_heading_slugs', lambda _md_files, _slugify: {})  # noqa: SLF001
+    monkeypatch.setattr(module, '_find_broken_links', lambda *args, **kwargs: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            root=str(docs_root),
+            include_archives=False,
+            include_translation_backup=False,
+            exclude_dirs='',
+            only_readmes=False,
+            redirects=str(redirects_path),
+            paths=[],
+        )
+    )
+
+    assert exit_code == 0
+    assert messages == ['Doc anchors passed.']

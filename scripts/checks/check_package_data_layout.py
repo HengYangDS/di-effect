@@ -12,7 +12,8 @@ from typing import Set
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -351,15 +352,16 @@ def main() -> int:
     )
     issues = _collect_issues(root, module_roots=module_roots)
     if issues:
-        emit_line('Package data layout violations detected:')
-        for issue in issues:
-            emit_line('- {0}'.format(issue))
-        emit_line(
-            'Use packages/*/src/di_effect_*/pkgdata for packaged static files and keep business logic outside'
-            ' pkgdata.'
+        emit_check_failure_report(
+            'Package data layout',
+            issues=issues,
+            hint=(
+                'use packages/*/src/di_effect_*/pkgdata for packaged static files and '
+                'keep business logic outside pkgdata'
+            ),
         )
         return 1
-    emit_line('Package data layout check passed.')
+    emit_check_success('Package data layout')
     return 0
 
 

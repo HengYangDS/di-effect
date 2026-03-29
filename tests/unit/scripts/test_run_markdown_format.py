@@ -43,3 +43,29 @@ def test_restore_math_blocks_after_external_rewrite_keeps_math_unchanged():
 
     assert '$$T_{\\mathrm{T2O}}=T_{\\mathrm{md}}+T_{\\mathrm{gw}}$$' in restored
     assert 'line A updated' in restored
+
+
+def test_collapse_extra_blank_lines_removes_redundant_body_spacing():
+    source = '# Title\n\nParagraph A.\n\n\nParagraph B.\n'
+
+    result = mdformat_utils._collapse_extra_blank_lines(source)  # noqa: SLF001
+
+    assert result == '# Title\n\nParagraph A.\n\nParagraph B.\n'
+
+
+def test_collapse_extra_blank_lines_keeps_fenced_code_spacing():
+    source = '```python\nimport builtins\n\n\nvalue = builtins.open\n```\n'
+
+    result = mdformat_utils._collapse_extra_blank_lines(source)  # noqa: SLF001
+
+    assert result == source
+
+
+def test_collapse_extra_blank_lines_tightens_adjacent_list_items_with_builtins_text():
+    source = '- Uses `builtins.open` for monkeypatch compatibility.\n\n- Keeps docs copyable.\n'
+
+    result = mdformat_utils._collapse_extra_blank_lines(source)  # noqa: SLF001
+
+    assert (
+        result == '- Uses `builtins.open` for monkeypatch compatibility.\n- Keeps docs copyable.\n'
+    )

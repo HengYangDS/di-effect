@@ -17,18 +17,19 @@ infrastructure, not only tool-selection narrative.
 
 This file includes migration-era runtime entries. For current target state, use:
 
-- `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
-- `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
+- [`bp-002-local-first-pluggable-architecture.md`](../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
+- [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
 
 ---
 
 ## Runtime Surface
 
-- Compose stack: `tools/agentic/docker-compose.agentic-tools.yml`
-- Image build source: `tools/agentic/Dockerfile`
+- Compose stack: [`tools/agentic/docker-compose.agentic-tools.yml`](../../../tools/agentic/docker-compose.agentic-tools.yml)
+- Image build source: [`tools/agentic/Dockerfile`](../../../tools/agentic/Dockerfile)
 - Image matrix:
   - `di-effect-agentic-openspec:local`
-- Environment source: `.config/env/tools/.env.tools.local`
+- Environment source: `.config/env/tools/.env.tools.local` (seed from
+  [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example))
 - Boundary rule: autonomy runtime image and agentic toolchain images are decoupled.
 - Guard rule: agentic runtime must not import autonomy scripts or autonomy-only compose env keys.
 
@@ -48,8 +49,9 @@ This file includes migration-era runtime entries. For current target state, use:
 
 - `DI_EFFECT_AGENTIC_OPENSPEC_VERSION` (default: `1.2.0`)
 
-These variables are declared in `.config/env/tools/.env.tools.example` and injected as Docker
-build args for deterministic image composition.
+These variables are declared in
+[`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example) and
+injected as Docker build args for deterministic image composition.
 
 ---
 

@@ -7,6 +7,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_format as module
 
 # ============================================================================
@@ -15,7 +16,7 @@ from scripts.checks import check_doc_format as module
 
 
 def test_run_treats_missing_default_baseline_as_empty_set(monkeypatch, tmp_path: Path):
-    lines = []
+    reports = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_print_header', lambda: None)
     monkeypatch.setattr(
@@ -23,7 +24,9 @@ def test_run_treats_missing_default_baseline_as_empty_set(monkeypatch, tmp_path:
         '_collect_issues',
         lambda *_args, **_kwargs: ['guide.md:2 - Missing space after # in heading'],
     )
-    monkeypatch.setattr(module, 'emit_line', lines.append)
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
 
     code = module._run(  # noqa: SLF001
         SimpleNamespace(
@@ -38,16 +41,27 @@ def test_run_treats_missing_default_baseline_as_empty_set(monkeypatch, tmp_path:
     )
 
     assert code == 1
-    assert not any('not found' in line for line in lines)
-    assert any('Found 1 formatting issues in 1 files:' in line for line in lines)
+    assert reports == [
+        (
+            module._render_failure_report(  # noqa: SLF001
+                ['guide.md:2 - Missing space after # in heading'],
+                0,
+            ),
+            {'level': 'error'},
+        )
+    ]
 
 
 def test_run_fails_when_custom_baseline_is_missing(monkeypatch, tmp_path: Path):
-    lines = []
+    messages = []
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_print_header', lambda: None)
     monkeypatch.setattr(module, '_collect_issues', lambda *_args, **_kwargs: [])
-    monkeypatch.setattr(module, 'emit_line', lines.append)
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
 
     code = module._run(  # noqa: SLF001
         SimpleNamespace(
@@ -61,16 +75,20 @@ def test_run_fails_when_custom_baseline_is_missing(monkeypatch, tmp_path: Path):
         )
     )
 
-    assert code == 1
-    assert lines == ['Doc format baseline var/custom/doc-format-baseline.txt not found.']
+    assert code == 2
+    assert messages == ['Doc format error: baseline not found: var/custom/doc-format-baseline.txt.']
 
 
 def test_update_baseline_requires_path(monkeypatch, tmp_path: Path):
-    lines = []
+    messages = []
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_print_header', lambda: None)
     monkeypatch.setattr(module, '_collect_issues', lambda *_args, **_kwargs: [])
-    monkeypatch.setattr(module, 'emit_line', lines.append)
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
 
     code = module._run(  # noqa: SLF001
         SimpleNamespace(
@@ -85,7 +103,29 @@ def test_update_baseline_requires_path(monkeypatch, tmp_path: Path):
     )
 
     assert code == 2
-    assert lines == ['ERROR: --update-baseline requires a baseline path.']
+    assert messages == ['Doc format error: --update-baseline requires a baseline path.']
+
+
+def test_report_issues_emits_structured_failure_report(monkeypatch):
+    reports = []
+    issues = [
+        'guide.md:2 - Missing space after # in heading',
+        'guide.md:5 - Trailing whitespace',
+        'reference.md:8 - Code fence missing language identifier',
+    ]
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
+
+    exit_code = module._report_issues(issues, 2)  # noqa: SLF001
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            module._render_failure_report(issues, 2),  # noqa: SLF001
+            {'level': 'error'},
+        )
+    ]
 
 
 def test_run_marks_config_baseline_as_non_default(monkeypatch):

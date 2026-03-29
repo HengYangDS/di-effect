@@ -17,8 +17,8 @@ including objective pass criteria, evidence requirements, and stop conditions.
 
 This gate catalog is kept for migration continuity. Authoritative gate baseline is:
 
-- `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
-- `docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`
+- [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
+- [`bp-007-w0-baseline-freeze-conflict-matrix.md`](../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
 
 ---
 
@@ -61,6 +61,14 @@ This gate catalog is kept for migration continuity. Authoritative gate baseline 
 ---
 
 ## Minimum Command Set
+
+Command sources:
+[`run_work_tracking_provider.py`](../../../scripts/run/run_work_tracking_provider.py),
+[`check_work_tracking_provider_contract.py`](../../../scripts/checks/check_work_tracking_provider_contract.py),
+[`run_agentic_workflow.py`](../../../scripts/run/run_agentic_workflow.py),
+[`check_agentic_workflow_summary_contract.py`](../../../scripts/checks/check_agentic_workflow_summary_contract.py),
+[`check_policy_ssot_guard.py`](../../../scripts/checks/check_policy_ssot_guard.py), and
+[`capture_rollout_checkpoint.py`](../../../scripts/ops/capture_rollout_checkpoint.py).
 
 ```powershell
 python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready

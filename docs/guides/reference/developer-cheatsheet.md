@@ -129,11 +129,8 @@ _imports = (
 ## Module Layout Quick Rules
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-02
-
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
-
 - Section headers are a closed, context-specific vocabulary. Canonical names and order live in
   [`rules/lint/module_layout.schema.json`](../../../rules/lint/module_layout.schema.json).
 
@@ -141,59 +138,47 @@ _imports = (
   -> `Types and Constants`.
 
 - New headers require schema + rules updates; do not invent new header names in code.
-
 - Header order (canonical):
 
 | Context                                                 | Header order                                                                                                                                                                |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Library ([packages/](../../../packages/))               | Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports -> Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State |
 | Entrypoint ([packages/](../../../packages/) entrypoint) | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Module State -> Main                               |
-| Script ([scripts/](../../../scripts/))                  | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main       |
-| Tool ([tools/](../../../tools/))                        | same as Script                                                                                                                                                              |
-| Example ([examples/](../../../examples/))               | same as Script                                                                                                                                                              |
+| Script ([scripts/](../../../scripts/README.md))         | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main       |
+| Tool ([tools/](../../../tools/README.md))               | same as Script                                                                                                                                                              |
+| Example ([examples/](../../../examples/README.md))      | same as Script                                                                                                                                                              |
 | Test ([tests/](../../../tests/))                        | Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Helpers -> Tests -> Module State                                                                              |
 
 - Section header names are strict: library modules use `Private Helpers`;
   entrypoints/scripts/tools/examples/tests use `Helpers` (do not mix).
 
 - Unknown headers are violations in library/entrypoint/script/tool/test/example modules.
-
 - No composite or catch-all headers (no "Imports & Config", "Misc", or "Utilities").
-
 - Exports live only in `Exports` (`__all__` stays there; never in `Public API`).
-
 - Exceptions, Protocols, and Types always stay in their own sections, even if public.
-
 - When dividers are present, `__all__` must be defined inside `Exports`, and `Exports` contains no
   other top-level statements.
 
 - Public API is behavior only (functions/classes), not constants or type aliases.
-
 - Entrypoints/scripts/tools/examples: `Main` section contains only `main()` and the
   `if __name__ == '__main__':`
   guard.
 
 - `main()` returns `int` and is invoked with `raise SystemExit(main())`.
-
 - Helpers, factories, and definitions live outside `Main` (prefer `_` prefix for non-CLI helpers).
-
 - Public = no leading underscore. Scripts/tools should only expose CLI callbacks and `main()`;
   everything else is private.
 
 - Module State is runtime/mutable state only; constants and config defaults are not Module State.
-
 - Bootstrap sys.path only via `bootstrap_repo_paths(Path(__file__))`; avoid ad-hoc `sys.path` edits.
-
 - Divider blocks are `# ============================================================================`,
   `# Section Name`, and `# ============================================================================`.
 
 - No blank lines between divider lines.
-
 - Divider spacing: two blank lines before a divider when adjacent to a top-level def/class, one
   blank line otherwise.
 
 - No empty or repeated section headers.
-
 - If reordering or spacing would be noisy, use
   [`normalize_module_layout.py`](../../../scripts/maintenance/normalize_module_layout.py).
 
@@ -360,18 +345,14 @@ class B:
 ## CLI Troubleshooting
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
-
 - Config precedence: CLI options > env vars > config file > defaults.
-
 - Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging. See Environment Flags in
   [Runbook Registry](runbook-registry.md).
 
 - Reference: [CLI Config Precedence](cli-config-precedence.md).
-
+- Policy runner: [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py).
 - Template:
   `di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy`.
 
@@ -379,26 +360,22 @@ class B:
   `di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml`.
 
 - Plugin health: `di-effect doctor plugins --check` for a non-zero exit on failures.
-
 - Plugin debug: `di-effect doctor plugins --verbose` or `--json` for structured output.
-
 - Graph export: `di-effect doctor graph --strong-only` for strong edges only.
-
 - Graph summary: `di-effect doctor graph --edges-summary` for strong/lazy counts.
-
 - Plan cache: `di-effect doctor plan` (`--json`, `--check`, `--prune`, `--prune-strict`, `--filter`,
   `--export`, `--import`).
 
 - Gate list: `python -m scripts.run.run_policy --list` for a dry-run view of policy gates (`--json`
   for machine-readable output).
 
-- Bootstrap:
+Bootstrap command:
 
-  ```bash
-  di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy
-  ```
+```bash
+di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy
+```
 
-- Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
+Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
 
 ---
 
@@ -803,17 +780,11 @@ result = await async_injector.run(handler)
 ## Documentation Consistency Checks - when updating ADR/core docs
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
-
 - Result type order is always `Result[E, T]`
-
 - Success/Failure are the only constructors (no Ok/Err aliases)
-
 - Dependency naming follows `dep` / `ctx` / `resolved_dependencies`
-
 - SSOT metadata block is required after H1 ([SSOT-26](runbook-registry.md))
 
 ---
@@ -821,15 +792,11 @@ result = await async_injector.run(handler)
 ## Package Metadata Checks - when updating pyproject.toml
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
-
+- Root tooling metadata SSOT: [`pyproject.toml`](../../../pyproject.toml)
 - SSOT policy: [Package Metadata Policy](package-metadata-policy.md)
-
 - Extras are MECE; `all` is the full union
-
 - Run [RUN-02](runbook-registry.md), [RUN-03](runbook-registry.md), [RUN-04](runbook-registry.md),
   [RUN-05](runbook-registry.md), [RUN-08](runbook-registry.md), [RUN-65](runbook-registry.md),
   [RUN-66](runbook-registry.md), and [RUN-67](runbook-registry.md)
@@ -988,10 +955,11 @@ Rules of thumb:
 
 - [`packages/`](../../../packages/): public top-level APIs always have docstrings; private helpers
   default to one-line.
-- [`scripts/`](../../../scripts/) + [`tools/`](../../../tools/): all top-level functions/classes
+- [`scripts/`](../../../scripts/README.md) + [`tools/`](../../../tools/README.md): all top-level
+  functions/classes
   are documented (private included).
-- [`examples/`](../../../examples/): all top-level functions/classes are documented; module
-  docstring uses the example template.
+- [`examples/`](../../../examples/README.md): all top-level functions/classes are documented;
+  module docstring uses the example template.
 - Signature-level docstring lint (pydoclint) targets [`packages/`](../../../packages/) only;
   scripts/tools/examples use module layout enforcement for presence and private multi-line reasons.
 
@@ -1000,15 +968,10 @@ Rules of thumb:
 ## Quick Links
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
-
 - **Docs**: [Guides Index](../../README.md)
-
 - **API reference**: [Quick Start Guide](../../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide)
-
 - **Implementation**:
 
   [Core Type Implementation](../../architecture/implementation-reference.md)

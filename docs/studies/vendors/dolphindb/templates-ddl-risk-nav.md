@@ -5,8 +5,8 @@
 ## DDB-08.06 Risk Metrics and NAV
 
 Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`. Resolve placeholders
-using partition policy and sizing guidance per DDB-07.01 in `poc-planning-templates-ddl.md`
-DDL templates.
+using partition policy and sizing guidance per DDB-07.01 in
+[poc-planning-templates-ddl.md](poc-planning-templates-ddl.md) DDL templates.
 
 ### DDB-08.06.01 Risk metrics (OLAP)
 

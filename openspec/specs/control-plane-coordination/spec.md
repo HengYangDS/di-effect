@@ -60,19 +60,21 @@ Only the task named by `shared_file_owner_task_id` may commit that shared file.
 
 #### Scenario: task named by `shared_file_owner_task_id` may commit an intentionally shared file
 
-- GIVEN task `task-a` and task `task-b` both include `pyproject.toml` in `task.files`
-- AND both tasks declare `pyproject.toml` in `shared_files`
+- GIVEN task `task-a` and task `task-b` both include [`pyproject.toml`](../../../pyproject.toml)
+  in `task.files`
+- AND both tasks declare [`pyproject.toml`](../../../pyproject.toml) in `shared_files`
 - AND both tasks declare `shared_file_owner_task_id=task-a`
-- WHEN `task-a` plans a commit that includes `pyproject.toml`
+- WHEN `task-a` plans a commit that includes [`pyproject.toml`](../../../pyproject.toml)
 - THEN the commit plan MUST allow the shared file
 - AND the shared file MUST remain visible as owned shared overlap in diagnostics
 
 #### Scenario: task outside `shared_file_owner_task_id` is rejected for a shared file
 
-- GIVEN task `task-a` and task `task-b` both include `pyproject.toml` in `task.files`
-- AND both tasks declare `pyproject.toml` in `shared_files`
+- GIVEN task `task-a` and task `task-b` both include [`pyproject.toml`](../../../pyproject.toml)
+  in `task.files`
+- AND both tasks declare [`pyproject.toml`](../../../pyproject.toml) in `shared_files`
 - AND both tasks declare `shared_file_owner_task_id=task-a`
-- WHEN `task-b` plans a commit that includes `pyproject.toml`
+- WHEN `task-b` plans a commit that includes [`pyproject.toml`](../../../pyproject.toml)
 - THEN the control-plane MUST reject the commit plan
 - AND the rejection MUST state that only the task named by `shared_file_owner_task_id` may commit the shared file
 
@@ -132,20 +134,25 @@ universal-gate pre-commit entrypoint and shared-worktree safety guardrails in th
 
 - GIVEN the tracked interactive and unattended collaboration git profiles
 - WHEN the repository validates their contract
-- THEN `interactive.toml` MUST prepend
+- THEN [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml)
+  MUST prepend
   `python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_interactive`
   in `pre_commit_commands`
-- AND `unattended.toml` MUST prepend
+- AND [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
+  MUST prepend
   `python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended`
   in `pre_commit_commands`
 
 #### Scenario: unattended profile stays aligned with unattended git policy semantics
 
-- GIVEN `.config/tooling/agents/git.unattended.toml`
-- AND `.config/tooling/agents/profiles/unattended.toml`
+- GIVEN [`.config/tooling/agents/git.unattended.toml`](../../../.config/tooling/agents/git.unattended.toml)
+- AND [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
 - WHEN the repository validates their shared-worktree safety contract
 - THEN the tracked unattended profile MUST preserve the same values for
   `branch_strategy`, `auto_include_unrelated`, `auto_include_untracked`, `auto_commit`, `auto_push`,
   `protect_shared_worktree_branch_switch`, and `push_cooldown_seconds`
-- AND `git.toml`, `git.unattended.toml`, `interactive.toml`, and `unattended.toml` MUST keep
-  `protect_shared_worktree_branch_switch = true`
+- AND [`.config/tooling/agents/git.toml`](../../../.config/tooling/agents/git.toml),
+  [`.config/tooling/agents/git.unattended.toml`](../../../.config/tooling/agents/git.unattended.toml),
+  [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml),
+  and [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
+  MUST keep `protect_shared_worktree_branch_switch = true`

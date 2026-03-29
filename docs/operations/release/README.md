@@ -16,7 +16,9 @@ This directory hosts release artifacts and publishing guides for di-effect.
 ## Release Flow (Quick)
 
 1. Update [CHANGELOG.md](CHANGELOG.md) and create a new release notes file.
-1. Run policy + tests (RUN-01, RUN-10) and verify artifacts.
+1. Run policy + tests
+   ([RUN-01](../../guides/reference/runbook-registry.md#policy--quality-gates),
+   [RUN-10](../../guides/reference/runbook-registry.md#tests)) and verify artifacts.
 1. Tag the release and follow [gitlab-release-guide.md](gitlab-release-guide.md).
 
 ---

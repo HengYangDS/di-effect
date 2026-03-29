@@ -6,7 +6,10 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.repo.root import repo_root
 from scripts.checks import check_compat_imports as module
 
@@ -312,21 +315,54 @@ def test_main_flags_missing_typing_extensions_dependency(
         package_dir / 'src' / 'pkg_demo' / 'protocols.py',
         'from typing_extensions import Protocol\n\nclass Demo(Protocol):\n    pass\n',
     )
-    emitted = []
-
-    def emit_line(*values, **kwargs):
-        emitted.append(' '.join(str(value) for value in values))
+    reports = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, 'package_src_paths', lambda _root: [package_dir / 'src'])  # noqa: SLF001
-    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )  # noqa: SLF001
 
     exit_code = module.main()
-    joined = '\n'.join(emitted).replace('\\', '/')
 
     assert exit_code == 1
-    assert 'typing_extensions but does not declare runtime dependency' in joined
-    assert 'packages/pkg-demo/pyproject.toml' in joined
+    assert reports == [
+        (
+            render_report(
+                'Compat import check',
+                [
+                    render_section(
+                        'Summary',
+                        rows=[
+                            ('Status', 'failed'),
+                            ('Import violations', 0),
+                            ('Disallowed compat modules', 0),
+                            ('Missing runtime dependencies', 1),
+                            ('Issues', 1),
+                        ],
+                    ),
+                    render_section(
+                        'Missing runtime dependencies',
+                        bullets=[
+                            'packages/pkg-demo/pyproject.toml: package imports typing_extensions '
+                            'but does not declare runtime dependency `typing-extensions`'
+                        ],
+                    ),
+                    render_section(
+                        'Guidance',
+                        bullets=[
+                            'use di_effect_compat.<capability> wrappers instead of direct stdlib or backport imports',
+                            'use typing_extensions instead of typing backports from typing',
+                            'use di_effect_compat.attrs instead of attrs or dataclasses',
+                            'declare runtime dependency `typing-extensions` when importing typing_extensions',
+                            'scripts must use di_effect_stdlib.config.loaders.files.load_toml_file for TOML parsing',
+                        ],
+                    ),
+                ],
+            ),
+            {'level': 'error'},
+        )
+    ]
 
 
 def test_main_scans_githooks_extra_path(
@@ -337,20 +373,21 @@ def test_main_scans_githooks_extra_path(
         tmp_path / '.githooks' / 'hook.py',
         'import attrs\n',
     )
-    emitted = []
-
-    def emit_line(*values, **kwargs):
-        emitted.append(' '.join(str(value) for value in values))
+    reports = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, 'package_src_paths', lambda _root: [])  # noqa: SLF001
-    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )  # noqa: SLF001
 
     exit_code = module.main()
-    joined = '\n'.join(emitted).replace('\\', '/')
+    report, kwargs = reports[0]
 
     assert exit_code == 1
-    assert '.githooks/hook.py:1: import attrs' in joined
+    assert kwargs == {'level': 'error'}
+    assert 'Import violations' in report
+    assert '.githooks/hook.py:1: import attrs' in report.replace('\\', '/')
 
 
 def test_main_scans_root_conftest_extra_path(
@@ -361,20 +398,21 @@ def test_main_scans_root_conftest_extra_path(
         tmp_path / 'conftest.py',
         'import attrs\n',
     )
-    emitted = []
-
-    def emit_line(*values, **kwargs):
-        emitted.append(' '.join(str(value) for value in values))
+    reports = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, 'package_src_paths', lambda _root: [])  # noqa: SLF001
-    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )  # noqa: SLF001
 
     exit_code = module.main()
-    joined = '\n'.join(emitted).replace('\\', '/')
+    report, kwargs = reports[0]
 
     assert exit_code == 1
-    assert 'conftest.py:1: import attrs' in joined
+    assert kwargs == {'level': 'error'}
+    assert 'Import violations' in report
+    assert 'conftest.py:1: import attrs' in report.replace('\\', '/')
 
 
 def test_main_accepts_declared_typing_extensions_dependency(
@@ -389,12 +427,9 @@ def test_main_accepts_declared_typing_extensions_dependency(
     )
     emitted = []
 
-    def emit_line(*values, **kwargs):
-        emitted.append(' '.join(str(value) for value in values))
-
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, 'package_src_paths', lambda _root: [package_dir / 'src'])  # noqa: SLF001
-    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
 
     exit_code = module.main()
 

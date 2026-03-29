@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged
@@ -52,8 +54,8 @@ entire repository diff surface.
 #### Scenario: Heavy enforcement selects the canonical full config
 
 - GIVEN `DI_EFFECT_PRE_COMMIT_ENFORCE_HEAVY=1` or `DI_EFFECT_PRE_COMMIT_ENFORCE_DOC_HEAVY=1`
-- WHEN `.githooks/pre-commit` resolves the pre-commit config path
-- THEN it MUST use `.pre-commit-config.yaml`
+- WHEN [`.githooks/pre-commit`](../../../.githooks/pre-commit) resolves the pre-commit config path
+- THEN it MUST use [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml)
 - AND the fast-lane config MUST remain a default local optimization rather than a heavy-proof
   replacement
 
@@ -68,7 +70,8 @@ entire repository diff surface.
 
 #### Scenario: Fast-lane runner avoids repository-wide diff probes
 
-- GIVEN `.githooks/pre-commit` selects `.pre-commit-fast.yaml`
+- GIVEN [`.githooks/pre-commit`](../../../.githooks/pre-commit) selects
+  [`.pre-commit-fast.yaml`](../../../.pre-commit-fast.yaml)
 - AND the hook has a resolved changed-file manifest for the current scope
 - WHEN it dispatches the fast-lane pre-commit runner
 - THEN hook-applied modification detection MUST be limited to the resolved scope files
@@ -429,8 +432,9 @@ proof for changed files.
 
 #### Scenario: exact mirrored script test suppresses generic fallback
 
-- GIVEN `scripts/run/run_changed_tests.py` changes
-- AND the selector can resolve `tests/unit/scripts/test_run_changed_tests.py`
+- GIVEN [`scripts/run/run_changed_tests.py`](../../../scripts/run/run_changed_tests.py) changes
+- AND the selector can resolve
+  [`tests/unit/scripts/test_run_changed_tests.py`](../../../tests/unit/scripts/test_run_changed_tests.py)
 - AND the impact map still defines a generic fallback for `scripts/**`
 - WHEN impacted tests are collected
 - THEN the selector MUST include the exact mirrored test file
@@ -438,8 +442,10 @@ proof for changed files.
 
 #### Scenario: explicit impact companions extend exact selection without reintroducing coarse scope
 
-- GIVEN `scripts/ops/bootstrap_agentic_team_workspace.py` changes
-- AND the selector can resolve `tests/unit/scripts/test_bootstrap_agentic_team_workspace.py`
+- GIVEN [`scripts/ops/bootstrap_agentic_team_workspace.py`](../../../scripts/ops/bootstrap_agentic_team_workspace.py)
+  changes
+- AND the selector can resolve
+  [`tests/unit/scripts/test_bootstrap_agentic_team_workspace.py`](../../../tests/unit/scripts/test_bootstrap_agentic_team_workspace.py)
 - AND the impact map declares additional stable companion tests for host resolution, port waits,
   and role matrix behavior
 - WHEN impacted tests are collected
@@ -448,10 +454,12 @@ proof for changed files.
 
 #### Scenario: explicit package-to-script dependency suppresses package-wide fallback
 
-- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_hardening_opportunity_engine.py`
+- GIVEN
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_hardening_opportunity_engine.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_hardening_opportunity_engine.py)
   changes
-- AND the impact map declares `tests/unit/scripts/test_harden_collaboration.py` as the stable
-  dependent proof
+- AND the impact map declares
+  [`tests/unit/scripts/test_harden_collaboration.py`](../../../tests/unit/scripts/test_harden_collaboration.py)
+  as the stable dependent proof
 - WHEN impacted tests are collected
 - THEN the selector MUST include that declared dependent proof
 - AND it MUST NOT fall back to the whole `tests/unit/di_effect_tooling` package directory for that
@@ -465,7 +473,8 @@ aligned with the agent-neutral handoff defaults.
 
 #### Scenario: generic collaboration-runtime config does not select handoff proof
 
-- GIVEN commit-stage universal-gate routing for `.config/tooling/agents/profiles/interactive.toml`
+- GIVEN commit-stage universal-gate routing for
+  [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml)
 - WHEN the plan is compiled
 - THEN the path MAY still resolve to `collaboration-runtime`
 - AND the plan MUST NOT include `handoff-recovery-contract`
@@ -473,14 +482,15 @@ aligned with the agent-neutral handoff defaults.
 #### Scenario: generic proof-fabric script does not select handoff proof
 
 - GIVEN commit-stage universal-gate routing for
-  `scripts/checks/check_work_tracking_control_plane_lock.py`
+  [`scripts/checks/check_work_tracking_control_plane_lock.py`](../../../scripts/checks/check_work_tracking_control_plane_lock.py)
 - WHEN the plan is compiled
 - THEN the path MUST resolve to `proof-fabric`
 - AND the plan MUST NOT include `handoff-recovery-contract`
 
 #### Scenario: handoff-specific surfaces still select handoff proof
 
-- GIVEN commit-stage universal-gate routing for `scripts/checks/check_handoff_recovery_contract.py`
+- GIVEN commit-stage universal-gate routing for
+  [`scripts/checks/check_handoff_recovery_contract.py`](../../../scripts/checks/check_handoff_recovery_contract.py)
 - OR a path under `var/reports/agent_session_handoffs/`
 - OR a path under `var/artifacts/handoffs/`
 - WHEN the plan is compiled
@@ -495,9 +505,9 @@ their semantics instead of leaving those paths unproved or borrowing unrelated p
 
 #### Scenario: backend-neutral workflow surfaces select backend contract proof
 
-- GIVEN commit-stage universal-gate routing for `skills/README.md`
+- GIVEN commit-stage universal-gate routing for [`skills/README.md`](../../../skills/README.md)
 - OR `skills/<skill>/agents/interface.yaml`
-- OR `rules/agents/coordination.md`
+- OR [`rules/agents/coordination.md`](../../../rules/agents/coordination.md)
 - OR `AGENTS.md`
 - WHEN the plan is compiled
 - THEN the plan MUST include `agent-backend-contract`
@@ -506,10 +516,10 @@ their semantics instead of leaving those paths unproved or borrowing unrelated p
 #### Scenario: interactive collaboration profile selects execution-boundary proof
 
 - GIVEN commit-stage universal-gate routing for
-  `.config/tooling/agents/profiles/interactive.toml`
-- OR `.config/tooling/agents/profiles/unattended.toml`
-- OR `.config/tooling/agents/git.toml`
-- OR `.config/tooling/agents/git.unattended.toml`
+  [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml)
+- OR [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
+- OR [`.config/tooling/agents/git.toml`](../../../.config/tooling/agents/git.toml)
+- OR [`.config/tooling/agents/git.unattended.toml`](../../../.config/tooling/agents/git.unattended.toml)
 - WHEN the plan is compiled
 - THEN the plan MUST include `execution-boundary`
 - AND those profile paths MUST NOT be left without commit-stage proof routing
@@ -572,14 +582,17 @@ The proof lane MUST run opportunity learning through one bundled orchestration t
 
 #### Scenario: Autonomous evolve includes bundled refactor learning and sync preparation
 
-- GIVEN `autonomous_evolve.py` builds unattended sync steps
+- GIVEN [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py)
+  builds unattended sync steps
 - WHEN the operator enables opportunity learning in the proof lane
 - THEN the step list MUST include refactor opportunity weight tuning and refactor sync-policy tuning before `sync_refactor_opportunity_tasks`
 - AND the refactor sync command MUST honor the shared policy artifact path and canary limits derived from the learning profile
 
 #### Scenario: Temporal learning schedules invoke the shared bundle runner
 
-- GIVEN `manage_temporal_schedules.py` builds the `learning-tune` command
+- GIVEN
+  [`scripts/maintenance/manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py)
+  builds the `learning-tune` command
 - WHEN the schedule is materialized for unattended execution
 - THEN it MUST invoke `scripts.maintenance.run_opportunity_learning_tune`
 - AND the bundle runner MUST execute both skill and refactor tuning commands with the selected profile

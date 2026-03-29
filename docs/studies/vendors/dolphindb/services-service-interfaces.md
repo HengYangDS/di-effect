@@ -21,4 +21,5 @@
 
 ### DDB-11.09.04 Contract examples
 
-- REST/JDBC/stream contract examples: DDB-12.04 in `monitoring-interface-contracts.md`.
+- REST/JDBC/stream contract examples: DDB-12.04 in
+  [monitoring-interface-contracts.md](monitoring-interface-contracts.md).

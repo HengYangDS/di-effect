@@ -12,13 +12,14 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.inventory import iter_cli_scripts
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -199,14 +200,20 @@ def _run() -> int:
 
     failures = _collect_failures(root)
     if failures:
-        emit_line('CLI config wiring issues:')
-        for message in failures:
-            emit_line('- {0}'.format(message))
+        emit_check_failure_report(
+            'CLI config wiring',
+            rows=[('Documentation', DOC_PATH.as_posix())],
+            issues=failures,
+            hint=(
+                'wire CONFIG_OPTION, CONFIG_SECTION_OPTION, LOG_JSON_OPTION, and '
+                'apply_cli_options(..., script_path=Path(__file__)) in governed CLI scripts'
+            ),
+        )
         return 1
     if cache_entries is not None and cache_path is not None and fingerprint:
         cache_entries[_cache_key()] = {'fingerprint': fingerprint}
         _save_cache(cache_path, cache_entries)
-    emit_line('CLI config wiring check passed.')
+    emit_check_success('CLI config wiring')
     return 0
 
 

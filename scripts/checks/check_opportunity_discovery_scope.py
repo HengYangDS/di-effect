@@ -17,7 +17,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
@@ -195,7 +195,7 @@ def main() -> int:
             level='error',
         )
         return 1
-    emit_line('Opportunity discovery scope check passed.')
+    emit_check_success('Opportunity discovery scope')
     return 0
 
 

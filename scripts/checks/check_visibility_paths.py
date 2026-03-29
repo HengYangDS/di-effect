@@ -5,7 +5,6 @@
 # ============================================================================
 
 import ast
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -14,13 +13,14 @@ from typing import Optional
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
@@ -90,13 +90,16 @@ def run(
             return 0
     violations = _collect_violations(package_roots, targets)
     if not violations:
-        emit_line('Private import boundary check passed.')
+        emit_check_success('Private import boundary')
         return 0
-    emit_line('Private import boundary violations detected:', file=sys.stderr)
-    for path, messages in violations:
-        rel = path.relative_to(root)
-        for message in messages:
-            emit_line(f'- {rel}: {message}', file=sys.stderr)
+    emit_check_failure_report(
+        'Private import boundary',
+        issues=[
+            '{0}: {1}'.format(path.relative_to(root).as_posix(), message)
+            for path, messages in violations
+            for message in messages
+        ],
+    )
     return 1
 
 

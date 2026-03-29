@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from di_effect_tooling.repo.action_profile_contracts_policy import ActionProfileContract
 from scripts.checks import check_action_profile_contracts as module
@@ -151,3 +152,17 @@ def test_main_emits_failure_report(monkeypatch, tmp_path, capsys):
     assert 'Issues' in output
     assert 'missing repo override profile' in output
     assert 'Hint' in output
+
+
+def test_main_emits_success_when_contracts_are_clean(monkeypatch, tmp_path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'ACTION_PROFILE_CONTRACT_ROWS', (_row(),))
+    monkeypatch.setattr(module, '_collect_issues', lambda root: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Action profile contract passed.']

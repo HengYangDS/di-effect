@@ -79,8 +79,9 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
   `DI_EFFECT_TEST_REPORT_DIR`) for audits.
 - Default Allure output (when enabled): `var/reports/tests/allure-results/` and
   `var/reports/tests/allure-report/`.
-- Allure categories in `tests/allure_categories.json` bucket common failures (assertion, dependency,
-  authentication/authorization, database, data quality, import, network, filesystem, timeouts).
+- Allure categories in [`tests/allure_categories.json`](../../../tests/allure_categories.json)
+  bucket common failures (assertion, dependency, authentication/authorization, database, data
+  quality, import, network, filesystem, timeouts).
 - Allure environment properties include git branch/commit/dirty state when available.
 - Failed tests attach traceback, stdout/stderr, and captured logs to Allure (truncated to keep
   reports lean).
@@ -119,9 +120,10 @@ Test summaries:
 
 ## Test Utilities
 
-- Factories live in `tests/_factories.py` for `RunContext`, `AdapterContext`, `StepSpec`, and
-  `PipelineSpec`.
-- Snapshots live in `tests/snapshots/` and are managed by `tests/_snapshots.py`.
+- Factories live in [`tests/_factories.py`](../../../tests/_factories.py) for `RunContext`,
+  `AdapterContext`, `StepSpec`, and `PipelineSpec`.
+- Snapshots live in `tests/snapshots/` and are managed by
+  [`tests/_snapshots.py`](../../../tests/_snapshots.py).
 - Set `DI_EFFECT_SNAPSHOT_UPDATE=1` to update snapshots (override root with
   `DI_EFFECT_SNAPSHOT_DIR`).
 
@@ -152,11 +154,16 @@ Use [RUN-10](runbook-registry.md) to emit `coverage.json`, then gate diffs with 
 
 Current hotspot clusters to prioritize when adding regression tests:
 
-- `packages/di-effect-core/src/di_effect_core/serde/` (core serialization)
-- `packages/di-effect-core/src/di_effect_core/result/safe.py` (Result wrappers)
-- `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/` (connector adapters)
-- `packages/di-effect-data/src/di_effect_data/memmap/` (memmap storage)
-- `packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py` (path scanning helpers)
+- [`packages/di-effect-core/src/di_effect_core/serde/__init__.py`](../../../packages/di-effect-core/src/di_effect_core/serde/__init__.py)
+  (core serialization)
+- [`packages/di-effect-core/src/di_effect_core/result/safe.py`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py)
+  (Result wrappers)
+- [`packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/__init__.py`](../../../packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/__init__.py)
+  (connector adapters)
+- [`packages/di-effect-data/src/di_effect_data/memmap/__init__.py`](../../../packages/di-effect-data/src/di_effect_data/memmap/__init__.py)
+  (memmap storage)
+- [`packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py`](../../../packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py)
+  (path scanning helpers)
 
 ---
 

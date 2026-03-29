@@ -68,7 +68,7 @@ Notes:
 
 - Policy keys follow the policy registry SSOT; see [Data Platform - Metadata
   Policy](metadata-policy.md)
-  and Policy DSL - Metadata Keys.
+  and [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys).
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
 ---

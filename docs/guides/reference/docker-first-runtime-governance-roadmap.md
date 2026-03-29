@@ -48,7 +48,8 @@ Runtime process inventory (container):
 - PID 7: `python -m scripts.maintenance.manage_temporal_schedules apply ...` (reconcile loop).
 - Active child lane example (explicit maintenance commit path):
   - `python -m scripts.maintenance.autonomous_evolve --profile daily --commit ...`
-  - policy/check runners spawned by evolve lanes (for example `scripts/run/run_policy.py --fast`).
+  - policy/check runners spawned by evolve lanes (for example
+    [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py) with `--fast`).
 - Temporal worker inventory (container):
   - PID 1: container init + worker entrypoint.
   - PID 7: `python -m scripts.maintenance.run_temporal_worker --address temporal:7233 ...`.

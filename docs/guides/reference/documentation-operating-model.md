@@ -62,11 +62,11 @@ explicitly promotes them into long-lived knowledge assets.
 
 The model is split into three planes.
 
-| Plane            | Responsibility                                               | Typical tools                                                                                                                                                                                                                                |
-| ---------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Storage plane    | Persist documentation close to its natural consumer boundary | repo directories such as [`docs/`](../../), [`rules/`](../../../rules/), [`skills/`](../../../skills/), [`packages/`](../../../packages/), [`examples/`](../../../examples/), [`tools/`](../../../tools/), [`openspec/`](../../../openspec/) |
-| Control plane    | Classify, validate, index, and protect document assets       | registry, taxonomy, contracts, stable paths, ownership, manifests                                                                                                                                                                            |
-| Experience plane | Render and navigate content for humans and automation        | Sphinx/MyST portal, search, landing pages, generated indexes                                                                                                                                                                                 |
+| Plane            | Responsibility                                               | Typical tools                                                                                                                                                                                                                                                                             |
+| ---------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storage plane    | Persist documentation close to its natural consumer boundary | repo directories such as [`docs/`](../../README.md), [`rules/`](../../../rules/README.md), [`skills/`](../../../skills/README.md), [`packages/`](../../../packages/), [`examples/`](../../../examples/README.md), [`tools/`](../../../tools/README.md), [`openspec/`](../../../openspec/) |
+| Control plane    | Classify, validate, index, and protect document assets       | registry, taxonomy, contracts, stable paths, ownership, manifests                                                                                                                                                                                                                         |
+| Experience plane | Render and navigate content for humans and automation        | Sphinx/MyST portal, search, landing pages, generated indexes                                                                                                                                                                                                                              |
 
 The key design rule is:
 
@@ -91,15 +91,15 @@ DocOS must integrate with those adjacent planes, but it must not absorb them.
 
 This operating model assumes that repositories naturally contain multiple documentation zones.
 
-| Zone                              | General role                                         | Why it should often remain separate                   |
-| --------------------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
-| [`docs/`](../../)                 | project-level canonical docs and portal sources      | optimized for human browsing and long-form reference  |
-| [`rules/`](../../../rules/)       | operational authority, governance, Agent entrypoints | requires stable direct paths and high-trust semantics |
-| [`skills/`](../../../skills/)     | capability-local instructions plus machine docs      | belongs with the packaged capability unit             |
-| [`openspec/`](../../../openspec/) | normative specs and change artifacts                 | belongs to the spec workflow, not the doc portal      |
-| [`packages/`](../../../packages/) | package-local README and design notes                | best maintained next to code boundaries               |
-| [`examples/`](../../../examples/) | example-local narrative and runnable snippets        | keeps explanation and example code together           |
-| [`tools/`](../../../tools/)       | tool-local onboarding and operating notes            | best understood next to the tool surface              |
+| Zone                                       | General role                                         | Why it should often remain separate                   |
+| ------------------------------------------ | ---------------------------------------------------- | ----------------------------------------------------- |
+| [`docs/`](../../README.md)                 | project-level canonical docs and portal sources      | optimized for human browsing and long-form reference  |
+| [`rules/`](../../../rules/README.md)       | operational authority, governance, Agent entrypoints | requires stable direct paths and high-trust semantics |
+| [`skills/`](../../../skills/README.md)     | capability-local instructions plus machine docs      | belongs with the packaged capability unit             |
+| [`openspec/`](../../../openspec/)          | normative specs and change artifacts                 | belongs to the spec workflow, not the doc portal      |
+| [`packages/`](../../../packages/)          | package-local README and design notes                | best maintained next to code boundaries               |
+| [`examples/`](../../../examples/README.md) | example-local narrative and runnable snippets        | keeps explanation and example code together           |
+| [`tools/`](../../../tools/README.md)       | tool-local onboarding and operating notes            | best understood next to the tool surface              |
 
 The model is portable because the zone names can change per repository. What matters is that:
 
@@ -164,14 +164,17 @@ custom.
 
 Recommended portable control objects:
 
-- `registry.toml`: catalog of governed document assets,
-- `taxonomy.toml`: zone and logical-domain classification rules,
-- `contracts.toml`: validation profiles and required metadata,
-- `stable_paths.toml`: paths that must not break consumers,
-- `ownership.toml`: maintainer and review cadence information,
-- `collections.toml`: human-facing portal groupings,
-- `catalog.json`: generated machine-consumable catalog,
-- `agent_manifest.json`: generated Agent-focused index.
+- [`registry.toml`](../../../docs/_meta/registry.toml): catalog of governed document assets,
+- [`taxonomy.toml`](../../../docs/_meta/taxonomy.toml): zone and logical-domain classification
+  rules,
+- [`contracts.toml`](../../../docs/_meta/contracts.toml): validation profiles and required metadata,
+- [`stable_paths.toml`](../../../docs/_meta/stable_paths.toml): paths that must not break
+  consumers,
+- [`ownership.toml`](../../../docs/_meta/ownership.toml): maintainer and review cadence
+  information,
+- [`collections.toml`](../../../docs/_meta/collections.toml): human-facing portal groupings,
+- [`catalog.json`](../../../docs/_meta/catalog.json): generated machine-consumable catalog,
+- [`agent_manifest.json`](../../../docs/_meta/agent_manifest.json): generated Agent-focused index.
 
 The generated outputs should be reproducible from source-controlled inputs.
 

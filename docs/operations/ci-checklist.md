@@ -100,7 +100,8 @@ Use when both platforms run in parallel.
 
 Use when a CI template change causes unexpected failures.
 
-1. Revert template change in `.config/ci/*.template`.
+1. Revert template change in `.config/ci/*.template` (see
+   [`.config/ci/README.md`](../../.config/ci/README.md)).
 1. Re-generate hosted file(s) from reverted template.
 1. Re-run strict template check.
 1. Re-run strict Docker gate.

@@ -1,19 +1,12 @@
 # Dependency Injection System Implementation
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-24
-
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
-
 - **Back**: [Implementation Reference](../implementation-reference.md)
-
 - **Document Series**: 03 Implementation Guide (Part 2/5)
-
 - **Previous**: [Core Type Implementation](core-type-implementation.md)
-
 - **Next**: [Utility Implementations](utility-implementations.md)
-
 - **Reading Time**: 35 minutes
 
 ## Document Notes
@@ -261,6 +254,14 @@ class AsyncInjector:
 ---
 
 ## Code Statistics
+
+Key module entrypoints:
+
+- [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py)
+- [`injector/core.py`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py)
+- [`registry/registration.py`](../../../packages/di-effect-core/src/di_effect_core/registry/registration.py)
+- [`compiler/core.py`](../../../packages/di-effect-core/src/di_effect_core/compiler/core.py)
+- [`scope/manager.py`](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py)
 
 ```text
 Module Path Purpose

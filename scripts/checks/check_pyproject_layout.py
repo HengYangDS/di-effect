@@ -11,11 +11,13 @@ from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text_optional
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.packaging.pyproject_layout import iter_package_pyprojects
@@ -101,22 +103,39 @@ def _iter_targets(root: Path, selections: List[str]) -> Iterable[Path]:
 def _run(args: SimpleNamespace) -> int:
     """Run."""
     root = repo_root()
-    internal_order = load_ecosystem_order(root)
-    failures: List[Path] = []
+    try:
+        targets = list(_iter_targets(root, args.package))
+        internal_order = load_ecosystem_order(root)
+    except (TypeError, ValueError) as exc:
+        emit_check_error('Pyproject.toml layout', reason=str(exc))
+        return 2
 
-    for pyproject in _iter_targets(root, args.package):
-        expected = render_pyproject(pyproject, internal_order)
-        existing = read_text_optional(pyproject, encoding='utf-8-sig')
-        if existing != expected:
-            failures.append(pyproject)
+    failures: List[str] = []
+
+    try:
+        for pyproject in targets:
+            expected = render_pyproject(pyproject, internal_order)
+            existing = read_text_optional(pyproject, encoding='utf-8-sig')
+            if existing != expected:
+                failures.append(pyproject.relative_to(root).as_posix())
+    except (TypeError, ValueError) as exc:
+        emit_check_error('Pyproject.toml layout', reason=str(exc))
+        return 2
 
     if failures:
-        emit_line('pyproject.toml layout mismatches detected:')
-        for failure in failures:
-            emit_line(f'- {failure}')
+        emit_check_failure_report(
+            'Pyproject.toml layout',
+            rows=[('Packages', len(targets))],
+            issues=failures,
+            hint='run the SSOT pyproject formatter to restore canonical ordering and layout',
+            issue_title='Mismatched files',
+        )
         return 1
 
-    emit_line('All pyproject layouts match the SSOT formatter.')
+    emit_check_success(
+        'Pyproject.toml layout',
+        detail='all package pyproject files match the SSOT formatter',
+    )
     return 0
 
 

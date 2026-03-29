@@ -16,11 +16,13 @@ from typing import Set
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.packaging.pyproject_io import load_project_table
@@ -194,16 +196,31 @@ def _validate_all_group(
         )
 
 
+def _format_pyproject_error(rel_path: str, exc: ValueError) -> str:
+    """Return one stable repo-relative pyproject error message."""
+    message = str(exc).strip()
+    prefix = 'pyproject.toml: '
+    if message.startswith(prefix):
+        message = message[len(prefix) :]
+    return '{0}: {1}'.format(rel_path, message)
+
+
 def _run(args) -> int:
     """Run."""
     root = repo_root() if args.root is None else Path(args.root).resolve()
     errors: List[str] = []
+    checked_projects = 0
 
     for path in _iter_pyprojects(root):
         rel_path = path.relative_to(root).as_posix()
-        project = load_project_table(path, required=False)
+        try:
+            project = load_project_table(path, required=False)
+        except ValueError as exc:
+            emit_check_error('Optional extras', reason=_format_pyproject_error(rel_path, exc))
+            return 2
         if project is None:
             continue
+        checked_projects += 1
         project_name = project.get('name')
         if not isinstance(project_name, str) or not project_name:
             errors.append(f'{rel_path}: project.name is required for optional extras validation')
@@ -225,12 +242,22 @@ def _run(args) -> int:
         )
 
     if errors:
-        emit_line('Optional extras validation errors:')
-        for error in errors:
-            emit_line(f'- {error}')
+        emit_check_failure_report(
+            'Optional extras',
+            rows=[('Projects', checked_projects)],
+            issues=errors,
+            hint=(
+                'keep optional-dependencies groups mutually exclusive and keep the all extra '
+                'aligned with declared extras'
+            ),
+            issue_title='Validation errors',
+        )
         return 1
 
-    emit_line('Optional extras validation passed.')
+    emit_check_success(
+        'Optional extras',
+        detail='all optional-dependencies groups satisfy SSOT/MECE rules',
+    )
     return 0
 
 

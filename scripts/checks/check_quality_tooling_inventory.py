@@ -13,12 +13,18 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_notice
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.lint.gate_policy import (
@@ -220,17 +226,18 @@ def _group_sort_key(group: str) -> Tuple[int, str]:
         return (len(_GROUP_ORDER), group)
 
 
-def _emit_grouped(label: str, paths: List[str]) -> None:
-    """Emit grouped path report."""
+def _render_grouped_bullets(paths: List[str]) -> List[str]:
+    """Render grouped path output as multi-line bullets."""
     if not paths:
-        emit_line('{0}: none'.format(label))
-        return
-    emit_line('{0}: {1}'.format(label, len(paths)))
+        return []
     grouped = _group_paths(paths)
+    bullets = []
     for group in sorted(grouped, key=_group_sort_key):
-        emit_line('- {0} ({1})'.format(group, len(grouped[group])))
+        lines = ['{0} ({1})'.format(group, len(grouped[group]))]
         for path in grouped[group]:
-            emit_line('  - {0}'.format(path))
+            lines.append('  - {0}'.format(path))
+        bullets.append('\n'.join(lines))
+    return bullets
 
 
 def _find_unknown_paths(
@@ -250,17 +257,110 @@ def _find_unknown_paths(
     return unknown
 
 
+def _render_failure_report(
+    *,
+    inventory_path: Path,
+    root: Path,
+    uncovered_checks: List[str],
+    uncovered_runs: List[str],
+    unknown_checks: List[str],
+    unknown_runs: List[str],
+    violations: List[str],
+    max_uncovered_checks: int,
+    max_uncovered_runs: int,
+    warn_only: bool,
+) -> str:
+    """Render one structured quality inventory coverage failure report."""
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('Inventory', format_path(inventory_path, root)),
+                ('Warn only', warn_only),
+                ('Issues', len(violations)),
+                ('Uncovered check scripts', len(uncovered_checks)),
+                ('Allowed uncovered checks', max_uncovered_checks),
+                ('Unknown uncovered checks', len(unknown_checks)),
+                ('Uncovered run scripts', len(uncovered_runs)),
+                ('Allowed uncovered run scripts', max_uncovered_runs),
+                ('Unknown uncovered run scripts', len(unknown_runs)),
+            ],
+        ),
+        render_section('Violations', bullets=violations),
+    ]
+    if uncovered_checks:
+        sections.append(
+            render_section(
+                'Uncovered check scripts',
+                bullets=_render_grouped_bullets(uncovered_checks),
+            )
+        )
+    if uncovered_runs:
+        sections.append(
+            render_section(
+                'Uncovered run scripts',
+                bullets=_render_grouped_bullets(uncovered_runs),
+            )
+        )
+    if unknown_checks:
+        sections.append(
+            render_section(
+                'Unknown uncovered checks',
+                bullets=sorted(unknown_checks),
+            )
+        )
+    if unknown_runs:
+        sections.append(
+            render_section(
+                'Unknown uncovered run scripts',
+                bullets=sorted(unknown_runs),
+            )
+        )
+    sections.append(
+        render_section(
+            'Hint',
+            bullets=[
+                'update the quality inventory, the explicit allowlists, or the uncovered-count thresholds together so the policy stays intentional'
+            ],
+        )
+    )
+    return render_report('Quality tooling inventory coverage', sections)
+
+
 def _run(args: SimpleNamespace) -> int:
     """Execute inventory coverage checks."""
     root = repo_root()
     inventory_path = Path(args.inventory)
     if not inventory_path.is_absolute():
         inventory_path = root / inventory_path
-    payload = _load_inventory(inventory_path)
+    try:
+        payload = _load_inventory(inventory_path)
+    except FileNotFoundError:
+        emit_check_error(
+            'Quality tooling inventory coverage',
+            reason='inventory file not found: {0}'.format(format_path(inventory_path, root)),
+        )
+        return 2
+    except json.JSONDecodeError as exc:
+        emit_check_error(
+            'Quality tooling inventory coverage',
+            reason='invalid JSON in {0}: {1}'.format(format_path(inventory_path, root), exc),
+        )
+        return 2
+    except OSError as exc:
+        emit_check_error(
+            'Quality tooling inventory coverage',
+            reason='failed to read {0}: {1}'.format(format_path(inventory_path, root), exc),
+        )
+        return 2
     coverage = payload.get('script_coverage')
     if not isinstance(coverage, dict):
-        emit_line('Missing script_coverage in quality inventory payload.')
-        return 1
+        emit_check_error(
+            'Quality tooling inventory coverage',
+            reason='missing script_coverage in {0}'.format(format_path(inventory_path, root)),
+        )
+        return 2
 
     uncovered_checks = _list_value(coverage, 'uncovered_check_scripts')
     uncovered_runs = _list_value(coverage, 'uncovered_run_scripts')
@@ -281,9 +381,6 @@ def _run(args: SimpleNamespace) -> int:
     )
     check_over_limit = len(uncovered_checks) > int(args.max_uncovered_checks)
     run_over_limit = len(uncovered_runs) > int(args.max_uncovered_runs)
-
-    _emit_grouped('Uncovered scripts/checks', uncovered_checks)
-    _emit_grouped('Uncovered scripts/run', uncovered_runs)
 
     violations: List[str] = []
     if unknown_checks:
@@ -306,22 +403,37 @@ def _run(args: SimpleNamespace) -> int:
         )
 
     if not violations:
-        emit_line('Quality tooling inventory coverage check passed.')
+        emit_check_success(
+            'Quality tooling inventory coverage',
+            detail='uncovered checks {0}/{1}, uncovered run scripts {2}/{3}'.format(
+                len(uncovered_checks),
+                int(args.max_uncovered_checks),
+                len(uncovered_runs),
+                int(args.max_uncovered_runs),
+            ),
+        )
         return 0
 
-    emit_line('Quality tooling inventory coverage violations:')
-    for message in violations:
-        emit_line('- {0}'.format(message))
-    if unknown_checks:
-        emit_line('Unknown uncovered checks:')
-        for path in unknown_checks:
-            emit_line('- {0}'.format(path))
-    if unknown_runs:
-        emit_line('Unknown uncovered run scripts:')
-        for path in unknown_runs:
-            emit_line('- {0}'.format(path))
+    emit_report(
+        _render_failure_report(
+            inventory_path=inventory_path,
+            root=root,
+            uncovered_checks=uncovered_checks,
+            uncovered_runs=uncovered_runs,
+            unknown_checks=unknown_checks,
+            unknown_runs=unknown_runs,
+            violations=violations,
+            max_uncovered_checks=int(args.max_uncovered_checks),
+            max_uncovered_runs=int(args.max_uncovered_runs),
+            warn_only=bool(args.warn_only),
+        ),
+        level='error',
+    )
     if args.warn_only:
-        emit_line('warn-only enabled; not failing.')
+        emit_check_notice(
+            'Quality tooling inventory coverage',
+            notice='warn-only enabled; report did not fail',
+        )
         return 0
     return 1
 

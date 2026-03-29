@@ -12,47 +12,45 @@ Work through these examples in 4 phases:
 
 ### Phase 1: Dependency Injection (5 examples)
 
-1. **`injector_basics.py`** - Your first DI example *Learn: Service registration, Inject[T],
+1. **[`injector_basics.py`](injector_basics.py)** - Your first DI example *Learn: Service registration, Inject[T],
    resolution*
 
-1. **`injector_dependencies.py`** - Dependency graph construction *Learn: Dependency chains,
+1. **[`injector_dependencies.py`](injector_dependencies.py)** - Dependency graph construction *Learn: Dependency chains,
    auto-wiring, graph resolution*
 
-1. **`injector_providers.py`** - Provider pattern with factory functions *Learn:
+1. **[`injector_providers.py`](injector_providers.py)** - Provider pattern with factory functions *Learn:
    register(factory=...), provider functions, lazy initialization*
 
-1. **`injector_scopes.py`** - Service lifecycle management *Learn: SINGLETON vs TRANSIENT scopes*
-
-1. **`injector_async.py`** - Concurrent dependency resolution *Learn: AsyncInjector, parallel
+1. **[`injector_scopes.py`](injector_scopes.py)** - Service lifecycle management *Learn: SINGLETON vs TRANSIENT scopes*
+1. **[`injector_async.py`](injector_async.py)** - Concurrent dependency resolution *Learn: AsyncInjector, parallel
    execution*
 
 ### Phase 2: Error Handling (2 examples)
 
-1. **`result_basics.py`** - Error handling without exceptions *Learn: Result[E, T], Success/Failure,
+1. **[`result_basics.py`](result_basics.py)** - Error handling without exceptions *Learn: Result[E, T], Success/Failure,
    is_success()*
 
-1. **`result_patterns.py`** - Railway-oriented programming *Learn: map(), flat_map(), error
+1. **[`result_patterns.py`](result_patterns.py)** - Railway-oriented programming *Learn: map(), flat_map(), error
    propagation*
 
 ### Phase 3: Functional Effects (3 examples)
 
-1. **`effect_basics.py`** - Deferred computation with context *Learn: Effect[R, E, T], lazy
+1. **[`effect_basics.py`](effect_basics.py)** - Deferred computation with context *Learn: Effect[R, E, T], lazy
    evaluation, context passing*
 
-1. **`effect_patterns.py`** - Composing effects for complex workflows *Learn: Effect chains, error
+1. **[`effect_patterns.py`](effect_patterns.py)** - Composing effects for complex workflows *Learn: Effect chains, error
    handling, practical patterns*
 
-1. **`computation_basics.py`** - Wrapping functions for DI *Learn: Computation[R, E, T], dependency
+1. **[`computation_basics.py`](computation_basics.py)** - Wrapping functions for DI *Learn: Computation[R, E, T], dependency
    metadata*
 
 ### Phase 4: Advanced Techniques (3 examples)
 
-1. **`factory.py`** - Factory pattern with protocols *Learn: Protocol types, factory lambdas,
+1. **[`factory.py`](factory.py)** - Factory pattern with protocols *Learn: Protocol types, factory lambdas,
    implementation swapping*
 
-1. **`markers_advanced.py`** - Beyond Inject[T] *Learn: Param[T], Value[str], ConfigKey[str]*
-
-1. **`lazy_dependencies.py`** - Breaking circular dependencies *Learn: Lazy[T], cycle resolution
+1. **[`markers_advanced.py`](markers_advanced.py)** - Beyond Inject[T] *Learn: Param[T], Value[str], ConfigKey[str]*
+1. **[`lazy_dependencies.py`](lazy_dependencies.py)** - Breaking circular dependencies *Learn: Lazy[T], cycle resolution
    strategies*
 
 ---
@@ -152,38 +150,38 @@ Each example connects to other concepts. Here's how they relate:
 
 ### From injector_basics.py
 
-- **Next**: `injector_dependencies.py` - Learn dependency graph construction
-- **Advanced**: `injector_scopes.py` - Understand lifecycle management
-- **See also**: `../notebooks/quickstart/hello_di.ipynb` - Interactive learning
+- **Next**: [`injector_dependencies.py`](injector_dependencies.py) - Learn dependency graph construction
+- **Advanced**: [`injector_scopes.py`](injector_scopes.py) - Understand lifecycle management
+- **See also**: [`../notebooks/quickstart/hello_di.ipynb`](../notebooks/quickstart/hello_di.ipynb) - Interactive learning
 
 ### From result_basics.py
 
-- **Next**: `result_patterns.py` - Composition patterns
-- **Combine with**: `effect_basics.py` - Result + Reader monad
-- **See also**: `../notebooks/quickstart/result_patterns.ipynb` - Interactive learning
+- **Next**: [`result_patterns.py`](result_patterns.py) - Composition patterns
+- **Combine with**: [`effect_basics.py`](effect_basics.py) - Result + Reader monad
+- **See also**: [`../notebooks/quickstart/result_patterns.ipynb`](../notebooks/quickstart/result_patterns.ipynb) - Interactive learning
 
 ### From effect_basics.py
 
-- **Prerequisites**: `result_patterns.py` - Understand Result first
-- **Next**: `effect_patterns.py` - Advanced composition
-- **Apply**: `computation_basics.py` - Wrap for DI
+- **Prerequisites**: [`result_patterns.py`](result_patterns.py) - Understand Result first
+- **Next**: [`effect_patterns.py`](effect_patterns.py) - Advanced composition
+- **Apply**: [`computation_basics.py`](computation_basics.py) - Wrap for DI
 
 ### From injector_async.py
 
-- **Prerequisites**: `injector_scopes.py` - Understand scopes
-- **Compare**: `effect_patterns.py` - Different concurrency model
-- **Production**: `../quant_scenarios/daily_factor_pipeline.py` - Real async I/O
+- **Prerequisites**: [`injector_scopes.py`](injector_scopes.py) - Understand scopes
+- **Compare**: [`effect_patterns.py`](effect_patterns.py) - Different concurrency model
+- **Production**: [`../quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) - Real async I/O
 
 ### From lazy_dependencies.py
 
-- **Prerequisites**: `injector_dependencies.py` - Know dependency graphs
-- **See also**: `../notebooks/quickstart/hello_di.ipynb` - Error handling section
+- **Prerequisites**: [`injector_dependencies.py`](injector_dependencies.py) - Know dependency graphs
+- **See also**: [`../notebooks/quickstart/hello_di.ipynb`](../notebooks/quickstart/hello_di.ipynb) - Error handling section
 - **Pattern**: Breaks cycles without coupling
 
 ### From markers_advanced.py
 
-- **Prerequisites**: `injector_basics.py` - Basic Inject[T] usage
-- **See also**: `../data_ingestion/rdbms_connector.py` - ConfigKey in action
+- **Prerequisites**: [`injector_basics.py`](injector_basics.py) - Basic Inject[T] usage
+- **See also**: [`../data_ingestion/rdbms_connector.py`](../data_ingestion/rdbms_connector.py) - ConfigKey in action
 - **Advanced**: Param/Value/ConfigKey semantics
 
 ---

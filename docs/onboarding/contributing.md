@@ -1,7 +1,6 @@
 # Contributing
 
 - **Last Updated**: 2026-03-24
-
 - **Reference map**: [Docs Index](../README.md)
 
 Thanks for contributing to di-effect!
@@ -68,7 +67,7 @@ ENV-09 to install dev deps.
 
 - See [IDE Tooling](../guides/reference/ide-tooling.md) for PyCharm + Ruff + Mypy alignment.
 - Ruff is the only formatter; reformat must match `python -m ruff format`.
-- MyPy must read `pyproject.toml` and use the same interpreter as the CLI.
+- MyPy must read [`pyproject.toml`](../../pyproject.toml) and use the same interpreter as the CLI.
 - Sync the tracked PyCharm template with `just ide-sync`, then apply locally with
   `python -m scripts.run.run_ide_apply`
   ([run_ide_apply.py](../../scripts/run/run_ide_apply.py)) (or `just ide-apply`, or

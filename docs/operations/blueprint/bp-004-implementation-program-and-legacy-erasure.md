@@ -89,7 +89,7 @@
 关键动作：
 
 1. 新建 `control_plane` 端口层与 provider service。
-1. 把 `scripts/run/run_agentic_workflow.py` 的任务写操作改走端口。
+1. 把 [`scripts/run/run_agentic_workflow.py`](../../../scripts/run/run_agentic_workflow.py) 的任务写操作改走端口。
 1. 保留旧路径但加 deprecated 日志，不再新增直接调用 legacy control-plane API 的代码。
 
 完成标准：
@@ -107,8 +107,8 @@
 
 关键动作：
 
-1. 用 `tools/youtrack/docker-compose.youtrack.yml` 启动本地 YouTrack。
-1. 基于 `mcp.youtrack.shared.json` 和 bootstrap 脚本跑通“创建任务-状态流转-证据回写-关闭”闭环。
+1. 用 [`tools/youtrack/docker-compose.youtrack.yml`](../../../tools/youtrack/docker-compose.youtrack.yml) 启动本地 YouTrack。
+1. 基于 [`tools/mcp/mcp.youtrack.shared.example.json`](../../../tools/mcp/mcp.youtrack.shared.example.json) 和 bootstrap 脚本跑通“创建任务-状态流转-证据回写-关闭”闭环。
 1. 以 6+2 席位角色矩阵跑一次最小协同流程（coord/spec/design/build/verify/ship）。
 
 完成标准：
@@ -243,7 +243,7 @@
 执行状态：
 
 1. 已完成。终局验收证据见
-   `docs/operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md`。
+   [`bp-016-acceptance-closeout-and-baseline-freeze.md`](./bp-016-acceptance-closeout-and-baseline-freeze.md)。
 
 ---
 
@@ -274,12 +274,12 @@ owner: <team_or_role>
 必须处理的核心路径（示例，不限于此）：
 
 1. `packages/di-effect-cli/src/di_effect_cli/agents/`（legacy control-plane 核心实现）
-1. `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py`
-1. `scripts/run/run_agentic_workflow.py`（去 legacy-control-plane 中心化）
-1. `scripts/maintenance/sync_skill_evolution_tasks.py`（去 legacy control-plane task API 直调）
-1. `scripts/maintenance/sync_refactor_opportunity_tasks.py`（同上）
-1. `scripts/maintenance/generate_agentic_visual_dashboard.py`（去 legacy task orchestrator/legacy control-plane/legacy parallel spec runner 叙事）
-1. `.config/tooling/agents/profiles/*`（legacy control-plane 命名与语义重构）
+1. [`packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py)
+1. [`scripts/run/run_agentic_workflow.py`](../../../scripts/run/run_agentic_workflow.py)（去 legacy-control-plane 中心化）
+1. [`scripts/maintenance/sync_skill_evolution_tasks.py`](../../../scripts/maintenance/sync_skill_evolution_tasks.py)（去 legacy control-plane task API 直调）
+1. [`scripts/maintenance/sync_refactor_opportunity_tasks.py`](../../../scripts/maintenance/sync_refactor_opportunity_tasks.py)（同上）
+1. [`scripts/maintenance/generate_agentic_visual_dashboard.py`](../../../scripts/maintenance/generate_agentic_visual_dashboard.py)（去 legacy task orchestrator/legacy control-plane/legacy parallel spec runner 叙事）
+1. [`.config/tooling/agents/profiles/README.md`](../../../.config/tooling/agents/profiles/README.md)（legacy control-plane 命名与语义重构）
 
 ---
 
@@ -287,10 +287,10 @@ owner: <team_or_role>
 
 必须处理：
 
-1. `tools/agentic/Dockerfile`（移除 legacy 外部工具编排相关 stage）
-1. `tools/agentic/docker-compose.agentic-tools.yml`（移除对应 service）
-1. `scripts/checks/check_agentic_toolchain_runtime.py`（更新 required/forbidden token）
-1. `.config/env/tools/.env.tools.example`（清理旧组件变量）
+1. [`tools/agentic/Dockerfile`](../../../tools/agentic/Dockerfile)（移除 legacy 外部工具编排相关 stage）
+1. [`tools/agentic/docker-compose.agentic-tools.yml`](../../../tools/agentic/docker-compose.agentic-tools.yml)（移除对应 service）
+1. [`scripts/checks/check_agentic_toolchain_runtime.py`](../../../scripts/checks/check_agentic_toolchain_runtime.py)（更新 required/forbidden token）
+1. [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example)（清理旧组件变量）
 
 ---
 

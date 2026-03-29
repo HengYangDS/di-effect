@@ -15,7 +15,9 @@ from di_effect_stdlib.resources.paths import DEFAULT_SQL_DIALECT
 from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
 from di_effect_stdlib.resources.registry import ResourceRegistry
 from di_effect_stdlib.resources.resolver import parse_resource_uri
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_ALLOWED_TEST_ORGS
 from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_REGISTRY_PATH
@@ -40,7 +42,10 @@ PLACEHOLDER_CHARS = '<>{}[]'
 
 def _iter_scan_paths(root: Path) -> Iterable[Path]:
     """Yield repository paths that match the scan suffixes."""
-    return iter_repo_paths_by_suffix(root, suffixes=RESOURCE_URI_SCAN_SUFFIXES)
+    return sorted(
+        iter_repo_paths_by_suffix(root, suffixes=RESOURCE_URI_SCAN_SUFFIXES),
+        key=lambda path: path.as_posix(),
+    )
 
 
 def _strip_uri(value: str) -> str:
@@ -137,7 +142,10 @@ def main() -> int:
     root = repo_root()
     registry_path = root / RESOURCE_URI_REGISTRY_PATH
     if not registry_path.exists():
-        emit_line(f'Resource registry not found: {registry_path}')
+        emit_check_error(
+            'Resource URI',
+            reason='resource registry not found: {0}'.format(RESOURCE_URI_REGISTRY_PATH.as_posix()),
+        )
         return 1
 
     registry = ResourceRegistry.load_json(str(registry_path))
@@ -148,12 +156,15 @@ def main() -> int:
         errors.extend(_scan_path(path, root, known_uris))
 
     if errors:
-        emit_line('Resource URI validation errors:')
-        for error in errors:
-            emit_line(f'- {error}')
+        emit_check_failure_report(
+            'Resource URI',
+            issues=errors,
+            hint='use versioned canonical resource URIs declared in resources/registry/resources.json',
+            issue_title='Validation issues',
+        )
         return 1
 
-    emit_line('Resource URI check passed.')
+    emit_check_success('Resource URI')
     return 0
 
 

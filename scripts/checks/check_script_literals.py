@@ -14,8 +14,9 @@ from typing import Sequence
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -172,13 +173,14 @@ def main(argv: Sequence[str] = ()) -> int:
         offenders.extend(_collect_path_issues(path, root))
 
     if offenders:
-        emit_line('Hard-coded script literals detected:')
-        for item in offenders:
-            emit_line(f'- {item}')
-        emit_line('Use resource.uri (res://) and resource pack entries instead of literal paths.')
+        emit_check_failure_report(
+            'Script literals',
+            issues=offenders,
+            hint='use resource.uri (res://) and resource pack entries instead of literal paths',
+        )
         return 1
 
-    emit_line('Script literal check passed.')
+    emit_check_success('Script literals')
     return 0
 
 

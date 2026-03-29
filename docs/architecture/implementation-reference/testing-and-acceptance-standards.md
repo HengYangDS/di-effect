@@ -1,19 +1,12 @@
 # Testing and Acceptance Standards
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-24
-
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
-
 - **Back**: [Implementation Reference](../implementation-reference.md)
-
 - **Document Series**: 03 Implementation Guide (Part 5/5)
-
 - **Previous**: [Hooks and Plugin System](hooks-and-plugin-system.md)
-
 - **Next**: [Compilation Optimization and Caching](../lifecycle-and-diagnostics.md#compilation-optimization-and-caching)
-
 - **Reading Time**: 30 minutes
 
 ## Document Notes
@@ -361,6 +354,13 @@ async def test_async_partial_failure_rollback() -> Any:
 | B-3 | Lazy[T] cycle breaking        | runtime/lazy.py (lazy-object-proxy)                                                                   |
 
 ### Code statistics
+
+Key module entrypoints:
+
+- [`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)
+- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py)
+- [`runtime/lazy.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py)
+- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py)
 
 ```text
 Module Path Purpose

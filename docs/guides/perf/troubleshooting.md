@@ -8,11 +8,11 @@
 
 This document is split into focused sections:
 
-- `Common Issues`
-- `Debugging Tools`
-- `Performance Checklist`
-- `Getting Help`
-- `See Also`
+- [Common Issues](#common-issues)
+- [Debugging Tools](#debugging-tools)
+- [Performance Checklist](#performance-checklist)
+- [Getting Help](#getting-help)
+- [See Also](#see-also)
 
 For cross-links and navigation, use the section index above.
 
@@ -602,17 +602,10 @@ service = injector.resolve(SlowService)
 ## See Also
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
-
 - [Benchmark Guide](benchmarks.md)
-
 - [Resource Limits](resource-limits-tuning.md)
-
 - [Metrics Aggregation](metrics-aggregation.md)
-
 - [CI Integration](ci-integration.md)
-
 - [Monitoring](monitoring-integration.md)

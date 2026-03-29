@@ -85,7 +85,7 @@ Completed (first batch code decoupling):
    `di_effect_cli.agents.commands.tasks`.
 1. `sync_refactor_opportunity_tasks.py` completed the same replacement.
 1. Both scripts added `--work-provider` parameter with default switched to `gitlab` (can be explicitly overridden).
-1. Added `tests/unit/di_effect_tooling/test_work_tracking_tasks.py` and passed targeted tests.
+1. Added [`tests/unit/di_effect_tooling/test_work_tracking_tasks.py`](../../../tests/unit/di_effect_tooling/test_work_tracking_tasks.py) and passed targeted tests.
 
 Completed (second batch code decoupling):
 

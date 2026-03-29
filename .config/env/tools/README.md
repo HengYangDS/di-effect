@@ -17,14 +17,15 @@ Runtime env templates for tool stacks.
 
 - Source of keys/order/comments: [`.env.tools.example`](.env.tools.example)
 - Local realization: `.env.tools.local`
-- Compose contract source of truth: every `${VAR}` referenced by
-  `tools/**/docker-compose*.yml|yaml` and every direct env consumer key used by
+- Compose contract source of truth: every `${VAR}` referenced by the tool-stack compose surfaces
+  indexed in [`tools/README.md`](../../../tools/README.md) (`tools/**/docker-compose*.yml|yaml`)
+  and every direct env consumer key used by
   [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml) / [`tools/dbt/profiles.yml`](../../../tools/dbt/profiles.yml) must be declared in
   [`.env.tools.example`](.env.tools.example) (enforced by
   [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py)).
 - MCP template contract: every direct env placeholder referenced by
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/)
-  `mcp*.json` must also be declared in [`.env.tools.example`](.env.tools.example). Derived
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json)
+  and sibling `mcp*.json` files must also be declared in [`.env.tools.example`](.env.tools.example). Derived
   placeholders are limited to the documented MySQL/MSSQL render outputs owned by
   [`di_effect_tooling.mcp.runtime.config`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py).
 - Shared integration alignment: overlapping connection/auth defaults that also exist in

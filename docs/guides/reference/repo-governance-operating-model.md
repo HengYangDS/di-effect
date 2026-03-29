@@ -201,13 +201,13 @@ drift, assumption revisit flags, or registry mismatch.
 
 ## Risk Model and Detection
 
-| Failure Mode                 | Typical Cause                       | Detection Surface                        | Recovery Path                                   |
-| ---------------------------- | ----------------------------------- | ---------------------------------------- | ----------------------------------------------- |
-| Policy drift                 | manual edits in multiple places     | policy checks, registry checks           | centralize in TOML and rerun policy gates       |
-| Host/runtime drift           | host-only execution path            | execution boundary checks, hook failures | run through Docker gate or explicit break-glass |
-| Template drift               | hosted CI file edited directly      | CI template consistency checks           | regenerate from `.config/ci/*.template`         |
-| Artifact drift               | non-canonical outputs in root/tools | root artifact and layout checks          | normalize/clean via maintenance scripts         |
-| Incomplete change validation | only partial gates run              | CI failures or policy diff reports       | run `run_ci_pipeline` full mode                 |
+| Failure Mode                 | Typical Cause                       | Detection Surface                        | Recovery Path                                                                                         |
+| ---------------------------- | ----------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Policy drift                 | manual edits in multiple places     | policy checks, registry checks           | centralize in TOML and rerun policy gates                                                             |
+| Host/runtime drift           | host-only execution path            | execution boundary checks, hook failures | run through Docker gate or explicit break-glass                                                       |
+| Template drift               | hosted CI file edited directly      | CI template consistency checks           | regenerate from `.config/ci/*.template` (see [`.config/ci/README.md`](../../../.config/ci/README.md)) |
+| Artifact drift               | non-canonical outputs in root/tools | root artifact and layout checks          | normalize/clean via maintenance scripts                                                               |
+| Incomplete change validation | only partial gates run              | CI failures or policy diff reports       | run `run_ci_pipeline` full mode                                                                       |
 
 ---
 

@@ -1,13 +1,9 @@
 # DolphinDB Evaluation - Executive Summary
 
 - **Last Updated**: 2026-03-24
-
 - **Status**: Draft
-
 - **Updated**: 2026-02-19
-
 - **Purpose**: Fast decision guide for DolphinDB adoption
-
 - **Audience**: Decision makers, architects, project managers
 
 ---
@@ -153,7 +149,8 @@
 - **Impact**: Medium
 - **Probability**: Medium
 - **Mitigation**:
-  - Structured learning path (see `poc-planning-learning-path.md`)
+  - Structured learning path (see
+    [`poc-planning-learning-path.md`](poc-planning-learning-path.md))
   - Internal documentation and examples
   - External training engagement
 
@@ -176,7 +173,8 @@
 - 🎯 Evidence pack delivery
 - 🎯 Go/No-go decision
 
-**Success Criteria**: See `poc-planning-acceptance-metrics.md`
+**Success Criteria**: See
+[`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md)
 
 ### Phase 2: Pilot (6-8 weeks)
 

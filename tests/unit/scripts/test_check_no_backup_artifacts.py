@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_no_backup_artifacts as module
 
 # ============================================================================
@@ -31,3 +34,46 @@ def test_collect_issues_accepts_clean_paths():
         ]
     )
     assert issues == []
+
+
+def test_main_emits_failure_report_for_tracked_backup_artifacts(monkeypatch, tmp_path: Path):
+    reports = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_tracked_paths',
+        lambda _root: ['scripts/run/demo.py.bak'],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Backup/residual artifacts',
+                issues=['tracked backup artifact detected: scripts/run/demo.py.bak'],
+                hint='remove tracked backup/residual files and runtime residue to keep no-legacy guarantees',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_no_backup_artifacts_are_tracked(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, '_tracked_paths', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Backup/residual artifacts passed.']

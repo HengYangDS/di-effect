@@ -48,7 +48,9 @@ by policy gates and CI templates but optional for day-to-day development.
 - Install: [ENV-19](../docs/guides/reference/runbook-registry.md#environment-setup).
   Hooks: [RUN-93](../docs/guides/reference/runbook-registry-justfile-and-ci.md#packaging--ci).
   Run all: [RUN-96](../docs/guides/reference/runbook-registry-justfile-and-ci.md#packaging--ci).
-- Markdown checks run via `scripts.run.run_doc_checks_fast` (hook: `doc-checks-fast`).
+- Markdown checks run via `scripts.run.run_doc_checks_fast`
+  ([`run_doc_checks_fast.py`](../scripts/run/run_doc_checks_fast.py); hook:
+  `doc-checks-fast`).
 - Doc metrics are a manual hook (`pre-commit run --all-files --hook-stage manual`).
 
 ### Root placement (why [`.pre-commit-config.yaml`](../.pre-commit-config.yaml) is here)
@@ -59,15 +61,18 @@ by policy gates and CI templates but optional for day-to-day development.
 ### CI templates
 
 - GitHub/GitLab templates live in [`.config/ci/`](ci/README.md).
-- Generate hosted files on demand with `python -m scripts.sync.sync_ci_templates`.
+- Generate hosted files on demand with `python -m scripts.sync.sync_ci_templates`
+  ([`sync_ci_templates.py`](../scripts/sync/sync_ci_templates.py)).
 - Validate generated files against templates with
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
 - Enforce generated hosted file presence with
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`.
-- Local platform-agnostic baseline gate: `python -m scripts.run.run_ci_pipeline --mode full`
-  (optional alias: `just ci`).
-- Local strict gate: `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
-  (optional alias: `just ci-strict`).
+- Local platform-agnostic baseline gate:
+  `python -m scripts.run.run_ci_pipeline --mode full`
+  ([`run_ci_pipeline.py`](../scripts/run/run_ci_pipeline.py); optional alias: `just ci`).
+- Local strict gate:
+  `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
+  (same command source; optional alias: `just ci-strict`).
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
 - Templates include optional pydantic1/2 test jobs to validate cross-version behavior.
 - Pydantic2 profiles are separate jobs gated by `ENABLE_PYDANTIC2_PROFILES` in CI.

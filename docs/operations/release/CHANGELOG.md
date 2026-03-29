@@ -170,13 +170,15 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - ✅ Restored benchmark tests (9/9 passing)
 - Storage: `var/benchmarks/` (no root artifacts)
 - Separate execution from normal tests (resolves xdist conflict)
-- Comprehensive documentation: `tests/benchmarks/README.md`
-- Baseline management scripts: `scripts/benchmarks/baseline.py`, `compare.py`
+- Comprehensive documentation: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
+- Baseline management scripts:
+  [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py),
+  [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py)
 
 ### Python Compatibility
 
 - **Supported**: Python 3.6-3.13
-- **Tested**: Python 3.6-3.13 (full matrix in tox.ini)
+- **Tested**: Python 3.6-3.13 (full matrix in [`tox.ini`](../../../tox.ini))
 - **Default dev**: Python 3.12
 
 ---

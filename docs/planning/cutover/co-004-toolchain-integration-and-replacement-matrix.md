@@ -17,8 +17,8 @@ without creating project-local wheel reinvention.
 
 This file is a migration snapshot. Current target-state authority is:
 
-- `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
-- `docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`
+- [`bp-002-local-first-pluggable-architecture.md`](../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
+- [`bp-006-tool-capability-contract-openspec.md`](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
 
 ---
 
@@ -83,4 +83,4 @@ This file is a migration snapshot. Current target-state authority is:
 - No capability remains in ambiguous ownership across two primary tools.
 
 Runtime implementation details for external tool images and compose surfaces are defined in
-`co-006-agentic-toolchain-runtime-stack.md`.
+[`co-006-agentic-toolchain-runtime-stack.md`](co-006-agentic-toolchain-runtime-stack.md).

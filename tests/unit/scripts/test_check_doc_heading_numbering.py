@@ -1,12 +1,16 @@
 """Tests for check_doc_heading_numbering."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_reporting as reporting_module
+from scripts.checks import check_doc_heading_numbering as module
 from scripts.checks.check_doc_heading_numbering import _EXEMPT_DIR_PARTS
 from scripts.checks.check_doc_heading_numbering import _EXEMPT_FILE_SUFFIXES
 from scripts.checks.check_doc_heading_numbering import _EXEMPT_FILES
 from scripts.checks.check_doc_heading_numbering import _HEADING_NUM_RE
 from scripts.checks.check_doc_heading_numbering import _check_heading_numbering
+from scripts.checks.check_doc_heading_numbering import _run
 
 
 def test_regex_matches_numbered_heading() -> None:
@@ -55,3 +59,39 @@ def test_cn_suffix_exempt() -> None:
 def test_exempt_files() -> None:
     assert 'how-to-read.md' in _EXEMPT_FILES
     assert 'coordination.md' in _EXEMPT_FILES
+
+
+def test_run_emits_failure_report_for_numbered_headings(monkeypatch, tmp_path: Path) -> None:
+    reports = []
+    (tmp_path / 'doc.md').write_text('# Title\n\n## 1 First\n', encoding='utf-8')
+    monkeypatch.setattr(module, '_SKIP_DIRS', frozenset())  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
+
+    exit_code = _run(SimpleNamespace(root=str(tmp_path)))
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Heading numbering',
+                rows=[('Root', tmp_path.resolve().as_posix())],
+                issues=['doc.md:3: ## 1 First'],
+                hint='replace bare sequential heading numbers with semantic headings',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_headings_are_semantic(monkeypatch, tmp_path: Path) -> None:
+    messages = []
+    (tmp_path / 'doc.md').write_text('# Title\n\n## Section\n', encoding='utf-8')
+    monkeypatch.setattr(module, '_SKIP_DIRS', frozenset())  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = _run(SimpleNamespace(root=str(tmp_path)))
+
+    assert exit_code == 0
+    assert messages == ['Heading numbering passed: no bare sequential numbers found.']

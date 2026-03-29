@@ -5,12 +5,15 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_filename_casing as module
 from scripts.checks.check_doc_filename_casing import _CONVENTION_FILES
 from scripts.checks.check_doc_filename_casing import _SKIP_DIRS
 from scripts.checks.check_doc_filename_casing import _check_filename_casing
+from scripts.checks.check_doc_filename_casing import _run
 from scripts.checks.check_doc_filename_casing import _validate_policy_inventory
 
 # ============================================================================
@@ -145,3 +148,45 @@ def test_policy_inventory_flags_stale_root_allow(monkeypatch, tmp_path: Path) ->
             tmp_path.as_posix()
         )
     ]
+
+
+def test_run_emits_failure_report_for_filename_casing_violations(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    reports = []
+    _make_files(tmp_path, ['docs/MyDoc.md'])
+    monkeypatch.setattr(module, '_validate_policy_inventory', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
+
+    exit_code = _run(SimpleNamespace(root=str(tmp_path), paths=[]))
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Filename casing',
+                rows=[('Root', tmp_path.as_posix())],
+                issues=['docs/MyDoc.md'],
+                hint='use lowercase Markdown filenames except for tracked convention and root-allowed exceptions',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_markdown_filenames_are_lowercase(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    messages = []
+    _make_files(tmp_path, ['docs/guide.md'])
+    monkeypatch.setattr(module, '_validate_policy_inventory', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = _run(SimpleNamespace(root=str(tmp_path), paths=[]))
+
+    assert exit_code == 0
+    assert messages == ['Filename casing passed: all Markdown files use lowercase.']

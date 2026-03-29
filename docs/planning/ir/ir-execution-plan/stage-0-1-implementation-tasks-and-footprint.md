@@ -52,8 +52,8 @@ Stage 0-1 implementation evidence:
 Primary evidence:
 
 - `packages/di-effect-data/src/di_effect_data/ir/`
-- `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`
-- `packages/di-effect-orchestration/src/di_effect_orchestration/export.py`
+- [`packages/di-effect-data/src/di_effect_data/pipeline/plan.py`](../../../../packages/di-effect-data/src/di_effect_data/pipeline/plan.py)
+- [`packages/di-effect-orchestration/src/di_effect_orchestration/export.py`](../../../../packages/di-effect-orchestration/src/di_effect_orchestration/export.py)
 
 Known gaps (post Month 1):
 

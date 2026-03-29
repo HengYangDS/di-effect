@@ -19,6 +19,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -26,6 +27,9 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.inventory import CliEntry
 from di_effect_tooling.cli.inventory import iter_cli_scripts
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_timed_command
@@ -733,11 +737,92 @@ def _emit_logs(verbose: bool, logs: List[str]) -> None:
             emit_line(message)
 
 
-def _emit_results(failures: List[Tuple[str, str, str]]) -> int:
+def _timing_stats(timings: List[dict]) -> Tuple[int, float, float, int]:
+    """Return aggregate timing statistics."""
+    entry_count = len(timings)
+    total_elapsed = sum(
+        sum(call['seconds'] for call in entry.get('calls', ())) for entry in timings
+    )
+    avg_elapsed = total_elapsed / entry_count if entry_count else 0.0
+    cached_entries = sum(1 for entry in timings if entry.get('cached'))
+    return entry_count, total_elapsed, avg_elapsed, cached_entries
+
+
+def _render_failure_bullets(failures: List[Tuple[str, str, str]]) -> List[str]:
+    """Render human-facing CLI smoke failure bullets."""
+    bullets = []
+    for command, flag, message in failures:
+        lines = ['{0} {1}'.format(command, flag)]
+        if message:
+            lines.append('  - {0}'.format(message))
+        bullets.append('\n'.join(lines))
+    return bullets
+
+
+def _render_timing_bullets(timings: List[dict], *, top_n: int = 10) -> List[str]:
+    """Render timing bullets ordered by slowest command."""
+    ranked: List[Tuple[float, dict]] = []
+    for entry in timings:
+        elapsed = sum(call['seconds'] for call in entry.get('calls', ()))
+        ranked.append((elapsed, entry))
+    ranked.sort(key=lambda item: item[0], reverse=True)
+
+    bullets = []
+    for elapsed, entry in ranked[:top_n]:
+        if entry.get('cached'):
+            detail = 'cached'
+        elif entry.get('calls'):
+            detail = ', '.join(
+                '{0}={1:.2f}s'.format(call['flag'], call['seconds'])
+                for call in entry.get('calls', ())
+            )
+        else:
+            detail = 'no timing data'
+        bullets.append('{0} ({1}, total={2:.2f}s)'.format(entry['command'], detail, elapsed))
+    return bullets
+
+
+def _render_failure_report(
+    failures: List[Tuple[str, str, str]],
+    timings: List[dict],
+) -> str:
+    """Render one structured CLI smoke failure report."""
+    entry_count, total_elapsed, avg_elapsed, cached_entries = _timing_stats(timings)
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('CLI entries', entry_count),
+                ('Failures', len(failures)),
+                ('Cached entries', cached_entries),
+                ('Total elapsed', '{0:.2f}s'.format(total_elapsed)),
+                ('Average elapsed', '{0:.2f}s'.format(avg_elapsed)),
+            ],
+        ),
+        render_section(
+            'Failed commands',
+            bullets=_render_failure_bullets(failures),
+        ),
+    ]
+    timing_bullets = _render_timing_bullets(timings)
+    if timing_bullets:
+        sections.append(render_section('Slowest commands', bullets=timing_bullets))
+    sections.append(
+        render_section(
+            'Hint',
+            bullets=['rerun with --verbose to inspect stdout/stderr for failing commands'],
+        )
+    )
+    return render_report('CLI smoke', sections)
+
+
+def _emit_results(failures: List[Tuple[str, str, str]], timings: List[dict]) -> int:
     """Emit failure summary and return status.
 
     Args:
         failures (List[Tuple[str, str, str]]): Failure tuples.
+        timings (List[dict]): Timing payloads.
 
     Returns:
         int: Exit code.
@@ -746,13 +831,18 @@ def _emit_results(failures: List[Tuple[str, str, str]]) -> int:
         Internal helper.
     """
     if failures:
-        emit_line('CLI smoke failures:')
-        for command, flag, message in failures:
-            emit_line(f'- {command} {flag} failed')
-            if message:
-                emit_line(f'  {message}')
+        emit_report(_render_failure_report(failures, timings), level='error')
         return 1
-    emit_line('CLI smoke checks passed.')
+    entry_count, total_elapsed, avg_elapsed, cached_entries = _timing_stats(timings)
+    detail = 'checked {0} CLI entry point(s) in {1:.2f}s ({2:.2f}s avg'.format(
+        entry_count,
+        total_elapsed,
+        avg_elapsed,
+    )
+    if cached_entries:
+        detail += ', {0} cached'.format(cached_entries)
+    detail += ')'
+    emit_check_success('CLI smoke', detail=detail)
     return 0
 
 
@@ -790,44 +880,6 @@ def _update_cache(
         _save_cache(cache_path, cache_entries)
 
 
-def _emit_timing_summary(timings: List[dict], *, top_n: int = 10) -> None:
-    """Emit timing summary for smoke checks.
-
-    Args:
-        timings (List[dict]): Timing payloads.
-        top_n (int): Number of slow commands to list.
-
-    Notes:
-        Internal helper.
-    """
-    if not timings:
-        return
-    totals: List[Tuple[float, dict]] = []
-    total_elapsed = 0.0
-    for entry in timings:
-        entry_total = sum(call['seconds'] for call in entry['calls'])
-        totals.append((entry_total, entry))
-        total_elapsed += entry_total
-    avg = total_elapsed / len(totals) if totals else 0.0
-    emit_line(
-        'CLI smoke timing: {0} command(s), total {1:.2f}s, avg {2:.2f}s'.format(
-            len(totals), total_elapsed, avg
-        )
-    )
-    totals.sort(key=lambda item: item[0], reverse=True)
-    emit_line('Slowest CLI smoke commands:')
-    for idx, (elapsed, entry) in enumerate(totals[:top_n], start=1):
-        if entry.get('cached'):
-            details = 'cached'
-        elif entry['calls']:
-            details = ', '.join(
-                '{0}={1:.2f}s'.format(call['flag'], call['seconds']) for call in entry['calls']
-            )
-        else:
-            details = 'no timing data'
-        emit_line('{0}. {1} ({2}, total={3:.2f}s)'.format(idx, entry['command'], details, elapsed))
-
-
 def _run(args: SimpleNamespace) -> int:
     """Run the CLI smoke workflow.
 
@@ -863,10 +915,9 @@ def _run(args: SimpleNamespace) -> int:
             entries, env, root, args, jobs, cache_entries, cache_enabled
         )
     _emit_logs(args.verbose, logs)
-    exit_code = _emit_results(failures)
+    exit_code = _emit_results(failures, timings)
     if cache_enabled:
         _update_cache(cache_path, cache_entries, timings)
-    _emit_timing_summary(timings)
     return exit_code
 
 

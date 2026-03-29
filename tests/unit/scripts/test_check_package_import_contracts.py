@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_package_import_contracts as module
 
 # ============================================================================
@@ -112,3 +113,105 @@ def test_package_import_contract_report_detects_missing_assembly_contract(
     assert unexpected == []
     assert unused == []
     assert missing_contract is True
+
+
+def test_main_emits_failure_report_for_missing_contract_rows(monkeypatch, tmp_path: Path):
+    reports = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_iter_package_dirs',
+        lambda _root: [tmp_path / 'packages' / 'di-effect-cli'],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_package_import_contract_report',
+        lambda _package_dir: ('di-effect-cli', [], [], [], True),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Package import contract',
+                issues=['missing assembly dependency contract row: di-effect-cli'],
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_failure_report_for_import_contract_violations(monkeypatch, tmp_path: Path):
+    reports = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_iter_package_dirs',
+        lambda _root: [tmp_path / 'packages' / 'di-effect-core'],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_package_import_contract_report',
+        lambda _package_dir: (
+            'di-effect-core',
+            ['di-effect-data'],
+            ['di-effect-data'],
+            [],
+            False,
+        ),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Package import contract',
+                issues=[
+                    'di-effect-core: missing declarations: di-effect-data',
+                    'di-effect-core: imported packages not allowed by assembly dependency contracts: di-effect-data',
+                ],
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_notice_and_success_for_unused_internal_deps(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_iter_package_dirs',
+        lambda _root: [tmp_path / 'packages' / 'di-effect-cli'],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_package_import_contract_report',
+        lambda _package_dir: ('di-effect-cli', [], [], ['di-effect-tooling'], False),
+    )  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == [
+        'Package import contract notice: unused declared internal dependencies: di-effect-cli -> di-effect-tooling.',
+        'Package import contract passed.',
+    ]

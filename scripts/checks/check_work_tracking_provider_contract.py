@@ -20,7 +20,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
@@ -404,7 +404,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             ),
         )
         return 1
-    emit_line('Work-tracking provider contract check passed.')
+    emit_check_success('Work-tracking provider contract')
     return 0
 
 

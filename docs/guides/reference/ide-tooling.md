@@ -285,16 +285,16 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   behavior unless you intentionally want narrower file-pattern scoping.
 - Recommended file-pattern attachments:
   - [`.aiassistant/rules/python-implementation.md`](../../../.aiassistant/rules/python-implementation.md) -> `packages/**` rooted at
-    [`packages/`](../../../packages/), `scripts/**` rooted at [`scripts/`](../../../scripts/),
+    [`packages/`](../../../packages/), `scripts/**` rooted at [`scripts/`](../../../scripts/README.md),
     `tests/**` rooted at [`tests/`](../../../tests/), plus [`conftest.py`](../../../conftest.py)
     and [`sitecustomize.py`](../../../sitecustomize.py)
-  - [`.aiassistant/rules/docs-governance.md`](../../../.aiassistant/rules/docs-governance.md) -> `docs/**` rooted at [`docs/`](../../../docs/),
-    `rules/**` rooted at [`rules/`](../../../rules/)
+  - [`.aiassistant/rules/docs-governance.md`](../../../.aiassistant/rules/docs-governance.md) -> `docs/**` rooted at [`docs/`](../../README.md),
+    `rules/**` rooted at [`rules/`](../../../rules/README.md)
   - [`.aiassistant/rules/openspec-workflow.md`](../../../.aiassistant/rules/openspec-workflow.md) -> `openspec/**` rooted at
     [`openspec/`](../../../openspec/)
   - [`.aiassistant/rules/mcp-tooling.md`](../../../.aiassistant/rules/mcp-tooling.md) -> `.config/tooling/mcp/**` rooted at
     [`.config/tooling/mcp/`](../../../.config/tooling/mcp/), `tools/mcp/**` rooted at
-    [`tools/mcp/`](../../../tools/mcp/), `.ai/mcp/**` rooted at [`.ai/mcp/`](../../../.ai/mcp/),
+    [`tools/mcp/`](../../../tools/mcp/README.md), `.ai/mcp/**` rooted at [`.ai/mcp/`](../../../.ai/mcp/),
     and `packages/di-effect-tooling/src/di_effect_tooling/mcp/**` rooted at
     [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/)
 - If you add more rule files later, prefer **By file patterns** for language- or subtree-specific

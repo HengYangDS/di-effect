@@ -155,14 +155,33 @@ def _optional_string_tuple(
     *,
     normalize_paths: bool = False,
 ) -> Tuple[str, ...]:
-    """Return an optional list payload as a normalized tuple."""
+    """Return an optional list payload as a normalized tuple.
+
+    Args:
+        raw (object): Candidate list payload.
+        normalize_paths (bool): Whether to normalize values as slash-separated paths.
+
+    Returns:
+        Tuple[str, ...]: Normalized string tuple or an empty tuple for null input.
+    """
     if raw is None:
         return ()
     return _as_string_tuple(raw, normalize_paths=normalize_paths)
 
 
 def _mapping(raw: object, *, label: str) -> Dict[str, object]:
-    """Return a validated mapping payload."""
+    """Return a validated mapping payload.
+
+    Args:
+        raw (object): Candidate mapping payload.
+        label (str): Human-readable payload label for error messages.
+
+    Returns:
+        Dict[str, object]: Validated mapping payload.
+
+    Raises:
+        TypeError: If the payload is not a dictionary.
+    """
     if not isinstance(raw, dict):
         raise TypeError(f'Expected {label} dict, got {type(raw).__name__}')
     return cast(Dict[str, object], raw)
@@ -279,7 +298,11 @@ def _apply_marker_payload(markers: Dict[str, object]) -> None:
 
 
 def _apply_hook_payload(hooks: Dict[str, object]) -> None:
-    """Apply hook execution-boundary policy to module globals."""
+    """Apply hook execution-boundary policy to module globals.
+
+    Args:
+        hooks (Dict[str, object]): Parsed hook policy payload.
+    """
     global PRE_COMMIT_HOST_SAFE_STEPS  # noqa: PLW0603
     global PRE_PUSH_HOST_SAFE_STEPS  # noqa: PLW0603
 

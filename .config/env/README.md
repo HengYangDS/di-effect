@@ -23,7 +23,8 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
   [`tools/integration/docker-compose.integration.yml`](../../tools/integration/docker-compose.integration.yml)
   variable references.
 - For tools stack, [`.config/env/tools/.env.tools.example`](tools/.env.tools.example) is the env SSOT for
-  `tools/**/docker-compose*.yml|yaml` variable references and direct env consumers such as
+  the tool-stack compose surfaces indexed in [`tools/README.md`](../../tools/README.md)
+  (`tools/**/docker-compose*.yml|yaml`) and direct env consumers such as
   [`tools/dbt/dbt_project.yml`](../../tools/dbt/dbt_project.yml) /
   [`tools/dbt/profiles.yml`](../../tools/dbt/profiles.yml).
 - Shared integration keys that appear in both templates should keep the same defaults/placeholders.

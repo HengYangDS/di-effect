@@ -1,19 +1,12 @@
 # Utility Implementations
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-24
-
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
-
 - **Back**: [Implementation Reference](../implementation-reference.md)
-
 - **Document Series**: 03 Implementation Guide (Part 3/5)
-
 - **Previous**: [Dependency Injection System Implementation](dependency-injection-system-implementation.md)
-
 - **Next**: [Hooks and Plugin System](hooks-and-plugin-system.md)
-
 - **Reading Time**: 20 minutes
 
 ## Document Notes
@@ -193,6 +186,11 @@ empty = to_pmap(None)
 ---
 
 ## Code Statistics
+
+Key module entrypoints:
+
+- [`runtime/lazy.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py)
+- [`collections/pmap.py`](../../../packages/di-effect-core/src/di_effect_core/collections/pmap.py)
 
 ```text
 Module Path Purpose

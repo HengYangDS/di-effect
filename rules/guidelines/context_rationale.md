@@ -70,16 +70,12 @@ version handling.
 #### Non-negotiable branch/scope rules
 
 - Branch name: `task/<task-id>` only; other branches are rejected by hooks.
-
 - Scope: staged paths must be a strict subset of `task.files`; `task.files` must be non-empty;
   untracked or renamed paths outside `task.files` are rejected.
 
 - Auto-include: disabled (`auto_include_unrelated=false`, `auto_include_untracked=false`).
-
 - Shared files: require a single `shared_file_owner_task_id`; only that task may commit shared paths.
-
 - CI: task branches run scoped checks; full CI gates merges to dev/MR.
-
 - Public packages/modules use names without a leading underscore. Private packages/modules use a
   leading underscore and are internal-only.
 
@@ -364,7 +360,7 @@ Header tie-breakers (if multiple could apply):
   - `scripts/` + `tools/` (operational): all top-level functions/classes require docstrings,
     including private helpers (default one-line unless non-obvious).
   - `examples/` (teaching): all top-level functions/classes require docstrings; follow
-    `examples/onboarding/contributing.md` module template + Google style.
+    [`examples/CONTRIBUTING.md`](../../examples/CONTRIBUTING.md) module template + Google style.
 - **Style**: Google docstring format (Summary + sections). Use Google section labels and keep
   sections minimal and relevant.
 - **Public API rule**: Public APIs default to the standard multi-line docstring. A one-line

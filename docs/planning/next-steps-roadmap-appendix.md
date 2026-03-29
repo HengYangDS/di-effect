@@ -1,6 +1,6 @@
 # Next Steps Roadmap Appendix
 
-- **Parent**: `Documentation System Next Steps Roadmap`
+- **Parent**: [Documentation System Next Steps Roadmap](next-steps-roadmap.md)
 - **Status**: Planning
 - **Last Updated**: 2026-03-01
 - **Reference map**: [SSOT Index](README.md)
@@ -74,22 +74,17 @@ flowchart TB
 **Options**:
 
 1. **Algolia DocSearch** (recommended)
-
-- Free for open source
-- Excellent search UX
-- Straightforward integration
-
+   - Free for open source
+   - Excellent search UX
+   - Straightforward integration
 1. **Local search** (MkDocs/Docusaurus)
-
-- No external dependencies
-- Works offline
-- Slower indexing
-
+   - No external dependencies
+   - Works offline
+   - Slower indexing
 1. **Elasticsearch**
-
-- Self-hosted
-- Powerful search
-- More complex setup
+   - Self-hosted
+   - Powerful search
+   - More complex setup
 
 ### API Documentation
 

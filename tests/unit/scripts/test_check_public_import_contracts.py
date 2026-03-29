@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_public_import_contracts as module
 
 # ============================================================================
@@ -345,20 +346,63 @@ def test_main_reports_contract_violations(tmp_path: Path, monkeypatch) -> None:
         tmp_path / 'README.md',
         '```python\nfrom di_effect_core import Injector\n```\n',
     )
-    emitted = []
-
-    def emit_line(*values, **kwargs):
-        emitted.append(' '.join(str(value) for value in values))
+    reports = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
-    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
 
     exit_code = module.main(['README.md'])
 
     assert exit_code == 1
-    assert 'Public import contract violations detected:' in emitted[0]
-    assert any('README.md:2:' in line for line in emitted)
-    assert (
-        emitted[-1]
-        == 'Use canonical concrete-module imports; do not add package-root alias surfaces.'
+    assert len(reports) == 1
+    rendered = reports[0][0]
+    assert reports[0][1] == {'level': 'error'}
+    assert 'README.md:2:' in rendered
+    assert 'use canonical concrete-module imports' in rendered.lower()
+
+
+def test_main_emits_failure_report_for_contract_violations(monkeypatch, tmp_path: Path) -> None:
+    reports = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_collect_issues',
+        lambda _root, _paths: ['README.md:2: public symbol `Injector` must use canonical import'],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
     )
+
+    exit_code = module.main(['README.md'])
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Public import contract',
+                issues=['README.md:2: public symbol `Injector` must use canonical import'],
+                hint='use canonical concrete-module imports; do not add package-root alias surfaces',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_contracts_are_clean(monkeypatch, tmp_path: Path) -> None:
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, '_collect_issues', lambda _root, _paths: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main(['README.md'])
+
+    assert exit_code == 0
+    assert messages == ['Public import contract passed.']

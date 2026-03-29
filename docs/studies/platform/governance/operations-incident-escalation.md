@@ -38,4 +38,4 @@ Notes:
 - Handoffs must be recorded in `incident_log`.
 - Alert rules align with runbook thresholds.
 - SSOT incident template and response windows:
-  `docs/guides/data-platform/07_OPERATIONS/incident-template.md`.
+  [incident-template.md](../../../guides/data-platform/operations/incident-template.md).

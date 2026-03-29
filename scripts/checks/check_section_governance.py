@@ -20,7 +20,11 @@ from di_effect_compat.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.section_governance_policy import SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
@@ -794,6 +798,135 @@ _load_trend_baseline, _summary_from_baseline, _as_int, _compare_baseline = (
 )
 _build_atlas, _write_atlas = (reporting_helpers._build_atlas, reporting_helpers._write_atlas)
 
+
+def _summarize_results(
+    results: Sequence[_FileResult],
+    *,
+    suppressed_total: int,
+) -> dict:
+    """Return aggregate stats for human-facing reporting."""
+    summary = _empty_stats()
+    for result in results:
+        _accumulate_stats(summary, result)
+    if suppressed_total > 0:
+        summary['suppressed_issues'] = suppressed_total
+    return summary
+
+
+def _split_supplemental_issues(
+    issues: Sequence[str],
+) -> Tuple[List[str], List[str], List[str], List[str]]:
+    """Split supplemental issues into stable report sections."""
+    exception_issues: List[str] = []
+    baseline_issues: List[str] = []
+    regression_issues: List[str] = []
+    other_issues: List[str] = []
+    for issue in issues:
+        if issue.startswith('exceptions:'):
+            exception_issues.append(issue.split(':', 1)[1])
+            continue
+        if issue.startswith('baseline:'):
+            baseline_issues.append(issue.split(':', 1)[1])
+            continue
+        if issue.startswith('regression:'):
+            regression_issues.append(issue.split(':', 1)[1])
+            continue
+        other_issues.append(issue)
+    return (
+        exception_issues,
+        baseline_issues,
+        regression_issues,
+        other_issues,
+    )
+
+
+def _change_bullets(
+    *,
+    fix: bool,
+    dry_run: bool,
+    updated_files: Sequence[str],
+    would_update_files: Sequence[str],
+) -> List[str]:
+    """Return change/action bullets for fix and dry-run flows."""
+    if not fix:
+        return []
+    if dry_run:
+        if would_update_files:
+            return ['would update: {0}'.format(rel) for rel in sorted(would_update_files)]
+        return ['no file updates needed']
+    if updated_files:
+        return ['updated: {0}'.format(rel) for rel in sorted(updated_files)]
+    return ['already satisfied for selected files']
+
+
+def _render_section_governance_report(
+    *,
+    status: str,
+    results: Sequence[_FileResult],
+    file_issues: Sequence[str],
+    supplemental_issues: Sequence[str],
+    suppressed_total: int,
+    fix: bool,
+    dry_run: bool,
+    updated_files: Sequence[str],
+    would_update_files: Sequence[str],
+) -> str:
+    """Render one structured section-governance report."""
+    summary = _summarize_results(results, suppressed_total=suppressed_total)
+    (
+        exception_issues,
+        baseline_issues,
+        regression_issues,
+        other_issues,
+    ) = _split_supplemental_issues(supplemental_issues)
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', status),
+                ('Files', summary['files']),
+                ('Sectioned files', summary['sectioned_files']),
+                ('Violating files', summary['violating_files']),
+                (
+                    'Issues',
+                    len(file_issues)
+                    + len(exception_issues)
+                    + len(baseline_issues)
+                    + len(regression_issues)
+                    + len(other_issues),
+                ),
+                ('Suppressed issues', suppressed_total),
+                ('Updated files', len(updated_files)),
+                ('Would update files', len(would_update_files)),
+            ],
+        )
+    ]
+    change_items = _change_bullets(
+        fix=fix,
+        dry_run=dry_run,
+        updated_files=updated_files,
+        would_update_files=would_update_files,
+    )
+    if change_items:
+        sections.append(render_section('Changes', bullets=change_items))
+    if file_issues:
+        sections.append(
+            render_section(
+                'Warnings' if status == 'warning' else 'Violations',
+                bullets=list(file_issues),
+            )
+        )
+    if exception_issues:
+        sections.append(render_section('Exception registry issues', bullets=exception_issues))
+    if baseline_issues:
+        sections.append(render_section('Trend baseline issues', bullets=baseline_issues))
+    if regression_issues:
+        sections.append(render_section('Regressions', bullets=regression_issues))
+    if other_issues:
+        sections.append(render_section('Supplemental issues', bullets=other_issues))
+    return render_report('Section governance', sections)
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -911,6 +1044,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         _write_atlas(root, args.atlas_out, atlas)
 
     all_issues: List[str] = []
+    file_issues: List[str] = []
     updated_files: List[str] = []
     would_update_files: List[str] = []
     for result in filtered_results:
@@ -919,39 +1053,71 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if result.would_update:
             would_update_files.append(result.path)
         for issue in result.issues:
-            all_issues.append(f'{result.path}:{issue}')
+            rendered_issue = f'{result.path}:{issue}'
+            file_issues.append(rendered_issue)
+            all_issues.append(rendered_issue)
     all_issues.extend(supplemental_issues)
 
-    if args.fix:
-        if args.dry_run:
-            emit_line('Section governance dry-run (no files written):')
-            if would_update_files:
-                for rel in sorted(would_update_files):
-                    emit_line(f'- would update: {rel}')
-            else:
-                emit_line('- no file updates needed')
-        elif updated_files:
-            emit_line('Section governance updated:')
-            for rel in sorted(updated_files):
-                emit_line(f'- {rel}')
-        else:
-            emit_line('Section governance already satisfied for selected files.')
-
-    if suppressed_total > 0:
-        emit_line(f'Section governance exceptions suppressed {suppressed_total} issue(s).')
-
     if all_issues:
+        status = 'warning' if args.warn_only else 'failed'
+        emit_report(
+            _render_section_governance_report(
+                status=status,
+                results=filtered_results,
+                file_issues=file_issues,
+                supplemental_issues=supplemental_issues,
+                suppressed_total=suppressed_total,
+                fix=bool(args.fix),
+                dry_run=bool(args.dry_run),
+                updated_files=updated_files,
+                would_update_files=would_update_files,
+            ),
+            level='warning' if args.warn_only else 'error',
+        )
         if args.warn_only:
-            emit_line('Section governance warnings:')
-            for issue in all_issues:
-                emit_line(f'- {issue}')
             return 0
-        emit_line('Section governance violations:')
-        for issue in all_issues:
-            emit_line(f'- {issue}')
         return 1
 
-    emit_line('Section governance check passed.')
+    if args.fix and (updated_files or would_update_files):
+        emit_report(
+            _render_section_governance_report(
+                status='passed',
+                results=filtered_results,
+                file_issues=(),
+                supplemental_issues=(),
+                suppressed_total=suppressed_total,
+                fix=bool(args.fix),
+                dry_run=bool(args.dry_run),
+                updated_files=updated_files,
+                would_update_files=would_update_files,
+            )
+        )
+
+    if args.fix and args.dry_run:
+        if would_update_files:
+            emit_check_success(
+                'Section governance',
+                detail='dry-run; {0} file(s) would update'.format(len(would_update_files)),
+            )
+            return 0
+        emit_check_success('Section governance', detail='dry-run; no file updates needed')
+        return 0
+    if args.fix and updated_files:
+        emit_check_success(
+            'Section governance',
+            detail='updated {0} file(s)'.format(len(updated_files)),
+        )
+        return 0
+    if args.fix:
+        emit_check_success('Section governance', detail='already satisfied for selected files')
+        return 0
+    if suppressed_total > 0:
+        emit_check_success(
+            'Section governance',
+            detail='clean after suppressing {0} issue(s) via exceptions'.format(suppressed_total),
+        )
+        return 0
+    emit_check_success('Section governance')
     return 0
 
 

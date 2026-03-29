@@ -12,19 +12,19 @@
 
 ## 本批落地
 
-1. `scripts/checks/check_work_tracking_provider_contract.py`：
+1. [`scripts/checks/check_work_tracking_provider_contract.py`](../../../scripts/checks/check_work_tracking_provider_contract.py)：
    - `REQUIRED_CORE_PROVIDERS` 收敛为 `gitlab/youtrack`。
    - 将“非主控 provider 行为校验”改为基于 `allowed` 列表的通用校验，不再写死 `control_plane`。
-1. 新增 `scripts/checks/check_active_legacy_terms.py`：
+1. 新增 [`scripts/checks/check_active_legacy_terms.py`](../../../scripts/checks/check_active_legacy_terms.py)：
    - 只扫描活跃控制面文件。
    - 对 `legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` 进行阻断。
    - 对带 `historical/legacy/transitional/迁移/兼容` 等上下文行放行，避免误伤历史说明语句。
-1. `scripts/maintenance/run_cutover_stage_rollout.py`：
+1. [`scripts/maintenance/run_cutover_stage_rollout.py`](../../../scripts/maintenance/run_cutover_stage_rollout.py)：
    - `legacy_erasure` 阶段新增 `active-scope legacy term gate`。
 1. 单测补齐：
-   - `tests/unit/scripts/test_check_active_legacy_terms.py`
-   - `tests/unit/scripts/test_check_work_tracking_provider_contract.py`
-   - `tests/unit/scripts/test_run_cutover_stage_rollout.py`
+   - [`tests/unit/scripts/test_check_active_legacy_terms.py`](../../../tests/unit/scripts/test_check_active_legacy_terms.py)
+   - [`tests/unit/scripts/test_check_work_tracking_provider_contract.py`](../../../tests/unit/scripts/test_check_work_tracking_provider_contract.py)
+   - [`tests/unit/scripts/test_run_cutover_stage_rollout.py`](../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
 
 ---
 

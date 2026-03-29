@@ -6,7 +6,6 @@
 
 import ast
 import re
-import sys
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -15,8 +14,12 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
+from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.packaging.pyproject_io import load_project_table
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_BACKPORTS
@@ -400,6 +403,98 @@ def _find_disallowed_compat_modules(root: Path) -> List[Path]:
     return sorted(matches)
 
 
+def _render_violation_bullets(
+    root: Path,
+    violations: Iterable[Tuple[Path, int, str]],
+) -> List[str]:
+    """Render source import violations as repo-relative bullets."""
+    return [
+        '{0}:{1}: {2}'.format(format_path(path, root), line_no, line)
+        for path, line_no, line in violations
+    ]
+
+
+def _render_module_bullets(root: Path, paths: Iterable[Path]) -> List[str]:
+    """Render disallowed compat module definitions."""
+    return [
+        '{0}: disallowed compat module definition'.format(format_path(path, root)) for path in paths
+    ]
+
+
+def _render_dependency_bullets(root: Path, paths: Iterable[Path]) -> List[str]:
+    """Render package dependency violations."""
+    return [
+        (
+            '{0}: package imports typing_extensions but does not declare runtime dependency `{1}`'
+        ).format(
+            format_path(path, root),
+            REQUIRED_TYPING_EXTENSIONS_DEPENDENCY,
+        )
+        for path in paths
+    ]
+
+
+def _render_failure_report(
+    root: Path,
+    *,
+    violations: List[Tuple[Path, int, str]],
+    disallowed_compat_module_paths: List[Path],
+    dependency_violations: List[Path],
+) -> str:
+    """Render one structured compat-import failure report."""
+    total_issues = (
+        len(violations) + len(disallowed_compat_module_paths) + len(dependency_violations)
+    )
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('Import violations', len(violations)),
+                ('Disallowed compat modules', len(disallowed_compat_module_paths)),
+                ('Missing runtime dependencies', len(dependency_violations)),
+                ('Issues', total_issues),
+            ],
+        )
+    ]
+    if violations:
+        sections.append(
+            render_section(
+                'Import violations',
+                bullets=_render_violation_bullets(root, violations),
+            )
+        )
+    if disallowed_compat_module_paths:
+        sections.append(
+            render_section(
+                'Disallowed compat modules',
+                bullets=_render_module_bullets(root, disallowed_compat_module_paths),
+            )
+        )
+    if dependency_violations:
+        sections.append(
+            render_section(
+                'Missing runtime dependencies',
+                bullets=_render_dependency_bullets(root, dependency_violations),
+            )
+        )
+    sections.append(
+        render_section(
+            'Guidance',
+            bullets=[
+                'use di_effect_compat.<capability> wrappers instead of direct stdlib or backport imports',
+                'use typing_extensions instead of typing backports from typing',
+                'use di_effect_compat.attrs instead of attrs or dataclasses',
+                'declare runtime dependency `{0}` when importing typing_extensions'.format(
+                    REQUIRED_TYPING_EXTENSIONS_DEPENDENCY
+                ),
+                'scripts must use di_effect_stdlib.config.loaders.files.load_toml_file for TOML parsing',
+            ],
+        )
+    )
+    return render_report('Compat import check', sections)
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -444,50 +539,18 @@ def main() -> int:
             dependency_violations.append(package_dir / 'pyproject.toml')
 
     if violations or dependency_violations or disallowed_compat_module_paths:
-        emit_line('Compat import violations detected:', file=sys.stderr)
-        for path, line_no, line in violations:
-            rel = path.relative_to(root)
-            emit_line(f'- {rel}:{line_no}: {line}', file=sys.stderr)
-        for path in disallowed_compat_module_paths:
-            rel = path.relative_to(root)
-            emit_line(
-                '- {0}: disallowed compat module definition.'.format(rel),
-                file=sys.stderr,
-            )
-        for pyproject_path in dependency_violations:
-            rel = pyproject_path.relative_to(root)
-            emit_line(
-                '- {0}: package imports typing_extensions but does not declare runtime '
-                'dependency `{1}`.'.format(rel, REQUIRED_TYPING_EXTENSIONS_DEPENDENCY),
-                file=sys.stderr,
-            )
-        emit_line('Use di_effect_compat.<capability> modules instead.', file=sys.stderr)
-        emit_line(
-            'Do not import stdlib compatibility capabilities directly outside compat.',
-            file=sys.stderr,
-        )
-        emit_line('Do not import backport packages directly outside compat.', file=sys.stderr)
-        emit_line(
-            'Do not import attrs directly; use di_effect_compat.attrs instead.', file=sys.stderr
-        )
-        emit_line(
-            'Do not import typing backports from typing; use typing_extensions instead.',
-            file=sys.stderr,
-        )
-        emit_line('Do not use dataclasses; use di_effect_compat.attrs instead.', file=sys.stderr)
-        emit_line(
-            'Packages that import typing_extensions must declare runtime dependency `{0}`.'.format(
-                REQUIRED_TYPING_EXTENSIONS_DEPENDENCY
+        emit_report(
+            _render_failure_report(
+                root,
+                violations=violations,
+                disallowed_compat_module_paths=disallowed_compat_module_paths,
+                dependency_violations=dependency_violations,
             ),
-            file=sys.stderr,
-        )
-        emit_line(
-            'Scripts must use di_effect_stdlib.config.loaders.files.load_toml_file for TOML parsing.',
-            file=sys.stderr,
+            level='error',
         )
         return 1
 
-    emit_line('Compat import check passed.')
+    emit_check_success('Compat import check')
     return 0
 
 

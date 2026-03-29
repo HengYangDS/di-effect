@@ -281,7 +281,7 @@ Non-negotiables:
 
 ### Package Capability Reuse - No Bespoke Frameworks
 
-- Mechanism: reuse curated packages from `pyproject.toml`.
+- Mechanism: reuse curated packages from [`pyproject.toml`](../../../pyproject.toml).
 - Reuse: standard retry/cache/logging/metrics across services.
 - Constraints: no core dependency inflation; optional dependencies lazy; use compat/backports.
 - ADR links: [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),

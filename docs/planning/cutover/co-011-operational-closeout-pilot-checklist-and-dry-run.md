@@ -17,8 +17,8 @@ required dry-run commands, expected evidence outputs, and rollback actions.
 
 This pilot checklist is kept for migration closeout traceability. Current implementation authority:
 
-- `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
-- `docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`
+- [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
+- [`bp-007-w0-baseline-freeze-conflict-matrix.md`](../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
 
 ---
 
@@ -39,20 +39,28 @@ This pilot checklist is kept for migration closeout traceability. Current implem
   - `DI_EFFECT_GITLAB_PROJECT_ID`
 - Drift evidence pipeline:
 - `var/artifacts/openspec/spec_toolchain_probe.live.json` must exist and report `status=pass`.
-- Rollout env overlay is available: `.config/env/tools/.env.tools.local`.
+- Rollout env overlay is available: `.config/env/tools/.env.tools.local` (seed from
+  [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example)).
+- Command sources:
+  [`sync_tools_env_local.py`](../../../scripts/maintenance/sync_tools_env_local.py),
+  [`run_work_tracking_provider.py`](../../../scripts/run/run_work_tracking_provider.py),
+  [`run_cutover_stage_rollout.py`](../../../scripts/maintenance/run_cutover_stage_rollout.py),
+  [`run_spec_toolchain_probe.py`](../../../scripts/run/run_spec_toolchain_probe.py),
+  [`run_doc_checks_fast.py`](../../../scripts/run/run_doc_checks_fast.py), and
+  [`capture_rollout_checkpoint.py`](../../../scripts/ops/capture_rollout_checkpoint.py).
 
 ---
 
 ## Pilot Checklist
 
-| Step  | Objective                                | Command                                                                                                                                           | Evidence                                                               |
-| ----- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| PC-00 | Tools env structure contract check       | `python -m scripts.maintenance.sync_tools_env_local --check`                                                                                      | env sync metrics output                                                |
-| PC-01 | Provider and authority readiness         | `python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready --mcp-profile agentic-team-gitlab`                            | provider readiness output                                              |
-| PC-02 | Cutover stage dry-run orchestration      | `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --env-file .config/env/tools/.env.tools.local` | `var/artifacts/autonomy/cutover_stage_rollout_report.json`             |
-| PC-03 | Drift evidence dry-run                   | `python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/openspec/spec_toolchain_probe.live.json --continue-on-failure`       | `var/artifacts/openspec/spec_toolchain_probe.live.json`                |
-| PC-04 | Docs closeout baseline                   | `python -m scripts.run.run_doc_checks_fast`                                                                                                       | doc checks output and policy inventory snapshot                        |
-| PC-05 | Final checkpoint capture                 | `python scripts/ops/capture_rollout_checkpoint.py --stage operational_closeout --status green --next-action "prepare closeout merge"`             | `var/evidence/rollout/checkpoints/` + `var/evidence/rollout/handoffs/` |
+| Step  | Objective                           | Command                                                                                                                                           | Evidence                                                               |
+| ----- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| PC-00 | Tools env structure contract check  | `python -m scripts.maintenance.sync_tools_env_local --check`                                                                                      | env sync metrics output                                                |
+| PC-01 | Provider and authority readiness    | `python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready --mcp-profile agentic-team-gitlab`                            | provider readiness output                                              |
+| PC-02 | Cutover stage dry-run orchestration | `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --env-file .config/env/tools/.env.tools.local` | `var/artifacts/autonomy/cutover_stage_rollout_report.json`             |
+| PC-03 | Drift evidence dry-run              | `python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/openspec/spec_toolchain_probe.live.json --continue-on-failure`        | `var/artifacts/openspec/spec_toolchain_probe.live.json`                |
+| PC-04 | Docs closeout baseline              | `python -m scripts.run.run_doc_checks_fast`                                                                                                       | doc checks output and policy inventory snapshot                        |
+| PC-05 | Final checkpoint capture            | `python scripts/ops/capture_rollout_checkpoint.py --stage operational_closeout --status green --next-action "prepare closeout merge"`             | `var/evidence/rollout/checkpoints/` + `var/evidence/rollout/handoffs/` |
 
 ---
 

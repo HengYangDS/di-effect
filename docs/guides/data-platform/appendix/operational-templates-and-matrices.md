@@ -173,7 +173,8 @@ store(report, audit_sink)
 
 Notes:
 
-- `impact_score` thresholds align with the governance section in governance-observability.md.
+- `impact_score` thresholds align with the governance section in
+  [governance-observability.md](../governance-observability.md).
 - Use `release.version` plus the script registry hash (`script.hash`) in audit payloads to pin
   reproducibility.
 

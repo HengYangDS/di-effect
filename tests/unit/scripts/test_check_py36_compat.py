@@ -238,3 +238,60 @@ def test_run_skips_when_no_python_files(monkeypatch, tmp_path: Path):
 
     assert code == 0
     assert messages == ['Python 3.6 compatibility skipped: no Python files to check.']
+
+
+def test_run_emits_failure_report_for_incompatible_python_files(monkeypatch, tmp_path: Path):
+    reports = []
+    bad_file = tmp_path / 'scripts' / 'pep604.py'
+    bad_file.parent.mkdir(parents=True, exist_ok=True)
+    bad_file.write_text('', encoding='utf-8')
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, '_iter_python_files', lambda *args, **kwargs: [bad_file])  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_check_syntax_py36',
+        lambda _path: 'PEP 604 union annotations (X | Y) require Python 3.10+ (line 3)',
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    code = module._run(  # noqa: SLF001
+        SimpleNamespace(paths=[], changed_only=False, base=None, head=None)
+    )
+
+    assert code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Python 3.6 compatibility',
+                issues=[
+                    'scripts/pep604.py: PEP 604 union annotations (X | Y) require Python 3.10+ (line 3)'
+                ],
+                hint='use Python 3.6-compatible syntax and typing-based annotations in governed paths',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_python_files_are_compatible(monkeypatch, tmp_path: Path):
+    messages = []
+    good_file = tmp_path / 'scripts' / 'ok.py'
+    good_file.parent.mkdir(parents=True, exist_ok=True)
+    good_file.write_text('', encoding='utf-8')
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, '_iter_python_files', lambda *args, **kwargs: [good_file])  # noqa: SLF001
+    monkeypatch.setattr(module, '_check_syntax_py36', lambda _path: None)  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    code = module._run(  # noqa: SLF001
+        SimpleNamespace(paths=[], changed_only=False, base=None, head=None)
+    )
+
+    assert code == 0
+    assert messages == ['Python 3.6 compatibility passed.']

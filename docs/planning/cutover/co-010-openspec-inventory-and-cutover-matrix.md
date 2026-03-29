@@ -36,11 +36,11 @@ Tool-boundary clarification:
 
 OpenSpec now follows the official layout:
 
-| Surface                               | Format                               | Count | Notes                                               |
-| ------------------------------------- | ------------------------------------ | ----- | --------------------------------------------------- |
-| `openspec/specs/<capability>/spec.md` | capability-local spec (Requirements) | 19    | live capability families are grouped in `README.md` |
-| `openspec/changes/<slug>/`            | folder-per-change (proposal)         | 1     | current active change folders                       |
-| `openspec/changes/archive/`           | archived flat + folder changes       | ~90   | historical                                          |
+| Surface                               | Format                               | Count | Notes                                                                                                   |
+| ------------------------------------- | ------------------------------------ | ----- | ------------------------------------------------------------------------------------------------------- |
+| `openspec/specs/<capability>/spec.md` | capability-local spec (Requirements) | 19    | live capability families are grouped in [`openspec/specs/README.md`](../../../openspec/specs/README.md) |
+| `openspec/changes/<slug>/`            | folder-per-change (proposal)         | 1     | current active change folders                                                                           |
+| `openspec/changes/archive/`           | archived flat + folder changes       | ~90   | historical                                                                                              |
 
 ---
 
@@ -83,10 +83,10 @@ Batch-3 completed actions:
 
 ## Canonical Directory Contract
 
-| Directory           | Allowed Content                                           |
-| ------------------- | --------------------------------------------------------- |
-| `openspec/specs/`   | `README.md`, `template.md`, `<capability>/spec.md`        |
-| `openspec/changes/` | `README.md`, `template.md`, `<slug>/` folders, `archive/` |
+| Directory           | Allowed Content                                                                                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `openspec/specs/`   | [`openspec/specs/README.md`](../../../openspec/specs/README.md), [`openspec/specs/template.md`](../../../openspec/specs/template.md), `<capability>/spec.md`                |
+| `openspec/changes/` | [`openspec/changes/README.md`](../../../openspec/changes/README.md), [`openspec/changes/template.md`](../../../openspec/changes/template.md), `<slug>/` folders, `archive/` |
 
 Policy:
 

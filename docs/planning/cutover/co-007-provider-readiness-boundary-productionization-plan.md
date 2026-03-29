@@ -18,9 +18,9 @@ design into productionized, testable, and recoverable repository behavior.
 This file is retained for migration execution context. For current target-state policy and adapter
 contracts, use:
 
-- `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
-- `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
-- `docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`
+- [`bp-002-local-first-pluggable-architecture.md`](../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
+- [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
+- [`bp-006-tool-capability-contract-openspec.md`](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
 
 ---
 
@@ -68,6 +68,13 @@ contracts, use:
 | PR-G5   | Docs Consistency    | OpenSpec and SSOT references stay in sync               |
 
 Mandatory command baseline:
+
+Command sources:
+[`run_work_tracking_provider.py`](../../../scripts/run/run_work_tracking_provider.py),
+[`check_work_tracking_provider_contract.py`](../../../scripts/checks/check_work_tracking_provider_contract.py),
+[`bootstrap_agentic_team_workspace.py`](../../../scripts/ops/bootstrap_agentic_team_workspace.py),
+[`run_agentic_workflow.py`](../../../scripts/run/run_agentic_workflow.py), and
+[`capture_rollout_checkpoint.py`](../../../scripts/ops/capture_rollout_checkpoint.py).
 
 ```powershell
 python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready

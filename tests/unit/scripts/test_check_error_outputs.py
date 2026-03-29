@@ -426,7 +426,7 @@ def test_mermaid_render_emits_error_when_config_missing(monkeypatch, tmp_path: P
     )
 
     assert exit_code == 2
-    assert messages == ['Mermaid render error: config file not found: {0}.'.format(missing)]
+    assert messages == ['Mermaid render error: config file not found: mermaid.json.']
 
 
 def test_section_governance_emits_error_when_dry_run_without_fix(monkeypatch):

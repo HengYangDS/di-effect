@@ -153,7 +153,7 @@ def test_module_layout_emits_defaulting_notice_before_changed_only_skip(
     monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(check_module_layout, '_load_schema', lambda path: {})
+    monkeypatch.setattr(check_module_layout, '_load_schema', lambda path, root=None: {})
     monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: False)
     monkeypatch.setattr(
         check_module_layout,

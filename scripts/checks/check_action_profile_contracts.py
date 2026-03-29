@@ -15,7 +15,7 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.action_profile_contracts_policy import ACTION_PROFILE_CONTRACT_ROWS
 from di_effect_tooling.repo.action_profile_contracts_policy import (
     ACTION_PROFILE_CONTRACTS_FORBIDDEN_CONSTANT_PREFIXES,
@@ -311,7 +311,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             ),
         )
         return 1
-    emit_line('Action profile contract check passed.')
+    emit_check_success('Action profile contract')
     return 0
 
 

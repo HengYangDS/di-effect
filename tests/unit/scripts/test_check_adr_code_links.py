@@ -163,3 +163,51 @@ def test_main_skips_when_changed_scope_is_irrelevant(monkeypatch, tmp_path):
     assert exit_code == 0
     assert validate_called['value'] is False
     assert emitted == ['ADR code links skipped: unaffected by current change scope.']
+
+
+def test_main_emits_failure_report_when_registry_validation_fails(monkeypatch, tmp_path):
+    reports = []
+
+    monkeypatch.setattr(links_check, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(links_check, '_changed_paths', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(links_check, '_mapped_code_paths', lambda _root, _registry: set())  # noqa: SLF001
+    monkeypatch.setattr(
+        links_check,
+        '_validate_registry',
+        lambda _root, _registry, _adr_root: ['missing reverse mapping: packages/demo -> ADR-002'],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = links_check.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'ADR code links',
+                rows=[('Registry', links_check.REGISTRY_REL.as_posix())],
+                issues=['missing reverse mapping: packages/demo -> ADR-002'],
+                hint='keep docs/adr/adr-code-links.md symmetric with ADR files and governed code paths',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_registry_is_clean(monkeypatch, tmp_path):
+    emitted = []
+
+    monkeypatch.setattr(links_check, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(links_check, '_changed_paths', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(links_check, '_mapped_code_paths', lambda _root, _registry: set())  # noqa: SLF001
+    monkeypatch.setattr(links_check, '_validate_registry', lambda _root, _registry, _adr_root: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
+
+    exit_code = links_check.main()
+
+    assert exit_code == 0
+    assert emitted == ['ADR code links passed.']

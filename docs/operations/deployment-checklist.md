@@ -29,10 +29,10 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
 ### Configuration Files
 
-- [x] `.readthedocs.yml` exists and configured (Sphinx 7.x, Python 3.12, MyST parser, Mermaid
+- [x] [`.readthedocs.yml`](../../.readthedocs.yml) exists and configured (Sphinx 7.x, Python 3.12, MyST parser, Mermaid
   lexer).
-- [x] `docs/conf.py` configured (metadata, MyST, RTD theme, extensions).
-- [x] `docs/index.rst` exists (entry point + toctree).
+- [x] [`docs/conf.py`](../conf.py) configured (metadata, MyST, RTD theme, extensions).
+- [x] [`docs/index.rst`](../index.rst) exists (entry point + toctree).
 
 ### Documentation Quality
 
@@ -66,9 +66,11 @@ Current state: infrastructure ready, local build validated, deployment ready.
   - Enable tags for releases
 - [ ] Configure advanced settings (Admin -> Advanced Settings):
   - Python interpreter: CPython 3.x
-  - Requirements file: `.config/requirements/requirements-dev.txt` (optional)
+  - Requirements file:
+    [`.config/requirements/requirements-dev.txt`](../../.config/requirements/requirements-dev.txt)
+    (optional)
   - Documentation type: Sphinx
-  - Sphinx configuration file: `docs/conf.py`
+  - Sphinx configuration file: [`docs/conf.py`](../conf.py)
 
 ### Build Configuration
 
@@ -330,8 +332,8 @@ python -m scripts.run.run_policy
 Common issues and fixes:
 
 - Sphinx build fails with "Unknown directive: mermaid". Use fenced Mermaid blocks
-  (```` ```mermaid ````) or add `sphinxcontrib-mermaid` to `di-effect-core[docs]` and `docs/conf.py`
-  if directive rendering is required.
+  (```` ```mermaid ````) or add `sphinxcontrib-mermaid` to `di-effect-core[docs]` and
+  [`docs/conf.py`](../conf.py) if directive rendering is required.
 - Links broken after deployment. Check relative paths (use `../` not `/`).
 - Search returns no results. Rebuild documentation to regenerate the search index.
 - Version switcher not working. Activate versions in ReadTheDocs admin panel.

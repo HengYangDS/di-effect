@@ -81,11 +81,13 @@ artifacts and defaults to local CI execution (`just ci`, or
   ```bash
   just act
   ```
+
 - GitLab local emulator (preferred):
 
   ```bash
   just gitlab-ci-local
   ```
+
 - Emulator source entrypoints:
   [`scripts/run/run_act.py`](../../scripts/run/run_act.py) and
   [`scripts/run/run_gitlab_ci_local.py`](../../scripts/run/run_gitlab_ci_local.py)
@@ -98,21 +100,25 @@ artifacts and defaults to local CI execution (`just ci`, or
   just ci-emulators-github
   just ci-emulators-gitlab
   ```
+
 - Local GitHub emulator compatibility matrix lane (py36-py313):
 
   ```bash
   just ci-emulators-github-matrix
   ```
+
 - Local GitLab emulator compatibility matrix lane (py36-py313):
 
   ```bash
   just ci-emulators-gitlab-matrix
   ```
+
 - Run both local matrix lanes:
 
   ```bash
   just ci-emulators-matrix
   ```
+
 - Advanced Docker-gate escape hatches without reintroducing compose literals:
 
   ```bash
@@ -120,6 +126,7 @@ artifacts and defaults to local CI execution (`just ci`, or
   just gitlab-ci-local-args args="--list"
   just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode both"
   ```
+
 - Host execution for emulator scripts is break-glass only: set
   `DI_EFFECT_ALLOW_HOST_GATES=1` for emergency use.
 

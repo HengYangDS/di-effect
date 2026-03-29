@@ -66,3 +66,54 @@ def test_run_emits_cache_skip(monkeypatch, tmp_path: Path):
 
     assert exit_code == 0
     assert messages == ['CLI framework skipped: cache hit.']
+
+
+def test_run_emits_failure_report_for_framework_violations(monkeypatch, tmp_path: Path):
+    reports = []
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_candidates', lambda _root, _pathspecs: [])
+    monkeypatch.setattr(module, '_resolve_cache_enabled', lambda: False)
+    monkeypatch.setattr(
+        module,
+        '_scan_files',
+        lambda _root, _candidates: [
+            ('packages/di-effect-cli/doctor.py', 7, 'direct click import: import click')
+        ],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module._run(module.SimpleNamespace(root=None, paths=None))  # noqa: SLF001
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'CLI framework',
+                issues=['packages/di-effect-cli/doctor.py:7: direct click import: import click'],
+                hint='use framework CLI adapters instead of direct argparse/click/typer imports in enforced surfaces',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_framework_usage_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_candidates', lambda _root, _pathspecs: [])
+    monkeypatch.setattr(module, '_resolve_cache_enabled', lambda: False)
+    monkeypatch.setattr(module, '_scan_files', lambda _root, _candidates: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run(module.SimpleNamespace(root=None, paths=None))  # noqa: SLF001
+
+    assert exit_code == 0
+    assert messages == ['CLI framework passed.']

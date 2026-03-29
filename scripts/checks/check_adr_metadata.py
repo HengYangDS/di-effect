@@ -12,12 +12,13 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -241,12 +242,14 @@ def _run(args) -> int:
 
     errors = _validate_adr_files(adr_files)
     if errors:
-        emit_line('ADR metadata mismatches detected:')
-        for err in errors:
-            emit_line(f'- {err}')
+        emit_check_failure_report(
+            'ADR metadata',
+            issues=errors,
+            hint='keep Latest Version and Updated metadata aligned with Version History table data',
+        )
         return 1
 
-    emit_line('ADR metadata check passed.')
+    emit_check_success('ADR metadata')
     return 0
 
 

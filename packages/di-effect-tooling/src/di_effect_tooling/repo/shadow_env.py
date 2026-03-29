@@ -52,7 +52,14 @@ _DOCKER_SHADOW_ENV_BLOCKLIST_SET = frozenset(DOCKER_SHADOW_ENV_BLOCKLIST)
 
 
 def sanitize_shadow_env(env: Optional[Mapping[str, str]]) -> Dict[str, str]:
-    """Return only env entries that are safe to forward into Docker shadow runs."""
+    """Return only env entries that are safe to forward into Docker shadow runs.
+
+    Args:
+        env (Optional[Mapping[str, str]]): Candidate environment mapping.
+
+    Returns:
+        Dict[str, str]: Filtered environment entries safe for shadow execution.
+    """
     if not env:
         return {}
     sanitized: Dict[str, str] = {}

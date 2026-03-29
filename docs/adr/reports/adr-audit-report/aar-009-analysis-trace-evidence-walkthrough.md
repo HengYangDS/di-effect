@@ -1,8 +1,10 @@
 # ADR Audit Report: Analysis Trace - Evidence Walkthrough
 
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
+**Status**: Active
+
+**Last Updated**: 2026-03-01
+
+**Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
 
 1. Apply [Guidelines: Quick Reference (Docs
    Mirror)](../../../../rules/guidelines/quick_reference.md)
@@ -11,7 +13,12 @@
    ecosystem plan.
 1. Inspect Field implementation modules (`core.py`, `observe.py`, `scope.py`, `path.py`, `cache.py`,
    `safe.py`, `fluid.py`, `free.py`) to classify capabilities into core, extensions, or reject.
-1. Validate data-platform DSL/orchestration guides (README.md, 00_INTRO/overview.md, dsl.md,
-   adapters.md, appendix.md) against ADR-034/ADR-035 and policy registry SSOT.
+1. Validate data-platform DSL/orchestration guides
+   ([`README.md`](../../../guides/data-platform/README.md),
+   [`data-platform-overview.md`](../../../guides/data-platform/data-platform-overview.md),
+   [`dsl.md`](../../../guides/data-platform/dsl.md),
+   [`adapters.md`](../../../guides/data-platform/adapters.md),
+   [`appendix.md`](../../../guides/data-platform/appendix.md))
+   against ADR-034/ADR-035 and policy registry SSOT.
 1. Review archived ADRs and dependency capability analyses for missing or conflicting decisions;
    adopt only those consistent with current boundaries.

@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_policy_ssot_guard as module
 
@@ -42,7 +43,8 @@ def test_collect_issues_flags_default_and_fallback(tmp_path: Path):
     assert any('fallback keyword usage' in item for item in issues)
 
 
-def test_main_returns_zero_when_clean(monkeypatch, tmp_path: Path):
+def test_main_emits_success_when_clean(monkeypatch, tmp_path: Path):
+    messages = []
     _policy_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/repo/clean_policy.py',
@@ -59,8 +61,10 @@ def test_main_returns_zero_when_clean(monkeypatch, tmp_path: Path):
         'project = data["project"]\n',
     )
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, 'emit_line', lambda *args, **kwargs: None)
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
     assert module.main() == 0
+    assert messages == ['Policy SSOT guard passed.']
 
 
 def test_collect_issues_flags_strict_module_get_fallback(tmp_path: Path):

@@ -13,18 +13,18 @@
 
 This document is split into focused sections:
 
-- `Table of Contents`
-- [Page Layout](design-style-guide.md)
-- `Section Title`
-- [Mermaid Diagram Rules](design-style-guide.md)
-- [Table Rules](design-style-guide.md)
-- [Content Blocks](design-style-guide.md)
-- [Code Blocks](design-style-guide.md)
-- [ADR Document Standards](design-style-guide.md)
-- [Architecture Diagram Principles](design-style-guide.md)
-- [Document Quality Checklist](design-style-guide.md)
-- [FAQ](design-style-guide.md)
-- `Version History`
+- [Table of Contents](#table-of-contents)
+- [Page Layout](#page-layout)
+- [Section Title](#section-title)
+- [Mermaid Diagram Rules](#mermaid-diagram-rules)
+- [Table Rules](#table-rules)
+- [Content Blocks](#content-blocks)
+- [Code Blocks](#code-blocks)
+- [ADR Document Standards](#adr-document-standards)
+- [Architecture Diagram Principles](#architecture-diagram-principles)
+- [Document Quality Checklist](#document-quality-checklist)
+- [FAQ](#faq)
+- [Version History](#version-history)
 
 For cross-links and navigation, use the section index above.
 
@@ -41,9 +41,9 @@ For cross-links and navigation, use the section index above.
 | Page Layout                          | [Page Layout](design-style-guide.md#page-layout)                                                   |
 | Document Structure (Pyramid)         | [Document Structure (Pyramid)](design-style-guide.md#document-structure---pyramid)                 |
 | Standard Section Template (Optional) | [Standard Section Template (Optional)](design-style-guide.md#standard-section-template---optional) |
-| Information Density                  | `Information Density`                                                                              |
-| Document Naming and Series Labels    | `Document Naming and Series Labels`                                                                |
-| Doc Registry and Doc IDs             | `Doc Registry and Doc IDs`                                                                         |
+| Information Density                  | [Information Density](design-style-guide.md#information-density)                                   |
+| Document Naming and Series Labels    | [Document Naming and Series Labels](design-style-guide.md#document-naming-and-series-labels)       |
+| Doc Registry and Doc IDs             | [Doc Registry and Doc IDs](design-style-guide.md#doc-registry-and-doc-ids)                         |
 | Mermaid Diagram Rules                | [Mermaid Diagram Rules](design-style-guide.md#mermaid-diagram-rules)                               |
 | Diagram Types                        | [Diagram Types](design-style-guide.md#diagram-types---v917-approved)                               |
 | Color Palette (Soft Tones)           | [Color Palette (Soft Tones)](design-style-guide.md#color-palette---soft-tones)                     |
@@ -78,7 +78,7 @@ For cross-links and navigation, use the section index above.
 | Code Example Too Long?               | [Code Example Too Long?](design-style-guide.md#code-example-too-long)                              |
 | Mermaid Errors                       | [Mermaid Errors](design-style-guide.md#mermaid-errors)                                             |
 | Mermaid Label Length Lint            | [Mermaid Label Length Lint](design-style-guide.md#mermaid-label-length-lint)                       |
-| Version History                      | `Version History`                                                                                  |
+| Version History                      | [Version History](design-style-guide.md#version-history)                                           |
 
 ---
 
@@ -264,14 +264,14 @@ flowchart TB
 - Prefer repo-level Mermaid config ([`.config/lint/markdown/mermaid.json`](../../../.config/lint/markdown/mermaid.json)) for consistent spacing and
   typography across docs. The repo default uses `flowchart.defaultRenderer = elk`.
 
-- Use the standard init line only when a diagram requires a local override:
+Use the standard init line only when a diagram requires a local override.
 
-  ```text
-  %%{init: {"theme": "base", "flowchart": {"nodeSpacing": 36, "rankSpacing": 44, "padding": 8, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "fontSize": "12px", "lineColor": "#475569"}}}%%
-  ```
+```text
+%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 36, "rankSpacing": 44, "padding": 8, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "fontSize": "12px", "lineColor": "#475569"}}}%%
+```
 
-- Fast doc checks on changed files reject inline `theme: "neutral"` to prevent regressions; migrate
-  to `theme: "base"` when local init is still needed.
+Fast doc checks on changed files reject inline `theme: "neutral"` to prevent regressions; migrate
+to `theme: "base"` when local init is still needed.
 
 - For visual A/B layout review before large edits, run:
   `python -m scripts.run.run_mermaid_layout_compare --root examples examples/README.md`
@@ -336,15 +336,10 @@ flowchart TB
   gating.
 
 - Architecture boundary diagrams use **swimlane layout**: `flowchart LR` + subgraph `direction TB`.
-
 - Subgraph labels \<= 12 characters; if longer, shorten to one word.
-
 - Connect **nodes across lanes**, avoid linking subgraph IDs.
-
 - Subgraph nesting depth \<= 2.
-
 - Node IDs in English, display text in `["]`.
-
 - Avoid `<` or `>` in labels; use words like "less than" or "greater than".
 
 Avoid HTML line breaks in Mermaid labels. Keep labels single-line; shorten, split nodes, or add a

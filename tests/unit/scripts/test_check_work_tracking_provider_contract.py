@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_work_tracking_provider_contract as module
 
@@ -240,3 +241,18 @@ def test_main_emits_failure_report(monkeypatch, tmp_path: Path, capsys):
     assert 'Issues' in output
     assert 'Hint' in output
     assert 'DI_EFFECT_YOUTRACK_PROJECT' in output
+
+
+def test_main_emits_success_when_provider_contract_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('gitlab', 'youtrack'))
+    monkeypatch.setattr(module, 'single_master_provider', lambda: 'gitlab')
+    monkeypatch.setattr(module, '_collect_issues', lambda root: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Work-tracking provider contract passed.']

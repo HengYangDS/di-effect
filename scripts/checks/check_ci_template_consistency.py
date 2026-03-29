@@ -4,14 +4,14 @@
 # Imports
 # ============================================================================
 
-import sys
 from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.ci_template_consistency_policy import (
     CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH,
@@ -82,11 +82,14 @@ def main() -> int:
     root = repo_root()
     issues = _collect_issues(root)
     if issues:
-        emit_line('CI template consistency issues detected:', file=sys.stderr)
-        for issue in issues:
-            emit_line(f'- {issue}', file=sys.stderr)
+        emit_check_failure_report(
+            'CI template consistency',
+            rows=[('Templates', len(TEMPLATE_PATHS))],
+            issues=issues,
+            hint='keep GitHub and GitLab CI templates aligned on shared required governance tokens',
+        )
         return 1
-    emit_line('CI template consistency check passed.')
+    emit_check_success('CI template consistency')
     return 0
 
 

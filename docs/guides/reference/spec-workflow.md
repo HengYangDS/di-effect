@@ -48,18 +48,20 @@ Execution notes:
    `openspec schema validate`, `openspec templates --schema ... --json`) are part of the
    CLI-first workflow when repository-local schemas are involved.
 1. MCP/IDE integrations are bridge adapters only, not semantic owners.
-1. Repo-local checks (`check_spec_deltas`, `check_openspec_change_completeness`)
+1. Repo-local checks
+   ([`check_spec_deltas.py`](../../../scripts/checks/check_spec_deltas.py),
+   [`check_openspec_change_completeness.py`](../../../scripts/checks/check_openspec_change_completeness.py))
    supplement but do not replace official tooling.
 1. Archived route history is interpreted only through
-   `.config/tooling/repo/openspec_history_normalization.toml`; that policy improves
-   evidence quality but does not change live ownership.
+   [`.config/tooling/repo/openspec_history_normalization.toml`](../../../.config/tooling/repo/openspec_history_normalization.toml);
+   that policy improves evidence quality but does not change live ownership.
 
 ---
 
 ## Project Configuration
 
-The project uses `openspec/config.yaml` to customize OpenSpec behavior. This is the
-official configuration mechanism described in the
+The project uses [`openspec/config.yaml`](../../../openspec/config.yaml) to customize OpenSpec
+behavior. This is the official configuration mechanism described in the
 [customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).
 
 ### config.yaml
@@ -97,13 +99,14 @@ When OpenSpec needs a schema, it checks in this order:
 
 1. CLI flag: `--schema <name>`
 1. Change metadata: `.openspec.yaml` in the change folder
-1. Project config: `openspec/config.yaml`
+1. Project config: [`openspec/config.yaml`](../../../openspec/config.yaml)
 1. Built-in default: `spec-driven`
 
 ### Schema Customization
 
 OpenSpec supports custom schemas for teams with unique workflows. Schemas live in
-`openspec/schemas/` and are version-controlled with the project.
+[`openspec/schemas/di-effect-spec-driven/schema.yaml`](../../../openspec/schemas/di-effect-spec-driven/schema.yaml)
+and related `openspec/schemas/<name>/` files that are version-controlled with the project.
 
 ```bash
 # Fork the built-in schema for customization
@@ -254,8 +257,8 @@ schema: spec-driven
 created: 2026-03-21
 ```
 
-This tells OpenSpec which schema governs the change and when it was created. If
-the `schema` field is omitted, resolution falls through to `openspec/config.yaml`.
+This tells OpenSpec which schema governs the change and when it was created. If the `schema` field
+is omitted, resolution falls through to [`openspec/config.yaml`](../../../openspec/config.yaml).
 
 Repository-local note: the metadata file is the only artifact guaranteed by
 `openspec new change`. Proposal, tasks, design, and delta spec files are added
@@ -263,7 +266,8 @@ afterward through `/opsx:*` flows or manual authoring from the OpenSpec template
 
 ### Spec Format (Capability Specs)
 
-Capability specs live at `openspec/specs/<capability>/spec.md` and use Requirements/Scenarios:
+Capability specs live under [`openspec/specs/README.md`](../../../openspec/specs/README.md) as
+`openspec/specs/<capability>/spec.md` and use Requirements/Scenarios:
 
 ```markdown
 # <Capability> Specification
@@ -353,14 +357,16 @@ Most changes should stay in Lite mode.
   while any `## Status` block is advisory only.
 - If proposal/spec/design scaffolding is already complete, represent that progress with checked
   `Change Preparation` items instead of relying only on the status summary.
-- A change stays active at `openspec/changes/<slug>/` until `openspec archive <slug>` runs;
-  do not represent status by adding custom `active/` or `archive/` subfolders.
-- `openspec/specs/` is the accepted source-of-truth surface; do not create `active/` or `archive/`
-  subfolders under `openspec/specs/`.
+- A change stays active under [`openspec/changes/README.md`](../../../openspec/changes/README.md)
+  as `openspec/changes/<slug>/` until `openspec archive <slug>` runs; do not represent status by
+  adding custom `active/` or `archive/` subfolders.
+- [`openspec/specs/README.md`](../../../openspec/specs/README.md) is the accepted source-of-truth
+  surface; do not create `active/` or `archive/` subfolders beneath it.
 - Active docs that reference OpenSpec current truth must point to concrete live capability paths or
   the explanatory pattern `openspec/specs/<capability>/spec.md`; do not use retired umbrella or
   domain-owner aliases in active surfaces.
-- Capability routing stays single-owner: use `.config/tooling/repo/openspec_capability_registry.toml`
+- Capability routing stays single-owner: use
+  [`.config/tooling/repo/openspec_capability_registry.toml`](../../../.config/tooling/repo/openspec_capability_registry.toml)
   to inspect boundary distinctions, but do not treat it as a second owner layer.
 - Do not create a new capability for facet-only variation; only promote a new capability when
   the owner object, primary invariant, or authoritative semantic layer changes.
@@ -390,10 +396,16 @@ work-tracking or runtime responsibilities.
 ## Storage Rules
 
 - Project config: [`openspec/config.yaml`](../../../openspec/config.yaml).
-- Capability specs: `openspec/specs/<capability>/spec.md` (one per live capability).
-- Active changes: `openspec/changes/<slug>/` (folder per change).
-- Archived changes: `openspec/changes/archive/<date-slug>/` only; legacy monthly bucket directories are transitional residue and must be cleaned out.
-- Custom schemas: `openspec/schemas/<name>/` (if needed).
+- Capability specs: [`openspec/specs/README.md`](../../../openspec/specs/README.md) and
+  `openspec/specs/<capability>/spec.md` (one per live capability).
+- Active changes: [`openspec/changes/README.md`](../../../openspec/changes/README.md) and
+  `openspec/changes/<slug>/` (folder per change).
+- Archived changes: [`openspec/changes/archive/README.md`](../../../openspec/changes/archive/README.md)
+  and `openspec/changes/archive/<date-slug>/` only; legacy monthly bucket directories are
+  transitional residue and must be cleaned out.
+- Custom schemas:
+  [`openspec/schemas/di-effect-spec-driven/schema.yaml`](../../../openspec/schemas/di-effect-spec-driven/schema.yaml)
+  and related `openspec/schemas/<name>/` surfaces (if needed).
 - Decisions: [ADR](../../adr/README.md) (not in `openspec/`).
 
 ---

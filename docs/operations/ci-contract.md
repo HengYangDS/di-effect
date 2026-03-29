@@ -69,14 +69,19 @@ Default output paths:
 ## Hosted CI Policy
 
 - Source of truth is always the templates documented in
-  [`.config/ci/README.md`](../../.config/ci/README.md) (`.config/ci/*.template`).
+  [`.config/ci/README.md`](../../.config/ci/README.md)
+  (`.config/ci/*.template`; primary templates:
+  [`.config/ci/github-actions.yml.template`](../../.config/ci/github-actions.yml.template) and
+  [`.config/ci/gitlab-ci.yml.template`](../../.config/ci/gitlab-ci.yml.template)).
 - Generated hosted files are derived artifacts.
 - Do not hand-edit generated hosted CI files.
 - Template changes must be followed by sync and drift check.
 
 Current local-only default:
 
-- `.github/workflows/ci.yml` and `.gitlab-ci.yml` are ignored in `.gitignore`.
+- [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) and
+  [`.gitlab-ci.yml`](../../.gitlab-ci.yml) are ignored in
+  [`.gitignore`](../../.gitignore).
 - They can be generated locally on demand.
 
 If you move to tracked hosted CI mode later:
@@ -91,14 +96,16 @@ If you move to tracked hosted CI mode later:
 
 ### GitHub Activation
 
-1. Generate workflow from template.
+1. Generate [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) from
+   [`.config/ci/github-actions.yml.template`](../../.config/ci/github-actions.yml.template).
 1. Configure required repository secrets/variables.
 1. Run local strict gate.
 1. Open PR with generated workflow and template changes (if any).
 
 ### GitLab Activation
 
-1. Generate `.gitlab-ci.yml` from template.
+1. Generate [`.gitlab-ci.yml`](../../.gitlab-ci.yml) from
+   [`.config/ci/gitlab-ci.yml.template`](../../.config/ci/gitlab-ci.yml.template).
 1. Configure required project CI variables/tokens.
 1. Run local strict gate.
 1. Open MR with generated pipeline and template changes (if any).

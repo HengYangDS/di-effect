@@ -24,7 +24,8 @@ workflows, and ETL processes with type-safe composition and automatic optimizati
 
 ## Prerequisites
 
-- **Foundations**: Complete `foundations/injector_basics.py` and `result_basics.py`
+- **Foundations**: Complete [`../foundations/injector_basics.py`](../foundations/injector_basics.py) and
+  [`../foundations/result_basics.py`](../foundations/result_basics.py)
 - **Concepts**: Understand dependency injection and Result monad patterns
 - **Time**: 2-3 hours to complete all examples in order
 
@@ -150,9 +151,9 @@ Step 4: spec_plan_runner.py (25min)
 
 If you're experienced with pipeline frameworks (Airflow, Luigi, Prefect):
 
-1. Read `pipeline_hello_world.py` (5min skim)
-1. Study `spec_plan_runner.py` (25min deep dive)
-1. Skip to `quant_scenarios/daily_factor_pipeline.py` (real-world example)
+1. Read [`pipeline_hello_world.py`](pipeline_hello_world.py) (5min skim)
+1. Study [`spec_plan_runner.py`](spec_plan_runner.py) (25min deep dive)
+1. Skip to [`../quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) (real-world example)
 
 ---
 
@@ -160,20 +161,20 @@ If you're experienced with pipeline frameworks (Airflow, Luigi, Prefect):
 
 ### From Foundations:
 
-- `foundations/result_patterns.py` - Error handling in pipeline steps
-- `foundations/injector_scopes.py` - DI in pipeline runners
+- [`../foundations/result_patterns.py`](../foundations/result_patterns.py) - Error handling in pipeline steps
+- [`../foundations/injector_scopes.py`](../foundations/injector_scopes.py) - DI in pipeline runners
 
 ### To Data Engineering:
 
 - `data_ingestion/*` - Use connectors in pipeline steps
-- `cdc_and_pit/cdc_to_pit.py` - Build CDC processing pipelines
-- `data_fusion/multi_source_fusion.py` - Combine multiple data sources
+- [`../cdc_and_pit/cdc_to_pit.py`](../cdc_and_pit/cdc_to_pit.py) - Build CDC processing pipelines
+- [`../data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py) - Combine multiple data sources
 
 ### To Production:
 
-- `quant_scenarios/daily_factor_pipeline.py` - Complete production pipeline
-- `advanced_production/monitoring.py` - Add observability to pipelines
-- `../notebooks/quickstart/production_patterns.ipynb` - Production-ready patterns
+- [`../quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) - Complete production pipeline
+- [`../advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Add observability to pipelines
+- [`../notebooks/quickstart/production_patterns.ipynb`](../notebooks/quickstart/production_patterns.ipynb) - Production-ready patterns
 
 ---
 
@@ -195,7 +196,7 @@ pipeline("factor_calculation").steps(
 )
 ```
 
-**See**: `quant_scenarios/daily_factor_pipeline.py`
+**See**: [`../quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py)
 
 ### Data Ingestion Workflows
 
@@ -211,7 +212,8 @@ pipeline("data_ingestion").steps(
 )
 ```
 
-**See**: `data_ingestion/database.py`, `data_fusion/multi_source_fusion.py`
+**See**: [`../data_ingestion/database.py`](../data_ingestion/database.py),
+[`../data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py)
 
 ### Real-Time Market Data Processing
 
@@ -227,7 +229,8 @@ pipeline("market_data_stream").steps(
 )
 ```
 
-**See**: `quant_scenarios/minute_bars.py`, `quant_scenarios/tick_snapshot.py`
+**See**: [`../quant_scenarios/minute_bars.py`](../quant_scenarios/minute_bars.py),
+[`../quant_scenarios/tick_snapshot.py`](../quant_scenarios/tick_snapshot.py)
 
 ### Backtest Data Preparation
 
@@ -243,7 +246,8 @@ pipeline("backtest_prep").steps(
 )
 ```
 
-**See**: `cdc_and_pit/cdc_to_pit.py`, `quant_scenarios/fundamental_pit.py`
+**See**: [`../cdc_and_pit/cdc_to_pit.py`](../cdc_and_pit/cdc_to_pit.py),
+[`../quant_scenarios/fundamental_pit.py`](../quant_scenarios/fundamental_pit.py)
 
 ---
 
@@ -266,7 +270,8 @@ def merge(prices: Dict, fundamentals: Dict) -> Dict:
     return {**prices, **fundamentals}
 ```
 
-**Speedup**: 2-3x for I/O-bound operations **See**: `../notebooks/quickstart/first_pipeline.ipynb`
+**Speedup**: 2-3x for I/O-bound operations **See**:
+[`../notebooks/quickstart/first_pipeline.ipynb`](../notebooks/quickstart/first_pipeline.ipynb)
 (Example 3)
 
 ### Pattern 2: Error Propagation with Result
@@ -285,8 +290,8 @@ def process(data: Dict) -> Dict:
     return transform(data)
 ```
 
-**Benefit**: Explicit error handling, no exceptions **See**: `pipeline_steps.py` (Error Handling
-section)
+**Benefit**: Explicit error handling, no exceptions **See**:
+[`pipeline_steps.py`](pipeline_steps.py) (Error Handling section)
 
 ### Pattern 3: Configurable Pipelines
 
@@ -308,7 +313,8 @@ spec_60d = pipeline("momentum_60d").steps(
 ```
 
 **Benefit**: Reusable steps with different configurations **See**:
-`quant_scenarios/daily_factor_pipeline.py` (configure_pipeline)
+[`../quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py)
+(configure_pipeline)
 
 ---
 
@@ -384,13 +390,13 @@ via DI
 
 ### Interactive Learning:
 
-- `../notebooks/quickstart/first_pipeline.ipynb` - Build pipelines interactively
-- `../notebooks/quickstart/production_patterns.ipynb` - Production deployment patterns
+- [`../notebooks/quickstart/first_pipeline.ipynb`](../notebooks/quickstart/first_pipeline.ipynb) - Build pipelines interactively
+- [`../notebooks/quickstart/production_patterns.ipynb`](../notebooks/quickstart/production_patterns.ipynb) - Production deployment patterns
 
 ### Production Examples:
 
-- `quant_scenarios/daily_factor_pipeline.py` - Complete E2E pipeline (1942 lines)
-- `orchestration/factor_scheduler.py` - Orchestration with DI
+- [`../quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) - Complete E2E pipeline (1942 lines)
+- [`../orchestration/factor_scheduler.py`](../orchestration/factor_scheduler.py) - Orchestration with DI
 
 ### Documentation:
 
@@ -419,7 +425,8 @@ type signatures match exactly.
 ### Q: Pipeline is slower than sequential code
 
 **A**: Overhead of pipeline framework (5-10ms per step). Only worth it for steps >50ms or when
-parallelization provides speedup. Profile with `spec_plan_runner.py` techniques.
+parallelization provides speedup. Profile with [`spec_plan_runner.py`](spec_plan_runner.py)
+techniques.
 
 - **Total Examples**: 4 files (~800 lines)
 - **Time Investment**: 80 minutes for complete mastery

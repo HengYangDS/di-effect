@@ -17,9 +17,9 @@ evidence at each stage boundary.
 
 This file is retained as migration guidance. Current authority is:
 
-- `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
-- `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
-- `docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`
+- [`bp-002-local-first-pluggable-architecture.md`](../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
+- [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
+- [`bp-007-w0-baseline-freeze-conflict-matrix.md`](../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
 
 ---
 
@@ -75,6 +75,15 @@ Provider-ready precondition for GitLab master profile path:
 - `DI_EFFECT_GITLAB_URL`
 - `DI_EFFECT_GITLAB_TOKEN`
 - `DI_EFFECT_GITLAB_PROJECT_ID`
+- Command sources:
+  [`run_work_tracking_provider.py`](../../../scripts/run/run_work_tracking_provider.py),
+  [`check_work_tracking_provider_contract.py`](../../../scripts/checks/check_work_tracking_provider_contract.py),
+  [`bootstrap_agentic_team_workspace.py`](../../../scripts/ops/bootstrap_agentic_team_workspace.py),
+  [`run_agentic_workflow.py`](../../../scripts/run/run_agentic_workflow.py),
+  [`check_pipeline_specs.py`](../../../scripts/checks/check_pipeline_specs.py),
+  [`capture_rollout_checkpoint.py`](../../../scripts/ops/capture_rollout_checkpoint.py),
+  [`run_cutover_stage_rollout.py`](../../../scripts/maintenance/run_cutover_stage_rollout.py), and
+  [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example).
 
 ```powershell
 python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
