@@ -34,17 +34,17 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/run/run_pydoclint.py`
+- [scripts/run/run_pydoclint.py](../../../../scripts/run/run_pydoclint.py)
 - `packages/di-effect-stdlib/src/di_effect_stdlib/text/paths.py`
-- `scripts/checks/check_markdown_format.py`
-- `scripts/checks/check_markdown_line_breaks.py`
-- `scripts/checks/check_markdown_structure.py`
-- `scripts/checks/check_config_layout.py`
-- `scripts/run/run_policy.py`
-- `.pre-commit-config.yaml`
-- `scripts/run/run_tests.py`
+- [scripts/checks/check_markdown_format.py](../../../../scripts/checks/check_markdown_format.py)
+- [scripts/checks/check_markdown_line_breaks.py](../../../../scripts/checks/check_markdown_line_breaks.py)
+- [scripts/checks/check_markdown_structure.py](../../../../scripts/checks/check_markdown_structure.py)
+- [scripts/checks/check_config_layout.py](../../../../scripts/checks/check_config_layout.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [.pre-commit-config.yaml](../../../../.pre-commit-config.yaml)
+- [scripts/run/run_tests.py](../../../../scripts/run/run_tests.py)
 - `docs/ssot/guides/reference/runbook-registry.md`
-- `.config/lint/python/README.md`
+- [.config/lint/python/README.md](../../../../.config/lint/python/README.md)
 
 ---
 

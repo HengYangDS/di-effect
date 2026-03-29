@@ -36,7 +36,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.pre-commit-config.yaml`
+- [.pre-commit-config.yaml](../../../../.pre-commit-config.yaml)
 - `.config/lint/{yaml,toml}/`
 - Shell bootstrap scripts (Airflow/Prefect)
 

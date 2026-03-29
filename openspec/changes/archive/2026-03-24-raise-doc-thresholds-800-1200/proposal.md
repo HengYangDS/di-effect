@@ -13,11 +13,11 @@ Adjust documentation size governance to reduce soft-threshold noise while keepin
 In scope:
 
 - Update doc size policy defaults in:
-  - `.config/tooling/repo/doc_size.toml`
-  - `.config/tooling/repo/doc_metrics.toml`
+  - [.config/tooling/repo/doc_size.toml](../../../../.config/tooling/repo/doc_size.toml)
+  - [.config/tooling/repo/doc_metrics.toml](../../../../.config/tooling/repo/doc_metrics.toml)
 - Align policy default assertions in:
-  - `tests/unit/di_effect_tooling/test_doc_size_policy.py`
-  - `tests/unit/di_effect_tooling/test_doc_metrics_policy.py`
+  - [tests/unit/di_effect_tooling/test_doc_size_policy.py](../../../../tests/unit/di_effect_tooling/test_doc_size_policy.py)
+  - [tests/unit/di_effect_tooling/test_doc_metrics_policy.py](../../../../tests/unit/di_effect_tooling/test_doc_metrics_policy.py)
 
 Out of scope:
 
@@ -30,12 +30,12 @@ Out of scope:
 ## Impact
 
 - Affected specs:
-  - `openspec/specs/quality/spec.md`
+  - [OpenSpec quality-oriented spec group](../../../specs/README.md#quality-oriented)
 - Affected code/tests:
-  - `.config/tooling/repo/doc_size.toml`
-  - `.config/tooling/repo/doc_metrics.toml`
-  - `tests/unit/di_effect_tooling/test_doc_size_policy.py`
-  - `tests/unit/di_effect_tooling/test_doc_metrics_policy.py`
+  - [.config/tooling/repo/doc_size.toml](../../../../.config/tooling/repo/doc_size.toml)
+  - [.config/tooling/repo/doc_metrics.toml](../../../../.config/tooling/repo/doc_metrics.toml)
+  - [tests/unit/di_effect_tooling/test_doc_size_policy.py](../../../../tests/unit/di_effect_tooling/test_doc_size_policy.py)
+  - [tests/unit/di_effect_tooling/test_doc_metrics_policy.py](../../../../tests/unit/di_effect_tooling/test_doc_metrics_policy.py)
 - Validation:
   - Keep the targeted checks for this change green before archive.
 

@@ -30,10 +30,10 @@ with shared path scan defaults.
 
 ## Impacted Modules
 
-- packages/di-effect-compat/src/di_effect_compat/optional.py
-- tests/unit/di_effect_compat/test_optional.py
+- [packages/di-effect-compat/src/di_effect_compat/optional.py](../../../../packages/di-effect-compat/src/di_effect_compat/optional.py)
+- [tests/unit/di_effect_compat/test_optional.py](../../../../tests/unit/di_effect_compat/test_optional.py)
 - rules/lint/baselines/pydoclint-baseline.json
-- scripts/run/run_public_api_inventory.py
+- [scripts/run/run_public_api_inventory.py](../../../../scripts/run/run_public_api_inventory.py)
 
 ---
 

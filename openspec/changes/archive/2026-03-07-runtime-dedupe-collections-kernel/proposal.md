@@ -31,12 +31,12 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/workflow/collections.py`
-- `scripts/maintenance/generate_temporal_capacity_report.py`
-- `scripts/maintenance/manage_autonomy_runtime.py`
-- `scripts/maintenance/manage_autonomy_service.py`
-- `scripts/maintenance/manage_temporal_runtime.py`
-- `scripts/maintenance/manage_temporal_schedules.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/collections.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/collections.py)
+- [scripts/maintenance/generate_temporal_capacity_report.py](../../../../scripts/maintenance/generate_temporal_capacity_report.py)
+- [scripts/maintenance/manage_autonomy_runtime.py](../../../../scripts/maintenance/manage_autonomy_runtime.py)
+- [scripts/maintenance/manage_autonomy_service.py](../../../../scripts/maintenance/manage_autonomy_service.py)
+- [scripts/maintenance/manage_temporal_runtime.py](../../../../scripts/maintenance/manage_temporal_runtime.py)
+- [scripts/maintenance/manage_temporal_schedules.py](../../../../scripts/maintenance/manage_temporal_schedules.py)
 
 ---
 

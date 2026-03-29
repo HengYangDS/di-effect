@@ -29,12 +29,12 @@ doctor format advisor.
 
 ## Impacted Modules
 
-- packages/di-effect-cli
-- scripts/checks
-- scripts/maintenance
-- scripts/run
-- resources/schema
-- resources/locks
+- [packages/di-effect-cli](../../../../packages/di-effect-cli)
+- [scripts/checks](../../../../scripts/checks)
+- [scripts/maintenance](../../../../scripts/maintenance)
+- [scripts/run](../../../../scripts/run)
+- [resources/schema](../../../../resources/schema)
+- [resources/locks](../../../../resources/locks)
 - docs/ssot/guides/reference
 
 ---

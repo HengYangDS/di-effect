@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Extract shared directional blank-count and nearest-node helpers in check_module_layout.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -32,7 +32,7 @@ helpers reduce branch duplication and keep behavior alignment explicit.
 
 ## Impacted Modules
 
-- `scripts/checks/check_module_layout.py`
+- [scripts/checks/check_module_layout.py](../../../../scripts/checks/check_module_layout.py)
 
 ---
 
@@ -72,4 +72,4 @@ No migration needed; this is a code-structure refactor in lint tooling.
 
 ## Evidence
 
-- `scripts/checks/check_module_layout.py`
+- [scripts/checks/check_module_layout.py](../../../../scripts/checks/check_module_layout.py)

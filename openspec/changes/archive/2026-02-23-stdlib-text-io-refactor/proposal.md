@@ -29,14 +29,14 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-stdlib/src/di_effect_stdlib/io/text.py`
-- `packages/di-effect-stdlib/src/di_effect_stdlib/io/__init__.py`
+- [packages/di-effect-stdlib/src/di_effect_stdlib/io/text.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/io/text.py)
+- [$label](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/io/__init__.py)
 - `scripts/_shared/_text_io.py` (removed)
-- `scripts/**`
-- `tools/**`
-- `tests/**`
-- `examples/**`
-- `tests/unit/di_effect_stdlib/test_io_text.py`
+- [scripts/\*\*](../../../../scripts)
+- [tools/\*\*](../../../../tools)
+- [tests/\*\*](../../../../tests)
+- [examples/\*\*](../../../../examples)
+- [tests/unit/di_effect_stdlib/test_io_text.py](../../../../tests/unit/di_effect_stdlib/test_io_text.py)
 
 ---
 

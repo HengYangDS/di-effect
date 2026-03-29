@@ -33,13 +33,13 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/checks/check_cli_smoke.py`
-- `scripts/maintenance/run_autonomy_foundation_rollout.py`
-- `scripts/checks/check_config_layout.py`
-- `tests/unit/scripts/test_check_cli_smoke.py`
-- `tests/unit/scripts/test_check_config_layout.py`
-- `tox.ini`
-- `justfile`
+- [scripts/checks/check_cli_smoke.py](../../../../scripts/checks/check_cli_smoke.py)
+- [scripts/maintenance/run_autonomy_foundation_rollout.py](../../../../scripts/maintenance/run_autonomy_foundation_rollout.py)
+- [scripts/checks/check_config_layout.py](../../../../scripts/checks/check_config_layout.py)
+- [tests/unit/scripts/test_check_cli_smoke.py](../../../../tests/unit/scripts/test_check_cli_smoke.py)
+- [tests/unit/scripts/test_check_config_layout.py](../../../../tests/unit/scripts/test_check_config_layout.py)
+- [tox.ini](../../../../tox.ini)
+- [justfile](../../../../justfile)
 
 ---
 

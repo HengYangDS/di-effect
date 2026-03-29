@@ -46,11 +46,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py
-- packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
-- scripts/run/run_agentic_workflow.py
-- scripts/run/run_work_tracking_cutover_dry_run.py
-- scripts/run/run_work_tracking_state_mirror.py
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py)
+- [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)
+- [scripts/run/run_work_tracking_cutover_dry_run.py](../../../../scripts/run/run_work_tracking_cutover_dry_run.py)
+- [scripts/run/run_work_tracking_state_mirror.py](../../../../scripts/run/run_work_tracking_state_mirror.py)
 - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 
 ---
@@ -86,6 +86,6 @@ ssot_refs: []
 
 ## Evidence
 
-- `var/artifacts/work_tracking/cutover_dry_run.w1w2.json`
-- `var/artifacts/work_tracking/ops_cycle/w1w2.latest.json`
-- `var/artifacts/work_tracking/state_mirror.youtrack_runtime_plan.json`
+- [var/artifacts/work_tracking/cutover_dry_run.w1w2.json](../../../../var/artifacts/work_tracking/cutover_dry_run.w1w2.json)
+- [var/artifacts/work_tracking/ops_cycle/w1w2.latest.json](../../../../var/artifacts/work_tracking/ops_cycle/w1w2.latest.json)
+- [var/artifacts/work_tracking/state_mirror.youtrack_runtime_plan.json](../../../../var/artifacts/work_tracking/state_mirror.youtrack_runtime_plan.json)

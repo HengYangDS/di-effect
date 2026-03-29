@@ -32,11 +32,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/workflow/jsonio.py`
-- `scripts/maintenance/discover_refactor_opportunities.py`
-- `scripts/maintenance/discover_skill_opportunities.py`
-- `scripts/maintenance/tune_skill_opportunity_weights.py`
-- `scripts/maintenance/tune_skill_sync_policy.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/jsonio.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/jsonio.py)
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [scripts/maintenance/discover_skill_opportunities.py](../../../../scripts/maintenance/discover_skill_opportunities.py)
+- [scripts/maintenance/tune_skill_opportunity_weights.py](../../../../scripts/maintenance/tune_skill_opportunity_weights.py)
+- [scripts/maintenance/tune_skill_sync_policy.py](../../../../scripts/maintenance/tune_skill_sync_policy.py)
 
 ---
 

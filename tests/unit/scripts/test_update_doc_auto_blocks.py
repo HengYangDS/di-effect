@@ -215,3 +215,37 @@ def test_render_status_metrics_reports_threshold_and_report_identity(
         '- Test evidence: failed, end 2026-03-10T11:53:46Z, report commit d4c5e3ef, '
         'current head abc12345, report dirty true, stale vs current HEAD'
     ) in rendered
+
+
+def test_render_package_inventory_links_to_package_readmes(tmp_path: Path) -> None:
+    package_dir = tmp_path / 'packages' / 'di-effect-demo'
+    package_dir.mkdir(parents=True)
+    (package_dir / 'README.md').write_text('# Demo\n', encoding='utf-8')
+
+    rendered = mod._render_package_inventory(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('docs/architecture/framework-overview.md'),
+    )
+
+    assert (
+        '| `di-effect-demo` | [`packages/di-effect-demo`](../../packages/di-effect-demo/README.md) |'
+        in rendered
+    )
+
+
+def test_render_package_inventory_links_to_directory_when_readme_missing(tmp_path: Path) -> None:
+    package_dir = tmp_path / 'packages' / 'di-effect-demo'
+    package_dir.mkdir(parents=True)
+    (package_dir / 'pyproject.toml').write_text(
+        '[project]\nname = "di-effect-demo"\n', encoding='utf-8'
+    )
+
+    rendered = mod._render_package_inventory(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('docs/architecture/framework-overview.md'),
+    )
+
+    assert (
+        '| `di-effect-demo` | [`packages/di-effect-demo`](../../packages/di-effect-demo/) |'
+        in rendered
+    )

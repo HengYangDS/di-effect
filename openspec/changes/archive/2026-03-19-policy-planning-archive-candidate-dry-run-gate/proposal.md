@@ -42,8 +42,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/policy/constants.py
-- scripts/run/run_policy.py
+- [scripts/run/policy/constants.py](../../../../scripts/run/policy/constants.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
 - tests/unit/scripts/test_run_policy.py
 
 ---
@@ -75,4 +75,4 @@ ssot_refs: []
 
 ## Evidence
 
-- `scripts/run/run_policy.py`
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)

@@ -29,14 +29,14 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `examples/CONTRIBUTING.md`
-- `examples/advanced_production/README.md`
-- `examples/data_fusion/README.md`
-- `examples/governance_and_quality/README.md`
-- `examples/notebooks/README.md`
-- `examples/notebooks/quickstart/hello_di.ipynb`
-- `examples/notebooks/quickstart/result_patterns.ipynb`
-- `.config/requirements/README.md`
+- [examples/CONTRIBUTING.md](../../../../examples/CONTRIBUTING.md)
+- [examples/advanced_production/README.md](../../../../examples/advanced_production/README.md)
+- [examples/data_fusion/README.md](../../../../examples/data_fusion/README.md)
+- [examples/governance_and_quality/README.md](../../../../examples/governance_and_quality/README.md)
+- [examples/notebooks/README.md](../../../../examples/notebooks/README.md)
+- [examples/notebooks/quickstart/hello_di.ipynb](../../../../examples/notebooks/quickstart/hello_di.ipynb)
+- [examples/notebooks/quickstart/result_patterns.ipynb](../../../../examples/notebooks/quickstart/result_patterns.ipynb)
+- [.config/requirements/README.md](../../../../.config/requirements/README.md)
 
 ---
 

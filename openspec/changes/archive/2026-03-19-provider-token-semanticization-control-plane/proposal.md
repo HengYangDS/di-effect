@@ -41,14 +41,14 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- .config/tooling/repo/work_tracking.toml
-- packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
-- packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py
-- scripts/ops/bootstrap_agentic_team_workspace.py
-- scripts/run/run_agentic_workflow.py
-- scripts/run/run_work_tracking_provider.py
-- tests/unit/di_effect_tooling/test\_\*.py
-- tests/unit/scripts/test\_\*.py
+- [.config/tooling/repo/work_tracking.toml](../../../../.config/tooling/repo/work_tracking.toml)
+- [packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py)
+- [scripts/ops/bootstrap_agentic_team_workspace.py](../../../../scripts/ops/bootstrap_agentic_team_workspace.py)
+- [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)
+- [scripts/run/run_work_tracking_provider.py](../../../../scripts/run/run_work_tracking_provider.py)
+- [tests/unit/di_effect_tooling/test\_\*.py](../../../../tests/unit/di_effect_tooling)
+- [tests/unit/scripts/test\_\*.py](../../../../tests/unit/scripts)
 - docs/local-first-decoupling-blueprint/\*.md
 
 ---
@@ -80,5 +80,5 @@ ssot_refs: []
 
 ## Evidence
 
-- `var/reports/compliance/*`
-- `var/artifacts/autonomy/process_lifecycle_audit.json`
+- [var/reports/compliance/\*](../../../../var/reports/compliance)
+- [var/artifacts/autonomy/process_lifecycle_audit.json](../../../../var/artifacts/autonomy/process_lifecycle_audit.json)

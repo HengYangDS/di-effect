@@ -17,7 +17,7 @@
 
 - [`pyproject.toml`](../../../pyproject.toml) is the single source of truth for lint/format/type config.
 - [`.editorconfig`](../../../.editorconfig) is the source of truth for indentation and line endings.
-- `.config/ide/pycharm` stores the tracked PyCharm template (generated from SSOT).
+- [`.config/ide/pycharm/`](../../../.config/ide/pycharm/) stores the tracked PyCharm template (generated from SSOT).
 - The template also normalizes core project metadata such as module linkage and VCS root mapping.
 - `run_ide_apply` and [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py) `--ide-dir .idea` treat the tracked template as the source
   for dedicated shared PyCharm files such as Ruff, Mypy, code style, and inspection profiles, so
@@ -156,7 +156,7 @@ Optional overrides (env or flags):
 - `--ruff-mode project`: bind Ruff to the project SDK instead of global.
 - `--run-on-save` / `--no-run-on-save`: toggle Ruff run on save.
 - Policy gate: `python -m scripts.run.run_policy` runs the IDE sync check against
-  `.config/ide/pycharm`.
+  [`.config/ide/pycharm/`](../../../.config/ide/pycharm/).
 - Pre-commit: hook id `ide-settings-check` runs
   `sync_ide_settings.py --check --ide-dir .config/ide/pycharm`.
 - justfile check: `just ide-check` (equivalent to SSOT-29; checks the template).

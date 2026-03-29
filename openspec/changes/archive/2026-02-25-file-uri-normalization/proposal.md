@@ -29,7 +29,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py
+- [packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py)
 
 ---
 

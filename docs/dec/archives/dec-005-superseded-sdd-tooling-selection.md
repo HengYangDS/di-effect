@@ -6,7 +6,7 @@ date: 2026-02-23
 summary: Historical SDD tooling selection retained only for audit traceability.
 superseded_by: docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md
 links:
-  spec: openspec/specs/governance/spec.md
+  spec: openspec/specs/official-surface-reuse/spec.md
 ---
 
 # Historical SDD Tooling Selection (Superseded)

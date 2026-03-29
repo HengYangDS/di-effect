@@ -31,9 +31,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-cli/
-- .config/tooling/agents/
-- rules/agents/
+- [packages/di-effect-cli/](../../../../packages/di-effect-cli)
+- [.config/tooling/agents/](../../../../.config/tooling/agents)
+- [rules/agents/](../../../../rules/agents)
 - docs/ssot/guides/reference/
 
 ---

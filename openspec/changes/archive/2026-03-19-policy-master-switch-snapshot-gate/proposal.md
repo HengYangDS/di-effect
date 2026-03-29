@@ -44,10 +44,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_policy.py
-- scripts/run/policy/constants.py
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/run/policy/constants.py](../../../../scripts/run/policy/constants.py)
 - tests/unit/scripts/test_run_policy.py
-- .config/env/tools/.env.tools.example
+- [.config/env/tools/.env.tools.example](../../../../.config/env/tools/.env.tools.example)
 - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 
 ---
@@ -81,5 +81,5 @@ ssot_refs: []
 
 ## Evidence
 
-- `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json`
-- `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json`
+- [var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json](../../../../var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json)
+- [var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json](../../../../var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json)

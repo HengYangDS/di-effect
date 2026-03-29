@@ -5,6 +5,7 @@
 # Imports
 # ============================================================================
 
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -218,13 +219,27 @@ def _format_table() -> List[str]:
 
     for path in sorted(JSON_ALLOWED_FILES):
         classification, rationale = FILE_METADATA[path]
-        lines.append(f'| `{path}` | file | {classification} | {rationale} |')
+        lines.append(
+            '| [`{0}`]({1}) | file | {2} | {3} |'.format(
+                path,
+                _relative_doc_link(path),
+                classification,
+                rationale,
+            )
+        )
 
     for prefix in sorted(JSON_ALLOWED_PREFIXES):
         display, classification, rationale = PREFIX_METADATA[prefix]
         lines.append(f'| `{display}` | prefix | {classification} | {rationale} |')
 
     return lines
+
+
+def _relative_doc_link(repo_relative_path: str) -> str:
+    """Return the guide-relative Markdown link target for one repo-relative path."""
+    return Path(
+        os.path.relpath(str(Path(repo_relative_path)), start=str(DOC_PATH.parent))
+    ).as_posix()
 
 
 def _replace_block(

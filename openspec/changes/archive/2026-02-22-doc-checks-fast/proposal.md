@@ -31,11 +31,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/lint/check_doc_links.py`
-- `scripts/run/run_doc_checks_fast.py`
+- [scripts/lint/check_doc_links.py](../../../../scripts/lint/check_doc_links.py)
+- [scripts/run/run_doc_checks_fast.py](../../../../scripts/run/run_doc_checks_fast.py)
 - `scripts/_shared/_mdformat_utils.py`
-- `.config/lint/markdown/mdformat.toml`
-- `justfile`
+- [.config/lint/markdown/mdformat.toml](../../../../.config/lint/markdown/mdformat.toml)
+- [justfile](../../../../justfile)
 - `docs/ssot/guides/reference/runbook-registry.md`
 
 ---

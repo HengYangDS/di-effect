@@ -36,16 +36,16 @@ Key outcomes:
 
 ## Impacted Modules
 
-- `scripts/maintenance/cleanup_host_runtime_residue.py`
-- `scripts/maintenance/run_autonomy_foundation_rollout.py`
-- `scripts/run/run_tox_docker_matrix.py`
-- `tests/unit/scripts/test_cleanup_host_runtime_residue.py`
-- `tests/unit/scripts/test_run_autonomy_foundation_rollout.py`
-- `tests/unit/scripts/test_run_tox_docker_matrix.py`
+- [scripts/maintenance/cleanup_host_runtime_residue.py](../../../../scripts/maintenance/cleanup_host_runtime_residue.py)
+- [scripts/maintenance/run_autonomy_foundation_rollout.py](../../../../scripts/maintenance/run_autonomy_foundation_rollout.py)
+- [scripts/run/run_tox_docker_matrix.py](../../../../scripts/run/run_tox_docker_matrix.py)
+- [tests/unit/scripts/test_cleanup_host_runtime_residue.py](../../../../tests/unit/scripts/test_cleanup_host_runtime_residue.py)
+- [tests/unit/scripts/test_run_autonomy_foundation_rollout.py](../../../../tests/unit/scripts/test_run_autonomy_foundation_rollout.py)
+- [tests/unit/scripts/test_run_tox_docker_matrix.py](../../../../tests/unit/scripts/test_run_tox_docker_matrix.py)
 - `docs/ssot/guides/reference/autonomy-foundation-rollout.md`
 - `docs/ssot/guides/reference/README.md`
-- `tools/README.md`
-- `tools/autonomy/README.md`
+- [tools/README.md](../../../../tools/README.md)
+- [tools/autonomy/README.md](../../../../tools/autonomy/README.md)
 
 ---
 

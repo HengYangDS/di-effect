@@ -49,27 +49,27 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_tests.py
-- scripts/run/run_changed_tests.py
-- scripts/run/run_matrix_tests.py
+- [scripts/run/run_tests.py](../../../../scripts/run/run_tests.py)
+- [scripts/run/run_changed_tests.py](../../../../scripts/run/run_changed_tests.py)
+- [scripts/run/run_matrix_tests.py](../../../../scripts/run/run_matrix_tests.py)
 - scripts/\_shared/\_run_tests_args.py
-- scripts/run/run_architecture_graphs.py
-- scripts/run/run_public_api_inventory.py
-- scripts/run/run_policy.py
-- scripts/checks/check_cli_smoke.py
-- scripts/run/run_pip_audit.py
-- scripts/run/run_vale.py
-- scripts/checks/check_markdown_lint.py
-- packages/di-effect-data/src/di_effect_data/csv_options.py
+- [scripts/run/run_architecture_graphs.py](../../../../scripts/run/run_architecture_graphs.py)
+- [scripts/run/run_public_api_inventory.py](../../../../scripts/run/run_public_api_inventory.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/checks/check_cli_smoke.py](../../../../scripts/checks/check_cli_smoke.py)
+- [scripts/run/run_pip_audit.py](../../../../scripts/run/run_pip_audit.py)
+- [scripts/run/run_vale.py](../../../../scripts/run/run_vale.py)
+- [scripts/checks/check_markdown_lint.py](../../../../scripts/checks/check_markdown_lint.py)
+- [packages/di-effect-data/src/di_effect_data/csv_options.py](../../../../packages/di-effect-data/src/di_effect_data/csv_options.py)
 - rules/lint/baselines/pydoclint-baseline.json
-- tests/unit/di_effect_compat/test_optional.py
-- tests/unit/di_effect_compat/test_metadata.py
-- tests/unit/di_effect_compat/test_zoneinfo.py
-- tests/unit/di_effect_stdlib/test_logging_formatting.py
+- [tests/unit/di_effect_compat/test_optional.py](../../../../tests/unit/di_effect_compat/test_optional.py)
+- [tests/unit/di_effect_compat/test_metadata.py](../../../../tests/unit/di_effect_compat/test_metadata.py)
+- [tests/unit/di_effect_compat/test_zoneinfo.py](../../../../tests/unit/di_effect_compat/test_zoneinfo.py)
+- [tests/unit/di_effect_stdlib/test_logging_formatting.py](../../../../tests/unit/di_effect_stdlib/test_logging_formatting.py)
 - docs/ssot/guides/reference/runbook-registry.md
-- .config/ci/github-actions.yml.template
-- .config/ci/gitlab-ci.yml.template
-- .config/ci/README.md
+- [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
+- [.config/ci/gitlab-ci.yml.template](../../../../.config/ci/gitlab-ci.yml.template)
+- [.config/ci/README.md](../../../../.config/ci/README.md)
 
 ---
 

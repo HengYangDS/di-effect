@@ -31,9 +31,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-stdlib/src/di_effect_stdlib/packaging/requirements.py`
+- [packages/di-effect-stdlib/src/di_effect_stdlib/packaging/requirements.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/packaging/requirements.py)
 - `scripts/_shared/_script_utils.py`
-- `tests/unit/di_effect_stdlib/test_packaging_requirements.py`
+- [tests/unit/di_effect_stdlib/test_packaging_requirements.py](../../../../tests/unit/di_effect_stdlib/test_packaging_requirements.py)
 
 ---
 

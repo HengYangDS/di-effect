@@ -180,9 +180,8 @@ artifacts and defaults to local CI execution (`just ci`, or
   CI to avoid dependency conflicts.
 - Policy jobs can run changed-only when a base SHA is available; disable with
   `DI_EFFECT_POLICY_CHANGED_ONLY=0` to always run full policy.
-- Format-selection rollout default is changed-only blocking plus full warning
-  (`DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=0`); set
-  `DI_EFFECT_FORMAT_SELECTION_FULL_STRICT=1` to enforce full blocking.
+- Format-selection gates are always blocking; `local`/`fast` use changed-only scope and
+  `full`/`scheduled` use full-repo scope.
 - Test jobs honor `DI_EFFECT_TEST_DURATIONS` (slow-test reporting) and `DI_EFFECT_COV_EPSILON`
   (coverage fail-under tolerance).
 - Pip-audit defaults are set via `DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT` and
@@ -207,11 +206,14 @@ artifacts and defaults to local CI execution (`just ci`, or
 These templates rely on repo tooling (see
 [`docs/guides/reference/runbook-registry.md`](../../docs/guides/reference/runbook-registry.md)):
 
-- RUN-01 (policy gates)
-- RUN-10 (tests)
-- RUN-13 (matrix tests)
-- RUN-16/17 (docs + linkcheck)
-- RUN-50 (architecture graphs)
+- [RUN-01](../../docs/guides/reference/runbook-registry.md#policy--quality-gates) (policy gates)
+- [RUN-10](../../docs/guides/reference/runbook-registry.md#tests) (tests)
+- [RUN-13](../../docs/guides/reference/runbook-registry.md#tests) (matrix tests)
+- [RUN-16](../../docs/guides/reference/runbook-registry.md#docs--publishing) /
+  [RUN-17](../../docs/guides/reference/runbook-registry.md#docs--publishing)
+  (docs + linkcheck)
+- [RUN-50](../../docs/guides/reference/runbook-registry.md#architecture--analysis)
+  (architecture graphs)
 
 ---
 
@@ -222,4 +224,6 @@ These templates rely on repo tooling (see
   `python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail` per Python version to align
   with hosted compatibility matrix behavior.
 - GitLab template assumes Linux container runners; use custom runners when adding Windows/macOS jobs.
-- Policy jobs include the IDE sync check (SSOT-29) against `.config/ide/pycharm`.
+- Policy jobs include the IDE sync check
+  ([SSOT-29](../../docs/guides/reference/runbook-registry.md#ssot-checks-direct)) against the
+  [`.config/ide/pycharm` template](../ide/README.md#pycharm).

@@ -37,15 +37,15 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/sync_skill_evolution_tasks.py`
-- `scripts/maintenance/tune_skill_sync_policy.py`
-- `scripts/maintenance/autonomous_evolve.py`
-- `tests/unit/scripts/test_sync_skill_evolution_tasks.py`
-- `tests/unit/scripts/test_tune_skill_sync_policy.py`
-- `tests/unit/scripts/test_autonomous_evolve.py`
-- `scripts/README.md`
-- `skills/di-effect-skill-evolution-ops/SKILL.md`
-- `skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md`
+- [scripts/maintenance/sync_skill_evolution_tasks.py](../../../../scripts/maintenance/sync_skill_evolution_tasks.py)
+- [scripts/maintenance/tune_skill_sync_policy.py](../../../../scripts/maintenance/tune_skill_sync_policy.py)
+- [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
+- [tests/unit/scripts/test_sync_skill_evolution_tasks.py](../../../../tests/unit/scripts/test_sync_skill_evolution_tasks.py)
+- [tests/unit/scripts/test_tune_skill_sync_policy.py](../../../../tests/unit/scripts/test_tune_skill_sync_policy.py)
+- [tests/unit/scripts/test_autonomous_evolve.py](../../../../tests/unit/scripts/test_autonomous_evolve.py)
+- [scripts/README.md](../../../../scripts/README.md)
+- [skills/di-effect-skill-evolution-ops/SKILL.md](../../../../skills/di-effect-skill-evolution-ops/SKILL.md)
+- [skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md](../../../../skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md)
 
 ---
 

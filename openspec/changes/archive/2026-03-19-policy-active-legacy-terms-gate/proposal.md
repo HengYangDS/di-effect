@@ -44,10 +44,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/policy/constants.py
-- scripts/run/run_policy.py
+- [scripts/run/policy/constants.py](../../../../scripts/run/policy/constants.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
 - tests/unit/scripts/test_run_policy.py
-- .config/env/tools/.env.tools.example
+- [.config/env/tools/.env.tools.example](../../../../.config/env/tools/.env.tools.example)
 - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 - docs/ssot/planning/README.md
 - docs/ssot/planning/02/README.md

@@ -31,22 +31,22 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `pyproject.toml`
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/diff_coverage_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_registry_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_uniqueness_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/package_build_targets_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/python_ast_scan.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/root_artifacts_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/spec_deltas_policy.py`
-- `scripts/maintenance/assess_temporal_migration.py`
-- `scripts/maintenance/manage_autonomy_runtime.py`
+- [pyproject.toml](../../../../pyproject.toml)
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/diff_coverage_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/diff_coverage_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/doc_registry_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/doc_registry_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/doc_uniqueness_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/doc_uniqueness_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/package_build_targets_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package_build_targets_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/python_ast_scan.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_ast_scan.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/root_artifacts_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/root_artifacts_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/spec_deltas_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/spec_deltas_policy.py)
+- [scripts/maintenance/assess_temporal_migration.py](../../../../scripts/maintenance/assess_temporal_migration.py)
+- [scripts/maintenance/manage_autonomy_runtime.py](../../../../scripts/maintenance/manage_autonomy_runtime.py)
 
 ---
 

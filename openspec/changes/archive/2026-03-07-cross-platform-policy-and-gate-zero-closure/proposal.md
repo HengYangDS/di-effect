@@ -25,17 +25,17 @@ ssot_refs: []
 **From Scope:**
 
 - Added:
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/cross_platform_compat_policy.py`
-  - `tests/unit/di_effect_tooling/test_cross_platform_compat_policy.py`
-  - `openspec/changes/archive/2026-03-07-cross-platform-policy-and-gate-zero-closure/`
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/cross_platform_compat_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/cross_platform_compat_policy.py)
+  - [tests/unit/di_effect_tooling/test_cross_platform_compat_policy.py](../../../../tests/unit/di_effect_tooling/test_cross_platform_compat_policy.py)
+  - [openspec/changes/archive/2026-03-07-cross-platform-policy-and-gate-zero-closure/](.)
 - Updated:
-  - `scripts/checks/check_cross_platform_compat.py`
-  - `.config/ci/cross-platform-compat.toml`
-  - `tests/unit/scripts/test_check_cross_platform_compat.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance_policy.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py`
-  - `scripts/maintenance/run_temporal_worker.py`
+  - [scripts/checks/check_cross_platform_compat.py](../../../../scripts/checks/check_cross_platform_compat.py)
+  - [.config/ci/cross-platform-compat.toml](../../../../.config/ci/cross-platform-compat.toml)
+  - [tests/unit/scripts/test_check_cross_platform_compat.py](../../../../tests/unit/scripts/test_check_cross_platform_compat.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance_policy.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py)
+  - [scripts/maintenance/run_temporal_worker.py](../../../../scripts/maintenance/run_temporal_worker.py)
   - Markdown docs/changelog files with MD013 line wrapping.
 
 ---

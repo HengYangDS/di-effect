@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Add a dual-master sentinel policy gate and persist control-plane lock status in workflow evidence.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -36,12 +36,12 @@ fields for recovery-grade evidence.
 
 ## Impacted Modules
 
-- `scripts/checks/check_work_tracking_control_plane_lock.py`
-- `scripts/run/run_policy.py`
-- `scripts/run/run_agentic_workflow.py`
-- `tests/unit/scripts/test_check_work_tracking_control_plane_lock.py`
+- [scripts/checks/check_work_tracking_control_plane_lock.py](../../../../scripts/checks/check_work_tracking_control_plane_lock.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)
+- [tests/unit/scripts/test_check_work_tracking_control_plane_lock.py](../../../../tests/unit/scripts/test_check_work_tracking_control_plane_lock.py)
 - `tests/unit/scripts/test_run_policy.py`
-- `tests/unit/scripts/test_run_agentic_workflow.py`
+- [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)
 
 ---
 

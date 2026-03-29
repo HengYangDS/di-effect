@@ -29,9 +29,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/run/run_architecture_graphs.py`
-- `scripts/run/run_daily_snapshots.py`
-- `scripts/run/run_doc_checks_fast.py`
+- [scripts/run/run_architecture_graphs.py](../../../../scripts/run/run_architecture_graphs.py)
+- [scripts/run/run_daily_snapshots.py](../../../../scripts/run/run_daily_snapshots.py)
+- [scripts/run/run_doc_checks_fast.py](../../../../scripts/run/run_doc_checks_fast.py)
 
 ---
 

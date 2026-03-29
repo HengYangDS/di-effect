@@ -32,7 +32,7 @@ links:
   [OpenSpec changes](../../../openspec/changes/README.md).
 - SSOT ADRs remain authoritative for core architecture decisions; OpenSpec governs
   spec-driven development workflow and change management.
-- Tooling and process decisions are recorded as `DEC-NNNN-*.md` in [DEC](../README.md).
+- Tooling and process decisions are recorded on the [DEC surface](../README.md).
 
 ---
 
@@ -53,20 +53,22 @@ links:
 
 - **Two-directory model**: [OpenSpec specs](../../../openspec/specs/README.md) for live
   capability specs and [OpenSpec changes](../../../openspec/changes/README.md) for change
-  proposals. No separate `decisions/` directory — tooling and process decisions go to
-  `docs/dec/DEC-*.md`.
+  proposals. No separate `decisions/` directory — tooling and process decisions stay on the
+  [DEC surface](../README.md).
 - **Capability specs**: Organized as `openspec/specs/<capability>/spec.md` with
   Purpose / Requirements / Scenarios structure. Live ownership is capability-local; broad concern
   buckets remain navigation groupings, not owner layers.
 - **Boundary docs**: Optional `openspec/specs/<capability>/design.md` files clarify owned and
   excluded areas plus split/merge triggers, but `spec.md` remains the only normative current truth.
-- **Folder-per-change**: Each change proposal is a folder under `openspec/changes/`
+- **Folder-per-change**: Each change proposal is a folder under [OpenSpec changes](../../../openspec/changes/README.md)
   seeded by `.openspec.yaml` and completed with `proposal.md`, `tasks.md`,
-  delta specs, and supporting documents before implementation.
+  delta specs, and supporting documents before implementation; see
+  [Changes Structure](../../../openspec/changes/README.md#structure).
 - **Official tool reuse**: The repository reuses [`openspec/config.yaml`](../../../openspec/config.yaml), `openspec status`,
-  `openspec instructions`, and tracked shared workflow skills under `skills/openspec-*`
-  as primary workflow surfaces. Repo-local gates and the tracked
-  `skills/di-effect-openspec-workflow/` package extend those surfaces rather than replacing them.
+  `openspec instructions`, and tracked shared workflow skills from
+  [`skills/README.md`](../../../skills/README.md) as primary workflow surfaces. Repo-local gates
+  and the tracked [`skills/di-effect-openspec-workflow/`](../../../skills/di-effect-openspec-workflow/) surface extend those
+  workflows rather than replacing them.
 - **SSOT/ADR authority**: Core architecture decisions stay as `ADR-NNN-*.md` in the
   [ADR index](../../adr/adr-index.md). OpenSpec does not duplicate or override them.
 

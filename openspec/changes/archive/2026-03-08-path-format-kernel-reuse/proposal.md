@@ -32,9 +32,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/cli/inventory.py`
-- `scripts/checks/check_format_template_schema.py`
-- `scripts/generate/generate_resource_registry.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/cli/inventory.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/cli/inventory.py)
+- [scripts/checks/check_format_template_schema.py](../../../../scripts/checks/check_format_template_schema.py)
+- [scripts/generate/generate_resource_registry.py](../../../../scripts/generate/generate_resource_registry.py)
 
 ---
 
@@ -59,9 +59,9 @@ ssot_refs: []
 ## Validation
 
 - `python -m ruff check`
-  - `packages/di-effect-tooling/src/di_effect_tooling/cli/inventory.py`
-  - `scripts/checks/check_format_template_schema.py`
-  - `scripts/generate/generate_resource_registry.py`
+  - [packages/di-effect-tooling/src/di_effect_tooling/cli/inventory.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/cli/inventory.py)
+  - [scripts/checks/check_format_template_schema.py](../../../../scripts/checks/check_format_template_schema.py)
+  - [scripts/generate/generate_resource_registry.py](../../../../scripts/generate/generate_resource_registry.py)
 - `python -m pytest tests/unit/scripts/test_check_format_template_schema.py -q --no-cov`
 - `python -m scripts.sync.sync_cli_inventory --check`
 - `python -m scripts.generate.generate_resource_registry --check`

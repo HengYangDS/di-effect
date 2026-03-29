@@ -25,8 +25,8 @@ ssot_refs: []
 **From Scope:**
 
 - Updated compat modules:
-  - `packages/di-effect-compat/src/di_effect_compat/dispatch.py`
-  - `packages/di-effect-compat/src/di_effect_compat/metadata.py`
+  - [packages/di-effect-compat/src/di_effect_compat/dispatch.py](../../../../packages/di-effect-compat/src/di_effect_compat/dispatch.py)
+  - [packages/di-effect-compat/src/di_effect_compat/metadata.py](../../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
 - Updated CI entrypoint:
   - `justfile` (`ci-strict-fastlocal` recipe)
 

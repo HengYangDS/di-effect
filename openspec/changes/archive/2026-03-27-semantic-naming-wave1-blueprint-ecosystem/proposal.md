@@ -56,16 +56,16 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`
-  - `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
-  - `docs/planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md`
-  - `docs/planning/ecosystem/ecosystem-plan/design-ssot-alignment.md`
-  - `docs/_meta/registry.toml`
-  - `docs/_meta/redirects.toml`
-  - `scripts/maintenance/normalize_research_legacy_links.py`
-  - `scripts/checks/check_opaque_stage_markers.py`
-  - `tests/unit/di_effect_tooling/test_semantic_naming_policy.py`
-  - `tests/unit/scripts/test_normalize_research_legacy_links.py`
+  - [docs/operations/blueprint/bp-001-repository-mechanism-landscape.md](../../../../docs/operations/blueprint/bp-001-repository-mechanism-landscape.md)
+  - [docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md](../../../../docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md)
+  - [docs/planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md](../../../../docs/planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md)
+  - [docs/planning/ecosystem/ecosystem-plan/design-ssot-alignment.md](../../../../docs/planning/ecosystem/ecosystem-plan/design-ssot-alignment.md)
+  - [docs/\_meta/registry.toml](../../../../docs/_meta/registry.toml)
+  - [docs/\_meta/redirects.toml](../../../../docs/_meta/redirects.toml)
+  - [scripts/maintenance/normalize_research_legacy_links.py](../../../../scripts/maintenance/normalize_research_legacy_links.py)
+  - [scripts/checks/check_opaque_stage_markers.py](../../../../scripts/checks/check_opaque_stage_markers.py)
+  - [tests/unit/di_effect_tooling/test_semantic_naming_policy.py](../../../../tests/unit/di_effect_tooling/test_semantic_naming_policy.py)
+  - [tests/unit/scripts/test_normalize_research_legacy_links.py](../../../../tests/unit/scripts/test_normalize_research_legacy_links.py)
 - Interfaces, migrations, or operational risks:
   - Direct links remain valid only if active references are rewritten; redirects are compatibility,
     not a substitute for current-truth updates.
@@ -77,4 +77,4 @@ changes or separately classified change units before implementation.
 
 ## Affected Specs
 
-- `openspec/specs/document-lifecycle/spec.md`
+- [openspec/specs/document-lifecycle/spec.md](../../../specs/document-lifecycle/spec.md)

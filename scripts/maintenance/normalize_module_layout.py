@@ -4,16 +4,15 @@
 # Imports
 # ============================================================================
 
+import ast
 import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -25,11 +24,10 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
-from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
-from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
-from di_effect_tooling.repo.layout import TESTS_DIRNAME
-from di_effect_tooling.repo.layout import TOOLS_DIRNAME
+from di_effect_tooling.repo.module_layout_context import promote_context_for_main_guard
+from di_effect_tooling.repo.module_layout_targets import iter_module_layout_target_files
+from di_effect_tooling.repo.module_layout_targets import resolve_module_layout_changed_files
+from di_effect_tooling.repo.module_layout_targets import resolve_module_layout_context
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -40,13 +38,6 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DIVIDER_LINE = '# ============================================================================'
 SCHEMA_PATH = SCRIPT_ROOT / 'rules' / 'lint' / 'module_layout.schema.json'
-TARGET_DIRS = (
-    PACKAGES_DIRNAME,
-    TESTS_DIRNAME,
-    SCRIPTS_DIRNAME,
-    EXAMPLES_DIRNAME,
-    TOOLS_DIRNAME,
-)
 
 # ============================================================================
 # CLI
@@ -91,7 +82,7 @@ def run(
     schema = _load_schema_safe(SCHEMA_PATH)
     if schema is None:
         return 1
-    targets = _collect_targets_safe(root, args.changed_only, args.base, args.head)
+    targets = _collect_targets_safe(root, schema, args.changed_only, args.base, args.head)
     if targets is None:
         return 1
     if not targets:
@@ -123,28 +114,6 @@ def _load_schema(path: Path) -> dict:
     if not isinstance(data, dict):
         raise TypeError('Module layout schema must be a JSON object.')
     return data
-
-
-def _context_for_path(root: Path, path: Path) -> str:
-    """Return context for path."""
-    rel = path.relative_to(root)
-    if not rel.parts:
-        return 'other'
-    head = rel.parts[0]
-    if head == PACKAGES_DIRNAME:
-        return 'library'
-    if head in (SCRIPTS_DIRNAME, TOOLS_DIRNAME):
-        return 'script'
-    if head == EXAMPLES_DIRNAME:
-        return 'example'
-    if head == TESTS_DIRNAME:
-        return 'test'
-    return 'other'
-
-
-def _iter_py_files(root: Path) -> Iterable[Path]:
-    """Return iter py files."""
-    return iter_repo_paths_by_suffix(root, suffixes=['.py'])
 
 
 def _strip_blank_edges(lines: List[str]) -> List[str]:
@@ -406,36 +375,43 @@ def _normalize_file(
     return True, []
 
 
+def _has_main_guard(tree: ast.Module) -> bool:
+    """Return whether a module defines a canonical main guard."""
+    for node in tree.body:
+        if not isinstance(node, ast.If):
+            continue
+        test = node.test
+        if not isinstance(test, ast.Compare):
+            continue
+        if len(test.ops) != 1 or len(test.comparators) != 1:
+            continue
+        if not isinstance(test.ops[0], ast.Eq):
+            continue
+        left = test.left
+        right = test.comparators[0]
+        if not isinstance(left, ast.Name) or left.id != '__name__':
+            continue
+        if not isinstance(right, ast.Constant) or right.value != '__main__':
+            continue
+        return True
+    return False
+
+
 def _collect_targets(
     root: Path,
+    schema: dict,
     changed_only: bool,
     base: Optional[str],
     head: Optional[str],
 ) -> List[Path]:
     """Return collect targets."""
     if not changed_only:
-        targets: List[Path] = []
-        for name in TARGET_DIRS:
-            target = root / name
-            if target.exists():
-                targets.extend(_iter_py_files(target))
-        return targets
+        return iter_module_layout_target_files(root, schema)
 
     changed = git_changed_files(root, base, head)
     if changed is None:
         raise RuntimeError('Unable to resolve git diff for changed-only run.')
-    files: List[Path] = []
-    for path in changed:
-        if not path.endswith('.py'):
-            continue
-        full_path = root / path
-        if not full_path.exists():
-            continue
-        parts = full_path.relative_to(root).parts
-        if not parts or parts[0] not in TARGET_DIRS:
-            continue
-        files.append(full_path)
-    return files
+    return resolve_module_layout_changed_files(root, changed, schema)
 
 
 def _load_schema_safe(path: Path) -> Optional[dict]:
@@ -449,13 +425,14 @@ def _load_schema_safe(path: Path) -> Optional[dict]:
 
 def _collect_targets_safe(
     root: Path,
+    schema: dict,
     changed_only: bool,
     base: Optional[str],
     head: Optional[str],
 ) -> Optional[List[Path]]:
     """Return collect targets safe."""
     try:
-        return _collect_targets(root, changed_only, base, head)
+        return _collect_targets(root, schema, changed_only, base, head)
     except RuntimeError as exc:
         emit_line(str(exc))
         return None
@@ -471,9 +448,18 @@ def _process_targets(
     changes: List[str] = []
     warnings: Dict[str, List[str]] = {}
     for path in targets:
-        context = _context_for_path(root, path)
+        context = resolve_module_layout_context(root, path, schema)
         if context == 'other':
             continue
+        original = read_text(path, encoding='utf-8')
+        promoted = promote_context_for_main_guard(schema, context)
+        if promoted:
+            try:
+                tree = ast.parse(original)
+            except SyntaxError:
+                tree = None
+            if tree is not None and _has_main_guard(tree):
+                context = promoted
         changed, issues = _normalize_file(path, schema, context, apply)
         if issues:
             warnings[str(path.relative_to(root))] = issues

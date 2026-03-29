@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Split resource tool health-check execution into a dedicated helper module.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -33,9 +33,9 @@ details. The split reduces single-file responsibility and keeps the CLI command 
 
 ## Impacted Modules
 
-- `scripts/generate/resource_tool.py`
-- `scripts/generate/resource_tool_health.py`
-- `tests/unit/scripts/test_resource_tool_health.py`
+- [scripts/generate/resource_tool.py](../../../../scripts/generate/resource_tool.py)
+- [scripts/generate/resource_tool_health.py](../../../../scripts/generate/resource_tool_health.py)
+- [tests/unit/scripts/test_resource_tool_health.py](../../../../tests/unit/scripts/test_resource_tool_health.py)
 
 ---
 
@@ -76,4 +76,4 @@ No runtime data migration is required. CLI arguments and output semantics stay u
 
 ## Evidence
 
-- `tests/unit/scripts/test_resource_tool_health.py`
+- [tests/unit/scripts/test_resource_tool_health.py](../../../../tests/unit/scripts/test_resource_tool_health.py)

@@ -35,20 +35,20 @@ def test_build_changed_spec_aggregate_flattens_audits() -> None:
     aggregate = module.build_changed_spec_aggregate(
         (
             OpenSpecSpecPathAudit(
-                relative_path='openspec/specs/quality/spec.md',
+                relative_path='openspec/specs/openspec-validation/spec.md',
                 findings=(
                     _finding(
-                        relative_path='openspec/specs/quality/spec.md',
+                        relative_path='openspec/specs/openspec-validation/spec.md',
                         category=OPENSPEC_SPEC_FINDING_LAYOUT,
                         code='missing_purpose',
                     ),
                 ),
             ),
             OpenSpecSpecPathAudit(
-                relative_path='openspec/changes/add-feature/specs/quality/spec.md',
+                relative_path='openspec/changes/add-feature/specs/openspec-validation/spec.md',
                 findings=(
                     _finding(
-                        relative_path='openspec/changes/add-feature/specs/quality/spec.md',
+                        relative_path='openspec/changes/add-feature/specs/openspec-validation/spec.md',
                         category=OPENSPEC_SPEC_FINDING_DELTA_SPEC,
                         code='delta_missing_must',
                     ),
@@ -58,8 +58,8 @@ def test_build_changed_spec_aggregate_flattens_audits() -> None:
     )
 
     assert [audit.relative_path for audit in aggregate.spec_path_audits] == [
-        'openspec/specs/quality/spec.md',
-        'openspec/changes/add-feature/specs/quality/spec.md',
+        'openspec/specs/openspec-validation/spec.md',
+        'openspec/changes/add-feature/specs/openspec-validation/spec.md',
     ]
     assert [finding.code for finding in aggregate.findings] == [
         'missing_purpose',

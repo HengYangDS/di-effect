@@ -30,13 +30,13 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.config/ci/cross-platform-compat.toml`
-- `scripts/checks/check_cross_platform_compat.py`
-- `scripts/maintenance/discover_refactor_opportunities.py`
-- `scripts/maintenance/sync_refactor_opportunity_tasks.py`
-- `scripts/maintenance/run_destructive_refactor_lane.py`
-- `scripts/maintenance/autonomous_evolve.py`
-- `scripts/run/run_policy.py`
+- [.config/ci/cross-platform-compat.toml](../../../../.config/ci/cross-platform-compat.toml)
+- [scripts/checks/check_cross_platform_compat.py](../../../../scripts/checks/check_cross_platform_compat.py)
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [scripts/maintenance/sync_refactor_opportunity_tasks.py](../../../../scripts/maintenance/sync_refactor_opportunity_tasks.py)
+- [scripts/maintenance/run_destructive_refactor_lane.py](../../../../scripts/maintenance/run_destructive_refactor_lane.py)
+- [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
 - `docs/ssot/guides/reference/runbook-registry.md`
 
 ---

@@ -1,0 +1,12 @@
+{
+  "format": "keys-v1",
+  "items": [
+    "docs/planning/cutover/co-009-cutover-stage-orchestration-protocol.md",
+    "docs/planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md",
+    "docs/zones/README.md",
+    "rules/guidelines/appendices/compatibility_matrix.md",
+    "rules/guidelines/appendices/full_decision_matrix_reference.md"
+  ],
+  "tool": "mdformat-strict",
+  "version": 1
+}

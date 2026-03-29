@@ -32,11 +32,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/harden_collaboration.py`
-- `scripts/maintenance/autonomous_evolve.py`
-- `tests/unit/scripts/test_harden_collaboration.py`
-- `tests/unit/scripts/test_autonomous_evolve.py`
-- `justfile`
+- [scripts/maintenance/harden_collaboration.py](../../../../scripts/maintenance/harden_collaboration.py)
+- [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
+- [tests/unit/scripts/test_harden_collaboration.py](../../../../tests/unit/scripts/test_harden_collaboration.py)
+- [tests/unit/scripts/test_autonomous_evolve.py](../../../../tests/unit/scripts/test_autonomous_evolve.py)
+- [justfile](../../../../justfile)
 
 ---
 

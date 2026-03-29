@@ -32,7 +32,9 @@ If conflicts exist, obey the highest authority.
 - Lint baselines and schemas: [rules/lint/](./lint/)
 - Operational commands and registries: [docs/](../docs/) (runbooks)
 
-Root-level agents.md is prohibited; the agent entrypoint lives in
+The lowercase root activation filename is prohibited.
+The neutral host activation entrypoint is [AGENTS.md](../AGENTS.md), and the
+rules-based agent entrypoint lives in
 [rules/agents/agents.md](./agents/agents.md).
 
 ---
@@ -40,6 +42,7 @@ Root-level agents.md is prohibited; the agent entrypoint lives in
 ## Entry Points
 
 - Agents: start at [rules/agents/agents.md](./agents/agents.md).
+- Hosts/tooling: start at [AGENTS.md](../AGENTS.md).
 - Humans: start at [rules/guidelines.md](./guidelines.md).
 - Lint/CI: start at [rules/lint/README.md](./lint/README.md).
 
@@ -55,6 +58,8 @@ Root-level agents.md is prohibited; the agent entrypoint lives in
 
 ## Change Discipline
 
-- When a rule becomes tool- or environment-specific, move it into SSOT and link from rules.
+- When a rule becomes tool- or environment-specific, move it into SSOT and
+  link from rules.
 - Update rules before changing automation or execution defaults.
-- Keep links current; remove redundant statements when SSOT/ADR already covers the topic.
+- Keep links current; remove redundant statements when SSOT/ADR already covers
+  the topic.

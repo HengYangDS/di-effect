@@ -58,7 +58,7 @@ def test_run_writes_repo_local_mcp_config(tmp_path: Path, monkeypatch):
     assert json.loads(target.read_text(encoding='utf-8')) == payload
 
 
-def test_sanitize_local_payload_replaces_semantic_memory_and_omits_desktop_commander():
+def test_sanitize_local_payload_replaces_semantic_memory_and_preserves_desktop_commander():
     payload = {
         'mcpServers': {
             'memory': {
@@ -91,7 +91,10 @@ def test_sanitize_local_payload_replaces_semantic_memory_and_omits_desktop_comma
         'priority': 'P1',
     }
     assert 'env' not in sanitized['mcpServers']['memory']
-    assert 'desktop-commander' not in sanitized['mcpServers']
+    assert sanitized['mcpServers']['desktop-commander']['args'] == [
+        '-y',
+        '@wonderwhy-er/desktop-commander@0.2.37',
+    ]
     assert 'desktop-commander' in payload['mcpServers']
     assert payload['mcpServers']['memory']['args'] == ['-y', 'mcp-ai-memory@2.0.1']
 

@@ -35,16 +35,16 @@ ssot_refs: []
 ## Impacted Modules
 
 - `scripts/agents/cli.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/__init__.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/message.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/plan.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/staging.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/runtime.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/core/config.py`
-- `rules/agents/coordination.md`
+- [$label](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/__init__.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/message.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/message.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/plan.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/plan.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/staging.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/staging.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/runtime.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/runtime.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/core/config.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/core/config.py)
+- [rules/agents/coordination.md](../../../../rules/agents/coordination.md)
 - `docs/ssot/guides/reference/runbook-registry.md`
 
 ---

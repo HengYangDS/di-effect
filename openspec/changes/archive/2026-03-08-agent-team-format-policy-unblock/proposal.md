@@ -6,7 +6,7 @@ date: 2026-03-08
 summary: Unblock format-selection policy for agent-team templates by migrating curated skills to an approved text location and allowlisting role-matrix JSON.
 links:
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 ssot_refs:
 
   - .config/tooling/repo/format_selection.toml
@@ -38,10 +38,10 @@ artifacts with the repository format-selection contract.
 
 ## Impacted Modules
 
-- `.config/requirements/`
-- `.config/tooling/agents/team/`
-- `.config/tooling/repo/format_selection.toml`
-- `scripts/ops/bootstrap_agentic_team_workspace.py`
+- [.config/requirements/](../../../../.config/requirements)
+- [.config/tooling/agents/team/](../../../../.config/tooling/agents/team)
+- [.config/tooling/repo/format_selection.toml](../../../../.config/tooling/repo/format_selection.toml)
+- [scripts/ops/bootstrap_agentic_team_workspace.py](../../../../scripts/ops/bootstrap_agentic_team_workspace.py)
 
 ---
 

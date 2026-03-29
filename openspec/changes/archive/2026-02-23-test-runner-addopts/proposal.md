@@ -29,7 +29,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/run/run_tests.py`
+- [scripts/run/run_tests.py](../../../../scripts/run/run_tests.py)
 - `docs/ssot/guides/reference/runbook-registry.md`
 
 ---

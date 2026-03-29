@@ -34,9 +34,9 @@ ssot_refs: []
 ## Impacted Modules
 
 - `docs/CONTRIBUTING.md`
-- `.config/lint/README.md`
+- [.config/lint/README.md](../../../../.config/lint/README.md)
 - `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
-- `.gitleaksignore`
+- [.gitleaksignore](../../../../.gitleaksignore)
 
 ---
 

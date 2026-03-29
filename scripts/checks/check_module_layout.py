@@ -7,17 +7,19 @@
 import ast
 import hashlib
 import json
+import os
+import re
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Iterable
+from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env_bool
-from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -33,11 +35,20 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.bootstrap import configure_pycache_prefix
-from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
-from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
-from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
-from di_effect_tooling.repo.layout import TESTS_DIRNAME
-from di_effect_tooling.repo.layout import TOOLS_DIRNAME
+from di_effect_tooling.repo.module_layout_context import context_allowed_top_level_calls
+from di_effect_tooling.repo.module_layout_context import context_helpers_private_only
+from di_effect_tooling.repo.module_layout_context import context_size_levels
+from di_effect_tooling.repo.module_layout_context import context_size_limits
+from di_effect_tooling.repo.module_layout_context import context_split_trigger_level
+from di_effect_tooling.repo.module_layout_context import context_split_trigger_limits
+from di_effect_tooling.repo.module_layout_context import helper_section_for_context
+from di_effect_tooling.repo.module_layout_context import promote_context_for_main_guard
+from di_effect_tooling.repo.module_layout_docstrings import context_definition_docstrings
+from di_effect_tooling.repo.module_layout_targets import iter_module_layout_target_files
+from di_effect_tooling.repo.module_layout_targets import path_allowed_top_level_calls
+from di_effect_tooling.repo.module_layout_targets import resolve_module_layout_changed_files
+from di_effect_tooling.repo.module_layout_targets import resolve_module_layout_context
+from di_effect_tooling.repo.module_layout_targets import resolve_module_layout_explicit_target_files
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.cache import load_cache_entries
 from di_effect_tooling.workflow.cache import resolve_cache_enabled
@@ -52,23 +63,6 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DIVIDER_LINE = '# ============================================================================'
 SCHEMA_PATH = SCRIPT_ROOT / 'rules' / 'lint' / 'module_layout.schema.json'
-TARGET_DIRS = (
-    PACKAGES_DIRNAME,
-    TESTS_DIRNAME,
-    SCRIPTS_DIRNAME,
-    EXAMPLES_DIRNAME,
-    TOOLS_DIRNAME,
-)
-HELPER_SECTION_BY_CONTEXT = {
-    'library': 'Private Helpers',
-    'script': 'Helpers',
-    'tool': 'Helpers',
-    'entrypoint': 'Helpers',
-    'example': 'Helpers',
-    'test': 'Helpers',
-}
-PUBLIC_IN_HELPERS_CONTEXTS = {'library', 'script', 'tool', 'entrypoint', 'example'}
-SCRIPT_BOOTSTRAP_CALLS = {'configure_pycache_prefix'}
 MIN_CONTENT_SECTIONS = 2
 DIVIDER_BLANK_DEFAULT = 1
 DIVIDER_BLANK_ADJACENT = 2
@@ -81,8 +75,47 @@ DOCSTRING_IGNORE_DECORATORS = {'overload'}
 
 CACHE_ENV = 'DI_EFFECT_MODULE_LAYOUT_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_MODULE_LAYOUT_CACHE_PATH'
+BASELINE_PATH_ENV = 'DI_EFFECT_MODULE_LAYOUT_BASELINE_PATH'
 CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/module_layout.json')
+DEFAULT_BASELINE_PATH = Path('rules/lint/baselines/module-layout-baseline.json')
+_BASELINE_COUNT_PATTERNS = (
+    (
+        'soft-size',
+        re.compile(
+            r'^(?P<path>.+?): Module exceeds soft size threshold for (?P<context>[^:]+): '
+            r'(?P<count>\d+) > (?P<limit>\d+) non-empty lines$'
+        ),
+    ),
+    (
+        'hard-size',
+        re.compile(
+            r'^(?P<path>.+?): Module exceeds hard size threshold for (?P<context>[^:]+): '
+            r'(?P<count>\d+) > (?P<limit>\d+) non-empty lines$'
+        ),
+    ),
+    (
+        'exports',
+        re.compile(
+            r'^(?P<path>.+?): Module exceeds export split trigger for (?P<context>[^:]+): '
+            r'len\(__all__\)=(?P<count>\d+) > (?P<limit>\d+)$'
+        ),
+    ),
+    (
+        'public-classes',
+        re.compile(
+            r'^(?P<path>.+?): Module exceeds public class split trigger for (?P<context>[^:]+): '
+            r'(?P<count>\d+) > (?P<limit>\d+)$'
+        ),
+    ),
+    (
+        'public-functions',
+        re.compile(
+            r'^(?P<path>.+?): Module exceeds public function split trigger for (?P<context>[^:]+): '
+            r'(?P<count>\d+) > (?P<limit>\d+)$'
+        ),
+    ),
+)
 
 # ============================================================================
 # CLI
@@ -127,6 +160,16 @@ def run(
         '--cache-path',
         help='Cache file path override.',
     ),
+    baseline_path: Optional[str] = typer.Option(
+        None,
+        '--baseline-path',
+        help='Tracked baseline JSON path for historical module-layout debt.',
+    ),
+    refresh_baseline: bool = typer.Option(
+        False,
+        '--refresh-baseline',
+        help='Rewrite the module-layout baseline from current findings.',
+    ),
     paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -139,6 +182,8 @@ def run(
         head=head,
         cache=cache,
         cache_path=cache_path,
+        baseline_path=baseline_path if isinstance(baseline_path, str) else None,
+        refresh_baseline=refresh_baseline if isinstance(refresh_baseline, bool) else False,
         paths=paths,
     )
     apply_cli_options(
@@ -156,6 +201,7 @@ def run(
     except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
         emit_line(str(exc))
         return 1
+    baseline_path_resolved = _resolve_baseline_path(root, schema, args.baseline_path)
     if not args.changed_only and not _full_scan_allowed():
         args.changed_only = True
         emit_check_notice(
@@ -164,17 +210,17 @@ def run(
                 'defaulting to --changed-only; set DI_EFFECT_MODULE_LAYOUT_FULL=1 for full scan'
             ),
         )
-    targets = _resolve_targets(root)
+    targets = _resolve_targets(root, schema)
 
     target_files = None
-    explicit_target_files = _resolve_explicit_target_files(root, args.paths)
+    explicit_target_files = _resolve_explicit_target_files(root, args.paths, schema)
     if explicit_target_files is not None:
         target_files = explicit_target_files
         if target_files == []:
-            emit_check_skip('Module layout', reason='no explicit Python files under target paths')
+            emit_check_skip('Module layout', reason='no explicit governed code files')
             return 0
     elif args.changed_only:
-        target_files = _resolve_target_files(root, base=args.base, head=args.head)
+        target_files = _resolve_target_files(root, schema, base=args.base, head=args.head)
         if target_files == []:
             return 0
 
@@ -193,6 +239,29 @@ def run(
                 return 0
 
     offenders, warnings = _collect_results(root, schema, target_files, targets)
+    offender_items = _baseline_issue_items(root=root, items=offenders)
+    if bool(args.refresh_baseline):
+        _write_baseline(
+            baseline_path_resolved,
+            tool='module-layout',
+            items=offender_items,
+        )
+        emit_line(
+            f'Module layout baseline written to {baseline_path_resolved.as_posix()} ({len(offender_items)} entries).'
+        )
+        return 0
+    baseline_items = _resolve_baseline_items(
+        path=baseline_path_resolved,
+        default_path=_default_baseline_path(schema),
+        root=root,
+    )
+    if baseline_items is None:
+        return 1
+    new_issue_items = _new_module_layout_items(
+        current_items=offender_items,
+        baseline_items=baseline_items,
+    )
+    effective_offenders = _filtered_issue_items(root=root, items=offenders, allowed=new_issue_items)
 
     _emit_issue_report(
         'Module Layout Warnings',
@@ -200,17 +269,25 @@ def run(
         root=root,
         items=warnings,
     )
-    if offenders:
+    if effective_offenders:
         _emit_issue_report(
             'Module Layout',
             status='failed',
             root=root,
-            items=offenders,
+            items=effective_offenders,
             level='error',
         )
         return 1
 
-    if cache_enabled and cache_entries is not None and not warnings and fingerprint:
+    if offenders:
+        emit_line('Module layout findings matched baseline; no new findings.')
+    if (
+        cache_enabled
+        and cache_entries is not None
+        and not warnings
+        and not effective_offenders
+        and fingerprint
+    ):
         _update_cache(cache_path, cache_entries, fingerprint)
     emit_line('Module layout check passed.')
     return 0
@@ -251,13 +328,160 @@ def _save_cache(path: Path, entries: dict) -> None:
     save_cache_entries(path=path, entries=entries, version=CACHE_VERSION)
 
 
+def _baseline_payload(*, tool: str, items: Set[str]) -> str:
+    """Serialize one module-layout baseline payload."""
+    payload = {
+        'version': 1,
+        'tool': tool,
+        'format': 'keys-v1',
+        'items': sorted(items),
+    }
+    return json.dumps(payload, indent=2, sort_keys=True) + '\n'
+
+
+def _write_baseline(path: Path, *, tool: str, items: Set[str]) -> None:
+    """Persist one module-layout baseline file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_text(path, _baseline_payload(tool=tool, items=items), encoding='utf-8')
+
+
+def _load_baseline(path: Path) -> Optional[Set[str]]:
+    """Load one module-layout baseline payload."""
+    try:
+        payload = json.loads(read_text(path, encoding='utf-8', errors='replace'))
+    except json.JSONDecodeError:
+        emit_line(f'Module layout baseline {path.as_posix()} is not valid JSON.')
+        return None
+    items = payload.get('items') if isinstance(payload, dict) else payload
+    if not isinstance(items, list):
+        emit_line(f'Module layout baseline {path.as_posix()} must contain an item list.')
+        return None
+    values: Set[str] = set()
+    for item in items:
+        if not isinstance(item, str):
+            emit_line(f'Module layout baseline {path.as_posix()} contains a non-string item.')
+            return None
+        token = item.strip()
+        if token:
+            values.add(token)
+    return values
+
+
+def _default_baseline_path(schema: dict) -> Path:
+    """Return the default module-layout baseline path from schema or fallback."""
+    baseline = schema.get('baseline')
+    if isinstance(baseline, dict):
+        raw_path = baseline.get('path')
+        if isinstance(raw_path, str) and raw_path.strip():
+            return Path(raw_path.strip())
+    return DEFAULT_BASELINE_PATH
+
+
+def _resolve_baseline_path(root: Path, schema: dict, value: Optional[str]) -> Path:
+    """Resolve the effective module-layout baseline path."""
+    token = value or os.environ.get(BASELINE_PATH_ENV)
+    candidate = Path(token) if token else _default_baseline_path(schema)
+    if candidate.is_absolute():
+        return candidate
+    return (root / candidate).resolve()
+
+
+def _resolve_baseline_items(*, path: Path, default_path: Path, root: Path) -> Optional[Set[str]]:
+    """Load baseline items or treat a missing default baseline as zero debt."""
+    if path.exists():
+        return _load_baseline(path)
+    default_resolved = (
+        default_path if default_path.is_absolute() else (root / default_path).resolve()
+    )
+    if path == default_resolved:
+        return set()
+    emit_line(f'Module layout baseline {path.as_posix()} not found.')
+    return None
+
+
+def _baseline_issue_items(*, root: Path, items: List[Tuple[Path, List[str]]]) -> Set[str]:
+    """Flatten issue tuples into baseline item strings."""
+    flattened: Set[str] = set()
+    for path, messages in items:
+        rel = path.relative_to(root).as_posix()
+        for message in messages:
+            flattened.add(f'{rel}: {message}')
+    return flattened
+
+
+def _parse_module_layout_count_key(item: str) -> Optional[Tuple[Tuple[str, str, str, int], int]]:
+    """Parse one numeric module-layout issue into a comparable key/count pair."""
+    token = item.strip().replace('\\', '/')
+    for kind, pattern in _BASELINE_COUNT_PATTERNS:
+        match = pattern.match(token)
+        if match is None:
+            continue
+        signature = (
+            match.group('path'),
+            kind,
+            match.group('context'),
+            int(match.group('limit')),
+        )
+        return signature, int(match.group('count'))
+    return None
+
+
+def _baseline_issue_state(items: Set[str]) -> SimpleNamespace:
+    """Return parsed baseline state for exact and numeric issue items."""
+    numeric: Dict[Tuple[str, str, str, int], int] = {}
+    exact: Set[str] = set()
+    for item in items:
+        parsed = _parse_module_layout_count_key(item)
+        if parsed is None:
+            exact.add(item.strip().replace('\\', '/'))
+            continue
+        signature, count = parsed
+        numeric[signature] = max(numeric.get(signature, 0), count)
+    return SimpleNamespace(numeric=numeric, exact=exact)
+
+
+def _new_module_layout_items(*, current_items: Set[str], baseline_items: Set[str]) -> Set[str]:
+    """Return module-layout issues that exceed the tracked baseline."""
+    baseline = _baseline_issue_state(baseline_items)
+    new_items: Set[str] = set()
+    for item in current_items:
+        normalized = item.strip().replace('\\', '/')
+        parsed = _parse_module_layout_count_key(normalized)
+        if parsed is None:
+            if normalized not in baseline.exact:
+                new_items.add(normalized)
+            continue
+        signature, count = parsed
+        if count > baseline.numeric.get(signature, 0):
+            new_items.add(normalized)
+    return new_items
+
+
+def _filtered_issue_items(
+    *,
+    root: Path,
+    items: List[Tuple[Path, List[str]]],
+    allowed: Set[str],
+) -> List[Tuple[Path, List[str]]]:
+    """Filter issue tuples to the subset present in `allowed` baseline item strings."""
+    filtered: List[Tuple[Path, List[str]]] = []
+    for path, messages in items:
+        rel = path.relative_to(root).as_posix()
+        kept = [
+            message for message in messages if f'{rel}: {message}'.replace('\\', '/') in allowed
+        ]
+        if kept:
+            filtered.append((path, kept))
+    return filtered
+
+
 def _script_token() -> Optional[str]:
     """Return a fingerprint token for this script."""
     try:
         stat = Path(__file__).resolve().stat()
     except OSError:
         return None
-    return '{0}:{1}:{2}'.format(Path(__file__).resolve().as_posix(), stat.st_mtime_ns, stat.st_size)
+    return f'{Path(__file__).resolve().as_posix()}:{stat.st_mtime_ns}:{stat.st_size}'
 
 
 def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
@@ -267,16 +491,16 @@ def _append_stat_tokens(tokens: List[str], paths: List[Path]) -> bool:
             stat = path.stat()
         except OSError:
             return False
-        tokens.append('{0}:{1}:{2}'.format(path.as_posix(), stat.st_mtime_ns, stat.st_size))
+        tokens.append(f'{path.as_posix()}:{stat.st_mtime_ns}:{stat.st_size}')
     return True
 
 
 def _compute_fingerprint(target_files: List[Path], schema: dict) -> Optional[str]:
     """Compute a cache fingerprint for inputs and schema."""
-    tokens = ['version:{0}'.format(CACHE_VERSION)]
+    tokens = [f'version:{CACHE_VERSION}']
     script_token = _script_token()
     if script_token:
-        tokens.append('script:{0}'.format(script_token))
+        tokens.append(f'script:{script_token}')
     if SCHEMA_PATH.exists() and not _append_stat_tokens(tokens, [SCHEMA_PATH]):
         return None
     if schema:
@@ -406,6 +630,26 @@ def _public_defs(tree: ast.Module) -> List[str]:
     return names
 
 
+def _public_class_defs(tree: ast.Module) -> List[str]:
+    """Return top-level public class definitions."""
+    names: List[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef) and not node.name.startswith('_'):
+            names.append(node.name)
+    return names
+
+
+def _public_function_defs(tree: ast.Module) -> List[str]:
+    """Return top-level public function definitions."""
+    names: List[str] = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and not node.name.startswith(
+            '_'
+        ):
+            names.append(node.name)
+    return names
+
+
 def _all_entries(tree: ast.Module) -> Optional[List[str]]:
     """Build all entries."""
     for node in tree.body:
@@ -438,7 +682,7 @@ def _public_export_violations(tree: ast.Module, context: str) -> List[str]:
     missing = [name for name in public_defs if name not in all_entries]
     if not missing:
         return []
-    return ['__all__ missing public definitions: {0}'.format(', '.join(missing))]
+    return [f'__all__ missing public definitions: {", ".join(missing)}']
 
 
 def _is_optional_call(node: ast.AST) -> bool:
@@ -625,11 +869,6 @@ def _trivial_wrapper_violations(tree: ast.Module, context: str) -> List[str]:
     return []
 
 
-def _iter_py_files(root: Path) -> Iterable[Path]:
-    """Return iter py files."""
-    return iter_repo_paths_by_suffix(root, suffixes=['.py'])
-
-
 def _is_docstring(node: ast.AST) -> bool:
     """Return whether docstring."""
     if not isinstance(node, ast.Expr):
@@ -765,9 +1004,10 @@ def _is_docstring_optional(node: ast.AST) -> bool:
     return False
 
 
-def _function_docstring_violations(tree: ast.Module, context: str) -> List[str]:
+def _function_docstring_violations(tree: ast.Module, context: str, schema: dict) -> List[str]:
     """Return function/class docstring violations."""
-    if context in ('test', 'other'):
+    policy = context_definition_docstrings(schema, context)
+    if policy == 'none':
         return []
     issues: List[str] = []
     for node in tree.body:
@@ -775,7 +1015,7 @@ def _function_docstring_violations(tree: ast.Module, context: str) -> List[str]:
             continue
         name = node.name
         is_private = name.startswith('_')
-        if context == 'library' and is_private:
+        if policy == 'public-only' and is_private:
             continue
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and _is_docstring_optional(
             node
@@ -1507,7 +1747,7 @@ def _script_public_helper_violations(
     root: Path,
 ) -> List[str]:
     """Return script public helper violations."""
-    if context not in ('script', 'tool', 'entrypoint'):
+    if context not in ('script', 'tool'):
         return []
     rel_parts = path.relative_to(root).parts
     if '_shared' in rel_parts:
@@ -1554,11 +1794,12 @@ def _public_in_helpers_violations(
     tree: ast.Module,
     lines: List[str],
     context: str,
+    schema: dict,
 ) -> List[str]:
     """Return public definitions placed in helper sections."""
-    if context not in PUBLIC_IN_HELPERS_CONTEXTS:
+    if not context_helpers_private_only(schema, context):
         return []
-    target_section = _helper_section_for_context(context)
+    target_section = _helper_section_for_context(schema, context)
     if target_section is None:
         return []
 
@@ -1583,14 +1824,14 @@ def _public_in_helpers_violations(
     return issues
 
 
-def _helper_section_for_context(context: str) -> Optional[str]:
+def _helper_section_for_context(schema: dict, context: str) -> Optional[str]:
     """Return helper section name for context."""
-    return HELPER_SECTION_BY_CONTEXT.get(context)
+    return helper_section_for_context(schema, context)
 
 
-def _helper_section_name_violations(lines: List[str], context: str) -> List[str]:
+def _helper_section_name_violations(lines: List[str], context: str, schema: dict) -> List[str]:
     """Return helper section name violations."""
-    expected = _helper_section_for_context(context)
+    expected = _helper_section_for_context(schema, context)
     if expected is None:
         return []
     disallowed = 'Helpers' if expected == 'Private Helpers' else 'Private Helpers'
@@ -1638,53 +1879,138 @@ def _module_state_violations(tree: ast.Module) -> List[str]:
     return issues
 
 
-def _side_effect_violations(tree: ast.Module, context: str) -> List[str]:
+def _top_level_call_name(node: ast.AST) -> Optional[str]:
+    """Return a dotted top-level call name when available."""
+    if isinstance(node, ast.Name):
+        return node.id
+    if not isinstance(node, ast.Attribute):
+        return None
+    root = _top_level_call_name(node.value)
+    if root is None:
+        return node.attr
+    return f'{root}.{node.attr}'
+
+
+def _side_effect_violations(
+    tree: ast.Module,
+    context: str,
+    *,
+    root: Path,
+    path: Path,
+    schema: dict,
+) -> List[str]:
     """Return side effect violations."""
+    allowed_calls = set(context_allowed_top_level_calls(schema, context))
+    allowed_calls.update(path_allowed_top_level_calls(root, path, schema))
     issues: List[str] = []
     for node in tree.body:
         if _is_docstring(node):
             continue
-        if (
-            context in ('script', 'tool', 'example', 'entrypoint')
-            and isinstance(node, ast.Expr)
-            and isinstance(node.value, ast.Call)
-            and isinstance(node.value.func, ast.Name)
-            and node.value.func.id in SCRIPT_BOOTSTRAP_CALLS
-        ):
-            continue
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
+            call_name = _top_level_call_name(node.value.func)
+            if call_name is not None and call_name in allowed_calls:
+                continue
         if isinstance(node, ast.Expr):
             issues.append('Import-time expression (side effect) is not allowed')
             break
     return issues
 
 
-def _context_for_path(root: Path, path: Path) -> str:
-    """Return context for path."""
-    rel = path.relative_to(root)
-    if not rel.parts:
-        return 'other'
-    head = rel.parts[0]
-    if head == PACKAGES_DIRNAME:
-        if _is_entrypoint_path(path):
-            return 'entrypoint'
-        return 'library'
-    if head == SCRIPTS_DIRNAME:
-        return 'script'
-    if head == TOOLS_DIRNAME:
-        return 'tool'
-    if head == EXAMPLES_DIRNAME:
-        return 'example'
-    if head == TESTS_DIRNAME:
-        return 'test'
-    return 'other'
+def _module_size_violations(
+    lines: List[str],
+    context: str,
+    schema: dict,
+    *,
+    targeted: bool,
+) -> Tuple[List[str], List[str]]:
+    """Return module size issues and warnings for one file."""
+    soft_limit, hard_limit = context_size_limits(schema, context)
+    soft_level, hard_level = context_size_levels(schema, context)
+    line_count = _non_empty_line_count(lines)
+    issues: List[str] = []
+    warnings: List[str] = []
+    if hard_limit and line_count > hard_limit:
+        _append_severity_message(
+            issues,
+            warnings,
+            level=hard_level or 'error',
+            message=f'Module exceeds hard size threshold for {context}: {line_count} > {hard_limit} non-empty lines',
+        )
+        return issues, warnings
+    if soft_limit and line_count > soft_limit:
+        _append_severity_message(
+            issues,
+            warnings,
+            level=soft_level or ('error' if targeted else 'warning'),
+            message=f'Module exceeds soft size threshold for {context}: {line_count} > {soft_limit} non-empty lines',
+        )
+    return issues, warnings
 
 
-def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[str]]:
+def _module_surface_violations(
+    tree: ast.Module, context: str, schema: dict
+) -> Tuple[List[str], List[str]]:
+    """Return split-trigger issues and warnings for one module surface."""
+    max_exports, max_public_classes, max_public_functions = context_split_trigger_limits(
+        schema,
+        context,
+    )
+    level = context_split_trigger_level(schema, context) or 'error'
+    issues: List[str] = []
+    warnings: List[str] = []
+    all_entries = _all_entries(tree)
+    if max_exports and all_entries is not None and len(all_entries) > max_exports:
+        _append_severity_message(
+            issues,
+            warnings,
+            level=level,
+            message=f'Module exceeds export split trigger for {context}: len(__all__)={len(all_entries)} > {max_exports}',
+        )
+    public_classes = _public_class_defs(tree)
+    if max_public_classes and len(public_classes) > max_public_classes:
+        _append_severity_message(
+            issues,
+            warnings,
+            level=level,
+            message=f'Module exceeds public class split trigger for {context}: {len(public_classes)} > {max_public_classes}',
+        )
+    public_functions = _public_function_defs(tree)
+    if max_public_functions and len(public_functions) > max_public_functions:
+        _append_severity_message(
+            issues,
+            warnings,
+            level=level,
+            message=f'Module exceeds public function split trigger for {context}: {len(public_functions)} > {max_public_functions}',
+        )
+    return issues, warnings
+
+
+def _append_severity_message(
+    issues: List[str],
+    warnings: List[str],
+    *,
+    level: str,
+    message: str,
+) -> None:
+    """Append one message to the matching severity bucket."""
+    if level == 'warning':
+        warnings.append(message)
+        return
+    issues.append(message)
+
+
+def _check_file(
+    root: Path,
+    path: Path,
+    schema: dict,
+    *,
+    targeted: bool,
+) -> Tuple[List[str], List[str]]:
     """Return check file."""
     text = read_text(path, encoding='utf-8')
     lines = text.splitlines()
     has_divider = _divider_status(lines)
-    context = _context_for_path(root, path)
+    context = resolve_module_layout_context(root, path, schema)
 
     issues: List[str] = []
     warnings: List[str] = []
@@ -1695,8 +2021,9 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
         issues.append(f'Parse error: {exc.msg} (line {exc.lineno})')
         return issues, warnings
 
-    if context == 'library' and _has_main_guard(tree):
-        context = 'entrypoint'
+    promoted = promote_context_for_main_guard(schema, context)
+    if promoted and _has_main_guard(tree):
+        context = promoted
 
     if not _docstring_present(tree):
         issues.append('Missing module docstring')
@@ -1704,9 +2031,9 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
     issues.extend(_docstring_format_violations(tree, context))
     issues.extend(_docstring_quote_violations(lines, tree, context))
     issues.extend(_private_docstring_reason_violations(tree, context))
-    issues.extend(_function_docstring_violations(tree, context))
+    issues.extend(_function_docstring_violations(tree, context, schema))
     issues.extend(_import_block_violations(tree, context))
-    issues.extend(_side_effect_violations(tree, context))
+    issues.extend(_side_effect_violations(tree, context, root=root, path=path, schema=schema))
 
     all_line = _all_assign_line(tree)
     if all_line is not None:
@@ -1732,7 +2059,7 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
         issues.extend(_divider_pair_violations(lines))
         issues.extend(_divider_spacing_violations(lines, tree))
         issues.extend(_empty_section_violations(lines))
-        issues.extend(_helper_section_name_violations(lines, context))
+        issues.extend(_helper_section_name_violations(lines, context, schema))
         issues.extend(_exports_section_violations(lines))
         issues.extend(_exports_all_placement_violations(tree, lines, context))
         issues.extend(_exports_section_content_violations(tree, lines, context))
@@ -1742,8 +2069,19 @@ def _check_file(root: Path, path: Path, schema: dict) -> Tuple[List[str], List[s
         issues.extend(_typer_command_placement_violations(tree, lines, context))
         issues.extend(_main_section_violations(tree, lines, context))
         issues.extend(_script_public_helper_violations(tree, context, path, root))
-        issues.extend(_public_in_helpers_violations(tree, lines, context))
+        issues.extend(_public_in_helpers_violations(tree, lines, context, schema))
 
+    size_issues, size_warnings = _module_size_violations(
+        lines,
+        context,
+        schema,
+        targeted=targeted,
+    )
+    issues.extend(size_issues)
+    warnings.extend(size_warnings)
+    surface_issues, surface_warnings = _module_surface_violations(tree, context, schema)
+    issues.extend(surface_issues)
+    warnings.extend(surface_warnings)
     warnings.extend(_public_docstring_warnings(tree, context))
 
     return issues, warnings
@@ -1754,55 +2092,22 @@ def _full_scan_allowed() -> bool:
     return get_env_bool('DI_EFFECT_MODULE_LAYOUT_FULL', default=False)
 
 
-def _resolve_targets(root: Path) -> List[Path]:
+def _resolve_targets(root: Path, schema: dict) -> List[Path]:
     """Resolve targets."""
-    return [root / name for name in TARGET_DIRS if (root / name).exists()]
+    return iter_module_layout_target_files(root, schema)
 
 
-def _is_target_python_path(root: Path, path: Path) -> bool:
-    """Return whether path is a Python file in target top-level directories."""
-    if path.suffix != '.py':
-        return False
-    if not path.exists():
-        return False
-    try:
-        rel_parts = path.relative_to(root).parts
-    except ValueError:
-        return False
-    return bool(rel_parts and rel_parts[0] in TARGET_DIRS)
-
-
-def _resolve_explicit_target_files(root: Path, paths: List[Path]) -> Optional[List[Path]]:
+def _resolve_explicit_target_files(
+    root: Path,
+    paths: List[Path],
+    schema: dict,
+) -> Optional[List[Path]]:
     """Resolve explicit file/directory arguments into target Python files."""
-    if not paths:
-        return None
-    resolved: List[Path] = []
-    seen: Set[Path] = set()
-    for raw in paths:
-        candidate = raw if raw.is_absolute() else (root / raw)
-        candidate = candidate.resolve()
-        if candidate.is_file():
-            if not _is_target_python_path(root, candidate):
-                continue
-            if candidate in seen:
-                continue
-            seen.add(candidate)
-            resolved.append(candidate)
-            continue
-        if not candidate.is_dir():
-            continue
-        for nested in sorted(candidate.rglob('*.py')):
-            if not _is_target_python_path(root, nested):
-                continue
-            if nested in seen:
-                continue
-            seen.add(nested)
-            resolved.append(nested)
-    return resolved
+    return resolve_module_layout_explicit_target_files(root, paths, schema)
 
 
 def _resolve_target_files(
-    root: Path, *, base: Optional[str], head: Optional[str]
+    root: Path, schema: dict, *, base: Optional[str], head: Optional[str]
 ) -> Optional[List[Path]]:
     """Resolve target files."""
     changed = git_changed_files(root, base, head)
@@ -1812,10 +2117,9 @@ def _resolve_target_files(
             notice='unable to resolve git diff; falling back to full scan',
         )
         return None
-    changed_paths = [(root / path).resolve() for path in changed if path.endswith('.py')]
-    target_files = [path for path in changed_paths if _is_target_python_path(root, path)]
+    target_files = resolve_module_layout_changed_files(root, changed, schema)
     if not target_files:
-        emit_check_skip('Module layout', reason='no changed Python files under target paths')
+        emit_check_skip('Module layout', reason='no changed governed code files')
         return []
     return target_files
 
@@ -1829,13 +2133,10 @@ def _collect_results(
     """Return collect results."""
     offenders: List[Tuple[Path, List[str]]] = []
     warnings: List[Tuple[Path, List[str]]] = []
-    paths = target_files
-    if paths is None:
-        paths = []
-        for target in targets:
-            paths.extend(_iter_py_files(target))
+    paths = target_files if target_files is not None else targets
+    targeted = target_files is not None
     for path in paths:
-        issues, warn = _check_file(root, path, schema)
+        issues, warn = _check_file(root, path, schema, targeted=targeted)
         if issues:
             offenders.append((path, issues))
         if warn:
@@ -1858,7 +2159,7 @@ def _emit_issue_report(
     for path, messages in items:
         rel = path.relative_to(root)
         for message in messages:
-            bullets.append('{0}: {1}'.format(rel, message))
+            bullets.append(f'{rel}: {message}')
     emit_report(
         render_report(
             title,

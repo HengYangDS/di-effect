@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Add Docker-first runtime surfaces for OpenSpec, legacy task orchestrator, legacy parallel spec runner, and optional SpecFact adapter; wire runtime contracts into planning and rollout gates.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -39,17 +39,17 @@ gate contract checks.
 
 ## Impacted Modules
 
-- `tools/autonomy/Dockerfile`
-- `tools/agentic/Dockerfile`
-- `tools/autonomy/README.md`
-- `tools/agentic/docker-compose.agentic-tools.yml`
-- `tools/agentic/README.md`
-- `tools/README.md`
-- `.config/env/tools/.env.tools.example`
-- `scripts/checks/check_agentic_toolchain_runtime.py`
-- `scripts/maintenance/run_cutover_stage_rollout.py`
-- `tests/unit/scripts/test_check_agentic_toolchain_runtime.py`
-- `tests/unit/scripts/test_run_cutover_stage_rollout.py`
+- [tools/autonomy/Dockerfile](../../../../tools/autonomy/Dockerfile)
+- [tools/agentic/Dockerfile](../../../../tools/agentic/Dockerfile)
+- [tools/autonomy/README.md](../../../../tools/autonomy/README.md)
+- [tools/agentic/docker-compose.agentic-tools.yml](../../../../tools/agentic/docker-compose.agentic-tools.yml)
+- [tools/agentic/README.md](../../../../tools/agentic/README.md)
+- [tools/README.md](../../../../tools/README.md)
+- [.config/env/tools/.env.tools.example](../../../../.config/env/tools/.env.tools.example)
+- [scripts/checks/check_agentic_toolchain_runtime.py](../../../../scripts/checks/check_agentic_toolchain_runtime.py)
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [tests/unit/scripts/test_check_agentic_toolchain_runtime.py](../../../../tests/unit/scripts/test_check_agentic_toolchain_runtime.py)
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
 - `docs/ssot/planning/02/README.md`
 - `docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md`
 - `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`

@@ -58,20 +58,20 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_archive_layout.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_archive_outcome.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change_routing.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_proposal_contract.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_proposal_metadata.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_tasks_status.py`
-  - `scripts/checks/check_openspec_change_completeness.py`
-  - `scripts/maintenance/archive_openspec_change.py`
-  - `tests/unit/di_effect_tooling/test_openspec_change_routing.py`
-  - `tests/unit/di_effect_tooling/test_openspec_proposal_contract.py`
-  - `tests/unit/di_effect_tooling/test_openspec_proposal_metadata.py`
-  - `tests/unit/di_effect_tooling/test_openspec_tasks_status.py`
-  - `tests/unit/scripts/test_archive_openspec_change.py`
-  - `tests/unit/scripts/test_check_openspec_change_completeness.py`
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_archive_layout.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_archive_layout.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_archive_outcome.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_archive_outcome.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change_routing.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change_routing.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_proposal_contract.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_proposal_contract.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_proposal_metadata.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_proposal_metadata.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_tasks_status.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_tasks_status.py)
+  - [scripts/checks/check_openspec_change_completeness.py](../../../../scripts/checks/check_openspec_change_completeness.py)
+  - [scripts/maintenance/archive_openspec_change.py](../../../../scripts/maintenance/archive_openspec_change.py)
+  - [tests/unit/di_effect_tooling/test_openspec_change_routing.py](../../../../tests/unit/di_effect_tooling/test_openspec_change_routing.py)
+  - [tests/unit/di_effect_tooling/test_openspec_proposal_contract.py](../../../../tests/unit/di_effect_tooling/test_openspec_proposal_contract.py)
+  - [tests/unit/di_effect_tooling/test_openspec_proposal_metadata.py](../../../../tests/unit/di_effect_tooling/test_openspec_proposal_metadata.py)
+  - [tests/unit/di_effect_tooling/test_openspec_tasks_status.py](../../../../tests/unit/di_effect_tooling/test_openspec_tasks_status.py)
+  - [tests/unit/scripts/test_archive_openspec_change.py](../../../../tests/unit/scripts/test_archive_openspec_change.py)
+  - [tests/unit/scripts/test_check_openspec_change_completeness.py](../../../../tests/unit/scripts/test_check_openspec_change_completeness.py)
 - Interfaces, migrations, or operational risks:
   - Archive closeout will now fail when the active change still exists or archived
     `tasks.md` metadata is incomplete, so callers must treat zero-exit archive output as

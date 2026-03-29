@@ -29,8 +29,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `docs/dec/archives/dec-005-superseded-sdd-tooling-selection.md`
-- `docs/dec/README.md`
+- [docs/dec/archives/dec-005-superseded-sdd-tooling-selection.md](../../../../docs/dec/archives/dec-005-superseded-sdd-tooling-selection.md)
+- [docs/dec/README.md](../../../../docs/dec/README.md)
 
 ---
 

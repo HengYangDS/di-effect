@@ -33,14 +33,14 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-data/src/di_effect_data/streaming.py`
-- `packages/di-effect-data/src/di_effect_data/memmap/io.py`
-- `packages/di-effect-core/src/di_effect_core/keys/identity.py`
-- `packages/di-effect-observability/src/di_effect_observability/contracts.py`
-- `scripts/checks/check_require_callable.py`
-- `tests/unit/di_effect_data/test_streaming.py`
-- `tests/unit/di_effect_data/test_memmap.py`
-- `tests/unit/di_effect_observability/test_manifest.py`
+- [packages/di-effect-data/src/di_effect_data/streaming.py](../../../../packages/di-effect-data/src/di_effect_data/streaming.py)
+- [packages/di-effect-data/src/di_effect_data/memmap/io.py](../../../../packages/di-effect-data/src/di_effect_data/memmap/io.py)
+- [packages/di-effect-core/src/di_effect_core/keys/identity.py](../../../../packages/di-effect-core/src/di_effect_core/keys/identity.py)
+- [packages/di-effect-observability/src/di_effect_observability/contracts.py](../../../../packages/di-effect-observability/src/di_effect_observability/contracts.py)
+- [scripts/checks/check_require_callable.py](../../../../scripts/checks/check_require_callable.py)
+- [tests/unit/di_effect_data/test_streaming.py](../../../../tests/unit/di_effect_data/test_streaming.py)
+- [tests/unit/di_effect_data/test_memmap.py](../../../../tests/unit/di_effect_data/test_memmap.py)
+- [tests/unit/di_effect_observability/test_manifest.py](../../../../tests/unit/di_effect_observability/test_manifest.py)
 
 ---
 

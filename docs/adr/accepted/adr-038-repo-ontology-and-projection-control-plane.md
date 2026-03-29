@@ -13,7 +13,7 @@
 
 > **Boundary Statement**: This ADR defines repo-wide ontology and control-plane semantics; the accepted `di-effect-core` Layer 0-4 semantic model in ADR-002 remains unchanged.
 >
-> **Ops Note**: `DocOS != RepoOS`. `docs/_meta/` remains the documentation-domain control plane, while repo-wide ontology inputs live under `.config/tooling/repo/meta/`.
+> **Ops Note**: `DocOS != RepoOS`. [`docs/_meta/`](../../_meta/) remains the documentation-domain control plane, while repo-wide ontology inputs live under [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/).
 >
 > **Usage**: Start from the invariants here before using package layout, generated models, or proof lanes as architecture truth.
 
@@ -37,7 +37,7 @@
 
 The repository has grown beyond a package-only or docs-only architecture model. Live capability truth sits in OpenSpec, documentation already has a dedicated control plane, resources already use logical identifiers, and runtime proof already spans Docker-first drills, tests, and generated evidence. At the same time, repo-wide terminology still over-relies on package tiers and folder names.
 
-That mismatch creates drift. `layer` language is reused at incompatible scales, packages become architecture owners by accident, `di-effect-tooling` accumulates unrelated responsibilities, and surfaces such as `tests/`, `examples/`, `scripts/`, and `tools/` are treated as secondary even when they are primary in runtime behavior and proof.
+That mismatch creates drift. `layer` language is reused at incompatible scales, packages become architecture owners by accident, `di-effect-tooling` accumulates unrelated responsibilities, and surfaces such as [`tests/`](../../../tests/), [`examples/`](../../../examples/), [`scripts/`](../../../scripts/), and [`tools/`](../../../tools/) are treated as secondary even when they are primary in runtime behavior and proof.
 
 ---
 
@@ -76,8 +76,8 @@ That mismatch creates drift. `layer` language is reused at incompatible scales, 
 ## Constraints
 
 - **Compatibility**: Repository compatibility and CI matrix remain governed by existing SSOT and packaging policy.
-- **OpenSpec authority**: Live behavioral truth remains `openspec/specs/<capability>/spec.md`.
-- **DocOS authority**: Documentation-domain governance remains in `docs/_meta/` and the DocOS adoption contract.
+- **OpenSpec authority**: Live behavioral truth remains the capability-local pattern `openspec/specs/<capability>/spec.md`; see [OpenSpec specs](../../../openspec/specs/README.md).
+- **DocOS authority**: Documentation-domain governance remains in [`docs/_meta/`](../../_meta/) and the DocOS adoption contract.
 - **Repo layout**: No new top-level directories are introduced; repo-wide ontology inputs must fit inside existing governance surfaces.
 - **Locality**: Capability-local or domain-local truth must stay close to its natural owner and be compiled into projections rather than centralized by cosmetic path cleanup.
 
@@ -97,13 +97,13 @@ That mismatch creates drift. `layer` language is reused at incompatible scales, 
 
 ### Key Object Mapping - SSOT
 
-| Plane       | Canonical objects                                                   | Typical roots                                                                             |
-| ----------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Truth       | Capability, Decision                                                | `openspec/specs/`, `docs/adr/accepted/`, `docs/dec/accepted/`                             |
-| Rule        | Policy, AssetKind, RelationType, SurfaceRole                        | `.config/tooling/repo/meta/`, `rules/`, domain-local control planes such as `docs/_meta/` |
-| Realization | Assembly, Module, Narrative, Action, EnvironmentShell, ResourcePack | `packages/`, `docs/`, `skills/`, `examples/`, `scripts/`, `tools/`, `resources/`          |
-| Proof       | ProofSet, gate, drill, report contract                              | `tests/`, proof scripts, check surfaces, retained drill contracts                         |
-| State       | StateStream                                                         | `var/`                                                                                    |
+| Plane       | Canonical objects                                                   | Typical roots                                                                                                                                                                                                                                        |
+| ----------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Truth       | Capability, Decision                                                | [`openspec/specs/`](../../../openspec/specs/README.md), [`docs/adr/accepted/`](./), [`docs/dec/accepted/`](../../dec/accepted/)                                                                                                                      |
+| Rule        | Policy, AssetKind, RelationType, SurfaceRole                        | [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/), [`rules/`](../../../rules/README.md), domain-local control planes such as [`docs/_meta/`](../../_meta/)                                                                         |
+| Realization | Assembly, Module, Narrative, Action, EnvironmentShell, ResourcePack | [`packages/`](../../../packages/), [`docs/`](../../README.md), [`skills/`](../../../skills/README.md), [`examples/`](../../../examples/), [`scripts/`](../../../scripts/), [`tools/`](../../../tools/), [`resources/`](../../../resources/README.md) |
+| Proof       | ProofSet, gate, drill, report contract                              | [`tests/`](../../../tests/), [`scripts/checks/`](../../../scripts/checks/), retained drill contracts                                                                                                                                                 |
+| State       | StateStream                                                         | [`var/`](../../../var/)                                                                                                                                                                                                                              |
 
 **Notes**:
 

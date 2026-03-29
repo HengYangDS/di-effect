@@ -5,7 +5,7 @@
 ## Summary
 
 - [ ] Scope and intent are described explicitly.
-- [ ] Spec delta is documented in `openspec/changes/` or `openspec/specs/` when required.
+- [ ] Spec delta is documented in [OpenSpec changes](../openspec/changes/README.md) or [OpenSpec specs](../openspec/specs/README.md) when required.
 
 ---
 

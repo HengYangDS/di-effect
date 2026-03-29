@@ -28,7 +28,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- tests/unit/di_effect_cli
+- [tests/unit/di_effect_cli](../../../../tests/unit/di_effect_cli)
 
 ---
 

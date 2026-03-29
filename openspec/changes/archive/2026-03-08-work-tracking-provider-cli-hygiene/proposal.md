@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Harden work-tracking provider CLI quality and mismatch behavior coverage.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -32,8 +32,8 @@ MCP profile/provider mismatch failure semantics.
 
 ## Impacted Modules
 
-- `scripts/run/run_work_tracking_provider.py`
-- `tests/unit/scripts/test_run_work_tracking_provider.py`
+- [scripts/run/run_work_tracking_provider.py](../../../../scripts/run/run_work_tracking_provider.py)
+- [tests/unit/scripts/test_run_work_tracking_provider.py](../../../../tests/unit/scripts/test_run_work_tracking_provider.py)
 
 ---
 

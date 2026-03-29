@@ -31,8 +31,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py
-- tests/unit/di_effect_stdlib/test_logging_output.py
+- [packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py)
+- [tests/unit/di_effect_stdlib/test_logging_output.py](../../../../tests/unit/di_effect_stdlib/test_logging_output.py)
 - packages/di-effect-cli/src/di_effect_cli/output.py
 - tests/unit/di_effect_cli/test_output.py
 

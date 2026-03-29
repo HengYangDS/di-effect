@@ -53,8 +53,8 @@ None.
 ## Impact
 
 - Affected code/tests:
-  - `scripts/checks/check_mcp_render_contract.py`
-  - `tests/unit/scripts/test_check_mcp_render_contract.py`
+  - [scripts/checks/check_mcp_render_contract.py](../../../../scripts/checks/check_mcp_render_contract.py)
+  - [tests/unit/scripts/test_check_mcp_render_contract.py](../../../../tests/unit/scripts/test_check_mcp_render_contract.py)
   - `openspec/changes/speed-up-mcp-render-contract/`
 - Interfaces, migrations, or operational risks:
   - cached component and profile payload reuse must not introduce cross-profile aliasing or stale

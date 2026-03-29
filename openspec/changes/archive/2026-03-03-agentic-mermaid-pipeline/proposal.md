@@ -33,22 +33,22 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.gitlab-ci.yml`
-- `.githooks/commit-msg`
-- `docs/README.md`
+- [.gitlab-ci.yml](../../../../.gitlab-ci.yml)
+- [.githooks/commit-msg](../../../../.githooks/commit-msg)
+- [docs/README.md](../../../../docs/README.md)
 - `docs/ssot/core/00/00_STATUS.md`
 - `docs/ssot/guides/design/01_DESIGN_STYLE_GUIDE/04_2_MERMAID_DIAGRAM_RULES.md`
 - `docs/ssot/guides/reference/runbook-registry.md`
-- `docs/_generated/all_docs.rst`
-- `scripts/README.md`
-- `scripts/run/run_diagram_design_workflow.py`
-- `scripts/run/run_mermaid_layout_compare.py`
-- `scripts/run/run_agentic_mermaid_pipeline.py`
-- `scripts/sync/sync_format_selection_guide.py`
-- `tests/unit/scripts/test_run_diagram_design_workflow.py`
-- `tests/unit/scripts/test_run_mermaid_layout_compare.py`
-- `tests/unit/scripts/test_run_agentic_mermaid_pipeline.py`
-- `tests/unit/scripts/test_sync_format_selection_guide_metadata.py`
+- [docs/\_generated/all_docs.rst](../../../../docs/_generated/all_docs.rst)
+- [scripts/README.md](../../../../scripts/README.md)
+- [scripts/run/run_diagram_design_workflow.py](../../../../scripts/run/run_diagram_design_workflow.py)
+- [scripts/run/run_mermaid_layout_compare.py](../../../../scripts/run/run_mermaid_layout_compare.py)
+- [scripts/run/run_agentic_mermaid_pipeline.py](../../../../scripts/run/run_agentic_mermaid_pipeline.py)
+- [scripts/sync/sync_format_selection_guide.py](../../../../scripts/sync/sync_format_selection_guide.py)
+- [tests/unit/scripts/test_run_diagram_design_workflow.py](../../../../tests/unit/scripts/test_run_diagram_design_workflow.py)
+- [tests/unit/scripts/test_run_mermaid_layout_compare.py](../../../../tests/unit/scripts/test_run_mermaid_layout_compare.py)
+- [tests/unit/scripts/test_run_agentic_mermaid_pipeline.py](../../../../tests/unit/scripts/test_run_agentic_mermaid_pipeline.py)
+- [tests/unit/scripts/test_sync_format_selection_guide_metadata.py](../../../../tests/unit/scripts/test_sync_format_selection_guide_metadata.py)
 
 ---
 

@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Consolidate duplicated GitLab/YouTrack work-item description assembly into one shared helper.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -32,7 +32,7 @@ duplicated maintenance burden.
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py)
 
 ---
 
@@ -73,4 +73,4 @@ No data or runtime migration required; this is internal code-structure cleanup o
 
 ## Evidence
 
-- `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py)

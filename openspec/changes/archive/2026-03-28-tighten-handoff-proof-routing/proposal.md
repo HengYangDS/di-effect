@@ -56,9 +56,9 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `system/profile.toml`
-  - `tests/unit/di_effect_tooling/test_governance_kernel.py`
-  - `tests/unit/scripts/test_run_universal_gate.py`
+  - [system/profile.toml](../../../../system/profile.toml)
+  - [tests/unit/di_effect_tooling/test_governance_kernel.py](../../../../tests/unit/di_effect_tooling/test_governance_kernel.py)
+  - [tests/unit/scripts/test_run_universal_gate.py](../../../../tests/unit/scripts/test_run_universal_gate.py)
 - Interfaces, migrations, or operational risks:
   - generic `.config/tooling/agents/**` paths may temporarily have no commit-stage proof until the
     repository models a dedicated `collaboration-runtime` proof set

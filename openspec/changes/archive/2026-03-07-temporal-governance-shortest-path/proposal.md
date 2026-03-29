@@ -35,10 +35,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `justfile`
-- `tests/unit/scripts/test_capture_runtime_process_inventory.py`
-- `tests/unit/scripts/test_generate_temporal_capacity_report.py`
-- `tests/unit/scripts/test_run_temporal_governance_cycle.py`
+- [justfile](../../../../justfile)
+- [tests/unit/scripts/test_capture_runtime_process_inventory.py](../../../../tests/unit/scripts/test_capture_runtime_process_inventory.py)
+- [tests/unit/scripts/test_generate_temporal_capacity_report.py](../../../../tests/unit/scripts/test_generate_temporal_capacity_report.py)
+- [tests/unit/scripts/test_run_temporal_governance_cycle.py](../../../../tests/unit/scripts/test_run_temporal_governance_cycle.py)
 
 ---
 

@@ -19,7 +19,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import resolve_openspec_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.openspec_archive_layout import apply_archive_cleanup
+from di_effect_tooling.repo.openspec_archive_cleanup import apply_archive_cleanup
 from di_effect_tooling.repo.openspec_archive_outcome import active_change_dir
 from di_effect_tooling.repo.openspec_archive_outcome import archive_root
 from di_effect_tooling.repo.openspec_archive_outcome import build_archive_wrapper_command

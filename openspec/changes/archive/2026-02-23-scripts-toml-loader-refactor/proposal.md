@@ -33,7 +33,7 @@ ssot_refs: []
 - scripts/\_shared/\_config.py
 - scripts/\_shared/\_pyproject_io.py
 - scripts/\_shared/\_pyproject_layout.py
-- scripts/checks/check_compat_imports.py
+- [scripts/checks/check_compat_imports.py](../../../../scripts/checks/check_compat_imports.py)
 - scripts/\_shared/\_toml.py (removed)
 
 ---

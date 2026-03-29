@@ -61,14 +61,14 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `.config/tooling/repo/semantic_identifier_review.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/semantic_identifier_review_policy.py`
-  - `scripts/checks/check_semantic_identifier_review.py`
-  - `scripts/checks/check_public_import_contracts.py`
-  - `tests/unit/di_effect_tooling/test_semantic_identifier_review_policy.py`
-  - `tests/unit/scripts/test_check_semantic_identifier_review.py`
-  - `tests/unit/scripts/test_check_public_import_contracts.py`
-  - `scripts/README.md`
+  - [.config/tooling/repo/semantic_identifier_review.toml](../../../../.config/tooling/repo/semantic_identifier_review.toml)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/semantic_identifier_review_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/semantic_identifier_review_policy.py)
+  - [scripts/checks/check_semantic_identifier_review.py](../../../../scripts/checks/check_semantic_identifier_review.py)
+  - [scripts/checks/check_public_import_contracts.py](../../../../scripts/checks/check_public_import_contracts.py)
+  - [tests/unit/di_effect_tooling/test_semantic_identifier_review_policy.py](../../../../tests/unit/di_effect_tooling/test_semantic_identifier_review_policy.py)
+  - [tests/unit/scripts/test_check_semantic_identifier_review.py](../../../../tests/unit/scripts/test_check_semantic_identifier_review.py)
+  - [tests/unit/scripts/test_check_public_import_contracts.py](../../../../tests/unit/scripts/test_check_public_import_contracts.py)
+  - [scripts/README.md](../../../../scripts/README.md)
 - Interfaces, migrations, or operational risks:
   - Compatibility-surface policy rows become invalid unless they point at a live retirement change.
   - The two retained shims stay explicitly temporary and remain removable on or before `2026-06-30`.
@@ -79,5 +79,5 @@ changes or separately classified change units before implementation.
 
 ## Affected Specs
 
-- `openspec/specs/repo-ontology-governance/spec.md`
-- `openspec/specs/proof-baseline/spec.md`
+- [openspec/specs/repo-ontology-governance/spec.md](../../../specs/repo-ontology-governance/spec.md)
+- [openspec/specs/proof-baseline/spec.md](../../../specs/proof-baseline/spec.md)

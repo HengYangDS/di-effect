@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "contexts": {
     "library": {
       "order": [
@@ -15,7 +15,24 @@
         "Private Helpers",
         "Module State"
       ],
-      "allow_unknown": false
+      "allow_unknown": false,
+      "helper_section": "Private Helpers",
+      "helpers_private_only": true,
+      "definition_docstrings": "public-only",
+      "size_limits": {
+        "soft": 600,
+        "hard": 900,
+        "soft_level": "error",
+        "hard_level": "error"
+      },
+      "split_triggers": {
+        "max_exports": 12,
+        "max_public_classes": 2,
+        "max_public_functions": 8,
+        "level": "error"
+      },
+      "allowed_top_level_calls": [],
+      "promote_to_context_on_main_guard": "entrypoint"
     },
     "entrypoint": {
       "order": [
@@ -31,7 +48,95 @@
         "Module State",
         "Main"
       ],
-      "allow_unknown": false
+      "allow_unknown": false,
+      "helper_section": "Helpers",
+      "helpers_private_only": true,
+      "definition_docstrings": "all",
+      "size_limits": {
+        "soft": 800,
+        "hard": 1200,
+        "soft_level": "error",
+        "hard_level": "error"
+      },
+      "split_triggers": {
+        "max_exports": 12,
+        "max_public_classes": 2,
+        "max_public_functions": 8,
+        "level": "error"
+      },
+      "allowed_top_level_calls": [
+        "configure_pycache_prefix"
+      ]
+    },
+    "cli_aggregator": {
+      "order": [
+        "Imports",
+        "Type Checking",
+        "Local Imports",
+        "Exports",
+        "Types and Constants",
+        "Config",
+        "CLI",
+        "Public API",
+        "Helpers",
+        "Module State",
+        "Main"
+      ],
+      "allow_unknown": false,
+      "helper_section": "Helpers",
+      "helpers_private_only": true,
+      "definition_docstrings": "all",
+      "size_limits": {
+        "soft": 2600,
+        "hard": 3200,
+        "soft_level": "error",
+        "hard_level": "error"
+      },
+      "split_triggers": {
+        "max_exports": 12,
+        "max_public_classes": 2,
+        "max_public_functions": 12,
+        "level": "error"
+      },
+      "allowed_top_level_calls": [
+        "configure_pycache_prefix"
+      ]
+    },
+    "checker_engine": {
+      "order": [
+        "Imports",
+        "Type Checking",
+        "Local Imports",
+        "Exports",
+        "Types and Constants",
+        "Config",
+        "CLI",
+        "Public API",
+        "Helpers",
+        "Definitions",
+        "Tests",
+        "Module State",
+        "Main"
+      ],
+      "allow_unknown": false,
+      "helper_section": "Helpers",
+      "helpers_private_only": true,
+      "definition_docstrings": "all",
+      "size_limits": {
+        "soft": 1800,
+        "hard": 2200,
+        "soft_level": "error",
+        "hard_level": "error"
+      },
+      "split_triggers": {
+        "max_exports": 12,
+        "max_public_classes": 2,
+        "max_public_functions": 8,
+        "level": "error"
+      },
+      "allowed_top_level_calls": [
+        "configure_pycache_prefix"
+      ]
     },
     "script": {
       "order": [
@@ -49,7 +154,25 @@
         "Module State",
         "Main"
       ],
-      "allow_unknown": false
+      "allow_unknown": false,
+      "helper_section": "Helpers",
+      "helpers_private_only": true,
+      "definition_docstrings": "all",
+      "size_limits": {
+        "soft": 800,
+        "hard": 1200,
+        "soft_level": "error",
+        "hard_level": "error"
+      },
+      "split_triggers": {
+        "max_exports": 12,
+        "max_public_classes": 2,
+        "max_public_functions": 8,
+        "level": "error"
+      },
+      "allowed_top_level_calls": [
+        "configure_pycache_prefix"
+      ]
     },
     "tool": {
       "order": [
@@ -67,7 +190,25 @@
         "Module State",
         "Main"
       ],
-      "allow_unknown": false
+      "allow_unknown": false,
+      "helper_section": "Helpers",
+      "helpers_private_only": true,
+      "definition_docstrings": "all",
+      "size_limits": {
+        "soft": 800,
+        "hard": 1200,
+        "soft_level": "error",
+        "hard_level": "error"
+      },
+      "split_triggers": {
+        "max_exports": 12,
+        "max_public_classes": 2,
+        "max_public_functions": 8,
+        "level": "error"
+      },
+      "allowed_top_level_calls": [
+        "configure_pycache_prefix"
+      ]
     },
     "test": {
       "order": [
@@ -80,7 +221,40 @@
         "Tests",
         "Module State"
       ],
-      "allow_unknown": false
+      "allow_unknown": false,
+      "helper_section": "Helpers",
+      "helpers_private_only": false,
+      "definition_docstrings": "none",
+      "size_limits": {
+        "soft": 800,
+        "hard": 1200,
+        "soft_level": "error",
+        "hard_level": "error"
+      },
+      "allowed_top_level_calls": []
+    },
+    "scenario_suite": {
+      "order": [
+        "Imports",
+        "Type Checking",
+        "Test Data",
+        "Fixtures",
+        "Fakes",
+        "Helpers",
+        "Tests",
+        "Module State"
+      ],
+      "allow_unknown": false,
+      "helper_section": "Helpers",
+      "helpers_private_only": false,
+      "definition_docstrings": "none",
+      "size_limits": {
+        "soft": 1500,
+        "hard": 1800,
+        "soft_level": "error",
+        "hard_level": "error"
+      },
+      "allowed_top_level_calls": []
     },
     "example": {
       "order": [
@@ -98,10 +272,124 @@
         "Module State",
         "Main"
       ],
-      "allow_unknown": false
+      "allow_unknown": false,
+      "helper_section": "Helpers",
+      "helpers_private_only": true,
+      "definition_docstrings": "all",
+      "size_limits": {
+        "soft": 800,
+        "hard": 1200,
+        "soft_level": "error",
+        "hard_level": "error"
+      },
+      "split_triggers": {
+        "max_exports": 12,
+        "max_public_classes": 2,
+        "max_public_functions": 8,
+        "level": "error"
+      },
+      "allowed_top_level_calls": [
+        "configure_pycache_prefix"
+      ]
     }
+  },
+  "baseline": {
+    "path": "rules/lint/baselines/module-layout-baseline.json"
   },
   "aliases": {
     "Types & Constants": "Types and Constants"
-  }
+  },
+  "targets": [
+    {
+      "paths": [
+        "packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py"
+      ],
+      "context": "cli_aggregator"
+    },
+    {
+      "paths": [
+        "packages/**/*.py"
+      ],
+      "context": "library"
+    },
+    {
+      "paths": [
+        "scripts/checks/check_module_layout.py"
+      ],
+      "context": "checker_engine"
+    },
+    {
+      "paths": [
+        "scripts/**/*.py"
+      ],
+      "context": "script"
+    },
+    {
+      "paths": [
+        "tools/**/*.py"
+      ],
+      "context": "tool"
+    },
+    {
+      "paths": [
+        "examples/**/*.py"
+      ],
+      "context": "example"
+    },
+    {
+      "paths": [
+        "tests/unit/di_effect_tooling/test_mcp_cli.py"
+      ],
+      "context": "scenario_suite"
+    },
+    {
+      "paths": [
+        "tests/**/*.py"
+      ],
+      "context": "test"
+    },
+    {
+      "paths": [
+        "conftest.py",
+        "sitecustomize.py",
+        "docs/conf.py"
+      ],
+      "context": "entrypoint"
+    },
+    {
+      "paths": [
+        ".githooks/commit-msg",
+        ".githooks/post-merge",
+        ".githooks/post-rewrite",
+        ".githooks/pre-commit",
+        ".githooks/pre-push"
+      ],
+      "context": "entrypoint",
+      "require_python_shebang": true
+    },
+    {
+      "paths": [
+        ".githooks/*.py"
+      ],
+      "context": "library"
+    }
+  ],
+  "top_level_call_exceptions": [
+    {
+      "paths": [
+        "sitecustomize.py"
+      ],
+      "calls": [
+        "_run_startup"
+      ]
+    },
+    {
+      "paths": [
+        "docs/conf.py"
+      ],
+      "calls": [
+        "warnings.filterwarnings"
+      ]
+    }
+  ]
 }

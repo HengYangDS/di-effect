@@ -37,15 +37,15 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/opportunity_engine.py`
-- `scripts/run/doc_checks_plan.py`
-- `scripts/maintenance/harden_collaboration.py`
-- `scripts/generate/generate_completions.py`
-- `scripts/maintenance/autonomy_service_registry.py`
-- `scripts/checks/check_policy_ssot_guard.py`
-- `scripts/checks/check_path_resolution_wrappers.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/format/policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/*_policy.py`
+- [scripts/maintenance/opportunity_engine.py](../../../../scripts/maintenance/opportunity_engine.py)
+- [scripts/run/doc_checks_plan.py](../../../../scripts/run/doc_checks_plan.py)
+- [scripts/maintenance/harden_collaboration.py](../../../../scripts/maintenance/harden_collaboration.py)
+- [scripts/generate/generate_completions.py](../../../../scripts/generate/generate_completions.py)
+- [scripts/maintenance/autonomy_service_registry.py](../../../../scripts/maintenance/autonomy_service_registry.py)
+- [scripts/checks/check_policy_ssot_guard.py](../../../../scripts/checks/check_policy_ssot_guard.py)
+- [scripts/checks/check_path_resolution_wrappers.py](../../../../scripts/checks/check_path_resolution_wrappers.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/format/policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/format/policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/\*\_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo)
 
 ---
 

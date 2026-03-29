@@ -38,7 +38,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
+- [packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py)
 
 ---
 
@@ -68,4 +68,4 @@ ssot_refs: []
 
 ## Evidence
 
-- `tests/unit/di_effect_tooling/test_work_tracking_tasks.py`
+- [tests/unit/di_effect_tooling/test_work_tracking_tasks.py](../../../../tests/unit/di_effect_tooling/test_work_tracking_tasks.py)

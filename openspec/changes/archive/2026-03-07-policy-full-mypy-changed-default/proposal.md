@@ -32,11 +32,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/run/run_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/python_ast_scan.py`
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/python_ast_scan.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_ast_scan.py)
 - `rules/lint/baselines/pydoclint-baseline.json`
-- `docs/_generated/quality_tooling_inventory.md`
-- `var/reports/quality/quality_tooling_inventory.json`
+- [docs/\_generated/quality_tooling_inventory.md](../../../../docs/_generated/quality_tooling_inventory.md)
+- [var/reports/quality/quality_tooling_inventory.json](../../../../var/reports/quality/quality_tooling_inventory.json)
 
 ---
 

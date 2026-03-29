@@ -45,9 +45,9 @@ ssot_refs: []
 - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 - docs/local-first-decoupling-blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md
 - docs/local-first-decoupling-blueprint/bp-015-p6-legacy-archive-candidate-queue.md
-- scripts/run/run_planning_archive_candidate_queue_dry_run.py
-- scripts/maintenance/run_cutover_stage_rollout.py
-- openspec/specs/agentic/spec.md
+- [scripts/run/run_planning_archive_candidate_queue_dry_run.py](../../../../scripts/run/run_planning_archive_candidate_queue_dry_run.py)
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [OpenSpec agentic-oriented spec group](../../../specs/README.md#agentic-oriented)
 - [docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md](../../../../docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md)
 - docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md (deleted)
 - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md (deleted)

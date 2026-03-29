@@ -1,7 +1,7 @@
 # Runtime Env Templates
 
 Runtime `.env` templates for applications and integration stacks. Tool environments live under
-`.config/env/tools/`.
+[`.config/env/tools/README.md`](tools/README.md).
 
 ---
 
@@ -15,7 +15,8 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 ## Rules
 
 - Runtime env templates must be `.env` files only.
-- Do not place `environment.yml` or other tooling manifests here (enforced by
+- Do not place `environment.yml` or other tooling manifests here; those belong under
+  [`.config/tooling/README.md`](../tooling/README.md) (enforced by
   [`scripts/checks/check_config_layout.py`](../../scripts/checks/check_config_layout.py)).
 - Every committed `.env.*.example` must have a matching untracked `.env.*.local`.
 - For integration stack, [`.config/env/integration/.env.integration.example`](integration/.env.integration.example) is the env SSOT for

@@ -31,16 +31,16 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.config/ci/test-impact-map.toml`
-- `scripts/run/run_changed_tests.py`
-- `tools/data_map/scripts/generate_snapshot.py`
-- `examples/governance_and_quality/data_map_health_overrides.sample.toml`
-- `scripts/checks/check_format_selection.py`
+- [.config/ci/test-impact-map.toml](../../../../.config/ci/test-impact-map.toml)
+- [scripts/run/run_changed_tests.py](../../../../scripts/run/run_changed_tests.py)
+- [tools/data_map/scripts/generate_snapshot.py](../../../../tools/data_map/scripts/generate_snapshot.py)
+- [examples/governance_and_quality/data_map_health_overrides.sample.toml](../../../../examples/governance_and_quality/data_map_health_overrides.sample.toml)
+- [scripts/checks/check_format_selection.py](../../../../scripts/checks/check_format_selection.py)
 - `docs/ssot/guides/reference/format-selection-guide.md`
 - `docs/ssot/guides/reference/runbook-registry.md`
 - `docs/ssot/guides/data-platform/governance-observability.md`
 - `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`
-- `tools/data_map/README.md`
+- [tools/data_map/README.md](../../../../tools/data_map/README.md)
 
 ---
 

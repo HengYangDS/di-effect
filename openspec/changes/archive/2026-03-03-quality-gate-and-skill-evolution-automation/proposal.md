@@ -31,15 +31,15 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/_internal/opportunity_engine.py`
-- `scripts/maintenance/auto_optimize_docs.py`
-- `scripts/maintenance/discover_skill_opportunities.py`
-- `scripts/maintenance/style_opportunity_autopilot.py`
-- `scripts/checks/check_mermaid_render.py`
-- `scripts/run/run_ci_pipeline.py`
-- `tests/unit/scripts/*`
-- `skills/di-effect-quality-gate-triage/*`
-- `skills/di-effect-skill-evolution-ops/*`
+- [scripts/\_internal/opportunity_engine.py](../../../../scripts/_internal/opportunity_engine.py)
+- [scripts/maintenance/auto_optimize_docs.py](../../../../scripts/maintenance/auto_optimize_docs.py)
+- [scripts/maintenance/discover_skill_opportunities.py](../../../../scripts/maintenance/discover_skill_opportunities.py)
+- [scripts/maintenance/style_opportunity_autopilot.py](../../../../scripts/maintenance/style_opportunity_autopilot.py)
+- [scripts/checks/check_mermaid_render.py](../../../../scripts/checks/check_mermaid_render.py)
+- [scripts/run/run_ci_pipeline.py](../../../../scripts/run/run_ci_pipeline.py)
+- [tests/unit/scripts/\*](../../../../tests/unit/scripts)
+- [skills/di-effect-quality-gate-triage/\*](../../../../skills/di-effect-quality-gate-triage)
+- [skills/di-effect-skill-evolution-ops/\*](../../../../skills/di-effect-skill-evolution-ops)
 - `docs/CI_CONTRACT.md`
 - `docs/CI_EXECUTION_CHECKLIST.md`
 

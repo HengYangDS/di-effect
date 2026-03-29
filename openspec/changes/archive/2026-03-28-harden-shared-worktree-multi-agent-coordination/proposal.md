@@ -60,20 +60,20 @@ None.
 
 ## Impact
 
-- `openspec/specs/control-plane-coordination/spec.md`
+- [openspec/specs/control-plane-coordination/spec.md](../../../specs/control-plane-coordination/spec.md)
 - [`rules/guidelines/quick_reference.md`](../../../../rules/guidelines/quick_reference.md)
-- `.config/tooling/agents/git.toml`
-- `.config/tooling/agents/git.unattended.toml`
-- `.config/tooling/agents/profiles/interactive.toml`
-- `.config/tooling/agents/profiles/unattended.toml`
-- `packages/di-effect-cli/src/di_effect_cli/agents/cli.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/plan.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/state/coordination.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/state/score.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/state/board.py`
-- `tests/unit/di_effect_cli/test_agents_commands.py`
-- `tests/unit/di_effect_cli/test_agents_core.py`
+- [.config/tooling/agents/git.toml](../../../../.config/tooling/agents/git.toml)
+- [.config/tooling/agents/git.unattended.toml](../../../../.config/tooling/agents/git.unattended.toml)
+- [.config/tooling/agents/profiles/interactive.toml](../../../../.config/tooling/agents/profiles/interactive.toml)
+- [.config/tooling/agents/profiles/unattended.toml](../../../../.config/tooling/agents/profiles/unattended.toml)
+- [packages/di-effect-cli/src/di_effect_cli/agents/cli.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/cli.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/plan.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/plan.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/state/coordination.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/coordination.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/state/score.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/score.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/state/board.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/board.py)
+- [tests/unit/di_effect_cli/test_agents_commands.py](../../../../tests/unit/di_effect_cli/test_agents_commands.py)
+- [tests/unit/di_effect_cli/test_agents_core.py](../../../../tests/unit/di_effect_cli/test_agents_core.py)

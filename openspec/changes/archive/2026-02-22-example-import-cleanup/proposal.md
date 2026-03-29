@@ -28,9 +28,9 @@ Normalize import ordering and remove unused typing imports in governance example
 
 ## Impacted Modules
 
-- examples/advanced_production/\_governance/runner.py
-- examples/advanced_production/\_governance/steps.py
-- examples/advanced_production/\_governance/pipeline.py
+- [examples/advanced_production/\_governance/runner.py](../../../../examples/advanced_production/_governance/runner.py)
+- [examples/advanced_production/\_governance/steps.py](../../../../examples/advanced_production/_governance/steps.py)
+- [examples/advanced_production/\_governance/pipeline.py](../../../../examples/advanced_production/_governance/pipeline.py)
 
 ---
 

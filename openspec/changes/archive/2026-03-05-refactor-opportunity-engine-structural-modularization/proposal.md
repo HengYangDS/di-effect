@@ -31,9 +31,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/discover_refactor_opportunities.py`
-- `scripts/maintenance/_refactor_structural_signals.py`
-- `scripts/maintenance/_refactor_ssot_signals.py`
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [scripts/maintenance/\_refactor_structural_signals.py](../../../../scripts/maintenance/_refactor_structural_signals.py)
+- [scripts/maintenance/\_refactor_ssot_signals.py](../../../../scripts/maintenance/_refactor_ssot_signals.py)
 
 ---
 

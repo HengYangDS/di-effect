@@ -29,6 +29,7 @@ def test_defaults_are_loaded():
     assert gate_policy.QUALITY_STRICT_RUFF_CONFIG.endswith('ruff-strict.toml')
     assert gate_policy.QUALITY_STRICT_MARKDOWNLINT_CONFIG.endswith('.markdownlint-cli2-strict.yaml')
     assert gate_policy.QUALITY_STRICT_VALE_CONFIG.endswith('vale-strict.ini')
+    assert gate_policy.QUALITY_STRICT_MODES == ('full', 'scheduled')
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
@@ -74,7 +75,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '',
                 '[strict_quality]',
                 'modes = ["full"]',
-                'warn_only = false',
                 'ruff_config = "./.config/lint/python/ruff-custom.toml"',
                 'ruff_scope = ["./packages/custom", "scripts"]',
                 'markdownlint_config = "./.config/lint/markdown/custom.yaml"',
@@ -125,7 +125,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             'run.testing',
         )
         assert module.QUALITY_STRICT_MODES == ('full',)
-        assert module.QUALITY_STRICT_WARN_ONLY is False
         assert module.QUALITY_STRICT_RUFF_CONFIG == '.config/lint/python/ruff-custom.toml'
         assert module.QUALITY_STRICT_RUFF_SCOPE == ('packages/custom', 'scripts')
         assert module.QUALITY_STRICT_MARKDOWNLINT_CONFIG == '.config/lint/markdown/custom.yaml'

@@ -27,9 +27,9 @@ ssot_refs: []
   - `scripts/maintenance/plan_ty_debt_waves.py`
   - `tests/unit/scripts/test_plan_ty_debt_waves.py`
 - Updated:
-  - `scripts/run/run_policy.py`
-  - `justfile`
-  - `scripts/README.md`
+  - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+  - [justfile](../../../../justfile)
+  - [scripts/README.md](../../../../scripts/README.md)
   - `docs/ssot/guides/reference/runbooks/03_TESTS_AND_DOCS.md`
   - `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
   - `docs/ssot/guides/reference/runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md`
@@ -53,8 +53,8 @@ ssot_refs: []
 - New command: `python -m scripts.maintenance.plan_ty_debt_waves`
   - Reads `rules/lint/baselines/ty-baseline.json`.
   - Produces deterministic wave plans:
-    - `var/reports/quality/ty-baseline-wave-plan.json`
-    - `var/reports/quality/ty-baseline-wave-plan.md`
+    - [var/reports/quality/ty-baseline-wave-plan.json](../../../../var/reports/quality/ty-baseline-wave-plan.json)
+    - [var/reports/quality/ty-baseline-wave-plan.md](../../../../var/reports/quality/ty-baseline-wave-plan.md)
   - Supports `--check`, `--changed-only`, `--wave-target`, and `--max-waves`.
 - Policy integration changes:
   - `Check ty baseline report` changed to generation mode under changed-only scope.

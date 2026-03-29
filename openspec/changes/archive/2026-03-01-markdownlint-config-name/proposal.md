@@ -31,13 +31,13 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.config/lint/markdown/.markdownlint-cli2.yaml`
-- `.config/lint/README.md`
-- `.config/lint/markdown/README.md`
+- [.config/lint/markdown/.markdownlint-cli2.yaml](../../../../.config/lint/markdown/.markdownlint-cli2.yaml)
+- [.config/lint/README.md](../../../../.config/lint/README.md)
+- [.config/lint/markdown/README.md](../../../../.config/lint/markdown/README.md)
 - `docs/ssot/guides/reference/documentation-style-guide.md`
 - `scripts/_shared/_lint_paths.py`
-- `scripts/checks/check_config_layout.py`
-- `scripts/checks/check_markdown_lint.py`
+- [scripts/checks/check_config_layout.py](../../../../scripts/checks/check_config_layout.py)
+- [scripts/checks/check_markdown_lint.py](../../../../scripts/checks/check_markdown_lint.py)
 
 ---
 

@@ -67,7 +67,7 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
 
 
 # ============================================================================
-# Private Helpers
+# Helpers
 # ============================================================================
 
 

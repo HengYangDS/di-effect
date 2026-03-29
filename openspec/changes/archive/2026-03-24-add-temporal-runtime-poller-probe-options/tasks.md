@@ -6,7 +6,7 @@
 
 - State: archived
 - Progress: 8/8 completed
-- Last Updated: 2026-03-24
+- Last Updated: 2026-03-28
 
 ---
 
@@ -17,7 +17,7 @@
 ## 1. Change Preparation
 
 - [x] 1.1 Capture proposal rationale in `proposal.md`
-- [x] 1.2 Capture delta requirements in `specs/agentic/spec.md`
+- [x] 1.2 Capture delta requirements in [OpenSpec agentic-oriented spec group](../../../specs/README.md#agentic-oriented)
 - [x] 1.3 Capture technical approach in `design.md`
 
 ---

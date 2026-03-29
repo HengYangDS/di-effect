@@ -69,7 +69,15 @@ def _patch_assembly_loader(monkeypatch) -> None:
 
 
 def _valid_mcp_config() -> dict:
-    return {'mcpServers': {'di-effect-ssot': {'command': 'python'}}}
+    return {
+        'mcpServers': {
+            'di-effect-ssot': {'command': 'python'},
+            'desktop-commander': {
+                'command': _expected_npx_command(),
+                'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
+            },
+        }
+    }
 
 
 def _write_mcp_config(path: Path, payload: dict) -> None:
@@ -167,6 +175,18 @@ def test_build_target_drift_detail_reports_windows_wrapper_removal():
     )
 
     assert 'remove Windows launcher wrappers for the current host' in detail
+
+
+def test_build_target_drift_detail_reports_missing_desktop_commander():
+    detail = cli_module._build_target_drift_detail(  # noqa: SLF001
+        Path('var/test-fixtures/junie/mcp/mcp.json'),
+        {'mcpServers': {'di-effect-ssot': {'command': 'python'}}},
+        {'mcpServers': {'di-effect-ssot': {'command': 'python'}}},
+        runtime_spec=_runtime_spec(),
+        missing_required_servers=('desktop-commander',),
+    )
+
+    assert 'add desktop-commander' in detail
 
 
 def test_resolve_shared_overlay_docs_memory_profile_merges_over_default():
@@ -374,7 +394,10 @@ def test_install_fails_when_pycharm_root_cannot_be_resolved(monkeypatch, tmp_pat
         )
 
 
-def test_install_sanitizes_local_client_configs(monkeypatch, tmp_path):
+def test_install_sanitizes_local_client_configs_and_preserves_desktop_commander(
+    monkeypatch,
+    tmp_path,
+):
     ai_config = tmp_path / '.ai' / 'mcp' / 'mcp.json'
     ai_config.parent.mkdir(parents=True)
     ai_config.write_text(
@@ -450,7 +473,8 @@ def test_install_sanitizes_local_client_configs(monkeypatch, tmp_path):
 
     payload = json.loads(ai_config.read_text(encoding='utf-8'))
     servers = payload['mcpServers']
-    assert 'desktop-commander' not in servers
+    assert servers['desktop-commander']['command'] == _expected_npx_command()
+    assert servers['desktop-commander']['args'] == ['-y', '@wonderwhy-er/desktop-commander@0.2.37']
     assert servers['memory']['args'] == ['-y', '@modelcontextprotocol/server-memory@2026.1.26']
     assert 'env' not in servers['memory']
     assert servers['di-effect-ssot']['command'] == 'python'
@@ -858,9 +882,13 @@ def test_doctor_fails_when_local_client_config_needs_sanitization(monkeypatch, t
         {
             'mcpServers': {
                 'di-effect-ssot': {'command': 'python'},
-                'desktop-commander': {
-                    'command': 'npx',
-                    'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
+                'memory': {
+                    'command': _expected_npx_command(),
+                    'args': ['-y', 'mcp-ai-memory@2.0.1'],
+                    'env': {
+                        'DATABASE_URL': 'sqlite:///var/tools/mcp/memory/memory.db',
+                        'REDIS_URL': 'redis://127.0.0.1:6379/0',
+                    },
                 },
             }
         },
@@ -896,7 +924,55 @@ def test_doctor_fails_when_local_client_config_needs_sanitization(monkeypatch, t
     payload = json.loads(emitted[-1])
     failed = next(item for item in payload['checks'] if item['name'] == 'client_ai_config')
     assert failed['ok'] is False
-    assert 'desktop-commander' in failed['detail']
+    assert 'replace semantic memory with official server-memory' in failed['detail']
+
+
+def test_doctor_fails_when_local_client_config_is_missing_desktop_commander(
+    monkeypatch,
+    tmp_path,
+):
+    config_path = tmp_path / '.ai' / 'mcp' / 'mcp.json'
+    emitted = []
+    _write_mcp_config(
+        config_path,
+        {
+            'mcpServers': {
+                'di-effect-ssot': {'command': 'python'},
+            }
+        },
+    )
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'run_command',
+        lambda *_args, **_kwargs: subprocess.CompletedProcess(['python'], 0, 'Python 3.12', ''),
+    )
+    monkeypatch.setattr(cli_module, 'find_executable', lambda name: f'/bin/{name}')
+    monkeypatch.setattr(cli_module, 'load_template_text', lambda: '{"mcpServers":{}}')
+    monkeypatch.setattr(cli_module, '_resolve_shared_overlay', lambda *_args, **_kwargs: {})
+    monkeypatch.setattr(
+        cli_module,
+        'emit_line',
+        lambda *parts, **_kwargs: emitted.append(' '.join(str(part) for part in parts)),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args, **_kwargs: [
+            {'key': 'ai', 'config_path': str(config_path)},
+        ],
+    )
+
+    assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True) == 1
+
+    payload = json.loads(emitted[-1])
+    failed = next(item for item in payload['checks'] if item['name'] == 'client_ai_config')
+    assert failed['ok'] is False
+    assert 'add desktop-commander' in failed['detail']
 
 
 def test_doctor_fails_when_repo_local_ai_config_is_empty(monkeypatch, tmp_path):

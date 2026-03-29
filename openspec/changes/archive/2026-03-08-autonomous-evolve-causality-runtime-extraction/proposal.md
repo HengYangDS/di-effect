@@ -17,8 +17,8 @@ ssot_refs: []
 ## Summary
 
 - Split `scripts/maintenance/autonomous_evolve.py` into cohesive submodules:
-  - `scripts/maintenance/autonomous_evolve_causality.py`
-  - `scripts/maintenance/autonomous_evolve_runtime.py`
+  - [scripts/maintenance/autonomous_evolve_causality.py](../../../../scripts/maintenance/autonomous_evolve_causality.py)
+  - [scripts/maintenance/autonomous_evolve_runtime.py](../../../../scripts/maintenance/autonomous_evolve_runtime.py)
 - Kept backward-compatible private symbol access in
   `scripts/maintenance/autonomous_evolve.py` via explicit alias exports.
 - Reduced monolith size of `autonomous_evolve.py` from 1716 lines to 1194 lines
@@ -34,10 +34,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/autonomous_evolve.py`
-- `scripts/maintenance/autonomous_evolve_causality.py`
-- `scripts/maintenance/autonomous_evolve_runtime.py`
-- `tests/unit/scripts/test_autonomous_evolve.py`
+- [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
+- [scripts/maintenance/autonomous_evolve_causality.py](../../../../scripts/maintenance/autonomous_evolve_causality.py)
+- [scripts/maintenance/autonomous_evolve_runtime.py](../../../../scripts/maintenance/autonomous_evolve_runtime.py)
+- [tests/unit/scripts/test_autonomous_evolve.py](../../../../tests/unit/scripts/test_autonomous_evolve.py)
 
 ---
 
@@ -62,10 +62,10 @@ ssot_refs: []
 ## Validation
 
 - `python -m ruff check`
-  - `scripts/maintenance/autonomous_evolve.py`
-  - `scripts/maintenance/autonomous_evolve_causality.py`
-  - `scripts/maintenance/autonomous_evolve_runtime.py`
-  - `tests/unit/scripts/test_autonomous_evolve.py`
+  - [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
+  - [scripts/maintenance/autonomous_evolve_causality.py](../../../../scripts/maintenance/autonomous_evolve_causality.py)
+  - [scripts/maintenance/autonomous_evolve_runtime.py](../../../../scripts/maintenance/autonomous_evolve_runtime.py)
+  - [tests/unit/scripts/test_autonomous_evolve.py](../../../../tests/unit/scripts/test_autonomous_evolve.py)
 - `pytest -q tests/unit/scripts/test_autonomous_evolve.py --no-cov`
 
 ---

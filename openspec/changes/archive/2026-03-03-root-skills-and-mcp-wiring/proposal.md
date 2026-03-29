@@ -31,17 +31,17 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `skills/di-effect-feature-delivery/**`
-- `skills/di-effect-ssot-doc-governance/**`
-- `skills/di-effect-control-plane-coordination/**`
-- `skills/di-effect-mcp-profile-ops/**`
-- `packages/di-effect-tooling/src/di_effect_tooling/format/policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py`
-- `scripts/sync/sync_mcp_examples.py`
-- `tests/unit/di_effect_tooling/test_format_selection.py`
-- `tests/unit/di_effect_tooling/test_mcp_config.py`
-- `tests/unit/scripts/test_sync_mcp_examples.py`
-- `README.md`
+- [skills/di-effect-feature-delivery/\*\*](../../../../skills/di-effect-feature-delivery)
+- [skills/di-effect-ssot-doc-governance/\*\*](../../../../skills/di-effect-ssot-doc-governance)
+- [skills/di-effect-control-plane-coordination/\*\*](../../../../skills/di-effect-control-plane-coordination)
+- [skills/di-effect-mcp-profile-ops/\*\*](../../../../skills/di-effect-mcp-profile-ops)
+- [packages/di-effect-tooling/src/di_effect_tooling/format/policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/format/policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py)
+- [scripts/sync/sync_mcp_examples.py](../../../../scripts/sync/sync_mcp_examples.py)
+- [tests/unit/di_effect_tooling/test_format_selection.py](../../../../tests/unit/di_effect_tooling/test_format_selection.py)
+- [tests/unit/di_effect_tooling/test_mcp_config.py](../../../../tests/unit/di_effect_tooling/test_mcp_config.py)
+- [tests/unit/scripts/test_sync_mcp_examples.py](../../../../tests/unit/scripts/test_sync_mcp_examples.py)
+- [README.md](../../../../README.md)
 - `docs/ssot/guides/reference/repo-layout.md`
 - `docs/ssot/guides/reference/format-selection-guide.md`
 

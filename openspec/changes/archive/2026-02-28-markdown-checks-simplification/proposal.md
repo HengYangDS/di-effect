@@ -30,7 +30,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/checks/
+- [scripts/checks/](../../../../scripts/checks)
 
 ---
 

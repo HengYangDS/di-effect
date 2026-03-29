@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Enforce OpenSpec artifact placement so markdown records cannot be added to legacy flat roots.
 links:
-spec: openspec/specs/governance/spec.md
+spec: openspec/specs/README.md#governance-oriented
 decision: docs/dec/accepted/dec-001-open-spec-governance.md
 ssot_refs:
 
@@ -35,8 +35,8 @@ archived change folders.
 
 ## Impacted Modules
 
-- `scripts/checks/check_spec_deltas.py`
-- `tests/unit/scripts/test_check_spec_deltas.py`
+- [scripts/checks/check_spec_deltas.py](../../../../scripts/checks/check_spec_deltas.py)
+- [tests/unit/scripts/test_check_spec_deltas.py](../../../../tests/unit/scripts/test_check_spec_deltas.py)
 
 ---
 
@@ -70,8 +70,8 @@ archived change folders.
 
 ## Migration Notes
 
-- Move any draft OpenSpec markdown from flat roots into `openspec/changes/<slug>/` or
-  `openspec/specs/<domain>/spec.md` before committing.
+- Move any draft OpenSpec markdown from flat roots into [openspec/changes/](../../) or a
+  live capability spec under [openspec/specs/](../../../specs) before committing.
 
 ---
 

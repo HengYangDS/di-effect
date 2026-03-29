@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Add a full-picture enterprise master execution plan and wire it into planning indexes, roadmap companions, and opaque stage marker guardrails.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -44,7 +44,7 @@ roadmap as the authoritative full-picture execution contract.
 - `docs/ssot/planning/02/README.md`
 - `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
 - `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
-- `scripts/checks/check_opaque_stage_markers.py`
+- [scripts/checks/check_opaque_stage_markers.py](../../../../scripts/checks/check_opaque_stage_markers.py)
 
 ---
 

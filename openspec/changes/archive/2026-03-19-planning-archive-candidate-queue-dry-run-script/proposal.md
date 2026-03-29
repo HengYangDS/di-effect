@@ -42,8 +42,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_planning_archive_candidate_queue_dry_run.py
-- tests/unit/scripts/test_run_planning_archive_candidate_queue_dry_run.py
+- [scripts/run/run_planning_archive_candidate_queue_dry_run.py](../../../../scripts/run/run_planning_archive_candidate_queue_dry_run.py)
+- [tests/unit/scripts/test_run_planning_archive_candidate_queue_dry_run.py](../../../../tests/unit/scripts/test_run_planning_archive_candidate_queue_dry_run.py)
 - docs/local-first-decoupling-blueprint/bp-015-p6-legacy-archive-candidate-queue.md
 
 ---
@@ -74,4 +74,4 @@ ssot_refs: []
 
 ## Evidence
 
-- `scripts/run/run_planning_archive_candidate_queue_dry_run.py`
+- [scripts/run/run_planning_archive_candidate_queue_dry_run.py](../../../../scripts/run/run_planning_archive_candidate_queue_dry_run.py)

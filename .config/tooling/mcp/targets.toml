@@ -19,7 +19,6 @@ description = "No target-specific MCP payload mutations."
 
 [targets."local-client"]
 description = "AI, Junie, and repo-local clients that need stdio-safe MCP payloads."
-remove_servers = ["desktop-commander"]
 
 [[targets."local-client".replace_servers]]
 name = "memory"

@@ -44,15 +44,15 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- .config/tooling/agents/team/role-matrix.template.json
-- scripts/ops/bootstrap_agentic_team_workspace.py
-- scripts/maintenance/skill_opportunity_runtime.py
-- skills/di-effect-control-plane-coordination/SKILL.md
+- [.config/tooling/agents/team/role-matrix.template.json](../../../../.config/tooling/agents/team/role-matrix.template.json)
+- [scripts/ops/bootstrap_agentic_team_workspace.py](../../../../scripts/ops/bootstrap_agentic_team_workspace.py)
+- [scripts/maintenance/skill_opportunity_runtime.py](../../../../scripts/maintenance/skill_opportunity_runtime.py)
+- [skills/di-effect-control-plane-coordination/SKILL.md](../../../../skills/di-effect-control-plane-coordination/SKILL.md)
 - skills/di-effect-control-plane-coordination/agents/openai.yaml
-- skills/di-effect-control-plane-coordination/references/control_plane_command_reference.md
-- skills/di-effect-agentic-team-bootstrap/SKILL.md
-- skills/di-effect-feature-delivery/SKILL.md
-- skills/di-effect-mcp-profile-ops/SKILL.md
+- [skills/di-effect-control-plane-coordination/references/control_plane_command_reference.md](../../../../skills/di-effect-control-plane-coordination/references/control_plane_command_reference.md)
+- [skills/di-effect-agentic-team-bootstrap/SKILL.md](../../../../skills/di-effect-agentic-team-bootstrap/SKILL.md)
+- [skills/di-effect-feature-delivery/SKILL.md](../../../../skills/di-effect-feature-delivery/SKILL.md)
+- [skills/di-effect-mcp-profile-ops/SKILL.md](../../../../skills/di-effect-mcp-profile-ops/SKILL.md)
 - docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md
 
 ---
@@ -84,5 +84,5 @@ ssot_refs: []
 
 ## Evidence
 
-- `tests/unit/scripts/test_bootstrap_agentic_team_workspace.py`
+- [tests/unit/scripts/test_bootstrap_agentic_team_workspace.py](../../../../tests/unit/scripts/test_bootstrap_agentic_team_workspace.py)
 - `tests/unit/scripts/test_skill_opportunity_runtime.py`

@@ -2,7 +2,7 @@
 
 Responsibility: Reuse pre-commit hook environments while replacing repository-wide diff checks
 with scope-local file snapshots for fast-lane runs.
-Usage: python -m scripts.run.run_scoped_pre_commit --config .pre-commit-fast.yaml
+Usage: python -m scripts.run.run_scoped_pre_commit --pre-commit-config .pre-commit-fast.yaml
 Boundary: Intended for file-scoped runs where hook-applied modifications are limited to the
 resolved scope files.
 """
@@ -11,12 +11,11 @@ resolved scope files.
 # Imports
 # ============================================================================
 
-import argparse
 import contextlib
 import hashlib
 import os
-import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Iterator
 from typing import List
 from typing import Optional
@@ -25,7 +24,13 @@ from typing import Sequence
 from pre_commit.commands import run as pre_commit_run
 from pre_commit.store import Store
 
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -38,58 +43,123 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_CONFIG_RELATIVE = Path('.pre-commit-fast.yaml')
 
 # ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Run pre-commit on a file-scoped manifest without repository-wide git diff probes.',
+    add_completion=False,
+    context_settings={'allow_extra_args': True},
+)
+
+PRE_COMMIT_CONFIG_OPTION = typer.Option(
+    DEFAULT_CONFIG_RELATIVE.as_posix(),
+    '--pre-commit-config',
+    help='Pre-commit config file path. Defaults to .pre-commit-fast.yaml.',
+)
+
+HOOK_STAGE_OPTION = typer.Option(
+    'pre-commit',
+    '--hook-stage',
+    help='Hook stage passed through to pre-commit.',
+)
+
+HOOK_OPTION = typer.Option(
+    None,
+    '--hook',
+    help='Optional specific hook id or alias.',
+)
+
+FILES_OPTION = typer.Option(
+    None,
+    '--files',
+    help='Explicit repo-relative file. Repeat the option to pass multiple files.',
+)
+
+VERBOSE_OPTION = typer.Option(
+    False,
+    '--verbose',
+    help='Enable verbose pre-commit hook output.',
+)
+
+COLOR_OPTION = typer.Option(
+    False,
+    '--color',
+    help='Enable colorized pre-commit output.',
+)
+
+FAIL_FAST_OPTION = typer.Option(
+    False,
+    '--fail-fast',
+    help='Stop after the first failing hook.',
+)
+
+SHOW_DIFF_ON_FAILURE_OPTION = typer.Option(
+    False,
+    '--show-diff-on-failure',
+    help='Let pre-commit print the final git diff on failure.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    pre_commit_config: str = PRE_COMMIT_CONFIG_OPTION,
+    hook_stage: str = HOOK_STAGE_OPTION,
+    hook: Optional[str] = HOOK_OPTION,
+    files: Optional[List[str]] = FILES_OPTION,
+    verbose: bool = VERBOSE_OPTION,
+    color: bool = COLOR_OPTION,
+    fail_fast: bool = FAIL_FAST_OPTION,
+    show_diff_on_failure: bool = SHOW_DIFF_ON_FAILURE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run one scoped pre-commit invocation."""
+    args = SimpleNamespace(
+        config=pre_commit_config,
+        hook_stage=hook_stage,
+        hook=hook,
+        files=_resolve_cli_files(ctx, files),
+        verbose=verbose,
+        color=color,
+        fail_fast=fail_fast,
+        show_diff_on_failure=show_diff_on_failure,
+    )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
 
-def _parse_args(argv: Sequence[str]) -> argparse.Namespace:
-    """Parse CLI args for one scoped pre-commit invocation."""
-    parser = argparse.ArgumentParser(
-        prog='python -m scripts.run.run_scoped_pre_commit',
-        description='Run pre-commit on a file-scoped manifest without repository-wide git diff probes.',
-    )
-    parser.add_argument(
-        '--config',
-        default=DEFAULT_CONFIG_RELATIVE.as_posix(),
-        help='Config file path. Defaults to .pre-commit-fast.yaml.',
-    )
-    parser.add_argument(
-        '--hook-stage',
-        default='pre-commit',
-        help='Hook stage passed through to pre-commit.',
-    )
-    parser.add_argument(
-        '--hook',
-        default=None,
-        help='Optional specific hook id or alias.',
-    )
-    parser.add_argument(
-        '--files',
-        nargs='*',
-        default=[],
-        help='Explicit repo-relative files. Falls back to DI_EFFECT_CHANGED_FILES_MANIFEST scope.',
-    )
-    parser.add_argument(
-        '--verbose',
-        action='store_true',
-        help='Enable verbose pre-commit hook output.',
-    )
-    parser.add_argument(
-        '--color',
-        action='store_true',
-        help='Enable colorized pre-commit output.',
-    )
-    parser.add_argument(
-        '--fail-fast',
-        action='store_true',
-        help='Stop after the first failing hook.',
-    )
-    parser.add_argument(
-        '--show-diff-on-failure',
-        action='store_true',
-        help='Let pre-commit print the final git diff on failure.',
-    )
-    return parser.parse_args(list(argv))
+def _resolve_cli_files(ctx: typer.Context, files: Optional[List[str]]) -> List[str]:
+    """Resolve explicit files from Typer options and legacy trailing tokens."""
+    explicit = list(files or [])
+    trailing = [str(token) for token in list(ctx.args or []) if str(token)]
+    if not trailing:
+        return explicit
+    unsupported = [token for token in trailing if token.startswith('-')]
+    if unsupported:
+        message = 'Unexpected extra option(s): {0}. Use repeated --files entries for explicit scope.'.format(
+            ' '.join(unsupported)
+        )
+        raise ValueError(message)
+    if not explicit:
+        raise ValueError(
+            'Unexpected positional arguments. Use --files to pass explicit scope files.'
+        )
+    return [*explicit, *trailing]
 
 
 def _normalize_scope_files(paths: Sequence[str]) -> List[str]:
@@ -170,9 +240,9 @@ def _patch_scope_diff(root: Path, scope_files: Sequence[str]) -> Iterator[None]:
         pre_commit_run._get_diff = original
 
 
-def _build_run_args(parsed: argparse.Namespace, scope_files: Sequence[str]) -> argparse.Namespace:
-    """Build the argparse namespace expected by pre_commit.commands.run.run."""
-    return argparse.Namespace(
+def _build_run_args(parsed: SimpleNamespace, scope_files: Sequence[str]) -> SimpleNamespace:
+    """Build the namespace expected by pre_commit.commands.run.run."""
+    return SimpleNamespace(
         all_files=False,
         checkout_type=None,
         color=bool(parsed.color),
@@ -202,7 +272,7 @@ def _run_scoped_pre_commit(
     *,
     root: Path,
     config_file: str,
-    run_args: argparse.Namespace,
+    run_args: SimpleNamespace,
     scope_files: Sequence[str],
 ) -> int:
     """Run pre-commit with scope-local diff detection."""
@@ -210,14 +280,8 @@ def _run_scoped_pre_commit(
         return int(pre_commit_run.run(config_file, Store(), run_args, environ=os.environ))
 
 
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """CLI entrypoint."""
-    parsed = _parse_args(list(argv) if argv is not None else sys.argv[1:])
+def _run(parsed: SimpleNamespace) -> int:
+    """Execute the scoped pre-commit flow."""
     root = repo_root()
     os.chdir(root)
     scope_files = _resolve_scope_files(root, parsed.files)
@@ -235,6 +299,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         run_args=run_args,
         scope_files=scope_files,
     )
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    """CLI entrypoint."""
+    if argv is not None:
+        import sys
+
+        sys.argv = [sys.argv[0], *list(argv)]
+    return run_app(app)
 
 
 if __name__ == '__main__':

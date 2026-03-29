@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-11
 summary: Prevent stage checkpoint and handoff overwrite by making default checkpoint ids stage-aware.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -34,8 +34,8 @@ recovery fidelity.
 
 ## Impacted Modules
 
-- `scripts/ops/capture_rollout_checkpoint.py`
-- `tests/unit/scripts/test_capture_rollout_checkpoint.py`
+- [scripts/ops/capture_rollout_checkpoint.py](../../../../scripts/ops/capture_rollout_checkpoint.py)
+- [tests/unit/scripts/test_capture_rollout_checkpoint.py](../../../../tests/unit/scripts/test_capture_rollout_checkpoint.py)
 
 ---
 
@@ -83,6 +83,6 @@ Mitigation:
 
 ## Evidence
 
-- `var/artifacts/autonomy/cutover_stage_rollout_report.json`
+- [var/artifacts/autonomy/cutover_stage_rollout_report.json](../../../../var/artifacts/autonomy/cutover_stage_rollout_report.json)
 - `var/evidence/rollout/checkpoints/*.json`
 - `var/evidence/rollout/handoffs/*.md`

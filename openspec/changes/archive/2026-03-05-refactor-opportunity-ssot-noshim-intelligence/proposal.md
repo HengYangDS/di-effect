@@ -32,8 +32,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/discover_refactor_opportunities.py`
-- `tests/unit/scripts/test_discover_refactor_opportunities.py`
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [tests/unit/scripts/test_discover_refactor_opportunities.py](../../../../tests/unit/scripts/test_discover_refactor_opportunities.py)
 
 ---
 

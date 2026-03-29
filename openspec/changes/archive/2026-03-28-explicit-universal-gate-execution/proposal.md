@@ -42,6 +42,6 @@ None.
 
 ## Impact
 
-- `openspec/specs/proof-lane-execution/spec.md`
-- `scripts/run/run_universal_gate.py`
-- `tests/unit/scripts/test_run_universal_gate.py`
+- [openspec/specs/proof-lane-execution/spec.md](../../../specs/proof-lane-execution/spec.md)
+- [scripts/run/run_universal_gate.py](../../../../scripts/run/run_universal_gate.py)
+- [tests/unit/scripts/test_run_universal_gate.py](../../../../tests/unit/scripts/test_run_universal_gate.py)

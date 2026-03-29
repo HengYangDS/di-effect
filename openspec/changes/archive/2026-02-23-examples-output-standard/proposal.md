@@ -28,8 +28,8 @@ Standardize example output using shared `ConsoleOutput` helper for structured, c
 
 ## Impacted Modules
 
-- `examples/**`
-- `packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py`
+- [examples/\*\*](../../../../examples)
+- [packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py)
 
 ---
 

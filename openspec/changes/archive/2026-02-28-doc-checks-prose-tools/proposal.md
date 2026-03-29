@@ -31,12 +31,12 @@ ssot_refs: []
 ## Impacted Modules
 
 - `scripts/_shared/_doc_checks.py`
-- `scripts/checks/check_markdown_line_breaks.py`
-- `scripts/checks/check_markdown_format.py`
-- `scripts/checks/check_markdown_structure.py`
+- [scripts/checks/check_markdown_line_breaks.py](../../../../scripts/checks/check_markdown_line_breaks.py)
+- [scripts/checks/check_markdown_format.py](../../../../scripts/checks/check_markdown_format.py)
+- [scripts/checks/check_markdown_structure.py](../../../../scripts/checks/check_markdown_structure.py)
 - `docs/ssot/guides/reference/runbook-registry.md`
 - `docs/ssot/guides/reference/documentation-style-guide.md`
-- `.config/tooling/docs/lychee.toml`
+- [.config/tooling/docs/lychee.toml](../../../../.config/tooling/docs/lychee.toml)
 
 ---
 

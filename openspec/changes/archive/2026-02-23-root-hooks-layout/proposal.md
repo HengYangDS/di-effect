@@ -30,9 +30,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.githooks/pre-commit`
-- `conftest.py`
-- `sitecustomize.py`
+- [.githooks/pre-commit](../../../../.githooks/pre-commit)
+- [conftest.py](../../../../conftest.py)
+- [sitecustomize.py](../../../../sitecustomize.py)
 
 ---
 

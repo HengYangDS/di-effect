@@ -53,6 +53,13 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _POLICY_MODES = ('local', 'full', 'scheduled')
 _PRE_COMMIT_PATH = Path('.pre-commit-config.yaml')
 _JUSTFILE_PATH = Path('justfile')
+_GITHOOK_ENTRYPOINTS = (
+    Path('.githooks/commit-msg'),
+    Path('.githooks/post-merge'),
+    Path('.githooks/post-rewrite'),
+    Path('.githooks/pre-commit'),
+    Path('.githooks/pre-push'),
+)
 _LINT_CONFIG_ROOT = Path('.config/lint')
 _CHECKS_ROOT = Path('scripts/checks')
 _RUN_ROOT = Path('scripts/run')
@@ -702,6 +709,17 @@ def _expand_compatibility_aliases(covered: Set[str], known_paths: Set[str]) -> S
     return expanded
 
 
+def _collect_githook_entrypoint_script_refs(root: Path, known_paths: Set[str]) -> Set[str]:
+    """Collect script refs from canonical Git hook entrypoints."""
+    refs: Set[str] = set()
+    for rel_path in _GITHOOK_ENTRYPOINTS:
+        path = root / rel_path
+        if not path.is_file():
+            continue
+        refs.update(_extract_script_refs_from_python(path, root=root, known_paths=known_paths))
+    return refs
+
+
 def _collect_script_inventory(
     root: Path,
     policy_inventory: Dict[str, object],
@@ -725,6 +743,7 @@ def _collect_script_inventory(
         (path for path in all_script_paths if path.startswith('scripts/run/run_')),
         key=str.lower,
     )
+    known_paths = set(all_script_paths)
     referenced = set()
     for step in policy_inventory.get('steps', []):
         if not isinstance(step, dict):
@@ -751,15 +770,16 @@ def _collect_script_inventory(
             token = _normalize_script_token(token)
             if token.startswith('scripts/') and token.endswith('.py'):
                 referenced.add(token)
+    referenced |= _collect_githook_entrypoint_script_refs(root, known_paths)
     script_graph = _build_script_reference_graph(root, all_script_paths)
     covered = _expand_script_references(referenced, script_graph)
-    covered = _expand_compatibility_aliases(covered, set(all_script_paths))
+    covered = _expand_compatibility_aliases(covered, known_paths)
     if 'scripts/run/run_universal_gate.py' in covered:
         covered |= _expand_script_references(
             _collect_governance_kernel_profile_script_paths(root),
             script_graph,
         )
-        covered = _expand_compatibility_aliases(covered, set(all_script_paths))
+        covered = _expand_compatibility_aliases(covered, known_paths)
     missing_checks = [path for path in check_scripts if path not in covered]
     missing_runs = [path for path in run_scripts if path not in covered]
     return {

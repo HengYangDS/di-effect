@@ -1,5 +1,10 @@
 #!/usr/bin/env python
-"""Shared git lock helpers for repository hooks."""
+"""Shared git lock helpers for repository hooks.
+
+Responsibility: coordinate lock ownership and stale-lock recovery for git-hook critical sections.
+Usage: import from hook entrypoints that need serialized git mutations.
+Boundary: performs only local process and filesystem checks; no network access.
+"""
 
 # ============================================================================
 # Imports
@@ -16,12 +21,26 @@ from typing import Iterator
 from typing import Optional
 
 # ============================================================================
-# Lock helpers
+# Exports
+# ============================================================================
+
+__all__ = [
+    'can_reap_lock',
+    'git_ops_guard',
+    'git_process_running',
+    'is_lock_stale',
+    'lock_owner_pid',
+    'pid_is_alive',
+    'reap_stale_index_lock',
+]
+
+# ============================================================================
+# Public API
 # ============================================================================
 
 
 def lock_owner_pid(lock_path: Path) -> Optional[int]:
-    """Return lock owner PID parsed from lock payload."""
+    """Return lock owner PID parsed from one lock payload."""
     try:
         text = lock_path.read_text(encoding='utf-8')
     except OSError:
@@ -40,7 +59,7 @@ def lock_owner_pid(lock_path: Path) -> Optional[int]:
 
 
 def pid_is_alive(pid: Optional[int]) -> bool:
-    """Return True when PID is currently alive."""
+    """Return whether one process identifier is currently alive."""
     if pid is None or pid <= 0:
         return False
     if os.name == 'nt':
@@ -69,7 +88,7 @@ def pid_is_alive(pid: Optional[int]) -> bool:
 
 
 def is_lock_stale(lock_path: Path, *, stale_seconds: float) -> bool:
-    """Return True when lock age exceeds stale threshold."""
+    """Return whether one lock age exceeds the configured stale threshold."""
     try:
         age = time.time() - lock_path.stat().st_mtime
     except FileNotFoundError:
@@ -78,7 +97,7 @@ def is_lock_stale(lock_path: Path, *, stale_seconds: float) -> bool:
 
 
 def can_reap_lock(lock_path: Path, *, stale_seconds: float) -> bool:
-    """Return True when lock owner is dead or lock age is stale."""
+    """Return whether one lock can be safely reaped."""
     owner_pid = lock_owner_pid(lock_path)
     if owner_pid is not None and not pid_is_alive(owner_pid):
         return True
@@ -114,7 +133,7 @@ def git_process_running() -> bool:
 
 
 def reap_stale_index_lock(*, root: Path, stale_seconds: float, hook_label: str) -> bool:
-    """Remove stale index.lock when no git process is running."""
+    """Remove a stale ``.git/index.lock`` when no git process is alive."""
     lock_path = root / '.git' / 'index.lock'
     if not lock_path.exists() or not is_lock_stale(lock_path, stale_seconds=stale_seconds):
         return False
@@ -136,7 +155,7 @@ def git_ops_guard(
     timeout_seconds: float,
     stale_seconds: float,
 ) -> Iterator[None]:
-    """Serialize git-hook critical sections to avoid index lock races."""
+    """Serialize hook critical sections to avoid git index lock races."""
     lock_path = root / guard_relative
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     deadline = time.time() + timeout_seconds

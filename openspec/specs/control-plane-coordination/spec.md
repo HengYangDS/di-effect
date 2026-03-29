@@ -7,7 +7,9 @@
 Multi-agent coordination state, claim isolation, and master-provider rules.
 
 ---
+
 ## Requirements
+
 ### Requirement: Single-Master Provider
 
 The work-tracking control plane MUST enforce exactly one master provider at any time.

@@ -14,8 +14,8 @@ from pathlib import Path
 from typing import Optional
 from typing import Tuple
 
-from di_effect_tooling.repo.openspec_archive_layout import OPENSPEC_ARCHIVE_ROOT
-from di_effect_tooling.repo.openspec_archive_layout import collect_canonical_archive_dirs
+from di_effect_tooling.repo._openspec_archive_common import OPENSPEC_ARCHIVE_ROOT
+from di_effect_tooling.repo.openspec_archive_inventory import collect_canonical_archive_dirs
 from di_effect_tooling.repo.openspec_tasks_status import read_openspec_tasks_status
 
 # ============================================================================

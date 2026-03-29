@@ -41,9 +41,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py
-- tests/unit/di_effect_tooling/test_runtime_provider.py
-- tests/unit/scripts/test_run_agentic_workflow.py
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py)
+- [tests/unit/di_effect_tooling/test_runtime_provider.py](../../../../tests/unit/di_effect_tooling/test_runtime_provider.py)
+- [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)
 
 ---
 
@@ -73,5 +73,5 @@ ssot_refs: []
 
 ## Evidence
 
-- `tests/unit/di_effect_tooling/test_runtime_provider.py`
-- `tests/unit/scripts/test_run_agentic_workflow.py`
+- [tests/unit/di_effect_tooling/test_runtime_provider.py](../../../../tests/unit/di_effect_tooling/test_runtime_provider.py)
+- [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)

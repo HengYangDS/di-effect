@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import os
 import re
 from pathlib import Path
 from typing import Dict
@@ -26,6 +27,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 ADR_ID_RE = re.compile(r'ADR-\d{3}')
 _SEPARATOR_ROW_RE = re.compile(r'^\|\s*[-:]+(?:\s*\|\s*[-:]+)+\s*\|?$')
+_MARKDOWN_LINK_RE = re.compile(r'^\[(?P<label>.+?)\]\((?P<target>[^)]+)\)$')
 _MIN_COLUMNS = 2
 
 REGISTRY_REL = Path('docs/adr/adr-code-links.md')
@@ -40,18 +42,33 @@ _HEADER_LABELS = {'adr', 'code path'}
 # ============================================================================
 
 
-def _normalize_rel_path(raw: str) -> str:
+def _resolve_link_target(raw: str, *, doc_rel: Optional[Path]) -> str:
+    """Resolve one registry cell token into a repo-relative path string."""
+    value = raw.strip()
+    match = _MARKDOWN_LINK_RE.fullmatch(value)
+    if match is not None:
+        value = match.group('target').strip()
+    value = value.strip('`').strip()
+    if value.startswith('<') and value.endswith('>'):
+        value = value[1:-1].strip()
+    value = value.replace('\\', '/')
+    if doc_rel is not None and value.startswith(('./', '../')):
+        return os.path.normpath((doc_rel.parent / Path(value)).as_posix()).replace('\\', '/')
+    return value
+
+
+def _normalize_rel_path(raw: str, *, doc_rel: Optional[Path] = None) -> str:
     """Normalize a registry path cell into a relative path."""
-    value = raw.strip().strip('`').replace('\\', '/').strip()
+    value = _resolve_link_target(raw, doc_rel=doc_rel)
     if value.startswith('./'):
         value = value[2:]
     return value.rstrip('/')
 
 
-def _split_entries(raw: str) -> List[str]:
+def _split_entries(raw: str, *, doc_rel: Optional[Path] = None) -> List[str]:
     """Split a cell containing multiple paths into entries."""
     normalized = raw.replace('<br>', ',').replace(';', ',')
-    parts = [_normalize_rel_path(part) for part in normalized.split(',')]
+    parts = [_normalize_rel_path(part, doc_rel=doc_rel) for part in normalized.split(',')]
     return [part for part in parts if part]
 
 
@@ -103,6 +120,8 @@ def _apply_adr_to_code(
     idx: int,
     adr_to_code: Dict[str, Set[str]],
     errors: List[str],
+    *,
+    doc_rel: Optional[Path],
 ) -> None:
     """Apply ADR-to-code mappings from a table row."""
     adr_ids = _extract_adr_ids(left)
@@ -110,7 +129,7 @@ def _apply_adr_to_code(
         errors.append('line {0}: invalid ADR cell: {1}'.format(idx, left))
         return
     adr_id = adr_ids[0]
-    paths = set(_split_entries(right))
+    paths = set(_split_entries(right, doc_rel=doc_rel))
     if not paths:
         errors.append('line {0}: ADR {1} has no code paths'.format(idx, adr_id))
         return
@@ -123,9 +142,11 @@ def _apply_code_to_adr(
     idx: int,
     code_to_adr: Dict[str, Set[str]],
     errors: List[str],
+    *,
+    doc_rel: Optional[Path],
 ) -> None:
     """Apply code-to-ADR mappings from a table row."""
-    path = _normalize_rel_path(left)
+    path = _normalize_rel_path(left, doc_rel=doc_rel)
     if not path:
         errors.append('line {0}: empty code path cell'.format(idx))
         return
@@ -138,6 +159,8 @@ def _apply_code_to_adr(
 
 def _parse_registry(
     text: str,
+    *,
+    doc_rel: Optional[Path] = None,
 ) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]], List[str]]:
     """Parse the registry markdown and return mappings plus errors."""
     adr_to_code: Dict[str, Set[str]] = {}
@@ -163,9 +186,9 @@ def _parse_registry(
             continue
 
         if section == _SECTION_ADR_TO_CODE:
-            _apply_adr_to_code(left, right, idx, adr_to_code, errors)
+            _apply_adr_to_code(left, right, idx, adr_to_code, errors, doc_rel=doc_rel)
         elif section == _SECTION_CODE_TO_ADR:
-            _apply_code_to_adr(left, right, idx, code_to_adr, errors)
+            _apply_code_to_adr(left, right, idx, code_to_adr, errors, doc_rel=doc_rel)
 
     if not adr_to_code:
         errors.append('missing or empty "ADR to Code Mapping" table')
@@ -235,7 +258,10 @@ def _validate_registry(root: Path, registry: Path, adr_root: Path) -> List[str]:
         ]
 
     text = registry.read_text(encoding='utf-8')
-    adr_to_code, code_to_adr, errors = _parse_registry(text)
+    adr_to_code, code_to_adr, errors = _parse_registry(
+        text,
+        doc_rel=registry.relative_to(root),
+    )
     existing_ids = _existing_adr_ids(adr_root)
     exists_cache: Dict[str, bool] = {}
 
@@ -302,12 +328,15 @@ def _changed_paths(root: Path) -> List[str]:
     return [str(path or '').strip().replace('\\', '/').lstrip('./') for path in paths if path]
 
 
-def _mapped_code_paths(registry: Path) -> Set[str]:
+def _mapped_code_paths(root: Path, registry: Path) -> Set[str]:
     """Return mapped code paths from registry for scope relevance checks."""
     if not registry.exists():
         return set()
     text = registry.read_text(encoding='utf-8')
-    adr_to_code, code_to_adr, errors = _parse_registry(text)
+    adr_to_code, code_to_adr, errors = _parse_registry(
+        text,
+        doc_rel=registry.relative_to(root),
+    )
     if errors:
         return set()
     paths = set(code_to_adr.keys())
@@ -327,7 +356,7 @@ def main() -> int:
     registry = root / REGISTRY_REL
     adr_root = root / ADR_ROOT_REL
     changed_paths = _changed_paths(root)
-    mapped_paths = _mapped_code_paths(registry)
+    mapped_paths = _mapped_code_paths(root, registry)
     if mapped_paths and not _scope_relevant(
         changed_paths,
         registry_rel=REGISTRY_REL,

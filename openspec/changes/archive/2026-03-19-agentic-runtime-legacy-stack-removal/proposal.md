@@ -46,13 +46,13 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- tools/agentic/Dockerfile
-- tools/agentic/docker-compose.agentic-tools.yml
-- tools/agentic/README.md
-- tools/README.md
-- .config/env/tools/.env.tools.example
-- scripts/checks/check_agentic_toolchain_runtime.py
-- tests/unit/scripts/test_check_agentic_toolchain_runtime.py
+- [tools/agentic/Dockerfile](../../../../tools/agentic/Dockerfile)
+- [tools/agentic/docker-compose.agentic-tools.yml](../../../../tools/agentic/docker-compose.agentic-tools.yml)
+- [tools/agentic/README.md](../../../../tools/agentic/README.md)
+- [tools/README.md](../../../../tools/README.md)
+- [.config/env/tools/.env.tools.example](../../../../.config/env/tools/.env.tools.example)
+- [scripts/checks/check_agentic_toolchain_runtime.py](../../../../scripts/checks/check_agentic_toolchain_runtime.py)
+- [tests/unit/scripts/test_check_agentic_toolchain_runtime.py](../../../../tests/unit/scripts/test_check_agentic_toolchain_runtime.py)
 - docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md
 
 ---
@@ -84,4 +84,4 @@ ssot_refs: []
 
 ## Evidence
 
-- `tests/unit/scripts/test_check_agentic_toolchain_runtime.py`
+- [tests/unit/scripts/test_check_agentic_toolchain_runtime.py](../../../../tests/unit/scripts/test_check_agentic_toolchain_runtime.py)

@@ -33,9 +33,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-cli/src/di_effect_cli/agents/**`
-- `tests/unit/di_effect_cli/test_agents_commands.py`
-- `tests/unit/di_effect_cli/test_agents_core.py`
+- [packages/di-effect-cli/src/di_effect_cli/agents/\*\*](../../../../packages/di-effect-cli/src/di_effect_cli/agents)
+- [tests/unit/di_effect_cli/test_agents_commands.py](../../../../tests/unit/di_effect_cli/test_agents_commands.py)
+- [tests/unit/di_effect_cli/test_agents_core.py](../../../../tests/unit/di_effect_cli/test_agents_core.py)
 
 ---
 

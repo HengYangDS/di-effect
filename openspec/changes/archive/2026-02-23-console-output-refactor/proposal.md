@@ -34,13 +34,13 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py`
-- `packages/di-effect-stdlib/pyproject.toml`
+- [packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py)
+- [packages/di-effect-stdlib/pyproject.toml](../../../../packages/di-effect-stdlib/pyproject.toml)
 - `scripts/_shared/_logging.py`
-- `examples/**`
-- `docs/**`
+- [examples/\*\*](../../../../examples)
+- [docs/\*\*](../../../../docs)
 - `examples/_shared/output.py` (removed)
-- `tests/unit/di_effect_stdlib/test_logging_output.py`
+- [tests/unit/di_effect_stdlib/test_logging_output.py](../../../../tests/unit/di_effect_stdlib/test_logging_output.py)
 
 ---
 

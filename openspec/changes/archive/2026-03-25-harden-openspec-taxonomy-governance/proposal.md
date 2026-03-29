@@ -50,15 +50,15 @@ None.
 ## Impact
 
 - Affected code/tests:
-  - `openspec/specs/README.md`
-  - `openspec/specs/governance/spec.md`
-  - `openspec/specs/governance/design.md`
-  - `openspec/specs/quality/spec.md`
-  - `openspec/schemas/di-effect-spec-driven/templates/proposal.md`
-  - `openspec/config.yaml`
-  - `scripts/checks/check_openspec_change_completeness.py`
-  - `scripts/checks/check_spec_deltas.py`
-  - `tests/unit/scripts/test_check_openspec_change_completeness.py`
-  - `tests/unit/scripts/test_check_spec_deltas.py`
+  - [openspec/specs/README.md](../../../specs/README.md)
+  - [OpenSpec governance-oriented spec group](../../../specs/README.md#governance-oriented)
+  - supporting capability boundary docs under [openspec/specs/](../../../specs)
+  - [OpenSpec quality-oriented spec group](../../../specs/README.md#quality-oriented)
+  - [openspec/schemas/di-effect-spec-driven/templates/proposal.md](../../../schemas/di-effect-spec-driven/templates/proposal.md)
+  - [openspec/config.yaml](../../../config.yaml)
+  - [scripts/checks/check_openspec_change_completeness.py](../../../../scripts/checks/check_openspec_change_completeness.py)
+  - [scripts/checks/check_spec_deltas.py](../../../../scripts/checks/check_spec_deltas.py)
+  - [tests/unit/scripts/test_check_openspec_change_completeness.py](../../../../tests/unit/scripts/test_check_openspec_change_completeness.py)
+  - [tests/unit/scripts/test_check_spec_deltas.py](../../../../tests/unit/scripts/test_check_spec_deltas.py)
 - Interfaces, migrations, or operational risks:
   - Existing live capability names stay unchanged; the migration is in routing enforcement and authoring guidance, not in official OpenSpec locations.

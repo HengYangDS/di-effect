@@ -35,19 +35,19 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 
 ## Impacted Modules
 
-- `.config/ci/act.local.matrix.yml`
-- `.config/ci/README.md`
-- `scripts/maintenance/run_autonomy_full_rollout.py`
-- `scripts/maintenance/run_autonomy_foundation_rollout.py`
+- [.config/ci/act.local.matrix.yml](../../../../.config/ci/act.local.matrix.yml)
+- [.config/ci/README.md](../../../../.config/ci/README.md)
+- [scripts/maintenance/run_autonomy_full_rollout.py](../../../../scripts/maintenance/run_autonomy_full_rollout.py)
+- [scripts/maintenance/run_autonomy_foundation_rollout.py](../../../../scripts/maintenance/run_autonomy_foundation_rollout.py)
 - `scripts/maintenance/plan_ty_debt_waves.py`
-- `scripts/run/run_tox_docker_matrix.py`
-- `scripts/README.md`
+- [scripts/run/run_tox_docker_matrix.py](../../../../scripts/run/run_tox_docker_matrix.py)
+- [scripts/README.md](../../../../scripts/README.md)
 - `docs/ssot/guides/reference/autonomous-execution.md`
-- `justfile`
-- `tools/autonomy/docker-compose.autonomy-dev.yml`
-- `tests/unit/scripts/test_run_autonomy_full_rollout.py`
-- `tests/unit/scripts/test_run_autonomy_foundation_rollout.py`
-- `tests/unit/scripts/test_run_tox_docker_matrix.py`
+- [justfile](../../../../justfile)
+- [tools/autonomy/docker-compose.autonomy-dev.yml](../../../../tools/autonomy/docker-compose.autonomy-dev.yml)
+- [tests/unit/scripts/test_run_autonomy_full_rollout.py](../../../../tests/unit/scripts/test_run_autonomy_full_rollout.py)
+- [tests/unit/scripts/test_run_autonomy_foundation_rollout.py](../../../../tests/unit/scripts/test_run_autonomy_foundation_rollout.py)
+- [tests/unit/scripts/test_run_tox_docker_matrix.py](../../../../tests/unit/scripts/test_run_tox_docker_matrix.py)
 
 ---
 
@@ -105,8 +105,8 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 
 ## Evidence
 
-- `var/artifacts/autonomy/autonomy_full_rollout_report.json`
-- `var/artifacts/autonomy/autonomy_runtime_report.json`
+- [var/artifacts/autonomy/autonomy_full_rollout_report.json](../../../../var/artifacts/autonomy/autonomy_full_rollout_report.json)
+- [var/artifacts/autonomy/autonomy_runtime_report.json](../../../../var/artifacts/autonomy/autonomy_runtime_report.json)
 
 ---
 

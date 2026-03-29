@@ -31,18 +31,18 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/autonomy_service_registry.py`
-- `scripts/maintenance/process_lifecycle.py`
-- `scripts/maintenance/manage_autonomy_service.py`
+- [scripts/maintenance/autonomy_service_registry.py](../../../../scripts/maintenance/autonomy_service_registry.py)
+- [scripts/maintenance/process_lifecycle.py](../../../../scripts/maintenance/process_lifecycle.py)
+- [scripts/maintenance/manage_autonomy_service.py](../../../../scripts/maintenance/manage_autonomy_service.py)
 - `scripts/maintenance/manage_local_scheduler.py`
 - `scripts/maintenance/run_local_scheduler.py`
-- `tests/unit/scripts/test_process_lifecycle.py`
-- `packages/di-effect-compat/src/di_effect_compat/cache.py`
-- `packages/di-effect-compat/src/di_effect_compat/metadata.py`
-- `packages/di-effect-compat/src/di_effect_compat/optional.py`
-- `packages/di-effect-compat/src/di_effect_compat/dispatch.py`
-- `packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py`
-- `tests/unit/scripts/test_run_mypy.py`
+- [tests/unit/scripts/test_process_lifecycle.py](../../../../tests/unit/scripts/test_process_lifecycle.py)
+- [packages/di-effect-compat/src/di_effect_compat/cache.py](../../../../packages/di-effect-compat/src/di_effect_compat/cache.py)
+- [packages/di-effect-compat/src/di_effect_compat/metadata.py](../../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
+- [packages/di-effect-compat/src/di_effect_compat/optional.py](../../../../packages/di-effect-compat/src/di_effect_compat/optional.py)
+- [packages/di-effect-compat/src/di_effect_compat/dispatch.py](../../../../packages/di-effect-compat/src/di_effect_compat/dispatch.py)
+- [packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py](../../../../packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py)
+- [tests/unit/scripts/test_run_mypy.py](../../../../tests/unit/scripts/test_run_mypy.py)
 
 ---
 

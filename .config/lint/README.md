@@ -36,7 +36,9 @@ Lint configs are organized by domain-specific subdirectories.
 
 - [`README.md`](prose/README.md): Entry point for prose lint configs.
 - [`codespell.ini`](prose/codespell.ini): codespell config (pre-commit codespell hook).
-- [`vale.ini`](prose/vale.ini): Vale config (styles in `rules/lint/vale/styles/`; `project_strict` applies to
+- [`vale.ini`](prose/vale.ini): Vale config (styles in
+  [`rules/lint/vale/styles/`](../../rules/lint/vale/styles/);
+  [`project_strict`](../../rules/lint/vale/styles/project_strict/) applies to
   `rules/` and `docs/guides/reference/`).
 
 ### YAML (`.config/lint/yaml/`)
@@ -74,8 +76,8 @@ Lint configs are organized by domain-specific subdirectories.
 
 ## Baselines and Styles
 
-- Baselines live under `rules/lint/baselines/` (Vale + pydoclint).
-- Vale styles live under `rules/lint/vale/styles/`.
+- Baselines live under [`rules/lint/baselines/`](../../rules/lint/baselines/) (Vale + pydoclint).
+- Vale styles live under [`rules/lint/vale/styles/`](../../rules/lint/vale/styles/).
 - Docstring lint config lives in [`pyproject.toml`](../../pyproject.toml) under `tool.pydoclint`.
 - Docstring style is Google, enforced by ruff + pydoclint.
 

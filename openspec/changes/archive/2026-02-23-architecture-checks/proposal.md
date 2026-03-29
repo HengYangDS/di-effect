@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-02-23
 summary: Add Import Linter contracts (compat/core isolation), Grimp JSON + Mermaid/GraphViz export, Pyreverse.
 links:
-  spec: openspec/specs/architecture/spec.md
+  spec: openspec/specs/README.md#architecture-oriented
   decision: docs/dec/accepted/dec-004-architecture-checks-python.md
 ssot_refs: []
 ---
@@ -35,19 +35,19 @@ architecture/analysis runners in the runbook.
 
 ## Impacted Modules
 
-- openspec/specs/
+- [openspec/specs/](../../../specs)
 - openspec/decisions/
-- openspec/changes/
-- scripts/
-- .config/
-- pyproject.toml
+- [openspec/changes/](../..)
+- [scripts/](../../../../scripts)
+- [.config/](../../../../.config)
+- [pyproject.toml](../../../../pyproject.toml)
 - docs/ssot/guides/reference/runbook-registry.md
 
 ---
 
 ## Spec Delta
 
-- `openspec/specs/architecture/spec.md`
+- [OpenSpec architecture-oriented spec group](../../../specs/README.md#architecture-oriented)
 - [docs/dec/accepted/dec-004-architecture-checks-python.md](../../../../docs/dec/accepted/dec-004-architecture-checks-python.md)
 
 ---

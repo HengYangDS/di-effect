@@ -28,7 +28,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/files.py
+- [packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/files.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/files.py)
 
 ---
 

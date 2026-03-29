@@ -40,12 +40,12 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/checks/check_work_tracking_provider_contract.py
-- scripts/checks/check_active_legacy_terms.py
-- scripts/maintenance/run_cutover_stage_rollout.py
-- tests/unit/scripts/test_check_work_tracking_provider_contract.py
-- tests/unit/scripts/test_check_active_legacy_terms.py
-- tests/unit/scripts/test_run_cutover_stage_rollout.py
+- [scripts/checks/check_work_tracking_provider_contract.py](../../../../scripts/checks/check_work_tracking_provider_contract.py)
+- [scripts/checks/check_active_legacy_terms.py](../../../../scripts/checks/check_active_legacy_terms.py)
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [tests/unit/scripts/test_check_work_tracking_provider_contract.py](../../../../tests/unit/scripts/test_check_work_tracking_provider_contract.py)
+- [tests/unit/scripts/test_check_active_legacy_terms.py](../../../../tests/unit/scripts/test_check_active_legacy_terms.py)
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
 - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 - docs/local-first-decoupling-blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md
 - docs/local-first-decoupling-blueprint/README.md
@@ -80,6 +80,6 @@ ssot_refs: []
 
 ## Evidence
 
-- `tests/unit/scripts/test_check_work_tracking_provider_contract.py`
-- `tests/unit/scripts/test_check_active_legacy_terms.py`
-- `tests/unit/scripts/test_run_cutover_stage_rollout.py`
+- [tests/unit/scripts/test_check_work_tracking_provider_contract.py](../../../../tests/unit/scripts/test_check_work_tracking_provider_contract.py)
+- [tests/unit/scripts/test_check_active_legacy_terms.py](../../../../tests/unit/scripts/test_check_active_legacy_terms.py)
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)

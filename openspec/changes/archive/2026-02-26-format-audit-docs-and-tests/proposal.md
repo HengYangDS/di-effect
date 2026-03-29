@@ -32,7 +32,7 @@ ssot_refs: []
 ## Impacted Modules
 
 - docs/ssot
-- tests/unit/scripts
+- [tests/unit/scripts](../../../../tests/unit/scripts)
 
 ---
 

@@ -29,8 +29,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py
-- tests/unit/di_effect_stdlib/test_resources.py
+- [packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py)
+- [tests/unit/di_effect_stdlib/test_resources.py](../../../../tests/unit/di_effect_stdlib/test_resources.py)
 
 ---
 

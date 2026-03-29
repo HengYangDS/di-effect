@@ -42,11 +42,11 @@ ssot_refs: []
 ## Impacted Modules
 
 - `.config/tooling/repo/internal_imports.toml`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py`
-- `scripts/checks/check_internal_imports.py`
-- `tests/unit/di_effect_tooling/test_internal_imports_policy.py`
-- `tests/unit/scripts/test_check_internal_imports.py`
-- `scripts/README.md`
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py)
+- [scripts/checks/check_internal_imports.py](../../../../scripts/checks/check_internal_imports.py)
+- [tests/unit/di_effect_tooling/test_internal_imports_policy.py](../../../../tests/unit/di_effect_tooling/test_internal_imports_policy.py)
+- [tests/unit/scripts/test_check_internal_imports.py](../../../../tests/unit/scripts/test_check_internal_imports.py)
+- [scripts/README.md](../../../../scripts/README.md)
 
 ---
 

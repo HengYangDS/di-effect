@@ -7,7 +7,8 @@ Developer tooling environment manifests (not runtime `.env` templates).
 ## Role
 
 - **Role**: Source manifests for local dev tooling.
-- **Consumers**: ENV-01 + bootstrap tooling.
+- **Consumers**: [ENV-01](../../docs/guides/reference/runbook-registry.md#environment-setup)
+  - bootstrap tooling.
 
 ---
 
@@ -15,13 +16,14 @@ Developer tooling environment manifests (not runtime `.env` templates).
 
 - Tooling env manifests (for example, Conda
   [`.config/tooling/conda/environment.yml`](conda/environment.yml)) live here.
-- Runtime `.env` templates must stay in `.config/env/`.
+- Runtime `.env` templates must stay in [`.config/env/`](../env/README.md).
 
 ---
 
 ## Files
 
-- Conda base dev env: [`.config/tooling/conda/environment.yml`](conda/environment.yml) (ENV-01).
+- Conda base dev env: [`.config/tooling/conda/environment.yml`](conda/environment.yml)
+  ([ENV-01](../../docs/guides/reference/runbook-registry.md#environment-setup)).
 - MCP runtime overrides: [`.config/tooling/mcp/runtime.toml`](mcp/runtime.toml).
 - Repo layout overrides: [`.config/tooling/repo/layout.toml`](repo/layout.toml).
 - Section governance policy: [`.config/tooling/repo/section_governance.toml`](repo/section_governance.toml).

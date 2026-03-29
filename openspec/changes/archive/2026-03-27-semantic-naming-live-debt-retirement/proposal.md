@@ -58,18 +58,18 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `docs/operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md`
-  - `docs/adr/reports/adr-audit-report.md`
-  - `docs/adr/reports/adr-audit-report/aar-021-target-architecture.md`
-  - `docs/adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot.md`
-  - `docs/adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md`
-  - `.config/tooling/repo/semantic_naming.toml`
-  - `scripts/maintenance/normalize_research_legacy_links.py`
-  - `scripts/docs/generate_ssot_views.py`
-  - `docs/guides/reference/runbook-registry-governance-rollout-closure.md`
-  - `tests/unit/di_effect_tooling/test_semantic_naming_policy.py`
-  - `tests/unit/scripts/test_generate_ssot_views.py`
-  - `tests/unit/scripts/test_normalize_research_legacy_links.py`
+  - [docs/operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md](../../../../docs/operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md)
+  - [docs/adr/reports/adr-audit-report.md](../../../../docs/adr/reports/adr-audit-report.md)
+  - [docs/adr/reports/adr-audit-report/aar-021-target-architecture.md](../../../../docs/adr/reports/adr-audit-report/aar-021-target-architecture.md)
+  - [docs/adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot.md](../../../../docs/adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot.md)
+  - [docs/adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md](../../../../docs/adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md)
+  - [.config/tooling/repo/semantic_naming.toml](../../../../.config/tooling/repo/semantic_naming.toml)
+  - [scripts/maintenance/normalize_research_legacy_links.py](../../../../scripts/maintenance/normalize_research_legacy_links.py)
+  - [scripts/docs/generate_ssot_views.py](../../../../scripts/docs/generate_ssot_views.py)
+  - [docs/guides/reference/runbook-registry-governance-rollout-closure.md](../../../../docs/guides/reference/runbook-registry-governance-rollout-closure.md)
+  - [tests/unit/di_effect_tooling/test_semantic_naming_policy.py](../../../../tests/unit/di_effect_tooling/test_semantic_naming_policy.py)
+  - [tests/unit/scripts/test_generate_ssot_views.py](../../../../tests/unit/scripts/test_generate_ssot_views.py)
+  - [tests/unit/scripts/test_normalize_research_legacy_links.py](../../../../tests/unit/scripts/test_normalize_research_legacy_links.py)
 - Interfaces, migrations, or operational risks:
   - Direct references must converge with redirects and DocOS regeneration in the same wave so Doc
     IDs do not drift.
@@ -81,4 +81,4 @@ changes or separately classified change units before implementation.
 
 ## Affected Specs
 
-- `openspec/specs/document-lifecycle/spec.md`
+- [openspec/specs/document-lifecycle/spec.md](../../../specs/document-lifecycle/spec.md)

@@ -35,8 +35,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/sync_refactor_opportunity_tasks.py`
-- `tests/unit/scripts/test_sync_refactor_opportunity_tasks.py`
+- [scripts/maintenance/sync_refactor_opportunity_tasks.py](../../../../scripts/maintenance/sync_refactor_opportunity_tasks.py)
+- [tests/unit/scripts/test_sync_refactor_opportunity_tasks.py](../../../../tests/unit/scripts/test_sync_refactor_opportunity_tasks.py)
 
 ---
 
@@ -60,8 +60,8 @@ ssot_refs: []
 ## Validation
 
 - `python -m ruff check`
-  - `scripts/maintenance/sync_refactor_opportunity_tasks.py`
-  - `tests/unit/scripts/test_sync_refactor_opportunity_tasks.py`
+  - [scripts/maintenance/sync_refactor_opportunity_tasks.py](../../../../scripts/maintenance/sync_refactor_opportunity_tasks.py)
+  - [tests/unit/scripts/test_sync_refactor_opportunity_tasks.py](../../../../tests/unit/scripts/test_sync_refactor_opportunity_tasks.py)
 - `python -m pytest tests/unit/scripts/test_sync_refactor_opportunity_tasks.py -q --no-cov`
 
 ---

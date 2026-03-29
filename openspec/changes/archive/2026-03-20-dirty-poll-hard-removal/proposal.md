@@ -34,21 +34,21 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/manage_temporal_schedules.py`
-- `scripts/maintenance/manage_autonomy_service.py`
-- `tools/autonomy/scripts/run_scheduler.sh`
-- `tools/autonomy/docker-compose.autonomy-dev.yml`
-- `.config/env/tools/.env.tools.example`
+- [scripts/maintenance/manage_temporal_schedules.py](../../../../scripts/maintenance/manage_temporal_schedules.py)
+- [scripts/maintenance/manage_autonomy_service.py](../../../../scripts/maintenance/manage_autonomy_service.py)
+- [tools/autonomy/scripts/run_scheduler.sh](../../../../tools/autonomy/scripts/run_scheduler.sh)
+- [tools/autonomy/docker-compose.autonomy-dev.yml](../../../../tools/autonomy/docker-compose.autonomy-dev.yml)
+- [.config/env/tools/.env.tools.example](../../../../.config/env/tools/.env.tools.example)
 - `scripts/maintenance/run_autonomous_if_dirty.py` (deleted)
 - `tests/unit/scripts/test_run_autonomous_if_dirty.py` (deleted)
-- `tests/unit/scripts/test_manage_temporal_schedules.py`
-- `tests/unit/scripts/test_assess_temporal_migration.py`
+- [tests/unit/scripts/test_manage_temporal_schedules.py](../../../../tests/unit/scripts/test_manage_temporal_schedules.py)
+- [tests/unit/scripts/test_assess_temporal_migration.py](../../../../tests/unit/scripts/test_assess_temporal_migration.py)
 - `docs/ssot/guides/reference/runbook-registry.md`
 - `docs/ssot/guides/reference/autonomous-execution.md`
 - `docs/ssot/guides/reference/repo-governance-operating-model.md`
 - `docs/ssot/guides/reference/docker-first-runtime-governance-roadmap.md`
 - `docs/ssot/guides/reference/temporal-migration-playbook.md`
-- `scripts/README.md`
+- [scripts/README.md](../../../../scripts/README.md)
 
 ---
 

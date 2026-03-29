@@ -35,21 +35,21 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/checks/check_resource_script_locations.py
-- scripts/generate/resource_tool.py
-- scripts/run/run_policy.py
-- resources/README.md
+- [scripts/checks/check_resource_script_locations.py](../../../../scripts/checks/check_resource_script_locations.py)
+- [scripts/generate/resource_tool.py](../../../../scripts/generate/resource_tool.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [resources/README.md](../../../../resources/README.md)
 - docs/release/README.md
-- docs/README.md
-- docs/index.rst
-- docs/\_generated/all_docs.rst
+- [docs/README.md](../../../../docs/README.md)
+- [docs/index.rst](../../../../docs/index.rst)
+- [docs/\_generated/all_docs.rst](../../../../docs/_generated/all_docs.rst)
 - docs/ssot/guides/reference/runbook-registry.md
-- tests/unit/di_effect_stdlib/test_resources.py
-- tests/unit/di_effect_stdlib/test_config_extra.py
-- tests/unit/di_effect_core/test_import_smoke.py
-- tests/unit/di_effect_cli/test_cli.py
-- tests/unit/di_effect_cli/test_doctor_commands.py
-- tests/unit/di_effect_cli/test_doctor_plan_command.py
+- [tests/unit/di_effect_stdlib/test_resources.py](../../../../tests/unit/di_effect_stdlib/test_resources.py)
+- [tests/unit/di_effect_stdlib/test_config_extra.py](../../../../tests/unit/di_effect_stdlib/test_config_extra.py)
+- [tests/unit/di_effect_core/test_import_smoke.py](../../../../tests/unit/di_effect_core/test_import_smoke.py)
+- [tests/unit/di_effect_cli/test_cli.py](../../../../tests/unit/di_effect_cli/test_cli.py)
+- [tests/unit/di_effect_cli/test_doctor_commands.py](../../../../tests/unit/di_effect_cli/test_doctor_commands.py)
+- [tests/unit/di_effect_cli/test_doctor_plan_command.py](../../../../tests/unit/di_effect_cli/test_doctor_plan_command.py)
 - tests/unit/di_effect_cli/test_output.py
 - tests/unit/di_effect_cli/test_runtime.py
 

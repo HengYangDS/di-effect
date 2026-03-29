@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Split step-semantics metadata tests into a dedicated module.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -33,8 +33,8 @@ validation with detailed step-semantics scenarios. The split narrows each module
 
 ## Impacted Modules
 
-- `tests/unit/di_effect_data/test_metadata.py`
-- `tests/unit/di_effect_data/test_metadata_step_semantics.py`
+- [tests/unit/di_effect_data/test_metadata.py](../../../../tests/unit/di_effect_data/test_metadata.py)
+- [tests/unit/di_effect_data/test_metadata_step_semantics.py](../../../../tests/unit/di_effect_data/test_metadata_step_semantics.py)
 
 ---
 
@@ -75,4 +75,4 @@ No data or runtime migration needed; this is test-structure refactoring only.
 
 ## Evidence
 
-- `tests/unit/di_effect_data/test_metadata_step_semantics.py`
+- [tests/unit/di_effect_data/test_metadata_step_semantics.py](../../../../tests/unit/di_effect_data/test_metadata_step_semantics.py)

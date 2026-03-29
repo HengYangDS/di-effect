@@ -60,6 +60,7 @@ from di_effect_tooling.mcp.runtime.smoke import resolve_config
 from di_effect_tooling.mcp.runtime.smoke import run_smoke_sync
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
 from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
+from di_effect_tooling.mcp.runtime.targets import LOCAL_CLIENT_TARGET
 from di_effect_tooling.mcp.runtime.targets import load_mcp_target_rules
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_STRICT_RENDER_KEYS
 from di_effect_tooling.mcp.runtime.template_contract import collect_memory_db_path_hygiene_issues
@@ -2653,14 +2654,38 @@ def _diagnose_mcp_config_path(
     if target is not None:
         sanitized = sanitize_mcp_payload_for_target(payload, target=target)
         normalized = normalize_mcp_payload_for_host(sanitized, runtime_spec=runtime_spec)
-        if normalized != payload:
+        missing_required_servers = _collect_missing_target_servers(servers, target=target)
+        if normalized != payload or missing_required_servers:
             return False, _build_target_drift_detail(
                 config_path,
                 payload,
                 normalized,
                 runtime_spec=runtime_spec,
+                missing_required_servers=missing_required_servers,
             )
     return True, f'{config_path} ({len(servers)} servers)'
+
+
+def _collect_missing_target_servers(
+    servers: Dict[str, object],
+    *,
+    target: str,
+) -> Tuple[str, ...]:
+    """Return required managed servers missing from one target-specific config payload.
+
+    Args:
+        servers (Dict[str, object]): Parsed MCP server map.
+        target (str): Target alias/name used for adaptation.
+
+    Returns:
+        Tuple[str, ...]: Missing managed server names required by the tracked target family.
+    """
+    rules = load_mcp_target_rules()
+    canonical_target = rules.canonical_target(target)
+    if canonical_target != LOCAL_CLIENT_TARGET:
+        return ()
+    required_servers = ('desktop-commander',)
+    return tuple(name for name in required_servers if name not in servers)
 
 
 def _build_target_drift_detail(
@@ -2669,6 +2694,7 @@ def _build_target_drift_detail(
     sanitized: Optional[Dict[str, object]],
     *,
     runtime_spec: McpRuntimeSpec,
+    missing_required_servers: Tuple[str, ...] = (),
 ) -> str:
     """Describe why a target-adapted MCP config needs tracked rules reapplied.
 
@@ -2677,6 +2703,8 @@ def _build_target_drift_detail(
         payload (Dict[str, object]): Original parsed MCP config payload.
         sanitized (Optional[Dict[str, object]]): Sanitized payload after local-safety filtering.
         runtime_spec (McpRuntimeSpec): Runtime policy for host normalization.
+        missing_required_servers (Tuple[str, ...]): Managed servers required by the tracked
+            target that are absent from the concrete config payload.
 
     Returns:
         str: Human-readable remediation detail for the safety drift.
@@ -2688,7 +2716,9 @@ def _build_target_drift_detail(
         sanitized_payload,
         source=f'sanitized {config_path}',
     )
-    if 'desktop-commander' in original_servers and 'desktop-commander' not in sanitized_servers:
+    if 'desktop-commander' in missing_required_servers:
+        issues.append('add desktop-commander')
+    elif 'desktop-commander' in original_servers and 'desktop-commander' not in sanitized_servers:
         issues.append('remove desktop-commander')
     if original_servers.get('memory') != sanitized_servers.get('memory'):
         issues.append('replace semantic memory with official server-memory')

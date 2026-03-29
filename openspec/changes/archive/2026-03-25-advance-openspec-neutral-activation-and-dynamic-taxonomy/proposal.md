@@ -30,7 +30,7 @@ full-chain drill instead of inventing a parallel workflow.
 In scope:
 
 - flatten the live OpenSpec owner model so one live capability maps directly to one live
-  `openspec/specs/<capability>/spec.md`, promoting the current stable former
+  capability spec under [openspec/specs/](../../../specs), promoting the current stable former
   sub-capabilities into direct capabilities and demoting former coarse buckets into
   derived navigation only;
 - add a backend-neutral root activation contract anchored on `AGENTS.md`, tracked
@@ -77,20 +77,20 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `openspec/specs/**`
-  - `openspec/schemas/di-effect-spec-driven/**`
-  - `openspec/config.yaml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_taxonomy.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change_routing.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py`
-  - `scripts/checks/check_spec_deltas.py`
-  - `scripts/checks/check_openspec_change_completeness.py`
-  - `scripts/checks/check_agent_backend_contract.py`
-  - `scripts/checks/check_openspec_taxonomy_overview.py`
-  - `scripts/maintenance/generate_openspec_routing_signals.py`
-  - `scripts/maintenance/update_openspec_taxonomy_overview.py`
-  - `scripts/run/run_spec_toolchain_probe.py`
-  - `scripts/run/run_openspec_full_chain_drill.py`
+  - [openspec/specs/\*\*](../../../specs)
+  - [openspec/schemas/di-effect-spec-driven/\*\*](../../../schemas/di-effect-spec-driven)
+  - [openspec/config.yaml](../../../config.yaml)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_taxonomy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_taxonomy.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change_routing.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change_routing.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py)
+  - [scripts/checks/check_spec_deltas.py](../../../../scripts/checks/check_spec_deltas.py)
+  - [scripts/checks/check_openspec_change_completeness.py](../../../../scripts/checks/check_openspec_change_completeness.py)
+  - [scripts/checks/check_agent_backend_contract.py](../../../../scripts/checks/check_agent_backend_contract.py)
+  - [scripts/checks/check_openspec_taxonomy_overview.py](../../../../scripts/checks/check_openspec_taxonomy_overview.py)
+  - [scripts/maintenance/generate_openspec_routing_signals.py](../../../../scripts/maintenance/generate_openspec_routing_signals.py)
+  - [scripts/maintenance/update_openspec_taxonomy_overview.py](../../../../scripts/maintenance/update_openspec_taxonomy_overview.py)
+  - [scripts/run/run_spec_toolchain_probe.py](../../../../scripts/run/run_spec_toolchain_probe.py)
+  - [scripts/run/run_openspec_full_chain_drill.py](../../../../scripts/run/run_openspec_full_chain_drill.py)
   - focused unit tests under `tests/unit/di_effect_tooling/` and `tests/unit/scripts/`
 - Interfaces, migrations, or operational risks:
   - live OpenSpec capability names become finer-grained and now map directly to live spec

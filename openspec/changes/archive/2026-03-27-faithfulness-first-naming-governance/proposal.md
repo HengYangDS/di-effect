@@ -59,15 +59,15 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `.config/tooling/repo/semantic_naming.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/semantic_naming_policy.py`
-  - `scripts/checks/check_non_semantic_naming.py`
-  - `tests/unit/di_effect_tooling/test_semantic_naming_policy.py`
-  - `tests/unit/scripts/test_check_non_semantic_naming.py`
-  - `docs/guides/reference/repo-layout.md`
-  - `docs/guides/design/design-style-guide.md`
-  - `docs/operations/notice.md`
-  - `var/evidence/2026-03-27-naming-ssot-audit/audit-summary.md`
+  - [.config/tooling/repo/semantic_naming.toml](../../../../.config/tooling/repo/semantic_naming.toml)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/semantic_naming_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/semantic_naming_policy.py)
+  - [scripts/checks/check_non_semantic_naming.py](../../../../scripts/checks/check_non_semantic_naming.py)
+  - [tests/unit/di_effect_tooling/test_semantic_naming_policy.py](../../../../tests/unit/di_effect_tooling/test_semantic_naming_policy.py)
+  - [tests/unit/scripts/test_check_non_semantic_naming.py](../../../../tests/unit/scripts/test_check_non_semantic_naming.py)
+  - [docs/guides/reference/repo-layout.md](../../../../docs/guides/reference/repo-layout.md)
+  - [docs/guides/design/design-style-guide.md](../../../../docs/guides/design/design-style-guide.md)
+  - [docs/operations/notice.md](../../../../docs/operations/notice.md)
+  - [var/evidence/2026-03-27-naming-ssot-audit/audit-summary.md](../../../../var/evidence/2026-03-27-naming-ssot-audit/audit-summary.md)
 - Interfaces, migrations, or operational risks:
   - New naming debt now fails through a tracked gate instead of relying on reviewer memory.
   - Frozen historical filenames remain available only through explicit path exceptions.
@@ -78,4 +78,4 @@ changes or separately classified change units before implementation.
 
 ## Affected Specs
 
-- `openspec/specs/document-lifecycle/spec.md`
+- [openspec/specs/document-lifecycle/spec.md](../../../specs/document-lifecycle/spec.md)

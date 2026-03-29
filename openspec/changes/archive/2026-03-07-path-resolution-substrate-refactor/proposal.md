@@ -44,63 +44,63 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/paths/resolution.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/docs/control_plane.py`
-- `scripts/checks/check_superseded_adr_refs.py`
-- `scripts/generate/generate_completions.py`
-- `scripts/generate/generate_resource_registry.py`
-- `scripts/generate/resource_tool.py`
-- `scripts/generate/generate_governance_mapping.py`
-- `scripts/checks/check_cli_completions.py`
-- `scripts/maintenance/assess_temporal_migration.py`
-- `scripts/maintenance/auto_optimize_docs.py`
-- `scripts/maintenance/audit_process_lifecycle.py`
-- `scripts/maintenance/autonomy_service_registry.py`
-- `scripts/maintenance/build_repo_graph_index.py`
-- `scripts/maintenance/cleanup_host_runtime_residue.py`
-- `scripts/maintenance/format_migration_audit.py`
-- `scripts/maintenance/discover_refactor_opportunities.py`
-- `scripts/maintenance/generate_abstraction_recommendations.py`
-- `scripts/maintenance/ingest_external_knowledge.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/paths/resolution.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/paths/resolution.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/docs/control_plane.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/docs/control_plane.py)
+- [scripts/checks/check_superseded_adr_refs.py](../../../../scripts/checks/check_superseded_adr_refs.py)
+- [scripts/generate/generate_completions.py](../../../../scripts/generate/generate_completions.py)
+- [scripts/generate/generate_resource_registry.py](../../../../scripts/generate/generate_resource_registry.py)
+- [scripts/generate/resource_tool.py](../../../../scripts/generate/resource_tool.py)
+- [scripts/generate/generate_governance_mapping.py](../../../../scripts/generate/generate_governance_mapping.py)
+- [scripts/checks/check_cli_completions.py](../../../../scripts/checks/check_cli_completions.py)
+- [scripts/maintenance/assess_temporal_migration.py](../../../../scripts/maintenance/assess_temporal_migration.py)
+- [scripts/maintenance/auto_optimize_docs.py](../../../../scripts/maintenance/auto_optimize_docs.py)
+- [scripts/maintenance/audit_process_lifecycle.py](../../../../scripts/maintenance/audit_process_lifecycle.py)
+- [scripts/maintenance/autonomy_service_registry.py](../../../../scripts/maintenance/autonomy_service_registry.py)
+- [scripts/maintenance/build_repo_graph_index.py](../../../../scripts/maintenance/build_repo_graph_index.py)
+- [scripts/maintenance/cleanup_host_runtime_residue.py](../../../../scripts/maintenance/cleanup_host_runtime_residue.py)
+- [scripts/maintenance/format_migration_audit.py](../../../../scripts/maintenance/format_migration_audit.py)
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [scripts/maintenance/generate_abstraction_recommendations.py](../../../../scripts/maintenance/generate_abstraction_recommendations.py)
+- [scripts/maintenance/ingest_external_knowledge.py](../../../../scripts/maintenance/ingest_external_knowledge.py)
 - `scripts/maintenance/install_local_scheduler_startup.py`
-- `scripts/maintenance/maintain_autonomy_memory.py`
-- `scripts/maintenance/manage_autonomy_runtime.py`
-- `scripts/maintenance/manage_autonomy_service.py`
-- `scripts/maintenance/opportunity_engine.py`
-- `scripts/maintenance/refactor_ssot_signals.py`
-- `scripts/maintenance/refactor_structural_signals.py`
-- `scripts/maintenance/_refactor_ssot_signals.py`
-- `scripts/maintenance/_refactor_structural_signals.py`
+- [scripts/maintenance/maintain_autonomy_memory.py](../../../../scripts/maintenance/maintain_autonomy_memory.py)
+- [scripts/maintenance/manage_autonomy_runtime.py](../../../../scripts/maintenance/manage_autonomy_runtime.py)
+- [scripts/maintenance/manage_autonomy_service.py](../../../../scripts/maintenance/manage_autonomy_service.py)
+- [scripts/maintenance/opportunity_engine.py](../../../../scripts/maintenance/opportunity_engine.py)
+- [scripts/maintenance/refactor_ssot_signals.py](../../../../scripts/maintenance/refactor_ssot_signals.py)
+- [scripts/maintenance/refactor_structural_signals.py](../../../../scripts/maintenance/refactor_structural_signals.py)
+- [scripts/maintenance/\_refactor_ssot_signals.py](../../../../scripts/maintenance/_refactor_ssot_signals.py)
+- [scripts/maintenance/\_refactor_structural_signals.py](../../../../scripts/maintenance/_refactor_structural_signals.py)
 - `scripts/maintenance/manage_local_scheduler.py`
-- `scripts/maintenance/manage_temporal_runtime.py`
-- `scripts/maintenance/manage_temporal_runtime.py`
+- [scripts/maintenance/manage_temporal_runtime.py](../../../../scripts/maintenance/manage_temporal_runtime.py)
+- [scripts/maintenance/manage_temporal_runtime.py](../../../../scripts/maintenance/manage_temporal_runtime.py)
 - `scripts/maintenance/plan_ty_debt_waves.py`
-- `scripts/maintenance/run_diff_validation.py`
+- [scripts/maintenance/run_diff_validation.py](../../../../scripts/maintenance/run_diff_validation.py)
 - `scripts/maintenance/run_local_scheduler.py`
-- `scripts/maintenance/run_autonomy_full_rollout.py`
-- `scripts/maintenance/run_autonomy_foundation_rollout.py`
-- `scripts/maintenance/run_single_agent_orchestrator.py`
-- `scripts/maintenance/run_temporal_worker.py`
-- `scripts/run/run_ci_emulators.py`
-- `scripts/run/doc_checks_plan.py`
-- `scripts/run/run_matrix_tests.py`
-- `scripts/run/run_doc_checks.py`
-- `scripts/run/run_doc_checks_fast.py`
-- `scripts/run/run_mypy.py`
-- `scripts/run/run_tox_docker_matrix.py`
-- `scripts/checks/check_path_resolution_wrappers.py`
-- `scripts/checks/check_script_private_access.py`
-- `scripts/_internal/doc_checks.py`
-- `scripts/_internal/opportunity_engine.py`
-- `.config/tooling/repo/path_resolution_wrappers.toml`
-- `.config/tooling/repo/script_private_access.toml`
-- `.config/tooling/repo/config_layout.toml`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/path_resolution_wrappers_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/script_private_access_policy.py`
-- `tests/unit/di_effect_tooling/test_repo_paths_resolution.py`
-- `tests/unit/scripts/test_check_path_resolution_wrappers.py`
-- `tests/unit/scripts/test_check_script_private_access.py`
-- `tests/unit/scripts/test_check_temporal_runtime_governance.py`
+- [scripts/maintenance/run_autonomy_full_rollout.py](../../../../scripts/maintenance/run_autonomy_full_rollout.py)
+- [scripts/maintenance/run_autonomy_foundation_rollout.py](../../../../scripts/maintenance/run_autonomy_foundation_rollout.py)
+- [scripts/maintenance/run_single_agent_orchestrator.py](../../../../scripts/maintenance/run_single_agent_orchestrator.py)
+- [scripts/maintenance/run_temporal_worker.py](../../../../scripts/maintenance/run_temporal_worker.py)
+- [scripts/run/run_ci_emulators.py](../../../../scripts/run/run_ci_emulators.py)
+- [scripts/run/doc_checks_plan.py](../../../../scripts/run/doc_checks_plan.py)
+- [scripts/run/run_matrix_tests.py](../../../../scripts/run/run_matrix_tests.py)
+- [scripts/run/run_doc_checks.py](../../../../scripts/run/run_doc_checks.py)
+- [scripts/run/run_doc_checks_fast.py](../../../../scripts/run/run_doc_checks_fast.py)
+- [scripts/run/run_mypy.py](../../../../scripts/run/run_mypy.py)
+- [scripts/run/run_tox_docker_matrix.py](../../../../scripts/run/run_tox_docker_matrix.py)
+- [scripts/checks/check_path_resolution_wrappers.py](../../../../scripts/checks/check_path_resolution_wrappers.py)
+- [scripts/checks/check_script_private_access.py](../../../../scripts/checks/check_script_private_access.py)
+- [scripts/\_internal/doc_checks.py](../../../../scripts/_internal/doc_checks.py)
+- [scripts/\_internal/opportunity_engine.py](../../../../scripts/_internal/opportunity_engine.py)
+- [.config/tooling/repo/path_resolution_wrappers.toml](../../../../.config/tooling/repo/path_resolution_wrappers.toml)
+- [.config/tooling/repo/script_private_access.toml](../../../../.config/tooling/repo/script_private_access.toml)
+- [.config/tooling/repo/config_layout.toml](../../../../.config/tooling/repo/config_layout.toml)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/path_resolution_wrappers_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/path_resolution_wrappers_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/script_private_access_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/script_private_access_policy.py)
+- [tests/unit/di_effect_tooling/test_repo_paths_resolution.py](../../../../tests/unit/di_effect_tooling/test_repo_paths_resolution.py)
+- [tests/unit/scripts/test_check_path_resolution_wrappers.py](../../../../tests/unit/scripts/test_check_path_resolution_wrappers.py)
+- [tests/unit/scripts/test_check_script_private_access.py](../../../../tests/unit/scripts/test_check_script_private_access.py)
+- [tests/unit/scripts/test_check_temporal_runtime_governance.py](../../../../tests/unit/scripts/test_check_temporal_runtime_governance.py)
 
 ---
 
@@ -133,15 +133,15 @@ ssot_refs: []
   - `test_run_mypy::test_run_mypy_includes_python_version_flag`
 - `python -m pytest --no-cov -q` for impacted script test modules (maintenance/generate/run suite).
 - `python -m pytest -q -o addopts=""` for:
-  - `tests/unit/scripts/test_check_path_resolution_wrappers.py`
-  - `tests/unit/scripts/test_check_script_private_access.py`
-  - `tests/unit/scripts/test_check_temporal_runtime_governance.py`
-  - `tests/unit/di_effect_cli/test_run_policy.py`
+  - [tests/unit/scripts/test_check_path_resolution_wrappers.py](../../../../tests/unit/scripts/test_check_path_resolution_wrappers.py)
+  - [tests/unit/scripts/test_check_script_private_access.py](../../../../tests/unit/scripts/test_check_script_private_access.py)
+  - [tests/unit/scripts/test_check_temporal_runtime_governance.py](../../../../tests/unit/scripts/test_check_temporal_runtime_governance.py)
+  - [tests/unit/di_effect_cli/test_run_policy.py](../../../../tests/unit/di_effect_cli/test_run_policy.py)
 - `python -m pytest -q -o addopts=""` for:
-  - `tests/unit/scripts/test_doc_checks_mermaid_command.py`
-  - `tests/unit/scripts/test_opportunity_engine.py`
-  - `tests/unit/scripts/test_run_doc_checks_fast.py`
-  - `tests/unit/scripts/test_harden_collaboration.py`
+  - [tests/unit/scripts/test_doc_checks_mermaid_command.py](../../../../tests/unit/scripts/test_doc_checks_mermaid_command.py)
+  - [tests/unit/scripts/test_opportunity_engine.py](../../../../tests/unit/scripts/test_opportunity_engine.py)
+  - [tests/unit/scripts/test_run_doc_checks_fast.py](../../../../tests/unit/scripts/test_run_doc_checks_fast.py)
+  - [tests/unit/scripts/test_harden_collaboration.py](../../../../tests/unit/scripts/test_harden_collaboration.py)
 - `python -m ruff format` over touched maintenance/run scripts and temporal-runtime tests.
 - `python -m scripts.run.run_policy --mode full`
 - `python scripts/generate/generate_governance_mapping.py --check`

@@ -36,24 +36,24 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/core.py
-- packages/di-effect-validators/src/di_effect_validators/adapters.py
-- tests/unit/di_effect_stdlib/test_system_config.py
-- tests/unit/di_effect_validators/test_validators_adapters.py
-- scripts/checks/check_cli_smoke.py
-- .pre-commit-config.yaml
-- .config/README.md
-- .config/ci/github-actions.yml.template
-- .config/ci/gitlab-ci.yml.template
-- .config/ci/README.md
-- .config/env/README.md
-- .config/lint/README.md
-- .config/lint/prose/README.md
-- .config/lint/markdown/README.md
-- .config/requirements/README.md
-- .config/tooling/README.md
+- [packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/core.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/core.py)
+- [packages/di-effect-validators/src/di_effect_validators/adapters.py](../../../../packages/di-effect-validators/src/di_effect_validators/adapters.py)
+- [tests/unit/di_effect_stdlib/test_system_config.py](../../../../tests/unit/di_effect_stdlib/test_system_config.py)
+- [tests/unit/di_effect_validators/test_validators_adapters.py](../../../../tests/unit/di_effect_validators/test_validators_adapters.py)
+- [scripts/checks/check_cli_smoke.py](../../../../scripts/checks/check_cli_smoke.py)
+- [.pre-commit-config.yaml](../../../../.pre-commit-config.yaml)
+- [.config/README.md](../../../../.config/README.md)
+- [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
+- [.config/ci/gitlab-ci.yml.template](../../../../.config/ci/gitlab-ci.yml.template)
+- [.config/ci/README.md](../../../../.config/ci/README.md)
+- [.config/env/README.md](../../../../.config/env/README.md)
+- [.config/lint/README.md](../../../../.config/lint/README.md)
+- [.config/lint/prose/README.md](../../../../.config/lint/prose/README.md)
+- [.config/lint/markdown/README.md](../../../../.config/lint/markdown/README.md)
+- [.config/requirements/README.md](../../../../.config/requirements/README.md)
+- [.config/tooling/README.md](../../../../.config/tooling/README.md)
 - .github/workflows/documentation-quality.yml (removed in 2026-02-23 agent guide reorg)
-- pyproject.toml
+- [pyproject.toml](../../../../pyproject.toml)
 - rules/lint/baselines/pydoclint-baseline.json
 
 ---

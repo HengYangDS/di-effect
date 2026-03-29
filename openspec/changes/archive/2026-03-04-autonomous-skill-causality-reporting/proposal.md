@@ -38,11 +38,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/autonomous_evolve.py`
-- `tests/unit/scripts/test_autonomous_evolve.py`
-- `scripts/README.md`
-- `skills/di-effect-skill-evolution-ops/SKILL.md`
-- `skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md`
+- [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
+- [tests/unit/scripts/test_autonomous_evolve.py](../../../../tests/unit/scripts/test_autonomous_evolve.py)
+- [scripts/README.md](../../../../scripts/README.md)
+- [skills/di-effect-skill-evolution-ops/SKILL.md](../../../../skills/di-effect-skill-evolution-ops/SKILL.md)
+- [skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md](../../../../skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md)
 
 ---
 

@@ -24,11 +24,11 @@ ssot_refs: []
 **From Scope:**
 
 - Updated runner:
-  - `scripts/run/run_ty.py`
+  - [scripts/run/run_ty.py](../../../../scripts/run/run_ty.py)
 - Added baseline artifact:
   - `rules/lint/baselines/ty-baseline.json`
 - Updated tests:
-  - `tests/unit/scripts/test_run_ty.py`
+  - [tests/unit/scripts/test_run_ty.py](../../../../tests/unit/scripts/test_run_ty.py)
 
 ---
 

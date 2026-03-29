@@ -35,11 +35,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/workflow/policy_runtime.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/workflow/steps.py`
-- `scripts/run/run_policy.py`
-- `scripts/run/run_agentic_workflow.py`
-- `tests/unit/di_effect_tooling/test_workflow_steps.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/policy_runtime.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/policy_runtime.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/steps.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/steps.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)
+- [tests/unit/di_effect_tooling/test_workflow_steps.py](../../../../tests/unit/di_effect_tooling/test_workflow_steps.py)
 
 ---
 

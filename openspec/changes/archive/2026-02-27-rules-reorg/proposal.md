@@ -38,17 +38,17 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `rules/README.md`
-- `rules/agents/agents.md`
+- [rules/README.md](../../../../rules/README.md)
+- [rules/agents/agents.md](../../../../rules/agents/agents.md)
 - `rules/agents/autonomy.md` (renamed)
-- `rules/agents/coordination.md`
+- [rules/agents/coordination.md](../../../../rules/agents/coordination.md)
 - [rules/guidelines.md](../../../../rules/guidelines.md)
 - [rules/guidelines/](../../../../rules/guidelines/) (content split)
 - [rules/guidelines.md](../../../../rules/guidelines.md)
 - `scripts/agents/agent.py`
 - `scripts/agents/cli.py`
-- `scripts/maintenance/generate_guidelines_bundle.py`
-- `agents.md` (removed)
+- [scripts/maintenance/generate_guidelines_bundle.py](../../../../scripts/maintenance/generate_guidelines_bundle.py)
+- [agents.md](../../../../agents.md) (removed)
 
 ---
 

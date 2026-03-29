@@ -62,15 +62,15 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `.config/tooling/mcp/targets.toml`
-  - `.config/tooling/mcp/assembly.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/targets.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py`
-  - `scripts/sync/sync_local_mcp_config.py`
-  - `tests/unit/di_effect_tooling/test_mcp_config.py`
-  - `tests/unit/di_effect_tooling/test_mcp_cli.py`
-  - `tests/unit/di_effect_tooling/test_mcp_targets.py`
+  - [.config/tooling/mcp/targets.toml](../../../../.config/tooling/mcp/targets.toml)
+  - [.config/tooling/mcp/assembly.toml](../../../../.config/tooling/mcp/assembly.toml)
+  - [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/targets.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/targets.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py)
+  - [scripts/sync/sync_local_mcp_config.py](../../../../scripts/sync/sync_local_mcp_config.py)
+  - [tests/unit/di_effect_tooling/test_mcp_config.py](../../../../tests/unit/di_effect_tooling/test_mcp_config.py)
+  - [tests/unit/di_effect_tooling/test_mcp_cli.py](../../../../tests/unit/di_effect_tooling/test_mcp_cli.py)
+  - [tests/unit/di_effect_tooling/test_mcp_targets.py](../../../../tests/unit/di_effect_tooling/test_mcp_targets.py)
 - Interfaces, migrations, or operational risks:
   - Phase 1 removes hardcoded target adaptation from Python, but concrete server truth
     still remains materialized in packaged JSON until the planned catalog migration.

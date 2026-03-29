@@ -33,10 +33,10 @@ The policy step label was also normalized to avoid marker keywords in changed do
 
 ## Impacted Modules
 
-- `scripts/checks/check_no_shims_or_deprecated.py`
-- `scripts/run/run_policy.py`
-- `scripts/README.md`
-- `tests/unit/di_effect_cli/test_run_policy.py`
+- [scripts/checks/check_no_shims_or_deprecated.py](../../../../scripts/checks/check_no_shims_or_deprecated.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/README.md](../../../../scripts/README.md)
+- [tests/unit/di_effect_cli/test_run_policy.py](../../../../tests/unit/di_effect_cli/test_run_policy.py)
 
 ---
 

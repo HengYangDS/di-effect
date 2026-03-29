@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-02-24
 summary: Added OpenSPEC quality tooling baseline spec.
 links:
-  spec: openspec/specs/quality/spec.md
+  spec: openspec/specs/README.md#quality-oriented
   decision:
 ssot_refs: []
 ---
@@ -29,16 +29,16 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `openspec/specs/quality/spec.md`
-- `openspec/specs/README.md`
-- `scripts/run/run_benchmarks.py`
+- [OpenSpec quality-oriented spec group](../../../specs/README.md#quality-oriented)
+- [openspec/specs/README.md](../../../specs/README.md)
+- [scripts/run/run_benchmarks.py](../../../../scripts/run/run_benchmarks.py)
 - `docs/ssot/guides/reference/runbook-registry.md`
 
 ---
 
 ## Spec Delta
 
-- `openspec/specs/quality/spec.md`
+- [OpenSpec quality-oriented spec group](../../../specs/README.md#quality-oriented)
 
 ---
 

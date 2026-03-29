@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Make DocOS contract heading detection fence-aware and align remaining real heading-depth violations to the ssot-strict H4 ceiling.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -34,8 +34,8 @@ contract violations that required content edits.
 
 ## Impacted Modules
 
-- `scripts/checks/check_doc_contracts.py`
-- `tests/unit/scripts/test_check_doc_contracts_fenced_blocks.py`
+- [scripts/checks/check_doc_contracts.py](../../../../scripts/checks/check_doc_contracts.py)
+- [tests/unit/scripts/test_check_doc_contracts_fenced_blocks.py](../../../../tests/unit/scripts/test_check_doc_contracts_fenced_blocks.py)
 - `docs/ssot/core/00/01_QUICK_START/04_1_WHY_THIS_FRAMEWORK.md`
 - `docs/ssot/core/01/01_LAYERS_DSL/07_3_CONCURRENCY_MODEL.md`
 - `docs/ssot/guides/perf/03_METRICS_AGGREGATION/04_API_reference.md`

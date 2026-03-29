@@ -32,8 +32,8 @@ ssot_refs: []
 
 - `scripts/_shared/_git_utils.py`
 - `scripts/_shared/_cli_inventory.py`
-- `scripts/checks/check_cli_framework.py`
-- `scripts/run/run_changed_tests.py`
+- [scripts/checks/check_cli_framework.py](../../../../scripts/checks/check_cli_framework.py)
+- [scripts/run/run_changed_tests.py](../../../../scripts/run/run_changed_tests.py)
 
 ---
 

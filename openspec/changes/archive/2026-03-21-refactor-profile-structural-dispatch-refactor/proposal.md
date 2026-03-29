@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Centralize structural-signal collector dispatch in refactor profile signal module.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -32,7 +32,7 @@ Multiple wrapper collectors repeated identical one-line dispatch logic into
 
 ## Impacted Modules
 
-- `scripts/maintenance/refactor_profile_signals.py`
+- [scripts/maintenance/refactor_profile_signals.py](../../../../scripts/maintenance/refactor_profile_signals.py)
 
 ---
 
@@ -72,4 +72,4 @@ No migration needed; this is internal helper consolidation.
 
 ## Evidence
 
-- `scripts/maintenance/refactor_profile_signals.py`
+- [scripts/maintenance/refactor_profile_signals.py](../../../../scripts/maintenance/refactor_profile_signals.py)

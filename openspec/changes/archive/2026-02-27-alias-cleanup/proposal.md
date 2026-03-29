@@ -30,16 +30,16 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-core/src/di_effect_core/runtime/di.py`
-- `packages/di-effect-core/src/di_effect_core/runtime/effect.py`
-- `packages/di-effect-core/src/di_effect_core/scope/manager.py`
-- `packages/di-effect-core/src/di_effect_core/injector/services/scopes.py`
-- `packages/di-effect-core/src/di_effect_core/injector/services/async_scopes.py`
-- `packages/di-effect-async/src/di_effect_async/scopes.py`
-- `packages/di-effect-perf/src/di_effect_perf/optimization/fusion.py`
-- `packages/di-effect-db/src/di_effect_db/dolphindb/client.py`
-- `packages/di-effect-db/src/di_effect_db/dolphindb/pool.py`
-- `scripts/run/run_matrix_tests.py`
+- [packages/di-effect-core/src/di_effect_core/runtime/di.py](../../../../packages/di-effect-core/src/di_effect_core/runtime/di.py)
+- [packages/di-effect-core/src/di_effect_core/runtime/effect.py](../../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)
+- [packages/di-effect-core/src/di_effect_core/scope/manager.py](../../../../packages/di-effect-core/src/di_effect_core/scope/manager.py)
+- [packages/di-effect-core/src/di_effect_core/injector/services/scopes.py](../../../../packages/di-effect-core/src/di_effect_core/injector/services/scopes.py)
+- [packages/di-effect-core/src/di_effect_core/injector/services/async_scopes.py](../../../../packages/di-effect-core/src/di_effect_core/injector/services/async_scopes.py)
+- [packages/di-effect-async/src/di_effect_async/scopes.py](../../../../packages/di-effect-async/src/di_effect_async/scopes.py)
+- [packages/di-effect-perf/src/di_effect_perf/optimization/fusion.py](../../../../packages/di-effect-perf/src/di_effect_perf/optimization/fusion.py)
+- [packages/di-effect-db/src/di_effect_db/dolphindb/client.py](../../../../packages/di-effect-db/src/di_effect_db/dolphindb/client.py)
+- [packages/di-effect-db/src/di_effect_db/dolphindb/pool.py](../../../../packages/di-effect-db/src/di_effect_db/dolphindb/pool.py)
+- [scripts/run/run_matrix_tests.py](../../../../scripts/run/run_matrix_tests.py)
 
 ---
 

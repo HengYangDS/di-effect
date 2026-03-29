@@ -12,6 +12,7 @@ updated = "2026-03-27"
 allowed_files = [
   ".gitlab-ci.yml",
   ".pre-commit-config.yaml",
+  ".pre-commit-fast.yaml",
   ".readthedocs.yml",
   "tox.ini",
 ]

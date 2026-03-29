@@ -50,16 +50,16 @@ None.
 ## Impact
 
 - Affected code/tests:
-  - `skills/`
-  - `docs/_meta/registry.toml`
-  - `docs/_meta/catalog.json`
-  - `docs/_meta/agent_manifest.json`
-  - `resources/schema/docos/`
-  - `scripts/checks/`
-  - `scripts/maintenance/sync_skill_evolution_tasks.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/docs/manifest.py`
-  - `tests/unit/di_effect_tooling/`
-  - `tests/unit/scripts/`
+  - [skills/](../../../../skills)
+  - [docs/\_meta/registry.toml](../../../../docs/_meta/registry.toml)
+  - [docs/\_meta/catalog.json](../../../../docs/_meta/catalog.json)
+  - [docs/\_meta/agent_manifest.json](../../../../docs/_meta/agent_manifest.json)
+  - [resources/schema/docos/](../../../../resources/schema/docos)
+  - [scripts/checks/](../../../../scripts/checks)
+  - [scripts/maintenance/sync_skill_evolution_tasks.py](../../../../scripts/maintenance/sync_skill_evolution_tasks.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/docs/manifest.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/docs/manifest.py)
+  - [tests/unit/di_effect_tooling/](../../../../tests/unit/di_effect_tooling)
+  - [tests/unit/scripts/](../../../../tests/unit/scripts)
 - Interfaces, migrations, or operational risks:
   - tracked skill machine docs will move from `agents/openai.yaml` to `agents/interface.yaml`, so registry and generated inventory outputs must stay synchronized in one change;
   - backend-specific hosts may still keep local wrappers, but they will consume the neutral tracked interface instead of redefining repository truth.

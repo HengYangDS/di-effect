@@ -33,11 +33,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/workflow/opportunity_decision.py`
-- `scripts/maintenance/sync_skill_evolution_tasks.py`
-- `scripts/maintenance/sync_refactor_opportunity_tasks.py`
-- `tests/unit/di_effect_tooling/test_workflow_opportunity_decision.py`
-- `tests/unit/scripts/test_sync_skill_evolution_tasks.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/opportunity_decision.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/opportunity_decision.py)
+- [scripts/maintenance/sync_skill_evolution_tasks.py](../../../../scripts/maintenance/sync_skill_evolution_tasks.py)
+- [scripts/maintenance/sync_refactor_opportunity_tasks.py](../../../../scripts/maintenance/sync_refactor_opportunity_tasks.py)
+- [tests/unit/di_effect_tooling/test_workflow_opportunity_decision.py](../../../../tests/unit/di_effect_tooling/test_workflow_opportunity_decision.py)
+- [tests/unit/scripts/test_sync_skill_evolution_tasks.py](../../../../tests/unit/scripts/test_sync_skill_evolution_tasks.py)
 
 ---
 
@@ -60,8 +60,8 @@ ssot_refs: []
 
 - `python -m ruff check` (impacted scripts/tests)
 - `python -m pytest --no-cov`
-  - `tests/unit/scripts/test_sync_skill_evolution_tasks.py`
-  - `tests/unit/scripts/test_sync_refactor_opportunity_tasks.py`
+  - [tests/unit/scripts/test_sync_skill_evolution_tasks.py](../../../../tests/unit/scripts/test_sync_skill_evolution_tasks.py)
+  - [tests/unit/scripts/test_sync_refactor_opportunity_tasks.py](../../../../tests/unit/scripts/test_sync_refactor_opportunity_tasks.py)
 - `python -m scripts.run.run_policy --mode full`
 - `DI_EFFECT_MODULE_LAYOUT_FULL=1 python scripts/checks/check_module_layout.py`
 

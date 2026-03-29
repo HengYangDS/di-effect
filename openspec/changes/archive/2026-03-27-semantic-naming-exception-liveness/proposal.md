@@ -55,12 +55,12 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `scripts/checks/check_non_semantic_naming.py`
-  - `tests/unit/scripts/test_check_non_semantic_naming.py`
-  - `docs/guides/reference/repo-layout.md`
-  - `docs/guides/design/design-style-guide.md`
-  - `docs/operations/notice.md`
-  - `var/evidence/2026-03-27-naming-ssot-audit/exception-retirement-plan.md`
+  - [scripts/checks/check_non_semantic_naming.py](../../../../scripts/checks/check_non_semantic_naming.py)
+  - [tests/unit/scripts/test_check_non_semantic_naming.py](../../../../tests/unit/scripts/test_check_non_semantic_naming.py)
+  - [docs/guides/reference/repo-layout.md](../../../../docs/guides/reference/repo-layout.md)
+  - [docs/guides/design/design-style-guide.md](../../../../docs/guides/design/design-style-guide.md)
+  - [docs/operations/notice.md](../../../../docs/operations/notice.md)
+  - [var/evidence/2026-03-27-naming-ssot-audit/exception-retirement-plan.md](../../../../var/evidence/2026-03-27-naming-ssot-audit/exception-retirement-plan.md)
 - Interfaces, migrations, or operational risks:
   - Stale exception entries now fail the naming gate instead of accumulating silently.
   - Maintainers get a path-by-path retirement sequence for the remaining historical exceptions.
@@ -69,4 +69,4 @@ changes or separately classified change units before implementation.
 
 ## Affected Specs
 
-- `openspec/specs/document-lifecycle/spec.md`
+- [openspec/specs/document-lifecycle/spec.md](../../../specs/document-lifecycle/spec.md)

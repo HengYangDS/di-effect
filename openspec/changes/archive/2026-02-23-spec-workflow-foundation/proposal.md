@@ -32,8 +32,8 @@ ssot_refs: []
 - `docs/ssot/guides/reference/spec-workflow.md`
 - `docs/ssot/guides/reference/README.md`
 - `docs/ssot/REGISTRY.md`
-- `openspec/specs/template.md`
-- `openspec/specs/README.md`
+- [openspec/specs/template.md](../../../specs/template.md)
+- [openspec/specs/README.md](../../../specs/README.md)
 
 ---
 

@@ -76,9 +76,9 @@ ssot_refs: []
 
 ## Evidence
 
-- `var/artifacts/work_tracking/ops_cycle/live.json`
-- `var/artifacts/work_tracking/ops_cycle/archive/ops_cycle.ops_cycle_live_20260319.json`
-- `var/artifacts/work_tracking/ops_cycle/policy.live.json`
-- `var/artifacts/work_tracking/ops_cycle/archive/policy.live/ops_cycle.20260319_032416.json`
-- `var/artifacts/work_tracking/ops_cycle/index.ndjson`
-- `var/artifacts/work_tracking/ops_cycle/index.policy.live.ndjson`
+- [var/artifacts/work_tracking/ops_cycle/live.json](../../../../var/artifacts/work_tracking/ops_cycle/live.json)
+- [var/artifacts/work_tracking/ops_cycle/archive/ops_cycle.ops_cycle_live_20260319.json](../../../../var/artifacts/work_tracking/ops_cycle/archive/ops_cycle.ops_cycle_live_20260319.json)
+- [var/artifacts/work_tracking/ops_cycle/policy.live.json](../../../../var/artifacts/work_tracking/ops_cycle/policy.live.json)
+- [var/artifacts/work_tracking/ops_cycle/archive/policy.live/ops_cycle.20260319_032416.json](../../../../var/artifacts/work_tracking/ops_cycle/archive/policy.live/ops_cycle.20260319_032416.json)
+- [var/artifacts/work_tracking/ops_cycle/index.ndjson](../../../../var/artifacts/work_tracking/ops_cycle/index.ndjson)
+- [var/artifacts/work_tracking/ops_cycle/index.policy.live.ndjson](../../../../var/artifacts/work_tracking/ops_cycle/index.policy.live.ndjson)

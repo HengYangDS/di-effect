@@ -37,4 +37,4 @@ repo-local abstractions on top.
 
 ## Affected Specs
 
-- `openspec/specs/quality/spec.md`
+- [OpenSpec quality-oriented spec group](../../../specs/README.md#quality-oriented)

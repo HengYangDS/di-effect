@@ -29,14 +29,14 @@ def test_normalize_changed_paths_normalizes_slashes_and_dot_prefixes() -> None:
             '.\\packages\\demo.py',
             './openspec\\changes\\demo\\proposal.md',
             '',
-            'openspec/specs/quality/spec.md',
+            'openspec/specs/openspec-validation/spec.md',
         )
     )
 
     assert normalized == (
         'packages/demo.py',
         'openspec/changes/demo/proposal.md',
-        'openspec/specs/quality/spec.md',
+        'openspec/specs/openspec-validation/spec.md',
     )
 
 
@@ -68,7 +68,7 @@ def test_changed_active_change_dirs_collects_unique_nested_change_folders(tmp_pa
         tmp_path,
         (
             './openspec/changes/alpha/proposal.md',
-            'openspec\\changes\\alpha\\specs\\quality\\spec.md',
+            'openspec\\changes\\alpha\\specs\\openspec-validation\\spec.md',
             'openspec/changes/beta/tasks.md',
             'openspec/changes/archive/old/proposal.md',
         ),
@@ -85,7 +85,7 @@ def test_classify_changed_surface_derives_touch_flags_and_change_dirs(tmp_path: 
         (
             '.\\packages\\demo.py',
             'tests/unit/test_demo.py',
-            'openspec/changes/demo/specs/quality/spec.md',
+            'openspec/changes/demo/specs/openspec-validation/spec.md',
         ),
         spec_prefixes=('openspec/specs/', 'openspec/changes/'),
         code_prefixes=('packages/', 'tests/'),
@@ -95,7 +95,7 @@ def test_classify_changed_surface_derives_touch_flags_and_change_dirs(tmp_path: 
     assert surface.normalized_paths == (
         'packages/demo.py',
         'tests/unit/test_demo.py',
-        'openspec/changes/demo/specs/quality/spec.md',
+        'openspec/changes/demo/specs/openspec-validation/spec.md',
     )
     assert surface.spec_touched is True
     assert surface.code_touched is True
@@ -107,7 +107,7 @@ def test_classify_changed_surface_respects_ignored_code_prefixes(tmp_path: Path)
         tmp_path,
         (
             'tests/unit/test_demo.py',
-            'openspec/specs/quality/spec.md',
+            'openspec/specs/openspec-validation/spec.md',
         ),
         spec_prefixes=('openspec/specs/', 'openspec/changes/'),
         code_prefixes=('packages/', 'tests/'),

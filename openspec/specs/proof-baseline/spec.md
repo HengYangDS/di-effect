@@ -7,7 +7,9 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
+
 ## Requirements
+
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in `pyproject.toml` `[tool.coverage.report] fail_under`.

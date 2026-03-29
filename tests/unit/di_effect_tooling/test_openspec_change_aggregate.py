@@ -24,7 +24,7 @@ def _change_folder(tmp_path: Path, name: str = 'my-change') -> Path:
     return folder
 
 
-def _write_delta_spec(folder: Path, capability: str = 'quality') -> None:
+def _write_delta_spec(folder: Path, capability: str = 'openspec-validation') -> None:
     _write(
         folder / 'specs' / capability / 'spec.md',
         '# Delta\n\n## ADDED Requirements\n\n'
@@ -53,7 +53,7 @@ def _write_proposal(path: Path) -> None:
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `quality`: primary invariant=demo proof behavior; change=demo requirement update',
+                '- `openspec-validation`: primary invariant=demo proof behavior; change=demo requirement update',
                 '',
                 '## Impact',
                 '',
@@ -94,7 +94,7 @@ def _write_active_tasks(path: Path) -> None:
 
 
 def test_read_active_change_aggregate_reuses_contract_and_audit(tmp_path: Path) -> None:
-    _write(tmp_path / 'openspec' / 'specs' / 'quality' / 'spec.md', '# Live Spec\n')
+    _write(tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md', '# Live Spec\n')
     folder = _change_folder(tmp_path)
     _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
     _write_proposal(folder / 'proposal.md')
@@ -112,11 +112,11 @@ def test_read_active_change_aggregate_reuses_contract_and_audit(tmp_path: Path) 
     assert len(aggregate.delta_spec_audits) == 1
     assert (
         aggregate.delta_spec_audits[0].relative_path
-        == 'openspec/changes/my-change/specs/quality/spec.md'
+        == 'openspec/changes/my-change/specs/openspec-validation/spec.md'
     )
     assert len(aggregate.routing_entries) == 1
     assert aggregate.routing_entries[0].proposal_path == 'openspec/changes/my-change/proposal.md'
-    assert aggregate.routing_entries[0].normalized_capability == 'quality'
+    assert aggregate.routing_entries[0].normalized_capability == 'openspec-validation'
     assert aggregate.routing_surface is aggregate.audit.routing_surface
     assert aggregate.routing_surface.entries == aggregate.routing_entries
     assert aggregate.routing_governance_findings == ()
@@ -131,13 +131,13 @@ def test_read_active_change_aggregate_reuses_contract_and_audit(tmp_path: Path) 
 
 
 def test_read_active_change_aggregate_exposes_delta_spec_findings(tmp_path: Path) -> None:
-    _write(tmp_path / 'openspec' / 'specs' / 'quality' / 'spec.md', '# Live Spec\n')
+    _write(tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md', '# Live Spec\n')
     folder = _change_folder(tmp_path)
     _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
     _write_proposal(folder / 'proposal.md')
     _write_active_tasks(folder / 'tasks.md')
     _write(
-        folder / 'specs' / 'quality' / 'spec.md',
+        folder / 'specs' / 'openspec-validation' / 'spec.md',
         '# Delta\n\n## MODIFIED Requirements\n\n'
         '### Requirement: Demo\nThe system changes behavior.\n',
     )

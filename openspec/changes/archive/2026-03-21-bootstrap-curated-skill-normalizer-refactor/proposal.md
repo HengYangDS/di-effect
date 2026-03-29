@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Deduplicate curated skill-name parsing paths in workspace bootstrap.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -32,7 +32,7 @@ shared normalizer keeps behavior aligned and reduces maintenance drift.
 
 ## Impacted Modules
 
-- `scripts/ops/bootstrap_agentic_team_workspace.py`
+- [scripts/ops/bootstrap_agentic_team_workspace.py](../../../../scripts/ops/bootstrap_agentic_team_workspace.py)
 
 ---
 
@@ -72,4 +72,4 @@ No migration required; this is parsing-logic deduplication only.
 
 ## Evidence
 
-- `scripts/ops/bootstrap_agentic_team_workspace.py`
+- [scripts/ops/bootstrap_agentic_team_workspace.py](../../../../scripts/ops/bootstrap_agentic_team_workspace.py)

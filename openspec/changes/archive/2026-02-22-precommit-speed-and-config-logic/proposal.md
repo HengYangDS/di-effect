@@ -37,31 +37,31 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.pre-commit-config.yaml`
-- `justfile`
+- [.pre-commit-config.yaml](../../../../.pre-commit-config.yaml)
+- [justfile](../../../../justfile)
 - `docs/ssot/guides/reference/runbook-registry.md`
 - `docs/ssot/guides/reference/repo-layout.md`
-- `.config/README.md`
-- `.config/env/README.md`
-- `.config/tooling/README.md`
-- `.config/requirements/README.md`
-- `.config/lint/README.md`
-- `.config/lint/python/README.md`
-- `.config/lint/python/bandit.toml`
-- `.config/lint/python/import-linter.ini`
-- `.config/lint/python/docstr-coverage.yaml`
-- `.config/lint/prose/README.md`
-- `.config/lint/prose/vale.ini`
-- `.config/ide/README.md`
-- `.config/ide/pycharm/project.iml`
-- `pyproject.toml`
-- `scripts/run/run_vale.py`
-- `scripts/sync/sync_ide_settings.py`
-- `rules/lint/README.md`
+- [.config/README.md](../../../../.config/README.md)
+- [.config/env/README.md](../../../../.config/env/README.md)
+- [.config/tooling/README.md](../../../../.config/tooling/README.md)
+- [.config/requirements/README.md](../../../../.config/requirements/README.md)
+- [.config/lint/README.md](../../../../.config/lint/README.md)
+- [.config/lint/python/README.md](../../../../.config/lint/python/README.md)
+- [.config/lint/python/bandit.toml](../../../../.config/lint/python/bandit.toml)
+- [.config/lint/python/import-linter.ini](../../../../.config/lint/python/import-linter.ini)
+- [.config/lint/python/docstr-coverage.yaml](../../../../.config/lint/python/docstr-coverage.yaml)
+- [.config/lint/prose/README.md](../../../../.config/lint/prose/README.md)
+- [.config/lint/prose/vale.ini](../../../../.config/lint/prose/vale.ini)
+- [.config/ide/README.md](../../../../.config/ide/README.md)
+- [.config/ide/pycharm/project.iml](../../../../.config/ide/pycharm/project.iml)
+- [pyproject.toml](../../../../pyproject.toml)
+- [scripts/run/run_vale.py](../../../../scripts/run/run_vale.py)
+- [scripts/sync/sync_ide_settings.py](../../../../scripts/sync/sync_ide_settings.py)
+- [rules/lint/README.md](../../../../rules/lint/README.md)
 - `rules/lint/baselines/pydoclint-baseline.json`
 - `rules/lint/baselines/vale-baseline.json`
-- `rules/lint/vale/styles/project/Terms.yml`
-- `rules/lint/vale/styles/project/Weasel.yml`
+- [rules/lint/vale/styles/project/Terms.yml](../../../../rules/lint/vale/styles/project/Terms.yml)
+- [rules/lint/vale/styles/project/Weasel.yml](../../../../rules/lint/vale/styles/project/Weasel.yml)
 
 ---
 

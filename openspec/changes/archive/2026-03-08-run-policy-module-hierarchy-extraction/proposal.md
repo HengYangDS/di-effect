@@ -39,16 +39,16 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/run/run_policy.py`
-- `scripts/run/policy/__init__.py`
-- `scripts/run/policy/constants.py`
-- `scripts/run/policy/change_flags.py`
-- `scripts/run/policy/targets.py`
-- `scripts/run/policy/python_steps.py`
-- `scripts/run/policy/modes.py`
-- `scripts/run/policy/listing.py`
-- `scripts/run/policy/execution.py`
-- `scripts/run/policy/changes.py`
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [$label](../../../../scripts/run/policy/__init__.py)
+- [scripts/run/policy/constants.py](../../../../scripts/run/policy/constants.py)
+- [scripts/run/policy/change_flags.py](../../../../scripts/run/policy/change_flags.py)
+- [scripts/run/policy/targets.py](../../../../scripts/run/policy/targets.py)
+- [scripts/run/policy/python_steps.py](../../../../scripts/run/policy/python_steps.py)
+- [scripts/run/policy/modes.py](../../../../scripts/run/policy/modes.py)
+- [scripts/run/policy/listing.py](../../../../scripts/run/policy/listing.py)
+- [scripts/run/policy/execution.py](../../../../scripts/run/policy/execution.py)
+- [scripts/run/policy/changes.py](../../../../scripts/run/policy/changes.py)
 - `tests/unit/scripts/test_run_policy.py`
 
 ---

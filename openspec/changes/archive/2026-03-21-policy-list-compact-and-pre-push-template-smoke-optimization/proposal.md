@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Compact policy output and make pre-push smoke checks change-scoped with parallel execution.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -44,15 +44,15 @@ without improving signal.
 
 ## Impacted Modules
 
-- `.githooks/pre-push`
-- `.githooks/pre-commit`
-- `.pre-commit-config.yaml`
-- `scripts/checks/check_module_layout.py`
-- `scripts/run/run_policy.py`
-- `scripts/run/policy/listing.py`
-- `scripts/run/policy/execution.py`
-- `scripts/run/policy/modes.py`
-- `tests/unit/scripts/test_check_module_layout.py`
+- [.githooks/pre-push](../../../../.githooks/pre-push)
+- [.githooks/pre-commit](../../../../.githooks/pre-commit)
+- [.pre-commit-config.yaml](../../../../.pre-commit-config.yaml)
+- [scripts/checks/check_module_layout.py](../../../../scripts/checks/check_module_layout.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/run/policy/listing.py](../../../../scripts/run/policy/listing.py)
+- [scripts/run/policy/execution.py](../../../../scripts/run/policy/execution.py)
+- [scripts/run/policy/modes.py](../../../../scripts/run/policy/modes.py)
+- [tests/unit/scripts/test_check_module_layout.py](../../../../tests/unit/scripts/test_check_module_layout.py)
 - `tests/unit/scripts/test_run_policy.py`
 
 ---
@@ -103,9 +103,9 @@ Operators can opt into full doc enforcement in pre-commit using
 
 ## Evidence
 
-- `scripts/run/policy/listing.py`
-- `scripts/run/policy/execution.py`
-- `.githooks/pre-commit`
-- `.pre-commit-config.yaml`
-- `scripts/checks/check_module_layout.py`
-- `.githooks/pre-push`
+- [scripts/run/policy/listing.py](../../../../scripts/run/policy/listing.py)
+- [scripts/run/policy/execution.py](../../../../scripts/run/policy/execution.py)
+- [.githooks/pre-commit](../../../../.githooks/pre-commit)
+- [.pre-commit-config.yaml](../../../../.pre-commit-config.yaml)
+- [scripts/checks/check_module_layout.py](../../../../scripts/checks/check_module_layout.py)
+- [.githooks/pre-push](../../../../.githooks/pre-push)

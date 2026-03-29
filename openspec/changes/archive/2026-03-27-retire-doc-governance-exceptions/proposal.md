@@ -56,16 +56,16 @@ changes or separately classified change units before implementation.
 
 - Affected code/tests:
   - `docs/.size_exemptions.txt`
-  - `.config/tooling/repo/doc_size.toml`
-  - `.config/tooling/repo/doc_naming.toml`
-  - `scripts/checks/check_doc_naming.py`
-  - `tests/unit/scripts/test_check_doc_naming.py`
-  - `docs/architecture/framework-overview.md`
-  - `docs/architecture/framework-overview-quick-start-and-examples.md`
-  - `docs/architecture/lifecycle-and-diagnostics.md`
-  - `docs/architecture/lifecycle-and-diagnostics-health-checks.md`
-  - `docs/guides/data-platform/README.md`
-  - `docs/guides/data-platform/platform-architecture-and-contracts.md`
+  - [.config/tooling/repo/doc_size.toml](../../../../.config/tooling/repo/doc_size.toml)
+  - [.config/tooling/repo/doc_naming.toml](../../../../.config/tooling/repo/doc_naming.toml)
+  - [scripts/checks/check_doc_naming.py](../../../../scripts/checks/check_doc_naming.py)
+  - [tests/unit/scripts/test_check_doc_naming.py](../../../../tests/unit/scripts/test_check_doc_naming.py)
+  - [docs/architecture/framework-overview.md](../../../../docs/architecture/framework-overview.md)
+  - [docs/architecture/framework-overview-quick-start-and-examples.md](../../../../docs/architecture/framework-overview-quick-start-and-examples.md)
+  - [docs/architecture/lifecycle-and-diagnostics.md](../../../../docs/architecture/lifecycle-and-diagnostics.md)
+  - [docs/architecture/lifecycle-and-diagnostics-health-checks.md](../../../../docs/architecture/lifecycle-and-diagnostics-health-checks.md)
+  - [docs/guides/data-platform/README.md](../../../../docs/guides/data-platform/README.md)
+  - [docs/guides/data-platform/platform-architecture-and-contracts.md](../../../../docs/guides/data-platform/platform-architecture-and-contracts.md)
 - Interfaces, migrations, or operational risks:
   - Stable source anchors remain in the original docs so existing inbound links keep working.
   - Doc size warnings may remain for large overview docs, but the path-based waiver set is retired.
@@ -74,4 +74,4 @@ changes or separately classified change units before implementation.
 
 ## Affected Specs
 
-- `openspec/specs/document-lifecycle/spec.md`
+- [openspec/specs/document-lifecycle/spec.md](../../../specs/document-lifecycle/spec.md)

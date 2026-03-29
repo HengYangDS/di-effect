@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Publish the docs-first provider-authority implementation pack with provider boundary and single-master control-plane lock contracts.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -34,7 +34,7 @@ This change publishes the execution-ready documentation baseline for stages `pro
 
 ## Impacted Modules
 
-- `openspec/specs/agentic/spec.md`
+- [OpenSpec agentic-oriented spec group](../../../specs/README.md#agentic-oriented)
 - [docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md](../../../../docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md)
 - `docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md`
 - `docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md`

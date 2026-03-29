@@ -43,14 +43,14 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- .config/tooling/agents/profiles/README.md
-- .config/tooling/agents/profiles/interactive.toml
-- .config/tooling/agents/profiles/supervised.toml
-- .config/tooling/agents/profiles/unattended.toml
-- tools/mcp/README.md
-- tools/mcp/mcp.example.json
-- packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json
-- .config/ci/README.md
+- [.config/tooling/agents/profiles/README.md](../../../../.config/tooling/agents/profiles/README.md)
+- [.config/tooling/agents/profiles/interactive.toml](../../../../.config/tooling/agents/profiles/interactive.toml)
+- [.config/tooling/agents/profiles/supervised.toml](../../../../.config/tooling/agents/profiles/supervised.toml)
+- [.config/tooling/agents/profiles/unattended.toml](../../../../.config/tooling/agents/profiles/unattended.toml)
+- [tools/mcp/README.md](../../../../tools/mcp/README.md)
+- [tools/mcp/mcp.example.json](../../../../tools/mcp/mcp.example.json)
+- [packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json](../../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json)
+- [.config/ci/README.md](../../../../.config/ci/README.md)
 
 ---
 

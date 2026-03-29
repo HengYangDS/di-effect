@@ -57,11 +57,11 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `scripts/maintenance/generate_universal_gate_report.py`
-  - `scripts/run/run_universal_gate.py`
-  - `tests/unit/scripts/test_generate_universal_gate_report.py`
-  - `tests/unit/scripts/test_run_universal_gate.py`
-  - `openspec/specs/proof-lane-execution/spec.md`
+  - [scripts/maintenance/generate_universal_gate_report.py](../../../../scripts/maintenance/generate_universal_gate_report.py)
+  - [scripts/run/run_universal_gate.py](../../../../scripts/run/run_universal_gate.py)
+  - [tests/unit/scripts/test_generate_universal_gate_report.py](../../../../tests/unit/scripts/test_generate_universal_gate_report.py)
+  - [tests/unit/scripts/test_run_universal_gate.py](../../../../tests/unit/scripts/test_run_universal_gate.py)
+  - [openspec/specs/proof-lane-execution/spec.md](../../../specs/proof-lane-execution/spec.md)
 - Interfaces, migrations, or operational risks:
   - this change adds a derived reporting surface only; it does not alter existing proof routing,
     caller defaults, or telemetry event contracts

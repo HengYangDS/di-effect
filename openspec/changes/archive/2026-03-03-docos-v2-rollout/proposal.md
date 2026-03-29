@@ -25,7 +25,7 @@ ssot_refs: []
 
 **From Artifacts:**
 
-- var/reports/docos/
+- [var/reports/docos/](../../../../var/reports/docos)
 
 **From Rebalance Optimizations:**
 

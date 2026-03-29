@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Productize handoff recoverability as a generated artifact plus policy gate.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -33,12 +33,12 @@ made continuity quality dependent on manual discipline.
 
 ## Impacted Modules
 
-- `scripts/maintenance/generate_handoff_recovery_contract.py`
-- `scripts/checks/check_handoff_recovery_contract.py`
-- `scripts/run/policy/change_flags.py`
-- `scripts/run/run_policy.py`
-- `tests/unit/scripts/test_generate_handoff_recovery_contract.py`
-- `tests/unit/scripts/test_check_handoff_recovery_contract.py`
+- [scripts/maintenance/generate_handoff_recovery_contract.py](../../../../scripts/maintenance/generate_handoff_recovery_contract.py)
+- [scripts/checks/check_handoff_recovery_contract.py](../../../../scripts/checks/check_handoff_recovery_contract.py)
+- [scripts/run/policy/change_flags.py](../../../../scripts/run/policy/change_flags.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [tests/unit/scripts/test_generate_handoff_recovery_contract.py](../../../../tests/unit/scripts/test_generate_handoff_recovery_contract.py)
+- [tests/unit/scripts/test_check_handoff_recovery_contract.py](../../../../tests/unit/scripts/test_check_handoff_recovery_contract.py)
 - `tests/unit/scripts/test_run_policy.py`
 
 ---
@@ -88,4 +88,4 @@ remains source-of-truth input.
 
 ## Evidence
 
-- `var/artifacts/handoffs/recovery_contract.json`
+- [var/artifacts/handoffs/recovery_contract.json](../../../../var/artifacts/handoffs/recovery_contract.json)

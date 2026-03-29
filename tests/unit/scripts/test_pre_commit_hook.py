@@ -189,7 +189,7 @@ def test_run_pre_commit_result_uses_scoped_runner_for_fast_config(monkeypatch, t
     assert result.returncode == 0
     assert captured['repo_root'] == tmp_path
     assert captured['command'][:3] == [sys.executable, '-m', 'scripts.run.run_scoped_pre_commit']
-    assert '--config' in captured['command']
+    assert '--pre-commit-config' in captured['command']
     assert str(tmp_path / '.pre-commit-fast.yaml') in captured['command']
     assert '--files' not in captured['command']
 
@@ -225,9 +225,70 @@ def test_run_pre_commit_result_uses_fast_config_for_docker_scope(monkeypatch, tm
 
     assert result.returncode == 0
     assert captured['repo_root'] == tmp_path
-    assert captured['command'][:2] == ['docker', 'compose']
+    assert captured['command'][:3] == [
+        sys.executable,
+        '-m',
+        'scripts.run.run_docker_shadow_exec',
+    ]
+    assert '--sync-back' in captured['command']
+    assert 'worktree' in captured['command']
     assert 'scripts.run.run_scoped_pre_commit' in captured['command']
     assert '.pre-commit-fast.yaml' in captured['command']
+
+
+def test_run_root_artifact_heal_uses_host_even_when_docker_mode(monkeypatch, tmp_path: Path):
+    captured = {}
+
+    def _fake_run(command, *, cwd=None, capture=None, **_kwargs):  # noqa: ANN001
+        captured['command'] = list(command)
+        captured['cwd'] = cwd
+        captured['capture'] = capture
+
+        class _Result:
+            returncode = 0
+
+        return _Result()
+
+    monkeypatch.setattr(pre_commit_hook, '_run', _fake_run)
+
+    code = pre_commit_hook._run_root_artifact_heal(tmp_path, host_mode=False)  # noqa: SLF001
+
+    assert code == 0
+    assert captured['command'] == [
+        sys.executable,
+        '-m',
+        'scripts.maintenance.heal_mcp_memory_root_pollution',
+    ]
+    assert captured['cwd'] == tmp_path
+    assert captured['capture'] is False
+
+
+def test_run_root_artifact_policy_uses_host_even_when_docker_mode(monkeypatch, tmp_path: Path):
+    captured = {}
+
+    def _fake_run(command, *, cwd=None, capture=None, **_kwargs):  # noqa: ANN001
+        captured['command'] = list(command)
+        captured['cwd'] = cwd
+        captured['capture'] = capture
+
+        class _Result:
+            returncode = 0
+
+        return _Result()
+
+    monkeypatch.setattr(pre_commit_hook, '_run', _fake_run)
+    monkeypatch.setattr(pre_commit_hook, '_mark_root_artifact_check_success', lambda _root: None)
+
+    code = pre_commit_hook._run_root_artifact_policy(tmp_path, host_mode=False)  # noqa: SLF001
+
+    assert code == 0
+    assert captured['command'] == [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_root_artifacts',
+    ]
+    assert captured['cwd'] == tmp_path
+    assert captured['capture'] is False
 
 
 def test_run_pre_commit_with_autofix_falls_back_when_windows_argv_too_long(

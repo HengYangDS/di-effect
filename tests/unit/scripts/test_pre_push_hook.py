@@ -119,6 +119,38 @@ def test_run_named_step_soft_fails_when_requested(monkeypatch, tmp_path: Path, c
     )
 
 
+def test_run_named_step_uses_shadow_exec_in_docker_mode(monkeypatch, tmp_path: Path) -> None:
+    captured = {}
+
+    def _fake_run(command, *, cwd, env=None):  # noqa: ANN001
+        captured['command'] = list(command)
+        captured['cwd'] = cwd
+        captured['env'] = env
+        return 0
+
+    monkeypatch.setattr(pre_push_hook, '_run', _fake_run)
+
+    code = pre_push_hook._run_named_step(  # noqa: SLF001
+        tmp_path,
+        host_mode=False,
+        label='[semantic] universal gate mirror',
+        command=['python', '-m', 'scripts.run.run_universal_gate', '--stage', 'push'],
+        shared_env={'DI_EFFECT_CHANGED_FILES_MANIFEST': 'var/tools/autonomous/cache/pre-push.txt'},
+    )
+
+    assert code == 0
+    assert captured['command'][:3] == [
+        sys.executable,
+        '-m',
+        'scripts.run.run_docker_shadow_exec',
+    ]
+    assert '--sync-back' in captured['command']
+    assert 'none' in captured['command']
+    assert '--env' in captured['command']
+    assert captured['cwd'] == tmp_path
+    assert captured['env'] is None
+
+
 def test_hook_uses_shared_tool_stack_defaults():
     assert pre_push_hook.DOCKER_GATE_PROJECT_NAME == AUTONOMY_COMPOSE_PROJECT_NAME
     assert Path(AUTONOMY_COMPOSE_REL) == pre_push_hook.DOCKER_GATE_COMPOSE_RELATIVE

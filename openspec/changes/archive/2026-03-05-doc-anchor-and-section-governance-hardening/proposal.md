@@ -31,11 +31,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `docs/studies/README.md`
-- `examples/index.md`
-- `examples/data_fusion/README.md`
-- `scripts/_internal/doc_checks.py`
-- `scripts/checks/check_section_governance.py`
+- [docs/studies/README.md](../../../../docs/studies/README.md)
+- [examples/index.md](../../../../examples/index.md)
+- [examples/data_fusion/README.md](../../../../examples/data_fusion/README.md)
+- [scripts/\_internal/doc_checks.py](../../../../scripts/_internal/doc_checks.py)
+- [scripts/checks/check_section_governance.py](../../../../scripts/checks/check_section_governance.py)
 
 ---
 

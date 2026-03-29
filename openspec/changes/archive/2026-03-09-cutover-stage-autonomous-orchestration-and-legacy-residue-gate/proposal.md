@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-09
 summary: Add unattended cutover-stage orchestration runner, enforce tracked backup residue gate, and remove legacy backup artifacts.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -35,11 +35,11 @@ tracked `changes.py.bak_before_patch` legacy file.
 
 ## Impacted Modules
 
-- `scripts/maintenance/run_cutover_stage_rollout.py`
-- `scripts/checks/check_no_backup_artifacts.py`
-- `scripts/run/run_policy.py`
-- `tests/unit/scripts/test_run_cutover_stage_rollout.py`
-- `tests/unit/scripts/test_check_no_backup_artifacts.py`
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [scripts/checks/check_no_backup_artifacts.py](../../../../scripts/checks/check_no_backup_artifacts.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
+- [tests/unit/scripts/test_check_no_backup_artifacts.py](../../../../tests/unit/scripts/test_check_no_backup_artifacts.py)
 - `tests/unit/scripts/test_run_policy.py`
 - `docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md`
 - `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`

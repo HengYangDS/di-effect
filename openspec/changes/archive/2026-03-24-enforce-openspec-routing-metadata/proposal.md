@@ -45,11 +45,11 @@ None.
 ## Impact
 
 - Affected code/tests:
-  - `scripts/checks/check_openspec_change_completeness.py`
-  - `tests/unit/scripts/test_check_openspec_change_completeness.py`
-  - `openspec/config.yaml`
-  - `openspec/changes/README.md`
-  - `openspec/changes/template.md`
-  - `openspec/specs/README.md`
+  - [scripts/checks/check_openspec_change_completeness.py](../../../../scripts/checks/check_openspec_change_completeness.py)
+  - [tests/unit/scripts/test_check_openspec_change_completeness.py](../../../../tests/unit/scripts/test_check_openspec_change_completeness.py)
+  - [openspec/config.yaml](../../../config.yaml)
+  - [openspec/changes/README.md](../../README.md)
+  - [openspec/changes/template.md](../../template.md)
+  - [openspec/specs/README.md](../../../specs/README.md)
 - Risks or migrations:
   - future active changes must use the structured capability bullet format.

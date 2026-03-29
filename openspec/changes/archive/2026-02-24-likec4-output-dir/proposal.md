@@ -28,7 +28,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `tools/likec4/README.md`
+- [tools/likec4/README.md](../../../../tools/likec4/README.md)
 
 ---
 

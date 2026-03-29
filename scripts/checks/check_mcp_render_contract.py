@@ -328,8 +328,8 @@ def _validate_local_client_payload_contract(
     adapted_servers = adapted_payload.get('mcpServers')
     if not isinstance(original_servers, dict) or not isinstance(adapted_servers, dict):
         return [f'[{profile}] adapted local-client payload must define object field "mcpServers".']
-    if 'desktop-commander' in adapted_servers:
-        issues.append(f'[{profile}] local-client target must remove desktop-commander')
+    if original_servers.get('desktop-commander') != adapted_servers.get('desktop-commander'):
+        issues.append(f'[{profile}] local-client target must preserve desktop-commander')
     original_memory = original_servers.get('memory')
     adapted_memory = adapted_servers.get('memory')
     if _uses_semantic_memory(original_memory):

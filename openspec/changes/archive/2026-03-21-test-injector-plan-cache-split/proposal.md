@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Split injector plan-cache and precompiled-path tests into a dedicated module.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -33,8 +33,8 @@ plan-cache cluster improves readability and future maintenance locality.
 
 ## Impacted Modules
 
-- `tests/unit/di_effect_core/test_injector.py`
-- `tests/unit/di_effect_core/test_injector_plan_cache.py`
+- [tests/unit/di_effect_core/test_injector.py](../../../../tests/unit/di_effect_core/test_injector.py)
+- [tests/unit/di_effect_core/test_injector_plan_cache.py](../../../../tests/unit/di_effect_core/test_injector_plan_cache.py)
 
 ---
 
@@ -75,4 +75,4 @@ No migration required; this is test-structure refactoring only.
 
 ## Evidence
 
-- `tests/unit/di_effect_core/test_injector_plan_cache.py`
+- [tests/unit/di_effect_core/test_injector_plan_cache.py](../../../../tests/unit/di_effect_core/test_injector_plan_cache.py)

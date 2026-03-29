@@ -41,16 +41,16 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-cli/src/di_effect_cli/agents/state/events.py
-- scripts/run/run_agentic_workflow.py
-- scripts/maintenance/run_destructive_refactor_lane.py
-- scripts/maintenance/discover_refactor_opportunities.py
-- scripts/maintenance/generate_agentic_visual_dashboard.py
-- scripts/maintenance/skill_opportunity_runtime.py
-- scripts/maintenance/generate_agentic_visual_dashboard.py
-- scripts/README.md
-- tests/unit/scripts/test_run_agentic_workflow.py
-- tests/unit/scripts/test_generate_agentic_visual_dashboard.py
+- [packages/di-effect-cli/src/di_effect_cli/agents/state/events.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/events.py)
+- [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)
+- [scripts/maintenance/run_destructive_refactor_lane.py](../../../../scripts/maintenance/run_destructive_refactor_lane.py)
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [scripts/maintenance/generate_agentic_visual_dashboard.py](../../../../scripts/maintenance/generate_agentic_visual_dashboard.py)
+- [scripts/maintenance/skill_opportunity_runtime.py](../../../../scripts/maintenance/skill_opportunity_runtime.py)
+- [scripts/maintenance/generate_agentic_visual_dashboard.py](../../../../scripts/maintenance/generate_agentic_visual_dashboard.py)
+- [scripts/README.md](../../../../scripts/README.md)
+- [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)
+- [tests/unit/scripts/test_generate_agentic_visual_dashboard.py](../../../../tests/unit/scripts/test_generate_agentic_visual_dashboard.py)
 
 ---
 
@@ -80,5 +80,5 @@ ssot_refs: []
 
 ## Evidence
 
-- `var/reports/compliance/*`
-- `var/artifacts/autonomy/process_lifecycle_audit.json`
+- [var/reports/compliance/\*](../../../../var/reports/compliance)
+- [var/artifacts/autonomy/process_lifecycle_audit.json](../../../../var/artifacts/autonomy/process_lifecycle_audit.json)

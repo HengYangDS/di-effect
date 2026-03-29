@@ -43,10 +43,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_daily_snapshots.py
-- tests/unit/scripts/test_run_daily_snapshots.py
+- [scripts/run/run_daily_snapshots.py](../../../../scripts/run/run_daily_snapshots.py)
+- [tests/unit/scripts/test_run_daily_snapshots.py](../../../../tests/unit/scripts/test_run_daily_snapshots.py)
 - docs/ssot/guides/reference/runbooks/02_POLICY_GATES.md
-- scripts/README.md
+- [scripts/README.md](../../../../scripts/README.md)
 - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 
 ---
@@ -78,5 +78,5 @@ ssot_refs: []
 
 ## Evidence
 
-- `tests/unit/scripts/test_run_daily_snapshots.py`
-- `tests/unit/scripts/test_run_work_tracking_ops_cycle.py`
+- [tests/unit/scripts/test_run_daily_snapshots.py](../../../../tests/unit/scripts/test_run_daily_snapshots.py)
+- [tests/unit/scripts/test_run_work_tracking_ops_cycle.py](../../../../tests/unit/scripts/test_run_work_tracking_ops_cycle.py)

@@ -97,22 +97,22 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/checks/check_py36_compat.py
-- scripts/run/run_policy.py
+- [scripts/checks/check_py36_compat.py](../../../../scripts/checks/check_py36_compat.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
 - scripts/\_shared/\_cli_inventory.py
-- scripts/checks/check_cli_completions.py
-- scripts/generate/generate_completions.py
-- scripts/checks/check_cli_smoke.py
-- scripts/checks/check_module_layout.py
-- scripts/checks/check_bom.py
-- scripts/checks/check_markdown_lint.py
-- scripts/run/run_markdown_format.py
-- scripts/checks/check_markdown_structure.py
-- scripts/checks/check_markdown_format.py
-- scripts/checks/check_markdown_line_breaks.py
-- scripts/sync/sync_cli_inventory.py
+- [scripts/checks/check_cli_completions.py](../../../../scripts/checks/check_cli_completions.py)
+- [scripts/generate/generate_completions.py](../../../../scripts/generate/generate_completions.py)
+- [scripts/checks/check_cli_smoke.py](../../../../scripts/checks/check_cli_smoke.py)
+- [scripts/checks/check_module_layout.py](../../../../scripts/checks/check_module_layout.py)
+- [scripts/checks/check_bom.py](../../../../scripts/checks/check_bom.py)
+- [scripts/checks/check_markdown_lint.py](../../../../scripts/checks/check_markdown_lint.py)
+- [scripts/run/run_markdown_format.py](../../../../scripts/run/run_markdown_format.py)
+- [scripts/checks/check_markdown_structure.py](../../../../scripts/checks/check_markdown_structure.py)
+- [scripts/checks/check_markdown_format.py](../../../../scripts/checks/check_markdown_format.py)
+- [scripts/checks/check_markdown_line_breaks.py](../../../../scripts/checks/check_markdown_line_breaks.py)
+- [scripts/sync/sync_cli_inventory.py](../../../../scripts/sync/sync_cli_inventory.py)
 - docs/ssot/guides/reference/runbook-registry.md
-- .config/ci/github-actions.yml.template
+- [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
 
 ---
 

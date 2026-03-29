@@ -303,6 +303,45 @@ def _tool_call_for(
     return tool_calls[name]
 
 
+def _flatten_exception_group(exc: BaseException) -> Tuple[BaseException, ...]:
+    """Flatten nested exception groups into leaf exceptions.
+
+    Args:
+        exc (BaseException): Exception or exception group.
+
+    Returns:
+        Tuple[BaseException, ...]: Leaf exceptions in traversal order.
+    """
+    nested = getattr(exc, 'exceptions', None)
+    if not isinstance(nested, tuple):
+        return (exc,)
+    flattened: List[BaseException] = []
+    for item in nested:
+        if isinstance(item, BaseException):
+            flattened.extend(_flatten_exception_group(item))
+    return tuple(flattened)
+
+
+def _is_ignorable_stdio_shutdown_error(exc: BaseException) -> bool:
+    """Return whether an MCP stdio shutdown error is safe to ignore.
+
+    Some Node-backed MCP servers complete initialize/list-tools successfully but surface
+    ``BrokenResourceError`` during stdio teardown. That close-path noise should not convert a
+    successful smoke handshake into a false failure.
+
+    Args:
+        exc (BaseException): Exception raised while leaving the stdio client context.
+
+    Returns:
+        bool: ``True`` when the exception group only contains broken-resource leaves.
+    """
+    broken_resource_error = getattr(anyio, 'BrokenResourceError', None)
+    if not isinstance(broken_resource_error, type):
+        return False
+    leaves = _flatten_exception_group(exc)
+    return bool(leaves) and all(isinstance(item, broken_resource_error) for item in leaves)
+
+
 def _build_env(
     repo_root_path: str,
     server_env: Optional[Dict[str, str]],
@@ -449,30 +488,39 @@ async def _check_server(
         _smoke_dir(repo_root_path, _resolve_layout(repo_root_path, layout))
     )
     errlog_path = smoke_root / ('mcp_smoke_%s.log' % name)
-    with errlog_path.open('w', encoding='utf-8') as errlog:
-        async with stdio_client(server, errlog=errlog) as (read, write):
-            async with ClientSession(read, write) as session:
-                with anyio.fail_after(timeout):
-                    await session.initialize()
-                with anyio.fail_after(timeout):
-                    tools = await session.list_tools()
-                tool_names = [tool.name for tool in tools.tools]
-                call = _tool_call_for(name, tool_calls)
-                result = None
-                tool_error = False
-                if call:
-                    tool_name, tool_args = call
+    payload: Optional[Dict[str, object]] = None
+    try:
+        with errlog_path.open('w', encoding='utf-8') as errlog:
+            async with stdio_client(server, errlog=errlog) as (read, write):
+                async with ClientSession(read, write) as session:
                     with anyio.fail_after(timeout):
-                        result = await session.call_tool(tool_name, tool_args)
-                    if result is not None:
-                        tool_error = bool(getattr(result, 'isError', False))
-                return {
-                    'name': name,
-                    'tool_names': tool_names,
-                    'result': None if result is None else result.model_dump(),
-                    'tool_error': tool_error,
-                    'errlog': str(errlog_path),
-                }
+                        await session.initialize()
+                    with anyio.fail_after(timeout):
+                        tools = await session.list_tools()
+                    tool_names = [tool.name for tool in tools.tools]
+                    call = _tool_call_for(name, tool_calls)
+                    result = None
+                    tool_error = False
+                    if call:
+                        tool_name, tool_args = call
+                        with anyio.fail_after(timeout):
+                            result = await session.call_tool(tool_name, tool_args)
+                        if result is not None:
+                            tool_error = bool(getattr(result, 'isError', False))
+                    payload = {
+                        'name': name,
+                        'tool_names': tool_names,
+                        'result': None if result is None else result.model_dump(),
+                        'tool_error': tool_error,
+                        'errlog': str(errlog_path),
+                    }
+    except BaseException as exc:
+        if payload is not None and _is_ignorable_stdio_shutdown_error(exc):
+            return payload
+        raise
+    if payload is None:
+        raise RuntimeError('MCP smoke completed without returning a payload.')
+    return payload
 
 
 async def _run_smoke(  # noqa: C901

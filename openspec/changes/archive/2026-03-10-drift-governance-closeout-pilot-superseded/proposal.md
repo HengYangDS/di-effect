@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Add SpecFact drift-to-GitLab sync lane with owner/SLA mapping and publish operational closeout pilot checklist with dry-run evidence contract.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -37,9 +37,9 @@ artifacts.
 ## Impacted Modules
 
 - `scripts/maintenance/sync_specfact_drift_gitlab.py`
-- `scripts/maintenance/run_cutover_stage_rollout.py`
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
 - `tests/unit/scripts/test_sync_specfact_drift_gitlab.py`
-- `tests/unit/scripts/test_run_cutover_stage_rollout.py`
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
 - `docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md`
 - `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
 - `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`

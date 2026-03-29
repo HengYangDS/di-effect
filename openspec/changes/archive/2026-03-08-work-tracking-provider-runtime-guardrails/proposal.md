@@ -6,7 +6,7 @@ date: 2026-03-08
 summary: Add work-tracking provider guardrails, workflow/bootstrap integration, and checkpoint capture for cross-dialog recovery.
 links:
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 ssot_refs:
 
   - docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md
@@ -47,21 +47,21 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 
 ## Impacted Modules
 
-- `.config/tooling/mcp/`
-- `.config/tooling/repo/`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/`
-- `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`
-- `scripts/ops/`
-- `scripts/run/`
-- `tests/unit/di_effect_tooling/`
-- `tests/unit/scripts/`
+- [.config/tooling/mcp/](../../../../.config/tooling/mcp)
+- [.config/tooling/repo/](../../../../.config/tooling/repo)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo)
+- [packages/di-effect-tooling/src/di_effect_tooling/work_tracking/](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking)
+- [scripts/ops/](../../../../scripts/ops)
+- [scripts/run/](../../../../scripts/run)
+- [tests/unit/di_effect_tooling/](../../../../tests/unit/di_effect_tooling)
+- [tests/unit/scripts/](../../../../tests/unit/scripts)
 
 ---
 
 ## Spec Delta
 
 - Adds policy/runtime implementation details for the provider boundary defined by
-  `openspec/specs/agentic/spec.md`.
+  [OpenSpec agentic-oriented spec group](../../../specs/README.md#agentic-oriented).
 - Adds checkpoint capture execution contract to support cross-dialog continuity protocol.
 - Enforces MCP-profile/work-provider consistency during agentic workflow startup.
 
@@ -93,13 +93,13 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 ## Evidence
 
 - Unit tests:
-  - `tests/unit/di_effect_tooling/test_mcp_assembly.py`
-  - `tests/unit/di_effect_tooling/test_work_tracking_policy.py`
-  - `tests/unit/di_effect_tooling/test_work_tracking_provider.py`
-  - `tests/unit/scripts/test_bootstrap_agentic_team_workspace.py`
-  - `tests/unit/scripts/test_run_agentic_workflow.py`
-  - `tests/unit/scripts/test_capture_rollout_checkpoint.py`
-  - `tests/unit/scripts/test_run_work_tracking_provider.py`
+  - [tests/unit/di_effect_tooling/test_mcp_assembly.py](../../../../tests/unit/di_effect_tooling/test_mcp_assembly.py)
+  - [tests/unit/di_effect_tooling/test_work_tracking_policy.py](../../../../tests/unit/di_effect_tooling/test_work_tracking_policy.py)
+  - [tests/unit/di_effect_tooling/test_work_tracking_provider.py](../../../../tests/unit/di_effect_tooling/test_work_tracking_provider.py)
+  - [tests/unit/scripts/test_bootstrap_agentic_team_workspace.py](../../../../tests/unit/scripts/test_bootstrap_agentic_team_workspace.py)
+  - [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)
+  - [tests/unit/scripts/test_capture_rollout_checkpoint.py](../../../../tests/unit/scripts/test_capture_rollout_checkpoint.py)
+  - [tests/unit/scripts/test_run_work_tracking_provider.py](../../../../tests/unit/scripts/test_run_work_tracking_provider.py)
 - Governance checks:
   - `python -m scripts.checks.check_execution_boundary`
   - `python -m scripts.checks.check_section_governance --check`

@@ -31,16 +31,16 @@ orchestrator with scheduler support for continuous role-based execution.
 
 ## Impacted Modules
 
-- `.githooks/pre-push`
-- `scripts/maintenance/autonomous_evolve.py`
+- [.githooks/pre-push](../../../../.githooks/pre-push)
+- [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
 - `scripts/maintenance/run_autonomous_if_dirty.py`
-- `scripts/maintenance/harden_collaboration.py`
-- `scripts/maintenance/discover_skill_opportunities.py`
-- `scripts/maintenance/discover_refactor_opportunities.py`
-- `scripts/maintenance/sync_skill_evolution_tasks.py`
-- `scripts/maintenance/run_single_agent_orchestrator.py`
+- [scripts/maintenance/harden_collaboration.py](../../../../scripts/maintenance/harden_collaboration.py)
+- [scripts/maintenance/discover_skill_opportunities.py](../../../../scripts/maintenance/discover_skill_opportunities.py)
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [scripts/maintenance/sync_skill_evolution_tasks.py](../../../../scripts/maintenance/sync_skill_evolution_tasks.py)
+- [scripts/maintenance/run_single_agent_orchestrator.py](../../../../scripts/maintenance/run_single_agent_orchestrator.py)
 - `scripts/maintenance/run_local_scheduler.py`
-- `tests/unit/scripts/`
+- [tests/unit/scripts/](../../../../tests/unit/scripts)
 
 ---
 

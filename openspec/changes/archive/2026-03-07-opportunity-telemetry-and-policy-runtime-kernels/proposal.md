@@ -34,17 +34,17 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/workflow/telemetry.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/workflow/opportunity_trends.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/workflow/policy_runtime.py`
-- `scripts/maintenance/autonomous_evolve.py`
-- `scripts/maintenance/discover_refactor_opportunities.py`
-- `scripts/maintenance/discover_skill_opportunities.py`
-- `scripts/maintenance/sync_skill_evolution_tasks.py`
-- `scripts/maintenance/tune_skill_opportunity_weights.py`
-- `scripts/maintenance/tune_skill_sync_policy.py`
-- `scripts/run/run_agentic_workflow.py`
-- `scripts/run/run_policy.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/telemetry.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/telemetry.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/opportunity_trends.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/opportunity_trends.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/policy_runtime.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/policy_runtime.py)
+- [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [scripts/maintenance/discover_skill_opportunities.py](../../../../scripts/maintenance/discover_skill_opportunities.py)
+- [scripts/maintenance/sync_skill_evolution_tasks.py](../../../../scripts/maintenance/sync_skill_evolution_tasks.py)
+- [scripts/maintenance/tune_skill_opportunity_weights.py](../../../../scripts/maintenance/tune_skill_opportunity_weights.py)
+- [scripts/maintenance/tune_skill_sync_policy.py](../../../../scripts/maintenance/tune_skill_sync_policy.py)
+- [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
 
 ---
 

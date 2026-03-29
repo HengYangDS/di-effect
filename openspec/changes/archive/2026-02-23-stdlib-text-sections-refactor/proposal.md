@@ -29,13 +29,13 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-stdlib/src/di_effect_stdlib/text/sections.py`
-- `packages/di-effect-stdlib/src/di_effect_stdlib/text/__init__.py`
+- [packages/di-effect-stdlib/src/di_effect_stdlib/text/sections.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/text/sections.py)
+- [$label](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/text/__init__.py)
 - `scripts/_shared/_text_sections.py` (removed)
-- `scripts/sync/sync_package_build_targets.py`
-- `scripts/sync/sync_package_metadata.py`
-- `scripts/sync/sync_tooling_lists.py`
-- `tests/unit/di_effect_stdlib/test_text_sections.py`
+- [scripts/sync/sync_package_build_targets.py](../../../../scripts/sync/sync_package_build_targets.py)
+- [scripts/sync/sync_package_metadata.py](../../../../scripts/sync/sync_package_metadata.py)
+- [scripts/sync/sync_tooling_lists.py](../../../../scripts/sync/sync_tooling_lists.py)
+- [tests/unit/di_effect_stdlib/test_text_sections.py](../../../../tests/unit/di_effect_stdlib/test_text_sections.py)
 
 ---
 

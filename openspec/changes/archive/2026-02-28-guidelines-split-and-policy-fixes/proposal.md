@@ -31,8 +31,8 @@ ssot_refs: []
 ## Impacted Modules
 
 - docs/ssot/
-- rules/
-- scripts/
+- [rules/](../../../../rules)
+- [scripts/](../../../../scripts)
 
 ---
 

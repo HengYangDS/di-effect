@@ -14,7 +14,7 @@ from typing import Dict
 import pytest
 
 from di_effect_tooling.process.commands import resolve_local_openspec_command
-from di_effect_tooling.repo.openspec_archive_layout import apply_archive_cleanup
+from di_effect_tooling.repo.openspec_archive_cleanup import apply_archive_cleanup
 
 # ============================================================================
 # Test Data

@@ -24,20 +24,20 @@ ssot_refs: []
 **From Scope:**
 
 - New policy files:
-  - `.config/tooling/repo/governance_reporting.toml`
-  - `.config/tooling/repo/py36_compat.toml`
+  - [.config/tooling/repo/governance_reporting.toml](../../../../.config/tooling/repo/governance_reporting.toml)
+  - [.config/tooling/repo/py36_compat.toml](../../../../.config/tooling/repo/py36_compat.toml)
 - New policy loaders:
   - `di_effect_tooling.repo.governance_reporting_policy`
   - `di_effect_tooling.repo.py36_compat_policy`
 - New scripts:
-  - `scripts/maintenance/scaffold_section_headers.py`
-  - `scripts/maintenance/generate_governance_weekly_report.py`
-  - `scripts/generate/generate_governance_mapping.py`
-  - `scripts/maintenance/generate_governance_scorecard.py`
+  - [scripts/maintenance/scaffold_section_headers.py](../../../../scripts/maintenance/scaffold_section_headers.py)
+  - [scripts/maintenance/generate_governance_weekly_report.py](../../../../scripts/maintenance/generate_governance_weekly_report.py)
+  - [scripts/generate/generate_governance_mapping.py](../../../../scripts/generate/generate_governance_mapping.py)
+  - [scripts/maintenance/generate_governance_scorecard.py](../../../../scripts/maintenance/generate_governance_scorecard.py)
 - Updated orchestration:
   - `justfile` governance rollout lanes and quality-gate recipes.
-  - `scripts/maintenance/run_autonomy_full_rollout.py`
-  - `scripts/run/run_policy.py`
+  - [scripts/maintenance/run_autonomy_full_rollout.py](../../../../scripts/maintenance/run_autonomy_full_rollout.py)
+  - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
 
 ---
 

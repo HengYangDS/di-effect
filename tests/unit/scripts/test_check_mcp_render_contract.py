@@ -257,10 +257,37 @@ def test_validate_local_client_payload_contract_detects_unsanitized_payload():
         adapted,
     )
 
-    assert '[agentic-memory] local-client target must remove desktop-commander' in issues
     assert '[agentic-memory] local-client target must replace semantic memory' in issues
     assert '[agentic-memory] local-client target still exposes semantic memory' in issues
     assert '[agentic-memory] local-client target must remove memory env override state' in issues
+
+
+def test_validate_local_client_payload_contract_detects_missing_desktop_commander():
+    original = {
+        'mcpServers': {
+            'memory': {
+                'command': 'npx',
+                'args': ['-y', '@modelcontextprotocol/server-memory@2026.1.26'],
+            },
+            'desktop-commander': {'command': 'npx'},
+        }
+    }
+    adapted = {
+        'mcpServers': {
+            'memory': {
+                'command': 'npx',
+                'args': ['-y', '@modelcontextprotocol/server-memory@2026.1.26'],
+            },
+        }
+    }
+
+    issues = check._validate_local_client_payload_contract(  # noqa: SLF001
+        'agentic-memory',
+        original,
+        adapted,
+    )
+
+    assert '[agentic-memory] local-client target must preserve desktop-commander' in issues
 
 
 def test_render_profile_payload_reuses_base_and_component_render_cache(

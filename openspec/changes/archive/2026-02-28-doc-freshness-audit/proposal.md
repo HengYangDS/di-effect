@@ -30,9 +30,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- .config/tooling/
+- [.config/tooling/](../../../../.config/tooling)
 - docs/ssot/
-- scripts/maintenance/
+- [scripts/maintenance/](../../../../scripts/maintenance)
 
 ---
 

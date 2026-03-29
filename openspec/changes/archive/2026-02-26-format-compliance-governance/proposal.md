@@ -35,18 +35,18 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/run/run_compliance_report.py`
+- [scripts/run/run_compliance_report.py](../../../../scripts/run/run_compliance_report.py)
 - `scripts/_shared/_evidence.py`
-- `scripts/maintenance/diff_compliance_report.py`
-- `scripts/maintenance/scaffold_format_templates.py`
-- `scripts/maintenance/autonomous_evolve.py`
-- `scripts/run/run_policy.py`
-- `scripts/generate/generate_resource_registry.py`
-- `scripts/sync/sync_format_selection_guide.py`
+- [scripts/maintenance/diff_compliance_report.py](../../../../scripts/maintenance/diff_compliance_report.py)
+- [scripts/maintenance/scaffold_format_templates.py](../../../../scripts/maintenance/scaffold_format_templates.py)
+- [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/generate/generate_resource_registry.py](../../../../scripts/generate/generate_resource_registry.py)
+- [scripts/sync/sync_format_selection_guide.py](../../../../scripts/sync/sync_format_selection_guide.py)
 - `docs/ssot/guides/reference/format-selection-guide.md`
 - `docs/ssot/guides/reference/quick-reference.md`
-- `docs/studies/format_templates/config.example.toml`
-- `.pre-commit-config.yaml`
+- [docs/studies/format_templates/config.example.toml](../../../../docs/studies/format_templates/config.example.toml)
+- [.pre-commit-config.yaml](../../../../.pre-commit-config.yaml)
 
 ---
 

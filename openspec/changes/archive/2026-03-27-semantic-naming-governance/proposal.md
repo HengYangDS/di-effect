@@ -56,17 +56,17 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `.config/tooling/repo/doc_naming.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_naming_policy.py`
-  - `scripts/checks/check_doc_naming.py`
-  - `scripts/checks/check_doc_filename_casing.py`
-  - `scripts/run/doc_checks_plan.py`
-  - `scripts/run/policy/change_flags.py`
-  - `scripts/run/run_policy.py`
-  - `scripts/docs/generate_health_report.py`
-  - `tests/unit/di_effect_tooling/test_doc_naming_policy.py`
-  - `tests/unit/scripts/test_check_doc_naming.py`
-  - `tests/unit/scripts/test_check_doc_filename_casing.py`
+  - [.config/tooling/repo/doc_naming.toml](../../../../.config/tooling/repo/doc_naming.toml)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/doc_naming_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/doc_naming_policy.py)
+  - [scripts/checks/check_doc_naming.py](../../../../scripts/checks/check_doc_naming.py)
+  - [scripts/checks/check_doc_filename_casing.py](../../../../scripts/checks/check_doc_filename_casing.py)
+  - [scripts/run/doc_checks_plan.py](../../../../scripts/run/doc_checks_plan.py)
+  - [scripts/run/policy/change_flags.py](../../../../scripts/run/policy/change_flags.py)
+  - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+  - [scripts/docs/generate_health_report.py](../../../../scripts/docs/generate_health_report.py)
+  - [tests/unit/di_effect_tooling/test_doc_naming_policy.py](../../../../tests/unit/di_effect_tooling/test_doc_naming_policy.py)
+  - [tests/unit/scripts/test_check_doc_naming.py](../../../../tests/unit/scripts/test_check_doc_naming.py)
+  - [tests/unit/scripts/test_check_doc_filename_casing.py](../../../../tests/unit/scripts/test_check_doc_filename_casing.py)
 - Interfaces, migrations, or operational risks:
   - Naming allowlists now come from one tracked policy surface instead of script-local constants.
   - Generated DocOS health reporting moves to `docs/_meta/health-report.md`, so callers must stop
@@ -76,4 +76,4 @@ changes or separately classified change units before implementation.
 
 ## Affected Specs
 
-- `openspec/specs/document-lifecycle/spec.md`
+- [openspec/specs/document-lifecycle/spec.md](../../../specs/document-lifecycle/spec.md)

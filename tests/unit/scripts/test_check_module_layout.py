@@ -1,9 +1,10 @@
-"""Tests for explicit path resolution in check_module_layout."""
+"""Tests for repo-wide module layout checking."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import ast
 from pathlib import Path
 
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -11,52 +12,49 @@ import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_module_layout
 
 # ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _schema() -> dict:
+    """Load the canonical module-layout schema."""
+    return check_module_layout._load_schema(check_module_layout.SCHEMA_PATH)  # noqa: SLF001
+
+
+def _write(path: Path, text: str) -> Path:
+    """Write one UTF-8 test file and return the path."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8')
+    return path
+
+
+def _non_empty_lines(count: int) -> list:
+    """Build a synthetic non-empty line list."""
+    return ['value = 1'] * count
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_resolve_explicit_target_files_none_when_paths_missing(tmp_path):
-    result = check_module_layout._resolve_explicit_target_files(tmp_path, [])  # noqa: SLF001
-    assert result is None
-
-
-def test_resolve_explicit_target_files_filters_non_target_roots(tmp_path):
-    package_file = tmp_path / 'packages' / 'demo.py'
-    package_file.parent.mkdir(parents=True, exist_ok=True)
-    package_file.write_text('VALUE = 1\n', encoding='utf-8')
-    non_target_file = tmp_path / 'docs' / 'guide.py'
-    non_target_file.parent.mkdir(parents=True, exist_ok=True)
-    non_target_file.write_text('VALUE = 2\n', encoding='utf-8')
+def test_resolve_explicit_target_files_includes_repo_wide_special_cases(tmp_path):
+    package_file = _write(tmp_path / 'packages' / 'demo.py', 'VALUE = 1\n')
+    hook_file = _write(tmp_path / '.githooks' / 'pre-commit', '#!/usr/bin/env python\n')
+    docs_file = _write(tmp_path / 'docs' / 'conf.py', '#!/usr/bin/env python\n')
+    _write(tmp_path / 'README.md', '# demo\n')
 
     result = check_module_layout._resolve_explicit_target_files(  # noqa: SLF001
         tmp_path,
-        [Path('packages/demo.py'), Path('docs/guide.py')],
+        [Path('packages'), Path('.githooks'), Path('docs')],
+        _schema(),
     )
 
-    assert result == [package_file.resolve()]
-
-
-def test_resolve_explicit_target_files_supports_directory_inputs(tmp_path):
-    package_dir = tmp_path / 'packages' / 'demo'
-    package_dir.mkdir(parents=True, exist_ok=True)
-    alpha = package_dir / 'alpha.py'
-    alpha.write_text('VALUE = 1\n', encoding='utf-8')
-    beta = package_dir / 'beta.py'
-    beta.write_text('VALUE = 2\n', encoding='utf-8')
-    readme = package_dir / 'README.md'
-    readme.write_text('# demo\n', encoding='utf-8')
-
-    result = check_module_layout._resolve_explicit_target_files(  # noqa: SLF001
-        tmp_path,
-        [Path('packages/demo')],
-    )
-
-    assert result == [alpha.resolve(), beta.resolve()]
+    assert result == [hook_file.resolve(), docs_file.resolve(), package_file.resolve()]
 
 
 def test_section_order_normalizes_descriptive_test_sections():
     divider = check_module_layout.DIVIDER_LINE
-    schema = check_module_layout._load_schema(check_module_layout.SCHEMA_PATH)  # noqa: SLF001
     lines = [
         divider,
         '# Imports',
@@ -72,9 +70,115 @@ def test_section_order_normalizes_descriptive_test_sections():
         '    assert True',
     ]
 
-    result = check_module_layout._section_order_violations(lines, 'test', schema)  # noqa: SLF001
+    result = check_module_layout._section_order_violations(  # noqa: SLF001
+        lines,
+        'test',
+        _schema(),
+    )
 
     assert result == []
+
+
+def test_module_size_violations_harden_soft_limit_from_schema():
+    schema = _schema()
+
+    targeted_issues, targeted_warnings = check_module_layout._module_size_violations(  # noqa: SLF001
+        _non_empty_lines(801),
+        'entrypoint',
+        schema,
+        targeted=True,
+    )
+    full_issues, full_warnings = check_module_layout._module_size_violations(  # noqa: SLF001
+        _non_empty_lines(801),
+        'entrypoint',
+        schema,
+        targeted=False,
+    )
+    hard_issues, hard_warnings = check_module_layout._module_size_violations(  # noqa: SLF001
+        _non_empty_lines(1201),
+        'entrypoint',
+        schema,
+        targeted=False,
+    )
+
+    assert targeted_issues == [
+        'Module exceeds soft size threshold for entrypoint: 801 > 800 non-empty lines'
+    ]
+    assert targeted_warnings == []
+    assert full_issues == [
+        'Module exceeds soft size threshold for entrypoint: 801 > 800 non-empty lines'
+    ]
+    assert full_warnings == []
+    assert hard_issues == [
+        'Module exceeds hard size threshold for entrypoint: 1201 > 1200 non-empty lines'
+    ]
+    assert hard_warnings == []
+
+
+def test_module_surface_violations_harden_split_triggers():
+    schema = _schema()
+    source = '\n'.join(
+        [
+            '__all__ = [' + ', '.join("'name{0}'".format(index) for index in range(13)) + ']',
+            '',
+            'class Alpha:',
+            '    pass',
+            '',
+            'class Beta:',
+            '    pass',
+            '',
+            'class Gamma:',
+            '    pass',
+            '',
+        ]
+        + ['def func_{0}():'.format(index) + '\n    return {0}'.format(index) for index in range(9)]
+    )
+
+    issues, warnings = check_module_layout._module_surface_violations(  # noqa: SLF001
+        ast.parse(source),
+        'entrypoint',
+        schema,
+    )
+
+    assert issues == [
+        'Module exceeds export split trigger for entrypoint: len(__all__)=13 > 12',
+        'Module exceeds public class split trigger for entrypoint: 3 > 2',
+        'Module exceeds public function split trigger for entrypoint: 9 > 8',
+    ]
+    assert warnings == []
+
+
+def test_side_effect_violations_respect_schema_path_exceptions(tmp_path):
+    schema = _schema()
+    docs_file = _write(tmp_path / 'docs' / 'conf.py', "warnings.filterwarnings('ignore')\n")
+    sitecustomize_file = _write(tmp_path / 'sitecustomize.py', '_run_startup()\n')
+    regular_file = _write(tmp_path / 'scripts' / 'demo.py', '_run_startup()\n')
+
+    docs_issues = check_module_layout._side_effect_violations(  # noqa: SLF001
+        ast.parse(docs_file.read_text(encoding='utf-8')),
+        'entrypoint',
+        root=tmp_path,
+        path=docs_file,
+        schema=schema,
+    )
+    sitecustomize_issues = check_module_layout._side_effect_violations(  # noqa: SLF001
+        ast.parse(sitecustomize_file.read_text(encoding='utf-8')),
+        'entrypoint',
+        root=tmp_path,
+        path=sitecustomize_file,
+        schema=schema,
+    )
+    regular_issues = check_module_layout._side_effect_violations(  # noqa: SLF001
+        ast.parse(regular_file.read_text(encoding='utf-8')),
+        'script',
+        root=tmp_path,
+        path=regular_file,
+        schema=schema,
+    )
+
+    assert docs_issues == []
+    assert sitecustomize_issues == []
+    assert regular_issues == ['Import-time expression (side effect) is not allowed']
 
 
 def test_run_emits_failure_report(monkeypatch, tmp_path, capsys):
@@ -86,7 +190,9 @@ def test_run_emits_failure_report(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(check_module_layout, '_load_schema', lambda path: {})
     monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: True)
     monkeypatch.setattr(
-        check_module_layout, '_resolve_targets', lambda root: [tmp_path / 'packages']
+        check_module_layout,
+        '_resolve_targets',
+        lambda root, schema: [tmp_path / 'packages' / 'demo.py'],
     )
     monkeypatch.setattr(
         check_module_layout,
@@ -122,7 +228,7 @@ def test_run_emits_failure_report(monkeypatch, tmp_path, capsys):
     assert 'Missing section dividers for module structure' in output
 
 
-def test_run_skips_when_no_explicit_python_files(monkeypatch, tmp_path):
+def test_run_skips_when_no_explicit_governed_code_files(monkeypatch, tmp_path):
     messages = []
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
     monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
@@ -131,10 +237,14 @@ def test_run_skips_when_no_explicit_python_files(monkeypatch, tmp_path):
     monkeypatch.setattr(check_module_layout, '_load_schema', lambda path: {})
     monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: True)
     monkeypatch.setattr(
-        check_module_layout, '_resolve_targets', lambda root: [tmp_path / 'packages']
+        check_module_layout,
+        '_resolve_targets',
+        lambda root, schema: [tmp_path / 'packages' / 'demo.py'],
     )
     monkeypatch.setattr(
-        check_module_layout, '_resolve_explicit_target_files', lambda root, paths: []
+        check_module_layout,
+        '_resolve_explicit_target_files',
+        lambda root, paths, schema: [],
     )
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
@@ -152,4 +262,83 @@ def test_run_skips_when_no_explicit_python_files(monkeypatch, tmp_path):
     )
 
     assert exit_code == 0
-    assert messages == ['Module layout skipped: no explicit Python files under target paths.']
+    assert messages == ['Module layout skipped: no explicit governed code files.']
+
+
+def test_new_module_layout_items_ignore_lower_numeric_count_than_baseline():
+    current = {
+        'scripts/demo.py: Module exceeds soft size threshold for script: 810 > 800 non-empty lines'
+    }
+    baseline = {
+        'scripts/demo.py: Module exceeds soft size threshold for script: 840 > 800 non-empty lines'
+    }
+
+    new_items = check_module_layout._new_module_layout_items(  # noqa: SLF001
+        current_items=current,
+        baseline_items=baseline,
+    )
+
+    assert new_items == set()
+
+
+def test_run_passes_when_findings_match_module_layout_baseline(monkeypatch, tmp_path, capsys):
+    baseline_path = tmp_path / 'rules' / 'lint' / 'baselines' / 'module-layout-baseline.json'
+    messages = []
+    check_module_layout._write_baseline(  # noqa: SLF001
+        baseline_path,
+        tool='module-layout',
+        items={
+            'scripts/demo.py: Module exceeds soft size threshold for script: 840 > 800 non-empty lines'
+        },
+    )
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
+    monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check_module_layout, 'emit_line', messages.append)
+    monkeypatch.setattr(
+        check_module_layout,
+        '_load_schema',
+        lambda path: {'baseline': {'path': 'rules/lint/baselines/module-layout-baseline.json'}},
+    )
+    monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: True)
+    monkeypatch.setattr(
+        check_module_layout,
+        '_resolve_targets',
+        lambda root, schema: [tmp_path / 'scripts' / 'demo.py'],
+    )
+    monkeypatch.setattr(
+        check_module_layout,
+        '_collect_results',
+        lambda root, schema, target_files, targets: (
+            [
+                (
+                    tmp_path / 'scripts' / 'demo.py',
+                    ['Module exceeds soft size threshold for script: 810 > 800 non-empty lines'],
+                )
+            ],
+            [],
+        ),
+    )
+
+    exit_code = check_module_layout.run(  # type: ignore[misc]
+        None,
+        changed_only=False,
+        base=None,
+        head=None,
+        cache=False,
+        cache_path=None,
+        baseline_path=None,
+        refresh_baseline=False,
+        paths=[],
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+    _ = capsys.readouterr()
+
+    assert exit_code == 0
+    assert messages == [
+        'Module layout findings matched baseline; no new findings.',
+        'Module layout check passed.',
+    ]

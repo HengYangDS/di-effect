@@ -1,5 +1,10 @@
 #!/usr/bin/env python
-"""Shared hook step planning helpers."""
+"""Shared hook step planning helpers.
+
+Responsibility: define stable hook-step grouping and execution-plan rendering helpers.
+Usage: import from hook entrypoints that assemble ordered pre-commit or pre-push stages.
+Boundary: pure in-memory planning helpers; no subprocess or filesystem side effects.
+"""
 
 # ============================================================================
 # Imports
@@ -11,7 +16,20 @@ from typing import List
 from typing import Tuple
 
 # ============================================================================
-# Config
+# Exports
+# ============================================================================
+
+__all__ = [
+    'HOOK_GROUP_ORDER',
+    'build_hook_step',
+    'emit_execution_plan',
+    'group_steps',
+    'has_runnable_steps',
+    'runnable_group_steps',
+]
+
+# ============================================================================
+# Types and Constants
 # ============================================================================
 
 HOOK_GROUP_ORDER: Tuple[str, ...] = (
@@ -23,9 +41,8 @@ HOOK_GROUP_ORDER: Tuple[str, ...] = (
 
 _GROUP_INDEX = {name: idx for idx, name in enumerate(HOOK_GROUP_ORDER)}
 
-
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
@@ -39,7 +56,7 @@ def build_hook_step(
     stage_key: str = 'serial_steps',
     **extra,
 ) -> dict:
-    """Build one hook step payload."""
+    """Build one hook-step payload."""
     step = {
         'label': str(label),
         'group': str(group),
@@ -73,7 +90,7 @@ def has_runnable_steps(steps: Iterable[dict]) -> bool:
 
 
 def emit_execution_plan(hook_name: str, steps: Iterable[dict], *, emit) -> None:
-    """Emit stable hook execution plan with skip reasons."""
+    """Emit a stable hook execution plan with skip reasons."""
     emit(
         '[{0}] execution order: {1}\n'.format(
             hook_name,
@@ -90,7 +107,11 @@ def emit_execution_plan(hook_name: str, steps: Iterable[dict], *, emit) -> None:
             if detail:
                 emit(
                     '[{0}][{1}] {2}: {3} ({4}).\n'.format(
-                        hook_name, group, step['label'], status, detail
+                        hook_name,
+                        group,
+                        step['label'],
+                        status,
+                        detail,
                     )
                 )
                 continue

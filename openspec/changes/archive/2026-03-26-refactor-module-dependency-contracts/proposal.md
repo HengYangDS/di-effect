@@ -55,11 +55,11 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `.config/tooling/repo/module_dependency_contracts.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/*`
-  - `scripts/checks/check_module_dependency_contracts.py`
-  - `tests/unit/di_effect_tooling/*`
-  - `tests/unit/scripts/*`
+  - [.config/tooling/repo/module_dependency_contracts.toml](../../../../.config/tooling/repo/module_dependency_contracts.toml)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/\*](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo)
+  - [scripts/checks/check_module_dependency_contracts.py](../../../../scripts/checks/check_module_dependency_contracts.py)
+  - [tests/unit/di_effect_tooling/\*](../../../../tests/unit/di_effect_tooling)
+  - [tests/unit/scripts/\*](../../../../tests/unit/scripts)
 - Interfaces, migrations, or operational risks:
   - `di-effect-tooling` internal slices gain explicit static dependency contracts before any later
     package split.

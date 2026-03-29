@@ -129,10 +129,27 @@ bootstrap_sections = [
 ]
 
 [[profiles]]
+name = "python-githooks-entrypoints"
+files = [
+  ".githooks/commit-msg",
+  ".githooks/post-merge",
+  ".githooks/post-rewrite",
+  ".githooks/pre-commit",
+  ".githooks/pre-push",
+]
+divider_char = "="
+divider_length = 76
+bootstrap_sections = [
+  "Imports",
+  "Config",
+  "Helpers",
+  "Main",
+]
+
+[[profiles]]
 name = "shell"
 patterns = [
   "**/*.sh",
-  ".githooks/*",
   "tools/**/Dockerfile",
 ]
 bootstrap_sections = [

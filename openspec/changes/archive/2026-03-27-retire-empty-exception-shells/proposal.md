@@ -62,17 +62,17 @@ changes or separately classified change units before implementation.
   - `.config/tooling/repo/section_governance_exceptions.toml`
   - `.config/tooling/repo/section_governance_exceptions.toml.meta.toml`
   - `docs/.size_exemptions.txt`
-  - `.config/tooling/repo/format_selection.toml`
-  - `.config/tooling/repo/config_layout.toml`
-  - `.config/tooling/repo/section_governance.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/format/exceptions.py`
-  - `scripts/checks/section_governance_policy.py`
-  - `scripts/checks/check_section_governance.py`
-  - `.config/lint/toml/README.md`
-  - `.config/tooling/README.md`
-  - `.config/tooling/automation/README.md`
-  - `docs/guides/reference/format-selection-guide.md`
-  - `docs/guides/reference/repo-governance-operating-model-appendices-core-surfaces.md`
+  - [.config/tooling/repo/format_selection.toml](../../../../.config/tooling/repo/format_selection.toml)
+  - [.config/tooling/repo/config_layout.toml](../../../../.config/tooling/repo/config_layout.toml)
+  - [.config/tooling/repo/section_governance.toml](../../../../.config/tooling/repo/section_governance.toml)
+  - [packages/di-effect-tooling/src/di_effect_tooling/format/exceptions.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/format/exceptions.py)
+  - [scripts/checks/section_governance_policy.py](../../../../scripts/checks/section_governance_policy.py)
+  - [scripts/checks/check_section_governance.py](../../../../scripts/checks/check_section_governance.py)
+  - [.config/lint/toml/README.md](../../../../.config/lint/toml/README.md)
+  - [.config/tooling/README.md](../../../../.config/tooling/README.md)
+  - [.config/tooling/automation/README.md](../../../../.config/tooling/automation/README.md)
+  - [docs/guides/reference/format-selection-guide.md](../../../../docs/guides/reference/format-selection-guide.md)
+  - [docs/guides/reference/repo-governance-operating-model-appendices-core-surfaces.md](../../../../docs/guides/reference/repo-governance-operating-model-appendices-core-surfaces.md)
 - Interfaces, migrations, or operational risks:
   - Developers will no longer keep empty exception registries or an empty doc-size exemption file
     tracked just to satisfy policy loaders.
@@ -83,4 +83,4 @@ changes or separately classified change units before implementation.
 
 ## Affected Specs
 
-- `openspec/specs/proof-baseline/spec.md`
+- [openspec/specs/proof-baseline/spec.md](../../../specs/proof-baseline/spec.md)

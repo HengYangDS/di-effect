@@ -28,7 +28,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- tests/unit/di_effect_stdlib/test_io_path_scan.py
+- [tests/unit/di_effect_stdlib/test_io_path_scan.py](../../../../tests/unit/di_effect_stdlib/test_io_path_scan.py)
 
 ---
 

@@ -97,8 +97,7 @@ coverage_allowed_uncovered_runs = []
 coverage_allowed_uncovered_run_groups = []
 
 [strict_quality]
-modes = ["scheduled"]
-warn_only = true
+modes = ["full", "scheduled"]
 ruff_config = ".config/lint/python/ruff-strict.toml"
 ruff_scope = [
   "packages",

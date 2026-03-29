@@ -30,10 +30,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `tests/unit/di_effect_core/test_diagnostics.py`
-- `tests/unit/di_effect_core/test_exceptions.py`
-- `tests/unit/di_effect_stdlib/test_io_path_scan.py`
-- `tests/unit/di_effect_test/test_laws.py`
+- [tests/unit/di_effect_core/test_diagnostics.py](../../../../tests/unit/di_effect_core/test_diagnostics.py)
+- [tests/unit/di_effect_core/test_exceptions.py](../../../../tests/unit/di_effect_core/test_exceptions.py)
+- [tests/unit/di_effect_stdlib/test_io_path_scan.py](../../../../tests/unit/di_effect_stdlib/test_io_path_scan.py)
+- [tests/unit/di_effect_test/test_laws.py](../../../../tests/unit/di_effect_test/test_laws.py)
 
 ---
 

@@ -480,7 +480,7 @@ def test_emit_report_prints_mcp_refresh_commands(monkeypatch):
             run_ai_ide_audit.AuditCheck(
                 'MCP doctor',
                 False,
-                'failed: repo local ai config needs refresh',
+                'failed: repo local ai config needs refresh: add desktop-commander',
             ),
             run_ai_ide_audit.AuditCheck(
                 'AI Assistant home MCP smoke',

@@ -15,16 +15,16 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo._openspec_archive_common import OPENSPEC_ARCHIVE_ROOT
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.openspec_archive_layout import OPENSPEC_ARCHIVE_ROOT
-from di_effect_tooling.repo.openspec_archive_layout import apply_archive_cleanup
-from di_effect_tooling.repo.openspec_archive_layout import apply_legacy_archive_normalization
-from di_effect_tooling.repo.openspec_archive_layout import collect_archive_bucket_dirs
-from di_effect_tooling.repo.openspec_archive_layout import collect_legacy_archive_redirect_files
-from di_effect_tooling.repo.openspec_archive_layout import plan_archive_reference_sync
-from di_effect_tooling.repo.openspec_archive_layout import plan_legacy_archive_normalization
-from di_effect_tooling.repo.openspec_archive_layout import plan_legacy_archive_tasks_sync
-from di_effect_tooling.repo.openspec_archive_layout import plan_noncanonical_archive_renames
+from di_effect_tooling.repo.openspec_archive_cleanup import apply_archive_cleanup
+from di_effect_tooling.repo.openspec_archive_inventory import collect_archive_bucket_dirs
+from di_effect_tooling.repo.openspec_archive_inventory import collect_legacy_archive_redirect_files
+from di_effect_tooling.repo.openspec_archive_migration import apply_legacy_archive_normalization
+from di_effect_tooling.repo.openspec_archive_migration import plan_legacy_archive_normalization
+from di_effect_tooling.repo.openspec_archive_references import plan_archive_reference_sync
+from di_effect_tooling.repo.openspec_archive_renames import plan_noncanonical_archive_renames
+from di_effect_tooling.repo.openspec_archive_tasks import plan_legacy_archive_tasks_sync
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

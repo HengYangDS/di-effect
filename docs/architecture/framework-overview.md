@@ -46,21 +46,22 @@ freshness signals and review obligations across docs, see
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 5190 total, 6 failed, 0 errors, 3 skipped
+- Tests (latest junit): 7 total, 0 failed, 0 errors, 0 skipped
 - Test collection: collection summary unavailable
 - Coverage (line-rate): 89.43% vs fail-under 95.00% (below threshold)
 - ADRs: 37 total (37 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: failed, end 2026-03-28T15:33:20Z, report commit 6f7e576a, current head 6f7e576a, report dirty true, matches current HEAD
+- Test evidence: failed, end 2026-03-28T16:25:45Z, report commit 6f7e576a, current head 7963417f, report dirty true, stale vs current HEAD
 
 <!-- /DOC-AUTO -->
 
 ### Executive Summary
 
-- Monorepo packages live under `packages/` (see inventory below); shared tooling lives in
-  `scripts/`.
-- Core runtime lives in `packages/di-effect-core`; extension packages live alongside core.
+- Monorepo packages live under [`packages/`](../../packages/) (see inventory below); shared tooling
+  lives in [`scripts/`](../../scripts/).
+- Core runtime lives in [`packages/di-effect-core`](../../packages/di-effect-core/README.md);
+  extension packages live alongside core.
 - SSOT governance is enforced via policy gates and pre-commit hooks (see runbook registry).
 - Roadmap and release status live under [planning](../planning/README.md) and
   [release](../operations/release/README.md).
@@ -69,39 +70,39 @@ freshness signals and review obligations across docs, see
 
 <!-- DOC-AUTO: package_inventory -->
 
-| Package                   | Path                             |
-| ------------------------- | -------------------------------- |
-| `di-effect-ai`            | packages/di-effect-ai            |
-| `di-effect-api`           | packages/di-effect-api           |
-| `di-effect-async`         | packages/di-effect-async         |
-| `di-effect-cli`           | packages/di-effect-cli           |
-| `di-effect-cloud`         | packages/di-effect-cloud         |
-| `di-effect-collections`   | packages/di-effect-collections   |
-| `di-effect-compat`        | packages/di-effect-compat        |
-| `di-effect-core`          | packages/di-effect-core          |
-| `di-effect-data`          | packages/di-effect-data          |
-| `di-effect-dataeng`       | packages/di-effect-dataeng       |
-| `di-effect-dataframe`     | packages/di-effect-dataframe     |
-| `di-effect-db`            | packages/di-effect-db            |
-| `di-effect-distributed`   | packages/di-effect-distributed   |
-| `di-effect-events`        | packages/di-effect-events        |
-| `di-effect-fp`            | packages/di-effect-fp            |
-| `di-effect-governance`    | packages/di-effect-governance    |
-| `di-effect-observability` | packages/di-effect-observability |
-| `di-effect-orchestration` | packages/di-effect-orchestration |
-| `di-effect-perf`          | packages/di-effect-perf          |
-| `di-effect-reactive`      | packages/di-effect-reactive      |
-| `di-effect-saga`          | packages/di-effect-saga          |
-| `di-effect-security`      | packages/di-effect-security      |
-| `di-effect-serialization` | packages/di-effect-serialization |
-| `di-effect-stdlib`        | packages/di-effect-stdlib        |
-| `di-effect-stream`        | packages/di-effect-stream        |
-| `di-effect-system`        | packages/di-effect-system        |
-| `di-effect-test`          | packages/di-effect-test          |
-| `di-effect-text`          | packages/di-effect-text          |
-| `di-effect-tooling`       | packages/di-effect-tooling       |
-| `di-effect-validators`    | packages/di-effect-validators    |
-| `di-effect-web`           | packages/di-effect-web           |
+| Package                   | Path                                                                                   |
+| ------------------------- | -------------------------------------------------------------------------------------- |
+| `di-effect-ai`            | [`packages/di-effect-ai`](../../packages/di-effect-ai/README.md)                       |
+| `di-effect-api`           | [`packages/di-effect-api`](../../packages/di-effect-api/README.md)                     |
+| `di-effect-async`         | [`packages/di-effect-async`](../../packages/di-effect-async/README.md)                 |
+| `di-effect-cli`           | [`packages/di-effect-cli`](../../packages/di-effect-cli/README.md)                     |
+| `di-effect-cloud`         | [`packages/di-effect-cloud`](../../packages/di-effect-cloud/README.md)                 |
+| `di-effect-collections`   | [`packages/di-effect-collections`](../../packages/di-effect-collections/README.md)     |
+| `di-effect-compat`        | [`packages/di-effect-compat`](../../packages/di-effect-compat/README.md)               |
+| `di-effect-core`          | [`packages/di-effect-core`](../../packages/di-effect-core/README.md)                   |
+| `di-effect-data`          | [`packages/di-effect-data`](../../packages/di-effect-data/README.md)                   |
+| `di-effect-dataeng`       | [`packages/di-effect-dataeng`](../../packages/di-effect-dataeng/README.md)             |
+| `di-effect-dataframe`     | [`packages/di-effect-dataframe`](../../packages/di-effect-dataframe/README.md)         |
+| `di-effect-db`            | [`packages/di-effect-db`](../../packages/di-effect-db/README.md)                       |
+| `di-effect-distributed`   | [`packages/di-effect-distributed`](../../packages/di-effect-distributed/README.md)     |
+| `di-effect-events`        | [`packages/di-effect-events`](../../packages/di-effect-events/README.md)               |
+| `di-effect-fp`            | [`packages/di-effect-fp`](../../packages/di-effect-fp/README.md)                       |
+| `di-effect-governance`    | [`packages/di-effect-governance`](../../packages/di-effect-governance/README.md)       |
+| `di-effect-observability` | [`packages/di-effect-observability`](../../packages/di-effect-observability/README.md) |
+| `di-effect-orchestration` | [`packages/di-effect-orchestration`](../../packages/di-effect-orchestration/README.md) |
+| `di-effect-perf`          | [`packages/di-effect-perf`](../../packages/di-effect-perf/README.md)                   |
+| `di-effect-reactive`      | [`packages/di-effect-reactive`](../../packages/di-effect-reactive/README.md)           |
+| `di-effect-saga`          | [`packages/di-effect-saga`](../../packages/di-effect-saga/README.md)                   |
+| `di-effect-security`      | [`packages/di-effect-security`](../../packages/di-effect-security/README.md)           |
+| `di-effect-serialization` | [`packages/di-effect-serialization`](../../packages/di-effect-serialization/README.md) |
+| `di-effect-stdlib`        | [`packages/di-effect-stdlib`](../../packages/di-effect-stdlib/README.md)               |
+| `di-effect-stream`        | [`packages/di-effect-stream`](../../packages/di-effect-stream/README.md)               |
+| `di-effect-system`        | [`packages/di-effect-system`](../../packages/di-effect-system/README.md)               |
+| `di-effect-test`          | [`packages/di-effect-test`](../../packages/di-effect-test/README.md)                   |
+| `di-effect-text`          | [`packages/di-effect-text`](../../packages/di-effect-text/README.md)                   |
+| `di-effect-tooling`       | [`packages/di-effect-tooling`](../../packages/di-effect-tooling/README.md)             |
+| `di-effect-validators`    | [`packages/di-effect-validators`](../../packages/di-effect-validators/README.md)       |
+| `di-effect-web`           | [`packages/di-effect-web`](../../packages/di-effect-web/README.md)                     |
 
 <!-- /DOC-AUTO -->
 
@@ -134,7 +135,7 @@ the parent file as the entry point.
 
 #### Module structure (core runtime)
 
-Source: `packages/di-effect-core/src/di_effect_core` (auto-generated).
+Source: [`packages/di-effect-core/src/di_effect_core`](../../packages/di-effect-core/src/di_effect_core) (auto-generated).
 
 <!-- DOC-AUTO: core_module_tree -->
 

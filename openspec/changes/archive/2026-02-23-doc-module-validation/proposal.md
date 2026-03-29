@@ -29,10 +29,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/checks/check_doc_modules.py
-- scripts/run/run_doc_checks.py
-- scripts/run/run_doc_checks_fast.py
-- examples/cdc_and_pit/README.md
+- [scripts/checks/check_doc_modules.py](../../../../scripts/checks/check_doc_modules.py)
+- [scripts/run/run_doc_checks.py](../../../../scripts/run/run_doc_checks.py)
+- [scripts/run/run_doc_checks_fast.py](../../../../scripts/run/run_doc_checks_fast.py)
+- [examples/cdc_and_pit/README.md](../../../../examples/cdc_and_pit/README.md)
 
 ---
 

@@ -28,11 +28,11 @@ Introduce repository-local spec, change, and decision scaffolding with templates
 
 ## Impacted Modules
 
-- openspec/specs/
-- openspec/changes/
+- [openspec/specs/](../../../specs)
+- [openspec/changes/](../..)
 - openspec/decisions/
-- scripts/checks
-- .pre-commit-config.yaml
+- [scripts/checks](../../../../scripts/checks)
+- [.pre-commit-config.yaml](../../../../.pre-commit-config.yaml)
 
 ---
 

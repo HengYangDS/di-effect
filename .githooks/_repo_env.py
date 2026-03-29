@@ -1,5 +1,10 @@
 #!/usr/bin/env python
-"""Shared hook access to canonical repo env resolution helpers."""
+"""Shared hook access to canonical repo env resolution helpers.
+
+Responsibility: provide hook-safe access to repo env loaders and tools env resolution.
+Usage: import from git hooks that need canonical local tools environment lookup.
+Boundary: loads repo helper modules conservatively and falls back to local parsing only.
+"""
 
 # ============================================================================
 # Imports
@@ -16,7 +21,18 @@ from typing import Tuple
 from typing import Union
 
 # ============================================================================
-# Config
+# Exports
+# ============================================================================
+
+__all__ = [
+    'TOOLS_ENV_EXAMPLE_RELATIVE',
+    'TOOLS_ENV_LOCAL_RELATIVE',
+    'load_env_file',
+    'resolve_tools_env_file',
+]
+
+# ============================================================================
+# Types and Constants
 # ============================================================================
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -29,7 +45,24 @@ _FALLBACKS = SimpleNamespace(
 )
 
 # ============================================================================
-# Helpers
+# Public API
+# ============================================================================
+
+
+def load_env_file(path: Path) -> Dict[str, str]:
+    """Load one dotenv-like file through canonical helpers with safe fallbacks."""
+    loader = getattr(_ENV_HELPERS, 'load_env_file', _fallback_load_env_file)
+    return loader(path)
+
+
+def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:
+    """Resolve the canonical tools env file through repo helpers with fallbacks."""
+    resolver = getattr(_ENV_HELPERS, 'resolve_tools_env_file', _fallback_resolve_tools_env_file)
+    return resolver(root, env_file)
+
+
+# ============================================================================
+# Private Helpers
 # ============================================================================
 
 
@@ -87,22 +120,14 @@ def _fallback_resolve_tools_env_file(root: Path, env_file: Optional[str] = None)
     return None
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _ENV_HELPERS = _load_env_module()
-
-# ============================================================================
-# Exports
-# ============================================================================
-
 TOOLS_ENV_LOCAL_RELATIVE = Path(
     str(getattr(_ENV_HELPERS, 'TOOLS_ENV_LOCAL_REL', _FALLBACKS.TOOLS_ENV_LOCAL_REL))
 )
 TOOLS_ENV_EXAMPLE_RELATIVE = Path(
     str(getattr(_ENV_HELPERS, 'TOOLS_ENV_EXAMPLE_REL', _FALLBACKS.TOOLS_ENV_EXAMPLE_REL))
-)
-
-load_env_file = getattr(_ENV_HELPERS, 'load_env_file', _fallback_load_env_file)
-resolve_tools_env_file = getattr(
-    _ENV_HELPERS,
-    'resolve_tools_env_file',
-    _fallback_resolve_tools_env_file,
 )

@@ -40,7 +40,7 @@ def _write_change_basics(change_root: Path) -> None:
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `quality`: primary invariant=repo proof behavior; change=demo update',
+                '- `openspec-validation`: primary invariant=repo proof behavior; change=demo update',
                 '',
                 '## Impact',
                 '',
@@ -97,17 +97,17 @@ def test_read_openspec_change_contract_collects_delta_capabilities_and_paths(
 ) -> None:
     change_root = tmp_path / 'openspec' / 'changes' / 'demo'
     _write_change_basics(change_root)
-    _write(change_root / 'specs' / 'quality' / 'spec.md', '# Delta\n')
-    _write(change_root / 'specs' / 'governance' / 'spec.md', '# Delta\n')
+    _write(change_root / 'specs' / 'openspec-validation' / 'spec.md', '# Delta\n')
+    _write(change_root / 'specs' / 'change-lifecycle' / 'spec.md', '# Delta\n')
 
     contract = module.read_openspec_change_contract(change_root)
 
     assert contract.missing_required_artifacts == ()
     assert contract.has_delta_specs is True
-    assert contract.delta_capabilities == ('governance', 'quality')
+    assert contract.delta_capabilities == ('change-lifecycle', 'openspec-validation')
     assert [path.relative_to(change_root).as_posix() for path in contract.delta_spec_paths] == [
-        'specs/governance/spec.md',
-        'specs/quality/spec.md',
+        'specs/change-lifecycle/spec.md',
+        'specs/openspec-validation/spec.md',
     ]
 
 
@@ -127,11 +127,11 @@ def test_read_openspec_change_contract_ignores_noncanonical_root_spec_file(
 def test_read_openspec_change_contract_exposes_nested_contracts(tmp_path: Path) -> None:
     change_root = tmp_path / 'openspec' / 'changes' / 'demo'
     _write_change_basics(change_root)
-    _write(change_root / 'specs' / 'quality' / 'spec.md', '# Delta\n')
+    _write(change_root / 'specs' / 'openspec-validation' / 'spec.md', '# Delta\n')
 
     contract = module.read_openspec_change_contract(change_root)
 
-    assert contract.modified_capabilities == ('quality',)
+    assert contract.modified_capabilities == ('openspec-validation',)
     assert contract.new_capabilities == ()
     assert contract.tasks_status.state_normalized == 'implemented'
     assert contract.tasks_status.progress_matches_checklist is True

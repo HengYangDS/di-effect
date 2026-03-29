@@ -1,18 +1,40 @@
 #!/usr/bin/env python
-"""Post-rewrite hook: cleanup merged branches."""
+"""Post-rewrite hook wrapper.
+
+Responsibility: trigger shared merged-branch cleanup after history rewrites.
+Usage: invoked by git as the post-rewrite repository hook.
+Boundary: delegates to the shared cleanup script with quiet local execution only.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import os
 import subprocess
 import sys
 from pathlib import Path
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _cleanup_script_path() -> Path:
+    """Return the shared cleanup script path."""
+    return Path(__file__).with_name('_cleanup_branches.py')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
 
 def main() -> int:
-    """Run cleanup hook with quiet logging."""
-    script_path = Path(__file__).with_name('_cleanup_branches.py')
+    """Run the post-rewrite cleanup hook."""
     env = dict(os.environ)
     env.setdefault('QUIET', '1')
-    result = subprocess.run([sys.executable, str(script_path)], check=False, env=env)  # noqa: S603
+    result = subprocess.run([sys.executable, str(_cleanup_script_path())], check=False, env=env)  # noqa: S603
     return result.returncode
 
 

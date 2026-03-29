@@ -32,8 +32,8 @@ ssot_refs: []
 ## Impacted Modules
 
 - docs/ssot
-- packages/di-effect-cli
-- tests/unit
+- [packages/di-effect-cli](../../../../packages/di-effect-cli)
+- [tests/unit](../../../../tests/unit)
 
 ---
 

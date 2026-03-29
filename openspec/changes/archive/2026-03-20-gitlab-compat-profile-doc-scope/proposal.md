@@ -40,14 +40,14 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- .config/tooling/mcp/assembly.toml
-- scripts/checks/check_policy_ssot_guard.py
-- scripts/checks/check_work_tracking_provider_contract.py
-- tests/unit/di_effect_tooling/test_mcp_assembly.py
-- tests/unit/di_effect_tooling/test_mcp_cli.py
-- tests/unit/scripts/test_bootstrap_agentic_team_workspace.py
-- tests/unit/scripts/test_check_work_tracking_provider_contract.py
-- tests/unit/scripts/test_run_agentic_workflow.py
+- [.config/tooling/mcp/assembly.toml](../../../../.config/tooling/mcp/assembly.toml)
+- [scripts/checks/check_policy_ssot_guard.py](../../../../scripts/checks/check_policy_ssot_guard.py)
+- [scripts/checks/check_work_tracking_provider_contract.py](../../../../scripts/checks/check_work_tracking_provider_contract.py)
+- [tests/unit/di_effect_tooling/test_mcp_assembly.py](../../../../tests/unit/di_effect_tooling/test_mcp_assembly.py)
+- [tests/unit/di_effect_tooling/test_mcp_cli.py](../../../../tests/unit/di_effect_tooling/test_mcp_cli.py)
+- [tests/unit/scripts/test_bootstrap_agentic_team_workspace.py](../../../../tests/unit/scripts/test_bootstrap_agentic_team_workspace.py)
+- [tests/unit/scripts/test_check_work_tracking_provider_contract.py](../../../../tests/unit/scripts/test_check_work_tracking_provider_contract.py)
+- [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)
 
 ---
 

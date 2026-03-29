@@ -45,9 +45,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/maintenance/run_cutover_stage_rollout.py
-- tests/unit/scripts/test_run_cutover_stage_rollout.py
-- .config/env/tools/.env.tools.example
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
+- [.config/env/tools/.env.tools.example](../../../../.config/env/tools/.env.tools.example)
 - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 
 ---
@@ -82,5 +82,5 @@ ssot_refs: []
 
 ## Evidence
 
-- `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json`
-- `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json`
+- [var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json](../../../../var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json)
+- [var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json](../../../../var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json)

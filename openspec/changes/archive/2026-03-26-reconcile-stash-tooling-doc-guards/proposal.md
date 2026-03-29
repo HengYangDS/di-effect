@@ -58,20 +58,20 @@ None.
 ## Impact
 
 - Affected code/tests:
-  - `docs/guides/reference/runbook-registry.md`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py`
-  - `scripts/checks/check_doc_imports.py`
-  - `scripts/checks/check_doc_path_guidance.py`
-  - `scripts/checks/check_py36_compat.py`
-  - `scripts/generate/generate_quality_tool_inventory.py`
-  - `scripts/run/doc_checks_plan.py`
-  - `scripts/sync/sync_cli_inventory.py`
-  - `tests/unit/di_effect_tooling/test_tool_stack_registry_policy.py`
-  - `tests/unit/scripts/test_check_doc_imports.py`
-  - `tests/unit/scripts/test_check_doc_path_guidance.py`
-  - `tests/unit/scripts/test_check_py36_compat.py`
-  - `tests/unit/scripts/test_generate_quality_tool_inventory.py`
-  - `tests/unit/scripts/test_sync_cli_inventory.py`
+  - [docs/guides/reference/runbook-registry.md](../../../../docs/guides/reference/runbook-registry.md)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py)
+  - [scripts/checks/check_doc_imports.py](../../../../scripts/checks/check_doc_imports.py)
+  - [scripts/checks/check_doc_path_guidance.py](../../../../scripts/checks/check_doc_path_guidance.py)
+  - [scripts/checks/check_py36_compat.py](../../../../scripts/checks/check_py36_compat.py)
+  - [scripts/generate/generate_quality_tool_inventory.py](../../../../scripts/generate/generate_quality_tool_inventory.py)
+  - [scripts/run/doc_checks_plan.py](../../../../scripts/run/doc_checks_plan.py)
+  - [scripts/sync/sync_cli_inventory.py](../../../../scripts/sync/sync_cli_inventory.py)
+  - [tests/unit/di_effect_tooling/test_tool_stack_registry_policy.py](../../../../tests/unit/di_effect_tooling/test_tool_stack_registry_policy.py)
+  - [tests/unit/scripts/test_check_doc_imports.py](../../../../tests/unit/scripts/test_check_doc_imports.py)
+  - [tests/unit/scripts/test_check_doc_path_guidance.py](../../../../tests/unit/scripts/test_check_doc_path_guidance.py)
+  - [tests/unit/scripts/test_check_py36_compat.py](../../../../tests/unit/scripts/test_check_py36_compat.py)
+  - [tests/unit/scripts/test_generate_quality_tool_inventory.py](../../../../tests/unit/scripts/test_generate_quality_tool_inventory.py)
+  - [tests/unit/scripts/test_sync_cli_inventory.py](../../../../tests/unit/scripts/test_sync_cli_inventory.py)
 - Interfaces, migrations, or operational risks:
   - Recovery must land only the still-valid guard logic from stash and must not
     overwrite newer package implementations with older snapshots.

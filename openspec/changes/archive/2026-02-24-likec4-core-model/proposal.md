@@ -28,7 +28,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `tools/likec4/models/di_effect_core_layers.c4`
+- [tools/likec4/models/di_effect_core_layers.c4](../../../../tools/likec4/models/di_effect_core_layers.c4)
 
 ---
 

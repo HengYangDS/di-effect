@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Enforce semantic stage naming by integrating opaque-stage marker checks into fast doc gates and expanding planning-domain coverage.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -35,10 +35,10 @@ existing checker (`check_opaque_stage_markers`) but it was not part of the fast 
 
 ## Impacted Modules
 
-- `scripts/checks/check_opaque_stage_markers.py`
-- `scripts/run/doc_checks_plan.py`
-- `tests/unit/scripts/test_check_opaque_stage_markers.py`
-- `tests/unit/scripts/test_doc_checks_plan_math_formulas.py`
+- [scripts/checks/check_opaque_stage_markers.py](../../../../scripts/checks/check_opaque_stage_markers.py)
+- [scripts/run/doc_checks_plan.py](../../../../scripts/run/doc_checks_plan.py)
+- [tests/unit/scripts/test_check_opaque_stage_markers.py](../../../../tests/unit/scripts/test_check_opaque_stage_markers.py)
+- [tests/unit/scripts/test_doc_checks_plan_math_formulas.py](../../../../tests/unit/scripts/test_doc_checks_plan_math_formulas.py)
 
 ---
 

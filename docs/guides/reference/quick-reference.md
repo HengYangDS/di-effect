@@ -653,7 +653,7 @@ async def run_async() -> Any:
 
 - Format policy check (changed, blocking): `python -m scripts.checks.check_format_selection --changed-only`.
 
-- Format policy check (full, warning): `python -m scripts.checks.check_format_selection --warn-only`.
+- Format policy check (full, blocking): `python -m scripts.checks.check_format_selection`.
 
 - `.txt` is conditional (requirements/snapshots/approved exceptions only); prose docs use `.md`.
 
@@ -711,8 +711,11 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
   [SystemSpec and Pipeline Patterns](../usage/application-patterns/system-spec-and-pipeline-patterns.md)).
   **SPEC_ERR\_\* codes**: stable strings for CI parsing (see
   [SystemSpec Validation - Deterministic Checks](../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks)).
-- **SpecIssue**: recommended diagnostics shape, not required by core runtime.
-- **SpecIssue code**: must be stable for CI parsing; additional fields are allowed.
+- **SpecIssue**: see
+  [SpecIssue Filter and Format - Minimal Example](../usage/application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example)
+  for the recommended diagnostics shape; it is not required by core runtime.
+- **SpecIssue code**: must be stable for CI parsing; additional fields are allowed (see
+  [SystemSpec Validation - Deterministic Checks](../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks)).
 - **Spec cache**: fingerprint includes provider identity + spec version token (see
   [Spec Fingerprint and Injector Cache - Minimal Example](../usage/application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example)).
 - **Next step**: Read [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide) to go deeper.

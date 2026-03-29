@@ -36,9 +36,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `justfile`
-- `scripts/maintenance/run_temporal_governance_cycle.py`
-- `tests/unit/scripts/test_run_temporal_governance_cycle.py`
+- [justfile](../../../../justfile)
+- [scripts/maintenance/run_temporal_governance_cycle.py](../../../../scripts/maintenance/run_temporal_governance_cycle.py)
+- [tests/unit/scripts/test_run_temporal_governance_cycle.py](../../../../tests/unit/scripts/test_run_temporal_governance_cycle.py)
 
 ---
 

@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-09
 summary: Harden strict cutover-stage rollout by fixing DocOS registry drift, reducing legacy-marker false positives, and adding env-file preloading for provider readiness gates.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -33,10 +33,10 @@ environment loading deterministic.
 
 ## Impacted Modules
 
-- `scripts/maintenance/run_cutover_stage_rollout.py`
-- `scripts/checks/check_no_shims_or_deprecated.py`
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [scripts/checks/check_no_shims_or_deprecated.py](../../../../scripts/checks/check_no_shims_or_deprecated.py)
 - `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
-- `tests/unit/scripts/test_run_cutover_stage_rollout.py`
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
 
 ---
 

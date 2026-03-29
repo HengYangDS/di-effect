@@ -4,8 +4,10 @@
 # Imports
 # ============================================================================
 
-import argparse
 from pathlib import Path
+from types import SimpleNamespace
+
+from typer.testing import CliRunner
 
 from scripts.run import run_scoped_pre_commit
 
@@ -47,6 +49,32 @@ def test_build_scope_snapshot_changes_when_file_changes(tmp_path: Path):
     assert before != after
 
 
+def test_cli_collects_legacy_trailing_files(monkeypatch):
+    captured = {}
+
+    def _fake_run(args):  # noqa: ANN001
+        captured['config'] = args.config
+        captured['files'] = list(args.files)
+        return 0
+
+    monkeypatch.setattr(run_scoped_pre_commit, '_run', _fake_run)
+
+    result = CliRunner().invoke(
+        run_scoped_pre_commit.app,
+        [
+            '--pre-commit-config',
+            'custom.yaml',
+            '--files',
+            'pkg/demo.py',
+            'pkg/extra.py',
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert captured['config'] == 'custom.yaml'
+    assert captured['files'] == ['pkg/demo.py', 'pkg/extra.py']
+
+
 def test_run_scoped_pre_commit_patches_pre_commit_diff(monkeypatch, tmp_path: Path):
     path = tmp_path / 'demo.py'
     path.write_text('print("before")\n', encoding='utf-8')
@@ -71,7 +99,7 @@ def test_run_scoped_pre_commit_patches_pre_commit_diff(monkeypatch, tmp_path: Pa
     result = run_scoped_pre_commit._run_scoped_pre_commit(  # noqa: SLF001
         root=tmp_path,
         config_file=str(tmp_path / '.pre-commit-fast.yaml'),
-        run_args=argparse.Namespace(files=['demo.py']),
+        run_args=SimpleNamespace(files=['demo.py']),
         scope_files=['demo.py'],
     )
 

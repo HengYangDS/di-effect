@@ -42,12 +42,12 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_problem_triggered_acceptance.py
-- scripts/ops/capture_rollout_checkpoint.py
-- scripts/maintenance/run_cutover_stage_rollout.py
-- tests/unit/scripts/test_run_problem_triggered_acceptance.py
-- tests/unit/scripts/test_capture_rollout_checkpoint.py
-- tests/unit/scripts/test_run_cutover_stage_rollout.py
+- [scripts/run/run_problem_triggered_acceptance.py](../../../../scripts/run/run_problem_triggered_acceptance.py)
+- [scripts/ops/capture_rollout_checkpoint.py](../../../../scripts/ops/capture_rollout_checkpoint.py)
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [tests/unit/scripts/test_run_problem_triggered_acceptance.py](../../../../tests/unit/scripts/test_run_problem_triggered_acceptance.py)
+- [tests/unit/scripts/test_capture_rollout_checkpoint.py](../../../../tests/unit/scripts/test_capture_rollout_checkpoint.py)
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
 - docs/local-first-decoupling-blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md
 - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 - docs/local-first-decoupling-blueprint/README.md

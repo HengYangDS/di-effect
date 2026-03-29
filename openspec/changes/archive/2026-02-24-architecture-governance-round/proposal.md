@@ -36,21 +36,21 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.config/lint/python/import-linter.ini`
-- `.config/ci/README.md`
+- [.config/lint/python/import-linter.ini](../../../../.config/lint/python/import-linter.ini)
+- [.config/ci/README.md](../../../../.config/ci/README.md)
 - `.config/ci/test-impact-map.json`
 - `scripts/_shared/_script_utils.py`
-- `tools/likec4/models/di_effect_packages.c4`
-- `tools/likec4/models/di_effect_runtime_path.c4`
-- `scripts/run/run_architecture_graphs.py`
-- `scripts/run/run_public_api_inventory.py`
-- `scripts/run/run_changed_tests.py`
-- `scripts/run/run_markdown_format.py`
-- `scripts/run/run_pip_audit.py`
-- `scripts/run/run_policy.py`
-- `scripts/checks/check_diff_coverage.py`
-- `scripts/checks/check_doc_size.py`
-- `scripts/checks/check_spec_deltas.py`
+- [tools/likec4/models/di_effect_packages.c4](../../../../tools/likec4/models/di_effect_packages.c4)
+- [tools/likec4/models/di_effect_runtime_path.c4](../../../../tools/likec4/models/di_effect_runtime_path.c4)
+- [scripts/run/run_architecture_graphs.py](../../../../scripts/run/run_architecture_graphs.py)
+- [scripts/run/run_public_api_inventory.py](../../../../scripts/run/run_public_api_inventory.py)
+- [scripts/run/run_changed_tests.py](../../../../scripts/run/run_changed_tests.py)
+- [scripts/run/run_markdown_format.py](../../../../scripts/run/run_markdown_format.py)
+- [scripts/run/run_pip_audit.py](../../../../scripts/run/run_pip_audit.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/checks/check_diff_coverage.py](../../../../scripts/checks/check_diff_coverage.py)
+- [scripts/checks/check_doc_size.py](../../../../scripts/checks/check_doc_size.py)
+- [scripts/checks/check_spec_deltas.py](../../../../scripts/checks/check_spec_deltas.py)
 - `docs/ssot/guides/reference/runbook-registry.md`
 
 ---

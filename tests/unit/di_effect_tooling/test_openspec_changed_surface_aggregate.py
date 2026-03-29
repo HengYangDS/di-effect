@@ -26,7 +26,7 @@ def _write(path: Path, text: str) -> None:
 def test_read_openspec_changed_surface_aggregate_collects_change_and_spec_audits(
     tmp_path: Path,
 ) -> None:
-    _write(tmp_path / 'openspec' / 'specs' / 'quality' / 'spec.md', '# Live Spec\n')
+    _write(tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md', '# Live Spec\n')
     change_dir = tmp_path / 'openspec' / 'changes' / 'add-feature'
     change_dir.mkdir(parents=True)
     _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
@@ -50,7 +50,7 @@ def test_read_openspec_changed_surface_aggregate_collects_change_and_spec_audits
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `quality`: primary invariant=demo proof behavior; change=demo requirement update',
+                '- `openspec-validation`: primary invariant=demo proof behavior; change=demo requirement update',
                 '',
                 '## Impact',
                 '',
@@ -80,14 +80,17 @@ def test_read_openspec_changed_surface_aggregate_collects_change_and_spec_audits
         ),
     )
     _write(
-        change_dir / 'specs' / 'quality' / 'spec.md',
+        change_dir / 'specs' / 'openspec-validation' / 'spec.md',
         '# Delta\n\n## MODIFIED Requirements\n\n'
         '### Requirement: Demo\nThe system changes behavior.\n',
     )
 
     aggregate = module.read_openspec_changed_surface_aggregate(
         tmp_path,
-        ('packages/demo.py', 'openspec/changes/add-feature/specs/quality/spec.md'),
+        (
+            'packages/demo.py',
+            'openspec/changes/add-feature/specs/openspec-validation/spec.md',
+        ),
         spec_prefixes=('openspec/specs/', 'openspec/changes/'),
         code_prefixes=('packages/',),
         ignored_prefixes=(),
@@ -110,7 +113,7 @@ def test_read_openspec_changed_surface_aggregate_collects_change_and_spec_audits
     assert aggregate.routing_entries[0].proposal_path == 'openspec/changes/add-feature/proposal.md'
     assert (
         aggregate.spec_path_audits[0].relative_path
-        == 'openspec/changes/add-feature/specs/quality/spec.md'
+        == 'openspec/changes/add-feature/specs/openspec-validation/spec.md'
     )
     assert aggregate.required_findings == ()
     assert aggregate.change_findings == aggregate.changed_change_aggregate.findings

@@ -26,9 +26,9 @@ Out of scope:
 ## Impact
 
 - Affected specs:
-  - `openspec/specs/governance/spec.md`
+  - [OpenSpec governance-oriented spec group](../../../specs/README.md#governance-oriented)
 - Affected code/tests:
-  - `scripts/run/run_policy.py`
+  - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
 - Validation:
   - Keep the targeted checks for this change green before archive.
 

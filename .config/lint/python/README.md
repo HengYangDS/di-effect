@@ -7,7 +7,9 @@ Configs for Python-focused linting and architecture checks.
 ## Role
 
 - **Role**: Source configuration (curated inputs).
-- **Consumers**: pre-commit + policy gates (RUN-01) + direct runbook commands.
+- **Consumers**: pre-commit + policy gates
+  ([RUN-01](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates))
+  - direct runbook commands.
 
 ---
 
@@ -53,4 +55,4 @@ Strictness notes:
 
 ## Runbook
 
-- Policy gate: RUN-01.
+- Policy gate: [RUN-01](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates).

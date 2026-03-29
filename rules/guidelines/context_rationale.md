@@ -106,6 +106,9 @@ version handling.
 
 - Module docstring first line states a single responsibility; if it cannot, split per the Module
   Split Strategy.
+- Repo-wide code governance is path-classified by `rules/lint/module_layout.schema.json`; do not
+  hardcode scope in checks. The schema is the SSOT for governed targets, context mapping, helper
+  section names, size thresholds, split triggers, and narrow import-time exceptions.
 - Library modules (packages/): docstring -> imports (if any) -> dependency guard (optional) ->
   **exports** (`__all__`, if any) -> types/constants -> exceptions/protocols -> public API (public
   defs) -> private helpers -> module state.
@@ -121,6 +124,10 @@ version handling.
   any) -> exports (if any) -> types/constants -> config -> CLI -> public API -> helpers -> module
   state -> Main. If a `__main__` block exists, a `main()` function is required, and both must live
   in the Main section.
+- Operational framework entrypoints outside `packages/` also use the Entrypoint context: root
+  `conftest.py`, root `sitecustomize.py`, `docs/conf.py`, executable `.githooks/*`, and any library
+  helper promoted by a `__main__` guard.
+- `.githooks/*.py` defaults to Library context unless a `__main__` guard promotes it to Entrypoint.
 - Scripts/tools/examples (scripts/, tools/, examples/): imports -> type checking (optional) -> local
   imports (if any) -> exports (if any) -> types/constants -> config -> CLI -> public API (examples
   only, when teaching) -> helpers -> definitions (optional) -> tests (optional) -> module state ->
@@ -131,8 +138,9 @@ version handling.
 - In Typer scripts/tools/entrypoints, place `@app.command`/`@app.callback` functions in the CLI
   section; keep helper functions in Helpers, and keep Main limited to `main()` plus the
   `if __name__` block below.
-- Script/tool/entrypoint helper visibility: scripts/tools/entrypoints allow public only for CLI
-  command/callbacks and `main()`; all other helpers must be private (prefix `_`). Examples may
+- Script/tool helper visibility: scripts/tools allow public only for CLI command/callbacks and
+  `main()`; all other helpers must be private (prefix `_`). Entrypoints may expose public framework
+  hooks or exported callables in a Public API section, but Helpers remains private-only. Examples may
   expose public helpers only when they are the teaching API or referenced externally; otherwise keep
   helpers private. Shared helpers must live under `scripts/_shared` with explicit exports, and
   public helpers belong in a Public API section (not Helpers).
@@ -145,6 +153,10 @@ version handling.
   `tools/**/flows` and `tools/airflow/dags`) may construct DAGs/Definitions at import time but must
   remain deterministic and side-effect-light (no I/O/network; `sys.path` bootstrap only if
   required).
+- Entrypoints may use only schema-declared import-time calls. Current narrow exceptions are startup
+  bootstrap calls such as `configure_pycache_prefix`, `sitecustomize.py` invoking `_run_startup()`,
+  and `docs/conf.py` invoking `warnings.filterwarnings(...)`. New exceptions require schema and SSOT
+  updates first.
 - Scripts include a bootstrap block only when they must set `sys.path` or call
   `configure_pycache_prefix`; otherwise omit it. Prefer shared bootstrap helpers; invoke from
   `main()`/CLI or definition builders, and keep the block \<= 10 lines with no other logic or
@@ -229,7 +241,7 @@ Header tie-breakers (if multiple could apply):
 
 #### Module Layout Compliance Workflow (Humans + Agents)
 
-1. Determine context from path (`packages/`, `scripts/`/`tools/`, `tests/`, `examples/`).
+1. Determine context from the schema target map; do not infer from ad hoc path prefixes alone.
 1. Enumerate required sections and map each top-level item to exactly one header intent.
 1. Apply standard divider blocks; keep section order per schema; omit empty sections.
 1. If a new header is required, update `rules/lint/module_layout.schema.json` and this section
@@ -486,12 +498,13 @@ Ratios are directional targets, not absolute requirements.
 
 #### Module Size Thresholds (Soft-Hard)
 
-- Production code (packages/): soft 600 lines, hard 900 lines.
-- Tests (tests/): soft 800 lines, hard 1200 lines.
-- Scripts/examples (scripts/, examples/): soft 800 lines, hard 1200 lines.
+- Library code: soft 600 lines, hard 900 lines.
+- Operational code (entrypoints, scripts, tools, examples, `.githooks`, root framework entrypoints,
+  docs config): soft 800 lines, hard 1200 lines.
+- Tests: soft 800 lines, hard 1200 lines.
 
-Soft threshold: split required per the Module Split Strategy if you touch the file. Hard threshold:
-split in the same PR, no exception.
+Soft threshold: split required per the Module Split Strategy and now fails as a hard gate. Hard
+threshold: split in the same PR, no exception, and always fails.
 
 #### Module Split Strategy (Cohesion-First)
 

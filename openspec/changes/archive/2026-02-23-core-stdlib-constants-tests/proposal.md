@@ -29,15 +29,15 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `tests/unit/di_effect_core/test_constants.py`
-- `tests/unit/di_effect_core/test_constants_pmap.py`
-- `tests/unit/di_effect_core/test_diagnostics.py`
-- `tests/unit/di_effect_core/test_parsing.py`
+- [tests/unit/di_effect_core/test_constants.py](../../../../tests/unit/di_effect_core/test_constants.py)
+- [tests/unit/di_effect_core/test_constants_pmap.py](../../../../tests/unit/di_effect_core/test_constants_pmap.py)
+- [tests/unit/di_effect_core/test_diagnostics.py](../../../../tests/unit/di_effect_core/test_diagnostics.py)
+- [tests/unit/di_effect_core/test_parsing.py](../../../../tests/unit/di_effect_core/test_parsing.py)
 - `tests/unit/di_effect_core/test_pmap_utils.py`
-- `tests/unit/di_effect_core/test_result.py`
-- `tests/unit/di_effect_core/test_types.py`
-- `tests/unit/di_effect_stdlib/test_logging_output.py`
-- `tests/unit/di_effect_stdlib/test_typeguards_constants.py`
+- [tests/unit/di_effect_core/test_result.py](../../../../tests/unit/di_effect_core/test_result.py)
+- [tests/unit/di_effect_core/test_types.py](../../../../tests/unit/di_effect_core/test_types.py)
+- [tests/unit/di_effect_stdlib/test_logging_output.py](../../../../tests/unit/di_effect_stdlib/test_logging_output.py)
+- [tests/unit/di_effect_stdlib/test_typeguards_constants.py](../../../../tests/unit/di_effect_stdlib/test_typeguards_constants.py)
 
 ---
 

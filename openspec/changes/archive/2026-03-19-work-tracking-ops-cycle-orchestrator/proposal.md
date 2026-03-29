@@ -45,9 +45,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_work_tracking_ops_cycle.py
-- tests/unit/scripts/test_run_work_tracking_ops_cycle.py
-- .config/env/tools/.env.tools.example
+- [scripts/run/run_work_tracking_ops_cycle.py](../../../../scripts/run/run_work_tracking_ops_cycle.py)
+- [tests/unit/scripts/test_run_work_tracking_ops_cycle.py](../../../../tests/unit/scripts/test_run_work_tracking_ops_cycle.py)
+- [.config/env/tools/.env.tools.example](../../../../.config/env/tools/.env.tools.example)
 - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 
 ---
@@ -80,6 +80,6 @@ ssot_refs: []
 
 ## Evidence
 
-- `var/artifacts/work_tracking/reconcile_daily/index.ndjson`
-- `var/artifacts/work_tracking/stability_window/index.ndjson`
+- [var/artifacts/work_tracking/reconcile_daily/index.ndjson](../../../../var/artifacts/work_tracking/reconcile_daily/index.ndjson)
+- [var/artifacts/work_tracking/stability_window/index.ndjson](../../../../var/artifacts/work_tracking/stability_window/index.ndjson)
 - `var/artifacts/work_tracking/master_switch_drill/index.ndjson`

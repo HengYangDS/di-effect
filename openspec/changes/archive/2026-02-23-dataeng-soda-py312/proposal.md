@@ -30,10 +30,10 @@ pin soda dependencies.
 
 ## Impacted Modules
 
-- packages/di-effect-dataeng/pyproject.toml
-- .config/requirements/requirements-optional-pydantic2-dataeng.txt
-- .config/requirements/requirements-optional-pydantic2-dataeng.lock
-- .config/requirements/README.md
+- [packages/di-effect-dataeng/pyproject.toml](../../../../packages/di-effect-dataeng/pyproject.toml)
+- [.config/requirements/requirements-optional-pydantic2-dataeng.txt](../../../../.config/requirements/requirements-optional-pydantic2-dataeng.txt)
+- [.config/requirements/requirements-optional-pydantic2-dataeng.lock](../../../../.config/requirements/requirements-optional-pydantic2-dataeng.lock)
+- [.config/requirements/README.md](../../../../.config/requirements/README.md)
 
 ---
 

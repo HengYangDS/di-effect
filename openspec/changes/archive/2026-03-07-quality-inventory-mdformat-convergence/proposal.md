@@ -25,13 +25,13 @@ ssot_refs: []
 
 - Updated:
   - `docs/ssot/REGISTRY.md`
-  - `openspec/changes/archive/2026-03-05-quality-inventory-allowlist-sync/`
-  - `openspec/changes/archive/2026-03-05-quality-inventory-governance-sync/`
-  - `openspec/changes/archive/2026-03-06-ty-baseline-governance-policy-and-reporting/`
-  - `openspec/changes/archive/2026-03-06-ty-wave-plan-execution-closure/`
-  - `openspec/changes/archive/2026-03-07-cross-platform-policy-and-gate-zero-closure/`
-  - `skills/di-effect-agentic-team-bootstrap/SKILL.md`
-  - `scripts/generate/generate_quality_tool_inventory.py`
+  - [openspec/changes/archive/2026-03-05-quality-inventory-allowlist-sync/](../2026-03-05-quality-inventory-allowlist-sync)
+  - [openspec/changes/archive/2026-03-05-quality-inventory-governance-sync/](../2026-03-05-quality-inventory-governance-sync)
+  - [openspec/changes/archive/2026-03-06-ty-baseline-governance-policy-and-reporting/](../2026-03-06-ty-baseline-governance-policy-and-reporting)
+  - [openspec/changes/archive/2026-03-06-ty-wave-plan-execution-closure/](../2026-03-06-ty-wave-plan-execution-closure)
+  - [openspec/changes/archive/2026-03-07-cross-platform-policy-and-gate-zero-closure/](../2026-03-07-cross-platform-policy-and-gate-zero-closure)
+  - [skills/di-effect-agentic-team-bootstrap/SKILL.md](../../../../skills/di-effect-agentic-team-bootstrap/SKILL.md)
+  - [scripts/generate/generate_quality_tool_inventory.py](../../../../scripts/generate/generate_quality_tool_inventory.py)
 
 ---
 

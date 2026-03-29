@@ -56,15 +56,15 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/`
-  - `scripts/checks/`
-  - `scripts/maintenance/`
-  - `scripts/run/run_policy.py`
-  - `scripts/run/run_spec_toolchain_probe.py`
-  - `openspec/specs/README.md`
-  - `skills/di-effect-openspec-workflow/`
-  - `tests/unit/di_effect_tooling/`
-  - `tests/unit/scripts/`
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo)
+  - [scripts/checks/](../../../../scripts/checks)
+  - [scripts/maintenance/](../../../../scripts/maintenance)
+  - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+  - [scripts/run/run_spec_toolchain_probe.py](../../../../scripts/run/run_spec_toolchain_probe.py)
+  - [openspec/specs/README.md](../../../specs/README.md)
+  - [skills/di-effect-openspec-workflow/](../../../../skills/di-effect-openspec-workflow)
+  - [tests/unit/di_effect_tooling/](../../../../tests/unit/di_effect_tooling)
+  - [tests/unit/scripts/](../../../../tests/unit/scripts)
 - Interfaces, migrations, or operational risks:
   - maintainers will gain a derived routing-signal report based on existing proposal
     metadata rather than a new hand-maintained taxonomy inventory;

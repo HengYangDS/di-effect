@@ -47,8 +47,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_work_tracking_master_switch_snapshot.py
-- tests/unit/scripts/test_run_work_tracking_master_switch_snapshot.py
+- [scripts/run/run_work_tracking_master_switch_snapshot.py](../../../../scripts/run/run_work_tracking_master_switch_snapshot.py)
+- [tests/unit/scripts/test_run_work_tracking_master_switch_snapshot.py](../../../../tests/unit/scripts/test_run_work_tracking_master_switch_snapshot.py)
 - docs/local-first-decoupling-blueprint/README.md
 - docs/local-first-decoupling-blueprint/bp-011-p4-master-switch-snapshot-runbook.md
 
@@ -83,6 +83,6 @@ ssot_refs: []
 
 ## Evidence
 
-- `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json`
-- `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json`
-- `var/artifacts/work_tracking/master_switch_drill/switch_youtrack/policy.live.json`
+- [var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json](../../../../var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json)
+- [var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json](../../../../var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json)
+- [var/artifacts/work_tracking/master_switch_drill/switch_youtrack/policy.live.json](../../../../var/artifacts/work_tracking/master_switch_drill/switch_youtrack/policy.live.json)

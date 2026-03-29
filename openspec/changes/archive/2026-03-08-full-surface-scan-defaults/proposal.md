@@ -34,15 +34,15 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/build_repo_graph_index.py`
-- `scripts/maintenance/audit_process_lifecycle.py`
-- `scripts/maintenance/sync_refactor_opportunity_tasks.py`
-- `scripts/checks/check_no_shims_or_deprecated.py`
-- `scripts/checks/check_opportunity_discovery_scope.py`
-- `tests/unit/scripts/test_build_repo_graph_index.py`
-- `tests/unit/scripts/test_audit_process_lifecycle.py`
-- `tests/unit/scripts/test_check_no_shims_or_deprecated.py`
-- `tests/unit/scripts/test_check_opportunity_discovery_scope.py`
+- [scripts/maintenance/build_repo_graph_index.py](../../../../scripts/maintenance/build_repo_graph_index.py)
+- [scripts/maintenance/audit_process_lifecycle.py](../../../../scripts/maintenance/audit_process_lifecycle.py)
+- [scripts/maintenance/sync_refactor_opportunity_tasks.py](../../../../scripts/maintenance/sync_refactor_opportunity_tasks.py)
+- [scripts/checks/check_no_shims_or_deprecated.py](../../../../scripts/checks/check_no_shims_or_deprecated.py)
+- [scripts/checks/check_opportunity_discovery_scope.py](../../../../scripts/checks/check_opportunity_discovery_scope.py)
+- [tests/unit/scripts/test_build_repo_graph_index.py](../../../../tests/unit/scripts/test_build_repo_graph_index.py)
+- [tests/unit/scripts/test_audit_process_lifecycle.py](../../../../tests/unit/scripts/test_audit_process_lifecycle.py)
+- [tests/unit/scripts/test_check_no_shims_or_deprecated.py](../../../../tests/unit/scripts/test_check_no_shims_or_deprecated.py)
+- [tests/unit/scripts/test_check_opportunity_discovery_scope.py](../../../../tests/unit/scripts/test_check_opportunity_discovery_scope.py)
 
 ---
 
@@ -68,10 +68,10 @@ ssot_refs: []
 
 - `python -m ruff check` (impacted scripts/tests)
 - `python -m pytest --no-cov`
-  - `tests/unit/scripts/test_audit_process_lifecycle.py`
-  - `tests/unit/scripts/test_build_repo_graph_index.py`
-  - `tests/unit/scripts/test_check_no_shims_or_deprecated.py`
-  - `tests/unit/scripts/test_check_opportunity_discovery_scope.py`
+  - [tests/unit/scripts/test_audit_process_lifecycle.py](../../../../tests/unit/scripts/test_audit_process_lifecycle.py)
+  - [tests/unit/scripts/test_build_repo_graph_index.py](../../../../tests/unit/scripts/test_build_repo_graph_index.py)
+  - [tests/unit/scripts/test_check_no_shims_or_deprecated.py](../../../../tests/unit/scripts/test_check_no_shims_or_deprecated.py)
+  - [tests/unit/scripts/test_check_opportunity_discovery_scope.py](../../../../tests/unit/scripts/test_check_opportunity_discovery_scope.py)
 - `python -m scripts.run.run_policy --mode full`
 - `DI_EFFECT_MODULE_LAYOUT_FULL=1 python scripts/checks/check_module_layout.py`
 

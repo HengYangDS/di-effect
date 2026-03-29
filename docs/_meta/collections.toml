@@ -77,10 +77,11 @@ description = "Spec-driven development workflow and artifacts"
 entry_point = "docs/guides/reference/spec-workflow.md"
 entries = [
   "docs/guides/reference/spec-workflow.md",
-  "openspec/specs/governance/spec.md",
-  "openspec/specs/architecture/spec.md",
-  "openspec/specs/quality/spec.md",
-  "openspec/specs/agentic/spec.md",
+  "openspec/specs/README.md",
+  "openspec/specs/README.md#governance-oriented",
+  "openspec/specs/README.md#architecture-oriented",
+  "openspec/specs/README.md#quality-oriented",
+  "openspec/specs/README.md#agentic-oriented",
 ]
 
 [[collection]]

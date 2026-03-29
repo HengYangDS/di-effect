@@ -46,13 +46,13 @@ None.
 ## Impact
 
 - Affected docs:
-  - `openspec/config.yaml`
-  - `openspec/specs/README.md`
-  - `openspec/specs/*/design.md`
-  - `openspec/changes/README.md`
-  - `openspec/changes/template.md`
+  - [openspec/config.yaml](../../../config.yaml)
+  - [openspec/specs/README.md](../../../specs/README.md)
+  - supporting capability boundary docs under [openspec/specs/](../../../specs)
+  - [openspec/changes/README.md](../../README.md)
+  - [openspec/changes/template.md](../../template.md)
 - Affected live spec:
-  - `openspec/specs/governance/spec.md` via archive from this change
+  - [OpenSpec governance-oriented spec group](../../../specs/README.md#governance-oriented) via archive from this change
 - Risks or migrations:
   - contributors must describe primary invariant and sub-capability more explicitly in
     future OpenSpec proposals.

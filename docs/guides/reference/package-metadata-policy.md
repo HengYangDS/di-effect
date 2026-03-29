@@ -54,7 +54,9 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 ### Dependency Grouping + Order
 
 - **Internal deps first**: list all `di-effect-*` dependencies before third-party deps.
-- **Internal order**: follow the ecosystem tiers from `01-ecosystem-plan.md` (core → compat → stdlib
+- **Internal order**: follow the ecosystem tiers from
+  [`eco-001-ecosystem-plan.md`](../../planning/ecosystem/eco-001-ecosystem-plan.md) (core → compat
+  → stdlib
   → tiered packages in tier order).
 - **Third-party groups**: use functional groups and omit empty ones: Foundation (type system +
   metadata), Immutable Data, Plugin/Runtime, Caching/Resilience, CLI Runtime, Test Runtime, Other.

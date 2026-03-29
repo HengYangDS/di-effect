@@ -34,15 +34,15 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py`
-- `scripts/checks/check_root_artifacts.py`
-- `scripts/smoke/smoke_artifact_hygiene.py`
-- `tests/unit/di_effect_tooling/test_mcp_config.py`
-- `tests/unit/di_effect_tooling/test_mcp_cli.py`
-- `tests/unit/scripts/test_check_root_artifacts.py`
-- `tools/mcp/README.md`
-- `scripts/README.md`
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py)
+- [scripts/checks/check_root_artifacts.py](../../../../scripts/checks/check_root_artifacts.py)
+- [scripts/smoke/smoke_artifact_hygiene.py](../../../../scripts/smoke/smoke_artifact_hygiene.py)
+- [tests/unit/di_effect_tooling/test_mcp_config.py](../../../../tests/unit/di_effect_tooling/test_mcp_config.py)
+- [tests/unit/di_effect_tooling/test_mcp_cli.py](../../../../tests/unit/di_effect_tooling/test_mcp_cli.py)
+- [tests/unit/scripts/test_check_root_artifacts.py](../../../../tests/unit/scripts/test_check_root_artifacts.py)
+- [tools/mcp/README.md](../../../../tools/mcp/README.md)
+- [scripts/README.md](../../../../scripts/README.md)
 
 ---
 

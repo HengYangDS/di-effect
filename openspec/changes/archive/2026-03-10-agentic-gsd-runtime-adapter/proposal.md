@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Extend Docker-first agentic runtime stack with an optional legacy goal synthesis adapter service under the same policy boundary as SpecFact.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -35,12 +35,12 @@ contract checks.
 
 ## Impacted Modules
 
-- `tools/agentic/Dockerfile`
-- `tools/agentic/docker-compose.agentic-tools.yml`
-- `tools/agentic/README.md`
-- `.config/env/tools/.env.tools.example`
-- `scripts/checks/check_agentic_toolchain_runtime.py`
-- `tests/unit/scripts/test_check_agentic_toolchain_runtime.py`
+- [tools/agentic/Dockerfile](../../../../tools/agentic/Dockerfile)
+- [tools/agentic/docker-compose.agentic-tools.yml](../../../../tools/agentic/docker-compose.agentic-tools.yml)
+- [tools/agentic/README.md](../../../../tools/agentic/README.md)
+- [.config/env/tools/.env.tools.example](../../../../.config/env/tools/.env.tools.example)
+- [scripts/checks/check_agentic_toolchain_runtime.py](../../../../scripts/checks/check_agentic_toolchain_runtime.py)
+- [tests/unit/scripts/test_check_agentic_toolchain_runtime.py](../../../../tests/unit/scripts/test_check_agentic_toolchain_runtime.py)
 - `docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md`
 - `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
 - `docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md`

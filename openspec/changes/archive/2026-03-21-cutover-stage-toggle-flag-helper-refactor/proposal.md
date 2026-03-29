@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Centralize environment-driven CLI toggle flag assembly in cutover stage rollout.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -32,7 +32,7 @@ true/false flag pairs. A shared helper keeps order and semantics consistent.
 
 ## Impacted Modules
 
-- `scripts/maintenance/run_cutover_stage_rollout.py`
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
 
 ---
 
@@ -71,4 +71,4 @@ No migration required; this is command-construction refactoring only.
 
 ## Evidence
 
-- `scripts/maintenance/run_cutover_stage_rollout.py`
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)

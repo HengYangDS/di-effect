@@ -27,8 +27,8 @@ ssot_refs: []
   - `scripts/checks/check_ty_baseline.py`
   - `scripts/maintenance/generate_ty_baseline_report.py`
 - Updated:
-  - `scripts/run/run_policy.py`
-  - `justfile`
+  - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+  - [justfile](../../../../justfile)
 
 ---
 

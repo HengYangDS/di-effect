@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Centralize gate-stage normalization and env accumulation helpers in MCP assembly runtime.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -36,7 +36,7 @@ helpers reduce divergence risk while keeping validation semantics intact.
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py)
 
 ---
 
@@ -75,4 +75,4 @@ No migration needed. This is an internal runtime assembly refactor.
 
 ## Evidence
 
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py)

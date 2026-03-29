@@ -39,11 +39,11 @@ None.
 
 ## Impact
 
-- `openspec/changes/archive/**`
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/catalog.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/spec.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/env.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py`
-- `tests/unit/di_effect_tooling/test_mcp_cli.py`
-- `openspec/specs/proof-baseline/spec.md`
+- [openspec/changes/archive/\*\*](..)
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/catalog.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/catalog.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/spec.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/spec.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/env.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py)
+- [tests/unit/di_effect_tooling/test_mcp_cli.py](../../../../tests/unit/di_effect_tooling/test_mcp_cli.py)
+- [openspec/specs/proof-baseline/spec.md](../../../specs/proof-baseline/spec.md)

@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-11
 summary: Align work-tracking policy/provider modules and governance checks with current lint and layout gates.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -39,11 +39,11 @@ This change records and scopes the remediation.
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/provider.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/__init__.py`
-- `scripts/maintenance/run_autonomy_full_rollout.py`
-- `scripts/checks/check_legacy_selector_residue.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/work_tracking/provider.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/provider.py)
+- [$label](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/__init__.py)
+- [scripts/maintenance/run_autonomy_full_rollout.py](../../../../scripts/maintenance/run_autonomy_full_rollout.py)
+- [scripts/checks/check_legacy_selector_residue.py](../../../../scripts/checks/check_legacy_selector_residue.py)
 
 ---
 
@@ -89,5 +89,5 @@ This change records and scopes the remediation.
 
 ## Evidence
 
-- `var/artifacts/autonomy/autonomy_full_rollout_report.json`
-- `var/reports/governance/governance-scorecard.json`
+- [var/artifacts/autonomy/autonomy_full_rollout_report.json](../../../../var/artifacts/autonomy/autonomy_full_rollout_report.json)
+- [var/reports/governance/governance-scorecard.json](../../../../var/reports/governance/governance-scorecard.json)

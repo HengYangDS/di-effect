@@ -11,7 +11,7 @@ from scripts.checks import check_format_selection as module
 # ============================================================================
 
 
-def test_main_warn_only_returns_zero_on_violations(monkeypatch, tmp_path):
+def test_main_returns_one_on_violations(monkeypatch, tmp_path):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
@@ -31,8 +31,8 @@ def test_main_warn_only_returns_zero_on_violations(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(module, 'emit_line', lambda *args, **kwargs: None)
 
-    result = module.main(['--warn-only'])
-    assert result == 0
+    result = module.main([])
+    assert result == 1
 
 
 def test_main_changed_only_uses_changed_scope(monkeypatch, tmp_path):
@@ -58,8 +58,8 @@ def test_main_changed_only_uses_changed_scope(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(module, 'emit_line', lambda *args, **kwargs: None)
 
-    result = module.main(['--changed-only', '--warn-only'])
-    assert result == 0
+    result = module.main(['--changed-only'])
+    assert result == 1
     assert captured['scope'] == ['docs/todo.txt']
 
 

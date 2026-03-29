@@ -31,14 +31,14 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/run/run_ci_emulators.py`
-- `scripts/run/run_policy.py`
-- `scripts/checks/check_section_headers.py`
-- `.pre-commit-config.yaml`
-- `justfile`
-- `.config/ci/README.md`
-- `tests/unit/scripts/test_run_ci_emulators.py`
-- `tests/unit/scripts/test_check_section_headers.py`
+- [scripts/run/run_ci_emulators.py](../../../../scripts/run/run_ci_emulators.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/checks/check_section_headers.py](../../../../scripts/checks/check_section_headers.py)
+- [.pre-commit-config.yaml](../../../../.pre-commit-config.yaml)
+- [justfile](../../../../justfile)
+- [.config/ci/README.md](../../../../.config/ci/README.md)
+- [tests/unit/scripts/test_run_ci_emulators.py](../../../../tests/unit/scripts/test_run_ci_emulators.py)
+- [tests/unit/scripts/test_check_section_headers.py](../../../../tests/unit/scripts/test_check_section_headers.py)
 
 ---
 

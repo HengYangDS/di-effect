@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Add workflow summary contract gate and docker-gate regression tests for control-plane enforcement flow.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -34,11 +34,11 @@ Add a dedicated summary-contract check for `agentic-workflow-summary.json` and w
 
 ## Impacted Modules
 
-- `scripts/checks/check_agentic_workflow_summary_contract.py`
-- `scripts/run/run_policy.py`
-- `tests/unit/scripts/test_check_agentic_workflow_summary_contract.py`
+- [scripts/checks/check_agentic_workflow_summary_contract.py](../../../../scripts/checks/check_agentic_workflow_summary_contract.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [tests/unit/scripts/test_check_agentic_workflow_summary_contract.py](../../../../tests/unit/scripts/test_check_agentic_workflow_summary_contract.py)
 - `tests/unit/scripts/test_run_policy.py`
-- `tests/unit/scripts/test_run_ci_pipeline.py`
+- [tests/unit/scripts/test_run_ci_pipeline.py](../../../../tests/unit/scripts/test_run_ci_pipeline.py)
 - `docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md`
 - `docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md`
 

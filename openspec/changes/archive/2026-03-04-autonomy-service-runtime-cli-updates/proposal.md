@@ -36,15 +36,15 @@ Key outcomes:
 
 ## Impacted Modules
 
-- `scripts/maintenance/manage_autonomy_runtime.py`
-- `scripts/maintenance/manage_autonomy_service.py`
+- [scripts/maintenance/manage_autonomy_runtime.py](../../../../scripts/maintenance/manage_autonomy_runtime.py)
+- [scripts/maintenance/manage_autonomy_service.py](../../../../scripts/maintenance/manage_autonomy_service.py)
 - `scripts/maintenance/schedule_autonomous_evolve.py`
-- `tests/unit/scripts/test_manage_autonomy_runtime.py`
-- `tests/unit/scripts/test_manage_autonomy_service.py`
+- [tests/unit/scripts/test_manage_autonomy_runtime.py](../../../../tests/unit/scripts/test_manage_autonomy_runtime.py)
+- [tests/unit/scripts/test_manage_autonomy_service.py](../../../../tests/unit/scripts/test_manage_autonomy_service.py)
 - `tests/unit/scripts/test_schedule_autonomous_evolve.py`
-- `scripts/README.md`
+- [scripts/README.md](../../../../scripts/README.md)
 - `docs/ssot/guides/reference/runbook-registry.md`
-- `justfile`
+- [justfile](../../../../justfile)
 
 ---
 

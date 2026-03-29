@@ -37,30 +37,30 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-db/src/di_effect_db/sql.py`
-- `packages/di-effect-data/src/di_effect_data/io_spec/dolphindb.py`
-- `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/duckdb.py`
-- `packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/rdbms.py`
-- `scripts/checks/check_script_literals.py`
-- `resources/registry/resources.json`
-- `resources/packs/examples/scripts/**`
+- [packages/di-effect-db/src/di_effect_db/sql.py](../../../../packages/di-effect-db/src/di_effect_db/sql.py)
+- [packages/di-effect-data/src/di_effect_data/io_spec/dolphindb.py](../../../../packages/di-effect-data/src/di_effect_data/io_spec/dolphindb.py)
+- [packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/duckdb.py](../../../../packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/duckdb.py)
+- [packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/rdbms.py](../../../../packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/rdbms.py)
+- [scripts/checks/check_script_literals.py](../../../../scripts/checks/check_script_literals.py)
+- [resources/registry/resources.json](../../../../resources/registry/resources.json)
+- [resources/packs/examples/scripts/\*\*](../../../../resources/packs/examples/scripts)
 - `docs/ssot/guides/data-platform/metadata-policy.md`
 - `packages/di-effect-db/src/di_effect_db/script_paths.py` (removed)
-- `scripts/generate/generate_resource_registry.py`
-- `scripts/checks/check_resource_uris.py`
-- `scripts/checks/check_resource_schema.py`
-- `scripts/generate/resource_tool.py`
-- `scripts/run/run_policy.py`
-- `scripts/run/run_tests.py`
-- `packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py`
-- `.config/ci/github-actions.yml.template`
-- `.config/ci/gitlab-ci.yml.template`
-- `resources/README.md`
-- `resources/locks/release.lock.json`
-- `resources/pack-sources.toml`
-- `resources/schema/resource-lock.schema.json`
-- `resources/schema/resource-metadata.schema.json`
-- `resources/schema/resource-pack-sources.schema.json`
+- [scripts/generate/generate_resource_registry.py](../../../../scripts/generate/generate_resource_registry.py)
+- [scripts/checks/check_resource_uris.py](../../../../scripts/checks/check_resource_uris.py)
+- [scripts/checks/check_resource_schema.py](../../../../scripts/checks/check_resource_schema.py)
+- [scripts/generate/resource_tool.py](../../../../scripts/generate/resource_tool.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/run/run_tests.py](../../../../scripts/run/run_tests.py)
+- [packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/resources/resolver.py)
+- [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
+- [.config/ci/gitlab-ci.yml.template](../../../../.config/ci/gitlab-ci.yml.template)
+- [resources/README.md](../../../../resources/README.md)
+- [resources/locks/release.lock.json](../../../../resources/locks/release.lock.json)
+- [resources/pack-sources.toml](../../../../resources/pack-sources.toml)
+- [resources/schema/resource-lock.schema.json](../../../../resources/schema/resource-lock.schema.json)
+- [resources/schema/resource-metadata.schema.json](../../../../resources/schema/resource-metadata.schema.json)
+- [resources/schema/resource-pack-sources.schema.json](../../../../resources/schema/resource-pack-sources.schema.json)
 
 ---
 

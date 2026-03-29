@@ -34,35 +34,35 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/run/run_doc_checks_fast.py`
-- `scripts/checks/check_cli_smoke.py`
+- [scripts/run/run_doc_checks_fast.py](../../../../scripts/run/run_doc_checks_fast.py)
+- [scripts/checks/check_cli_smoke.py](../../../../scripts/checks/check_cli_smoke.py)
 - `scripts/_shared/_doc_utils.py`
 - `scripts/_shared/_doc_checks.py`
-- `scripts/checks/check_adr_metadata.py`
-- `scripts/checks/check_doc_anchors.py`
-- `scripts/checks/check_doc_modules.py`
-- `scripts/checks/check_doc_naming.py`
-- `scripts/checks/check_doc_registry.py`
-- `scripts/checks/check_noncanonical_artifact_paths.py`
-- `scripts/checks/check_markdown_format.py`
-- `scripts/checks/check_markdown_line_breaks.py`
-- `scripts/checks/check_markdown_lint.py`
-- `scripts/checks/check_markdown_structure.py`
-- `scripts/checks/check_mermaid_label_len.py`
-- `scripts/checks/check_mermaid_render.py`
-- `scripts/checks/check_no_cjk.py`
-- `scripts/checks/check_ssot_metadata.py`
-- `scripts/checks/check_superseded_adr_refs.py`
-- `scripts/checks/check_version_history.py`
-- `scripts/maintenance/add_doc_dates.py`
-- `scripts/run/run_markdown_format.py`
-- `scripts/maintenance/generate_docs_toctree.py`
-- `scripts/maintenance/normalize_markdown_eof.py`
-- `scripts/maintenance/normalize_markdown_thematic_breaks.py`
-- `scripts/run/run_doc_checks.py`
-- `scripts/run/run_markdown_format.py`
-- `scripts/run/run_vale.py`
-- `scripts/sync/update_design_doc_counts.py`
+- [scripts/checks/check_adr_metadata.py](../../../../scripts/checks/check_adr_metadata.py)
+- [scripts/checks/check_doc_anchors.py](../../../../scripts/checks/check_doc_anchors.py)
+- [scripts/checks/check_doc_modules.py](../../../../scripts/checks/check_doc_modules.py)
+- [scripts/checks/check_doc_naming.py](../../../../scripts/checks/check_doc_naming.py)
+- [scripts/checks/check_doc_registry.py](../../../../scripts/checks/check_doc_registry.py)
+- [scripts/checks/check_noncanonical_artifact_paths.py](../../../../scripts/checks/check_noncanonical_artifact_paths.py)
+- [scripts/checks/check_markdown_format.py](../../../../scripts/checks/check_markdown_format.py)
+- [scripts/checks/check_markdown_line_breaks.py](../../../../scripts/checks/check_markdown_line_breaks.py)
+- [scripts/checks/check_markdown_lint.py](../../../../scripts/checks/check_markdown_lint.py)
+- [scripts/checks/check_markdown_structure.py](../../../../scripts/checks/check_markdown_structure.py)
+- [scripts/checks/check_mermaid_label_len.py](../../../../scripts/checks/check_mermaid_label_len.py)
+- [scripts/checks/check_mermaid_render.py](../../../../scripts/checks/check_mermaid_render.py)
+- [scripts/checks/check_no_cjk.py](../../../../scripts/checks/check_no_cjk.py)
+- [scripts/checks/check_ssot_metadata.py](../../../../scripts/checks/check_ssot_metadata.py)
+- [scripts/checks/check_superseded_adr_refs.py](../../../../scripts/checks/check_superseded_adr_refs.py)
+- [scripts/checks/check_version_history.py](../../../../scripts/checks/check_version_history.py)
+- [scripts/maintenance/add_doc_dates.py](../../../../scripts/maintenance/add_doc_dates.py)
+- [scripts/run/run_markdown_format.py](../../../../scripts/run/run_markdown_format.py)
+- [scripts/maintenance/generate_docs_toctree.py](../../../../scripts/maintenance/generate_docs_toctree.py)
+- [scripts/maintenance/normalize_markdown_eof.py](../../../../scripts/maintenance/normalize_markdown_eof.py)
+- [scripts/maintenance/normalize_markdown_thematic_breaks.py](../../../../scripts/maintenance/normalize_markdown_thematic_breaks.py)
+- [scripts/run/run_doc_checks.py](../../../../scripts/run/run_doc_checks.py)
+- [scripts/run/run_markdown_format.py](../../../../scripts/run/run_markdown_format.py)
+- [scripts/run/run_vale.py](../../../../scripts/run/run_vale.py)
+- [scripts/sync/update_design_doc_counts.py](../../../../scripts/sync/update_design_doc_counts.py)
 
 ---
 

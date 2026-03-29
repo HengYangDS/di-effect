@@ -31,12 +31,12 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/run/run_ci_pipeline.py`
-- `scripts/run/run_gitleaks_local.py`
-- `scripts/run/run_mermaid_layout_compare.py`
-- `scripts/run/run_diagram_design_workflow.py`
-- `.config/ci/*`
-- `tests/unit/scripts/*`
+- [scripts/run/run_ci_pipeline.py](../../../../scripts/run/run_ci_pipeline.py)
+- [scripts/run/run_gitleaks_local.py](../../../../scripts/run/run_gitleaks_local.py)
+- [scripts/run/run_mermaid_layout_compare.py](../../../../scripts/run/run_mermaid_layout_compare.py)
+- [scripts/run/run_diagram_design_workflow.py](../../../../scripts/run/run_diagram_design_workflow.py)
+- [.config/ci/\*](../../../../.config/ci)
+- [tests/unit/scripts/\*](../../../../tests/unit/scripts)
 - `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
 
 ---

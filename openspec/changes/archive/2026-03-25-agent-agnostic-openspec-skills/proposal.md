@@ -54,14 +54,14 @@ None.
 ## Impact
 
 - Affected code/tests:
-  - `skills/`
-  - `openspec/specs/`
-  - `openspec/changes/README.md`
-  - `docs/guides/reference/`
-  - `scripts/checks/`
-  - `scripts/run/run_agentic_workflow.py`
-  - `scripts/maintenance/generate_handoff_recovery_contract.py`
-  - `tests/unit/scripts/`
+  - [skills/](../../../../skills)
+  - [openspec/specs/](../../../specs)
+  - [openspec/changes/README.md](../../README.md)
+  - [docs/guides/reference/](../../../../docs/guides/reference)
+  - [scripts/checks/](../../../../scripts/checks)
+  - [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)
+  - [scripts/maintenance/generate_handoff_recovery_contract.py](../../../../scripts/maintenance/generate_handoff_recovery_contract.py)
+  - [tests/unit/scripts/](../../../../tests/unit/scripts)
 - Interfaces, migrations, or operational risks:
   - maintainers may need to stop relying on local `.codex/` bridge files as the canonical
     workflow source;

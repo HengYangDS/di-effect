@@ -48,10 +48,10 @@ None.
 ## Impact
 
 - Affected code/tests:
-  - `.githooks/pre-commit`
-  - `.githooks/pre-push`
-  - `.githooks/_repo_env.py`
-  - `tests/unit/scripts/test_pre_commit_hook.py`
-  - `tests/unit/scripts/test_pre_push_hook.py`
+  - [.githooks/pre-commit](../../../../.githooks/pre-commit)
+  - [.githooks/pre-push](../../../../.githooks/pre-push)
+  - [.githooks/\_repo_env.py](../../../../.githooks/_repo_env.py)
+  - [tests/unit/scripts/test_pre_commit_hook.py](../../../../tests/unit/scripts/test_pre_commit_hook.py)
+  - [tests/unit/scripts/test_pre_push_hook.py](../../../../tests/unit/scripts/test_pre_push_hook.py)
 - Interfaces, migrations, or operational risks:
   - Hook behavior changes only in env-file resolution order and should preserve the existing `.env.tools.local` override path.

@@ -31,18 +31,18 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-data/src/di_effect_data/ir/runtime.py`
-- `packages/di-effect-data/src/di_effect_data/ir/constants.py`
-- `packages/di-effect-data/src/di_effect_data/ir/cas.py`
-- `packages/di-effect-data/src/di_effect_data/ir/envelope.py`
-- `packages/di-effect-data/src/di_effect_data/ir/pipeline.py`
-- `packages/di-effect-data/src/di_effect_data/ir/query.py`
-- `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`
-- `packages/di-effect-orchestration/src/di_effect_orchestration/export.py`
-- `tests/unit/di_effect_data/test_ir.py`
+- [packages/di-effect-data/src/di_effect_data/ir/runtime.py](../../../../packages/di-effect-data/src/di_effect_data/ir/runtime.py)
+- [packages/di-effect-data/src/di_effect_data/ir/constants.py](../../../../packages/di-effect-data/src/di_effect_data/ir/constants.py)
+- [packages/di-effect-data/src/di_effect_data/ir/cas.py](../../../../packages/di-effect-data/src/di_effect_data/ir/cas.py)
+- [packages/di-effect-data/src/di_effect_data/ir/envelope.py](../../../../packages/di-effect-data/src/di_effect_data/ir/envelope.py)
+- [packages/di-effect-data/src/di_effect_data/ir/pipeline.py](../../../../packages/di-effect-data/src/di_effect_data/ir/pipeline.py)
+- [packages/di-effect-data/src/di_effect_data/ir/query.py](../../../../packages/di-effect-data/src/di_effect_data/ir/query.py)
+- [packages/di-effect-data/src/di_effect_data/pipeline/plan.py](../../../../packages/di-effect-data/src/di_effect_data/pipeline/plan.py)
+- [packages/di-effect-orchestration/src/di_effect_orchestration/export.py](../../../../packages/di-effect-orchestration/src/di_effect_orchestration/export.py)
+- [tests/unit/di_effect_data/test_ir.py](../../../../tests/unit/di_effect_data/test_ir.py)
 - `tests/unit/di_effect_orchestration/test_export_helpers.py`
-- `tests/unit/di_effect_orchestration/test_export_contract.py`
-- `tests/snapshots/unit/di_effect_orchestration/test_export_contract/export_payload_contract.json`
+- [tests/unit/di_effect_orchestration/test_export_contract.py](../../../../tests/unit/di_effect_orchestration/test_export_contract.py)
+- [tests/snapshots/unit/di_effect_orchestration/test_export_contract/export_payload_contract.json](../../../../tests/snapshots/unit/di_effect_orchestration/test_export_contract/export_payload_contract.json)
 - `docs/ssot/planning/01/01-ir-execution-plan.md`
 - `docs/ssot/guides/data-platform/ir-execution-architecture.md`
 - `docs/ssot/guides/reference/runbook-registry.md`

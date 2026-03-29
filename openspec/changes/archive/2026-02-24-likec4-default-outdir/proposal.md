@@ -31,10 +31,10 @@ ssot_refs: []
 ## Impacted Modules
 
 - `scripts/run/run_likec4.py`
-- `tools/likec4/README.md`
-- `.config/ci/README.md`
-- `.config/ci/github-actions.yml.template`
-- `.config/ci/gitlab-ci.yml.template`
+- [tools/likec4/README.md](../../../../tools/likec4/README.md)
+- [.config/ci/README.md](../../../../.config/ci/README.md)
+- [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
+- [.config/ci/gitlab-ci.yml.template](../../../../.config/ci/gitlab-ci.yml.template)
 - `docs/ssot/guides/reference/runbook-registry.md`
 
 ---

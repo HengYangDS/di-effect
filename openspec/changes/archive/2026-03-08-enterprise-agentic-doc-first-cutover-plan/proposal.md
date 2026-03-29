@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Establish documentation-first cutover baseline for enterprise human plus multi-agent collaboration.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -35,9 +35,9 @@ cross-dialog execution and explicit governance checkpoints.
 
 ## Impacted Modules
 
-- `openspec/specs/`
+- [openspec/specs/](../../../specs)
 - `openspec/decisions/`
-- `openspec/changes/`
+- [openspec/changes/](../..)
 - `docs/ssot/planning/`
 - `docs/ssot/REGISTRY.md`
 
@@ -45,7 +45,7 @@ cross-dialog execution and explicit governance checkpoints.
 
 ## Spec Delta
 
-- Added `openspec/specs/agentic/spec.md`.
+- Added [OpenSpec agentic-oriented spec group](../../../specs/README.md#agentic-oriented).
 - Added [docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md](../../../../docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md).
 - Added SSOT planning docs for cutover playbook, continuity protocol, and checkpoint template.
 

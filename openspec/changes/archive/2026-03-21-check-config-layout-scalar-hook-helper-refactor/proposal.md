@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Consolidate scalar-match and pre-commit hook-arg checks in check_config_layout.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -32,7 +32,7 @@ risk while preserving existing messages and behavior.
 
 ## Impacted Modules
 
-- `scripts/checks/check_config_layout.py`
+- [scripts/checks/check_config_layout.py](../../../../scripts/checks/check_config_layout.py)
 
 ---
 
@@ -72,4 +72,4 @@ No migration required. This is an internal checker implementation refactor.
 
 ## Evidence
 
-- `scripts/checks/check_config_layout.py`
+- [scripts/checks/check_config_layout.py](../../../../scripts/checks/check_config_layout.py)

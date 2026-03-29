@@ -39,11 +39,11 @@ Key outcomes:
 
 - `scripts/maintenance/run_local_scheduler.py`
 - `scripts/maintenance/manage_local_scheduler.py`
-- `scripts/maintenance/audit_process_lifecycle.py`
+- [scripts/maintenance/audit_process_lifecycle.py](../../../../scripts/maintenance/audit_process_lifecycle.py)
 - `tests/unit/scripts/test_run_local_scheduler.py`
 - `tests/unit/scripts/test_manage_local_scheduler.py`
-- `tests/unit/scripts/test_audit_process_lifecycle.py`
-- `scripts/README.md`
+- [tests/unit/scripts/test_audit_process_lifecycle.py](../../../../tests/unit/scripts/test_audit_process_lifecycle.py)
+- [scripts/README.md](../../../../scripts/README.md)
 - `docs/ssot/guides/reference/runbook-registry.md`
 - `docs/ssot/guides/reference/autonomous-execution.md`
 

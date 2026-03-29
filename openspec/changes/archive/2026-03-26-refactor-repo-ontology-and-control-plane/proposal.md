@@ -90,21 +90,21 @@ changes or separately classified change units before implementation.
 
 - Affected code/tests:
   - `.config/tooling/repo/internal_imports.toml`
-  - `.config/tooling/repo/meta/`
-  - `openspec/config.yaml`
-  - `openspec/specs/architecture-modeling/spec.md`
-  - `openspec/specs/defaults-governance/spec.md`
-  - `openspec/specs/layer-direction/spec.md`
-  - `openspec/specs/package-isolation/spec.md`
-  - `openspec/specs/document-lifecycle/spec.md`
-  - `openspec/specs/proof-lane-execution/spec.md`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/`
-  - `tests/`
-  - `examples/`
-  - `scripts/`
-  - `tools/`
+  - [.config/tooling/repo/meta/](../../../../.config/tooling/repo/meta)
+  - [openspec/config.yaml](../../../config.yaml)
+  - [openspec/specs/architecture-modeling/spec.md](../../../specs/architecture-modeling/spec.md)
+  - [openspec/specs/defaults-governance/spec.md](../../../specs/defaults-governance/spec.md)
+  - [openspec/specs/layer-direction/spec.md](../../../specs/layer-direction/spec.md)
+  - [openspec/specs/package-isolation/spec.md](../../../specs/package-isolation/spec.md)
+  - [openspec/specs/document-lifecycle/spec.md](../../../specs/document-lifecycle/spec.md)
+  - [openspec/specs/proof-lane-execution/spec.md](../../../specs/proof-lane-execution/spec.md)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo)
+  - [tests/](../../../../tests)
+  - [examples/](../../../../examples)
+  - [scripts/](../../../../scripts)
+  - [tools/](../../../../tools)
   - [`docs/adr/README.md`](../../../../docs/adr/README.md)
-  - `docs/operations/blueprint/`
+  - [docs/operations/blueprint/](../../../../docs/operations/blueprint)
 - Interfaces, migrations, or operational risks:
   - Existing package-tier and layer vocabulary will remain temporarily in some policy and guide
     surfaces until follow-on migrations complete.

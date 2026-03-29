@@ -6,6 +6,7 @@
 
 import fnmatch
 import json
+import os
 import re
 import subprocess
 import sys
@@ -196,7 +197,7 @@ def _update_doc_block(
     content = read_text(target, encoding='utf-8')
     start = AUTO_BLOCK_START.format(block_id)
     end = AUTO_BLOCK_END
-    block = _render_block(block_id, root, policy)
+    block = _render_block(block_id, root, policy, doc_path=doc_path)
     updated = _replace_block(content, start, end, block)
     if updated == content:
         return None
@@ -229,7 +230,7 @@ def _doc_has_auto_block_drift(root: Path, policy: dict, doc_path: Path) -> bool:
         if configured_path != doc_path:
             continue
         start = AUTO_BLOCK_START.format(block_id)
-        block = _render_block(block_id, root, policy)
+        block = _render_block(block_id, root, policy, doc_path=doc_path)
         if _replace_block(content, start, AUTO_BLOCK_END, block) != content:
             return True
     return False
@@ -262,14 +263,14 @@ def _replace_block(content: str, start: str, end: str, block: str) -> str:
     return '\n'.join(merged) + '\n'
 
 
-def _render_block(block_id: str, root: Path, policy: dict) -> str:
+def _render_block(block_id: str, root: Path, policy: dict, *, doc_path: Path) -> str:
     """Render the requested auto block content."""
     if block_id == 'status_metrics':
         return _render_status_metrics(root)
     if block_id == 'doc_freshness_audit':
         return _render_doc_freshness_audit(root, policy)
     if block_id == 'package_inventory':
-        return _render_package_inventory(root)
+        return _render_package_inventory(root, doc_path=doc_path)
     if block_id == 'core_module_tree':
         return _render_core_module_tree(root)
     if block_id == 'test_layout_tree':
@@ -339,7 +340,7 @@ def _render_status_metrics(root: Path) -> str:
     return '\n'.join(lines)
 
 
-def _render_package_inventory(root: Path) -> str:
+def _render_package_inventory(root: Path, *, doc_path: Optional[Path] = None) -> str:
     """Render a package inventory table."""
     packages_dir = root / 'packages'
     if not packages_dir.exists():
@@ -347,8 +348,31 @@ def _render_package_inventory(root: Path) -> str:
     packages = _list_packages(packages_dir)
     if not packages:
         return '- No packages found under packages/.'
-    rows = [['`{0}`'.format(name), 'packages/{0}'.format(name)] for name in packages]
+    rows = []
+    for name in packages:
+        rel_label = 'packages/{0}'.format(name)
+        target_dir = packages_dir / name
+        target = target_dir / 'README.md' if (target_dir / 'README.md').exists() else target_dir
+        if doc_path is None:
+            rendered_path = rel_label
+        else:
+            rendered_path = _render_repo_markdown_link(
+                root,
+                doc_path=doc_path,
+                target=target,
+                label=rel_label,
+            )
+        rows.append(['`{0}`'.format(name), rendered_path])
     return _render_table(['Package', 'Path'], rows)
+
+
+def _render_repo_markdown_link(root: Path, *, doc_path: Path, target: Path, label: str) -> str:
+    """Render a repo-relative Markdown link from one doc to another repo target."""
+    source_dir = (root / doc_path).parent if not doc_path.is_absolute() else doc_path.parent
+    destination = os.path.relpath(target, start=source_dir).replace('\\', '/')
+    if target.is_dir() and not destination.endswith('/'):
+        destination += '/'
+    return '[`{0}`]({1})'.format(label, destination)
 
 
 def _list_packages(packages_dir: Path) -> List[str]:

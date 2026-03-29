@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Share template+overlay loading and merge helpers across MCP CLI commands.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -37,7 +37,7 @@ maintenance cost and keep merge behavior aligned.
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py)
 
 ---
 
@@ -76,4 +76,4 @@ No migration needed. This is an internal MCP CLI structure refactor.
 
 ## Evidence
 
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py)

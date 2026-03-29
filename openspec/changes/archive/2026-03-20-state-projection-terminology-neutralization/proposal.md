@@ -87,10 +87,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-cli/src/di_effect_cli/agents/state/projection.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/state/board.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py`
-- `rules/agents/coordination.md`
-- `tests/unit/di_effect_cli/test_agents_commands.py`
-- `tests/unit/di_effect_cli/test_agents_core.py`
+- [packages/di-effect-cli/src/di_effect_cli/agents/state/projection.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/projection.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/state/board.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/board.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py)
+- [rules/agents/coordination.md](../../../../rules/agents/coordination.md)
+- [tests/unit/di_effect_cli/test_agents_commands.py](../../../../tests/unit/di_effect_cli/test_agents_commands.py)
+- [tests/unit/di_effect_cli/test_agents_core.py](../../../../tests/unit/di_effect_cli/test_agents_core.py)

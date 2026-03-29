@@ -51,14 +51,14 @@ def test_extract_spec_links_reads_legacy_spec_key() -> None:
             [
                 '---',
                 'links:',
-                '  spec: openspec/specs/architecture/spec.md',
+                '  spec: openspec/specs/architecture-modeling/spec.md',
                 '---',
                 '',
             ]
         )
     )
 
-    assert links == [(3, 'openspec/specs/architecture/spec.md')]
+    assert links == [(3, 'openspec/specs/architecture-modeling/spec.md')]
 
 
 def test_extract_body_spec_paths_skips_frontmatter_and_reads_body_paths() -> None:

@@ -33,18 +33,18 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.githooks/pre-commit`
-- `.githooks/pre-push`
-- `.pre-commit-config.yaml`
-- `justfile`
-- `.config/tooling/repo/section_governance.toml`
-- `scripts/checks/check_execution_boundary.py`
-- `scripts/maintenance/autonomous_evolve.py`
+- [.githooks/pre-commit](../../../../.githooks/pre-commit)
+- [.githooks/pre-push](../../../../.githooks/pre-push)
+- [.pre-commit-config.yaml](../../../../.pre-commit-config.yaml)
+- [justfile](../../../../justfile)
+- [.config/tooling/repo/section_governance.toml](../../../../.config/tooling/repo/section_governance.toml)
+- [scripts/checks/check_execution_boundary.py](../../../../scripts/checks/check_execution_boundary.py)
+- [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
 - `scripts/maintenance/run_autonomous_if_dirty.py`
-- `scripts/run/run_ci_pipeline.py`
-- `.github/CODEOWNERS`
-- `.github/pull_request_template.md`
-- `.gitlab/merge_request_templates/Default.md`
+- [scripts/run/run_ci_pipeline.py](../../../../scripts/run/run_ci_pipeline.py)
+- [.github/CODEOWNERS](../../../../.github/CODEOWNERS)
+- [.github/pull_request_template.md](../../../../.github/pull_request_template.md)
+- [.gitlab/merge_request_templates/Default.md](../../../../.gitlab/merge_request_templates/Default.md)
 - `docs/ssot/guides/reference/autonomous-execution.md`
 
 ---

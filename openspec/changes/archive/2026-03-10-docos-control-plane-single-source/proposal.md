@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Eliminate dual-source DocOS registry synchronization by enforcing filesystem as the single control-plane source in rollout batches.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -34,8 +34,8 @@ creates avoidable drift and conflicts with the no-legacy, single-authority princ
 
 ## Impacted Modules
 
-- `scripts/run/run_docos_rollout.py`
-- `tests/unit/scripts/test_run_docos_rollout.py`
+- [scripts/run/run_docos_rollout.py](../../../../scripts/run/run_docos_rollout.py)
+- [tests/unit/scripts/test_run_docos_rollout.py](../../../../tests/unit/scripts/test_run_docos_rollout.py)
 - `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
 - `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
 

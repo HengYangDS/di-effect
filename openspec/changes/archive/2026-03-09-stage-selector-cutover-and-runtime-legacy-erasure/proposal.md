@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-09
 summary: Replace phase-based runtime selectors with stage-based contracts and erase rollout selector legacy across scripts, Docker runtime wiring, and docs.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -35,28 +35,28 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
 
 ## Impacted Modules
 
-- `scripts/maintenance/run_single_agent_orchestrator.py`
-- `scripts/maintenance/run_autonomy_full_rollout.py`
-- `scripts/maintenance/run_autonomy_foundation_rollout.py`
-- `scripts/maintenance/run_temporal_governance_cycle.py`
-- `scripts/maintenance/manage_temporal_schedules.py`
-- `scripts/maintenance/manage_autonomy_service.py`
-- `scripts/maintenance/manage_autonomy_runtime.py`
-- `scripts/maintenance/run_cutover_stage_rollout.py`
-- `scripts/checks/check_legacy_selector_residue.py`
+- [scripts/maintenance/run_single_agent_orchestrator.py](../../../../scripts/maintenance/run_single_agent_orchestrator.py)
+- [scripts/maintenance/run_autonomy_full_rollout.py](../../../../scripts/maintenance/run_autonomy_full_rollout.py)
+- [scripts/maintenance/run_autonomy_foundation_rollout.py](../../../../scripts/maintenance/run_autonomy_foundation_rollout.py)
+- [scripts/maintenance/run_temporal_governance_cycle.py](../../../../scripts/maintenance/run_temporal_governance_cycle.py)
+- [scripts/maintenance/manage_temporal_schedules.py](../../../../scripts/maintenance/manage_temporal_schedules.py)
+- [scripts/maintenance/manage_autonomy_service.py](../../../../scripts/maintenance/manage_autonomy_service.py)
+- [scripts/maintenance/manage_autonomy_runtime.py](../../../../scripts/maintenance/manage_autonomy_runtime.py)
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [scripts/checks/check_legacy_selector_residue.py](../../../../scripts/checks/check_legacy_selector_residue.py)
 - `scripts/maintenance/plan_ty_debt_waves.py`
-- `scripts/run/run_markdown_format.py`
-- `tools/autonomy/docker-compose.autonomy-dev.yml`
-- `tools/autonomy/scripts/run_scheduler.sh`
-- `.config/env/tools/.env.tools.example`
-- `.config/env/tools/README.md`
+- [scripts/run/run_markdown_format.py](../../../../scripts/run/run_markdown_format.py)
+- [tools/autonomy/docker-compose.autonomy-dev.yml](../../../../tools/autonomy/docker-compose.autonomy-dev.yml)
+- [tools/autonomy/scripts/run_scheduler.sh](../../../../tools/autonomy/scripts/run_scheduler.sh)
+- [.config/env/tools/.env.tools.example](../../../../.config/env/tools/.env.tools.example)
+- [.config/env/tools/README.md](../../../../.config/env/tools/README.md)
 - `docs/ssot/guides/reference/autonomous-execution.md`
 - `docs/ssot/guides/reference/autonomy-foundation-rollout.md`
-- `justfile`
-- `tests/unit/scripts/`
-- `tests/unit/scripts/test_check_spec_deltas.py`
-- `tests/unit/scripts/test_check_legacy_selector_residue.py`
-- `tests/unit/scripts/test_run_cutover_stage_rollout.py`
+- [justfile](../../../../justfile)
+- [tests/unit/scripts/](../../../../tests/unit/scripts)
+- [tests/unit/scripts/test_check_spec_deltas.py](../../../../tests/unit/scripts/test_check_spec_deltas.py)
+- [tests/unit/scripts/test_check_legacy_selector_residue.py](../../../../tests/unit/scripts/test_check_legacy_selector_residue.py)
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
 
 ---
 

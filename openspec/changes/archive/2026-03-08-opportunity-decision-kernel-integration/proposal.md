@@ -40,22 +40,22 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-tooling/src/di_effect_tooling/workflow/opportunity_decision.py`
-- `scripts/maintenance/discover_skill_opportunities.py`
-- `scripts/maintenance/discover_refactor_opportunities.py`
-- `scripts/maintenance/sync_skill_evolution_tasks.py`
-- `scripts/maintenance/sync_refactor_opportunity_tasks.py`
-- `scripts/checks/check_opportunity_discovery_scope.py`
-- `scripts/run/run_policy.py`
-- `tests/unit/di_effect_tooling/test_workflow_opportunity_decision.py`
-- `tests/unit/scripts/test_discover_skill_opportunities.py`
-- `tests/unit/scripts/test_discover_refactor_opportunities.py`
-- `tests/unit/scripts/test_sync_skill_evolution_tasks.py`
-- `tests/unit/scripts/test_sync_refactor_opportunity_tasks.py`
-- `tests/unit/scripts/test_check_opportunity_discovery_scope.py`
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/opportunity_decision.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/opportunity_decision.py)
+- [scripts/maintenance/discover_skill_opportunities.py](../../../../scripts/maintenance/discover_skill_opportunities.py)
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [scripts/maintenance/sync_skill_evolution_tasks.py](../../../../scripts/maintenance/sync_skill_evolution_tasks.py)
+- [scripts/maintenance/sync_refactor_opportunity_tasks.py](../../../../scripts/maintenance/sync_refactor_opportunity_tasks.py)
+- [scripts/checks/check_opportunity_discovery_scope.py](../../../../scripts/checks/check_opportunity_discovery_scope.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [tests/unit/di_effect_tooling/test_workflow_opportunity_decision.py](../../../../tests/unit/di_effect_tooling/test_workflow_opportunity_decision.py)
+- [tests/unit/scripts/test_discover_skill_opportunities.py](../../../../tests/unit/scripts/test_discover_skill_opportunities.py)
+- [tests/unit/scripts/test_discover_refactor_opportunities.py](../../../../tests/unit/scripts/test_discover_refactor_opportunities.py)
+- [tests/unit/scripts/test_sync_skill_evolution_tasks.py](../../../../tests/unit/scripts/test_sync_skill_evolution_tasks.py)
+- [tests/unit/scripts/test_sync_refactor_opportunity_tasks.py](../../../../tests/unit/scripts/test_sync_refactor_opportunity_tasks.py)
+- [tests/unit/scripts/test_check_opportunity_discovery_scope.py](../../../../tests/unit/scripts/test_check_opportunity_discovery_scope.py)
 - `tests/unit/scripts/test_run_policy.py`
-- `docs/_generated/quality_tooling_inventory.md`
-- `var/reports/quality/quality_tooling_inventory.json`
+- [docs/\_generated/quality_tooling_inventory.md](../../../../docs/_generated/quality_tooling_inventory.md)
+- [var/reports/quality/quality_tooling_inventory.json](../../../../var/reports/quality/quality_tooling_inventory.json)
 
 ---
 

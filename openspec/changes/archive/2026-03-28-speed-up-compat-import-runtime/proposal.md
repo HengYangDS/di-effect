@@ -53,8 +53,8 @@ None.
 ## Impact
 
 - Affected code/tests:
-  - `scripts/checks/check_compat_imports.py`
-  - `tests/unit/scripts/test_check_compat_imports.py`
+  - [scripts/checks/check_compat_imports.py](../../../../scripts/checks/check_compat_imports.py)
+  - [tests/unit/scripts/test_check_compat_imports.py](../../../../tests/unit/scripts/test_check_compat_imports.py)
   - `openspec/changes/speed-up-compat-import-runtime/`
 - Interfaces, migrations, or operational risks:
   - compat-policy text hints must remain derived from policy constants so short-circuiting cannot

@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-02-24
 summary: Added scheduled benchmark regression gating in CI templates with baseline caching.
 links:
-  spec: openspec/specs/quality/spec.md
+  spec: openspec/specs/README.md#quality-oriented
   decision:
 ssot_refs: []
 ---
@@ -30,17 +30,17 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- .config/ci/github-actions.yml.template
-- .config/ci/gitlab-ci.yml.template
-- .config/ci/README.md
+- [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
+- [.config/ci/gitlab-ci.yml.template](../../../../.config/ci/gitlab-ci.yml.template)
+- [.config/ci/README.md](../../../../.config/ci/README.md)
 - docs/ssot/guides/reference/runbook-registry.md
-- packages/di-effect-observability/README.md
+- [packages/di-effect-observability/README.md](../../../../packages/di-effect-observability/README.md)
 
 ---
 
 ## Spec Delta
 
-- Aligns with `openspec/specs/quality/spec.md` (benchmarks + tooling defaults).
+- Aligns with [OpenSpec quality-oriented spec group](../../../specs/README.md#quality-oriented) (benchmarks + tooling defaults).
 - No new spec.
 
 ---

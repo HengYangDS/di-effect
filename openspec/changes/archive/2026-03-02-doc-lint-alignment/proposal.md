@@ -34,9 +34,9 @@ ssot_refs: []
 - `docs/ssot/core/**`
 - `docs/ssot/guides/**`
 - `docs/ssot/adr/**`
-- `examples/README.md`
-- `examples/CONTRIBUTING.md`
-- `.config/env/README.md`
+- [examples/README.md](../../../../examples/README.md)
+- [examples/CONTRIBUTING.md](../../../../examples/CONTRIBUTING.md)
+- [.config/env/README.md](../../../../.config/env/README.md)
 
 ---
 

@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Centralize changed-scope command argument assembly in run_policy.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -32,7 +32,7 @@ Centralizing this reduces maintenance drift while preserving command order and s
 
 ## Impacted Modules
 
-- `scripts/run/run_policy.py`
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
 
 ---
 
@@ -71,4 +71,4 @@ No migration required. This is a command-construction refactor in policy tooling
 
 ## Evidence
 
-- `scripts/run/run_policy.py`
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)

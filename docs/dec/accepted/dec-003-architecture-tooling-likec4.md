@@ -22,7 +22,8 @@ links:
 - Adopt LikeC4 CLI as the repo-level architecture modeling tool.
 - Export diagrams to Mermaid for documentation and review.
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
-- Keep tool configuration in `tools/likec4` and runtime state in `var/tools/likec4`.
+- Keep tool configuration in [`tools/likec4/`](../../../tools/likec4/) and runtime state in
+  `var/tools/likec4`.
 - Baseline Node on the active LTS line as defined by [`.node-version`](../../../.node-version).
 
 ---
@@ -41,7 +42,8 @@ links:
 - Adopt LikeC4 CLI as the repo-level architecture modeling tool.
 - Export diagrams to Mermaid for documentation and review.
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
-- Keep tool configuration in `tools/likec4` and runtime state in `var/tools/likec4`.
+- Keep tool configuration in [`tools/likec4/`](../../../tools/likec4/) and runtime state in
+  `var/tools/likec4`.
 - Baseline Node on the active LTS line as defined by [`.node-version`](../../../.node-version).
 
 ---

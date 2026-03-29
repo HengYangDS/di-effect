@@ -1,5 +1,10 @@
 #!/usr/bin/env python
-"""Shared hook access to canonical repo tool-stack defaults."""
+"""Shared hook access to canonical repo tool-stack defaults.
+
+Responsibility: expose hook-safe access to tracked autonomy compose defaults.
+Usage: import from git hooks that need canonical docker compose project metadata.
+Boundary: loads repo defaults conservatively and falls back to local static values only.
+"""
 
 # ============================================================================
 # Imports
@@ -12,7 +17,16 @@ from types import SimpleNamespace
 from typing import Union
 
 # ============================================================================
-# Config
+# Exports
+# ============================================================================
+
+__all__ = [
+    'AUTONOMY_COMPOSE_PROJECT_NAME',
+    'AUTONOMY_COMPOSE_RELATIVE',
+]
+
+# ============================================================================
+# Types and Constants
 # ============================================================================
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -31,7 +45,7 @@ _FALLBACKS = SimpleNamespace(
 )
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -51,12 +65,11 @@ def _load_defaults_module() -> Union[ModuleType, SimpleNamespace]:
         return _FALLBACKS
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
 _DEFAULTS = _load_defaults_module()
-
-# ============================================================================
-# Exports
-# ============================================================================
-
 AUTONOMY_COMPOSE_PROJECT_NAME = str(
     getattr(_DEFAULTS, 'AUTONOMY_COMPOSE_PROJECT_NAME', _FALLBACKS.AUTONOMY_COMPOSE_PROJECT_NAME)
 )

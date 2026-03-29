@@ -5,6 +5,9 @@
 # ============================================================================
 
 import importlib
+from pathlib import Path
+
+import pytest
 
 import di_effect_tooling.format.policy as format_selection
 
@@ -13,18 +16,19 @@ import di_effect_tooling.format.policy as format_selection
 # ============================================================================
 
 
-def test_allowed_prefixes_for_extension_returns_copy():
+def test_allowed_prefixes_for_extension_returns_copy() -> None:
     allowed = format_selection.allowed_prefixes_for_extension('.yaml')
     assert '.config/' in allowed
     allowed.remove('.config/')
     assert '.config/' in format_selection.allowed_prefixes_for_extension('.yaml')
 
 
-def test_is_extension_allowed_respects_root_allowed_files():
+def test_is_extension_allowed_respects_root_allowed_files() -> None:
     assert format_selection.is_extension_allowed('.readthedocs.yml', '.yml') is True
+    assert format_selection.is_extension_allowed('.pre-commit-fast.yaml', '.yaml') is True
 
 
-def test_is_extension_allowed_prefixes():
+def test_is_extension_allowed_prefixes() -> None:
     assert format_selection.is_extension_allowed('.config/tools/tool.yaml', '.yaml') is True
     assert (
         format_selection.is_extension_allowed('openspec/changes/demo/.openspec.yaml', '.yaml')
@@ -39,7 +43,7 @@ def test_is_extension_allowed_prefixes():
     assert format_selection.is_extension_allowed('docs/tool.yaml', '.yaml') is False
 
 
-def test_is_json_allowed_file_and_prefix():
+def test_is_json_allowed_file_and_prefix() -> None:
     assert format_selection.is_json_allowed('resources/locks/release.lock.json') is True
     assert format_selection.is_json_allowed('system/kernel.schema.json') is True
     assert (
@@ -54,13 +58,13 @@ def test_is_json_allowed_file_and_prefix():
     assert format_selection.is_json_allowed('configs/example.json') is False
 
 
-def test_is_tool_bound_prefix():
+def test_is_tool_bound_prefix() -> None:
     assert format_selection.is_tool_bound_prefix('.config/ci/tool.yaml') is True
     assert format_selection.is_tool_bound_prefix('openspec/config.yaml') is True
     assert format_selection.is_tool_bound_prefix('docs/ci/tool.yaml') is False
 
 
-def test_is_extension_allowed_txt_contracts():
+def test_is_extension_allowed_txt_contracts() -> None:
     assert (
         format_selection.is_extension_allowed('packages/di-effect-core/requirements.txt', '.txt')
         is True
@@ -75,14 +79,14 @@ def test_is_extension_allowed_txt_contracts():
     assert format_selection.is_extension_allowed('notes/todo.txt', '.txt') is False
 
 
-def test_is_extension_allowed_runtime_artifacts():
+def test_is_extension_allowed_runtime_artifacts() -> None:
     assert format_selection.is_extension_allowed('var/evidence/run.log', '.log') is True
     assert format_selection.is_extension_allowed('var/evidence/events.jsonl', '.jsonl') is True
     assert format_selection.is_extension_allowed('tools/run.log', '.log') is False
     assert format_selection.is_extension_allowed('logs/events.jsonl', '.jsonl') is False
 
 
-def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'format_selection.toml'
     policy_path.write_text(
         '\n'.join(

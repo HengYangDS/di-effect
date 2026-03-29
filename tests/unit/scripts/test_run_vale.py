@@ -109,3 +109,16 @@ def test_run_fails_when_custom_baseline_is_missing(monkeypatch, tmp_path: Path):
 
     assert exit_code == 1
     assert lines == [f'Vale baseline {baseline_path.as_posix()} not found.']
+
+
+def test_write_baseline_uses_lf_line_endings(tmp_path: Path):
+    baseline_path = tmp_path / 'vale-baseline.json'
+
+    run_vale._write_baseline(  # noqa: SLF001
+        baseline_path,
+        [{'path': 'docs.md', 'line': 4, 'check': 'Demo.Rule', 'message': 'Sample'}],
+    )
+
+    raw = baseline_path.read_bytes()
+
+    assert b'\r\n' not in raw

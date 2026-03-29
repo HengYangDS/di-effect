@@ -32,23 +32,23 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.config/tooling/repo/artifacts.toml`
-- `.config/tooling/repo/compat_imports.toml`
-- `.config/tooling/repo/doc_registry.toml`
-- `.config/tooling/repo/optional_dependencies.toml`
-- `.config/tooling/repo/doc_freshness.toml`
-- `.config/tooling/repo/pipeline_specs.toml`
-- `packages/di-effect-tooling/src/di_effect_tooling/artifacts/policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_imports_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_registry_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/optional_dependencies_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_freshness_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/pipeline_specs_policy.py`
-- `scripts/checks/check_compat_imports.py`
-- `scripts/checks/check_doc_registry.py`
-- `scripts/checks/check_optional_dependencies.py`
-- `scripts/checks/check_doc_freshness.py`
-- `scripts/checks/check_pipeline_specs.py`
+- [.config/tooling/repo/artifacts.toml](../../../../.config/tooling/repo/artifacts.toml)
+- [.config/tooling/repo/compat_imports.toml](../../../../.config/tooling/repo/compat_imports.toml)
+- [.config/tooling/repo/doc_registry.toml](../../../../.config/tooling/repo/doc_registry.toml)
+- [.config/tooling/repo/optional_dependencies.toml](../../../../.config/tooling/repo/optional_dependencies.toml)
+- [.config/tooling/repo/doc_freshness.toml](../../../../.config/tooling/repo/doc_freshness.toml)
+- [.config/tooling/repo/pipeline_specs.toml](../../../../.config/tooling/repo/pipeline_specs.toml)
+- [packages/di-effect-tooling/src/di_effect_tooling/artifacts/policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/artifacts/policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/compat_imports_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compat_imports_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/doc_registry_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/doc_registry_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/optional_dependencies_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/optional_dependencies_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/doc_freshness_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/doc_freshness_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/pipeline_specs_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/pipeline_specs_policy.py)
+- [scripts/checks/check_compat_imports.py](../../../../scripts/checks/check_compat_imports.py)
+- [scripts/checks/check_doc_registry.py](../../../../scripts/checks/check_doc_registry.py)
+- [scripts/checks/check_optional_dependencies.py](../../../../scripts/checks/check_optional_dependencies.py)
+- [scripts/checks/check_doc_freshness.py](../../../../scripts/checks/check_doc_freshness.py)
+- [scripts/checks/check_pipeline_specs.py](../../../../scripts/checks/check_pipeline_specs.py)
 
 ---
 

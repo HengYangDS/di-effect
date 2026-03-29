@@ -34,16 +34,16 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/checks/check_format_selection.py`
-- `scripts/run/run_policy.py`
-- `scripts/run/run_compliance_report.py`
-- `scripts/maintenance/format_migration_audit.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/format/checks.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/format/exceptions.py`
-- `.github/workflows/ci.yml`
-- `.config/ci/github-actions.yml.template`
+- [scripts/checks/check_format_selection.py](../../../../scripts/checks/check_format_selection.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/run/run_compliance_report.py](../../../../scripts/run/run_compliance_report.py)
+- [scripts/maintenance/format_migration_audit.py](../../../../scripts/maintenance/format_migration_audit.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/format/checks.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/format/checks.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/format/exceptions.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/format/exceptions.py)
+- [.github/workflows/ci.yml](../../../../.github/workflows/ci.yml)
+- [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
 - `.config/tooling/repo/format_exceptions.toml`
-- `.config/tooling/repo/owners.toml`
+- [.config/tooling/repo/owners.toml](../../../../.config/tooling/repo/owners.toml)
 
 ---
 

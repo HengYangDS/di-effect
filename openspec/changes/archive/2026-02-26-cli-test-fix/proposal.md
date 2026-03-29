@@ -30,8 +30,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/checks/check_resource_script_locations.py
-- tests/unit/di_effect_cli/test_doctor_commands.py
+- [scripts/checks/check_resource_script_locations.py](../../../../scripts/checks/check_resource_script_locations.py)
+- [tests/unit/di_effect_cli/test_doctor_commands.py](../../../../tests/unit/di_effect_cli/test_doctor_commands.py)
 - tests/unit/di_effect_cli/test_runtime.py
 
 ---

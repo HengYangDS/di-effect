@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Deduplicate adapter-provider runtime command/step builders in run_agentic_workflow.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -32,7 +32,7 @@ Shared helpers reduce duplication and keep future provider updates consistent.
 
 ## Impacted Modules
 
-- `scripts/run/run_agentic_workflow.py`
+- [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)
 
 ---
 
@@ -71,4 +71,4 @@ No migration required; refactor is internal command-construction cleanup.
 
 ## Evidence
 
-- `scripts/run/run_agentic_workflow.py`
+- [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)

@@ -29,10 +29,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `tests/unit/di_effect_compat/test_coverage_reload.py`
-- `tests/unit/di_effect_core/test_coverage_reload.py`
-- `tests/unit/di_effect_stdlib/test_coverage_reload.py`
-- `tests/unit/di_effect_stdlib/test_logging_output.py`
+- [tests/unit/di_effect_compat/test_coverage_reload.py](../../../../tests/unit/di_effect_compat/test_coverage_reload.py)
+- [tests/unit/di_effect_core/test_coverage_reload.py](../../../../tests/unit/di_effect_core/test_coverage_reload.py)
+- [tests/unit/di_effect_stdlib/test_coverage_reload.py](../../../../tests/unit/di_effect_stdlib/test_coverage_reload.py)
+- [tests/unit/di_effect_stdlib/test_logging_output.py](../../../../tests/unit/di_effect_stdlib/test_logging_output.py)
 
 ---
 

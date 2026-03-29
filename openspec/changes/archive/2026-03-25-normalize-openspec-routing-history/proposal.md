@@ -56,15 +56,15 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `openspec/specs/README.md`
-  - `openspec/specs/*/design.md`
-  - `openspec/specs/governance/spec.md`
-  - `openspec/specs/quality/spec.md`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/`
-  - `scripts/maintenance/generate_openspec_routing_signals.py`
-  - `skills/di-effect-openspec-workflow/`
-  - `tests/unit/di_effect_tooling/`
-  - `tests/unit/scripts/`
+  - [openspec/specs/README.md](../../../specs/README.md)
+  - supporting capability boundary docs under [openspec/specs/](../../../specs)
+  - [OpenSpec governance-oriented spec group](../../../specs/README.md#governance-oriented)
+  - [OpenSpec quality-oriented spec group](../../../specs/README.md#quality-oriented)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo)
+  - [scripts/maintenance/generate_openspec_routing_signals.py](../../../../scripts/maintenance/generate_openspec_routing_signals.py)
+  - [skills/di-effect-openspec-workflow/](../../../../skills/di-effect-openspec-workflow)
+  - [tests/unit/di_effect_tooling/](../../../../tests/unit/di_effect_tooling)
+  - [tests/unit/scripts/](../../../../tests/unit/scripts)
 - Interfaces, migrations, or operational risks:
   - maintainers will use live historical-alias metadata to interpret archived route history
     instead of hand-curated remapping notes;

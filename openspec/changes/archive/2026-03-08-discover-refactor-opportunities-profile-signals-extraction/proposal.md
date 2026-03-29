@@ -18,7 +18,7 @@ ssot_refs: []
 
 - Split profile-analysis and structural-signal collection logic out of
   `scripts/maintenance/discover_refactor_opportunities.py` into:
-  - `scripts/maintenance/refactor_profile_signals.py`
+  - [scripts/maintenance/refactor_profile_signals.py](../../../../scripts/maintenance/refactor_profile_signals.py)
 - Kept compatibility by preserving prior private helper names in the main
   module as aliases/wrappers.
 - Reduced `discover_refactor_opportunities.py` from 1820 lines to 1164 lines
@@ -34,10 +34,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/discover_refactor_opportunities.py`
-- `scripts/maintenance/refactor_profile_signals.py`
-- `tests/unit/scripts/test_discover_refactor_opportunities.py`
-- `tests/unit/scripts/test_check_opportunity_discovery_scope.py`
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [scripts/maintenance/refactor_profile_signals.py](../../../../scripts/maintenance/refactor_profile_signals.py)
+- [tests/unit/scripts/test_discover_refactor_opportunities.py](../../../../tests/unit/scripts/test_discover_refactor_opportunities.py)
+- [tests/unit/scripts/test_check_opportunity_discovery_scope.py](../../../../tests/unit/scripts/test_check_opportunity_discovery_scope.py)
 
 ---
 
@@ -61,10 +61,10 @@ ssot_refs: []
 ## Validation
 
 - `python -m ruff check`
-  - `scripts/maintenance/discover_refactor_opportunities.py`
-  - `scripts/maintenance/refactor_profile_signals.py`
-  - `tests/unit/scripts/test_discover_refactor_opportunities.py`
-  - `tests/unit/scripts/test_check_opportunity_discovery_scope.py`
+  - [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+  - [scripts/maintenance/refactor_profile_signals.py](../../../../scripts/maintenance/refactor_profile_signals.py)
+  - [tests/unit/scripts/test_discover_refactor_opportunities.py](../../../../tests/unit/scripts/test_discover_refactor_opportunities.py)
+  - [tests/unit/scripts/test_check_opportunity_discovery_scope.py](../../../../tests/unit/scripts/test_check_opportunity_discovery_scope.py)
 - `pytest -q tests/unit/scripts/test_discover_refactor_opportunities.py --no-cov`
 - `pytest -q tests/unit/scripts/test_check_opportunity_discovery_scope.py --no-cov`
 - `DI_EFFECT_MODULE_LAYOUT_FULL=1 python scripts/checks/check_module_layout.py`

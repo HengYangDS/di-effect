@@ -4,7 +4,7 @@
 
 ## Why
 
-The repository already fixed the largest OpenSpec layout mistakes: live capability truth now belongs under `openspec/specs/<capability>/spec.md`, and active-vs-archive state belongs under `openspec/changes/`. That was necessary, but it was not sufficient.
+The repository already fixed the largest OpenSpec layout mistakes: live capability truth now belongs under the capability spec surface at [openspec/specs/](../../../specs), and active-vs-archive state belongs under [openspec/changes/](../../). That was necessary, but it was not sufficient.
 
 Three structural gaps remain.
 
@@ -74,23 +74,23 @@ If one work item spans multiple independent live capability invariants, split it
 ## Impact
 
 - Affected code/tests:
-  - `.config/tooling/repo/openspec_capability_registry.toml`
-  - `.config/tooling/repo/openspec_dynamic_facets.toml`
-  - `.config/tooling/repo/openspec_history_normalization.toml`
-  - `.config/tooling/mcp/runtime.toml`
-  - `openspec/specs/README.md`
-  - `openspec/specs/*/spec.md`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_*.py`
-  - `scripts/checks/check_openspec_*.py`
-  - `scripts/maintenance/generate_openspec_routing_signals.py`
-  - `scripts/maintenance/update_openspec_taxonomy_overview.py`
-  - `scripts/run/run_openspec_full_chain_drill.py`
-  - `tools/mcp/README.md`
-  - `tools/agentic/README.md`
-  - `skills/README.md`
-  - `docs/guides/reference/spec-workflow.md`
-  - `tests/unit/di_effect_tooling/test_openspec_*.py`
-  - `tests/unit/scripts/test_*openspec*.py`
+  - [.config/tooling/repo/openspec_capability_registry.toml](../../../../.config/tooling/repo/openspec_capability_registry.toml)
+  - [.config/tooling/repo/openspec_dynamic_facets.toml](../../../../.config/tooling/repo/openspec_dynamic_facets.toml)
+  - [.config/tooling/repo/openspec_history_normalization.toml](../../../../.config/tooling/repo/openspec_history_normalization.toml)
+  - [.config/tooling/mcp/runtime.toml](../../../../.config/tooling/mcp/runtime.toml)
+  - [openspec/specs/README.md](../../../specs/README.md)
+  - [openspec/specs/\*/spec.md](../../../specs)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec\_\*.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo)
+  - [scripts/checks/check_openspec\_\*.py](../../../../scripts/checks)
+  - [scripts/maintenance/generate_openspec_routing_signals.py](../../../../scripts/maintenance/generate_openspec_routing_signals.py)
+  - [scripts/maintenance/update_openspec_taxonomy_overview.py](../../../../scripts/maintenance/update_openspec_taxonomy_overview.py)
+  - [scripts/run/run_openspec_full_chain_drill.py](../../../../scripts/run/run_openspec_full_chain_drill.py)
+  - [tools/mcp/README.md](../../../../tools/mcp/README.md)
+  - [tools/agentic/README.md](../../../../tools/agentic/README.md)
+  - [skills/README.md](../../../../skills/README.md)
+  - [docs/guides/reference/spec-workflow.md](../../../../docs/guides/reference/spec-workflow.md)
+  - [tests/unit/di_effect_tooling/test_openspec\_\*.py](../../../../tests/unit/di_effect_tooling)
+  - [tests/unit/scripts/test\_*openspec*.py](../../../../tests/unit/scripts)
 - Interfaces, migrations, or operational risks:
   - Live capability routing metadata becomes stricter and more explicit at boundaries.
   - Capability boundaries will now fail validation if one side declares an adjacent boundary without a reciprocal distinction on the other side.

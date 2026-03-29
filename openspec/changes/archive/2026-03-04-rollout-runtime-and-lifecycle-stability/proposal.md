@@ -34,9 +34,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/manage_autonomy_service.py`
-- `scripts/maintenance/run_autonomy_foundation_rollout.py`
-- `tests/unit/scripts/test_process_lifecycle.py`
+- [scripts/maintenance/manage_autonomy_service.py](../../../../scripts/maintenance/manage_autonomy_service.py)
+- [scripts/maintenance/run_autonomy_foundation_rollout.py](../../../../scripts/maintenance/run_autonomy_foundation_rollout.py)
+- [tests/unit/scripts/test_process_lifecycle.py](../../../../tests/unit/scripts/test_process_lifecycle.py)
 - `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
 
 ---

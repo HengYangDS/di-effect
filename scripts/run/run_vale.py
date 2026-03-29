@@ -358,7 +358,8 @@ def _write_baseline(path: Path, alerts: List[Dict[str, object]]) -> None:
     """Write a Vale baseline file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {'version': 1, 'alerts': alerts}
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    with path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(json.dumps(payload, indent=2, sort_keys=True) + '\n')
 
 
 def _diff_alerts(

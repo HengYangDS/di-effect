@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Split work-tracking policy-step tests into a dedicated module.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -35,7 +35,7 @@ concerns. Splitting work-tracking assertions reduces local complexity and improv
 ## Impacted Modules
 
 - `tests/unit/scripts/test_run_policy.py`
-- `tests/unit/scripts/test_run_policy_work_tracking.py`
+- [tests/unit/scripts/test_run_policy_work_tracking.py](../../../../tests/unit/scripts/test_run_policy_work_tracking.py)
 
 ---
 
@@ -76,4 +76,4 @@ No runtime migration is required. This is test-only structural refactoring.
 
 ## Evidence
 
-- `tests/unit/scripts/test_run_policy_work_tracking.py`
+- [tests/unit/scripts/test_run_policy_work_tracking.py](../../../../tests/unit/scripts/test_run_policy_work_tracking.py)

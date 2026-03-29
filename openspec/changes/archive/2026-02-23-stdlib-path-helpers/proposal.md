@@ -30,8 +30,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `packages/di-effect-stdlib/src/di_effect_stdlib/io/paths.py`
-- `scripts/**`
+- [packages/di-effect-stdlib/src/di_effect_stdlib/io/paths.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/io/paths.py)
+- [scripts/\*\*](../../../../scripts)
 - `scripts/_shared/_script_utils.py`
 
 ---

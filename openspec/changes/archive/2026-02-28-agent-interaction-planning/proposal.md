@@ -29,7 +29,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- rules/agents/
+- [rules/agents/](../../../../rules/agents)
 
 ---
 

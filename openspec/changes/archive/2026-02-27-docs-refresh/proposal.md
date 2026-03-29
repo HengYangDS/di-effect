@@ -30,8 +30,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- docs/
-- examples/
+- [docs/](../../../../docs)
+- [examples/](../../../../examples)
 
 ---
 

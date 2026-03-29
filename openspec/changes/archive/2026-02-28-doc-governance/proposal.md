@@ -31,9 +31,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- .config/
-- docs/
-- scripts/
+- [.config/](../../../../.config)
+- [docs/](../../../../docs)
+- [scripts/](../../../../scripts)
 
 ---
 

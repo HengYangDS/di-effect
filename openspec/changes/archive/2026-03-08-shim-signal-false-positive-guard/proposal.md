@@ -37,9 +37,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/discover_refactor_opportunities.py`
-- `scripts/maintenance/refactor_structural_signals.py`
-- `tests/unit/scripts/test_discover_refactor_opportunities.py`
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [scripts/maintenance/refactor_structural_signals.py](../../../../scripts/maintenance/refactor_structural_signals.py)
+- [tests/unit/scripts/test_discover_refactor_opportunities.py](../../../../tests/unit/scripts/test_discover_refactor_opportunities.py)
 
 ---
 
@@ -63,9 +63,9 @@ ssot_refs: []
 ## Validation
 
 - `python -m ruff check`
-  - `scripts/maintenance/discover_refactor_opportunities.py`
-  - `scripts/maintenance/refactor_structural_signals.py`
-  - `tests/unit/scripts/test_discover_refactor_opportunities.py`
+  - [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+  - [scripts/maintenance/refactor_structural_signals.py](../../../../scripts/maintenance/refactor_structural_signals.py)
+  - [tests/unit/scripts/test_discover_refactor_opportunities.py](../../../../tests/unit/scripts/test_discover_refactor_opportunities.py)
 - `python -m pytest tests/unit/scripts/test_discover_refactor_opportunities.py -q --no-cov`
 - `python -m scripts.maintenance.discover_refactor_opportunities`
 

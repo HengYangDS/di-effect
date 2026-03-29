@@ -51,8 +51,8 @@ None.
 ## Impact
 
 - Affected code/tests:
-  - `scripts/checks/check_py36_compat.py`
-  - `tests/unit/scripts/test_check_py36_compat.py`
+  - [scripts/checks/check_py36_compat.py](../../../../scripts/checks/check_py36_compat.py)
+  - [tests/unit/scripts/test_check_py36_compat.py](../../../../tests/unit/scripts/test_check_py36_compat.py)
   - `openspec/changes/speed-up-py36-runtime/`
 - Interfaces, migrations, or operational risks:
   - hosts older than Python 3.8 must retain the current fallback parse semantics when

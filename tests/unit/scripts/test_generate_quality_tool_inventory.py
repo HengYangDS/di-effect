@@ -434,6 +434,48 @@ def test_collect_script_inventory_marks_justfile_script_tools_as_covered(tmp_pat
     assert inventory['uncovered_run_scripts'] == []
 
 
+def test_collect_script_inventory_marks_githook_entrypoint_scripts_as_covered(tmp_path: Path):
+    scripts_root = tmp_path / 'scripts'
+    (scripts_root / 'run').mkdir(parents=True, exist_ok=True)
+
+    (scripts_root / 'run' / 'run_docker_shadow_exec.py').write_text(
+        '"""shadow exec"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'run' / 'run_scoped_pre_commit.py').write_text(
+        '"""scoped pre-commit"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'run' / 'run_lonely.py').write_text(
+        '"""lonely wrapper"""\n',
+        encoding='utf-8',
+    )
+
+    githooks_root = tmp_path / '.githooks'
+    githooks_root.mkdir(parents=True, exist_ok=True)
+    (githooks_root / 'pre-commit').write_text(
+        '\n'.join(
+            [
+                "SCOPED_PRE_COMMIT_RUNNER_MODULE = 'scripts.run.run_scoped_pre_commit'",
+                "DOCKER_SHADOW_EXEC_MODULE = 'scripts.run.run_docker_shadow_exec'",
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    inventory = module._collect_script_inventory(  # noqa: SLF001
+        tmp_path,
+        policy_inventory={'steps': []},
+        pre_commit_inventory={'hooks': []},
+        justfile_inventory={'recipes': []},
+    )
+
+    assert inventory['direct_referenced_script_count'] == 2
+    assert inventory['covered_script_count'] == 2
+    assert inventory['uncovered_run_scripts'] == ['scripts/run/run_lonely.py']
+
+
 def test_collect_script_inventory_marks_compatibility_wrappers_as_covered(tmp_path: Path):
     for rel_path in (
         'scripts/checks/check_internal_imports.py',

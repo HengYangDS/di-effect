@@ -29,8 +29,8 @@ Invalid payloads now raise `TypeError` consistently across checkpoint stores.
 
 ## Impacted Modules
 
-- `packages/di-effect-data/src/di_effect_data/checkpoints.py`
-- `tests/unit/di_effect_data/test_checkpoints.py`
+- [packages/di-effect-data/src/di_effect_data/checkpoints.py](../../../../packages/di-effect-data/src/di_effect_data/checkpoints.py)
+- [tests/unit/di_effect_data/test_checkpoints.py](../../../../tests/unit/di_effect_data/test_checkpoints.py)
 
 ---
 

@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Consolidate repeated docker CI probe failure payload construction in manage_autonomy_runtime.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -32,7 +32,7 @@ constructor keeps payload shape consistent and reduces copy/paste drift.
 
 ## Impacted Modules
 
-- `scripts/maintenance/manage_autonomy_runtime.py`
+- [scripts/maintenance/manage_autonomy_runtime.py](../../../../scripts/maintenance/manage_autonomy_runtime.py)
 
 ---
 
@@ -72,4 +72,4 @@ No migration needed; this is internal control-flow cleanup.
 
 ## Evidence
 
-- `scripts/maintenance/manage_autonomy_runtime.py`
+- [scripts/maintenance/manage_autonomy_runtime.py](../../../../scripts/maintenance/manage_autonomy_runtime.py)

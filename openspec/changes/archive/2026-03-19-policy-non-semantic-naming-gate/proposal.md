@@ -44,10 +44,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/checks/check_non_semantic_naming.py
-- scripts/run/policy/constants.py
-- scripts/run/run_policy.py
-- tests/unit/scripts/test_check_non_semantic_naming.py
+- [scripts/checks/check_non_semantic_naming.py](../../../../scripts/checks/check_non_semantic_naming.py)
+- [scripts/run/policy/constants.py](../../../../scripts/run/policy/constants.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [tests/unit/scripts/test_check_non_semantic_naming.py](../../../../tests/unit/scripts/test_check_non_semantic_naming.py)
 - tests/unit/scripts/test_run_policy.py
 
 ---
@@ -79,5 +79,5 @@ ssot_refs: []
 
 ## Evidence
 
-- `tests/unit/scripts/test_check_non_semantic_naming.py`
+- [tests/unit/scripts/test_check_non_semantic_naming.py](../../../../tests/unit/scripts/test_check_non_semantic_naming.py)
 - `tests/unit/scripts/test_run_policy.py`

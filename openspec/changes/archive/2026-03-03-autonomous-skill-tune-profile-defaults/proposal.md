@@ -33,10 +33,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/autonomous_evolve.py`
-- `scripts/maintenance/tune_skill_opportunity_weights.py`
-- `tests/unit/scripts/test_autonomous_evolve.py`
-- `tests/unit/scripts/test_tune_skill_opportunity_weights.py`
+- [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
+- [scripts/maintenance/tune_skill_opportunity_weights.py](../../../../scripts/maintenance/tune_skill_opportunity_weights.py)
+- [tests/unit/scripts/test_autonomous_evolve.py](../../../../tests/unit/scripts/test_autonomous_evolve.py)
+- [tests/unit/scripts/test_tune_skill_opportunity_weights.py](../../../../tests/unit/scripts/test_tune_skill_opportunity_weights.py)
 
 ---
 

@@ -34,16 +34,16 @@ ssot_refs: []
 
 - `packages/di-effect-cli/src/di_effect_cli/output.py`
 - `packages/di-effect-cli/src/di_effect_cli/runtime.py`
-- `packages/di-effect-stdlib/src/di_effect_stdlib/logging/formatting.py`
-- `packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py`
-- `packages/di-effect-cli/pyproject.toml`
-- `sitecustomize.py`
+- [packages/di-effect-stdlib/src/di_effect_stdlib/logging/formatting.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/logging/formatting.py)
+- [packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py](../../../../packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py)
+- [packages/di-effect-cli/pyproject.toml](../../../../packages/di-effect-cli/pyproject.toml)
+- [sitecustomize.py](../../../../sitecustomize.py)
 - `scripts/_shared/_evidence.py`
-- `scripts/**`
-- `tools/**`
+- [scripts/\*\*](../../../../scripts)
+- [tools/\*\*](../../../../tools)
 - `tests/unit/di_effect_cli/test_output.py`
 - `tests/unit/di_effect_cli/test_runtime.py`
-- `tests/unit/di_effect_stdlib/test_logging_output.py`
+- [tests/unit/di_effect_stdlib/test_logging_output.py](../../../../tests/unit/di_effect_stdlib/test_logging_output.py)
 
 ---
 

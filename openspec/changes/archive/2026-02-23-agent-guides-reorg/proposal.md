@@ -31,16 +31,16 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `rules/agents/agents.md`
+- [rules/agents/agents.md](../../../../rules/agents/agents.md)
 - `rules/agents/AUTONOMY_DEFAULTS.md`
-- `rules/lint/module_layout.schema.json`
+- [rules/lint/module_layout.schema.json](../../../../rules/lint/module_layout.schema.json)
 - [rules/guidelines.md](../../../../rules/guidelines.md)
-- `rules/lint/README.md`
+- [rules/lint/README.md](../../../../rules/lint/README.md)
 - `docs/ssot/00_DEPLOYMENT_CHECKLIST.md`
-- `scripts/checks/check_module_layout.py`
-- `scripts/maintenance/normalize_module_layout.py`
-- `scripts/checks/check_spec_deltas.py`
-- `.ai/mcp/mcp.json` (removed)
+- [scripts/checks/check_module_layout.py](../../../../scripts/checks/check_module_layout.py)
+- [scripts/maintenance/normalize_module_layout.py](../../../../scripts/maintenance/normalize_module_layout.py)
+- [scripts/checks/check_spec_deltas.py](../../../../scripts/checks/check_spec_deltas.py)
+- [.ai/mcp/mcp.json](../../../../.ai/mcp/mcp.json) (removed)
 - `.github/workflows/documentation-quality.yml` (removed)
 
 ---

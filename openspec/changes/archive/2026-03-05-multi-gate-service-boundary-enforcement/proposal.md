@@ -33,13 +33,13 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `tools/autonomy/docker-compose.autonomy-dev.yml`
-- `justfile`
-- `.config/tooling/repo/execution_boundary.toml`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/execution_boundary_policy.py`
-- `scripts/checks/check_execution_boundary.py`
-- `tests/unit/scripts/test_check_execution_boundary.py`
-- `tests/unit/di_effect_tooling/test_execution_boundary_policy.py`
+- [tools/autonomy/docker-compose.autonomy-dev.yml](../../../../tools/autonomy/docker-compose.autonomy-dev.yml)
+- [justfile](../../../../justfile)
+- [.config/tooling/repo/execution_boundary.toml](../../../../.config/tooling/repo/execution_boundary.toml)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/execution_boundary_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/execution_boundary_policy.py)
+- [scripts/checks/check_execution_boundary.py](../../../../scripts/checks/check_execution_boundary.py)
+- [tests/unit/scripts/test_check_execution_boundary.py](../../../../tests/unit/scripts/test_check_execution_boundary.py)
+- [tests/unit/di_effect_tooling/test_execution_boundary_policy.py](../../../../tests/unit/di_effect_tooling/test_execution_boundary_policy.py)
 - `docs/ssot/guides/reference/autonomous-execution.md`
 
 ---

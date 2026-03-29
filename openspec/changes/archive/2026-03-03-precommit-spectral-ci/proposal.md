@@ -29,11 +29,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.config/ci/github-actions.yml.template`
-- `.config/ci/gitlab-ci.yml.template`
-- `.pre-commit-config.yaml`
-- `.config/lint/yaml/spectral.yaml`
-- `scripts/checks/check_config_layout.py`
+- [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
+- [.config/ci/gitlab-ci.yml.template](../../../../.config/ci/gitlab-ci.yml.template)
+- [.pre-commit-config.yaml](../../../../.pre-commit-config.yaml)
+- [.config/lint/yaml/spectral.yaml](../../../../.config/lint/yaml/spectral.yaml)
+- [scripts/checks/check_config_layout.py](../../../../scripts/checks/check_config_layout.py)
 
 ---
 

@@ -161,6 +161,8 @@ python -m scripts.run.run_policy
 # ... see operations/notice.md for full list
 ```
 
+Full validation and publishing obligations: [NOTICE.md](operations/notice.md).
+
 ---
 
 ## Key References

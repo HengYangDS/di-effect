@@ -35,13 +35,13 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/discover_skill_opportunities.py`
-- `scripts/maintenance/sync_skill_evolution_tasks.py`
-- `tests/unit/scripts/test_discover_skill_opportunities.py`
-- `tests/unit/scripts/test_sync_skill_evolution_tasks.py`
-- `skills/di-effect-skill-evolution-ops/SKILL.md`
-- `skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md`
-- `scripts/README.md`
+- [scripts/maintenance/discover_skill_opportunities.py](../../../../scripts/maintenance/discover_skill_opportunities.py)
+- [scripts/maintenance/sync_skill_evolution_tasks.py](../../../../scripts/maintenance/sync_skill_evolution_tasks.py)
+- [tests/unit/scripts/test_discover_skill_opportunities.py](../../../../tests/unit/scripts/test_discover_skill_opportunities.py)
+- [tests/unit/scripts/test_sync_skill_evolution_tasks.py](../../../../tests/unit/scripts/test_sync_skill_evolution_tasks.py)
+- [skills/di-effect-skill-evolution-ops/SKILL.md](../../../../skills/di-effect-skill-evolution-ops/SKILL.md)
+- [skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md](../../../../skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md)
+- [scripts/README.md](../../../../scripts/README.md)
 
 ---
 

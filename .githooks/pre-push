@@ -1,18 +1,17 @@
 #!/usr/bin/env python
 """Git pre-push hook: collaboration hardening + template smoke + strict CI."""
 
-import json
+# ============================================================================
+# Imports
+# ============================================================================
+
 import os
 import shutil
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
-from concurrent.futures import as_completed
 from contextlib import contextmanager
 from contextlib import suppress
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from typing import Dict
 from typing import Iterator
@@ -22,15 +21,33 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from _docker_gate import _compose_base_command as _shared_compose_base_command
+from _docker_gate import _docker_shadow_command as _shared_docker_shadow_command
+from _docker_gate import _ensure_docker_gate as _shared_ensure_docker_gate
+from _docker_gate import _resolve_docker_python as _shared_resolve_docker_python
+from _docker_gate import _run_in_docker_gate_capture as _shared_run_in_docker_gate_capture
+from _docker_gate import _store_cached_docker_python as _shared_store_cached_docker_python
 from _git_locking import git_ops_guard as _shared_git_ops_guard
 from _git_locking import reap_stale_index_lock as _shared_reap_stale_index_lock
-from _hook_steps import build_hook_step as _build_hook_step
+from _hook_env import _env_enabled
+from _hook_env import _env_float
+from _hook_perf import _finalize_hook as _shared_finalize_hook
 from _hook_steps import emit_execution_plan as _emit_execution_plan
 from _hook_steps import has_runnable_steps as _has_runnable_steps
 from _hook_steps import runnable_group_steps as _runnable_group_steps
+from _pre_push_execution import _run_named_step as _run_named_step_impl
+from _pre_push_execution import _run_parallel_named_steps as _run_parallel_named_steps_impl
+from _pre_push_flow import _build_pre_push_steps as _build_pre_push_steps_impl
+from _pre_push_flow import _build_shared_env as _build_shared_env_impl
+from _pre_push_scope import _collect_push_changed_files as _collect_push_changed_files_impl
+from _pre_push_scope import _requires_ci_template_checks as _requires_ci_template_checks_impl
 from _repo_env import resolve_tools_env_file
 from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
+
+# ============================================================================
+# Config
+# ============================================================================
 
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 DOCKER_PRUNE_ON_START_ENV = 'DI_EFFECT_DOCKER_PRUNE_ON_GATE_START'
@@ -39,6 +56,7 @@ PRE_PUSH_HARDENING_ENV = 'DI_EFFECT_PRE_PUSH_HARDENING'
 DOCKER_GATE_COMPOSE_RELATIVE = AUTONOMY_COMPOSE_RELATIVE
 DOCKER_GATE_SERVICE = 'gate-dev'
 DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
+DOCKER_SHADOW_EXEC_MODULE = 'scripts.run.run_docker_shadow_exec'
 PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
 GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
 GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
@@ -62,6 +80,9 @@ PRE_PUSH_GATE_BUDGET_SECONDS_DEFAULT = 45.0
 PRE_PUSH_SERIAL_BUDGET_SECONDS_DEFAULT = 120.0
 PRE_PUSH_TEMPLATE_BUDGET_SECONDS_DEFAULT = 60.0
 DOCKER_PYTHON_CANDIDATES: Tuple[str, ...] = ('python', 'python3')
+# Marker mirrored in the entrypoint so execution-boundary validation can assert
+# strict CI still includes the hosted-template check without traversing helpers.
+PRE_PUSH_STRICT_TEMPLATE_MARKER = '--check-hosted-templates'
 DOCKER_ENV_BLOCKLIST: Set[str] = {
     'PATH',
     'PATHEXT',
@@ -96,8 +117,13 @@ CI_TEMPLATE_SCOPE_PATHS: Set[str] = {
     ('packages/di-effect-tooling/src/di_effect_tooling/repo/ci_template_consistency_policy.py'),
 }
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 def _run(command: List[str], *, cwd: Path, env: Optional[dict] = None) -> int:
+    """Run one command and return its exit code."""
     result = subprocess.run(command, cwd=str(cwd), env=env, check=False)  # noqa: S603
     return int(result.returncode)
 
@@ -122,11 +148,13 @@ def _run_capture(
 
 
 def _git_executable() -> str:
+    """Return the resolved git executable path."""
     git_path = shutil.which('git')
     return git_path if git_path else 'git'
 
 
 def _repo_root() -> Path:
+    """Return the repository root path."""
     result = subprocess.run(  # noqa: S603
         [_git_executable(), 'rev-parse', '--show-toplevel'],
         check=False,
@@ -140,47 +168,30 @@ def _repo_root() -> Path:
 
 
 def _allow_host_gates() -> bool:
+    """Return whether break-glass host-mode gates are enabled."""
     return os.environ.get(ALLOW_HOST_GATES_ENV) == '1'
 
 
-def _env_enabled(name: str, *, default: bool = False) -> bool:
-    raw = str(os.environ.get(name, '') or '').strip().lower()
-    if not raw:
-        return default
-    return raw in {'1', 'true', 'yes', 'on'}
+def _hook_run_command(command: Sequence[str], *, cwd: Path, capture: bool = False) -> int:
+    """Run one hook subprocess and return its exit code."""
+    _ = capture
+    return _run(list(command), cwd=cwd)
 
 
-def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
-    """Return normalized float env value."""
-    raw = str(os.environ.get(name, '') or '').strip()
-    try:
-        value = float(raw)
-    except ValueError:
-        value = float(default)
-    return value if value >= minimum else minimum
-
-
-def _pre_push_perf_events_path(root: Path) -> Path:
-    """Resolve pre-push performance event log path."""
-    raw = str(os.environ.get(PRE_PUSH_PERF_EVENTS_ENV, '') or '').strip()
-    if not raw:
-        return root / PRE_PUSH_PERF_EVENTS_RELATIVE
-    path = Path(raw)
-    if path.is_absolute():
-        return path
-    return root / path
-
-
-def _append_jsonl(path: Path, payload: Dict[str, object]) -> None:
-    """Append one JSON payload to a JSONL file."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('a', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(payload, ensure_ascii=True, sort_keys=True) + '\n')
-
-
-def _pre_push_budget_violations(stage_seconds: Dict[str, float]) -> List[str]:
-    """Return budget violation messages for pre-push stages."""
-    checks = (
+def _finalize_pre_push(
+    *,
+    root: Path,
+    host_mode: bool,
+    strict_mode: bool,
+    run_hardening: bool,
+    template_checks_required: bool,
+    changed_files: Optional[Set[str]],
+    manifest_rel_path: Optional[str],
+    stage_seconds: Dict[str, float],
+    exit_code: int,
+) -> int:
+    """Persist pre-push telemetry and apply optional budget enforcement."""
+    budget_checks = (
         (
             'total',
             _env_float(
@@ -218,258 +229,93 @@ def _pre_push_budget_violations(stage_seconds: Dict[str, float]) -> List[str]:
             stage_seconds.get('template_steps', 0.0),
         ),
     )
-    violations: List[str] = []
-    for stage, budget, elapsed in checks:
-        if budget > 0 and elapsed > budget:
-            violations.append(
-                '{0}={1:.2f}s > budget={2:.2f}s'.format(
-                    stage,
-                    elapsed,
-                    budget,
-                )
-            )
-    return violations
-
-
-def _finalize_pre_push(
-    *,
-    root: Path,
-    host_mode: bool,
-    strict_mode: bool,
-    run_hardening: bool,
-    template_checks_required: bool,
-    changed_files: Optional[Set[str]],
-    manifest_rel_path: Optional[str],
-    stage_seconds: Dict[str, float],
-    exit_code: int,
-) -> int:
-    """Persist pre-push telemetry and apply optional budget enforcement."""
-    violations = _pre_push_budget_violations(stage_seconds)
-    payload: Dict[str, object] = {
-        'event': 'pre_push_hook',
-        'timestamp_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-        'host_mode': bool(host_mode),
-        'strict_mode': bool(strict_mode),
-        'run_hardening': bool(run_hardening),
-        'template_checks_required': bool(template_checks_required),
-        'changed_count': -1 if changed_files is None else len(changed_files),
-        'manifest': str(manifest_rel_path or ''),
-        'exit_code': int(exit_code),
-        'budget_exceeded': bool(violations),
-        'budget_violations': list(violations),
-        'stage_seconds': {
-            'docker_gate': round(float(stage_seconds.get('docker_gate', 0.0)), 6),
-            'serial_steps': round(float(stage_seconds.get('serial_steps', 0.0)), 6),
-            'template_steps': round(float(stage_seconds.get('template_steps', 0.0)), 6),
-            'total': round(float(stage_seconds.get('total', 0.0)), 6),
+    return _shared_finalize_hook(
+        root,
+        event='pre_push_hook',
+        hook_label='pre-push',
+        perf_env_name=PRE_PUSH_PERF_EVENTS_ENV,
+        perf_default_relative=PRE_PUSH_PERF_EVENTS_RELATIVE,
+        perf_enforced=_env_enabled(HOOK_PERF_ENFORCE_ENV, default=False),
+        host_mode=host_mode,
+        manifest_rel_path=manifest_rel_path,
+        stage_seconds=stage_seconds,
+        exit_code=exit_code,
+        budget_checks=budget_checks,
+        extra_payload={
+            'strict_mode': bool(strict_mode),
+            'run_hardening': bool(run_hardening),
+            'template_checks_required': bool(template_checks_required),
+            'changed_count': -1 if changed_files is None else len(changed_files),
         },
-    }
-    try:
-        _append_jsonl(_pre_push_perf_events_path(root), payload)
-    except OSError as exc:
-        sys.stderr.write(f'WARN: failed to persist pre-push timing telemetry: {exc}\n')
-    if not violations:
-        return int(exit_code)
-    sys.stderr.write('WARN: pre-push timing budget exceeded: {0}\n'.format('; '.join(violations)))
-    if _env_enabled(HOOK_PERF_ENFORCE_ENV, default=False) and int(exit_code) == 0:
-        sys.stderr.write(
-            'ERROR: failing pre-push due to timing budget enforcement '
-            f'({HOOK_PERF_ENFORCE_ENV}=1).\n'
-        )
-        return 3
-    return int(exit_code)
-
-
-def _compose_path(root: Path) -> Path:
-    return root / DOCKER_GATE_COMPOSE_RELATIVE
+        stderr=sys.stderr,
+    )
 
 
 def _compose_base_command(root: Path) -> List[str]:
-    command = [
-        'docker',
-        'compose',
-    ]
-    env_file = resolve_tools_env_file(root)
-    if env_file is not None:
-        command.extend(['--env-file', str(env_file)])
-    command.extend(
-        [
-            '--project-name',
-            DOCKER_GATE_PROJECT_NAME,
-            '-f',
-            str(_compose_path(root)),
-        ]
+    """Return the canonical docker compose base command for pre-push."""
+    return _shared_compose_base_command(
+        root,
+        compose_relative=DOCKER_GATE_COMPOSE_RELATIVE,
+        project_name=DOCKER_GATE_PROJECT_NAME,
+        env_file_resolver=resolve_tools_env_file,
     )
-    return command
-
-
-def _docker_gate_setup_hint(root: Path) -> str:
-    return subprocess.list2cmdline([*_compose_base_command(root), 'up', '-d', DOCKER_GATE_SERVICE])
-
-
-def _is_docker_gate_running(root: Path) -> bool:
-    result = subprocess.run(  # noqa: S603
-        [*_compose_base_command(root), 'ps', '--status', 'running', '--services'],
-        cwd=str(root),
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
-    if result.returncode != 0:
-        return False
-    services = {(line or '').strip() for line in (result.stdout or '').splitlines()}
-    return DOCKER_GATE_SERVICE in services
-
-
-def _prune_dangling_gate_images(root: Path) -> int:
-    code = _run(
-        [
-            'docker',
-            'image',
-            'prune',
-            '-f',
-            '--filter',
-            'dangling=true',
-            '--filter',
-            f'label=com.docker.compose.project={DOCKER_GATE_PROJECT_NAME}',
-        ],
-        cwd=root,
-    )
-    if code != 0:
-        sys.stderr.write(
-            'ERROR: Failed to prune dangling Docker images '
-            f'for project {DOCKER_GATE_PROJECT_NAME}.\n'
-        )
-    return code
 
 
 def _ensure_docker_gate(root: Path) -> int:
-    if shutil.which('docker') is None:
-        sys.stderr.write('ERROR: docker CLI is required for pre-push gates.\n')
-        sys.stderr.write(f'Run: {_docker_gate_setup_hint(root)}\n')
-        sys.stderr.write(
-            f'Break-glass (host mode): set {ALLOW_HOST_GATES_ENV}=1 for this invocation.\n'
-        )
-        return 2
-
-    compose_path = _compose_path(root)
-    if not compose_path.exists():
-        sys.stderr.write(f'ERROR: Missing compose file: {compose_path}\n')
-        return 2
-
-    if _is_docker_gate_running(root):
-        return 0
-
-    up_code = _run([*_compose_base_command(root), 'up', '-d', DOCKER_GATE_SERVICE], cwd=root)
-    if up_code != 0:
-        sys.stderr.write('ERROR: Failed to start docker dev gate service.\n')
-        sys.stderr.write(f'Run manually: {_docker_gate_setup_hint(root)}\n')
-        return up_code
-    if not _env_enabled(DOCKER_PRUNE_ON_START_ENV, default=False):
-        return 0
-    return _prune_dangling_gate_images(root)
-
-
-def _run_in_docker_gate(root: Path, command: List[str]) -> int:
-    return _run_in_docker_gate_with_env(root, command, env=None)
-
-
-def _docker_env_args(env: Optional[dict]) -> List[str]:
-    """Build docker `-e` args from environment map."""
-    if not env:
-        return []
-    args: List[str] = []
-    for key in sorted(env):
-        if str(key or '').strip().upper() in DOCKER_ENV_BLOCKLIST:
-            continue
-        value = str(env[key])
-        if not value:
-            continue
-        args.extend(['-e', '{0}={1}'.format(key, value)])
-    return args
-
-
-def _run_in_docker_gate_with_env(root: Path, command: Sequence[str], env: Optional[dict]) -> int:
-    """Run a command in docker gate with optional environment overrides."""
-    return _run(
-        [
-            *_compose_base_command(root),
-            'exec',
-            '-T',
-            *_docker_env_args(env),
-            DOCKER_GATE_SERVICE,
-            *list(command),
-        ],
-        cwd=root,
+    """Ensure docker and the gate-dev service are available for pre-push."""
+    return _shared_ensure_docker_gate(
+        root,
+        allow_host_gates_env=ALLOW_HOST_GATES_ENV,
+        docker_prune_env=DOCKER_PRUNE_ON_START_ENV,
+        compose_relative=DOCKER_GATE_COMPOSE_RELATIVE,
+        project_name=DOCKER_GATE_PROJECT_NAME,
+        service=DOCKER_GATE_SERVICE,
+        env_file_resolver=resolve_tools_env_file,
+        env_enabled=_env_enabled,
+        run_command=_hook_run_command,
+        run_capture=_run_capture,
+        stderr=sys.stderr,
     )
 
 
 def _run_in_docker_gate_capture(root: Path, command: Sequence[str]) -> Tuple[int, str, str]:
-    return _run_in_docker_gate_capture_with_env(root, command, env=None)
-
-
-def _run_in_docker_gate_capture_with_env(
-    root: Path,
-    command: Sequence[str],
-    env: Optional[dict],
-) -> Tuple[int, str, str]:
     """Run one command in docker gate and capture output."""
-    return _run_capture(
-        [
-            *_compose_base_command(root),
-            'exec',
-            '-T',
-            *_docker_env_args(env),
-            DOCKER_GATE_SERVICE,
-            *list(command),
-        ],
-        cwd=root,
+    return _shared_run_in_docker_gate_capture(
+        root,
+        command,
+        env=None,
+        env_blocklist=DOCKER_ENV_BLOCKLIST,
+        compose_relative=DOCKER_GATE_COMPOSE_RELATIVE,
+        project_name=DOCKER_GATE_PROJECT_NAME,
+        service=DOCKER_GATE_SERVICE,
+        env_file_resolver=resolve_tools_env_file,
+        run_capture=_run_capture,
     )
 
 
 def _resolve_docker_python(root: Path) -> str:
     """Resolve available Python executable inside the docker gate service."""
-    cached = _load_cached_docker_python(root)
-    candidates = [cached] if cached else []
-    candidates.extend(
-        candidate for candidate in DOCKER_PYTHON_CANDIDATES if candidate and candidate != cached
+    return _shared_resolve_docker_python(
+        root,
+        candidates=DOCKER_PYTHON_CANDIDATES,
+        cache_relative=DOCKER_PYTHON_CACHE_RELATIVE,
+        probe_capture=_run_in_docker_gate_capture,
     )
-    for candidate in candidates:
-        code, _stdout, _stderr = _run_in_docker_gate_capture(root, [candidate, '--version'])
-        if code == 0:
-            _store_cached_docker_python(root, candidate)
-            return candidate
-    # Keep legacy default for deterministic behavior when probing fails.
-    return cached or 'python'
-
-
-def _docker_python_cache_path(root: Path) -> Path:
-    """Return docker-python cache file path."""
-    return root / DOCKER_PYTHON_CACHE_RELATIVE
-
-
-def _load_cached_docker_python(root: Path) -> str:
-    """Load cached docker Python executable candidate."""
-    path = _docker_python_cache_path(root)
-    try:
-        token = path.read_text(encoding='utf-8').strip()
-    except OSError:
-        return ''
-    return token if token in DOCKER_PYTHON_CANDIDATES else ''
 
 
 def _store_cached_docker_python(root: Path, candidate: str) -> None:
     """Persist successful docker Python executable candidate."""
-    if candidate not in DOCKER_PYTHON_CANDIDATES:
-        return
-    path = _docker_python_cache_path(root)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(candidate + '\n', encoding='utf-8')
+    _shared_store_cached_docker_python(
+        root,
+        DOCKER_PYTHON_CACHE_RELATIVE,
+        candidate,
+        DOCKER_PYTHON_CANDIDATES,
+    )
 
 
 @contextmanager
 def _git_ops_guard(root: Path) -> Iterator[None]:
+    """Serialize git operations that must not overlap with other hooks."""
     with _shared_git_ops_guard(
         root=root,
         guard_relative=GIT_OPS_GUARD_RELATIVE,
@@ -505,6 +351,7 @@ def _write_changed_files_manifest(root: Path, changed_files: Optional[Set[str]])
 
 @contextmanager
 def _pre_push_guard(root: Path) -> Iterator[None]:
+    """Create a lightweight pre-push lock file for concurrent hook avoidance."""
     lock_path = root / PRE_PUSH_GUARD_RELATIVE
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     lock_path.write_text(f'pid={os.getpid()}\n', encoding='utf-8')
@@ -515,110 +362,25 @@ def _pre_push_guard(root: Path) -> Iterator[None]:
             lock_path.unlink()
 
 
-def _emit_captured_output(stdout: str, stderr: str) -> None:
-    """Forward captured stdout/stderr with stable ordering."""
-    if stdout:
-        sys.stdout.write(stdout)
-        if not stdout.endswith('\n'):
-            sys.stdout.write('\n')
-    if stderr:
-        sys.stderr.write(stderr)
-        if not stderr.endswith('\n'):
-            sys.stderr.write('\n')
-
-
-def _is_zero_sha(value: str) -> bool:
-    """Return whether a git SHA is all-zero."""
-    return value == _ZERO_GIT_SHA
-
-
-def _collect_diff_names(root: Path, revision_range: str) -> Optional[Set[str]]:
-    """Return changed file names for one revision range."""
-    code, stdout, _stderr = _run_capture(
-        [_git_executable(), 'diff', '--name-only', revision_range],
-        cwd=root,
-    )
-    if code != 0:
-        return None
-    changed: Set[str] = set()
-    for rel in stdout.splitlines():
-        token = rel.strip().replace('\\', '/')
-        if token:
-            changed.add(token)
-    return changed
-
-
-def _resolve_remote_default_head(root: Path) -> Optional[str]:
-    """Return the symbolic remote default head ref when available."""
-    code, stdout, _stderr = _run_capture(
-        [_git_executable(), 'symbolic-ref', 'refs/remotes/origin/HEAD'],
-        cwd=root,
-    )
-    if code != 0:
-        return None
-    ref = stdout.strip()
-    return ref or None
-
-
-def _resolve_new_branch_changed_files(root: Path, local_sha: str) -> Optional[Set[str]]:
-    """Derive changed files for a new-branch push using remote default merge-base."""
-    default_ref = _resolve_remote_default_head(root)
-    if not default_ref:
-        return None
-    merge_base = ''
-    for command in (
-        [_git_executable(), 'merge-base', '--fork-point', default_ref, local_sha],
-        [_git_executable(), 'merge-base', default_ref, local_sha],
-    ):
-        code, stdout, _stderr = _run_capture(command, cwd=root)
-        if code == 0 and stdout.strip():
-            merge_base = stdout.strip()
-            break
-    if not merge_base:
-        return None
-    return _collect_diff_names(root, '{0}..{1}'.format(merge_base, local_sha))
-
-
 def _collect_push_changed_files(root: Path, stdin_payload: str) -> Optional[Set[str]]:
     """Collect changed files for refs being pushed; return None when unknown."""
-    payload = stdin_payload.strip()
-    if not payload:
-        return None
-    changed: Set[str] = set()
-    for raw_line in payload.splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        parts = line.split()
-        if len(parts) < PUSH_STDIN_REF_FIELD_COUNT:
-            return None
-        local_sha = parts[1].strip()
-        remote_sha = parts[3].strip()
-        if _is_zero_sha(local_sha):
-            continue
-        if _is_zero_sha(remote_sha):
-            derived = _resolve_new_branch_changed_files(root, local_sha)
-            if derived is None:
-                return None
-            changed.update(derived)
-            continue
-        derived = _collect_diff_names(root, f'{remote_sha}..{local_sha}')
-        if derived is None:
-            return None
-        changed.update(derived)
-    return changed
+    return _collect_push_changed_files_impl(
+        root,
+        stdin_payload,
+        git_executable=_git_executable,
+        run_capture=_run_capture,
+        zero_git_sha=_ZERO_GIT_SHA,
+        stdin_ref_field_count=PUSH_STDIN_REF_FIELD_COUNT,
+    )
 
 
 def _requires_ci_template_checks(changed_files: Optional[Set[str]]) -> bool:
     """Return whether CI template checks are relevant for this push payload."""
-    if changed_files is None:
-        return True
-    for rel in changed_files:
-        if rel in CI_TEMPLATE_SCOPE_PATHS:
-            return True
-        if any(rel.startswith(prefix) for prefix in CI_TEMPLATE_SCOPE_PREFIXES):
-            return True
-    return False
+    return _requires_ci_template_checks_impl(
+        changed_files,
+        scope_paths=CI_TEMPLATE_SCOPE_PATHS,
+        scope_prefixes=CI_TEMPLATE_SCOPE_PREFIXES,
+    )
 
 
 def _resolve_template_check_scope(root: Path) -> Tuple[Optional[Set[str]], bool]:
@@ -642,11 +404,12 @@ def _resolve_template_check_scope(root: Path) -> Tuple[Optional[Set[str]], bool]
 
 def _build_shared_env(root: Path, changed_files: Optional[Set[str]]) -> dict:
     """Build shared env for hook child processes."""
-    env = dict(os.environ)
-    manifest_rel_path = _write_changed_files_manifest(root, changed_files)
-    if manifest_rel_path:
-        env[CHANGED_FILES_MANIFEST_ENV] = manifest_rel_path
-    return env
+    return _build_shared_env_impl(
+        root,
+        changed_files,
+        manifest_env=CHANGED_FILES_MANIFEST_ENV,
+        write_changed_files_manifest=_write_changed_files_manifest,
+    )
 
 
 def _build_pre_push_steps(
@@ -657,130 +420,15 @@ def _build_pre_push_steps(
     docker_python: str,
 ) -> List[dict]:
     """Build grouped pre-push step payloads."""
-    universal_gate_enforced = _env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=False)
-    strict_detail = 'strict mode requested' if strict_mode else 'strict mode not requested'
-    hardening_detail = (
-        'strict or hardening mode requested' if run_hardening else 'hardening mode not requested'
+    return _build_pre_push_steps_impl(
+        strict_mode=strict_mode,
+        run_hardening=run_hardening,
+        template_checks_required=template_checks_required,
+        docker_python=docker_python,
+        python_executable=sys.executable,
+        universal_gate_enforced=_env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=False),
+        universal_gate_enforce_env=UNIVERSAL_GATE_MIRROR_ENFORCE_ENV,
     )
-    integration_detail = (
-        'strict mode owns semantic validation'
-        if strict_mode
-        else 'template-sensitive changes present'
-        if template_checks_required
-        else 'no template-sensitive changes'
-    )
-    return [
-        _build_hook_step(
-            label='collaboration hardening check',
-            group='structural',
-            enabled=run_hardening,
-            detail=hardening_detail,
-            stage_key='serial_steps',
-            command_host=[
-                sys.executable,
-                '-m',
-                'scripts.maintenance.harden_collaboration',
-                '--no-refresh-cli-metadata',
-                '--fail-on-open',
-            ],
-            command_docker=[
-                docker_python,
-                '-m',
-                'scripts.maintenance.harden_collaboration',
-                '--no-refresh-cli-metadata',
-                '--fail-on-open',
-            ],
-        ),
-        _build_hook_step(
-            label='universal gate mirror',
-            group='semantic',
-            enabled=True,
-            detail=(
-                f'enforced via {UNIVERSAL_GATE_MIRROR_ENFORCE_ENV}=1'
-                if universal_gate_enforced
-                else 'observe-only semantic routing'
-            ),
-            stage_key='serial_steps',
-            soft_fail=not universal_gate_enforced,
-            command_host=[
-                sys.executable,
-                '-m',
-                'scripts.run.run_universal_gate',
-                '--stage',
-                'push',
-                '--source',
-                'hook_pre_push',
-            ],
-            command_docker=[
-                docker_python,
-                '-m',
-                'scripts.run.run_universal_gate',
-                '--stage',
-                'push',
-                '--source',
-                'hook_pre_push',
-            ],
-        ),
-        _build_hook_step(
-            label='fast local CI (strict)',
-            group='semantic',
-            enabled=strict_mode,
-            detail=strict_detail,
-            stage_key='serial_steps',
-            command_host=[
-                sys.executable,
-                '-m',
-                'scripts.run.run_ci_pipeline',
-                '--mode',
-                'fast',
-                '--skip-pre-commit',
-                '--check-hosted-templates',
-            ],
-            command_docker=[
-                docker_python,
-                '-m',
-                'scripts.run.run_ci_pipeline',
-                '--mode',
-                'fast',
-                '--skip-pre-commit',
-                '--check-hosted-templates',
-            ],
-        ),
-        _build_hook_step(
-            label='hosted CI template sync check',
-            group='integration',
-            enabled=(not strict_mode) and template_checks_required,
-            detail=integration_detail,
-            parallel_safe=True,
-            stage_key='template_steps',
-            command_host=[
-                sys.executable,
-                '-m',
-                'scripts.sync.sync_ci_templates',
-                '--target',
-                'github,gitlab',
-                '--check',
-            ],
-            command_docker=[
-                docker_python,
-                '-m',
-                'scripts.sync.sync_ci_templates',
-                '--target',
-                'github,gitlab',
-                '--check',
-            ],
-        ),
-        _build_hook_step(
-            label='hosted CI template logic consistency',
-            group='integration',
-            enabled=(not strict_mode) and template_checks_required,
-            detail=integration_detail,
-            parallel_safe=True,
-            stage_key='template_steps',
-            command_host=[sys.executable, '-m', 'scripts.checks.check_ci_template_consistency'],
-            command_docker=[docker_python, '-m', 'scripts.checks.check_ci_template_consistency'],
-        ),
-    ]
 
 
 def _run_named_step(
@@ -793,27 +441,19 @@ def _run_named_step(
     soft_fail: bool = False,
 ) -> int:
     """Run one named stage with timing output."""
-    sys.stdout.write(f'[pre-push] running {label}...\n')
-    started = time.monotonic()
-    code = (
-        _run(list(command), cwd=root, env=shared_env)
-        if host_mode
-        else _run_in_docker_gate_with_env(root, command, env=shared_env)
+    return _run_named_step_impl(
+        root,
+        host_mode=host_mode,
+        label=label,
+        command=command,
+        shared_env=shared_env,
+        soft_fail=soft_fail,
+        run_command=_run,
+        docker_shadow_command=_shared_docker_shadow_command,
+        python_executable=sys.executable,
+        module_name=DOCKER_SHADOW_EXEC_MODULE,
+        service=DOCKER_GATE_SERVICE,
     )
-    sys.stdout.write(
-        '[pre-push] {0} finished in {1:.2f}s\n'.format(label, time.monotonic() - started)
-    )
-    if code != 0:
-        if soft_fail:
-            sys.stderr.write(
-                '[pre-push] WARN: {0} failed (exit={1}); continuing because observe-only.\n'.format(
-                    label,
-                    code,
-                )
-            )
-            return 0
-        sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
-    return code
 
 
 def _run_parallel_named_steps(
@@ -824,59 +464,24 @@ def _run_parallel_named_steps(
     shared_env: Optional[dict] = None,
 ) -> int:
     """Run named steps in parallel and emit deterministic output."""
-    if not steps:
-        return 0
-    workers = min(PARALLEL_TEMPLATE_WORKER_CAP, len(steps))
-    if workers <= 1:
-        for label, command in steps:
-            code = _run_named_step(
-                root,
-                host_mode=host_mode,
-                label=label,
-                command=command,
-                shared_env=shared_env,
-            )
-            if code != 0:
-                return code
-        return 0
-    sys.stdout.write(
-        '[pre-push] running {0} template stage(s) in parallel (workers={1})...\n'.format(
-            len(steps), workers
-        )
+    return _run_parallel_named_steps_impl(
+        root,
+        host_mode=host_mode,
+        steps=steps,
+        shared_env=shared_env,
+        worker_cap=PARALLEL_TEMPLATE_WORKER_CAP,
+        run_command=_run,
+        run_capture=_run_capture,
+        docker_shadow_command=_shared_docker_shadow_command,
+        python_executable=sys.executable,
+        module_name=DOCKER_SHADOW_EXEC_MODULE,
+        service=DOCKER_GATE_SERVICE,
     )
 
-    def _worker(
-        index: int, label: str, command: Sequence[str]
-    ) -> Tuple[int, str, float, int, str, str]:
-        started = time.monotonic()
-        if host_mode:
-            code, stdout, stderr = _run_capture(command, cwd=root, env=shared_env)
-        else:
-            code, stdout, stderr = _run_in_docker_gate_capture_with_env(
-                root,
-                command,
-                env=shared_env,
-            )
-        elapsed = time.monotonic() - started
-        return index, label, elapsed, code, stdout, stderr
 
-    results = []
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        future_map = {
-            pool.submit(_worker, idx, label, command): idx
-            for idx, (label, command) in enumerate(steps)
-        }
-        for future in as_completed(future_map):
-            results.append(future.result())
-
-    failure_code = 0
-    for _index, label, elapsed, code, stdout, stderr in sorted(results, key=lambda item: item[0]):
-        sys.stdout.write('[pre-push] {0} finished in {1:.2f}s\n'.format(label, elapsed))
-        _emit_captured_output(stdout, stderr)
-        if code != 0 and failure_code == 0:
-            failure_code = code
-            sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
-    return failure_code
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main() -> int:  # noqa: C901

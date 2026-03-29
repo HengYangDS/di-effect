@@ -30,10 +30,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_policy.py
-- .config/ci/github-actions.yml.template
-- .config/ci/gitlab-ci.yml.template
-- .config/ci/README.md
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
+- [.config/ci/gitlab-ci.yml.template](../../../../.config/ci/gitlab-ci.yml.template)
+- [.config/ci/README.md](../../../../.config/ci/README.md)
 - docs/ssot/guides/reference/runbook-registry.md
 
 ---

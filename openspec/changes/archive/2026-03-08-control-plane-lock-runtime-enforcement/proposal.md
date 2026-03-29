@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Enforce single-master control-plane lock semantics in runtime preflight and workflow entrypoints.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -35,16 +35,16 @@ parsing, lock-state evaluation, and workflow preflight behavior.
 
 ## Impacted Modules
 
-- `.config/tooling/repo/work_tracking.toml`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/provider.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/__init__.py`
-- `scripts/run/run_work_tracking_provider.py`
-- `scripts/run/run_agentic_workflow.py`
-- `tests/unit/di_effect_tooling/test_work_tracking_policy.py`
-- `tests/unit/di_effect_tooling/test_work_tracking_provider.py`
-- `tests/unit/scripts/test_run_work_tracking_provider.py`
-- `tests/unit/scripts/test_run_agentic_workflow.py`
+- [.config/tooling/repo/work_tracking.toml](../../../../.config/tooling/repo/work_tracking.toml)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_policy.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/work_tracking/provider.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/provider.py)
+- [$label](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/__init__.py)
+- [scripts/run/run_work_tracking_provider.py](../../../../scripts/run/run_work_tracking_provider.py)
+- [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)
+- [tests/unit/di_effect_tooling/test_work_tracking_policy.py](../../../../tests/unit/di_effect_tooling/test_work_tracking_policy.py)
+- [tests/unit/di_effect_tooling/test_work_tracking_provider.py](../../../../tests/unit/di_effect_tooling/test_work_tracking_provider.py)
+- [tests/unit/scripts/test_run_work_tracking_provider.py](../../../../tests/unit/scripts/test_run_work_tracking_provider.py)
+- [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)
 
 ---
 

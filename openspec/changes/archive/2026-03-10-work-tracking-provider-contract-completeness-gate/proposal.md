@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Add a dedicated provider/adapter contract completeness gate and wire it into provider_readiness rollout.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -43,13 +43,13 @@ policy:
 
 ## Impacted Modules
 
-- `scripts/checks/check_work_tracking_provider_contract.py`
-- `scripts/maintenance/run_cutover_stage_rollout.py`
-- `scripts/ops/bootstrap_agentic_team_workspace.py`
-- `tests/unit/scripts/test_check_work_tracking_provider_contract.py`
-- `tests/unit/scripts/test_bootstrap_agentic_team_workspace.py`
-- `tests/unit/scripts/test_run_cutover_stage_rollout.py`
-- `.config/env/tools/.env.tools.example`
+- [scripts/checks/check_work_tracking_provider_contract.py](../../../../scripts/checks/check_work_tracking_provider_contract.py)
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [scripts/ops/bootstrap_agentic_team_workspace.py](../../../../scripts/ops/bootstrap_agentic_team_workspace.py)
+- [tests/unit/scripts/test_check_work_tracking_provider_contract.py](../../../../tests/unit/scripts/test_check_work_tracking_provider_contract.py)
+- [tests/unit/scripts/test_bootstrap_agentic_team_workspace.py](../../../../tests/unit/scripts/test_bootstrap_agentic_team_workspace.py)
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
+- [.config/env/tools/.env.tools.example](../../../../.config/env/tools/.env.tools.example)
 - `docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md`
 - `docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md`
 - `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
@@ -103,4 +103,4 @@ policy:
 
 ## Evidence
 
-- `var/artifacts/autonomy/cutover_stage_rollout_report.json`
+- [var/artifacts/autonomy/cutover_stage_rollout_report.json](../../../../var/artifacts/autonomy/cutover_stage_rollout_report.json)

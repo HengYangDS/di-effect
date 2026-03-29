@@ -47,19 +47,19 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-cli/src/di_effect_cli/agents/\*\*
-- scripts/maintenance/discover_refactor_opportunities.py
-- scripts/maintenance/discover_skill_opportunities.py
-- scripts/maintenance/run_destructive_refactor_lane.py
-- scripts/maintenance/tune_skill_sync_policy.py
-- scripts/ops/bootstrap_agentic_team_workspace.py
-- tests/unit/di_effect_tooling/test_work_tracking_provider.py
+- [packages/di-effect-cli/src/di_effect_cli/agents/\*\*](../../../../packages/di-effect-cli/src/di_effect_cli/agents)
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
+- [scripts/maintenance/discover_skill_opportunities.py](../../../../scripts/maintenance/discover_skill_opportunities.py)
+- [scripts/maintenance/run_destructive_refactor_lane.py](../../../../scripts/maintenance/run_destructive_refactor_lane.py)
+- [scripts/maintenance/tune_skill_sync_policy.py](../../../../scripts/maintenance/tune_skill_sync_policy.py)
+- [scripts/ops/bootstrap_agentic_team_workspace.py](../../../../scripts/ops/bootstrap_agentic_team_workspace.py)
+- [tests/unit/di_effect_tooling/test_work_tracking_provider.py](../../../../tests/unit/di_effect_tooling/test_work_tracking_provider.py)
 - docs/CONTRIBUTING.md
 - docs/local-first-decoupling-blueprint/\*
 - docs/ssot/guides/reference/legacy-control-plane-unified-baseline.md
 - docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md
 - docs/studies/legacy_control_plane_operating_model_v1.md
-- scripts/README.md
+- [scripts/README.md](../../../../scripts/README.md)
 
 ---
 
@@ -90,5 +90,5 @@ ssot_refs: []
 
 ## Evidence
 
-- `var/reports/compliance/*`
-- `var/artifacts/autonomy/process_lifecycle_audit.json`
+- [var/reports/compliance/\*](../../../../var/reports/compliance)
+- [var/artifacts/autonomy/process_lifecycle_audit.json](../../../../var/artifacts/autonomy/process_lifecycle_audit.json)

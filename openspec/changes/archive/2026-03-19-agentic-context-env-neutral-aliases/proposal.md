@@ -42,8 +42,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_agentic_workflow.py
-- tests/unit/scripts/test_run_agentic_workflow.py
+- [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)
+- [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)
 
 ---
 
@@ -74,4 +74,4 @@ ssot_refs: []
 
 ## Evidence
 
-- `tests/unit/scripts/test_run_agentic_workflow.py`
+- [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)

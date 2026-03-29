@@ -1,10 +1,14 @@
 #!/usr/bin/env python
-"""Commit message validation for di-effect.
+"""Commit message validation hook.
 
-Enforces Conventional Commit headers with optional task-id prefix:
-  type(scope): task_id | subject
-  type(scope): subject
+Responsibility: enforce the repository Conventional Commit subject contract.
+Usage: invoked by git as the commit-msg hook with the temporary message file path.
+Boundary: validates local message content only and loads repo config without network access.
 """
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import contextlib
 import re
@@ -14,30 +18,11 @@ from typing import List
 from typing import Pattern
 from typing import Tuple
 
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
-# Bootstrap repo/package paths for di_effect_* imports.
-def _bootstrap_paths() -> Path:
-    repo_root = Path(__file__).resolve().parent.parent
-    root_value = str(repo_root)
-    if root_value not in sys.path:
-        sys.path.insert(0, root_value)
-    packages_dir = repo_root / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if not src.is_dir():
-                continue
-            src_value = str(src)
-            if src_value not in sys.path:
-                sys.path.insert(0, src_value)
-    return repo_root
-
-
-REPO_ROOT = _bootstrap_paths()
-
-from di_effect_core.exceptions.config import ConfigError  # noqa: E402
-from di_effect_stdlib.config.loaders.files import load_toml_file  # noqa: E402
-
+_REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_TYPES = (
     'feat',
     'fix',
@@ -54,8 +39,34 @@ DEFAULT_TYPES = (
 DEFAULT_SUBJECT_MAX = 72
 MIN_ARGS = 2
 
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _bootstrap_paths(root: Path) -> None:
+    """Ensure repo root and package ``src`` paths are importable."""
+    root_value = str(root)
+    if root_value not in sys.path:
+        sys.path.insert(0, root_value)
+    packages_dir = root / 'packages'
+    if not packages_dir.is_dir():
+        return
+    for entry in sorted(packages_dir.iterdir()):
+        src = entry / 'src'
+        if not src.is_dir():
+            continue
+        src_value = str(src)
+        if src_value not in sys.path:
+            sys.path.insert(0, src_value)
+
 
 def _load_config(root: Path) -> Tuple[List[str], int]:
+    """Load optional commit-message configuration from repo policy."""
+    _bootstrap_paths(root)
+    from di_effect_core.exceptions.config import ConfigError
+    from di_effect_stdlib.config.loaders.files import load_toml_file
+
     types = list(DEFAULT_TYPES)
     subject_max = DEFAULT_SUBJECT_MAX
     config_path = root / '.config' / 'tooling' / 'agents' / 'git.toml'
@@ -80,17 +91,17 @@ def _load_config(root: Path) -> Tuple[List[str], int]:
 
 
 def _first_subject(lines: List[str]) -> str:
+    """Return the first non-comment commit subject line."""
     for line in lines:
         stripped = line.strip()
-        if not stripped:
-            continue
-        if stripped.startswith('#'):
+        if not stripped or stripped.startswith('#'):
             continue
         return stripped
     return ''
 
 
 def _build_regex(types: List[str]) -> Pattern:
+    """Build the Conventional Commit validation regex for one type set."""
     types_pattern = '|'.join(re.escape(item) for item in types)
     scope = r'(?:\([A-Za-z0-9][A-Za-z0-9._/-]*\))?'
     bang = r'!?'
@@ -98,8 +109,13 @@ def _build_regex(types: List[str]) -> Pattern:
     return re.compile(rf'^(?:{types_pattern}){scope}{bang}:\s+{task}.+$')
 
 
+# ============================================================================
+# Main
+# ============================================================================
+
+
 def main() -> int:
-    """Run commit message validation."""
+    """Validate the commit subject from the hook message file."""
     if len(sys.argv) < MIN_ARGS:
         return 0
     message_path = Path(sys.argv[1])
@@ -108,11 +124,9 @@ def main() -> int:
     subject = _first_subject(
         message_path.read_text(encoding='utf-8', errors='replace').splitlines()
     )
-    if not subject:
+    if not subject or subject.startswith(('Merge ', 'Revert "', 'fixup! ', 'squash! ')):
         return 0
-    if subject.startswith(('Merge ', 'Revert "', 'fixup! ', 'squash! ')):
-        return 0
-    types, subject_max = _load_config(REPO_ROOT)
+    types, subject_max = _load_config(_REPO_ROOT)
     if subject_max and len(subject) > subject_max:
         sys.stderr.write('ERROR: Commit subject too long (max {0}).\n'.format(subject_max))
         sys.stderr.write('Got: {0}\n'.format(subject))

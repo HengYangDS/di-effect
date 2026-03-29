@@ -33,14 +33,14 @@ Developers who need to understand the internal module layout and extension mecha
 
 #### Internal module structure
 
-**`packages/di-effect-core/src/di_effect_core/`** modules:
+**[`packages/di-effect-core/src/di_effect_core/`](../../../packages/di-effect-core/src/di_effect_core)** modules:
 
 - **`__init__.py`** - public API exports
 - Exports: `Result`, `Effect`, `Computation`, `Injector`, `ThreadSafeInjector`, `AsyncInjector`,
   `Scope`, `Error`, `Lazy`
 - TypeVars are **not** re-exported; import from `di_effect_core.types` (ADR-009)
 - **`types.py`** - core TypeVar registry (ADR-009)
-- **`typing/`** - typing helpers (see `typing/utils.py`)
+- **`typing/`** - typing helpers (see [`typing/type_hints.py`](../../../packages/di-effect-core/src/di_effect_core/typing/type_hints.py))
 - **`result/`** - Layer 0: Result[E, T]
 - Modules: `base.py`, `safe.py`, `logging.py`, `combinators.py`, `outcomes.py`, `inspectors.py`,
   `helpers.py`

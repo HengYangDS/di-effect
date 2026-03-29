@@ -44,12 +44,12 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/maintenance/sync_refactor_opportunity_tasks.py
-- scripts/maintenance/sync_skill_evolution_tasks.py
-- packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
-- tests/unit/di_effect_tooling/test_work_tracking_tasks.py
-- tests/unit/scripts/test_sync_refactor_opportunity_tasks.py
-- tests/unit/scripts/test_sync_skill_evolution_tasks.py
+- [scripts/maintenance/sync_refactor_opportunity_tasks.py](../../../../scripts/maintenance/sync_refactor_opportunity_tasks.py)
+- [scripts/maintenance/sync_skill_evolution_tasks.py](../../../../scripts/maintenance/sync_skill_evolution_tasks.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py)
+- [tests/unit/di_effect_tooling/test_work_tracking_tasks.py](../../../../tests/unit/di_effect_tooling/test_work_tracking_tasks.py)
+- [tests/unit/scripts/test_sync_refactor_opportunity_tasks.py](../../../../tests/unit/scripts/test_sync_refactor_opportunity_tasks.py)
+- [tests/unit/scripts/test_sync_skill_evolution_tasks.py](../../../../tests/unit/scripts/test_sync_skill_evolution_tasks.py)
 
 ---
 
@@ -80,5 +80,5 @@ ssot_refs: []
 
 ## Evidence
 
-- `tests/unit/scripts/test_sync_refactor_opportunity_tasks.py`
-- `tests/unit/scripts/test_sync_skill_evolution_tasks.py`
+- [tests/unit/scripts/test_sync_refactor_opportunity_tasks.py](../../../../tests/unit/scripts/test_sync_refactor_opportunity_tasks.py)
+- [tests/unit/scripts/test_sync_skill_evolution_tasks.py](../../../../tests/unit/scripts/test_sync_skill_evolution_tasks.py)

@@ -22,7 +22,7 @@ hand-authored registry.
 In scope:
 
 - derive the published taxonomy overview in `openspec/specs/README.md` from the live
-  capability boundary docs under `openspec/specs/<capability>/design.md`;
+  capability boundary docs under [openspec/specs/](../../../specs);
 - add repo-local sync and validation tooling that renders or checks the overview block by
   reusing the existing OpenSpec taxonomy parsing helpers;
 - wire the new overview validation into the existing OpenSpec policy and probe surfaces,
@@ -57,14 +57,14 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `openspec/specs/README.md`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_taxonomy.py`
-  - `scripts/checks/`
-  - `scripts/maintenance/`
-  - `scripts/run/run_policy.py`
-  - `scripts/run/run_spec_toolchain_probe.py`
-  - `tests/unit/di_effect_tooling/`
-  - `tests/unit/scripts/`
+  - [openspec/specs/README.md](../../../specs/README.md)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_taxonomy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_taxonomy.py)
+  - [scripts/checks/](../../../../scripts/checks)
+  - [scripts/maintenance/](../../../../scripts/maintenance)
+  - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+  - [scripts/run/run_spec_toolchain_probe.py](../../../../scripts/run/run_spec_toolchain_probe.py)
+  - [tests/unit/di_effect_tooling/](../../../../tests/unit/di_effect_tooling)
+  - [tests/unit/scripts/](../../../../tests/unit/scripts)
 - Interfaces, migrations, or operational risks:
   - maintainers will stop editing the published taxonomy overview block manually and instead
     update boundary docs first, then regenerate or validate the derived projection;

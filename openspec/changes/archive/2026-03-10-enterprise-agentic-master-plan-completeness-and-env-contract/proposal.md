@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Close planning completeness gaps, harden env layout contract, and align rollout orchestration evidence.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
@@ -41,10 +41,10 @@ explicit automation to avoid hidden drift between template and local runtime ove
 - `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
 - `docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md`
 - `docs/ssot/planning/02/README.md`
-- `scripts/maintenance/sync_tools_env_local.py`
-- `scripts/maintenance/run_cutover_stage_rollout.py`
-- `scripts/maintenance/run_autonomy_full_rollout.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/cli/inventory.py`
+- [scripts/maintenance/sync_tools_env_local.py](../../../../scripts/maintenance/sync_tools_env_local.py)
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [scripts/maintenance/run_autonomy_full_rollout.py](../../../../scripts/maintenance/run_autonomy_full_rollout.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/cli/inventory.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/cli/inventory.py)
 
 ---
 
@@ -100,7 +100,7 @@ Mitigation:
 
 ## Evidence
 
-- `var/artifacts/autonomy/cutover_stage_rollout_report.json`
+- [var/artifacts/autonomy/cutover_stage_rollout_report.json](../../../../var/artifacts/autonomy/cutover_stage_rollout_report.json)
 - `var/artifacts/openspec/spec_toolchain_probe.live.json`
 - `var/state/rollout/checkpoints/`
 - `var/state/rollout/handoffs/`

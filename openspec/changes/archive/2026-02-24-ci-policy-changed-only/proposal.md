@@ -29,9 +29,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.config/ci/README.md`
-- `.config/ci/github-actions.yml.template`
-- `.config/ci/gitlab-ci.yml.template`
+- [.config/ci/README.md](../../../../.config/ci/README.md)
+- [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
+- [.config/ci/gitlab-ci.yml.template](../../../../.config/ci/gitlab-ci.yml.template)
 
 ---
 

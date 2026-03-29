@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Consolidate repeated sync/causality feedback bucket normalization logic into shared helpers.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -32,7 +32,7 @@ maintenance noise and review load.
 
 ## Impacted Modules
 
-- `scripts/maintenance/tune_skill_opportunity_weights.py`
+- [scripts/maintenance/tune_skill_opportunity_weights.py](../../../../scripts/maintenance/tune_skill_opportunity_weights.py)
 
 ---
 
@@ -71,4 +71,4 @@ No migration required; this is a no-behavior-change refactor for helper reuse.
 
 ## Evidence
 
-- `scripts/maintenance/tune_skill_opportunity_weights.py`
+- [scripts/maintenance/tune_skill_opportunity_weights.py](../../../../scripts/maintenance/tune_skill_opportunity_weights.py)

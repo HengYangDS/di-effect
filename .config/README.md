@@ -15,14 +15,14 @@ by policy gates and CI templates but optional for day-to-day development.
 
 ## Directory Map
 
-| Path                    | Role      | Source of Truth                                                     | Primary Consumers                           |
-| ----------------------- | --------- | ------------------------------------------------------------------- | ------------------------------------------- |
-| `.config/ci/`           | Source    | Curated CI templates                                                | External CI configs, policy/test pipelines  |
-| `.config/env/`          | Source    | Runtime `.env` templates                                            | Integration stack + runtime tooling         |
-| `.config/ide/pycharm/`  | Template  | SSOT + synced IDE defaults                                          | `scripts.run.run_ide_apply`, local `.idea/` |
-| `.config/lint/`         | Source    | Lint/format configs                                                 | Pre-commit + `scripts.run.run_*` lint gates |
-| `.config/requirements/` | Generated | [`pyproject.toml`](../pyproject.toml) + RUN-61/RUN-63/RUN-72/RUN-73 | ENV-02/03/04/17/18 + CI install steps       |
-| `.config/tooling/`      | Source    | Tooling env manifests (conda/venv templates)                        | ENV-01 + local tooling bootstrap            |
+| Path                                              | Role      | Source of Truth                                                                                                                                                                                                                                                                                                                                                                             | Primary Consumers                                                                                                           |
+| ------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [`.config/ci/`](ci/README.md)                     | Source    | Curated CI templates                                                                                                                                                                                                                                                                                                                                                                        | External CI configs, policy/test pipelines                                                                                  |
+| [`.config/env/`](env/README.md)                   | Source    | Runtime `.env` templates                                                                                                                                                                                                                                                                                                                                                                    | Integration stack + runtime tooling                                                                                         |
+| [`.config/ide/pycharm/`](ide/pycharm/)            | Template  | SSOT + synced IDE defaults                                                                                                                                                                                                                                                                                                                                                                  | `scripts.run.run_ide_apply`, local `.idea/`                                                                                 |
+| [`.config/lint/`](lint/README.md)                 | Source    | Lint/format configs                                                                                                                                                                                                                                                                                                                                                                         | Pre-commit + `scripts.run.run_*` lint gates                                                                                 |
+| [`.config/requirements/`](requirements/README.md) | Generated | [`pyproject.toml`](../pyproject.toml) + [RUN-61](../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)/[RUN-63](../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)/[RUN-72](../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts)/[RUN-73](../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts) | [Environment Setup](../docs/guides/reference/runbook-registry.md#environment-setup) (ENV-02/03/04/17/18) + CI install steps |
+| [`.config/tooling/`](tooling/README.md)           | Source    | Tooling env manifests (conda/venv templates)                                                                                                                                                                                                                                                                                                                                                | [ENV-01](../docs/guides/reference/runbook-registry.md#environment-setup) + local tooling bootstrap                          |
 
 ---
 
@@ -31,8 +31,10 @@ by policy gates and CI templates but optional for day-to-day development.
 - Root-required configs stay in the repo root
   ([`.pre-commit-config.yaml`](../.pre-commit-config.yaml),
   [`pyproject.toml`](../pyproject.toml), [`tox.ini`](../tox.ini)).
-- Runtime templates live only under `.config/env/`; tooling envs live under `.config/tooling/`.
-- Lint baselines belong to `rules/lint/baselines/`, not `.config/lint/`.
+- Runtime templates live only under [`.config/env/`](env/README.md); tooling envs live under
+  [`.config/tooling/`](tooling/README.md).
+- Lint baselines belong to [`rules/lint/baselines/`](../rules/lint/baselines/), not
+  [`.config/lint/`](lint/README.md).
 - Requirements files are generated from [`pyproject.toml`](../pyproject.toml); regenerate instead of
   editing by hand.
 - `.config/` is a curated config surface. Do not store runtime artifacts or outputs here.
@@ -43,7 +45,9 @@ by policy gates and CI templates but optional for day-to-day development.
 
 ### pre-commit
 
-- Install: ENV-19. Hooks: RUN-93. Run all: RUN-96.
+- Install: [ENV-19](../docs/guides/reference/runbook-registry.md#environment-setup).
+  Hooks: [RUN-93](../docs/guides/reference/runbook-registry-justfile-and-ci.md#packaging--ci).
+  Run all: [RUN-96](../docs/guides/reference/runbook-registry-justfile-and-ci.md#packaging--ci).
 - Markdown checks run via `scripts.run.run_doc_checks_fast` (hook: `doc-checks-fast`).
 - Doc metrics are a manual hook (`pre-commit run --all-files --hook-stage manual`).
 
@@ -54,7 +58,7 @@ by policy gates and CI templates but optional for day-to-day development.
 
 ### CI templates
 
-- GitHub/GitLab templates live in `.config/ci/`.
+- GitHub/GitLab templates live in [`.config/ci/`](ci/README.md).
 - Generate hosted files on demand with `python -m scripts.sync.sync_ci_templates`.
 - Validate generated files against templates with
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
@@ -70,13 +74,20 @@ by policy gates and CI templates but optional for day-to-day development.
 
 ### Requirements
 
-- Dev bundle: `requirements-dev.*` (RUN-61/RUN-72).
-- Optional splits: `requirements-optional-pydantic*.txt` (RUN-63), locks via RUN-73.
+- Dev bundle: see [`.config/requirements/`](requirements/README.md) for
+  [`requirements-dev.txt`](requirements/requirements-dev.txt) and
+  [`requirements-dev.lock`](requirements/requirements-dev.lock)
+  ([RUN-61](../docs/guides/reference/runbook-registry.md#dependency--tooling-sync),
+  [RUN-72](../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts)).
+- Optional splits: see [`.config/requirements/`](requirements/README.md) for
+  `requirements-optional-pydantic*.txt` and matching `.lock` files
+  ([RUN-63](../docs/guides/reference/runbook-registry.md#dependency--tooling-sync),
+  [RUN-73](../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts)).
 - Pydantic2 profiles are `requirements-optional-pydantic2-*.txt`; use one per env.
 
 ---
 
 ## Notes
 
-- Core settings live in [`pyproject.toml`](../pyproject.toml) and `scripts/` (see the runbook
-  registry).
+- Core settings live in [`pyproject.toml`](../pyproject.toml) and [`scripts/`](../scripts/) (see the
+  [runbook registry](../docs/guides/reference/runbook-registry.md)).

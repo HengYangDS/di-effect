@@ -33,14 +33,14 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_docs.py
-- scripts/maintenance/classify_doc_changes.py
+- [scripts/run/run_docs.py](../../../../scripts/run/run_docs.py)
+- [scripts/maintenance/classify_doc_changes.py](../../../../scripts/maintenance/classify_doc_changes.py)
 - docs/ssot/guides/reference/runbook-registry.md
 - docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md
 - docs/ssot/index.rst
-- packages/di-effect-cli/src/di_effect_cli/agents/core/constants.py
-- packages/di-effect-cli/src/di_effect_cli/agents/core/identity.py
-- packages/di-effect-cli/src/di_effect_cli/agents/commands/\*.py
+- [packages/di-effect-cli/src/di_effect_cli/agents/core/constants.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/core/constants.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/core/identity.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/core/identity.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/\*.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands)
 - docs/ (README/CONTRIBUTING/CHANGELOG formatting updates)
 - docs/ssot (ADR/core/guides/planning diagram and formatting updates)
 

@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Share signal-batch merge and profile-signal domain wiring in opportunity discovery.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -34,7 +34,7 @@ and keep future signal additions aligned.
 
 ## Impacted Modules
 
-- `scripts/maintenance/discover_refactor_opportunities.py`
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
 
 ---
 
@@ -73,4 +73,4 @@ No migration required. This is internal refactor-opportunity tooling cleanup.
 
 ## Evidence
 
-- `scripts/maintenance/discover_refactor_opportunities.py`
+- [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)

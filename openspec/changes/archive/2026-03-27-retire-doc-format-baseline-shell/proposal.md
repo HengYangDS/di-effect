@@ -53,11 +53,11 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `.config/tooling/repo/doc_format.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_format_policy.py`
-  - `scripts/checks/check_doc_format.py`
-  - `tests/unit/di_effect_tooling/test_doc_format_policy.py`
-  - `tests/unit/scripts/test_check_doc_format.py`
+  - [.config/tooling/repo/doc_format.toml](../../../../.config/tooling/repo/doc_format.toml)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/doc_format_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/doc_format_policy.py)
+  - [scripts/checks/check_doc_format.py](../../../../scripts/checks/check_doc_format.py)
+  - [tests/unit/di_effect_tooling/test_doc_format_policy.py](../../../../tests/unit/di_effect_tooling/test_doc_format_policy.py)
+  - [tests/unit/scripts/test_check_doc_format.py](../../../../tests/unit/scripts/test_check_doc_format.py)
 - Interfaces, migrations, or operational risks:
   - Default doc-format runs stop advertising a tracked baseline path when no tracked baseline file
     exists.
@@ -68,4 +68,4 @@ changes or separately classified change units before implementation.
 
 ## Affected Specs
 
-- `openspec/specs/proof-baseline/spec.md`
+- [openspec/specs/proof-baseline/spec.md](../../../specs/proof-baseline/spec.md)

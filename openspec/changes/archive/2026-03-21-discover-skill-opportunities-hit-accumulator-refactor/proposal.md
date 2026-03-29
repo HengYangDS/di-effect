@@ -5,7 +5,7 @@ owner: codex
 date: 2026-03-21
 summary: Deduplicate repeated hit-count accumulation and sampling in skill opportunity signal application.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -32,7 +32,7 @@ Shared accumulation improves consistency and reduces maintenance noise.
 
 ## Impacted Modules
 
-- `scripts/maintenance/discover_skill_opportunities.py`
+- [scripts/maintenance/discover_skill_opportunities.py](../../../../scripts/maintenance/discover_skill_opportunities.py)
 
 ---
 
@@ -71,4 +71,4 @@ No migration needed; this is internal scoring-signal refactoring.
 
 ## Evidence
 
-- `scripts/maintenance/discover_skill_opportunities.py`
+- [scripts/maintenance/discover_skill_opportunities.py](../../../../scripts/maintenance/discover_skill_opportunities.py)

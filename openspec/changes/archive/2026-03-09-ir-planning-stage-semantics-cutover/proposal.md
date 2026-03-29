@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-09
 summary: Replace opaque phase-number wording in IR execution planning with semantic stage naming, including stage-oriented file names, links, and evidence path conventions.
 links:
-spec: openspec/specs/agentic/spec.md
+spec: openspec/specs/README.md#agentic-oriented
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
@@ -46,7 +46,7 @@ names and section links with the stage model.
 - `docs/ssot/planning/01/ir-execution-plan/05-5-stage-2-6-detailed-plan.md`
 - `docs/ssot/planning/01/ir-execution-plan/06-6-stage-2-6-execution-breakdown.md`
 - `docs/ssot/planning/01/ir-execution-plan/08-8-effort-risk-decisions-and-references.md`
-- `scripts/checks/check_opaque_stage_markers.py`
+- [scripts/checks/check_opaque_stage_markers.py](../../../../scripts/checks/check_opaque_stage_markers.py)
 
 ---
 

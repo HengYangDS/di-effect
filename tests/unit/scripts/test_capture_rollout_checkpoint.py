@@ -33,7 +33,7 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
         in_progress=['item-1'],
         blocked=['item-2'],
         work_item=['item-1', 'item-2'],
-        spec_ref=['openspec/specs/agentic/spec.md'],
+        spec_ref=['openspec/specs/provider-boundaries/spec.md'],
         evidence_ref=['var/evidence/test.log'],
         recovery_command=['python -m scripts.run.run_policy --mode fast --changed-only'],
         handoff_last_step='Published doc-first baseline',
@@ -59,7 +59,7 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
     assert payload['work_ledger']['recovery_commands'] == [
         'python -m scripts.run.run_policy --mode fast --changed-only'
     ]
-    assert payload['spec_ledger']['touched_refs'] == ['openspec/specs/agentic/spec.md']
+    assert payload['spec_ledger']['touched_refs'] == ['openspec/specs/provider-boundaries/spec.md']
 
     handoff_path = (
         tmp_path

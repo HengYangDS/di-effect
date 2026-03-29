@@ -38,7 +38,7 @@ def test_load_mcp_target_rules_parses_aliases_and_default_target():
     assert rules.has_target('repo-local-ai') is True
 
 
-def test_apply_mcp_target_payload_replaces_semantic_memory_and_removes_desktop_commander():
+def test_apply_mcp_target_payload_replaces_semantic_memory_and_preserves_desktop_commander():
     rules = load_mcp_target_rules(root=_repo_root())
     payload = {
         'mcpServers': {
@@ -72,7 +72,7 @@ def test_apply_mcp_target_payload_replaces_semantic_memory_and_removes_desktop_c
         'priority': 'P1',
     }
     assert 'env' not in adapted['mcpServers']['memory']
-    assert 'desktop-commander' not in adapted['mcpServers']
+    assert adapted['mcpServers']['desktop-commander'] == payload['mcpServers']['desktop-commander']
     assert payload['mcpServers']['memory']['args'] == ['-y', 'mcp-ai-memory@2.0.1']
 
 

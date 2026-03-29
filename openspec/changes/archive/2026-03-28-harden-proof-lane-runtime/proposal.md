@@ -65,17 +65,17 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `.githooks/pre-commit`
-  - `.githooks/pre-push`
-  - `packages/di-effect-tooling/src/di_effect_tooling/evidence/session.py`
-  - `scripts/run/policy/changes.py`
-  - `scripts/run/policy/constants.py`
-  - `scripts/run/policy/execution.py`
-  - `tests/unit/scripts/test_pre_commit_hook.py`
-  - `tests/unit/scripts/test_pre_push_hook.py`
+  - [.githooks/pre-commit](../../../../.githooks/pre-commit)
+  - [.githooks/pre-push](../../../../.githooks/pre-push)
+  - [packages/di-effect-tooling/src/di_effect_tooling/evidence/session.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/evidence/session.py)
+  - [scripts/run/policy/changes.py](../../../../scripts/run/policy/changes.py)
+  - [scripts/run/policy/constants.py](../../../../scripts/run/policy/constants.py)
+  - [scripts/run/policy/execution.py](../../../../scripts/run/policy/execution.py)
+  - [tests/unit/scripts/test_pre_commit_hook.py](../../../../tests/unit/scripts/test_pre_commit_hook.py)
+  - [tests/unit/scripts/test_pre_push_hook.py](../../../../tests/unit/scripts/test_pre_push_hook.py)
   - `tests/unit/scripts/test_run_policy.py`
-  - `tests/unit/di_effect_tooling/test_evidence_session.py`
-  - `docs/guides/reference/autonomous-execution.md`
+  - [tests/unit/di_effect_tooling/test_evidence_session.py](../../../../tests/unit/di_effect_tooling/test_evidence_session.py)
+  - [docs/guides/reference/autonomous-execution.md](../../../../docs/guides/reference/autonomous-execution.md)
 - Interfaces, migrations, or operational risks:
   - new environment controls for hook or command heartbeat and timeout behavior must stay documented
     and backward-compatible by default

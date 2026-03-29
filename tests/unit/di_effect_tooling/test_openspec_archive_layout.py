@@ -6,14 +6,14 @@
 
 from pathlib import Path
 
-from di_effect_tooling.repo.openspec_archive_layout import apply_archive_cleanup
-from di_effect_tooling.repo.openspec_archive_layout import apply_legacy_archive_normalization
-from di_effect_tooling.repo.openspec_archive_layout import collect_legacy_archive_redirect_files
-from di_effect_tooling.repo.openspec_archive_layout import collect_legacy_flat_archive_files
-from di_effect_tooling.repo.openspec_archive_layout import collect_noncanonical_archive_dirs
-from di_effect_tooling.repo.openspec_archive_layout import plan_archive_reference_sync
-from di_effect_tooling.repo.openspec_archive_layout import plan_legacy_archive_normalization
-from di_effect_tooling.repo.openspec_archive_layout import plan_legacy_archive_tasks_sync
+from di_effect_tooling.repo.openspec_archive_cleanup import apply_archive_cleanup
+from di_effect_tooling.repo.openspec_archive_inventory import collect_legacy_archive_redirect_files
+from di_effect_tooling.repo.openspec_archive_inventory import collect_legacy_flat_archive_files
+from di_effect_tooling.repo.openspec_archive_inventory import collect_noncanonical_archive_dirs
+from di_effect_tooling.repo.openspec_archive_migration import apply_legacy_archive_normalization
+from di_effect_tooling.repo.openspec_archive_migration import plan_legacy_archive_normalization
+from di_effect_tooling.repo.openspec_archive_references import plan_archive_reference_sync
+from di_effect_tooling.repo.openspec_archive_tasks import plan_legacy_archive_tasks_sync
 
 # ============================================================================
 # Helpers
@@ -345,7 +345,7 @@ def test_plan_archive_reference_sync_detects_legacy_archive_paths(tmp_path: Path
 
     assert len(plans) == 1
     assert plans[0]['path'].endswith('2026-03-20-demo/proposal.md')
-    assert 'openspec/specs/quality/spec.md' in plans[0]['content']
+    assert 'openspec/specs/README.md#quality-oriented' in plans[0]['content']
     assert 'docs/dec/accepted/dec-004-architecture-checks-python.md' in plans[0]['content']
     assert 'openspec/changes/archive/2026-03-19-demo/' in plans[0]['content']
 
@@ -374,7 +374,7 @@ def test_plan_archive_reference_sync_dedupes_self_supersedes_after_path_rewrite(
 
     assert len(plans) == 1
     content = plans[0]['content']
-    assert content.count('openspec/specs/architecture/spec.md') == 1
+    assert content.count('openspec/specs/README.md#architecture-oriented') == 1
     assert '- Supersedes `docs/dec/accepted/dec-002-architecture-tooling-structurizr.md`' in content
 
 

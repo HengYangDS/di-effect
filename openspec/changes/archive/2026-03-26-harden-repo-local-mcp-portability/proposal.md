@@ -60,11 +60,11 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `scripts/sync/sync_local_mcp_config.py`
-  - `tests/unit/scripts/test_sync_local_mcp_config.py`
+  - [scripts/sync/sync_local_mcp_config.py](../../../../scripts/sync/sync_local_mcp_config.py)
+  - [tests/unit/scripts/test_sync_local_mcp_config.py](../../../../tests/unit/scripts/test_sync_local_mcp_config.py)
   - `rules/lint/baselines/pydoclint-baseline.json`
   - `rules/lint/baselines/ty-baseline.json`
-  - `.ai/mcp/mcp.json`
+  - [.ai/mcp/mcp.json](../../../../.ai/mcp/mcp.json)
 - Interfaces, migrations, or operational risks:
   - Repo-relative MCP command and env path tokens assume repo-local execution keeps the
     repository root as the working directory.

@@ -4,11 +4,25 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+from types import SimpleNamespace
+
+import anyio
+
+import di_effect_tooling.mcp.runtime.smoke as smoke_module
 from di_effect_tooling.mcp.runtime.smoke import _expand_env_value
+from di_effect_tooling.mcp.runtime.smoke import _is_ignorable_stdio_shutdown_error
 from di_effect_tooling.mcp.runtime.smoke import _normalize_argv
 from di_effect_tooling.mcp.runtime.smoke import _normalize_env
 from di_effect_tooling.mcp.runtime.smoke import _resolve_tool_calls
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
+
+
+class _FakeExceptionGroup(Exception):
+    def __init__(self, message: str, exceptions) -> None:
+        super().__init__(message)
+        self.exceptions = tuple(exceptions)
+
 
 # ============================================================================
 # Tests
@@ -65,3 +79,68 @@ def test_resolve_tool_calls_applies_runtime_override():
     calls = _resolve_tool_calls(spec)
     assert calls['di-effect-ssot'] == ('custom_ping', {'quick': True})
     assert calls['di-effect-runbook'][0] == 'runbook_get'
+
+
+def test_is_ignorable_stdio_shutdown_error_accepts_broken_resource_group(monkeypatch):
+    monkeypatch.setattr(smoke_module, 'anyio', anyio)
+    exc = _FakeExceptionGroup('shutdown', [anyio.BrokenResourceError()])
+    assert _is_ignorable_stdio_shutdown_error(exc) is True
+
+
+def test_is_ignorable_stdio_shutdown_error_rejects_non_broken_resource(monkeypatch):
+    monkeypatch.setattr(smoke_module, 'anyio', anyio)
+    exc = _FakeExceptionGroup('shutdown', [RuntimeError('boom')])
+    assert _is_ignorable_stdio_shutdown_error(exc) is False
+
+
+def test_check_server_ignores_broken_resource_error_after_success(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(smoke_module, 'anyio', anyio)
+    monkeypatch.setattr(smoke_module, 'StdioServerParameters', lambda **kwargs: kwargs)
+    monkeypatch.setattr(smoke_module, 'apply_pythonpath', lambda env, root, layout=None: env)
+
+    class _FakeStdioClient(object):
+        async def __aenter__(self):
+            return object(), object()
+
+        async def __aexit__(self, exc_type, exc, tb):
+            raise _FakeExceptionGroup('shutdown', [anyio.BrokenResourceError()])
+
+    class _FakeSession(object):
+        def __init__(self, _read, _write) -> None:
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+        async def initialize(self):
+            return {'ok': True}
+
+        async def list_tools(self):
+            return SimpleNamespace(tools=[SimpleNamespace(name='get_config')])
+
+    monkeypatch.setattr(
+        smoke_module,
+        'stdio_client',
+        lambda server, errlog=None: _FakeStdioClient(),
+    )
+    monkeypatch.setattr(smoke_module, 'ClientSession', _FakeSession)
+
+    async def _run():
+        return await smoke_module._check_server(  # noqa: SLF001
+            'desktop-commander',
+            {'command': 'npx.cmd', 'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37']},
+            str(tmp_path),
+            str(tmp_path / 'agents'),
+            2,
+            {},
+            layout=SimpleNamespace(var_dirname='var', tools_state_dirname='tools'),
+        )
+
+    payload = anyio.run(_run)
+
+    assert payload['name'] == 'desktop-commander'
+    assert payload['tool_names'] == ['get_config']
+    assert payload['tool_error'] is False

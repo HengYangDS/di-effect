@@ -83,6 +83,35 @@ def test_validate_registry_reports_missing_reverse_mapping(tmp_path):
     assert any('missing forward mapping' in err for err in errors)
 
 
+def test_validate_registry_accepts_markdown_links_with_relative_targets(tmp_path):
+    adr_root = tmp_path / 'docs' / 'adr'
+    registry = adr_root / 'adr-code-links.md'
+    code_path = tmp_path / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core'
+    code_path.mkdir(parents=True)
+    _write(adr_root / 'adr-002-effect-five-layer.md', '# ADR-002\n')
+    _write(
+        registry,
+        '\n'.join(
+            [
+                '## ADR to Code Mapping',
+                '',
+                '| ADR | Code Paths |',
+                '| --- | ---------- |',
+                '| ADR-002 | [`packages/di-effect-core/src/di_effect_core`](../../packages/di-effect-core/src/di_effect_core) |',
+                '',
+                '## Code to ADR Mapping',
+                '',
+                '| Code Path | ADRs |',
+                '| --------- | ---- |',
+                '| [`packages/di-effect-core/src/di_effect_core`](../../packages/di-effect-core/src/di_effect_core) | ADR-002 |',
+            ]
+        ),
+    )
+
+    errors = links_check._validate_registry(tmp_path, registry, adr_root)
+    assert errors == []
+
+
 def test_scope_relevant_matches_registry_adr_and_mapped_code():
     changed = [
         'docs/adr/DEC-0001-open-spec-governance.md',
@@ -119,7 +148,7 @@ def test_main_skips_when_changed_scope_is_irrelevant(monkeypatch, tmp_path):
     monkeypatch.setattr(
         links_check,
         '_mapped_code_paths',  # noqa: SLF001
-        lambda _registry: {'packages/di-effect-core/src/di_effect_core/injector'},
+        lambda _root, _registry: {'packages/di-effect-core/src/di_effect_core/injector'},
     )
     monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
 

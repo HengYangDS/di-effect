@@ -41,4 +41,4 @@ machine edits remain untracked.
 
 ## Affected Specs
 
-- `openspec/specs/governance/spec.md`
+- [OpenSpec governance-oriented spec group](../../../specs/README.md#governance-oriented)

@@ -71,11 +71,11 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `system/profile.toml`
-  - `scripts/checks/check_execution_boundary.py`
-  - `tests/unit/scripts/test_check_execution_boundary.py`
-  - `tests/unit/di_effect_tooling/test_governance_kernel.py`
-  - `tests/unit/scripts/test_run_universal_gate.py`
+  - [system/profile.toml](../../../../system/profile.toml)
+  - [scripts/checks/check_execution_boundary.py](../../../../scripts/checks/check_execution_boundary.py)
+  - [tests/unit/scripts/test_check_execution_boundary.py](../../../../tests/unit/scripts/test_check_execution_boundary.py)
+  - [tests/unit/di_effect_tooling/test_governance_kernel.py](../../../../tests/unit/di_effect_tooling/test_governance_kernel.py)
+  - [tests/unit/scripts/test_run_universal_gate.py](../../../../tests/unit/scripts/test_run_universal_gate.py)
 - Interfaces, migrations, or operational risks:
   - this change intentionally covers only the collaboration-runtime paths that already have clear
     backend-neutral or shared-worktree contracts; other collaboration config surfaces remain for a

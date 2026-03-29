@@ -35,13 +35,13 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/autonomous_evolve.py`
-- `scripts/maintenance/auto_optimize_docs.py`
-- `scripts/checks/check_mermaid_label_len.py`
-- `tests/unit/scripts/test_autonomous_evolve.py`
-- `tests/unit/scripts/test_auto_optimize_docs.py`
-- `tests/unit/scripts/test_check_mermaid_label_len.py`
-- `examples/README.md`
+- [scripts/maintenance/autonomous_evolve.py](../../../../scripts/maintenance/autonomous_evolve.py)
+- [scripts/maintenance/auto_optimize_docs.py](../../../../scripts/maintenance/auto_optimize_docs.py)
+- [scripts/checks/check_mermaid_label_len.py](../../../../scripts/checks/check_mermaid_label_len.py)
+- [tests/unit/scripts/test_autonomous_evolve.py](../../../../tests/unit/scripts/test_autonomous_evolve.py)
+- [tests/unit/scripts/test_auto_optimize_docs.py](../../../../tests/unit/scripts/test_auto_optimize_docs.py)
+- [tests/unit/scripts/test_check_mermaid_label_len.py](../../../../tests/unit/scripts/test_check_mermaid_label_len.py)
+- [examples/README.md](../../../../examples/README.md)
 
 ---
 

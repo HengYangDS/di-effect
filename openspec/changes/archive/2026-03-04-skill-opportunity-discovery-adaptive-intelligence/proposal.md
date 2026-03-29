@@ -45,11 +45,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/discover_skill_opportunities.py`
-- `tests/unit/scripts/test_discover_skill_opportunities.py`
-- `scripts/README.md`
-- `skills/di-effect-skill-evolution-ops/SKILL.md`
-- `skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md`
+- [scripts/maintenance/discover_skill_opportunities.py](../../../../scripts/maintenance/discover_skill_opportunities.py)
+- [tests/unit/scripts/test_discover_skill_opportunities.py](../../../../tests/unit/scripts/test_discover_skill_opportunities.py)
+- [scripts/README.md](../../../../scripts/README.md)
+- [skills/di-effect-skill-evolution-ops/SKILL.md](../../../../skills/di-effect-skill-evolution-ops/SKILL.md)
+- [skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md](../../../../skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md)
 
 ---
 

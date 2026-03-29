@@ -19,7 +19,13 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.format.checks import collect_extension_violations_scoped
 from di_effect_tooling.format.checks import collect_json_allowlist_violations_scoped
 from di_effect_tooling.format.checks import collect_json_violations_scoped
@@ -37,63 +43,46 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
-# Helpers
+# CLI
 # ============================================================================
 
+app = typer.Typer(help='Check format selection policy.', add_completion=False)
 
-def _parse_args(argv: Optional[List[str]] = None) -> Tuple[SimpleNamespace, int]:
-    """Parse CLI arguments."""
-    tokens = list(argv or [])
+CHANGED_ONLY_OPT = typer.Option(False, '--changed-only', help='Check only changed files.')
+BASE_OPT = typer.Option(None, '--base', help='Git base ref for changed-only scans.')
+HEAD_OPT = typer.Option(None, '--head', help='Git head ref for changed-only scans.')
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    changed_only: bool = CHANGED_ONLY_OPT,
+    base: Optional[str] = BASE_OPT,
+    head: Optional[str] = HEAD_OPT,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run the format-selection policy check."""
     args = SimpleNamespace(
-        changed_only=False,
-        base=None,
-        head=None,
-        warn_only=False,
+        changed_only=changed_only,
+        base=base,
+        head=head,
     )
-    if any(token in {'-h', '--help'} for token in tokens):
-        emit_line(
-            'Usage: python -m scripts.checks.check_format_selection '
-            '[--changed-only] [--base REF] [--head REF] [--warn-only]'
-        )
-        emit_line('Check format selection policy.')
-        return args, 0
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
 
-    unsupported: List[str] = []
-    index = 0
-    while index < len(tokens):
-        token = tokens[index]
-        if token == '--changed-only':
-            args.changed_only = True
-            index += 1
-            continue
-        if token == '--warn-only':
-            args.warn_only = True
-            index += 1
-            continue
-        if token in {'--base', '--head'}:
-            if index + 1 >= len(tokens):
-                emit_check_error(
-                    'Format selection',
-                    reason='missing value for option: {0}'.format(token),
-                )
-                return args, 2
-            value = tokens[index + 1]
-            if token == '--base':
-                args.base = value
-            else:
-                args.head = value
-            index += 2
-            continue
-        unsupported.append(token)
-        index += 1
 
-    if unsupported:
-        emit_check_error(
-            'Format selection',
-            reason='unsupported option(s): {0}'.format(' '.join(sorted(set(unsupported)))),
-        )
-        return args, 2
-    return args, 0
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _normalize_paths(paths: List[str]) -> List[str]:
@@ -146,11 +135,10 @@ def _emit_violations(
     json_allowlist_violations: List[str],
     exception_issues: List[str],
     *,
-    warn_only: bool,
     changed_only: bool,
     scoped_paths: Optional[List[str]],
 ) -> int:
-    """Emit violations."""
+    """Emit format-selection violations."""
     if (
         not violations
         and not json_violations
@@ -164,12 +152,7 @@ def _emit_violations(
             emit_line('Format selection check passed.')
         return 0
 
-    heading = (
-        'Format selection warnings (warning-only mode):'
-        if warn_only
-        else 'Format selection violations (use TOML/JSON or tool-bound locations):'
-    )
-    emit_line(heading)
+    emit_line('Format selection violations (use TOML/JSON or tool-bound locations):')
     for rel, ext in sorted(violations):
         emit_line(f'- {rel} ({ext})')
     if json_violations:
@@ -195,22 +178,11 @@ def _emit_violations(
     _emit_allowed_root_files()
     emit_line('')
     emit_line('See docs/guides/reference/format-selection-guide.md for policy.')
-    if warn_only:
-        emit_line('Warning-only mode enabled; policy gate did not fail.')
-        return 0
     return 1
 
 
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main(argv: Optional[List[str]] = None) -> int:
-    """CLI entrypoint."""
-    args, code = _parse_args(argv if argv is not None else sys.argv[1:])
-    if code != 0:
-        return code
+def _run(args: SimpleNamespace) -> int:
+    """Execute the format-selection policy check."""
     root = repo_root()
     scoped_paths, scope_error = _resolve_scope_paths(
         root,
@@ -241,10 +213,21 @@ def main(argv: Optional[List[str]] = None) -> int:
         json_violations,
         json_allowlist_violations,
         exception_issues,
-        warn_only=args.warn_only,
-        changed_only=args.changed_only,
+        changed_only=bool(args.changed_only),
         scoped_paths=scoped_paths,
     )
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    """CLI entrypoint."""
+    if argv is not None:
+        sys.argv = [sys.argv[0], *list(argv)]
+    return run_app(app)
 
 
 if __name__ == '__main__':

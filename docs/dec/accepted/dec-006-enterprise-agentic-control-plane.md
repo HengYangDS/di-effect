@@ -38,8 +38,8 @@ cross-dialog recoverability.
 
 ## Decision
 
-- A single master provider controls task lifecycle state transitions. The master is
-  configured via `check_work_tracking_control_plane_lock.py`.
+- A single master provider controls task lifecycle state transitions. The master is configured via
+  [`check_work_tracking_control_plane_lock.py`](../../../scripts/checks/check_work_tracking_control_plane_lock.py).
 - A `WorkProvider` / `ControlPlanePort` boundary is mandatory to keep provider
   integrations replaceable.
 - Non-master providers operate as mirrors or read-only adapters.
@@ -80,4 +80,5 @@ cross-dialog recoverability.
   [`openspec/specs/control-plane-coordination/spec.md`](../../../openspec/specs/control-plane-coordination/spec.md)
 - Provider boundary spec:
   [`openspec/specs/provider-boundaries/spec.md`](../../../openspec/specs/provider-boundaries/spec.md)
-- Provider boundary: `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`
+- Provider boundary:
+  [`packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`](../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/)

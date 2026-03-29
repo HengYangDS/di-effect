@@ -207,10 +207,36 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 
 These groups are for human navigation only. They do not create a second ownership layer.
 
-- Governance-oriented: `change-lifecycle`, `taxonomy-governance`, `official-surface-reuse`, `defaults-governance`, `document-lifecycle`
-- Architecture-oriented: `layer-direction`, `package-isolation`, `architecture-modeling`, `runtime-boundary-loading`
-- Agentic-oriented: `agent-surface-contracts`, `control-plane-coordination`, `provider-boundaries`, `mcp-bridge-contracts`, `runtime-readiness`, `schedule-maintenance`
-- Quality-oriented: `proof-baseline`, `proof-lane-execution`, `openspec-validation`, `evidence-thresholds`
+### Governance-Oriented
+
+- `change-lifecycle`
+- `taxonomy-governance`
+- `official-surface-reuse`
+- `defaults-governance`
+- `document-lifecycle`
+
+### Architecture-Oriented
+
+- `layer-direction`
+- `package-isolation`
+- `architecture-modeling`
+- `runtime-boundary-loading`
+
+### Agentic-Oriented
+
+- `agent-surface-contracts`
+- `control-plane-coordination`
+- `provider-boundaries`
+- `mcp-bridge-contracts`
+- `runtime-readiness`
+- `schedule-maintenance`
+
+### Quality-Oriented
+
+- `proof-baseline`
+- `proof-lane-execution`
+- `openspec-validation`
+- `evidence-thresholds`
 
 ---
 

@@ -40,11 +40,11 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `scripts/maintenance/tune_skill_opportunity_weights.py`
-- `tests/unit/scripts/test_tune_skill_opportunity_weights.py`
-- `scripts/README.md`
-- `skills/di-effect-skill-evolution-ops/SKILL.md`
-- `skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md`
+- [scripts/maintenance/tune_skill_opportunity_weights.py](../../../../scripts/maintenance/tune_skill_opportunity_weights.py)
+- [tests/unit/scripts/test_tune_skill_opportunity_weights.py](../../../../tests/unit/scripts/test_tune_skill_opportunity_weights.py)
+- [scripts/README.md](../../../../scripts/README.md)
+- [skills/di-effect-skill-evolution-ops/SKILL.md](../../../../skills/di-effect-skill-evolution-ops/SKILL.md)
+- [skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md](../../../../skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md)
 
 ---
 

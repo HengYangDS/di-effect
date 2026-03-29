@@ -31,9 +31,9 @@ ssot_refs: []
 ## Impacted Modules
 
 - `docs/ssot/guides/reference/format-selection-guide.md`
-- `scripts/checks/check_format_selection.py`
-- `scripts/run/run_policy.py`
-- `docs/conf.py`
+- [scripts/checks/check_format_selection.py](../../../../scripts/checks/check_format_selection.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [docs/conf.py](../../../../docs/conf.py)
 - `docs/ssot/00_DEPLOYMENT_CHECKLIST.md`
 - `docs/ssot/.size_exemptions.txt`
 

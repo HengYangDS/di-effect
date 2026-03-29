@@ -11,7 +11,7 @@ live capability evolves. That produces the appearance of rigor while increasing 
 risk and making the taxonomy harder to evolve under dynamic change pressure.
 
 The repository already has the right primitive: one live capability equals one live
-`openspec/specs/<capability>/spec.md` owner. This change makes the supporting metadata
+capability spec under [openspec/specs/](../../../specs). This change makes the supporting metadata
 follow the same locality rule by moving capability topology metadata beside the live
 owner, simplifying MECE validation to stable owner tuples, and extending retained proof
 so the OpenSpec MCP bridge is exercised through the existing Docker runtime as well as
@@ -65,18 +65,18 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `.config/tooling/repo/openspec_dynamic_facets.toml`
-  - `.config/tooling/repo/openspec_history_normalization.toml`
-  - `openspec/specs/**`
-  - `openspec/changes/README.md`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_*.py`
-  - `scripts/checks/check_openspec_*`
-  - `scripts/run/run_openspec_full_chain_drill.py`
-  - `tools/agentic/README.md`
-  - `tools/mcp/README.md`
-  - `tests/unit/di_effect_tooling/test_openspec_*`
-  - `tests/unit/scripts/test_check_openspec_*`
-  - `tests/unit/scripts/test_run_openspec_full_chain_drill.py`
+  - [.config/tooling/repo/openspec_dynamic_facets.toml](../../../../.config/tooling/repo/openspec_dynamic_facets.toml)
+  - [.config/tooling/repo/openspec_history_normalization.toml](../../../../.config/tooling/repo/openspec_history_normalization.toml)
+  - [openspec/specs/\*\*](../../../specs)
+  - [openspec/changes/README.md](../../README.md)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/openspec\_\*.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo)
+  - [scripts/checks/check_openspec\_\*](../../../../scripts/checks)
+  - [scripts/run/run_openspec_full_chain_drill.py](../../../../scripts/run/run_openspec_full_chain_drill.py)
+  - [tools/agentic/README.md](../../../../tools/agentic/README.md)
+  - [tools/mcp/README.md](../../../../tools/mcp/README.md)
+  - [tests/unit/di_effect_tooling/test_openspec\_\*](../../../../tests/unit/di_effect_tooling)
+  - [tests/unit/scripts/test_check_openspec\_\*](../../../../tests/unit/scripts)
+  - [tests/unit/scripts/test_run_openspec_full_chain_drill.py](../../../../tests/unit/scripts/test_run_openspec_full_chain_drill.py)
 - Interfaces, migrations, or operational risks:
   - Existing automation that imports registry helpers must keep working through a thin
     compatibility layer during the migration.

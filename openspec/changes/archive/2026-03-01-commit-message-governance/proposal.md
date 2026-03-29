@@ -30,18 +30,18 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `.githooks/commit-msg`
-- `.config/tooling/agents/git.toml`
-- `scripts/checks/check_commit_messages.py`
-- `.gitlab-ci.yml`
+- [.githooks/commit-msg](../../../../.githooks/commit-msg)
+- [.config/tooling/agents/git.toml](../../../../.config/tooling/agents/git.toml)
+- [scripts/checks/check_commit_messages.py](../../../../scripts/checks/check_commit_messages.py)
+- [.gitlab-ci.yml](../../../../.gitlab-ci.yml)
 - `docs/CONTRIBUTING.md`
 - `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
-- `rules/agents/coordination.md`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/message.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/state/board.py`
+- [rules/agents/coordination.md](../../../../rules/agents/coordination.md)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/message.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/message.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py)
+- [packages/di-effect-cli/src/di_effect_cli/agents/state/board.py](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/board.py)
 - `scripts/agents/cli.py`
 
 ---

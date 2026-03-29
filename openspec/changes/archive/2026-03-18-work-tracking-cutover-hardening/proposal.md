@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-03-18
 summary: Harden YouTrack cutover gates, adapter fallbacks, and reconciliation alignment.
 links:
-  spec: openspec/specs/agentic/spec.md
+  spec: openspec/specs/README.md#agentic-oriented
   decision:
 ssot_refs: []
 ---
@@ -90,46 +90,46 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
-- scripts/checks/check_work_tracking_control_plane_lock.py
-- scripts/run/run_work_tracking_dual_track_reconcile.py
-- scripts/run/run_work_tracking_daily_reconcile.py
-- scripts/run/run_work_tracking_stability_window.py
-- scripts/run/run_work_tracking_master_switch_drill.py
-- scripts/run/run_work_tracking_cutover_dry_run.py
-- scripts/run/run_work_tracking_state_mirror.py
-- scripts/run/run_spec_toolchain_probe.py
-- scripts/checks/check_work_tracking_provider_contract.py
-- scripts/run/run_policy.py
-- scripts/run/policy/constants.py
-- scripts/maintenance/run_cutover_stage_rollout.py
-- .config/env/tools/.env.tools.example
-- scripts/run/run_youtrack_channel_poc.py
-- scripts/run/run_agentic_workflow.py
-- packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py
-- .config/tooling/repo/work_tracking.toml
-- tests/unit/scripts/test_run_agentic_workflow.py
-- tests/unit/scripts/test_run_work_tracking_daily_reconcile.py
-- tests/unit/scripts/test_run_work_tracking_stability_window.py
-- tests/unit/scripts/test_run_work_tracking_master_switch_drill.py
-- tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py
-- tests/unit/scripts/test_run_work_tracking_state_mirror.py
+- [packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py)
+- [scripts/checks/check_work_tracking_control_plane_lock.py](../../../../scripts/checks/check_work_tracking_control_plane_lock.py)
+- [scripts/run/run_work_tracking_dual_track_reconcile.py](../../../../scripts/run/run_work_tracking_dual_track_reconcile.py)
+- [scripts/run/run_work_tracking_daily_reconcile.py](../../../../scripts/run/run_work_tracking_daily_reconcile.py)
+- [scripts/run/run_work_tracking_stability_window.py](../../../../scripts/run/run_work_tracking_stability_window.py)
+- [scripts/run/run_work_tracking_master_switch_drill.py](../../../../scripts/run/run_work_tracking_master_switch_drill.py)
+- [scripts/run/run_work_tracking_cutover_dry_run.py](../../../../scripts/run/run_work_tracking_cutover_dry_run.py)
+- [scripts/run/run_work_tracking_state_mirror.py](../../../../scripts/run/run_work_tracking_state_mirror.py)
+- [scripts/run/run_spec_toolchain_probe.py](../../../../scripts/run/run_spec_toolchain_probe.py)
+- [scripts/checks/check_work_tracking_provider_contract.py](../../../../scripts/checks/check_work_tracking_provider_contract.py)
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+- [scripts/run/policy/constants.py](../../../../scripts/run/policy/constants.py)
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [.config/env/tools/.env.tools.example](../../../../.config/env/tools/.env.tools.example)
+- [scripts/run/run_youtrack_channel_poc.py](../../../../scripts/run/run_youtrack_channel_poc.py)
+- [scripts/run/run_agentic_workflow.py](../../../../scripts/run/run_agentic_workflow.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/runtime_provider.py)
+- [.config/tooling/repo/work_tracking.toml](../../../../.config/tooling/repo/work_tracking.toml)
+- [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)
+- [tests/unit/scripts/test_run_work_tracking_daily_reconcile.py](../../../../tests/unit/scripts/test_run_work_tracking_daily_reconcile.py)
+- [tests/unit/scripts/test_run_work_tracking_stability_window.py](../../../../tests/unit/scripts/test_run_work_tracking_stability_window.py)
+- [tests/unit/scripts/test_run_work_tracking_master_switch_drill.py](../../../../tests/unit/scripts/test_run_work_tracking_master_switch_drill.py)
+- [tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py](../../../../tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py)
+- [tests/unit/scripts/test_run_work_tracking_state_mirror.py](../../../../tests/unit/scripts/test_run_work_tracking_state_mirror.py)
 - tests/unit/scripts/test_run_policy.py
-- tests/unit/scripts/test_run_cutover_stage_rollout.py
-- tests/unit/scripts/test_run_spec_toolchain_probe.py
-- tests/unit/di_effect_tooling/test_runtime_provider.py
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
+- [tests/unit/scripts/test_run_spec_toolchain_probe.py](../../../../tests/unit/scripts/test_run_spec_toolchain_probe.py)
+- [tests/unit/di_effect_tooling/test_runtime_provider.py](../../../../tests/unit/di_effect_tooling/test_runtime_provider.py)
 - docs/local-first-decoupling-blueprint/
 - docs/ssot/guides/reference/spec-workflow.md
 - docs/ssot/planning/02/14-openspec-inventory-and-cutover-matrix.md
 - docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md
-- docs/\_generated/
-- var/artifacts/work_tracking/
+- [docs/\_generated/](../../../../docs/_generated)
+- [var/artifacts/work_tracking/](../../../../var/artifacts/work_tracking)
 
 ---
 
 ## Spec Delta
 
-- `openspec/specs/agentic/spec.md`
+- [OpenSpec agentic-oriented spec group](../../../specs/README.md#agentic-oriented)
 
 ---
 
@@ -191,15 +191,15 @@ ssot_refs: []
 - Live artifacts are written under `var/artifacts/work_tracking/`.
 - P1~P6 rollout artifacts include:
   - `var/artifacts/openspec/spec_toolchain_probe.p1p6.json`
-  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.plan.json`
-  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json`
-  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.validate.json`
-  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.release.json`
-  - `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.dryrun.p1p6.json`
-  - `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.p1p6.json`
-  - `var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json`
-  - `var/artifacts/skills/opportunity_tasks.p1p6.json`
-  - `var/artifacts/refactor/opportunity_tasks.p1p6.json`
+  - [var/artifacts/work_tracking/cutover_dry_run.p1p6.plan.json](../../../../var/artifacts/work_tracking/cutover_dry_run.p1p6.plan.json)
+  - [var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json](../../../../var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json)
+  - [var/artifacts/work_tracking/cutover_dry_run.p1p6.validate.json](../../../../var/artifacts/work_tracking/cutover_dry_run.p1p6.validate.json)
+  - [var/artifacts/work_tracking/cutover_dry_run.p1p6.release.json](../../../../var/artifacts/work_tracking/cutover_dry_run.p1p6.release.json)
+  - [var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.dryrun.p1p6.json](../../../../var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.dryrun.p1p6.json)
+  - [var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.p1p6.json](../../../../var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.p1p6.json)
+  - [var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json](../../../../var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json)
+  - [var/artifacts/skills/opportunity_tasks.p1p6.json](../../../../var/artifacts/skills/opportunity_tasks.p1p6.json)
+  - [var/artifacts/refactor/opportunity_tasks.p1p6.json](../../../../var/artifacts/refactor/opportunity_tasks.p1p6.json)
   - `var/artifacts/specfact/drift_sync.p1p6.json`
 - Policy evidence is captured by `python -m scripts.run.run_policy --mode fast --changed-only` and
   `python -m scripts.run.run_policy --mode full`.

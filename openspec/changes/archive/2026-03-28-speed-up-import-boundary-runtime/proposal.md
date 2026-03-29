@@ -51,8 +51,8 @@ None.
 ## Impact
 
 - Affected code/tests:
-  - `scripts/checks/check_import_boundary_contracts.py`
-  - `tests/unit/scripts/test_check_import_boundary_contracts.py`
+  - [scripts/checks/check_import_boundary_contracts.py](../../../../scripts/checks/check_import_boundary_contracts.py)
+  - [tests/unit/scripts/test_check_import_boundary_contracts.py](../../../../tests/unit/scripts/test_check_import_boundary_contracts.py)
   - `openspec/changes/speed-up-import-boundary-runtime/`
 - Interfaces, migrations, or operational risks:
   - manifest-scoped execution must remain opt-in through the existing policy runtime contract and

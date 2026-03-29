@@ -68,15 +68,15 @@ changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - `.config/tooling/repo/config_layout.toml`
-  - `.config/tooling/repo/import_boundary_contracts.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/import_boundary_contracts_policy.py`
-  - `scripts/checks/check_internal_imports.py`
-  - `scripts/checks/check_import_boundary_contracts.py`
-  - `scripts/checks/check_package_import_contracts.py`
-  - `scripts/run/run_policy.py`
-  - `tests/unit/scripts/test_check_internal_imports.py`
+  - [.config/tooling/repo/config_layout.toml](../../../../.config/tooling/repo/config_layout.toml)
+  - [.config/tooling/repo/import_boundary_contracts.toml](../../../../.config/tooling/repo/import_boundary_contracts.toml)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/import_boundary_contracts_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/import_boundary_contracts_policy.py)
+  - [scripts/checks/check_internal_imports.py](../../../../scripts/checks/check_internal_imports.py)
+  - [scripts/checks/check_import_boundary_contracts.py](../../../../scripts/checks/check_import_boundary_contracts.py)
+  - [scripts/checks/check_package_import_contracts.py](../../../../scripts/checks/check_package_import_contracts.py)
+  - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
+  - [tests/unit/scripts/test_check_internal_imports.py](../../../../tests/unit/scripts/test_check_internal_imports.py)
   - `tests/unit/scripts/test_run_policy.py`
 - Interfaces, migrations, or operational risks:
   - Compatibility wrappers must remain until downstream callers stop referencing

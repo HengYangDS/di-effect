@@ -29,7 +29,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- scripts/run/run_policy.py
+- [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
 
 ---
 

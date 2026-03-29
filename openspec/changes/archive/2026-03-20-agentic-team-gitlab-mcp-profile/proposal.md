@@ -52,23 +52,23 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- .config/tooling/mcp/assembly.toml
-- tests/unit/di_effect_tooling/test_mcp_assembly.py
-- tests/unit/di_effect_tooling/test_mcp_cli.py
-- tests/unit/scripts/test_run_agentic_workflow.py
-- scripts/maintenance/run_cutover_stage_rollout.py
-- tests/unit/scripts/test_run_cutover_stage_rollout.py
-- packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_policy.py
-- tests/unit/di_effect_tooling/test_work_tracking_policy.py
-- scripts/run/run_work_tracking_cutover_dry_run.py
-- tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py
-- scripts/run/run_work_tracking_master_switch_drill.py
-- tests/unit/scripts/test_run_work_tracking_master_switch_drill.py
-- scripts/run/run_work_tracking_master_switch_snapshot.py
-- tests/unit/scripts/test_run_work_tracking_master_switch_snapshot.py
-- scripts/run/run_work_tracking_ops_cycle.py
-- tests/unit/scripts/test_run_work_tracking_ops_cycle.py
-- scripts/ops/bootstrap_agentic_team_workspace.py
+- [.config/tooling/mcp/assembly.toml](../../../../.config/tooling/mcp/assembly.toml)
+- [tests/unit/di_effect_tooling/test_mcp_assembly.py](../../../../tests/unit/di_effect_tooling/test_mcp_assembly.py)
+- [tests/unit/di_effect_tooling/test_mcp_cli.py](../../../../tests/unit/di_effect_tooling/test_mcp_cli.py)
+- [tests/unit/scripts/test_run_agentic_workflow.py](../../../../tests/unit/scripts/test_run_agentic_workflow.py)
+- [scripts/maintenance/run_cutover_stage_rollout.py](../../../../scripts/maintenance/run_cutover_stage_rollout.py)
+- [tests/unit/scripts/test_run_cutover_stage_rollout.py](../../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
+- [packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_policy.py)
+- [tests/unit/di_effect_tooling/test_work_tracking_policy.py](../../../../tests/unit/di_effect_tooling/test_work_tracking_policy.py)
+- [scripts/run/run_work_tracking_cutover_dry_run.py](../../../../scripts/run/run_work_tracking_cutover_dry_run.py)
+- [tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py](../../../../tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py)
+- [scripts/run/run_work_tracking_master_switch_drill.py](../../../../scripts/run/run_work_tracking_master_switch_drill.py)
+- [tests/unit/scripts/test_run_work_tracking_master_switch_drill.py](../../../../tests/unit/scripts/test_run_work_tracking_master_switch_drill.py)
+- [scripts/run/run_work_tracking_master_switch_snapshot.py](../../../../scripts/run/run_work_tracking_master_switch_snapshot.py)
+- [tests/unit/scripts/test_run_work_tracking_master_switch_snapshot.py](../../../../tests/unit/scripts/test_run_work_tracking_master_switch_snapshot.py)
+- [scripts/run/run_work_tracking_ops_cycle.py](../../../../scripts/run/run_work_tracking_ops_cycle.py)
+- [tests/unit/scripts/test_run_work_tracking_ops_cycle.py](../../../../tests/unit/scripts/test_run_work_tracking_ops_cycle.py)
+- [scripts/ops/bootstrap_agentic_team_workspace.py](../../../../scripts/ops/bootstrap_agentic_team_workspace.py)
 - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 - docs/AGENTIC_TEAM_WORKSPACE.md
 

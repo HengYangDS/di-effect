@@ -104,7 +104,7 @@ def test_audit_openspec_spec_delta_detects_nested_change_scaffold_issue(
 def test_audit_openspec_spec_delta_includes_proposal_findings_and_routing_entries(
     tmp_path: Path,
 ) -> None:
-    _write(tmp_path / 'openspec' / 'specs' / 'quality' / 'spec.md', '# Live Spec\n')
+    _write(tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md', '# Live Spec\n')
     change_dir = tmp_path / 'openspec' / 'changes' / 'route-mismatch'
     change_dir.mkdir(parents=True)
     _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
@@ -128,7 +128,7 @@ def test_audit_openspec_spec_delta_includes_proposal_findings_and_routing_entrie
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `quality`: primary invariant=demo proof behavior; change=demo requirement update',
+                '- `openspec-validation`: primary invariant=demo proof behavior; change=demo requirement update',
                 '',
                 '## Impact',
                 '',
@@ -157,7 +157,7 @@ def test_audit_openspec_spec_delta_includes_proposal_findings_and_routing_entrie
         ),
     )
     _write(
-        change_dir / 'specs' / 'governance' / 'spec.md',
+        change_dir / 'specs' / 'change-lifecycle' / 'spec.md',
         '# Delta\n\n## ADDED Requirements\n\n'
         '### Requirement: Demo\nThe system MUST add x.\n\n'
         '#### Scenario: Demo\n- GIVEN x\n- WHEN y\n- THEN z\n',
@@ -165,7 +165,10 @@ def test_audit_openspec_spec_delta_includes_proposal_findings_and_routing_entrie
 
     audit = module.audit_openspec_spec_delta(
         tmp_path,
-        ('packages/demo.py', 'openspec/changes/route-mismatch/specs/governance/spec.md'),
+        (
+            'packages/demo.py',
+            'openspec/changes/route-mismatch/specs/change-lifecycle/spec.md',
+        ),
         spec_prefixes=('openspec/specs/', 'openspec/changes/'),
         code_prefixes=('packages/',),
         ignored_prefixes=(),
@@ -175,7 +178,7 @@ def test_audit_openspec_spec_delta_includes_proposal_findings_and_routing_entrie
     assert audit.changed_spec_aggregate == audit.surface_aggregate.changed_spec_aggregate
     assert len(audit.routing_entries) == 1
     assert audit.routing_findings == ()
-    assert audit.routing_entries[0].normalized_capability == 'quality'
+    assert audit.routing_entries[0].normalized_capability == 'openspec-validation'
     assert {finding.code for finding in audit.proposal_findings} == {
         'undeclared_delta_capability',
         'missing_delta_for_declared_capability',
@@ -184,11 +187,11 @@ def test_audit_openspec_spec_delta_includes_proposal_findings_and_routing_entrie
         finding.category == OPENSPEC_CHANGE_FINDING_PROPOSAL for finding in audit.proposal_findings
     )
     assert any(
-        'delta capability `governance` is not declared in proposal.md' in issue
+        'delta capability `change-lifecycle` is not declared in proposal.md' in issue
         for issue in audit.change_issues
     )
     assert any(
-        'proposal capability `quality` has no matching delta spec folder' in issue
+        'proposal capability `openspec-validation` has no matching delta spec folder' in issue
         for issue in audit.change_issues
     )
     assert audit.issues == audit.change_issues
@@ -197,7 +200,7 @@ def test_audit_openspec_spec_delta_includes_proposal_findings_and_routing_entrie
 def test_audit_openspec_spec_delta_includes_tasks_findings_in_gate_issues(
     tmp_path: Path,
 ) -> None:
-    _write(tmp_path / 'openspec' / 'specs' / 'quality' / 'spec.md', '# Live Spec\n')
+    _write(tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md', '# Live Spec\n')
     change_dir = tmp_path / 'openspec' / 'changes' / 'implemented-change'
     change_dir.mkdir(parents=True)
     _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
@@ -221,7 +224,7 @@ def test_audit_openspec_spec_delta_includes_tasks_findings_in_gate_issues(
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `quality`: primary invariant=demo proof behavior; change=demo requirement update',
+                '- `openspec-validation`: primary invariant=demo proof behavior; change=demo requirement update',
                 '',
                 '## Impact',
                 '',
@@ -250,7 +253,7 @@ def test_audit_openspec_spec_delta_includes_tasks_findings_in_gate_issues(
         ),
     )
     _write(
-        change_dir / 'specs' / 'quality' / 'spec.md',
+        change_dir / 'specs' / 'openspec-validation' / 'spec.md',
         '# Delta\n\n## ADDED Requirements\n\n'
         '### Requirement: Demo\nThe system MUST add x.\n\n'
         '#### Scenario: Demo\n- GIVEN x\n- WHEN y\n- THEN z\n',
@@ -258,7 +261,10 @@ def test_audit_openspec_spec_delta_includes_tasks_findings_in_gate_issues(
 
     audit = module.audit_openspec_spec_delta(
         tmp_path,
-        ('packages/demo.py', 'openspec/changes/implemented-change/specs/quality/spec.md'),
+        (
+            'packages/demo.py',
+            'openspec/changes/implemented-change/specs/openspec-validation/spec.md',
+        ),
         spec_prefixes=('openspec/specs/', 'openspec/changes/'),
         code_prefixes=('packages/',),
         ignored_prefixes=(),

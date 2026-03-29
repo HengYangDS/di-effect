@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-03-03
 summary: Add a timed, output-capturing subprocess helper to the tooling package.
 links:
-  spec: openspec/specs/architecture/spec.md
+  spec: openspec/specs/README.md#architecture-oriented
   decision:
 ssot_refs: []
 ---
@@ -45,17 +45,17 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- packages/di-effect-tooling/
-- scripts/
-- tests/
-- openspec/specs/
-- openspec/changes/
+- [packages/di-effect-tooling/](../../../../packages/di-effect-tooling)
+- [scripts/](../../../../scripts)
+- [tests/](../../../../tests)
+- [openspec/specs/](../../../specs)
+- [openspec/changes/](../..)
 
 ---
 
 ## Spec Delta
 
-- `openspec/specs/architecture/spec.md`
+- [OpenSpec architecture-oriented spec group](../../../specs/README.md#architecture-oriented)
 
 ---
 
