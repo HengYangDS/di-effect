@@ -97,21 +97,18 @@ def _run_named_step(  # noqa: PLR0913 - explicit pre-push step orchestration inp
     shadow_root: Optional[str] = None,
     reuse_shadow_root: bool = False,
     run_command: Callable[..., int],
-    docker_shadow_command: Callable[..., Sequence[str]],
-    python_executable: str,
-    module_name: str,
+    run_docker_shadow: Callable[..., int],
     service: str,
 ) -> int:
     """Run one named stage with timing output."""
     sys.stdout.write(f'[pre-push] running {label}...\n')
     started = time.monotonic()
-    active_command = (
-        list(command)
+    code = (
+        run_command(list(command), cwd=root, env=shared_env if host_mode else None)
         if host_mode
-        else docker_shadow_command(
+        else run_docker_shadow(
+            root,
             command=command,
-            python_executable=python_executable,
-            module_name=module_name,
             service=service,
             env=shared_env,
             sync_back='none',
@@ -119,7 +116,6 @@ def _run_named_step(  # noqa: PLR0913 - explicit pre-push step orchestration inp
             reuse_shadow_root=reuse_shadow_root,
         )
     )
-    code = run_command(active_command, cwd=root, env=shared_env if host_mode else None)
     sys.stdout.write(
         '[pre-push] {0} finished in {1:.2f}s\n'.format(label, time.monotonic() - started)
     )
@@ -162,10 +158,7 @@ def _prepare_serial_shadow_segment(
     index: int,
     shared_shadow_root: Optional[str],
     shared_env: Optional[dict],
-    run_command: Callable[..., int],
-    docker_shadow_admin_command: Callable[..., Sequence[str]],
-    python_executable: str,
-    module_name: str,
+    prepare_docker_shadow: Callable[..., int],
     service: str,
 ) -> Tuple[Optional[str], Optional[str], int, float]:
     """Prepare one shared shadow root for one eligible serial segment."""
@@ -180,11 +173,8 @@ def _prepare_serial_shadow_segment(
         shared_shadow=True,
         batch_label='serial batch',
         shared_env=shared_env,
-        run_command=run_command,
-        docker_shadow_admin_command=docker_shadow_admin_command,
-        python_executable=python_executable,
-        module_name=module_name,
         service=service,
+        prepare_docker_shadow=prepare_docker_shadow,
     )
     return shadow_root, stage_key, int(prepare_code), time.monotonic() - started
 
@@ -193,10 +183,7 @@ def _cleanup_serial_shadow_segment(
     *,
     root: Path,
     shared_shadow_root: Optional[str],
-    run_command: Callable[..., int],
-    docker_shadow_admin_command: Callable[..., Sequence[str]],
-    python_executable: str,
-    module_name: str,
+    cleanup_docker_shadow: Callable[..., int],
     service: str,
 ) -> Tuple[Optional[str], Optional[str], float]:
     """Clean one prepared serial shared shadow root and return elapsed time."""
@@ -207,11 +194,8 @@ def _cleanup_serial_shadow_segment(
         hook_label='pre-push',
         root=root,
         shadow_root=shared_shadow_root,
-        run_command=run_command,
-        docker_shadow_admin_command=docker_shadow_admin_command,
-        python_executable=python_executable,
-        module_name=module_name,
         service=service,
+        cleanup_docker_shadow=cleanup_docker_shadow,
     )
     return None, None, time.monotonic() - started
 
@@ -222,10 +206,9 @@ def _run_serial_named_steps(
     steps: Sequence[dict],
     shared_env: Optional[dict] = None,
     run_command: Callable[..., int],
-    docker_shadow_command: Callable[..., Sequence[str]],
-    docker_shadow_admin_command: Callable[..., Sequence[str]],
-    python_executable: str,
-    module_name: str,
+    run_docker_shadow: Callable[..., int],
+    prepare_docker_shadow: Callable[..., int],
+    cleanup_docker_shadow: Callable[..., int],
     service: str,
 ) -> Tuple[int, Dict[str, float]]:
     """Run named steps serially and reuse one shared shadow root for eligible segments."""
@@ -250,10 +233,7 @@ def _run_serial_named_steps(
                     index=index,
                     shared_shadow_root=shared_shadow_root,
                     shared_env=shared_env,
-                    run_command=run_command,
-                    docker_shadow_admin_command=docker_shadow_admin_command,
-                    python_executable=python_executable,
-                    module_name=module_name,
+                    prepare_docker_shadow=prepare_docker_shadow,
                     service=service,
                 )
                 if prepared_stage_key:
@@ -273,9 +253,7 @@ def _run_serial_named_steps(
                 shadow_root=shared_shadow_root if _uses_shared_shadow(step) else None,
                 reuse_shadow_root=bool(shared_shadow_root and _uses_shared_shadow(step)),
                 run_command=run_command,
-                docker_shadow_command=docker_shadow_command,
-                python_executable=python_executable,
-                module_name=module_name,
+                run_docker_shadow=run_docker_shadow,
                 service=service,
             )
             _add_stage_seconds(stage_seconds, stage_key, time.monotonic() - started)
@@ -291,10 +269,7 @@ def _run_serial_named_steps(
                 ) = _cleanup_serial_shadow_segment(
                     root=root,
                     shared_shadow_root=shared_shadow_root,
-                    run_command=run_command,
-                    docker_shadow_admin_command=docker_shadow_admin_command,
-                    python_executable=python_executable,
-                    module_name=module_name,
+                    cleanup_docker_shadow=cleanup_docker_shadow,
                     service=service,
                 )
                 if pending_stage_key:
@@ -307,10 +282,7 @@ def _run_serial_named_steps(
             _cleanup_serial_shadow_segment(
                 root=root,
                 shared_shadow_root=shared_shadow_root,
-                run_command=run_command,
-                docker_shadow_admin_command=docker_shadow_admin_command,
-                python_executable=python_executable,
-                module_name=module_name,
+                cleanup_docker_shadow=cleanup_docker_shadow,
                 service=service,
             )
         )
@@ -330,7 +302,8 @@ def _run_parallel_named_steps(  # noqa: PLR0913 - explicit parallel pre-push wir
     run_command: Callable[..., int],
     run_capture: Callable[..., Tuple[int, str, str]],
     docker_shadow_command: Callable[..., Sequence[str]],
-    docker_shadow_admin_command: Callable[..., Sequence[str]],
+    prepare_docker_shadow: Callable[..., int],
+    cleanup_docker_shadow: Callable[..., int],
     python_executable: str,
     module_name: str,
     service: str,
@@ -368,11 +341,8 @@ def _run_parallel_named_steps(  # noqa: PLR0913 - explicit parallel pre-push wir
         shared_shadow=shared_shadow,
         batch_label='parallel batch',
         shared_env=shared_env,
-        run_command=run_command,
-        docker_shadow_admin_command=docker_shadow_admin_command,
-        python_executable=python_executable,
-        module_name=module_name,
         service=service,
+        prepare_docker_shadow=prepare_docker_shadow,
     )
     if prepare_code != 0:
         return int(prepare_code)
@@ -408,11 +378,8 @@ def _run_parallel_named_steps(  # noqa: PLR0913 - explicit parallel pre-push wir
             hook_label='pre-push',
             root=root,
             shadow_root=shared_shadow_root,
-            run_command=run_command,
-            docker_shadow_admin_command=docker_shadow_admin_command,
-            python_executable=python_executable,
-            module_name=module_name,
             service=service,
+            cleanup_docker_shadow=cleanup_docker_shadow,
         )
 
     failure_code = 0

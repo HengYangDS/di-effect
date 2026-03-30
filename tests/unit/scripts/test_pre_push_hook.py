@@ -158,13 +158,28 @@ def test_run_named_step_soft_fails_when_requested(monkeypatch, tmp_path: Path, c
 def test_run_named_step_uses_shadow_exec_in_docker_mode(monkeypatch, tmp_path: Path) -> None:
     captured = {}
 
-    def _fake_run(command, *, cwd, env=None):  # noqa: ANN001
+    def _fake_run_docker_shadow(  # noqa: ANN001
+        root,
+        *,
+        command,
+        service,
+        sync_back,
+        env=None,
+        shadow_root=None,
+        reuse_shadow_root=False,
+        refresh_shadow_root=False,
+    ):
+        captured['root'] = root
         captured['command'] = list(command)
-        captured['cwd'] = cwd
+        captured['service'] = service
+        captured['sync_back'] = sync_back
         captured['env'] = env
+        captured['shadow_root'] = shadow_root
+        captured['reuse_shadow_root'] = reuse_shadow_root
+        captured['refresh_shadow_root'] = refresh_shadow_root
         return 0
 
-    monkeypatch.setattr(pre_push_hook, '_run', _fake_run)
+    monkeypatch.setattr(pre_push_hook, '_shared_run_docker_shadow', _fake_run_docker_shadow)
 
     code = pre_push_hook._run_named_step(  # noqa: SLF001
         tmp_path,
@@ -178,31 +193,29 @@ def test_run_named_step_uses_shadow_exec_in_docker_mode(monkeypatch, tmp_path: P
     )
 
     assert code == 0
-    assert captured['command'][:3] == [
-        sys.executable,
+    assert captured['root'] == tmp_path
+    assert captured['command'] == [
+        'python',
         '-m',
-        'scripts.run.run_docker_shadow_exec',
+        'scripts.run.run_universal_gate',
+        '--stage',
+        'push',
     ]
-    assert '--sync-back' in captured['command']
-    assert 'none' in captured['command']
-    assert '--env' in captured['command']
-    assert (
-        'DI_EFFECT_CHANGED_FILES_MANIFEST=var/tools/autonomous/cache/pre-push.txt'
-        in captured['command']
-    )
-    assert 'PATH=C:\\Windows\\System32' not in captured['command']
-    assert captured['cwd'] == tmp_path
-    assert captured['env'] is None
+    assert captured['service'] == 'gate-dev'
+    assert captured['sync_back'] == 'none'
+    assert captured['env'] == {
+        'DI_EFFECT_CHANGED_FILES_MANIFEST': 'var/tools/autonomous/cache/pre-push.txt',
+        'PATH': r'C:\Windows\System32',
+    }
+    assert captured['shadow_root'] is None
+    assert captured['reuse_shadow_root'] is False
+    assert captured['refresh_shadow_root'] is False
 
 
 def test_run_parallel_named_steps_reuses_shared_shadow_root_in_docker_mode(
     monkeypatch, tmp_path: Path
 ) -> None:
     records = []
-
-    def _fake_run(command, *, cwd, env=None):  # noqa: ANN001
-        records.append(('run', list(command), cwd, env))
-        return 0
 
     def _fake_capture(command, *, cwd, env=None):  # noqa: ANN001
         records.append(('capture', list(command), cwd, env))
@@ -228,20 +241,18 @@ def test_run_parallel_named_steps_reuses_shared_shadow_root_in_docker_mode(
             *list(command),
         ]
 
-    def _fake_shadow_admin_command(  # noqa: ANN001
-        *, action, python_executable, module_name, service, shadow_root, env=None
-    ):
-        _ = (python_executable, module_name, env)
-        return ['shadow-admin', action, service, shadow_root]
+    def _fake_prepare_docker_shadow(_root, *, service, shadow_root, env=None):  # noqa: ANN001
+        records.append(('prepare', service, shadow_root, dict(env or {})))
+        return 0
 
-    monkeypatch.setattr(pre_push_hook, '_run', _fake_run)
+    def _fake_cleanup_docker_shadow(_root, *, service, shadow_root):  # noqa: ANN001
+        records.append(('cleanup', service, shadow_root, {}))
+        return 0
+
     monkeypatch.setattr(pre_push_hook, '_run_capture', _fake_capture)
     monkeypatch.setattr(pre_push_hook, '_shared_docker_shadow_command', _fake_shadow_command)
-    monkeypatch.setattr(
-        pre_push_hook,
-        '_shared_docker_shadow_admin_command',
-        _fake_shadow_admin_command,
-    )
+    monkeypatch.setattr(pre_push_hook, '_shared_prepare_docker_shadow', _fake_prepare_docker_shadow)
+    monkeypatch.setattr(pre_push_hook, '_shared_cleanup_docker_shadow', _fake_cleanup_docker_shadow)
 
     code = pre_push_hook._run_parallel_named_steps(  # noqa: SLF001
         tmp_path,
@@ -261,12 +272,13 @@ def test_run_parallel_named_steps_reuses_shared_shadow_root_in_docker_mode(
     )
 
     assert code == 0
-    run_records = [record for record in records if record[0] == 'run']
+    prepare_records = [record for record in records if record[0] == 'prepare']
+    cleanup_records = [record for record in records if record[0] == 'cleanup']
     capture_records = [record for record in records if record[0] == 'capture']
-    assert run_records[0][1][:2] == ['shadow-admin', 'prepare']
-    assert run_records[-1][1][:2] == ['shadow-admin', 'cleanup']
-    shared_root = run_records[0][1][-1]
-    assert shared_root == run_records[-1][1][-1]
+    assert len(prepare_records) == 1
+    assert len(cleanup_records) == 1
+    shared_root = prepare_records[0][2]
+    assert shared_root == cleanup_records[0][2]
     assert len(capture_records) == 2
     for _kind, command, cwd, env in capture_records:
         assert command[0:2] == ['shadow-run', 'gate-dev']
@@ -282,42 +294,47 @@ def test_run_serial_named_steps_reuses_shared_shadow_root_in_docker_mode(
     records = []
 
     def _fake_run(command, *, cwd, env=None):  # noqa: ANN001
-        records.append((list(command), cwd, env))
+        records.append(('run', list(command), cwd, env))
         return 0
 
-    def _fake_shadow_command(  # noqa: ANN001
+    def _fake_run_docker_shadow(  # noqa: ANN001
+        root,
         *,
         command,
-        python_executable,
-        module_name,
         service,
         sync_back,
         env=None,
         shadow_root=None,
         reuse_shadow_root=False,
+        refresh_shadow_root=False,
     ):
-        _ = (python_executable, module_name, sync_back, env)
-        return [
-            'shadow-run',
-            service,
-            str(shadow_root or ''),
-            'reuse=1' if reuse_shadow_root else 'reuse=0',
-            *list(command),
-        ]
+        records.append(
+            (
+                'shadow-run',
+                root,
+                list(command),
+                service,
+                sync_back,
+                dict(env or {}),
+                shadow_root,
+                reuse_shadow_root,
+                refresh_shadow_root,
+            )
+        )
+        return 0
 
-    def _fake_shadow_admin_command(  # noqa: ANN001
-        *, action, python_executable, module_name, service, shadow_root, env=None
-    ):
-        _ = (python_executable, module_name, env)
-        return ['shadow-admin', action, service, shadow_root]
+    def _fake_prepare_docker_shadow(_root, *, service, shadow_root, env=None):  # noqa: ANN001
+        records.append(('prepare', service, shadow_root, dict(env or {})))
+        return 0
+
+    def _fake_cleanup_docker_shadow(_root, *, service, shadow_root):  # noqa: ANN001
+        records.append(('cleanup', service, shadow_root, {}))
+        return 0
 
     monkeypatch.setattr(pre_push_hook, '_run', _fake_run)
-    monkeypatch.setattr(pre_push_hook, '_shared_docker_shadow_command', _fake_shadow_command)
-    monkeypatch.setattr(
-        pre_push_hook,
-        '_shared_docker_shadow_admin_command',
-        _fake_shadow_admin_command,
-    )
+    monkeypatch.setattr(pre_push_hook, '_shared_run_docker_shadow', _fake_run_docker_shadow)
+    monkeypatch.setattr(pre_push_hook, '_shared_prepare_docker_shadow', _fake_prepare_docker_shadow)
+    monkeypatch.setattr(pre_push_hook, '_shared_cleanup_docker_shadow', _fake_cleanup_docker_shadow)
 
     code, stage_seconds = pre_push_hook._run_serial_named_steps(  # noqa: SLF001
         tmp_path,
@@ -344,19 +361,34 @@ def test_run_serial_named_steps_reuses_shared_shadow_root_in_docker_mode(
 
     assert code == 0
     assert 'serial_steps' in stage_seconds
-    admin_records = [record for record in records if record[0][0] == 'shadow-admin']
-    run_records = [record for record in records if record[0][0] == 'shadow-run']
-    assert admin_records[0][0][:2] == ['shadow-admin', 'prepare']
-    assert admin_records[-1][0][:2] == ['shadow-admin', 'cleanup']
-    shared_root = admin_records[0][0][-1]
-    assert shared_root == admin_records[-1][0][-1]
+    admin_records = [record for record in records if record[0] in {'prepare', 'cleanup'}]
+    run_records = [record for record in records if record[0] == 'shadow-run']
+    assert admin_records[0][0] == 'prepare'
+    assert admin_records[-1][0] == 'cleanup'
+    shared_root = admin_records[0][2]
+    assert shared_root == admin_records[-1][2]
     assert len(run_records) == 2
-    for command, cwd, env in run_records:
-        assert command[0:2] == ['shadow-run', 'gate-dev']
-        assert command[2] == shared_root
-        assert 'reuse=1' in command
-        assert cwd == tmp_path
-        assert env is None
+    for (
+        _kind,
+        root,
+        command,
+        service,
+        sync_back,
+        env,
+        shadow_root,
+        reuse_shadow_root,
+        refresh_shadow_root,
+    ) in run_records:
+        assert root == tmp_path
+        assert service == 'gate-dev'
+        assert sync_back == 'none'
+        assert env == {
+            'DI_EFFECT_CHANGED_FILES_MANIFEST': 'var/tools/autonomous/cache/pre-push.txt'
+        }
+        assert shadow_root == shared_root
+        assert reuse_shadow_root is True
+        assert refresh_shadow_root is False
+        assert command[0:2] == ['python', '-m']
 
 
 def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path: Path):

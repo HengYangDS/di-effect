@@ -21,11 +21,13 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from _docker_gate import _cleanup_docker_shadow as _shared_cleanup_docker_shadow
 from _docker_gate import _compose_base_command as _shared_compose_base_command
-from _docker_gate import _docker_shadow_admin_command as _shared_docker_shadow_admin_command
 from _docker_gate import _docker_shadow_command as _shared_docker_shadow_command
 from _docker_gate import _ensure_docker_gate as _shared_ensure_docker_gate
+from _docker_gate import _prepare_docker_shadow as _shared_prepare_docker_shadow
 from _docker_gate import _resolve_docker_python as _shared_resolve_docker_python
+from _docker_gate import _run_docker_shadow as _shared_run_docker_shadow
 from _docker_gate import _run_in_docker_gate_capture as _shared_run_in_docker_gate_capture
 from _docker_gate import _store_cached_docker_python as _shared_store_cached_docker_python
 from _git_locking import git_ops_guard as _shared_git_ops_guard
@@ -445,9 +447,7 @@ def _run_named_step(
         shared_env=shared_env,
         soft_fail=soft_fail,
         run_command=_run,
-        docker_shadow_command=_shared_docker_shadow_command,
-        python_executable=sys.executable,
-        module_name=DOCKER_SHADOW_EXEC_MODULE,
+        run_docker_shadow=_shared_run_docker_shadow,
         service=DOCKER_GATE_SERVICE,
     )
 
@@ -471,7 +471,8 @@ def _run_parallel_named_steps(
         run_command=_run,
         run_capture=_run_capture,
         docker_shadow_command=_shared_docker_shadow_command,
-        docker_shadow_admin_command=_shared_docker_shadow_admin_command,
+        prepare_docker_shadow=_shared_prepare_docker_shadow,
+        cleanup_docker_shadow=_shared_cleanup_docker_shadow,
         python_executable=sys.executable,
         module_name=DOCKER_SHADOW_EXEC_MODULE,
         service=DOCKER_GATE_SERVICE,
@@ -490,10 +491,9 @@ def _run_serial_named_steps(
         steps=steps,
         shared_env=shared_env,
         run_command=_run,
-        docker_shadow_command=_shared_docker_shadow_command,
-        docker_shadow_admin_command=_shared_docker_shadow_admin_command,
-        python_executable=sys.executable,
-        module_name=DOCKER_SHADOW_EXEC_MODULE,
+        run_docker_shadow=_shared_run_docker_shadow,
+        prepare_docker_shadow=_shared_prepare_docker_shadow,
+        cleanup_docker_shadow=_shared_cleanup_docker_shadow,
         service=DOCKER_GATE_SERVICE,
     )
 

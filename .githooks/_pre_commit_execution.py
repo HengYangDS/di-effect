@@ -75,11 +75,9 @@ def _run_pre_commit_step_groups(  # noqa: C901, PLR0913
     run_root_artifact_policy: Callable[..., int],
     run_universal_gate_mirror: Callable[..., int],
     run_pre_commit_with_autofix: Callable[..., int],
-    run_command: Callable[..., int],
-    docker_shadow_admin_command: Callable[..., Sequence[str]],
-    python_executable: str,
-    docker_shadow_exec_module: str,
     docker_gate_service: str,
+    prepare_docker_shadow: Callable[..., int],
+    cleanup_docker_shadow: Callable[..., int],
 ) -> int:
     """Run grouped pre-commit steps and reuse one prepared shadow root when safe."""
     for group, group_steps in runnable_steps.items():
@@ -112,11 +110,8 @@ def _run_pre_commit_step_groups(  # noqa: C901, PLR0913
                         shared_shadow=True,
                         batch_label='semantic batch',
                         shared_env=build_universal_gate_env(manifest_rel_path=manifest_rel_path),
-                        run_command=run_command,
-                        docker_shadow_admin_command=docker_shadow_admin_command,
-                        python_executable=python_executable,
-                        module_name=docker_shadow_exec_module,
                         service=docker_gate_service,
+                        prepare_docker_shadow=prepare_docker_shadow,
                     )
                     shared_shadow_root = shadow_root
                     _add_stage_seconds(
@@ -176,11 +171,8 @@ def _run_pre_commit_step_groups(  # noqa: C901, PLR0913
                         hook_label='pre-commit',
                         root=repo_root,
                         shadow_root=shared_shadow_root,
-                        run_command=run_command,
-                        docker_shadow_admin_command=docker_shadow_admin_command,
-                        python_executable=python_executable,
-                        module_name=docker_shadow_exec_module,
                         service=docker_gate_service,
+                        cleanup_docker_shadow=cleanup_docker_shadow,
                     )
                     if shared_shadow_stage_key:
                         _add_stage_seconds(
@@ -199,11 +191,8 @@ def _run_pre_commit_step_groups(  # noqa: C901, PLR0913
                     hook_label='pre-commit',
                     root=repo_root,
                     shadow_root=shared_shadow_root,
-                    run_command=run_command,
-                    docker_shadow_admin_command=docker_shadow_admin_command,
-                    python_executable=python_executable,
-                    module_name=docker_shadow_exec_module,
                     service=docker_gate_service,
+                    cleanup_docker_shadow=cleanup_docker_shadow,
                 )
                 if shared_shadow_stage_key:
                     _add_stage_seconds(
@@ -228,11 +217,10 @@ def _run_pre_commit_result(  # noqa: PLR0913 - explicit pre-commit execution wir
     use_scoped_pre_commit_runner: Callable[[Path], bool],
     pre_commit_command: Callable[[], Optional[List[str]]],
     docker_pre_commit_config_arg: Callable[[Path, Path], str],
-    docker_shadow_command: Callable[..., List[str]],
+    run_docker_shadow_result: Callable[..., object],
     run_with_index_lock_retry_result: Callable[..., object],
     python_executable: str,
     scoped_pre_commit_runner_module: str,
-    docker_shadow_exec_module: str,
     docker_gate_service: str,
 ) -> object:
     """Run pre-commit using host or docker gate depending on policy."""
@@ -306,20 +294,15 @@ def _run_pre_commit_result(  # noqa: PLR0913 - explicit pre-commit execution wir
             docker_config_arg,
             *file_args,
         ]
-    docker_command = docker_shadow_command(
+    return run_docker_shadow_result(
+        repo_root,
         command=shadow_inner,
-        python_executable=python_executable,
-        module_name=docker_shadow_exec_module,
         service=docker_gate_service,
         env=pre_commit_env,
         sync_back='worktree',
         shadow_root=effective_shadow_root,
         reuse_shadow_root=reuse_shadow_root,
         refresh_shadow_root=not reuse_shadow_root,
-    )
-    return run_with_index_lock_retry_result(
-        docker_command,
-        repo_root=repo_root,
     )
 
 

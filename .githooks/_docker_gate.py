@@ -264,6 +264,13 @@ def _docker_env_args(env: Optional[Dict[str, str]], env_blocklist: Iterable[str]
     return args
 
 
+def _docker_shadow_exec_runtime():
+    """Load the shared docker-shadow host runtime lazily for direct hook execution."""
+    from scripts.run import docker_shadow_exec_host
+
+    return docker_shadow_exec_host
+
+
 def _docker_shadow_command(
     *,
     command: Sequence[str],
@@ -326,6 +333,95 @@ def _docker_shadow_admin_command(
         wrapper.extend(['--env', '{0}={1}'.format(key, value)])
     wrapper.append('--prepare-only' if action_name == 'prepare' else '--cleanup-only')
     return wrapper
+
+
+def _run_docker_shadow(
+    root: Path,
+    *,
+    command: Sequence[str],
+    service: str,
+    sync_back: str,
+    env: Optional[Dict[str, str]] = None,
+    shadow_root: Optional[str] = None,
+    reuse_shadow_root: bool = False,
+    refresh_shadow_root: bool = False,
+) -> int:
+    """Run one shadowed Docker gate command directly without a wrapper Python process."""
+    runtime = _docker_shadow_exec_runtime()
+    result = runtime._run_host_shadow_result(
+        root,
+        service=service,
+        command=command,
+        env=env,
+        sync_back=sync_back,
+        shadow_root=shadow_root,
+        reuse_shadow_root=reuse_shadow_root,
+        refresh_shadow_root=refresh_shadow_root,
+    )
+    return int(result.returncode)
+
+
+def _run_docker_shadow_result(
+    root: Path,
+    *,
+    command: Sequence[str],
+    service: str,
+    sync_back: str,
+    result_runner: Callable[..., subprocess.CompletedProcess],
+    env: Optional[Dict[str, str]] = None,
+    shadow_root: Optional[str] = None,
+    reuse_shadow_root: bool = False,
+    refresh_shadow_root: bool = False,
+) -> subprocess.CompletedProcess:
+    """Run one shadowed Docker gate command directly and return the completed result."""
+    runtime = _docker_shadow_exec_runtime()
+    return runtime._run_host_shadow_result(
+        root,
+        service=service,
+        command=command,
+        env=env,
+        sync_back=sync_back,
+        shadow_root=shadow_root,
+        reuse_shadow_root=reuse_shadow_root,
+        refresh_shadow_root=refresh_shadow_root,
+        result_runner=result_runner,
+    )
+
+
+def _prepare_docker_shadow(
+    root: Path,
+    *,
+    service: str,
+    shadow_root: str,
+    env: Optional[Dict[str, str]] = None,
+) -> int:
+    """Materialize one explicit reusable Docker shadow root directly."""
+    runtime = _docker_shadow_exec_runtime()
+    return int(
+        runtime._prepare_host_shadow(
+            root,
+            service=service,
+            shadow_root=shadow_root,
+            env=env,
+        )
+    )
+
+
+def _cleanup_docker_shadow(
+    root: Path,
+    *,
+    service: str,
+    shadow_root: str,
+) -> int:
+    """Remove one explicit reusable Docker shadow root directly."""
+    runtime = _docker_shadow_exec_runtime()
+    return int(
+        runtime._cleanup_host_shadow(
+            root,
+            service=service,
+            shadow_root=shadow_root,
+        )
+    )
 
 
 def _resolve_docker_gate_container_id(

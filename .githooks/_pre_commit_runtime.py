@@ -266,10 +266,30 @@ def _run_with_index_lock_retry_result(
     stream_runner: Callable[..., subprocess.CompletedProcess],
     reap_stale_index_lock: Callable[[Path], bool],
 ) -> subprocess.CompletedProcess:
-    """Run one command with bounded retries and return the final result."""
-    last_result = _completed_process(command, return_code=1, lines=[])
+    """Run one streamed command with bounded retries and return the final result."""
+    return _run_with_index_lock_retry_operation(
+        operation=lambda: stream_runner(command, cwd=repo_root, env=env),
+        preview_command=command,
+        retries=retries,
+        retry_base_seconds=retry_base_seconds,
+        reap_stale_index_lock=reap_stale_index_lock,
+        repo_root=repo_root,
+    )
+
+
+def _run_with_index_lock_retry_operation(
+    *,
+    operation: Callable[[], subprocess.CompletedProcess],
+    preview_command: Sequence[str],
+    retries: int,
+    retry_base_seconds: float,
+    reap_stale_index_lock: Callable[[Path], bool],
+    repo_root: Path,
+) -> subprocess.CompletedProcess:
+    """Run one completed-process operation with bounded index-lock retries."""
+    last_result = _completed_process(preview_command, return_code=1, lines=[])
     for attempt in range(1, retries + 1):
-        result = stream_runner(command, cwd=repo_root, env=env)
+        result = operation()
         last_result = result
         if result.returncode == 0:
             return result

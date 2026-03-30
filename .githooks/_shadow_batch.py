@@ -77,7 +77,7 @@ def _count_reusable_shadow_segment(
     return count
 
 
-def _prepare_shared_shadow_root(  # noqa: PLR0913 - explicit hook shadow lifecycle wiring
+def _prepare_shared_shadow_root(
     *,
     hook_label: str,
     root: Path,
@@ -85,11 +85,8 @@ def _prepare_shared_shadow_root(  # noqa: PLR0913 - explicit hook shadow lifecyc
     shared_shadow: bool,
     batch_label: str,
     shared_env: Optional[dict],
-    run_command: Callable[..., int],
-    docker_shadow_admin_command: Callable[..., Sequence[str]],
-    python_executable: str,
-    module_name: str,
     service: str,
+    prepare_docker_shadow: Callable[..., int],
 ) -> Tuple[Optional[str], int]:
     """Prepare one shared shadow root for one reusable docker batch when requested."""
     if host_mode or not shared_shadow:
@@ -102,16 +99,11 @@ def _prepare_shared_shadow_root(  # noqa: PLR0913 - explicit hook shadow lifecyc
             shadow_root,
         )
     )
-    prepare_code = run_command(
-        docker_shadow_admin_command(
-            action='prepare',
-            python_executable=python_executable,
-            module_name=module_name,
-            service=service,
-            shadow_root=shadow_root,
-            env=shared_env,
-        ),
-        cwd=root,
+    prepare_code = prepare_docker_shadow(
+        root,
+        service=service,
+        shadow_root=shadow_root,
+        env=shared_env,
     )
     if prepare_code != 0:
         sys.stdout.write(
@@ -129,25 +121,16 @@ def _cleanup_shared_shadow_root(
     hook_label: str,
     root: Path,
     shadow_root: Optional[str],
-    run_command: Callable[..., int],
-    docker_shadow_admin_command: Callable[..., Sequence[str]],
-    python_executable: str,
-    module_name: str,
     service: str,
+    cleanup_docker_shadow: Callable[..., int],
 ) -> None:
     """Best-effort cleanup for one shared shadow root."""
     if not shadow_root:
         return
-    cleanup_code = run_command(
-        docker_shadow_admin_command(
-            action='cleanup',
-            python_executable=python_executable,
-            module_name=module_name,
-            service=service,
-            shadow_root=shadow_root,
-            env=None,
-        ),
-        cwd=root,
+    cleanup_code = cleanup_docker_shadow(
+        root,
+        service=service,
+        shadow_root=shadow_root,
     )
     if cleanup_code != 0:
         sys.stderr.write(

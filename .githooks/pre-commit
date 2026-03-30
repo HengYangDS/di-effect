@@ -19,11 +19,8 @@ from typing import Sequence
 from typing import Tuple
 
 from _docker_gate import _compose_base_command as _shared_compose_base_command
-from _docker_gate import _docker_shadow_admin_command as _shared_docker_shadow_admin_command
-from _docker_gate import _docker_shadow_command as _shared_docker_shadow_command
 from _docker_gate import _ensure_docker_gate as _shared_ensure_docker_gate
 from _git_locking import git_ops_guard as _shared_git_ops_guard
-from _git_locking import reap_stale_index_lock as _shared_reap_stale_index_lock
 from _hook_env import _env_enabled
 from _hook_env import _env_float
 from _hook_env import _env_int
@@ -45,14 +42,14 @@ from _pre_commit_flow import _merge_unique_paths as _merge_unique_paths_impl
 from _pre_commit_flow import _pre_commit_command as _pre_commit_command_impl
 from _pre_commit_flow import _resolve_pre_commit_config_path as _resolve_pre_commit_config_path_impl
 from _pre_commit_flow import _use_scoped_pre_commit_runner as _use_scoped_pre_commit_runner_impl
-from _pre_commit_runtime import _completed_process as _completed_process_impl
-from _pre_commit_runtime import _is_windows_argv_limit_error as _is_windows_argv_limit_error_impl
-from _pre_commit_runtime import (
-    _run_with_index_lock_retry_result as _run_with_index_lock_retry_result_impl,
-)
-from _pre_commit_runtime import (
-    _stream_command_with_heartbeat as _stream_command_with_heartbeat_impl,
-)
+from _pre_commit_process import _cleanup_docker_shadow
+from _pre_commit_process import _completed_process
+from _pre_commit_process import _is_windows_argv_limit_error
+from _pre_commit_process import _prepare_docker_shadow
+from _pre_commit_process import _reap_stale_index_lock
+from _pre_commit_process import _run_docker_shadow_result
+from _pre_commit_process import _run_with_index_lock_retry
+from _pre_commit_process import _run_with_index_lock_retry_result
 from _primary_worktree_guards import (
     run_primary_worktree_branch_guard as _shared_run_primary_worktree_branch_guard,
 )
@@ -73,12 +70,8 @@ DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 DOCKER_GATE_COMPOSE_RELATIVE = AUTONOMY_COMPOSE_RELATIVE
 PRE_COMMIT_FAST_CONFIG_RELATIVE = Path('.pre-commit-fast.yaml')
 SCOPED_PRE_COMMIT_RUNNER_MODULE = 'scripts.run.run_scoped_pre_commit'
-DOCKER_SHADOW_EXEC_MODULE = 'scripts.run.run_docker_shadow_exec'
 ROOT_ARTIFACT_CHECK_CACHE_RELATIVE = Path('var/tools/autonomous/cache/pre-commit-root-artifacts.ok')
 DEFAULT_ROOT_ARTIFACT_CHECK_TTL_SECONDS = 900.0
-PRE_COMMIT_INDEX_LOCK_RETRIES = 6
-PRE_COMMIT_INDEX_LOCK_RETRY_BASE_SECONDS = 1.0
-PRE_COMMIT_INDEX_LOCK_STALE_SECONDS = 120.0
 GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
 GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
 GIT_OPS_GUARD_STALE_SECONDS = 600.0
@@ -105,12 +98,6 @@ PRE_COMMIT_HOOK_STAGE_BUDGET_SECONDS_DEFAULT = 90.0
 PRE_COMMIT_AUTOFIX_RETRY_ENV = 'DI_EFFECT_PRE_COMMIT_AUTOFIX_RETRY'
 PRE_COMMIT_AUTOFIX_RETRY_DEFAULT = 1
 PRE_COMMIT_STAGE_CHUNK_SIZE = 200
-WINDOWS_ARGV_TOO_LONG_WINERROR = 206
-PRE_COMMIT_OUTPUT_HEARTBEAT_SECONDS_ENV = 'DI_EFFECT_PRE_COMMIT_OUTPUT_HEARTBEAT_SECONDS'
-PRE_COMMIT_OUTPUT_HEARTBEAT_SECONDS_DEFAULT = 20.0
-PRE_COMMIT_COMMAND_TIMEOUT_SECONDS_ENV = 'DI_EFFECT_PRE_COMMIT_COMMAND_TIMEOUT_SECONDS'
-PRE_COMMIT_COMMAND_TIMEOUT_SECONDS_DEFAULT = 0.0
-PRE_COMMIT_COMMAND_TIMEOUT_EXIT_CODE = 124
 PRE_COMMIT_HEAVY_HOOK_IDS: Sequence[str] = (
     'vale',
     'doc-checks-fast',
@@ -349,17 +336,6 @@ def _ensure_docker_gate(repo_root: Path) -> int:
 
 
 # Hook Utilities
-
-
-def _reap_stale_index_lock(repo_root: Path) -> bool:
-    """Remove stale index.lock when no git process is running."""
-    return _shared_reap_stale_index_lock(
-        root=repo_root,
-        stale_seconds=PRE_COMMIT_INDEX_LOCK_STALE_SECONDS,
-        hook_label='pre-commit',
-    )
-
-
 def _write_changed_files_manifest(repo_root: Path, paths: Sequence[str]) -> Optional[str]:
     """Write changed-file manifest and return repo-relative path."""
     unique: List[str] = []
@@ -390,82 +366,6 @@ def _git_ops_guard(repo_root: Path) -> Iterator[None]:
         stale_seconds=GIT_OPS_GUARD_STALE_SECONDS,
     ):
         yield
-
-
-def _completed_process(
-    command: Sequence[str],
-    *,
-    return_code: int,
-    lines: Sequence[str],
-) -> subprocess.CompletedProcess:
-    """Build one completed-process object from streamed command output."""
-    return _completed_process_impl(
-        command,
-        return_code=return_code,
-        lines=lines,
-    )
-
-
-def _stream_command_runner(
-    command: List[str],
-    *,
-    cwd: Path,
-    env: Optional[Dict[str, str]] = None,
-) -> subprocess.CompletedProcess:
-    """Run one streamed command with the repo-standard heartbeat policy."""
-    return _stream_command_with_heartbeat_impl(
-        command,
-        cwd=cwd,
-        env=env,
-        env_float=_env_float,
-        heartbeat_env_name=PRE_COMMIT_OUTPUT_HEARTBEAT_SECONDS_ENV,
-        heartbeat_default=PRE_COMMIT_OUTPUT_HEARTBEAT_SECONDS_DEFAULT,
-        timeout_env_name=PRE_COMMIT_COMMAND_TIMEOUT_SECONDS_ENV,
-        timeout_default=PRE_COMMIT_COMMAND_TIMEOUT_SECONDS_DEFAULT,
-        timeout_exit_code=PRE_COMMIT_COMMAND_TIMEOUT_EXIT_CODE,
-    )
-
-
-def _run_with_index_lock_retry(
-    command: List[str],
-    *,
-    repo_root: Path,
-    env: Optional[Dict[str, str]] = None,
-) -> int:
-    """Run command with bounded retries for transient git index lock conflicts."""
-    return int(
-        _run_with_index_lock_retry_result(
-            command,
-            repo_root=repo_root,
-            env=env,
-        ).returncode
-    )
-
-
-def _run_with_index_lock_retry_result(
-    command: List[str],
-    *,
-    repo_root: Path,
-    env: Optional[Dict[str, str]] = None,
-) -> subprocess.CompletedProcess:
-    """Run command with bounded retries and return the final completed process."""
-    return _run_with_index_lock_retry_result_impl(
-        command,
-        repo_root=repo_root,
-        env=env,
-        retries=PRE_COMMIT_INDEX_LOCK_RETRIES,
-        retry_base_seconds=PRE_COMMIT_INDEX_LOCK_RETRY_BASE_SECONDS,
-        stream_runner=_stream_command_runner,
-        reap_stale_index_lock=_reap_stale_index_lock,
-    )
-
-
-def _is_windows_argv_limit_error(exc: OSError) -> bool:
-    """Return whether a Windows process launch failed because argv is too long."""
-    return _is_windows_argv_limit_error_impl(
-        exc,
-        winerror_value=WINDOWS_ARGV_TOO_LONG_WINERROR,
-    )
 
 
 def _resolve_pre_commit_config_path(repo_root: Path) -> Path:
@@ -578,11 +478,10 @@ def _run_pre_commit_result(
         use_scoped_pre_commit_runner=_use_scoped_pre_commit_runner,
         pre_commit_command=_pre_commit_command_impl,
         docker_pre_commit_config_arg=_docker_pre_commit_config_arg,
-        docker_shadow_command=_shared_docker_shadow_command,
+        run_docker_shadow_result=_run_docker_shadow_result,
         run_with_index_lock_retry_result=_run_with_index_lock_retry_result,
         python_executable=sys.executable,
         scoped_pre_commit_runner_module=SCOPED_PRE_COMMIT_RUNNER_MODULE,
-        docker_shadow_exec_module=DOCKER_SHADOW_EXEC_MODULE,
         docker_gate_service=DOCKER_GATE_SERVICE,
     )
 
@@ -647,8 +546,9 @@ def _run_universal_gate_mirror(
         result = _run(command, cwd=repo_root, env=env, capture=False)
         code = int(result.returncode)
     else:
-        code = _run_with_index_lock_retry(
-            _shared_docker_shadow_command(
+        code = int(
+            _run_docker_shadow_result(
+                repo_root,
                 command=[
                     'python',
                     '-m',
@@ -658,15 +558,12 @@ def _run_universal_gate_mirror(
                     '--source',
                     'hook_pre_commit',
                 ],
-                python_executable=sys.executable,
-                module_name=DOCKER_SHADOW_EXEC_MODULE,
                 service=DOCKER_GATE_SERVICE,
                 env=env,
                 sync_back='none',
                 shadow_root=shadow_root,
                 reuse_shadow_root=reuse_shadow_root,
-            ),
-            repo_root=repo_root,
+            ).returncode
         )
     if code == 0 or _env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=False):
         return code
@@ -877,11 +774,9 @@ def main() -> int:  # noqa: C901
                 run_root_artifact_policy=_run_root_artifact_policy,
                 run_universal_gate_mirror=_run_universal_gate_mirror,
                 run_pre_commit_with_autofix=_run_pre_commit_with_autofix,
-                run_command=_hook_run_command,
-                docker_shadow_admin_command=_shared_docker_shadow_admin_command,
-                python_executable=sys.executable,
-                docker_shadow_exec_module=DOCKER_SHADOW_EXEC_MODULE,
                 docker_gate_service=DOCKER_GATE_SERVICE,
+                prepare_docker_shadow=_prepare_docker_shadow,
+                cleanup_docker_shadow=_cleanup_docker_shadow,
             )
             if hook_code != 0:
                 return _finish(hook_code)
