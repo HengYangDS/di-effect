@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 7/8 completed
+- State: archived
+- Progress: 8/8 completed
 - Last Updated: 2026-03-30
+
+---
+
+## Completed Work
 
 ---
 
@@ -34,4 +38,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the proof recovery lands on the primary branch and the replaced stash entry is dropped.
+- [x] 3.1 Archive the change after the proof recovery lands on the primary branch and the replaced stash entry is dropped.

@@ -7,9 +7,7 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
-
 ## Requirements
-
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -232,3 +230,15 @@ runtimes for external tool catalogs, script coverage, and rendered inventory out
 - WHEN it computes script coverage and rendered Markdown output
 - THEN it MUST reuse canonical package-owned coverage and rendering helpers
 - AND deleted script-local helper modules MUST not remain as live proof-helper ownership surfaces
+
+### Requirement: Config-Layout Artifact Default Governance Keeps Regression Coverage
+
+The proof baseline MUST keep targeted regression coverage for the live config-layout artifact default policies that govern OpenSpec and collaboration artifact families.
+
+#### Scenario: targeted proof covers governed OpenSpec and collaboration artifact families
+
+- GIVEN `scripts/checks/check_config_layout.py` governs OpenSpec, handoff, agentic, compliance, and maintenance artifact literals through shared defaults modules
+- WHEN the targeted config-layout proof suite runs
+- THEN the suite MUST assert literal violations for non-default modules in each governed artifact family
+- AND the suite MUST exempt `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py`
+- AND the suite MUST exempt `packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py`
