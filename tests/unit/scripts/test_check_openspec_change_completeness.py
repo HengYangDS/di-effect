@@ -34,10 +34,41 @@ def _patch_common(monkeypatch, tmp_path: Path, captured: List[str], audits) -> N
         'scripts.checks.check_openspec_change_completeness.read_active_change_aggregates',
         lambda *_a, **_kw: audits,
     )
+    monkeypatch.setattr(
+        'scripts.checks.check_openspec_change_completeness.read_openspec_workspace_consistency',
+        lambda *_a, **_kw: _consistency(),
+    )
 
 
 def _audit(errors=(), warnings=()):
     return SimpleNamespace(errors=tuple(errors), warnings=tuple(warnings))
+
+
+def _overlap(
+    slug='demo',
+    active_path='openspec/changes/demo/',
+    archived_path='openspec/changes/archive/2026-03-30-demo/',
+):
+    return SimpleNamespace(
+        slug=slug,
+        active_path=active_path,
+        archived_path=archived_path,
+    )
+
+
+def _consistency(*, duplicates=(), pending=(), active_dirs=()):
+    duplicates = tuple(duplicates)
+    pending = tuple(pending)
+    active_dirs = tuple(active_dirs)
+    return SimpleNamespace(
+        duplicate_lifecycle_slugs=duplicates,
+        pending_lifecycle_paths=pending,
+        active_change_dirs=active_dirs,
+        has_active_changes=bool(active_dirs),
+        has_duplicate_lifecycle_slugs=bool(duplicates),
+        has_pending_lifecycle_mutations=bool(pending),
+        is_post_archive_closeout_pending=(not active_dirs and bool(pending)),
+    )
 
 
 # ============================================================================
@@ -59,6 +90,54 @@ def test_main_returns_zero_when_all_audits_are_clean(monkeypatch, tmp_path: Path
 
     assert main() == 0
     assert captured == ['OpenSpec change completeness passed: validated 2 active change folder(s).']
+
+
+def test_main_fails_when_active_and_archived_slug_overlap_exists(
+    monkeypatch, tmp_path: Path
+) -> None:
+    captured: List[str] = []
+    _patch_common(monkeypatch, tmp_path, captured, (_audit(),))
+    monkeypatch.setattr(
+        'scripts.checks.check_openspec_change_completeness.read_openspec_workspace_consistency',
+        lambda *_a, **_kw: _consistency(
+            duplicates=(_overlap(),), active_dirs=('openspec/changes/demo',)
+        ),
+    )
+
+    assert main() == 1
+    assert len(captured) == 1
+    assert (
+        'OpenSpec workspace consistency: change slug `demo` exists in both lifecycle locations'
+        in captured[0]
+    )
+    assert '`openspec/changes/demo/` and `openspec/changes/archive/2026-03-30-demo/`' in captured[0]
+
+
+def test_main_warns_when_post_archive_closeout_is_pending(monkeypatch, tmp_path: Path) -> None:
+    captured: List[str] = []
+    _patch_common(monkeypatch, tmp_path, captured, ())
+    monkeypatch.setattr(
+        'scripts.checks.check_openspec_change_completeness.read_openspec_workspace_consistency',
+        lambda *_a, **_kw: _consistency(
+            pending=(
+                'openspec/changes/archive/2026-03-30-demo/proposal.md',
+                'openspec/changes/archive/2026-03-30-demo/tasks.md',
+            )
+        ),
+    )
+
+    assert main() == 0
+    assert len(captured) == 2
+    assert 'Status         : warning' in captured[0]
+    assert 'Active changes : 0' in captured[0]
+    assert (
+        'Official `openspec list` is expected to be empty until the closeout commit lands'
+        in captured[0]
+    )
+    assert '`openspec/changes/archive/2026-03-30-demo/proposal.md`' in captured[0]
+    assert captured[1] == (
+        'OpenSpec change completeness passed: validated 0 active change folder(s) with 1 advisory.'
+    )
 
 
 def test_main_emits_warning_report_and_passes_when_only_advisories_exist(
