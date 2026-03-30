@@ -1,0 +1,238 @@
+"""Task-worktree bootstrap helpers.
+
+Responsibility: Create or reuse canonical linked task worktrees safely.
+Usage: Import from agent/runtime entrypoints that need task-scoped execution roots.
+Boundary: Delegates primary-worktree discovery/repair to worktree_runtime and mutates git only through `git worktree add`.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import os
+from pathlib import Path
+from typing import NamedTuple
+from typing import Optional
+from typing import Tuple
+
+from di_effect_tooling.git.commands import git_ref_exists
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
+from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
+from di_effect_tooling.repo.worktree_runtime import build_default_task_worktree_path
+from di_effect_tooling.repo.worktree_runtime import list_git_worktrees
+from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name
+from di_effect_tooling.repo.worktree_runtime import repair_primary_worktree_branch
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'TaskWorktreeBootstrapResult',
+    'ensure_task_worktree',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+class TaskWorktreeBootstrapResult(NamedTuple):
+    """Structured result for one task-worktree bootstrap cycle.
+
+    Attributes:
+        task_branch (str): Canonical ``task/*`` branch token.
+        worktree_path (Path): Resolved task-worktree checkout path.
+        created (bool): Whether the worktree was created during this call.
+        reused_existing (bool): Whether an already-active task worktree was reused.
+        primary_status (PrimaryWorktreeStatus): Evaluated primary-worktree status after bootstrap.
+    """
+
+    task_branch: str
+    worktree_path: Path
+    created: bool
+    reused_existing: bool
+    primary_status: PrimaryWorktreeStatus
+
+
+def ensure_task_worktree(
+    root: Path,
+    *,
+    branch_name: object,
+    current_root: Optional[Path] = None,
+    target_path: Optional[Path] = None,
+    base_ref: Optional[str] = None,
+    expected_primary_branch: Optional[str] = None,
+) -> TaskWorktreeBootstrapResult:
+    """Create or reuse the canonical task worktree for one ``task/*`` branch.
+
+    Args:
+        root (Path): Repository root for the current checkout context.
+        branch_name (object): Candidate task branch token.
+        current_root (Optional[Path]): Current checkout root when running from a linked worktree.
+        target_path (Optional[Path]): Explicit task-worktree path override.
+        base_ref (Optional[str]): Explicit start ref for new task branches.
+        expected_primary_branch (Optional[str]): Explicit primary branch override.
+
+    Returns:
+        TaskWorktreeBootstrapResult: Structured bootstrap result.
+
+    Raises:
+        RuntimeError: If the primary checkout cannot be repaired or git worktree creation fails.
+        ValueError: If the task branch token is invalid.
+    """
+    task_branch = normalize_task_branch_name(branch_name)
+    status = repair_primary_worktree_branch(
+        root,
+        current_root=current_root,
+        expected_branch=expected_primary_branch,
+    )
+    primary_root = status.primary_worktree.path
+    worktrees = list_git_worktrees(primary_root)
+    resolved_target = (
+        Path(target_path).resolve()
+        if target_path is not None
+        else build_default_task_worktree_path(primary_root, task_branch).resolve()
+    )
+    existing_worktree = _find_branch_worktree(worktrees, task_branch)
+    if existing_worktree is not None:
+        if target_path is not None and not _same_path(existing_worktree.path, resolved_target):
+            message = (
+                'Task branch {0} is already checked out at {1}; refusing conflicting target {2}.'
+            ).format(
+                task_branch,
+                existing_worktree.path.as_posix(),
+                resolved_target.as_posix(),
+            )
+            raise RuntimeError(message)
+        final_status = repair_primary_worktree_branch(
+            primary_root,
+            current_root=current_root,
+            expected_branch=status.expected_branch,
+        )
+        return TaskWorktreeBootstrapResult(
+            task_branch=task_branch,
+            worktree_path=existing_worktree.path.resolve(),
+            created=False,
+            reused_existing=True,
+            primary_status=final_status,
+        )
+    _assert_task_worktree_target_available(worktrees, resolved_target)
+    command = _build_task_worktree_add_command(
+        primary_root,
+        branch_name=task_branch,
+        target_path=resolved_target,
+        base_ref=base_ref,
+        expected_branch=status.expected_branch,
+    )
+    result = run_command(
+        command,
+        cwd=primary_root,
+        capture_output=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode != 0:
+        detail = str(result.stderr or result.stdout or '').strip()
+        message = 'git worktree add failed: {0}'.format(detail or 'unknown error')
+        raise RuntimeError(message)
+    final_status = repair_primary_worktree_branch(
+        primary_root,
+        current_root=current_root,
+        expected_branch=status.expected_branch,
+    )
+    return TaskWorktreeBootstrapResult(
+        task_branch=task_branch,
+        worktree_path=resolved_target,
+        created=True,
+        reused_existing=False,
+        primary_status=final_status,
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _build_task_worktree_add_command(
+    root: Path,
+    *,
+    branch_name: str,
+    target_path: Path,
+    base_ref: Optional[str],
+    expected_branch: str,
+) -> list:
+    """Return one ``git worktree add`` command for a task branch."""
+    local_branch_ref = 'refs/heads/{0}'.format(branch_name)
+    if git_ref_exists(root, local_branch_ref):
+        return ['git', 'worktree', 'add', str(target_path), branch_name]
+    start_ref = _resolve_task_worktree_start_ref(
+        root,
+        expected_branch=expected_branch,
+        requested=base_ref,
+    )
+    return ['git', 'worktree', 'add', '-b', branch_name, str(target_path), start_ref]
+
+
+def _resolve_task_worktree_start_ref(
+    root: Path,
+    *,
+    expected_branch: str,
+    requested: Optional[str],
+) -> str:
+    """Return the start ref used for new task-worktree branches."""
+    candidate = str(requested or '').strip()
+    if candidate:
+        if git_ref_exists(root, candidate):
+            return candidate
+        message = 'Requested base ref does not exist: {0}'.format(candidate)
+        raise RuntimeError(message)
+    local_ref = 'refs/heads/{0}'.format(expected_branch)
+    if git_ref_exists(root, local_ref):
+        return expected_branch
+    remote_ref = 'origin/{0}'.format(expected_branch)
+    if git_ref_exists(root, remote_ref):
+        return remote_ref
+    message = 'Unable to resolve task worktree base ref for {0}; expected local {1} or {2}.'.format(
+        expected_branch,
+        expected_branch,
+        remote_ref,
+    )
+    raise RuntimeError(message)
+
+
+def _find_branch_worktree(
+    worktrees: Tuple[WorktreeInfo, ...],
+    branch_name: str,
+) -> Optional[WorktreeInfo]:
+    """Return the active worktree row for one branch, if present."""
+    for worktree in worktrees:
+        if worktree.branch == branch_name:
+            return worktree
+    return None
+
+
+def _same_path(left: Path, right: Path) -> bool:
+    """Return whether two paths resolve to the same filesystem location."""
+    return os.path.normcase(str(left.resolve())) == os.path.normcase(str(right.resolve()))
+
+
+def _assert_task_worktree_target_available(
+    worktrees: Tuple[WorktreeInfo, ...],
+    target_path: Path,
+) -> None:
+    """Reject conflicting task-worktree paths."""
+    for worktree in worktrees:
+        if _same_path(worktree.path, target_path):
+            message = 'Target worktree path is already in use: {0}.'.format(target_path.as_posix())
+            raise RuntimeError(message)
+    if not target_path.exists():
+        return
+    if target_path.is_dir() and not any(target_path.iterdir()):
+        return
+    message = 'Target worktree path already exists and is not empty: {0}.'.format(
+        target_path.as_posix()
+    )
+    raise RuntimeError(message)

@@ -343,13 +343,77 @@ def test_claim_sync_no_git_status_files_human(monkeypatch, capsys):
     monkeypatch.setattr(claims_cmd, 'git_status_files', list)
 
     args = SimpleNamespace(
-        task_id='task-1', ttl_min=5, force=False, agent='agent-1', sync_files=True
+        task_id='task-1',
+        ttl_min=5,
+        force=False,
+        agent='agent-1',
+        sync_files=True,
+        bootstrap_worktree=False,
     )
     assert claims_cmd.run_claim(args) == 0
     out = capsys.readouterr().out
     assert 'Claim Sync' in out
     assert 'task-1' in out
     assert 'No git status files found for sync.' in out
+
+
+def test_run_claim_bootstraps_primary_checkout(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    paths.claims_dir.mkdir(parents=True, exist_ok=True)
+    linked = tmp_path / 'di-effect-task-task-1'
+    monkeypatch.setattr(claims_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(claims_cmd, 'get_agent_id', lambda args: args.agent)
+    monkeypatch.setattr(claims_cmd, 'load_events', list)
+    monkeypatch.setattr(
+        claims_cmd,
+        'build_state',
+        lambda events: ({'task-1': {'task_branch': 'task/task-1', 'depends_on_task_ids': []}}, []),
+    )
+    monkeypatch.setattr(
+        claims_cmd,
+        'describe_task_worktree_binding',
+        lambda *args, **kwargs: SimpleNamespace(
+            current_root=paths.root,
+            current_branch='dev',
+            current_checkout_kind='primary',
+            primary_root=paths.root,
+            primary_expected_branch='dev',
+            primary_matches_expected=True,
+            task_branch='task/task-1',
+            expected_task_worktree_path=linked,
+        ),
+    )
+    monkeypatch.setattr(
+        claims_cmd,
+        'ensure_task_worktree',
+        lambda *args, **kwargs: SimpleNamespace(worktree_path=linked, task_branch='task/task-1'),
+    )
+    commands = []
+
+    def _fake_run_command(command, **kwargs):  # noqa: ANN001
+        commands.append((list(command), kwargs))
+        return SimpleNamespace(returncode=0, stdout='', stderr='')
+
+    monkeypatch.setattr(claims_cmd, 'run_command', _fake_run_command)
+
+    args = SimpleNamespace(
+        task_id='task-1',
+        ttl_min=5,
+        force=False,
+        agent='agent-1',
+        sync_files=False,
+        bootstrap_worktree=True,
+    )
+
+    assert claims_cmd.run_claim(args) == 0
+    assert commands[0][0][:4] == [
+        claims_cmd.sys.executable,
+        '-m',
+        'di_effect_cli.agents.cli',
+        'claim',
+    ]
+    assert commands[0][0][4:] == ['task-1', '--ttl-min', '5']
+    assert commands[0][1]['cwd'] == linked
 
 
 def test_claim_task_rejects_primary_checkout(monkeypatch, tmp_path):
@@ -408,7 +472,7 @@ def test_diagnostics_commands(monkeypatch, capsys):
         lambda *args, **kwargs: {'task_id': 't1', 'score': 1, 'reasons': [], 'stale': False},
     )
     monkeypatch.setattr(diagnostics_cmd, 'get_agent_id', lambda args: 'agent-1')
-    monkeypatch.setattr(diagnostics_cmd, 'claim_task', lambda *args, **kwargs: 0)
+    monkeypatch.setattr(diagnostics_cmd, 'run_claim', lambda args: 0)
 
     args = SimpleNamespace(
         include_stale=False,
@@ -738,6 +802,7 @@ def test_diagnostics_doctor_human(monkeypatch, capsys):
 
 def test_runtime_autopilot(monkeypatch):
     monkeypatch.setattr(runtime_cmd, 'get_agent_id', lambda args: 'agent-1')
+    monkeypatch.setattr(runtime_cmd, '_autopilot_checkout_error', lambda: '')
     monkeypatch.setattr(runtime_cmd, 'build_state', lambda events: ({'t1': {'id': 't1'}}, []))
     monkeypatch.setattr(runtime_cmd, 'load_events', list)
     monkeypatch.setattr(runtime_cmd, 'load_claims', dict)
@@ -776,3 +841,37 @@ def test_runtime_autopilot(monkeypatch):
         max_cycles=1,
     )
     assert runtime_cmd.run_autopilot(args) == 0
+
+
+def test_runtime_autopilot_rejects_primary_checkout(monkeypatch):
+    monkeypatch.setattr(runtime_cmd, 'get_agent_id', lambda args: 'agent-1')
+    monkeypatch.setattr(
+        runtime_cmd,
+        '_autopilot_checkout_error',
+        lambda: 'Refusing to run autopilot from the primary checkout /repo.',
+    )
+
+    args = SimpleNamespace(
+        interval=1,
+        agent='agent-1',
+        max_claims=1,
+        quiet=True,
+        json_lines=False,
+        include_stale=False,
+        avoid_overlap=False,
+        score_config=None,
+        force=False,
+        ttl_min=1,
+        sync_files=False,
+        auto_release_idle=False,
+        release_after_min=5,
+        release_status='keep',
+        auto_commit=False,
+        auto_commit_plan=False,
+        auto_push=False,
+        git_config=None,
+        json_tag='',
+        max_cycles=1,
+    )
+
+    assert runtime_cmd.run_autopilot(args) != 0

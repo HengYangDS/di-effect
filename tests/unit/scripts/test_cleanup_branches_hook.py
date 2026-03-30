@@ -73,13 +73,16 @@ def test_main_filters_local_and_remote_merged_branches(monkeypatch):
     def _fake_run_git(args, *, check, capture=True):
         calls.append(list(args))
         if list(args) == ['branch', '--merged']:
-            return SimpleNamespace(stdout='* main\n  dev\n  feature/keep\n')
+            return SimpleNamespace(
+                stdout='* main\n  dev\n  agents/cleanup-me\n  task/keep-me\n  feature/keep\n'
+            )
         if list(args) == ['branch', '-r', '--merged']:
             return SimpleNamespace(stdout='  origin/agents/pr-123\n  origin/feature/skip\n')
         return SimpleNamespace(stdout='')
 
     monkeypatch.setattr(cleanup, '_current_branch', lambda: 'main')
     monkeypatch.setattr(cleanup, '_run_git', _fake_run_git)
+    monkeypatch.setattr(cleanup, '_active_worktree_branches', lambda: ['task/keep-me'])
 
     def _capture_local(branches, *, dry_run, quiet):
         del dry_run, quiet
@@ -109,5 +112,5 @@ def test_main_filters_local_and_remote_merged_branches(monkeypatch):
 
     assert cleanup.main() == 0
     assert ['fetch', '--prune', '--prune-tags', '--quiet'] in calls
-    assert local_deleted == ['feature/keep']
+    assert local_deleted == ['agents/cleanup-me']
     assert remote_deleted == ['origin/agents/pr-123']

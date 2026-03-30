@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Cleanup merged local branches and merged origin/agents/* branches."""
+"""Cleanup merged local legacy agent branches and merged origin/agents/* branches."""
 
 # ============================================================================
 # Imports
@@ -20,6 +20,8 @@ from typing import List
 
 PROTECTED_BRANCHES = {'dev', 'master', 'main'}
 AGENTS_PREFIX = 'origin/agents/'
+LOCAL_AGENT_PREFIX = 'agents/'
+TASK_PREFIX = 'task/'
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 
@@ -81,6 +83,26 @@ def _parse_branch_lines(raw: str) -> List[str]:
             stripped = stripped[1:].strip()
         names.append(stripped)
     return names
+
+
+def _active_worktree_branches() -> List[str]:
+    """Return local branch names currently checked out in any active worktree."""
+    try:
+        payload = _run_git(['worktree', 'list', '--porcelain'], check=False).stdout
+    except OSError:
+        return []
+    branches: List[str] = []
+    for line in (payload or '').splitlines():
+        stripped = line.strip()
+        if not stripped.startswith('branch '):
+            continue
+        ref = stripped[len('branch ') :].strip()
+        if ref.startswith('refs/heads/'):
+            ref = ref[len('refs/heads/') :]
+        if not ref or ref == 'HEAD':
+            continue
+        branches.append(ref)
+    return branches
 
 
 def _delete_local(branches: List[str], *, dry_run: bool, quiet: bool) -> None:
@@ -158,8 +180,14 @@ def main() -> int:
         merged_local_raw = _run_git(['branch', '--merged'], check=False).stdout
     except OSError:
         merged_local_raw = ''
+    active_worktree_branches = set(_active_worktree_branches())
     merged_local = [
-        name for name in _parse_branch_lines(merged_local_raw) if name not in PROTECTED_BRANCHES
+        name
+        for name in _parse_branch_lines(merged_local_raw)
+        if name not in PROTECTED_BRANCHES
+        and name.startswith(LOCAL_AGENT_PREFIX)
+        and not name.startswith(TASK_PREFIX)
+        and name not in active_worktree_branches
     ]
     _delete_local(merged_local, dry_run=dry_run, quiet=quiet)
 

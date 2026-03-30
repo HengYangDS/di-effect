@@ -9,6 +9,8 @@ Boundary: Assumes control-plane layout exists and only touches claim state.
 # Imports
 # ============================================================================
 
+import os
+import sys
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -39,6 +41,8 @@ from di_effect_cli.agents.state.tasks import task_exists
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.task_worktree import ensure_task_worktree
 from di_effect_tooling.repo.worktree_runtime import describe_task_worktree_binding
 
 # ============================================================================
@@ -53,6 +57,12 @@ __all__ = [
     'run_note',
     'run_touch',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_CLAIM_WORKTREE_BOOTSTRAP_ENV = 'DI_EFFECT_AGENT_WORKTREE_BOOTSTRAP_ACTIVE'
 
 # ============================================================================
 # Public API
@@ -193,6 +203,11 @@ def run_claim(args: SimpleNamespace) -> int:
     tasks, _ = build_state(load_events())
     if args.task_id not in tasks and not task_exists(args.task_id):
         return fail('Task not found. Use task add first.')
+    bootstrap_exit = _maybe_bootstrap_claim(
+        args=args, agent_id=agent_id, task=tasks.get(args.task_id)
+    )
+    if bootstrap_exit is not None:
+        return bootstrap_exit
     result = claim_task(args.task_id, agent_id, args.ttl_min, force=args.force)
     if result != 0 or not args.sync_files:
         return result
@@ -316,6 +331,72 @@ def _claim_is_stale(path: Path, data: Dict) -> bool:
     except OSError:
         return False
     return age > ttl * 60
+
+
+def _maybe_bootstrap_claim(
+    *,
+    args: SimpleNamespace,
+    agent_id: str,
+    task: Optional[Dict],
+) -> Optional[int]:
+    """Bootstrap and re-run claim from the canonical task worktree when needed."""
+    if os.environ.get(_CLAIM_WORKTREE_BOOTSTRAP_ENV) == '1':
+        return None
+    if not bool(getattr(args, 'bootstrap_worktree', True)):
+        return None
+    task_id = str(getattr(args, 'task_id', '') or '').strip()
+    task_branch_token = str((task or {}).get('task_branch') or task_id).strip() or task_id
+    try:
+        binding = describe_task_worktree_binding(
+            get_paths().root,
+            branch_name=task_branch_token,
+            current_root=get_paths().root,
+        )
+    except RuntimeError as exc:
+        return fail(str(exc))
+    if str(getattr(binding, 'current_checkout_kind', '') or '').strip() != 'primary':
+        return None
+    try:
+        bootstrap = ensure_task_worktree(
+            get_paths().root,
+            branch_name=binding.task_branch,
+            current_root=get_paths().root,
+        )
+    except (RuntimeError, ValueError) as exc:
+        return fail(str(exc))
+    env = dict(os.environ)
+    env[_CLAIM_WORKTREE_BOOTSTRAP_ENV] = '1'
+    env['AGENT_ID'] = agent_id
+    command = [
+        sys.executable,
+        '-m',
+        'di_effect_cli.agents.cli',
+        'claim',
+        task_id,
+        '--ttl-min',
+        str(int(getattr(args, 'ttl_min', DEFAULT_CLAIM_TTL_MIN) or DEFAULT_CLAIM_TTL_MIN)),
+    ]
+    if bool(getattr(args, 'force', False)):
+        command.append('--force')
+    if bool(getattr(args, 'sync_files', False)):
+        command.append('--sync-files')
+    result = run_command(
+        command,
+        cwd=bootstrap.worktree_path,
+        env=env,
+        capture_output=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode == 0:
+        return 0
+    detail = str(result.stderr or result.stdout or '').strip()
+    message = 'Failed to claim {0} from task worktree {1}: {2}'.format(
+        task_id,
+        bootstrap.worktree_path.as_posix(),
+        detail or 'unknown error',
+    )
+    return fail(message)
 
 
 def _claim_binding_error(task_id: str, binding: object) -> str:

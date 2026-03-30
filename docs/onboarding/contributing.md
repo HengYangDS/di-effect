@@ -107,7 +107,9 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - Bootstrap git hygiene defaults (hooks + local prune): `just git-setup`.
 - Optional global prune defaults: `just git-setup-global`.
 - Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main` and removes merged
-  `origin/agents/*` branches. Use `just git-clean` or `just git-clean-dry` to run manually.
+  `origin/agents/*` branches plus merged local legacy `agents/*` branches. It preserves `task/*`
+  branches and any branch still bound to an active linked worktree. Use `just git-clean` or
+  `just git-clean-dry` to run manually.
 - Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at
   [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml)). The set includes:
 

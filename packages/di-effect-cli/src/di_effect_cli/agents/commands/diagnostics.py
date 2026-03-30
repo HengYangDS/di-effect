@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 
-from di_effect_cli.agents.commands.claims import claim_task
+from di_effect_cli.agents.commands.claims import run_claim
 from di_effect_cli.agents.core.config import load_score_config
 from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.constants import OVERLAP_PREVIEW_LIMIT
@@ -171,7 +171,16 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
         return fail(AGENT_ID_REQUIRED_MESSAGE)
     if candidate['stale'] and not args.force:
         return fail('Recommended task has a stale claim. Use --force to take over.')
-    result = claim_task(candidate['task_id'], agent_id, args.ttl_min, force=args.force)
+    result = run_claim(
+        SimpleNamespace(
+            task_id=candidate['task_id'],
+            ttl_min=args.ttl_min,
+            force=args.force,
+            agent=agent_id,
+            sync_files=False,
+            bootstrap_worktree=True,
+        )
+    )
     if args.json:
         payload['claimed'] = result == 0
         emit_json(payload, json_lines=json_lines)

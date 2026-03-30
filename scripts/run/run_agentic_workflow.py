@@ -30,7 +30,6 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.opportunity_defaults import refactor_opportunity_tasks_runtime_json
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
@@ -40,11 +39,26 @@ from di_effect_tooling.repo.work_tracking_defaults import default_master_provide
 from di_effect_tooling.repo.work_tracking_defaults import work_tracking_state_mirror_runtime_json
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
+from di_effect_tooling.workflow.control_plane_task_worktree import _build_agents_command
+from di_effect_tooling.workflow.control_plane_task_worktree import _git_has_changes  # noqa: F401
+from di_effect_tooling.workflow.control_plane_task_worktree import _has_any_tasks  # noqa: F401
+from di_effect_tooling.workflow.control_plane_task_worktree import (
+    _maybe_bootstrap_task,  # noqa: F401
+)
+from di_effect_tooling.workflow.control_plane_task_worktree import (  # noqa: F401
+    _resolve_control_plane_task_branch,
+)
+from di_effect_tooling.workflow.control_plane_task_worktree import _resolve_runtime_execution_root
+from di_effect_tooling.workflow.control_plane_task_worktree import _runtime_capabilities
+from di_effect_tooling.workflow.control_plane_task_worktree import _safe_id
+from di_effect_tooling.workflow.control_plane_task_worktree import (
+    _select_control_plane_task_id,  # noqa: F401
+)
+from di_effect_tooling.workflow.control_plane_task_worktree import _utc_stamp
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.runtime_provider import (
     resolve_runtime_provider as resolve_runtime_provider_shared,
 )
-from di_effect_tooling.workflow.runtime_provider import runtime_provider_capabilities
 from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
 from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
@@ -479,11 +493,27 @@ def run(  # noqa: PLR0913
         if exit_code != 0 and not args.continue_on_failure:
             return exit_code
 
-        _maybe_bootstrap_task(
-            args,
+        try:
+            root = _resolve_runtime_execution_root(
+                args,
+                root=root,
+                env=env,
+                evidence=evidence,
+                runtime_provider=runtime_provider,
+            )
+        except RuntimeError as exc:
+            evidence.emit(str(exc))
+            exit_code = 1
+            return 1
+        env = _build_execution_env(
             root=root,
-            env=env,
-            evidence=evidence,
+            args=args,
+            agent_id=agent,
+            trace_id=trace_id,
+            policy_profile=policy_profile,
+            evidence_tag=evidence_tag_value,
+            mcp_profile=mcp_profile_value,
+            work_provider=work_provider_value,
             runtime_provider=runtime_provider,
         )
 
@@ -687,11 +717,6 @@ def _resolve_runtime_provider(
     )
 
 
-def _runtime_capabilities(runtime_provider: str) -> Dict[str, object]:
-    """Return runtime capability payload."""
-    return runtime_provider_capabilities(runtime_provider)
-
-
 def _resolve_agent_id(args: SimpleNamespace, evidence: EvidenceSession) -> str:
     """Resolve AGENT_ID with safe fallback."""
     candidate = (args.agent_id or os.environ.get('AGENT_ID') or '').strip()
@@ -711,76 +736,33 @@ def _resolve_agent_id(args: SimpleNamespace, evidence: EvidenceSession) -> str:
     return fallback
 
 
-def _maybe_bootstrap_task(
-    args: SimpleNamespace,
+def _build_execution_env(
     *,
     root: Path,
-    env: Dict[str, str],
-    evidence: EvidenceSession,
+    args: SimpleNamespace,
+    agent_id: str,
+    trace_id: str,
+    policy_profile: str,
+    evidence_tag: str,
+    mcp_profile: str,
+    work_provider: str,
     runtime_provider: str,
-) -> Optional[str]:
-    """Create a task from git changes when no task is available."""
-    runtime_caps = _runtime_capabilities(runtime_provider)
-    if not bool(runtime_caps.get('task_bootstrap_supported')):
-        evidence.emit(
-            'Task bootstrap is skipped for runtime provider `{0}` (no task bootstrap adapter yet).'.format(
-                runtime_provider
-            )
-        )
-        return None
-    if _has_any_tasks(root=root, env=env, runtime_provider=runtime_provider):
-        return None
-    if not args.bootstrap_task_from_git:
-        evidence.emit('No task candidate available and bootstrap is disabled.')
-        return None
-    if not _git_has_changes(root=root, env=env):
-        evidence.emit('No task candidate available and git working tree is clean.')
-        return None
-
-    task_id = _safe_id('{0}-{1}'.format(args.bootstrap_task_prefix, _utc_stamp()))
-    command = _build_agents_command(
-        'task',
-        'add',
-        task_id,
-        args.bootstrap_task_title,
-        '--status',
-        'now',
-        '--scope',
-        args.bootstrap_scope,
-        '--goal',
-        'Complete {0} work safely and verifiably.'.format(args.bootstrap_scope),
-        '--acceptance',
-        'Autopilot loop completes without required-step failures.',
-        '--acceptance',
-        'Policy and tests and docs checks pass for scoped changes.',
-        '--risk-budget',
-        'medium',
-        '--owner',
-        str(env.get('AGENT_ID') or 'agent-local'),
-        '--type',
-        args.bootstrap_type,
-        '--priority',
-        str(args.bootstrap_priority),
-        '--files-from-git',
+) -> Dict[str, str]:
+    """Return subprocess environment aligned to one execution root."""
+    env = dict(apply_pythonpath(root=root))
+    _export_workflow_context_env(
+        env=env,
+        trace_id=trace_id,
+        policy_profile=policy_profile,
+        evidence_tag=evidence_tag,
+        mcp_profile=mcp_profile,
+        work_provider=work_provider,
+        runtime_provider=runtime_provider,
     )
-    result = run_command(command, cwd=root, env=env, capture_output=True)
-    if result.returncode != 0:
-        evidence.emit('Failed to bootstrap task from git changes.')
-        if result.stdout:
-            evidence.emit(result.stdout.strip())
-        if result.stderr:
-            evidence.emit(result.stderr.strip())
-        return None
-    if evidence.evidence_dir:
-        record_assumption(
-            evidence.evidence_dir,
-            context='no runtime task candidate available',
-            decision='bootstrap task from git status changes',
-            alternatives=['manual task creation', 'run without claim'],
-            reason='keeps automation loop productive in single-agent sessions',
-        )
-    evidence.emit('Bootstrapped runtime task ({0}): {1}'.format(runtime_provider, task_id))
-    return task_id
+    env['AGENT_ID'] = agent_id
+    if args.agents_dir:
+        env['AGENTS_DIR'] = args.agents_dir
+    return env
 
 
 def _build_steps(
@@ -1141,11 +1123,6 @@ def _build_mcp_gate_command(*, profile: str, stage: str, strict: bool) -> List[s
     if strict:
         command.append('--strict')
     return command
-
-
-def _build_agents_command(*parts: str) -> List[str]:
-    """Build runtime command (control_plane implementation)."""
-    return [sys.executable, '-m', 'di_effect_cli.agents.cli', *parts]
 
 
 def _build_runtime_init_step_control_plane() -> Dict[str, object]:
@@ -1513,50 +1490,6 @@ def _resolve_runtime_command_builder(
     return cast(Callable[..., object], candidate)
 
 
-def _has_any_tasks(*, root: Path, env: Dict[str, str], runtime_provider: str) -> bool:
-    """Return whether runtime provider currently has at least one task."""
-    runtime_caps = _runtime_capabilities(runtime_provider)
-    if not bool(runtime_caps.get('execution_supported')):
-        return False
-    if runtime_provider != 'control_plane':
-        return False
-    result = run_command(
-        _build_agents_command('doctor', '--json-lines'),
-        cwd=root,
-        env=env,
-        capture_output=True,
-    )
-    if result.returncode != 0:
-        return False
-    lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
-    if not lines:
-        return False
-    try:
-        payload = json.loads(lines[-1])
-    except ValueError:
-        return False
-    summary = payload.get('summary')
-    if not isinstance(summary, dict):
-        return False
-    total = summary.get('total', 0)
-    if not isinstance(total, int):
-        return False
-    return total > 0
-
-
-def _git_has_changes(*, root: Path, env: Dict[str, str]) -> bool:
-    """Return whether git working tree has changes."""
-    result = run_command(
-        ['git', 'status', '--porcelain'],
-        cwd=root,
-        env=env,
-        capture_output=True,
-    )
-    if result.returncode != 0:
-        return False
-    return bool(result.stdout.strip())
-
-
 def _run_steps(
     steps: List[Dict[str, object]],
     *,
@@ -1844,25 +1777,6 @@ def _to_rel_path(base: object, path: Optional[Path]) -> Optional[str]:
 def _utc_now() -> str:
     """Return utc now."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-
-
-def _utc_stamp() -> str:
-    """Return utc stamp."""
-    return datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-
-
-def _safe_id(value: str) -> str:
-    """Return safe ID."""
-    if not value:
-        return 'agentic'
-    cleaned = []
-    for ch in value:
-        if ch.isalnum() or ch in ('-', '_'):
-            cleaned.append(ch)
-        else:
-            cleaned.append('_')
-    candidate = ''.join(cleaned).strip('_')
-    return candidate or 'agentic'
 
 
 def _export_workflow_context_env(

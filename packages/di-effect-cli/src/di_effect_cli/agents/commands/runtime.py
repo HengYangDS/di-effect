@@ -21,8 +21,8 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.agents.commands.claims import claim_task
 from di_effect_cli.agents.commands.claims import release_task
+from di_effect_cli.agents.commands.claims import run_claim
 from di_effect_cli.agents.commands.commit.command import run_commit
 from di_effect_cli.agents.commands.diagnostics import run_doctor
 from di_effect_cli.agents.commands.diagnostics import run_focus
@@ -50,6 +50,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 
 # ============================================================================
 # Exports
@@ -136,7 +137,16 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
                             )
                         if not agent_id:
                             return fail(AGENT_ID_REQUIRED_MESSAGE)
-                        claim_task(candidate['task_id'], agent_id, args.ttl_min, force=args.force)
+                        run_claim(
+                            SimpleNamespace(
+                                task_id=candidate['task_id'],
+                                ttl_min=args.ttl_min,
+                                force=args.force,
+                                agent=agent_id,
+                                sync_files=False,
+                                bootstrap_worktree=True,
+                            )
+                        )
                 else:
                     focus_args = SimpleNamespace(
                         include_stale=args.include_stale,
@@ -177,6 +187,9 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
     agent_id = get_agent_id(args)
     if not agent_id:
         return fail(AGENT_ID_REQUIRED_MESSAGE)
+    checkout_error = _autopilot_checkout_error()
+    if checkout_error:
+        return fail(checkout_error)
     max_claims = max(1, int(args.max_claims))
     quiet = args.quiet or args.json_lines
     cycles = 0
@@ -204,7 +217,16 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                                 body=['Skipped stale claim without --force.'],
                             )
                     else:
-                        claim_task(candidate['task_id'], agent_id, args.ttl_min, force=args.force)
+                        run_claim(
+                            SimpleNamespace(
+                                task_id=candidate['task_id'],
+                                ttl_min=args.ttl_min,
+                                force=args.force,
+                                agent=agent_id,
+                                sync_files=False,
+                                bootstrap_worktree=False,
+                            )
+                        )
                 elif not quiet:
                     _emit_runtime_report('Autopilot', body=['No eligible tasks found.'])
 
@@ -414,3 +436,35 @@ def _emit_runtime_report(
     if bullets or body:
         sections.append(render_section('Details', bullets=bullets or [], body=body or []))
     emit_report(render_report(title, sections))
+
+
+def _autopilot_checkout_error() -> str:
+    """Return a fail-fast error when autopilot runs from the primary checkout."""
+    root = get_paths().root.resolve()
+    try:
+        status = evaluate_primary_worktree_branch(root, current_root=root)
+    except RuntimeError as exc:
+        return str(exc)
+    if not status.primary_matches_expected:
+        if status.primary_is_dirty:
+            return (
+                'Primary checkout {0} drifted to {1} and is dirty. Repair the primary worktree '
+                'manually before running autopilot.'
+            ).format(
+                status.primary_worktree.path.as_posix(),
+                status.primary_worktree.branch or 'DETACHED',
+            )
+        return (
+            'Primary checkout {0} drifted to {1}. Run '
+            '`python -m scripts.checks.check_primary_worktree_branch --repair` first.'
+        ).format(
+            status.primary_worktree.path.as_posix(),
+            status.primary_worktree.branch or 'DETACHED',
+        )
+    if status.primary_is_current:
+        return (
+            'Refusing to run autopilot from the primary checkout {0}. '
+            'Use a linked task worktree, or run `python -m scripts.run.run_agentic_workflow` '
+            'from the primary checkout so it can bootstrap one automatically.'
+        ).format(status.primary_worktree.path.as_posix())
+    return ''

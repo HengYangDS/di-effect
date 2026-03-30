@@ -6,11 +6,8 @@
 
 from pathlib import Path
 from types import SimpleNamespace
-from typing import List
-from typing import Optional
 
-import pytest
-
+from di_effect_tooling.repo.task_worktree import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
 from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
 from scripts.git import create_task_worktree as module
@@ -20,8 +17,15 @@ from scripts.git import create_task_worktree as module
 # ============================================================================
 
 
-def _status(*, primary_root: Path, current_root: Path) -> PrimaryWorktreeStatus:
-    return PrimaryWorktreeStatus(
+def _bootstrap_result(
+    *,
+    primary_root: Path,
+    current_root: Path,
+    worktree_path: Path,
+    created: bool,
+    reused_existing: bool,
+) -> TaskWorktreeBootstrapResult:
+    status = PrimaryWorktreeStatus(
         current_root=current_root,
         expected_branch='dev',
         primary_worktree=WorktreeInfo(
@@ -35,7 +39,7 @@ def _status(*, primary_root: Path, current_root: Path) -> PrimaryWorktreeStatus:
         current_worktree=WorktreeInfo(
             path=current_root,
             head='def456',
-            branch='task/demo',
+            branch='dev' if primary_root == current_root else 'task/demo',
             is_detached=False,
             is_bare=False,
             is_primary=(primary_root == current_root),
@@ -44,6 +48,13 @@ def _status(*, primary_root: Path, current_root: Path) -> PrimaryWorktreeStatus:
         primary_is_dirty=False,
         primary_matches_expected=True,
     )
+    return TaskWorktreeBootstrapResult(
+        task_branch='task/demo',
+        worktree_path=worktree_path.resolve(),
+        created=created,
+        reused_existing=reused_existing,
+        primary_status=status,
+    )
 
 
 # ============================================================================
@@ -51,226 +62,110 @@ def _status(*, primary_root: Path, current_root: Path) -> PrimaryWorktreeStatus:
 # ============================================================================
 
 
-def test_resolve_start_ref_prefers_local_integration_branch(monkeypatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(module, 'git_ref_exists', lambda _root, ref: ref == 'refs/heads/dev')
-
-    assert (
-        module._resolve_start_ref(  # noqa: SLF001
-            tmp_path,
-            expected_branch='dev',
-            requested=None,
-        )
-        == 'dev'
-    )
+def test_resolve_target_path_returns_none_without_explicit_path() -> None:
+    assert module._resolve_target_path(None) is None  # noqa: SLF001
 
 
-def test_resolve_start_ref_falls_back_to_origin_integration_branch(
-    monkeypatch,
-    tmp_path: Path,
-) -> None:
-    monkeypatch.setattr(module, 'git_ref_exists', lambda _root, ref: ref == 'origin/dev')
+def test_resolve_target_path_resolves_relative_path(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.chdir(tmp_path)
 
-    assert (
-        module._resolve_start_ref(  # noqa: SLF001
-            tmp_path,
-            expected_branch='dev',
-            requested=None,
-        )
-        == 'origin/dev'
-    )
+    result = module._resolve_target_path('task-root')  # noqa: SLF001
+
+    assert result == (tmp_path / 'task-root').resolve()
 
 
-def test_build_worktree_add_command_reuses_existing_local_task_branch(
-    monkeypatch,
-    tmp_path: Path,
-) -> None:
-    target = tmp_path / 'di-effect-task-demo'
+def test_run_uses_shared_task_worktree_bootstrap(monkeypatch, tmp_path: Path) -> None:
+    primary = tmp_path / 'di-effect'
+    created = tmp_path / 'di-effect-task-demo'
+    primary.mkdir(parents=True, exist_ok=True)
+    calls = []
     monkeypatch.setattr(
         module,
-        'git_ref_exists',
-        lambda _root, ref: ref == 'refs/heads/task/demo',
-    )
-
-    command = module._build_worktree_add_command(  # noqa: SLF001
-        tmp_path,
-        worktrees=(),
-        branch_name='task/demo',
-        target_path=target,
-        base_ref=None,
-        expected_branch='dev',
-    )
-
-    assert command == ['git', 'worktree', 'add', str(target.resolve()), 'task/demo']
-
-
-def test_build_worktree_add_command_bootstraps_new_branch_from_start_ref(
-    monkeypatch,
-    tmp_path: Path,
-) -> None:
-    target = tmp_path / 'di-effect-task-demo'
-
-    def _fake_ref_exists(_root: Path, ref: str) -> bool:
-        return ref == 'origin/dev'
-
-    monkeypatch.setattr(module, 'git_ref_exists', _fake_ref_exists)
-
-    command = module._build_worktree_add_command(  # noqa: SLF001
-        tmp_path,
-        worktrees=(),
-        branch_name='demo',
-        target_path=target,
-        base_ref=None,
-        expected_branch='dev',
-    )
-
-    assert command == [
-        'git',
-        'worktree',
-        'add',
-        '-b',
-        'task/demo',
-        str(target.resolve()),
-        'origin/dev',
-    ]
-
-
-def test_build_worktree_add_command_rejects_branch_already_checked_out(tmp_path: Path) -> None:
-    existing = tmp_path / 'di-effect-task-demo'
-    worktrees = (
-        WorktreeInfo(
-            path=existing,
-            head='abc123',
-            branch='task/demo',
-            is_detached=False,
-            is_bare=False,
-            is_primary=False,
+        'ensure_task_worktree',
+        lambda *args, **kwargs: (
+            calls.append((args, kwargs))
+            or _bootstrap_result(
+                primary_root=primary,
+                current_root=primary,
+                worktree_path=created,
+                created=True,
+                reused_existing=False,
+            )
         ),
     )
-
-    with pytest.raises(RuntimeError, match='already checked out'):
-        module._build_worktree_add_command(  # noqa: SLF001
-            tmp_path,
-            worktrees=worktrees,
-            branch_name='task/demo',
-            target_path=tmp_path / 'other-path',
-            base_ref=None,
-            expected_branch='dev',
-        )
-
-
-def test_run_repairs_primary_before_and_after_worktree_creation(
-    monkeypatch,
-    tmp_path: Path,
-) -> None:
-    primary = tmp_path / 'di-effect'
-    linked = tmp_path / 'di-effect-task-existing'
-    primary.mkdir(parents=True, exist_ok=True)
-    linked.mkdir(parents=True, exist_ok=True)
-    created = tmp_path / 'di-effect-task-demo'
-    calls = {'repair': [], 'command': None, 'cwd': None, 'built': None}
-    status = _status(primary_root=primary, current_root=linked)
-
-    def _fake_repair(
-        root: Path,
-        *,
-        current_root: Optional[Path] = None,
-        expected_branch: Optional[str] = None,
-    ):
-        calls['repair'].append((root, current_root, expected_branch))
-        return status
-
-    def _fake_build_command(
-        root: Path,
-        *,
-        worktrees,
-        branch_name: str,
-        target_path: Path,
-        base_ref: str,
-        expected_branch: str,
-    ) -> List[str]:
-        calls['built'] = {
-            'root': root,
-            'worktrees': tuple(worktrees),
-            'branch_name': branch_name,
-            'target_path': target_path,
-            'base_ref': base_ref,
-            'expected_branch': expected_branch,
-        }
-        return ['git', 'worktree', 'add', str(target_path), branch_name]
-
-    def _fake_run_command(command, *, cwd, capture_output, encoding, errors):  # noqa: ANN001
-        _ = (capture_output, encoding, errors)
-        calls['command'] = list(command)
-        calls['cwd'] = cwd
-        return SimpleNamespace(returncode=0, stdout='', stderr='')
-
-    monkeypatch.setattr(module, 'repair_primary_worktree_branch', _fake_repair)
-    monkeypatch.setattr(module, 'list_git_worktrees', lambda _root: ())
-    monkeypatch.setattr(module, '_build_worktree_add_command', _fake_build_command)
-    monkeypatch.setattr(module, 'run_command', _fake_run_command)
     monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(module, '_run_post_create_actions', lambda *args, **kwargs: None)
 
     code = module._run(  # noqa: SLF001
-        SimpleNamespace(branch='demo', path=str(created), base_ref=None),
-        current_root=linked,
+        SimpleNamespace(branch='demo', path=str(created), base_ref='origin/dev'),
+        current_root=primary,
     )
 
     assert code == 0
-    assert calls['command'] == ['git', 'worktree', 'add', str(created.resolve()), 'task/demo']
-    assert calls['cwd'] == primary
-    assert calls['built'] == {
-        'root': primary,
-        'worktrees': (),
+    assert len(calls) == 1
+    args, kwargs = calls[0]
+    assert args == (primary,)
+    assert kwargs == {
         'branch_name': 'task/demo',
         'target_path': created.resolve(),
-        'base_ref': None,
-        'expected_branch': 'dev',
+        'base_ref': 'origin/dev',
     }
-    assert calls['repair'] == [
-        (linked, linked, None),
-        (primary, linked, 'dev'),
-    ]
 
 
-def test_run_executes_optional_ide_bootstrap_actions(
-    monkeypatch,
-    tmp_path: Path,
-) -> None:
+def test_run_reports_reused_worktree(monkeypatch, tmp_path: Path) -> None:
     primary = tmp_path / 'di-effect'
+    linked = tmp_path / 'di-effect-task-demo'
     primary.mkdir(parents=True, exist_ok=True)
+    messages = []
+    monkeypatch.setattr(
+        module,
+        'ensure_task_worktree',
+        lambda *args, **kwargs: _bootstrap_result(
+            primary_root=primary,
+            current_root=primary,
+            worktree_path=linked,
+            created=False,
+            reused_existing=True,
+        ),
+    )
+    monkeypatch.setattr(module, 'emit_line', lambda message, **_kwargs: messages.append(message))
+    monkeypatch.setattr(module, '_run_post_create_actions', lambda *args, **kwargs: None)
+
+    code = module._run(  # noqa: SLF001
+        SimpleNamespace(branch='demo', path=None, base_ref=None),
+        current_root=primary,
+    )
+
+    assert code == 0
+    assert messages[0] == 'Reused worktree: {0}'.format(linked.resolve().as_posix())
+
+
+def test_run_executes_optional_ide_bootstrap_actions(monkeypatch, tmp_path: Path) -> None:
+    primary = tmp_path / 'di-effect'
     created = tmp_path / 'di-effect-task-demo'
+    primary.mkdir(parents=True, exist_ok=True)
     calls = {
         'apply': [],
         'launcher': [],
         'launch': [],
     }
-    status = _status(primary_root=primary, current_root=primary)
 
-    def _record_apply(worktree_root: Path) -> None:
-        calls['apply'].append(worktree_root)
+    def _record_apply(path: Path) -> None:
+        calls['apply'].append(path)
 
     monkeypatch.setattr(
         module,
-        'repair_primary_worktree_branch',
-        lambda *args, **kwargs: status,  # noqa: ANN003
-    )
-    monkeypatch.setattr(module, 'list_git_worktrees', lambda _root: ())
-    monkeypatch.setattr(
-        module,
-        '_build_worktree_add_command',
-        lambda *args, **kwargs: ['git', 'worktree', 'add', str(created), 'task/demo'],  # noqa: ANN003
-    )
-    monkeypatch.setattr(
-        module,
-        'run_command',
-        lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout='', stderr=''),  # noqa: ANN003
+        'ensure_task_worktree',
+        lambda *args, **kwargs: _bootstrap_result(
+            primary_root=primary,
+            current_root=primary,
+            worktree_path=created,
+            created=True,
+            reused_existing=False,
+        ),
     )
     monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(
-        module,
-        '_apply_ide_template',
-        _record_apply,
-    )
+    monkeypatch.setattr(module, '_apply_ide_template', _record_apply)
     monkeypatch.setattr(
         module,
         '_resolve_pycharm_launcher',
@@ -324,25 +219,18 @@ def test_run_returns_error_when_explicit_launcher_cannot_be_resolved(
     tmp_path: Path,
 ) -> None:
     primary = tmp_path / 'di-effect'
-    primary.mkdir(parents=True, exist_ok=True)
     created = tmp_path / 'di-effect-task-demo'
-    status = _status(primary_root=primary, current_root=primary)
-
+    primary.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(
         module,
-        'repair_primary_worktree_branch',
-        lambda *args, **kwargs: status,  # noqa: ANN003
-    )
-    monkeypatch.setattr(module, 'list_git_worktrees', lambda _root: ())
-    monkeypatch.setattr(
-        module,
-        '_build_worktree_add_command',
-        lambda *args, **kwargs: ['git', 'worktree', 'add', str(created), 'task/demo'],  # noqa: ANN003
-    )
-    monkeypatch.setattr(
-        module,
-        'run_command',
-        lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout='', stderr=''),  # noqa: ANN003
+        'ensure_task_worktree',
+        lambda *args, **kwargs: _bootstrap_result(
+            primary_root=primary,
+            current_root=primary,
+            worktree_path=created,
+            created=True,
+            reused_existing=False,
+        ),
     )
     monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(

@@ -249,7 +249,8 @@ Use `priority 0..5` consistently to signal urgency and importance:
 - `task add|update` (`task add` requires `--goal`, `--acceptance`, `--risk-budget`, `--responsible-agent-id`; deprecated legacy alias `--owner` remains temporarily accepted for compatibility)
 - `task add|update --files-from-git` (capture changed files from `git status`)
 - `task add|update --priority 0..5` (manual priority signal used by scoring)
-- `claim`
+- `claim` (from the primary checkout, materializes or reuses the canonical linked task worktree
+  and re-runs there before lease creation)
 - `claim --sync-files` (claim + auto-sync `git status` files)
 - `move`
 - `release`
@@ -275,6 +276,8 @@ Use `priority 0..5` consistently to signal urgency and importance:
 
 - `focus`: recommend a next task; add `--claim` to auto-claim; `--json`/`--json-lines` for machine
   output.
+- `focus --claim` and `watch --focus-claim` reuse the same linked-worktree claim bootstrap path as
+  `claim`.
 - `doctor --json-lines`: emit JSONL (single-line JSON) summary output.
 - `focus --json-lines`: emit JSONL (single-line JSON) recommended task output.
 - `focus --explain` prints scoring reasons.
@@ -360,11 +363,15 @@ Design goals: safe multi-agent commits, minimal conflicts, predictable cadence.
   `auto_include_unrelated` is enabled (auto-expands commit candidates); enforces `max_files` and
   `max_lines` per commit; blocks untracked files unless `allow_untracked` or
   `auto_include_untracked` is true.
-- Branching: `branch_strategy=agent` -> `agents/<agent_id>`; `branch_strategy=task` ->
-  `agents/<task_id>`; `branch_strategy=none` -> current branch.
+- Branching: `branch_strategy=task` -> `task/<task_id>` inside one linked task worktree;
+  `branch_strategy=none` -> current branch. The primary checkout stays pinned to `dev` and is not a
+  valid execution root for task-branch automation.
 - Cadence: auto-commit is gated by `enabled=true` and `auto_commit=true`; `auto_commit_plan=true`
   emits JSON plans only; `commit_on_status` controls eligible task statuses (default:
   now/next/done); `autopilot --auto-commit` runs only when a single claim is active for the agent.
+  `autopilot` must run from a linked task worktree; when `python -m scripts.run.run_agentic_workflow`
+  starts from the primary checkout, it materializes or reuses one linked task worktree before
+  running autopilot or commit steps.
 - Multi-agent safety: `git.lock` serializes commit/push to avoid concurrent index/branch races; use
   unique `AGENT_ID` values across providers (Codex/Claude/etc.) and prefer separate branches.
 

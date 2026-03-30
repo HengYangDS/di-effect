@@ -142,10 +142,20 @@ Claims MUST record durable checkout metadata and MUST reject reuse from a differ
 - THEN it MUST persist `checkout_root`, `checkout_branch`, `checkout_kind`, `primary_root`,
   `primary_expected_branch`, and `expected_checkout_root`
 
-#### Scenario: primary checkout cannot claim a task
+#### Scenario: primary-checkout claim entry bootstraps the canonical task worktree
+
+- GIVEN an operator is in the primary checkout on the expected integration branch
+- WHEN they invoke a claim-capable control-plane entry surface with task-worktree bootstrap enabled
+- THEN the control-plane MUST create or reuse the canonical linked task worktree for that task
+  branch
+- AND it MUST re-run claim binding from that linked worktree instead of writing a
+  primary-checkout claim
+- AND the resulting claim lease MUST record the linked worktree path as `checkout_root`
+
+#### Scenario: direct primary-checkout claim binding remains invalid without bootstrap
 
 - GIVEN an operator is in the primary checkout
-- WHEN they attempt to claim a task
+- WHEN claim binding runs without task-worktree bootstrap
 - THEN the control-plane MUST reject the claim
 - AND it MUST direct the operator to the canonical task worktree path
 
@@ -283,6 +293,13 @@ The repository MUST provide a task-worktree bootstrap workflow that keeps the pr
 - AND it MUST apply the tracked PyCharm `.idea` template only inside the created worktree when `--ide-apply` is set
 - AND it MUST launch PyCharm against the created worktree path instead of the primary checkout path
 
+#### Scenario: repeated bootstrap reuses the canonical task worktree
+
+- GIVEN the canonical linked worktree for one `task/*` branch already exists
+- WHEN another bootstrap request targets that same task branch
+- THEN the runtime MUST reuse the existing linked worktree path
+- AND it MUST NOT create a second linked checkout for the same task branch
+
 #### Scenario: explicit PyCharm request fails closed when no launcher is available
 
 - GIVEN an operator runs the task-worktree bootstrap command with `--open-pycharm`
@@ -313,10 +330,27 @@ redirect tracked repo changes into linked task worktrees before implementation c
 - THEN the check MUST pass
 - AND existing claim and commit coordination MAY continue
 
+#### Scenario: run_agentic_workflow auto-redirects primary checkout execution into a linked task worktree
+
+- GIVEN an agent starts from the primary checkout
+- WHEN `python -m scripts.run.run_agentic_workflow ...` resolves a `control_plane` execution root
+- THEN it MUST create or reuse the canonical linked `task/*` worktree before autopilot or commit
+  steps run
+- AND it MUST execute subsequent automation from that linked worktree root
+- AND it MUST preserve the primary checkout on `dev`
+
+#### Scenario: direct autopilot rejects primary checkout execution
+
+- GIVEN the current checkout is the primary checkout on `dev`
+- WHEN `python -m di_effect_cli.agents.cli autopilot` runs
+- THEN the command MUST fail before claim or commit activity
+- AND it MUST direct the operator to a linked task worktree or to
+  `python -m scripts.run.run_agentic_workflow` for automatic bootstrap
+
 #### Scenario: tracked agent entry surfaces redirect implementation away from the primary checkout
 
 - GIVEN an agent starts from the primary checkout
-- WHEN the task requires tracked repo changes
+- WHEN the task requires tracked repo changes outside the safe automation entry surfaces
 - THEN the tracked workflow instructions MUST direct the agent to create or reuse a linked
   `task/*` worktree first
 - AND the instructions MUST preserve the primary checkout on `dev`

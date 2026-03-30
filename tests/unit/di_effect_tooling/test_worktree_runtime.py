@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import pytest
 
+import di_effect_tooling.repo.task_worktree as task_module
 import di_effect_tooling.repo.worktree_runtime as module
 
 # ============================================================================
@@ -252,3 +253,181 @@ def test_repair_primary_worktree_branch_rejects_dirty_primary(tmp_path: Path) ->
         match='dirty',
     ):
         module.repair_primary_worktree_branch(primary, current_root=primary)
+
+
+def test_ensure_task_worktree_reuses_existing_active_branch(tmp_path: Path) -> None:
+    primary = _make_primary_checkout(tmp_path / 'di-effect')
+    linked = _make_linked_checkout(tmp_path / 'di-effect-task-demo')
+    status = module.PrimaryWorktreeStatus(
+        current_root=primary,
+        expected_branch='dev',
+        primary_worktree=module.WorktreeInfo(
+            path=primary,
+            head='abc123',
+            branch='dev',
+            is_detached=False,
+            is_bare=False,
+            is_primary=True,
+        ),
+        current_worktree=module.WorktreeInfo(
+            path=primary,
+            head='abc123',
+            branch='dev',
+            is_detached=False,
+            is_bare=False,
+            is_primary=True,
+        ),
+        primary_is_current=True,
+        primary_is_dirty=False,
+        primary_matches_expected=True,
+    )
+    worktrees = (
+        status.primary_worktree,
+        module.WorktreeInfo(
+            path=linked,
+            head='def456',
+            branch='task/demo',
+            is_detached=False,
+            is_bare=False,
+            is_primary=False,
+        ),
+    )
+
+    with patch.object(
+        task_module, 'repair_primary_worktree_branch', return_value=status
+    ), patch.object(
+        task_module,
+        'list_git_worktrees',
+        return_value=worktrees,
+    ):
+        result = task_module.ensure_task_worktree(
+            primary,
+            branch_name='task/demo',
+            current_root=primary,
+        )
+
+    assert result.created is False
+    assert result.reused_existing is True
+    assert result.worktree_path == linked.resolve()
+
+
+def test_ensure_task_worktree_creates_new_branch_from_origin(tmp_path: Path) -> None:
+    primary = _make_primary_checkout(tmp_path / 'di-effect')
+    target = tmp_path / 'di-effect-task-demo'
+    initial_status = module.PrimaryWorktreeStatus(
+        current_root=primary,
+        expected_branch='dev',
+        primary_worktree=module.WorktreeInfo(
+            path=primary,
+            head='abc123',
+            branch='dev',
+            is_detached=False,
+            is_bare=False,
+            is_primary=True,
+        ),
+        current_worktree=module.WorktreeInfo(
+            path=primary,
+            head='abc123',
+            branch='dev',
+            is_detached=False,
+            is_bare=False,
+            is_primary=True,
+        ),
+        primary_is_current=True,
+        primary_is_dirty=False,
+        primary_matches_expected=True,
+    )
+    final_status = initial_status
+
+    def _fake_ref_exists(_root: Path, ref: str) -> bool:
+        return ref == 'origin/dev'
+
+    with patch.object(
+        task_module,
+        'repair_primary_worktree_branch',
+        side_effect=[initial_status, final_status],
+    ), patch.object(
+        task_module,
+        'list_git_worktrees',
+        return_value=(initial_status.primary_worktree,),
+    ), patch.object(
+        task_module,
+        'git_ref_exists',
+        side_effect=_fake_ref_exists,
+    ), patch.object(
+        task_module,
+        'run_command',
+        return_value=_completed(),
+    ) as run_command:
+        result = task_module.ensure_task_worktree(
+            primary,
+            branch_name='demo',
+            current_root=primary,
+            target_path=target,
+        )
+
+    assert result.created is True
+    assert result.reused_existing is False
+    assert result.worktree_path == target.resolve()
+    assert run_command.call_args.args[0] == [
+        'git',
+        'worktree',
+        'add',
+        '-b',
+        'task/demo',
+        str(target.resolve()),
+        'origin/dev',
+    ]
+
+
+def test_ensure_task_worktree_rejects_conflicting_target_for_active_branch(tmp_path: Path) -> None:
+    primary = _make_primary_checkout(tmp_path / 'di-effect')
+    linked = _make_linked_checkout(tmp_path / 'di-effect-task-demo')
+    status = module.PrimaryWorktreeStatus(
+        current_root=primary,
+        expected_branch='dev',
+        primary_worktree=module.WorktreeInfo(
+            path=primary,
+            head='abc123',
+            branch='dev',
+            is_detached=False,
+            is_bare=False,
+            is_primary=True,
+        ),
+        current_worktree=module.WorktreeInfo(
+            path=primary,
+            head='abc123',
+            branch='dev',
+            is_detached=False,
+            is_bare=False,
+            is_primary=True,
+        ),
+        primary_is_current=True,
+        primary_is_dirty=False,
+        primary_matches_expected=True,
+    )
+    worktrees = (
+        status.primary_worktree,
+        module.WorktreeInfo(
+            path=linked,
+            head='def456',
+            branch='task/demo',
+            is_detached=False,
+            is_bare=False,
+            is_primary=False,
+        ),
+    )
+
+    with patch.object(
+        task_module, 'repair_primary_worktree_branch', return_value=status
+    ), patch.object(
+        task_module,
+        'list_git_worktrees',
+        return_value=worktrees,
+    ), pytest.raises(RuntimeError, match='already checked out'):
+        task_module.ensure_task_worktree(
+            primary,
+            branch_name='task/demo',
+            current_root=primary,
+            target_path=tmp_path / 'other-target',
+        )
