@@ -541,21 +541,21 @@ def main() -> int:  # noqa: C901
     changed_files, template_checks_required = _resolve_template_check_scope(root)
     shared_env = _build_shared_env(root, changed_files)
     manifest_rel_path = str(shared_env.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip() or None
-    plan_steps = _build_pre_push_steps(
+    docker_python = 'python'
+    steps = _build_pre_push_steps(
         strict_mode=strict_mode,
         run_hardening=run_hardening,
         template_checks_required=template_checks_required,
-        docker_python='python',
+        docker_python=docker_python,
     )
-    _emit_execution_plan('pre-push', plan_steps, emit=sys.stdout.write)
-    if not _has_runnable_steps(plan_steps):
+    _emit_execution_plan('pre-push', steps, emit=sys.stdout.write)
+    if not _has_runnable_steps(steps):
         sys.stdout.write(
             '[pre-push] no runnable step groups for current scope; skipping gate startup.\n'
         )
         return _finish(0)
-    needs_docker_gate = _steps_require_docker_gate(plan_steps, host_mode=host_mode)
+    needs_docker_gate = _steps_require_docker_gate(steps, host_mode=host_mode)
 
-    docker_python = 'python'
     if not host_mode and not needs_docker_gate:
         sys.stdout.write(
             '[pre-push] all runnable steps are host-safe; skipping docker gate startup.\n'
@@ -570,12 +570,13 @@ def main() -> int:  # noqa: C901
         if gate_code != 0:
             return _finish(gate_code)
         docker_python = _resolve_docker_python(root)
-    steps = _build_pre_push_steps(
-        strict_mode=strict_mode,
-        run_hardening=run_hardening,
-        template_checks_required=template_checks_required,
-        docker_python=docker_python,
-    )
+        if docker_python != 'python':
+            steps = _build_pre_push_steps(
+                strict_mode=strict_mode,
+                run_hardening=run_hardening,
+                template_checks_required=template_checks_required,
+                docker_python=docker_python,
+            )
 
     try:
         with _git_ops_guard(root), _pre_push_guard(root):

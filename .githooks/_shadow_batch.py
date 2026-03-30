@@ -10,6 +10,7 @@ Boundary: lifecycle orchestration only; callers decide when shadow reuse is sema
 # Imports
 # ============================================================================
 
+import hashlib
 import os
 import sys
 import time
@@ -32,6 +33,9 @@ __all__ = []
 _SHARED_SHADOW_ROOT_PREFIX = (
     Path('/').joinpath('tmp', 'di-effect-shadow', 'repo-hook-shared').as_posix()
 )
+_PERSISTENT_SHADOW_ROOT_PREFIX = (
+    Path('/').joinpath('tmp', 'di-effect-shadow', 'repo-hook-cache').as_posix()
+)
 
 # ============================================================================
 # Private Helpers
@@ -41,6 +45,21 @@ _SHARED_SHADOW_ROOT_PREFIX = (
 def _shared_shadow_root() -> str:
     """Return one explicit shared shadow root path for one reusable hook batch."""
     return '{0}-{1}-{2}'.format(_SHARED_SHADOW_ROOT_PREFIX, os.getpid(), time.time_ns())
+
+
+def _persistent_shadow_root(repo_root: Path, *, hook_label: str, service: str) -> str:
+    """Return one stable per-repo shadow root path for one hook/service pair."""
+    repo_token = hashlib.sha256(str(repo_root.resolve()).encode('utf-8')).hexdigest()[:12]
+    label_token = (
+        ''.join(
+            char if char.isalnum() else '-'
+            for char in '{0}-{1}'.format(
+                str(hook_label).strip().lower(), str(service).strip().lower()
+            )
+        ).strip('-')
+        or 'hook-gate'
+    )
+    return '{0}/{1}-{2}'.format(_PERSISTENT_SHADOW_ROOT_PREFIX, label_token, repo_token)
 
 
 def _count_reusable_shadow_segment(

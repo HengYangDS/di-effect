@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import io
 from pathlib import Path
 
 import pytest
@@ -112,6 +111,63 @@ def test_write_git_alternates_file_local_creates_expected_payload(tmp_path: Path
     assert alternates.read_text(encoding='utf-8') == '/workspace/.git/objects\n'
 
 
+def test_shadow_state_round_trip_preserves_docker_cache_fields(tmp_path: Path):
+    docker_shadow_materialization._write_shadow_state(
+        tmp_path,
+        shadow_root='/tmp/shadow-root',
+        head='abc123',
+        dirty_paths=['packages/demo.py', 'packages/demo.py', 'tests/test_demo.py'],
+        docker_container_id='container-123',
+        docker_source_objects_dir='/workspace/.git/objects',
+        docker_alternates_target='/workspace/.git/objects',
+    )
+
+    state = docker_shadow_materialization._load_shadow_state(
+        tmp_path,
+        shadow_root='/tmp/shadow-root',
+    )
+
+    assert state == {
+        'schema_version': 2,
+        'head': 'abc123',
+        'dirty_paths': ['packages/demo.py', 'tests/test_demo.py'],
+        'docker_container_id': 'container-123',
+        'docker_source_objects_dir': '/workspace/.git/objects',
+        'docker_alternates_target': '/workspace/.git/objects',
+    }
+
+
+def test_refresh_git_metadata_paths_uses_minimal_git_contract(tmp_path: Path):
+    git_dir = tmp_path / '.git'
+    (git_dir / 'refs' / 'heads').mkdir(parents=True, exist_ok=True)
+    (git_dir / 'info').mkdir(parents=True, exist_ok=True)
+    (git_dir / 'logs').mkdir(parents=True, exist_ok=True)
+    (git_dir / 'hooks').mkdir(parents=True, exist_ok=True)
+    (git_dir / 'HEAD').write_text('ref: refs/heads/dev\n', encoding='utf-8')
+    (git_dir / 'config').write_text('[core]\n', encoding='utf-8')
+    (git_dir / 'index').write_text('index\n', encoding='utf-8')
+    (git_dir / 'packed-refs').write_text('abc refs/heads/dev\n', encoding='utf-8')
+    (git_dir / 'refs' / 'heads' / 'dev').write_text('abc123\n', encoding='utf-8')
+    (git_dir / 'info' / 'exclude').write_text('*.pyc\n', encoding='utf-8')
+    (git_dir / 'logs' / 'HEAD').write_text('log\n', encoding='utf-8')
+    (git_dir / 'FETCH_HEAD').write_text('fetch\n', encoding='utf-8')
+    (git_dir / 'hooks' / 'pre-commit').write_text('#!/bin/sh\n', encoding='utf-8')
+    (git_dir / 'index.lock').write_text('lock\n', encoding='utf-8')
+
+    paths = docker_shadow_materialization._refresh_git_metadata_paths(tmp_path)
+
+    assert '.git/HEAD' in paths
+    assert '.git/config' in paths
+    assert '.git/index' in paths
+    assert '.git/packed-refs' in paths
+    assert '.git/refs/heads/dev' in paths
+    assert '.git/info/exclude' in paths
+    assert '.git/FETCH_HEAD' not in paths
+    assert '.git/logs/HEAD' not in paths
+    assert '.git/hooks/pre-commit' not in paths
+    assert '.git/index.lock' not in paths
+
+
 def test_parse_shadow_worktree_delta_status_splits_modified_deleted_and_untracked():
     payload = b' M scripts/run/run_docker_shadow_exec.py\0D  old/obsolete.py\0?? new/untracked.py\0'
 
@@ -163,16 +219,6 @@ def test_materialize_shadow_local_reuses_source_git_objects(monkeypatch, tmp_pat
     source_root.mkdir(parents=True, exist_ok=True)
     captured = {}
 
-    class _FakeProcess:
-        def __init__(self, command, **kwargs):  # noqa: ANN001
-            captured['popen_command'] = list(command)
-            captured['popen_kwargs'] = dict(kwargs)
-            self.stdin = io.BytesIO()
-            self.stderr = io.BytesIO()
-
-        def wait(self):  # noqa: ANN201
-            return 0
-
     monkeypatch.setattr(
         run_docker_shadow_exec,
         '_reset_shadow_root_local',
@@ -196,14 +242,17 @@ def test_materialize_shadow_local_reuses_source_git_objects(monkeypatch, tmp_pat
         '_snapshot_paths',
         _fake_snapshot_paths,
     )
-
-    def _fake_stream_snapshot_tar(source_root: Path, rel_paths, sink):  # noqa: ANN001
-        captured['stream_root'] = source_root
-        captured['stream_paths'] = list(rel_paths)
-        sink.write(b'archive')
-
-    monkeypatch.setattr(run_docker_shadow_exec, '_stream_snapshot_tar', _fake_stream_snapshot_tar)
-    monkeypatch.setattr(run_docker_shadow_exec.subprocess, 'Popen', _FakeProcess)
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_copy_snapshot_paths_local',
+        lambda source_root, shadow_root, rel_paths: captured.update(
+            {
+                'copy_root': source_root,
+                'copy_shadow': shadow_root,
+                'stream_paths': list(rel_paths),
+            }
+        ),
+    )
     monkeypatch.setattr(
         run_docker_shadow_exec.docker_shadow_materialization,
         '_write_git_alternates_file_local',
@@ -218,6 +267,8 @@ def test_materialize_shadow_local_reuses_source_git_objects(monkeypatch, tmp_pat
 
     assert captured['snapshot_root'] == source_root
     assert captured['include_git_objects'] is False
+    assert captured['copy_root'] == source_root
+    assert captured['copy_shadow'] == shadow_root
     assert captured['stream_paths'] == ['tracked.py', '.git/HEAD']
     assert captured['alternates'] == (shadow_root, '/workspace/.git/objects')
 
@@ -227,14 +278,6 @@ def test_materialize_shadow_local_falls_back_to_copying_git_objects(monkeypatch,
     shadow_root = tmp_path / 'shadow'
     source_root.mkdir(parents=True, exist_ok=True)
     captured = {}
-
-    class _FakeProcess:
-        def __init__(self, *_args, **_kwargs):
-            self.stdin = io.BytesIO()
-            self.stderr = io.BytesIO()
-
-        def wait(self):  # noqa: ANN201
-            return 0
 
     monkeypatch.setattr(
         run_docker_shadow_exec,
@@ -250,19 +293,16 @@ def test_materialize_shadow_local_falls_back_to_copying_git_objects(monkeypatch,
         run_docker_shadow_exec.docker_shadow_materialization,
         '_snapshot_paths',
         lambda _root, _env, *, run_git_null_lines_fn, include_git_objects: (
-            captured.setdefault(
-                'include_git_objects',
-                include_git_objects,
-            )
-            or ['tracked.py']
+            captured.__setitem__('include_git_objects', include_git_objects) or ['tracked.py']
         ),
     )
     monkeypatch.setattr(
-        run_docker_shadow_exec,
-        '_stream_snapshot_tar',
-        lambda _source_root, _rel_paths, sink: sink.write(b'archive'),
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_copy_snapshot_paths_local',
+        lambda _source_root, _shadow_root, rel_paths: captured.setdefault(
+            'copy_paths', list(rel_paths)
+        ),
     )
-    monkeypatch.setattr(run_docker_shadow_exec.subprocess, 'Popen', _FakeProcess)
     monkeypatch.setattr(
         run_docker_shadow_exec.docker_shadow_materialization,
         '_write_git_alternates_file_local',
@@ -276,6 +316,7 @@ def test_materialize_shadow_local_falls_back_to_copying_git_objects(monkeypatch,
     )
 
     assert captured['include_git_objects'] is True
+    assert captured['copy_paths'] == ['tracked.py']
     assert 'alternates' not in captured
 
 
@@ -377,6 +418,12 @@ def test_run_host_prepare_only_materializes_without_command(monkeypatch, tmp_pat
     captured = {}
     monkeypatch.setattr(run_docker_shadow_exec, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_docker_shadow_exec, '_parse_env_entries', lambda _entries: {})
+    monkeypatch.setattr(run_docker_shadow_exec, '_resolve_gate_container_id', lambda *_args: '')
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_store_shadow_state',
+        lambda *_args, **_kwargs: captured.setdefault('state', True),
+    )
     monkeypatch.setattr(
         run_docker_shadow_exec,
         '_materialize_shadow_host',
@@ -414,13 +461,19 @@ def test_run_host_reuse_shadow_root_skips_materialize(monkeypatch, tmp_path: Pat
     captured = {}
     monkeypatch.setattr(run_docker_shadow_exec, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_docker_shadow_exec, '_parse_env_entries', lambda _entries: {})
+    monkeypatch.setattr(run_docker_shadow_exec, '_resolve_gate_container_id', lambda *_args: '')
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_store_shadow_state',
+        lambda *_args, **_kwargs: captured.setdefault('state', True),
+    )
     monkeypatch.setattr(
         run_docker_shadow_exec,
         '_materialize_shadow_host',
         lambda *_args, **_kwargs: captured.setdefault('materialize', True),
     )
 
-    def _fake_run_shadow_command_host(_root, *, service, shadow_root, command, env):  # noqa: ANN001
+    def _fake_run_shadow_command_host(_root, *, service, shadow_root, command, env, **_kwargs):  # noqa: ANN001
         captured['run'] = (service, shadow_root, list(command), dict(env))
         return 0
 
@@ -456,13 +509,14 @@ def test_run_host_uses_ephemeral_shadow_root_for_default(monkeypatch, tmp_path: 
     captured = {}
     monkeypatch.setattr(run_docker_shadow_exec, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_docker_shadow_exec, '_parse_env_entries', lambda _entries: {})
+    monkeypatch.setattr(run_docker_shadow_exec, '_resolve_gate_container_id', lambda *_args: '')
     monkeypatch.setattr(
         run_docker_shadow_exec,
         '_materialize_shadow_host',
         lambda _root, _service, shadow_root, _env: captured.setdefault('materialize', shadow_root),
     )
 
-    def _fake_run_shadow_command_host(_root, *, service, shadow_root, command, env):  # noqa: ANN001
+    def _fake_run_shadow_command_host(_root, *, service, shadow_root, command, env, **_kwargs):  # noqa: ANN001
         captured['run'] = (service, shadow_root, list(command), dict(env))
         return 0
 
@@ -503,7 +557,7 @@ def test_run_host_uses_ephemeral_shadow_root_for_default(monkeypatch, tmp_path: 
 def test_collect_shadow_worktree_delta_host_uses_single_status_probe(monkeypatch, tmp_path: Path):
     captured = {}
 
-    def _fake_run_shadow_git_capture_bytes(root: Path, *, service, shadow_root, args):  # noqa: ANN001
+    def _fake_run_shadow_git_capture_bytes(root: Path, *, service, shadow_root, args, **_kwargs):  # noqa: ANN001
         captured['root'] = root
         captured['service'] = service
         captured['shadow_root'] = shadow_root
@@ -536,16 +590,6 @@ def test_collect_shadow_worktree_delta_host_uses_single_status_probe(monkeypatch
 def test_materialize_shadow_host_reuses_source_git_objects(monkeypatch, tmp_path: Path):
     captured = {}
 
-    class _FakeProcess:
-        def __init__(self, command, **kwargs):  # noqa: ANN001
-            captured['popen_command'] = list(command)
-            captured['popen_kwargs'] = dict(kwargs)
-            self.stdin = io.BytesIO()
-            self.stderr = io.BytesIO()
-
-        def wait(self):  # noqa: ANN201
-            return 0
-
     monkeypatch.setattr(run_docker_shadow_exec, '_reset_shadow_root_host', lambda *_args: None)
     monkeypatch.setattr(
         run_docker_shadow_exec.docker_shadow_materialization,
@@ -566,11 +610,17 @@ def test_materialize_shadow_host_reuses_source_git_objects(monkeypatch, tmp_path
         _fake_snapshot_paths,
     )
     monkeypatch.setattr(
-        run_docker_shadow_exec,
-        '_stream_snapshot_tar',
-        lambda source_root, rel_paths, sink: sink.write(b'archive'),
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_copy_snapshot_paths_host',
+        lambda source_root, *, extract_command, cwd, rel_paths: captured.update(
+            {
+                'copy_root': source_root,
+                'extract_command': list(extract_command),
+                'copy_cwd': cwd,
+                'copy_paths': list(rel_paths),
+            }
+        ),
     )
-    monkeypatch.setattr(run_docker_shadow_exec.subprocess, 'Popen', _FakeProcess)
     monkeypatch.setattr(
         run_docker_shadow_exec.docker_shadow_materialization,
         '_write_git_alternates_file_host',
@@ -580,18 +630,209 @@ def test_materialize_shadow_host_reuses_source_git_objects(monkeypatch, tmp_path
         ),
     )
 
-    run_docker_shadow_exec._materialize_shadow_host(  # noqa: SLF001
+    source_objects_dir = run_docker_shadow_exec._materialize_shadow_host(  # noqa: SLF001
         tmp_path,
         'gate-dev',
         '/tmp/shadow-root',
         {'EXTRA': '1'},
     )
 
+    assert source_objects_dir == '/workspace/.git/objects'
     assert captured['snapshot_root'] == tmp_path
     assert captured['include_git_objects'] is False
+    assert captured['copy_root'] == tmp_path
+    assert captured['copy_cwd'] == tmp_path
+    assert captured['copy_paths'] == ['tracked.py', '.git/HEAD']
     assert captured['alternates'] == (
         tmp_path,
         'gate-dev',
         '/tmp/shadow-root',
         '/workspace/.git/objects',
     )
+
+
+def test_refresh_shadow_host_uses_cached_objects_dir_and_skips_alternates_rewrite(
+    monkeypatch,
+    tmp_path: Path,
+):
+    captured = {}
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_should_refresh_shadow_root',
+        lambda *_args, **_kwargs: (True, 'abc123', ['pkg/demo.py'], [], []),
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_load_shadow_state',
+        lambda *_args, **_kwargs: {
+            'docker_container_id': 'container-123',
+            'docker_source_objects_dir': '/workspace/.git/objects',
+            'docker_alternates_target': '/workspace/.git/objects',
+        },
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_resolve_git_objects_dir_host',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('unexpected resolve')),
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_refresh_git_metadata_paths',
+        lambda _root, *, include_objects: (
+            captured.setdefault('include_objects', include_objects) or ['.git/index']
+        ),
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_extra_snapshot_paths',
+        lambda *_args, **_kwargs: [],
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_copy_snapshot_paths_host',
+        lambda _root, *, extract_command, cwd, rel_paths: captured.update(
+            {
+                'extract_command': list(extract_command),
+                'copy_cwd': cwd,
+                'rel_paths': list(rel_paths),
+            }
+        ),
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_write_git_alternates_file_host',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('unexpected alternates')),
+    )
+
+    source_objects_dir = run_docker_shadow_exec._refresh_shadow_host(  # noqa: SLF001
+        tmp_path,
+        'gate-dev',
+        '/tmp/shadow-root',
+        {},
+        container_id='container-123',
+    )
+
+    assert source_objects_dir == '/workspace/.git/objects'
+    assert captured['include_objects'] is False
+    assert captured['rel_paths'] == ['pkg/demo.py', '.git/index']
+
+
+def test_materialize_shadow_host_passes_container_id_to_core(monkeypatch, tmp_path: Path):
+    captured = {}
+
+    def _fake_materialize(_root, _service, _shadow_root, _env, **kwargs):  # noqa: ANN001
+        captured['container_id'] = kwargs.get('container_id')
+        return '/workspace/.git/objects'
+
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_materialize_shadow_host',
+        _fake_materialize,
+    )
+
+    source_objects_dir = run_docker_shadow_exec._materialize_shadow_host(  # noqa: SLF001
+        tmp_path,
+        'gate-dev',
+        '/tmp/shadow-root',
+        {},
+        container_id='container-123',
+    )
+
+    assert source_objects_dir == '/workspace/.git/objects'
+    assert captured['container_id'] == 'container-123'
+
+
+def test_refresh_shadow_host_passes_container_id_to_core(monkeypatch, tmp_path: Path):
+    captured = {}
+
+    def _fake_refresh(_root, _service, _shadow_root, _env, **kwargs):  # noqa: ANN001
+        captured['container_id'] = kwargs.get('container_id')
+        return '/workspace/.git/objects'
+
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_refresh_shadow_host',
+        _fake_refresh,
+    )
+
+    source_objects_dir = run_docker_shadow_exec._refresh_shadow_host(  # noqa: SLF001
+        tmp_path,
+        'gate-dev',
+        '/tmp/shadow-root',
+        {},
+        container_id='container-123',
+    )
+
+    assert source_objects_dir == '/workspace/.git/objects'
+    assert captured['container_id'] == 'container-123'
+
+
+def test_ensure_shadow_host_ready_materializes_when_refresh_not_possible(
+    monkeypatch,
+    tmp_path: Path,
+):
+    captured = {}
+    monkeypatch.setattr(
+        run_docker_shadow_exec, '_refresh_shadow_host', lambda *_args, **_kwargs: None
+    )
+
+    def _fake_materialize_shadow_host(_root, _service, shadow_root, _env, **_kwargs):  # noqa: ANN001
+        captured['materialize'] = shadow_root
+        return '/workspace/.git/objects'
+
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_materialize_shadow_host',
+        _fake_materialize_shadow_host,
+    )
+
+    source_objects_dir = run_docker_shadow_exec._ensure_shadow_host_ready(  # noqa: SLF001
+        tmp_path,
+        service='gate-dev',
+        shadow_root='/tmp/shadow-root',
+        env={},
+        reuse_shadow_root=False,
+        refresh_shadow_root=True,
+        container_id='container-123',
+    )
+
+    assert source_objects_dir == '/workspace/.git/objects'
+    assert captured['materialize'] == '/tmp/shadow-root'
+
+
+def test_ensure_shadow_host_ready_falls_back_when_refresh_errors(monkeypatch, tmp_path: Path):
+    captured = {}
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_refresh_shadow_host',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError('broken refresh')),
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec.docker_shadow_materialization,
+        '_delete_shadow_state',
+        lambda _root, *, shadow_root: captured.setdefault('deleted_state', shadow_root),
+    )
+
+    def _fake_materialize_shadow_host(_root, _service, shadow_root, _env, **_kwargs):  # noqa: ANN001
+        captured['materialize'] = shadow_root
+        return '/workspace/.git/objects'
+
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_materialize_shadow_host',
+        _fake_materialize_shadow_host,
+    )
+
+    source_objects_dir = run_docker_shadow_exec._ensure_shadow_host_ready(  # noqa: SLF001
+        tmp_path,
+        service='gate-dev',
+        shadow_root='/tmp/shadow-root',
+        env={},
+        reuse_shadow_root=False,
+        refresh_shadow_root=True,
+        container_id='container-123',
+    )
+
+    assert source_objects_dir == '/workspace/.git/objects'
+    assert captured['deleted_state'] == '/tmp/shadow-root'
+    assert captured['materialize'] == '/tmp/shadow-root'

@@ -16,7 +16,6 @@ import os
 import shlex
 import shutil
 import subprocess
-import tarfile
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -33,12 +32,16 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docker_exec import build_host_exec_builder
+from di_effect_tooling.repo.docker_exec import build_host_exec_command
+from di_effect_tooling.repo.docker_exec import resolve_compose_service_container_id
 from di_effect_tooling.repo.env import resolve_tools_env_file
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.shadow_env import sanitize_shadow_env
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 from scripts.run import docker_shadow_materialization
+from scripts.run import docker_shadow_transfer
 
 # ============================================================================
 # Config
@@ -104,6 +107,12 @@ REUSE_SHADOW_ROOT_OPTION = typer.Option(
     help='Reuse one explicit shadow root without re-materializing or cleaning it up.',
 )
 
+REFRESH_SHADOW_ROOT_OPTION = typer.Option(
+    False,
+    '--refresh-shadow-root',
+    help='Refresh one explicit shadow root incrementally when it is still safe to do so.',
+)
+
 ENV_OPTION = typer.Option(
     None,
     '--env',
@@ -143,21 +152,34 @@ def _resolve_shadow_root(raw: str) -> Tuple[str, bool]:
 
 def _validate_parsed_modes(parsed) -> None:
     """Validate lifecycle flags and command requirements."""
+    reuse_shadow_root = bool(getattr(parsed, 'reuse_shadow_root', False))
+    refresh_shadow_root = bool(getattr(parsed, 'refresh_shadow_root', False))
     if parsed.prepare_only and parsed.cleanup_only:
         raise ValueError(
             'run_docker_shadow_exec does not allow both --prepare-only and --cleanup-only.'
         )
-    if parsed.reuse_shadow_root and (parsed.prepare_only or parsed.cleanup_only):
+    if reuse_shadow_root and (parsed.prepare_only or parsed.cleanup_only):
         raise ValueError(
             'run_docker_shadow_exec does not allow --reuse-shadow-root with prepare/cleanup modes.'
         )
+    if refresh_shadow_root and (parsed.prepare_only or parsed.cleanup_only):
+        raise ValueError(
+            'run_docker_shadow_exec does not allow --refresh-shadow-root with prepare/cleanup modes.'
+        )
+    if reuse_shadow_root and refresh_shadow_root:
+        raise ValueError(
+            'run_docker_shadow_exec does not allow --reuse-shadow-root with --refresh-shadow-root.'
+        )
     requires_explicit_shadow_root = (
-        bool(parsed.prepare_only) or bool(parsed.cleanup_only) or bool(parsed.reuse_shadow_root)
+        bool(parsed.prepare_only)
+        or bool(parsed.cleanup_only)
+        or reuse_shadow_root
+        or refresh_shadow_root
     )
     shadow_root = str(parsed.shadow_root or '').strip()
     if requires_explicit_shadow_root and shadow_root == DEFAULT_SHADOW_ROOT:
         raise ValueError(
-            'run_docker_shadow_exec requires an explicit --shadow-root for prepare/cleanup/reuse modes.'
+            'run_docker_shadow_exec requires an explicit --shadow-root for prepare/cleanup/reuse/refresh modes.'
         )
     if parsed.command and (parsed.prepare_only or parsed.cleanup_only):
         raise ValueError('run_docker_shadow_exec lifecycle modes do not accept a command after --.')
@@ -174,6 +196,7 @@ def run(
     prepare_only: bool = PREPARE_ONLY_OPTION,
     cleanup_only: bool = CLEANUP_ONLY_OPTION,
     reuse_shadow_root: bool = REUSE_SHADOW_ROOT_OPTION,
+    refresh_shadow_root: bool = REFRESH_SHADOW_ROOT_OPTION,
     env_entries: Optional[List[str]] = ENV_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -188,6 +211,7 @@ def run(
         prepare_only=bool(prepare_only),
         cleanup_only=bool(cleanup_only),
         reuse_shadow_root=bool(reuse_shadow_root),
+        refresh_shadow_root=bool(refresh_shadow_root),
         env_entries=list(env_entries or []),
         command=command,
     )
@@ -301,6 +325,37 @@ def _parse_env_entries(entries: Sequence[str]) -> Dict[str, str]:
     return env
 
 
+def _resolve_gate_container_id(root: Path, service: str) -> str:
+    """Resolve the running gate container id once for one host-side shadow run."""
+    return resolve_compose_service_container_id(
+        root=root,
+        compose_base_command=_compose_base_command(root),
+        service_name=service,
+        project_name=AUTONOMY_COMPOSE_PROJECT_NAME,
+        run_capture=_run_capture,
+    )
+
+
+def _host_exec_command(
+    root: Path,
+    *,
+    service: str,
+    command: Sequence[str],
+    env: Optional[Dict[str, str]] = None,
+    container_id: str = '',
+    stdin_open: bool = False,
+) -> List[str]:
+    """Build the fastest available host-side command for one gate container exec."""
+    return build_host_exec_command(
+        compose_base_command=_compose_base_command(root),
+        service_name=service,
+        command=command,
+        env=env,
+        container_id=container_id,
+        stdin_open=stdin_open,
+    )
+
+
 def _reset_shadow_root_local(path: Path) -> None:
     """Remove and recreate one local shadow root."""
     _remove_shadow_root_local(path)
@@ -313,151 +368,126 @@ def _remove_shadow_root_local(path: Path) -> None:
         shutil.rmtree(str(path))
 
 
-def _reset_shadow_root_host(root: Path, service: str, shadow_root: str) -> None:
+def _reset_shadow_root_host(
+    root: Path,
+    service: str,
+    shadow_root: str,
+    *,
+    container_id: str = '',
+) -> None:
     """Remove and recreate one host-driven shadow root inside the gate container."""
-    command = [
-        *_compose_base_command(root),
-        'exec',
-        '-T',
-        service,
-        'sh',
-        '-lc',
-        'rm -rf {0} && mkdir -p {0}'.format(shlex.quote(str(shadow_root))),
-    ]
-    result = _run_process(command, cwd=root)
+    result = _run_process(
+        _host_exec_command(
+            root,
+            service=service,
+            container_id=container_id,
+            command=[
+                'sh',
+                '-lc',
+                'rm -rf {0} && mkdir -p {0}'.format(shlex.quote(str(shadow_root))),
+            ],
+        ),
+        cwd=root,
+    )
     if result.returncode != 0:
         message = 'Failed to reset docker shadow root: {0}'.format(shadow_root)
         raise RuntimeError(message)
 
 
-def _remove_shadow_root_host(root: Path, service: str, shadow_root: str) -> None:
+def _remove_shadow_root_host(
+    root: Path,
+    service: str,
+    shadow_root: str,
+    *,
+    container_id: str = '',
+) -> None:
     """Remove one host-driven shadow root inside the gate container."""
-    command = [
-        *_compose_base_command(root),
-        'exec',
-        '-T',
-        service,
-        'sh',
-        '-lc',
-        'rm -rf {0}'.format(shlex.quote(str(shadow_root))),
-    ]
-    result = _run_process(command, cwd=root)
+    result = _run_process(
+        _host_exec_command(
+            root,
+            service=service,
+            container_id=container_id,
+            command=['sh', '-lc', 'rm -rf {0}'.format(shlex.quote(str(shadow_root)))],
+        ),
+        cwd=root,
+    )
     if result.returncode != 0:
         message = 'Failed to remove docker shadow root: {0}'.format(shadow_root)
         raise RuntimeError(message)
 
 
-def _stream_snapshot_tar(
-    source_root: Path,
-    rel_paths: Sequence[str],
-    sink,
-) -> None:
-    """Write the selected repo snapshot into one tar stream."""
-    with tarfile.open(fileobj=sink, mode='w|') as archive:
-        for rel in rel_paths:
-            path = source_root / rel
-            if not os.path.lexists(str(path)):
-                continue
-            archive.add(str(path), arcname=rel, recursive=False)
-
-
 def _materialize_shadow_local(source_root: Path, shadow_root: Path, env: Dict[str, str]) -> None:
     """Materialize the selected repo snapshot into one local shadow root."""
-    _reset_shadow_root_local(shadow_root)
-    source_objects_dir = docker_shadow_materialization._resolve_git_objects_dir_local(
+    docker_shadow_materialization._materialize_shadow_local(
         source_root,
-        run_git_capture_bytes_fn=_run_git_capture_bytes,
-    )
-    rel_paths = docker_shadow_materialization._snapshot_paths(
-        source_root,
+        shadow_root,
         env,
+        reset_shadow_root_fn=_reset_shadow_root_local,
+        run_git_capture_bytes_fn=_run_git_capture_bytes,
         run_git_null_lines_fn=_run_git_null_lines,
-        include_git_objects=source_objects_dir is None,
     )
-    process = subprocess.Popen(  # noqa: S603
-        ['tar', '-xf', '-', '-C', str(shadow_root)],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-    )
-    if process.stdin is None:
-        raise RuntimeError('Expected stdin pipe for local shadow tar extraction.')
-    try:
-        _stream_snapshot_tar(source_root, rel_paths, process.stdin)
-    finally:
-        process.stdin.close()
-    stderr = bytes(process.stderr.read() if process.stderr is not None else b'')
-    code = process.wait()
-    if code != 0:
-        message = 'Failed to materialize local shadow root: {0}'.format(
-            stderr.decode('utf-8', errors='replace').strip()
-        )
-        raise RuntimeError(message)
-    if source_objects_dir is not None:
-        docker_shadow_materialization._write_git_alternates_file_local(
-            shadow_root,
-            source_objects_dir,
-        )
 
 
 def _materialize_shadow_host(
-    root: Path, service: str, shadow_root: str, env: Dict[str, str]
-) -> None:
+    root: Path,
+    service: str,
+    shadow_root: str,
+    env: Dict[str, str],
+    *,
+    container_id: str = '',
+) -> str:
     """Materialize the selected repo snapshot into the running gate container."""
-    _reset_shadow_root_host(root, service, shadow_root)
-    source_objects_dir = docker_shadow_materialization._resolve_git_objects_dir_host(
+    return docker_shadow_materialization._materialize_shadow_host(
         root,
-        service=service,
+        service,
+        shadow_root,
+        env,
+        reset_shadow_root_fn=lambda: _reset_shadow_root_host(
+            root,
+            service,
+            shadow_root,
+            **_container_call_kwargs(container_id),
+        ),
+        run_git_null_lines_fn=_run_git_null_lines,
         compose_base_command_fn=_compose_base_command,
         run_capture_fn=_run_capture,
+        run_process_fn=_run_process,
         entrypoint_script=ENTRYPOINT_SCRIPT,
+        exec_command_builder=build_host_exec_builder(
+            compose_base_command=_compose_base_command(root),
+            service_name=service,
+            container_id=container_id,
+        ),
+        container_id=container_id,
     )
-    rel_paths = docker_shadow_materialization._snapshot_paths(
+
+
+def _refresh_shadow_host(
+    root: Path,
+    service: str,
+    shadow_root: str,
+    env: Dict[str, str],
+    *,
+    container_id: str = '',
+) -> Optional[str]:
+    """Refresh one existing docker shadow root when the source state allows it."""
+    return docker_shadow_materialization._refresh_shadow_host(
         root,
-        env,
-        run_git_null_lines_fn=_run_git_null_lines,
-        include_git_objects=source_objects_dir is None,
-    )
-    command = [
-        *_compose_base_command(root),
-        'exec',
-        '-T',
         service,
-        'tar',
-        '-xf',
-        '-',
-        '-C',
-        str(shadow_root),
-    ]
-    process = subprocess.Popen(  # noqa: S603
-        command,
-        cwd=str(root),
-        stdin=subprocess.PIPE,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
+        shadow_root,
+        env,
+        compose_base_command_fn=_compose_base_command,
+        run_git_capture_bytes_fn=_run_git_capture_bytes,
+        run_capture_fn=_run_capture,
+        run_process_fn=_run_process,
+        entrypoint_script=ENTRYPOINT_SCRIPT,
+        exec_command_builder=build_host_exec_builder(
+            compose_base_command=_compose_base_command(root),
+            service_name=service,
+            container_id=container_id,
+        ),
+        container_id=container_id,
     )
-    if process.stdin is None:
-        raise RuntimeError('Expected stdin pipe for docker shadow tar extraction.')
-    try:
-        _stream_snapshot_tar(root, rel_paths, process.stdin)
-    finally:
-        process.stdin.close()
-    stderr = bytes(process.stderr.read() if process.stderr is not None else b'')
-    code = process.wait()
-    if code != 0:
-        message = 'Failed to materialize docker shadow root: {0}'.format(
-            stderr.decode('utf-8', errors='replace').strip()
-        )
-        raise RuntimeError(message)
-    if source_objects_dir is not None:
-        docker_shadow_materialization._write_git_alternates_file_host(
-            root,
-            service=service,
-            shadow_root=shadow_root,
-            source_objects_dir=source_objects_dir,
-            compose_base_command_fn=_compose_base_command,
-            run_process_fn=_run_process,
-        )
 
 
 def _shadow_command_env(base_env: Dict[str, str], shadow_root: str) -> Dict[str, str]:
@@ -486,6 +516,11 @@ def _docker_env_args(env: Dict[str, str]) -> List[str]:
     return args
 
 
+def _container_call_kwargs(container_id: str) -> Dict[str, str]:
+    """Return one optional container-id kwarg map for internal helper reuse."""
+    return {'container_id': container_id} if container_id else {}
+
+
 def _run_shadow_command_host(
     root: Path,
     *,
@@ -493,19 +528,18 @@ def _run_shadow_command_host(
     shadow_root: str,
     command: Sequence[str],
     env: Dict[str, str],
+    container_id: str = '',
 ) -> int:
     """Run one shadowed repo command through the gate container."""
     command_env = _shadow_command_env(env, shadow_root)
     result = _run_process(
-        [
-            *_compose_base_command(root),
-            'exec',
-            '-T',
-            *_docker_env_args(command_env),
-            service,
-            ENTRYPOINT_SCRIPT,
-            *list(command),
-        ],
+        _host_exec_command(
+            root,
+            service=service,
+            command=[ENTRYPOINT_SCRIPT, *list(command)],
+            env=command_env,
+            container_id=container_id,
+        ),
         cwd=root,
     )
     return int(result.returncode)
@@ -545,20 +579,18 @@ def _run_shadow_git_capture_bytes(
     service: str,
     shadow_root: str,
     args: Sequence[str],
+    container_id: str = '',
 ) -> bytes:
     """Run one git command inside the docker shadow repo and return binary stdout."""
     command_env = _shadow_command_env({}, shadow_root)
     code, stdout, stderr = _run_capture(
-        [
-            *_compose_base_command(root),
-            'exec',
-            '-T',
-            *_docker_env_args(command_env),
-            service,
-            ENTRYPOINT_SCRIPT,
-            'git',
-            *list(args),
-        ],
+        _host_exec_command(
+            root,
+            service=service,
+            command=[ENTRYPOINT_SCRIPT, 'git', *list(args)],
+            env=command_env,
+            container_id=container_id,
+        ),
         cwd=root,
     )
     if code != 0:
@@ -574,6 +606,7 @@ def _collect_shadow_worktree_delta_host(
     *,
     service: str,
     shadow_root: str,
+    container_id: str = '',
 ) -> Tuple[List[str], List[str], List[str]]:
     """Return modified, deleted, and untracked paths from the shadow repo in docker."""
     payload = _run_shadow_git_capture_bytes(
@@ -581,103 +614,22 @@ def _collect_shadow_worktree_delta_host(
         service=service,
         shadow_root=shadow_root,
         args=['status', '--porcelain=v1', '-z', '--untracked-files=all'],
+        **_container_call_kwargs(container_id),
     )
     return docker_shadow_materialization._parse_shadow_worktree_delta_status(payload)
 
 
-def _copy_shadow_paths_back_host(
-    root: Path,
-    *,
-    service: str,
-    shadow_root: str,
-    paths: Sequence[str],
-) -> None:
-    """Copy selected shadow paths back onto the host worktree."""
-    normalized = [
-        str(path or '').strip().replace('\\', '/') for path in paths if str(path or '').strip()
-    ]
-    if not normalized:
-        return
-    command = [
-        *_compose_base_command(root),
-        'exec',
-        '-T',
-        service,
-        'tar',
-        '-cf',
-        '-',
-        '-C',
-        str(shadow_root),
-        '--',
-        *normalized,
-    ]
-    process = subprocess.Popen(  # noqa: S603
-        command,
-        cwd=str(root),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+def _sync_back_worktree_local(source_root: Path, shadow_root: Path) -> None:
+    """Copy shadow worktree edits back to the container-local source repo."""
+    modified, deleted, untracked = _collect_shadow_worktree_delta_local(shadow_root)
+    deleted_set = set(deleted)
+    copy_paths = [path for path in [*modified, *untracked] if path not in deleted_set]
+    docker_shadow_transfer._copy_shadow_paths_back_local(
+        source_root,
+        shadow_root,
+        copy_paths,
     )
-    if process.stdout is None:
-        raise RuntimeError('Expected stdout pipe for docker shadow copy-back.')
-    try:
-        _extract_tar_stream(process.stdout, root)
-    finally:
-        process.stdout.close()
-    stderr = bytes(process.stderr.read() if process.stderr is not None else b'')
-    code = process.wait()
-    if code != 0:
-        message = 'Failed to copy shadow files back to host: {0}'.format(
-            stderr.decode('utf-8', errors='replace').strip()
-        )
-        raise RuntimeError(message)
-
-
-def _extract_tar_stream(stream, target_root: Path) -> None:
-    """Extract one tar stream into the target root with path validation."""
-    with tarfile.open(fileobj=stream, mode='r|') as archive:
-        for member in archive:
-            if not member.name:
-                continue
-            target = (target_root / member.name).resolve()
-            try:
-                target.relative_to(target_root.resolve())
-            except ValueError as err:
-                message = 'Refused to extract path outside repo root: {0}'.format(member.name)
-                raise RuntimeError(message) from err
-            if member.isdir():
-                target.mkdir(parents=True, exist_ok=True)
-                continue
-            parent = target.parent
-            parent.mkdir(parents=True, exist_ok=True)
-            if member.isfile():
-                source = archive.extractfile(member)
-                if source is None:
-                    message = 'Missing tar entry payload for {0}'.format(member.name)
-                    raise RuntimeError(message)
-                with source, target.open('wb') as handle:
-                    shutil.copyfileobj(source, handle)
-                continue
-            if member.issym():
-                try:
-                    if os.path.lexists(str(target)):
-                        target.unlink()
-                    os.symlink(member.linkname, str(target))
-                except (AttributeError, NotImplementedError, OSError):
-                    continue
-
-
-def _delete_host_paths(root: Path, paths: Sequence[str]) -> None:
-    """Delete one repo-relative path set from the host worktree."""
-    for rel in paths:
-        target = root / rel
-        if target.is_dir() and not target.is_symlink():
-            shutil.rmtree(str(target), ignore_errors=True)
-            continue
-        try:
-            if os.path.lexists(str(target)):
-                target.unlink()
-        except FileNotFoundError:
-            continue
+    docker_shadow_transfer._delete_host_paths(source_root, deleted)
 
 
 def _sync_back_worktree_host(
@@ -685,56 +637,205 @@ def _sync_back_worktree_host(
     *,
     service: str,
     shadow_root: str,
+    container_id: str = '',
 ) -> None:
     """Copy shadow worktree edits back to the host repo."""
     modified, deleted, untracked = _collect_shadow_worktree_delta_host(
         root,
         service=service,
         shadow_root=shadow_root,
+        **_container_call_kwargs(container_id),
     )
     deleted_set = set(deleted)
     copy_paths = [path for path in [*modified, *untracked] if path not in deleted_set]
-    _copy_shadow_paths_back_host(
+    normalized = docker_shadow_materialization._unique_rel_paths(copy_paths)
+    docker_shadow_transfer._copy_shadow_paths_back_host(
         root,
-        service=service,
-        shadow_root=shadow_root,
-        paths=copy_paths,
+        archive_command=_host_exec_command(
+            root,
+            service=service,
+            command=['tar', '-cf', '-', '-C', str(shadow_root), '--', *normalized],
+            container_id=container_id,
+        ),
+        cwd=root,
+        paths=normalized,
     )
-    _delete_host_paths(root, deleted)
+    docker_shadow_transfer._delete_host_paths(root, deleted)
+
+
+def _delete_shadow_state(source_root: Path, *, shadow_root: str, ephemeral: bool) -> None:
+    """Drop reusable shadow metadata when one explicit shadow root becomes unsafe."""
+    if ephemeral:
+        return
+    docker_shadow_materialization._delete_shadow_state(source_root, shadow_root=shadow_root)
+
+
+def _store_shadow_state(
+    source_root: Path,
+    *,
+    shadow_root: str,
+    ephemeral: bool,
+    docker_container_id: str = '',
+    docker_source_objects_dir: str = '',
+    docker_alternates_target: str = '',
+) -> None:
+    """Persist reusable shadow metadata only for one explicit shadow root."""
+    if ephemeral:
+        return
+    docker_shadow_materialization._store_shadow_state_from_source(
+        source_root,
+        shadow_root=shadow_root,
+        run_git_capture_bytes_fn=_run_git_capture_bytes,
+        docker_container_id=docker_container_id,
+        docker_source_objects_dir=docker_source_objects_dir,
+        docker_alternates_target=docker_alternates_target,
+    )
+
+
+def _ensure_shadow_host_ready(
+    root: Path,
+    *,
+    service: str,
+    shadow_root: str,
+    env: Dict[str, str],
+    reuse_shadow_root: bool,
+    refresh_shadow_root: bool,
+    container_id: str = '',
+) -> str:
+    """Ensure one host-side shadow root is ready for execution."""
+    if reuse_shadow_root:
+        state = docker_shadow_materialization._load_shadow_state(root, shadow_root=shadow_root)
+        return str(state.get('docker_source_objects_dir') or '').strip()
+    if refresh_shadow_root:
+        try:
+            source_objects_dir = _refresh_shadow_host(
+                root,
+                service,
+                shadow_root,
+                env,
+                **_container_call_kwargs(container_id),
+            )
+        except (OSError, RuntimeError):
+            docker_shadow_materialization._delete_shadow_state(root, shadow_root=shadow_root)
+        else:
+            if source_objects_dir is not None:
+                return str(source_objects_dir or '')
+    return _materialize_shadow_host(
+        root,
+        service,
+        shadow_root,
+        env,
+        **_container_call_kwargs(container_id),
+    )
+
+
+def _ensure_shadow_local_ready(
+    source_root: Path,
+    *,
+    shadow_root: Path,
+    env: Dict[str, str],
+    reuse_shadow_root: bool,
+    refresh_shadow_root: bool,
+) -> None:
+    """Ensure one container-local shadow root is ready for execution."""
+    if reuse_shadow_root:
+        return
+    if refresh_shadow_root:
+        try:
+            if docker_shadow_materialization._refresh_shadow_local(
+                source_root,
+                shadow_root,
+                env,
+                run_git_capture_bytes_fn=_run_git_capture_bytes,
+            ):
+                return
+        except (OSError, RuntimeError):
+            docker_shadow_materialization._delete_shadow_state(
+                source_root,
+                shadow_root=str(shadow_root),
+            )
+    _materialize_shadow_local(source_root, shadow_root, env)
 
 
 def _run_host(parsed) -> int:
     """Execute one host-driven shadow run inside the docker gate."""
     root = repo_root()
+    service = str(parsed.service)
     env = _parse_env_entries(parsed.env_entries)
     shadow_root, ephemeral = _resolve_shadow_root(str(parsed.shadow_root))
+    reuse_shadow_root = bool(getattr(parsed, 'reuse_shadow_root', False))
+    refresh_shadow_root = bool(getattr(parsed, 'refresh_shadow_root', False))
+    container_id = _resolve_gate_container_id(root, service)
     if parsed.cleanup_only:
-        _remove_shadow_root_host(root, str(parsed.service), shadow_root)
+        _remove_shadow_root_host(root, service, shadow_root, **_container_call_kwargs(container_id))
+        _delete_shadow_state(root, shadow_root=shadow_root, ephemeral=ephemeral)
         return 0
     try:
         if parsed.prepare_only:
-            _materialize_shadow_host(root, parsed.service, shadow_root, env)
+            source_objects_dir = _materialize_shadow_host(
+                root,
+                service,
+                shadow_root,
+                env,
+                **_container_call_kwargs(container_id),
+            )
+            _store_shadow_state(
+                root,
+                shadow_root=shadow_root,
+                ephemeral=ephemeral,
+                docker_container_id=container_id,
+                docker_source_objects_dir=source_objects_dir,
+                docker_alternates_target=source_objects_dir,
+            )
             return 0
-        if not parsed.reuse_shadow_root:
-            _materialize_shadow_host(root, parsed.service, shadow_root, env)
+        source_objects_dir = _ensure_shadow_host_ready(
+            root,
+            service=service,
+            shadow_root=shadow_root,
+            env=env,
+            reuse_shadow_root=reuse_shadow_root,
+            refresh_shadow_root=refresh_shadow_root,
+            **_container_call_kwargs(container_id),
+        )
         code = _run_shadow_command_host(
             root,
-            service=str(parsed.service),
+            service=service,
             shadow_root=shadow_root,
             command=parsed.command,
             env=env,
+            **_container_call_kwargs(container_id),
         )
         if parsed.sync_back == SYNC_BACK_WORKTREE:
             _sync_back_worktree_host(
                 root,
-                service=str(parsed.service),
+                service=service,
                 shadow_root=shadow_root,
+                **_container_call_kwargs(container_id),
             )
+        if code == 0:
+            _store_shadow_state(
+                root,
+                shadow_root=shadow_root,
+                ephemeral=ephemeral,
+                docker_container_id=container_id,
+                docker_source_objects_dir=source_objects_dir,
+                docker_alternates_target=source_objects_dir,
+            )
+        else:
+            _delete_shadow_state(root, shadow_root=shadow_root, ephemeral=ephemeral)
         return int(code)
+    except Exception:
+        _delete_shadow_state(root, shadow_root=shadow_root, ephemeral=ephemeral)
+        raise
     finally:
-        if ephemeral and not parsed.prepare_only and not parsed.reuse_shadow_root:
+        if ephemeral and not parsed.prepare_only and not reuse_shadow_root:
             with contextlib.suppress(RuntimeError):
-                _remove_shadow_root_host(root, str(parsed.service), shadow_root)
+                _remove_shadow_root_host(
+                    root,
+                    service,
+                    shadow_root,
+                    **_container_call_kwargs(container_id),
+                )
 
 
 def _run_container(parsed) -> int:
@@ -743,22 +844,41 @@ def _run_container(parsed) -> int:
     shadow_root_raw, ephemeral = _resolve_shadow_root(str(parsed.shadow_root))
     shadow_root = Path(shadow_root_raw)
     env = _parse_env_entries(parsed.env_entries)
+    reuse_shadow_root = bool(getattr(parsed, 'reuse_shadow_root', False))
+    refresh_shadow_root = bool(getattr(parsed, 'refresh_shadow_root', False))
     if parsed.cleanup_only:
         _remove_shadow_root_local(shadow_root)
+        _delete_shadow_state(source_root, shadow_root=str(shadow_root), ephemeral=ephemeral)
         return 0
     try:
         if parsed.prepare_only:
             _materialize_shadow_local(source_root, shadow_root, env)
+            _store_shadow_state(source_root, shadow_root=str(shadow_root), ephemeral=ephemeral)
             return 0
-        if not parsed.reuse_shadow_root:
-            _materialize_shadow_local(source_root, shadow_root, env)
-        return _run_shadow_command_local(
+        _ensure_shadow_local_ready(
+            source_root,
+            shadow_root=shadow_root,
+            env=env,
+            reuse_shadow_root=reuse_shadow_root,
+            refresh_shadow_root=refresh_shadow_root,
+        )
+        code = _run_shadow_command_local(
             shadow_root=shadow_root,
             command=parsed.command,
             env=env,
         )
+        if parsed.sync_back == SYNC_BACK_WORKTREE:
+            _sync_back_worktree_local(source_root, shadow_root)
+        if code == 0:
+            _store_shadow_state(source_root, shadow_root=str(shadow_root), ephemeral=ephemeral)
+        else:
+            _delete_shadow_state(source_root, shadow_root=str(shadow_root), ephemeral=ephemeral)
+        return int(code)
+    except Exception:
+        _delete_shadow_state(source_root, shadow_root=str(shadow_root), ephemeral=ephemeral)
+        raise
     finally:
-        if ephemeral and not parsed.prepare_only and not parsed.reuse_shadow_root:
+        if ephemeral and not parsed.prepare_only and not reuse_shadow_root:
             _remove_shadow_root_local(shadow_root)
 
 

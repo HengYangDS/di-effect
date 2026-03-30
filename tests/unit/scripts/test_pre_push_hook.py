@@ -373,6 +373,7 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
     monkeypatch.setattr(pre_push_hook, '_emit_execution_plan', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(pre_push_hook, '_reap_stale_index_lock', lambda _root: None)
     monkeypatch.setattr(pre_push_hook, '_build_shared_env', lambda _root, _changed: {})
+    monkeypatch.setattr(pre_push_hook, '_run_primary_worktree_guard', lambda _root: 0)
     monkeypatch.setattr(
         pre_push_hook,
         '_ensure_docker_gate',
@@ -441,6 +442,7 @@ def test_main_strict_mode_skips_docker_gate_with_direct_host_safe_steps(
     monkeypatch.setattr(pre_push_hook, '_emit_execution_plan', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(pre_push_hook, '_reap_stale_index_lock', lambda _root: None)
     monkeypatch.setattr(pre_push_hook, '_build_shared_env', lambda _root, _changed: {})
+    monkeypatch.setattr(pre_push_hook, '_run_primary_worktree_guard', lambda _root: 0)
     monkeypatch.setattr(
         pre_push_hook,
         '_ensure_docker_gate',

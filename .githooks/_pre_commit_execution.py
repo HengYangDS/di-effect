@@ -21,6 +21,7 @@ from typing import Sequence
 
 from _shadow_batch import _cleanup_shared_shadow_root as _cleanup_shared_shadow_root_impl
 from _shadow_batch import _count_reusable_shadow_segment as _count_reusable_shadow_segment_impl
+from _shadow_batch import _persistent_shadow_root as _persistent_shadow_root_impl
 from _shadow_batch import _prepare_shared_shadow_root as _prepare_shared_shadow_root_impl
 
 # ============================================================================
@@ -278,6 +279,11 @@ def _run_pre_commit_result(  # noqa: PLR0913 - explicit pre-commit execution wir
         )
 
     docker_config_arg = docker_pre_commit_config_arg(repo_root, config_path)
+    effective_shadow_root = str(shadow_root or '').strip() or _persistent_shadow_root_impl(
+        repo_root,
+        hook_label='pre-commit',
+        service=docker_gate_service,
+    )
     if use_scoped_runner:
         shadow_inner = [
             'python',
@@ -307,8 +313,9 @@ def _run_pre_commit_result(  # noqa: PLR0913 - explicit pre-commit execution wir
         service=docker_gate_service,
         env=pre_commit_env,
         sync_back='worktree',
-        shadow_root=shadow_root,
+        shadow_root=effective_shadow_root,
         reuse_shadow_root=reuse_shadow_root,
+        refresh_shadow_root=not reuse_shadow_root,
     )
     return run_with_index_lock_retry_result(
         docker_command,

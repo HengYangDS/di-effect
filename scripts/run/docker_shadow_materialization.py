@@ -21,6 +21,9 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from scripts.run import docker_shadow_state
+from scripts.run import docker_shadow_transfer
+
 # ============================================================================
 # Config
 # ============================================================================
@@ -39,12 +42,45 @@ _STATUS_UNTRACKED_TOKEN = '??'
 _STATUS_IGNORED_TOKEN = '!!'
 _STATUS_RENAME_MARKERS = frozenset({'R', 'C'})
 _GIT_OBJECTS_PATH_ARGS = ('rev-parse', '--path-format=absolute', '--git-path', 'objects')
+_GIT_HEAD_PATH_ARGS = ('rev-parse', 'HEAD')
+_REFRESH_GIT_TOP_LEVEL_FILES = (
+    'AUTO_MERGE',
+    'CHERRY_PICK_HEAD',
+    'config',
+    'HEAD',
+    'index',
+    'MERGE_HEAD',
+    'MERGE_MSG',
+    'ORIG_HEAD',
+    'packed-refs',
+    'REBASE_HEAD',
+    'REVERT_HEAD',
+    'shallow',
+)
+_REFRESH_GIT_TREE_PREFIXES = (
+    'info',
+    'refs',
+    'rebase-apply',
+    'rebase-merge',
+    'sequencer',
+)
 
 RunGitNullLines = Callable[[Path, Sequence[str]], List[str]]
 RunGitCaptureBytes = Callable[[Path, Sequence[str]], bytes]
 RunCapture = Callable[..., Tuple[int, bytes, bytes]]
 RunProcess = Callable[..., object]
 ComposeBaseCommand = Callable[[Path], List[str]]
+ExecCommandBuilder = Callable[..., List[str]]
+
+_copy_snapshot_paths_host = docker_shadow_transfer._copy_snapshot_paths_host
+_copy_snapshot_paths_local = docker_shadow_transfer._copy_snapshot_paths_local
+_delete_shadow_state = docker_shadow_state._delete_shadow_state
+_load_docker_container_cache = docker_shadow_state._load_docker_container_cache
+_load_shadow_state = docker_shadow_state._load_shadow_state
+_state_cached_docker_objects_dir = docker_shadow_state._state_cached_docker_objects_dir
+_state_matches_docker_alternates = docker_shadow_state._state_matches_docker_alternates
+_write_docker_container_cache = docker_shadow_state._write_docker_container_cache
+_write_shadow_state = docker_shadow_state._write_shadow_state
 
 # ============================================================================
 # Helpers
@@ -109,6 +145,31 @@ def _parse_shadow_worktree_delta_status(payload: bytes) -> Tuple[List[str], List
     return modified, deleted, untracked
 
 
+def _source_head_commit(
+    root: Path,
+    *,
+    run_git_capture_bytes_fn: RunGitCaptureBytes,
+) -> str:
+    """Resolve the current source-repo HEAD commit for one shadow refresh decision."""
+    try:
+        return _decode_git_path_payload(run_git_capture_bytes_fn(root, _GIT_HEAD_PATH_ARGS)) or ''
+    except RuntimeError:
+        return ''
+
+
+def _source_worktree_delta(
+    root: Path,
+    *,
+    run_git_capture_bytes_fn: RunGitCaptureBytes,
+) -> Tuple[List[str], List[str], List[str]]:
+    """Return modified, deleted, and untracked source-repo paths."""
+    payload = run_git_capture_bytes_fn(
+        root,
+        ['status', '--porcelain=v1', '-z', '--untracked-files=all'],
+    )
+    return _parse_shadow_worktree_delta_status(payload)
+
+
 def _snapshot_paths(
     root: Path,
     env: Dict[str, str],
@@ -161,6 +222,51 @@ def _git_metadata_paths(root: Path, *, include_objects: bool = True) -> List[str
     return items
 
 
+def _refresh_git_metadata_paths(root: Path, *, include_objects: bool = False) -> List[str]:
+    """Return the minimal `.git` metadata contract required for one refresh sync."""
+    git_root = root / '.git'
+    if git_root.is_file():
+        return ['.git']
+    if not git_root.exists():
+        return []
+    items: List[str] = []
+    seen: Set[str] = set()
+
+    def _append_path(path: Path) -> None:
+        if not path.exists() or path.is_dir():
+            return
+        rel = path.relative_to(root).as_posix()
+        name = path.name
+        if rel.startswith(_GIT_HOOKS_PREFIX):
+            return
+        if not include_objects and rel.startswith(_GIT_OBJECTS_PREFIX):
+            return
+        if name.endswith(_GIT_LOCK_SUFFIX):
+            return
+        if rel in seen:
+            return
+        seen.add(rel)
+        items.append(rel)
+
+    for name in _REFRESH_GIT_TOP_LEVEL_FILES:
+        _append_path(git_root / name)
+    for prefix in _REFRESH_GIT_TREE_PREFIXES:
+        tree_root = git_root / prefix
+        if tree_root.is_file():
+            _append_path(tree_root)
+            continue
+        if not tree_root.exists():
+            continue
+        for path in sorted(tree_root.rglob('*')):
+            _append_path(path)
+    if include_objects:
+        objects_root = git_root / 'objects'
+        if objects_root.exists():
+            for path in sorted(objects_root.rglob('*')):
+                _append_path(path)
+    return items
+
+
 def _resolve_git_objects_dir_local(
     root: Path,
     *,
@@ -191,10 +297,13 @@ def _run_repo_git_capture_bytes_host(
     compose_base_command_fn: ComposeBaseCommand,
     run_capture_fn: RunCapture,
     entrypoint_script: str,
+    exec_command_builder: Optional[ExecCommandBuilder] = None,
 ) -> bytes:
     """Run one git command against the container-mounted source repo and return stdout."""
-    code, stdout, stderr = run_capture_fn(
-        [
+    command = (
+        exec_command_builder(command=[entrypoint_script, 'git', *list(args)], env=None)
+        if exec_command_builder is not None
+        else [
             *compose_base_command_fn(root),
             'exec',
             '-T',
@@ -202,7 +311,10 @@ def _run_repo_git_capture_bytes_host(
             entrypoint_script,
             'git',
             *list(args),
-        ],
+        ]
+    )
+    code, stdout, stderr = run_capture_fn(
+        command,
         cwd=root,
     )
     if code != 0:
@@ -221,6 +333,7 @@ def _resolve_git_objects_dir_host(
     compose_base_command_fn: ComposeBaseCommand,
     run_capture_fn: RunCapture,
     entrypoint_script: str,
+    exec_command_builder: Optional[ExecCommandBuilder] = None,
 ) -> Optional[str]:
     """Resolve the source git object directory inside the running gate container."""
     try:
@@ -233,6 +346,7 @@ def _resolve_git_objects_dir_host(
                 compose_base_command_fn=compose_base_command_fn,
                 run_capture_fn=run_capture_fn,
                 entrypoint_script=entrypoint_script,
+                exec_command_builder=exec_command_builder,
             )
         )
     except RuntimeError:
@@ -247,26 +361,38 @@ def _write_git_alternates_file_host(
     source_objects_dir: str,
     compose_base_command_fn: ComposeBaseCommand,
     run_process_fn: RunProcess,
+    exec_command_builder: Optional[ExecCommandBuilder] = None,
 ) -> None:
     """Write one alternates file inside the docker shadow repo."""
+    shell_command = (
+        'mkdir -p "$DI_EFFECT_SHADOW_ROOT/.git/objects/info" '
+        '&& printf "%s\\n" "$DI_EFFECT_SOURCE_GIT_OBJECTS" '
+        '> "$DI_EFFECT_SHADOW_ROOT/.git/objects/info/alternates"'
+    )
     result = run_process_fn(
-        [
-            *compose_base_command_fn(root),
-            'exec',
-            '-T',
-            '-e',
-            'DI_EFFECT_SHADOW_ROOT={0}'.format(str(shadow_root)),
-            '-e',
-            'DI_EFFECT_SOURCE_GIT_OBJECTS={0}'.format(str(source_objects_dir).strip()),
-            service,
-            'sh',
-            '-lc',
-            (
-                'mkdir -p "$DI_EFFECT_SHADOW_ROOT/.git/objects/info" '
-                '&& printf "%s\\n" "$DI_EFFECT_SOURCE_GIT_OBJECTS" '
-                '> "$DI_EFFECT_SHADOW_ROOT/.git/objects/info/alternates"'
-            ),
-        ],
+        (
+            exec_command_builder(
+                command=['sh', '-lc', shell_command],
+                env={
+                    'DI_EFFECT_SHADOW_ROOT': str(shadow_root),
+                    'DI_EFFECT_SOURCE_GIT_OBJECTS': str(source_objects_dir).strip(),
+                },
+            )
+            if exec_command_builder is not None
+            else [
+                *compose_base_command_fn(root),
+                'exec',
+                '-T',
+                '-e',
+                'DI_EFFECT_SHADOW_ROOT={0}'.format(str(shadow_root)),
+                '-e',
+                'DI_EFFECT_SOURCE_GIT_OBJECTS={0}'.format(str(source_objects_dir).strip()),
+                service,
+                'sh',
+                '-lc',
+                shell_command,
+            ]
+        ),
         cwd=root,
     )
     if int(getattr(result, 'returncode', 0)) != 0:
@@ -319,3 +445,371 @@ def _extra_snapshot_paths(root: Path, env: Dict[str, str]) -> List[str]:
             continue
         items.append(rel)
     return items
+
+
+def _materialize_shadow_local(
+    source_root: Path,
+    shadow_root: Path,
+    env: Dict[str, str],
+    *,
+    reset_shadow_root_fn: Callable[[Path], None],
+    run_git_capture_bytes_fn: RunGitCaptureBytes,
+    run_git_null_lines_fn: RunGitNullLines,
+) -> None:
+    """Materialize the selected repo snapshot into one local shadow root.
+
+    Args:
+        source_root (Path): Source repo root.
+        shadow_root (Path): Target local shadow root.
+        env (Dict[str, str]): Environment values that can add extra snapshot paths.
+        reset_shadow_root_fn (Callable[[Path], None]): Shadow-root reset helper.
+        run_git_capture_bytes_fn (RunGitCaptureBytes): Git capture helper.
+        run_git_null_lines_fn (RunGitNullLines): NUL-delimited git path helper.
+    """
+    reset_shadow_root_fn(shadow_root)
+    source_objects_dir = _resolve_git_objects_dir_local(
+        source_root,
+        run_git_capture_bytes_fn=run_git_capture_bytes_fn,
+    )
+    rel_paths = _snapshot_paths(
+        source_root,
+        env,
+        run_git_null_lines_fn=run_git_null_lines_fn,
+        include_git_objects=not bool(source_objects_dir),
+    )
+    _copy_snapshot_paths_local(source_root, shadow_root, rel_paths)
+    if source_objects_dir:
+        _write_git_alternates_file_local(
+            shadow_root,
+            source_objects_dir,
+        )
+
+
+def _materialize_shadow_host(
+    root: Path,
+    service: str,
+    shadow_root: str,
+    env: Dict[str, str],
+    *,
+    reset_shadow_root_fn: Callable[[], None],
+    run_git_null_lines_fn: RunGitNullLines,
+    compose_base_command_fn: ComposeBaseCommand,
+    run_capture_fn: RunCapture,
+    run_process_fn: RunProcess,
+    entrypoint_script: str,
+    exec_command_builder: ExecCommandBuilder,
+    container_id: str = '',
+) -> str:
+    """Materialize the selected repo snapshot into the running gate container.
+
+    Args:
+        root (Path): Source repo root on the host.
+        service (str): Compose service name.
+        shadow_root (str): Container-local shadow root path.
+        env (Dict[str, str]): Environment values that can add extra snapshot paths.
+        reset_shadow_root_fn (Callable[[], None]): Shadow-root reset helper.
+        run_git_null_lines_fn (RunGitNullLines): NUL-delimited git path helper.
+        compose_base_command_fn (ComposeBaseCommand): Compose base-command builder.
+        run_capture_fn (RunCapture): Capture runner for subprocess commands.
+        run_process_fn (RunProcess): Process runner for non-captured commands.
+        entrypoint_script (str): Entrypoint script inside the gate container.
+        exec_command_builder (ExecCommandBuilder): Host-side exec-command builder.
+        container_id (str): Running gate-container id for cached object-store reuse.
+
+    Returns:
+        str: Resolved source git-objects directory, or an empty string.
+    """
+    reset_shadow_root_fn()
+    source_objects_dir = (
+        _load_docker_container_cache(root, container_id=container_id).get('source_objects_dir', '')
+        if container_id
+        else ''
+    )
+    if not source_objects_dir:
+        source_objects_dir = _resolve_git_objects_dir_host(
+            root,
+            service=service,
+            compose_base_command_fn=compose_base_command_fn,
+            run_capture_fn=run_capture_fn,
+            entrypoint_script=entrypoint_script,
+            exec_command_builder=exec_command_builder,
+        )
+        if container_id and source_objects_dir:
+            _write_docker_container_cache(
+                root,
+                container_id=container_id,
+                source_objects_dir=str(source_objects_dir),
+            )
+    rel_paths = _snapshot_paths(
+        root,
+        env,
+        run_git_null_lines_fn=run_git_null_lines_fn,
+        include_git_objects=not bool(source_objects_dir),
+    )
+    _copy_snapshot_paths_host(
+        root,
+        extract_command=exec_command_builder(
+            command=['tar', '-xf', '-', '-C', str(shadow_root)],
+            env=None,
+            stdin_open=True,
+        ),
+        cwd=root,
+        rel_paths=rel_paths,
+    )
+    if source_objects_dir:
+        _write_git_alternates_file_host(
+            root,
+            service=service,
+            shadow_root=shadow_root,
+            source_objects_dir=source_objects_dir,
+            compose_base_command_fn=compose_base_command_fn,
+            run_process_fn=run_process_fn,
+            exec_command_builder=exec_command_builder,
+        )
+    return str(source_objects_dir or '')
+
+
+def _unique_rel_paths(*groups: Sequence[str]) -> List[str]:
+    """Return a stable unique path list from one or more repo-relative path groups.
+
+    Args:
+        *groups (Sequence[str]): Repo-relative path groups.
+
+    Returns:
+        List[str]: Stable unique repo-relative paths.
+    """
+    items: List[str] = []
+    seen = set()
+    for group in groups:
+        for raw in group:
+            token = str(raw or '').strip().replace('\\', '/')
+            if not token or token in seen:
+                continue
+            seen.add(token)
+            items.append(token)
+    return items
+
+
+def _store_shadow_state_from_source(
+    source_root: Path,
+    *,
+    shadow_root: str,
+    run_git_capture_bytes_fn: RunGitCaptureBytes,
+    docker_container_id: str = '',
+    docker_source_objects_dir: str = '',
+    docker_alternates_target: str = '',
+) -> None:
+    """Persist current source-side shadow metadata for one reusable root.
+
+    Args:
+        source_root (Path): Source repo root.
+        shadow_root (str): Shadow-root identifier.
+        run_git_capture_bytes_fn (RunGitCaptureBytes): Git capture helper.
+        docker_container_id (str): Running gate-container id for cached host metadata.
+        docker_source_objects_dir (str): Source git-objects path resolved in docker.
+        docker_alternates_target (str): Alternates target currently configured in shadow git.
+    """
+    head = _source_head_commit(
+        source_root,
+        run_git_capture_bytes_fn=run_git_capture_bytes_fn,
+    )
+    modified, deleted, untracked = _source_worktree_delta(
+        source_root,
+        run_git_capture_bytes_fn=run_git_capture_bytes_fn,
+    )
+    _write_shadow_state(
+        source_root,
+        shadow_root=shadow_root,
+        head=head,
+        dirty_paths=_unique_rel_paths(modified, deleted, untracked),
+        docker_container_id=docker_container_id,
+        docker_source_objects_dir=docker_source_objects_dir,
+        docker_alternates_target=docker_alternates_target,
+    )
+
+
+def _should_refresh_shadow_root(
+    source_root: Path,
+    *,
+    shadow_root: str,
+    run_git_capture_bytes_fn: RunGitCaptureBytes,
+) -> Tuple[bool, str, List[str], List[str], List[str]]:
+    """Return whether one existing shadow root can be refreshed safely.
+
+    Args:
+        source_root (Path): Source repo root.
+        shadow_root (str): Shadow-root identifier.
+        run_git_capture_bytes_fn (RunGitCaptureBytes): Git capture helper.
+
+    Returns:
+        Tuple[bool, str, List[str], List[str], List[str]]: Refresh readiness, head, modified,
+            deleted, and untracked paths.
+    """
+    state = _load_shadow_state(
+        source_root,
+        shadow_root=shadow_root,
+    )
+    head = _source_head_commit(
+        source_root,
+        run_git_capture_bytes_fn=run_git_capture_bytes_fn,
+    )
+    modified, deleted, untracked = _source_worktree_delta(
+        source_root,
+        run_git_capture_bytes_fn=run_git_capture_bytes_fn,
+    )
+    current_dirty = set(_unique_rel_paths(modified, deleted, untracked))
+    previous_dirty = {
+        str(item or '').strip().replace('\\', '/')
+        for item in state.get('dirty_paths', [])
+        if str(item or '').strip()
+    }
+    can_refresh = bool(head) and str(state.get('head') or '').strip() == head
+    can_refresh = can_refresh and not deleted and previous_dirty.issubset(current_dirty)
+    return can_refresh, head, modified, deleted, untracked
+
+
+def _refresh_shadow_local(
+    source_root: Path,
+    shadow_root: Path,
+    env: Dict[str, str],
+    *,
+    run_git_capture_bytes_fn: RunGitCaptureBytes,
+) -> bool:
+    """Refresh one existing local shadow root when the source state allows it.
+
+    Args:
+        source_root (Path): Source repo root.
+        shadow_root (Path): Existing local shadow root.
+        env (Dict[str, str]): Environment values that can add extra snapshot paths.
+        run_git_capture_bytes_fn (RunGitCaptureBytes): Git capture helper.
+
+    Returns:
+        bool: True when the shadow root was refreshed in place.
+    """
+    can_refresh, _head, modified, _deleted, untracked = _should_refresh_shadow_root(
+        source_root,
+        shadow_root=str(shadow_root),
+        run_git_capture_bytes_fn=run_git_capture_bytes_fn,
+    )
+    if not can_refresh:
+        return False
+    source_objects_dir = _resolve_git_objects_dir_local(
+        source_root,
+        run_git_capture_bytes_fn=run_git_capture_bytes_fn,
+    )
+    rel_paths = _unique_rel_paths(
+        modified,
+        untracked,
+        _refresh_git_metadata_paths(
+            source_root,
+            include_objects=not bool(source_objects_dir),
+        ),
+        _extra_snapshot_paths(source_root, env),
+    )
+    _copy_snapshot_paths_local(source_root, shadow_root, rel_paths)
+    if source_objects_dir:
+        _write_git_alternates_file_local(
+            shadow_root,
+            source_objects_dir,
+        )
+    return True
+
+
+def _refresh_shadow_host(
+    root: Path,
+    service: str,
+    shadow_root: str,
+    env: Dict[str, str],
+    *,
+    compose_base_command_fn: ComposeBaseCommand,
+    run_git_capture_bytes_fn: RunGitCaptureBytes,
+    run_capture_fn: RunCapture,
+    run_process_fn: RunProcess,
+    entrypoint_script: str,
+    exec_command_builder: ExecCommandBuilder,
+    container_id: str = '',
+) -> Optional[str]:
+    """Refresh one existing docker shadow root when the source state allows it.
+
+    Args:
+        root (Path): Source repo root on the host.
+        service (str): Compose service name.
+        shadow_root (str): Container-local shadow root path.
+        env (Dict[str, str]): Environment values that can add extra snapshot paths.
+        compose_base_command_fn (ComposeBaseCommand): Compose base-command builder.
+        run_git_capture_bytes_fn (RunGitCaptureBytes): Git capture helper.
+        run_capture_fn (RunCapture): Capture runner for subprocess commands.
+        run_process_fn (RunProcess): Process runner for non-captured commands.
+        entrypoint_script (str): Entrypoint script inside the gate container.
+        exec_command_builder (ExecCommandBuilder): Host-side exec-command builder.
+        container_id (str): Running gate-container id for cached object-store reuse.
+
+    Returns:
+        Optional[str]: Resolved source git-objects directory when refreshed, otherwise `None`.
+    """
+    can_refresh, _head, modified, _deleted, untracked = _should_refresh_shadow_root(
+        root,
+        shadow_root=shadow_root,
+        run_git_capture_bytes_fn=run_git_capture_bytes_fn,
+    )
+    if not can_refresh:
+        return None
+    state = _load_shadow_state(root, shadow_root=shadow_root)
+    source_objects_dir = _state_cached_docker_objects_dir(state, container_id=container_id)
+    if not source_objects_dir:
+        source_objects_dir = (
+            _load_docker_container_cache(root, container_id=container_id).get(
+                'source_objects_dir', ''
+            )
+            if container_id
+            else ''
+        )
+    if not source_objects_dir:
+        source_objects_dir = _resolve_git_objects_dir_host(
+            root,
+            service=service,
+            compose_base_command_fn=compose_base_command_fn,
+            run_capture_fn=run_capture_fn,
+            entrypoint_script=entrypoint_script,
+            exec_command_builder=exec_command_builder,
+        )
+        if container_id and source_objects_dir:
+            _write_docker_container_cache(
+                root,
+                container_id=container_id,
+                source_objects_dir=str(source_objects_dir),
+            )
+    rel_paths = _unique_rel_paths(
+        modified,
+        untracked,
+        _refresh_git_metadata_paths(
+            root,
+            include_objects=not bool(source_objects_dir),
+        ),
+        _extra_snapshot_paths(root, env),
+    )
+    _copy_snapshot_paths_host(
+        root,
+        extract_command=exec_command_builder(
+            command=['tar', '-xf', '-', '-C', str(shadow_root)],
+            env=None,
+            stdin_open=True,
+        ),
+        cwd=root,
+        rel_paths=rel_paths,
+    )
+    if source_objects_dir and not _state_matches_docker_alternates(
+        state,
+        container_id=container_id,
+        source_objects_dir=str(source_objects_dir or ''),
+    ):
+        _write_git_alternates_file_host(
+            root,
+            service=service,
+            shadow_root=shadow_root,
+            source_objects_dir=source_objects_dir,
+            compose_base_command_fn=compose_base_command_fn,
+            run_process_fn=run_process_fn,
+            exec_command_builder=exec_command_builder,
+        )
+    return str(source_objects_dir or '')

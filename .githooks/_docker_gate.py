@@ -22,6 +22,8 @@ from typing import Sequence
 from typing import TextIO
 from typing import Tuple
 
+from di_effect_tooling.repo.docker_exec import build_docker_exec_command
+from di_effect_tooling.repo.docker_exec import resolve_compose_service_container_id
 from di_effect_tooling.repo.shadow_env import sanitize_shadow_env
 
 # ============================================================================
@@ -234,20 +236,31 @@ def _ensure_docker_gate(  # noqa: PLR0913 - explicit docker gate orchestration i
     )
 
 
-def _docker_env_args(env: Optional[Dict[str, str]], env_blocklist: Iterable[str]) -> List[str]:
-    """Build docker ``-e`` args from one environment mapping."""
+def _filtered_docker_env(
+    env: Optional[Dict[str, str]],
+    env_blocklist: Iterable[str],
+) -> Dict[str, str]:
+    """Return forwarded Docker env entries after applying one blocklist."""
     if not env:
-        return []
+        return {}
     blocked = {str(item).strip().upper() for item in env_blocklist if str(item).strip()}
-    args: List[str] = []
+    forwarded: Dict[str, str] = {}
     for key in sorted(env):
         token = str(key or '').strip()
         if not token or token.upper() in blocked:
             continue
-        value = str(env[key])
+        value = str(env[key] or '').strip()
         if not value:
             continue
-        args.extend(['-e', '{0}={1}'.format(token, value)])
+        forwarded[token] = value
+    return forwarded
+
+
+def _docker_env_args(env: Optional[Dict[str, str]], env_blocklist: Iterable[str]) -> List[str]:
+    """Build docker ``-e`` args from one environment mapping."""
+    args: List[str] = []
+    for key, value in _filtered_docker_env(env, env_blocklist).items():
+        args.extend(['-e', '{0}={1}'.format(key, value)])
     return args
 
 
@@ -261,6 +274,7 @@ def _docker_shadow_command(
     env: Optional[Dict[str, str]] = None,
     shadow_root: Optional[str] = None,
     reuse_shadow_root: bool = False,
+    refresh_shadow_root: bool = False,
 ) -> List[str]:
     """Build the host-side shadow execution wrapper command."""
     wrapper = [
@@ -276,6 +290,8 @@ def _docker_shadow_command(
         wrapper.extend(['--shadow-root', str(shadow_root)])
     if reuse_shadow_root:
         wrapper.append('--reuse-shadow-root')
+    if refresh_shadow_root:
+        wrapper.append('--refresh-shadow-root')
     for key, value in sorted(sanitize_shadow_env(env).items()):
         wrapper.extend(['--env', '{0}={1}'.format(key, value)])
     wrapper.append('--')
@@ -312,6 +328,73 @@ def _docker_shadow_admin_command(
     return wrapper
 
 
+def _resolve_docker_gate_container_id(
+    root: Path,
+    *,
+    compose_relative: Path,
+    project_name: str,
+    service: str,
+    env_file_resolver: Callable[[Path], Optional[Path]],
+    run_capture: Callable[..., Tuple[int, str, str]],
+) -> str:
+    """Resolve the running container id for one Docker gate service."""
+    return resolve_compose_service_container_id(
+        root=root,
+        compose_base_command=_compose_base_command(
+            root,
+            compose_relative=compose_relative,
+            project_name=project_name,
+            env_file_resolver=env_file_resolver,
+        ),
+        service_name=service,
+        project_name=project_name,
+        run_capture=run_capture,
+    )
+
+
+def _docker_gate_exec_command(
+    root: Path,
+    command: Sequence[str],
+    *,
+    env: Optional[Dict[str, str]],
+    env_blocklist: Iterable[str],
+    compose_relative: Path,
+    project_name: str,
+    service: str,
+    env_file_resolver: Callable[[Path], Optional[Path]],
+    run_capture: Callable[..., Tuple[int, str, str]],
+) -> List[str]:
+    """Build the fastest available exec command for one running Docker gate service."""
+    filtered_env = _filtered_docker_env(env, env_blocklist)
+    container_id = _resolve_docker_gate_container_id(
+        root,
+        compose_relative=compose_relative,
+        project_name=project_name,
+        service=service,
+        env_file_resolver=env_file_resolver,
+        run_capture=run_capture,
+    )
+    if container_id:
+        return build_docker_exec_command(
+            container_id=container_id,
+            command=command,
+            env=filtered_env,
+        )
+    return [
+        *_compose_base_command(
+            root,
+            compose_relative=compose_relative,
+            project_name=project_name,
+            env_file_resolver=env_file_resolver,
+        ),
+        'exec',
+        '-T',
+        *_docker_env_args(filtered_env, ()),
+        service,
+        *list(command),
+    ]
+
+
 def _run_in_docker_gate(
     root: Path,
     command: Sequence[str],
@@ -323,23 +406,22 @@ def _run_in_docker_gate(
     service: str,
     env_file_resolver: Callable[[Path], Optional[Path]],
     run_command: Callable[..., int],
+    run_capture: Callable[..., Tuple[int, str, str]],
 ) -> int:
     """Run one command inside the Docker gate service."""
     return int(
         run_command(
-            [
-                *_compose_base_command(
-                    root,
-                    compose_relative=compose_relative,
-                    project_name=project_name,
-                    env_file_resolver=env_file_resolver,
-                ),
-                'exec',
-                '-T',
-                *_docker_env_args(env, env_blocklist),
-                service,
-                *list(command),
-            ],
+            _docker_gate_exec_command(
+                root,
+                command,
+                env=env,
+                env_blocklist=env_blocklist,
+                compose_relative=compose_relative,
+                project_name=project_name,
+                service=service,
+                env_file_resolver=env_file_resolver,
+                run_capture=run_capture,
+            ),
             cwd=root,
             capture=False,
         )
@@ -360,19 +442,17 @@ def _run_in_docker_gate_capture(
 ) -> Tuple[int, str, str]:
     """Run one command inside the Docker gate service and capture output."""
     return run_capture(
-        [
-            *_compose_base_command(
-                root,
-                compose_relative=compose_relative,
-                project_name=project_name,
-                env_file_resolver=env_file_resolver,
-            ),
-            'exec',
-            '-T',
-            *_docker_env_args(env, env_blocklist),
-            service,
-            *list(command),
-        ],
+        _docker_gate_exec_command(
+            root,
+            command,
+            env=env,
+            env_blocklist=env_blocklist,
+            compose_relative=compose_relative,
+            project_name=project_name,
+            service=service,
+            env_file_resolver=env_file_resolver,
+            run_capture=run_capture,
+        ),
         cwd=root,
     )
 
