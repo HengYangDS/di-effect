@@ -9,18 +9,15 @@
 - `var/tools/agents/events.log`: task/file activity density by domain.
 - `var/tools/agents/events.log` event text (`title/goal/reason/...`): semantic domain inference for
   no-file events and `domain=...` hints.
-
 - `var/tools/agents/events.log` blocked statuses: explicit friction escalation (`blocked_hits`).
 - Cross-domain ambiguity events: conflict tracking (`conflict_hits`) and score penalties to suppress
   noisy multi-domain over-attribution.
-
 - Unmapped event paths: dynamic-domain inference with minimum-hit guard to avoid one-off noise.
 - `var/evidence/**/assumptions.json`: `revisit=true` decisions (friction signal).
 - `var/reports/tests/summary.json`: gate failure signal.
 - `var/reports/tests/coverage.xml`: coverage gap and hotspot signal.
 - `var/artifacts/skills/opportunity_tasks.json` (+ history): sync execution pressure/noise
   (`failed`, promotion/reopen/canary/max-action skips) for automation-friction aware ranking.
-
 - `var/evidence/*/skill-opportunity-causality.json`: weight/ranking causality feedback
   (`relation=diverged|aligned`, non-stable ranking deltas) for divergence-aware escalation.
 
@@ -36,7 +33,6 @@ Per-domain score:
 - `int(coverage_gap * 100)`
 - `sync_pressure_weight * (sync_pressure_hits + 2 * sync_failed_hits)` with low-signal sync noise
   penalty
-
 - `causality_divergence_weight * causality_diverged_hits` plus causality shift/alignment modifiers
 - `+8` when domain has no mapped existing skill (`action=create`)
 - Optional per-domain multiplier from
@@ -56,7 +52,6 @@ Adaptive discovery weighting:
 
 - Discovery consumes historical skill-task sync reports (`opportunity_tasks.json` and history) to
   learn per-domain adaptive multipliers (bounded drift, evidence minimum sample guard).
-
 - Domains with repeated successful create/reopen outcomes are moderately boosted.
 - Domains with repeated low-signal skips/failed outcomes are moderately damped.
 - Discovery also fuses direct per-domain sync pressure/noise counts and causality divergence/alignment
@@ -69,7 +64,6 @@ Weights are learned weekly by `tune_skill_opportunity_weights.py` from control-p
 - Regression rate
 - Sync execution feedback (`opportunity_tasks.json` + history), including
   success/failure actions and low-signal skip diagnostics.
-
 - Causality feedback (`var/evidence/*/skill-opportunity-causality.json`), including divergence/
   alignment and ranking-shift patterns for drift-aware tuning.
 
@@ -86,7 +80,6 @@ Drift guard:
 - Missing domain multipliers decay back to `1.0` gradually instead of dropping abruptly.
 - Sync feedback is merged conservatively (sample-gated + drift-capped), so unattended loops do not
   overreact to one-off runs.
-
 - Causality feedback is merged conservatively (sample-gated + drift-capped), so divergence/shift
   anomalies influence weights without destabilizing the loop.
 
@@ -94,11 +87,9 @@ Sync policy tuning (`tune_skill_sync_policy.py`):
 
 - Learns unattended sync thresholds (`min_priority_score`, `min_confidence`, `min_expected_roi`)
   from historical task lifecycle outcomes.
-
 - Optimizes thresholds against selected success, positive recall, and projected opportunity volume.
 - Applies drift guard caps (`max_priority_delta`, `max_confidence_delta`, `max_roi_delta`) to
   prevent abrupt threshold swings.
-
 - Produces `var/artifacts/skills/opportunity_sync_policy.json` for downstream task sync defaults.
 
 Output action:
@@ -169,13 +160,11 @@ python -m scripts.maintenance.discover_skill_opportunities \
 1. Schedule discovery in unattended workflow:
 1. [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py) sync phase runs weight tuning first with
    profile-aware mapping (`daily->unattended`, `weekly->supervised`, `full->interactive`).
-
 1. [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py) sync phase already runs discovery.
 1. [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py) sync phase runs sync-policy tuning before task sync.
 1. Schedule opportunity->task sync:
 1. [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py) sync phase runs task sync with
    `--policy-json ... --apply-mode canary` (profile aware).
-
 1. Review ranked opportunities:
 1. `var/artifacts/skills/opportunities.md`
 1. Review generated backlog actions:

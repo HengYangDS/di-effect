@@ -19,13 +19,10 @@ repository and it is not represented here, the target design is incomplete.
 
 1. [BP-001 Repository Mechanism Landscape](./bp-001-repository-mechanism-landscape.md) records
    the current mechanism landscape.
-
 1. [BP-022 Repo Ontology and RepoOS Control Plane](./bp-022-repo-ontology-and-repoos-control-plane.md)
    defines the RepoOS ontology and repo control inputs.
-
 1. [BP-023 Claim-Centric Living System Blueprint](./bp-023-claim-centric-living-system-blueprint.md)
    defines the target semantic kernel.
-
 1. This document maps every active mechanism family into that kernel and classifies each one as
    `keep`, `absorb`, `generate`, or `retire`.
 
@@ -216,7 +213,6 @@ Concretely:
 1. [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml), [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), and the broader `.config/tooling/repo/*.toml` family remain the rule/control input family.
 1. `di_effect_tooling.repo.*` remains the temporary compiler/runtime host while the kernel is
    installed.
-
 1. The claim kernel becomes the upper semantic resolver that binds RepoOS, DocOS, OpenSpec,
    work-control, and proof closures into one graph.
 
@@ -266,16 +262,12 @@ profile concrete and executable.
    [`system/kernel.schema.json`](../../../system/kernel.schema.json),
    [`system/profile.toml`](../../../system/profile.toml), and
    [`system/exceptions.toml`](../../../system/exceptions.toml).
-
 1. Compile the first graph from these already-local owner surfaces:
    `openspec-truth`, `docos-governance`, `repoos-governance`, and `work-control`.
-
 1. Attach proof closures for OpenSpec validation, DocOS registry, RepoOS ontology, provider lock,
    and execution boundary.
-
 1. Generate the first capsules:
    `boot`, `claim`, `task`, and `proof`.
-
 1. Move local coordination from transcript replay to lease plus capsule handoff.
 1. Demote or retire duplicate route summaries, duplicate inventories, and waiver residue.
 
@@ -291,10 +283,8 @@ This convergence map is only considered complete when all of the following are t
 1. Every active top-level root is bound to at least one claim cluster.
 1. Every major mechanism family in this document has a `keep`, `absorb`, `generate`, or `retire`
    classification.
-
 1. No active subsystem can still claim to be an unmodeled extra control plane.
 1. RepoOS, DocOS, OpenSpec, work-control, MCP, proof fabric, runtime shells, and opportunity
    evolution all resolve into one graph without semantic duplication.
-
 1. Any new mechanism introduced later must add one new row here or to its approved successor
    document before merge.

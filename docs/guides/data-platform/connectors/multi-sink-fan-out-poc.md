@@ -32,10 +32,8 @@ as a dedicated `load_step`.
 - Each sink uses its own `sink.*` metadata (type, path, table, mode).
 - Fan-out is inferred from shared `inputs/outputs`; explicit edges stay optional for non-IO control
   deps.
-
 - Sink failover is **not** modeled as `sink.candidates` (not defined); use separate sinks or
   adapter-specific behavior if needed.
-
 - Low-code execution uses `IOManager` + `run_pipeline_with_io`.
 
 ---
@@ -145,6 +143,5 @@ run_pipeline_with_io(spec, io_manager)
 - Example file: [`examples/data_fusion/multi_sink.py`](../../../../examples/data_fusion/multi_sink.py)
 - Smoke test:
   [`tests/integration/data_platform/test_data_platform_examples.py::test_multi_sink_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
-
 - DSL policy keys: `sink.*` in [Policy DSL - Metadata
   Keys](../appendix.md#policy-dsl---metadata-keys)

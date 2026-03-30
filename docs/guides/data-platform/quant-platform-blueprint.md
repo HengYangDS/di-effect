@@ -16,22 +16,18 @@ This document is split into focused sections:
 - [Architecture Assessment](#architecture-assessment)
 - [Core Value and Design
   Highlights](#core-value-and-design-highlights)
-
 - [Enterprise Value](#enterprise-value)
 - [Quant Scenario Fit (Pros and
   Cons)](#quant-scenario-fit-pros-and-cons)
-
 - [Target Architecture](#target-architecture)
 - [Data Flow and Storage](#data-flow-and-storage)
 - [Serving Strategy and Consumer
   SLAs](#serving-strategy-and-consumer-slas)
-
 - [Data Tiering and Retention](#data-tiering-and-retention)
 - [Dataset Scale Plan (200 -> 1000)](#dataset-scale-plan-200---1000)
 - [Retention and Cost Envelope](#retention-and-cost-envelope)
 - [Hot Path (5s) and Patch
   Semantics](#hot-path-5s-and-patch-semantics)
-
 - [Hot Path Metadata Template](#hot-path-metadata-template)
 - [Layer 2 and 3 Metadata Templates](#layer-2-and-3-metadata-templates)
 - [PIT Backfill Run Template](#pit-backfill-run-template)
@@ -39,25 +35,19 @@ This document is split into focused sections:
 - [DolphinDB DDL (Hot Path)](#dolphindb-ddl-hot-path)
 - [Orchestration Skeletons (Hot and
   Cold)](#orchestration-skeletons-hot-and-cold)
-
 - [Governance, Lineage, Data Map
   (Definitions)](#governance-lineage-data-map-definitions)
-
 - [Multi-Tenancy and Access
   Control](#multi-tenancy-and-access-control)
-
 - [Field-Level Redaction Matrix](#field-level-redaction-matrix)
 - [SLA Runbook and Degradation](#sla-runbook-and-degradation)
 - [Concrete Examples (Framework in
   Action)](#concrete-examples-framework-in-action)
-
 - [Team Plan (12 to 15, No Leader)](#team-plan-12-to-15-no-leader)
 - [Team With Agents and Frontier
   Tech](#team-with-agents-and-frontier-tech)
-
 - [Cost Model (First-Tier, Top
   Quant)](#cost-model-first-tier-top-quant)
-
 - [Next Steps](#next-steps)
 
 For cross-links and navigation, use the section index above.
@@ -90,19 +80,16 @@ Inputs (confirmed):
 
 - Data domains: tick, snapshot, minute, daily, fundamentals, analyst, supply chain, industry, news,
   virtual positions.
-
 - Data scale: ~200 datasets today, growing to ~1000.
 - Upstream sources: MySQL sync, FTP, object storage, API, files, intraday transfer, colo backhaul.
 - Core storage: DolphinDB as the unified warehouse with PIT; object storage and file storage for
   cold.
-
 - Orchestration: Airflow 3 and Dagster; runtime on K8s and VM pools.
 - SLA: tick/snapshot/minute \<= 5 seconds end-to-end; batch latency less strict.
 - Availability: high availability; PIT correctness mandatory.
 - Governance: field-level access control, lineage, data map.
 - Consumers: data analysis, data mining, strategy research, live trading, risk, reporting, data
   service API.
-
 - Budget: data 20M RMB, people 20M RMB, other 10M RMB; hybrid cloud.
 
 This blueprint focuses on the centralized layer. L0 colo ultra-low latency is outside the scope and
@@ -124,7 +111,6 @@ Key points:
 - The kernel is small and stable (core, compat, stdlib) and all integrations live in extensions.
 - Data platform DSL, orchestration adapters, governance, and observability are additive, not
   intrusive.
-
 - Package layering is sensible: domain packages depend on core, not the other way around.
 
 Package grouping (condensed):
@@ -839,7 +825,6 @@ Notes:
 - L3 runs during low-traffic windows; backfills are gated by PIT checks.
 - [tools/dagster/flows/repo.py](../../../tools/dagster/flows/repo.py) - hot path L1 skeleton
   job.
-
 - [tools/airflow/dags/hot_path_reconcile_dag.py](../../../tools/airflow/dags/hot_path_reconcile_dag.py)
   \- L3 reconcile + PIT finalize DAG.
 
@@ -917,7 +902,6 @@ Notes:
 
 - Align with RBAC/ABAC guidance in
   [Data Platform - Governance and Observability](governance-observability.md).
-
 - Use `catalog.tier`, `governance.classification`, and `governance.region` as ABAC conditions.
 
 Field-level redaction (example):

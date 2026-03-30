@@ -14,13 +14,10 @@ Work through these examples in 4 phases:
 
 1. **[`injector_basics.py`](injector_basics.py)** - Your first DI example *Learn: Service registration, Inject[T],
    resolution*
-
 1. **[`injector_dependencies.py`](injector_dependencies.py)** - Dependency graph construction *Learn: Dependency chains,
    auto-wiring, graph resolution*
-
 1. **[`injector_providers.py`](injector_providers.py)** - Provider pattern with factory functions *Learn:
    register(factory=...), provider functions, lazy initialization*
-
 1. **[`injector_scopes.py`](injector_scopes.py)** - Service lifecycle management *Learn: SINGLETON vs TRANSIENT scopes*
 1. **[`injector_async.py`](injector_async.py)** - Concurrent dependency resolution *Learn: AsyncInjector, parallel
    execution*
@@ -29,7 +26,6 @@ Work through these examples in 4 phases:
 
 1. **[`result_basics.py`](result_basics.py)** - Error handling without exceptions *Learn: Result[E, T], Success/Failure,
    is_success()*
-
 1. **[`result_patterns.py`](result_patterns.py)** - Railway-oriented programming *Learn: map(), flat_map(), error
    propagation*
 
@@ -37,10 +33,8 @@ Work through these examples in 4 phases:
 
 1. **[`effect_basics.py`](effect_basics.py)** - Deferred computation with context *Learn: Effect[R, E, T], lazy
    evaluation, context passing*
-
 1. **[`effect_patterns.py`](effect_patterns.py)** - Composing effects for complex workflows *Learn: Effect chains, error
    handling, practical patterns*
-
 1. **[`computation_basics.py`](computation_basics.py)** - Wrapping functions for DI *Learn: Computation[R, E, T], dependency
    metadata*
 
@@ -48,7 +42,6 @@ Work through these examples in 4 phases:
 
 1. **[`factory.py`](factory.py)** - Factory pattern with protocols *Learn: Protocol types, factory lambdas,
    implementation swapping*
-
 1. **[`markers_advanced.py`](markers_advanced.py)** - Beyond Inject[T] *Learn: Param[T], Value[str], ConfigKey[str]*
 1. **[`lazy_dependencies.py`](lazy_dependencies.py)** - Breaking circular dependencies *Learn: Lazy[T], cycle resolution
    strategies*

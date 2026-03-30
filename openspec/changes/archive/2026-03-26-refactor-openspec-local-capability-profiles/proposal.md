@@ -25,16 +25,12 @@ In scope:
 
 - Replace the central OpenSpec capability registry with per-capability
   `openspec/specs/<capability>/capability.toml` profiles.
-
 - Replace reciprocal boundary-matrix validation with a lighter topology model based on
   `family + owner_object + primary_invariant + routing_question + aliases + recommended_facets`.
-
 - Update taxonomy overview, routing evidence, history normalization, and validation
   helpers to aggregate capability-local profiles.
-
 - Keep backward-compatible import and check entrypoints where needed, but make local
   capability profiles the only canonical metadata surface.
-
 - Extend retained OpenSpec proof so the existing `tools/agentic` Docker runtime can run
   the same `python -m di_effect_tooling.mcp smoke --servers openspec` contract that is
   already used on the host.
@@ -87,11 +83,9 @@ separate changes or separately classified change units before implementation.
 
   - Existing automation that imports registry helpers must keep working through a thin
     compatibility layer during the migration.
-
   - Live capability metadata will move to co-located `capability.toml` files, so
     documentation and checks must stop treating `.config/tooling/repo/openspec_capability_registry.toml`
     as canonical truth.
-
   - The retained drill will gain a container MCP smoke evidence step; environments
     without Docker need explicit skip or degraded reporting semantics rather than silent
     success.

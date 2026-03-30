@@ -18,7 +18,6 @@ horizon**. The design favors:
 
 - **Completeness over minimalism**: cover enterprise scenarios without leaving critical gaps to user
   code.
-
 - **Governance over ad-hoc freedom**: enforce stable contracts and best practices across teams.
 - **Long-term evolution over short-term convenience**: preserve compatibility and upgrade paths.
 - **Observability and compliance readiness**: tracing, audit, and safety are first-class.
@@ -108,7 +107,6 @@ To preserve infinite extensibility, the core must remain stable while extension 
 1. **SSOT for semantics**: Result, Effect, and Computation contracts are single-source.
 1. **Backward compatibility**: extension points are additive; breaking changes require major version
    policy.
-
 1. **Governed plugins**: hooks and policies are opt-in, versioned, and audited.
 1. **Observability as default**: tracing and metrics attach at Computation, not Effect.
 
@@ -133,13 +131,10 @@ and should remain extension-level or future ADR topics:
 
 - Async hook execution: pluggy is synchronous; core hooks stay sync in 1.x, async dispatch is a
   future extension.
-
 - Context propagation helpers: rely on contextvars and hook payloads or Result.tracing_context; no
   DIContext helper in core.
-
 - Injector configuration serialization: distributed execution should serialize Computation/graphs;
   injector config serialization belongs to extensions.
-
 - Batch or bulk resolution APIs: sync path stays deterministic per
   [ADR-014](../../adr/accepted/adr-014-parallel-resolution.md); batching belongs in
   AsyncInjector wrappers or domain extensions.
@@ -170,7 +165,6 @@ Non-negotiables:
 - Explicit error boundary: Result for business errors; exceptions for framework errors.
 - Optional dependencies are lazy and isolated
   ([ADR-025](../../adr/accepted/adr-025-optional-dependencies.md)).
-
 - Performance claims are validated; hot paths stay minimal.
 
 ### Registry Module Packs - Explicit Registration
@@ -181,7 +175,6 @@ Non-negotiables:
 - ADR links: [ADR-006](../../adr/accepted/adr-006-constructor-injection.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-031](../../adr/accepted/adr-031-field-capability-absorption.md).
-
 - Example: [APP-MODULE-001](application-patterns.md#registry-module-packs).
 
 ### Typed Config Adapter Boundary
@@ -191,7 +184,6 @@ Non-negotiables:
 - Constraints: parsing stays outside core; no custom parser in core.
 - ADR links: [ADR-021](../../adr/accepted/adr-021-config-dsl-syntax-sugar.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-
 - Example: [APP-CONFIG-001](application-patterns.md#typed-config-adapter-boundary).
 
 ### DepKey Alias Map - TypeKey \<-> NameKey
@@ -201,7 +193,6 @@ Non-negotiables:
 - Constraints: alias map centralized; Path -> NameKey for hierarchy.
 - ADR links: [ADR-030](../../adr/accepted/adr-030-dependency-key-policy.md),
   [ADR-031](../../adr/accepted/adr-031-field-capability-absorption.md).
-
 - Example: [APP-ALIAS-001](application-patterns.md#depkey-alias-map---typekey---namekey).
 
 ### Provider Templates + Lifecycle Protocol
@@ -211,7 +202,6 @@ Non-negotiables:
 - Constraints: composition over inheritance.
 - ADR links: [ADR-005](../../adr/accepted/adr-005-scope-abstraction.md),
   [ADR-006](../../adr/accepted/adr-006-constructor-injection.md).
-
 - Example: [APP-PROVIDER-001](application-patterns.md#provider-template--lifecycle-protocol).
 
 ### Result Pipelines for Business Flow
@@ -221,7 +211,6 @@ Non-negotiables:
 - Constraints: framework errors remain exceptions.
 - ADR links: [ADR-023](../../adr/accepted/adr-023-result-type-definition.md),
   [ADR-028](../../adr/accepted/adr-028-error-channel-policy.md).
-
 - Example: [APP-RESULT-001](application-patterns.md#result-pipeline-composition).
 
 ### Data-Only Diagnostics + Hooks
@@ -230,10 +219,8 @@ Non-negotiables:
 - Reuse: consistent debug signals without app glue.
 - Constraints: no printing in core; hook payloads follow
   [ADR-027](../../adr/accepted/adr-027-hook-contracts.md).
-
 - ADR links: [ADR-011](../../adr/accepted/adr-011-observability-strategy.md),
   [ADR-027](../../adr/accepted/adr-027-hook-contracts.md).
-
 - Example: [APP-HOOKS-001](application-patterns.md#data-only-hooks-for-debugging).
 
 ### Registry Composition + Environment Overlays
@@ -243,7 +230,6 @@ Non-negotiables:
 - Constraints: explicit override order; no hidden mutation.
 - ADR links: [ADR-005](../../adr/accepted/adr-005-scope-abstraction.md),
   [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md).
-
 - Example: [APP-OVERLAY-001](application-patterns.md#registry-overlays---environmenttest).
 
 ### Progressive Compilation + Optional GlobalCache
@@ -253,7 +239,6 @@ Non-negotiables:
 - Constraints: GlobalCache optional; HybridCache lives in extensions.
 - ADR links: [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-016](../../adr/accepted/adr-016-global-cache.md).
-
 - Example:
   [Compilation Optimization and Caching](../../architecture/lifecycle-and-diagnostics.md#compilation-optimization-and-caching)
   (compilation/cache; no app code required).
@@ -266,7 +251,6 @@ Non-negotiables:
 - ADR links: [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md),
   [ADR-035](../../adr/accepted/adr-035-orchestration-adapter-contract.md).
-
 - Example: [APP-ADAPTER-001](application-patterns.md#optional-adapter-skeleton---extension-only).
 
 ### Core DSL Decorators - di.py
@@ -284,7 +268,6 @@ Non-negotiables:
 - Constraints: isolation by default; no shared global injector.
 - ADR links: [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md).
-
 - Example: [APP-TEST-001](application-patterns.md#test-harness-pack).
 
 ### Extension Pipeline DSL - Code-as-Config
@@ -294,7 +277,6 @@ Non-negotiables:
 - Constraints: deterministic export ordering + parity tests.
 - ADR links: [ADR-034](../../adr/accepted/adr-034-pipeline-dsl-specification.md),
   [ADR-035](../../adr/accepted/adr-035-orchestration-adapter-contract.md).
-
 - Example: [Data Platform Overview](../data-platform/README.md#data-platform---overview).
 
 ### Package Capability Reuse - No Bespoke Frameworks
@@ -305,7 +287,6 @@ Non-negotiables:
 - ADR links: [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md),
   [ADR-008](../../adr/accepted/adr-008-backports-integration.md).
-
 - Example: [APP-REUSE-001](application-patterns.md#package-capability-reuse---curated-dependencies).
 
 ### Provider Manifest - Data-Driven Registration
@@ -316,7 +297,6 @@ Non-negotiables:
 - ADR links: [ADR-006](../../adr/accepted/adr-006-constructor-injection.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-
 - Example: [APP-MANIFEST-001](application-patterns.md#provider-manifest---data-driven-registration).
 
 ### Hook Packs - Single Registration
@@ -328,7 +308,6 @@ Non-negotiables:
   [ADR-027](../../adr/accepted/adr-027-hook-contracts.md),
   [ADR-015](../../adr/accepted/adr-015-opentelemetry.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-
 - Example: [APP-HOOK-PACK-001](application-patterns.md#hook-pack---single-registration).
 
 ### Bootstrap Blueprint - Explicit Assembly
@@ -340,7 +319,6 @@ Non-negotiables:
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md),
   [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md).
-
 - Example: [APP-BOOT-001](application-patterns.md#bootstrap-blueprint---explicit-assembly).
 
 ### Declarative SystemSpec - Composition Root
@@ -353,7 +331,6 @@ Non-negotiables:
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md),
   [ADR-027](../../adr/accepted/adr-027-hook-contracts.md).
-
 - Example:
   [APP-SPEC-001](application-patterns/system-spec-and-pipeline-patterns.md#declarative-systemspec---composition-root).
 
@@ -361,26 +338,22 @@ Non-negotiables:
 
 - Mechanism: pre-compile checks for duplicates, override misuse, required keys, invalid scope,
   non-callable providers, invalid version token.
-
 - Reuse: fewer runtime surprises; CI gating with zero runtime overhead.
 - Constraints: data-only; explicit opt-in; framework errors remain exceptions.
 - ADR links: [ADR-007](../../adr/accepted/adr-007-exceptions-implementation.md),
   [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-028](../../adr/accepted/adr-028-error-channel-policy.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md).
-
 - Example: CODE_EXAMPLES `APP-SPEC-VALID-001`.
 - Checklist: duplicate without override; override without base; missing required; invalid scope
   (SPEC_ERR_INVALID_SCOPE); non-callable (SPEC_ERR_NON_CALLABLE); invalid version
   (SPEC_ERR_INVALID_VERSION, spec.version must be non-empty string).
-
 - Profiles: base (all checks), CI (required keys + fail fast), runtime (diagnostics only).
 
 **Continued**:
 
 - Codes: `spec.*` stable for CI; SpecIssue {code, message} recommended; extra fields allowed but
   must not change code semantics.
-
 - Diagnostics:
   [APP-SPEC-ISSUE-001](application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example)
   (filter/format).
@@ -394,7 +367,6 @@ Non-negotiables:
   [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-
 - Example:
   [APP-SPEC-PACK-001](application-patterns/system-spec-and-pipeline-patterns.md#spec-pack-builder---pure-data).
 
@@ -406,7 +378,6 @@ Non-negotiables:
 - ADR links: [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-
 - Example:
   [APP-SPEC-MERGE-001](application-patterns/system-spec-and-pipeline-patterns.md#spec-composition-order---base---env---test).
 
@@ -416,9 +387,7 @@ Non-negotiables:
 - Reuse: fast bootstrap across tests/tenants; avoids repeated assembly.
 - Constraints: cache store is caller-owned; fingerprint includes stable provider identity and an
   explicit spec version token; invalidate on spec change.
-
 - ADR links: [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md).
-
 - Example:
   [APP-SPEC-HASH-001](application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example).

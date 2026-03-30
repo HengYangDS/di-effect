@@ -6,7 +6,6 @@
   [`docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`](../../../operations/blueprint/bp-001-repository-mechanism-landscape.md);
   [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md);
   [`docs/operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md`](../../../operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md)
-
 - **Archive Candidate**: Yes. Move to archive when DocOS governance flow and blueprint playbooks fully replace this file as operator entry.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
@@ -43,7 +42,6 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - One documentation authority: SSOT registry-backed docs under `docs/ssot`.
 - No legacy residue after acceptance: no compatibility wrappers, re-export shims, or duplicate
   control planes.
-
 - Explicit exception boundary remains valid: keep `di-effect-compat` and py36+ compatibility
   mechanisms.
 

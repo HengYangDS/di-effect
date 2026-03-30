@@ -158,7 +158,6 @@ DocOS 需要借鉴 **Backstage TechDocs / 内容目录（content catalog）** �
 - `di_effect_tooling.docs.*` 承载可复用 DocOS 路径、控制面、rollout planning 等能力；
 - [`scripts/run/run_docos_rollout.py`](../../../scripts/run/run_docos_rollout.py) 一类入口只负责
   repo-local 批次编排；
-
 - 未来其他仓库应优先复用 package 模块，而不是复制脚本。
 
 ---
@@ -455,7 +454,6 @@ CI 额外生成：
 - [`docs/_meta/health-report.md`](../../_meta/health-report.md)
 - `docs/_meta/stale_report.md`（按需由
   [`scripts/docs/generate_stale_report.py`](../../../scripts/docs/generate_stale_report.py) 生成）
-
 - [`docs/_meta/agent_manifest.json`](../../_meta/agent_manifest.json)
 
 其中 [`agent_manifest.json`](../../_meta/agent_manifest.json) 用于给 Agent 提供最小稳定入口集合、
@@ -532,12 +530,10 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 - [x] 定义 registry schema（当前 519 documents，v1 schema）
 - [x] 创建 [`stable_paths.toml`](../../_meta/stable_paths.toml)（12 条，覆盖 Agent 入口 +
   控制面 + OpenSpec）
-
 - [x] 创建 [`collections.toml`](../../_meta/collections.toml)（8 collections）
 - [x] 创建 [`ownership.toml`](../../_meta/ownership.toml)（8 zone owners）
 - [x] 生成 [`catalog.json`](../../_meta/catalog.json)（已修复：之前因 registry key 不匹配导致
   entries 为空）
-
 - [x] 冻结 Agent 稳定入口清单（已修复：目录型路径的存在性检测）
 
 ### Phase 1 — 先纳管，后重组 ✅
@@ -546,12 +542,10 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 - [x] 将 [`rules/`](../../../rules/README.md)、[`skills/`](../../../skills/README.md)、
   [`openspec/`](../../../openspec/)、[`tools/`](../../../tools/README.md)、以及
   [`packages/`](../../../packages/) 下的 package README 面纳入 registry
-
 - [x] 添加 `repo-co-located` 契约覆盖非 [`docs/`](../../README.md) 分区
 - [x] 为 machine docs 建 registry-only 元数据（61 machine docs 注册，含 v2 字段）
 - [x] 生成 [`agent_manifest.json`](../../_meta/agent_manifest.json)（已修复：registry key +
   目录路径检测）
-
 - [x] 在不改物理路径的前提下先打通 portal 索引
 - [x] registry 升级到 v2 schema（580 条全部含 knowledge_class/authority/render/portal）
 - [x] 新增 `check_doc_registry_v2` 检查器校验 v2 字段完整性
@@ -586,22 +580,16 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 - [x] 季度文档健康报告
   ([`generate_health_report.py`](../../../scripts/docs/generate_health_report.py) →
   [`docs/_meta/health-report.md`](../../_meta/health-report.md))
-
 - [x] [`check_stable_path_integrity.py`](../../../scripts/checks/check_stable_path_integrity.py)
   检查器（CI 门禁：stable paths 不可无感删除）
-
 - [x] [`generate_stale_report.py`](../../../scripts/docs/generate_stale_report.py)：
   基于 ownership 审查周期自动检测过期文档
-
 - [x] [`generate_deprecated_proposals.py`](../../../scripts/docs/generate_deprecated_proposals.py)：
   检测 `status: deprecated` 超 90 天的文档并生成归档建议
-
 - [x] [`generate_toctree.py`](../../../scripts/docs/generate_toctree.py)：从 `catalog.json`
   按 zone 自动生成 RST toctree 导航
-
 - [x] [`check_doc_impact.py`](../../../scripts/docs/check_doc_impact.py)：当 OpenSpec change
   声明 `affected_doc_ids` 时自动校验文档是否已更新
-
 - [x] 用健康指标约束文档腐化回潮（stale report + deprecated proposals + health report 三报告联动）
 
 ---
@@ -651,7 +639,6 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
    [`rules/`](../../../rules/README.md)、[`skills/`](../../../skills/README.md)、
    [`openspec/`](../../../openspec/)、[`tools/`](../../../tools/README.md)、
    [`packages/`](../../../packages/)、[`examples/`](../../../examples/README.md) 等真实消费位置。
-
 1. **对未来可演进**：先纳管、后重构；先保证路径与治理，再做内容压缩与结构优化。
 
 如果遵守这五点，文档不会再退化成“只在 [`docs/`](../../README.md) 内部看起来整齐、但对 Agent 和 repo 实际结构不友好”的假秩序，而会成为一个真正可持续的知识系统。

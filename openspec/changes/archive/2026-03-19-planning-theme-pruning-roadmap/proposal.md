@@ -18,7 +18,6 @@ ssot_refs: []
 
 - Add blueprint document:
   `docs/local-first-decoupling-blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md`.
-
 - Update blueprint index and execution wave status with roadmap reference.
 - Define phased rules for retain/migrate/archive actions in `docs/ssot/planning/02`.
 

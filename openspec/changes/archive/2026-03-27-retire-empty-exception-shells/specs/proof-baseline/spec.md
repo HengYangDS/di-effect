@@ -22,7 +22,6 @@ longer carry active waiver entries.
 - WHEN section-governance policy surfaces are refreshed
 - THEN the tracked `section_governance_exceptions.toml` registry and its sidecar metadata MUST be
   removed
-
 - AND a missing default section-governance exception registry MUST mean no active waivers
 
 #### Scenario: doc-size path exemption list carries zero live paths

@@ -18,11 +18,9 @@ ssot_refs: []
 
 - Added `di_effect_stdlib.logging.output.ConsoleOutput` to provide structured console output with
   optional structlog/rich support and JSON-safe fallback.
-
 - Routed script logging helpers through ConsoleOutput and safe-encoding for JSON payloads.
 - Migrated examples and documentation to import ConsoleOutput from stdlib and removed the
   examples-only output helper.
-
 - Added rich to the stdlib logging extra to enable RichHandler output when available.
 - Added unit coverage for ConsoleOutput helpers and formatting paths.
 

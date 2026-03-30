@@ -24,10 +24,8 @@ methodology prevents look-ahead bias. PIT semantics are industry standard for co
 
 - **Foundations**: Complete [`foundations/result_basics.py`](../foundations/result_basics.py)
   (error handling)
-
 - **Pipelines**: Complete [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py)
   (pipeline DSL)
-
 - **Knowledge**: Understand SQL, database triggers, event sourcing concepts
 - **Time**: 1.5 hours to complete all examples
 
@@ -534,7 +532,6 @@ Learning focus:
 
 - [`foundations/result_patterns.py`](../foundations/result_patterns.py) - Error handling for CDC
   parsing failures
-
 - [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py) - Build CDC processing
   pipelines
 
@@ -542,10 +539,8 @@ Learning focus:
 
 - [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
   Use PIT fundamentals in production
-
 - [`data_fusion/multi_source_pit.py`](../data_fusion/multi_source_pit.py) - Combine multiple PIT
   sources
-
 - [`advanced_production/streaming.py`](../advanced_production/streaming.py) - Real-time CDC
   streaming
 
@@ -778,10 +773,8 @@ except Exception as e:
 
 - [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
   Use PIT data in production
-
 - [`data_fusion/multi_source_pit.py`](../data_fusion/multi_source_pit.py) - Combine multiple PIT
   sources
-
 - [`data_ingestion/dolphindb_timeseries.py`](../data_ingestion/dolphindb_timeseries.py) -
   Store PIT data in time-series DB
 

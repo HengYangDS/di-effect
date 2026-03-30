@@ -66,7 +66,6 @@ adds complexity to the core path.
 
 - **Sync default**: Most workloads remain sync; async is opt-in
   ([ADR-010](adr-010-async-processing.md)).
-
 - **Deterministic graphs**: Dependency order is meaningful for diagnostics.
 - **GIL impact**: CPU-bound parallelism is constrained in CPython.
 
@@ -89,19 +88,15 @@ This ADR defines which budgets apply.
 - **Determinism**: Resolution must remain deterministic.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Dependency reuse**: If revisited, prefer stdlib `concurrent.futures` or optional `joblib` over
   custom pools.
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:

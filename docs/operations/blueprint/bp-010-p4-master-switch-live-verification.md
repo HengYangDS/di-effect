@@ -120,8 +120,6 @@ Result: `status=pass`, `failed=0`, `step_count=8`
 
 1. Incorporate into `control_plane_risk` and `high_risk_or_regression` trigger pipelines
    as "one-click acceptance on problem trigger" rather than periodic tasks.
-
 1. Continue converging execution entry points: prefer scheduling through `run_problem_triggered_acceptance`;
    direct single-script execution retained only as a migration-period compatibility path.
-
 1. After the migration window closes, delete manually assembled command examples marked as deprecated in documents.

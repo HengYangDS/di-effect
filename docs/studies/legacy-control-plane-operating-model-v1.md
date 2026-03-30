@@ -248,7 +248,6 @@ Concrete mapping (current repo):
 1. `python -m di_effect_cli.agents.cli task add <task_id> "<title>" --scope <scope>`
    `--goal "<goal>" --acceptance "<criterion-1>" --acceptance "<criterion-2>"`
    `--risk-budget <low|medium|high> --owner <agent_id>`
-
 1. `python -m di_effect_cli.agents.cli claim <task_id> --sync-files`
 1. `python -m scripts.run.run_policy --mode fast`
 1. `python -m scripts.run.run_changed_tests --fast`
@@ -266,10 +265,8 @@ For unattended cycles:
 
 1. `python -m di_effect_cli.agents.cli autopilot --json-lines`
    `--git-config <profile>`
-
 1. `python -m scripts.maintenance.autonomous_evolve --profile daily`
    `--evidence-tag <tag> --fail-on-revisit`
-
 1. `python -m scripts.maintenance.summarize_assumptions --path var/evidence`
    `--fail-on-revisit`
 

@@ -16,7 +16,6 @@ In scope:
 - validate that every semantic naming exception still points to a live path;
 - validate that every exception still corresponds to an actual forbidden token or shell in the
   current name;
-
 - validate that exception declarations cover all current token and pattern hits, but no more; and
 - publish a retirement wave plan for the remaining historical naming exceptions.
 

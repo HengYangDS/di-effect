@@ -25,7 +25,6 @@ Key points:
 - All packages meet the baseline closed-loop criteria for their declared scope.
 - Boundaries are explicit: adapters are thin, runtimes stay external, and optional deps remain
   opt-in.
-
 - Enhancements listed below are optional expansions, not missing contract obligations.
 
 ---
@@ -153,7 +152,6 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 1. Expand the quality catalog (null ratio, uniqueness, referential integrity) in
    [`di-effect-dataeng`](../../../packages/di-effect-dataeng/README.md).
-
 1. Expand governance connectors beyond DataHub/OpenLineage when demand justifies it.
 1. Expand event adapters beyond Kafka/Postgres when demand justifies it.
 1. Expand AI adapters beyond chat completions when demand justifies it.
@@ -168,7 +166,6 @@ Baseline boundaries (apply to all extension packages unless noted):
 - Keep [`eco-002-ssot-alignment-checklist.md`](eco-002-ssot-alignment-checklist.md) aligned with delivery status.
 - Keep the quant execution roadmap current (Stage 1 priorities: CDC + PIT, data map snapshots,
   monitoring baseline).
-
 - Run the tier dependency gate to enforce SSOT package boundaries.
 - Run the internal import gate to keep pyproject dependencies honest.
 - Run the BOM gate to prevent encoding drift.

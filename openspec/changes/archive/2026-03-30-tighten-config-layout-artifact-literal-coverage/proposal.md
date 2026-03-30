@@ -20,17 +20,14 @@ In scope:
 
 - codify that `check_config_layout.py` MUST reject hard-coded OpenSpec, handoff, agentic,
   compliance, and maintenance artifact literals outside their canonical defaults modules
-
 - land regression tests for those governed artifact-literal families without changing runtime
   policy semantics
-
 - keep the current checker ownership and literal-policy tables intact
 
 Out of scope:
 
 - changing artifact-default ownership, directory layouts, or literal semantics for unrelated
   artifact families
-
 - refactoring the checker into a different module boundary or introducing compatibility shims
 
 ---

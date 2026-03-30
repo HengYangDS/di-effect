@@ -71,7 +71,6 @@ minimizes overhead, and supports long-term extensibility?
 
 - Define canonical event names for DI resolution, computation execution, scope lifecycle, and
   optional dependencies.
-
 - Define hook interfaces (`on_event`, `encode`) and the envelope schema used by core.
 - Define required payload fields and permitted optional fields for each event.
 - Keep payloads small, JSON-safe, and deterministic.
@@ -82,7 +81,6 @@ minimizes overhead, and supports long-term extensibility?
 
 - **Pluggy**: Hooks are implemented via pluggy in
   [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py).
-
 - **Optionality**: Hooks are no-op when no plugins are registered.
 
 ### Non-Goals
@@ -102,24 +100,19 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Dependency reuse**: Use pluggy (core dependency) for hook contracts.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 - **Safe encoding**: Payloads must be safe-encodable
   ([ADR-026](adr-026-serialization-strategy.md)).
-
 - **Error policy**: Hook errors are swallowed
   ([ADR-028](adr-028-error-channel-policy.md)).
-
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -188,7 +181,6 @@ Additional optional keys must be namespaced (example: `otel.span_id`).
 
 - Payloads must be JSON-safe or safe-encodable
   ([ADR-026](adr-026-serialization-strategy.md)).
-
 - Event payload fields and envelope schema are additive-only; removing fields is a breaking change.
 - `context` is a mapping to keep emission overhead minimal; do not allocate large objects in hot
   paths.
@@ -288,7 +280,6 @@ flowchart LR
 1. Hook specs in
    [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)
    expose `on_event` and `encode`, and event taxonomy matches this ADR.
-
 1. Hook emission is wrapped and never raises.
 1. Payload schemas are covered by unit tests.
 

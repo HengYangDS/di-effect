@@ -23,11 +23,9 @@ Use this rule for Python code paths such as `packages/**`, `scripts/**`, `tests/
 
 - Keep package boundaries intact. Extension-only behavior stays in extension packages unless SSOT
   says otherwise.
-
 - Prefer repo scripts, run configurations, and tracked gates over ad-hoc commands.
 - Update tests with behavior changes instead of leaving validation implicit.
 - Preserve Python 3.6 compatibility where repo policy still requires it; do not assume IDE support
   replaces CLI compatibility gates.
-
 - Treat `.idea/`, `var/`, caches, and generated outputs as non-authority surfaces unless the task
   explicitly targets them.

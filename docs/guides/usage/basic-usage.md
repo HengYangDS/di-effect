@@ -70,7 +70,6 @@ result = injector.run(notify_user, user_id=123)
 
 - `@injector.register` (or `@di.register` after `di = di.use(injector)`): Register injectable class
   components
-
 - `@di.injectable`: Mark injectable functions (Computation policy wrapper)
 - `injector.run()`: Entry point; auto-resolves and injects dependencies
 - Return type: `Result[Exception, T]` (Success/Failure)
@@ -290,7 +289,6 @@ value = result.fold(lambda e: 0, lambda value: value)  # 21
 
 - `di_effect_core.result.combinators`: map_or/map_or_else, apply, zip/zip_with, swap (only when
   Success holds Exception), ensure
-
 - `di_effect_core.result.inspectors`: inspect_success/inspect_failure
 
 ---

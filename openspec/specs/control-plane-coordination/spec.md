@@ -62,7 +62,6 @@ Only the task named by `shared_file_owner_task_id` may commit that shared file.
 
 - GIVEN task `task-a` and task `task-b` both include [`pyproject.toml`](../../../pyproject.toml)
   in `task.files`
-
 - AND both tasks declare [`pyproject.toml`](../../../pyproject.toml) in `shared_files`
 - AND both tasks declare `shared_file_owner_task_id=task-a`
 - WHEN `task-a` plans a commit that includes [`pyproject.toml`](../../../pyproject.toml)
@@ -73,7 +72,6 @@ Only the task named by `shared_file_owner_task_id` may commit that shared file.
 
 - GIVEN task `task-a` and task `task-b` both include [`pyproject.toml`](../../../pyproject.toml)
   in `task.files`
-
 - AND both tasks declare [`pyproject.toml`](../../../pyproject.toml) in `shared_files`
 - AND both tasks declare `shared_file_owner_task_id=task-a`
 - WHEN `task-b` plans a commit that includes [`pyproject.toml`](../../../pyproject.toml)
@@ -140,7 +138,6 @@ universal-gate pre-commit entrypoint and shared-worktree safety guardrails in th
   MUST prepend
   `python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_interactive`
   in `pre_commit_commands`
-
 - AND [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
   MUST prepend
   `python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended`
@@ -154,7 +151,6 @@ universal-gate pre-commit entrypoint and shared-worktree safety guardrails in th
 - THEN the tracked unattended profile MUST preserve the same values for
   `branch_strategy`, `auto_include_unrelated`, `auto_include_untracked`, `auto_commit`, `auto_push`,
   `protect_shared_worktree_branch_switch`, and `push_cooldown_seconds`
-
 - AND [`.config/tooling/agents/git.toml`](../../../.config/tooling/agents/git.toml),
   [`.config/tooling/agents/git.unattended.toml`](../../../.config/tooling/agents/git.unattended.toml),
   [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml),
@@ -172,7 +168,6 @@ same resolved checkout root.
 
 - GIVEN an operator runs `python -m di_effect_cli.agents.cli ...` from a nested directory inside
   an isolated `git worktree`
-
 - AND the loaded `di_effect_cli` package may live under a different canonical checkout
 - WHEN the control-plane resolves its repo root and default state paths
 - THEN it MUST use the current checkout root discovered from the command's working directory

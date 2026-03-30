@@ -578,6 +578,5 @@ aggregator = MetricsAggregator()
 - [Resource Limits Tuning Guide](resource-limits-tuning.md)
 - ResolutionMetrics API:
   [`packages/di-effect-core/src/di_effect_core/injector/config.py`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py)
-
 - MetricsAggregator implementation:
   [`packages/di-effect-core/src/di_effect_core/injector/metrics.py`](../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py)

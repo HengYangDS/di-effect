@@ -13,7 +13,6 @@ That meant the runtime chain could fail in two different but related ways:
 
 - direct `python scripts/...` execution could resolve an older installed package that did not ship
   the new helper modules
-
 - package-style imports under `scripts.*` could still miss the checkout-local helper modules if the
   top-level `di_effect_tooling` package had already been loaded from somewhere else
 
@@ -30,10 +29,8 @@ quality inventory runtime chain self-consistent again while keeping the helper l
 - restore a fully tracked package-layer implementation for quality inventory analysis and rendering
 - keep the quality inventory generator and compatibility wrappers loadable in direct script and test
   import contexts
-
 - ensure checkout-local helper modules win over stale installed-package state for the repaired
   entrypoints
-
 - preserve the package-layer helper modules as the single implementation source of truth
 
 **Non-Goals:**
@@ -117,7 +114,6 @@ quality inventory runtime chain self-consistent again while keeping the helper l
 - add the missing tracked quality inventory helper modules under `di_effect_tooling.repo`
 - patch the generator and compatibility wrappers to bootstrap checkout-local package visibility
   before helper imports
-
 - verify `--help`, `--check`, generation, Ruff, and targeted unit coverage in a clean worktree
 - merge the hotfix onto `dev` without reopening the already-closed hosted-CI change scope
 

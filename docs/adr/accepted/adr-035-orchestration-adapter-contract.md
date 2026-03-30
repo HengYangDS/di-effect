@@ -68,28 +68,22 @@ core semantics while enabling multi-orchestrator exports?
 - **Determinism**: The same PipelineSpec yields the same adapter export ordering and identifiers.
 - **Parity**: Local Injector execution and orchestrator exports preserve the same dependency and
   error semantics.
-
 - **Extension-only**: No orchestration runtime or vendor dependency in core.
 
 ### Functional Requirements
 
 - **Policy precedence**: Step metadata overrides pipeline metadata; adapter defaults apply only when
   metadata is missing.
-
 - **Conflict resolution**: Conflicts follow deterministic rules (e.g., concurrency and timeouts take
   the lower bound).
-
 - **Metadata preservation**: Validation is strict in CI; runtime warns and preserves unknown keys.
 - **Audit and ownership**: `audit.*` and `ownership.*` metadata are preserved and exported without
   mutation when present.
-
 - **Validation profile**: Adapters enforce the [ADR-034](adr-034-pipeline-dsl-specification.md)
   profile in CI (base or governance);
   governance requires `audit.sink` and `ownership.team`.
-
 - **Profile selection**: Adapters accept a validation profile (default: base) and CI can override to
   governance.
-
 - **Runtime context normalization**: Standardize run_id, task_id, schedule_time, attempt, and
   upstream_tasks.
 
@@ -123,26 +117,20 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
-
 - **Core boundary**: Core semantics in [ADR-002](adr-002-effect-five-layer.md),
   [ADR-023](adr-023-result-type-definition.md), and
   [ADR-028](adr-028-error-channel-policy.md) remain unchanged.
-
 - **Config boundary**: Config adapters are defined in
   [ADR-021](adr-021-config-dsl-syntax-sugar.md); no custom parser in core.
-
 - **Dependency identity**: Named dependencies use NameKey and Path
   ([ADR-030](adr-030-dependency-key-policy.md)).
 
@@ -180,21 +168,17 @@ artifacts with deterministic ordering, explicit policy precedence, and parity te
 
 - Adapters must not mutate the
   [ADR-034 pipeline spec](adr-034-pipeline-dsl-specification.md).
-
 - Policy precedence is enforced in adapter logic, not in core.
 - Metadata key validation follows the policy registry
   ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) as the SSOT; CI enforces policy registry lint
   (strict), runtime warns and preserves unknown keys; [Policy DSL - Metadata
   Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is the documentation
   mirror; optional JSON exports are derived from the registry when present.
-
 - Audit and ownership metadata are passed through unchanged to support governance and SLO auditing.
 - Validation profile enforcement: governance profile requires `audit.sink` and `ownership.team` in
   CI.
-
 - Default validation profile is base; governance is enabled by adapter or CI configuration when
   required.
-
 - AdapterContext normalizes run_id, task_id, schedule_time, attempt, and upstream_tasks.
 
 **Continued**:
@@ -205,17 +189,13 @@ artifacts with deterministic ordering, explicit policy precedence, and parity te
 
 - **Profile selection**: Profile selection order is explicit adapter config > CI configuration >
   default base.
-
 - **Strictness boundary**: CI uses strict validation; runtime warns and preserves unknown keys.
 - **Parity definition**: Parity means identical Result/exception boundaries, dependency resolution
   order, and metadata mapping between local Injector runs and adapter exports.
-
 - **Deterministic export ordering**: Export ordering must be stable; when multiple valid orders
   exist, use deterministic tie-breakers (e.g., step name + edge order).
-
 - **Runtime context**: AdapterContext values are normalized to stable strings (for example ISO-8601
   timestamps) and must not be invented when missing.
-
 - **Conflict rules**: Conflict resolution follows the guide's Policy Conflict Resolution appendix;
   adapters must not invent new precedence.
 

@@ -116,7 +116,6 @@ mismatch.
 - [ADR-034](../../adr/accepted/adr-034-pipeline-dsl-specification.md)/
   [ADR-035](../../adr/accepted/adr-035-orchestration-adapter-contract.md) parity + determinism
   gates completed (tests + [policy registry](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) sync).
-
 - [OK] Release artifacts built (sdist+wheel per package, v0.3.0).
 - [BLOCKED] Publish packages pending registry credentials (HATCH_INDEX_USER/HATCH_INDEX_AUTH).
 - Next: publish packages (credentials + registry target required).
@@ -127,11 +126,9 @@ mismatch.
 
 - Package metadata normalized to Markdown readme format (`file` + `content-type`) across all
   packages.
-
 - Optional extras remain MECE and `all` unions are complete ([RUN-05](../../guides/reference/runbook-registry.md)).
 - Dependency consistency and optional dependency usage checks pass ([RUN-02](../../guides/reference/runbook-registry.md)/[RUN-04](../../guides/reference/runbook-registry.md)).
 - Patch-level Python minima enforced via `python_full_version` markers where required.
 - Optional metadata (urls/keywords/classifiers) intentionally omitted; add only with uniform,
   repo-wide policy.
-
 - Evidence: `var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log`.

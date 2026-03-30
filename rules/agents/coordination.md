@@ -21,7 +21,6 @@ IDE, `OpenSpec` owns normative change modeling, and `YouTrack` owns executable t
 - `YouTrack` is the executable task-state truth for role claims and execution progress.
 - `var/tools/agents/*` is an auxiliary runtime coordination surface, not the normative or execution
   SSOT.
-
 - `board.md` is a generated local view. It can be regenerated at any time.
 - `claims/*.lock` are leases for local runtime coordination; at most one active claim per task id.
 
@@ -91,7 +90,6 @@ When `OpenSpec` change reaches executable-ready state (proposal + tasks + at lea
    - Title: `[OpenSpec] <change-name>`
    - Custom field `openspec_change_id`: folder name from
      [`openspec/changes/`](../../openspec/changes/README.md)
-
    - Description links to the `proposal.md`
 
 1. Coordinator creates **role-scoped subtasks** under the parent for each activated seat:
@@ -179,17 +177,14 @@ Human (IDE) ──► Coordinator
 - Scoring config lives at
   [`.config/tooling/agents/score.toml`](../../.config/tooling/agents/score.toml)
   (override with `--score-config`).
-
 - Git config lives at
   [`.config/tooling/agents/git.toml`](../../.config/tooling/agents/git.toml)
   (override with `--git-config`); keep long-lived unattended overrides in
   [`.config/tooling/agents/git.unattended.toml`](../../.config/tooling/agents/git.unattended.toml).
-
 - Profile templates live under
   [`.config/tooling/agents/profiles/`](../../.config/tooling/agents/profiles/README.md)
   (`interactive`, `supervised`, `unattended`) and are recommended for mode-specific
   `--git-config` selection.
-
 - Priority contributes via `priority_weight` in the score config.
 - Override the coordination root with `AGENTS_DIR` (environment variable) for shared storage.
 
@@ -209,10 +204,8 @@ Human (IDE) ──► Coordinator
 
 - Prefer a shared filesystem (network drive) and set `AGENTS_DIR` to the same absolute path on all
   machines. This avoids sync conflicts and keeps locks consistent.
-
 - Avoid cloud-sync tools that create conflict copies; if used, ensure only one writer runs at a
   time.
-
 - Keep `AGENTS_DIR` on low-latency storage to minimize lock contention.
 
 ---
@@ -244,7 +237,6 @@ Use `priority 0..5` consistently to signal urgency and importance:
 1. `python -m di_effect_cli.agents.cli task add task-1 "Describe the task" --scope core`
    `--goal "Deliver scoped change safely" --acceptance "Policy gates pass"`
    `--acceptance "Changed tests pass" --risk-budget medium --responsible-agent-id $AGENT_ID`
-
 1. `python -m di_effect_cli.agents.cli claim task-1`
 1. `python -m di_effect_cli.agents.cli note "Started work" --task task-1`
 1. `python -m di_effect_cli.agents.cli release task-1 --status done`
@@ -283,7 +275,6 @@ Use `priority 0..5` consistently to signal urgency and importance:
 
 - `focus`: recommend a next task; add `--claim` to auto-claim; `--json`/`--json-lines` for machine
   output.
-
 - `doctor --json-lines`: emit JSONL (single-line JSON) summary output.
 - `focus --json-lines`: emit JSONL (single-line JSON) recommended task output.
 - `focus --explain` prints scoring reasons.
@@ -291,10 +282,8 @@ Use `priority 0..5` consistently to signal urgency and importance:
 - `watch`: periodic automation loop (pulse/doctor/focus/board) for hands-free coordination. Add
   `--quiet` to suppress normal output and only emit warnings. `--daemon` enables quiet mode and
   defaults to pulse+doctor when no automation flags are set.
-
 - `files`: sync claimed task files; default uses `git status`. Use `--task` when multiple claims.
   Use `--no-from-git` to skip git status and `--all` to update all claims (manual files only).
-
 - `autopilot`: hands-free mode that keeps claims alive, auto-claims the best next task, and syncs
   files from `git status` (set `--no-sync-files` to disable). Use `--auto-release-idle` with
   `--release-after-min` and `--release-status` to auto-release idle tasks when git is clean.
@@ -303,7 +292,6 @@ Use `priority 0..5` consistently to signal urgency and importance:
 
 - `commit`: policy-aware git commit (and optional push) with task/claim guardrails, file limits, and
   branch strategy.
-
 - `commit --plan --json`: output a machine-readable commit plan without writing to git.
 - `commit --json`: output a machine-readable success record after committing.
 - `commit --json-lines`: emit JSONL (single-line JSON) for machine parsers.
@@ -312,10 +300,8 @@ Use `priority 0..5` consistently to signal urgency and importance:
 - Automation integrations should prefer `--json-lines` to avoid pretty-printed JSON.
 - `autopilot --auto-commit`: optionally auto-commit (and auto-push) when configured in
   [`.config/tooling/agents/git.toml`](../../.config/tooling/agents/git.toml).
-
 - `autopilot --auto-commit-plan`: emit commit plans (JSON) without writing to git; suppresses
   non-JSON output for machine consumption.
-
 - `autopilot --json-lines`: emit only JSONL output and suppress human-readable logs.
 - `autopilot --json-tag <tag>`: pass `tag` into commit JSON output.
 
@@ -334,13 +320,10 @@ Use `priority 0..5` consistently to signal urgency and importance:
 
 - Quick feedback loop:
   `python -m scripts.run.run_agentic_workflow --profile quick`
-
 - Standard engineering loop:
   `python -m scripts.run.run_agentic_workflow --profile standard`
-
 - Release hardening loop:
   `python -m scripts.run.run_agentic_workflow --profile hardening`
-
 - Execute commit after gates (no push):
   `python -m scripts.run.run_agentic_workflow --profile standard --commit-execute --no-commit-push`
 
@@ -377,14 +360,11 @@ Design goals: safe multi-agent commits, minimal conflicts, predictable cadence.
   `auto_include_unrelated` is enabled (auto-expands commit candidates); enforces `max_files` and
   `max_lines` per commit; blocks untracked files unless `allow_untracked` or
   `auto_include_untracked` is true.
-
 - Branching: `branch_strategy=agent` -> `agents/<agent_id>`; `branch_strategy=task` ->
   `agents/<task_id>`; `branch_strategy=none` -> current branch.
-
 - Cadence: auto-commit is gated by `enabled=true` and `auto_commit=true`; `auto_commit_plan=true`
   emits JSON plans only; `commit_on_status` controls eligible task statuses (default:
   now/next/done); `autopilot --auto-commit` runs only when a single claim is active for the agent.
-
 - Multi-agent safety: `git.lock` serializes commit/push to avoid concurrent index/branch races; use
   unique `AGENT_ID` values across providers (Codex/Claude/etc.) and prefer separate branches.
 

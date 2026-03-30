@@ -53,15 +53,12 @@ Key entries:
 - [docs/onboarding/how-to-read.md](how-to-read.md): Reading strategies and paths.
 - [docs/operations/](../operations/): Operations guides and generated registry views (start with
   [notice.md](../operations/notice.md)).
-
 - [operations/registry-guide.md](../operations/registry-guide.md): Document registry view
   (canonical generated index).
-
 - [operations/notice.md](../operations/notice.md): SSOT context and validation tools.
 - [docs/index.rst](../index.rst): Sphinx index.
 - [docs/architecture/](../architecture/): Core design surfaces (see [Architecture README](../architecture/README.md) and
   the registry for the full list).
-
 - [adr/README.md](../adr/README.md): Architecture Decision Records hub.
 - [adr/adr-index.md](../adr/adr-index.md): Active ADR index and status.
 - [docs/adr/archives/](../adr/archives/): Superseded ADRs.
@@ -76,15 +73,12 @@ Key entries:
 
 - **00/** Onboarding: STATUS, DOC_AUDIT, QUICK_START (sections in `01_QUICK_START/`), EXAMPLES_FAQ,
   EXAMPLES_FAQ_APPENDIX (sections in 03_EXAMPLES_FAQ_APPENDIX/).
-
 - **01/** Architecture: LAYERS_DSL (sections in 01_LAYERS_DSL/), CONCURRENCY_GRAPH.
 - **02/** Types: CORE_TYPES_SPEC (sections in 01_CORE_TYPES_SPEC/), ADVANCED_TYPES.
 - **03/** Implementation: CORE, DI_SYSTEM, UTILITIES, HOOKS_PLUGINS, TESTING,
   IMPLEMENTATION_APPENDIX.
-
 - **04/** Advanced: COMPILATION_CACHE, LIFECYCLE_DIAGNOSTICS (sections in
   02_LIFECYCLE_DIAGNOSTICS/).
-
 - **05/** Guide: IMPLEMENTATION_GUIDE + PHASE1..PHASE4 (PHASE1/PHASE4 split into section folders).
 - **06/** Policy: OPTIMIZATION_STRATEGY, POLICY_ENGINE.
 
@@ -106,7 +100,6 @@ See [ADR Index (di-effect-core)](../adr/adr-index.md) for the canonical list and
 - [**design/**](../guides/design/): Style guide, organization (style guide split into section folder).
 - [**usage/**](../guides/usage/): Code examples, migration, enterprise (migration + application patterns split into
   section folders).
-
 - [**fp/**](../guides/fp/): Functional patterns.
 - [**perf/**](../guides/perf/): Benchmarks, tuning, monitoring (metrics + troubleshooting split into section folders).
 - [**data-platform/**](../guides/data-platform/): DSL, adapters, connectors, PIT/CDC, operations (large guides split into
@@ -118,5 +111,4 @@ See [ADR Index (di-effect-core)](../adr/adr-index.md) for the canonical list and
 
 - **Counts**: see [REGISTRY - Document Registry (SSOT)](../operations/registry-guide.md) for
   canonical doc counts and identifiers.
-
 - **Metrics**: see `var/artifacts/docs/metrics.json` for size and link stats.

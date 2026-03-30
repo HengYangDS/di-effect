@@ -18,7 +18,6 @@ ssot_refs: []
 
 - Updated `run_policy --mode full` default behavior to run `mypy` in changed-only scope unless
   explicitly overridden with `--mypy-full`.
-
 - Fixed a concrete `mypy` type error in `python_ast_scan` (`AnnAssign.value` optional handling).
 - Refreshed the tracked `pydoclint` baseline artifact to keep fail-on-new behavior stable.
 - Regenerated quality tooling inventory artifacts after policy behavior update.

@@ -18,13 +18,10 @@ ssot_refs: []
 
 - Extend `scripts/run/run_policy.py` with optional gate:
   `Run work-tracking ops cycle`.
-
 - Add env contract keys in `scripts/run/policy/constants.py` for
   `DI_EFFECT_POLICY_WORK_TRACKING_OPS_*`.
-
 - Add unit coverage in `tests/unit/scripts/test_run_policy.py` for command
   synthesis of the new gate.
-
 - Update tools env example and execution-wave status doc.
 
 ---

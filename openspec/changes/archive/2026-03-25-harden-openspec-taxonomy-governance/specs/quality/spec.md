@@ -31,7 +31,6 @@ repository taxonomy policy.
 - WHEN `check_openspec_change_completeness` validates the proposal
 - THEN the proposal `via=` label MUST resolve to a live sub-capability listed in
   `openspec/specs/<capability>/design.md`
-
 - AND unknown or stale `via=` labels MUST fail the change
 
 #### Scenario: New capability requires design context
@@ -48,7 +47,6 @@ repository taxonomy policy.
 - THEN the file MUST be accepted as a valid boundary document only if it includes Role,
   Primary Invariant, Routing Question, Sub-capability Registry, Excludes, Promotion
   Guidance, and Merge Guidance sections
-
 - AND `spec.md` remains the only normative requirements file
 
 #### Scenario: Live sub-capability ownership is unique

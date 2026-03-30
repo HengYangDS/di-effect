@@ -16,7 +16,6 @@ In scope:
 
 - rename the remaining live exception-backed SSOT documents under blueprint and ADR audit report
   surfaces to semantically faithful canonical paths;
-
 - preserve existing Doc IDs while updating registry titles, redirects, and active references;
 - remove the now-empty semantic naming exception inventory from the tracked policy surface;
 - teach retired-path normalization tooling about this final live-debt wave; and
@@ -27,7 +26,6 @@ Out of scope:
 
 - rewriting archive-only historical proposals that intentionally preserve their original command or
   filename evidence;
-
 - changing numbered series families or forbidden token inventories; and
 - repo-wide rename work outside the remaining live exception paths.
 
@@ -78,7 +76,6 @@ changes or separately classified change units before implementation.
 
   - Direct references must converge with redirects and DocOS regeneration in the same wave so Doc
     IDs do not drift.
-
   - Operators invoking `generate_ssot_views` without `--source` will now get filesystem mode by
     default, which matches active rollout automation and eliminates the stale `registry-md`
     fallback from default behavior.

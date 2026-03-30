@@ -59,7 +59,6 @@ execution of the same smoke contract when the tracked agentic Docker runtime is 
 - WHEN container MCP bridge proof executes
 - THEN the repository MUST run `python -m di_effect_tooling.mcp smoke --servers openspec`
   inside the tracked `openspec` compose service
-
 - AND the container proof MUST reuse the same bridge contract rather than a
   container-specific helper implementation
 

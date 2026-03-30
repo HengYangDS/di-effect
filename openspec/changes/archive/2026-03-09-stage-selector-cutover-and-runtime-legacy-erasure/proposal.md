@@ -85,7 +85,6 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
   `tests/unit/scripts/test_manage_temporal_schedules.py`
   `tests/unit/scripts/test_manage_autonomy_service.py`
   `tests/unit/scripts/test_manage_autonomy_runtime.py`
-
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_no_shims_or_deprecated --full-scope --exclude-tests`

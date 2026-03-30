@@ -25,7 +25,6 @@ scorecards for promotion decisions.
 - WHEN the repository maintains a sibling `design.md` boundary map
 - THEN the boundary map MUST describe owned and excluded areas plus the sub-capability
   registry
-
 - AND it MUST record the split or merge scorecard used to decide capability promotion
 
 #### Scenario: New top-level capability is introduced
@@ -51,7 +50,6 @@ artifact lifecycle or folder semantics.
 - THEN they MUST use official surfaces such as `openspec status --change <slug> --json`,
   `openspec instructions <artifact> --change <slug> --json`, `openspec validate`, and
   `openspec archive`
-
 - AND repo templates or guidance extend rather than replace those commands
 
 #### Scenario: Codex integration is refreshed
@@ -60,7 +58,6 @@ artifact lifecycle or folder semantics.
 - WHEN a maintainer installs or refreshes workflow assets
 - THEN they MUST use `openspec init --tools codex` to regenerate the local
   `.codex/skills/openspec-*` bridge
-
 - AND tracked repo-local guidance under `skills/` MUST extend rather than replace the
   official artifact graph
 

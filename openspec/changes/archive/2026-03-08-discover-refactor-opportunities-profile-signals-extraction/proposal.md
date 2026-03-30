@@ -23,7 +23,6 @@ ssot_refs: []
 
 - Kept compatibility by preserving prior private helper names in the main
   module as aliases/wrappers.
-
 - Reduced `discover_refactor_opportunities.py` from 1820 lines to 1164 lines
   (below the script hard module-size threshold).
 

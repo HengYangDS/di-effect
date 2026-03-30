@@ -18,7 +18,6 @@ ssot_refs: []
 
 - Reorganized root-level hook and startup modules to follow the module layout schema and explicitly
   separate helpers, public hooks, and module state.
-
 - Pre-commit hook now targets the root `.pre-commit-config.yaml`.
 
 ---

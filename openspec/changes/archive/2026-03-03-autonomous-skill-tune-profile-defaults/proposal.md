@@ -18,10 +18,8 @@ ssot_refs: []
 
 - Added `--skill-tune-profile` to `autonomous_evolve` so profile-level
   automation can select tuning strictness explicitly.
-
 - Wired sync-stage skill weight tuning to pass a resolved profile into
   `tune_skill_opportunity_weights`.
-
 - Added profile presets and drift-guard parameters in
   `tune_skill_opportunity_weights` for safer unattended updates.
 
@@ -46,7 +44,6 @@ ssot_refs: []
 
 - Autonomous daily/weekly/full profiles now resolve skill tuning mode as:
   `unattended`, `supervised`, `interactive`.
-
 - Skill-opportunity weight tuning now supports profile presets and bounded
   per-run drift controls.
 
@@ -56,7 +53,6 @@ ssot_refs: []
 
 - If profile defaults are misconfigured, tuning may become too conservative
   or too aggressive.
-
 - Drift-guard bounds can slow adaptation when telemetry shifts rapidly.
 
 ---

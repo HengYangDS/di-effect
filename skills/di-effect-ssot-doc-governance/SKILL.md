@@ -41,7 +41,6 @@ lint policy.
 - If a change modifies architecture contracts, update SSOT/ADR first.
 - If a change is code-centric with minor docs updates, use `$di-effect-feature-delivery` and run
   doc checks as part of closure.
-
 - Prefer changed-scope policy loops before full policy to keep doc-governance triage tight.
 - Keep docs native Markdown; avoid Sphinx/MyST directives in `.md`.
 

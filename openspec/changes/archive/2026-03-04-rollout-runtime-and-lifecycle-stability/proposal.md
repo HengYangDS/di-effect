@@ -18,13 +18,10 @@ ssot_refs: []
 
 - Fixed Windows task inspection/disable flows to avoid path resolution side effects
   when platform simulation is used in tests.
-
 - Hardened autonomy-foundation rollout runtime-enforcement CI-emulator command by pinning Docker
   Compose project name so the correct runtime service is targeted.
-
 - Stabilized process lifecycle test behavior under coverage/site initialization by launching
   the child interpreter with `-S`.
-
 - Reformatted the `just`/CI runbook markdown to satisfy `mdformat` policy checks.
 
 ---
@@ -48,7 +45,6 @@ ssot_refs: []
 
 - Operational contract clarified: rollout CI-emulator checks must execute against the named
   autonomy compose project to avoid service lookup mismatch.
-
 - Lifecycle test contract clarified: subprocess liveness assertions must remain deterministic
   regardless of environment-level startup hooks.
 
@@ -58,7 +54,6 @@ ssot_refs: []
 
 - Low: removing explicit `cwd` from `schtasks` commands changes no functional dependency
   because task queries/changes are not repository-path-sensitive.
-
 - Low: compose project name pinning assumes the canonical project name remains `di-effect-autonomy`.
 
 ---

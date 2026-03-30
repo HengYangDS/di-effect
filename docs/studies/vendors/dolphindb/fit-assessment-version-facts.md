@@ -21,7 +21,6 @@ Notes:
 - Treat this section as the single baseline reference for versioned facts.
 - Revalidate on upgrades and update DDB-01.02 in
   [fit-assessment-overview.md](./fit-assessment-overview.md) and any versioned references.
-
 - Keep limits in sync with official release notes.
 - Keep plugin versions aligned with server versions and enforce consistency per DDB-90.01.06 in
   [references-readme.md](./references-readme.md).

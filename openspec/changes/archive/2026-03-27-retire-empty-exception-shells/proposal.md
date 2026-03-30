@@ -15,7 +15,6 @@ In scope:
 
 - retire the tracked empty `format_exceptions.toml` and
   `section_governance_exceptions.toml` registries plus their sidecar metadata;
-
 - retire the empty `docs/.size_exemptions.txt` shell file; and
 - refresh policy loaders, docs, and generated governance surfaces so missing default exception
   registries mean zero active waivers rather than a request to keep empty placeholders.
@@ -24,7 +23,6 @@ Out of scope:
 
 - changing the underlying format-selection, section-governance, or doc-size rule semantics beyond
   missing-registry handling;
-
 - adding new waiver systems or replacement placeholder files; and
 - widening `.txt` usage beyond the tracked requirement/snapshot/runtime surfaces already governed
   by policy.
@@ -81,7 +79,6 @@ changes or separately classified change units before implementation.
 
   - Developers will no longer keep empty exception registries or an empty doc-size exemption file
     tracked just to satisfy policy loaders.
-
   - Custom exception registries remain supported, but the default absence now means strict
     zero-waiver operation.
 

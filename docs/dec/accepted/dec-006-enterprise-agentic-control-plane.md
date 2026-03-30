@@ -23,7 +23,6 @@ links:
 
 - Enforce a single-master work-tracking control plane (currently YouTrack) with adapter
   boundary isolation via `ControlPlanePort`.
-
 - Keep OpenSpec as repo-level design governance and enforce Docker-first runtime execution.
 - Provider adapters (GitLab, YouTrack) are pluggable through `WorkProvider` boundary.
 
@@ -41,10 +40,8 @@ cross-dialog recoverability.
 
 - A single master provider controls task lifecycle state transitions. The master is configured via
   [`check_work_tracking_control_plane_lock.py`](../../../scripts/checks/check_work_tracking_control_plane_lock.py).
-
 - A `WorkProvider` / `ControlPlanePort` boundary is mandatory to keep provider
   integrations replaceable.
-
 - Non-master providers operate as mirrors or read-only adapters.
 - OpenSpec documents remain mandatory for durable design and change governance.
 - Docker-first runtime is mandatory for policy and release-critical workflows.
@@ -81,9 +78,7 @@ cross-dialog recoverability.
 - Control plane lock: [`scripts/checks/check_work_tracking_control_plane_lock.py`](../../../scripts/checks/check_work_tracking_control_plane_lock.py)
 - Control-plane coordination spec:
   [`openspec/specs/control-plane-coordination/spec.md`](../../../openspec/specs/control-plane-coordination/spec.md)
-
 - Provider boundary spec:
   [`openspec/specs/provider-boundaries/spec.md`](../../../openspec/specs/provider-boundaries/spec.md)
-
 - Provider boundary:
   [`packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`](../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/)

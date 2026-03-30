@@ -302,7 +302,6 @@ owner: <team_or_role>
 1. `docs/planning/cutover/*` 中涉及 legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter/legacy control-plane 的条目
 1. [`scripts/README.md`](../../../scripts/README.md)、
    [`tools/README.md`](../../../tools/README.md) 等入口文档中的旧机制描述
-
 1. skills 文档中历史 legacy control-plane 别名路径与命名残留（如 `skills/di-effect-control_plane-coordination/*`）
 
 ---
@@ -320,7 +319,6 @@ owner: <team_or_role>
 1. 建立“文档冲突矩阵”：主题、当前权威、冲突文档、处理动作。
 1. 对“未实现/自相矛盾”文档执行三分法：
    `修正`（仍有效） / `废弃`（短期保留） / `删除`（已无价值）。
-
 1. 使用 DocOS 批次执行，不做大爆炸改动。
 1. 每批必须带 evidence 和回滚说明。
 

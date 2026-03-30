@@ -15,10 +15,8 @@ In scope:
 
 - extend the tracked doc naming policy with the governed docs root, live docs convention files,
   repo-wide Markdown convention files, and root-level allowlist paths;
-
 - make `check_doc_naming.py`, `check_doc_filename_casing.py`, and policy runners consume those
   shared naming surfaces; and
-
 - rename generated DocOS health-report output to the governed kebab-case path so generated docs
   follow the same semantic naming contract.
 

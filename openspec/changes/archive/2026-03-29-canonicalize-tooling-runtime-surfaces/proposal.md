@@ -25,17 +25,13 @@ In scope:
 
 - move shared Docker autonomy runtime, GitLab validation runtime, external quality tool catalog,
   advisory planning, and quality inventory helpers into `di_effect_tooling.repo`
-
 - thin script entrypoints to orchestration-only Typer CLIs that delegate to package canonical
   runtimes
-
 - remove obsolete script-local shared helper modules once package surfaces own the behavior
 - refresh generated quality inventory artifacts and regression coverage around the new canonical
   surfaces
-
 - make MCP smoke/config resolution keep the current checkout root and `var/tools/mcp/` evidence
   paths when installed or user-level config payloads still point at another checkout
-
 - preserve direct `python scripts/...` execution through correct bootstrap ordering
 
 Out of scope:
@@ -43,7 +39,6 @@ Out of scope:
 - redesigning unrelated proof lanes or repository-wide governance documents
 - changing hosted CI provider semantics beyond moving shared runtime logic to canonical package
   surfaces
-
 - broad repository-wide section-governance reform outside the touched runtime and proof surfaces
 
 ---
@@ -60,13 +55,11 @@ None.
   delegate to package-owned canonical surfaces instead of importing other scripts as shared
   libraries; facet:lifecycle=runtime,validation; facet:surface=cli,docs;
   facet:execution=host,container; facet:consumer=agent,hybrid; facet:authority=repo-local
-
 - `runtime-readiness`: change=Docker autonomy runtime probes, doctor/status actions, and GitLab
   validator readiness helpers MUST reuse shared package runtimes so host and container flows keep
   one readiness contract, and MCP smoke/evidence surfaces MUST bind to the active checkout root
   when launched inside a worktree or other recognizable checkout; facet:lifecycle=runtime,validation; facet:surface=cli,docs;
   facet:execution=host,container; facet:consumer=agent,hybrid; facet:authority=repo-local
-
 - `proof-baseline`: change=quality inventory and advisory proof surfaces MUST reuse one canonical
   package-owned tool catalog and script-coverage runtime instead of script-private helper layers;
   facet:lifecycle=validation; facet:surface=cli,docs; facet:consumer=human,agent;
@@ -99,12 +92,9 @@ None.
 
   - direct script execution remains supported, but script-local shared helper modules are removed
     as canonical import targets
-
   - quality inventory generation now depends on package-owned canonical helpers and refreshed
     generated output
-
   - Docker runtime and GitLab validation flows now share package-owned readiness helpers across
     host and container entrypoints
-
   - MCP smoke now records readiness evidence under the active checkout's `var/tools/mcp/` tree
     even when an installed or user-level config still encodes another checkout root

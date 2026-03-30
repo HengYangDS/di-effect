@@ -11,10 +11,8 @@ runtime still kept paying repeated setup costs around the shadow repo:
 
 - parallel hook batches could reuse one prepared shadow root, but consecutive serial
   Docker-backed steps could not
-
 - every shadow materialization asked git for tracked files and untracked files in separate
   subprocess calls before building the tar stream
-
 - every `sync_back='worktree'` run asked the shadow repo for modified, deleted, and
   untracked paths through three separate git subprocesses before it could copy results back
 
@@ -29,13 +27,10 @@ snapshot work should shrink.
 
 - reuse one prepared shadow root across consecutive serial hook steps when the steps are
   Docker-backed, read-only, and explicitly marked safe for reuse
-
 - keep `.githooks/pre-push` as a thin planner and move lifecycle details into the private
   execution helper
-
 - reduce one redundant git subprocess from each shadow materialization without changing the
   selected snapshot set
-
 - reduce shadow sync-back delta discovery to one git subprocess while preserving modified,
   deleted, untracked, and rename semantics
 

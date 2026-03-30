@@ -58,17 +58,13 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
   [`eco-001-ecosystem-plan.md`](../../planning/ecosystem/eco-001-ecosystem-plan.md) (core → compat
   → stdlib
   → tiered packages in tier order).
-
 - **Third-party groups**: use functional groups and omit empty ones: Foundation (type system +
   metadata), Immutable Data, Plugin/Runtime, Caching/Resilience, CLI Runtime, Test Runtime, Other.
-
 - **Compatibility packages** (`di-effect-compat`): group by compat capability (foundation,
   immutables, async/context, decorators/dispatch, importlib metadata/resources, graph/timezone,
   toml), not by Python version ordering.
-
 - **Within a group**: sort by package name; for version-split entries, list the baseline (smaller
   Python) constraint first and the modern constraint second; keep variants adjacent.
-
 - **Version ranges**: always write bounds in ascending order (`>=min,<max`); never reverse. Apply
   the same rule to `requires-python` and dependency specifiers.
 
@@ -85,7 +81,6 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - Check layouts without rewriting: `python -m scripts.generate.generate_pyproject_layout --check`
 - Narrow to a package:
   `python -m scripts.generate.generate_pyproject_layout --package di-effect-compat`
-
 - Policy gate (layout): `python -m scripts.checks.check_pyproject_layout`
 
 ---
@@ -108,10 +103,8 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 
 - `project.urls`, `project.keywords`, and `project.classifiers` are intentionally omitted unless
   defined across all packages.
-
 - If added, they must be identical for every package and synced via
   [`scripts/sync/sync_package_metadata.py`](../../../scripts/sync/sync_package_metadata.py).
-
 - Keep package-specific positioning in the package README instead of per-package keywords.
 
 ---
@@ -125,7 +118,6 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - `[tool.hatch.build.targets.wheel.force-include]` and
   `[tool.hatch.build.targets.sdist.force-include]` map `../../LICENSE` -> `LICENSE` and
   `../../NOTICE` -> `NOTICE`.
-
 - Keep this in sync with [RUN-67](runbook-registry.md).
 
 ---
@@ -135,15 +127,12 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - `di-effect-core` is the base runtime dependency for extension packages.
 - `di-effect-compat` provides backports and compatibility shims; use it when a package imports
   compat helpers.
-
 - Use explicit environment markers for Python version splits (py36 pins, py37+ ranges).
 - Third-party dependencies (including optional extras) must declare a minimum version.
 - Dependency marker sets must be consistent across packages; do not mix marker variants for the same
   dependency.
-
 - Within a package, a dependency must use the same marker set across dependency groups (dependencies
   vs extras).
-
 - Align optional dependency markers with upstream `requires_python` to avoid unsupported installs.
 - Keep third-party minimums aligned with [`pyproject.toml`](../../../pyproject.toml) SSOT (ADR-008/032).
 
@@ -153,16 +142,12 @@ Before adding a new third-party dependency, all criteria below must hold:
 
 - **Python support**: Must support Python 3.6+ or be fully gated behind version markers without
   changing `requires-python`. If not, update the compatibility ADRs and SSOT first.
-
 - **Net reduction**: Demonstrably reduces duplicated logic or complexity (rule of three); prefer
   removing existing helpers to offset added surface area.
-
 - **No hot-path regressions**: Do not add runtime overhead to core hot paths; optional extras are
   required for heavy or optional features.
-
 - **Boundary fit**: Compatibility/backport behavior must live behind the compat boundary and follow
   fail-fast rules for required deps.
-
 - **MECE/SSOT alignment**: Dependencies must fit the existing grouping and marker rules; do not
   introduce overlapping capabilities or duplicate sources of truth.
 
@@ -258,7 +243,6 @@ Uniform metadata across all packages:
 
 - Version `0.3.0`, `requires-python >=3.6,<3.14`, Apache 2.0 license, Markdown readme (`file` +
   `content-type`).
-
 - Authors set to `di-effect contributors`.
 - Build backend: `hatchling`.
 - Wheel targets: `include = ["/src/<module>"]`, `sources = ["src"]`.
@@ -285,10 +269,8 @@ Checks passing:
 - [RUN-05](runbook-registry.md): optional extras MECE gate.
 - [RUN-61](runbook-registry.md), [RUN-62](runbook-registry.md), [RUN-63](runbook-registry.md):
   regenerate requirements and extras lists.
-
 - [RUN-65](runbook-registry.md): sync package metadata extras tables.
 - [RUN-66](runbook-registry.md): sync package metadata fields
   (version/requires-python/license/readme/authors/build-system).
-
 - [RUN-67](runbook-registry.md): sync package build targets (Hatch wheel include/sources).
 - [RUN-69](runbook-registry.md): generate canonical pyproject layouts.

@@ -44,7 +44,6 @@ ssot_refs: []
 
 - `.txt` is now constrained to explicit contracts (requirements manifests, snapshot fixtures,
   approved exceptions, and runtime evidence under `var/`).
-
 - `.log` and `.jsonl` are now runtime-only formats under `var/`.
 - Ad-hoc prose/config `.txt` is disallowed; use `.md` for prose and `.toml` for config.
 

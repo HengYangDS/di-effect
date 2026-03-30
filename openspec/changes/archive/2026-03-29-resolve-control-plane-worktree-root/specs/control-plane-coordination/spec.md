@@ -15,7 +15,6 @@ same resolved checkout root.
 
 - GIVEN an operator runs `python -m di_effect_cli.agents.cli ...` from a nested directory inside
   an isolated `git worktree`
-
 - AND the loaded `di_effect_cli` package may live under a different canonical checkout
 - WHEN the control-plane resolves its repo root and default state paths
 - THEN it MUST use the current checkout root discovered from the command's working directory

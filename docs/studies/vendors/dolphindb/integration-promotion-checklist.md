@@ -9,7 +9,6 @@
   (L1 per DDB-07.05 in [poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md);
   L2/L3 per GOV-06.07 in
   [../../platform/governance/sla-sla-baselines.md](../../platform/governance/sla-sla-baselines.md)).
-
 - Freeze schema and partition strategy with `schema.name/version`.
 - Complete lineage and data map fields for traceability and search.
 - Provide runbooks and degradation paths.

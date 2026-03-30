@@ -9,7 +9,6 @@ Interactive proof surfaces regressed on three fronts at the same time:
 - `pre-commit` buffered output and could appear hung for minutes while expensive hooks ran.
 - `pre-push` lost diff-aware scope on new-branch pushes and could fall back to conservative
   template validation even when the actual push delta was narrow.
-
 - `run_policy --mode full` still treated some performance features as fast-lane-only even when the
   underlying steps were read-only and cache-safe.
 
@@ -30,16 +29,12 @@ In scope:
 
 - Make hook and policy runtime commands stream output or heartbeats instead of failing silently
   during long-running proof steps.
-
 - Keep pre-push diff derivation precise for new-branch pushes by resolving a remote-default
   merge-base before widening scope.
-
 - Allow full policy mode to reuse bounded read-only parallelism and safe cache-backed overrides
   without changing the normative proof scope.
-
 - Materialize the resolved `run_policy --changed-only` diff scope into a manifest for nested checks,
   and clear inherited manifest scope when policy runs require repo-wide validation.
-
 - Document the new heartbeat, timeout, and fast-lane runtime semantics for operators.
 
 Out of scope:
@@ -87,6 +82,5 @@ separate changes or separately classified change units before implementation.
 
   - new environment controls for hook or command heartbeat and timeout behavior must stay documented
     and backward-compatible by default
-
   - full-mode cache reuse is valid only for content-safe read-only steps and must not reduce proof
     scope

@@ -16,10 +16,8 @@ coverage, hotspots, and no-history gaps without redefining taxonomy truth.
 - WHEN the generator evaluates live capability coverage
 - THEN it MUST resolve live capabilities and sub-capabilities from
   `openspec/specs/<capability>/design.md`
-
 - AND it MUST project active or archived route usage from tracked `proposal.md` capability
   metadata such as `via=<sub-capability>`
-
 - AND missing historical usage MUST be represented as signal absence rather than fabricated
   ownership
 
@@ -29,7 +27,6 @@ coverage, hotspots, and no-history gaps without redefining taxonomy truth.
 - WHEN they include routing-signal output
 - THEN they MUST write the machine-readable artifact beneath the canonical OpenSpec
   artifact root
-
 - AND the artifact MUST distinguish live registry coverage from historical proposal usage
 - AND low or zero historical counts MUST remain advisory evidence rather than an automatic
   validation failure

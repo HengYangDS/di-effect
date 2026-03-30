@@ -21,7 +21,6 @@
 - ScopeManager uses contextvars and exposes clear_session.
 - Lifecycle protocol is explicit: optional `__post_init__` and `__pre_destroy__` or context manager
   hooks are invoked deterministically.
-
 - ScopedCache is default; GlobalCache is optional and separate.
 - HybridCache is optional, gated by profiling, in `di-effect-perf`.
 
@@ -29,10 +28,8 @@
 
 - NameKey and Path provide string-based identity; no implicit conversion between type and name keys
   (type shorthand normalizes to TypeKey only).
-
 - Registry supports named registrations and metadata; graph export fidelity is defined separately
   (see Graph Export).
-
 - DependencyGraph exposes explicit edge operations; entangling is a graph concern, not a facade.
 - Injector provides resolve and run; any convenience helpers remain thin functions.
 - Any DSL is syntax-only and compiles to core constructs; no new runtime monad types in core.
@@ -65,10 +62,8 @@
   `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` (importlib.metadata
   via `di_effect_compat.metadata`); backend selectors live in `di_effect_compat.map_backend`; core
   does not re-export them.
-
 - Re-exports are not allowed outside the compat boundary; migrations update import paths directly,
   with explicit deprecation notices in SSOT when required.
-
 - di-effect-stdlib depends on compat and may depend on core types; core does not depend on stdlib.
 - Avoid duplicate public surfaces: core must not re-export extension adapters, optional dependency
   shims, or pipeline DSL objects.
@@ -95,7 +90,6 @@
 - Diagnostics are data-only; payload details follow ADR-007/028.
 - App surface is minimal: Registry, Graph, Injector, and Result are sufficient; no facade is
   required.
-
 - App-layer minimization patterns live in [Enterprise
   Positioning](../../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
   and [Code Examples](../../../guides/usage/code-examples.md); keep them extension-free by
@@ -113,14 +107,12 @@
 - Integration: core exposes stable adapter points; adapters live in extensions.
 - Performance budgets are enforced via performance targets referenced by ADR-013/022/023; hot paths
   avoid abstraction overhead.
-
 - Rigor: Result and Effect laws are validated and reviewed.
 
 ### Integration Topology - Extension Tiers
 
 - This list is non-exhaustive; new extensions must follow adapter contracts and optional dependency
   rules.
-
 - Dataframes: Pandas, Polars, PyArrow.
 - Distributed compute: Dask, Ray.
 - Orchestration: Dagster, Airflow, Prefect, DolphinScheduler.

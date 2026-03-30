@@ -14,11 +14,9 @@ evaluations, and platform exploration **Scope**: Exploratory analysis - not norm
 
 - **Decide on DolphinDB adoption** →
   [DolphinDB Executive Summary](vendors/dolphindb/executive-summary.md) (Go/No-Go in 5 min)
-
 - **Understand governance framework** →
   [Governance Executive Summary](platform/governance/executive-summary.md) (Platform standards
   overview)
-
 - **Find a specific document** → Jump to [Quick Navigation Index](#-quick-navigation-index) below
 
 ---
@@ -78,14 +76,12 @@ graph TB
 1. [Fit Assessment](vendors/dolphindb/fit-assessment-readme.md) → Capability evaluation (8 docs)
 1. [Integration Patterns](vendors/dolphindb/integration-readme-03.md) → Architecture & data models
    (8 docs)
-
 1. [Governance Standards](platform/governance/README.md) → Quality gates & SLAs
 
 **Key Questions Answered**:
 
 - Capability gaps? →
   [Compatibility Risks](vendors/dolphindb/fit-assessment-compatibility-risks.md)
-
 - Integration approach? → [Architecture Overview](vendors/dolphindb/integration-architecture.md)
 - Data modeling? → [Data Models & Partitioning](vendors/dolphindb/integration-data-models.md)
 
@@ -98,7 +94,6 @@ graph TB
 1. [POC Planning](vendors/dolphindb/poc-planning-readme.md) → Validation strategy (17 docs)
 1. [Technical Infrastructure](vendors/dolphindb/technical-readme.md) → Baselines & standards (17
    docs)
-
 1. [Templates & Examples](vendors/dolphindb/templates-readme.md) → Ready-to-use DDL (10 docs)
 1. [Operations](vendors/dolphindb/operations-readme.md) → Runbooks & SLI/SLO (8 docs)
 
@@ -107,7 +102,6 @@ graph TB
 1. [Operations](vendors/dolphindb/operations-readme.md) → Productization & release management
 1. [Monitoring](vendors/dolphindb/monitoring-readme.md) → Dashboards & capacity planning (10
    docs)
-
 1. [Optimization](vendors/dolphindb/optimization-readme.md) → Performance tuning (5 docs)
 1. [Diagnostics](vendors/dolphindb/diagnostics-readme.md) → Troubleshooting (6 docs)
 

@@ -31,13 +31,11 @@ This entry point keeps stable anchors and links to focused companion pages under
 - [Ops Report Template (Minimal)](#ops-report-template-minimal)
 - [Integration Acceptance Checklist
   (Minimum)](#integration-acceptance-checklist-minimum)
-
 - [Signal Dictionary (Minimal)](#signal-dictionary-minimal)
 - [Default Thresholds (Minimal)](#default-thresholds-minimal)
 - [Tier-to-Threshold Matrix (Minimal)](#tier-to-threshold-matrix-minimal)
 - [Template-to-Acceptance Mapping
   (Minimal)](#template-to-acceptance-mapping-minimal)
-
 - [Canary and Rollback Template (Minimal)](#canary-and-rollback-template-minimal)
 - [Source Failover Audit Payload (Minimal)](#source-failover-audit-payload-minimal)
 - [CSV Params (File/Object Store)](#csv-params-fileobject-store)
@@ -75,7 +73,6 @@ For cross-links and navigation, use the section index above.
 
 - [Data Map Snapshot Schema
   (Minimal)](#data-map-snapshot-schema-minimal)
-
 - [Data Map Health Extension (Optional)](#data-map-health-extension-optional)
 - [Access Review Template (Minimal)](#access-review-template-minimal)
 - [Ops Report Template (Minimal)](#ops-report-template-minimal)
@@ -316,7 +313,6 @@ Notes:
 
 - `catalog.owner` is the data product/catalog owner; `ownership.team` is the pipeline operational
   owner. They may match, but they are not interchangeable.
-
 - `bi.*` keys are consumption metadata; they do not change execution and are emitted by
   adapters/catalogs.
 
@@ -325,10 +321,8 @@ Notes:
 - **Core mappings**: `partition.*`, `quality.*`, `checkpoint.*`, `resource.*`, `schema.*`.
 - **Also mapped**: `governance.*`, `audit.*`, `ownership.*`, `sla.*`, `backfill.*`, `sql.*`,
   `ddb.*`.
-
 - **Additional mappings**: `trigger.*`, `lifecycle.*`, `cache.*`, `release.version`, `obs.*`.
   Reserved key rules:
-
 - Keys are dot-separated and lower-case.
 - Unknown keys are preserved even if ignored.
 - Adapters must not mutate metadata (derive new fields instead).
@@ -389,12 +383,10 @@ Notes:
 
 - Use strict mode in CI for fast feedback; runtime warns and preserves unknown keys for
   availability.
-
 - `validate_policy_semantics` follows [Semantic Validation Rules - Summary](#semantic-validation-rules---summary).
 - Include semantic lint for `trigger.*` and `backfill.*` during registration.
 - CI should lint the policy registry ([SSOT-11](../reference/runbook-registry.md) in
   [Runbook Registry](../reference/runbook-registry.md)).
-
 - Verify [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) mirror alignment. Optional JSON export generation uses [SSOT-12](../reference/runbook-registry.md)
   in
   [Runbook Registry](../reference/runbook-registry.md).
@@ -405,17 +397,13 @@ Summary:
 
 - `trigger.*`: event trigger requires `trigger.source` + `trigger.event`; non-event must not set
   `trigger.event`.
-
 - `backfill.*`: require `backfill.window` or `backfill.event_window`; event window only for event
   triggers.
-
 - `SQL_*`: `RESOURCE_URI` required for SQL steps; `SQL_MODE` requires `RESOURCE_URI`; allow listed
   dialects/modes.
-
 - `DDB_*`: `RESOURCE_URI` + `DDB_TARGET_TABLE` together.
 - `source.*`: required fields vary by source type; failover/degrade rules apply when
   `source.candidates` or `source.degrade.*` are set.
-
 - `sink.*`: required fields vary by sink type; `sink.mode` restricted to allowed values.
 
 Notes:
@@ -437,7 +425,6 @@ Notes:
 
 - If any of `backfill.max_runs`, `backfill.dedup_key`, `backfill.late_policy` set, require
   `backfill.window` or `backfill.event_window`.
-
 - `backfill.event_window` requires `trigger.type=event`.
 - `backfill.dedup_key` requires `backfill.event_window`.
 - `backfill.late_policy` in {drop,reprocess,quarantine}.

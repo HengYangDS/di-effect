@@ -74,18 +74,14 @@ Every stage is invalid if checkpoint or handoff for that stage is missing.
 - Default is fail-fast.
 - `--keep-going` is allowed only for diagnostic collection; stage closure still requires all failed
   steps to be green on rerun.
-
 - Host-side CI pipeline invocation is expected to fail in `runtime_enforcement` host-rejection
   sentinel and is treated as a pass condition for Docker-first lock semantics.
-
 - In `--fast` mode, `docs_governance` DocOS rollout check lane is warn-only (`exit 0/1` accepted)
   to avoid blocking progression on large historical doc-contract backlogs.
-
 - In `--fast` mode, `drift_control` probe lane is diagnostic (`exit 0/1` accepted).
 - In `--fast` mode, `legacy_erasure` legacy marker gate runs changed-only scope.
 - In strict mode, `legacy_erasure` runs full-scope with tests excluded to avoid fixture-text false
   positives (`--full-scope --exclude-tests`).
-
 - Provider readiness checks consume the rollout env overlay unless `--no-env-file` is passed.
 - Baseline alignment includes `sync_tools_env_local --check` to block silent env-structure drift.
 - Drift evidence lane follows standard policy gate rules and fails on required gate violations.

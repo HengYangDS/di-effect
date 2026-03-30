@@ -22,7 +22,6 @@ Refactored `mcp/runtime/assembly.py` by:
 
 1. introducing `_normalize_gate_stage_name` and reusing it across gate base/provider/profile
    normalization paths.
-
 1. introducing `_extend_unique_names` and reusing it for ordered `required_env` accumulation during
    profile assembly.
 

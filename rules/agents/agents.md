@@ -11,10 +11,8 @@ the architecture itself. For engineering principles and system contracts, use SS
 - Repo root: current checkout root (do not hardcode machine-local absolute paths).
 - Mission: keep the DI + Effect contracts stable while extending the data-platform ecosystem through
   well-scoped packages.
-
 - Package boundaries: core stays minimal; extension-only features belong in extension packages
   unless an ADR explicitly moves them into core.
-
 - Repo hygiene and layout: follow
   [docs/guides/reference/repo-layout.md](../../docs/guides/reference/repo-layout.md).
 
@@ -61,12 +59,10 @@ If conflicts exist, obey the highest authority.
 - Use
   [docs/guides/reference/autonomous-execution.md](../../docs/guides/reference/autonomous-execution.md)
   for SSOT protocol.
-
 - Store evidence under `var/evidence/<tag>/` when required.
 - When providing planning guidance or Next Steps, present a complete multi-phase plan for the
   remaining scope (short-, mid-, long-term) rather than a single incremental step. Keep it concrete
   and actionable, but holistic (dependencies, sequencing, and validation).
-
 - Ensure each response includes a comprehensive Next Steps section, even if work is complete; cover
   verification, follow-on improvements, and release/ops considerations where relevant.
 
@@ -76,7 +72,6 @@ If conflicts exist, obey the highest authority.
 
 - Control-plane coordination is the standard multi-agent workflow; see
   [rules/agents/coordination.md](./coordination.md).
-
 - Seat model: 1 Human + 1 Coordinator + 6 Core worker seats + 2 Expansion worker seats.
 - `OpenSpec` owns normative change modeling; `YouTrack` owns executable task state.
 - `var/tools/agents/` is a local auxiliary runtime surface (leases, telemetry, convenience views),

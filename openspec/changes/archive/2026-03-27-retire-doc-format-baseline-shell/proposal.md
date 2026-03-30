@@ -64,7 +64,6 @@ changes or separately classified change units before implementation.
 
   - Default doc-format runs stop advertising a tracked baseline path when no tracked baseline file
     exists.
-
   - Explicit custom baseline paths remain available for manual comparison and now fail fast when
     the pointed file is missing.
 

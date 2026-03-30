@@ -72,7 +72,6 @@ ssot_refs: []
   tests/unit/di_effect_db/test_dolphindb.py
   tests/unit/di_effect_orchestration/test_export_helpers.py tests/unit/di_effect_perf/test_fusion.py
   -q --no-cov
-
 - DI_EFFECT_SNAPSHOT_UPDATE=1 python -m pytest
   tests/unit/di_effect_orchestration/test_export_contract.py -q --no-cov
 

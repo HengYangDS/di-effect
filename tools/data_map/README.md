@@ -62,13 +62,10 @@ Optional dependencies:
 
 - Reuse [tools/data_map/scripts/run_local.py](scripts/run_local.py) for local snapshot generation and
   override-only flows.
-
 - Reuse an existing snapshot without overrides:
   `python tools/data_map/scripts/run_local.py --skip-overrides --data-map-path var/tools/data_map/data_map.json`
-
 - Write outputs to a custom directory:
   `python tools/data_map/scripts/run_local.py --out-dir var/tools/data_map/custom`
-
 - Generate overrides only: `python tools/data_map/scripts/run_local.py --skip-snapshot`
 
 ---

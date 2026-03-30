@@ -24,7 +24,6 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 
 - [Dependency Injection System Implementation](dependency-injection-system-implementation.md) - dependency injection system
   implementation
-
 - [Utility Implementations](utility-implementations.md) - utilities and testing standards
 
 **Key ADRs applied**:
@@ -167,7 +166,6 @@ def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
 
 - `Error(..., diagnostics=payload)` stores a `DiagnosticsReport` and exposes it via
   `error.diagnostics`.
-
 - `Error` context is immutable via persistent map; use `with_context()` in subclasses for merge.
 
 ---

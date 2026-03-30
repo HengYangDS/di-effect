@@ -20,7 +20,6 @@ that follows a host mutation.
 - THEN it MAY omit `.git/objects/**` from the copied shadow snapshot
 - AND it MUST write `.git/objects/info/alternates` so the shadow repo can still read the
   source object store
-
 - AND git-aware proof commands inside the shadow repo MUST preserve the same observable repo
   behavior as the previous full-copy implementation
 
@@ -30,7 +29,6 @@ that follows a host mutation.
 - WHEN it materializes the shadow workspace
 - THEN it MUST fall back to copying git metadata, including the object store, into the
   shadow snapshot
-
 - AND the proof lane MUST remain functionally equivalent to the pre-optimization runtime
 
 #### Scenario: pre-commit reuses one prepared shadow root only until host mutation
@@ -38,11 +36,9 @@ that follows a host mutation.
 - GIVEN `.githooks/pre-commit` runs its docker-backed semantic batch for one hook invocation
 - AND the universal-gate mirror and the first pre-commit hook run observe the same host-visible
   repo snapshot
-
 - WHEN the hook prepares one explicit shadow root for that batch
 - THEN the mirror MAY reuse that prepared shadow root
 - AND the first pre-commit hook run MAY reuse the same prepared root even when it later syncs
   worktree edits back to the host
-
 - BUT if the hook stages autofixed files on the host before another docker-backed rerun
 - THEN the next rerun MUST rematerialize the explicit shadow root before executing again

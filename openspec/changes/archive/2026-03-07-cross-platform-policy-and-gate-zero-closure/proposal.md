@@ -18,7 +18,6 @@ ssot_refs: []
 
 - Externalized `check_cross_platform_compat` defaults into
   `di_effect_tooling.repo.cross_platform_compat_policy`.
-
 - Added report-path policy key to `.config/ci/cross-platform-compat.toml`.
 - Cleared markdownlint MD013 debt in governance/docs/changelog surfaces.
 - Closed full-policy blockers by synchronizing generated governance and CLI artifacts.
@@ -60,13 +59,10 @@ ssot_refs: []
 
 - Cross-platform governance now has a dedicated policy module boundary:
   script logic consumes one policy source instead of local fallback constants.
-
 - Policy report output path is declared in TOML (`[report].default_path`) and
   consumed via policy constants.
-
 - Changed-file module layout and Python 3.6 compatibility are enforced with the
   same structural rules used by the full policy lane.
-
 - Policy modules now bind loader application through `_POLICY_APPLY_RESULT`
   assignments so import-time initialization remains explicit and layout-safe.
 

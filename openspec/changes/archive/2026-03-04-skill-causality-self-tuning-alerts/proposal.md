@@ -20,7 +20,6 @@ ssot_refs: []
 
   - Added `--causality-report-glob` input (default:
     `var/evidence/*/skill-opportunity-causality.json`).
-
   - Added `causality_feedback_metrics` in tuner output payload.
   - Added causality-aware global adjustments:
 
@@ -30,7 +29,6 @@ ssot_refs: []
 
   - Added causality-aware domain multiplier blending via
     `_domain_causality_multiplier`.
-
   - Added new scoring fields with drift-guard support:
 
     - `sync_pressure_weight`

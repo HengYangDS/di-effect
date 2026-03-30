@@ -24,11 +24,9 @@ keeping hooks and orchestrators thin.
 
 - preserve the current proof scope and finding set while reducing redundant file reads and path
   normalization
-
 - make the optimization structural, not mode-specific, so both host and Docker benefit
 - keep reusable scanning logic in canonical helper surfaces instead of spreading script-local
   copies
-
 - move long-lived check entrypoints toward thin tracked CLI fronts rather than bespoke parsers
 
 **Non-Goals:**

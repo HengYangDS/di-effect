@@ -54,7 +54,6 @@ Notes:
 - Keep offsets and watermarks in external stores.
 - Redis store types include Redis-protocol engines (for example, Dragonfly); keep
   `checkpoint.store.type` as `redis` for portability.
-
 - `trigger.*` is sufficient for event-driven orchestration.
 - For Kafka sources, set `source.params` (bootstrap servers, topics) or `source.uri`.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata
@@ -239,7 +238,6 @@ Reference skeletons:
 - Airflow:
   [tools/airflow/dags/hot_path_reconcile_dag.py](../../../tools/airflow/dags/hot_path_reconcile_dag.py)
   (nightly reconcile/backfill)
-
 - Dagster: [tools/dagster/flows/repo.py](../../../tools/dagster/flows/repo.py) (hot path
   streaming assets)
 
@@ -316,7 +314,6 @@ Notes:
 - Health scoring rules live in the runbook; see
   [Data Platform - Operations Runbook - Hot Path SLA
   (5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s).
-
 - For snapshot fields, see
   [Data Map Health Extension (Optional)](appendix.md#data-map-health-extension-optional).
 
@@ -339,7 +336,6 @@ Helper APIs:
 
 - `di_effect_data.streaming.read_kafka_source`: micro-batch read using `source.params` +
   `source.uri`.
-
 - `di_effect_data.streaming.register_kafka_io`: register Kafka source in `IOManager`.
 - `di_effect_data.streaming.kafka_source_step`: low-code step spec builder for Kafka ingestion.
 
@@ -360,7 +356,6 @@ Helper APIs:
 - Example file: [`examples/advanced_production/streaming.py`](../../../examples/advanced_production/streaming.py)
 - Smoke test:
   [`tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)
-
 - Optional: set `DI_EFFECT_IT_KAFKA_BOOTSTRAP` to read real Kafka events; otherwise sample events
   are used.
 
@@ -378,7 +373,6 @@ Helper APIs:
 - [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md) - quant
   platform blueprint
   (centralized, non-colo)
-
 - [Data Platform - Operations Runbook - Hot Path SLA
   (5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s)
 

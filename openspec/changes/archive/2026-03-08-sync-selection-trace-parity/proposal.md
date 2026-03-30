@@ -18,10 +18,8 @@ ssot_refs: []
 
 - Added `selection_trace` emission for selected skill opportunity sync actions
   so skill/refactor sync pipelines expose symmetric decision evidence.
-
 - Consolidated utility-score derivation in skill sync via a shared helper,
   removing repeated per-call utility parsing logic.
-
 - Reused `telemetry.parse_float` in refactor sync utility parsing to reduce
   local parsing duplicates.
 

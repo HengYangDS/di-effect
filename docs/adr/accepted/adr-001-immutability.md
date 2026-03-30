@@ -66,28 +66,22 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 - **Version semantics**: Updates return a new version within the immutable boundary; old versions
   remain rollback-safe within a defined retention window (Scope is a runtime-store exception).
-
 - **Retention policy**: Versioned structures expose explicit release and bounded retention to
   prevent unbounded memory growth.
-
 - **Deep immutability**: Core structures are recursively immutable with structural sharing within
   the defined boundary.
-
 - **Hashability**: ExecutionPlan dependency lists are canonical tokens (hashable and
   deterministically ordered); the compiler normalizes unordered inputs for stable cache keys across
   backends and Python versions.
-
 - **Thread Safety**: Lock-free reads, controlled writes.
 
 #### Functional Requirements
 
 - **MapBackend usage**: Core hot-path maps use MapBackend; selection and diagnostics are defined in
   [ADR-029](adr-029-mapbackend-strategy.md).
-
 - **Runtime store**: Scope supports concurrent reads and on-demand writes (Copy-on-Write).
 - **Version lifecycle**: Default retention window is current + previous; configurable TTL/max
   generations; explicit release on version swap; Scope binds to version.
-
 - **Deterministic plan normalization**: ExecutionPlan compiler canonicalizes unordered inputs
   (maps/sets) into stable, ordered tokens for cache keys.
 
@@ -95,7 +89,6 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 - **Process-local storage**: Core structures are in-memory and process-local; cross-process sharing
   is out of scope.
-
 - **Hashable keys**: Map keys are hashable (types or tokens), enabling stable hashing.
 
 #### Non-Goals
@@ -107,7 +100,6 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 - **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
   This ADR defines which budgets apply.
-
 - **Target applicability**: Targets are absolute per backend; CI gates each backend independently.
 
 ---
@@ -116,18 +108,15 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-
 - **Project Standard**: Simple value objects use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   (wrapper with
   capability-driven slots guard for Generic + slots); **no dataclasses**
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Dependency Policy**: Immutability uses
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
 
@@ -140,7 +129,6 @@ targets while supporting version management, concurrency safety, and deep immuta
   env markers are SSOT in
   [pyproject.toml](../../../pyproject.toml); Python 3.6 uses pinned versions, Python 3.7+ uses
   compatible ranges.
-
 - **SSOT**: Dependencies/compatibility/versions/CI are only referenced here, not duplicated.
 
 ---
@@ -182,17 +170,13 @@ targets while supporting version management, concurrency safety, and deep immuta
 - Scope is a runtime store: the store reference is mutable. Internally it uses `MapBackend` for safe
   concurrent reads; writes replace the internal `MapBackend` reference and do not return a new
   Scope.
-
 - Scope is version-bound; switching registry versions requires a new Scope or an explicit reset to
   avoid mixed-version instances.
-
 - ExecutionPlan compiler canonicalizes unordered inputs (maps/sets) into stable, ordered tokens; no
   iteration-order dependence.
-
 - MapBackend selection, semantics, and diagnostics are defined in
   [ADR-029](adr-029-mapbackend-strategy.md); core components use
   MapBackend for hot-path maps.
-
 - MapBackend remains a core abstraction; keep the interface minimal and selection centralized per
   [ADR-029](adr-029-mapbackend-strategy.md).
 
@@ -209,7 +193,6 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 
 - **Deep immutability**: attrs.frozen + tuples for value objects; pyrsistent pmap/pset for graph
   structural sharing.
-
 - **Expressiveness**: Higher-level abstractions and structural sharing.
 - **Cross-platform**: Pure Python implementation, portable and stable.
 - **Trade-off**: Slower on hot paths than immutables; use for deep immutability.
@@ -218,19 +201,15 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 
 - **Simple value objects**: Shallow immutability is enough for \<5 fields without nested
   collections.
-
 - **Uniform style**: Project standard uses attrs via
   [`di_effect_compat.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   only, avoids dual stacks.
-
 - **Decision note**: Compared with dataclasses, attrs is richer in Python 3.6 (no backport needed)
   and matches project standards.
-
 - **Compatibility**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py);
   compat only disables slots for Generic classes when the runtime cannot support slots + Generic.
   `cached_property` relies on `__dict__` on older Python; avoid slots-only classes when using it.
-
 - **Scope**: Shallow immutability only; nested collections should be persistent or frozen.
 
 ---
@@ -342,16 +321,12 @@ targets are defined in Performance and Stability Targets and validated at implem
 
 1. CI install verification: [ENV-12](../../guides/reference/runbook-registry.md) covers Python 3.6 and 3.7+ (dependencies constrained by
    [`pyproject.toml`](../../../pyproject.toml) markers).
-
 1. Version retention test: after 100 generations and releasing all scopes, \<= 1 retained after GC;
    default retention window (current + previous) enforced.
-
 1. Scope version binding test: Scope does not mix instances across registry versions; switching
    versions requires new Scope or explicit reset.
-
 1. Deterministic plan normalization test: identical logical plan yields the same dependency token
    ordering across backends and Python versions (3.6-3.13).
-
 1. MapBackend selection, parity, and diagnostics acceptance criteria are defined in
    [ADR-029](adr-029-mapbackend-strategy.md).
 

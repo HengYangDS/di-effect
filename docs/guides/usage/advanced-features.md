@@ -331,7 +331,6 @@ def test_notify_with_mock() -> Any:
 
 - `Injector.register(Database, lambda: FakeDatabase(), override=True)`: temporary dependency
   override (test double)
-
 - `Injector()` fixture: create a fresh injector per test (isolation)
 
 ### Effect Testing

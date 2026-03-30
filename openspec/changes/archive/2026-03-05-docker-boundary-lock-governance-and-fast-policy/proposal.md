@@ -53,13 +53,10 @@ ssot_refs: []
 
 - Local quality and CI lanes are now explicitly enforced by `check_execution_boundary` markers and
   Docker-route validation.
-
 - Unattended commit automation respects manual human lock file
   `var/tools/autonomous/locks/manual-window.lock` and will not auto-commit while active.
-
 - Fast CI policy gate now runs in changed-only scope (`run_policy --changed-only`) to reduce
   strict pre-push runtime for small diffs.
-
 - Governance review checklist now requires explicit execution-boundary and concurrency assertions
   in both GitHub and GitLab review templates.
 

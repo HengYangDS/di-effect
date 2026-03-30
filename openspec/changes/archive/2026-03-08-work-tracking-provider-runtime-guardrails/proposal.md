@@ -62,7 +62,6 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 
 - Adds policy/runtime implementation details for the provider boundary defined by
   [OpenSpec agentic-oriented spec group](../../../specs/README.md#agentic-oriented).
-
 - Adds checkpoint capture execution contract to support cross-dialog continuity protocol.
 - Enforces MCP-profile/work-provider consistency during agentic workflow startup.
 
@@ -87,7 +86,6 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 
 - Work-tracking provider defaults to `gitlab`; YouTrack and legacy control-plane v2 remain
   selectable via policy.
-
 - Checkpoint artifacts are written under `var/state/rollout/` for handoff recovery.
 
 ---

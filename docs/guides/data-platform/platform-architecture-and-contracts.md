@@ -257,15 +257,12 @@ This document is split into focused sections:
 - [Data Platform Positioning](data-platform-overview.md#data-platform-positioning)
 - [Cross-Scenario Convergence (Dao -> Fa -> Shu ->
   Yong)](data-platform-overview.md#cross-scenario-convergence-dao---fa---shu---yong)
-
 - [Unified Substrate (Shared Contracts)](data-platform-overview.md#unified-substrate-shared-contracts)
 - [Ultimate Form - End-State Architecture](data-platform-overview.md#ultimate-form---end-state-architecture)
 - [Evolution Path - From Data Platform to Multi-Scenario
   Fabric](data-platform-overview.md#evolution-path---from-data-platform-to-multi-scenario-fabric)
-
 - [Execution Roadmap - Quant Platform (Batch First, PIT
   Required)](data-platform-overview.md#execution-roadmap---quant-platform-batch-first-pit-required)
-
 - [BI and Consumption](data-platform-overview.md#bi-and-consumption)
 - [Capability Coverage (Minimum)](data-platform-overview.md#capability-coverage-minimum)
 - [Capability Map (Full)](data-platform-overview.md#capability-map-full)

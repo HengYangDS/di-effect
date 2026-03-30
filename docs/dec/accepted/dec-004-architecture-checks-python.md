@@ -22,7 +22,6 @@ links:
 
 - Adopt Import Linter for import-boundary checks (compat must not import core; core must not import
   extension packages).
-
 - Adopt Pyreverse for Mermaid code-structure diagrams.
 - Adopt Grimp for ad-hoc import graph analysis and JSON + Mermaid/GraphViz export.
 - Adopt Pydeps and Pyan for dependency and call graph exports (DOT-based).
@@ -43,7 +42,6 @@ links:
 
 - Adopt Import Linter for import-boundary checks (compat must not import core; core must not import
   extension packages).
-
 - Adopt Pyreverse for Mermaid code-structure diagrams.
 - Adopt Grimp for ad-hoc import graph analysis and JSON + Mermaid/GraphViz export.
 - Adopt Pydeps and Pyan for dependency and call graph exports (DOT-based).
@@ -80,6 +78,5 @@ links:
 - Import Linter: <https://github.com/seddonym/import-linter>
 - Layer direction spec:
   [`openspec/specs/layer-direction/spec.md`](../../../openspec/specs/layer-direction/spec.md)
-
 - Package isolation spec:
   [`openspec/specs/package-isolation/spec.md`](../../../openspec/specs/package-isolation/spec.md)

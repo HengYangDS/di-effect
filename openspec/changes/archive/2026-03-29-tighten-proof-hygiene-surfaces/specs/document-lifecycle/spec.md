@@ -13,9 +13,7 @@ runbook surface.
 
 - GIVEN a governed document references one canonical repo control surface, generated view, or SSOT
   entrypoint
-
 - WHEN maintainers run the tracked hygiene refresh for that document
 - THEN the stored form MAY replace raw path prose with a stable tracked link to the same canonical
   surface
-
 - AND authored meaning outside that structural reference normalization MUST remain unchanged

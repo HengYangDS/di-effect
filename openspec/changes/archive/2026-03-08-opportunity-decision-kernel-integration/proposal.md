@@ -19,19 +19,14 @@ ssot_refs: []
 - Added a shared workflow decision kernel for opportunity scoring and trace emission.
 - Integrated skill opportunity discovery with deterministic `utility` and
   `selection_trace` payloads while preserving rank behavior.
-
 - Integrated refactor opportunity discovery with reusable utility scoring and
   principle-aware selection traces.
-
 - Expanded refactor structural profile scope to include `examples/` and `tests/`
   so full framework surfaces participate in shared signal discovery.
-
 - Integrated skill evolution task sync skip diagnostics with deterministic
   `filter_trace` and `utility_score`.
-
 - Integrated refactor opportunity task sync with deterministic `utility_score`,
   `selection_trace`, and skipped-opportunity `filter_trace` diagnostics.
-
 - Added policy gate `check_opportunity_discovery_scope` to enforce discovery
   coverage across `packages/scripts/tools/examples/tests`.
 
@@ -131,7 +126,6 @@ ssot_refs: []
   `tests/unit/scripts/test_sync_refactor_opportunity_tasks.py`
   `tests/unit/scripts/test_check_opportunity_discovery_scope.py`
   `tests/unit/scripts/test_run_policy.py`
-
 - `python -m pytest --no-cov`
   `tests/unit/di_effect_tooling/test_workflow_opportunity_decision.py`
   `tests/unit/scripts/test_discover_skill_opportunities.py`
@@ -140,7 +134,6 @@ ssot_refs: []
   `tests/unit/scripts/test_sync_refactor_opportunity_tasks.py`
   `tests/unit/scripts/test_check_opportunity_discovery_scope.py`
   `tests/unit/scripts/test_run_policy.py`
-
 - `python -m scripts.generate.generate_quality_tool_inventory`
 - `python -m scripts.run.run_policy --mode full`
 - `DI_EFFECT_MODULE_LAYOUT_FULL=1 python scripts/checks/check_module_layout.py`

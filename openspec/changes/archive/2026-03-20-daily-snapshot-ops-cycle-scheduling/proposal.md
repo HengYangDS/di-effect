@@ -28,7 +28,6 @@ ssot_refs: []
 
 - W3 rollout requires connecting work-tracking reconcile/stability operations to daily scheduling,
   not only standalone manual scripts.
-
 - The schedule entrypoint must remain local-first and provider-decoupled while preserving existing
   optional behavior.
 

@@ -150,13 +150,13 @@ def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:
 
 
 def _build_next_nonblank_lines(lines: List[str]) -> List[str]:
-    """Precompute the next nonblank line content for each input line."""
+    """Precompute the next nonblank raw line for each input line."""
     next_nonblank = [''] * len(lines)
     future_nonblank = ''
     for idx in range(len(lines) - 1, -1, -1):
         next_nonblank[idx] = future_nonblank
         if lines[idx].strip():
-            future_nonblank = lines[idx].lstrip()
+            future_nonblank = lines[idx]
     return next_nonblank
 
 
@@ -205,17 +205,25 @@ def _consume_fence_line(
     return False, in_fence, fence_char, fence_len
 
 
-def _is_list_item_pair(previous: str, upcoming: str) -> bool:
-    """Return whether a blank line separates two adjacent list items."""
-    previous_item = _parse_list_item(previous)
-    upcoming_item = _parse_list_item(upcoming)
-    return bool(previous_item is not None and previous_item == upcoming_item)
+def _update_current_list_item(
+    line: str,
+    current_list_item: Optional[Tuple[str, int]],
+) -> Optional[Tuple[str, int]]:
+    """Return the active list-item context after consuming one content line."""
+    parsed = _parse_list_item(line)
+    if parsed is not None:
+        return parsed
+    if current_list_item is None:
+        return None
+    if _line_continues_list_item(line, current_list_item):
+        return current_list_item
+    return None
 
 
 def _should_skip_blank_line(
     collapsed: List[str],
     *,
-    previous_nonblank: str,
+    current_list_item: Optional[Tuple[str, int]],
     upcoming_nonblank: str,
 ) -> bool:
     """Return whether the current blank line is redundant."""
@@ -223,7 +231,9 @@ def _should_skip_blank_line(
         return True
     if collapsed[-1].strip() == '':
         return True
-    return _is_list_item_pair(previous_nonblank, upcoming_nonblank)
+    return bool(
+        current_list_item is not None and current_list_item == _parse_list_item(upcoming_nonblank)
+    )
 
 
 def _collapse_extra_blank_lines(markdown: str) -> str:
@@ -238,7 +248,7 @@ def _collapse_extra_blank_lines(markdown: str) -> str:
     in_fence = False
     fence_char = ''
     fence_len = 0
-    last_nonblank = ''
+    current_list_item: Optional[Tuple[str, int]] = None
 
     for idx, line in enumerate(lines):
         stripped = line.strip()
@@ -264,12 +274,12 @@ def _collapse_extra_blank_lines(markdown: str) -> str:
 
         if stripped:
             collapsed.append(line)
-            last_nonblank = line.lstrip()
+            current_list_item = _update_current_list_item(line, current_list_item)
             continue
 
         if _should_skip_blank_line(
             collapsed,
-            previous_nonblank=last_nonblank,
+            current_list_item=current_list_item,
             upcoming_nonblank=next_nonblank_lines[idx],
         ):
             continue
@@ -422,6 +432,16 @@ def _consume_restored_content_line(
             restored.append('')
         restored.append(line)
         return 'list', current_list_item
+    if (
+        previous_kind == 'list'
+        and previous_list_item is not None
+        and _line_continues_list_item(
+            line,
+            previous_list_item,
+        )
+    ):
+        restored.append(line)
+        return 'list', previous_list_item
     if _needs_blank_before_other(
         restored,
         previous_kind=previous_kind,
@@ -470,6 +490,11 @@ def _parse_list_item(line: str) -> Optional[Tuple[str, int]]:
 def _leading_indent_width(line: str) -> int:
     """Return one line's leading whitespace width."""
     return len(line) - len(line.lstrip())
+
+
+def _line_continues_list_item(line: str, list_item: Tuple[str, int]) -> bool:
+    """Return whether a content line is a wrapped continuation of a list item."""
+    return _leading_indent_width(line) > list_item[1]
 
 
 def _needs_blank_before_list(

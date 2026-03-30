@@ -22,10 +22,8 @@ ssot_refs: []
 - Added coordination doc and updated guidelines navigation.
 - Split guidelines content into [rules/guidelines/](../../../../rules/guidelines/) with an index entrypoint
   and bundle generator.
-
 - Added a docs redirect for guidelines under
   [rules/guidelines.md](../../../../rules/guidelines.md).
-
 - Aligned DECP-2 CLI implementation with Typer-based CLI policy.
 - Renamed autonomy defaults to `rules/agents/autonomy.md` for a tighter rules layout.
 - Moved DECP-2 config paths under `.config/tooling/agents/` (score.toml + git.toml).

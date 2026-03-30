@@ -60,13 +60,10 @@ dashboard JSON files below.
 
 - Template A:
   [`runtime_health.json`](../../../tools/monitoring/grafana/dashboards/runtime_health.json)
-
 - Template B:
   [`benchmark_regression.json`](../../../tools/monitoring/grafana/dashboards/benchmark_regression.json)
-
 - Template C:
   [`trace_hook_alignment.json`](../../../tools/monitoring/grafana/dashboards/trace_hook_alignment.json)
-
 - Provisioning file:
   [`dashboards.yml`](../../../tools/monitoring/grafana/dashboards/dashboards.yml)
 

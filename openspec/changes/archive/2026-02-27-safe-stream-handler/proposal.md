@@ -18,7 +18,6 @@ ssot_refs: []
 
 - Add safe stream guards for stdlib logging and CLI emit helpers to ignore invalid stdout flush
   errors.
-
 - Keep non-TTY/`RICH_DISABLE` fallback stable while preventing logging error noise.
 - Add unit coverage for safe stream handler behavior and CLI emit safeguards.
 

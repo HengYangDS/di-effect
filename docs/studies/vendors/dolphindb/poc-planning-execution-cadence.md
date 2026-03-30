@@ -16,7 +16,6 @@
 - Meet DDB-07.05 in
   [poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md) thresholds, including
   L1 latency, patch backlog, and PIT diff.
-
 - Isolation and recovery meet targets.
 - Evidence pack assembled per DDB-09.01 in
   [poc-planning-evidence-pack.md](./poc-planning-evidence-pack.md); checklist aligns with DDB-17.07

@@ -53,7 +53,6 @@ creates avoidable drift and conflicts with the no-legacy, single-authority princ
 
 - Existing processes that assumed `registry-md` as rollout source need to switch to filesystem
   semantics.
-
 - If registry generation is skipped before check mode, rollout can still fail as expected.
 
 ---
@@ -85,5 +84,4 @@ is retained for legacy dual-source behavior.
 
 - Strict cutover-stage failure root cause pointed to mixed-source registry drift in
   `docs_governance`.
-
 - Updated rollout command now uses filesystem source consistently for batch-02 and batch-06 flows.

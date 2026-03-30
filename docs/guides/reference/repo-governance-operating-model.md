@@ -24,7 +24,6 @@ Use this document in two modes:
 
 1. **Decision mode**: read through `First Principles`, `Governance Decision Procedure`, and
    `Change Protocol for Governance Surfaces`.
-
 1. **Audit mode**: read `Control Surface Map`, `Risk Model and Detection`, and the appendices.
 
 ---
@@ -83,7 +82,6 @@ The governance system is implemented as five control planes.
 - [`.githooks/pre-commit`](../../../.githooks/pre-commit) and [`.githooks/pre-push`](../../../.githooks/pre-push) route gate execution through Docker services.
 - [`scripts/checks/check_execution_boundary.py`](../../../scripts/checks/check_execution_boundary.py) asserts boundary markers in [`justfile`](../../../justfile), hooks, and
   CI runner code.
-
 - Explicit break-glass path: `DI_EFFECT_ALLOW_HOST_GATES=1`.
 
 ### Rationale
@@ -129,11 +127,9 @@ scheduled assurance.
 - `python -m scripts.run.run_policy --mode full` is a semantic contract, not a best-effort hint.
 - A governed step that is repo-wide in the full lane MUST execute repo-wide when that lane selects
   it, even if the direct step CLI keeps a changed-only ergonomic default.
-
 - Step-local env flags such as `DI_EFFECT_MODULE_LAYOUT_FULL=1` are orchestration details when the
   lane must preserve a repo-wide contract; they are not an operator prerequisite for
   [RUN-01](runbook-registry.md) `--mode full`.
-
 - Direct step invocations may keep narrower defaults for local iteration, but those defaults MUST
   NOT redefine full-lane evidence, runbook wording, or release-readiness semantics.
 

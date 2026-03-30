@@ -18,14 +18,11 @@ ssot_refs: []
 
 - Expanded opportunity discovery with semantic event parsing, blocked-status friction signals, and
   dynamic-domain inference with noise controls.
-
 - Added opportunity quality metadata: `confidence`, `novelty`, `expected_roi`, and
   `priority_score`.
-
 - Added unattended stability gating metadata: `stability_runs` and `promotion_ready`.
 - Updated task sync to honor unattended risk thresholds:
   `--min-priority-score`, `--min-confidence`, `--min-expected-roi`.
-
 - Enforced `promotion_ready` before unattended `create` task dispatch.
 
 ---

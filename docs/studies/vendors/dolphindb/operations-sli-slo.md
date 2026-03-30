@@ -9,7 +9,6 @@
   [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md); L2/L3 per
   governance baselines (GOV-06.07 in
   [`../../platform/governance/sla-sla-baselines.md`](../../platform/governance/sla-sla-baselines.md)).
-
 - SLA: availability and traceability per SLA contracts and baselines.
 
 ### DDB-10.06.01 Dataset tier and SLA matrix
@@ -27,5 +26,4 @@ Notes:
   [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md); L2/L3 baselines
   anchor per GOV-06.07 in
   [`../../platform/governance/sla-sla-baselines.md`](../../platform/governance/sla-sla-baselines.md).
-
 - Overrides require audit and rollback plans.

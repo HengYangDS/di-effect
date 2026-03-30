@@ -18,7 +18,6 @@ Recommended stdlib modules:
 - strategy registry lives in core (`di_effect_core.policy.strategies`)
 - ConfigError lives in core exceptions
   ([ADR-007](../../../adr/accepted/adr-007-exceptions-implementation.md))
-
 - validation primitives live in di-effect-validators (extension)
 
 Serde stays in core ([ADR-026](../../../adr/accepted/adr-026-serialization-strategy.md)); stdlib

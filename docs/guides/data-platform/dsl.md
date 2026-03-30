@@ -22,11 +22,9 @@
 - **Strictness boundary**: CI validates strictly; runtime warns and preserves unknown keys.
 - **Metadata precedence**: Step metadata overrides pipeline metadata by key; values replace (no
   deep-merge).
-
 - **Conflict rules**: Conflict resolution is deterministic; see Policy Conflict Resolution (Policy
   Conflict
   Resolution) in [Policy Conflict Resolution](appendix.md#policy-conflict-resolution).
-
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
 - **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce
   with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or
@@ -44,7 +42,6 @@ Key takeaways:
 - `edges` define topology; DI dependencies are derived from `fn` signatures (via Computation.dep).
 - Edges are canonical, but the DSL can omit explicit edges when `inputs/outputs` already imply the
   same graph.
-
 - `metadata` is the policy carrier.
 
 Why both `steps` and `edges` (MECE boundary):
@@ -114,35 +111,27 @@ Notes:
 
 - `StepSpec.fn` is typically `@di.injectable` (Result-returning) or `@di.pure` (pure) and can be
   wrapped as Computation.
-
 - DI dependencies are inferred from `fn` (Computation.dep); `edges` is the pipeline graph.
 - `inputs/outputs` are dataset ids for lineage and scheduling.
 - When `inputs/outputs` include dataset ids, set `metadata.dataset.id` (matching one of them) and
   `metadata.release.version`.
-
 - `metadata` holds extension policies.
 - `run_context` is required for PIT and multi-market determinism (calendar/symbology/universe).
 - `run_context` should include `calendar_id`, `symbology_id`, and `universe_id` when reference
   services are enabled.
-
 - Spec/Plan/Runner execution protocol: see [Data Platform - Spec/Plan/Runner
   Architecture](spec-plan-runner.md).
-
 - `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none
   are inferred or provided, the spec auto-chains steps in order (linear ETL).
-
 - `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid
   repeating string names.
-
 - Fan-out is modeled by multiple `load_step` nodes sharing the same upstream dataset; explicit edges
   are optional and reserved for non-IO control deps.
-
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
 - Policy DSL - Metadata Keys in [Policy DSL - Metadata
   Keys](appendix.md#policy-dsl---metadata-keys)
   is the documentation mirror; optional exports are derived from the policy registry
   ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)).
-
 - Builders normalize lists to tuples and maps to PMap for hash stability.
 
 ---
@@ -158,7 +147,6 @@ Key takeaways:
 - Lineage is declared explicitly via `inputs/outputs`.
 - Prefer helpers under `di_effect_data.io_spec.*` for `source.*`/`sink.*` metadata (SSOT for IO
   shapes).
-
 - Canonical DSL examples live in [Canonical
   Examples](appendix.md#canonical-examples); snippets here are illustrative.
 
@@ -189,13 +177,10 @@ Rules:
 
 - Steps are plain functions with explicit DI markers in type annotations. Keep them small and
   composable, and isolate side effects in providers.
-
 - Pipeline metadata is attached in code and exported to adapters. External config is optional and
   mapped into typed models (ADR-021).
-
 - Step metadata maps to StepSpec fields. Tags should be stable identifiers; use `metadata` for
   quality, catalog, or backfill policies.
-
 - Use `inputs/outputs` for lineage and scheduling.
 
 Example step metadata:
@@ -235,7 +220,6 @@ Notes:
 - `inputs/outputs` are dataset ids for lineage and scheduling.
 - When `inputs/outputs` include dataset ids, set `metadata.dataset.id` (matching one of them) and
   `metadata.release.version`.
-
 - Task arguments express edges in the execution graph.
 - IO managers or object refs carry data.
 - In-memory passing is for local debugging only.

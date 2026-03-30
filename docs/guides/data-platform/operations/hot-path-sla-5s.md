@@ -12,7 +12,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
   (5s)](hot-path-sla-5s.md)
-
 - [Scope](#scope)
 - [SLOs and Budget](#slos-and-budget)
 - [Error Budget and Go-No-Go (Minimal)](#error-budget-and-go-no-go-minimal)
@@ -107,7 +106,6 @@ Error budget (example, monthly):
 - Window: 1 minute.
 - Target: 99.9% of windows meet `hot.e2e_latency_ms` p99 \<= 5000 and `hot.publish_error_rate` \<=
   1%.
-
 - Budget: `total_windows * 0.1%` (20 trading days * 390 minutes = 7800 windows -> 7-8 windows).
 - Track by dataset when possible; roll up by `catalog.tier`.
 
@@ -689,18 +687,13 @@ On-call:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
   (5s)](hot-path-sla-5s.md)
-
 - [Data Platform - Streaming and Real-time](../streaming-realtime.md) - streaming and
   real-time
-
 - [Data Platform - PIT and CDC - Operations and
   Recovery](../pit-cdc.md#data-platform---pit-and-cdc---operations-and-recovery) - PIT recovery
-
 - [Data Platform - Operations Runbook - Reliability and
   Integration](reliability-and-integration.md) - reliability integration
-
 - [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) - hot path L1
   skeleton job
-
 - [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py)
   \- L3 reconcile + PIT finalize DAG

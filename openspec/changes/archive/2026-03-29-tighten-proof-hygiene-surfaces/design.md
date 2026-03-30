@@ -9,10 +9,8 @@ on every commit. The remaining residue came from three sources:
 
 - the markdown pipeline restored protected math blocks but still stored extra blank lines outside
   protected regions
-
 - quality inventory generation needed cross-file helper reuse, but script-surface rules require
   those helpers to stay private
-
 - multiple governed documents and generated views still used raw path prose where a stable SSOT
   link was the canonical stored representation
 

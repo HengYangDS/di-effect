@@ -35,7 +35,6 @@ For cross-links and navigation, use the section index above.
 - Precedence: CLI options > env vars > config file > defaults.
 - Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging. See Environment Flags in
   [Runbook Registry](runbook-registry.md).
-
 - Details: [CLI Config Precedence](cli-config-precedence.md).
 - Policy runner: [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py).
   Template:
@@ -65,10 +64,8 @@ di-effect doctor config --export --script scripts/run/run_policy.py --export-out
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 - Generate: see [RUN-37](runbook-registry.md) in [Runbook Registry](runbook-registry.md) or use
   [`scripts/generate/generate_completions.py`](../../../scripts/generate/generate_completions.py).
-
 - Check: see [SSOT-10D](runbook-registry.md) in [Runbook Registry](runbook-registry.md) or use
   [`scripts/checks/check_cli_completions.py`](../../../scripts/checks/check_cli_completions.py).
-
 - Scaffold: `di-effect init --completions --shell powershell`.
 - Preview: add `--dry-run` to `di-effect init` before writing.
 
@@ -254,10 +251,8 @@ first with `di = di.use(Injector())`.
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 - [`examples/foundations/injector_basics.py`](../../../examples/foundations/injector_basics.py)
   (run: [RUN-80](runbook-registry.md) `examples.foundations.injector_basics`)
-
 - [`examples/foundations/injector_async.py`](../../../examples/foundations/injector_async.py)
   (run: [RUN-80](runbook-registry.md) `examples.foundations.injector_async`)
-
 - Full list: [`examples/README.md`](../../../examples/README.md)
 
 ---
@@ -269,7 +264,6 @@ first with `di = di.use(Injector())`.
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded), see
   [Architecture Decision Records (ADR)](../../adr/README.md)
-
 - Key decisions:
 
   - [ADR-001 immutability](../../adr/accepted/adr-001-immutability.md)
@@ -586,24 +580,18 @@ async def run_async() -> Any:
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 - Full policy gate: [RUN-01](runbook-registry.md) in [Runbook Registry](runbook-registry.md) via
   [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py).
-
 - Preview gate list: `python -m scripts.run.run_policy --list` (`--json` for machine output;
   implementation: [run_policy.py](../../../scripts/run/run_policy.py)).
-
 - Build target gate: [RUN-08](runbook-registry.md) (Hatch wheel include/sources) via
   [`scripts/checks/check_package_build_targets.py`](../../../scripts/checks/check_package_build_targets.py).
-
 - Metadata sync: [RUN-66](runbook-registry.md) (package metadata) via
   [`scripts/sync/sync_package_metadata.py`](../../../scripts/sync/sync_package_metadata.py) and
   [RUN-67](runbook-registry.md) (build targets) via
   [`scripts/sync/sync_package_build_targets.py`](../../../scripts/sync/sync_package_build_targets.py).
-
 - Script literal guard: `python -m scripts.checks.check_script_literals`
   ([check_script_literals.py](../../../scripts/checks/check_script_literals.py)).
-
 - Format selection guard: `python -m scripts.checks.check_format_selection`
   ([check_format_selection.py](../../../scripts/checks/check_format_selection.py)).
-
 - Metadata block lint: [SSOT-26](runbook-registry.md)
   ([check_ssot_metadata.py](../../../scripts/checks/check_ssot_metadata.py)) in
   [Runbook Registry](runbook-registry.md).
@@ -617,26 +605,19 @@ async def run_async() -> Any:
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 - Compliance report: `python -m scripts.run.run_compliance_report`
   ([run_compliance_report.py](../../../scripts/run/run_compliance_report.py)).
-
 - Compliance diff: `python -m scripts.maintenance.diff_compliance_report --baseline <path>`
   ([diff_compliance_report.py](../../../scripts/maintenance/diff_compliance_report.py)).
-
 - Migration audit: `python -m scripts.maintenance.format_migration_audit`
   ([format_migration_audit.py](../../../scripts/maintenance/format_migration_audit.py)).
-
 - Migration audit by owner: `python -m scripts.maintenance.format_migration_audit --owner <owner>`
   ([format_migration_audit.py](../../../scripts/maintenance/format_migration_audit.py)).
-
 - Template scaffold: `python -m scripts.maintenance.scaffold_format_templates`
   ([scaffold_format_templates.py](../../../scripts/maintenance/scaffold_format_templates.py)).
-
 - Template schema check: `python -m scripts.checks.check_format_template_schema`
   ([check_format_template_schema.py](../../../scripts/checks/check_format_template_schema.py)).
-
 - Format advisor: `di-effect doctor format --path <file>`.
 - Format advisor JSON: `di-effect doctor format --path <file> --json` (add `--strict` to fail on
   violations).
-
 - Format policy check (changed, blocking): `python -m scripts.checks.check_format_selection --changed-only`.
 - Format policy check (full, blocking): `python -m scripts.checks.check_format_selection`.
 - `.txt` is conditional (requirements/snapshots/approved exceptions only); prose docs use `.md`.
@@ -690,20 +671,15 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 - **App-layer minimization**: see
   [Application-Layer Minimization Patterns - SSOT](../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
   and [Core Code Examples - Application Patterns](../usage/application-patterns.md).
-
 - **Spec pipeline**: SystemSpec -> validate -> compile (see
   [SystemSpec and Pipeline Patterns](../usage/application-patterns/system-spec-and-pipeline-patterns.md)).
   **SPEC_ERR\_\* codes**: stable strings for CI parsing (see
   [SystemSpec Validation - Deterministic Checks](../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks)).
-
 - **SpecIssue**: see
   [SpecIssue Filter and Format - Minimal Example](../usage/application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example)
   for the recommended diagnostics shape; it is not required by core runtime.
-
 - **SpecIssue code**: must be stable for CI parsing; additional fields are allowed (see
   [SystemSpec Validation - Deterministic Checks](../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks)).
-
 - **Spec cache**: fingerprint includes provider identity + spec version token (see
   [Spec Fingerprint and Injector Cache - Minimal Example](../usage/application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example)).
-
 - **Next step**: Read [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide) to go deeper.

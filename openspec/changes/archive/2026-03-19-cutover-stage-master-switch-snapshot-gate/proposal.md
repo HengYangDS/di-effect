@@ -18,13 +18,10 @@ ssot_refs: []
 
 - Extend `scripts/maintenance/run_cutover_stage_rollout.py` with optional
   `master-switch snapshot gate` in `operational_closeout`.
-
 - Add env contract `DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT*` to control
   providers, env overlay, drift/readiness semantics, and archive/latest/index paths.
-
 - Add unit coverage in `tests/unit/scripts/test_run_cutover_stage_rollout.py`
   for default-disabled and enabled command synthesis behavior.
-
 - Update env example and execution-wave status doc to reflect the new gate.
 
 ---

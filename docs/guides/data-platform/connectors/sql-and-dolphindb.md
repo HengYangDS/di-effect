@@ -104,7 +104,6 @@ Notes:
 - SQLAlchemy stays optional; use it when you need ORM or dialect features.
 - For MySQL/MSSQL, use `create_mysql_pool` or `create_mssql_pool` for a simple pool, or rely on
   driver-level pooling.
-
 - Pools are provider-owned; steps receive a client/session via DI.
 
 ---
@@ -242,7 +241,6 @@ Notes:
 - For RDBMS, prefer `RESOURCE_URI` (res://) to keep SQL in files.
 - For any source type, `source.candidates` and `source.degrade.*` enable failover and bounded
   degradation.
-
 - When `RESOURCE_URI` points to a DolphinDB script, `DDB_TARGET_TABLE` is required (source or sink).
 
 ---
@@ -789,40 +787,29 @@ This document is split into focused sections:
 
 - [Resource Resolution Behavior
   (Summary)](#resource-resolution-behavior-summary)
-
 - [Separation of Concerns -
   SQL-First](#separation-of-concerns---sql-first)
-
 - [Adapter Execution and Parameter
   Binding](#adapter-execution-and-parameter-binding)
-
 - [Provider Wiring - Framework](#provider-wiring---framework)
 - [SQL Output Mapping - IO
   Managers](#sql-output-mapping---io-managers)
-
 - [Extract and Load Skeleton -
   Code-as-Config](#extract-and-load-skeleton---code-as-config)
-
 - [Connector Type Matrix](#connector-type-matrix)
 - [DolphinDB Warehouse Metadata
   (SSOT)](#dolphindb-warehouse-metadata-ssot)
-
 - [DolphinDB Ecosystem Constraints
   (SSOT)](#dolphindb-ecosystem-constraints-ssot)
-
 - [ETL Recipes - Minimal DSL](#etl-recipes---minimal-dsl)
 - [API Reliability (HTTP
   Source)](#api-reliability-http-source)
-
 - [Connector Contract -
   Minimal](#connector-contract---minimal)
-
 - [SQL-to-DolphinDB - ELT
   Pattern](#sql-to-dolphindb---elt-pattern)
-
 - [Multi-source Fusion - Minimal
   DSL](#multi-source-fusion---minimal-dsl)
-
 - [Multi-Source Merge and Conflict
   Policy](#multi-source-merge-and-conflict-policy)
 

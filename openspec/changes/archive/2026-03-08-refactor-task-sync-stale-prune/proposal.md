@@ -18,11 +18,9 @@ ssot_refs: []
 
 - Extended refactor task sync with optional stale-task pruning:
   `--prune-stale/--no-prune-stale`.
-
 - When enabled, the sync now plans `close` actions for open
   `refactor-evolution` tasks whose opportunity ids are no longer present in the
   latest discovery output.
-
 - Added deterministic diagnostics for stale planning:
 
   - `stale_candidates_total`

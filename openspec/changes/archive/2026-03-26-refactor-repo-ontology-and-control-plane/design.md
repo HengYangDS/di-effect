@@ -66,25 +66,18 @@ The repository also already demonstrates the right direction in several local do
 
 - Decision: Adopt a repo-wide five-plane model: `Truth`, `Rule`, `Realization`, `Proof`, `State`.
   Rationale: these planes are orthogonal, MECE, and stable under future expansion. They separate what the repo claims, what constrains it, how it is realized, how it is proved, and what runtime state it emits.
-
 - Decision: Introduce one new capability owner, `repo-ontology-governance`, for asset kinds, asset IDs, relation types, surface roles, and projection contracts.
   Rationale: no existing live capability owns repo-wide ontology. Creating more than one new capability now would prematurely split a surface whose invariant is still singular: canonical identity and projection semantics.
-
 - Decision: Reserve `layer` terminology for accepted semantic layers inside `di-effect-core`.
   Rationale: reusing `layer` for repo-wide package ladders collapses core semantics into storage hierarchy and creates permanent ambiguity. Repo-wide dependency rules should use typed relations between asset kinds and surface roles instead.
-
 - Decision: Treat tracked repository tooling defaults as action profile contracts, not repository layers.
   Rationale: collaboration defaults attach to actions and their operators, not to a global architectural ladder. Naming them as action profiles keeps the contract stable when paths, packages, or proof surfaces change.
-
 - Decision: Keep `docs/_meta/` as the documentation-domain control plane and place repo-wide ontology inputs under `.config/tooling/repo/meta/`.
   Rationale: `DocOS != RepoOS`. The docs domain must stay governable without becoming the metadata owner for packages, tests, runtime shells, or state surfaces.
-
 - Decision: Treat top-level roots as typed surfaces, not auxiliary folders.
   Rationale: `packages/` is realization, `tests/` is proof, `examples/` is narrative realization plus proof input, `scripts/` is action, `tools/` is environment shell, `resources/` is resource-pack substrate, and `var/` is state. This classification lets proof, runtime, and package migrations compose without path folklore.
-
 - Decision: `di-effect-tooling` becomes the temporary RepoOS kernel host and later splits logically into `catalog`, `policy`, `projection`, `runtime`, and `evidence` slices.
   Rationale: the code already lives there, but the package should be understood as a transitional host for RepoOS implementation rather than as an undifferentiated tooling bucket.
-
 - Decision: Canonical truth stays capability-local or domain-local; generated views remain rebuildable projections.
   Rationale: one invariant, one owner, many projections keeps SSOT, DRY, and locality intact while still enabling repo-wide navigation, modeling, and validation.
 
@@ -94,13 +87,10 @@ The repository also already demonstrates the right direction in several local do
 
 - Risk: terminology migration will be partial for some time.
   Mitigation: freeze the new vocabulary in ADR/OpenSpec/blueprint first, then migrate policy and guide surfaces in follow-on waves.
-
 - Risk: a new repo-meta plane adds another control surface.
   Mitigation: keep its scope narrow and explicit. It owns repo ontology and projection contracts only; docs governance remains in DocOS and change semantics remain in OpenSpec.
-
 - Risk: `di-effect-tooling` stays overloaded during the transition.
   Mitigation: make the target split explicit now so future code movement follows stable slices instead of ad hoc accumulation.
-
 - Risk: validators may lag the design.
   Mitigation: land the canonical inputs first, then migrate validators and generated views in separate implementation tasks rather than inventing hidden truth in the validator code.
 

@@ -24,7 +24,6 @@ In scope:
 
 - narrow `handoff-recovery-contract` path scopes in `system/profile.toml` to handoff-specific
   scripts and handoff report/artifact roots;
-
 - align universal-gate routing with the current agent-neutral handoff defaults; and
 - add targeted regression coverage for governance plan and universal-gate proof selection.
 

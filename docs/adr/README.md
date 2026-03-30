@@ -85,28 +85,22 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
   [ADR-029](accepted/adr-029-mapbackend-strategy.md) ->
   [ADR-002](accepted/adr-002-effect-five-layer.md) ->
   [ADR-003](accepted/adr-003-effect-standardization.md)
-
 - **Dependency injection**: [ADR-005](accepted/adr-005-scope-abstraction.md) ->
   [ADR-006](accepted/adr-006-constructor-injection.md) ->
   [ADR-004](accepted/adr-004-di-run-return.md)
-
 - **Dependency identity and cycles**: [ADR-030](accepted/adr-030-dependency-key-policy.md) ->
   [ADR-033](accepted/adr-033-dependency-cycle-policy.md)
-
 - **Field capability absorption**:
   [ADR-031](accepted/adr-031-field-capability-absorption.md) ->
   [ADR-005](accepted/adr-005-scope-abstraction.md) ->
   [ADR-006](accepted/adr-006-constructor-injection.md)
-
 - **Dependency management**: [ADR-025](accepted/adr-025-optional-dependencies.md) ->
   [ADR-008](accepted/adr-008-backports-integration.md)
-
 - **Error handling**: [ADR-028](accepted/adr-028-error-channel-policy.md) ->
   [ADR-023](accepted/adr-023-result-type-definition.md) ->
   [ADR-024](accepted/adr-024-result-extensions.md) ->
   [ADR-007](accepted/adr-007-exceptions-implementation.md) ->
   [ADR-004](accepted/adr-004-di-run-return.md)
-
 - **Concurrency and performance**:
   [ADR-010](accepted/adr-010-async-processing.md) ->
   [ADR-012](accepted/adr-012-thread-safety.md) ->
@@ -118,15 +112,12 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
 - **Observability**: [ADR-027](accepted/adr-027-hook-contracts.md) ->
   [ADR-011](accepted/adr-011-observability-strategy.md) ->
   [ADR-015](accepted/adr-015-opentelemetry.md)
-
 - **Compatibility boundary**: [ADR-032](accepted/adr-032-compatibility-base-boundary.md) ->
   [ADR-008](accepted/adr-008-backports-integration.md) ->
   [ADR-029](accepted/adr-029-mapbackend-strategy.md)
-
 - **Serialization**: [ADR-026](accepted/adr-026-serialization-strategy.md) ->
   [ADR-025](accepted/adr-025-optional-dependencies.md) ->
   [ADR-023](accepted/adr-023-result-type-definition.md)
-
 - **Pipeline and orchestration**: [ADR-034](accepted/adr-034-pipeline-dsl-specification.md) ->
   [ADR-035](accepted/adr-035-orchestration-adapter-contract.md) ->
   [ADR-020](accepted/adr-020-enterprise-architecture.md)

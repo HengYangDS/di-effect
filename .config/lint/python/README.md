@@ -21,10 +21,8 @@ Configs for Python-focused linting and architecture checks.
 - [`docstr-coverage.yaml`](docstr-coverage.yaml): Docstring coverage config (`scripts.run.run_docstr_coverage`).
 - [`docstr-coverage-strict.yaml`](docstr-coverage-strict.yaml): Strict docstring coverage config
   for changed-only policy.
-
 - Docstring lint config lives in [`pyproject.toml`](../../../pyproject.toml) under
   `tool.pydoclint`.
-
 - No tracked `pydoclint` baseline remains in-repo.
 
 ---
@@ -33,7 +31,6 @@ Configs for Python-focused linting and architecture checks.
 
 - Reformat: docformatter (`scripts.run.run_docformatter`), config in
   [`pyproject.toml`](../../../pyproject.toml) under `tool.docformatter`.
-
 - Style lint: ruff pydocstyle/pydoclint (`python -m ruff check`), Google convention.
 - Signature lint: pydoclint (`scripts.run.run_pydoclint`), Google style without a tracked baseline.
 - Coverage: docstr-coverage (`scripts.run.run_docstr_coverage`).
@@ -48,11 +45,9 @@ Strictness notes:
 - Policy-gate scheduling for `import-linter` / `bandit` / `pip-audit` is configured in
   [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml)
   (`[policy_gates]`), not hardcoded in scripts.
-
 - Python quality scopes used by policy (ruff/docstrings/py36 roots) are configured in
   [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml)
   (`[python_quality]`).
-
 - Quality-tooling inventory artifact paths and execution modes are configured in
   [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml)
   (`[quality_inventory]`).

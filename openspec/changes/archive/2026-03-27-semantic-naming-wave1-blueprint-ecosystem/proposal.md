@@ -72,7 +72,6 @@ changes or separately classified change units before implementation.
 
   - Direct links remain valid only if active references are rewritten; redirects are compatibility,
     not a substitute for current-truth updates.
-
   - Registry path changes must land before DocOS generation so existing Doc IDs do not drift.
   - Retired exception entries now disappear immediately, which makes any missed old reference fail
     fast in validation instead of silently persisting.

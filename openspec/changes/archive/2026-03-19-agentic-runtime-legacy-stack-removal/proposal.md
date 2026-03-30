@@ -18,13 +18,10 @@ ssot_refs: []
 
 - Remove legacy task/decomposition/goal-synthesis build stages from
   `tools/agentic/Dockerfile`.
-
 - Remove corresponding services from
   `tools/agentic/docker-compose.agentic-tools.yml`.
-
 - Update runtime contract checks and tests to enforce the converged
   `openspec + specfact(optional)` stack.
-
 - Remove legacy runtime env keys from `.config/env/tools/.env.tools.example`.
 - Update runtime/readme docs to match the converged stack.
 

@@ -20,12 +20,9 @@ Use this rule for `openspec/**`.
 
 - Keep change folders complete: `.openspec.yaml`, `proposal.md`, `tasks.md`, and required delta
   specs must stay aligned.
-
 - Route active changes directly to live capability names; do not invent local workflow dialects or
   status trees.
-
 - When repo-local checks exist, treat them as additive policy around OpenSpec, not as a replacement
   lifecycle authority.
-
 - Keep proposal, design, tasks, and changed specs synchronized so implementation state is visible
   without reading external trackers.

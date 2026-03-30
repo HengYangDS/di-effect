@@ -764,7 +764,6 @@ register_dolphindb_io(io_manager, client=ddb_client)
 
 - **Point-in-Time Data**:
   [Look-Ahead Bias and PIT Semantics](../cdc_and_pit/README.md#point-in-time-pit-semantics)
-
 - **Data Quality**: [ISO 8000 Data Quality](https://en.wikipedia.org/wiki/ISO_8000)
 - **Multi-Source Fusion**: [Data Fusion](https://en.wikipedia.org/wiki/Data_fusion)
 

@@ -25,18 +25,14 @@ In scope:
 
 - Introduce a new live capability, `mcp-configuration-governance`, to own the MCP
   configuration composition and export model.
-
 - Define the target MCP end-state as responsibility-specific tracked surfaces:
   `assembly.toml` for capability and profile composition, `targets.toml` for target
   adaptation, `runtime.toml` for runtime policy, and a future `catalog.toml` for
   concrete server ownership.
-
 - Implement phase 1 by moving AI/Junie/repo-local target adaptation rules out of Python
   and into tracked MCP target config.
-
 - Keep compatibility wrappers thin while the concrete server catalog migration remains a
   follow-up phase.
-
 - Add focused tests that prove target adaptation is now driven by tracked config.
 
 Out of scope:
@@ -81,9 +77,7 @@ separate changes or separately classified change units before implementation.
 
   - Phase 1 removes hardcoded target adaptation from Python, but concrete server truth
     still remains materialized in packaged JSON until the planned catalog migration.
-
   - Future work will need to introduce `catalog.toml` and replace implicit component
     override order with explicit concrete-server ownership and export selection.
-
   - Local client refresh flows continue to work through compatibility wrappers during the
     migration, so downstream users do not need a flag day.

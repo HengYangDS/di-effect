@@ -32,10 +32,8 @@ ssot_refs: []
 
 - For `packages/*/src/di_effect_*/`, directories that carry static payload files
   must use the name `pkgdata`.
-
 - Ambiguous directory names (`resources`, `assets`, `data`, `templates`, `fixtures`)
   are rejected when used as static payload containers.
-
 - `pkgdata` must not carry Python modules (`.py`/`.pyi`) of any kind.
 - When `pkgdata` payload exists, package `pyproject.toml` wheel `include` must
   explicitly cover `/src/di_effect_*` module path.
@@ -44,7 +42,6 @@ ssot_refs: []
 
 - Synced JSON allowlist policy and guide tables for new paths and the optional
   `tools/mcp/mcp.gitlab.shared.example.json` overlay example.
-
 - Updated `tools/mcp/README.md` references to new `pkgdata` paths.
 
 ---

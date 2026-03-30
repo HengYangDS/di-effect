@@ -66,11 +66,9 @@ Scheduler jobs (current):
 - `learning-memory-maintenance`
 - Managed Temporal schedule scope:
   `single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance`.
-
 - Responsibility split:
   `single-agent-cycle` executes architect/executor/verifier/governor lanes in scheduled mode,
   while `opportunity-discovery` runs scout discovery lanes (refactor + skill opportunities).
-
 - Temporal dispatch evidence path:
   `var/artifacts/autonomy/temporal_dispatch.jsonl`.
 
@@ -218,7 +216,6 @@ Safety gates:
 
 - Complete `observability_visibility` and `throughput_isolation` control/execution decoupling
   pilot.
-
 - Stabilize resource isolation and concurrency policy.
 
 90 days:

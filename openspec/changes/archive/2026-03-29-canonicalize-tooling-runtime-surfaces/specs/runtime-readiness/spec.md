@@ -13,7 +13,6 @@ package-owned runtime helpers so host and container entrypoints observe the same
 
 - GIVEN `scripts.maintenance.manage_autonomy_runtime` runs a status, doctor, start, stop, or
   recover action
-
 - WHEN it evaluates Docker runtime state
 - THEN it MUST delegate to shared package-owned Docker runtime helpers
 - AND readiness, service-status, and CI-toolchain probe semantics MUST come from those canonical
@@ -23,7 +22,6 @@ package-owned runtime helpers so host and container entrypoints observe the same
 
 - GIVEN GitLab validation or CI emulation entrypoints need backend availability or command
   resolution
-
 - WHEN they evaluate `glab` or `gitlab-ci-local` readiness
 - THEN they MUST reuse the canonical package-owned GitLab validation runtime helpers
 - AND host and container entrypoints MUST keep one backend-selection contract
@@ -38,7 +36,6 @@ user-level MCP config still encodes another checkout root.
 
 - GIVEN an operator runs `python -m di_effect_tooling.mcp smoke` from an isolated worktree or
   other recognizable checkout
-
 - AND a loaded MCP config can still infer another checkout root from `cwd` or `--root` args
 - WHEN smoke resolves its repo root and runtime output locations
 - THEN the explicit `--repo-root` value, when provided, MUST win first

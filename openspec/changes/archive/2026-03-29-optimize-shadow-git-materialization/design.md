@@ -11,7 +11,6 @@ surface for Docker-backed hooks. The remaining cost is inside shadow setup itsel
 - sync-back delta discovery was already collapsed into one porcelain-status probe
 - the shadow runtime used to copy the full `.git` object store into each materialized
   shadow root
-
 - even after alternates removed that bulk metadata copy, hook entrypoints still repeated the
   remaining full repo snapshot transfer when consecutive Docker-backed steps shared the same
   host-visible repo state
@@ -37,7 +36,6 @@ must remain intact.
 - reduce shadow materialization I/O by avoiding repeated `.git/objects` copies
 - reduce same-invocation snapshot transfer by reusing one prepared explicit shadow root when
   the hook still operates on the same host-visible repo state
-
 - keep `.githooks/pre-commit` and `.githooks/pre-push` as thin orchestration surfaces
 - preserve git-aware behavior for both local-container and host-driven docker execution
 - retain a correctness-preserving fallback path when alternates cannot be resolved

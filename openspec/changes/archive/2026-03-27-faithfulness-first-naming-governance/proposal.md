@@ -15,13 +15,10 @@ In scope:
 
 - audit governed Markdown files, active OpenSpec change slugs, and script filename shells for
   naming that is semantically misleading, opaque, or historically overloaded;
-
 - codify a shared semantic naming policy for forbidden unstable tokens, forbidden rhetorical
   shells, registered series-prefix families, and path-scoped historical exceptions;
-
 - enforce that policy through a repository gate and align SSOT guidance with the same naming rule;
   and
-
 - publish a repository audit summary that explains root causes, residual debt, and the prevention
   and treatment model.
 

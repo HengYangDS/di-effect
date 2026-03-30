@@ -61,7 +61,6 @@ Minimum contracts:
 - `inputs/outputs` define lineage.
 - `release.version` pins pipeline releases; script registry hashes (`script.hash`) pin script
   artifacts.
-
 - `resource.*` controls concurrency/resources.
 - `quality.*` gates promotion.
 
@@ -70,7 +69,6 @@ Notes:
 - Policy keys follow the policy registry SSOT; see [Data Platform - Metadata
   Policy](metadata-policy.md)
   and [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys).
-
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
 ---
@@ -94,10 +92,8 @@ See [Data Platform - Overview](data-platform-overview.md) for the full convergen
 1. **Stage 0: Batch functional closure**: SQL/script ingestion, batch reads (RDBMS/MySQL primary,
    Redis/FTP/S3/OSS/files), DolphinDB sink, multi-sink fanout, CSV/Parquet/Arrow exports, minimal
    quality checks.
-
 1. **Stage 1: CDC + PIT reliability**: CDC normalize + PIT merge (SCD2/zipper), idempotent merges,
    replay/backfill, data map snapshot, monitoring baseline (MySQL binlog/redo CDC first).
-
 1. **Stage 2: Governance + consumption**: catalog/lineage, BI consumption, data map UI/search.
 1. **Stage 3: Streaming extension**: Kafka/CDC streaming inputs and PIT parity.
 1. **Stage 4: Compliance + cost**: RBAC/ABAC, redaction, audit retention, cost budgets.
@@ -129,16 +125,12 @@ Notes:
 
 - Batch runner: [RUN-21](../reference/runbook-registry.md) in
   [Runbook Registry](../reference/runbook-registry.md)
-
 - Smoke tests: [`tests/integration/data_platform/test_data_platform_examples.py`](../../../tests/integration/data_platform/test_data_platform_examples.py) (stage0-5 + CDC/PIT
   \+ binlog)
-
 - Optional E2E: [`examples/quant_scenarios/daily_factor_pipeline.py`](../../../examples/quant_scenarios/daily_factor_pipeline.py) +
   [`tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`](../../../tests/e2e/data_platform/test_quant_daily_e2e.py)
-
 - Local run evidence (examples + e2e snapshot):
   `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
-
 - Snapshot evidence (policy + golden path + examples/e2e):
   `var/evidence/run_20260209_daily_snapshot_v6/daily-snapshot.log`
 
@@ -153,11 +145,9 @@ Notes:
 - Refer to [Data Platform - Governance and Observability](governance-observability.md) for
   governance and
   lineage.
-
 - Use [Data Platform - PIT and CDC - Operations and
   Recovery](pit-cdc.md#data-platform---pit-and-cdc---operations-and-recovery) for PIT
   recovery.
-
 - For BI consumption and semantic models, use [Data Platform - BI and
   Consumption](bi-consumption.md).
 

@@ -23,7 +23,6 @@ ssot_refs: []
 
 - Preserved compatibility by aliasing prior private helper names from the
   composition root module.
-
 - Reduced `discover_skill_opportunities.py` from 1826 lines to 1131 lines
   (below the script hard module-size threshold).
 

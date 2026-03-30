@@ -12,7 +12,6 @@ Typical integrations:
 - Object storage and formats: AWS plus Parquet or Arrow for archive and interchange.
 - SDKs and connectors: Python, Java, JDBC, ODBC, REST, and Web API for research and downstream
   delivery.
-
 - Visualization and monitoring: Grafana data source for dashboards and alerting.
 - Training systems: AI DataLoader for model and factor training pipelines.
 

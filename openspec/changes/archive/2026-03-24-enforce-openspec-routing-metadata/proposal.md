@@ -37,7 +37,6 @@ None.
 
 - `governance`: primary invariant=taxonomy routing contract; via=taxonomy-governance;
   change=active change proposals must encode routing metadata explicitly.
-
 - `quality`: primary invariant=repo-local OpenSpec validation behavior; via=openspec-validation;
   change=the completeness gate must fail active proposals that omit routing metadata.
 

@@ -13,7 +13,6 @@ uncommitted files that exceeded the autonomy budget (60 files), causing:
 1. Autonomy governor rejection (`changed_files=341 > budget=60`).
 1. Blueprint documents (bp-008, bp-016) claiming "all green" while gates were
    actually failing.
-
 1. `run_policy --mode fast --changed-only` degraded the BOM/line-ending check
    to a full-repository scan when changed-file targets grew too large for inline
    argv transport.
@@ -26,16 +25,13 @@ In scope:
 
 - Fix `tier_dependencies.toml` plan-candidate paths for the renamed planning
   files.
-
 - Fix the duplicate import in `run_autonomy_foundation_rollout.py`.
 - Normalize horizontal-rule style in the affected blueprint documents.
 - Reuse the existing changed-files manifest contract so `check_bom.py`
   preserves changed-only scope when inline target expansion exceeds the argv
   budget.
-
 - Add regression tests for the manifest-scoped BOM fallback and the policy
   manifest writer.
-
 - Update bp-008 and bp-016 so gate-status claims match verified reality.
 
 Out of scope:

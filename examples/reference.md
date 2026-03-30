@@ -407,11 +407,9 @@ result = effect.run(context)
 1. Work through notebooks
    [`hello_di.ipynb`](notebooks/quickstart/hello_di.ipynb) →
    [`production_patterns.ipynb`](notebooks/quickstart/production_patterns.ipynb)
-
 1. Study
    [`daily_factor_pipeline.py`](quant_scenarios/daily_factor_pipeline.py)
    for complete E2E example
-
 1. Read full documentation at [`examples/README.md`](README.md)
 
 **Last Updated**: 2026-02-21

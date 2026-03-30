@@ -63,7 +63,6 @@ ssot_refs: []
 
 - python -m ruff check packages/di-effect-cli/src/di_effect_cli/agents scripts/agents
   tests/unit/di_effect_cli
-
 - python -m scripts.checks.check_cli_smoke
 
 ---

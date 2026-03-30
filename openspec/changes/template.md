@@ -37,7 +37,6 @@ Additionally:
 
 - `design.md` is policy-required for new capabilities and for changes that cross meaningful
   package, runtime, control-plane, or ownership boundaries.
-
 - `proposal.md` capability bullets must use direct capability routing metadata:
 
   - new capabilities: `primary invariant=<...>` and `reason=<...>`
@@ -47,7 +46,6 @@ Additionally:
 - active proposals must route directly by live capability name rather than legacy `via=` labels.
 - if a work item spans multiple independent live capability invariants, split it into separate
   changes or separately classified change units before implementation.
-
 - `tasks.md` must include a synchronized `## Status` block with `State`, `Progress`, and
   `Last Updated` lines.
 

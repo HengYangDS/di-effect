@@ -39,23 +39,17 @@ Developers who need to understand the internal module layout and extension mecha
 - Exports: `Result`, `Effect`, `Computation`, `Injector`, `ThreadSafeInjector`, `AsyncInjector`,
   `Scope`, [`Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py),
   `Lazy`
-
 - TypeVars are **not** re-exported; import from
   [`di_effect_core.types`](../../../packages/di-effect-core/src/di_effect_core/types.py)
   ([ADR-009](../../adr/accepted/adr-009-type-variable-management.md))
-
 - [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) - core TypeVar
   registry ([ADR-009](../../adr/accepted/adr-009-type-variable-management.md))
-
 - **[`typing/`](../../../packages/di-effect-core/src/di_effect_core/typing/)** - typing helpers
   (see [`typing/type_hints.py`](../../../packages/di-effect-core/src/di_effect_core/typing/type_hints.py))
-
 - **[`result/`](../../../packages/di-effect-core/src/di_effect_core/result/)** - Layer 0:
   Result[E, T]
-
 - Modules: `base.py`, `safe.py`, `logging.py`, `combinators.py`, `outcomes.py`, `inspectors.py`,
   `helpers.py`
-
 - Dependencies:
   [`di_effect_compat`](../../../packages/di-effect-compat/src/di_effect_compat/) (compat
   modules), `pyrsistent`
@@ -64,45 +58,36 @@ Developers who need to understand the internal module layout and extension mecha
 
 - **[`runtime/`](../../../packages/di-effect-core/src/di_effect_core/runtime/)** - Layer 1:
   Effect[R, E, T]
-
 - Modules: `effect.py`, `di.py`, `lazy.py`, `wrapping.py`
 - **[`computation/`](../../../packages/di-effect-core/src/di_effect_core/computation/)** -
   Layer 2: Computation[R, E, T]
-
 - Module: `core.py`
 - **[`registry/`](../../../packages/di-effect-core/src/di_effect_core/registry/)** - Layer 3:
   Registry metadata
-
 - Modules: `registry.py`, `builder.py`, `registration.py`, `scope.py`
 - **[`scope/`](../../../packages/di-effect-core/src/di_effect_core/scope/)** - Layer 3:
   Scope lifecycle + context
-
 - Modules: `manager.py`, `state.py`, `context.py`, `builder.py`, `sync_ops.py`, `async_ops.py`
 
 **Continued**:
 
 - **[`injector/`](../../../packages/di-effect-core/src/di_effect_core/injector/)** - Layer 4:
   Injector
-
 - Modules: `core.py`, `threading.py`, `asyncio.py`, `resolution.py`, `config.py`, `metrics.py`
 - Subpackages:
   [`plan_cache/`](../../../packages/di-effect-core/src/di_effect_core/injector/plan_cache/),
   [`plan_ops/`](../../../packages/di-effect-core/src/di_effect_core/injector/plan_ops/),
   [`resolve_ops/`](../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/)
-
 - **[`graph/`](../../../packages/di-effect-core/src/di_effect_core/graph/)** - DependencyGraph
 - Modules: `core.py`, `models.py`
 - **[`exceptions/`](../../../packages/di-effect-core/src/di_effect_core/exceptions/)** -
   Exception system
   ([ADR-007](../../adr/accepted/adr-007-exceptions-implementation.md))
-
 - Modules: `base.py`, `missing.py`, `cycle.py`, `resource.py`, `scope.py`, `contract.py`,
   `injection.py`, `optional.py`, `config.py`
-
 - **[`compiler/`](../../../packages/di-effect-core/src/di_effect_core/compiler/)** -
   ExecutionPlan and spec plan
   ([ADR-013](../../adr/accepted/adr-013-progressive-compilation.md))
-
 - Modules: `core.py`, `spec_plan.py`
 
 **Support modules**:
@@ -119,7 +104,6 @@ Developers who need to understand the internal module layout and extension mecha
   **[`markers/`](../../../packages/di-effect-core/src/di_effect_core/markers/)**,
   **[`normalize/`](../../../packages/di-effect-core/src/di_effect_core/normalize/)**,
   **[`events/`](../../../packages/di-effect-core/src/di_effect_core/events/)**
-
 - **OpenTelemetry plugin** - extension-only
   ([`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py))
 
@@ -305,7 +289,6 @@ def my_decorator(func: Any) -> Any:
 1. **One-way dependencies**: Layer N can only depend on Layer N-1
 1. **Immutability**: Result/Effect/Computation are immutable
    ([`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py))
-
 1. **Type safety**: 100% [RUN-90](../../guides/reference/runbook-registry.md#code-quality-local)
 1. **No exception leakage**: framework errors inherit from
    [`Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)
@@ -327,15 +310,12 @@ def my_decorator(func: Any) -> Any:
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
 - [`asyncio.to_thread`](../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py)
   uses a local shim (not in compat modules)
-
 - `@cached_property` ->
   [`di_effect_compat.cache.cached_property`](../../../packages/di-effect-compat/src/di_effect_compat/cache.py)
-
 - `contextvars` uses same module name (3.6 uses backport)
 
 1. **asyncio**: compatible with 3.6-3.13 event loops
    ([ADR-010](../../adr/accepted/adr-010-async-processing.md))
-
 1. **typing**: use typing_extensions for generic support
 1. **Backward compatibility**: existing exceptions API preserved
    ([ADR-007](../../adr/accepted/adr-007-exceptions-implementation.md))
@@ -367,7 +347,6 @@ This architecture fully implements the ADR decisions:
 - Optional global cache
 - Framework errors inherit
   [`Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)
-
 - Unified compat module import path
 
 1. **Performance optimization**

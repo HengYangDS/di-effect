@@ -6,6 +6,5 @@
 
 - Use the evidence pack template per DDB-09.01 in
   [poc-planning-evidence-pack.md](./poc-planning-evidence-pack.md) as the canonical manifest.
-
 - Package artifacts by `run_id` and window; attach checksums for audit.
 - Bind all artifacts to `schema.version` and `run_id`.

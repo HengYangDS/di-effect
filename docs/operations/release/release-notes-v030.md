@@ -112,7 +112,6 @@ not add new runtime layers.
 - ✅ **157 SSOT markdown files** with complete alignment
 - ✅ Code quality report:
   [`docs/guides/reference/code-quality-report.md`](../../guides/reference/code-quality-report.md)
-
 - ✅ Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - ✅ Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
@@ -216,11 +215,9 @@ class Service: ...
 - **Execution**: Separate from normal tests via `-o addopts=""`
 - **Tests**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md) plus
   [`tests/benchmarks/`](../../../tests/benchmarks/) benchmark cases (cache, compilation, resolution)
-
 - **Scripts**:
   [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py),
   [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py)
-
 - **Documentation**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 
 ### Pre-commit Integration

@@ -17,10 +17,8 @@ In scope:
 
 - harden the live taxonomy around explicit sub-capability routing, a primary-invariant
   decision rule, and a split or merge scorecard;
-
 - clarify that official OpenSpec CLI surfaces and generated local bridges remain the
   semantic source of truth, while repo-local checks stay additive;
-
 - update OpenSpec config and templates so future changes carry routing intent instead of
   implicit category guesses.
 

@@ -31,7 +31,6 @@ canonical entry point and stable anchor surface.
 - [Data Platform - Governance and Observability](governance-observability.md) - governance,
   audit, lineage,
   quality
-
 - [Data Platform - Operations Runbook](operations.md) - operations runbook (index)
 - [Data Platform - BI and Consumption](bi-consumption.md) - BI/semantic layer and consumption
 - [Data Platform - Streaming and Real-time](streaming-realtime.md) - streaming and real-time
@@ -39,22 +38,17 @@ canonical entry point and stable anchor surface.
 - [Data Platform - Data APIs and Sharing](data-apis-sharing.md) - data APIs and sharing
 - [Data Platform - Integration Recommendations](integration-recommendations.md) - integration
   recommendations
-
 - [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md) - Spec/Plan/Runner
   architecture and SSOT coverage
-
 - [Data Domain and Business Domain Modeling](domain-modeling.md) - data and business domain
   modeling (calendar,
   symbology, universe, PIT)
-
 - [Reference Services (Calendar, Symbology, Universe)](reference-services.md) - reference
   services (calendar, symbology,
   universe, chains)
-
 - [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md) - quant
   platform blueprint
   (centralized, non-colo)
-
 - [Data Platform - IR Execution Architecture](ir-execution-architecture.md) - IR execution
   architecture and
   migration
@@ -83,10 +77,8 @@ surfaces.
 - Avoid double numeric prefixes in file names (no `01_01_...` or `04_CONNECTORS/04_01_...`).
 - Keep neighboring numbers reserved for neighboring capability domains; do not separate tightly
   coupled topics across distant files.
-
 - Prefer one aggregate document per capability domain; split only when a child artifact has an
   independent lifecycle and a clear canonical parent.
-
 - Update this index and reader paths whenever a new document is added.
 - Keep cross-links relative and stable.
 
@@ -104,62 +96,49 @@ surfaces.
 
 - **Fast read**: [Data Platform - Fast Read](data-platform-fast-read.md) ->
   [Data Platform - Overview](data-platform-overview.md) (reference map)
-
 - **DSL author**: [Data Platform - Overview](data-platform-overview.md) -> [Data Platform - DSL
   Core](dsl.md) ->
   [Data Platform - Metadata Policy](metadata-policy.md) ->
   [Data Platform - Connectors and IO - SQL and DolphinDB](connectors.md#data-platform---connectors-and-io---sql-and-dolphindb)
-
 - **Adapter implementer**: [Data Platform - Overview](data-platform-overview.md) ->
   [Data Platform - Orchestration Adapters](adapters.md) ->
   [Data Platform - Connectors and IO - Distributed Compute](connectors.md#data-platform---connectors-and-io---distributed-compute)
-
 - **IR architect**: [Data Platform - Overview](data-platform-overview.md) ->
   [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md) ->
   [Data Platform - IR Execution Architecture](ir-execution-architecture.md)
-
 - **Platform owner**: [Data Platform - Overview](data-platform-overview.md) ->
   [Data Platform - Governance and Observability](governance-observability.md) ->
   [Data Platform - Operations Runbook - Platform Baseline](operations.md#data-platform---operations-runbook---platform-baseline) ->
   [Data Platform - Operations Runbook - Reliability and
   Integration](operations.md#data-platform---operations-runbook---reliability-and-integration)
-
 - **Quant research (A-share mid/low freq)**: [Data Platform - Overview](data-platform-overview.md) ->
   [Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant
   Scenario](connectors.md#data-platform---connectors-and-io---a-share-midlow-frequency-quant-scenario) ->
   [Data Platform - PIT and CDC - PIT for A-Share Fundamentals (Three
   Statements)](pit-cdc.md#data-platform---pit-and-cdc---pit-for-a-share-fundamentals-three-statements)
-
 - **Ops/on-call**: [Data Platform - PIT and CDC - Operations and
   Recovery](pit-cdc.md#data-platform---pit-and-cdc---operations-and-recovery) ->
   [Data Platform - Operations Runbook - Performance and
   Backfill](operations.md#data-platform---operations-runbook---performance-and-backfill) ->
   [Data Platform - Operations Runbook - Operational
   Checklist](operations.md#data-platform---operations-runbook---operational-checklist)
-
 - **BI/analytics**: [Data Platform - Overview](data-platform-overview.md) ->
   [Data Platform - BI and Consumption](bi-consumption.md) ->
   [Data Platform - Governance and Observability](governance-observability.md)
-
 - **Integrations**: [Data Platform - Integration Recommendations](integration-recommendations.md)
   ->
   [Data Platform - Governance and Observability](governance-observability.md)
-
 - **Source resilience**:
   [Data Platform - Source Resilience Cheatsheet](connectors.md#data-platform---source-resilience-cheatsheet)
   -> [Data Platform - Operations Runbook - Reliability and
   Integration](operations.md#data-platform---operations-runbook---reliability-and-integration)
-
 - **Incident response**:
   [Data Platform - Operations Runbook - Incident Template
   (Minimal)](operations.md#data-platform---operations-runbook---incident-template-minimal)
-
 - **Domain modeling**: [Data Domain and Business Domain Modeling](domain-modeling.md) ->
   [Data Platform - PIT and CDC - Foundations](pit-cdc.md#data-platform---pit-and-cdc---foundations)
-
 - **CSV options**: [CSV Options and Dialect Model](connectors.md#csv-options-and-dialect-model) ->
   [Data Platform - DSL Core](dsl.md)
-
 - **Reference services**: [Reference Services (Calendar, Symbology,
   Universe)](reference-services.md) ->
   [Data Domain and Business Domain Modeling](domain-modeling.md)

@@ -13,7 +13,6 @@ Goal: define DolphinDB integration surfaces and extension points for the quant d
 - Visualization: Grafana data sources include a front-end plugin (WebSocket, browser must share
   network with the database, not maintained since 3.0.1) and a backend plugin (runs on Grafana
   server and supports Grafana Alerting).
-
 - Data science entry: AI DataLoader for training data access.
 
 Notes:
@@ -33,7 +32,6 @@ Notes:
 
 - Align SLAs and acceptance targets with DDB-07.05 in [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) and
   GOV-06.07 in [`../../platform/governance/sla-sla-baselines.md`](../../platform/governance/sla-sla-baselines.md).
-
 - Evidence pack coverage should follow DDB-09.01 in [`poc-planning-evidence-pack.md`](poc-planning-evidence-pack.md) and
   GOV-04.07 in [`../../platform/governance/release-release-acceptance.md`](../../platform/governance/release-release-acceptance.md).
 
@@ -67,7 +65,6 @@ Notes:
 - Use `listRemotePlugins` to list available plugins and versions from the remote catalog.
 - Use `installPlugin` to download the shared library and plugin description file into the plugin
   directory.
-
 - `installPlugin` returns the full path of the plugin description file required by `loadPlugin`.
 - Use `loadPlugin` to load a plugin from a description file or by plugin name where supported.
 - Use the Web client plugin management UI to keep versions consistent across nodes.
@@ -80,10 +77,8 @@ Notes:
 - Validate compatibility per DDB-01.09 in [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md).
 - Plugin version branches must match the DolphinDB server version, and the same alignment is
   required when loading plugins.
-
 - `listRemotePlugins` results depend on server version and OS; document the discovery outputs in the
   evidence pack.
-
 - `listRemotePlugins` and `installPlugin` accept `pluginServerAddr` and recommend
   `plugins.dolphindb.com/plugins` as the plugin catalog endpoint.
 
@@ -127,7 +122,6 @@ Notes:
 - Capture plugin compatibility in DDB-01.09 in [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md).
 - Map plugin rollout evidence to DDB-09.01 in [`poc-planning-evidence-pack.md`](poc-planning-evidence-pack.md) and GOV-04.07 in
   [`../../platform/governance/release-release-acceptance.md`](../../platform/governance/release-release-acceptance.md).
-
 - Document the `listRemotePlugins` output and catalog endpoint for traceability.
 
 ### DDB-03.09.08 Integration ownership and audit

@@ -28,7 +28,6 @@ Drift thresholds:
 
 - PSI/KS thresholds and actions follow GOV-07.01 in
   [quality-quality-drift.md](./quality-quality-drift.md).
-
 - parity_diff above `policy.feature.parity_diff_threshold_gold` blocks publish for gold features.
 
 Notes:

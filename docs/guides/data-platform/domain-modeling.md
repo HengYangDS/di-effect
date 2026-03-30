@@ -422,7 +422,6 @@ Rules:
 - `PipelineSpec` and `StepSpec` accept `run_context`.
 - `run.context.required=true` (or `require_run_context=True`) enforces `run_context` for
   PIT-sensitive steps.
-
 - Environment variables are reserved for secrets and infra config.
 
 Reference: [Data Platform - DSL Core](dsl.md) and [Data Platform - Spec/Plan/Runner

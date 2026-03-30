@@ -30,7 +30,6 @@ This PoC shows a Redis key snapshot being extracted and written to a JSON file s
 
 - Redis snapshots use `source.type=redis` with `source.uri` and optional `source.params` (e.g.,
   `match`, `decode`, `count`).
-
 - Snapshot results are a mapping keyed by Redis keys (type + value).
 - The PoC uses the same low-code runner pattern as other IO examples.
 - Sink writing is handled by `register_file_io` (`sink.format=json`).
@@ -105,7 +104,6 @@ Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with mod
 - `source.uri` is required by policy even when a client is injected.
 - Redis-protocol engines (for example, Dragonfly) can be used as drop-in options; keep
   `source.type=redis` and `source.uri` in the `redis://` scheme for portability.
-
 - Snapshot decoding is controlled by `source.params.decode`.
 
 ---
@@ -115,6 +113,5 @@ Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with mod
 - Example file: [`examples/data_ingestion/redis_snapshot.py`](../../../../examples/data_ingestion/redis_snapshot.py)
 - Smoke test:
   [`tests/integration/data_platform/test_data_platform_examples.py::test_redis_snapshot_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
-
 - DSL policy keys: `source.*`/`sink.*` in [Policy DSL - Metadata
   Keys](../appendix.md#policy-dsl---metadata-keys)

@@ -18,7 +18,6 @@ Notes:
 - Budget shares sum to the full L1 baseline.
 - Convert budget shares to absolute values using the L1 baseline per DDB-07.05 in
   [poc-planning-acceptance-metrics.md](poc-planning-acceptance-metrics.md).
-
 - Watermark tuning is for short-term relief, not a steady state.
 
 ---
@@ -28,5 +27,4 @@ Notes:
 - Use the acceptance thresholds per DDB-07.05 in
   [poc-planning-acceptance-metrics.md](poc-planning-acceptance-metrics.md) for L1 latency, patch
   backlog, PIT diff, and RTO.
-
 - Ops and security audits pass with runbooks finalized.

@@ -239,10 +239,8 @@ Time investment:
 
 - Immediate (Week 1-2): 4-8 hours for commits, 2-4 hours for CI integration, 2-3 hours for style
   guide
-
 - Short term (Month 1): 8-12 hours for format cleanup, 4-6 hours for date coverage, 2-4 hours for
   validation
-
 - Medium term (Quarter 1): 16-24 hours for portal setup, 8-12 hours for versioning, 12-16 hours for
   API docs
 

@@ -23,10 +23,8 @@ In scope:
 
 - derive routing-signal snapshots from tracked OpenSpec change metadata already present in
   active and archived proposals;
-
 - reuse the existing live taxonomy parser and proposal routing contract instead of adding a
   second manual registry for route history or category coverage;
-
 - expose the derived routing signals through existing repository OpenSpec evidence or probe
   surfaces and update focused workflow guidance or tests accordingly.
 
@@ -35,7 +33,6 @@ Out of scope:
 - changing the live top-level capability set or introducing new live capabilities;
 - treating route frequency by itself as a hard validation failure or forcing automatic
   capability promotion;
-
 - introducing vendor-specific workflow roots or backend-specific skill truth.
 
 ---
@@ -74,6 +71,5 @@ changes or separately classified change units before implementation.
 
   - maintainers will gain a derived routing-signal report based on existing proposal
     metadata rather than a new hand-maintained taxonomy inventory;
-
   - route-signal evidence may reveal unused or overloaded sub-capabilities, but any split
     or merge remains an explicit governance decision rather than an automatic rewrite.

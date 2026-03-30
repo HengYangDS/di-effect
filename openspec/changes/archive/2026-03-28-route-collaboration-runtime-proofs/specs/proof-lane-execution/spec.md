@@ -23,7 +23,6 @@ their semantics instead of leaving those paths unproved or borrowing unrelated p
 
 - GIVEN commit-stage universal-gate routing for
   `.config/tooling/agents/profiles/interactive.toml`
-
 - OR `.config/tooling/agents/profiles/unattended.toml`
 - OR `.config/tooling/agents/git.toml`
 - OR `.config/tooling/agents/git.unattended.toml`

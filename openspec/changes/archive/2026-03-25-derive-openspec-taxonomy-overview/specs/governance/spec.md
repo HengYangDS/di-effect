@@ -34,20 +34,16 @@ merge scorecards before capability topology changes.
 - WHEN the proposal sets `via=<sub-capability>`
 - THEN that label MUST resolve to a sub-capability listed in the live
   `openspec/specs/<capability>/design.md` boundary doc
-
 - AND stale or invented `via=` labels MUST fail repo-local validation
 
 #### Scenario: Published taxonomy overview is derived from live boundary docs
 
 - GIVEN the repository publishes a human-readable OpenSpec taxonomy overview such as
   `openspec/specs/README.md`
-
 - WHEN that overview lists live capabilities, invariants, routing questions, or
   sub-capability ownership
-
 - THEN the published overview MUST be derived from the live
   `openspec/specs/<capability>/design.md` boundary docs
-
 - AND maintainers MUST NOT hand-maintain a second tracked taxonomy registry or capability
   map as independent truth
 
@@ -57,7 +53,6 @@ merge scorecards before capability topology changes.
 - WHEN those requirements are classified
 - THEN the work MUST be split into separate changes or separately classified change units
   before implementation
-
 - AND the proposal MUST NOT collapse the work into one ambiguous owner
 
 #### Scenario: New top-level capability is introduced

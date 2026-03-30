@@ -15,7 +15,6 @@ once the tracked baseline payload reaches zero live entries.
 - WHEN repository proof-baseline inputs are refreshed
 - THEN the tracked baseline file and its baseline-only governance/reporting surfaces MUST be
   removed
-
 - AND `ty` execution without a tracked baseline MUST treat all current diagnostics as live debt
 
 #### Scenario: tracked vale baseline reaches zero alerts

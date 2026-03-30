@@ -19,11 +19,9 @@ ssot_refs: []
 - Add `scripts.checks.check_non_semantic_naming`.
 - Block opaque tokens in file names:
   `planningNN`, `pN-pM`, `pNpM`.
-
 - Block the same opaque tokens in OpenSpec change folder slugs under `openspec/changes/<slug>/`.
 - Wire the checker into `run_policy` with env switch:
   `DI_EFFECT_POLICY_NON_SEMANTIC_NAMING`.
-
 - Enable this gate by default to prevent new non-semantic naming residue.
 
 ---

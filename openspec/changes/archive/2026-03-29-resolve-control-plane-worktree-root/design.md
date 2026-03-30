@@ -21,7 +21,6 @@ fallback, not authority, when a recognizable checkout is available.
 
 - prefer the current checkout root when control-plane commands run inside a recognizable repo
   checkout
-
 - keep default `var/tools/agents/` paths aligned with that resolved checkout root
 - preserve existing fallback behavior when commands run outside a recognizable checkout
 - reuse the shared repo-root helper so control-plane-adjacent commands follow one root rule

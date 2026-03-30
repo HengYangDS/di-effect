@@ -27,12 +27,10 @@ backward compatible where existing callers depend on GitLab-focused helpers.
 - unify hosted CI validation under one shared CLI surface
 - keep provider-specific logic high-cohesion in leaf helpers rather than bloating the local
   CI pipeline entrypoint
-
 - preserve backward compatibility for GitLab-only callers and skip flags
 - align the GitLab validator entrypoint with the repo-standard config-aware Typer contract
 - share external quality tool metadata across advisory and inventory surfaces rather than
   duplicating tool-specific planning logic
-
 - keep direct script execution stable when entrypoints depend on repo-local `scripts.*`
   imports
 
@@ -151,7 +149,6 @@ backward compatible where existing callers depend on GitLab-focused helpers.
 - add `scripts.maintenance.hosted_ci_validation`
 - align `scripts.maintenance.gitlab_ci_validation` with the standard config-aware Typer
   contract
-
 - rewire `scripts.run.run_ci_pipeline` to use one hosted-CI stage and compatibility alias
 - consolidate external quality tool metadata for advisory and inventory surfaces
 - validate with targeted Ruff, direct script entrypoint checks, and CI-related unit tests

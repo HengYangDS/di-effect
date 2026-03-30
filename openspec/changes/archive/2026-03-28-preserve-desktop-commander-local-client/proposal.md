@@ -23,10 +23,8 @@ In scope:
 - Keep the existing semantic-memory replacement rule for local-client targets.
 - Update MCP contract checks, install/sync behavior expectations, and repo-local MCP docs
   so `desktop-commander` is preserved end to end.
-
 - Prevent MCP smoke from misclassifying `desktop-commander` as failed when the server
   completed handshake successfully and only emitted a shutdown-time broken-resource error.
-
 - Refresh the tracked repo-local `.ai/mcp/mcp.json` projection so it contains
   `desktop-commander`.
 
@@ -73,6 +71,5 @@ separate changes or separately classified change units before implementation.
 
   - AI, Junie, and repo-local MCP configs will now retain `desktop-commander` after target
     adaptation.
-
   - Contract and doctor checks must reject future regressions that remove
     `desktop-commander` from local-client projections.

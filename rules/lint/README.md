@@ -9,7 +9,6 @@ configs.
 
 - [`module_layout.schema.json`](module_layout.schema.json): Section ordering schema for module
   layout checks.
-
 - [`vale/styles/project/`](vale/styles/project/): Vale style rules (Terms, Weasel).
 - [`vale/styles/project_strict/`](vale/styles/project_strict/): Determinism rules applied to
   rules/ and SSOT reference docs.

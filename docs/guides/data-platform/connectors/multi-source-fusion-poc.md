@@ -140,5 +140,4 @@ run_pipeline_with_io(spec, io_manager)
 - Example file: [`examples/data_fusion/multi_source_fusion.py`](../../../../examples/data_fusion/multi_source_fusion.py)
 - Smoke test:
   [`tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_fusion_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
-
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

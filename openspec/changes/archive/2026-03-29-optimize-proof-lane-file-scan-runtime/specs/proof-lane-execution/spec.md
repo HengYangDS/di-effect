@@ -16,7 +16,6 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 - WHEN it validates runtime-env path literals and governed artifact path literals
 - THEN it MUST scan each candidate Python file at most once per invocation for those literal
   families
-
 - AND it MUST still enforce every literal-policy family against the same candidate set and
   allowed-file exemptions
 
@@ -26,18 +25,14 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 - WHEN it resolves tracked candidates before policy filtering
 - THEN it MUST reuse one normalized repo-relative candidate inventory instead of repeatedly
   realpath-normalizing the same files for unchanged decisions
-
 - AND it MUST still evaluate every candidate file selected by the governance policy
 
 #### Scenario: OpenSpec archive layout planning reuses one archive snapshot
 
 - GIVEN `python -m scripts.maintenance.normalize_openspec_archive_layout --check` runs in a proof
   lane
-
 - WHEN it plans migrations, task synchronization, reference rewrites, redirect cleanup, bucket
   cleanup, and archive-directory renames
-
 - THEN it MUST reuse one read-only archive snapshot rather than rescanning archive markdown
   separately per subplanner
-
 - AND it MUST preserve the same cleanup verdict and planned actions

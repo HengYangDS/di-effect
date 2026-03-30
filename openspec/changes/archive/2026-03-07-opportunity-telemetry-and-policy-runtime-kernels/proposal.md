@@ -19,11 +19,9 @@ ssot_refs: []
 - Added a shared telemetry parsing kernel for UTC timestamps, numeric coercion, and clamp logic.
 - Rewired multiple maintenance/runtime scripts to consume the telemetry kernel while preserving local
   private helper names as compatibility wrappers.
-
 - Added a shared opportunity-trend kernel for score trend labeling and previous snapshot mapping.
 - Added a shared policy runtime kernel for policy-step construction, step filtering, and step-level
   environment overrides.
-
 - Rewired `run_policy` to consume the policy runtime kernel while keeping existing private API surface.
 
 ---
@@ -97,7 +95,6 @@ ssot_refs: []
   `scripts/maintenance/autonomous_evolve.py`
   `scripts/run/run_agentic_workflow.py`
   `scripts/run/run_policy.py`
-
 - `python -m pytest --no-cov`
   `tests/unit/scripts/test_discover_refactor_opportunities.py`
   `tests/unit/scripts/test_discover_skill_opportunities.py`

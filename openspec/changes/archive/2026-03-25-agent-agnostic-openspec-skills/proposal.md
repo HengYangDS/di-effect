@@ -21,13 +21,10 @@ In scope:
 
 - replace Codex-specific OpenSpec workflow contracts with agent-agnostic tracked skills
   rooted under `skills/`;
-
 - update live OpenSpec specs and repository docs so the canonical workflow depends on the
   official CLI plus tracked generic skills, not `.codex/`;
-
 - add a repository check that prevents live workflow guidance from reintroducing
   `.codex/`, `.claude/`, or equivalent agent-root contracts;
-
 - rename backend-biased runtime defaults such as `codex-local` and
   `codex_session_handoffs` to generic agent-neutral names.
 
@@ -35,7 +32,6 @@ Out of scope:
 
 - changing archived historical records except where archive closeout rewrites them
   automatically;
-
 - implementing vendor-specific adapters for Claude, Codex, or other backends;
 - replacing the official OpenSpec CLI with a custom repository workflow engine.
 
@@ -72,6 +68,5 @@ None.
 
   - maintainers may need to stop relying on local `.codex/` bridge files as the canonical
     workflow source;
-
   - handoff artifacts move to an agent-neutral root name, so path defaults and tests must
     stay synchronized.

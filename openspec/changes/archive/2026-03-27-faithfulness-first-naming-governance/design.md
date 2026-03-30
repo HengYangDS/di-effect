@@ -9,10 +9,8 @@ Evidence collected under `var/evidence/2026-03-27-naming-ssot-audit/` shows:
 
 - `docs/` is overwhelmingly kebab-case (`516` files) with a small number of structured exceptions
   such as ADR sequences, `README.md`, and one tracked `CHANGELOG.md`;
-
 - seven prefix families (`adr`, `dec`, `aar`, `bp`, `co`, `eco`, `ir`) already behave as implicit
   catalogs, but only some still communicate clear meaning; and
-
 - high-frequency words such as `plan`, `report`, `overview`, `baseline`, and `current` appear in
   many paths, which means naive keyword bans would create false positives and collapse legitimate
   artifact types together with real naming debt.
@@ -60,10 +58,8 @@ Different surfaces need different strictness:
 
 - governed Markdown files: enforce forbidden unstable tokens, forbidden rhetorical shells, and
   registered series-prefix scope;
-
 - active OpenSpec change slugs: enforce forbidden unstable tokens and rhetorical shells so change
   names stay faithful to the contract they modify; and
-
 - script and automation filenames: block only the unambiguous opaque shells such as `planning02` and
   `p5-p6` to avoid false positives on implementation-oriented file names.
 

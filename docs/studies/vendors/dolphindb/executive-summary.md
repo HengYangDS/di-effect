@@ -156,7 +156,6 @@
 
   - Structured learning path (see
     [`poc-planning-learning-path.md`](poc-planning-learning-path.md))
-
   - Internal documentation and examples
   - External training engagement
 
@@ -287,7 +286,6 @@ capacity planning.
 - Full evaluation: [vendors/dolphindb/README.md](README.md)
 - SSOT integration:
   [SQL and DolphinDB Connector](../../../guides/data-platform/connectors/sql-and-dolphindb.md)
-
 - SSOT POC:
   [RDBMS to DolphinDB PoC](../../../guides/data-platform/connectors/rdbms-to-dolphindb.md)
 

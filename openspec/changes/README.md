@@ -79,28 +79,22 @@ Repository-local layers are additive only:
 - [`openspec/config.yaml`](../config.yaml) adds project context and generation rules.
 - [`openspec/schemas/di-effect-spec-driven/schema.yaml`](../schemas/di-effect-spec-driven/schema.yaml) customizes templates and instructions without
   replacing OpenSpec lifecycle semantics.
-
 - [`check_openspec_change_completeness`](../../scripts/checks/check_openspec_change_completeness.py)
   adds repository policy on direct capability routing,
   optional dynamic facet validation, `design.md` requirements for new capabilities, and
   synchronized `tasks.md` status lines.
-
 - [`check_openspec_taxonomy_overview`](../../scripts/checks/check_openspec_taxonomy_overview.py)
   verifies that the published taxonomy overview in
   [`openspec/specs/README.md`](../specs/README.md) matches the live capability specs instead of drifting as a
   second hand-maintained map.
-
 - [`.config/tooling/repo/openspec_history_normalization.toml`](../../.config/tooling/repo/openspec_history_normalization.toml) interprets archived legacy
   capability, `via=`, and facet metadata for derived routing evidence only; it does not
   loosen active proposal routing rules.
-
 - [`check_openspec_artifact_paths`](../../scripts/checks/check_openspec_artifact_paths.py)
   rejects legacy path residue or invented status trees.
-
 - [`normalize_openspec_archive_layout`](../../scripts/maintenance/normalize_openspec_archive_layout.py)
   cleans up legacy archive residue; it does not replace
   `openspec archive <slug>` as the lifecycle authority.
-
 - [`archive_openspec_change`](../../scripts/maintenance/archive_openspec_change.py)
   composes official `openspec archive` with the existing archive
   cleanup routines so repo-local archive closeout stays canonical.
@@ -135,26 +129,19 @@ wrapper roots are optional consumers only.
 - Archived changes move to `openspec/changes/archive/<date-slug>/` on completion.
 - Accepted capability specs stay under `openspec/specs/<capability>/spec.md`; do not add
   status-based layers such as `active/` or `archive/` beneath `openspec/specs/`.
-
 - Route active proposals directly to live capability names. Do not require legacy `via=`
   metadata for active changes.
-
 - Optional `facet:<axis>=<value[,value]>` metadata may add dynamic routing context on a
   capability bullet, but facets never change ownership.
-
 - Archived history may be interpreted through the tracked history-normalization policy for
   evidence generation, but active changes must not rely on historical aliases or legacy
   facet axes.
-
 - Update `tasks.md` checkboxes as implementation progresses; `openspec list` reads checkbox
   state, not the human-readable status block.
-
 - Keep a small completed `Change Preparation` section when proposal, spec, and design scaffolding
   are already in place so CLI progress matches the real change state.
-
 - Keep a human-readable status block in the change-local `tasks.md` so the current state is visible
   without external trackers.
-
 - A change remains active until official `openspec archive <slug>` runs; do not invent extra
   status folders to represent non-active work.
 

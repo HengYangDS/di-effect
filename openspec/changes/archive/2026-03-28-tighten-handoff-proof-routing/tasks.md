@@ -23,7 +23,6 @@
 
 - [x] 2.1 Narrow `handoff-recovery-contract` path scopes to handoff-specific scripts and
   handoff report/artifact roots.
-
 - [x] 2.2 Add regression coverage for generic collaboration-runtime and proof-fabric paths versus
   handoff-specific paths.
 

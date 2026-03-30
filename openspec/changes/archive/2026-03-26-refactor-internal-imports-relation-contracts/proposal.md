@@ -25,11 +25,9 @@ In scope:
 
 - Replace the `internal_imports.toml` layer matrix with RepoOS-aligned typed import boundary
   contracts for non-package surfaces.
-
 - Split package import declaration enforcement from non-package import boundary enforcement.
 - Reuse `assembly_dependency_contracts` as the sole package-to-package dependency direction
   contract instead of duplicating package-tier rules in a second policy.
-
 - Remove sync-generated path package allowlists and make boundary allowlists explicitly authored.
 - Preserve compatibility entrypoints for legacy `internal_imports` consumers while switching
   canonical names and docs to the new contract model.
@@ -39,7 +37,6 @@ Out of scope:
 - Rewriting runtime dynamic import loading or plugin discovery behavior.
 - Introducing a repo-wide catalog for every `ProofSet`, `Narrative`, `Action`, and
   `EnvironmentShell` instance beyond the import-boundary source scopes needed here.
-
 - Bulk package moves or broader package decomposition waves.
 
 ---
@@ -56,11 +53,9 @@ None.
   import-boundary contracts that validate packages through assembly dependency contracts and
   non-package surfaces through RepoOS-aligned source scopes; facet:surface=schema,docs;
   facet:lifecycle=authoring,validation
-
 - `package-isolation`: change=require package code imports to be both declared in package metadata
   and permitted by assembly dependency contracts without relying on a second package-tier matrix;
   facet:surface=schema,docs; facet:lifecycle=authoring,validation
-
 - `repo-ontology-governance`: change=bind non-package import boundary policy rows to RepoOS asset
   kinds, surface roles, and typed source scope IDs so path prefixes remain storage coordinates
   rather than semantic owners; facet:surface=schema,docs; facet:lifecycle=authoring,validation
@@ -89,6 +84,5 @@ changes or separately classified change units before implementation.
 
   - Compatibility wrappers must remain until downstream callers stop referencing
     `internal_imports.toml` and `check_internal_imports.py`.
-
   - `run_policy` labels and generated inventory surfaces will change because one overloaded gate
     becomes two MECE gates.

@@ -73,7 +73,6 @@ without compromising type safety?
 - Map configuration into typed
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   objects before execution.
-
 - Support layered config (defaults, env overrides, secrets) without custom DSLs.
 
 ### Assumptions
@@ -81,7 +80,6 @@ without compromising type safety?
 - **Optional layer**: Config adapter is opt-in; core runs without it.
 - **Validation first**: Config is validated before
   [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) execution.
-
 - **Typed models**: Config maps to
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   or validated models.
@@ -105,17 +103,13 @@ This ADR defines which budgets apply.
 - **Boundary placement**: Configuration is an extension layer, not core.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1
   for validation (optional extras `config` and `validation`).
-
 - **Error policy**: Config errors are framework errors
   ([ADR-028](adr-028-error-channel-policy.md)) and must be safe-loggable
   ([ADR-011](adr-011-observability-strategy.md), [ADR-026](adr-026-serialization-strategy.md)).
-
 - **Backports**: Allowed; parsing uses stdlib/backports
   ([ADR-008](adr-008-backports-integration.md)) when needed.
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
@@ -142,7 +136,6 @@ custom DSL in core.
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   models before
   [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) execution.
-
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic
   v1).
 
@@ -365,7 +358,6 @@ Notes:
 - Pydantic v1 is optional and stays outside core; map to
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   if needed.
-
 - Avoid pydantic v2 in core due to Python 3.6 support constraints.
 
 ---

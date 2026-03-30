@@ -25,7 +25,6 @@
 - [x] Rename the four live SSOT documents and align their titles with the canonical subject names
 - [x] Preserve Doc IDs through registry updates, add redirects, regenerate DocOS views, and update
   active references/scripts/tests
-
 - [x] Remove the retired semantic naming exceptions and extend normalization tooling coverage
 
 ---

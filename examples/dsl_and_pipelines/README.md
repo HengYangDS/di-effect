@@ -13,7 +13,6 @@ handling.
 
 - **Spec/Plan/Runner Pattern**: Separate what-to-do (Spec) from how-to-do-it (Plan) from execution
   (Runner)
-
 - **@step Decorator**: Convert pure functions into pipeline steps with automatic dependency tracking
 - **Declarative Composition**: Build complex pipelines by composing simple steps
 - **Automatic Parallelization**: Independent steps run in parallel automatically
@@ -27,7 +26,6 @@ workflows, and ETL processes with type-safe composition and automatic optimizati
 
 - **Foundations**: Complete [`../foundations/injector_basics.py`](../foundations/injector_basics.py) and
   [`../foundations/result_basics.py`](../foundations/result_basics.py)
-
 - **Concepts**: Understand dependency injection and Result monad patterns
 - **Time**: 2-3 hours to complete all examples in order
 

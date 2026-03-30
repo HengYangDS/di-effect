@@ -78,7 +78,6 @@ integrated without violating core guarantees?
 - **Safe encoding**: Encoding must not raise in logging or diagnostics paths.
 - **Deterministic output**: Equivalent inputs produce stable outputs, with explicit truncation
   rules.
-
 - **Dependency-robust core**: Core serde must remain safe and deterministic without requiring schema
   or C-extension dependencies; adapters may use them.
 
@@ -86,7 +85,6 @@ integrated without violating core guarantees?
 
 - JSON-safe output for primitives, collections, temporal types, enums, UUIDs, decimals, and
   exceptions.
-
 - Cycle detection for collections and exception chains.
 - Extensibility via opt-in hook-based encoders or registries.
 - Optional integration with external libraries via lazy, explicit opt-in.
@@ -114,22 +112,18 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Dependency Policy**: Core remains stdlib-first; optional adapters are explicit and lazy.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges and extras are SSOT in
   [pyproject.toml](../../../pyproject.toml).
-
 - **Safe encoder contract**: Exception-free, deterministic, dependency-robust behavior (SSOT in this
   ADR).
 
@@ -138,10 +132,8 @@ This ADR defines which budgets apply.
 - **Optional dependency handling**: Lazy and explicit via
   [`di_effect_core.optional.core`](../../../packages/di-effect-core/src/di_effect_core/optional/core.py)
   (see [ADR-025](adr-025-optional-dependencies.md)).
-
 - **Hook safety**: Hook failures must not raise
   (see [ADR-011](adr-011-observability-strategy.md)).
-
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -185,7 +177,6 @@ dependencies.
 
 - **Strengths**: Safe for logging, deterministic, dependency-robust, extensible, compatible with
   optional adapters.
-
 - **Constraints**: Not a full schema validation system; best-effort output.
 
 ### Marshmallow as core
@@ -296,14 +287,11 @@ flowchart LR
 - **Fallback path**: stdlib `json` + `serde.safe_encode` (default).
 - **Fast path**: optional `orjson` adapter if installed (Python 3.7+); msgspec is evaluation-only
   unless supplied by users.
-
 - **Binary path**: optional `msgpack` adapter may be provided via the performance extra; not used
   for log-safe JSON.
-
 - **Selection rule**: explicit opt-in in application code or plugin registration.
 - **Adapter rules**: adapters must be lazy via `optional()` and must return `None` to defer when
   unsupported.
-
 - **Version gating**: adapters must honor the project Python support policy; no core hard-dep on
   libs that drop 3.6.
 

@@ -18,13 +18,10 @@ ssot_refs: []
 
 - Added a default `MEMORY_DB_PATH` template variable so rendered MCP configs resolve
   `memory-local` storage into `var/tools/mcp/memory/memory.db`.
-
 - Added install-time validation to fail fast when rendered MCP payloads still contain unresolved
   `${...}` placeholders.
-
 - Extended root artifact policy checks to flag root-level SQLite state files and
   `*MEMORY_DB_PATH*` pollution artifacts.
-
 - Updated MCP and scripts documentation to describe the new guardrails.
 
 ---

@@ -32,15 +32,12 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 - [Platform Essentials (MECE)](#platform-essentials-mece)
 - [Cross-Scenario Convergence (Dao -> Fa -> Shu ->
   Yong)](#cross-scenario-convergence-dao---fa---shu---yong)
-
 - [Unified Substrate (Shared Contracts)](#unified-substrate-shared-contracts)
 - [Ultimate Form - End-State Architecture](#ultimate-form---end-state-architecture)
 - [Evolution Path - From Data Platform to Multi-Scenario
   Fabric](#evolution-path---from-data-platform-to-multi-scenario-fabric)
-
 - [Execution Roadmap - Quant Platform (Batch First, PIT
   Required)](#execution-roadmap---quant-platform-batch-first-pit-required)
-
 - [BI and Consumption](#bi-and-consumption)
 - [Capability Coverage (Minimum)](#capability-coverage-minimum)
 - [Capability Map (Full)](#capability-map-full)
@@ -75,13 +72,10 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 - **Adapter implementer**: ADR-035 Decision + Contract Clarifications. Guide sections: Local Run
 
   Parity, Runtime Context Normalization, Policy Conflict Resolution, Adapter Template.
-
 - **DSL author**: ADR-034 Decision + Contract Clarifications; guide sections on Minimal DSL
   Template, Step Rules, and Policy Conflict Resolution.
-
 - **Platform owner**: guide sections on CI gates, promotion gates, governance, and acceptance
   checklists; ADR-020 for extension boundaries.
-
 - **Reviewer**: ADR-034/035 acceptance gates + guide acceptance checklist; verify determinism,
   parity, and runtime semantics alignment.
 
@@ -147,10 +141,8 @@ end
 - Result carries business failures; exceptions carry platform failures (ADR-023/ADR-028).
 - Computation is a policy wrapper and delegates execution to Injector; adapters never execute
   business logic.
-
 - Dependency resolution happens inside step execution (Injector/AsyncInjector), not in orchestrator
   DAG construction.
-
 - Adapters must preserve Result/exception boundaries and must not reclassify errors.
 - Hooks emit data-only payloads; logging/exporters remain outside core (ADR-011/ADR-027).
 
@@ -406,7 +398,6 @@ Key takeaways:
 - Each scenario is a different "Yong" surface anchored to the same Dao/Fa/Shu substrate.
 - Data platform remains the reference because it touches every boundary (PIT/CDC, governance, and
   orchestration).
-
 - ML, strategy research, BI, and AI are additive layers, not divergent runtimes.
 
 ---

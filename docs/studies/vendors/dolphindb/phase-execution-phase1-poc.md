@@ -26,7 +26,6 @@ Deliverables:
 - POC pipelines and performance checks
 - evidence pack (DDB-09.01 in [poc-planning-evidence-pack.md](./poc-planning-evidence-pack.md))
   with SLA, quality, lineage, and drill results
-
 - POC report with risks and remediation plan
 
 Gate:

@@ -73,10 +73,8 @@ ssot_refs: []
 
 - Update any overrides or editor settings to point at
   `.config/lint/markdown/.markdownlint-cli2.yaml`.
-
 - Remove references to the deprecated flat config names (including
   `markdown.markdownlint-cli2.yaml`).
-
 - The markdownlint config path is now stable; do not rename or relocate it.
 
 ---

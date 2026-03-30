@@ -43,10 +43,8 @@ ssot_refs: []
 
 - Doc validation now separates external-link checks and local-fragment anchor checks, reducing
   silent anchor drift.
-
 - Section-governance policy can now consume a dedicated exceptions registry
   (`.config/tooling/repo/section_governance_exceptions.toml`) with owner/reason/expiry semantics.
-
 - Section-governance reporting now tracks suppression counts and trend deltas for regression gating.
 
 ---
@@ -55,7 +53,6 @@ ssot_refs: []
 
 - Medium: new section-governance CLI/options and atlas schema changes require test/consumer
   alignment.
-
 - Low: stricter anchor validation can surface pre-existing local fragment defects in docs.
 
 ---

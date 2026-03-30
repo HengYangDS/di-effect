@@ -26,13 +26,10 @@
 
 - [x] 1.1 Introduce capability-local `capability.toml` profiles and migrate live
   capability metadata out of the central registry.
-
 - [x] 1.2 Replace registry-based taxonomy, alias, and routing loaders with
   profile-based aggregation plus thin compatibility shims.
-
 - [x] 1.3 Update generated taxonomy overview, live OpenSpec docs, and templates to make
   capability-local profiles canonical.
-
 - [x] 1.4 Extend retained OpenSpec proof to run MCP smoke through the existing
   `tools/agentic` Docker runtime and retain separate host/container evidence.
 
@@ -42,7 +39,6 @@
 
 - [x] 2.1 Run targeted OpenSpec checks and unit tests for capability profiles, routing,
   taxonomy, and full-chain drill behavior.
-
 - [x] 2.2 Run the retained OpenSpec full-chain drill and inspect retained evidence.
 - [x] 2.3 Update task state, evidence references, and archive readiness after
   verification.
