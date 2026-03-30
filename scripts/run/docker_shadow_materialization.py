@@ -292,23 +292,28 @@ def _run_repo_git_capture_bytes_host(
     root: Path,
     *,
     service: str,
+    repo_root_in_container: str,
     args: Sequence[str],
     error_context: str,
     compose_base_command_fn: ComposeBaseCommand,
     run_capture_fn: RunCapture,
-    entrypoint_script: str,
     exec_command_builder: Optional[ExecCommandBuilder] = None,
 ) -> bytes:
     """Run one git command against the container-mounted source repo and return stdout."""
     command = (
-        exec_command_builder(command=[entrypoint_script, 'git', *list(args)], env=None)
+        exec_command_builder(
+            command=['git', *list(args)],
+            env=None,
+            workdir=repo_root_in_container,
+        )
         if exec_command_builder is not None
         else [
             *compose_base_command_fn(root),
             'exec',
             '-T',
+            '-w',
+            repo_root_in_container,
             service,
-            entrypoint_script,
             'git',
             *list(args),
         ]
@@ -330,9 +335,9 @@ def _resolve_git_objects_dir_host(
     root: Path,
     *,
     service: str,
+    repo_root_in_container: str,
     compose_base_command_fn: ComposeBaseCommand,
     run_capture_fn: RunCapture,
-    entrypoint_script: str,
     exec_command_builder: Optional[ExecCommandBuilder] = None,
 ) -> Optional[str]:
     """Resolve the source git object directory inside the running gate container."""
@@ -341,11 +346,11 @@ def _resolve_git_objects_dir_host(
             _run_repo_git_capture_bytes_host(
                 root,
                 service=service,
+                repo_root_in_container=repo_root_in_container,
                 args=_GIT_OBJECTS_PATH_ARGS,
                 error_context='resolve docker git objects',
                 compose_base_command_fn=compose_base_command_fn,
                 run_capture_fn=run_capture_fn,
-                entrypoint_script=entrypoint_script,
                 exec_command_builder=exec_command_builder,
             )
         )
@@ -496,7 +501,7 @@ def _materialize_shadow_host(
     compose_base_command_fn: ComposeBaseCommand,
     run_capture_fn: RunCapture,
     run_process_fn: RunProcess,
-    entrypoint_script: str,
+    repo_root_in_container: str,
     exec_command_builder: ExecCommandBuilder,
     container_id: str = '',
 ) -> str:
@@ -512,7 +517,7 @@ def _materialize_shadow_host(
         compose_base_command_fn (ComposeBaseCommand): Compose base-command builder.
         run_capture_fn (RunCapture): Capture runner for subprocess commands.
         run_process_fn (RunProcess): Process runner for non-captured commands.
-        entrypoint_script (str): Entrypoint script inside the gate container.
+        repo_root_in_container (str): Mounted repo root inside the running gate container.
         exec_command_builder (ExecCommandBuilder): Host-side exec-command builder.
         container_id (str): Running gate-container id for cached object-store reuse.
 
@@ -529,9 +534,9 @@ def _materialize_shadow_host(
         source_objects_dir = _resolve_git_objects_dir_host(
             root,
             service=service,
+            repo_root_in_container=repo_root_in_container,
             compose_base_command_fn=compose_base_command_fn,
             run_capture_fn=run_capture_fn,
-            entrypoint_script=entrypoint_script,
             exec_command_builder=exec_command_builder,
         )
         if container_id and source_objects_dir:
@@ -725,7 +730,7 @@ def _refresh_shadow_host(
     run_git_capture_bytes_fn: RunGitCaptureBytes,
     run_capture_fn: RunCapture,
     run_process_fn: RunProcess,
-    entrypoint_script: str,
+    repo_root_in_container: str,
     exec_command_builder: ExecCommandBuilder,
     container_id: str = '',
 ) -> Optional[str]:
@@ -740,7 +745,7 @@ def _refresh_shadow_host(
         run_git_capture_bytes_fn (RunGitCaptureBytes): Git capture helper.
         run_capture_fn (RunCapture): Capture runner for subprocess commands.
         run_process_fn (RunProcess): Process runner for non-captured commands.
-        entrypoint_script (str): Entrypoint script inside the gate container.
+        repo_root_in_container (str): Mounted repo root inside the running gate container.
         exec_command_builder (ExecCommandBuilder): Host-side exec-command builder.
         container_id (str): Running gate-container id for cached object-store reuse.
 
@@ -768,9 +773,9 @@ def _refresh_shadow_host(
         source_objects_dir = _resolve_git_objects_dir_host(
             root,
             service=service,
+            repo_root_in_container=repo_root_in_container,
             compose_base_command_fn=compose_base_command_fn,
             run_capture_fn=run_capture_fn,
-            entrypoint_script=entrypoint_script,
             exec_command_builder=exec_command_builder,
         )
         if container_id and source_objects_dir:

@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.pythonpath import apply_sys_path
+from di_effect_tooling.repo.pythonpath import build_mapped_pythonpath
 from di_effect_tooling.repo.pythonpath import build_pythonpath
 
 # ============================================================================
@@ -52,6 +53,37 @@ class TestApplySysPath:
             assert count == 1
         finally:
             sys.path[:] = original
+
+
+# ============================================================================
+# build_mapped_pythonpath
+# ============================================================================
+
+
+class TestBuildMappedPythonpath:
+    def test_projects_root_and_package_srcs_onto_target_root(self, tmp_path: Path) -> None:
+        (tmp_path / 'packages' / 'demo-a' / 'src').mkdir(parents=True)
+        (tmp_path / 'packages' / 'demo-b' / 'src').mkdir(parents=True)
+
+        result = build_mapped_pythonpath(tmp_path, '/shadow/repo', pathsep=':')
+
+        assert result == (
+            '/shadow/repo'
+            ':/shadow/repo/packages/demo-a/src'
+            ':/shadow/repo/packages/demo-b/src'
+        )
+
+    def test_can_exclude_projected_root(self, tmp_path: Path) -> None:
+        (tmp_path / 'packages' / 'demo-a' / 'src').mkdir(parents=True)
+
+        result = build_mapped_pythonpath(
+            tmp_path,
+            '/shadow/repo',
+            include_root=False,
+            pathsep=':',
+        )
+
+        assert result == '/shadow/repo/packages/demo-a/src'
 
 
 # ============================================================================

@@ -107,6 +107,7 @@ def build_docker_exec_command(
     command: Sequence[str],
     env: Optional[Dict[str, str]] = None,
     stdin_open: bool = False,
+    workdir: str = '',
 ) -> List[str]:
     """Build one direct ``docker exec`` command for a known container id.
 
@@ -115,6 +116,7 @@ def build_docker_exec_command(
         command (Sequence[str]): Command tokens to execute inside the container.
         env (Optional[Dict[str, str]]): Optional environment variables for ``docker exec``.
         stdin_open (bool): Whether to pass ``-i`` to keep stdin open.
+        workdir (str): Optional container working directory.
 
     Returns:
         List[str]: Direct ``docker exec`` argument vector.
@@ -122,6 +124,8 @@ def build_docker_exec_command(
     exec_command = ['docker', 'exec']
     if stdin_open:
         exec_command.append('-i')
+    if str(workdir or '').strip():
+        exec_command.extend(['-w', str(workdir).strip()])
     for key in sorted(env or {}):
         token = str(key or '').strip()
         value = str((env or {}).get(key, '') or '').strip()
@@ -141,6 +145,7 @@ def build_host_exec_command(
     env: Optional[Dict[str, str]] = None,
     container_id: str = '',
     stdin_open: bool = False,
+    workdir: str = '',
 ) -> List[str]:
     """Build the fastest available host-side command for one gate-container exec.
 
@@ -151,6 +156,7 @@ def build_host_exec_command(
         env (Optional[Dict[str, str]]): Optional environment variables for the exec command.
         container_id (str): Optional pre-resolved running container id.
         stdin_open (bool): Whether stdin should stay open for streaming input.
+        workdir (str): Optional container working directory.
 
     Returns:
         List[str]: Host-side command vector using direct Docker exec when possible.
@@ -161,8 +167,11 @@ def build_host_exec_command(
             command=command,
             env=env,
             stdin_open=stdin_open,
+            workdir=workdir,
         )
     exec_command = [*list(compose_base_command), 'exec', '-T']
+    if str(workdir or '').strip():
+        exec_command.extend(['-w', str(workdir).strip()])
     for key in sorted(env or {}):
         value = str((env or {}).get(key, '') or '')
         if not value:
@@ -187,7 +196,8 @@ def build_host_exec_builder(
         container_id (str): Optional pre-resolved running container id.
 
     Returns:
-        Callable[..., List[str]]: Builder accepting ``command``, ``env``, and ``stdin_open``.
+        Callable[..., List[str]]: Builder accepting ``command``, ``env``, ``stdin_open``,
+            and ``workdir``.
     """
 
     def _build(
@@ -195,6 +205,7 @@ def build_host_exec_builder(
         command: Sequence[str],
         env: Optional[Dict[str, str]] = None,
         stdin_open: bool = False,
+        workdir: str = '',
     ) -> List[str]:
         """Build one host-side exec command from the bound container context.
 
@@ -202,6 +213,7 @@ def build_host_exec_builder(
             command (Sequence[str]): Command tokens to execute.
             env (Optional[Dict[str, str]]): Optional environment variables for the exec command.
             stdin_open (bool): Whether stdin should stay open for streaming input.
+            workdir (str): Optional container working directory.
 
         Returns:
             List[str]: Host-side command vector.
@@ -213,6 +225,7 @@ def build_host_exec_builder(
             env=env,
             container_id=container_id,
             stdin_open=stdin_open,
+            workdir=workdir,
         )
 
     return _build

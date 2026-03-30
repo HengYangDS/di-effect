@@ -36,6 +36,8 @@ from di_effect_tooling.repo.docker_exec import build_host_exec_builder
 from di_effect_tooling.repo.docker_exec import build_host_exec_command
 from di_effect_tooling.repo.docker_exec import resolve_compose_service_container_id
 from di_effect_tooling.repo.env import resolve_tools_env_file
+from di_effect_tooling.repo.pythonpath import build_mapped_pythonpath
+from di_effect_tooling.repo.pythonpath import build_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.shadow_env import sanitize_shadow_env
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
@@ -50,7 +52,7 @@ from scripts.run import docker_shadow_transfer
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_GATE_SERVICE = 'gate-dev'
 DEFAULT_SHADOW_ROOT = '/tmp/di-effect-shadow/repo'
-ENTRYPOINT_SCRIPT = '/opt/di-effect/tools/autonomy/scripts/entrypoint.sh'
+CONTAINER_REPO_ROOT = '/workspace'
 DOCKER_GATE_MARKER_ENV = 'DI_EFFECT_IN_DOCKER_GATE'
 DOCKER_SHADOW_ACTIVE_ENV = 'DI_EFFECT_DOCKER_SHADOW_ACTIVE'
 CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
@@ -344,6 +346,7 @@ def _host_exec_command(
     env: Optional[Dict[str, str]] = None,
     container_id: str = '',
     stdin_open: bool = False,
+    workdir: str = '',
 ) -> List[str]:
     """Build the fastest available host-side command for one gate container exec."""
     return build_host_exec_command(
@@ -353,6 +356,7 @@ def _host_exec_command(
         env=env,
         container_id=container_id,
         stdin_open=stdin_open,
+        workdir=workdir,
     )
 
 
@@ -452,7 +456,7 @@ def _materialize_shadow_host(
         compose_base_command_fn=_compose_base_command,
         run_capture_fn=_run_capture,
         run_process_fn=_run_process,
-        entrypoint_script=ENTRYPOINT_SCRIPT,
+        repo_root_in_container=CONTAINER_REPO_ROOT,
         exec_command_builder=build_host_exec_builder(
             compose_base_command=_compose_base_command(root),
             service_name=service,
@@ -480,7 +484,7 @@ def _refresh_shadow_host(
         run_git_capture_bytes_fn=_run_git_capture_bytes,
         run_capture_fn=_run_capture,
         run_process_fn=_run_process,
-        entrypoint_script=ENTRYPOINT_SCRIPT,
+        repo_root_in_container=CONTAINER_REPO_ROOT,
         exec_command_builder=build_host_exec_builder(
             compose_base_command=_compose_base_command(root),
             service_name=service,
@@ -490,30 +494,50 @@ def _refresh_shadow_host(
     )
 
 
-def _shadow_command_env(base_env: Dict[str, str], shadow_root: str) -> Dict[str, str]:
+def _shadow_command_env(
+    base_env: Dict[str, str],
+    shadow_root: str,
+    *,
+    pythonpath: str,
+) -> Dict[str, str]:
     """Build the environment used for one shadow command."""
     env = sanitize_shadow_env(base_env)
     env[DOCKER_SHADOW_ACTIVE_ENV] = '1'
     env['AUTONOMY_REPO_ROOT'] = str(shadow_root)
+    env['PYTHONPATH'] = str(pythonpath)
     env['PYTHONPYCACHEPREFIX'] = _shadow_pycache_prefix(shadow_root)
     return env
+
+
+def _shadow_command_env_host(
+    root: Path,
+    base_env: Dict[str, str],
+    shadow_root: str,
+) -> Dict[str, str]:
+    """Build the environment for one host-driven shadow command."""
+    return _shadow_command_env(
+        base_env,
+        shadow_root,
+        pythonpath=build_mapped_pythonpath(root, shadow_root, pathsep=':'),
+    )
+
+
+def _shadow_command_env_local(
+    base_env: Dict[str, str],
+    shadow_root: Path,
+) -> Dict[str, str]:
+    """Build the environment for one container-local shadow command."""
+    return _shadow_command_env(
+        base_env,
+        str(shadow_root),
+        pythonpath=build_pythonpath(shadow_root),
+    )
 
 
 def _shadow_pycache_prefix(shadow_root: str) -> str:
     """Return one per-invocation pycache path rooted under the shadow repo."""
     suffix = '{0}-{1}'.format(os.getpid(), time.time_ns())
     return '{0}/var/cache/pycache/{1}'.format(str(shadow_root).rstrip('/'), suffix)
-
-
-def _docker_env_args(env: Dict[str, str]) -> List[str]:
-    """Build docker `-e` args for one environment map."""
-    args: List[str] = []
-    for key in sorted(env):
-        value = str(env[key])
-        if not value:
-            continue
-        args.extend(['-e', '{0}={1}'.format(key, value)])
-    return args
 
 
 def _container_call_kwargs(container_id: str) -> Dict[str, str]:
@@ -531,14 +555,15 @@ def _run_shadow_command_host(
     container_id: str = '',
 ) -> int:
     """Run one shadowed repo command through the gate container."""
-    command_env = _shadow_command_env(env, shadow_root)
+    command_env = _shadow_command_env_host(root, env, shadow_root)
     result = _run_process(
         _host_exec_command(
             root,
             service=service,
-            command=[ENTRYPOINT_SCRIPT, *list(command)],
+            command=list(command),
             env=command_env,
             container_id=container_id,
+            workdir=shadow_root,
         ),
         cwd=root,
     )
@@ -553,9 +578,9 @@ def _run_shadow_command_local(
 ) -> int:
     """Run one shadowed repo command from inside the gate container."""
     command_env = dict(os.environ)
-    command_env.update(_shadow_command_env(env, str(shadow_root)))
+    command_env.update(_shadow_command_env_local(env, shadow_root))
     result = _run_process(
-        [ENTRYPOINT_SCRIPT, *list(command)],
+        list(command),
         cwd=shadow_root,
         env=command_env,
     )
@@ -582,14 +607,13 @@ def _run_shadow_git_capture_bytes(
     container_id: str = '',
 ) -> bytes:
     """Run one git command inside the docker shadow repo and return binary stdout."""
-    command_env = _shadow_command_env({}, shadow_root)
     code, stdout, stderr = _run_capture(
         _host_exec_command(
             root,
             service=service,
-            command=[ENTRYPOINT_SCRIPT, 'git', *list(args)],
-            env=command_env,
+            command=['git', *list(args)],
             container_id=container_id,
+            workdir=shadow_root,
         ),
         cwd=root,
     )

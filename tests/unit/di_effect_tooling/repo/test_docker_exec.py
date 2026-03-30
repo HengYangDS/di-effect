@@ -7,6 +7,7 @@
 from pathlib import Path
 
 from di_effect_tooling.repo.docker_exec import build_docker_exec_command
+from di_effect_tooling.repo.docker_exec import build_host_exec_command
 from di_effect_tooling.repo.docker_exec import normalize_command_output
 from di_effect_tooling.repo.docker_exec import resolve_compose_service_container_id
 
@@ -26,12 +27,15 @@ def test_build_docker_exec_command_sorts_env_and_opens_stdin():
         command=['python', '-c', 'pass'],
         env={'B': '2', 'A': '1'},
         stdin_open=True,
+        workdir='/workspace/shadow',
     )
 
     assert command == [
         'docker',
         'exec',
         '-i',
+        '-w',
+        '/workspace/shadow',
         '-e',
         'A=1',
         '-e',
@@ -40,6 +44,35 @@ def test_build_docker_exec_command_sorts_env_and_opens_stdin():
         'python',
         '-c',
         'pass',
+    ]
+
+
+def test_build_host_exec_command_supports_workdir_without_container_id():
+    command = build_host_exec_command(
+        compose_base_command=['docker', 'compose', '-f', 'compose.yml'],
+        service_name='gate-dev',
+        command=['git', 'status', '--short'],
+        env={'B': '2', 'A': '1'},
+        workdir='/workspace/shadow',
+    )
+
+    assert command == [
+        'docker',
+        'compose',
+        '-f',
+        'compose.yml',
+        'exec',
+        '-T',
+        '-w',
+        '/workspace/shadow',
+        '-e',
+        'A=1',
+        '-e',
+        'B=2',
+        'gate-dev',
+        'git',
+        'status',
+        '--short',
     ]
 
 

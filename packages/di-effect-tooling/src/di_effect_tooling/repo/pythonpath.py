@@ -13,7 +13,9 @@ import os
 import sys
 from contextlib import suppress
 from pathlib import Path
+from pathlib import PurePosixPath
 from typing import Dict
+from typing import List
 from typing import Optional
 
 from di_effect_tooling.python.runtime import is_python_at_least
@@ -22,6 +24,7 @@ from di_effect_tooling.repo.layout_spec import RepoLayout
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.paths.cache import resolve_hypothesis_dir
 from di_effect_tooling.repo.paths.cache import resolve_pycache_dir
+from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -31,6 +34,7 @@ from di_effect_tooling.repo.root import repo_root
 __all__ = [
     'apply_pythonpath',
     'apply_sys_path',
+    'build_mapped_pythonpath',
     'build_pythonpath',
 ]
 
@@ -50,12 +54,33 @@ def build_pythonpath(root: Optional[Path] = None, include_root: bool = True) -> 
         str: PYTHONPATH string.
     """
     base = root or repo_root()
-    paths = []
-    if include_root:
-        paths.append(base)
-    for src_path in package_src_paths(base):
-        paths.append(src_path)
-    return os.pathsep.join(str(path) for path in paths)
+    return os.pathsep.join(str(path) for path in _pythonpath_entries(base, include_root=include_root))
+
+
+def build_mapped_pythonpath(
+    root: Optional[Path],
+    target_root: str,
+    *,
+    include_root: bool = True,
+    pathsep: str = os.pathsep,
+) -> str:
+    """Build the repo PYTHONPATH string projected onto one mirrored target root.
+
+    Args:
+        root (Optional[Path]): Source repository root override.
+        target_root (str): Mirrored target root that preserves repo-relative layout.
+        include_root (bool): Whether to include the mirrored repo root itself.
+        pathsep (str): Separator used between path entries.
+
+    Returns:
+        str: Target-root-projected PYTHONPATH string.
+    """
+    base = root or repo_root()
+    entries = [
+        _map_pythonpath_entry(base, entry, target_root)
+        for entry in _pythonpath_entries(base, include_root=include_root)
+    ]
+    return pathsep.join(entries)
 
 
 def apply_sys_path(root: Optional[Path] = None, include_root: bool = True) -> None:
@@ -66,9 +91,10 @@ def apply_sys_path(root: Optional[Path] = None, include_root: bool = True) -> No
         include_root (bool): Whether to include repo root.
     """
     base = root or repo_root()
-    for entry in build_pythonpath(base, include_root=include_root).split(os.pathsep):
-        if entry and entry not in sys.path:
-            sys.path.insert(0, entry)
+    for entry in _pythonpath_entries(base, include_root=include_root):
+        token = str(entry)
+        if token and token not in sys.path:
+            sys.path.insert(0, token)
 
 
 def apply_pythonpath(
@@ -126,6 +152,24 @@ def apply_pythonpath(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _pythonpath_entries(base: Path, *, include_root: bool) -> List[Path]:
+    """Return repo PYTHONPATH entries as absolute source-side paths."""
+    paths: List[Path] = []
+    if include_root:
+        paths.append(base)
+    paths.extend(package_src_paths(base))
+    return paths
+
+
+def _map_pythonpath_entry(base: Path, entry: Path, target_root: str) -> str:
+    """Project one source-side PYTHONPATH entry onto a mirrored target root."""
+    relative = entry.relative_to(base)
+    target = PurePosixPath(normalize_slash_path(str(target_root)))
+    if str(relative) in {'', '.'}:
+        return str(target)
+    return str(target.joinpath(PurePosixPath(relative.as_posix())))
 
 
 def _add_warning_filter(target_env: Dict[str, str]) -> None:
