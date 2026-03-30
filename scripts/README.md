@@ -144,6 +144,8 @@ Migration note (2026-03-17):
 
 - [`scripts/git/setup.py`](git/setup.py): set repo git hooks and local prune defaults; pass `--global-prune` to set
   global prune defaults.
+- [`scripts/git/recover_ide_shelf.py`](git/recover_ide_shelf.py): archive/apply hidden JetBrains shelf state into an explicit
+  task worktree; supports optional `--drop-source --repair-primary` once recovery succeeds.
 
 ---
 

@@ -119,6 +119,16 @@ worktree visibility, branch isolation, and durable coordination.
   worktree before deletion
 - AND generic cleanup MUST NOT auto-delete `.idea/shelf` before that recovery step
 
+#### Scenario: explicit shelf recovery archives hidden IDE state before source cleanup
+
+- GIVEN `.idea/shelf` exists in the affected checkout
+- WHEN `python -m scripts.git.recover_ide_shelf --drop-source --repair-primary` runs from that
+  checkout
+- THEN the runtime MUST archive the full source shelf tree under `var/artifacts/handoffs/ide_shelf/`
+- AND it MUST apply recovered patch payloads into an explicit task worktree
+- AND it MUST delete `.idea/shelf` only after the archive and patch apply steps succeed
+- AND it MUST repair the primary checkout back to `dev` only after the source checkout is clean
+
 ### Requirement: Task Contracts Persist Branch, Dependencies, And Context Refs
 
 Task contracts MUST persist stable `task_branch`, `depends_on_task_ids`, and `context_refs`

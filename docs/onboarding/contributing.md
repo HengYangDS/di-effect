@@ -1,6 +1,6 @@
 # Contributing
 
-- **Last Updated**: 2026-03-30
+- **Last Updated**: 2026-03-31
 - **Reference map**: [Docs Index](../README.md)
 
 Thanks for contributing to di-effect!
@@ -21,6 +21,9 @@ before creating more task worktrees.
 If the primary checkout already has dirty changes, preserve them into a linked task worktree with
 `python -m scripts.git.handoff_primary_worktree`; add `--drop-source --repair-primary` only after
 you want the primary checkout cleaned and returned to `dev`.
+If PyCharm writes hidden shelf state under `.idea/shelf`, recover it with
+`python -m scripts.git.recover_ide_shelf`; add `--drop-source --repair-primary` only after the
+recovery archive succeeds and you want the source checkout cleaned.
 
 ---
 

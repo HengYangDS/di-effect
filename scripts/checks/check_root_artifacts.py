@@ -144,8 +144,10 @@ def _failure_hint(paths: List[Path], root: Path) -> str:
     if preserve_first:
         preview = ', '.join(preserve_first)
         return (
-            'preserve hidden IDE state first: recover {0} into the correct task worktree, '
-            'then delete it explicitly; RUN-51 skips preserve-first artifacts'
+            'preserve hidden IDE state first: run '
+            '`python -m scripts.git.recover_ide_shelf` to archive/apply {0} into the '
+            'correct task worktree, then delete it explicitly; RUN-51 skips preserve-first '
+            'artifacts'
         ).format(preview)
     return 'use var/ and RUN-51 to clean root artifacts'
 

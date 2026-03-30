@@ -56,7 +56,8 @@ def test_run_dry_run_blocks_preserve_first_hidden_ide_state(monkeypatch, tmp_pat
     assert messages == [
         'Manual recovery required before cleanup:',
         '- .idea/shelf',
-        'Recover hidden IDE state into the correct task worktree, then delete it explicitly.',
+        'Run `python -m scripts.git.recover_ide_shelf` from the affected checkout; add '
+        '`--drop-source` after the recovery archive succeeds.',
     ]
 
 
@@ -92,6 +93,7 @@ def test_run_apply_cleans_cleanable_targets_but_keeps_preserve_first(monkeypatch
     assert messages == [
         'Manual recovery required before cleanup:',
         '- .idea/shelf',
-        'Recover hidden IDE state into the correct task worktree, then delete it explicitly.',
+        'Run `python -m scripts.git.recover_ide_shelf` from the affected checkout; add '
+        '`--drop-source` after the recovery archive succeeds.',
         'Removed .pytest_cache',
     ]

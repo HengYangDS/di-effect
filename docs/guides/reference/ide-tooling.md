@@ -1,7 +1,7 @@
 # IDE Tooling Alignment (PyCharm + Ruff + Mypy)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-28
+- **Last Updated**: 2026-03-31
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -200,9 +200,11 @@ For multi-worktree development:
 - Open each task worktree in its own PyCharm window. Treat that task-scoped window as the only
   place where branch-local implementation happens.
 - Do not use PyCharm Shelf as a hidden task buffer in either the primary or task-scoped windows. If
-  `.idea/shelf` appears, recover that shelved patch into the correct task worktree first, then
-  delete `.idea/shelf`; repository guardrails will fail on hidden shelf state and `RUN-51` will not
-  auto-delete it for you.
+  `.idea/shelf` appears, run `python -m scripts.git.recover_ide_shelf` from that checkout to
+  archive/apply the hidden shelf into the correct task worktree first. Add
+  `--drop-source --repair-primary` only after the recovery succeeds and you want the source shelf
+  removed and the primary checkout returned to `dev`; repository guardrails will fail on hidden
+  shelf state and `RUN-51` will not auto-delete it for you.
 - If PyCharm is not on `PATH`, pass `--pycharm-launcher <path>` or set
   `DI_EFFECT_PYCHARM_LAUNCHER` / `PYCHARM_LAUNCHER`.
 

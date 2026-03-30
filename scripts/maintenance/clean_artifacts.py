@@ -159,7 +159,10 @@ def _emit_preserve_first_notice(root: Path, targets: List[Path]) -> None:
     emit_line('Manual recovery required before cleanup:')
     for path in targets:
         emit_line(f'- {path.relative_to(root).as_posix()}')
-    emit_line('Recover hidden IDE state into the correct task worktree, then delete it explicitly.')
+    emit_line(
+        'Run `python -m scripts.git.recover_ide_shelf` from the affected checkout; '
+        'add `--drop-source` after the recovery archive succeeds.'
+    )
 
 
 def _remove_path(path: Path) -> None:

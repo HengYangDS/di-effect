@@ -164,8 +164,10 @@ def test_main_emits_preserve_first_hint_for_hidden_ide_state(monkeypatch, tmp_pa
         'Root artifact check',
         issues=['.idea/shelf'],
         hint=(
-            'preserve hidden IDE state first: recover .idea/shelf into the correct '
-            'task worktree, then delete it explicitly; RUN-51 skips preserve-first artifacts'
+            'preserve hidden IDE state first: run '
+            '`python -m scripts.git.recover_ide_shelf` to archive/apply .idea/shelf into '
+            'the correct task worktree, then delete it explicitly; RUN-51 skips '
+            'preserve-first artifacts'
         ),
     )
     assert kwargs['level'] == 'error'
