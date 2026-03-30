@@ -18,6 +18,9 @@ Keep the primary IDE checkout on `dev`, but do tracked implementation work from 
 worktrees. New task worktrees auto-resolve their default base from the authoritative local git refs
 for `dev`/`origin/dev`; if those refs truly diverge, reconcile them in a clean integration checkout
 before creating more task worktrees.
+Task branches are local execution branches and must not track `dev` or `origin/dev`; bootstrap now
+clears accidental integration upstream bindings so task status stays isolated from integration
+ahead/behind noise.
 If the primary checkout already has dirty changes, preserve them into a linked task worktree with
 `python -m scripts.git.handoff_primary_worktree`; add `--drop-source --repair-primary` only after
 you want the primary checkout cleaned and returned to `dev`.

@@ -304,6 +304,9 @@ def test_ensure_task_worktree_reuses_existing_active_branch(tmp_path: Path) -> N
         task_module,
         'list_git_worktrees',
         return_value=worktrees,
+    ), patch.object(
+        task_module,
+        '_repair_task_branch_upstream',
     ):
         result = task_module.ensure_task_worktree(
             primary,
@@ -360,7 +363,10 @@ def test_ensure_task_worktree_creates_new_branch_from_origin(tmp_path: Path) -> 
         task_module,
         'run_command',
         return_value=_completed(),
-    ) as run_command:
+    ) as run_command, patch.object(
+        task_module,
+        '_repair_task_branch_upstream',
+    ) as repair_upstream:
         result = task_module.ensure_task_worktree(
             primary,
             branch_name='demo',
@@ -375,11 +381,17 @@ def test_ensure_task_worktree_creates_new_branch_from_origin(tmp_path: Path) -> 
         'git',
         'worktree',
         'add',
+        '--no-track',
         '-b',
         'task/demo',
         str(target.resolve()),
         'origin/dev',
     ]
+    repair_upstream.assert_called_once_with(
+        primary,
+        branch_name='task/demo',
+        expected_branch='dev',
+    )
 
 
 def test_ensure_task_worktree_rejects_conflicting_target_for_active_branch(tmp_path: Path) -> None:
@@ -426,6 +438,9 @@ def test_ensure_task_worktree_rejects_conflicting_target_for_active_branch(tmp_p
         task_module,
         'list_git_worktrees',
         return_value=worktrees,
+    ), patch.object(
+        task_module,
+        '_repair_task_branch_upstream',
     ), pytest.raises(RuntimeError, match='already checked out'):
         task_module.ensure_task_worktree(
             primary,
@@ -482,7 +497,10 @@ def test_ensure_task_worktree_can_skip_primary_repair_for_recovery(tmp_path: Pat
         task_module,
         'run_command',
         return_value=_completed(),
-    ) as run_command:
+    ) as run_command, patch.object(
+        task_module,
+        '_repair_task_branch_upstream',
+    ) as repair_upstream:
         result = task_module.ensure_task_worktree(
             primary,
             branch_name='recover',
@@ -497,8 +515,62 @@ def test_ensure_task_worktree_can_skip_primary_repair_for_recovery(tmp_path: Pat
         'git',
         'worktree',
         'add',
+        '--no-track',
         '-b',
         'task/recover',
         str(target.resolve()),
         'origin/dev',
     ]
+    repair_upstream.assert_called_once_with(
+        primary,
+        branch_name='task/recover',
+        expected_branch='dev',
+    )
+
+
+def test_repair_task_branch_upstream_clears_integration_tracking(tmp_path: Path) -> None:
+    primary = _make_primary_checkout(tmp_path / 'di-effect')
+
+    with patch.object(
+        task_module,
+        'run_command',
+        side_effect=[
+            _completed(stdout='origin/dev\n'),
+            _completed(),
+        ],
+    ) as run_command:
+        task_module._repair_task_branch_upstream(  # noqa: SLF001
+            primary,
+            branch_name='task/demo',
+            expected_branch='dev',
+        )
+
+    assert run_command.call_args_list[0].args[0] == [
+        'git',
+        'for-each-ref',
+        '--format=%(upstream:short)',
+        'refs/heads/task/demo',
+    ]
+    assert run_command.call_args_list[1].args[0] == [
+        'git',
+        'branch',
+        '--unset-upstream',
+        'task/demo',
+    ]
+
+
+def test_repair_task_branch_upstream_keeps_non_integration_tracking(tmp_path: Path) -> None:
+    primary = _make_primary_checkout(tmp_path / 'di-effect')
+
+    with patch.object(
+        task_module,
+        'run_command',
+        return_value=_completed(stdout='origin/task/demo\n'),
+    ) as run_command:
+        task_module._repair_task_branch_upstream(  # noqa: SLF001
+            primary,
+            branch_name='task/demo',
+            expected_branch='dev',
+        )
+
+    assert run_command.call_count == 1

@@ -333,6 +333,13 @@ The repository MUST provide a task-worktree bootstrap workflow that keeps the pr
 - AND it MUST NOT prefer a stale local `dev` ref over a newer `origin/dev` tracking ref
 - AND primary-checkout branch repair MUST use that same authoritative resolver before reattaching `dev`
 
+#### Scenario: task bootstrap does not bind task branches to the integration upstream
+
+- GIVEN the runtime creates or reuses a linked `task/*` worktree
+- WHEN task-branch bootstrap resolves or repairs branch metadata
+- THEN the task branch MUST NOT keep `dev` or `origin/dev` as its upstream
+- AND status for that `task/*` branch MUST remain isolated from integration-branch ahead/behind noise
+
 #### Scenario: bootstrap fails closed on true integration-branch divergence
 
 - GIVEN both local `dev` and `origin/dev` refs exist

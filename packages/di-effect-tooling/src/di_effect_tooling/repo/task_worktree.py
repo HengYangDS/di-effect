@@ -129,6 +129,11 @@ def ensure_task_worktree(
                 current_root=current_root,
                 expected_branch=status.expected_branch,
             )
+        _repair_task_branch_upstream(
+            primary_root,
+            branch_name=task_branch,
+            expected_branch=status.expected_branch,
+        )
         return TaskWorktreeBootstrapResult(
             task_branch=task_branch,
             worktree_path=existing_worktree.path.resolve(),
@@ -155,6 +160,11 @@ def ensure_task_worktree(
         detail = str(result.stderr or result.stdout or '').strip()
         message = 'git worktree add failed: {0}'.format(detail or 'unknown error')
         raise RuntimeError(message)
+    _repair_task_branch_upstream(
+        primary_root,
+        branch_name=task_branch,
+        expected_branch=status.expected_branch,
+    )
     if repair_primary:
         final_status = repair_primary_worktree_branch(
             primary_root,
@@ -198,7 +208,7 @@ def _build_task_worktree_add_command(
         expected_branch=expected_branch,
         requested=base_ref,
     )
-    return ['git', 'worktree', 'add', '-b', branch_name, str(target_path), start_ref]
+    return ['git', 'worktree', 'add', '--no-track', '-b', branch_name, str(target_path), start_ref]
 
 
 def _resolve_task_worktree_start_ref(
@@ -236,6 +246,66 @@ def _find_branch_worktree(
         if worktree.branch == branch_name:
             return worktree
     return None
+
+
+def _repair_task_branch_upstream(
+    root: Path,
+    *,
+    branch_name: str,
+    expected_branch: str,
+) -> None:
+    """Clear accidental integration-branch upstreams from task branches."""
+    upstream = _resolve_branch_upstream(root, branch_name=branch_name)
+    if not _upstream_targets_integration_branch(upstream, expected_branch=expected_branch):
+        return
+    result = run_command(
+        ['git', 'branch', '--unset-upstream', branch_name],
+        cwd=root,
+        capture_output=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode != 0:
+        detail = str(result.stderr or result.stdout or '').strip()
+        message = 'Failed to clear task branch upstream for {0}: {1}'.format(
+            branch_name,
+            detail or 'unknown error',
+        )
+        raise RuntimeError(message)
+
+
+def _resolve_branch_upstream(root: Path, *, branch_name: str) -> str:
+    """Return the configured upstream for one branch, if present."""
+    result = run_command(
+        [
+            'git',
+            'for-each-ref',
+            '--format=%(upstream:short)',
+            'refs/heads/{0}'.format(branch_name),
+        ],
+        cwd=root,
+        capture_output=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode != 0:
+        detail = str(result.stderr or result.stdout or '').strip()
+        message = 'Unable to inspect upstream for {0}: {1}'.format(
+            branch_name,
+            detail or 'unknown error',
+        )
+        raise RuntimeError(message)
+    return str(result.stdout or '').strip()
+
+
+def _upstream_targets_integration_branch(upstream: str, *, expected_branch: str) -> bool:
+    """Return whether one upstream points at the integration branch."""
+    token = str(upstream or '').strip()
+    if not token:
+        return False
+    if token == expected_branch:
+        return True
+    return token.endswith('/{0}'.format(expected_branch))
 
 
 def _same_path(left: Path, right: Path) -> bool:
