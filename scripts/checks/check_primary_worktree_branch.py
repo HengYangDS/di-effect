@@ -38,6 +38,7 @@ from di_effect_tooling.repo.worktree_runtime import repair_primary_worktree_bran
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 CHECK_TITLE = 'Primary worktree branch'
 _CI_ENV_NAMES = ('GITLAB_CI', 'GITHUB_ACTIONS', 'CI')
+_HANDOFF_COMMAND = 'python -m scripts.git.handoff_primary_worktree'
 
 
 class CheckResult(NamedTuple):
@@ -122,8 +123,9 @@ def _run(
         issues=result.issues,
         hint=(
             'Keep the primary checkout on dev, move implementation branches into dedicated '
-            'worktrees, or run --repair when the primary checkout is clean.'
-        ),
+            'worktrees, use `{0}` to preserve dirty primary scope into a linked task worktree, '
+            'or run --repair when the primary checkout is already clean.'
+        ).format(_HANDOFF_COMMAND),
     )
     return 1
 
@@ -215,6 +217,11 @@ def _status_issues(status: PrimaryWorktreeStatus) -> tuple:
     if status.primary_is_dirty:
         issues.append(
             'Primary worktree has uncommitted changes, so auto-repair is blocked to preserve edits.'
+        )
+        issues.append(
+            'Use `{0}` to move the dirty scope into a linked task worktree before repair.'.format(
+                _HANDOFF_COMMAND
+            )
         )
     return tuple(issues)
 

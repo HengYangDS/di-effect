@@ -317,6 +317,21 @@ The repository MUST provide a task-worktree bootstrap workflow that keeps the pr
 - THEN the bootstrap MUST fail before creating the worktree
 - AND the failure MUST direct the operator to reconcile the integration branch or pass an explicit base ref
 
+#### Scenario: dirty primary scope can be handed off into a linked task worktree
+
+- GIVEN the primary checkout is dirty
+- WHEN the operator runs `python -m scripts.git.handoff_primary_worktree`
+- THEN the runtime MUST create or reuse a clean linked `task/*` worktree
+- AND it MUST transfer the dirty tracked and untracked scope into that linked worktree without using stash
+- AND it MUST leave the primary checkout unchanged unless explicit source-drop flags are provided
+
+#### Scenario: dirty primary handoff can clean and repair the source checkout
+
+- GIVEN the primary checkout is dirty or drifted
+- WHEN the operator runs `python -m scripts.git.handoff_primary_worktree --drop-source --repair-primary`
+- THEN the runtime MUST remove the transferred dirty scope from the primary checkout only after the handoff succeeds
+- AND it MUST repair the primary checkout back to `dev` once the source checkout is clean
+
 #### Scenario: explicit PyCharm request fails closed when no launcher is available
 
 - GIVEN an operator runs the task-worktree bootstrap command with `--open-pycharm`

@@ -83,19 +83,9 @@ def _configure_pycache_prefix() -> None:
 
 def _configure_repo_paths() -> None:
     """Ensure repo root and package src paths are on sys.path."""
-    root_value = str(_REPO_ROOT)
-    if root_value not in sys.path:
-        sys.path.insert(0, root_value)
-    packages_dir = _REPO_ROOT / 'packages'
-    if not packages_dir.is_dir():
-        return
-    for entry in sorted(packages_dir.iterdir()):
-        src = entry / 'src'
-        if not src.is_dir():
-            continue
-        src_value = str(src)
-        if src_value not in sys.path:
-            sys.path.insert(0, src_value)
+    from repo_startup import bootstrap_repo_paths
+
+    bootstrap_repo_paths(_REPO_ROOT)
 
 
 # Logging

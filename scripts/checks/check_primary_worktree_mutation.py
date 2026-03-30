@@ -45,6 +45,7 @@ _STAGED_PREVIEW_LIMIT = 5
 _BOOTSTRAP_COMMAND = (
     'python -m scripts.git.create_task_worktree <task-id> --ide-apply --open-pycharm'
 )
+_HANDOFF_COMMAND = 'python -m scripts.git.handoff_primary_worktree'
 
 
 class CheckResult(NamedTuple):
@@ -106,8 +107,9 @@ def _run(*, root: Path, env: Mapping[str, str]) -> int:
         issues=result.issues,
         hint=(
             'Keep the primary checkout on dev for coordination only. '
-            'Create or reuse a linked task worktree before staging tracked repo changes.'
-        ),
+            'Create or reuse a linked task worktree before staging tracked repo changes, or use '
+            '`{0}` when dirty primary scope must be handed off first.'
+        ).format(_HANDOFF_COMMAND),
     )
     return 1
 
@@ -188,6 +190,11 @@ def _drift_issues(status: PrimaryWorktreeStatus) -> Tuple[str, ...]:
     if status.primary_is_dirty:
         issues.append(
             'Primary checkout is dirty, so branch repair is blocked until those edits are resolved.'
+        )
+        issues.append(
+            'Use `{0}` to preserve the dirty scope in a linked task worktree before branch repair.'.format(
+                _HANDOFF_COMMAND
+            )
         )
     return tuple(issues)
 

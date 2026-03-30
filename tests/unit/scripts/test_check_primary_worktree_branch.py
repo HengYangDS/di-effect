@@ -157,4 +157,5 @@ def test_run_emits_failure_report(monkeypatch, tmp_path: Path) -> None:
     rendered, kwargs = reports[0]
     assert 'Primary worktree branch' in rendered
     assert 'Keep the primary checkout on dev' in rendered
-    assert kwargs == {'level': 'error'}
+    assert 'handoff_primary_worktree' in rendered
+    assert kwargs['level'] == 'error'

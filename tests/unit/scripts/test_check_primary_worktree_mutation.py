@@ -144,6 +144,7 @@ def test_evaluate_fails_closed_when_primary_branch_drifted(monkeypatch, tmp_path
     assert result.status == 'fail'
     assert any('check_primary_worktree_branch --repair' in issue for issue in result.issues)
     assert any('dirty' in issue for issue in result.issues)
+    assert any('handoff_primary_worktree' in issue for issue in result.issues)
 
 
 def test_run_emits_failure_report(monkeypatch, tmp_path: Path) -> None:
@@ -168,4 +169,5 @@ def test_run_emits_failure_report(monkeypatch, tmp_path: Path) -> None:
     rendered, kwargs = reports[0]
     assert 'Primary worktree commit isolation' in rendered
     assert 'linked task worktree' in rendered
-    assert kwargs == {'level': 'error'}
+    assert 'handoff_primary_worktree' in rendered
+    assert kwargs['level'] == 'error'

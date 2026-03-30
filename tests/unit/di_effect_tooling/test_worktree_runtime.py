@@ -433,3 +433,72 @@ def test_ensure_task_worktree_rejects_conflicting_target_for_active_branch(tmp_p
             current_root=primary,
             target_path=tmp_path / 'other-target',
         )
+
+
+def test_ensure_task_worktree_can_skip_primary_repair_for_recovery(tmp_path: Path) -> None:
+    primary = _make_primary_checkout(tmp_path / 'di-effect')
+    target = tmp_path / 'di-effect-task-recover'
+    status = module.PrimaryWorktreeStatus(
+        current_root=primary,
+        expected_branch='dev',
+        primary_worktree=module.WorktreeInfo(
+            path=primary,
+            head='abc123',
+            branch='task/bad',
+            is_detached=False,
+            is_bare=False,
+            is_primary=True,
+        ),
+        current_worktree=module.WorktreeInfo(
+            path=primary,
+            head='abc123',
+            branch='task/bad',
+            is_detached=False,
+            is_bare=False,
+            is_primary=True,
+        ),
+        primary_is_current=True,
+        primary_is_dirty=True,
+        primary_matches_expected=False,
+    )
+
+    with patch.object(
+        task_module,
+        'evaluate_primary_worktree_branch',
+        side_effect=[status, status],
+    ), patch.object(
+        task_module,
+        'list_git_worktrees',
+        return_value=(status.primary_worktree,),
+    ), patch.object(
+        task_module,
+        'git_ref_exists',
+        return_value=False,
+    ), patch.object(
+        task_module,
+        'resolve_authoritative_integration_ref',
+        return_value='origin/dev',
+    ), patch.object(
+        task_module,
+        'run_command',
+        return_value=_completed(),
+    ) as run_command:
+        result = task_module.ensure_task_worktree(
+            primary,
+            branch_name='recover',
+            current_root=primary,
+            target_path=target,
+            repair_primary=False,
+        )
+
+    assert result.created is True
+    assert result.worktree_path == target.resolve()
+    assert run_command.call_args.args[0] == [
+        'git',
+        'worktree',
+        'add',
+        '-b',
+        'task/recover',
+        str(target.resolve()),
+        'origin/dev',
+    ]

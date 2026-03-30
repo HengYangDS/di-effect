@@ -21,6 +21,7 @@ from di_effect_tooling.repo.integration_branch import resolve_authoritative_inte
 from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
 from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
 from di_effect_tooling.repo.worktree_runtime import build_default_task_worktree_path
+from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.worktree_runtime import list_git_worktrees
 from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name
 from di_effect_tooling.repo.worktree_runtime import repair_primary_worktree_branch
@@ -65,6 +66,7 @@ def ensure_task_worktree(
     target_path: Optional[Path] = None,
     base_ref: Optional[str] = None,
     expected_primary_branch: Optional[str] = None,
+    repair_primary: bool = True,
 ) -> TaskWorktreeBootstrapResult:
     """Create or reuse the canonical task worktree for one ``task/*`` branch.
 
@@ -75,6 +77,7 @@ def ensure_task_worktree(
         target_path (Optional[Path]): Explicit task-worktree path override.
         base_ref (Optional[str]): Explicit start ref for new task branches.
         expected_primary_branch (Optional[str]): Explicit primary branch override.
+        repair_primary (bool): Whether to repair the primary checkout before bootstrapping.
 
     Returns:
         TaskWorktreeBootstrapResult: Structured bootstrap result.
@@ -84,11 +87,18 @@ def ensure_task_worktree(
         ValueError: If the task branch token is invalid.
     """
     task_branch = normalize_task_branch_name(branch_name)
-    status = repair_primary_worktree_branch(
-        root,
-        current_root=current_root,
-        expected_branch=expected_primary_branch,
-    )
+    if repair_primary:
+        status = repair_primary_worktree_branch(
+            root,
+            current_root=current_root,
+            expected_branch=expected_primary_branch,
+        )
+    else:
+        status = evaluate_primary_worktree_branch(
+            root,
+            current_root=current_root,
+            expected_branch=expected_primary_branch,
+        )
     primary_root = status.primary_worktree.path
     worktrees = list_git_worktrees(primary_root)
     resolved_target = (
@@ -107,11 +117,18 @@ def ensure_task_worktree(
                 resolved_target.as_posix(),
             )
             raise RuntimeError(message)
-        final_status = repair_primary_worktree_branch(
-            primary_root,
-            current_root=current_root,
-            expected_branch=status.expected_branch,
-        )
+        if repair_primary:
+            final_status = repair_primary_worktree_branch(
+                primary_root,
+                current_root=current_root,
+                expected_branch=status.expected_branch,
+            )
+        else:
+            final_status = evaluate_primary_worktree_branch(
+                primary_root,
+                current_root=current_root,
+                expected_branch=status.expected_branch,
+            )
         return TaskWorktreeBootstrapResult(
             task_branch=task_branch,
             worktree_path=existing_worktree.path.resolve(),
@@ -138,11 +155,18 @@ def ensure_task_worktree(
         detail = str(result.stderr or result.stdout or '').strip()
         message = 'git worktree add failed: {0}'.format(detail or 'unknown error')
         raise RuntimeError(message)
-    final_status = repair_primary_worktree_branch(
-        primary_root,
-        current_root=current_root,
-        expected_branch=status.expected_branch,
-    )
+    if repair_primary:
+        final_status = repair_primary_worktree_branch(
+            primary_root,
+            current_root=current_root,
+            expected_branch=status.expected_branch,
+        )
+    else:
+        final_status = evaluate_primary_worktree_branch(
+            primary_root,
+            current_root=current_root,
+            expected_branch=status.expected_branch,
+        )
     return TaskWorktreeBootstrapResult(
         task_branch=task_branch,
         worktree_path=resolved_target,

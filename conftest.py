@@ -19,6 +19,8 @@ from typing import Optional
 
 import pytest
 
+from repo_startup import bootstrap_repo_paths
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -69,6 +71,12 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _bootstrap_import_paths() -> bool:
+    """Ensure pytest collects tests against the current checkout paths."""
+    bootstrap_repo_paths(_REPO_ROOT)
+    return True
 
 
 # Basetemp
@@ -242,3 +250,10 @@ def _cleanup_root_benchmarks() -> None:
             candidate.unlink()
         except OSError:
             continue
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_BOOTSTRAPPED = _bootstrap_import_paths()
