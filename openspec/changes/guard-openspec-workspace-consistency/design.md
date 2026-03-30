@@ -33,7 +33,6 @@ diagnostic clarity, not a new blocker.
 
 - keep `check_openspec_change_completeness` as the single repo-local entrypoint for active-set
   completeness and workspace-facing OpenSpec change diagnostics
-
 - move workspace state derivation into a package helper so the script stays thin and the logic is
   reusable from future OpenSpec reporting surfaces
 
@@ -45,10 +44,11 @@ diagnostic clarity, not a new blocker.
 
 ### Diagnose, Do Not Block, Pending Closeout Mutations
 
-- inspect changed paths from the current workspace under `openspec/changes/`
-- ignore top-level control docs such as `openspec/changes/README.md`,
-  `openspec/changes/template.md`, and `openspec/changes/archive/README.md`
-
+- inspect changed paths from the current workspace under
+  [`openspec/changes/`](../README.md)
+- ignore top-level control docs such as [`openspec/changes/README.md`](../README.md),
+  [`openspec/changes/template.md`](../template.md), and
+  [`openspec/changes/archive/README.md`](../archive/README.md)
 - when no active changes remain but lifecycle paths are still dirty, emit a skip diagnostic that
   explains the workspace is already in post-archive state before commit
 

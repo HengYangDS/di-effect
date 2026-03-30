@@ -114,7 +114,7 @@ version handling.
   [`rules/lint/module_layout.schema.json`](../lint/module_layout.schema.json); do not hardcode
   scope in checks. The schema is the SSOT for governed targets, context mapping, helper section
   names, size thresholds, split triggers, and narrow import-time exceptions.
-- Library modules (packages/): docstring -> imports (if any) -> dependency guard (optional) ->
+- Library modules ([packages/](../../packages/)): docstring -> imports (if any) -> dependency guard (optional) ->
   **exports** (`__all__`, if any) -> types/constants -> exceptions/protocols -> public API (public
   defs) -> private helpers -> module state.
 - Dependency guard = optional/backport import selection or runtime dependency gating; keep it free
@@ -123,9 +123,9 @@ version handling.
   section.
 - Optional `Type Checking` section (for `if TYPE_CHECKING`) comes immediately after Imports and
   before dependency guard/local imports.
-- Tests (tests/): imports -> test data -> fixtures -> fakes -> helpers -> tests grouped by behavior;
+- Tests ([tests/](../../tests/)): imports -> test data -> fixtures -> fakes -> helpers -> tests grouped by behavior;
   do not interleave helpers between tests.
-- Entrypoints (packages/ entrypoints): imports -> type checking (optional) -> local imports (if
+- Entrypoints ([packages/](../../packages/) entrypoints): imports -> type checking (optional) -> local imports (if
   any) -> exports (if any) -> types/constants -> config -> CLI -> public API -> helpers -> module
   state -> Main. If a `__main__` block exists, a `main()` function is required, and both must live
   in the Main section.
@@ -149,8 +149,8 @@ version handling.
   `main()`; all other helpers must be private (prefix `_`). Entrypoints may expose public framework
   hooks or exported callables in a Public API section, but Helpers remains private-only. Examples may
   expose public helpers only when they are the teaching API or referenced externally; otherwise keep
-  helpers private. Shared helpers must live under [`scripts/_shared/`](../../scripts/_shared/)
-  with explicit exports, and
+  helpers private. Shared helpers must live in a dedicated adjacent module (for example,
+  [`scripts/run/policy/shared.py`](../../scripts/run/policy/shared.py)) with explicit exports, and
   public helpers belong in a Public API section (not Helpers).
 - Scripts/tools/examples may include a `Definitions` section (for exported DAGs/graphs) before
   Tests/Module State; keep it limited to assembling exported definitions.
@@ -201,13 +201,13 @@ version handling.
 
 Header order (canonical):
 
-- Library (packages/): Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports ->
+- Library ([packages/](../../packages/)): Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports ->
   Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State
-- Entrypoint (packages/ entrypoints): Imports -> Type Checking -> Local Imports -> Exports -> Types
+- Entrypoint ([packages/](../../packages/) entrypoints): Imports -> Type Checking -> Local Imports -> Exports -> Types
   and Constants -> Config -> CLI -> Public API -> Helpers -> Module State -> Main
-- Script (scripts/): Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants ->
+- Script ([scripts/](../../scripts/README.md)): Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants ->
   Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main
-- Tool (tools/): same as Script
+- Tool ([tools/](../../tools/README.md)): same as Script
 - Example (examples/): same as Script
 - Test (tests/): Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Helpers -> Tests ->
   Module State
@@ -410,7 +410,7 @@ Header tie-breakers (if multiple could apply):
 - **Comment intent**: Explain why, constraints, invariants, or performance/security rationale.
 - **Comment placement**: Keep comments adjacent to the smallest block they explain; avoid narrative
   paragraphs and trailing commentary.
-- Module docstring template (enforced for packages/):
+- Module docstring template (enforced for [packages/](../../packages/)):
 
   - Line 1: single-responsibility summary.
   - Then 2-3 labeled lines in this order, one sentence each:

@@ -17,7 +17,7 @@ documented, but the hosted proof lane still allowed a task branch to target `mas
 
 1. Branch-role truth lives in one policy file.
    Release targets and integration sources are declared once in
-   `.config/tooling/repo/branch_promotion.toml`.
+   [`.config/tooling/repo/branch_promotion.toml`](../../../.config/tooling/repo/branch_promotion.toml).
 1. Hosted-provider detection stays in code, not in TOML.
    GitLab and GitHub env contracts are runtime concerns, so the check resolves provider context in
    Python while reusing the shared branch-role policy.
