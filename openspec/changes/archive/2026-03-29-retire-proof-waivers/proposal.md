@@ -36,11 +36,11 @@ None.
 
 ## Impact
 
-- `.config/tooling/repo/doc_size.toml`
-- `.config/tooling/repo/lint_gates.toml`
-- `scripts/run/doc_checks_plan.py`
-- `scripts/generate/generate_quality_tool_inventory.py`
-- `justfile`
-- `docs/guides/usage/**`
-- `docs/guides/data-platform/**`
-- `docs/_meta/registry.toml`
+- [`.config/tooling/repo/doc_size.toml`](../../../../.config/tooling/repo/doc_size.toml)
+- [`.config/tooling/repo/lint_gates.toml`](../../../../.config/tooling/repo/lint_gates.toml)
+- [`scripts/run/doc_checks_plan.py`](../../../../scripts/run/doc_checks_plan.py)
+- [`scripts/generate/generate_quality_tool_inventory.py`](../../../../scripts/generate/generate_quality_tool_inventory.py)
+- [`justfile`](../../../../justfile)
+- [`docs/guides/usage/**`](../../../../docs/guides/usage)
+- [`docs/guides/data-platform/**`](../../../../docs/guides/data-platform)
+- [`docs/_meta/registry.toml`](../../../../docs/_meta/registry.toml)

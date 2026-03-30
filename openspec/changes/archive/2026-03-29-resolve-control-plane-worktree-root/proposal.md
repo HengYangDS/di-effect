@@ -57,10 +57,10 @@ None.
 - Affected code/tests:
 
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/root.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/io/paths.py`
-  - `tests/unit/di_effect_cli/test_agents_core.py`
-  - `tests/unit/di_effect_tooling/test_repo_root.py`
-  - `openspec/changes/resolve-control-plane-worktree-root/`
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/io/paths.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/io/paths.py)
+  - [`tests/unit/di_effect_cli/test_agents_core.py`](../../../../tests/unit/di_effect_cli/test_agents_core.py)
+  - [`tests/unit/di_effect_tooling/test_repo_root.py`](../../../../tests/unit/di_effect_tooling/test_repo_root.py)
+  - [`openspec/changes/archive/2026-03-29-resolve-control-plane-worktree-root/`](./)
 
 - Interfaces, migrations, or operational risks:
 

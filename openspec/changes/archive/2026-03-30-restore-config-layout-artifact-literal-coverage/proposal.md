@@ -44,8 +44,8 @@ If one work item spans multiple independent live capability invariants, split it
 
 - Affected code/tests:
 
-  - `tests/unit/scripts/test_check_config_layout_artifact_literals.py`
-  - `openspec/changes/restore-config-layout-artifact-literal-coverage/`
+  - [`tests/unit/scripts/test_check_config_layout_artifact_literals.py`](../../../../tests/unit/scripts/test_check_config_layout_artifact_literals.py)
+  - [`openspec/changes/archive/2026-03-30-restore-config-layout-artifact-literal-coverage/`](./)
 
 - Interfaces, migrations, or operational risks:
 

@@ -73,32 +73,32 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/worktree_runtime.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/io/paths.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/commands/claims.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/commands/validators.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/commands/handoffs.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/core/worktree.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/state/presence.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/state/coordination.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/state/board.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/state/projection.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/state/score.py`
-  - `scripts/checks/check_primary_worktree_branch.py`
-  - `scripts/git/create_task_worktree.py`
-  - `.githooks/post-checkout`
-  - `.githooks/pre-commit`
-  - `.githooks/pre-push`
-  - `scripts/run/policy/step_catalog.py`
-  - `tests/unit/di_effect_tooling/test_worktree_runtime.py`
-  - `tests/unit/scripts/test_check_primary_worktree_branch.py`
-  - `tests/unit/scripts/test_create_task_worktree.py`
-  - `tests/unit/di_effect_cli/test_agents_cli.py`
-  - `tests/unit/di_effect_cli/test_agents_core.py`
-  - `tests/unit/di_effect_cli/test_agents_commands.py`
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/worktree_runtime.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/worktree_runtime.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/io/paths.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/io/paths.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/commands/claims.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/claims.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/commands/validators.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/validators.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/commands/handoffs.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/handoffs.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/core/worktree.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/core/worktree.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/state/presence.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/presence.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/state/coordination.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/coordination.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/state/board.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/board.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/state/projection.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/projection.py)
+  - [`packages/di-effect-cli/src/di_effect_cli/agents/state/score.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/state/score.py)
+  - [`scripts/checks/check_primary_worktree_branch.py`](../../../../scripts/checks/check_primary_worktree_branch.py)
+  - [`scripts/git/create_task_worktree.py`](../../../../scripts/git/create_task_worktree.py)
+  - [`.githooks/post-checkout`](../../../../.githooks/post-checkout)
+  - [`.githooks/pre-commit`](../../../../.githooks/pre-commit)
+  - [`.githooks/pre-push`](../../../../.githooks/pre-push)
+  - [`scripts/run/policy/step_catalog.py`](../../../../scripts/run/policy/step_catalog.py)
+  - [`tests/unit/di_effect_tooling/test_worktree_runtime.py`](../../../../tests/unit/di_effect_tooling/test_worktree_runtime.py)
+  - [`tests/unit/scripts/test_check_primary_worktree_branch.py`](../../../../tests/unit/scripts/test_check_primary_worktree_branch.py)
+  - [`tests/unit/scripts/test_create_task_worktree.py`](../../../../tests/unit/scripts/test_create_task_worktree.py)
+  - [`tests/unit/di_effect_cli/test_agents_cli.py`](../../../../tests/unit/di_effect_cli/test_agents_cli.py)
+  - [`tests/unit/di_effect_cli/test_agents_core.py`](../../../../tests/unit/di_effect_cli/test_agents_core.py)
+  - [`tests/unit/di_effect_cli/test_agents_commands.py`](../../../../tests/unit/di_effect_cli/test_agents_commands.py)
 
 - Interfaces, migrations, or operational risks:
 

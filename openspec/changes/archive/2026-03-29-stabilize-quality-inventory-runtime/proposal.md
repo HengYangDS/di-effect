@@ -59,18 +59,18 @@ None.
 
 - Affected code/tests:
 
-  - `scripts/generate/generate_quality_tool_inventory.py`
-  - `scripts/generate/_quality_tool_inventory_runtime.py`
+  - [`scripts/generate/generate_quality_tool_inventory.py`](../../../../scripts/generate/generate_quality_tool_inventory.py)
+  - [`scripts/generate/_quality_tool_inventory_runtime.py`](../../../../scripts/generate/_quality_tool_inventory_runtime.py)
   - `scripts/quality_tool_inventory_analysis.py`
   - `scripts/quality_tool_inventory_markdown.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_common.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_lint_configs.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_markdown.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_script_coverage.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_tool_stacks.py`
-  - `tests/unit/scripts/test_generate_quality_tool_inventory.py`
-  - `tests/unit/scripts/test_script_entrypoint_bootstrap.py`
-  - `openspec/changes/stabilize-quality-inventory-runtime/`
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_common.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_common.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_lint_configs.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_lint_configs.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_markdown.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_markdown.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_script_coverage.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_script_coverage.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_tool_stacks.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_tool_stacks.py)
+  - [`tests/unit/scripts/test_generate_quality_tool_inventory.py`](../../../../tests/unit/scripts/test_generate_quality_tool_inventory.py)
+  - [`tests/unit/scripts/test_script_entrypoint_bootstrap.py`](../../../../tests/unit/scripts/test_script_entrypoint_bootstrap.py)
+  - [`openspec/changes/archive/2026-03-29-stabilize-quality-inventory-runtime/`](./)
 
 - Interfaces, migrations, or operational risks:
 

@@ -54,9 +54,9 @@ changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - `scripts/checks/check_config_layout.py`
-  - `tests/unit/scripts/test_check_config_layout.py`
-  - `openspec/changes/tighten-config-layout-artifact-literal-coverage/`
+  - [`scripts/checks/check_config_layout.py`](../../../../scripts/checks/check_config_layout.py)
+  - [`tests/unit/scripts/test_check_config_layout.py`](../../../../tests/unit/scripts/test_check_config_layout.py)
+  - [`openspec/changes/archive/2026-03-30-tighten-config-layout-artifact-literal-coverage/`](./)
 
 - Interfaces, migrations, or operational risks:
 

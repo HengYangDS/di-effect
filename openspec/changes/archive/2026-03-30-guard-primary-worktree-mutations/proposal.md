@@ -53,12 +53,12 @@ None.
 
 ## Impact
 
-- `scripts/checks/check_primary_worktree_mutation.py`
-- `.githooks/pre-commit`
-- `tests/unit/scripts/test_check_primary_worktree_mutation.py`
-- `tests/unit/scripts/test_pre_commit_hook.py`
-- [`AGENTS.md`](../../../AGENTS.md)
-- [`rules/agents/agents.md`](../../../rules/agents/agents.md)
-- [`docs/guides/reference/ide-tooling.md`](../../../docs/guides/reference/ide-tooling.md)
-- [`docs/guides/reference/runbook-registry.md`](../../../docs/guides/reference/runbook-registry.md)
-- [`.aiassistant/rules/repo-baseline.md`](../../../.aiassistant/rules/repo-baseline.md)
+- [`scripts/checks/check_primary_worktree_mutation.py`](../../../../scripts/checks/check_primary_worktree_mutation.py)
+- [`.githooks/pre-commit`](../../../../.githooks/pre-commit)
+- [`tests/unit/scripts/test_check_primary_worktree_mutation.py`](../../../../tests/unit/scripts/test_check_primary_worktree_mutation.py)
+- [`tests/unit/scripts/test_pre_commit_hook.py`](../../../../tests/unit/scripts/test_pre_commit_hook.py)
+- [`AGENTS.md`](../../../../AGENTS.md)
+- [`rules/agents/agents.md`](../../../../rules/agents/agents.md)
+- [`docs/guides/reference/ide-tooling.md`](../../../../docs/guides/reference/ide-tooling.md)
+- [`docs/guides/reference/runbook-registry.md`](../../../../docs/guides/reference/runbook-registry.md)
+- [`.aiassistant/rules/repo-baseline.md`](../../../../.aiassistant/rules/repo-baseline.md)

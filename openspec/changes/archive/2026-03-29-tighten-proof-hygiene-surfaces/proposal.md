@@ -61,16 +61,16 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py`
-  - `scripts/generate/generate_quality_tool_inventory.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_common.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_lint_configs.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_script_coverage.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_tool_stacks.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_markdown.py`
-  - `tests/unit/scripts/test_run_markdown_format.py`
+  - [`packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py)
+  - [`scripts/generate/generate_quality_tool_inventory.py`](../../../../scripts/generate/generate_quality_tool_inventory.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_common.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_common.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_lint_configs.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_lint_configs.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_script_coverage.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_script_coverage.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_tool_stacks.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_tool_stacks.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_markdown.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_markdown.py)
+  - [`tests/unit/scripts/test_run_markdown_format.py`](../../../../tests/unit/scripts/test_run_markdown_format.py)
   - `tests/unit/scripts/test_external_quality_tools.py`
-  - `docs/_generated/quality_tooling_inventory.md`
+  - [`docs/_generated/quality_tooling_inventory.md`](../../../../docs/_generated/quality_tooling_inventory.md)
 
 - Interfaces, migrations, or operational risks:
 
