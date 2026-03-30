@@ -17,6 +17,7 @@ from typing import Tuple
 
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.integration_branch import resolve_authoritative_integration_ref
 from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
 from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
 from di_effect_tooling.repo.worktree_runtime import build_default_task_worktree_path
@@ -189,18 +190,17 @@ def _resolve_task_worktree_start_ref(
             return candidate
         message = 'Requested base ref does not exist: {0}'.format(candidate)
         raise RuntimeError(message)
-    local_ref = 'refs/heads/{0}'.format(expected_branch)
-    if git_ref_exists(root, local_ref):
-        return expected_branch
-    remote_ref = 'origin/{0}'.format(expected_branch)
-    if git_ref_exists(root, remote_ref):
-        return remote_ref
-    message = 'Unable to resolve task worktree base ref for {0}; expected local {1} or {2}.'.format(
-        expected_branch,
-        expected_branch,
-        remote_ref,
-    )
-    raise RuntimeError(message)
+    try:
+        return resolve_authoritative_integration_ref(
+            root,
+            branch_name=expected_branch,
+        )
+    except RuntimeError as exc:
+        message = 'Unable to resolve task worktree base ref for {0}: {1}'.format(
+            expected_branch,
+            exc,
+        )
+        raise RuntimeError(message) from exc
 
 
 def _find_branch_worktree(

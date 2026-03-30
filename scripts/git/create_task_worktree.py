@@ -77,7 +77,7 @@ _PATH_OPTION = typer.Option(
 _BASE_REF_OPTION = typer.Option(
     None,
     '--base-ref',
-    help='Start ref for new task branches (default: dev or origin/dev).',
+    help='Start ref for new task branches (default: authoritative local `dev` or `origin/dev` ref).',
 )
 _IDE_APPLY_OPTION = typer.Option(
     False,

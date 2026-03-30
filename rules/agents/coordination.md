@@ -251,6 +251,8 @@ Use `priority 0..5` consistently to signal urgency and importance:
 - `task add|update --priority 0..5` (manual priority signal used by scoring)
 - `claim` (from the primary checkout, materializes or reuses the canonical linked task worktree
   and re-runs there before lease creation)
+- New linked task worktrees resolve their default base from authoritative local git refs, not by
+  blindly preferring the primary checkout's current local `dev` branch tip.
 - `claim --sync-files` (claim + auto-sync `git status` files)
 - `move`
 - `release`

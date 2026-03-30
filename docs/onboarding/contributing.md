@@ -14,6 +14,10 @@ Open merge requests from feature branches into dev, then merge dev into master f
 Hosted CI rejects merge or pull requests that target `master` from any source branch other than
 `dev` (or another tracked integration alias).
 Close dev -> master MRs once master is fast-forwarded to avoid stale open requests.
+Keep the primary IDE checkout on `dev`, but do tracked implementation work from linked `task/*`
+worktrees. New task worktrees auto-resolve their default base from the authoritative local git refs
+for `dev`/`origin/dev`; if those refs truly diverge, reconcile them in a clean integration checkout
+before creating more task worktrees.
 
 ---
 

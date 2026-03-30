@@ -18,11 +18,11 @@ from typing import Tuple
 from di_effect_tooling.git.commands import git_head_branch
 from di_effect_tooling.git.commands import git_head_sha
 from di_effect_tooling.git.commands import git_is_dirty
-from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
 from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
 from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
+from di_effect_tooling.repo.integration_branch import build_integration_checkout_args
 
 # ============================================================================
 # Exports
@@ -377,16 +377,7 @@ def _repair_checkout_args(root: Path, *, expected_branch: str) -> list:
     Raises:
         RuntimeError: If the expected branch does not exist locally or on ``origin``.
     """
-    local_ref = 'refs/heads/{0}'.format(expected_branch)
-    if git_ref_exists(root, local_ref):
-        return ['checkout', expected_branch]
-    remote_ref = 'origin/{0}'.format(expected_branch)
-    if git_ref_exists(root, remote_ref):
-        return ['checkout', '-B', expected_branch, remote_ref]
-    message = 'Expected primary branch {0} does not exist locally or on origin.'.format(
-        expected_branch
-    )
-    raise RuntimeError(message)
+    return build_integration_checkout_args(root, branch_name=expected_branch)
 
 
 def _parse_worktree_list(payload: str) -> Tuple[WorktreeInfo, ...]:

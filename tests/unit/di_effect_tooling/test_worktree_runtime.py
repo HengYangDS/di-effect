@@ -159,7 +159,11 @@ def test_repair_primary_worktree_branch_checks_out_local_expected_branch(tmp_pat
         module,
         'evaluate_primary_worktree_branch',
         side_effect=[drifting, repaired],
-    ), patch.object(module, 'git_ref_exists', return_value=True), patch.object(
+    ), patch.object(
+        module,
+        'build_integration_checkout_args',
+        return_value=['checkout', 'dev'],
+    ), patch.object(
         module,
         'run_command',
         return_value=_completed(),
@@ -203,14 +207,15 @@ def test_repair_primary_worktree_branch_bootstraps_local_branch_from_origin(tmp_
         primary_matches_expected=True,
     )
 
-    def _fake_ref_exists(_root: Path, ref: str) -> bool:
-        return ref == 'origin/dev'
-
     with patch.object(
         module,
         'evaluate_primary_worktree_branch',
         side_effect=[drifting, repaired],
-    ), patch.object(module, 'git_ref_exists', side_effect=_fake_ref_exists), patch.object(
+    ), patch.object(
+        module,
+        'build_integration_checkout_args',
+        return_value=['checkout', '-B', 'dev', 'origin/dev'],
+    ), patch.object(
         module,
         'run_command',
         return_value=_completed(),
@@ -339,9 +344,6 @@ def test_ensure_task_worktree_creates_new_branch_from_origin(tmp_path: Path) -> 
     )
     final_status = initial_status
 
-    def _fake_ref_exists(_root: Path, ref: str) -> bool:
-        return ref == 'origin/dev'
-
     with patch.object(
         task_module,
         'repair_primary_worktree_branch',
@@ -352,8 +354,8 @@ def test_ensure_task_worktree_creates_new_branch_from_origin(tmp_path: Path) -> 
         return_value=(initial_status.primary_worktree,),
     ), patch.object(
         task_module,
-        'git_ref_exists',
-        side_effect=_fake_ref_exists,
+        'resolve_authoritative_integration_ref',
+        return_value='origin/dev',
     ), patch.object(
         task_module,
         'run_command',
