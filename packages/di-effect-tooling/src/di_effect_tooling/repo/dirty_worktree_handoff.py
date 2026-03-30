@@ -11,6 +11,7 @@ Boundary: Applies tracked diffs, copies untracked files, and optionally cleans t
 
 import os
 import shutil
+import subprocess
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -253,17 +254,21 @@ def _drop_scope_from_primary(root: Path, *, scope: DirtyWorktreeScope) -> None:
 
 def _git_apply(root: Path, patch_text: str) -> None:
     """Apply one textual git patch payload inside the target worktree."""
-    result = run_command(
-        ['git', 'apply', '--3way', '--allow-empty', '--whitespace=nowarn', '-'],
-        cwd=root,
-        capture_output=True,
-        encoding='utf-8',
-        errors='replace',
-        input_text=patch_text,
+    git_executable = shutil.which('git')
+    if not git_executable:
+        raise RuntimeError('Git executable not found on PATH.')
+    result = subprocess.run(  # noqa: S603
+        [git_executable, 'apply', '--3way', '--allow-empty', '--whitespace=nowarn', '-'],
+        cwd=str(root),
+        env=dict(os.environ),
+        check=False,
+        input=patch_text.encode('utf-8'),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
     )
     if result.returncode == 0:
         return
-    detail = str(result.stderr or result.stdout or '').strip()
+    detail = (result.stderr or result.stdout or b'').decode('utf-8', 'replace').strip()
     message = 'Failed to apply dirty-worktree handoff patch: {0}'.format(detail or 'unknown')
     raise RuntimeError(message)
 

@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import subprocess
 from pathlib import Path
 
 import di_effect_tooling.repo.dirty_worktree_handoff as module
@@ -259,3 +260,29 @@ def test_handoff_primary_dirty_worktree_requires_drop_source_for_repair(tmp_path
         assert 'drop_source=True' in str(exc)
     else:
         raise AssertionError('Expected repair_primary to require drop_source.')
+
+
+def test_git_apply_streams_patch_bytes(monkeypatch, tmp_path: Path) -> None:
+    calls = {}
+
+    def _fake_run(*args, **kwargs):
+        calls['args'] = args
+        calls['kwargs'] = kwargs
+        return subprocess.CompletedProcess(args=args[0], returncode=0, stdout=b'', stderr=b'')
+
+    monkeypatch.setattr(module.subprocess, 'run', _fake_run)
+
+    module._git_apply(tmp_path, 'alpha\nbeta\n')
+
+    assert Path(calls['args'][0][0]).name.lower().startswith('git')
+    assert calls['args'][0][1:] == [
+        'apply',
+        '--3way',
+        '--allow-empty',
+        '--whitespace=nowarn',
+        '-',
+    ]
+    assert calls['kwargs']['cwd'] == str(tmp_path)
+    assert calls['kwargs']['input'] == b'alpha\nbeta\n'
+    assert calls['kwargs']['stdout'] is subprocess.PIPE
+    assert calls['kwargs']['stderr'] is subprocess.PIPE

@@ -323,6 +323,7 @@ The repository MUST provide a task-worktree bootstrap workflow that keeps the pr
 - WHEN the operator runs `python -m scripts.git.handoff_primary_worktree`
 - THEN the runtime MUST create or reuse a clean linked `task/*` worktree
 - AND it MUST transfer the dirty tracked and untracked scope into that linked worktree without using stash
+- AND it MUST stream tracked patch payloads without text-mode newline translation so Windows handoffs preserve patch bytes
 - AND it MUST leave the primary checkout unchanged unless explicit source-drop flags are provided
 
 #### Scenario: dirty primary handoff can clean and repair the source checkout
