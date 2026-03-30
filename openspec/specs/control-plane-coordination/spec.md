@@ -307,6 +307,7 @@ The repository MUST provide a task-worktree bootstrap workflow that keeps the pr
 - WHEN the runtime creates a new linked `task/*` worktree without an explicit `--base-ref`
 - THEN it MUST choose the authoritative local git ref automatically
 - AND it MUST NOT prefer a stale local `dev` ref over a newer `origin/dev` tracking ref
+- AND primary-checkout branch repair MUST use that same authoritative resolver before reattaching `dev`
 
 #### Scenario: bootstrap fails closed on true integration-branch divergence
 

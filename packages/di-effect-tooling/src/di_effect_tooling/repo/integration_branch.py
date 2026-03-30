@@ -23,6 +23,10 @@ __all__ = [
     'resolve_authoritative_integration_ref',
 ]
 
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 def resolve_authoritative_integration_ref(
     root: Path,
