@@ -44,6 +44,9 @@ from _pre_push_flow import _build_pre_push_steps as _build_pre_push_steps_impl
 from _pre_push_flow import _build_shared_env as _build_shared_env_impl
 from _pre_push_scope import _collect_push_changed_files as _collect_push_changed_files_impl
 from _pre_push_scope import _requires_ci_template_checks as _requires_ci_template_checks_impl
+from _primary_worktree_guards import (
+    run_primary_worktree_branch_guard as _shared_run_primary_worktree_branch_guard,
+)
 from _repo_env import resolve_tools_env_file
 from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
@@ -59,7 +62,6 @@ DOCKER_PRUNE_ON_START_ENV = 'DI_EFFECT_DOCKER_PRUNE_ON_GATE_START'
 PRE_PUSH_STRICT_ENV = 'DI_EFFECT_PRE_PUSH_STRICT'
 PRE_PUSH_HARDENING_ENV = 'DI_EFFECT_PRE_PUSH_HARDENING'
 DOCKER_GATE_COMPOSE_RELATIVE = AUTONOMY_COMPOSE_RELATIVE
-PRIMARY_WORKTREE_GUARD_MODULE = 'scripts.checks.check_primary_worktree_branch'
 DOCKER_GATE_SERVICE = 'gate-dev'
 DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 DOCKER_SHADOW_EXEC_MODULE = 'scripts.run.run_docker_shadow_exec'
@@ -137,7 +139,10 @@ def _run_capture(
 
 def _run_primary_worktree_guard(repo_root: Path) -> int:
     """Validate that the primary checkout stays pinned to the integration branch."""
-    return _run([sys.executable, '-m', PRIMARY_WORKTREE_GUARD_MODULE], cwd=repo_root)
+    return _shared_run_primary_worktree_branch_guard(
+        repo_root=repo_root,
+        run_command=_run,
+    )
 
 
 def _git_executable() -> str:
@@ -541,21 +546,21 @@ def main() -> int:  # noqa: C901
     changed_files, template_checks_required = _resolve_template_check_scope(root)
     shared_env = _build_shared_env(root, changed_files)
     manifest_rel_path = str(shared_env.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip() or None
-    docker_python = 'python'
-    steps = _build_pre_push_steps(
+    plan_steps = _build_pre_push_steps(
         strict_mode=strict_mode,
         run_hardening=run_hardening,
         template_checks_required=template_checks_required,
-        docker_python=docker_python,
+        docker_python='python',
     )
-    _emit_execution_plan('pre-push', steps, emit=sys.stdout.write)
-    if not _has_runnable_steps(steps):
+    _emit_execution_plan('pre-push', plan_steps, emit=sys.stdout.write)
+    if not _has_runnable_steps(plan_steps):
         sys.stdout.write(
             '[pre-push] no runnable step groups for current scope; skipping gate startup.\n'
         )
         return _finish(0)
-    needs_docker_gate = _steps_require_docker_gate(steps, host_mode=host_mode)
+    needs_docker_gate = _steps_require_docker_gate(plan_steps, host_mode=host_mode)
 
+    docker_python = 'python'
     if not host_mode and not needs_docker_gate:
         sys.stdout.write(
             '[pre-push] all runnable steps are host-safe; skipping docker gate startup.\n'
@@ -570,13 +575,12 @@ def main() -> int:  # noqa: C901
         if gate_code != 0:
             return _finish(gate_code)
         docker_python = _resolve_docker_python(root)
-        if docker_python != 'python':
-            steps = _build_pre_push_steps(
-                strict_mode=strict_mode,
-                run_hardening=run_hardening,
-                template_checks_required=template_checks_required,
-                docker_python=docker_python,
-            )
+    steps = _build_pre_push_steps(
+        strict_mode=strict_mode,
+        run_hardening=run_hardening,
+        template_checks_required=template_checks_required,
+        docker_python=docker_python,
+    )
 
     try:
         with _git_ops_guard(root), _pre_push_guard(root):

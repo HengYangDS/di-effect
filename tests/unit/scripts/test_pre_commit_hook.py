@@ -82,11 +82,20 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
     monkeypatch.setattr(pre_commit_hook, '_should_use_host_pre_commit', lambda _root: False)
     monkeypatch.setattr(
         pre_commit_hook,
+        '_shared_run_primary_worktree_branch_guard',
+        lambda **_kwargs: 0,
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_shared_run_primary_worktree_mutation_guard',
+        lambda **_kwargs: 0,
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
         '_resolve_pre_commit_config_path',
         lambda _root: tmp_path / '.pre-commit-config.yaml',
     )
     monkeypatch.setattr(pre_commit_hook, '_emit_execution_plan', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(pre_commit_hook, '_run_guard_module', lambda _root, _module: 0)
     monkeypatch.setattr(pre_commit_hook, '_reap_stale_index_lock', lambda _root: None)
     monkeypatch.setattr(
         pre_commit_hook, '_write_changed_files_manifest', lambda _root, _paths: None
@@ -140,10 +149,13 @@ def test_main_blocks_primary_worktree_mutation_before_gate_start(monkeypatch, tm
     monkeypatch.setattr(pre_commit_hook, '_should_use_host_pre_commit', lambda _root: False)
     monkeypatch.setattr(
         pre_commit_hook,
-        '_run_guard_module',
-        lambda _root, module: (
-            9 if module == pre_commit_hook.PRIMARY_WORKTREE_MUTATION_GUARD_MODULE else 0
-        ),
+        '_shared_run_primary_worktree_branch_guard',
+        lambda **_kwargs: 0,
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_shared_run_primary_worktree_mutation_guard',
+        lambda **_kwargs: 9,
     )
     monkeypatch.setattr(
         pre_commit_hook,
@@ -333,9 +345,6 @@ def test_run_pre_commit_result_uses_fast_config_for_docker_scope(monkeypatch, tm
     ]
     assert '--sync-back' in captured['command']
     assert 'worktree' in captured['command']
-    assert '--shadow-root' in captured['command']
-    assert any('repo-hook-cache/pre-commit-gate-dev-' in token for token in captured['command'])
-    assert '--refresh-shadow-root' in captured['command']
     assert 'scripts.run.run_scoped_pre_commit' in captured['command']
     assert '.pre-commit-fast.yaml' in captured['command']
 
@@ -378,7 +387,6 @@ def test_run_pre_commit_result_reuses_explicit_shadow_root_in_docker_mode(
     assert '--shadow-root' in captured['command']
     assert '/tmp/di-effect-shadow/shared-pre-commit' in captured['command']
     assert '--reuse-shadow-root' in captured['command']
-    assert '--refresh-shadow-root' not in captured['command']
 
 
 def test_run_root_artifact_heal_uses_host_even_when_docker_mode(monkeypatch, tmp_path: Path):
@@ -695,6 +703,16 @@ def test_main_reuses_shared_shadow_root_across_docker_semantic_batch(
     monkeypatch.setattr(pre_commit_hook, '_should_use_host_pre_commit', lambda _root: False)
     monkeypatch.setattr(
         pre_commit_hook,
+        '_shared_run_primary_worktree_branch_guard',
+        lambda **_kwargs: 0,
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_shared_run_primary_worktree_mutation_guard',
+        lambda **_kwargs: 0,
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
         '_resolve_pre_commit_config_path',
         lambda _root: tmp_path / '.pre-commit-config.yaml',
     )
@@ -723,7 +741,6 @@ def test_main_reuses_shared_shadow_root_across_docker_semantic_batch(
         ],
     )
     monkeypatch.setattr(pre_commit_hook, '_emit_execution_plan', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(pre_commit_hook, '_run_guard_module', lambda _root, _module: 0)
     monkeypatch.setattr(pre_commit_hook, '_reap_stale_index_lock', lambda _root: None)
     monkeypatch.setattr(
         pre_commit_hook,

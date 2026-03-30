@@ -53,13 +53,15 @@ from _pre_commit_runtime import (
 from _pre_commit_runtime import (
     _stream_command_with_heartbeat as _stream_command_with_heartbeat_impl,
 )
+from _primary_worktree_guards import (
+    run_primary_worktree_branch_guard as _shared_run_primary_worktree_branch_guard,
+)
+from _primary_worktree_guards import (
+    run_primary_worktree_mutation_guard as _shared_run_primary_worktree_mutation_guard,
+)
 from _repo_env import resolve_tools_env_file
 from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
-
-# ============================================================================
-# Config
-# ============================================================================
 
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 FORCE_DOCKER_GATES_ENV = 'DI_EFFECT_FORCE_DOCKER_GATES'
@@ -69,8 +71,6 @@ ROOT_ARTIFACT_CHECK_TTL_ENV = 'DI_EFFECT_ROOT_ARTIFACT_CHECK_TTL_SECONDS'
 DOCKER_GATE_SERVICE = 'gate-dev'
 DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 DOCKER_GATE_COMPOSE_RELATIVE = AUTONOMY_COMPOSE_RELATIVE
-PRIMARY_WORKTREE_GUARD_MODULE = 'scripts.checks.check_primary_worktree_branch'
-PRIMARY_WORKTREE_MUTATION_GUARD_MODULE = 'scripts.checks.check_primary_worktree_mutation'
 PRE_COMMIT_FAST_CONFIG_RELATIVE = Path('.pre-commit-fast.yaml')
 SCOPED_PRE_COMMIT_RUNNER_MODULE = 'scripts.run.run_scoped_pre_commit'
 DOCKER_SHADOW_EXEC_MODULE = 'scripts.run.run_docker_shadow_exec'
@@ -132,10 +132,6 @@ PRE_COMMIT_HEAVY_HOOK_IDS: Sequence[str] = (
     'normalize-markdown-thematic-breaks',
     'docformatter',
 )
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 def _run(
@@ -216,24 +212,13 @@ def _pre_commit_perf_events_path(repo_root: Path) -> Path:
 
 def _hook_run_command(command: Sequence[str], *, cwd: Path, capture: bool = False) -> int:
     """Run one hook subprocess and return its exit code."""
-    result = _run(list(command), cwd=cwd, capture=capture)
-    return int(result.returncode)
+    return int(_run(list(command), cwd=cwd, capture=capture).returncode)
 
 
 def _hook_run_capture(command: Sequence[str], *, cwd: Path) -> Tuple[int, str, str]:
     """Run one hook subprocess and capture text output."""
     result = _run(list(command), cwd=cwd, text=True)
-    return int(result.returncode), str(result.stdout or ''), str(result.stderr or '')
-
-
-def _run_guard_module(repo_root: Path, module_name: str) -> int:
-    """Run one repo-local guard module."""
-    result = _run(
-        [sys.executable, '-m', module_name],
-        cwd=repo_root,
-        capture=False,
-    )
-    return int(result.returncode)
+    return (int(result.returncode), str(result.stdout or ''), str(result.stderr or ''))
 
 
 def _finalize_pre_commit(
@@ -851,10 +836,18 @@ def main() -> int:  # noqa: C901
     manifest_rel_path = _write_changed_files_manifest(repo_root, staged_paths)
     if host_mode and not _allow_host_gates():
         sys.stdout.write('[pre-commit] host fast path selected (local toolchain available).\n')
-    for guard_module in (PRIMARY_WORKTREE_GUARD_MODULE, PRIMARY_WORKTREE_MUTATION_GUARD_MODULE):
-        guard_code = _run_guard_module(repo_root, guard_module)
-        if guard_code != 0:
-            return _finish(guard_code)
+    guard_code = _shared_run_primary_worktree_branch_guard(
+        repo_root=repo_root,
+        run_command=_run,
+    )
+    if guard_code != 0:
+        return _finish(guard_code)
+    mutation_guard_code = _shared_run_primary_worktree_mutation_guard(
+        repo_root=repo_root,
+        run_command=_run,
+    )
+    if mutation_guard_code != 0:
+        return _finish(mutation_guard_code)
     if not host_mode and not needs_docker_gate:
         sys.stdout.write(
             '[pre-commit] all runnable steps are host-safe; skipping docker gate startup.\n'
