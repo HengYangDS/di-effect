@@ -46,13 +46,13 @@ freshness signals and review obligations across docs, see
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 1068 total, 0 failed, 0 errors, 0 skipped
+- Tests (latest junit): unknown total, unknown failed, unknown errors, unknown skipped
 - Test collection: collection summary unavailable
-- Coverage (line-rate): 89.43% vs fail-under 95.00% (below threshold)
+- Coverage (line-rate): unknown vs fail-under 95.00% (threshold unknown)
 - ADRs: 37 total (37 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: failed, end 2026-03-28T16:25:45Z, report commit 6f7e576a, current head 58061f1d, report dirty true, stale vs current HEAD
+- Test evidence: unknown, end unknown, report commit unknown, current head c3733bb4, report dirty unknown, freshness unknown
 
 <!-- /DOC-AUTO -->
 

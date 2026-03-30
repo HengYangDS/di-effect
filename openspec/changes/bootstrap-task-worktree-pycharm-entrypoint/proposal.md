@@ -4,7 +4,7 @@
 
 ## Why
 
-The repository already depends on one primary checkout that stays on the integration branch and one or more linked task worktrees for isolated implementation. That invariant is easy to violate in daily IDE use because PyCharm makes branch switching cheap inside one window, while the safe workflow requires the primary checkout to remain on `dev` and task work to happen in separate worktree windows.
+The repository already depends on one primary checkout that stays on the integration branch and one or more linked task worktrees for isolated implementation. That invariant is frequently violated in daily IDE use because PyCharm makes branch switching cheap inside one window, while the safe workflow requires the primary checkout to remain on `dev` and task work to happen in separate worktree windows.
 
 The fix needs to be executable rather than advisory. The task-worktree bootstrap command should create the linked worktree, preserve or repair the primary checkout invariant, and optionally prepare and open the new worktree in PyCharm so operators do not repurpose the primary checkout window.
 

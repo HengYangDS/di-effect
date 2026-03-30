@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 9/11 completed
+- Progress: 10/11 completed
 - Last Updated: 2026-03-30
 
 ---
@@ -31,7 +31,7 @@
 ## Validation
 
 - [x] 2.1 Run targeted compile and unit validation for the task-worktree bootstrap changes.
-- [ ] 2.2 Run the fast policy lane with the tracked OpenSpec delta in place and record the result.
+- [x] 2.2 Run the fast policy lane with the tracked OpenSpec delta in place and record the result.
 
 ---
 

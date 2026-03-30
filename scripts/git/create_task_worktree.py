@@ -307,12 +307,11 @@ def _apply_ide_template(worktree_root: Path) -> None:
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
-        raise RuntimeError(
-            'Failed to apply PyCharm template in {0}: {1}'.format(
-                worktree_root.as_posix(),
-                detail or 'unknown error',
-            )
+        message = 'Failed to apply PyCharm template in {0}: {1}'.format(
+            worktree_root.as_posix(),
+            detail or 'unknown error',
         )
+        raise RuntimeError(message)
     emit_line('Applied PyCharm template in {0}'.format((worktree_root / '.idea').as_posix()))
 
 
@@ -369,7 +368,8 @@ def _resolve_launcher_token(raw_launcher: Optional[str]) -> Optional[str]:
     resolved = find_executable(token)
     if resolved:
         return resolved
-    raise RuntimeError('Requested PyCharm launcher was not found: {0}'.format(token))
+    message = 'Requested PyCharm launcher was not found: {0}'.format(token)
+    raise RuntimeError(message)
 
 
 def _iter_windows_launcher_paths() -> Iterable[Path]:
@@ -416,12 +416,11 @@ def _launch_pycharm(*, launcher: str, worktree_root: Path) -> None:
             stderr=subprocess.DEVNULL,
         )
     except OSError as exc:
-        raise RuntimeError(
-            'Failed to launch PyCharm from {0}: {1}'.format(
-                launcher,
-                str(exc),
-            )
-        ) from exc
+        message = 'Failed to launch PyCharm from {0}: {1}'.format(
+            launcher,
+            str(exc),
+        )
+        raise RuntimeError(message) from exc
     emit_line('Opened PyCharm for {0}'.format(worktree_root.as_posix()))
 
 
