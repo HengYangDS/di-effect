@@ -105,9 +105,9 @@ def run(
     ),
     base: Optional[str] = typer.Option(None, '--base', help='Base git ref for changed-only scans.'),
     head: Optional[str] = typer.Option(None, '--head', help='Head git ref for changed-only scans.'),
-    config: str = typer.Option(
+    policy_config: str = typer.Option(
         SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH,
-        '--config',
+        '--policy-config',
         help='Section-governance policy path.',
     ),
     exceptions: str = typer.Option(
@@ -158,7 +158,7 @@ def run(
         changed_only=changed_only,
         base=base,
         head=head,
-        config=config,
+        policy_config=policy_config,
         exceptions=exceptions,
         atlas_out=atlas_out,
         profile=list(profile or ()),
@@ -183,7 +183,7 @@ def run(
         changed_only=bool(args.changed_only),
         base=args.base,
         head=args.head,
-        config=str(args.config),
+        config=str(args.policy_config),
         exceptions=str(args.exceptions),
         atlas_out=args.atlas_out,
         profile=tuple(args.profile or ()),

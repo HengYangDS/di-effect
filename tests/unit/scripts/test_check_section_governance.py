@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import warnings
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -11,11 +12,14 @@ from types import SimpleNamespace
 from typing import Optional
 from typing import Tuple
 
+from click.testing import CliRunner
+
 import di_effect_tooling.repo.section_governance_analysis as analysis
 import di_effect_tooling.repo.section_governance_exceptions as governance_exceptions
 import di_effect_tooling.repo.section_governance_policy as governance_policy
 import di_effect_tooling.repo.section_governance_reporting as governance_reporting
 import di_effect_tooling.repo.section_governance_targets as governance_targets
+from di_effect_tooling.cli.runtime import get_typer_command
 from di_effect_tooling.repo.section_governance_registry_models import Policy
 from di_effect_tooling.repo.section_governance_registry_models import SectionException
 from di_effect_tooling.repo.section_governance_result_models import FileResult
@@ -437,6 +441,22 @@ def test_load_exceptions_reports_missing_custom_registry(tmp_path: Path):
 
     assert entries == ()
     assert any('missing exception registry' in issue for issue in issues)
+
+
+def test_help_uses_distinct_policy_config_option_without_duplicate_warning():
+    runner = CliRunner()
+    command = get_typer_command(cli_module.app)
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter('always')
+        result = runner.invoke(command, ['--help'])
+
+    assert result.exit_code == 0
+    assert '--policy-config' in result.output
+    assert '--config ' in result.output
+    assert not any(
+        'parameter --config is used more than once' in str(item.message).lower() for item in caught
+    )
 
 
 def test_run_fail_on_regression_requires_baseline_without_policy_default(monkeypatch):
