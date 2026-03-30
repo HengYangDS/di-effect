@@ -75,6 +75,8 @@ version handling.
 - Auto-include: disabled (`auto_include_unrelated=false`, `auto_include_untracked=false`).
 - Shared files: require a single `shared_file_owner_task_id`; only that task may commit shared paths.
 - CI: task branches run scoped checks; full CI gates merges to dev/MR.
+- Release promotion: `master` accepts promotions from `dev` only; hosted CI rejects direct
+  task/feature branches.
 - Public packages/modules use names without a leading underscore. Private packages/modules use a
   leading underscore and are internal-only.
 - Private directories (prefix `_`) are package-internal; do not import them across package

@@ -1,0 +1,144 @@
+"""Tests for scripts.checks.check_branch_promotion_policy."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import di_effect_tooling.cli.check_rendering as rendering_module
+import di_effect_tooling.cli.check_reporting as reporting_module
+from scripts.checks import check_branch_promotion_policy as module
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_evaluate_skips_outside_hosted_merge_request_context() -> None:
+    result = module._evaluate({})  # noqa: SLF001
+
+    assert result.status == 'skip'
+    assert result.detail == 'not running in merge/pull request CI context'
+
+
+def test_evaluate_passes_for_gitlab_dev_to_master_promotion() -> None:
+    result = module._evaluate(  # noqa: SLF001
+        {
+            'CI_MERGE_REQUEST_SOURCE_BRANCH_NAME': 'dev',
+            'CI_MERGE_REQUEST_TARGET_BRANCH_NAME': 'master',
+        }
+    )
+
+    assert result.status == 'pass'
+    assert result.detail == 'gitlab context accepted: dev -> master'
+
+
+def test_evaluate_passes_for_github_dev_alias_with_ref_prefixes() -> None:
+    result = module._evaluate(  # noqa: SLF001
+        {
+            'GITHUB_HEAD_REF': 'refs/heads/dev',
+            'GITHUB_BASE_REF': 'origin/master',
+        }
+    )
+
+    assert result.status == 'pass'
+    assert result.detail == 'github context accepted: dev -> master'
+
+
+def test_evaluate_skips_non_release_target_branch() -> None:
+    result = module._evaluate(  # noqa: SLF001
+        {
+            'CI_MERGE_REQUEST_SOURCE_BRANCH_NAME': 'task/demo',
+            'CI_MERGE_REQUEST_TARGET_BRANCH_NAME': 'dev',
+        }
+    )
+
+    assert result.status == 'skip'
+    assert 'outside release promotion scope' in result.detail
+
+
+def test_evaluate_fails_when_release_branch_bypasses_dev() -> None:
+    result = module._evaluate(  # noqa: SLF001
+        {
+            'CI_MERGE_REQUEST_SOURCE_BRANCH_NAME': 'task/demo',
+            'CI_MERGE_REQUEST_TARGET_BRANCH_NAME': 'master',
+        }
+    )
+
+    assert result.status == 'fail'
+    assert ('Source branch', 'task/demo') in result.rows
+    assert any(
+        'only accepts promotions from integration branches' in issue for issue in result.issues
+    )
+    assert any('promote dev into master' in issue.lower() for issue in result.issues)
+
+
+def test_evaluate_fails_when_provider_context_is_incomplete() -> None:
+    result = module._evaluate(  # noqa: SLF001
+        {
+            'GITHUB_BASE_REF': 'master',
+        }
+    )
+
+    assert result.status == 'fail'
+    assert result.rows == (('Release targets', module._RELEASE_TARGETS_TEXT),)  # noqa: SLF001
+    assert result.issues == (
+        'GitHub pull request context is incomplete; expected both GITHUB_HEAD_REF and GITHUB_BASE_REF.',
+    )
+
+
+def test_main_emits_skip_message(monkeypatch) -> None:
+    messages = []
+    monkeypatch.delenv('CI_MERGE_REQUEST_SOURCE_BRANCH_NAME', raising=False)
+    monkeypatch.delenv('CI_MERGE_REQUEST_TARGET_BRANCH_NAME', raising=False)
+    monkeypatch.delenv('GITHUB_HEAD_REF', raising=False)
+    monkeypatch.delenv('GITHUB_BASE_REF', raising=False)
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == [
+        'Branch promotion policy skipped: not running in merge/pull request CI context.'
+    ]
+
+
+def test_main_emits_failure_report(monkeypatch) -> None:
+    reports = []
+    monkeypatch.setenv('CI_MERGE_REQUEST_SOURCE_BRANCH_NAME', 'task/demo')
+    monkeypatch.setenv('CI_MERGE_REQUEST_TARGET_BRANCH_NAME', 'master')
+    monkeypatch.delenv('GITHUB_HEAD_REF', raising=False)
+    monkeypatch.delenv('GITHUB_BASE_REF', raising=False)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Branch promotion policy',
+                rows=(
+                    ('Provider', 'gitlab'),
+                    ('Source branch', 'task/demo'),
+                    ('Target branch', 'master'),
+                    ('Allowed source branches', module._ALLOWED_SOURCES_TEXT),  # noqa: SLF001
+                ),
+                issues=(
+                    (
+                        'Release branch "master" only accepts promotions from integration '
+                        f'branches: {module._ALLOWED_SOURCES_TEXT}.'  # noqa: SLF001
+                    ),
+                    (
+                        'Promote the current source branch "task/demo" into dev first, then '
+                        'promote dev into master.'
+                    ),
+                ),
+                hint='promote task/feature branches into dev first, then fast-forward master from dev',
+            ),
+            {'level': 'error'},
+        )
+    ]

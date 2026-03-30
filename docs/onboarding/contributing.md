@@ -1,6 +1,6 @@
 # Contributing
 
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-03-30
 - **Reference map**: [Docs Index](../README.md)
 
 Thanks for contributing to di-effect!
@@ -11,6 +11,8 @@ Thanks for contributing to di-effect!
 - dev: active development work
 
 Open merge requests from feature branches into dev, then merge dev into master for releases.
+Hosted CI rejects merge or pull requests that target `master` from any source branch other than
+`dev` (or another tracked integration alias).
 Close dev -> master MRs once master is fast-forwarded to avoid stale open requests.
 
 ---

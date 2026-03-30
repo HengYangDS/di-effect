@@ -258,6 +258,7 @@ All passing:
 - Mypy: Zero errors ✅
 - All tests passing ✅
 - Lint/doc/layout gates must pass before dev -> master sync ✅
+- Hosted CI rejects non-`dev` merge/pull-request sources for `master` promotions ✅
 
 ### Quality Trend Tracking
 

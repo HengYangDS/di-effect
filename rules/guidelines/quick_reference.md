@@ -75,3 +75,4 @@ Details: see [Layer 3: Context and Rationale](context_rationale.md) and the
 - Auto-include is forbidden (`auto_include_unrelated=false`, `auto_include_untracked=false`).
 - Shared files must declare a single `shared_file_owner_task_id`; only that task may commit those files.
 - Task branches run scoped checks only; full CI required at merge into `dev`/MR.
+- `master` accepts promotions from `dev` only; hosted CI rejects direct task/feature branches.

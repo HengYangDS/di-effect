@@ -117,6 +117,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ROOT-332"
+path = "_generated/repo_ontology_summary.md"
+title = "Repo Ontology Summary"
+type = "spec"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ROOT-330"
 path = "_meta/health-report.md"
 title = "DocOS Health Report"

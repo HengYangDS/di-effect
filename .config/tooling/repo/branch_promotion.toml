@@ -1,0 +1,12 @@
+# ============================================================================
+# Branch Promotion Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-30"
+
+[branches]
+release = ["master"]
+integration = ["dev", "develop"]

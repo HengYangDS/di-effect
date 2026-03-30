@@ -418,6 +418,10 @@ def _build_base_steps(context: dict) -> List[dict]:
             [sys.executable, 'scripts/checks/check_ci_template_consistency.py'],
             requires=['ci_templates'],
         ),
+        _make_step(
+            'Check branch promotion policy',
+            [sys.executable, 'scripts/checks/check_branch_promotion_policy.py'],
+        ),
         *(
             [
                 _make_step(
