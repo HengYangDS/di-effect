@@ -67,7 +67,7 @@ changes or separately classified change units before implementation.
   - [.config/tooling/repo/config_layout.toml](../../../../.config/tooling/repo/config_layout.toml)
   - [.config/tooling/repo/section_governance.toml](../../../../.config/tooling/repo/section_governance.toml)
   - [packages/di-effect-tooling/src/di_effect_tooling/format/exceptions.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/format/exceptions.py)
-  - [scripts/checks/section_governance_policy.py](../../../../scripts/checks/section_governance_policy.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance_policy.py)
   - [scripts/checks/check_section_governance.py](../../../../scripts/checks/check_section_governance.py)
   - [.config/lint/toml/README.md](../../../../.config/lint/toml/README.md)
   - [.config/tooling/README.md](../../../../.config/tooling/README.md)

@@ -147,12 +147,12 @@ See [docs/planning/ecosystem/eco-001-ecosystem-plan.md](docs/planning/ecosystem/
 
 ## Layout
 
-- packages/: Python packages (src layout, hatchling).
+- [packages/](packages/): Python packages (src layout, hatchling).
 - [docs/README.md](docs/README.md): Canonical architecture, design, operations, and planning documents.
-- tests/: Test suites (unit, integration, e2e, property).
+- [tests/](tests/): Test suites (unit, integration, e2e, property).
 - [scripts/README.md](scripts/README.md): Repo tooling and automation (see [docs/guides/reference/runbook-registry.md](docs/guides/reference/runbook-registry.md)).
 - [skills/README.md](skills/README.md): Tracked agent-agnostic skills (`SKILL.md`-based reusable workflows).
-- [examples/README.md](examples/README.md): Minimal end-to-end examples (notebooks under examples/notebooks/).
+- [examples/README.md](examples/README.md): Minimal end-to-end examples (notebooks under [examples/notebooks/](examples/notebooks/)).
 - [rules/README.md](rules/README.md): Policy guardrails and guidelines.
 - [tools/README.md](tools/README.md): Tool configs and docker-compose definitions (runtime state in `var/tools/`).
 - var/: Runtime artifacts (artifacts/, cache/, data/, evidence/, reports/, tools/, tmp/, venvs/).

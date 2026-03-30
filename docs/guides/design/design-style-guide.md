@@ -147,8 +147,9 @@ Code** (omit if not applicable).
 - File names describe the stable subject. Status, freshness, owner, and review cadence belong in
   metadata, registry records, redirects, and stable-path contracts.
 - Convention files may keep their tracked canonical names only when the surface requires them:
-  `README.md`, `CHANGELOG.md`, `SKILL.md`, `CONTRIBUTING.md`, `LICENSE`, and repo-root
-  [`AGENTS.md`](../../../AGENTS.md).
+  [`README.md`](../../../README.md), [`CHANGELOG.md`](../../operations/release/CHANGELOG.md),
+  `SKILL.md` within [`skills/`](../../../skills/), `CONTRIBUTING.md`,
+  [`LICENSE`](../../../LICENSE), and repo-root [`AGENTS.md`](../../../AGENTS.md).
 - Registered series prefixes are allowed only for tracked families:
   `adr`, `dec`, `aar`, `bp`, `co`, `eco`, `ir`. Treat these as catalog keys, not as a free-form
   naming habit.

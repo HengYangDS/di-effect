@@ -37,7 +37,7 @@ by policy gates and CI templates but optional for day-to-day development.
   [`.config/lint/`](lint/README.md).
 - Requirements files are generated from [`pyproject.toml`](../pyproject.toml); regenerate instead of
   editing by hand.
-- `.config/` is a curated config surface. Do not store runtime artifacts or outputs here.
+- [`.config/`](./) is a curated config surface. Do not store runtime artifacts or outputs here.
 
 ---
 

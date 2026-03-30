@@ -36,7 +36,9 @@ as shared library modules.
 
 #### Scenario: script entrypoint needs shared runtime logic
 
-- GIVEN a script under `scripts/maintenance/`, `scripts/run/`, or `scripts/generate/` needs
+- GIVEN a script under [`scripts/maintenance/`](../../../scripts/maintenance/),
+  [`scripts/run/`](../../../scripts/run/), or [`scripts/generate/`](../../../scripts/generate/)
+  needs
   reusable runtime or proof logic
 - WHEN maintainers factor that behavior for reuse
 - THEN the canonical implementation MUST live under `di_effect_tooling.repo`

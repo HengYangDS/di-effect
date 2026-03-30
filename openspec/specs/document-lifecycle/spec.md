@@ -12,7 +12,8 @@ Lifecycle, freshness, status, naming scope, and authored-content integrity for g
 
 ### Requirement: Document Lifecycle
 
-Every document under `docs/` MUST have a `Status` field and a `Last Updated` date.
+Every document under [`docs/`](../../../docs/README.md) MUST have a `Status` field and a
+`Last Updated` date.
 
 #### Scenario: Stale document detection
 
@@ -23,14 +24,15 @@ Every document under `docs/` MUST have a `Status` field and a `Last Updated` dat
 
 ### Requirement: ADR Traceability
 
-Architecture Decision Records MUST reside in `docs/adr/` with a sequential
+Architecture Decision Records MUST reside in [`docs/adr/`](../../../docs/adr/README.md) with a
+sequential
 numeric prefix and a descriptive slug.
 
 #### Scenario: New decision record
 
 - GIVEN an architectural decision that affects cross-cutting concerns
 - WHEN the decision is documented
-- THEN a file `DEC-NNNN-<slug>.md` is created in `docs/adr/`
+- THEN a file `DEC-NNNN-<slug>.md` is created in [`docs/adr/`](../../../docs/adr/README.md)
 - AND the decision references impacted specs and changes
 
 ### Requirement: Documentation Naming Gate Scope
@@ -70,20 +72,27 @@ runbook surface.
 
 ### Requirement: DocOS And RepoOS Stay Separate
 
-The repository MUST keep `docs/_meta/` as the documentation-domain control plane and MUST place repo-wide ontology and control inputs under `.config/tooling/repo/meta/` so documentation governance does not become the whole-repo meta plane.
+The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control
+plane and MUST place repo-wide ontology and control inputs under
+[`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/) so documentation governance
+does not become the whole-repo meta plane.
 
 #### Scenario: Docs governance stays local to the docs domain
 
-- GIVEN a governed document under `docs/`
+- GIVEN a governed document under [`docs/`](../../../docs/README.md)
 - WHEN DocOS classifies, validates, or catalogs that document
-- THEN `docs/_meta/` MUST remain the authoritative docs-domain control plane
-- AND non-document repo assets MUST NOT be forced into `docs/_meta/` as their canonical metadata source
+- THEN [`docs/_meta/`](../../../docs/_meta/) MUST remain the authoritative docs-domain control
+  plane
+- AND non-document repo assets MUST NOT be forced into [`docs/_meta/`](../../../docs/_meta/) as
+  their canonical metadata source
 
 #### Scenario: Repo-wide ontology governs non-doc surfaces
 
-- GIVEN a package, proof surface, tool shell, or resource pack outside `docs/`
+- GIVEN a package, proof surface, tool shell, or resource pack outside
+  [`docs/`](../../../docs/README.md)
 - WHEN automation needs canonical repo-wide ontology metadata
-- THEN it MUST resolve that metadata from `.config/tooling/repo/meta/` or its compiled views
+- THEN it MUST resolve that metadata from
+  [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/) or its compiled views
 - AND DocOS MAY consume that metadata only as a downstream projection where needed
 
 ### Requirement: Doc Size Exceptions Retire When Documents Are Restructured
@@ -93,12 +102,13 @@ restructured so the original path no longer requires the exception.
 
 #### Scenario: docs-root path exemption becomes stale after a split
 
-- GIVEN `.size_exemptions.txt` lists a governed document path under `docs/`
+- GIVEN `.size_exemptions.txt` lists a governed document path under
+  [`docs/`](../../../docs/README.md)
 - AND the document is split into companion docs so the original path falls below the hard size
   threshold
 - WHEN the documentation size policy inputs are refreshed
 - THEN the stale path exemption MUST be removed
-- AND the extracted content MUST remain under canonical `docs/` paths
+- AND the extracted content MUST remain under canonical [`docs/`](../../../docs/README.md) paths
 
 #### Scenario: filename-based size exemption no longer resolves
 
@@ -152,7 +162,7 @@ resolve those allowlists from the same tracked naming policy.
 
 #### Scenario: generated DocOS health reporting uses semantic kebab-case output
 
-- GIVEN DocOS generates its tracked health report under `docs/_meta/`
+- GIVEN DocOS generates its tracked health report under [`docs/_meta/`](../../../docs/_meta/)
 - WHEN the health-report artifact path is resolved
 - THEN the generated filename MUST follow semantic kebab-case naming as `health-report.md`
 - AND the legacy underscore path MUST not remain the default output target
@@ -172,7 +182,7 @@ subject they identify instead of editorial posture, temporary state, or promisso
 
 #### Scenario: active change slug uses rhetorical or phase-shell wording
 
-- GIVEN an active change under `openspec/changes/`
+- GIVEN an active change under [`openspec/changes/`](../../changes/README.md)
 - WHEN the change folder name uses rhetorical or phase-shell shells such as `full-picture`,
   `perfect-design`, `planning02`, or `p5-p6`
 - THEN the semantic naming gate MUST reject the slug

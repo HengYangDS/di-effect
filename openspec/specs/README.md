@@ -32,8 +32,8 @@ openspec/specs/
 
 ## Official Baseline
 
-- Current truth lives only at `openspec/specs/<capability>/spec.md`.
-- There is no `active/` or `archive/` split under `openspec/specs/`.
+- Current truth lives only at [`openspec/specs/`](./) `<capability>/spec.md`.
+- There is no `active/` or `archive/` split under [`openspec/specs/`](./).
 - Active and archived state belong to change folders under
   [`openspec/changes/`](../changes/README.md).
 - Official OpenSpec organizes specs directly by capability. This repository follows that
@@ -283,7 +283,7 @@ must still use the current facet registry directly.
 - Reintroducing a second normative owner layer under capability specs.
 - Splitting capabilities to mirror packages, teams, or temporary migration waves.
 - Duplicating the same live requirement across multiple capabilities.
-- Encoding `active/` or `archive/` state under `openspec/specs/`.
+- Encoding `active/` or `archive/` state under [`openspec/specs/`](./).
 - Treating dynamic facet metadata as ownership truth.
 - Treating repo-local validators as an alternate OpenSpec dialect.
 
@@ -330,7 +330,7 @@ Specs change through the delta spec mechanism in change folders:
    carry `active/` or `archive/` state.
 
 Direct edits to live capability specs should be rare, but current truth still belongs in
-`openspec/specs/` rather than in a parallel registry.
+[`openspec/specs/`](./) rather than in a parallel registry.
 
 ---
 

@@ -63,7 +63,8 @@ ssot_refs: []
 
 ## Risks
 
-- Policy gates will fail if SQL/DDB scripts live outside resource packs (except tools/dbt).
+- Policy gates will fail if SQL/DDB scripts live outside resource packs (except
+  [tools/dbt](../../../../tools/dbt/)).
 
 ---
 

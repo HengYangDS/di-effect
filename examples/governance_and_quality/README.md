@@ -1,6 +1,6 @@
 # Data Governance and Quality Examples
 
-**Directory**: `examples/governance_and_quality/`
+**Directory**: [examples/governance_and_quality/](./)
 
 **Target Audience**: 🔴 Advanced (platform engineers, data governance leads)
 

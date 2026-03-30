@@ -36,14 +36,17 @@ domain-specific control planes authoritative only for their own domains.
 
 #### Scenario: DocOS remains authoritative for docs-domain governance only
 
-- GIVEN a documentation asset under `docs/`
+- GIVEN a documentation asset under [`docs/`](../../../docs/README.md)
 - WHEN DocOS classifies or validates that asset
-- THEN `docs/_meta/` MUST remain the authoritative documentation-domain control plane
-- AND non-document assets MUST NOT use `docs/_meta/` as their canonical metadata owner
+- THEN [`docs/_meta/`](../../../docs/_meta/) MUST remain the authoritative documentation-domain
+  control plane
+- AND non-document assets MUST NOT use [`docs/_meta/`](../../../docs/_meta/) as their canonical
+  metadata owner
 
 #### Scenario: Repo meta governs non-doc surfaces
 
-- GIVEN a package, proof surface, action script, environment shell, or resource pack outside `docs/`
+- GIVEN a package, proof surface, action script, environment shell, or resource pack outside
+  [`docs/`](../../../docs/README.md)
 - WHEN automation needs canonical repo-wide ontology metadata
 - THEN it MUST resolve that metadata from
   [`.config/tooling/repo/meta/README.md`](../../../.config/tooling/repo/meta/README.md) or a
@@ -56,9 +59,9 @@ The repository MUST classify governed top-level surfaces as `Truth`, `Rule`, `Re
 
 #### Scenario: Canonical plane mapping stays single-valued
 
-- GIVEN a maintainer classifies `openspec/specs/`,
+- GIVEN a maintainer classifies [`openspec/specs/`](../README.md),
   [`.config/tooling/repo/meta/README.md`](../../../.config/tooling/repo/meta/README.md),
-  `packages/`, `tests/`, and `var/`
+  [`packages/`](../../../packages/), [`tests/`](../../../tests/), and `var/`
 - WHEN the repo ontology is evaluated
 - THEN those surfaces MUST resolve respectively to `Truth`, `Rule`, `Realization`, `Proof`, and `State`
 - AND no governed surface MUST have more than one canonical plane assignment at the same time
@@ -96,7 +99,8 @@ semantic owners.
 
 #### Scenario: Non-package source scope contract stays RepoOS-aligned
 
-- GIVEN a boundary contract row for `tests/`, `examples/`, `scripts/`, or `tools/`
+- GIVEN a boundary contract row for [`tests/`](../../../tests/), [`examples/`](../../../examples/),
+  [`scripts/`](../../../scripts/README.md), or [`tools/`](../../../tools/README.md)
 - WHEN repository policy loads that row
 - THEN the row MUST declare a typed source scope ID with the correct RepoOS asset-kind prefix
 - AND the declared source surface role MUST be valid for that asset kind in RepoOS

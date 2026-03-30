@@ -83,10 +83,10 @@ Batch-3 completed actions:
 
 ## Canonical Directory Contract
 
-| Directory           | Allowed Content                                                                                                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `openspec/specs/`   | [`openspec/specs/README.md`](../../../openspec/specs/README.md), [`openspec/specs/template.md`](../../../openspec/specs/template.md), `<capability>/spec.md`                |
-| `openspec/changes/` | [`openspec/changes/README.md`](../../../openspec/changes/README.md), [`openspec/changes/template.md`](../../../openspec/changes/template.md), `<slug>/` folders, `archive/` |
+| Directory                                                  | Allowed Content                                                                                                                                                             |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`openspec/specs/`](../../../openspec/specs/README.md)     | [`openspec/specs/README.md`](../../../openspec/specs/README.md), [`openspec/specs/template.md`](../../../openspec/specs/template.md), `<capability>/spec.md`                |
+| [`openspec/changes/`](../../../openspec/changes/README.md) | [`openspec/changes/README.md`](../../../openspec/changes/README.md), [`openspec/changes/template.md`](../../../openspec/changes/template.md), `<slug>/` folders, `archive/` |
 
 Policy:
 

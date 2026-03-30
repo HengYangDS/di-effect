@@ -7,7 +7,9 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
+
 ## Requirements
+
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -72,20 +74,22 @@ hoc tracked literals.
 
 #### Scenario: Config-layout covers OpenSpec artifact defaults
 
-- GIVEN `scripts/checks/check_config_layout.py` scans tracked Python sources for governed
+- GIVEN [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py)
+  scans tracked Python sources for governed
   artifact-path literals
 - WHEN a non-default module hard-codes an OpenSpec path under `var/artifacts/openspec/`
 - THEN the policy MUST report the literal as a violation
-- AND `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py`
+- AND [`packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py)
   MUST remain exempt
 
 #### Scenario: Config-layout covers collaboration artifact defaults
 
-- GIVEN `scripts/checks/check_config_layout.py` scans tracked Python sources for governed
+- GIVEN [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py)
+  scans tracked Python sources for governed
   artifact-path literals
 - WHEN a non-default module hard-codes handoff, agentic, compliance, or maintenance artifact paths
 - THEN the policy MUST report each literal family as a violation
-- AND `packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py`
+- AND [`packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py)
   MUST remain exempt
 
 ### Requirement: Empty Tracked Baselines Retire Instead Of Persisting As Shell Files
@@ -140,7 +144,8 @@ canonical retirement metadata or active change linkage.
 #### Scenario: linked active change is missing
 
 - GIVEN a compatibility-surface exception remains in semantic identifier review policy
-- WHEN the referenced `change_slug` no longer exists under `openspec/changes/`
+- WHEN the referenced `change_slug` no longer exists under
+  [`openspec/changes/`](../../changes/README.md)
 - THEN the semantic identifier review gate MUST fail
 - AND maintainers MUST restore or replace the active retirement change before the shim stays allowed
 
@@ -184,7 +189,8 @@ workspace drift.
 
 #### Scenario: generated quality inventory stays policy-compliant through private helper wrappers
 
-- GIVEN the quality tooling inventory generator reuses helper logic across `scripts/`
+- GIVEN the quality tooling inventory generator reuses helper logic across
+  [`scripts/`](../../../scripts/README.md)
 - WHEN proof-baseline governance evaluates script layout and generated inventory coverage
 - THEN helper wrappers used only for script-surface composition MUST remain private to the script
   context
@@ -206,7 +212,8 @@ already-covered proof lanes.
 
 #### Scenario: documented run entrypoint is published as a tracked proof lane
 
-- GIVEN a tracked `scripts/run/` entrypoint is documented for operator use
+- GIVEN a tracked [`scripts/run/`](../../../scripts/run/) entrypoint is documented for operator
+  use
 - WHEN maintainers publish it through the tracked justfile surface
 - THEN the quality tooling inventory MUST count that run entrypoint as covered
 - AND uncovered run counts MUST converge to zero without exception groups
@@ -237,8 +244,10 @@ The proof baseline MUST keep targeted regression coverage for the live config-la
 
 #### Scenario: targeted proof covers governed OpenSpec and collaboration artifact families
 
-- GIVEN `scripts/checks/check_config_layout.py` governs OpenSpec, handoff, agentic, compliance, and maintenance artifact literals through shared defaults modules
+- GIVEN [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py)
+  governs OpenSpec, handoff, agentic, compliance, and maintenance artifact literals through shared
+  defaults modules
 - WHEN the targeted config-layout proof suite runs
 - THEN the suite MUST assert literal violations for non-default modules in each governed artifact family
-- AND the suite MUST exempt `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py`
-- AND the suite MUST exempt `packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py`
+- AND the suite MUST exempt [`packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py)
+- AND the suite MUST exempt [`packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py)

@@ -37,7 +37,7 @@ Key points:
 | -------------- | ---------------------------------------------------- | ------------------------------------------- |
 | Contract       | Public API + boundaries + error policy               | Package README + SSOT docs                  |
 | Implementation | Behavior matches contract                            | `packages/<pkg>/src`                        |
-| Verification   | Unit tests + coverage + performance checks (if perf) | `tests/unit`                                |
+| Verification   | Unit tests + coverage + performance checks (if perf) | [`tests/unit/`](../../../tests/unit/)       |
 | Observability  | Errors, hooks, or signals where applicable           | Core hooks + observability adapters         |
 | Distribution   | Versioned package + optional extras                  | [`pyproject.toml`](../../../pyproject.toml) |
 

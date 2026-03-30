@@ -1,9 +1,10 @@
 # Change Template
 
-Each change is a folder under `openspec/changes/`.
+Each change is a folder under [`openspec/changes/`](./).
 
 The canonical authoring templates live in the default project-local schema at
-`openspec/schemas/di-effect-spec-driven/templates/`. Use `openspec instructions <artifact>`
+[`openspec/schemas/di-effect-spec-driven/templates/`](../schemas/di-effect-spec-driven/templates/).
+Use `openspec instructions <artifact>`
 as the source of truth for the current template and instruction text; use this document as a
 compact reference only.
 

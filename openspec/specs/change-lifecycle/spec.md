@@ -13,13 +13,13 @@ OpenSpec change lifecycle semantics: when a change is required, where active wor
 ### Requirement: Spec-Driven Change Process
 
 Every change to the system that is more than a one-line correction MUST be captured as an
-OpenSpec change folder before implementation begins, accepted current truth MUST remain at
-`openspec/specs/<capability>/spec.md`, and repo-local closeout MUST verify that active
+OpenSpec change folder before implementation begins, accepted current truth MUST remain under
+[`openspec/specs/`](../) `<capability>/spec.md`, and repo-local closeout MUST verify that active
 change state actually transitioned to canonical archive state.
 
 #### Scenario: Task status remains synchronized until archive
 
-- GIVEN a change folder under `openspec/changes/<slug>/`
+- GIVEN a change folder under [`openspec/changes/`](../../changes/README.md) `<slug>/`
 - WHEN repo-local completeness validation evaluates `tasks.md`
 - THEN `State` and `Progress` status lines MUST be present
 - AND `Progress` MUST match the checked and total checklist counts
@@ -37,7 +37,7 @@ change state actually transitioned to canonical archive state.
 - GIVEN official `openspec archive <slug>` reports success
 - WHEN repo-local `archive_openspec_change` performs closeout
 - THEN the active change directory MUST no longer exist
-- AND a canonical archive directory MUST exist under `openspec/changes/archive/`
+- AND a canonical archive directory MUST exist under [`openspec/changes/archive/`](../../changes/archive/)
 - AND archived `tasks.md` MUST declare `State: archived` and complete progress before closeout succeeds
 
 #### Scenario: Spec patch drift stops repo-local cleanup before state verification

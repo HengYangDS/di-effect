@@ -17,7 +17,8 @@ ssot_refs: []
 ## Summary
 
 - Added a rules system index and clarified rule placement.
-- Integrated DECP-2 coordination under rules/agents and removed root agents.md.
+- Integrated DECP-2 coordination under [rules/agents/](../../../../rules/agents/) and removed root
+  agents.md.
 - Streamlined agent guidance to avoid duplicating engineering rules.
 - Added coordination doc and updated guidelines navigation.
 - Split guidelines content into [rules/guidelines/](../../../../rules/guidelines/) with an index entrypoint
@@ -25,8 +26,10 @@ ssot_refs: []
 - Added a docs redirect for guidelines under
   [rules/guidelines.md](../../../../rules/guidelines.md).
 - Aligned DECP-2 CLI implementation with Typer-based CLI policy.
-- Renamed autonomy defaults to `rules/agents/autonomy.md` for a tighter rules layout.
-- Moved DECP-2 config paths under `.config/tooling/agents/` (score.toml + git.toml).
+- Renamed autonomy defaults to [rules/agents/autonomy.md](../../../../rules/agents/autonomy.md)
+  for a tighter rules layout.
+- Moved DECP-2 config paths under
+  [`.config/tooling/agents/`](../../../../.config/tooling/agents/) (score.toml + git.toml).
 
 ---
 
@@ -40,7 +43,7 @@ ssot_refs: []
 
 - [rules/README.md](../../../../rules/README.md)
 - [rules/agents/agents.md](../../../../rules/agents/agents.md)
-- `rules/agents/autonomy.md` (renamed)
+- [rules/agents/autonomy.md](../../../../rules/agents/autonomy.md) (renamed)
 - [rules/agents/coordination.md](../../../../rules/agents/coordination.md)
 - [rules/guidelines.md](../../../../rules/guidelines.md)
 - [rules/guidelines/](../../../../rules/guidelines/) (content split)

@@ -1,6 +1,6 @@
 # Advanced Production Patterns
 
-**Directory**: `examples/advanced_production/`
+**Directory**: [examples/advanced_production/](./)
 
 **Target Audience**: 🔴 Advanced (platform engineers, architects, production teams)
 

@@ -1,6 +1,6 @@
 # Data Fusion Examples
 
-**Directory**: `examples/data_fusion/`
+**Directory**: [examples/data_fusion/](./)
 
 **Target Audience**: 🔴 Advanced (data engineers, quantitative researchers)
 

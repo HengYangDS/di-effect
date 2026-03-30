@@ -20,7 +20,9 @@ The repository OpenSpec workflow MUST publish one backend-neutral root activatio
 - WHEN it resolves the tracked OpenSpec workflow entrypoint
 - THEN the repository MUST publish a backend-neutral root file such as
   [`AGENTS.md`](../../../AGENTS.md)
-- AND that entrypoint MUST point to canonical tracked surfaces under `openspec/`, `skills/`, and existing machine-readable manifests instead of vendor-specific wrapper directories
+- AND that entrypoint MUST point to canonical tracked surfaces under [`openspec/`](../../),
+  [`skills/`](../../../skills/), and existing machine-readable manifests instead of
+  vendor-specific wrapper directories
 
 #### Scenario: Backend wrappers stay optional
 

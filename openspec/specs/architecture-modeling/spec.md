@@ -16,7 +16,9 @@ The system SHALL treat the repo-wide ontology control plane as the canonical arc
 
 #### Scenario: Derived architecture render is generated from canonical ontology
 
-- GIVEN canonical repo-ontology inputs under `.config/tooling/repo/meta/` and capability-local truth surfaces
+- GIVEN canonical repo-ontology inputs under
+  [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/) and capability-local truth
+  surfaces
 - WHEN maintainers render architecture views
 - THEN the renderer MUST consume those canonical inputs or a compiled view derived from them
 - AND the produced LikeC4 or Mermaid artifacts MUST remain derived outputs

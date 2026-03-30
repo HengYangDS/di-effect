@@ -50,8 +50,9 @@ Guide domains:
 - Every new guide must be registered in
   [docs/operations/registry-guide.md](../../operations/registry-guide.md).
 - Every new guide must be listed in [guides/README.md](../README.md).
-- Every domain folder must include its own README.md index.
-- Include Back links to the parent README.md.
+- Every domain folder must include its own `README.md` index, for example
+  [design/README.md](README.md) or [reference/README.md](../reference/README.md).
+- Include Back links to the parent `README.md`, for example [Guides - Design](README.md).
 - Include a Reference map line in the metadata block; link to the domain map (or use "This document"
   for the map itself).
 - For new aspects/domains, add a path prefix row in [REGISTRY](../../_meta/registry.toml)
@@ -69,7 +70,8 @@ Guide domains:
 
 ## Update Checklist
 
-- Add new docs to [`guides/README.md`](../README.md) and the relevant domain `README.md`.
+- Add new docs to [`guides/README.md`](../README.md) and the relevant domain `README.md`, for
+  example [design/README.md](README.md).
 - Update or add stubs for moved files.
 - Verify internal references after splits.
 

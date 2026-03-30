@@ -21,7 +21,8 @@ ssot_refs: []
 - Improved CLI inventory sentence parsing for decimal versions.
 - Scoped changed-only CLI gates to CLI app/tooling changes and narrowed CLI smoke targets.
 - Scoped CLI completion checks to changed CLI targets when available.
-- Added an optional CLI smoke cache and skipped openspec/changes/ markdown checks in fast policy runs.
+- Added an optional CLI smoke cache and skipped [openspec/changes/](../../) markdown
+  checks in fast policy runs.
 - Added markdownlint caching for fast policy runs.
 - Added mdformat caching for fast policy runs.
 - Added markdown structure caching for fast policy runs.
@@ -120,7 +121,8 @@ ssot_refs: []
 
 - The py36 compatibility gate accepts optional path arguments for scoped runs.
 - CLI completion tooling accepts optional path arguments for scoped checks.
-- Fast policy runs skip openspec/changes/ markdown checks unless `DI_EFFECT_POLICY_CHANGES_MD=1`.
+- Fast policy runs skip [openspec/changes/](../../) markdown checks unless
+  `DI_EFFECT_POLICY_CHANGES_MD=1`.
 - CLI smoke caching uses `DI_EFFECT_CLI_SMOKE_CACHE` (and optional
   `DI_EFFECT_CLI_SMOKE_CACHE_PATH`).
 - Markdown lint caching uses `DI_EFFECT_MARKDOWN_LINT_CACHE` (and optional

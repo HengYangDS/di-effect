@@ -93,7 +93,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 | `project.name`            | `di-effect-*`            | Distribution name, kebab-case.                    |
 | `project.version`         | Monorepo release version | Keep versions aligned for a single release train. |
 | `project.requires-python` | `>=3.6,<3.14`            | SSOT for supported Python range.                  |
-| `project.license`         | Apache-2.0               | Use the root LICENSE.                             |
+| `project.license`         | Apache-2.0               | Use the root [LICENSE](../../../LICENSE).         |
 | `project.readme`          | `README.md` (Markdown)   | Use the file + content-type form.                 |
 | `project.authors`         | `di-effect contributors` | Shared authorship line.                           |
 

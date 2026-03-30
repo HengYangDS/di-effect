@@ -37,7 +37,7 @@ Repository OpenSpec automation MUST treat the official OpenSpec CLI as the seman
 
 #### Scenario: Archived capability label conflicts with live taxonomy
 
-- GIVEN an archived change contains a capability label not present in `openspec/specs/`
+- GIVEN an archived change contains a capability label not present in [`openspec/specs/`](../)
 - WHEN taxonomy questions arise during maintenance
-- THEN `openspec/specs/` MUST remain the source of truth for the live taxonomy
+- THEN [`openspec/specs/`](../) MUST remain the source of truth for the live taxonomy
 - AND the archived label is treated as historical evidence only unless the live registry declares an explicit alias

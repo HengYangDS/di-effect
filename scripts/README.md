@@ -324,7 +324,7 @@ Migration note (2026-03-17):
   `tool.mypy.{python_version,files}`, `tool.ty.environment.python-version`,
   `tool.ruff.target-version`, and `tool.ruff.lint.isort.known-first-party` from SSOT.
 - [`scripts/sync/sync_ide_settings.py`](sync/sync_ide_settings.py) (SSOT-29): sync PyCharm IDE template from SSOT (default
-  `.config/ide/pycharm`).
+  [`.config/ide/pycharm`](../.config/ide/pycharm/)).
 - [`scripts/sync/sync_package_metadata.py`](sync/sync_package_metadata.py) (RUN-66): sync package metadata fields from
   di-effect-core.
 - [`scripts/sync/sync_package_build_targets.py`](sync/sync_package_build_targets.py) (RUN-67): sync Hatch wheel build targets in package

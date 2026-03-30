@@ -45,10 +45,10 @@ separate changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - `scripts/git/create_task_worktree.py`
-  - `tests/unit/scripts/test_create_task_worktree.py`
-  - `docs/guides/reference/ide-tooling.md`
-  - `openspec/changes/bootstrap-task-worktree-pycharm-entrypoint/`
+  - [`scripts/git/create_task_worktree.py`](../../../scripts/git/create_task_worktree.py)
+  - [`tests/unit/scripts/test_create_task_worktree.py`](../../../tests/unit/scripts/test_create_task_worktree.py)
+  - [`docs/guides/reference/ide-tooling.md`](../../../docs/guides/reference/ide-tooling.md)
+  - [`openspec/changes/bootstrap-task-worktree-pycharm-entrypoint/`](../../bootstrap-task-worktree-pycharm-entrypoint/)
 
 - Interfaces, migrations, or operational risks:
 

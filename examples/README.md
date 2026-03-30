@@ -557,7 +557,7 @@ When adding new examples:
 1. Include comprehensive docstrings
 1. Add quantitative finance context where applicable
 1. Update this README with new examples
-1. Add tests under the tests/integration/examples suite
+1. Add tests under the [tests/integration/examples](../tests/integration/examples/) suite
 
 **Total Examples**: 39 Python files (~9400 lines)
 

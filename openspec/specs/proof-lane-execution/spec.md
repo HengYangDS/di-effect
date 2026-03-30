@@ -114,7 +114,8 @@ Docker-backed git hook lanes MUST resolve the canonical repository tools env fil
 #### Scenario: Tracked example defaults provide the fallback
 
 - GIVEN `.config/env/tools/.env.tools.local` is absent
-- AND `.config/env/tools/.env.tools.example` exists
+- AND [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example)
+  exists
 - WHEN the hook builds its Docker Compose command
 - THEN the hook MUST fall back to the tracked example env file
 - AND contributors MUST NOT need to export tracked autonomy defaults into the process environment
@@ -183,7 +184,8 @@ one portable verification chain.
 
 #### Scenario: Drill can retain container MCP proof through the tracked runtime
 
-- GIVEN the tracked `tools/agentic` Docker runtime is available for the drill
+- GIVEN the tracked [`tools/agentic`](../../../tools/agentic/) Docker runtime is available for the
+  drill
 - WHEN the drill verifies runtime-backed MCP proof
 - THEN it MUST execute the same `python -m di_effect_tooling.mcp smoke --servers openspec`
   contract inside the tracked `openspec` compose service
@@ -212,7 +214,8 @@ The repository MUST classify tests, examples, scripts, and tools through explici
 
 #### Scenario: Proof planning uses declared surface roles
 
-- GIVEN a change touches files under `tests/`, `examples/`, `scripts/`, or `tools/`
+- GIVEN a change touches files under [`tests/`](../../../tests/), [`examples/`](../../../examples/),
+  [`scripts/`](../../../scripts/README.md), or [`tools/`](../../../tools/README.md)
 - WHEN a proof lane is selected or generated
 - THEN the planner MUST resolve the touched surfaces through their declared proof, narrative, action, or environment roles
 - AND the lane MUST NOT treat those directories as undifferentiated auxiliary residue
@@ -444,7 +447,8 @@ proof for changed files.
 - AND the impact map still defines a generic fallback for `scripts/**`
 - WHEN impacted tests are collected
 - THEN the selector MUST include the exact mirrored test file
-- AND it MUST NOT include the generic `tests/unit/scripts` fallback directory for that path
+- AND it MUST NOT include the generic [`tests/unit/scripts/`](../../../tests/unit/scripts/)
+  fallback directory for that path
 
 #### Scenario: explicit impact companions extend exact selection without reintroducing coarse scope
 
@@ -468,8 +472,9 @@ proof for changed files.
   as the stable dependent proof
 - WHEN impacted tests are collected
 - THEN the selector MUST include that declared dependent proof
-- AND it MUST NOT fall back to the whole `tests/unit/di_effect_tooling` package directory for that
-  path
+- AND it MUST NOT fall back to the whole
+  [`tests/unit/di_effect_tooling/`](../../../tests/unit/di_effect_tooling/) package directory for
+  that path
 
 ### Requirement: Universal Gate Handoff Proof Routing Stays Surface-Specific
 
@@ -708,7 +713,8 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 
 #### Scenario: config-layout literal checks reuse one Python-source inventory
 
-- GIVEN `scripts/checks/check_config_layout.py` runs in a proof lane
+- GIVEN [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py)
+  runs in a proof lane
 - WHEN it validates runtime-env path literals and governed artifact path literals
 - THEN it MUST scan each candidate Python file at most once per invocation for those literal
   families
@@ -717,7 +723,8 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 
 #### Scenario: section-governance reuses normalized repo-relative candidates
 
-- GIVEN `scripts/checks/check_section_governance.py` runs in changed-only or full-scan mode
+- GIVEN [`scripts/checks/check_section_governance.py`](../../../scripts/checks/check_section_governance.py)
+  runs in changed-only or full-scan mode
 - WHEN it resolves tracked candidates before policy filtering
 - THEN it MUST reuse one normalized repo-relative candidate inventory instead of repeatedly
   realpath-normalizing the same files for unchanged decisions

@@ -12,11 +12,14 @@ Evidence visibility, retained drill artifacts, and completeness thresholds.
 
 ### Requirement: Script Test Coverage Visibility
 
-The repository MUST detect and report CI-used scripts under `scripts/checks/` and `scripts/run/` that do not have a corresponding test under `tests/unit/scripts/`.
+The repository MUST detect and report CI-used scripts under
+[`scripts/checks/`](../../../scripts/checks/) and
+[`scripts/run/`](../../../scripts/run/) that do not have a corresponding test under
+[`tests/unit/scripts/`](../../../tests/unit/scripts/).
 
 #### Scenario: Untested gate script
 
-- GIVEN a new script added to `scripts/checks/`
+- GIVEN a new script added to [`scripts/checks/`](../../../scripts/checks/)
 - WHEN the script inventory check runs
 - THEN a warning MUST be emitted if no matching test file exists
 

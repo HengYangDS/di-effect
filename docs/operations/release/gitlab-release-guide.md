@@ -152,7 +152,7 @@ Architecture Committee, Development Team, CFI Data Foundation
 
 ### Option A: Upload All 30 Wheels (Recommended)
 
-Navigate to each package dist directory and upload wheels:
+Navigate to each package dist directory under [`packages/`](../../../packages/) and upload wheels:
 
 ```text
 packages/di-effect-core/dist/di_effect_core-0.3.0-py3-none-any.whl
@@ -178,7 +178,7 @@ di_effect_data-0.3.0-py3-none-any.whl
 In GitLab Release form:
 
 1. Click **"Upload file"** button
-1. Select wheel file(s) from `packages/*/dist/`
+1. Select wheel file(s) from [`packages/`](../../../packages/) `*/dist/`
 1. Repeat for all packages
 1. Or drag-and-drop multiple files at once
 
