@@ -18,6 +18,7 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.root_artifacts_policy import ROOT_ARTIFACTS
 from di_effect_tooling.repo.root_artifacts_policy import ROOT_GLOBS
 from di_effect_tooling.repo.root_artifacts_policy import ROOT_MEMORY_PLACEHOLDER_GLOBS
+from di_effect_tooling.repo.root_artifacts_policy import ROOT_PRESERVE_FIRST_ARTIFACTS
 from di_effect_tooling.repo.root_artifacts_policy import ROOT_SQLITE_GLOBS
 
 # ============================================================================
@@ -28,6 +29,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _TRANSIENT_ROOT_PYCACHE_DIR = '__pycache__'
 _TRANSIENT_ROOT_PYCACHE_PREFIX = 'sitecustomize.'
 _TRANSIENT_ROOT_PYCACHE_SUFFIX = '.pyc'
+_PRESERVE_FIRST_ROOT_ARTIFACTS = frozenset(ROOT_PRESERVE_FIRST_ARTIFACTS)
 
 # ============================================================================
 # Helpers
@@ -41,6 +43,7 @@ def _collect_root_artifacts(root: Path) -> List[Path]:
         + list(ROOT_GLOBS)
         + list(ROOT_SQLITE_GLOBS)
         + list(ROOT_MEMORY_PLACEHOLDER_GLOBS)
+        + list(ROOT_PRESERVE_FIRST_ARTIFACTS)
     )
     return iter_paths_by_root_glob(root, patterns)
 
@@ -129,6 +132,24 @@ def _deferred_notice(paths: List[Path], root: Path) -> str:
     ).format(len(labels), preview)
 
 
+def _failure_hint(paths: List[Path], root: Path) -> str:
+    """Return the remediation hint for one failing root-artifact set."""
+    preserve_first = sorted(
+        {
+            path.relative_to(root).as_posix()
+            for path in paths
+            if path.relative_to(root).as_posix() in _PRESERVE_FIRST_ROOT_ARTIFACTS
+        }
+    )
+    if preserve_first:
+        preview = ', '.join(preserve_first)
+        return (
+            'preserve hidden IDE state first: recover {0} into the correct task worktree, '
+            'then delete it explicitly; RUN-51 skips preserve-first artifacts'
+        ).format(preview)
+    return 'use var/ and RUN-51 to clean root artifacts'
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -143,7 +164,7 @@ def main() -> int:
         emit_check_failure_report(
             'Root artifact check',
             issues=[path.relative_to(root).as_posix() for path in hard_fail],
-            hint='use var/ and RUN-51 to clean root artifacts',
+            hint=_failure_hint(hard_fail, root),
         )
         return 1
     if deferred:

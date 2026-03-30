@@ -7,7 +7,9 @@
 import shutil
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_tooling.artifacts.policy import TOOLS_CACHE_PATTERNS
@@ -26,6 +28,9 @@ from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
 from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
 from di_effect_tooling.repo.layout import TESTS_DIRNAME
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.root_artifacts_policy import ROOT_ARTIFACTS
+from di_effect_tooling.repo.root_artifacts_policy import ROOT_GLOBS
+from di_effect_tooling.repo.root_artifacts_policy import ROOT_PRESERVE_FIRST_ARTIFACTS
 
 # ============================================================================
 # Config
@@ -35,32 +40,15 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 ROOT_ARTIFACT_PATTERNS = [
-    '.benchmarks',
-    '.coverage',
-    '.coverage.*',
-    'coverage.xml',
-    'junit.xml',
-    '.hypothesis',
-    '.import_linter_cache',
-    '.mypy_cache',
-    '.pytest_cache',
-    '.ruff_cache',
-    '.tox',
-    '.venv',
-    'venv',
-    '__pycache__',
-    'benchmarks',
+    *ROOT_ARTIFACTS,
+    *ROOT_GLOBS,
     f'{EXAMPLES_DIRNAME}/**/__pycache__',
     f'{PACKAGES_DIRNAME}/**/__pycache__',
     f'{SCRIPTS_DIRNAME}/**/__pycache__',
     f'{TESTS_DIRNAME}/**/__pycache__',
     f'{DOCS_DIRNAME}/_build',
-    'htmlcov',
-    'test-reports',
-    'allure-results',
-    'allure-report',
-    'artifacts',
 ]
+PRESERVE_FIRST_ARTIFACTS = frozenset(ROOT_PRESERVE_FIRST_ARTIFACTS)
 VAR_PATTERNS = [
     'var/artifacts',
     'var/benchmarks',
@@ -126,26 +114,52 @@ def run(
         patterns.extend(VAR_PATTERNS)
         patterns.extend(VAR_NONCANONICAL_PATTERNS)
     targets = iter_paths_by_root_glob(root, patterns)
+    cleanable_targets, preserve_first_targets = _split_preserve_first_targets(root, targets)
 
-    if not targets:
-        emit_line('No artifacts found.')
-        return 0
+    if preserve_first_targets:
+        _emit_preserve_first_notice(root, preserve_first_targets)
+
+    if not cleanable_targets:
+        if not preserve_first_targets:
+            emit_line('No artifacts found.')
+        return 1 if preserve_first_targets else 0
 
     if not args.apply:
         emit_line('Dry-run (use --apply to remove):')
-        for path in targets:
-            emit_line(f'- {path.relative_to(root)}')
-        return 0
+        for path in cleanable_targets:
+            emit_line(f'- {path.relative_to(root).as_posix()}')
+        return 1 if preserve_first_targets else 0
 
-    for path in targets:
+    for path in cleanable_targets:
         _remove_path(path)
-        emit_line(f'Removed {path.relative_to(root)}')
-    return 0
+        emit_line(f'Removed {path.relative_to(root).as_posix()}')
+    return 1 if preserve_first_targets else 0
 
 
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _split_preserve_first_targets(root: Path, targets: List[Path]) -> Tuple[List[Path], List[Path]]:
+    """Split cleanup targets into cleanable entries and preserve-first hidden state."""
+    cleanable: List[Path] = []
+    preserve_first: List[Path] = []
+    for path in targets:
+        rel_path = path.relative_to(root).as_posix()
+        if rel_path in PRESERVE_FIRST_ARTIFACTS:
+            preserve_first.append(path)
+            continue
+        cleanable.append(path)
+    return cleanable, preserve_first
+
+
+def _emit_preserve_first_notice(root: Path, targets: List[Path]) -> None:
+    """Explain why preserve-first hidden state is not auto-deleted."""
+    emit_line('Manual recovery required before cleanup:')
+    for path in targets:
+        emit_line(f'- {path.relative_to(root).as_posix()}')
+    emit_line('Recover hidden IDE state into the correct task worktree, then delete it explicitly.')
 
 
 def _remove_path(path: Path) -> None:

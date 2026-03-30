@@ -105,6 +105,20 @@ shared runtime state root for linked task worktrees.
 - THEN it MUST switch the primary checkout back to the expected integration branch
 - AND it MUST refuse repair when the primary checkout is dirty
 
+### Requirement: Hidden IDE Work State Must Surface Explicitly
+
+Hidden IDE-local work buffers MUST NOT remain as repo-root hidden state because they bypass task
+worktree visibility, branch isolation, and durable coordination.
+
+#### Scenario: JetBrains shelf blocks coordination until surfaced
+
+- GIVEN JetBrains writes shelved patches under `.idea/shelf`
+- WHEN root artifact hygiene or coordination guardrails run
+- THEN the repository MUST fail closed on `.idea/shelf`
+- AND remediation MUST direct the operator to recover the shelved change into the correct task
+  worktree before deletion
+- AND generic cleanup MUST NOT auto-delete `.idea/shelf` before that recovery step
+
 ### Requirement: Task Contracts Persist Branch, Dependencies, And Context Refs
 
 Task contracts MUST persist stable `task_branch`, `depends_on_task_ids`, and `context_refs`

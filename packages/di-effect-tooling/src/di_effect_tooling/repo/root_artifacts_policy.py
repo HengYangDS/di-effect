@@ -25,6 +25,7 @@ __all__ = [
     'ROOT_ARTIFACTS_POLICY_PATH',
     'ROOT_GLOBS',
     'ROOT_MEMORY_PLACEHOLDER_GLOBS',
+    'ROOT_PRESERVE_FIRST_ARTIFACTS',
     'ROOT_SQLITE_GLOBS',
 ]
 
@@ -40,6 +41,7 @@ ROOT_ARTIFACTS: object
 ROOT_GLOBS: object
 ROOT_SQLITE_GLOBS: object
 ROOT_MEMORY_PLACEHOLDER_GLOBS: object
+ROOT_PRESERVE_FIRST_ARTIFACTS: object
 
 # ============================================================================
 # Private Helpers
@@ -80,6 +82,7 @@ def _apply_payload(payload: dict) -> None:
     global ROOT_GLOBS  # noqa: PLW0603
     global ROOT_SQLITE_GLOBS  # noqa: PLW0603
     global ROOT_MEMORY_PLACEHOLDER_GLOBS  # noqa: PLW0603
+    global ROOT_PRESERVE_FIRST_ARTIFACTS  # noqa: PLW0603
 
     root_table = payload['root']
     ROOT_ARTIFACTS = _as_string_tuple(
@@ -93,6 +96,9 @@ def _apply_payload(payload: dict) -> None:
     )
     ROOT_MEMORY_PLACEHOLDER_GLOBS = _as_string_tuple(
         root_table['memory_placeholder_globs'],
+    )
+    ROOT_PRESERVE_FIRST_ARTIFACTS = _as_string_tuple(
+        root_table.get('preserve_first_artifacts', []),
     )
 
 

@@ -199,6 +199,10 @@ For multi-worktree development:
   `python -m scripts.git.create_task_worktree <task-id> --ide-apply --open-pycharm`
 - Open each task worktree in its own PyCharm window. Treat that task-scoped window as the only
   place where branch-local implementation happens.
+- Do not use PyCharm Shelf as a hidden task buffer in either the primary or task-scoped windows. If
+  `.idea/shelf` appears, recover that shelved patch into the correct task worktree first, then
+  delete `.idea/shelf`; repository guardrails will fail on hidden shelf state and `RUN-51` will not
+  auto-delete it for you.
 - If PyCharm is not on `PATH`, pass `--pycharm-launcher <path>` or set
   `DI_EFFECT_PYCHARM_LAUNCHER` / `PYCHARM_LAUNCHER`.
 

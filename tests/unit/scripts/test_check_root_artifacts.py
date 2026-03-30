@@ -32,6 +32,13 @@ def test_collect_root_artifacts_ignores_nested_sqlite_files(tmp_path: Path):
     assert offenders == []
 
 
+def test_collect_root_artifacts_flags_preserve_first_ide_shelf(tmp_path: Path):
+    shelf_dir = tmp_path / '.idea' / 'shelf'
+    shelf_dir.mkdir(parents=True)
+    offenders = check_root_artifacts._collect_root_artifacts(tmp_path)  # noqa: SLF001
+    assert offenders == [shelf_dir]
+
+
 def test_split_offenders_defers_locked_memory_placeholder(monkeypatch, tmp_path: Path):
     placeholder = tmp_path / '${MEMORY_DB_PATH}-wal'
     placeholder.write_text('', encoding='utf-8')
@@ -115,16 +122,54 @@ def test_main_emits_failure_report_for_root_artifacts(monkeypatch, tmp_path: Pat
     exit_code = check_root_artifacts.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Root artifact check',
-                issues=['cache.db'],
-                hint='use var/ and RUN-51 to clean root artifacts',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Root artifact check',
+        issues=['cache.db'],
+        hint='use var/ and RUN-51 to clean root artifacts',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+
+
+def test_main_emits_preserve_first_hint_for_hidden_ide_state(monkeypatch, tmp_path: Path):
+    reports = []
+    shelf_dir = tmp_path / '.idea' / 'shelf'
+    shelf_dir.mkdir(parents=True)
+
+    monkeypatch.setattr(check_root_artifacts, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        check_root_artifacts,
+        '_collect_root_artifacts',
+        lambda _root: [shelf_dir],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        check_root_artifacts,
+        '_split_offenders',
+        lambda offenders: (offenders, []),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = check_root_artifacts.main()
+
+    assert exit_code == 1
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Root artifact check',
+        issues=['.idea/shelf'],
+        hint=(
+            'preserve hidden IDE state first: recover .idea/shelf into the correct '
+            'task worktree, then delete it explicitly; RUN-51 skips preserve-first artifacts'
+        ),
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
 
 
 def test_main_emits_notice_for_deferred_root_artifacts(monkeypatch, tmp_path: Path):

@@ -1,0 +1,97 @@
+"""Tests for scripts.maintenance.clean_artifacts."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from scripts.maintenance import clean_artifacts
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_split_preserve_first_targets_keeps_hidden_ide_state(tmp_path: Path):
+    shelf_dir = tmp_path / '.idea' / 'shelf'
+    shelf_dir.mkdir(parents=True)
+    cache_dir = tmp_path / '.pytest_cache'
+    cache_dir.mkdir()
+
+    cleanable, preserve_first = clean_artifacts._split_preserve_first_targets(  # noqa: SLF001
+        tmp_path,
+        [shelf_dir, cache_dir],
+    )
+
+    assert cleanable == [cache_dir]
+    assert preserve_first == [shelf_dir]
+
+
+def test_run_dry_run_blocks_preserve_first_hidden_ide_state(monkeypatch, tmp_path: Path):
+    messages = []
+    shelf_dir = tmp_path / '.idea' / 'shelf'
+    shelf_dir.mkdir(parents=True)
+
+    monkeypatch.setattr(clean_artifacts, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(clean_artifacts, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        clean_artifacts,
+        'iter_paths_by_root_glob',
+        lambda root, patterns: [shelf_dir],
+    )
+    monkeypatch.setattr(clean_artifacts, 'emit_line', messages.append)
+
+    exit_code = clean_artifacts.run(
+        ctx=None,
+        apply=False,
+        include_var=False,
+        include_tools=False,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 1
+    assert messages == [
+        'Manual recovery required before cleanup:',
+        '- .idea/shelf',
+        'Recover hidden IDE state into the correct task worktree, then delete it explicitly.',
+    ]
+
+
+def test_run_apply_cleans_cleanable_targets_but_keeps_preserve_first(monkeypatch, tmp_path: Path):
+    messages = []
+    shelf_dir = tmp_path / '.idea' / 'shelf'
+    shelf_dir.mkdir(parents=True)
+    cache_dir = tmp_path / '.pytest_cache'
+    cache_dir.mkdir()
+
+    monkeypatch.setattr(clean_artifacts, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(clean_artifacts, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        clean_artifacts,
+        'iter_paths_by_root_glob',
+        lambda root, patterns: [shelf_dir, cache_dir],
+    )
+    monkeypatch.setattr(clean_artifacts, 'emit_line', messages.append)
+
+    exit_code = clean_artifacts.run(
+        ctx=None,
+        apply=True,
+        include_var=False,
+        include_tools=False,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 1
+    assert shelf_dir.exists()
+    assert not cache_dir.exists()
+    assert messages == [
+        'Manual recovery required before cleanup:',
+        '- .idea/shelf',
+        'Recover hidden IDE state into the correct task worktree, then delete it explicitly.',
+        'Removed .pytest_cache',
+    ]
