@@ -22,13 +22,10 @@ In scope:
 
 - make control-plane path resolution prefer the current checkout root when the command runs
   inside a repo-like checkout
-
 - fix the shared repo-root helper used by control-plane-adjacent commands so current checkout
   context wins over an older installed checkout
-
 - preserve fallback to the canonical installed-package root when the current working directory
   does not resolve to a recognizable checkout
-
 - add regression coverage for nested isolated worktree execution and the non-checkout fallback
 
 Out of scope:

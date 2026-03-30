@@ -18,14 +18,11 @@ ssot_refs: []
 
 - Restore optional `master-switch drill gate` wiring in
   `scripts/maintenance/run_cutover_stage_rollout.py`.
-
 - Reintroduce `DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH*` env contract parsing and
   command assembly for `run_work_tracking_master_switch_drill`.
-
 - Add/refresh unit coverage in
   `tests/unit/scripts/test_run_cutover_stage_rollout.py` for:
   default-disabled behavior and enabled-command composition.
-
 - Update tools env example and execution-wave status doc to match runtime behavior.
 
 ---
@@ -34,7 +31,6 @@ ssot_refs: []
 
 - Cutover stage rollout should support optional master-switch rehearsal at
   `operational_closeout`; this was previously available and got dropped.
-
 - Restoring the gate keeps staged cutover acceptance and policy docs aligned.
 
 ---
@@ -66,7 +62,6 @@ ssot_refs: []
 
 - Low: enabling the gate in strict mode can fail cutover rollout when credentials
   or provider readiness are missing.
-
 - Low: additional gate increases closeout stage duration.
 
 ---

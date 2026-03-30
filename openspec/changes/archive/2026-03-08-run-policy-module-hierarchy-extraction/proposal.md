@@ -18,7 +18,6 @@ ssot_refs: []
 
 - Refactored `scripts/run/run_policy.py` into a subdirectory-based module
   hierarchy under `scripts/run/policy/` to improve responsibility partitioning.
-
 - Extracted dedicated private-helper modules for:
 
   - change flags and CLI-change scope
@@ -60,7 +59,6 @@ ssot_refs: []
 
 - `run_policy` now uses a layered module tree instead of a flat helper surface,
   while preserving CLI behavior and prior private symbols expected by tests.
-
 - Internal cross-module script access follows policy constraints:
 
   - only module-level imports across `scripts.run.policy.*`

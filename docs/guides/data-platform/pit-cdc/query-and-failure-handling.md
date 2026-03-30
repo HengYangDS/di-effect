@@ -252,7 +252,6 @@ Notes:
 - `gap_id` can be `{job}:{table_name}:{gap_start_ts}` for deterministic identity.
 - If `table_name` is stored as SYMBOL elsewhere, cast to string here or use a SYMBOL-hash meta
   database.
-
 - Emit `pit.gap.count` from the registry; treat any value > 0 as active gaps.
 - Treat `resolved_at = NULL` as the canonical open-gap indicator.
 

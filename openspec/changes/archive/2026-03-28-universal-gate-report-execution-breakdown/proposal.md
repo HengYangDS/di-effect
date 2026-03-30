@@ -22,13 +22,10 @@ In scope:
 
 - add a retained report generator that reads `universal_gate.plan` and `universal_gate.run`
   telemetry rows and emits JSON and Markdown summaries;
-
 - summarize runs by source, stage, and failure reason plus plan frequencies for claims, proof sets,
   projections, and construction sets;
-
 - derive lightweight tightening cues from observed proof-set planning without altering routing or
   execution; and
-
 - add targeted regression coverage for summary aggregation and rendering behavior.
 
 Out of scope:

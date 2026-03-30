@@ -59,7 +59,6 @@ This roadmap is the executable subset approved for immediate delivery. Status is
 - [OK] di-effect-web request scope + header/ASGI/WSGI context helpers + framework adapters.
 - [OK] di-effect-db session scope + transaction helpers +
   Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors.
-
 - [OK] di-effect-cloud env credential + boto3 session/client/resource helpers.
 - [OK] di-effect-stream message scope + header/message context helpers + Kafka/RabbitMQ adapters.
 

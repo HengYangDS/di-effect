@@ -223,7 +223,6 @@ payload = {
 - System baseline (historical): Python 3.6.13, conda env, immutables C extension available.
 - Micro performance check (this update): Python 3.6.13, conda env (test-py36), immutables/pyrsistent
   available.
-
 - Hardware and OS (this update): Windows 11 Pro Education 10.0.26100 64-bit.
 - CPU and memory (this update): Intel Core i5-14600KF; RAM 31.79 GB.
 

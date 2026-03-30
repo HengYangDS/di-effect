@@ -13,7 +13,6 @@ runtimes for external tool catalogs, script coverage, and rendered inventory out
 
 - GIVEN advisory audits, hosted-CI style discovery, and quality inventory generation inspect
   mature external quality tools
-
 - WHEN they need target discovery, advisory planning, or provider metadata
 - THEN they MUST reuse one canonical package-owned external quality tool catalog
 - AND the repository MUST not keep script-private duplicate catalogs for the same tool set

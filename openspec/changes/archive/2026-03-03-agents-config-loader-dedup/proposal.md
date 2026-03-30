@@ -19,7 +19,6 @@ ssot_refs: []
 - Removed duplicated score/git config loading flow by introducing `_load_agent_config`.
 - Reused shared loader `di_effect_tooling.config.files.load_config_mapping`
   instead of direct file-loader coupling.
-
 - Kept tolerant fallback semantics:
 
   - explicit override TOML (if provided)

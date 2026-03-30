@@ -13,7 +13,6 @@
 - New analytics and fixed income functions: `attributeTypes`, `histogram`,
   `bondInstrumentCalculator`, `bondYieldCurveBuilder`, and interest rate curve and FX surface
   builders.
-
 - MCP tool and prompt management functions plus new permissions (MCP_MANAGE, MCP_DEVELOP, MCP_EXEC).
 
 ### DDB-01.05.02 Improvements
@@ -35,6 +34,5 @@
 
 - Baseline milestone versions: DDB-01.09 in
   [fit-assessment-version-facts.md](./fit-assessment-version-facts.md).
-
 - Track milestone deltas in the baseline change log.
 - Release note sources: DDB-90.01.05 in [references-readme.md](./references-readme.md).

@@ -22,7 +22,6 @@ SSOT docs, and retained evidence cannot drift again.
 - Make `run_policy --mode full` a normative full-scan contract for governed proof-lane steps.
 - Keep direct `RUN-95` ergonomics explicit and separate: direct invocation may still default to
   changed-only unless `DI_EFFECT_MODULE_LAYOUT_FULL=1` is set.
-
 - Align governance, runbook, and developer guidance so they describe one consistent operator model.
 
 ---

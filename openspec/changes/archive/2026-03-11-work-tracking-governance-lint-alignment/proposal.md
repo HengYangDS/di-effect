@@ -51,7 +51,6 @@ This change records and scopes the remediation.
 
 - Keep work-tracking provider enforcement behavior unchanged while making exception text
   lint-compliant.
-
 - Keep provider API surface in `provider.py` and avoid forwarding exports in package `__init__`.
 - Ensure module section headers follow the enforced layout schema.
 - Ensure CI parity lane inside full autonomy rollout executes in Docker `gate-ci` service.
@@ -62,7 +61,6 @@ This change records and scopes the remediation.
 
 - Low: import-path convenience from `di_effect_tooling.work_tracking` remains intentionally empty
   (`__all__ = []`); callers must import from `provider.py`.
-
 - Low: message-string refactors could alter exact error text formatting.
 
 ---

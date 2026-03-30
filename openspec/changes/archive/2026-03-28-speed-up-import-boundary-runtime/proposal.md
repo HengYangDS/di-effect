@@ -22,10 +22,8 @@ In scope:
 
 - make `check_import_boundary_contracts.py` honor `DI_EFFECT_CHANGED_FILES_MANIFEST` when the
   policy runtime materializes changed scope
-
 - keep full import-boundary scans repo-wide while allowing safe repo-backed file discovery and one
   AST read pass per file
-
 - add regression tests for manifest-scoped behavior and the single-pass main execution path
 
 Out of scope:

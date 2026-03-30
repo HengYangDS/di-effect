@@ -18,13 +18,10 @@ ssot_refs: []
 
 - Expanded `di_effect_db.sql_builder` with literal SELECT support, WHERE clause helpers, and literal
   value expressions for insert/replace.
-
 - Added `di_effect_db.sql_keys`, `di_effect_db.sqlite_pragmas`, and `di_effect_data.metadata_keys`
   to centralize SQL/DolphinDB metadata with `resource.uri`-based script resolution.
-
 - Refactored checkpoint/event stores, dataeng connectors, and Airflow ops cleanup to use builder-
   backed SQL assembly.
-
 - Replaced hard-coded SQL/script path literals in tests/examples with builders and script helpers.
 - Externalized the Airflow container cleanup script and moved container-side SQL to SQLAlchemy Core.
 - Added `di-effect-db` as an internal dependency for data/event packages to centralize SQL helpers.

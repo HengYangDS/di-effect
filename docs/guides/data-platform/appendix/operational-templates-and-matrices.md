@@ -100,7 +100,6 @@ Notes:
 - Keep dataset ids stable across releases.
 - If code integrity is needed, capture `script.hash` via the script registry/audit events; keep data
   map snapshots dataset-centric.
-
 - Store snapshots in the audit sink for reproducible governance queries.
 
 ---
@@ -176,7 +175,6 @@ Notes:
 
 - `impact_score` thresholds align with the governance section in
   [governance-observability.md](../governance-observability.md).
-
 - Use `release.version` plus the script registry hash (`script.hash`) in audit payloads to pin
   reproducibility.
 
@@ -545,10 +543,8 @@ Notes:
 
 - Use [Integration Acceptance Checklist (Minimum)](#integration-acceptance-checklist-minimum) for
   acceptance evidence.
-
 - Use [Canary and Rollback Template (Minimal)](#canary-and-rollback-template-minimal) for
   canary/rollback decisions.
-
 - This matrix ties tier to acceptance gates; adjust per org policy.
 - Template checklist mapping is in [Template-to-Acceptance Mapping
   (Minimal)](#template-to-acceptance-mapping-minimal).
@@ -733,7 +729,6 @@ Notes:
 
 - `csv.fieldnames` overrides header inference; when provided and rows are empty, the header is still
   emitted.
-
 - If the source CSV uses quoting, set `csv.quoting` and `csv.quotechar` accordingly and omit
   `csv.escapechar` unless required.
 

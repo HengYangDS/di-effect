@@ -75,7 +75,6 @@ Key implementation details or migration steps.
 
 - ADRs: [ADR Index](../../adr/README.md); related file example:
   `../../adr/accepted/adr-nnn-slug.md`
-
 - DECs: [DEC Index](../README.md); sibling file example: `../accepted/dec-nnn-slug.md`
 - OpenSpec changes: [OpenSpec change workflow](../../../openspec/changes/README.md) (if applicable)
 

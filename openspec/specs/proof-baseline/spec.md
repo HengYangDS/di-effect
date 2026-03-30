@@ -76,7 +76,6 @@ hoc tracked literals.
 
 - GIVEN `scripts/checks/check_config_layout.py` scans tracked Python sources for governed
   artifact-path literals
-
 - WHEN a non-default module hard-codes an OpenSpec path under `var/artifacts/openspec/`
 - THEN the policy MUST report the literal as a violation
 - AND `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py`
@@ -86,7 +85,6 @@ hoc tracked literals.
 
 - GIVEN `scripts/checks/check_config_layout.py` scans tracked Python sources for governed
   artifact-path literals
-
 - WHEN a non-default module hard-codes handoff, agentic, compliance, or maintenance artifact paths
 - THEN the policy MUST report each literal family as a violation
 - AND `packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py`
@@ -101,11 +99,9 @@ once the tracked baseline payload reaches zero live entries.
 
 - GIVEN the repository no longer carries a tracked `doc_format` baseline file for known formatting
   debt
-
 - WHEN proof-baseline policy surfaces are refreshed
 - THEN the default `doc_format` policy MUST stop advertising a baseline path just to preserve a
   zero shell
-
 - AND doc-format checks without an explicit baseline path MUST treat the baseline set as empty
 - AND explicit custom baseline paths MUST remain supported and MUST fail fast when the path is
   missing
@@ -119,7 +115,6 @@ longer carry active waiver entries.
 
 - GIVEN [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml)
   defines no explicit tracked `.txt` file exceptions
-
 - WHEN proof-baseline policy artifacts are refreshed
 - THEN the tracked `format_exceptions.toml` registry and its sidecar metadata MUST be removed
 - AND a missing default format exception registry MUST mean no active format exceptions
@@ -130,7 +125,6 @@ longer carry active waiver entries.
 - WHEN section-governance policy surfaces are refreshed
 - THEN the tracked `section_governance_exceptions.toml` registry and its sidecar metadata MUST be
   removed
-
 - AND a missing default section-governance exception registry MUST mean no active waivers
 
 #### Scenario: doc-size path exemption list carries zero live paths
@@ -163,10 +157,8 @@ canonical retirement metadata or active change linkage.
 
 - GIVEN a compatibility-surface row records the deprecated legacy module plus any temporary
   `allowed_legacy_import_paths`
-
 - WHEN docs, examples, or Python source surfaces import that legacy module from a path outside the
   allowlist
-
 - THEN the public import contract gate MUST fail
 - AND the failure MUST recommend the canonical module import instead
 
@@ -190,7 +182,6 @@ workspace drift.
 - WHEN formatting completes
 - THEN redundant blank lines outside those protected regions MUST collapse to the canonical stored
   form
-
 - AND subsequent proof runs MUST not keep rewriting the same spacing drift
 
 #### Scenario: generated quality inventory stays policy-compliant through private helper wrappers
@@ -199,7 +190,6 @@ workspace drift.
 - WHEN proof-baseline governance evaluates script layout and generated inventory coverage
 - THEN helper wrappers used only for script-surface composition MUST remain private to the script
   context
-
 - AND the generated inventory projection MUST still preserve correct proof-step and tool coverage
   counts
 
@@ -232,7 +222,6 @@ runtimes for external tool catalogs, script coverage, and rendered inventory out
 
 - GIVEN advisory audits, hosted-CI style discovery, and quality inventory generation inspect
   mature external quality tools
-
 - WHEN they need target discovery, advisory planning, or provider metadata
 - THEN they MUST reuse one canonical package-owned external quality tool catalog
 - AND the repository MUST not keep script-private duplicate catalogs for the same tool set

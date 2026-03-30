@@ -76,7 +76,6 @@ ensuring stable semantics and diagnostics across environments?
 
 - **Fast path**: `immutables.Map` is available when the `immutables` extra is installed with a
   compatible wheel.
-
 - **Fallback**: `pyrsistent.pmap` is always available (core dependency).
 
 #### Non-Goals
@@ -96,22 +95,18 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6+; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
 - **Compat boundary**: MapBackend selection lives in
   [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py);
   core depends on compat directly ([ADR-032](adr-032-compatibility-base-boundary.md)).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges and extras SSOT in
   [pyproject.toml](../../../pyproject.toml).
@@ -132,7 +127,6 @@ path, pyrsistent fallback) and a strict semantics contract.
 - Selection logic is implemented in
   [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
   ([ADR-032](adr-032-compatibility-base-boundary.md)).
-
 - Core code imports the compat selector directly; compat is the public import path.
 
 ### Key Properties Coverage
@@ -179,7 +173,6 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 - Use [`map_backend()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
   for all core maps; never instantiate backend classes directly.
-
 - Do not rely on iteration order; sort when deterministic output is needed.
 - Use [`select_map_backend()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
   to pin a backend explicitly and pass the selection into
@@ -253,13 +246,10 @@ hidden behind the compat boundary.
 - **Fallback path**: `pyrsistent.pmap` when the C extension is unavailable.
 - **Fail-fast rule**: `pyrsistent` and `pyrsistent.typing` are required; missing them is a hard
   error.
-
 - **Unified interface**: `MapBackend` Protocol with consistent semantics
   ([ADR-029 appendix](adr-029-mapbackend-strategy/appendix.md)).
-
 - **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global
   state.
-
 - **Compat location**: Selector implementation lives in
   [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py);
   core imports compat directly.

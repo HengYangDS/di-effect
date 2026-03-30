@@ -220,7 +220,6 @@ The model is IDE-agnostic by design:
 - Core control surface:
   [CLI](../../../packages/di-effect-cli/src/di_effect_cli/agents/cli.py) +
   [MCP](../../../tools/mcp/README.md) + control-plane state.
-
 - IDE clients are adapters only.
 - PyCharm, AI Assistant, Junie, and other MCP-capable clients share the same runtime semantics.
 

@@ -14,11 +14,9 @@ Architecture Pattern Set):
    runtime warns and preserves unknown keys; default profile is base; governance profile requires
    `audit.sink` and `ownership.team`. Keep Policy DSL - Metadata Keys aligned as the documentation
    mirror.
-
 1. Normalize runtime context (run_id, task_id, schedule_time, attempt, upstream_tasks).
 1. Derive deterministic event run keys from event.id plus optional partition for event-triggered
    exports.
-
 1. Validate precedence and conflict rules; adapter defaults apply only when metadata is missing.
 
 **Continued**: 8. Map operational failures to core exceptions. 9. Emit core hook payloads for

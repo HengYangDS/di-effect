@@ -23,7 +23,6 @@
 
 - [x] 2.1 Converge quality inventory coverage through canonical policy, justfile, and
   compatibility-wrapper modeling.
-
 - [x] 2.2 Split oversized guides into companion pages and retire tracked doc-size filename
   exemptions.
 

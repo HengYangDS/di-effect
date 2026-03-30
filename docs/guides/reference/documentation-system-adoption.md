@@ -44,7 +44,6 @@ The following points are now considered formally sedimented in the project surfa
 
    - [Documentation Operating Model](documentation-operating-model.md) is the general
      Documentation Operating Model.
-
    - It is no longer a temporary design note.
 
 1. **The project-specific adoption is canonical**.
@@ -56,7 +55,6 @@ The following points are now considered formally sedimented in the project surfa
 
    - [BP-003: DocOS Design](../../operations/blueprint/bp-003-docos-design.md) remains the local
      migration and restructuring blueprint.
-
    - It is normative for rollout sequencing, but it is not the reusable cross-project mechanism.
 
 1. **OpenSpec remains the normative spec/change layer**.
@@ -64,7 +62,6 @@ The following points are now considered formally sedimented in the project surfa
    - [`openspec/specs/README.md`](../../../openspec/specs/README.md) and
      [`openspec/changes/README.md`](../../../openspec/changes/README.md) are not replaced by
      DocOS.
-
    - DocOS consumes OpenSpec outputs and governs discoverability, indexing, and compatibility.
    - OpenSpec artifacts, work-tracking provider state, and runtime validation evidence are three
      different surfaces and must not be collapsed into one control bucket.
@@ -83,7 +80,6 @@ The following points are now considered formally sedimented in the project surfa
 
    - Shared DocOS control-plane logic should live under package modules such as
      `di_effect_tooling.docs.*`.
-
    - Repository scripts remain thin entrypoints for orchestration, rollout sequencing, and
      operator-facing execution.
 
@@ -226,14 +222,11 @@ Use the canonical set in the following way:
 1. read this document for the repository adoption contract,
 1. read [BP-003: DocOS Design](../../operations/blueprint/bp-003-docos-design.md) for
    restructuring and migration logic,
-
 1. read [Spec Workflow](spec-workflow.md) when a change affects specs/change lifecycle,
 1. read [`rules/agents/agents.md`](../../../rules/agents/agents.md) when the consumer is an Agent
    or an Agent-integrated workflow,
-
 1. read the repository governance / work-tracking control-plane material when the change crosses
    YouTrack, GitLab, or delivery-state boundaries,
-
 1. read Docker/runtime operation material when the change affects executable validation or worker
    behavior.
 

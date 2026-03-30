@@ -19,7 +19,6 @@ This directory hosts release artifacts and publishing guides for di-effect.
 1. Run policy + tests
    ([RUN-01](../../guides/reference/runbook-registry.md#policy--quality-gates),
    [RUN-10](../../guides/reference/runbook-registry.md#tests)) and verify artifacts.
-
 1. Tag the release and follow [gitlab-release-guide.md](gitlab-release-guide.md).
 
 ---

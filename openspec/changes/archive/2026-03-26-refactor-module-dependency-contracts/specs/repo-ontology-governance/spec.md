@@ -22,5 +22,4 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
 - WHEN they keep the same module-scope identity and update owned paths
 - THEN the repository MUST treat that as internal storage relocation instead of semantic
   replacement
-
 - AND downstream proofs MUST continue to resolve the contract through the stable typed IDs

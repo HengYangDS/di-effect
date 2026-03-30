@@ -230,7 +230,6 @@ flowchart TB
 - Tests in [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - Tools in [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py) and
   [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py)
-
 - Data in `var/benchmarks/`
 - Docs in [`docs/guides/perf/README.md`](README.md)
 

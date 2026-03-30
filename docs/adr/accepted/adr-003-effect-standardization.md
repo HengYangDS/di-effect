@@ -77,7 +77,6 @@ deferred or externalized?
 
 - **Stable 1.x surface**: The core type set stays fixed for 1.x; expansions occur via extensions or
   2.x.
-
 - **Typed consumers**: Framework users run type checkers (mypy) and benefit from stable type shapes.
 - **Extension ecosystem**: IO/State/Reader variants are implemented outside core using existing FP
   helpers.
@@ -98,15 +97,12 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)), runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-
 - **Project Standard**: Use [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Layering**: Architecture boundaries are defined in [ADR-002](adr-002-effect-five-layer.md).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Result Semantics**: Result is defined in [ADR-023](adr-023-result-type-definition.md).
@@ -117,7 +113,6 @@ This ADR defines which budgets apply.
 
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke core abstractions.
-
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -278,7 +273,6 @@ Notes:
 
 - Result is defined in [ADR-023](adr-023-result-type-definition.md); Effect and Computation are the
   only core types.
-
 - Extensions add helpers but do not introduce new core types.
 
 #### Extension Helper Sketch - Illustrative Only

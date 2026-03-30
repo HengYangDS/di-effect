@@ -125,13 +125,10 @@ Responsibilities:
 
 - [`asset_kinds.toml`](../../../.config/tooling/repo/meta/asset_kinds.toml): canonical asset
   taxonomy and ID prefixes
-
 - [`relation_types.toml`](../../../.config/tooling/repo/meta/relation_types.toml): allowed
   relation vocabulary
-
 - [`surface_roles.toml`](../../../.config/tooling/repo/meta/surface_roles.toml): top-level and key
   subroot plane mapping
-
 - [`projection_contracts.toml`](../../../.config/tooling/repo/meta/projection_contracts.toml): how
   DocOS, architecture views, and reports derive from canonical inputs
 

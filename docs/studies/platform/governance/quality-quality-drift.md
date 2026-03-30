@@ -27,6 +27,5 @@ Notes:
 - Gold datasets route drift into runbooks.
 - Rule-level gate outcomes follow GOV-02.03 in
   [`quality-quality-gates.md`](quality-quality-gates.md).
-
 - Resolve drift thresholds via domain policy and GOV-02.03 in
   [`quality-quality-gates.md`](quality-quality-gates.md) severity mapping.

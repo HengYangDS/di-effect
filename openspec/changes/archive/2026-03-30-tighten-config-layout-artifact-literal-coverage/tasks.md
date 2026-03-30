@@ -18,10 +18,8 @@
 
 - [x] 0.1 Confirm the change stays limited to proof-surface coverage for existing config-layout
   artifact-literal policy.
-
 - [x] 0.2 Route the change through `proof-baseline` because the invariant is shared artifact-path
   defaults governance.
-
 - [x] 0.3 Record the lightweight design note instead of widening checker ownership or behavior.
 
 ---
@@ -30,7 +28,6 @@
 
 - [x] 1.1 Add regression tests for OpenSpec, handoff, agentic, compliance, and maintenance
   artifact-literal checks.
-
 - [x] 1.2 Keep checker semantics unchanged apart from a local reporting section marker.
 
 ---

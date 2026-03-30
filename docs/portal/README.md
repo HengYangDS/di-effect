@@ -125,5 +125,4 @@ The DocOS control plane maintains machine-readable metadata for all documents:
 - **Generate artifacts**: run `python` with
   [`scripts/docs/generate_docos_artifacts.py`](../../scripts/docs/generate_docos_artifacts.py) and
   `--registry` [`docs/_meta/registry.toml`](../_meta/registry.toml)
-
 - **Search**: Built-in Sphinx search index

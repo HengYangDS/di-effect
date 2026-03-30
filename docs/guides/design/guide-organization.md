@@ -9,7 +9,6 @@
 
 - Each domain has a single entry point (README.md index; use in-document overview anchors only when
   the domain needs a formal overview).
-
 - ADRs are the SSOT for design decisions; guides explain usage and operations.
 - Glossary is the SSOT for terminology.
 - Code samples live in code-examples.md or a domain-specific examples/ folder.
@@ -39,7 +38,6 @@ Guide domains:
 
 - Use numeric prefixes to enforce order within each series container: 01\_, 02\_, ..., 90\_ for
   appendices.
-
 - Avoid double numeric prefixes in file names (avoid `01_01_...`, `04_CONNECTORS/04_01_...`).
 - Use clear, stable names: LAYERS_DSL, METADATA_POLICY, GOVERNANCE_OBSERVABILITY.
 - Avoid renaming files unless necessary. For registry-driven reorgs, stubs are optional if
@@ -51,13 +49,11 @@ Guide domains:
 
 - Every new guide must be registered in
   [docs/operations/registry-guide.md](../../operations/registry-guide.md).
-
 - Every new guide must be listed in [guides/README.md](../README.md).
 - Every domain folder must include its own README.md index.
 - Include Back links to the parent README.md.
 - Include a Reference map line in the metadata block; link to the domain map (or use "This document"
   for the map itself).
-
 - For new aspects/domains, add a path prefix row in [REGISTRY](../../_meta/registry.toml)
   (Domain Map) before registering docs.
 

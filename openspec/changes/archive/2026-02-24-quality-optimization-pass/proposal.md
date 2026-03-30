@@ -32,7 +32,6 @@ ssot_refs: []
 - `un_tests` now enforces coverage thresholds after pytest using XML + epsilon tolerance.
 - `un_architecture_graphs` and `un_public_api_inventory` support `--changed-only` with
   `--base`/`--head`.
-
 - `run_pip_audit` and `run_vale` support `--changed-only` and diff refs.
 - New env flags: `DI_EFFECT_TEST_DURATIONS`, `DI_EFFECT_COV_EPSILON`.
 - New env flag: `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY` (`--docs-changed-only`).

@@ -29,31 +29,22 @@ Rationale highlights for each historical signal:
 - Dependency capability reuse: Adopted as implementation guidance only. The behavior is already
   governed by ADR-020 (reuse policy), ADR-029 (MapBackend), ADR-006 (constructor injection signature
   integrity), and ADR-027 (hooks). No new ADR needed.
-
 - Immutables hot-path optimization: Adopted as an optional MapBackend for hot paths; pyrsistent
   remains the default for portability. Promotion to default requires performance evidence.
-
 - makefun + hypothesis: makefun is retained where constructor injection requires signature
   preservation; hypothesis is required in di-effect-test but remains test-only (no runtime
   dependency).
-
 - Observability in core: Rejected for core; keep as extension-only per ADR-011/ADR-015 to avoid core
   bloat and preserve data-only diagnostics.
-
 - Retry/resilience in core: Rejected for core; belongs in extensions or stdlib to keep Injector
   semantics deterministic (ADR-020/ADR-025).
-
 - Property-based law testing: Adopted in tests (di-effect-test) to enforce Result/Effect laws; not a
   runtime dependency (guidelines + CI gates).
-
 - Five-layer architecture rejection: Superseded by ADR-002; core stays five-layer as the sole
   runtime engine.
-
 - Toolz/funcy as core requirements: Not required for core; remain optional or stdlib-level
   (ADR-020/ADR-025).
-
 - No compatibility cost assumption: Superseded by ADR-032 and migration policy; breaking changes
   require explicit guidance.
-
 - Result+Computation only: Superseded by ADR-003/ADR-023; Effect remains core; FP adapters in
   extensions.

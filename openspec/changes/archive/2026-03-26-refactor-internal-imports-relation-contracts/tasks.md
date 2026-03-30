@@ -26,13 +26,10 @@
 
 - [x] 1.1 Replace `internal_imports.toml` with canonical typed import boundary contracts and RepoOS
   loader validation.
-
 - [x] 1.2 Split `check_internal_imports.py` into canonical package-import and import-boundary
   checks while preserving legacy compatibility entrypoints.
-
 - [x] 1.3 Remove sync-generated path package allowlists from the canonical policy workflow and
   update `run_policy` to the new MECE gates.
-
 - [x] 1.4 Update config layout, generated inventories, and reference docs to the new canonical
   contract names.
 
@@ -42,6 +39,5 @@
 
 - [x] 2.1 Run targeted unit tests for import boundary policy loading, canonical check scripts, and
   `run_policy` labels.
-
 - [x] 2.2 Run OpenSpec validation plus targeted docs and machine-doc governance checks for the new
   contract surfaces, then synchronize task state.

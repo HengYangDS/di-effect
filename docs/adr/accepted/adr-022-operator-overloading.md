@@ -90,14 +90,11 @@ This ADR defines which budgets apply.
 - **Result Semantics**: Result laws follow [ADR-023](adr-023-result-type-definition.md).
 - **Thread Safety**: Operators do not alter concurrency strategy
   ([ADR-012](adr-012-thread-safety.md)).
-
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Operator Precedence**: Python operator precedence rules are SSOT for grouping.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
@@ -143,14 +140,11 @@ must satisfy C1-C6.
 - **Lawfulness first**: Operators are synonyms for existing combinators; no new semantics.
 - **Intuitive symbols**: `|` reads as "or else" (left-biased choice), `>>` reads as sequencing, `<<`
   reads as left-to-right mapping, `@` reads as product/pairing.
-
 - **Precedence matches intent**: Precedence aligns with composition flow (see summary).
 - **Enterprise-grade predictability**: One operator has one meaning; explicit methods remain the
   canonical interface for complex flows.
-
 - **Migration controlled**: Breaking changes are confined to operator aliases; method APIs remain
   stable.
-
 - **Symbol fit**: See Mathematical Derivation for why `|` is reserved for Alternative and why
   `+`, `&`, and comparisons are avoided.
 
@@ -160,14 +154,11 @@ must satisfy C1-C6.
 
 - Use operators for short, linear chains; prefer methods when mixing many steps or when behavior
   must be explicit.
-
 - `<<` maps a value, `>>` flat_maps to an effect-returning function, `|` selects a fallback, `@`
   builds a product.
-
 - For sequencing without a value, follow the Decision note (no operator; use methods).
 - In production flows, keep operator chains short (2-3 steps) and switch to methods for
   auditability.
-
 - Avoid assuming commutativity for `@` or `|`.
 - Add parentheses when mixing operators; see precedence summary.
 
@@ -358,7 +349,6 @@ Product laws (up to isomorphism):
 
 - Associativity: `(m @ n) @ p` ~ `m @ (n @ p)` via tuple reassociation
   `((a, b), c) \<-> (a, (b, c))`.
-
 - Unit: `pure(())` is a left/right unit via `((), a) \<-> a` and `(a, ()) \<-> a`.
 - Not commutative in general; evaluation order is left-to-right by definition.
 

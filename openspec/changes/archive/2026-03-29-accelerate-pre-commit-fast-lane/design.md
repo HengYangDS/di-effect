@@ -17,7 +17,6 @@ Follow-up profiling on a representative 9-file batch isolated two concrete costs
 - Docker bind-mounted git metadata probes are catastrophically slow on this Windows host:
   repeated repository diff/status calls inside the container cost tens of seconds even when
   the actual hook payloads are fast.
-
 - Repeated Python cold starts over the same bind-mounted worktree inflate repo-local gate
   startup; importing `scripts.checks.check_module_layout` in the container takes about 2.4
   seconds before the check does useful work.
@@ -39,10 +38,8 @@ environment toggles. This change extends that model instead of weakening proof c
 - Prefer the host toolchain for the default fast lane when it is locally available.
 - Keep the canonical full pre-commit surface and Docker fallback available for heavy or
   doc-heavy enforcement.
-
 - Keep the Docker fast lane on the tracked fast config and remove repository-wide diff
   probes from the default fast-lane execution path.
-
 - Shorten the default local commit path without bypassing repo-local proof semantics.
 
 **Non-Goals:**
@@ -157,7 +154,6 @@ environment toggles. This change extends that model instead of weakening proof c
 - Preserve heavy-enforcement routing to `.pre-commit-config.yaml`.
 - Route fast-lane invocations through a scoped runner that reuses `pre-commit` hook
   environments while replacing repository-wide diff probes with file-scope snapshots.
-
 - Make the Docker fallback pass the resolved fast config into that runner.
 - Add unit coverage for fast-config selection and autofix-only retry narrowing.
 - Re-measure representative commit-scoped pre-commit batches and retain the host-vs-Docker
@@ -175,9 +171,7 @@ environment toggles. This change extends that model instead of weakening proof c
 
 - Should the repository later replace the mirrored fast config with a generated subset to
   reduce maintenance drift?
-
 - Does the repository need host-toolchain readiness checks before automatically preferring
   host fast-lane execution on every workstation?
-
 - Should the repo-local Python fast-lane checks eventually be fused into a single process to
   remove additional Docker bind-mount cold-start overhead?

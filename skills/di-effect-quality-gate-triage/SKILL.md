@@ -20,17 +20,14 @@ until fast checks are stable.
 1. Classify the change first.
 1. Use `$di-effect-feature-delivery` for code-heavy changes and `$di-effect-ssot-doc-governance`
    for doc-only changes.
-
 1. Choose a fast baseline gate:
 1. Prefer `python -m scripts.run.run_tests --fast` for code changes.
 1. Prefer `python -m scripts.run.run_doc_checks_fast` for docs-only changes.
 1. For mixed/code-sensitive edits, use `python -m scripts.run.run_policy --mode fast --changed-only`
    as the default local-first baseline.
-
 1. Escalate to hardened gates when fast checks pass:
 1. Use `python -m scripts.run.run_policy --mode full` for contract-sensitive or multi-surface
    updates.
-
 1. Use `python -m scripts.run.run_tests` before final closure when code changed materially.
 1. Triage failures by class:
 1. Test failures: reproduce with focused pytest args or changed-test workflow.
@@ -47,11 +44,9 @@ until fast checks are stable.
 - Do not lower repository coverage policy thresholds without explicit user approval.
 - If all tests pass but coverage gate fails, use `--no-cov-fail` only for functional confirmation,
   and record strict coverage as an open blocker.
-
 - Prefer command-level triage over broad reruns: rerun changed scope first, then full gates.
 - Prefer `run_policy --mode fast --changed-only` before `run_policy --mode full` to reduce noisy
   failures and keep root-cause loops short.
-
 - If failures cross architecture/public API boundaries, route back to SSOT/ADR updates before code
   closure.
 

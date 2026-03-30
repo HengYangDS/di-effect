@@ -15,7 +15,6 @@
 
 - Performance and law checks are enforced across Python 3.6-3.13 (performance targets referenced by
   ADR-013/022/023).
-
 - Core exposes Result and Effect only; FP adapters remain extension-only.
 - Core diagnostics are data-only; no printing or logging side effects in core.
 - Implementation gates for ADR-034/ADR-035 are listed in `adr-dependency-map.md`; Policy DSL -

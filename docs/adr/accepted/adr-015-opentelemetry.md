@@ -73,7 +73,6 @@ configuration?
 
 - **Core dependencies**: OpenTelemetry API/SDK are extension dependencies; exporters are optional
   and app-managed.
-
 - **Exporter config**: Exporters are configured by the application, not core.
 - **Contextvars**: Async context propagation relies on contextvars (stdlib or backport).
 
@@ -94,22 +93,16 @@ This ADR defines which budgets apply.
 
 - **Dependency Policy**: OpenTelemetry API/SDK are extension dependencies; core has no tracing
   dependencies.
-
 - **Exporter boundary**: Exporters and vendor SDKs are never core dependencies; they live in
   extensions or application code.
-
 - **Hook mechanism**: Observability uses hook interfaces
   ([ADR-011](adr-011-observability-strategy.md), [ADR-027](adr-027-hook-contracts.md)).
-
 - **Extension index**: Official extensions are listed in
   [ADR-020](adr-020-enterprise-architecture.md).
-
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
@@ -120,7 +113,6 @@ This ADR defines which budgets apply.
 
 - **Dependency reuse**: Use opentelemetry-api/sdk from [`pyproject.toml`](../../../pyproject.toml); avoid custom tracing
   stacks.
-
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -134,7 +126,6 @@ This ADR defines which budgets apply.
 
 - The plugin uses OpenTelemetry API/SDK directly; if tracing is not configured, it behaves as a
   no-op.
-
 - Span naming and attributes are standardized to keep dashboards comparable across services.
 
 ---
@@ -208,7 +199,6 @@ flowchart LR
 
 - OpenTelemetry API/SDK are extension dependencies; exporters and configuration remain
   application-owned.
-
 - Keep hook interfaces backward compatible.
 
 ---

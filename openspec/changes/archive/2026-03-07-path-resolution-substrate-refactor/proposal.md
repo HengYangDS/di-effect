@@ -19,12 +19,10 @@ ssot_refs: []
 - Added shared repo path resolution substrate under `di_effect_tooling.repo.paths.resolution`.
 - Rewired script path helpers in `scripts/generate`, `scripts/maintenance`, and `scripts/run` to
   delegate to the shared substrate instead of duplicating local `_resolve_path` logic.
-
 - Rewired optional path resolution call sites to use shared `resolve_optional_repo_path`.
 - Aligned DocOS control-plane `resolve_repo_path` helper with the shared substrate.
 - Removed local fallback cache shim in `scripts/run/run_matrix_tests.py` and now directly reuses
   `di_effect_compat.cache`.
-
 - Added executable governance checks to block regressions:
 
   - `check_path_resolution_wrappers.py` prevents reintroduction of passthrough resolver wrappers.
@@ -32,13 +30,10 @@ ssot_refs: []
 
 - Harmonized governance mapping artifact generation and check normalization so `--check` stays
   consistent with mdformat-normalized markdown outputs.
-
 - Completed Wave Q private-access convergence in `scripts` by replacing private symbol imports with
   public module APIs and leaving compatibility bridges only at prior paths.
-
 - Integrated Temporal runtime governance into `run_policy` and tightened host-residue cleanup for
   wildcard startup script paths.
-
 - Added unit tests for the new shared path resolution substrate.
 
 ---
@@ -115,7 +110,6 @@ ssot_refs: []
 
 - Script orchestration layers now consume a single path-resolution substrate to reduce duplicate
   imperative logic and keep behavior consistent across maintenance/generation/runtime entrypoints.
-
 - Compat/cache policy is applied directly in matrix test runner, removing local fallback behavior.
 - Policy gates now codify two script-governance baselines:
 
@@ -124,7 +118,6 @@ ssot_refs: []
 
 - Governance mapping markdown checks normalize thematic-break variants so generated/report artifacts
   remain stable under mdformat.
-
 - Script private-access allowlist is now empty; prior private module paths remain only as
   compatibility bridge modules while active call sites consume public APIs.
 

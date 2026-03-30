@@ -70,16 +70,12 @@ execution and orchestrator export without changing core runtime semantics?
   policy registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) and is strict in CI; runtime
   warns and preserves unknown keys; [Policy DSL - Metadata
   Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) mirrors the registry.
-
 - **Validation profiles**: Validation applies a profile (base or governance) that defines required
   metadata keys.
-
 - **Precedence**: Step metadata overrides pipeline metadata; adapter defaults only apply when
   metadata is missing.
-
 - **Typed config boundary**: External config is typed and provided via
   [ADR-021](adr-021-config-dsl-syntax-sugar.md) adapters; no custom parser in core.
-
 - **Compile target**: Compilation targets core
   [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) and
   [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) with explicit
@@ -91,7 +87,6 @@ execution and orchestrator export without changing core runtime semantics?
   [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) /
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) wrappers with
   DI dependencies declared via explicit markers in type annotations.
-
 - Orchestrators map pipeline edges; DI resolution remains inside step execution.
 
 ### Non-Goals
@@ -111,26 +106,20 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
-
 - **Core boundary**: Core semantics defined in [ADR-002](adr-002-effect-five-layer.md),
   [ADR-023](adr-023-result-type-definition.md), and
   [ADR-028](adr-028-error-channel-policy.md) remain unchanged.
-
 - **Config boundary**: Config adapters are defined in
   [ADR-021](adr-021-config-dsl-syntax-sugar.md); no custom parser in core.
-
 - **Dependency identity**: Named dependencies use NameKey and Path
   ([ADR-030](adr-030-dependency-key-policy.md)).
 
@@ -141,7 +130,6 @@ This ADR defines which budgets apply.
   Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is the documentation
   mirror; this ADR and [ADR-035](adr-035-orchestration-adapter-contract.md) define validation
   profiles and precedence.
-
 - **Metadata exports**: Machine-readable JSON exports are optional, extension-owned, and derived
   from the policy registry.
 
@@ -178,32 +166,26 @@ schema and graph separation, compiled to core
 - Spec builders normalize steps/edges into tuples and metadata into PMap for hash stability.
 - PipelineSpec/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are
   inferred or provided, builders fall back to linear chaining.
-
 - Builder edge helpers accept step references (callables or StepSpec) and will register referenced
   steps to avoid duplication.
-
 - StepSpec `fn` may be a callable,
   [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py), or
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py); builders
   normalize to
   [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) for
   local execution.
-
 - Metadata validation is strict in CI; runtime warns and preserves unknown keys.
 
 ### Contract Clarifications - PipelineSpec
 
 - **Profile selection**: The validation profile is supplied by the caller (CI config or adapter).
   PipelineSpec does not infer governance vs base.
-
 - **Strictness boundary**: CI runs strict validation; runtime warns and preserves unknown keys.
 - **Metadata precedence**: Step metadata overrides pipeline metadata by key. Values are replaced (no
   deep-merge semantics).
-
 - **Deterministic ordering**: Spec builders preserve tuple order; adapters/exporters must use
   deterministic ordering with stable tie-breakers (e.g., step name) when multiple valid orders
   exist.
-
 - **Runtime semantics**: Steps execute through Injector/AsyncInjector; Result carries business
   failures, exceptions carry platform failures. Adapters must not reclassify Result vs exception
   boundaries.
@@ -214,16 +196,12 @@ schema and graph separation, compiled to core
   `governance.*`, `audit.*`, `ownership.*`, `partition.*`, `backfill.*`, `resource.*`, `sla.*`,
   `schema.*`, `catalog.*`, `obs.*`, `cache.*`, `trigger.*`, `source.*`, `sink.*`, `sql.*`,
   `ddb.*`, `lifecycle.*`, `release.*`).
-
 - The policy registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) is the SSOT for metadata
   keys; CI enforces policy registry lint (strict), runtime warns and preserves unknown keys.
-
 - [Policy DSL - Metadata Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys)
   mirrors the policy registry, is generated, and must not be edited by hand.
-
 - Policy registry updates are additive; breaking changes require a new major version of the
   extension.
-
 - Extension packages may export machine-readable JSON snapshots for tooling; exports are derived
   from the policy registry and not edited by hand.
 
@@ -231,13 +209,10 @@ schema and graph separation, compiled to core
 
 - **TOML (policy registry SSOT)**: Human-readable with comments; versioned as data and validated in
   CI.
-
 - **Markdown (Policy DSL - Metadata Keys mirror)**: Documentation-friendly and reviewed alongside
   ADRs; generated from the policy registry.
-
 - **JSON (optional export)**: Deterministic but unfriendly for human authoring (no comments,
   verbose); keep as derived export only.
-
 - **YAML (config-only)**: YAML remains acceptable for environment overrides via
   [ADR-021](adr-021-config-dsl-syntax-sugar.md); it is not used for policy registry SSOT.
 
@@ -284,7 +259,6 @@ canonical checklist.
 1. Determinism tests (spec build/compile) pass and export ordering is stable.
 1. Local Injector parity checks pass for representative pipelines (adapter parity gating is owned by
    [ADR-035](adr-035-orchestration-adapter-contract.md)).
-
 1. Policy registry lint passes in CI (strict); runtime warns and preserves unknown keys.
 
 ---

@@ -18,13 +18,10 @@ clean, testable workflows.
 
 - **Foundations**: Complete [`foundations/injector_scopes.py`](../foundations/injector_scopes.py)
   (SINGLETON scope)
-
 - **Pipelines**: Complete
   [`dsl_and_pipelines/spec_plan_runner.py`](../dsl_and_pipelines/spec_plan_runner.py)
-
 - **Data Ingestion**: Complete [`data_ingestion/database.py`](../data_ingestion/database.py)
   (connectors)
-
 - **Knowledge**: Understanding of production deployment patterns
 
 **Time**: 30 minutes
@@ -608,7 +605,6 @@ class FactorScheduler:
 
 - [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
   Complete production pipeline
-
 - [`foundations/injector_scopes.py`](../foundations/injector_scopes.py) - SINGLETON vs TRANSIENT
 - [`advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Add observability
 

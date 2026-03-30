@@ -60,15 +60,12 @@ Completed:
 1. [`docs/planning/cutover/README.md`](../../planning/cutover/README.md) received a new Wave-2 mapping table and was updated to four `Archived (Finalized)` entries.
 1. New archive candidate execution checklist added:
    [`bp-015-p6-legacy-archive-candidate-queue.md`](./bp-015-p6-legacy-archive-candidate-queue.md), for batch execution and rollback.
-
 1. First round archive apply completed:
    `04/10/13` body sunk to [`docs/planning/ecosystem/archive/`](../../planning/ecosystem/archive/);
    `planning/02` briefly retained pointer documents for transition in this batch.
-
 1. Second round archive apply completed:
    `07` body sunk to [`docs/planning/ecosystem/archive/`](../../planning/ecosystem/archive/);
    `planning/02` simultaneously converted to pointer documents for transition in this batch.
-
 1. Third round cleanup completed:
    `planning/02` pointer documents for `04/07/10/13` directly removed;
    active entry points unified to blueprint authoritative documents and `00/02_ARCHIVE` archive documents.

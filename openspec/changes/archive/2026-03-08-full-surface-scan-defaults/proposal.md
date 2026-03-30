@@ -18,11 +18,9 @@ ssot_refs: []
 
 - Switched `include_tests` defaults to `True` in lifecycle/scope scanners
   so unattended runs cover the full framework surface by default.
-
 - Hardened opportunity scope guard to also enforce these default-scope invariants as policy-as-code.
 - Tuned lifecycle audit severity for test-fixture detached-spawn literals
   to avoid false high-severity gate failures while preserving signal visibility.
-
 - Removed local float-parsing duplicate in refactor sync and reused
   `di_effect_tooling.workflow.telemetry.parse_float`.
 

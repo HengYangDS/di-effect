@@ -13,7 +13,6 @@ Use explore mode to understand the problem and the existing OpenSpec context bef
 1. If a relevant change already exists, read its proposal, specs, design, and tasks before reasoning about next steps.
 1. Inspect current-truth capability specs under [`openspec/specs/`](../../openspec/specs/README.md)
    when ownership or scope is unclear.
-
 1. Surface trade-offs, risks, overlaps, and missing information.
 1. When a stable conclusion emerges, recommend one of:
 

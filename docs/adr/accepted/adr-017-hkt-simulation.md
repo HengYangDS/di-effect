@@ -68,7 +68,6 @@ preserving toolchain compatibility?
 - Keep TypeVar governance consistent ([ADR-009](adr-009-type-variable-management.md)).
 - Preserve lawfulness for Result/Effect
   ([ADR-023](adr-023-result-type-definition.md), [ADR-002](adr-002-effect-five-layer.md)).
-
 - Use Protocol-based reuse rather than new abstract base classes
   ([Guidelines: Implementation Reference (Docs
   Mirror)](../../../rules/guidelines/implementation_reference.md#structural-patterns-protocol-abc-composition)).
@@ -97,20 +96,16 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-
 - **Type system**: Use typing and typing_extensions only; no type-checker plugins.
 - **Project Standard**: Follow
   [Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#type-system).
-
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **FP Boundary**: Result and Effect are the only FP abstractions in core
   ([ADR-003](adr-003-effect-standardization.md)).
-
 - **Dependency Policy**: Limit typing dependencies to stdlib and `typing_extensions`; avoid external
   typing plugins in core.
 

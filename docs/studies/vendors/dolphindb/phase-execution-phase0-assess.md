@@ -26,16 +26,13 @@ Version refresh checklist:
 
 - confirm baseline versions and limits per DDB-01.09 in
   [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md)
-
 - scan release notes for breaking changes and update DDB-01.05 in
   [`fit-assessment-release-highlights.md`](fit-assessment-release-highlights.md), DDB-01.06 in
   [`fit-assessment-sdk-plugins.md`](fit-assessment-sdk-plugins.md), and DDB-01.07 in
   [`fit-assessment-compatibility-risks.md`](fit-assessment-compatibility-risks.md)
-
 - verify SDK and plugin compatibility for target environments, including Python runtime support
 - confirm plugin catalog access using `listRemotePlugins` and record the catalog endpoint in the
   evidence pack
-
 - record compatibility decisions in the evidence pack
 
 Deliverables:
@@ -44,11 +41,9 @@ Deliverables:
 - partition and engine templates (per DDB-03.02 in
   [`integration-data-models.md`](integration-data-models.md), DDB-03.08 in
   [`integration-decision-matrices.md`](integration-decision-matrices.md))
-
 - POC plan, acceptance targets (per DDB-07.05 in
   [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md)), and evidence pack
   checklist (per DDB-09.01 in [`poc-planning-evidence-pack.md`](poc-planning-evidence-pack.md))
-
 - rollback and upgrade strategy aligned to compatibility level
 
 Gate:

@@ -52,7 +52,6 @@ explicit automation to avoid hidden drift between template and local runtime ove
 
 - Clarify and enforce enterprise-first, GitLab-first, Docker-first, and IDE-neutral invariants in
   the master execution plan.
-
 - Add explicit constraint coverage matrix and minimal middle-layer architecture boundary.
 - Add semantic execution wave naming rule (no opaque phase labels in operator-facing planning).
 - Add mandatory env layout contract check (`sync_tools_env_local --check`) to rollout baseline.

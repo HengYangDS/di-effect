@@ -56,7 +56,6 @@ tracked `changes.py.bak_before_patch` legacy file.
 - Make `docs_governance` DocOS check warn-only in `--fast` mode for unattended operational runs.
 - Make `legacy_erasure` legacy marker check changed-only in `--fast` mode and full-scope in strict
   mode.
-
 - Use policy inventory snapshot in `operational_closeout` fast lane to avoid blocking closeout on
   unrelated strict policy drift.
 
@@ -92,7 +91,6 @@ tracked `changes.py.bak_before_patch` legacy file.
 
 - Replace manual command chaining with:
   `python -m scripts.maintenance.run_cutover_stage_rollout --fast`
-
 - Do not commit `*.bak`, `*.orig`, `*.rej`, `*~`, or tracked `__pycache__` paths.
 
 ---

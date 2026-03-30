@@ -29,7 +29,6 @@ Purpose: formal, binding, versioned design decisions and specifications.
 
 - Location: [architecture/](architecture/README.md), [guides/](guides/README.md),
   [adr/](adr/README.md), [dec/](dec/README.md), [planning/](planning/README.md)
-
 - Authors: Architecture Committee
 - Status: Draft / Accepted / Superseded
 - Usage: foundation for code implementation and architecture review
@@ -211,7 +210,6 @@ Contribution workflow:
 1. Create or update documentation
 1. Run validation: `python -m scripts.run.run_policy` (see
    [Runbook Registry](guides/reference/runbook-registry.md))
-
 1. Register new docs in [Registry Guide](operations/registry-guide.md)
 1. Update relevant indexes
 

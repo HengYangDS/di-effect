@@ -20,7 +20,6 @@ In scope:
 
 1. The final semantic kernel for repository truth, proof, projection, exception, and transition
    handling.
-
 1. The token-aware collaboration model for one human, many humans, one agent, and many agents.
 1. The destructive migration route from the current repository state to the target living system.
 1. The acceptance criteria, thought experiments, and telemetry required to prove the target system
@@ -31,7 +30,6 @@ Out of scope:
 1. Immediate deletion of existing owner truths such as
    [`openspec/specs/`](../../../openspec/specs/README.md),
    [`docs/adr/accepted/`](../../adr/accepted/), or [`docs/dec/accepted/`](../../dec/accepted/).
-
 1. Replacing local owner semantics with a giant central metadata dump.
 1. Treating generated capsules, generated graphs, or generated indexes as canonical truth.
 
@@ -63,7 +61,6 @@ Where:
 
 - `H_kernel` = duplicate authority + unresolved claims + overlapping ownership + unbounded
   exceptions + unproven normative change + semantically independent hand-maintained projections
-
 - `T_required` = minimum context tokens required for a human or agent to act safely
 
 For every accepted transition:
@@ -231,7 +228,6 @@ Agents own execution slots. Structured handoff and leases replace informal state
 1. Lease Rule: only one actor may actively mutate one task slice at a time.
 1. Structured Handoff Rule: handoff must use capsules, not raw transcript replay, as the source of
    correctness.
-
 1. Approval Edge Rule: execution authority and approval authority are separate explicit graph edges.
 
 ---
@@ -435,7 +431,6 @@ Operational:
 
 1. Any standard task can be executed safely from boot capsule plus one task capsule plus required
    claim capsules.
-
 1. Proof closure is deterministic for a given changed path set.
 1. Projections are reproducible and disposable.
 

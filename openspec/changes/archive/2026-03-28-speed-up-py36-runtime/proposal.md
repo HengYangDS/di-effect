@@ -21,10 +21,8 @@ In scope:
 
 - parse each Python file at most once with Python 3.6 syntax rules when the host runtime supports
   `feature_version`
-
 - derive future-annotations, PEP 604, PEP 585, and runtime generic compatibility findings from one
   import-context pass plus one annotation pass
-
 - keep full-scan file discovery semantics unchanged while adding regression coverage for the new
   parse contract
 

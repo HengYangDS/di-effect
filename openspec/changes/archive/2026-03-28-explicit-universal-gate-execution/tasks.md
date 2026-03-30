@@ -23,7 +23,6 @@
 
 - [x] 2.1 Add an explicit `--execute` mode to `scripts/run/run_universal_gate.py` while keeping
   default invocation observe-only.
-
 - [x] 2.2 Execute selected proof-set commands in deterministic plan order and stop on the first
   non-zero proof result while preserving execution telemetry.
 

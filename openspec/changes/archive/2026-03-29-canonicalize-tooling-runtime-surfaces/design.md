@@ -125,7 +125,6 @@ canonical implementation surface.
 
 - add canonical package modules for Docker runtime, GitLab validation runtime, external quality
   tool governance, and quality inventory helpers
-
 - update touched script entrypoints to delegate to those canonical surfaces
 - delete obsolete script-local helper modules instead of preserving compatibility wrappers
 - validate with targeted lint, layout, proof, and unit-test coverage before commit and push

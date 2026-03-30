@@ -49,7 +49,6 @@ Currently the two are conflated:
 1. The repository refers collectively to [`openspec/specs/`](../../../openspec/specs/README.md),
    [`openspec/changes/`](../../../openspec/changes/README.md), and
    [`docs/dec/`](../../dec/README.md) as the OpenSpec surface.
-
 1. Simultaneously, the OpenSpec CLI tool is installed in containers.
 1. The actual strong constraints (metadata/section/layout) are primarily implemented by this repository's [`check_spec_deltas.py`](../../../scripts/checks/check_spec_deltas.py) custom logic, not directly provided by the external OpenSpec tool.
 

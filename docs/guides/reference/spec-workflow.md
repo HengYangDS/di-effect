@@ -30,10 +30,8 @@ A previously listed competing SDD workflow (DEC-05) was **never used** and has b
 - Applies to the repo-local OpenSpec surface under
   [`openspec/specs/`](../../../openspec/specs/README.md) and
   [`openspec/changes/`](../../../openspec/changes/README.md).
-
 - Architecture decisions live in [ADR](../../adr/README.md); tooling and process decisions live in
   [DEC](../../dec/README.md).
-
 - CLI-first is the default path (`openspec` CLI). Slash commands (`/opsx:*`) are the
   AI-assistant-driven bridge.
 
@@ -42,10 +40,8 @@ Boundary notes:
 1. OpenSpec official layout:
    [`openspec/specs/`](../../../openspec/specs/README.md) (capability-organized) and
    [`openspec/changes/`](../../../openspec/changes/README.md) (folder-per-change).
-
 1. The OpenSpec root is accepted only through the tracked live surfaces above; do not introduce a
    second spec-delta root.
-
 1. Decisions are **not** part of the OpenSpec surface — they live in [ADR](../../adr/README.md)
    and [DEC](../../dec/README.md).
 
@@ -55,13 +51,11 @@ Execution notes:
 1. Official schema and template inspection surfaces (`openspec schema which`,
    `openspec schema validate`, `openspec templates --schema ... --json`) are part of the
    CLI-first workflow when repository-local schemas are involved.
-
 1. MCP/IDE integrations are bridge adapters only, not semantic owners.
 1. Repo-local checks
    ([`check_spec_deltas.py`](../../../scripts/checks/check_spec_deltas.py),
    [`check_openspec_change_completeness.py`](../../../scripts/checks/check_openspec_change_completeness.py))
    supplement but do not replace official tooling.
-
 1. Archived route history is interpreted only through
    [`.config/tooling/repo/openspec_history_normalization.toml`](../../../.config/tooling/repo/openspec_history_normalization.toml);
    that policy improves evidence quality but does not change live ownership.
@@ -326,7 +320,6 @@ On archive: ADDED → appended to main spec; MODIFIED → replaces existing; REM
 
 - **Lite spec** (default): Short behavior-first requirements, clear scope/non-goals, a few
   acceptance checks.
-
 - **Full spec** (higher risk): Cross-team changes, API/contract changes, migrations,
   security/privacy concerns.
 
@@ -338,7 +331,6 @@ Most changes should stay in Lite mode.
 
 - [`openspec/specs/template.md`](../../../openspec/specs/template.md) — capability spec structure
   (Requirements/Scenarios).
-
 - [`openspec/changes/template.md`](../../../openspec/changes/template.md) — change folder
   structure, artifact templates, and
   completeness requirements.
@@ -361,44 +353,33 @@ Most changes should stay in Lite mode.
 
 - Capability specs must have `## Purpose`, `## Requirements`, `### Requirement:`, and
   `#### Scenario:` sections.
-
 - Requirement text must use `MUST` or `SHALL`; `SHOULD` is too weak for the strict
   OpenSpec validator used in this repository.
-
 - Change folders must have `.openspec.yaml`, `proposal.md`, `tasks.md`, at least one delta spec under `specs/<capability>/spec.md`, and a proposal capability declaration that matches the delta folders.
 - `design.md` is required for architecture-affecting, cross-boundary, control-plane,
   or runtime-contract changes.
-
 - Delta specs must use `## ADDED/MODIFIED/REMOVED Requirements` sections.
 - `tasks.md` items use checkbox format (`- [ ]` / `- [x]`); `openspec list` reads the checkboxes,
   while any `## Status` block is advisory only.
-
 - If proposal/spec/design scaffolding is already complete, represent that progress with checked
   `Change Preparation` items instead of relying only on the status summary.
-
 - A change stays active under [`openspec/changes/README.md`](../../../openspec/changes/README.md)
   as `openspec/changes/<slug>/` until `openspec archive <slug>` runs; do not represent status by
   adding custom `active/` or `archive/` subfolders.
-
 - [`openspec/specs/README.md`](../../../openspec/specs/README.md) is the accepted source-of-truth
   surface; do not create `active/` or `archive/` subfolders beneath it.
-
 - Active docs that reference OpenSpec current truth must point to concrete live capability paths or
   the explanatory pattern `openspec/specs/<capability>/spec.md`; do not use retired umbrella or
   domain-owner aliases in active surfaces.
-
 - Capability routing stays single-owner: use
   [`.config/tooling/repo/openspec_capability_registry.toml`](../../../.config/tooling/repo/openspec_capability_registry.toml)
   to inspect boundary distinctions, but do not treat it as a second owner layer.
-
 - Do not create a new capability for facet-only variation; only promote a new capability when
   the owner object, primary invariant, or authoritative semantic layer changes.
-
 - Routing-signal evidence distinguishes direct history, tracked historical normalization,
   ambiguous historical buckets, out-of-taxonomy demo history, invalid archived facets, and
   topology-health review cues. Those signals guide human review; they do not auto-rewrite
   the taxonomy.
-
 - Some archived proposals still preserve legacy frontmatter review status (`draft`, `in_review`,
   `accepted`) for historical traceability; archive lifecycle is represented by folder placement and
   `tasks.md` `State: archived`.
@@ -411,7 +392,6 @@ This workflow stays aligned with the surrounding repository planes:
 1. **DocOS** owns documentation classification, discoverability, stable paths, and governance.
 1. **YouTrack/GitLab control-plane tooling** owns execution state, ownership transitions,
    and delivery coordination.
-
 1. **Docker/CI/runtime tooling** owns executable proof and runtime validation.
 
 That split keeps SSOT boundaries explicit and prevents the spec layer from absorbing
@@ -424,18 +404,14 @@ work-tracking or runtime responsibilities.
 - Project config: [`openspec/config.yaml`](../../../openspec/config.yaml).
 - Capability specs: [`openspec/specs/`](../../../openspec/specs/README.md) and
   `openspec/specs/<capability>/spec.md` (one per live capability).
-
 - Active changes: [`openspec/changes/`](../../../openspec/changes/README.md) and
   `openspec/changes/<slug>/` (folder per change).
-
 - Archived changes: [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md)
   and `openspec/changes/archive/<date-slug>/` only; legacy monthly bucket directories are
   transitional residue and must be cleaned out.
-
 - Custom schemas:
   [`openspec/schemas/di-effect-spec-driven/schema.yaml`](../../../openspec/schemas/di-effect-spec-driven/schema.yaml)
   and related `openspec/schemas/<name>/` surfaces (if needed).
-
 - Decisions: [ADR](../../adr/README.md) (not in the
   [`openspec/specs/`](../../../openspec/specs/README.md) or
   [`openspec/changes/`](../../../openspec/changes/README.md) surfaces).

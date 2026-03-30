@@ -17,7 +17,6 @@ routing, and tightening signals.
 - THEN it MUST emit one machine-readable JSON summary and one Markdown summary
 - AND the summaries MUST include total run counts, source breakdown, stage breakdown, and failure
   reasons
-
 - AND the summaries MUST include frequency rows for claims, proof sets, projections, and
   construction sets observed in plan telemetry
 
@@ -28,6 +27,5 @@ routing, and tightening signals.
 - THEN it MUST emit tightening cues keyed by proof-set identity
 - AND each tightening cue MUST include planned run count, earliest observed stage, and the observed
   source set
-
 - AND the report MUST remain descriptive telemetry output rather than silently changing proof
   routing or execution behavior

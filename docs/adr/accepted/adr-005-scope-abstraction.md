@@ -67,7 +67,6 @@ sharing and request isolation?
 - Remain compatible with async context propagation.
 - Scope binds to a specific registry version; switching versions requires a new Scope or explicit
   reset.
-
 - Scope storage uses MapBackend with Copy-on-Write for safe concurrent reads.
 - Request scope has explicit enter/exit to avoid context leaks.
 - Session scope supports explicit enter/exit and clear_session for tenant or user lifecycle resets.
@@ -82,7 +81,6 @@ sharing and request isolation?
 - **Task isolation**: Request scope aligns to async task boundaries via contextvars.
 - **Session semantics**: Session scope aligns to tenant/user lifecycle and may span multiple
   requests.
-
 - **Version discipline**: Scope version mismatch is treated as a framework error.
 
 ### Non-Goals
@@ -102,23 +100,18 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Context Isolation**: Request scope uses `contextvars`; Python 3.6 uses the `contextvars`
   backport with the same import path (no compat wrapper), per
   [ADR-008](adr-008-backports-integration.md).
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Immutability**: Core DI components follow [ADR-001](adr-001-immutability.md); MapBackend
   selection/semantics follow [ADR-029](adr-029-mapbackend-strategy.md).
-
 - **Thread Safety**: Scope write paths follow [ADR-012](adr-012-thread-safety.md).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
@@ -126,7 +119,6 @@ This ADR defines which budgets apply.
 
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in [`pyproject.toml`](../../../pyproject.toml) (no custom
   context stacks).
-
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -146,15 +138,12 @@ This ADR defines which budgets apply.
 
 - Scope is version-bound; avoid mixed-version instances by requiring a new Scope or explicit reset
   on version changes.
-
 - Scope storage uses [MapBackend](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
   ([ADR-029](adr-029-mapbackend-strategy.md)) and replaces the internal map on writes
   (Copy-on-Write).
-
 - Request scope is managed via context manager APIs that reset ContextVar tokens on exit.
 - Session scope mirrors Request semantics with explicit enter/exit and a `clear_session()` reset for
   tenant lifecycle changes.
-
 - Scope exit calls cleanup hooks and disposes resources that implement `close()` or context manager
   protocols.
 

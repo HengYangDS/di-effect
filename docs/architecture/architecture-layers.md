@@ -9,7 +9,6 @@ Five-layer architecture, DSL design, concurrency model, core components, data fl
 
 - Read [Quick Start Guide](framework-overview.md#quick-start) and
   [Examples and FAQ](framework-overview.md#examples-and-faq)
-
 - Understand basic Monad and DI concepts
 - **Version**: 6.1 Final (ADR-aligned)
 
@@ -40,15 +39,3 @@ This entry point keeps stable anchors and links to focused section files under t
 - [Core Components](architecture-layers/core-components.md)
 - [Data Flow and DSL](architecture-layers/data-flow-and-dsl.md)
 - [Module Dependencies and Extensions](architecture-layers/module-dependencies-and-extensions.md)
-
-```{toctree}
-:hidden:
-:maxdepth: 1
-
-architecture-layers/architecture-overview
-architecture-layers/five-layer-architecture
-architecture-layers/concurrency-model
-architecture-layers/core-components
-architecture-layers/data-flow-and-dsl
-architecture-layers/module-dependencies-and-extensions
-```

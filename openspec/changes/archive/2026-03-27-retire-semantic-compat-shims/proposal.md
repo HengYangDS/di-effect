@@ -25,15 +25,12 @@ In scope:
 
 - Create an active OpenSpec change that owns retirement of the two remaining semantic compatibility
   shims by `2026-06-30` and remains open until both shims plus their policy rows are removed.
-
 - Require every `compatibility_surface` entry in semantic identifier review policy to declare the
   active OpenSpec `change_slug` that owns its removal plus the explicit repo paths, if any, that may
   retain legacy imports during the migration window.
-
 - Extend the semantic identifier review gate so compatibility-surface exceptions fail when the
   linked active change is missing, in addition to the existing candidate/import/notice/sunset
   checks.
-
 - Extend the public import contract gate so deprecated compatibility import paths fail outside the
   semantic allowlist recorded on the compatibility-surface inventory.
 

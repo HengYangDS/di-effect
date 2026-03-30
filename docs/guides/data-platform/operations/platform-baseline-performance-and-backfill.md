@@ -15,7 +15,6 @@ Performance, replay, backfill, checkpoint, and capacity guidance extracted from 
 - [Performance and Robustness](#performance-and-robustness)
 - [Connection Pool, Parallelism, and Resource
   Management](#connection-pool-parallelism-and-resource-management)
-
 - [Backfill, Partitioning, Checkpoint, Retry](#backfill-partitioning-checkpoint-retry)
 
 ---

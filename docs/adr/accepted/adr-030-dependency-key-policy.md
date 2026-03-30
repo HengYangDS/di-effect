@@ -99,21 +99,17 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Immutability**: Keys are immutable and hashable ([ADR-001](adr-001-immutability.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke identity
   frameworks.
-
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -146,11 +142,9 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
 
 - [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) uses the type object
   as identity; canonical string is `module.qualname`.
-
 - [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) uses a canonical
   dot-separated string; case-sensitive and normalized to remove empty
   segments.
-
 - `Path` is a sequence of name segments; `Path -> NameKey` is a pure function.
 - Aliasing is explicit and stored in registry metadata; no auto-conversion between key kinds.
 - Public APIs may accept bare Python types as shorthand for
@@ -175,7 +169,6 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
 
 - **Strengths**: Deterministic identity, explicit boundaries, safe bridging between type and name
   namespaces.
-
 - **Constraints**: Slightly more verbose in user code.
 
 ---
@@ -184,16 +177,13 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
 
 - Use [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) for type-based
   registrations and constructor injection.
-
 - Use [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) for
   configuration-driven or alias-based dependencies.
-
 - Use `Path` when constructing hierarchical names; avoid manual string concatenation.
 - Use alias mapping to bridge
   [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and
   [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py); never rely on
   implicit conversion.
-
 - Bare Python types are allowed at API boundaries as shorthand for
   [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py); never pass raw
   strings where a `NameKey` is required.

@@ -69,7 +69,6 @@ parsing, lock-state evaluation, and workflow preflight behavior.
   `tests/unit/di_effect_tooling/test_work_tracking_provider.py`
   `tests/unit/scripts/test_run_work_tracking_provider.py`
   `tests/unit/scripts/test_run_agentic_workflow.py`
-
 - `python -m scripts.checks.check_spec_deltas`
 - `python -m scripts.run.run_compliance_report`
 - `python -m scripts.run.run_doc_checks_fast`

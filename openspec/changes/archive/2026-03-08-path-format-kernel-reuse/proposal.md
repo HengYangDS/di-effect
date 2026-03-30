@@ -18,10 +18,8 @@ ssot_refs: []
 
 - Replaced duplicated repo-relative path formatters in `packages/` and `scripts/`
   with the shared `di_effect_tooling.repo.paths.formatting.format_path` kernel.
-
 - Removed local wrappers that only mirrored `try/relative_to/except` logic and
   now call one canonical path-format implementation.
-
 - Kept behavior stable while reducing duplicate code surface and drift risk.
 
 ---

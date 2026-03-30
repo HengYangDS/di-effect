@@ -18,7 +18,6 @@ ssot_refs: []
 
 - Added a shared workflow collections kernel for stable de-duplication and normalized
   string de-duplication.
-
 - Rewired autonomy/temporal maintenance scripts to delegate `_dedupe_items` logic to
   the shared kernel while keeping existing private helper entry points.
 

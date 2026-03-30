@@ -21,16 +21,12 @@ still correct. The next step should not silently convert every mirror caller int
 
 1. Add explicit execution, not implicit execution.
    `run_universal_gate --execute` becomes the opt-in surface; default invocation remains observe.
-
 1. Delegate, do not reinterpret.
    The gate executes the exact proof-set commands already declared in `system/profile.toml`.
-
 1. Fail fast on the first proof error.
    The compiled lane is deterministic and should surface the earliest failing proof immediately.
-
 1. Record proof execution separately from plan compilation.
    Telemetry keeps plan, proof-command, and run verdicts distinct.
-
 1. Do not change hook, CI, or agent-profile defaults in this change.
    Those entrypoints can adopt `--execute` later under explicit contract changes.
 

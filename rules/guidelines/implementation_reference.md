@@ -99,8 +99,6 @@ Rules:
 - Result type order is `Result[E, T]`; use `Result.success`/`Result.failure` only.
 - `Effect.run` and `Injector.run` return Result; handlers must return Result (use
   `Computation.from_pure` for pure values).
-
 - Framework failures raise `Error` subclasses; business failures are `Result.failure`; convert only
   at boundaries.
-
 - Core returns data only; logging/metrics via hooks/plugins.

@@ -25,7 +25,6 @@ for SSOT decisions inside each ADR.
 
 - ADR-034: determinism tests (spec build/compile) + policy registry
   ([`di_effect_data/pkgdata/policy/registry.toml`](../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) lint passes.
-
 - ADR-035: parity tests (at least one orchestrator) + deterministic export ordering tests + policy
   registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) lint passes.
 

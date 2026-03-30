@@ -12,7 +12,6 @@ products and services
 
 - **For Quick Overview**: [Executive Summary](executive-summary.md) (3 min) - Framework overview
   by role
-
 - **For Standards Lookup**: See [Quick Navigation](#-quick-navigation-by-need) below
 - **For DolphinDB Integration**: See
   [Cross-References to DolphinDB](#-cross-references-dolphindb-integration) section

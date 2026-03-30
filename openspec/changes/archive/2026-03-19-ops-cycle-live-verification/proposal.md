@@ -18,13 +18,10 @@ ssot_refs: []
 
 - Execute `run_work_tracking_ops_cycle` live with
   `daily_reconcile + stability_window + master_switch_snapshot`.
-
 - Execute `run_policy --mode fast --changed-only` with
   `DI_EFFECT_POLICY_WORK_TRACKING_OPS_CYCLE=true` and confirm the new gate.
-
 - Add P4 live verification doc:
   `docs/local-first-decoupling-blueprint/bp-012-p4-ops-cycle-live-verification.md`.
-
 - Update blueprint index and execution-wave status.
 
 ---

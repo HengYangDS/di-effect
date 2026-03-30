@@ -15,10 +15,8 @@ workflow skills that are independent of any vendor-specific root directory.
 - WHEN a maintainer inspects the canonical workflow layer
 - THEN the shared propose, apply, archive, and explore skills MUST live under
   `skills/openspec-*/`
-
 - AND those skills MUST operate through official `openspec` CLI status, instruction,
   validation, and archive surfaces
-
 - AND they MUST NOT require `.codex/`, `.claude/`, or another vendor-specific root as
   repository truth
 

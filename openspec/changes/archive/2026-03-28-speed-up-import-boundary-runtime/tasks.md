@@ -23,7 +23,6 @@
 
 - [x] 2.1 Make `check_import_boundary_contracts.py` honor the shared changed-files manifest without
   changing default full-scan semantics.
-
 - [x] 2.2 Collapse duplicate import-boundary parsing into one pass and keep repo-backed file
   discovery as a safe full-mode accelerator.
 

@@ -18,10 +18,8 @@ ssot_refs: []
 
 - Added `scripts.run.run_agentic_mermaid_pipeline` for end-to-end Mermaid optimization:
   workflow run, manifest-driven override planning, optional auto-apply, and quality-gate checks.
-
 - Extended diagram workflow outputs with replacement-manifest generation that maps best SVG artifacts
   back to source markdown Mermaid block coordinates.
-
 - Added CI validation stage for the agentic Mermaid dry-run gate and synced CLI inventory/completions.
 - Updated design/runbook/docs references and added focused unit tests for new behavior.
 
@@ -73,7 +71,6 @@ ssot_refs: []
   `tests/unit/scripts/test_run_mermaid_layout_compare.py`
   `tests/unit/scripts/test_run_agentic_mermaid_pipeline.py`
   `tests/unit/scripts/test_sync_format_selection_guide_metadata.py -q --no-cov`
-
 - `python -m scripts.sync.sync_cli_inventory`
 - `python -m scripts.generate.generate_completions`
 - `python -m scripts.run.run_policy --mode fast`

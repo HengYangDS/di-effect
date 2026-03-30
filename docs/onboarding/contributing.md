@@ -29,7 +29,6 @@ commands.
 - Upgrade pip: ENV-15.
 - Install dev deps (pinned): `python -m pip install -r .config/requirements/requirements-dev.lock`
   using [requirements-dev.lock](../../.config/requirements/requirements-dev.lock).
-
 - Fallback when lockfile is intentionally unavailable: ENV-04.
 
 ### uv
@@ -85,15 +84,12 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 
 - Full local CI-equivalent gate: `python -m scripts.run.run_ci_pipeline --mode full`
   (optional alias: `just ci`)
-
 - Strict gate for hosted CI parity:
   `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
   (optional alias: `just ci-strict`)
-
 - Collaboration auto-hardening (safe autofix + drift discovery):
   `python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata`
   (optional alias: `just collab-autofix`)
-
 - Policy gate: RUN-01
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92
@@ -104,31 +100,25 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 
 - Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged
   files).
-
 - Repo `pre-push` hook runs collaboration hardening + fast local CI before push. Emergency bypass:
   `DI_EFFECT_SKIP_PRE_PUSH=1 git push`.
-
 - Bootstrap git hygiene defaults (hooks + local prune): `just git-setup`.
 - Optional global prune defaults: `just git-setup-global`.
 - Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main` and removes merged
   `origin/agents/*` branches. Use `just git-clean` or `just git-clean-dry` to run manually.
-
 - Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at
   [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml)). The set includes:
 
   - Secrets: gitleaks ([`.gitleaksignore`](../../.gitleaksignore) supports fingerprints for false
     positives).
-
   - Schemas: check-jsonschema (JSON draft-07) + Spectral (JSON/YAML schemas, manual stage, pinned
     CLI version).
-
   - Notebooks: nbstripout to drop outputs.
   - Shell/formatting: shfmt, shellcheck, YAML/JSON/TOML formatters, yamllint, taplo.
   - Python: Ruff format/lint, mypy, docformatter, pydoclint, SSOT policy hooks.
     To ignore a gitleaks false positive, capture the finding fingerprint from the hook output and add
     it to [`.gitleaksignore`](../../.gitleaksignore) (one per line; comments with `#` allowed).
     Prefer rotating or deleting the secret instead of ignoring when possible.
-
   - Approval for gitleaks ignores: open a ticket/ADR with fingerprint, file path, justification,
     and remediation plan; get reviewer sign-off before adding to
     [`.gitleaksignore`](../../.gitleaksignore).
@@ -139,19 +129,14 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 
 - This repo keeps hosted CI definitions as templates under
   [`.config/ci/README.md`](../../.config/ci/README.md).
-
 - Generate GitHub workflow on demand:
   `python -m scripts.sync.sync_ci_templates --target github --force`.
-
 - Generate GitLab pipeline on demand:
   `python -m scripts.sync.sync_ci_templates --target gitlab --force`.
-
 - Check generated hosted CI files against templates:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
-
 - Enforce generated hosted file presence:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`.
-
 - Operational checklist: [CI Execution Checklist](../operations/ci-checklist.md).
 
 ---
@@ -161,16 +146,13 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - Canonical docs live in [Architecture](../architecture/README.md), [Guides](../guides/README.md),
   [ADR](../adr/README.md), [DEC](../dec/README.md), and [Planning](../planning/README.md). Update
   the registry and counts as required.
-
 - Follow the design style guide: [design-style-guide.md](../guides/design/design-style-guide.md)
 - Format Markdown with `python -m scripts.run.run_markdown_format`
   ([run_markdown_format.py](../../scripts/run/run_markdown_format.py)).
-
 - Normalize EOF/thematic breaks with `python -m scripts.maintenance.normalize_markdown_eof`
   ([normalize_markdown_eof.py](../../scripts/maintenance/normalize_markdown_eof.py)) and
   `python -m scripts.maintenance.normalize_markdown_thematic_breaks`
   ([normalize_markdown_thematic_breaks.py](../../scripts/maintenance/normalize_markdown_thematic_breaks.py)).
-
 - Use native Markdown in .md (avoid Sphinx/MyST directives); run
   `python -m scripts.run.run_doc_checks_fast` for quick validation.
 
@@ -184,10 +166,8 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
   and
   [requirements-optional-pydantic2.txt](../../.config/requirements/requirements-optional-pydantic2.txt)
   are auto-generated.
-
 - SSOT is [`pyproject.toml`](../../pyproject.toml)
   (`tool.di_effect.dev_requirements` + package metadata).
-
 - Update via RUN-61 (dev requirements) and RUN-63 (optional requirement groups).
 
 ---
@@ -199,14 +179,11 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - For pure human contributions, `task_id |` is optional, but `type` is required.
 - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`,
   `revert`.
-
 - Enable hooks locally with `python -m scripts.git.setup` to enforce `commit-msg`.
 - CI validates commit subjects (and MR title when present) on merge requests and branch
   pipelines to prevent bypass.
-
 - Local `python -m scripts.checks.check_commit_messages` defaults to
   `@{upstream}..HEAD` (or `HEAD` without an upstream); use `--range` to override.
-
 - Prefer squash merges in GitLab/GitHub to keep history linear and avoid merge commit noise.
 
 ---

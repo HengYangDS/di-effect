@@ -24,15 +24,12 @@ In scope:
 
 - Narrow `.githooks/pre-commit` autofix retries to the auto-fixed files when the initial
   failure is autofix-only.
-
 - Default `.githooks/pre-commit` to a curated fast-lane config and a host-preferred
   execution path when the local toolchain is available, while preserving the canonical full
   config and Docker fallback when heavy enforcement is requested.
-
 - Add a scoped fast-lane runner that reuses `pre-commit` hook environments but replaces
   repository-wide diff probes with manifest-scoped file snapshots, and ensure the Docker
   fallback uses the tracked fast config instead of forcing the canonical full config.
-
 - Remove unnecessary always-run dispatch for `check-execution-boundary` so unrelated
   commits do not pay that cost.
 
@@ -76,9 +73,7 @@ separate changes or separately classified change units before implementation.
   - Local contributors keep the same canonical full pre-commit config, but the default hook
     now selects a curated fast-lane subset and prefers host execution unless heavy
     enforcement or an explicit Docker override is requested.
-
   - The fast-lane subset introduces a mirrored config surface, so targeted tests and check
     output must guard against drift in the runtime selection logic.
-
   - The scoped runner is intentionally limited to `.pre-commit-fast.yaml`; the canonical full
     config remains on stock `pre-commit` orchestration semantics.

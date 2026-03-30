@@ -24,7 +24,6 @@ setting up data sources.
 
 - **Foundations**: Complete [`foundations/injector_basics.py`](../foundations/injector_basics.py)
   (dependency injection)
-
 - **Knowledge**: Basic SQL, understanding of database connections
 - **Time**: 2 hours to complete all examples
 
@@ -417,7 +416,6 @@ Learning focus:
 
 - [`foundations/injector_basics.py`](../foundations/injector_basics.py) - DI for connection
   management
-
 - [`foundations/result_patterns.py`](../foundations/result_patterns.py) - Error handling for I/O
   failures
 
@@ -425,7 +423,6 @@ Learning focus:
 
 - [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py) - Use connectors in
   pipeline steps
-
 - [`dsl_and_pipelines/pipeline_steps.py`](../dsl_and_pipelines/pipeline_steps.py) - Compose data
   ingestion logic
 
@@ -433,7 +430,6 @@ Learning focus:
 
 - [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
   Complete E2E with multiple sources
-
 - [`cdc_and_pit/binlog_realtime.py`](../cdc_and_pit/binlog_realtime.py) - CDC event ingestion
 - [`data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py) - Combine multiple
   data sources
@@ -640,10 +636,8 @@ def upload_with_retry(bucket, key, data):
 
 - [`cdc_and_pit/binlog_realtime.py`](../cdc_and_pit/binlog_realtime.py) - Real-time CDC from
   MySQL
-
 - [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
   Multi-source production pipeline
-
 - [`data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py) - Combine multiple
   data sources
 

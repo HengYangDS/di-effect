@@ -19,7 +19,6 @@ ssot_refs: []
 - Split structural and SSOT shadow signal logic out of the monolithic refactor opportunity script.
 - Introduced internal helper modules for signal collection while preserving public behavior in
   `scripts/maintenance/discover_refactor_opportunities.py` through private wrapper functions.
-
 - Kept action semantics and scoring unchanged to avoid behavioral drift during decomposition.
 
 ---
@@ -44,7 +43,6 @@ ssot_refs: []
 
   - Structural signals (`DRY`, semantic clone, `SOLID`, shim/deprecated surfaces)
     are isolated in `_refactor_structural_signals.py`.
-
   - SSOT shadow document overlap detection is isolated in `_refactor_ssot_signals.py`.
 
 - The primary entry script remains the SSOT execution surface, but implementation detail is

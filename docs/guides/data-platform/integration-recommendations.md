@@ -15,7 +15,6 @@
 - [Selection Matrix (Quick)](#selection-matrix-quick)
 - [Redis vs Dragonfly (Cache and Checkpoint
   Stores)](#redis-vs-dragonfly-cache-and-checkpoint-stores)
-
 - [Landing Paths (Minimum Viable)](#landing-paths-minimum-viable)
 - [Landing Checklist (Minimum)](#landing-checklist-minimum)
 - [Evaluation Matrix (Minimum)](#evaluation-matrix-minimum)
@@ -62,7 +61,6 @@ Notes:
 - Start with catalog + lineage before adding BI or APIs.
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata
   Keys.
-
 - Signals (for example, `quality.pass`, `data.freshness.s`) are emitted metrics, not metadata keys.
 
 ---
@@ -93,7 +91,6 @@ Key takeaways:
 - Each service has a docker compose file under [`tools/`](../../../tools/)
   ([RUN-33](../reference/runbook-registry.md); Airflow uses
   [RUN-28](../reference/runbook-registry.md)).
-
 - Most compose files share the external network `tools_default` for cross-service interop.
 - These are local/demo defaults; pin versions and harden secrets for prod.
 
@@ -120,30 +117,22 @@ Notes:
 - Run the integration stack first if you want DB dependencies
   ([RUN-40](../reference/runbook-registry.md); add `--profile heavy` for
   MSSQL/DolphinDB).
-
 - Tool state is persisted under `var/tools/<tool>` for local stacks (Integration:
   `var/tools/integration/*`, DataHub: `var/tools/datahub/*`, Prefect: `var/tools/prefect`, Marquez:
   `var/tools/lineage/marquez-db`, Monitoring: `var/tools/monitoring/*`).
-
 - DolphinScheduler includes a `dolphinscheduler-bootstrap` service that runs
   [`tools/dolphinscheduler/scripts/bootstrap_admin.py`](../../../tools/dolphinscheduler/scripts/bootstrap_admin.py) to switch the admin password to
   `__SET_ME__`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
-
 - DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch
   with port offsets.
-
 - Marquez uses [`tools/lineage/marquez.yml`](../../../tools/lineage/marquez.yml) for DB
   credentials and can be customized as needed.
-
 - DataHub/Marquez compose files use mirror images to avoid Docker Hub connectivity issues; replace
   image prefixes if your environment has direct access.
-
 - Default images are mirrored (swr.cn-north-4.myhuaweicloud.com); override `DATAHUB_*_IMAGE` vars to
   use upstream registries.
-
 - Superset uses `dockerproxy.com/apache/superset:latest` because the Huawei mirror does not carry
   Superset tags; swap the image if your registry has direct Docker Hub access.
-
 - Dagster base image uses `dockerproxy.com/library/python:3.10-slim` to avoid Docker Hub timeouts in
   restricted networks.
 
@@ -184,13 +173,10 @@ Decision lens (Dao -> Fa -> Shu -> Yong):
 
 - Dao (invariants): keep the protocol surface portable, failures isolated, and semantics
   deterministic.
-
 - Fa (contracts): checkpoints must be idempotent; TTL/eviction cannot violate plan determinism or
   replay safety.
-
 - Shu (tooling): stick to core commands (`get/set`, hash, stream, sorted set); avoid modules for
   drop-in parity.
-
 - Yong (scenarios): optimize for ops maturity in shared platforms, throughput in single-node hot
   paths.
 
@@ -209,7 +195,6 @@ Recommendation for the di-effect data platform:
 - Default to Redis as the canonical store (metadata uses `redis` everywhere).
 - Use Dragonfly for high-throughput, single-node heavy cache/checkpoint needs when you do not rely
   on Redis modules or vendor-specific commands.
-
 - Keep the protocol surface minimal (get/set, hash, stream, sorted sets) to preserve portability
   across Redis and Dragonfly.
 
@@ -251,16 +236,12 @@ Notes:
 - Use the same dataset ids across catalog, lineage, and BI.
 - The canonical acceptance list is [Integration Acceptance Checklist
   (Minimum)](appendix.md#integration-acceptance-checklist-minimum).
-
 - Use [Canary and Rollback Template
   (Minimal)](appendix.md#canary-and-rollback-template-minimal) for canary/rollback template.
-
 - Use [Signal Dictionary (Minimal)](appendix.md#signal-dictionary-minimal) for minimal signal
   names.
-
 - Use [Default Thresholds (Minimal)](appendix.md#default-thresholds-minimal) for default threshold
   hints.
-
 - Use [Tier-to-Threshold Matrix
   (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) for tier-to-threshold mapping.
 
@@ -288,7 +269,6 @@ Notes:
 
 - Use [Canary and Rollback Template
   (Minimal)](appendix.md#canary-and-rollback-template-minimal) for canary and rollback templates.
-
 - Store validation evidence alongside PoC runs (see
   [RUN-21](../reference/runbook-registry.md)).
 
@@ -404,11 +384,9 @@ Notes:
 - Use [Integration Acceptance Checklist
   (Minimum)](appendix.md#integration-acceptance-checklist-minimum) and [Tier-to-Threshold Matrix
   (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) for tier gate guidance.
-
 - Use [Template-to-Acceptance Mapping
   (Minimal)](appendix.md#template-to-acceptance-mapping-minimal) for template-to-acceptance
   mapping.
-
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 

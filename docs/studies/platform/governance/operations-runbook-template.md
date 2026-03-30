@@ -15,5 +15,4 @@ Notes:
 
 - L1 response must stabilize within the P0 window per GOV-06.01 in
   [`operations-incident-escalation.md`](operations-incident-escalation.md).
-
 - L2/L3 allow manual intervention but require audit records.

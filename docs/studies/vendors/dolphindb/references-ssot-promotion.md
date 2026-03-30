@@ -23,5 +23,4 @@ Goal: map research conclusions to SSOT targets and define promotion prerequisite
 - Validate plugin inventory and catalog endpoint per DDB-03.09 in [`integration-ecosystem.md`](integration-ecosystem.md).
 - Apply SSOT edits only after acceptance thresholds are met per DDB-07.05 in
   [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md).
-
 - Link SSOT updates back to research evidence in release notes and POC artifacts.

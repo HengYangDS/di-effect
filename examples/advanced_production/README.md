@@ -969,13 +969,10 @@ zipper = merge_cdc_events(events_sorted)
 
 - **Monitoring API**:
   [`di_effect_data.monitoring`](../../packages/di-effect-data/src/di_effect_data/monitoring.py)
-
 - **Streaming API**:
   [`di_effect_data.streaming`](../../packages/di-effect-data/src/di_effect_data/streaming.py)
-
 - **Governance API**:
   [`di_effect_governance`](../../packages/di-effect-governance/src/di_effect_governance/__init__.py)
-
 - **Cost API**:
   [`di_effect_dataeng.cost`](../../packages/di-effect-dataeng/src/di_effect_dataeng/cost.py)
 
@@ -989,7 +986,6 @@ zipper = merge_cdc_events(events_sorted)
 
 - **Exactly-Once Semantics**:
   [Kafka Transactions](https://kafka.apache.org/documentation/#semantics)
-
 - **Feature Stores**: [Feast Architecture](https://docs.feast.dev/getting-started/architecture)
 - **Data Governance**: [DataHub Design](https://docs.datahub.com/docs/)
 

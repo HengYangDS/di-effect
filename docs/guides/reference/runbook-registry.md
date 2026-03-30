@@ -347,7 +347,6 @@ Use these focused runbooks for exact commands by workflow.
 - `DI_EFFECT_DEFAULT_PORT`: default port for local servers when service-specific envs are unset.
 - `DI_EFFECT_DIFF_BASE`: base ref for
   [`scripts/run/run_changed_tests.py`](../../../scripts/run/run_changed_tests.py).
-
 - `DI_EFFECT_POLICY_MODE`: override policy mode (`fast`, `full`, `scheduled`).
 - `DI_EFFECT_POLICY_CHANGED_ONLY`: set `0` to force full policy gates in CI templates.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY`: limit markdown/doc checks to changed markdown files.
@@ -355,7 +354,6 @@ Use these focused runbooks for exact commands by workflow.
 - `DI_EFFECT_POLICY_CLI_CHANGED_ONLY`: limit CLI smoke/completions checks to changed CLI targets.
 - `DI_EFFECT_MODULE_LAYOUT_FULL`: set `1` to force full module layout scans for direct `RUN-95`
   invocation or other non-`RUN-01 --mode full` workflows.
-
 - `DI_EFFECT_TEST_WORKERS`: override test worker count in `run_tests` (integer or `auto`).
 - `DI_EFFECT_TEST_DURATIONS`: override `pytest --durations` in `run_tests` (integer).
 - `DI_EFFECT_COV_EPSILON`: override coverage epsilon tolerance for `run_tests` (float).

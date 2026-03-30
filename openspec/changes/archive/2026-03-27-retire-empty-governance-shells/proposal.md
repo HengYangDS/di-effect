@@ -15,10 +15,8 @@ In scope:
 
 - retire the tracked empty `ty`, `vale`, and `pydoclint` baseline artifacts under
   `rules/lint/baselines/`;
-
 - remove `ty`-specific baseline governance surfaces that only exist to manage a zero-entry
   baseline; and
-
 - refresh runners, policy docs, and generated inventories so missing tracked baselines mean zero
   debt rather than a request to regenerate an empty file.
 

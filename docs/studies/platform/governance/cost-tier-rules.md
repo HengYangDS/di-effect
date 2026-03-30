@@ -11,10 +11,8 @@ Notes:
 - Use SLA baselines per GOV-06.07 in [`sla-sla-baselines.md`](sla-sla-baselines.md) and quality
   gates per GOV-02.03 in [`quality-quality-gates.md`](quality-quality-gates.md) to define
   thresholds.
-
 - Track evidence with GOV-09.01 in
   [`observability-sla-metrics.md`](observability-sla-metrics.md) SLA and quality metrics.
-
 - **Last Updated**: 2026-02-20
 
 ---

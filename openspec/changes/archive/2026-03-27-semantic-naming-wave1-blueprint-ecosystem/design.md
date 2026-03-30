@@ -18,7 +18,6 @@ registry views, cutover scripts, and normalization tooling. That creates three s
 1. Live SSOT continues teaching misleading naming patterns even after the policy exists.
 1. Maintainers defer renames because path identity is split across filesystem paths, DocOS registry
    rows, generated catalog views, redirects, and hard-coded references.
-
 1. Exceptions become sticky because there was no defined atomic retirement procedure once a live
    path was finally renamed.
 

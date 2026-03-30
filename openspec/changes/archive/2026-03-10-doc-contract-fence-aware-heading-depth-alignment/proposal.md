@@ -54,7 +54,6 @@ contract violations that required content edits.
 
 - Existing docs that relied on over-deep heading structure are normalized and may need link-anchor
   review.
-
 - If non-standard fence syntax is introduced, parser assumptions should be revalidated.
 
 ---

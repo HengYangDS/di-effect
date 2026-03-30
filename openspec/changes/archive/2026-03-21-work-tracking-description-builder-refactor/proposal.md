@@ -61,7 +61,6 @@ equivalent; only construction logic is centralized.
 
 1. Restore provider-specific description assembly directly inside `_build_gitlab_description` and
    `_build_youtrack_description`.
-
 1. Remove `_build_work_item_description`.
 
 ---

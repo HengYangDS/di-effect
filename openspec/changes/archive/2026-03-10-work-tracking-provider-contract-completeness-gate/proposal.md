@@ -36,7 +36,6 @@ policy:
 
 - Existing gates validated lock semantics and workflow summary shape, but contract completeness was
   distributed and not explicit as one provider-readiness sentinel.
-
 - Provider and adapter coupling needs a single deterministic gate for unattended progression.
 - Missing provider env key examples create avoidable onboarding and recovery failures.
 
@@ -61,14 +60,11 @@ policy:
 
 - Added dedicated provider/adapter contract sentinel:
   `python -m scripts.checks.check_work_tracking_provider_contract`.
-
 - Added provider contract completeness step under `provider_readiness` in the cutover rollout lane.
 - Added `doc auto-block sync lane` under `operational_closeout` so final docs-fast gate runs on
   up-to-date auto blocks.
-
 - Added provider guard + provider/adapter contract preflight gates to
   `bootstrap_agentic_team_workspace` before runtime startup and MCP install steps.
-
 - Added unit coverage for provider contract semantics and rollout stage command composition.
 - Added missing YouTrack provider required keys to `.env.tools.example` so readiness contracts are
   self-documented and reproducible.

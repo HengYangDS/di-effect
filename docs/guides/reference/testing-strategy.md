@@ -38,7 +38,6 @@ for exact CLI invocations; this guide focuses on intent.
 1. **Property tests (opt-in):** generative invariants for pure logic (Hypothesis).
 1. **Integration tests (default):** connectors + lightweight scenario smoke (stubs by default; set
    `DI_EFFECT_IT_REAL=1` + env vars for real connectors).
-
 1. **E2E tests (opt-in):** env + services; require `DI_EFFECT_IT_REAL=1` plus service env vars for
    full A-share flows. Default folder mapping:
 
@@ -79,14 +78,11 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 - Attach payloads (JSON) for scenario tests.
 - Keep logs and artifacts in `var/reports/tests/` (override with `--report-dir` or
   `DI_EFFECT_TEST_REPORT_DIR`) for audits.
-
 - Default Allure output (when enabled): `var/reports/tests/allure-results/` and
   `var/reports/tests/allure-report/`.
-
 - Allure categories in [`tests/allure_categories.json`](../../../tests/allure_categories.json)
   bucket common failures (assertion, dependency, authentication/authorization, database, data
   quality, import, network, filesystem, timeouts).
-
 - Allure environment properties include git branch/commit/dirty state when available.
 - Failed tests attach traceback, stdout/stderr, and captured logs to Allure (truncated to keep
   reports lean).
@@ -96,14 +92,11 @@ Test summaries:
 - [RUN-10](runbook-registry.md) emits `summary.json` and `summary.md` (defaults to `var/reports/tests/summary.*`).
 - Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and
   `DI_EFFECT_TEST_REPORT_NAME`.
-
 - Allure paths are recorded in the summary when `--allure` is used.
 - JUnit/Coverage paths are recorded in the summary when run via [RUN-10](runbook-registry.md) (including `--coverage-json`
   outputs).
-
 - `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with
   `--junit-xml` or `--coverage-xml`.
-
 - Summaries include a module table and a classification audit (missing layer/component/module
   samples).
 
@@ -114,16 +107,13 @@ Test summaries:
 - Runtime test artifacts must live under `var/` to keep the repo root clean.
 - Test outputs: `var/reports/tests/` (junit.xml, coverage.xml, htmlcov, allure results/report,
   pytest temp dirs).
-
 - Caches: `var/cache/pytest_cache` (pytest), `var/cache/hypothesis` (Hypothesis database),
   `var/cache/mypy` and `var/cache/ruff` (lint).
-
 - E2E artifacts: `var/artifacts/e2e/` (pipeline payloads and output files).
 - Local data: `var/data/` (DuckDB/SQLite files for integration tests).
 - Tool state: `var/tools/<tool>/` (Integration/Airflow/Dagster/DataHub/dbt/BI).
 - Use [RUN-50](runbook-registry.md) to move non-canonical outputs into
   the canonical tree.
-
 - Use [RUN-51](runbook-registry.md) to remove non-canonical root
   artifacts.
 
@@ -133,10 +123,8 @@ Test summaries:
 
 - Factories live in [`tests/_factories.py`](../../../tests/_factories.py) for `RunContext`,
   `AdapterContext`, `StepSpec`, and `PipelineSpec`.
-
 - Snapshots live in [`tests/snapshots/`](../../../tests/snapshots/) and are managed by
   [`tests/_snapshots.py`](../../../tests/_snapshots.py).
-
 - Set `DI_EFFECT_SNAPSHOT_UPDATE=1` to update snapshots (override root with
   `DI_EFFECT_SNAPSHOT_DIR`).
 
@@ -169,16 +157,12 @@ Current hotspot clusters to prioritize when adding regression tests:
 
 - [`packages/di-effect-core/src/di_effect_core/serde/__init__.py`](../../../packages/di-effect-core/src/di_effect_core/serde/__init__.py)
   (core serialization)
-
 - [`packages/di-effect-core/src/di_effect_core/result/safe.py`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py)
   (Result wrappers)
-
 - [`packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/__init__.py`](../../../packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/__init__.py)
   (connector adapters)
-
 - [`packages/di-effect-data/src/di_effect_data/memmap/__init__.py`](../../../packages/di-effect-data/src/di_effect_data/memmap/__init__.py)
   (memmap storage)
-
 - [`packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py`](../../../packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py)
   (path scanning helpers)
 
@@ -195,13 +179,11 @@ Current hotspot clusters to prioritize when adding regression tests:
 - **Epic/Feature/Story (Behaviors view)**: default mapping is layer -> epic; component -> feature
   (or module when no component); module -> story when component exists. Explicit `@epic` /
   `@feature` / `@story` labels take precedence.
-
 - **Parent suite**: test layer (`Unit`, `Integration`, `E2E`, `Property`).
 - **Suite**: component folder (ex: `di_effect_core`) or module when no component folder.
 - **Sub-suite**: module name (with `test_` prefix stripped).
 - **Labels**: `layer`, `component`, `module`, plus `requires_env` / `requires_optional` (CSV list)
   when gated.
-
 - **Tags**: `unit`, `integration`, `e2e`, `property`, `slow`, `requires_env`, `requires_optional`.
 
 Recommended attachments:
@@ -225,14 +207,11 @@ unless explicitly enabled. Use `@pytest.mark.requires_env(...)` /
 - [RUN-13](runbook-registry.md) auto-discovers conda envs and constrains versions from `di-effect-core` `requires-python`.
 - It honors `CONDA_EXE`, `CONDA_PREFIX`, and `MAMBA_ROOT_PREFIX`, then falls back to
   `conda info --base` if available.
-
 - Env names `py36`, `py37`, ... resolve to `<conda-base>/envs/<name>` (covers D: installs without
   manual paths).
-
 - You can still override per-version with `--python36` / `--python37` etc.
 - Matrix runs emit per-env summaries in `<reports-dir>/<env>/summary.*` and a consolidated
   `matrix-summary.*` in `<reports-dir>`.
-
 - Matrix summary tables include Allure report paths when `--allure` is enabled.
 
 ---

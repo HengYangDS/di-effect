@@ -18,7 +18,6 @@ ssot_refs: []
 
 - Split DECP-2 agent CLI into focused modules under
   `packages/di-effect-cli/src/di_effect_cli/agents/` with thin `scripts/agents` wrappers.
-
 - Kept command behavior intact while isolating config, state, and runtime helpers.
 - Added a local README for the updated module layout.
 

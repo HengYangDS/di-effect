@@ -35,6 +35,5 @@ Notes:
 - Thresholds align with SLA baselines per GOV-06.07 in
   [sla-sla-baselines.md](./sla-sla-baselines.md) and health score bands per GOV-03.01 in
   [operations-health-score.md](./operations-health-score.md).
-
 - Response timelines follow the runbook template per GOV-03.02 in
   [operations-runbook-template.md](./operations-runbook-template.md).

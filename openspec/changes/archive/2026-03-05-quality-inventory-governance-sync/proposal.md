@@ -18,10 +18,8 @@ ssot_refs: []
 
 - Externalized quality-inventory scheduling and artifact paths into repository
   governance policy configuration.
-
 - Added and wired package-metadata policy loader so package metadata checks no
   longer rely on hardcoded canonical source assumptions.
-
 - Synced SSOT registry and runbook registry to include new governance operating
   model and quality tooling inventory artifacts.
 

@@ -46,13 +46,13 @@ freshness signals and review obligations across docs, see
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 122 total, 0 failed, 0 errors, 0 skipped
+- Tests (latest junit): 1068 total, 0 failed, 0 errors, 0 skipped
 - Test collection: collection summary unavailable
 - Coverage (line-rate): 89.43% vs fail-under 95.00% (below threshold)
 - ADRs: 37 total (37 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: failed, end 2026-03-28T16:25:45Z, report commit 6f7e576a, current head a8735d60, report dirty true, stale vs current HEAD
+- Test evidence: failed, end 2026-03-28T16:25:45Z, report commit 6f7e576a, current head 58061f1d, report dirty true, stale vs current HEAD
 
 <!-- /DOC-AUTO -->
 
@@ -60,13 +60,10 @@ freshness signals and review obligations across docs, see
 
 - Monorepo packages live under [`packages/`](../../packages/) (see inventory below); shared tooling
   lives in [`scripts/`](../../scripts/).
-
 - Core runtime lives in [`packages/di-effect-core`](../../packages/di-effect-core/README.md);
   extension packages live alongside core.
-
 - SSOT governance is enforced via policy gates and pre-commit hooks (see
   [Runbook Registry](../guides/reference/runbook-registry.md)).
-
 - Roadmap and release status live under [planning](../planning/README.md) and
   [release](../operations/release/README.md).
 
@@ -264,7 +261,6 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for details.
 - Active milestones and owners live in [Planning Directory](../planning/README.md).
 - Release status and notes live in [Release Hub](../operations/release/README.md) and
   [Changelog](../operations/release/CHANGELOG.md).
-
 - Doc freshness and review obligations live in [Documentation Audit](#documentation-audit).
 
 ### Appendix

@@ -32,7 +32,6 @@ Contracts and artifacts:
 
 - Adapter contract entry in
   [`docs/guides/data-platform/adapters.md`](../../../guides/data-platform/adapters.md).
-
 - Engine selection metadata keys in [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml).
 - IR execution trace fields wired into audit envelope payloads.
 

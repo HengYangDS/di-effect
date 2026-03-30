@@ -123,6 +123,5 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 - Added a final convergence cleanup for `.gitlab-ci-local/builds` immediately before the final policy gate to reduce transient residue failures.
 - Clarified documentation wording so `Python 3.8+` references are explicitly scoped to the `ty`
   supplemental type-check lane, not to repository runtime compatibility policy.
-
 - Replaced autonomy full rollout flag model with profile model (`smoke|fast|full`) and synchronized
   tests + justfile + SSOT operator guidance.

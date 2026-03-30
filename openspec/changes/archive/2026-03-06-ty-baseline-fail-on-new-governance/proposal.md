@@ -18,7 +18,6 @@ ssot_refs: []
 
 - Added baseline-driven `ty` gating to unblock strict governance convergence
   without masking new type regressions.
-
 - Introduced a tracked `ty` baseline artifact under `rules/lint/baselines/`.
 - Updated `run_ty` unit tests to cover baseline-pass and baseline-regression behavior.
 

@@ -69,19 +69,14 @@ and [Core Code Examples - Application Patterns](application-patterns.md).
 - **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime
 
   params.
-
 - **Result-only computations**: `Computation.from_function` requires `Result`; use
   `Computation.from_pure` or `di.pure` for pure functions.
-
 - **Bound DI facade**: `di.use(Injector())` now returns a bound facade; assign it (e.g.,
   `di = di.use(Injector())`) before `@di.register`, `di.resolve`, or `di.run`.
-
 - **Explicit MapBackend selection**: use `select_map_backend(...)` + `map_backend(selection=...)` or
   pass `map_backend_selection` to `Computation`.
-
 - **Config sources are explicit**: stdlib config source registries were removed; pass sources
   directly or use `build_config_sources()`.
-
 - **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass
   them to `load_config_file()`/`load_config()`.
 
@@ -337,10 +332,8 @@ with open("config.yml") as f:
 
   - `DIConfig(plan_cache_policy='valid')` (default): prune only invalid plans (alias/registration
     drift).
-
   - `DIConfig(plan_cache_policy='compatible')`: prune any plan compiled under older registry/graph
     versions.
-
   - `DIConfig(plan_cache_auto_prune=True)` prunes on snapshot (`doctor plan`, diagnostics) and emits
     `di.plan.prune`.
 
@@ -1043,11 +1036,9 @@ After migration, explore advanced features:
 
 1. **Progressive compilation** ([ADR-013](../../adr/accepted/adr-013-progressive-compilation.md)):
    performance targets in BENCHMARK_SPEC
-
 1. **Async DI** ([ADR-010](../../adr/accepted/adr-010-async-processing.md)): AsyncInjector support
 1. **Observability** ([ADR-015](../../adr/accepted/adr-015-opentelemetry.md)):
    OpenTelemetry integration (extension-only)
-
 1. **Effect composition**: functional programming patterns
 1. **Lazy dependencies**: circular dependency resolution
 
@@ -1068,7 +1059,6 @@ See:
 - **Implementation details**:
 
   [Implementation Reference](../../architecture/implementation-reference.md)
-
 - **Issue tracking**: GitHub Issues (to be created)
 - **Last Updated**: 2026-03-01
 - **Contributors**: Submit your migration notes and best practices.

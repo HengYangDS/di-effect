@@ -9,7 +9,6 @@ container-local shadow repo, but the current runtime still repeats two avoidable
 
 - eligible serial hook steps re-materialize the same read-only snapshot even when they run
   back-to-back against the same repo state
-
 - every shadow materialization pays separate tracked and untracked `git ls-files` probes
   before building the tar stream
 
@@ -25,16 +24,12 @@ In scope:
 
 - let `.githooks/pre-push` reuse one prepared shadow root across consecutive serial
   read-only Docker-backed steps that explicitly opt into shared reuse
-
 - keep the entrypoint thin by moving the reuse orchestration into
   `.githooks/_pre_push_execution.py`
-
 - collapse duplicate tracked and untracked snapshot probes in
   `scripts.run.run_docker_shadow_exec`
-
 - collapse shadow worktree sync-back delta discovery from three git probes into one
   porcelain-status probe
-
 - add regression tests for serial shadow reuse and the combined snapshot path probe
 
 Out of scope:
@@ -77,6 +72,5 @@ None.
 
   - Serial shadow reuse remains opt-in through `shared_shadow_safe` and stays limited to
     Docker-backed read-only steps.
-
   - `pre-commit` keeps its current `sync_back='worktree'` behavior because that path has
     different correctness constraints.

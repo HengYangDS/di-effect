@@ -29,7 +29,6 @@ that re-derives those allowlists from the current AST. That design now conflicts
 - Remove the duplicate package-tier matrix from `internal_imports`.
 - Bind non-package boundary contracts to RepoOS asset kinds, surface roles, and typed source scope
   IDs.
-
 - Eliminate sync-generated path allowlists so the contract stays explicitly authored SSOT.
 - Keep compatibility wrappers while making the new canonical surfaces explicit.
 
@@ -62,10 +61,8 @@ that re-derives those allowlists from the current AST. That design now conflicts
 
   - keeping the old `internal_imports.toml` layer matrix was rejected because it duplicates package
     dependency truth and reintroduces repo-wide tier semantics
-
   - keeping sync-generated path allowlists was rejected because it makes canonical policy a derived
     view of the current implementation
-
   - introducing a second giant repo catalog for every source scope was rejected because this change
     only needs stable typed source scopes for boundary enforcement, not a new monolithic control
     plane
@@ -78,23 +75,18 @@ that re-derives those allowlists from the current AST. That design now conflicts
   `import boundary contracts`.
   Rationale: package declaration consistency and non-package static direction are different
   invariants and belong to different capability owners.
-
 - Decision: use `assembly_dependency_contracts` as the only package-to-package direction authority.
   Rationale: package isolation already has a canonical dependency contract. Repeating that matrix in
   a second policy guarantees drift.
-
 - Decision: create one canonical `import_boundary_contracts` policy for non-package surfaces only.
   Rationale: `tests/`, `examples/`, `scripts/`, and `tools/` need explicit static import contracts,
   but packages do not need a second path-based ontology once assembly dependency contracts exist.
-
 - Decision: bind each non-package source scope to RepoOS asset kinds and surface roles.
   Rationale: source scopes should be typed as `ProofSet`, `Narrative`, `Action`, or
   `EnvironmentShell` instead of anonymous folder buckets.
-
 - Decision: remove the sync-generated path allowlist workflow.
   Rationale: authored contracts are canonical; generated allowlists are projections and should not
   own policy truth.
-
 - Decision: preserve legacy `internal_imports` module and script entrypoints as compatibility
   wrappers.
   Rationale: this batch changes canonical names and semantics but should not break downstream
@@ -107,11 +99,9 @@ that re-derives those allowlists from the current AST. That design now conflicts
 - Risk: package import checks may appear duplicated with `assembly_dependency_contracts`.
   Mitigation: keep the responsibilities explicit. `assembly_dependency_contracts` governs allowed
   declared edges; `package import contracts` governs whether actual imports are declared.
-
 - Risk: source-scope IDs for non-package surfaces are currently local to this policy.
   Mitigation: keep the IDs typed and validated against RepoOS, but avoid inventing a new global
   scope catalog until another invariant requires it.
-
 - Risk: compatibility wrappers may preserve old names longer than ideal.
   Mitigation: switch all canonical docs, `run_policy` labels, and inventories to the new names in
   the same batch.
@@ -122,17 +112,13 @@ that re-derives those allowlists from the current AST. That design now conflicts
 
 - Add the new OpenSpec delta specs and tasks for package import contracts and typed boundary
   relations.
-
 - Introduce `.config/tooling/repo/import_boundary_contracts.toml` and a strict loader validated
   against RepoOS asset kinds and surface roles.
-
 - Split `check_internal_imports.py` into canonical `check_package_import_contracts.py` and
   `check_import_boundary_contracts.py`, then turn `check_internal_imports.py` into a compatibility
   wrapper.
-
 - Remove `sync_internal_imports_policy.py` from canonical policy flow and update `run_policy`,
   config layout, docs, and tests.
-
 - Run targeted unit tests and OpenSpec validation, then archive the change once live specs are in
   sync.
 
@@ -142,6 +128,5 @@ that re-derives those allowlists from the current AST. That design now conflicts
 
 - Should package import contracts eventually move from assembly-level checking to module-level
   checking once `Module` IDs become operational in RepoOS?
-
 - Should `examples/` eventually split into multiple typed narrative scopes instead of one root
   source scope once example governance becomes explicit?

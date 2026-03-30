@@ -11,7 +11,6 @@ drift:
 - markdown formatting still left redundant blank-line residue outside frontmatter and fenced blocks
 - quality tooling inventory generation needed package-owned helper modules instead of layered
   script wrappers or re-export surfaces
-
 - multiple governed docs still referenced canonical SSOT surfaces as raw text instead of stable
   links, which made repeated hygiene refreshes keep touching the same files
 
@@ -26,13 +25,10 @@ In scope:
 
 - normalize redundant markdown blank lines after mdformat while preserving frontmatter, fenced code
   blocks, and adjacent list-item semantics
-
 - keep quality inventory helper reuse on package-owned inventory modules while preserving the
   generated inventory projection and coverage totals
-
 - refresh governed docs and generated proof views so canonical SSOT references resolve as tracked
   links instead of ambiguous raw surface mentions
-
 - add or update regression coverage for markdown normalization and quality inventory behavior
 
 Out of scope:
@@ -55,7 +51,6 @@ None.
   spacing, generated quality inventory coverage, and private helper boundaries so repeated proof
   runs do not keep rewriting the same residue; facet:lifecycle=validation,maintenance;
   facet:surface=markdown,generated-view,script; facet:authority=repo-local
-
 - `document-lifecycle`: change=governed docs may refresh canonical SSOT references into stable
   tracked links without changing the authored meaning of the underlying guidance;
   facet:lifecycle=maintenance; facet:surface=markdown; facet:authority=repo-local
@@ -81,5 +76,4 @@ None.
 
   - behavior remains repo-local and backward compatible; the change tightens canonical stored form
     rather than widening runtime semantics
-
   - governed docs will show stable SSOT links after the refresh; no consumer migration is required

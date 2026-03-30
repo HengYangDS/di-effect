@@ -21,13 +21,10 @@ In scope:
 
 - Extract shared helpers for proposal capability metadata, proposal contract parsing,
   `tasks.md` status parsing, and archive outcome classification.
-
 - Rewire `check_openspec_change_completeness`, `archive_openspec_change`, and
   OpenSpec routing helpers to consume the shared contracts.
-
 - Tighten repo-local archive closeout so success requires canonical archive state rather
   than only a zero exit code from `openspec archive`.
-
 - Record the refactor and lifecycle contract updates through normal OpenSpec
   proposal/design/spec/tasks artifacts.
 
@@ -36,7 +33,6 @@ Out of scope:
 - Replacing official `openspec archive` or inventing a second lifecycle authority.
 - Changing live capability ownership, dynamic facet taxonomy, or historical alias
   normalization rules.
-
 - Pulling unrelated staged repository work into this commit.
 
 ---
@@ -51,7 +47,6 @@ None.
 
 - `change-lifecycle`: change=require synchronized active-change status metadata and
   verified archive postconditions for repo-local OpenSpec closeout
-
 - `openspec-validation`: change=keep active proposal capability diagnostics consistent
   across repo-local validation and routing consumers
 

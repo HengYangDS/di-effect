@@ -34,7 +34,6 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - End-to-end delivery model from requirement intake to operational closeout.
 - Tool boundary model across OpenSpec, SpecFact, scripted execution adapters, and
   provider adapters.
-
 - IDE-neutral collaboration contract (JetBrains and VSCode parity through MCP/provider boundary).
 - Evidence, checkpoint, rollback, and continuity requirements for unattended execution.
 
@@ -61,7 +60,6 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - One recovery contract: every stage transition emits checkpoint and handoff artifacts.
 - No hidden compatibility residue: accepted replacements remove superseded paths instead of layering
   shims.
-
 - Explicit exception boundary: retain `di-effect-compat` and py36+ compatibility mechanisms as
   documented platform constraints.
 
@@ -289,7 +287,6 @@ This preserves current enterprise efficiency without creating future migration d
 
 1. Keep `baseline_alignment`, `provider_readiness`, `authority_lock`, and `runtime_enforcement`
    continuously green.
-
 1. Close `docs_governance` backlog in bounded waves, prioritizing high-reference entry docs.
 1. Productionize `drift_control` with scheduled report and remediation ownership.
 1. Run one complete `operational_closeout` pilot and publish closeout artifacts.
@@ -300,7 +297,6 @@ This preserves current enterprise efficiency without creating future migration d
 
 - Containerized tool runtime details and image composition are defined in
   `08-agentic-toolchain-runtime-stack.md`.
-
 - Canonical repository information topology and destructive cutover sequence are defined in
   `13-information-architecture-canonicalization-plan.md`.
 

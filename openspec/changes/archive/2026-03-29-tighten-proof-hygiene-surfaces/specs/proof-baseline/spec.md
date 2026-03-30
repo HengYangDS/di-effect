@@ -17,7 +17,6 @@ workspace drift.
 - WHEN formatting completes
 - THEN redundant blank lines outside those protected regions MUST collapse to the canonical stored
   form
-
 - AND subsequent proof runs MUST not keep rewriting the same spacing drift
 
 #### Scenario: generated quality inventory stays policy-compliant through private helper wrappers
@@ -26,6 +25,5 @@ workspace drift.
 - WHEN proof-baseline governance evaluates script layout and generated inventory coverage
 - THEN helper wrappers used only for script-surface composition MUST remain private to the script
   context
-
 - AND the generated inventory projection MUST still preserve correct proof-step and tool coverage
   counts

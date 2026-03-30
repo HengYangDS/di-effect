@@ -33,7 +33,6 @@ than a script-local option shim.
 - WHEN the command applies CLI configuration defaults
 - THEN the entrypoint MUST call the shared `apply_cli_options` contract with the Typer context and
   parsed arguments
-
 - AND the command MUST regenerate `catalog.json` and `agent_manifest.json` without raising a
   signature error
 
@@ -57,7 +56,6 @@ removed legacy path aliases.
 
 - GIVEN legacy aliases such as `docs/planning/ir/01_IR_EXECUTION_PLAN` and `docs/planning/02` are
   no longer canonical tracked paths
-
 - WHEN the opaque stage marker gate enumerates its target set
 - THEN it MUST scan only canonical tracked files or directories
 - AND missing legacy aliases MUST NOT remain in the target list

@@ -18,10 +18,8 @@
 
 - [x] 0.1 Confirm the staged helper/refactor scope and keep unrelated dirty-tree changes out
   of this change.
-
 - [x] 0.2 Route validation semantics to `openspec-validation` and lifecycle semantics to
   `change-lifecycle`.
-
 - [x] 0.3 Record why repo-local helpers remain additive wrappers over official OpenSpec
   surfaces.
 
@@ -31,13 +29,10 @@
 
 - [x] 1.1 Extract shared proposal capability metadata and proposal contract helpers for
   routing and completeness consumers.
-
 - [x] 1.2 Extract shared `tasks.md` status and archive outcome helpers for lifecycle-aware
   validation and archive closeout.
-
 - [x] 1.3 Rewire completeness validation and archive closeout to use the shared helpers
   without widening scope beyond the staged OpenSpec tooling files.
-
 - [x] 1.4 Add or update focused unit coverage for proposal contract parsing, tasks status,
   archive outcome handling, routing, completeness validation, and archive closeout.
 

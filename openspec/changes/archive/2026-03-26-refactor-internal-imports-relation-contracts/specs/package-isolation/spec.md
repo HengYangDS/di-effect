@@ -31,6 +31,5 @@ with declared package metadata and canonical assembly dependency contracts.
 - WHEN the control plane and proofs are updated
 - THEN the package path MAY change without redefining the canonical owner of the underlying
   capability or asset
-
 - AND migration MUST be validated through declared assembly or module identities plus proof
   contracts instead of path folklore alone

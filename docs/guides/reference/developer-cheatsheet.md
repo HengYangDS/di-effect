@@ -17,7 +17,6 @@ This document is split into focused sections:
 - [CLI Troubleshooting](#cli-troubleshooting)
 - [App-Layer Minimization - Quick
   Picks](#app-layer-minimization---quick-picks)
-
 - [Testing Patterns](#testing-patterns)
 - [Integration Test Environment](#integration-test-environment)
 - [Debugging Tips](#debugging-tips)
@@ -26,10 +25,8 @@ This document is split into focused sections:
 - [ADR Quick Index](#adr-quick-index)
 - [Documentation Consistency Checks - when updating ADR/core
   docs](#documentation-consistency-checks---when-updating-adrcore-docs)
-
 - [Package Metadata Checks - when updating
   pyproject.toml](#package-metadata-checks---when-updating-pyprojecttoml)
-
 - [Common Pitfalls](#common-pitfalls)
 - [Coding Conventions](#coding-conventions)
 - [Quick Links](#quick-links)
@@ -136,10 +133,8 @@ _imports = (
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 - Section headers are a closed, context-specific vocabulary. Canonical names and order live in
   [`rules/lint/module_layout.schema.json`](../../../rules/lint/module_layout.schema.json).
-
 - Use exact Title Case names; header names are case-sensitive. Allowed alias: `Types & Constants`
   -> `Types and Constants`.
-
 - New headers require schema + rules updates; do not invent new header names in code.
 - Header order (canonical):
 
@@ -154,37 +149,30 @@ _imports = (
 
 - Section header names are strict: library modules use `Private Helpers`;
   entrypoints/scripts/tools/examples/tests use `Helpers` (do not mix).
-
 - Unknown headers are violations in library/entrypoint/script/tool/test/example modules.
 - No composite or catch-all headers (no "Imports & Config", "Misc", or "Utilities").
 - Exports live only in `Exports` (`__all__` stays there; never in `Public API`).
 - Exceptions, Protocols, and Types always stay in their own sections, even if public.
 - When dividers are present, `__all__` must be defined inside `Exports`, and `Exports` contains no
   other top-level statements.
-
 - Public API is behavior only (functions/classes), not constants or type aliases.
 - Entrypoints/scripts/tools/examples: `Main` section contains only `main()` and the
   `if __name__ == '__main__':`
   guard.
-
 - `main()` returns `int` and is invoked with `raise SystemExit(main())`.
 - Helpers, factories, and definitions live outside `Main` (prefer `_` prefix for non-CLI helpers).
 - Public = no leading underscore. Scripts/tools should only expose CLI callbacks and `main()`;
   everything else is private.
-
 - Module State is runtime/mutable state only; constants and config defaults are not Module State.
 - Bootstrap sys.path only via `bootstrap_repo_paths(Path(__file__))`; avoid ad-hoc `sys.path` edits.
 - Divider blocks are `# ============================================================================`,
   `# Section Name`, and `# ============================================================================`.
-
 - No blank lines between divider lines.
 - Divider spacing: two blank lines before a divider when adjacent to a top-level def/class, one
   blank line otherwise.
-
 - No empty or repeated section headers.
 - If reordering or spacing would be noisy, use
   [`normalize_module_layout.py`](../../../scripts/maintenance/normalize_module_layout.py).
-
 - Run [`check_module_layout.py`](../../../scripts/checks/check_module_layout.py) after layout work.
   For direct [RUN-95](runbook-registry.md) invocation, use `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans;
   [`RUN-01 --mode full`](runbook-registry.md) already preserves repo-wide module-layout semantics.
@@ -353,22 +341,18 @@ class B:
 - Config precedence: CLI options > env vars > config file > defaults.
 - Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging. See Environment Flags in
   [Runbook Registry](runbook-registry.md).
-
 - Reference: [CLI Config Precedence](cli-config-precedence.md).
 - Policy runner: [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py).
 - Template:
   `di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy`.
-
 - Export:
   `di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml`.
-
 - Plugin health: `di-effect doctor plugins --check` for a non-zero exit on failures.
 - Plugin debug: `di-effect doctor plugins --verbose` or `--json` for structured output.
 - Graph export: `di-effect doctor graph --strong-only` for strong edges only.
 - Graph summary: `di-effect doctor graph --edges-summary` for strong/lazy counts.
 - Plan cache: `di-effect doctor plan` (`--json`, `--check`, `--prune`, `--prune-strict`, `--filter`,
   `--export`, `--import`).
-
 - Gate list: `python -m scripts.run.run_policy --list` for a dry-run view of policy gates (`--json`
   for machine-readable output).
 
@@ -403,7 +387,6 @@ Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to ov
 
 - **Optional adapters**: integrations live in extensions, lazy-loaded per
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-
 - **Test harness packs**: shared `build_test_injector()` helpers with overrides.
 - **Package reuse**: prefer cachetools/tenacity/structlog/toolz over bespoke utilities.
 - **Provider manifests**: declare ProviderSpec lists and loop-register (data-driven, diff-friendly).
@@ -538,7 +521,6 @@ Notes:
 - Redis URL can target Redis-protocol engines (for example, Dragonfly).
 - See [`.config/env/integration/.env.integration.example`](../../../.config/env/integration/.env.integration.example) for a template; [RUN-41](runbook-registry.md) reads
   `.config/env/integration/.env.integration.local` when present.
-
 - Use [RUN-40](runbook-registry.md) with `up --profile heavy` to
   start MSSQL/DolphinDB (optional but recommended for full coverage).
 
@@ -960,14 +942,11 @@ Rules of thumb:
 
 - [`packages/`](../../../packages/): public top-level APIs always have docstrings; private helpers
   default to one-line.
-
 - [`scripts/`](../../../scripts/README.md) + [`tools/`](../../../tools/README.md): all top-level
   functions/classes
   are documented (private included).
-
 - [`examples/`](../../../examples/README.md): all top-level functions/classes are documented;
   module docstring uses the example template.
-
 - Signature-level docstring lint (pydoclint) targets [`packages/`](../../../packages/) only;
   scripts/tools/examples use module layout enforcement for presence and private multi-line reasons.
 
@@ -983,7 +962,6 @@ Rules of thumb:
 - **Implementation**:
 
   [Core Type Implementation](../../architecture/implementation-reference.md)
-
 - **ADR decisions**: [Architecture Decision Records (ADR)](../../adr/README.md)
 
 **Tip**: Print this page and keep it near your monitor.

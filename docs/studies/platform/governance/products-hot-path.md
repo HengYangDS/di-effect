@@ -16,6 +16,5 @@ Notes:
 - Historical data beyond hot storage goes to object storage with PIT traceability.
 - Resolve `policy.sla.l1.baseline_s` to the baselines per GOV-06.07 in
   [sla-sla-baselines.md](./sla-sla-baselines.md).
-
 - Retention baselines follow SSOT in
   [../../../guides/data-platform/quant-platform-blueprint.md](../../../guides/data-platform/quant-platform-blueprint.md).

@@ -25,15 +25,12 @@ ssot_refs: []
 - Add shared Python module-availability helpers and reuse them in pydoclint/docformatter runners.
 - Refactor additional runners (bandit/import-linter/mermaid/pip-audit/pydeps/pyreverse)
   to shared labeled command execution.
-
 - Refactor more runners (benchmarks/ide-apply/changed-tests/mutation-tests/docstr-coverage)
   to shared labeled execution paths.
-
 - Add shared changed-markdown target collection helper and reuse it in markdown-format and Vale runners.
 - Reuse the shared timed command primitive in mypy and matrix Python probe flows.
 - Refactor matrix runner probe/logging flows into shared local helpers to remove repeated
   stdout/log/evidence branches.
-
 - Relax module-layout private-docstring "Notes/Raises" requirement to avoid lint-driven redundant content.
 - Remove redundant "Notes: Private helper." blocks from pyproject layout formatter docstrings.
 - Record the repo-wide refactor design plan as an OpenSPEC.

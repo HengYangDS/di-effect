@@ -23,7 +23,6 @@ ssot_refs: []
 
 - Kept backward-compatible private symbol access in
   `scripts/maintenance/autonomous_evolve.py` via explicit alias exports.
-
 - Reduced monolith size of `autonomous_evolve.py` from 1716 lines to 1194 lines
   (below the script hard module-size threshold).
 
@@ -50,7 +49,6 @@ ssot_refs: []
 
   - Causality analysis and report persistence are owned by
     `autonomous_evolve_causality`.
-
   - Basic runtime command/id helpers are owned by
     `autonomous_evolve_runtime`.
 

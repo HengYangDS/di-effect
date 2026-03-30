@@ -23,7 +23,6 @@ In scope:
 - short-circuit files whose source text lacks compat-policy tokens before AST parsing
 - collect import aliases and attribute candidates in one main AST walk, then evaluate alias-based
   attribute violations without rewalking the full tree
-
 - skip inline `python -c` payload discovery unless the source text can contain `-c`
 - add regression coverage for the parse short-circuit and single-walk contract
 

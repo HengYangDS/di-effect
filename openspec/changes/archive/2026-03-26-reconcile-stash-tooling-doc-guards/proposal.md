@@ -21,16 +21,12 @@ In scope:
 
 - Recover documentation guard updates for import examples, path guidance, and doc-check
   planning.
-
 - Recover repo-neutral runbook and CLI inventory rendering so tracked source paths stay
   Markdown-linked and host-neutral.
-
 - Recover launcher/profile validation in the tool stack registry plus the matching
   quality-inventory reporting surfaces.
-
 - Align changed-only Python 3.6 compatibility scans with the shared diff-base resolver
   used by other repository validation entrypoints.
-
 - Record the narrowed recovery set through normal OpenSpec proposal/design/spec/tasks
   artifacts.
 
@@ -38,7 +34,6 @@ Out of scope:
 
 - Replaying stale stash content for unrelated examples, handoff artifacts, or package
   implementations that already evolved on `dev`.
-
 - Reverting current package owners to an older stash snapshot.
 - Using this recovery change as the vehicle for broader package- or tooling-level
   architecture redesign.

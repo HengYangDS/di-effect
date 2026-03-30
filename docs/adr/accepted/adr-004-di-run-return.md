@@ -74,7 +74,6 @@ business errors?
 
 - **Primary entrypoint**: `Injector.run` is the sync entrypoint; AsyncInjector handles async
   workflows.
-
 - **Exception handling**: Callers can handle framework exceptions and do not need them in Result.
 - **Result discipline**: Business errors are represented as Result failures, not raised.
 
@@ -95,24 +94,19 @@ This ADR defines which budgets apply.
 
 - **Result Semantics**: Result[E, T] follows [ADR-023](adr-023-result-type-definition.md); error
   channel policy follows [ADR-028](adr-028-error-channel-policy.md).
-
 - **Exception Hierarchy**: Framework exceptions follow
   [ADR-007](adr-007-exceptions-implementation.md).
-
 - **TypeVar Policy**: Type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Observability**: Exceptions and Result logs use safe encoding
   ([ADR-011](adr-011-observability-strategy.md),
   [ADR-023](adr-023-result-type-definition.md)).
@@ -122,7 +116,6 @@ This ADR defines which budgets apply.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke wrappers.
-
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -227,7 +220,6 @@ boundary as Result failures.
 1. Framework exceptions inherit from
    [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)
    ([ADR-007](adr-007-exceptions-implementation.md)).
-
 1. AsyncInjector.run returns Awaitable\[Result[E, T]\] with no nested Result.
 
 ---

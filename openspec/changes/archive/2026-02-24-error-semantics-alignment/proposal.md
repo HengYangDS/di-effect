@@ -18,7 +18,6 @@ ssot_refs: []
 
 - Aligned IO manager registration helpers and observability contracts to raise AttributeError for
   missing interface methods via require_callable.
-
 - Kept TypeError for invalid manifest types.
 - Hardened key display formatting to fall back on DepKey-like objects during error reporting.
 - Expanded require_callable lint coverage to include contract helpers.

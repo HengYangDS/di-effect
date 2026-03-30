@@ -56,7 +56,6 @@ for mature tool metadata, target discovery, and provider execution posture.
 
 - GIVEN an operator runs `python scripts/generate/generate_quality_tool_inventory.py --help`
   or another hosted-CI-adjacent script entrypoint that imports repo-local `scripts.*` modules
-
 - WHEN the entrypoint initializes
 - THEN it MUST bootstrap the repo-local import context before importing those script modules
 - AND direct script execution MUST succeed without requiring package-style invocation

@@ -22,7 +22,6 @@ specs, and generated taxonomy projections drift from one another.
 - WHEN repository validation checks the live topology
 - THEN each live capability MUST resolve to a unique
   `family + owner_object + primary_invariant` tuple
-
 - AND duplicated tuples MUST fail validation
 
 #### Scenario: Capability profile facet hints resolve through the tracked facet registry
@@ -31,18 +30,15 @@ specs, and generated taxonomy projections drift from one another.
 - WHEN repository validation checks that profile
 - THEN each declared axis and value MUST resolve through the tracked dynamic facet
   registry
-
 - AND unknown axes or values MUST fail validation
 
 #### Scenario: Generated taxonomy projection matches capability-local profiles
 
 - GIVEN the repository publishes a generated taxonomy overview block in
   `openspec/specs/README.md`
-
 - WHEN repo-local OpenSpec validation runs
 - THEN the rendered block MUST match the aggregated live capability specs and capability
   profiles exactly
-
 - AND stale projection content MUST fail validation with a synchronization hint
 
 ### Requirement: Historical Alias Normalization Stays Explicit
@@ -61,7 +57,6 @@ aliases that are explicitly declared in capability-local profiles.
 
 - GIVEN an archived change references a capability label that is neither live nor
   declared as an alias
-
 - WHEN routing signals inspect that entry
 - THEN the entry MUST remain unresolved
 - AND the report MUST surface the unresolved label instead of silently guessing

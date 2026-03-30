@@ -71,12 +71,41 @@ def test_collapse_extra_blank_lines_tightens_adjacent_list_items_with_builtins_t
     )
 
 
+def test_collapse_extra_blank_lines_tightens_wrapped_list_items():
+    source = (
+        '- Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis\n'
+        '  (protocol-compatible, e.g., Dragonfly)/DuckDB connectors).\n'
+        '\n'
+        '- Cloud environment helpers (credentials and regions).\n'
+    )
+
+    result = mdformat_utils._collapse_extra_blank_lines(source)  # noqa: SLF001
+
+    assert (
+        result == '- Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis\n'
+        '  (protocol-compatible, e.g., Dragonfly)/DuckDB connectors).\n'
+        '- Cloud environment helpers (credentials and regions).\n'
+    )
+
+
 def test_restore_required_blank_lines_separates_mixed_list_blocks():
     source = '- Metadata entry\n1. Ordered follow-up\n'
 
     result = mdformat_utils._restore_required_blank_lines(source)  # noqa: SLF001
 
     assert result == '- Metadata entry\n\n1. Ordered follow-up\n'
+
+
+def test_restore_required_blank_lines_keeps_wrapped_sibling_list_items_tight():
+    source = (
+        '- Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis\n'
+        '  (protocol-compatible, e.g., Dragonfly)/DuckDB connectors).\n'
+        '- Cloud environment helpers (credentials and regions).\n'
+    )
+
+    result = mdformat_utils._restore_required_blank_lines(source)  # noqa: SLF001
+
+    assert result == source
 
 
 def test_restore_required_blank_lines_separates_nested_list_sequences():

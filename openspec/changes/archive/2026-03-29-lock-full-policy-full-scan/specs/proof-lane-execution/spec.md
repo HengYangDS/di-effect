@@ -19,7 +19,6 @@ changed-only semantics.
 - THEN the step MUST execute without changed-only scope
 - AND any required step-local override MUST be supplied by the policy runtime rather than by the
   operator
-
 - AND the resulting evidence MUST reflect repo-wide execution semantics
 
 #### Scenario: fast changed-only policy keeps explicit scoped behavior

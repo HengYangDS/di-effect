@@ -44,16 +44,12 @@ All zones are tracked by the DocOS control plane:
 
 - **Registry**: [`docs/_meta/registry.toml`](../_meta/registry.toml) — every document registered
   with zone, type, authority
-
 - **Catalog**: [`docs/_meta/catalog.json`](../_meta/catalog.json) — machine-readable inventory with
   existence checks
-
 - **Manifest**: [`docs/_meta/agent_manifest.json`](../_meta/agent_manifest.json) — stable paths and
   machine docs for agents
-
 - **Ownership**: [`docs/_meta/ownership.toml`](../_meta/ownership.toml) — zone and collection
   owners
-
 - **Collections**: [`docs/_meta/collections.toml`](../_meta/collections.toml) — cross-zone
   logical groupings
 

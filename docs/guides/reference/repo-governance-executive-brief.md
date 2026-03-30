@@ -99,7 +99,6 @@ Execution authority:
 1. Keep `just ci-strict-fastlocal` green as daily control lane.
 1. Run parallel remediation streams for type-system debt, prose/doc strictness debt, generated
    artifact freshness, and full strict release-lane parity.
-
 1. Close only when both strict lanes (`ci-strict-fastlocal` and `ci-strict`) pass without
    skip/break-glass fallback.
 
@@ -149,15 +148,11 @@ Use this before merge/release sign-off:
 
 - Detailed operating model:
   [repo-governance-operating-model.md](repo-governance-operating-model.md)
-
 - Command registry:
   [runbook-registry.md](runbook-registry.md)
-
 - CI contract:
   [../../operations/ci-contract.md](../../operations/ci-contract.md)
-
 - CI execution checklist:
   [../../operations/ci-checklist.md](../../operations/ci-checklist.md)
-
 - Execution runbook:
   [Runbook: Governance Rollout + Closure](runbook-registry.md#runbook-governance-rollout-closure)

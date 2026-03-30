@@ -19,7 +19,6 @@ ssot_refs: []
 - Add `_export_workflow_context_env` in `run_agentic_workflow`.
 - Export neutral context variables:
   `DI_EFFECT_AGENTIC_TRACE_ID/POLICY_PROFILE/EVIDENCE_TAG/MCP_PROFILE/WORK_PROVIDER/RUNTIME_PROVIDER`.
-
 - Keep legacy `legacy context env aliases` keys mirrored for compatibility during migration window.
 - Add unit coverage to assert neutral + legacy alias parity.
 

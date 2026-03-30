@@ -28,7 +28,6 @@
 - [x] 1.2 Route AI, Junie, and repo-local MCP payload sanitization through target rules.
 - [x] 1.3 Introduce `catalog.toml` and move concrete component/server ownership out of
   `assembly.toml`.
-
 - [x] 1.4 Replace implicit component override order with explicit catalog-driven export
   selection and materialized overlay generation.
 
@@ -38,9 +37,7 @@
 
 - [x] 2.1 Run targeted unit tests for MCP target-rule loading and local-client
   sanitization.
-
 - [x] 2.2 Add repo-local validation that fails when target/catalog SSOT files drift from
   rendered MCP behavior.
-
 - [x] 2.3 Re-run MCP doctor and smoke flows after catalog migration and update archive
   readiness evidence.

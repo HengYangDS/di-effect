@@ -62,20 +62,16 @@ its shared skill contract even after removing vendor roots from the workflow lay
 - Canonical tracked skill machine docs move to `skills/<skill>/agents/interface.yaml`.
   Rationale: the filename itself must be backend-neutral if the repository claims the skill
   contract is shared across hosts.
-
 - The interface payload shape remains the existing `interface.display_name`,
   `interface.short_description`, and `interface.default_prompt` contract.
   Rationale: the problem is backend-biased canonical naming, not missing expressive power.
-
 - Existing validation and manifest machinery will be extended, not replaced.
   Rationale: `check_agent_backend_contract`, machine-doc schema validation, sidecar checks,
   registry-based manifest generation, and task-sync candidate-file logic already own the
   right enforcement boundary.
-
 - Backend-specific wrappers are treated as optional local consumers of `interface.yaml`.
   Rationale: this preserves multi-backend compatibility without letting one backend's file
   naming convention become repository truth.
-
 - The repository will reject backend-specific canonical skill interface paths in live truth.
   Rationale: without a gate, the neutral contract will regress through path drift in skills,
   registry entries, or generated manifests.
@@ -87,11 +83,9 @@ its shared skill contract even after removing vendor roots from the workflow lay
 - Renaming canonical interface files touches many tracked surfaces at once.
   Mitigation: perform the migration in one change and regenerate dependent inventories in the
   same session.
-
 - Some local tooling may still expect `agents/openai.yaml`.
   Mitigation: repository truth changes now; host-specific consumers should derive wrappers
   from `interface.yaml` outside tracked truth.
-
 - Dirty DocOS files in the working tree increase merge risk.
   Mitigation: edit only the skill-interface-specific entries and avoid unrelated normalization.
 

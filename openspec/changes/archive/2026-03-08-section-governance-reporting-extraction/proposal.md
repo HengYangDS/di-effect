@@ -24,7 +24,6 @@ ssot_refs: []
 
 - Kept compatibility by aliasing prior private helper names from the main
   checker module.
-
 - Reduced `check_section_governance.py` from 1359 lines to 1193 lines.
 
 ---

@@ -25,6 +25,5 @@ Notes:
 - Align gates and evidence with DDB-17.06 in
   [`phase-execution-roadmap.md`](phase-execution-roadmap.md) and DDB-17.09 in
   [`phase-execution-readme.md`](phase-execution-readme.md).
-
 - Evidence pack outputs follow DDB-09.01 in
   [`poc-planning-evidence-pack.md`](poc-planning-evidence-pack.md).

@@ -116,7 +116,6 @@ they are primary in runtime behavior and proof.
 
 - `layer` is reserved for the accepted core semantic layers from
   [ADR-002](adr-002-effect-five-layer.md).
-
 - Paths remain storage coordinates, not canonical identity.
 - Packages are realization surfaces, not the global architecture ontology.
 - `DocOS != RepoOS`; docs governance stays local while repo-wide ontology remains distinct.

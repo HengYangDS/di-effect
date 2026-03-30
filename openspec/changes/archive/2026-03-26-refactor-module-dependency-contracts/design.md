@@ -23,10 +23,8 @@ migration.
 - Complete dependency governance with a third MECE contract family for `Module -> Module` edges.
 - Bind module contracts to RepoOS `Module` identities plus owning assembly IDs rather than raw
   paths alone.
-
 - Use `di-effect-tooling` as the first governed assembly because it currently carries the most
   mixed responsibilities.
-
 - Keep cross-assembly imports governed only by assembly contracts, not by duplicate module rules.
 
 **Non-Goals:**
@@ -50,7 +48,6 @@ migration.
 
   - `.config/tooling/repo/*.toml` remains the canonical machine-policy surface for dependency
     contracts.
-
   - `scripts/checks/*.py` remains the proof lane that enforces those contracts locally and in CI.
 
 - Rejected parallel workflow:
@@ -77,10 +74,8 @@ migration.
 
 - Module contracts govern only same-assembly internal imports. Once an import resolves to another
   assembly, the checker defers to package metadata plus assembly dependency contracts.
-
 - Initial rollout is opt-in by assembly. The first governed assembly is `di-effect-tooling`, with
   explicit scopes for shared support, MCP runtime/servers/CLI, tools, and work-tracking slices.
-
 - Shared support modules are modeled explicitly instead of being left as accidental transitive
   dependencies inside unrelated directories.
 

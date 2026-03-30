@@ -19,7 +19,6 @@ ssot_refs: []
 - Pushed existing governance externalization commit to remote branch.
 - Landed governance-runtime follow-up automation for weekly governance reporting,
   section scaffolding, mapping generation, and governance scorecards.
-
 - Added py36 changed-only fast gate support and rollout lane integration.
 
 **From Scope:**

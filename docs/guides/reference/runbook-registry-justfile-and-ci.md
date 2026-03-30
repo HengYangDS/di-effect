@@ -134,7 +134,6 @@ python -m scripts.run.run_agentic_mermaid_pipeline \
   [`run_agentic_mermaid_ci_gate.py`](../../../scripts/run/run_agentic_mermaid_ci_gate.py),
   [`run_agentic_mermaid_pipeline.py`](../../../scripts/run/run_agentic_mermaid_pipeline.py), and
   [`auto_optimize_docs.py`](../../../scripts/maintenance/auto_optimize_docs.py).
-
 - Performance threshold resolution in CI + `--compare-cache` mode: `--max-workflow-seconds` CLI > `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS` > adaptive history > default `6.0`.
 - Workflow duration history file: `var/artifacts/docs/diagram-design/workflow_seconds_history.json`.
 - Latest workflow duration sample source: `var/artifacts/docs/diagram-design/agentic_pipeline_report.json`.
@@ -150,7 +149,6 @@ python -m scripts.run.run_agentic_mermaid_pipeline \
 - [`check_mermaid_render.py`](../../../scripts/checks/check_mermaid_render.py)
   `--compare-cache` uses scope-aware artifact lifecycle: stale artifacts in current scope are
   pruned, other-scope cache entries are retained.
-
 - Fully autonomous discovery + apply command (changed markdown scope by default):
 
   ```bash

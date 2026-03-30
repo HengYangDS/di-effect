@@ -510,17 +510,14 @@ Learning focus:
 - [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py) - Pipeline DSL
 - [`data_ingestion/dolphindb_timeseries.py`](../data_ingestion/dolphindb_timeseries.py) -
   Time-series queries
-
 - [`cdc_and_pit/cdc_to_pit.py`](../cdc_and_pit/cdc_to_pit.py) - PIT semantics
 
 ### Related Examples:
 
 - [`data_fusion/multi_source_pit.py`](../data_fusion/multi_source_pit.py) - Combine multiple PIT
   sources
-
 - [`orchestration/factor_scheduler.py`](../orchestration/factor_scheduler.py) - Schedule daily
   pipeline
-
 - [`advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Production
   monitoring
 
@@ -548,10 +545,8 @@ Timing detail notes:
 
 - 09:01 Data collection: DolphinDB OHLCV, PostgreSQL PIT fundamentals, Redis market structure
   (parallel, ~10s).
-
 - 09:01:10 Validation: completeness (99.9% threshold), sanity (price > 0, volume > 0), PIT checks
   (~2s).
-
 - 09:01:12 Factor calculation: momentum, value, quality, size, volatility workers (parallel, ~30s).
 - 09:01:42 Post-processing: neutralization, standardization (z-score), winsorization (3σ) (~5s).
 - 09:01:47 Quality checks: distribution stats, IC calculation, anomaly detection (~3s).
@@ -797,10 +792,8 @@ backtest = BacktestEngine(
 
 - [`data_fusion/multi_source_pit.py`](../data_fusion/multi_source_pit.py) - Combine multiple PIT
   data sources
-
 - [`orchestration/factor_scheduler.py`](../orchestration/factor_scheduler.py) - Production
   scheduling patterns
-
 - [`advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Pipeline
   monitoring and alerting
 

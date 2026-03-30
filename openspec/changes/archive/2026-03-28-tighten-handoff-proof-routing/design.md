@@ -12,7 +12,6 @@ That mechanism is not the problem here. The problem is the data bound to it:
 - `collaboration-runtime` currently attaches `handoff-recovery-contract`;
 - the proof scope still includes stale or over-broad paths such as `scripts/**` and
   `var/tools/agents/**`; and
-
 - `run_policy` already uses a narrower handoff surface tied to the handoff generator, checker, and
   handoff report roots.
 
@@ -62,11 +61,9 @@ resolver itself is behaving as designed.
 - Keep cross-claim proof selection and fix the proof scope data instead.
 - Treat `var/reports/agent_session_handoffs/**` and `var/artifacts/handoffs/**` as the canonical
   handoff state surfaces for universal-gate routing.
-
 - Remove stale `var/tools/agents/**` handoff scope from the kernel profile.
 - Stop using handoff proof as a proxy commit-stage proof for generic collaboration-runtime config
   files.
-
 - Keep handoff-specific script wiring in scope so generator/checker and related policy wiring still
   trigger the handoff proof.
 
@@ -77,7 +74,6 @@ resolver itself is behaving as designed.
 - Risk: generic `.config/tooling/agents/**` edits may no longer trigger any commit-stage proof.
   Mitigation: accept that temporary gap explicitly and follow with a dedicated
   collaboration-runtime proof change instead of keeping the wrong proof attached.
-
 - Risk: handoff routing could become too narrow and miss real handoff-wiring edits.
   Mitigation: include the generator, checker, and handoff-specific policy wiring files in the
   narrowed scope and protect them with regression tests.
@@ -90,7 +86,6 @@ resolver itself is behaving as designed.
 - Narrow `handoff-recovery-contract` path scopes in `system/profile.toml`.
 - Add governance-kernel and universal-gate regression tests for positive and negative routing
   cases.
-
 - Validate the targeted routing and bootstrap checks before leaving the change active.
 
 ---

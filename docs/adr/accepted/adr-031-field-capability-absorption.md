@@ -69,7 +69,6 @@ facade and keeping a single, explicit runtime surface?
 - **Single runtime surface**: Core exposes one set of runtime contracts only.
 - **Explicit identity**: Name and type keys are explicit
   ([ADR-030](adr-030-dependency-key-policy.md)).
-
 - **Determinism**: Graph operations and resolution remain deterministic.
 
 ### Functional Requirements
@@ -102,18 +101,14 @@ This ADR defines which budgets apply.
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **DepKey identity**: Use DepKey wrappers ([ADR-030](adr-030-dependency-key-policy.md)).
 - **Error policy**: Framework failures are exceptions; business failures use Result
   ([ADR-028](adr-028-error-channel-policy.md), [ADR-023](adr-023-result-type-definition.md)).
-
 - **Hook contracts**: Use the same hook taxonomy and payloads
   ([ADR-027](adr-027-hook-contracts.md)).
-
 - **Graph semantics**:
   [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py) is
   authoritative ([ADR-018](adr-018-graph-persistence.md)).
-
 - **Immutability**: Core data structures remain immutable ([ADR-001](adr-001-immutability.md)).
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
@@ -182,11 +177,9 @@ core contracts
 - Use [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py),
   [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py), and
   [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) directly.
-
 - Use [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and Path for
   named dependencies; [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)
   for type-based DI.
-
 - Use explicit alias mappings when bridging key kinds.
 - Provide any prior naming as optional extensions, never in core.
 

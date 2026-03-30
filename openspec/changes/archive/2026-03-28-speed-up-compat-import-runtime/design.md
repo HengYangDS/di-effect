@@ -57,15 +57,12 @@ resolution.
 - Decision: skip AST parsing for files that cannot match the policy.
   Build a text-hint set directly from the compat policy constants and return early when a file
   lacks every relevant token.
-
 - Decision: keep one main tree walk for import analysis.
   Collect typing aliases, stdlib alias maps, and attribute nodes during one primary traversal, then
   evaluate alias-based attribute violations from the collected attribute list.
-
 - Decision: gate inline `python -c` discovery on outer-source text.
   Only run the expensive inline payload resolver when the file contains `-c`, because the resolver
   cannot produce a match without that token being present in source.
-
 - Decision: keep scan roots and violation ordering unchanged.
   This round only changes execution shape; it does not change which files are scanned or which
   violations take precedence.
@@ -77,11 +74,9 @@ resolution.
 - Risk: an incomplete text-hint set could hide valid violations.
   Mitigation: derive hints from the same policy constants that define violations and keep regression
   tests for irrelevant-file short-circuiting.
-
 - Risk: collapsing repeated walks could change alias-based attribute findings.
   Mitigation: preserve alias collection semantics and keep existing alias attribute tests plus a new
   single-walk regression.
-
 - Risk: inline script heuristics could miss valid `python -c` checks.
   Mitigation: gate only on literal `-c`, which is required by the existing resolver contract.
 

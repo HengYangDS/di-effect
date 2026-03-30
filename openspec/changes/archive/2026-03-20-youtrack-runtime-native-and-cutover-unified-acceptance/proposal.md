@@ -20,7 +20,6 @@ ssot_refs: []
 - Extend `run_agentic_workflow` with `youtrack` init/execution/commit builders.
 - Upgrade `run_work_tracking_cutover_dry_run` into a unified acceptance chain:
   lock check + source/target provider acceptance + YouTrack channel PoC + state mirror + reconcile.
-
 - Harden `work_tracking.tasks` state-load errors into structured metadata.
 - Harden `run_work_tracking_state_mirror` to fail fast on adapter state-load errors.
 

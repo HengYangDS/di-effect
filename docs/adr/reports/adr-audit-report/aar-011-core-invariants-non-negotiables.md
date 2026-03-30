@@ -7,14 +7,11 @@
 1. **Single runtime engine**: five-layer architecture remains the only runtime engine.
 1. **Explicit error boundaries**: Result is the business failure channel; framework failures are
    exceptions.
-
 1. **Immutable core structures**: deterministic behavior, safe concurrency, stable cache keys.
 1. **Thread safety is explicit**: ThreadSafeInjector is opt-in with bounded overhead; default
    Injector remains single-threaded.
-
 1. **Concurrency is explicit**: no implicit sync parallelism; async resolution is explicit and
    isolated.
-
 1. **Extensibility via hooks**: core emits hooks; extensions implement exporters and integrations.
 1. **Minimal core dependencies**: no heavy optional runtime dependencies in core; optional features
    remain lazy; zero-dependency is not a requirement when mature packages reduce risk.

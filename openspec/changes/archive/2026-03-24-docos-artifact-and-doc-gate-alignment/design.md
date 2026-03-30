@@ -27,10 +27,8 @@ control objects. The implementation drifted in four places:
 1. Keep schema versioning authoritative: v2-only manifest fields are emitted only for v2 metadata.
 1. Keep `generate_docos_artifacts.py` as a thin wrapper over shared CLI helpers and reusable
    generator modules; do not fork a DocOS-specific CLI stack.
-
 1. Keep docs-root path exemptions canonical and remove stale legacy targets instead of expanding
    allowlists for dead paths.
-
 1. Lock the fixes with focused unit tests instead of relying on ad hoc manual reruns.
 
 ---

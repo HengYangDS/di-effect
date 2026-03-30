@@ -139,17 +139,13 @@ Notes:
 
 - For non-partitioned tables, use `db.createTable` (or `saveTable`) instead of
   `createPartitionedTable`.
-
 - If you need time-based pruning, use a composite database (hash by `pk` + range by time). Ensure
   each table partitions on its time column (`source_ts`, `snapshot_ts`, `valid_from_ts`,
   `as_of_ts`).
-
 - Capture a snapshot position (`binlog_pos`/`lsn`) so snapshot repair can resume CDC
   deterministically.
-
 - Store DB-specific positions in `snapshot_store.binlog_pos` (MySQL binlog, PostgreSQL LSN, SQL
   Server LSN).
-
 - The minimal schema hashes all tables by `pk`; for production, follow the recommended partitioning
   section below.
 
@@ -189,14 +185,12 @@ Minimal bootstrap steps:
 1. Take a consistent snapshot; store rows in `snapshot_store` with `snapshot_ts` and `binlog_pos`.
 1. Insert snapshot rows into `ods_zipper` with `op` set to `c` (create),
    `valid_from_ts = snapshot_ts`, and `valid_to_ts = FAR_FUTURE_TS`.
-
 1. Set `cdc_checkpoint` to the snapshot position and start CDC from the next offset.
 
 Notes:
 
 - If the source cannot provide a precise LSN/binlog position, define a snapshot window and record a
   gap interval.
-
 - Always validate zipper invariants after the bootstrap load.
 - For checkpoints, align `last_source_ts`/`last_source_seq` with the snapshot position to avoid
   replays.
@@ -221,7 +215,6 @@ Notes:
 
 - If composite databases are not available, start with hash on `pk` and rely on retention + ingest
   window scans.
-
 - Keep partition counts moderate to avoid small-file overhead.
 
 ### Capacity, Retention, and Backfill Planning
@@ -420,5 +413,4 @@ Notes:
   (SSOT);
   [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the documentation
   mirror; metrics are emitted by adapters and hooks.
-
 - Prefer adapter defaults only when metadata is missing.

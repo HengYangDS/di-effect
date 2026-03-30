@@ -14,7 +14,6 @@ as shared library modules.
 
 - GIVEN a script under `scripts/maintenance/`, `scripts/run/`, or `scripts/generate/` needs
   reusable runtime or proof logic
-
 - WHEN maintainers factor that behavior for reuse
 - THEN the canonical implementation MUST live under `di_effect_tooling.repo`
 - AND the script entrypoint MUST delegate to that package-owned surface instead of another script

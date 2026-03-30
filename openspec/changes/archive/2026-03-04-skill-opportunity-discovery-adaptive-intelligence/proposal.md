@@ -32,7 +32,6 @@ ssot_refs: []
 
   - Discovery now learns bounded domain multipliers from recent
     `opportunity_tasks.json` and history snapshots.
-
   - Positive create/reopen outcomes increase domain weight moderately.
   - Repeated low-signal skips/failed outcomes dampen domain weight moderately.
 

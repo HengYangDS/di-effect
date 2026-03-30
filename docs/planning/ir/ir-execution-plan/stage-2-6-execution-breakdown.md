@@ -11,7 +11,6 @@ Stage `adapter_enablement` (IR-first adapter):
 
 - Refactor: define IR-first runner interface, engine selection metadata, logical-to-engine SQL
   translation, and execution trace attachments.
-
 - Tests: parity harness with golden pipelines, hash stability regression, performance budget smoke.
 - Docs: adapter contract update, IR execution architecture status, runbook notes for engine toggle.
 - Packaging: keep existing extras only; add new engine extra only if parity gates are green.
@@ -21,7 +20,6 @@ Stage `governance_consistency` (governance hardening):
 
 - Refactor: policy gate enforcement for audit envelope, lineage mapping from IR hashes, registry
   key alignment.
-
 - Tests: negative tests for missing envelope fields, parity matrix regression suite.
 - Docs: governance/compliance guides updated with IR lineage and audit envelope rules.
 - Packaging: sync policy registry artifacts after changes.
@@ -31,7 +29,6 @@ Stage `cross_language_canonicalization` (Rust canonicalizer + DataFusion):
 
 - Refactor: Rust canonicalizer crate, FFI boundary, Substrait logical encoding subset, DataFusion
   adapter.
-
 - Tests: cross-language hash parity, DataFusion logical subset smoke, FFI boundary tests.
 - Docs: FFI boundary spec and engine capability notes.
 - Packaging: optional Rust extra group, kept off by default until parity is stable.

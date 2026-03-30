@@ -24,13 +24,10 @@ ssot_refs: []
 - added `scripts/examples/tools` path-level target package allowlists for stricter boundaries.
 - expanded path-level target package allowlists to include `tests/` for explicit test-surface
   governance.
-
 - upgraded path-level package allowlists from optional to mandatory for any configured path-layer
   source root.
-
 - Upgraded `check_internal_imports` from Layer-4 internal-only checks to full matrix enforcement
   across configured scan roots.
-
 - Kept existing Layer-4 core internal-prefix and primitive-shadow guardrails as mandatory checks.
 - Added policy and checker tests to lock behavior and override loading semantics.
 
@@ -58,7 +55,6 @@ ssot_refs: []
 - SSOT-16 now enforces a first-class layer matrix, not only Layer-4 core-internal import bans.
 - Architecture governance scope explicitly covers `packages/tests/examples/scripts/tools` with
   path-layer policy.
-
 - Policy schema for internal imports includes new `[layers]` section:
 - `enabled`
 - `[[package_layers]]`

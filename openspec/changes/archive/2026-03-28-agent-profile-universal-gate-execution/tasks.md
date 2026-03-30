@@ -26,7 +26,6 @@
 
 - [x] 1.1 Switch tracked agent profiles to use `run_universal_gate --execute` and sync the
   execution-boundary contract.
-
 - [x] 1.2 Update focused tests for tracked profile commands and agent commit command expansion.
 
 ---

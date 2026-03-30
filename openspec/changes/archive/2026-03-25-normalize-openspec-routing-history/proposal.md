@@ -23,10 +23,8 @@ In scope:
 
 - let live capability boundary docs publish optional historical route aliases for canonical
   sub-capabilities without making those aliases valid for new active proposals;
-
 - normalize archived route history in the derived routing-signal generator by resolving
   historical aliases through the live boundary docs;
-
 - make routing-signal output explicitly distinguish normalized historical aliases from
   unresolved aliases and from proposals created before `via=` metadata existed.
 
@@ -35,7 +33,6 @@ Out of scope:
 - rewriting archived proposal text to current `via=` labels;
 - permitting active proposals to use deprecated alias labels instead of current canonical
   sub-capability names;
-
 - changing the live top-level capability map or promoting new capabilities.
 
 ---
@@ -74,6 +71,5 @@ changes or separately classified change units before implementation.
 
   - maintainers will use live historical-alias metadata to interpret archived route history
     instead of hand-curated remapping notes;
-
   - active proposal validation will remain strict on canonical `via=` labels, so alias
     support must be scoped carefully to derived evidence only.

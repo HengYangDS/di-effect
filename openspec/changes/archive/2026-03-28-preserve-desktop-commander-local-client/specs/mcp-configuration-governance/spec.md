@@ -13,7 +13,6 @@ of hardcoded client-specific Python branches.
 
 - GIVEN a rendered MCP payload contains an incompatible semantic `memory` server and a
   `desktop-commander` server
-
 - WHEN the payload is adapted for an AI, Junie, or equivalent local-client target
 - THEN the adaptation flow MUST read the tracked target rules
 - AND it MUST preserve `desktop-commander`
@@ -30,7 +29,6 @@ projection of the rendered local-client payload.
 
 - GIVEN target adaptation has already preserved `desktop-commander` and replaced semantic
   `memory` with the tracked local-client fallback
-
 - WHEN repo-local portability normalization runs
 - THEN it MUST preserve the adapted server set
 - AND it MUST NOT remove `desktop-commander`

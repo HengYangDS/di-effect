@@ -63,7 +63,6 @@ changed.
 
 1. Move the plan-cache/precompiled test cluster back into
    `tests/unit/di_effect_core/test_injector.py`.
-
 1. Remove `tests/unit/di_effect_core/test_injector_plan_cache.py`.
 
 ---

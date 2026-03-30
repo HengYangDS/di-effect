@@ -52,10 +52,8 @@ ssot_refs: []
 
 - `check_doc_registry` path-targeted validation now has complete registry coverage
   for new reference guide documents.
-
 - `check_markdown_line_breaks` and markdownlint constraints are preserved by
   replacing cross-line inline code with fenced blocks.
-
 - `generate_quality_tool_inventory` now formats Markdown output through
   `di_effect_tooling.docs.mdformat.format_markdown`, removing drift between
   inventory generation and mdformat policy checks.

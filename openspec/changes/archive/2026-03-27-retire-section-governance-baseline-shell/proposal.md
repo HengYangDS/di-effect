@@ -16,7 +16,6 @@ In scope:
 - retire the tracked empty `resources/locks/section-governance.baseline.json` file;
 - stop default policy and weekly-report flows from passing a baseline path solely to preserve that
   zero-entry shell; and
-
 - refresh allowlists, generated docs, and tests so explicit custom baseline paths remain supported
   without a tracked default file.
 
@@ -80,7 +79,6 @@ changes or separately classified change units before implementation.
 
   - Default section-governance flows will no longer advertise or pass a tracked baseline path when
     no grandfathered regressions exist.
-
   - Explicit custom baseline paths remain available for ad hoc regression comparisons and continue
     to fail fast when the caller points at a missing file.
 

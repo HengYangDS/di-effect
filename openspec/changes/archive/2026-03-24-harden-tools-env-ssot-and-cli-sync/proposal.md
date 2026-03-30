@@ -16,13 +16,10 @@ In scope:
 
 - Route tracked tool defaults through canonical env/default resolution instead of duplicating inline
   literals in scripts and tool entrypoints.
-
 - Expand repo policy checks so duplicated tracked env defaults are detected across `scripts/` and
   `tools/`.
-
 - Align `check_doc_depth` and `check_doc_orphan` with the repo-standard Typer CLI surface and keep
   tracked shell completions in sync.
-
 - Make `sync_cli_inventory` refresh only the generated inventory block, without rewriting unrelated
   runbook content.
 

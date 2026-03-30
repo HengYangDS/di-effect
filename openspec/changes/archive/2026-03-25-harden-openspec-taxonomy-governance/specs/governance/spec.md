@@ -33,7 +33,6 @@ explicit split or merge scorecards before capability topology changes.
 - WHEN the proposal sets `via=<sub-capability>`
 - THEN that label MUST resolve to a sub-capability listed in the live
   `openspec/specs/<capability>/design.md` boundary doc
-
 - AND stale or invented `via=` labels MUST fail repo-local validation
 
 #### Scenario: Work spans multiple independent primary invariants
@@ -42,7 +41,6 @@ explicit split or merge scorecards before capability topology changes.
 - WHEN those requirements are classified
 - THEN the work MUST be split into separate changes or separately classified change units
   before implementation
-
 - AND the proposal MUST NOT collapse the work into one ambiguous owner
 
 #### Scenario: New top-level capability is introduced

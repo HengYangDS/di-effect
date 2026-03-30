@@ -16,7 +16,6 @@ In scope:
 
 - split oversized documentation into focused companion documents while preserving stable source
   anchors in the original files;
-
 - retire the docs-root size path exemptions once the affected documents no longer require them;
 - remove stale filename-based size exemptions that no longer resolve to governed documents; and
 - shrink the doc naming exception list to the remaining live convention filename.

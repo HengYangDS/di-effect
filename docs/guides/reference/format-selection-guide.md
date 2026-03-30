@@ -94,10 +94,8 @@ flowchart TB
 
 - TOML: [`pyproject.toml`](../../../pyproject.toml), [`resources/packs/examples/manifest.toml`](../../../resources/packs/examples/manifest.toml),
   [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)
-
 - JSON: [`resources/schema/`](../../../resources/schema/), [`resources/locks/release.lock.json`](../../../resources/locks/release.lock.json),
   [`tests/snapshots/`](../../../tests/snapshots/)
-
 - YAML: compose files under [`tools/`](../../../tools/), [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml),
   [`tools/dagster/dagster.yaml`](../../../tools/dagster/dagster.yaml), and per-skill
   `agents/interface.yaml` files under [`skills/`](../../../skills/README.md)
@@ -115,7 +113,6 @@ flowchart TB
 
 - When human-friendly TOML is the source of truth and JSON is required by tooling, keep TOML
   canonical and export JSON.
-
 - Example: [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) is
   authoritative; JSON export via [`scripts/generate/export_policy_registry_json.py`](../../../scripts/generate/export_policy_registry_json.py) writes
   [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json).
@@ -263,13 +260,11 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - Run `python -m scripts.run.run_compliance_report` to write
   `var/reports/compliance/format-compliance.json`.
-
 - Tracked baseline: [`resources/locks/format-compliance.baseline.json`](../../../resources/locks/format-compliance.baseline.json).
 - Add `--evidence-tag <tag>` to write `var/evidence/<tag>/compliance-report.log`.
 - Diff against a baseline with
   `python -m scripts.maintenance.diff_compliance_report --baseline resources/locks/format-compliance.baseline.json`
   to write `var/reports/compliance/format-compliance-diff.json`.
-
 - `python -m scripts.run.run_policy` generates the report during policy runs.
 - JSON allowlist enforcement policy lives in [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml)
   and is consumed by [`scripts/checks/check_format_selection.py`](../../../scripts/checks/check_format_selection.py).
@@ -280,7 +275,6 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - Path: `.config/tooling/repo/format_exceptions.toml` (create only when
   [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml) defines non-empty `txt.allowed_files`).
-
 - Missing default registry means no active format exceptions.
 - Purpose: track non-default format exceptions with explicit ownership and expiry.
 - Required fields per `[[exceptions]]` entry:
@@ -304,7 +298,6 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - Run `python -m scripts.maintenance.format_migration_audit` to write
   `var/reports/compliance/format-migration-audit.json` and a Markdown backlog report.
-
 - Use `--path <rel>` to scope to a subtree and `--owner <owner>` to filter by owner mapping IDs.
 - The report includes owners per entry and `counts_by_owner` for triage.
 - Use the backlog to prioritize JSON migrations and allowlist updates.
@@ -336,10 +329,8 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 - YAML templates are tool-bound; keep outputs under [`.config/`](../../../.config/README.md),
   [`.github/`](../../../.github/), [`rules/`](../../../rules/README.md),
   [`tools/`](../../../tools/README.md), or `var/`.
-
 - Tracked TOML example: [`docs/studies/format_templates/config.example.toml`](../../studies/format_templates/config.example.toml) (note: `var/` is not
   versioned).
-
 - Validate templates with `python -m scripts.checks.check_format_template_schema` (report:
   `var/reports/compliance/format-template-schema.json`).
 
@@ -360,6 +351,5 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - [ADR-021: Configuration Adapter and Syntax Sugar
   Specification](../../adr/accepted/adr-021-config-dsl-syntax-sugar.md)
-
 - [ADR-026: Serde Serialization Strategy](../../adr/accepted/adr-026-serialization-strategy.md)
 - [CLI Config Precedence](cli-config-precedence.md)

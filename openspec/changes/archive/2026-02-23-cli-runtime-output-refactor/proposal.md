@@ -76,7 +76,6 @@ ssot_refs: []
 
 - Scripts/tools now import `di_effect_cli.output`/`di_effect_cli.runtime` instead of
   `scripts._shared` CLI/logging helpers.
-
 - Stream overrides (`file=`/`stream=`) still write directly with formatted text/JSON.
 
 ---

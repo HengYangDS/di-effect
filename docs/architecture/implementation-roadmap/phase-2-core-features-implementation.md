@@ -56,7 +56,6 @@ flowchart LR
 
 1. **Two-week structure**: Week 1 five-layer core (Effect/Computation/Async) + Week 2 concurrency
    (ThreadSafe/Scopes)
-
 1. **Layered building**: Effect -> Computation -> AsyncInjector, progressive abstraction
 1. **Concurrency safety**: ThreadSafeInjector ensures multi-threaded correctness
 1. **Scope expansion**: Add REQUEST/SESSION scopes for web scenarios

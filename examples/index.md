@@ -445,10 +445,8 @@ flowchart TB
 1. Morning: Foundations ([injector_basics.py](foundations/injector_basics.py) →
    [result_basics.py](foundations/result_basics.py) →
    [effect_basics.py](foundations/effect_basics.py))
-
 1. Afternoon: Pipelines ([pipeline.py](dsl_and_pipelines/pipeline.py) →
    [first_pipeline.ipynb](notebooks/quickstart/first_pipeline.ipynb))
-
 1. Evening: Practice exercises in notebooks
 
 **Sunday** (4-5 hours):
@@ -456,7 +454,6 @@ flowchart TB
 1. Morning: Data Engineering (data_ingestion/\*)
 1. Afternoon: CDC/PIT ([cdc_to_pit.py](cdc_and_pit/cdc_to_pit.py) →
    [binlog_realtime.py](cdc_and_pit/binlog_realtime.py))
-
 1. Evening: Production
    ([production_patterns.ipynb](notebooks/quickstart/production_patterns.ipynb))
 
@@ -530,7 +527,6 @@ Use the "Related Examples" footer in each file to navigate to connected topics.
 1. **Can't find right example**: Use this index or [reference.md](reference.md)
 1. **Example fails to run**: Check
    [notebooks/README.md troubleshooting](notebooks/README.md#-troubleshooting)
-
 1. **Concept unclear**: Read docstrings in the file (all examples have detailed docs)
 1. **Still stuck**: Open GitHub issue with `examples` label
 

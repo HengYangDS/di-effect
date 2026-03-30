@@ -8,7 +8,6 @@ Gates:
 
 - L1 tick/snapshot/minute P99 meets the baseline per GOV-06.07 in
   [`sla-sla-baselines.md`](sla-sla-baselines.md) with required trading-hour coverage.
-
 - Quality gate passes (per GOV-02.03 in [`quality-quality-gates.md`](quality-quality-gates.md)).
 - PIT gaps = 0.
 - Data map/lineage/audit complete; access roles validated.
@@ -18,7 +17,6 @@ Deliverables:
 
 - `sla_metrics.csv`, `quality_report.json`, `lineage_snapshot.json`, `audit_report.json`,
   `ops_drill.md`.
-
 - `release_notes.md`, `runbook.md`, `diff_report.md`.
 
 ### GOV-04.07.01 Evidence pack alignment

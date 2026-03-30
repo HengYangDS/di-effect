@@ -21,7 +21,6 @@ This document is split into focused sections:
 - [Stage Plan (Month 1)](ir-execution-plan/stage-plan-month-1.md)
 - [Stage 0-1 Implementation Tasks and
   Footprint](ir-execution-plan/stage-0-1-implementation-tasks-and-footprint.md)
-
 - [Cross-Agent Coordination](ir-execution-plan/cross-agent-coordination.md)
 - [Stage 2-6 Detailed Plan](ir-execution-plan/stage-2-6-detailed-plan.md)
 - [Stage 2-6 Execution Breakdown](ir-execution-plan/stage-2-6-execution-breakdown.md)

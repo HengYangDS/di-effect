@@ -26,10 +26,8 @@ Notes:
 - Dashboards are read-only; edits require approval.
 - Alert thresholds align with the baselines per GOV-06.07 in
   [sla-sla-baselines.md](./sla-sla-baselines.md) and runbook rules.
-
 - `sla_metrics.csv` per GOV-04.07 in
   [release-release-acceptance.md](./release-release-acceptance.md) should follow this metric list.
-
 - Vendor evidence packs should map to these names for consistent reporting.
 - Resolve metric window placeholders via governance policy; keep windows consistent across
   dashboards and data map sync.

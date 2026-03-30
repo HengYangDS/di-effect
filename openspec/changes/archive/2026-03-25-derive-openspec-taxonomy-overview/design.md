@@ -46,7 +46,6 @@ second update path and weakens MECE over time.
   - live capability `design.md` boundary docs remain the repository routing registry;
   - repo-local checks continue to validate taxonomy structure and now also validate the
     derived overview projection;
-
   - a repo-local maintenance script rewrites only the generated overview block in
     `openspec/specs/README.md`.
 
@@ -62,16 +61,12 @@ second update path and weakens MECE over time.
 
 - Boundary docs stay canonical: the only tracked taxonomy registry remains the live
   `openspec/specs/<capability>/design.md` boundary docs.
-
 - README overview becomes derived: the capability map in `openspec/specs/README.md` will be
   rendered from boundary docs inside a generated block rather than maintained manually.
-
 - Reuse existing parsing helpers: `di_effect_tooling.repo.openspec_taxonomy` will grow the
   minimum helper surface needed to read live boundary metadata and render the overview.
-
 - Keep sync narrowly scoped: the maintenance command will rewrite only explicit generated
   markers so authored narrative outside the block stays intact.
-
 - Make drift executable: repo-local validation and the OpenSpec toolchain probe will fail if
   the published overview block is missing or stale relative to the live boundary docs.
 
@@ -81,10 +76,8 @@ second update path and weakens MECE over time.
 
 - Generated documentation can feel less direct to edit: mitigated by keeping the generated
   block small and making the sync command obvious in the failure message.
-
 - Boundary doc mistakes will now break overview sync: mitigated by existing boundary-doc
   checks and by failing fast where the true source is already wrong.
-
 - Another repo-local check adds one more command to maintain: mitigated by reusing the same
   taxonomy parser and plugging into existing policy/probe entry points instead of building a
   separate registry system.
@@ -95,11 +88,9 @@ second update path and weakens MECE over time.
 
 - Add explicit generated markers to the taxonomy overview portion of
   `openspec/specs/README.md`.
-
 - Extend the shared taxonomy helper to expose the metadata needed to render the overview.
 - Add one sync script and one validation script that both derive expected content from the
   same helper.
-
 - Wire the validation into `run_policy.py` and `run_spec_toolchain_probe.py`.
 - Regenerate the overview block and validate with targeted tests plus OpenSpec checks.
 

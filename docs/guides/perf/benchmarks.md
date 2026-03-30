@@ -19,7 +19,6 @@ benchmarks use pytest + pytest-benchmark for consistency and standard tooling.
    [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py) and
    [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py), data in
    `var/benchmarks/`
-
 1. **Regression Detection**: Compare against versioned baselines
 
 ---

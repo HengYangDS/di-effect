@@ -20,17 +20,13 @@ runtime policy do not share the same owner.
 
 - GIVEN a maintainer needs to change MCP profile composition, target export behavior,
   runtime policy, or concrete server ownership
-
 - WHEN they determine which tracked MCP surface owns that change
 - THEN capability/provider/profile/gate composition MUST live in
   [`assembly.toml`](../../../.config/tooling/mcp/assembly.toml)
-
 - AND target-specific export rules MUST live in
   [`targets.toml`](../../../.config/tooling/mcp/targets.toml)
-
 - AND runtime defaults, smoke probes, or host launcher normalization policy MUST live in
   [`runtime.toml`](../../../.config/tooling/mcp/runtime.toml)
-
 - AND concrete server ownership MUST converge on one tracked catalog surface rather than
   being redefined inside target or runtime rules
 
@@ -38,7 +34,6 @@ runtime policy do not share the same owner.
 
 - GIVEN maintainers need to change which bare launcher commands receive Windows wrappers
   or which wrapper suffix is stripped on POSIX hosts
-
 - WHEN they update MCP runtime policy
 - THEN that policy MUST live in [`runtime.toml`](../../../.config/tooling/mcp/runtime.toml)
 - AND local projection or install flows MUST consume the tracked runtime policy
@@ -53,7 +48,6 @@ of hardcoded client-specific Python branches.
 
 - GIVEN a rendered MCP payload contains an incompatible semantic `memory` server and a
   `desktop-commander` server
-
 - WHEN the payload is adapted for an AI, Junie, or equivalent local-client target
 - THEN the adaptation flow MUST read the tracked target rules
 - AND it MUST preserve `desktop-commander`
@@ -85,11 +79,9 @@ than hand-maintained as an independent truth surface.
 
 - GIVEN concrete MCP server identity and component export ownership are declared in
   [`catalog.toml`](../../../.config/tooling/mcp/catalog.toml)
-
 - WHEN maintainers sync or validate packaged MCP component overlays
 - THEN each `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp*.shared.json`
   payload MUST be materialized from the catalog declarations
-
 - AND `tools/mcp/*.example.json` MUST remain projection output rather than source truth
 - AND maintainers MUST NOT hand-edit generated packaged component overlays as if they were
   an independent SSOT
@@ -103,7 +95,6 @@ projection of the rendered local-client payload.
 
 - GIVEN target adaptation has already preserved `desktop-commander` and replaced semantic
   `memory` with the tracked local-client fallback
-
 - WHEN repo-local portability normalization runs
 - THEN it MUST preserve the adapted server set
 - AND it MUST NOT remove `desktop-commander`

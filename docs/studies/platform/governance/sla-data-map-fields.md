@@ -23,6 +23,5 @@ Notes:
 - `health.*` fields are computed, not manually set.
 - SLA values should align with the baselines per GOV-06.07 in
   [sla-sla-baselines.md](sla-sla-baselines.md) unless explicitly overridden.
-
 - Resolve `SCHEMA_VERSION` from the schema registry and `RETENTION_DAYS` from contracts or SSOT
   retention baselines.

@@ -25,7 +25,6 @@ legacy".
 - Bind every semantic compatibility-surface exception to one active OpenSpec change slug.
 - Keep the compatibility-surface contract path-independent by referencing the change slug instead of
   an ad hoc file path.
-
 - Reuse existing OpenSpec completeness gates instead of inventing a second artifact validator.
 - Keep the two remaining shims explicitly temporary and retirement-bound.
 
@@ -34,7 +33,6 @@ legacy".
 - Do not add a general compatibility-shim registry outside semantic identifier review policy.
 - Do not make semantic identifier review responsible for validating full OpenSpec artifact
   completeness.
-
 - Do not change the public migration notice format beyond what the existing check already requires.
 
 ---

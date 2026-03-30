@@ -21,7 +21,6 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 
 - GIVEN a read-only full-mode step has a cache-backed environment override that is already accepted
   for faster lanes
-
 - WHEN that override is marked safe for full-mode reuse
 - THEN `run_policy --mode full` MAY apply the same override
 - AND the step MUST still verify the full repository scope rather than a changed-only subset
@@ -31,7 +30,6 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 - GIVEN `check_import_boundary_contracts.py` runs inside `python -m scripts.run.run_policy --mode full`
 - WHEN the checker resolves candidate files through repo-backed listing and derives both violation
   classes from one parse pass per file
-
 - THEN it MAY reuse those accelerators
 - AND it MUST still scan every Python file under the configured import-boundary roots
 
@@ -46,7 +44,6 @@ inherited manifest scope when the active policy run requires repo-wide validatio
 
 - GIVEN `python -m scripts.run.run_policy --mode fast --changed-only` resolves a concrete changed
   file list
-
 - WHEN the runtime launches nested checks that call `git_changed_files(root, base=None, head=None)`
 - THEN the runtime MUST write the resolved changed-file list to a manifest
 - AND it MUST point `DI_EFFECT_CHANGED_FILES_MANIFEST` at that manifest for downstream steps
@@ -56,7 +53,6 @@ inherited manifest scope when the active policy run requires repo-wide validatio
 
 - GIVEN `python -m scripts.run.run_policy --mode fast --changed-only` materializes
   `DI_EFFECT_CHANGED_FILES_MANIFEST`
-
 - AND `check_import_boundary_contracts.py` runs without explicit file arguments
 - WHEN the checker resolves its boundary candidates
 - THEN it MUST restrict analysis to manifest-listed Python files under the configured scan roots

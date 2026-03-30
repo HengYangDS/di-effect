@@ -45,7 +45,6 @@ flowchart LR
 
 - `resolve(Database)`: cycle check -> registration check -> SINGLETON cache -> `factory()` ->
   `<PostgresDB>`
-
 - `resolve(Cache)`: `factory()` -> `<RedisCache>`
 
 1. **Execute**: `handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
@@ -108,7 +107,6 @@ This document is split into focused sections:
 - Architecture Overview
 - Five-Layer Architecture - User View, Three
   Segments
-
 - Concurrency Model
 - Core Components
 - Data Flow

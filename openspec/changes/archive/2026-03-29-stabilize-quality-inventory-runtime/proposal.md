@@ -24,13 +24,10 @@ In scope:
 
 - track the missing `di_effect_tooling.repo.quality_tool_inventory_*` helper modules required by
   the quality inventory generator and wrappers
-
 - bootstrap repo root and package `src` paths before the affected entrypoints import repo-local
   quality inventory helpers
-
 - extend already-loaded package search paths so checkout-local helper modules remain importable
   even when the host process already loaded an older installed `di_effect_tooling`
-
 - validate direct script help, check mode, generation mode, and targeted unit coverage for the
   repaired runtime chain
 
@@ -79,6 +76,5 @@ None.
 
   - restores direct script compatibility without requiring contributors to reinstall
     `di_effect_tooling`
-
   - keeps the package-layer helper modules as the canonical implementation surface and leaves
     `scripts._shared` retired

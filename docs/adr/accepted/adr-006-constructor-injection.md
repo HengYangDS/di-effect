@@ -70,7 +70,6 @@ boilerplate?
 - **Signature caching**: Capture `inspect.signature` once at registration; reuse cached metadata.
 - **Reflection safety**: Reject private/dunder parameters and varargs (`*args`, `**kwargs`) for
   dependency inference.
-
 - **App-layer minimization**: Provide explicit registration helpers that reduce boilerplate without
   hiding dependencies.
 
@@ -99,25 +98,20 @@ This ADR defines which budgets apply.
 - **Type Hints**: Public APIs must be typed
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#code-standards)).
-
 - **Immutability**: Core objects favor
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   where appropriate
   ([ADR-001](adr-001-immutability.md)).
-
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-
 - **Project Standard**: Use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-
 - **Dependency reuse**: Use makefun/wrapt from [`pyproject.toml`](../../../pyproject.toml) for signature-safe helpers.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 
@@ -125,7 +119,6 @@ This ADR defines which budgets apply.
 
 - **Reflection safety**: Only inspect explicit constructors/callables; do not infer dependencies
   from magic/private names.
-
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

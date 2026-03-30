@@ -22,7 +22,6 @@ ssot_refs: []
 
     - `sync_pressure_hits` from `not_promotion_ready`, `not_reopen_eligible`,
       `canary_create_limited`, `max_actions_reached`.
-
     - `sync_failed_hits` from failed sync actions.
     - `sync_noise_hits` from low-signal skip reasons.
 
@@ -37,10 +36,8 @@ ssot_refs: []
 
   - Added scoring weights `sync_pressure_weight` and
     `causality_divergence_weight`.
-
   - Added sync pressure bonus, sync noise penalty, causality divergence/shift
     bonuses, and causality alignment moderation.
-
   - Extended rationale and report signal payload with new fields.
 
 - Extended discovery report structure with explicit diagnostics:
