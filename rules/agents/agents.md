@@ -9,6 +9,8 @@ the architecture itself. For engineering principles and system contracts, use SS
 ## Scope
 
 - Repo root: current checkout root (do not hardcode machine-local absolute paths).
+- Implementation checkout: tracked repo changes MUST happen from a linked `task/*` worktree; the
+  primary checkout stays on `dev` as the coordination and integration root.
 - Mission: keep the DI + Effect contracts stable while extending the data-platform ecosystem through
   well-scoped packages.
 - Package boundaries: core stays minimal; extension-only features belong in extension packages
@@ -47,6 +49,9 @@ If conflicts exist, obey the highest authority.
 ## Execution Baselines
 
 - Baseline first: read relevant SSOT/ADR and existing code before changing design.
+- If the current checkout is the primary checkout and the task needs tracked repo changes, stop and
+  bootstrap or reuse a linked task worktree first. Canonical bootstrap:
+  `python -m scripts.git.create_task_worktree <task-id> --ide-apply --open-pycharm`
 - Evidence required: cite concrete files or sections for decisions and refactors.
 - Stop when evidence conflicts or is missing; do not improvise.
 - Preserve established patterns unless the user explicitly requests change.

@@ -80,6 +80,7 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
     monkeypatch.setattr(pre_commit_hook, '_check_violations', lambda _paths: {})
     monkeypatch.setattr(pre_commit_hook, '_should_run_root_artifact_check', lambda _root: False)
     monkeypatch.setattr(pre_commit_hook, '_should_use_host_pre_commit', lambda _root: False)
+    monkeypatch.setattr(pre_commit_hook, '_run_guard_module', lambda _root, _module: 0)
     monkeypatch.setattr(
         pre_commit_hook,
         '_resolve_pre_commit_config_path',
@@ -129,6 +130,45 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
     assert captured['host_mode'] is True
     assert captured['stage'] == 'commit'
     assert captured['manifest_rel_path'] is None
+
+
+def test_main_blocks_primary_worktree_mutation_before_gate_start(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(pre_commit_hook, '_repo_root', lambda: tmp_path)
+    monkeypatch.setattr(pre_commit_hook, '_staged_files', lambda: ['packages/demo.py'])
+    monkeypatch.setattr(pre_commit_hook, '_check_violations', lambda _paths: {})
+    monkeypatch.setattr(pre_commit_hook, '_should_run_root_artifact_check', lambda _root: False)
+    monkeypatch.setattr(pre_commit_hook, '_should_use_host_pre_commit', lambda _root: False)
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_run_guard_module',
+        lambda _root, module: (
+            9 if module == pre_commit_hook.PRIMARY_WORKTREE_MUTATION_GUARD_MODULE else 0
+        ),
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_resolve_pre_commit_config_path',
+        lambda _root: tmp_path / '.pre-commit-config.yaml',
+    )
+    monkeypatch.setattr(pre_commit_hook, '_emit_execution_plan', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(pre_commit_hook, '_reap_stale_index_lock', lambda _root: None)
+    monkeypatch.setattr(
+        pre_commit_hook, '_write_changed_files_manifest', lambda _root, _paths: None
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_ensure_docker_gate',
+        lambda _root: (_ for _ in ()).throw(AssertionError('docker gate should not start')),
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_finalize_pre_commit',
+        lambda **kwargs: int(kwargs['exit_code']),
+    )
+
+    code = pre_commit_hook.main()
+
+    assert code == 9
 
 
 def test_run_universal_gate_mirror_uses_manifest_env(monkeypatch, tmp_path: Path):
@@ -649,6 +689,7 @@ def test_main_reuses_shared_shadow_root_across_docker_semantic_batch(
     monkeypatch.setattr(pre_commit_hook, '_check_violations', lambda _paths: {})
     monkeypatch.setattr(pre_commit_hook, '_should_run_root_artifact_check', lambda _root: False)
     monkeypatch.setattr(pre_commit_hook, '_should_use_host_pre_commit', lambda _root: False)
+    monkeypatch.setattr(pre_commit_hook, '_run_guard_module', lambda _root, _module: 0)
     monkeypatch.setattr(
         pre_commit_hook,
         '_resolve_pre_commit_config_path',

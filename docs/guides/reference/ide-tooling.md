@@ -190,6 +190,9 @@ For multi-worktree development:
 
 - Keep the primary checkout [`di-effect`](../../../AGENTS.md) window pinned to `dev`; do not switch
   that PyCharm project onto `task/*`, `master`, or other branches.
+- If AI Chat or Junie is attached to that primary `di-effect` window, treat the session as
+  coordination-only. For tracked repo changes, bootstrap or reopen the task worktree window and
+  continue there instead of switching the primary checkout branch.
 - Create task worktrees from the primary checkout with
   [`scripts/git/create_task_worktree.py`](../../../scripts/git/create_task_worktree.py). Recommended
   command:
