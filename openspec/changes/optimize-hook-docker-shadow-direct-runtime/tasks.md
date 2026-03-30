@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 10/11 completed
+- Progress: 11/11 completed
 - Last Updated: 2026-03-30
 
 ---
@@ -36,4 +36,4 @@
 - [x] 2.1 Run targeted unit tests for `pre-commit`, `pre-push`, and `run_docker_shadow_exec`.
 - [x] 2.2 Run `python -m ruff check` on changed hook/runtime/test files.
 - [x] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only` and record the remaining repo-level blockers plus direct-vs-wrapper hot-path measurements.
-- [ ] 2.4 Commit, push, and hand off the separate task-worktree gitfile shadow-materialization follow-up if it remains unresolved.
+- [x] 2.4 Commit, push, and hand off the separate task-worktree gitfile shadow-materialization follow-up if it remains unresolved.
