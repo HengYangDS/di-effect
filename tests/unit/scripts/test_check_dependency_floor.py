@@ -90,6 +90,19 @@ def test_main_emits_failure_report_for_invalid_and_unpinned_entries(monkeypatch,
                 invalid_requirements=['.config/requirements/requirements-dev.txt: invalid-entry'],
                 missing_min_versions=['.config/requirements/requirements-dev.txt: unpinned-entry'],
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'dependency_floor',
+                'report_title': 'Dependency floor',
+                'report_sections': module._failure_report_sections(  # noqa: SLF001
+                    files_scanned=1,
+                    invalid_requirements=[
+                        '.config/requirements/requirements-dev.txt: invalid-entry'
+                    ],
+                    missing_min_versions=[
+                        '.config/requirements/requirements-dev.txt: unpinned-entry'
+                    ],
+                ),
+            },
         )
     ]

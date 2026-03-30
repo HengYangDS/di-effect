@@ -186,6 +186,15 @@ def test_run_emits_failure_report_when_orphans_are_found(monkeypatch, tmp_path: 
                 registered={readme_path.as_posix()},
                 orphans=[orphan_path.as_posix()],
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'doc_orphan',
+                'report_title': 'Doc Orphan Check',
+                'report_sections': module._orphan_report_sections(  # noqa: SLF001
+                    zones=(str(docs),),
+                    registered={readme_path.as_posix()},
+                    orphans=[orphan_path.as_posix()],
+                ),
+            },
         )
     ]

@@ -18,8 +18,8 @@ from typing import Optional
 import di_effect_cli.doctor.scaffold as scaffold
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.serializers import emit_json
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.cli.runtime import typer as runtime_typer
 from di_effect_tooling.format.policy import DISALLOWED_JSON
 from di_effect_tooling.format.policy import EXT_ALLOWLIST
@@ -238,7 +238,7 @@ def _next_steps(rel: str, ext: str, violations: List[str]) -> List[str]:
 def _render_text_report(payload: Dict[str, Any]) -> str:
     allowlist = payload.get('allowlist', {}) or {}
     sections = [
-        render_section(
+        section_payload(
             'Path',
             rows=[
                 ('Path', payload.get('path')),
@@ -246,7 +246,7 @@ def _render_text_report(payload: Dict[str, Any]) -> str:
                 ('Extension', payload.get('extension') or '-'),
             ],
         ),
-        render_section(
+        section_payload(
             'Recommendation',
             rows=[
                 ('Recommended format', payload.get('recommended_format')),
@@ -254,7 +254,7 @@ def _render_text_report(payload: Dict[str, Any]) -> str:
                 ('Policy status', payload.get('policy_status')),
             ],
         ),
-        render_section(
+        section_payload(
             'Allowlist',
             rows=[
                 ('JSON allowed', allowlist.get('json_allowed')),
@@ -264,11 +264,11 @@ def _render_text_report(payload: Dict[str, Any]) -> str:
     ]
     violations = payload.get('violations') or []
     if violations:
-        sections.append(render_section('Violations', bullets=violations))
+        sections.append(section_payload('Violations', bullets=violations))
     sections.append(
-        render_section(
+        section_payload(
             'Next Steps',
             bullets=payload.get('next_steps') or ['No action required.'],
         )
     )
-    return render_report('Format Guidance', sections)
+    return render_report_payload('Format Guidance', sections)

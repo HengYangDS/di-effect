@@ -13,8 +13,8 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -88,8 +88,25 @@ def _render_failure_report(
     missing_min_versions: List[str],
 ) -> str:
     """Render one structured dependency floor report."""
+    return render_report_payload(
+        'Dependency floor',
+        _failure_report_sections(
+            files_scanned=files_scanned,
+            invalid_requirements=invalid_requirements,
+            missing_min_versions=missing_min_versions,
+        ),
+    )
+
+
+def _failure_report_sections(
+    *,
+    files_scanned: int,
+    invalid_requirements: List[str],
+    missing_min_versions: List[str],
+) -> List[dict]:
+    """Return structured dependency-floor failure-report sections."""
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Status', 'failed'),
@@ -100,18 +117,18 @@ def _render_failure_report(
         )
     ]
     if invalid_requirements:
-        sections.append(render_section('Invalid entries', bullets=invalid_requirements))
+        sections.append(section_payload('Invalid entries', bullets=invalid_requirements))
     if missing_min_versions:
-        sections.append(render_section('Missing minimum versions', bullets=missing_min_versions))
+        sections.append(section_payload('Missing minimum versions', bullets=missing_min_versions))
     sections.append(
-        render_section(
+        section_payload(
             'Hint',
             bullets=[
                 'add an explicit minimum version, exact pin, compatible release, or direct URL for each dependency entry'
             ],
         )
     )
-    return render_report('Dependency floor', sections)
+    return sections
 
 
 # ============================================================================
@@ -147,13 +164,17 @@ def main() -> int:
         missing_min_versions = sorted(missing_min_versions)
 
     if invalid_requirements or missing_min_versions:
+        report_sections = _failure_report_sections(
+            files_scanned=len(requirement_files),
+            invalid_requirements=invalid_requirements,
+            missing_min_versions=missing_min_versions,
+        )
         emit_report(
-            _render_failure_report(
-                files_scanned=len(requirement_files),
-                invalid_requirements=invalid_requirements,
-                missing_min_versions=missing_min_versions,
-            ),
+            render_report_payload('Dependency floor', report_sections),
             level='error',
+            report_type='dependency_floor',
+            report_title='Dependency floor',
+            report_sections=report_sections,
         )
         return 1
 

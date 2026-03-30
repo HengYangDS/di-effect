@@ -19,11 +19,6 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_cli.agents.core.config import load_score_config
-from di_effect_cli.agents.state.claims import load_claims as load_agent_claims
-from di_effect_cli.agents.state.events import load_events as load_agent_events
-from di_effect_cli.agents.state.score import select_candidate as select_agent_candidate
-from di_effect_cli.agents.state.tasks import build_state as build_agent_state
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.process.commands import run_command
@@ -38,7 +33,14 @@ from di_effect_tooling.workflow.runtime_provider import runtime_provider_capabil
 
 
 def _runtime_capabilities(runtime_provider: str) -> Dict[str, object]:
-    """Return runtime capability payload."""
+    """Return runtime capability metadata for one provider.
+
+    Args:
+        runtime_provider (str): Runtime provider token to inspect.
+
+    Returns:
+        Dict[str, object]: Capability payload for the runtime provider.
+    """
     return runtime_provider_capabilities(runtime_provider)
 
 
@@ -50,7 +52,18 @@ def _maybe_bootstrap_task(
     evidence: EvidenceSession,
     runtime_provider: str,
 ) -> Optional[str]:
-    """Create a task from git changes when no task is available."""
+    """Create one control-plane task from git changes when needed.
+
+    Args:
+        args (SimpleNamespace): Parsed workflow arguments.
+        root (Path): Primary checkout root used for command execution.
+        env (Dict[str, str]): Process environment for spawned commands.
+        evidence (EvidenceSession): Evidence sink for operator-visible notes.
+        runtime_provider (str): Runtime provider token for capability checks.
+
+    Returns:
+        Optional[str]: Bootstrapped task id when one task is created, otherwise ``None``.
+    """
     runtime_caps = _runtime_capabilities(runtime_provider)
     if not bool(runtime_caps.get('task_bootstrap_supported')):
         evidence.emit(
@@ -122,28 +135,40 @@ def _resolve_runtime_execution_root(
     evidence: EvidenceSession,
     runtime_provider: str,
 ) -> Path:
-    """Return the execution root, auto-materializing one task worktree when required."""
+    """Return the runtime execution root for one workflow run.
+
+    Args:
+        args (SimpleNamespace): Parsed workflow arguments.
+        root (Path): Current checkout root.
+        env (Dict[str, str]): Process environment for spawned commands.
+        evidence (EvidenceSession): Evidence sink for operator-visible notes.
+        runtime_provider (str): Runtime provider token for the workflow run.
+
+    Returns:
+        Path: Execution root that the workflow should run under.
+
+    Raises:
+        RuntimeError: Raised when the primary checkout needs a task worktree but
+            no eligible control-plane task is available.
+    """
     if runtime_provider != 'control_plane':
         return root
     status = evaluate_primary_worktree_branch(root, current_root=root)
     if not status.primary_is_current:
         return root
-    task_id = (
-        _maybe_bootstrap_task(
-            args,
-            root=root,
-            env=env,
-            evidence=evidence,
-            runtime_provider=runtime_provider,
-        )
-        or _select_control_plane_task_id()
-    )
+    task_id = _maybe_bootstrap_task(
+        args,
+        root=root,
+        env=env,
+        evidence=evidence,
+        runtime_provider=runtime_provider,
+    ) or _select_control_plane_task_id(root=root, env=env)
     if not task_id:
         raise RuntimeError(
             'Primary checkout execution requires an eligible control-plane task so a linked task '
             'worktree can be materialized before automation runs.'
         )
-    task_branch = _resolve_control_plane_task_branch(task_id)
+    task_branch = _resolve_control_plane_task_branch(task_id, root=root, env=env)
     bootstrap = ensure_task_worktree(
         root,
         branch_name=task_branch,
@@ -166,39 +191,180 @@ def _resolve_runtime_execution_root(
     return bootstrap.worktree_path
 
 
-def _select_control_plane_task_id() -> Optional[str]:
-    """Return the best current control-plane task candidate, if any."""
-    tasks, _ = build_agent_state(load_agent_events())
-    if not tasks:
-        return None
-    candidate = select_agent_candidate(
-        tasks,
-        load_agent_claims(),
-        include_stale=False,
-        avoid_overlap=True,
-        score_config=load_score_config(''),
+def _select_control_plane_task_id(*, root: Path, env: Dict[str, str]) -> Optional[str]:
+    """Return the current best control-plane task candidate.
+
+    Args:
+        root (Path): Checkout root used to run the focus command.
+        env (Dict[str, str]): Process environment for spawned commands.
+
+    Returns:
+        Optional[str]: Selected task id when focus emits one, otherwise ``None``.
+    """
+    result = run_command(
+        _build_agents_command('focus', '--json-lines'),
+        cwd=root,
+        env=env,
+        capture_output=True,
     )
-    if not isinstance(candidate, dict):
+    if result.returncode != 0:
         return None
-    task_id = str(candidate.get('task_id') or '').strip()
-    return task_id or None
+    for line in reversed([item.strip() for item in result.stdout.splitlines() if item.strip()]):
+        try:
+            payload = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(payload, dict):
+            continue
+        task_id = str(payload.get('task_id') or '').strip()
+        if task_id:
+            return task_id
+    return None
 
 
-def _resolve_control_plane_task_branch(task_id: str) -> str:
-    """Resolve the canonical task branch for one control-plane task."""
-    tasks, _ = build_agent_state(load_agent_events())
-    task = tasks.get(task_id) or {}
-    token = str(task.get('task_branch') or task_id).strip() or task_id
+def _resolve_control_plane_task_branch(
+    task_id: str,
+    *,
+    root: Path,
+    env: Dict[str, str],
+) -> str:
+    """Resolve the canonical branch name for one control-plane task.
+
+    Args:
+        task_id (str): Control-plane task identifier.
+        root (Path): Checkout root used to resolve shared runtime state.
+        env (Dict[str, str]): Process environment carrying optional ``AGENTS_DIR``.
+
+    Returns:
+        str: Canonical ``task/*`` branch for the task.
+    """
+    token = _find_task_branch(task_id, root=root, env=env) or task_id
     return normalize_task_branch_name(token)
 
 
 def _build_agents_command(*parts: str) -> List[str]:
-    """Build runtime command (control_plane implementation)."""
+    """Build one control-plane CLI module command.
+
+    Args:
+        *parts (str): Additional CLI arguments appended after the module path.
+
+    Returns:
+        List[str]: Python command line for ``di_effect_cli.agents.cli``.
+    """
     return [sys.executable, '-m', 'di_effect_cli.agents.cli', *parts]
 
 
+def _find_task_branch(
+    task_id: str,
+    *,
+    root: Path,
+    env: Dict[str, str],
+) -> str:
+    """Return the latest task-branch token recorded for one task.
+
+    Args:
+        task_id (str): Control-plane task identifier.
+        root (Path): Checkout root used to resolve shared runtime state.
+        env (Dict[str, str]): Process environment carrying optional ``AGENTS_DIR``.
+
+    Returns:
+        str: Most recent recorded task-branch token, or an empty string.
+    """
+    latest = ''
+    for event in _load_control_plane_events(root=root, env=env):
+        if _event_task_id(event) != task_id:
+            continue
+        token = _event_task_branch(event)
+        if token:
+            latest = token
+    return latest
+
+
+def _load_control_plane_events(*, root: Path, env: Dict[str, str]) -> List[Dict[str, object]]:
+    """Load control-plane events from the shared runtime log.
+
+    Args:
+        root (Path): Checkout root used to resolve shared runtime state.
+        env (Dict[str, str]): Process environment carrying optional ``AGENTS_DIR``.
+
+    Returns:
+        List[Dict[str, object]]: Parsed JSON event payloads from the shared log.
+    """
+    events_file = _control_plane_events_file(root=root, env=env)
+    if not events_file.exists():
+        return []
+    events: List[Dict[str, object]] = []
+    for raw in events_file.read_text(encoding='utf-8', errors='ignore').splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        try:
+            payload = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(payload, dict):
+            events.append(payload)
+    return events
+
+
+def _control_plane_events_file(*, root: Path, env: Dict[str, str]) -> Path:
+    """Return the shared control-plane events log path.
+
+    Args:
+        root (Path): Checkout root used to resolve the default agents directory.
+        env (Dict[str, str]): Process environment carrying optional ``AGENTS_DIR``.
+
+    Returns:
+        Path: Resolved path to the shared ``events.log`` file.
+    """
+    raw_agents_dir = str(env.get('AGENTS_DIR') or '').strip()
+    if not raw_agents_dir:
+        return root / 'var' / 'tools' / 'agents' / 'events.log'
+    agents_dir = Path(raw_agents_dir)
+    if not agents_dir.is_absolute():
+        agents_dir = (root / agents_dir).resolve()
+    return agents_dir / 'events.log'
+
+
+def _event_task_id(event: Dict[str, object]) -> str:
+    """Return the task id carried by one event, if any.
+
+    Args:
+        event (Dict[str, object]): Event payload from the shared runtime log.
+
+    Returns:
+        str: Extracted task id, or an empty string when none is present.
+    """
+    payload = event.get('payload')
+    payload_dict = payload if isinstance(payload, dict) else {}
+    return str(event.get('task_id') or payload_dict.get('task_id') or '').strip()
+
+
+def _event_task_branch(event: Dict[str, object]) -> str:
+    """Return the task branch carried by one event, if any.
+
+    Args:
+        event (Dict[str, object]): Event payload from the shared runtime log.
+
+    Returns:
+        str: Extracted task-branch token, or an empty string when none is present.
+    """
+    payload = event.get('payload')
+    payload_dict = payload if isinstance(payload, dict) else {}
+    return str(payload_dict.get('task_branch') or event.get('task_branch') or '').strip()
+
+
 def _has_any_tasks(*, root: Path, env: Dict[str, str], runtime_provider: str) -> bool:
-    """Return whether runtime provider currently has at least one task."""
+    """Return whether the runtime provider currently has at least one task.
+
+    Args:
+        root (Path): Checkout root used to run the doctor command.
+        env (Dict[str, str]): Process environment for spawned commands.
+        runtime_provider (str): Runtime provider token to inspect.
+
+    Returns:
+        bool: ``True`` when the control-plane runtime reports at least one task.
+    """
     runtime_caps = _runtime_capabilities(runtime_provider)
     if not bool(runtime_caps.get('execution_supported')):
         return False
@@ -229,7 +395,15 @@ def _has_any_tasks(*, root: Path, env: Dict[str, str], runtime_provider: str) ->
 
 
 def _git_has_changes(*, root: Path, env: Dict[str, str]) -> bool:
-    """Return whether git working tree has changes."""
+    """Return whether the git working tree currently has changes.
+
+    Args:
+        root (Path): Checkout root used to run ``git status``.
+        env (Dict[str, str]): Process environment for spawned commands.
+
+    Returns:
+        bool: ``True`` when the working tree is dirty.
+    """
     result = run_command(
         ['git', 'status', '--porcelain'],
         cwd=root,
@@ -242,12 +416,23 @@ def _git_has_changes(*, root: Path, env: Dict[str, str]) -> bool:
 
 
 def _utc_stamp() -> str:
-    """Return utc stamp."""
+    """Return the current UTC timestamp token.
+
+    Returns:
+        str: UTC timestamp in ``YYYYMMDD_HHMMSS`` format.
+    """
     return datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
 
 
 def _safe_id(value: str) -> str:
-    """Return safe ID."""
+    """Return a shell-safe task identifier token.
+
+    Args:
+        value (str): Raw candidate identifier.
+
+    Returns:
+        str: Sanitized identifier containing only alphanumeric, ``-``, and ``_``.
+    """
     if not value:
         return 'agentic'
     cleaned = []

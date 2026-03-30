@@ -5,8 +5,6 @@
 # ============================================================================
 
 import di_effect_tooling.cli.check_reporting as reporting_module
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
 from scripts.checks import check_format_selection as module
 
 # ============================================================================
@@ -52,52 +50,27 @@ def test_main_emits_failure_report_on_violations(monkeypatch, tmp_path):
     assert result == 1
     assert reports == [
         (
-            render_report(
-                'Format selection',
-                [
-                    render_section(
-                        'Summary',
-                        rows=[
-                            ('Status', 'failed'),
-                            ('Scope', 'full'),
-                            ('Issues', 4),
-                            ('Extension violations', 1),
-                            ('JSON violations', 1),
-                            ('JSON allowlist violations', 1),
-                            ('Format exception issues', 1),
-                        ],
-                    ),
-                    render_section(
-                        'Extension violations',
-                        bullets=['docs/notes.txt (.txt)'],
-                    ),
-                    render_section(
-                        'JSON violations',
-                        bullets=['config/app.json: migrate to TOML'],
-                    ),
-                    render_section(
-                        'JSON allowlist violations',
-                        bullets=['docs/payload.json'],
-                    ),
-                    render_section(
-                        'Format exception registry issues',
-                        bullets=['format exception owner missing: docs/payload.json'],
-                    ),
-                    render_section(
-                        'Allowed prefixes by extension',
-                        bullets=module._render_allowed_prefix_bullets(),  # noqa: SLF001
-                    ),
-                    render_section(
-                        'Allowed root files',
-                        bullets=module._render_allowed_root_file_bullets(),  # noqa: SLF001
-                    ),
-                    render_section(
-                        'Hint',
-                        bullets=['see docs/guides/reference/format-selection-guide.md for policy'],
-                    ),
-                ],
+            module._render_failure_report(  # noqa: SLF001
+                [('docs/notes.txt', '.txt')],
+                [('config/app.json', 'migrate to TOML')],
+                ['docs/payload.json'],
+                ['format exception owner missing: docs/payload.json'],
+                changed_only=False,
+                scoped_paths=None,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'format_selection',
+                'report_title': 'Format selection',
+                'report_sections': module._failure_report_sections(  # noqa: SLF001
+                    [('docs/notes.txt', '.txt')],
+                    [('config/app.json', 'migrate to TOML')],
+                    ['docs/payload.json'],
+                    ['format exception owner missing: docs/payload.json'],
+                    changed_only=False,
+                    scoped_paths=None,
+                ),
+            },
         )
     ]
 

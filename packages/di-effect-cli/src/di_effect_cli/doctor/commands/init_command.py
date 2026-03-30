@@ -23,8 +23,8 @@ import di_effect_cli.doctor.scaffold as scaffold
 import di_effect_cli.doctor.scripts as scripts
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.config.env import default_env_prefix
 from di_effect_tooling.config.env import env_prefix_from_path
 from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
@@ -287,7 +287,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
 def _render_init_report(*, dry_run: bool, paths: List[Path], messages: List[str]) -> str:
     title = 'Init Preview' if dry_run else 'Init Results'
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Mode', 'preview' if dry_run else 'apply'),
@@ -298,12 +298,12 @@ def _render_init_report(*, dry_run: bool, paths: List[Path], messages: List[str]
     ]
     if paths:
         sections.append(
-            render_section(
+            section_payload(
                 'Planned' if dry_run else 'Created', bullets=[str(path) for path in paths]
             )
         )
     if messages:
-        sections.append(render_section('Messages', bullets=messages))
+        sections.append(section_payload('Messages', bullets=messages))
     if len(sections) == 1 and not paths and not messages:
         return ''
-    return render_report(title, sections)
+    return render_report_payload(title, sections)

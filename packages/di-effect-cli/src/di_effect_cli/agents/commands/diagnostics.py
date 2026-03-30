@@ -32,8 +32,8 @@ from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import status_counts
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 
 # ============================================================================
 # Exports
@@ -88,7 +88,11 @@ def run_doctor(args: SimpleNamespace) -> int:
         emit_json(payload, json_lines=json_lines)
         return 0
 
-    emit_report(_render_doctor_report(counts, claims, projection_counts, warnings, analysis))
+    _emit_diagnostics_report(
+        'Control Plane Diagnostics',
+        report_type='control_plane_diagnostics',
+        sections=_doctor_report_sections(counts, claims, projection_counts, warnings, analysis),
+    )
     return 0
 
 
@@ -104,11 +108,10 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
     events = load_events()
     tasks, _ = build_state(events)
     if not tasks:
-        emit_report(
-            render_report(
-                'Recommended Task',
-                [render_section('Result', body=['No tasks available.'])],
-            )
+        _emit_diagnostics_report(
+            'Recommended Task',
+            report_type='recommended_task',
+            sections=[section_payload('Result', body=['No tasks available.'])],
         )
         return 1
     json_lines = getattr(args, 'json_lines', False)
@@ -124,11 +127,10 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
         score_config=score_config,
     )
     if not candidate:
-        emit_report(
-            render_report(
-                'Recommended Task',
-                [render_section('Result', body=['No eligible tasks found.'])],
-            )
+        _emit_diagnostics_report(
+            'Recommended Task',
+            report_type='recommended_task',
+            sections=[section_payload('Result', body=['No eligible tasks found.'])],
         )
         return 1
     overlap = candidate.get('overlap') or []
@@ -161,7 +163,15 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
             if len(overlap) > OVERLAP_PREVIEW_LIMIT:
                 preview = '{0}, ...'.format(preview)
             summary = '{0}; overlap: {1}'.format(summary, preview)
-        emit_report(_render_focus_report(candidate, summary=summary, explain=bool(args.explain)))
+        _emit_diagnostics_report(
+            'Recommended Task',
+            report_type='recommended_task',
+            sections=_focus_report_sections(
+                candidate,
+                summary=summary,
+                explain=bool(args.explain),
+            ),
+        )
     if not args.claim:
         if args.json:
             emit_json(payload, json_lines=json_lines)
@@ -174,7 +184,7 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
     result = run_claim(
         SimpleNamespace(
             task_id=candidate['task_id'],
-            ttl_min=args.ttl_min,
+            ttl_minutes=args.ttl_minutes,
             force=args.force,
             agent=agent_id,
             sync_files=False,
@@ -204,6 +214,57 @@ def _dedupe_lines(lines: List[str]) -> List[str]:
     return unique
 
 
+def _emit_diagnostics_report(
+    title: str,
+    *,
+    report_type: str,
+    sections: List[dict],
+) -> None:
+    emit_report(
+        render_report_payload(title, sections),
+        report_type=report_type,
+        report_title=title,
+        report_sections=sections,
+    )
+
+
+def _doctor_report_sections(
+    counts: Dict[str, int],
+    claims: Dict[str, Dict[str, object]],
+    projection_counts: Dict[str, int],
+    warnings: List[str],
+    analysis: StateAnalysis,
+) -> List[dict]:
+    return [
+        section_payload(
+            'Summary',
+            rows=[
+                ('Tasks', sum(counts.values())),
+                ('Now', counts['now']),
+                ('Next', counts['next']),
+                ('Blocked', counts['blocked']),
+                ('Done', counts['done']),
+                ('Claims', len(claims)),
+                ('Stale claims', len([c for c in claims.values() if c.get('stale')])),
+                (
+                    'Projection',
+                    ', '.join(
+                        [
+                            '{0}={1}'.format(name, projection_counts[name])
+                            for name in projection_counts
+                        ]
+                    ),
+                ),
+            ],
+        ),
+        section_payload('Warnings', bullets=warnings[:10] or ['(none)']),
+        section_payload(
+            'Suggestions',
+            bullets=analysis['suggestions'][:10] or ['(none)'],
+        ),
+    ]
+
+
 def _render_doctor_report(
     counts: Dict[str, int],
     claims: Dict[str, Dict[str, object]],
@@ -211,42 +272,17 @@ def _render_doctor_report(
     warnings: List[str],
     analysis: StateAnalysis,
 ) -> str:
-    return render_report(
+    return render_report_payload(
         'Control Plane Diagnostics',
-        [
-            render_section(
-                'Summary',
-                rows=[
-                    ('Tasks', sum(counts.values())),
-                    ('Now', counts['now']),
-                    ('Next', counts['next']),
-                    ('Blocked', counts['blocked']),
-                    ('Done', counts['done']),
-                    ('Claims', len(claims)),
-                    ('Stale claims', len([c for c in claims.values() if c.get('stale')])),
-                    (
-                        'Projection',
-                        ', '.join(
-                            [
-                                '{0}={1}'.format(name, projection_counts[name])
-                                for name in projection_counts
-                            ]
-                        ),
-                    ),
-                ],
-            ),
-            render_section('Warnings', bullets=warnings[:10] or ['(none)']),
-            render_section(
-                'Suggestions',
-                bullets=analysis['suggestions'][:10] or ['(none)'],
-            ),
-        ],
+        _doctor_report_sections(counts, claims, projection_counts, warnings, analysis),
     )
 
 
-def _render_focus_report(candidate: Dict[str, object], *, summary: str, explain: bool) -> str:
+def _focus_report_sections(
+    candidate: Dict[str, object], *, summary: str, explain: bool
+) -> List[dict]:
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Recommended', candidate.get('task_id')),
@@ -258,9 +294,16 @@ def _render_focus_report(candidate: Dict[str, object], *, summary: str, explain:
         reasons_value = candidate.get('reasons')
         reasons = [str(item) for item in reasons_value] if isinstance(reasons_value, list) else []
         sections.append(
-            render_section(
+            section_payload(
                 'Reasons',
                 bullets=reasons or ['(none)'],
             )
         )
-    return render_report('Recommended Task', sections)
+    return sections
+
+
+def _render_focus_report(candidate: Dict[str, object], *, summary: str, explain: bool) -> str:
+    return render_report_payload(
+        'Recommended Task',
+        _focus_report_sections(candidate, summary=summary, explain=explain),
+    )

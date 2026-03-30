@@ -201,7 +201,15 @@ def test_main_emits_structured_failure_report(monkeypatch, tmp_path: Path):
     assert reports == [
         (
             module._render_failure_report(internal, source_scope),  # noqa: SLF001
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'import_boundary_contracts',
+                'report_title': 'Import boundary contracts',
+                'report_sections': module._failure_report_sections(  # noqa: SLF001
+                    internal_violations=internal,
+                    source_scope_violations=source_scope,
+                ),
+            },
         )
     ]
 

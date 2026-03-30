@@ -73,7 +73,21 @@ def test_main_emits_failure_report_for_dependency_drift(monkeypatch, tmp_path: P
                 invalid_requirements=invalid_requirements,
                 missing_min_versions=missing_min_versions,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'dependency_consistency',
+                'report_title': 'Dependency consistency',
+                'report_sections': module._failure_report_sections(  # noqa: SLF001
+                    package_count=2,
+                    conflicts=seen,
+                    marker_mismatches=module._find_marker_mismatches(marker_usage),  # noqa: SLF001
+                    group_marker_mismatches=module._find_group_marker_mismatches(  # noqa: SLF001
+                        group_marker_usage
+                    ),
+                    invalid_requirements=invalid_requirements,
+                    missing_min_versions=missing_min_versions,
+                ),
+            },
         )
     ]
 

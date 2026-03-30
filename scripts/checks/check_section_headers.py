@@ -19,6 +19,7 @@ from di_effect_tooling.repo.section_governance_policy import SECTION_GOVERNANCE_
 from di_effect_tooling.repo.section_governance_policy import (
     SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE,
 )
+from di_effect_tooling.repo.section_governance_policy import resolve_env_policy_defaults
 
 # ============================================================================
 # Config
@@ -68,12 +69,15 @@ def _parse_args(argv: Sequence[str]) -> Tuple[bool, List[str], int]:
 
 def _build_governance_args(root: Path, *, fix: bool, paths: Sequence[str]) -> List[str]:
     """Build delegated governance checker arguments."""
+    _env_exceptions_default, _env_trend_baseline_default, env_root_profile = (
+        resolve_env_policy_defaults()
+    )
     args = [
         '--fix' if fix else '--check',
         '--config',
         (root / SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH).as_posix(),
         '--profile',
-        SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE,
+        env_root_profile or SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE,
     ]
     args.extend(paths)
     return args

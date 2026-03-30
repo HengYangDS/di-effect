@@ -184,7 +184,13 @@ def test_emit_report_plain(monkeypatch):
     module = _reload_output()
     monkeypatch.delenv(module.LOG_JSON_ENV, raising=False)
     buffer = StringIO()
-    module.emit_report('line one\nline two', stream=buffer)
+    module.emit_report(
+        'line one\nline two',
+        stream=buffer,
+        report_type='sample_report',
+        report_title='Sample Report',
+        report_sections=[{'title': 'Summary'}],
+    )
     assert buffer.getvalue() == 'line one\nline two\n'
 
 
@@ -192,10 +198,20 @@ def test_emit_report_json(monkeypatch):
     module = _reload_output()
     monkeypatch.setenv(module.LOG_JSON_ENV, '1')
     buffer = StringIO()
-    module.emit_report('line one\nline two', stream=buffer, level='warning')
+    module.emit_report(
+        'line one\nline two',
+        stream=buffer,
+        level='warning',
+        report_type='sample_report',
+        report_title='Sample Report',
+        report_sections=[{'title': 'Summary'}],
+    )
     payload = json.loads(buffer.getvalue())
     assert payload['message'] == 'line one\nline two'
     assert payload['level'] == 'warning'
+    assert payload['report_type'] == 'sample_report'
+    assert payload['report_title'] == 'Sample Report'
+    assert payload['report_sections'] == [{'title': 'Summary'}]
 
 
 def test_emit_report_json_includes_structured_fields(monkeypatch):

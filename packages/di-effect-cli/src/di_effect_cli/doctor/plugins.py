@@ -35,8 +35,8 @@ from di_effect_core.config.env import get_env_raw
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import validate_manifest_payload
 from di_effect_core.optional.core import require_callable
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.repo.paths.cache import cache_file_path
 from di_effect_tooling.repo.paths.directories import (
     resolve_evidence_dir as resolve_repo_evidence_dir,
@@ -536,14 +536,14 @@ def _render_plugin_registration_warnings(warnings: List[Tuple[str, str]]) -> str
     Returns:
         str: Rendered report text written to stderr by the caller.
     """
-    return render_report(
+    return render_report_payload(
         'Plugin Registration Warnings',
         [
-            render_section(
+            section_payload(
                 'Summary',
                 rows=[('Warnings', len(warnings))],
             ),
-            render_section(
+            section_payload(
                 'Plugins',
                 bullets=['{0}: {1}'.format(name, message) for name, message in warnings],
             ),

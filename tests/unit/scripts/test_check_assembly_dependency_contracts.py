@@ -117,7 +117,22 @@ def test_run_emits_failure_report_when_contract_issues_exist(monkeypatch, tmp_pa
                     "di-effect-api: unexpected internal deps ['di-effect-data'] (allowed ['di-effect-core'])"
                 ],
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'assembly_dependency_contracts',
+                'report_title': 'Assembly Dependency Contracts',
+                'report_sections': module._failure_report_sections(  # noqa: SLF001
+                    package_count=3,
+                    policy_violations=[
+                        "di-effect-core: forbidden dependency ['attrs'] (use di-effect-compat.attrs)"
+                    ],
+                    missing_contracts=['di-effect-cli'],
+                    stale_contracts=['di-effect-extra'],
+                    dependency_violations=[
+                        "di-effect-api: unexpected internal deps ['di-effect-data'] (allowed ['di-effect-core'])"
+                    ],
+                ),
+            },
         )
     ]
 

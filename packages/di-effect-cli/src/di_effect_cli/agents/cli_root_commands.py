@@ -75,7 +75,7 @@ def register_root_commands(app: Any, typer_module: Any) -> None:  # noqa: C901
     def _claim(
         ctx: TyperContext,
         task_id: str,
-        ttl_min: int = typer_module.Option(DEFAULT_CLAIM_TTL_MIN, '--ttl-min'),
+        ttl_minutes: int = typer_module.Option(DEFAULT_CLAIM_TTL_MIN, '--ttl-min'),
         force: bool = typer_module.Option(False, '--force'),
         sync_files: bool = typer_module.Option(False, '--sync-files'),
     ) -> int:
@@ -83,7 +83,7 @@ def register_root_commands(app: Any, typer_module: Any) -> None:  # noqa: C901
             ctx_args(
                 ctx,
                 task_id=task_id,
-                ttl_min=ttl_min,
+                ttl_minutes=ttl_minutes,
                 force=force,
                 sync_files=sync_files,
             )
@@ -170,7 +170,7 @@ def register_root_commands(app: Any, typer_module: Any) -> None:  # noqa: C901
         score_config: str = typer_module.Option('', '--score-config'),
         claim_task: bool = typer_module.Option(False, '--claim'),
         force: bool = typer_module.Option(False, '--force'),
-        ttl_min: int = typer_module.Option(DEFAULT_CLAIM_TTL_MIN, '--ttl-min'),
+        ttl_minutes: int = typer_module.Option(DEFAULT_CLAIM_TTL_MIN, '--ttl-min'),
     ) -> int:
         return run_focus(
             ctx_args(
@@ -183,7 +183,7 @@ def register_root_commands(app: Any, typer_module: Any) -> None:  # noqa: C901
                 score_config=score_config,
                 claim=claim_task,
                 force=force,
-                ttl_min=ttl_min,
+                ttl_minutes=ttl_minutes,
             )
         )
 

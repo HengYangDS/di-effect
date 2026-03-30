@@ -1,9 +1,4 @@
-"""Operate tracked tool stacks from the canonical registry.
-
-Responsibility: Resolve and execute tool-stack runtime commands from the registry.
-Usage: Invoke via ``python -m di_effect_tooling.tools.stacks``.
-Boundary: Runs local subprocesses only; no remote orchestration beyond delegated commands.
-"""
+"""Operate tracked tool stacks from the canonical registry."""
 
 # ============================================================================
 # Imports
@@ -12,6 +7,7 @@ Boundary: Runs local subprocesses only; no remote orchestration beyond delegated
 import subprocess
 import sys
 from pathlib import Path
+from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -20,8 +16,8 @@ from typing import cast
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.cli.runtime import CLIError
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -112,13 +108,17 @@ def list_stacks(
         if enabled_only and not entry.default_enabled:
             continue
         matched.append(entry)
+    sections = _stack_list_report_sections(
+        tuple(matched),
+        area_filter=area_filter,
+        tier_filter=tier_filter,
+        enabled_only=enabled_only,
+    )
     emit_report(
-        _render_stack_list_report(
-            tuple(matched),
-            area_filter=area_filter,
-            tier_filter=tier_filter,
-            enabled_only=enabled_only,
-        )
+        render_report_payload('Tool Stacks', sections),
+        report_type='tool_stack_list',
+        report_title='Tool Stacks',
+        report_sections=sections,
     )
     return 0
 
@@ -129,7 +129,14 @@ def show(stack: str = typer.Argument(..., help='Tool stack name.')) -> int:
     root = repo_root()
     entry = _resolve_stack_entry(stack)
     surface = tool_stack_runtime_surface(entry)
-    emit_report(_render_stack_detail_report(entry, surface, root))
+    title = 'Tool Stack: {0}'.format(entry.name)
+    sections = _stack_detail_report_sections(entry, surface, root)
+    emit_report(
+        render_report_payload(title, sections),
+        report_type='tool_stack_detail',
+        report_title=title,
+        report_sections=sections,
+    )
     return 0
 
 
@@ -243,16 +250,16 @@ def ps(
 # ============================================================================
 
 
-def _render_stack_list_report(
+def _stack_list_report_sections(
     entries: Sequence[ToolStackRegistryEntry],
     *,
     area_filter: str,
     tier_filter: str,
     enabled_only: bool,
-) -> str:
-    """Render human-facing tool-stack list output."""
+) -> List[dict]:
+    """Build structured tool-stack list report sections."""
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Area', area_filter or 'all'),
@@ -264,19 +271,19 @@ def _render_stack_list_report(
     ]
     if entries:
         sections.append(
-            render_section(
+            section_payload(
                 'Stacks',
                 bullets=[_stack_list_item(entry) for entry in entries],
             )
         )
     else:
         sections.append(
-            render_section(
+            section_payload(
                 'Stacks',
                 body=['No tool stacks matched the requested filters.'],
             )
         )
-    return render_report('Tool Stacks', sections)
+    return sections
 
 
 def _stack_list_item(entry: ToolStackRegistryEntry) -> str:
@@ -295,15 +302,15 @@ def _stack_list_item(entry: ToolStackRegistryEntry) -> str:
     )
 
 
-def _render_stack_detail_report(
+def _stack_detail_report_sections(
     entry: ToolStackRegistryEntry,
     surface: ToolStackRuntimeSurface,
     root: Path,
-) -> str:
-    """Render human-facing detail output for one tracked tool stack."""
+) -> List[dict]:
+    """Build structured detail output for one tracked tool stack."""
     env_file = resolve_tools_env_cli_file(root, None)
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Area', entry.area),
@@ -313,7 +320,7 @@ def _render_stack_detail_report(
                 ('Launcher', surface.launcher),
             ],
         ),
-        render_section(
+        section_payload(
             'Files',
             rows=[
                 ('Readme', _relative_path(root / entry.readme, root)),
@@ -326,7 +333,7 @@ def _render_stack_detail_report(
     ]
     if surface.unified_launcher and surface.launcher != 'compose' and surface.launcher_profiles:
         sections.append(
-            render_section(
+            section_payload(
                 'Launcher Profiles',
                 bullets=[
                     _launcher_profile_summary(profile) for profile in surface.launcher_profiles
@@ -335,7 +342,7 @@ def _render_stack_detail_report(
         )
     if entry.compose:
         sections.append(
-            render_section(
+            section_payload(
                 'Compose Variants',
                 rows=[
                     (
@@ -350,17 +357,17 @@ def _render_stack_detail_report(
             )
         )
     else:
-        sections.append(render_section('Compose Variants', body=['none']))
+        sections.append(section_payload('Compose Variants', body=['none']))
     sections.append(
-        render_section(
+        section_payload(
             'Operations',
             body=[_operations_summary(entry)],
         )
     )
     example = _example_usage(entry)
     if example:
-        sections.append(render_section('Example', body=[example]))
-    return render_report('Tool Stack: {0}'.format(entry.name), sections)
+        sections.append(section_payload('Example', body=[example]))
+    return sections
 
 
 def _resolve_stack_command(

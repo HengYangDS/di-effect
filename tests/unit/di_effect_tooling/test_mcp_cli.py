@@ -85,6 +85,13 @@ def _write_mcp_config(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload), encoding='utf-8')
 
 
+def _capture_report(emitted: list):
+    def _emit(message, **kwargs):
+        emitted.append((message, kwargs))
+
+    return _emit
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -1350,17 +1357,24 @@ def test_doctor_human_output_uses_report_sections(monkeypatch, tmp_path):
     monkeypatch.setattr(
         cli_module,
         'emit_report',
-        lambda message, **_kwargs: emitted.append(message),
+        _capture_report(emitted),
     )
 
     assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=False) == 0
 
-    report = emitted[-1]
+    report, kwargs = emitted[-1]
     assert report.startswith('MCP Doctor\n==========')
     assert 'Summary' in report
     assert 'Launchers' in report
     assert 'Checks' in report
     assert 'Required failures : 0' in report
+    assert kwargs['report_type'] == 'mcp_doctor'
+    assert kwargs['report_title'] == 'MCP Doctor'
+    assert [section['title'] for section in kwargs['report_sections']] == [
+        'Summary',
+        'Launchers',
+        'Checks',
+    ]
 
 
 def test_gate_human_output_uses_report_sections(monkeypatch, tmp_path):
@@ -1401,7 +1415,7 @@ def test_gate_human_output_uses_report_sections(monkeypatch, tmp_path):
     monkeypatch.setattr(
         cli_module,
         'emit_report',
-        lambda message, **_kwargs: emitted.append(message),
+        _capture_report(emitted),
     )
 
     assert (
@@ -1417,11 +1431,18 @@ def test_gate_human_output_uses_report_sections(monkeypatch, tmp_path):
         == 0
     )
 
-    report = emitted[-1]
+    report, kwargs = emitted[-1]
     assert report.startswith('MCP Gate\n========')
     assert 'Required Servers' in report
     assert 'Available Servers' in report
     assert 'Event log' in report
+    assert kwargs['report_type'] == 'mcp_gate'
+    assert kwargs['report_title'] == 'MCP Gate'
+    assert [section['title'] for section in kwargs['report_sections']] == [
+        'Summary',
+        'Required Servers',
+        'Available Servers',
+    ]
 
 
 def test_explain_profile_human_output_uses_report_sections(monkeypatch):
@@ -1430,7 +1451,7 @@ def test_explain_profile_human_output_uses_report_sections(monkeypatch):
     monkeypatch.setattr(
         cli_module,
         'emit_report',
-        lambda message, **_kwargs: emitted.append(message),
+        _capture_report(emitted),
     )
 
     assert (
@@ -1443,12 +1464,21 @@ def test_explain_profile_human_output_uses_report_sections(monkeypatch):
         == 0
     )
 
-    report = emitted[-1]
+    report, kwargs = emitted[-1]
     assert report.startswith('MCP Profile\n')
     assert 'Providers' in report
     assert 'Components' in report
     assert 'Environment' in report
     assert 'Gate Requirements' in report
+    assert kwargs['report_type'] == 'mcp_profile'
+    assert kwargs['report_title'] == 'MCP Profile'
+    assert [section['title'] for section in kwargs['report_sections']] == [
+        'Summary',
+        'Providers',
+        'Components',
+        'Environment',
+        'Gate Requirements',
+    ]
 
 
 def test_validate_assembly_human_output_uses_report_sections(monkeypatch):
@@ -1457,7 +1487,7 @@ def test_validate_assembly_human_output_uses_report_sections(monkeypatch):
     monkeypatch.setattr(
         cli_module,
         'emit_report',
-        lambda message, **_kwargs: emitted.append(message),
+        _capture_report(emitted),
     )
 
     assert (
@@ -1471,11 +1501,18 @@ def test_validate_assembly_human_output_uses_report_sections(monkeypatch):
         == 0
     )
 
-    report = emitted[-1]
+    report, kwargs = emitted[-1]
     assert report.startswith('MCP Assembly\n')
     assert 'Summary' in report
     assert 'Assembly' in report
     assert 'Selected profiles' in report
+    assert kwargs['report_type'] == 'mcp_assembly'
+    assert kwargs['report_title'] == 'MCP Assembly'
+    assert [section['title'] for section in kwargs['report_sections']] == [
+        'Summary',
+        'Assembly',
+        'Aliases',
+    ]
 
 
 def test_paths_human_output_uses_report(monkeypatch, tmp_path):
@@ -1488,17 +1525,20 @@ def test_paths_human_output_uses_report(monkeypatch, tmp_path):
     monkeypatch.setattr(
         cli_module,
         'emit_report',
-        lambda message, **_kwargs: emitted.append(message),
+        _capture_report(emitted),
     )
 
     assert cli_module.paths(None, repo_root_path=str(tmp_path), pycharm_config_root=None) == 0
 
-    report = emitted[-1]
+    report, kwargs = emitted[-1]
     assert report.startswith('MCP Paths\n')
     assert 'Repo root' in report
     assert 'PyCharm root' in report
     assert 'Junie config' in report
     assert 'AI config' in report
+    assert kwargs['report_type'] == 'mcp_paths'
+    assert kwargs['report_title'] == 'MCP Paths'
+    assert [section['title'] for section in kwargs['report_sections']] == ['Summary']
 
 
 def test_list_clients_human_output_uses_report(monkeypatch, tmp_path):
@@ -1515,13 +1555,16 @@ def test_list_clients_human_output_uses_report(monkeypatch, tmp_path):
     monkeypatch.setattr(
         cli_module,
         'emit_report',
-        lambda message, **_kwargs: emitted.append(message),
+        _capture_report(emitted),
     )
 
     assert cli_module.list_clients(None) == 0
 
-    report = emitted[-1]
+    report, kwargs = emitted[-1]
     assert report.startswith('MCP Clients\n')
     assert 'Clients' in report
     assert 'Junie' in report
     assert 'AI Assistant' in report
+    assert kwargs['report_type'] == 'mcp_clients'
+    assert kwargs['report_title'] == 'MCP Clients'
+    assert [section['title'] for section in kwargs['report_sections']] == ['Clients']

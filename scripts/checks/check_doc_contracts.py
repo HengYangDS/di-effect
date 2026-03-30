@@ -22,8 +22,8 @@ from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import resolve_repo_path
@@ -100,13 +100,17 @@ def _run(args: SimpleNamespace) -> int:
     findings = _collect_findings(root, docs, contracts)
     contracts_label = _render_repo_relative_path(root, contracts_path)
     if findings:
+        report_sections = _findings_report_sections(
+            findings=findings,
+            contracts_label=contracts_label,
+            warn_only=args.warn_only,
+        )
         emit_report(
-            _render_findings_report(
-                findings=findings,
-                contracts_label=contracts_label,
-                warn_only=args.warn_only,
-            ),
+            render_report_payload('Doc contracts', report_sections),
             level='warning' if args.warn_only else 'error',
+            report_type='doc_contracts',
+            report_title='Doc contracts',
+            report_sections=report_sections,
         )
         if args.warn_only:
             return 0
@@ -123,9 +127,26 @@ def _render_findings_report(
     warn_only: bool,
 ) -> str:
     """Render a structured findings report."""
+    return render_report_payload(
+        'Doc contracts',
+        _findings_report_sections(
+            findings=findings,
+            contracts_label=contracts_label,
+            warn_only=warn_only,
+        ),
+    )
+
+
+def _findings_report_sections(
+    *,
+    findings: Sequence[str],
+    contracts_label: str,
+    warn_only: bool,
+) -> List[dict]:
+    """Return structured DocOS contract findings-report sections."""
     status = 'warning' if warn_only else 'failed'
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Status', status),
@@ -133,22 +154,22 @@ def _render_findings_report(
                 ('Findings', len(findings)),
             ],
         ),
-        render_section('Findings', bullets=findings),
+        section_payload('Findings', bullets=findings),
     ]
     if warn_only:
         sections.append(
-            render_section('Notice', bullets=['warn-only enabled; not failing this run'])
+            section_payload('Notice', bullets=['warn-only enabled; not failing this run'])
         )
     else:
         sections.append(
-            render_section(
+            section_payload(
                 'Hint',
                 bullets=[
                     'update metadata fields, heading depth, or H1 layout to satisfy matching DocOS contracts'
                 ],
             )
         )
-    return render_report('Doc contracts', sections)
+    return sections
 
 
 def _render_repo_relative_path(root: Path, path: Path) -> str:

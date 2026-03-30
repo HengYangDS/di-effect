@@ -56,11 +56,12 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_SECTION_GOVERNANCE_POLICY_PATH', str(policy_path))
-    module = importlib.reload(section_governance_policy)
     try:
-        assert module.SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH == 'custom/exceptions.toml'
-        assert module.SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH == 'baselines/section.json'
-        assert module.SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE == 'critical-root'
+        assert section_governance_policy.resolve_env_policy_defaults() == (
+            'custom/exceptions.toml',
+            'baselines/section.json',
+            'critical-root',
+        )
     finally:
         monkeypatch.delenv('DI_EFFECT_SECTION_GOVERNANCE_POLICY_PATH', raising=False)
-        importlib.reload(module)
+        importlib.reload(section_governance_policy)

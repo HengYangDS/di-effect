@@ -48,8 +48,8 @@ from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 
 # ============================================================================
@@ -140,7 +140,7 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
                         run_claim(
                             SimpleNamespace(
                                 task_id=candidate['task_id'],
-                                ttl_min=args.ttl_min,
+                                ttl_minutes=args.ttl_minutes,
                                 force=args.force,
                                 agent=agent_id,
                                 sync_files=False,
@@ -156,7 +156,7 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
                         score_config=args.score_config,
                         claim=args.focus_claim,
                         force=args.force,
-                        ttl_min=args.ttl_min,
+                        ttl_minutes=args.ttl_minutes,
                         agent=agent_id,
                     )
                     run_focus(focus_args)
@@ -220,7 +220,7 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                         run_claim(
                             SimpleNamespace(
                                 task_id=candidate['task_id'],
-                                ttl_min=args.ttl_min,
+                                ttl_minutes=args.ttl_minutes,
                                 force=args.force,
                                 agent=agent_id,
                                 sync_files=False,
@@ -432,14 +432,23 @@ def _emit_runtime_report(
     """
     sections = []
     if rows:
-        sections.append(render_section('Summary', rows=rows))
+        sections.append(section_payload('Summary', rows=rows))
     if bullets or body:
-        sections.append(render_section('Details', bullets=bullets or [], body=body or []))
-    emit_report(render_report(title, sections))
+        sections.append(section_payload('Details', bullets=bullets or [], body=body or []))
+    emit_report(
+        render_report_payload(title, sections),
+        report_type='agent_runtime',
+        report_title=title,
+        report_sections=sections,
+    )
 
 
 def _autopilot_checkout_error() -> str:
-    """Return a fail-fast error when autopilot runs from the primary checkout."""
+    """Return a fail-fast error when autopilot runs from the primary checkout.
+
+    Returns:
+        str: User-facing error message when autopilot must stop, else an empty string.
+    """
     root = get_paths().root.resolve()
     try:
         status = evaluate_primary_worktree_branch(root, current_root=root)

@@ -12,8 +12,8 @@ Boundary: Module lookup only; does not import execution-time dependencies.
 import importlib.util
 
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 
 # ============================================================================
 # Exports
@@ -53,14 +53,15 @@ def require_module(module: str, *, install_hint: str) -> bool:
     """
     if module_available(module):
         return True
+    sections = [
+        section_payload('Summary', rows=[('Module', module)]),
+        section_payload('Hint', bullets=[install_hint]),
+    ]
     emit_report(
-        render_report(
-            'Python Module Not Available',
-            [
-                render_section('Summary', rows=[('Module', module)]),
-                render_section('Hint', bullets=[install_hint]),
-            ],
-        ),
+        render_report_payload('Python Module Not Available', sections),
         level='error',
+        report_type='python_module_missing',
+        report_title='Python Module Not Available',
+        report_sections=sections,
     )
     return False

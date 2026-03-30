@@ -21,8 +21,8 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.repo.section_governance_result_models import FileResult
 
 # ============================================================================
@@ -268,7 +268,7 @@ def render_section_governance_report(
         other_issues,
     ) = _split_supplemental_issues(supplemental_issues)
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Status', status),
@@ -296,23 +296,23 @@ def render_section_governance_report(
         would_update_files=would_update_files,
     )
     if change_items:
-        sections.append(render_section('Changes', bullets=change_items))
+        sections.append(section_payload('Changes', bullets=change_items))
     if file_issues:
         sections.append(
-            render_section(
+            section_payload(
                 'Warnings' if status == 'warning' else 'Violations',
                 bullets=list(file_issues),
             )
         )
     if exception_issues:
-        sections.append(render_section('Exception registry issues', bullets=exception_issues))
+        sections.append(section_payload('Exception registry issues', bullets=exception_issues))
     if baseline_issues:
-        sections.append(render_section('Trend baseline issues', bullets=baseline_issues))
+        sections.append(section_payload('Trend baseline issues', bullets=baseline_issues))
     if regression_issues:
-        sections.append(render_section('Regressions', bullets=regression_issues))
+        sections.append(section_payload('Regressions', bullets=regression_issues))
     if other_issues:
-        sections.append(render_section('Supplemental issues', bullets=other_issues))
-    return render_report('Section governance', sections)
+        sections.append(section_payload('Supplemental issues', bullets=other_issues))
+    return render_report_payload('Section governance', sections)
 
 
 # ============================================================================

@@ -21,8 +21,8 @@ from typing import cast
 
 from di_effect_tooling.cli.output import emit
 from di_effect_tooling.cli.output import is_log_json
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 
 # ============================================================================
 # Exports
@@ -125,12 +125,12 @@ def report_cli_error(
     summary_rows: List[Tuple[str, Any]] = [('Message', message)]
     if exit_code != 1:
         summary_rows.append(('Exit code', exit_code))
-    sections = [render_section('Summary', rows=summary_rows)]
+    sections = [section_payload('Summary', rows=summary_rows)]
     if hint:
-        sections.append(render_section('Hint', bullets=[hint]))
+        sections.append(section_payload('Hint', bullets=[hint]))
     if evidence:
-        sections.append(render_section('Evidence', bullets=[evidence]))
-    emit(render_report('Error', sections), level='error', stream=sys.stderr)
+        sections.append(section_payload('Evidence', bullets=[evidence]))
+    emit(render_report_payload('Error', sections), level='error', stream=sys.stderr)
     return exit_code
 
 

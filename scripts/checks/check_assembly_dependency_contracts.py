@@ -14,8 +14,8 @@ from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.assembly_dependency_contracts_policy import (
     ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES,
@@ -89,6 +89,27 @@ def _render_failure_report(
     dependency_violations: List[str],
 ) -> str:
     """Render one structured assembly dependency failure report."""
+    return render_report_payload(
+        'Assembly Dependency Contracts',
+        _failure_report_sections(
+            package_count=package_count,
+            policy_violations=policy_violations,
+            missing_contracts=missing_contracts,
+            stale_contracts=stale_contracts,
+            dependency_violations=dependency_violations,
+        ),
+    )
+
+
+def _failure_report_sections(
+    *,
+    package_count: int,
+    policy_violations: List[str],
+    missing_contracts: List[str],
+    stale_contracts: List[str],
+    dependency_violations: List[str],
+) -> List[dict]:
+    """Return structured assembly dependency failure-report sections."""
     issue_count = (
         len(policy_violations)
         + len(missing_contracts)
@@ -96,7 +117,7 @@ def _render_failure_report(
         + len(dependency_violations)
     )
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Status', 'failed'),
@@ -110,32 +131,32 @@ def _render_failure_report(
         )
     ]
     if policy_violations:
-        sections.append(render_section('Policy violations', bullets=policy_violations))
+        sections.append(section_payload('Policy violations', bullets=policy_violations))
     if missing_contracts:
         sections.append(
-            render_section(
+            section_payload(
                 'Missing contracts',
                 bullets=['missing contract row: {0}'.format(name) for name in missing_contracts],
             )
         )
     if stale_contracts:
         sections.append(
-            render_section(
+            section_payload(
                 'Stale contracts',
                 bullets=['stale contract row: {0}'.format(name) for name in stale_contracts],
             )
         )
     if dependency_violations:
-        sections.append(render_section('Dependency violations', bullets=dependency_violations))
+        sections.append(section_payload('Dependency violations', bullets=dependency_violations))
     sections.append(
-        render_section(
+        section_payload(
             'Guidance',
             body=[
                 'Update the assembly dependency contract policy or package dependency declarations so internal dependencies match the tracked allowlist.'
             ],
         )
     )
-    return render_report('Assembly Dependency Contracts', sections)
+    return sections
 
 
 def _run() -> int:
@@ -191,15 +212,19 @@ def _run() -> int:
     stale_contracts = sorted(package for package in allowed_map if package not in seen_packages)
 
     if policy_violations or missing_contracts or stale_contracts or dependency_violations:
+        report_sections = _failure_report_sections(
+            package_count=len(seen_packages),
+            policy_violations=policy_violations,
+            missing_contracts=sorted(missing_contracts),
+            stale_contracts=stale_contracts,
+            dependency_violations=dependency_violations,
+        )
         emit_report(
-            _render_failure_report(
-                package_count=len(seen_packages),
-                policy_violations=policy_violations,
-                missing_contracts=sorted(missing_contracts),
-                stale_contracts=stale_contracts,
-                dependency_violations=dependency_violations,
-            ),
+            render_report_payload('Assembly Dependency Contracts', report_sections),
             level='error',
+            report_type='assembly_dependency_contracts',
+            report_title='Assembly Dependency Contracts',
+            report_sections=report_sections,
         )
         return 1
 

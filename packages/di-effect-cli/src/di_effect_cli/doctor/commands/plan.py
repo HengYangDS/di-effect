@@ -19,8 +19,8 @@ import di_effect_cli.doctor.scripts as scripts
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.serializers import emit_json
 from di_effect_cli.doctor.serializers import json_line
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 
 # ============================================================================
 # Exports
@@ -147,10 +147,10 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
                 [plan_item for plan_item in all_plans if not plan_item.get('compatible', True)]
             )
             rich_print(
-                render_report(
+                render_report_payload(
                     'Plan Cache Check Failed',
                     [
-                        render_section(
+                        section_payload(
                             'Summary',
                             rows=[
                                 ('Incompatible plans', incompatible_count),

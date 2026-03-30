@@ -34,7 +34,11 @@ __all__ = [
     'emit_check_skip',
     'emit_check_success',
     'emit_check_usage',
+    'render_check_error',
     'render_check_failure_report',
+    'render_check_notice',
+    'render_check_skip',
+    'render_check_success',
     'render_check_usage',
 ]
 
@@ -205,3 +209,9 @@ def _check_usage_sections(*, usage: str, description: Optional[str] = None) -> L
     if description:
         sections.append(section_payload('Purpose', body=[description]))
     return sections
+
+
+render_check_error = _rendering.render_check_error
+render_check_notice = _rendering.render_check_notice
+render_check_skip = _rendering.render_check_skip
+render_check_success = _rendering.render_check_success

@@ -22,8 +22,8 @@ from di_effect_cli.doctor.serializers import emit_json
 from di_effect_cli.doctor.serializers import format_value
 from di_effect_cli.doctor.serializers import json_line
 from di_effect_cli.doctor.serializers import safe_json
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.config.env import parse_env_value
 
@@ -277,7 +277,7 @@ def render_config(
         emit_json(payload)
         return
     sections = [
-        render_section(
+        section_payload(
             'Context',
             rows=[
                 ('Precedence', 'cli -> env -> file -> default'),
@@ -288,11 +288,11 @@ def render_config(
         )
     ]
     if not resolved:
-        sections.append(render_section('Values', body=['No keys discovered.']))
-        rich_print(render_report('Config Resolution', sections))
+        sections.append(section_payload('Values', body=['No keys discovered.']))
+        rich_print(render_report_payload('Config Resolution', sections))
         return
     sections.append(
-        render_section(
+        section_payload(
             'Values',
             rows=[
                 (
@@ -303,4 +303,4 @@ def render_config(
             ],
         )
     )
-    rich_print(render_report('Config Resolution', sections))
+    rich_print(render_report_payload('Config Resolution', sections))

@@ -29,8 +29,8 @@ from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import iter_registry_documents
@@ -161,8 +161,17 @@ def _run(args: SimpleNamespace) -> int:
         )
         return 0
 
+    report_sections = _orphan_report_sections(
+        zones=zones,
+        registered=registered,
+        orphans=orphans,
+    )
     emit_report(
-        _render_orphan_report(zones=zones, registered=registered, orphans=orphans), level='error'
+        render_report_payload('Doc Orphan Check', report_sections),
+        level='error',
+        report_type='doc_orphan',
+        report_title='Doc Orphan Check',
+        report_sections=report_sections,
     )
     return 1
 
@@ -174,25 +183,39 @@ def _render_orphan_report(
     orphans: List[str],
 ) -> str:
     """Render one structured orphan-document failure report."""
+    return render_report_payload(
+        'Doc Orphan Check',
+        _orphan_report_sections(
+            zones=zones,
+            registered=registered,
+            orphans=orphans,
+        ),
+    )
+
+
+def _orphan_report_sections(
+    *,
+    zones: Tuple[str, ...],
+    registered: Set[str],
+    orphans: List[str],
+) -> List[dict]:
+    """Return structured orphan-document failure-report sections."""
     bullets = list(orphans[:50])
     hidden = len(orphans) - len(bullets)
     if hidden > 0:
         bullets.append('... and {0} more'.format(hidden))
-    return render_report(
-        'Doc Orphan Check',
-        [
-            render_section(
-                'Summary',
-                rows=[
-                    ('Status', 'failed'),
-                    ('Zones', len(zones)),
-                    ('Registry entries', len(registered)),
-                    ('Orphans', len(orphans)),
-                ],
-            ),
-            render_section('Orphans', bullets=bullets),
-        ],
-    )
+    return [
+        section_payload(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('Zones', len(zones)),
+                ('Registry entries', len(registered)),
+                ('Orphans', len(orphans)),
+            ],
+        ),
+        section_payload('Orphans', bullets=bullets),
+    ]
 
 
 def _registry_docs_root(registry_path: Path) -> Path:

@@ -16,8 +16,8 @@ from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import iter_package_pyprojects as _iter_package_pyprojects
@@ -306,6 +306,29 @@ def _render_failure_report(
     missing_min_versions: List[str],
 ) -> str:
     """Render one human-facing dependency consistency failure report."""
+    return render_report_payload(
+        'Dependency consistency',
+        _failure_report_sections(
+            package_count=package_count,
+            conflicts=conflicts,
+            marker_mismatches=marker_mismatches,
+            group_marker_mismatches=group_marker_mismatches,
+            invalid_requirements=invalid_requirements,
+            missing_min_versions=missing_min_versions,
+        ),
+    )
+
+
+def _failure_report_sections(
+    *,
+    package_count: int,
+    conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
+    marker_mismatches: Dict[str, Dict[str, MarkerSet]],
+    group_marker_mismatches: GroupMarkerUsage,
+    invalid_requirements: List[str],
+    missing_min_versions: List[str],
+) -> List[dict]:
+    """Return structured dependency consistency failure-report sections."""
     issue_total = (
         len(conflicts)
         + len(marker_mismatches)
@@ -314,7 +337,7 @@ def _render_failure_report(
         + len(missing_min_versions)
     )
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Status', 'failed'),
@@ -330,41 +353,41 @@ def _render_failure_report(
     ]
     if conflicts:
         sections.append(
-            render_section(
+            section_payload(
                 'Version conflicts',
                 bullets=_render_conflict_bullets(conflicts),
             )
         )
     if marker_mismatches:
         sections.append(
-            render_section(
+            section_payload(
                 'Cross-package marker mismatches',
                 bullets=_render_marker_mismatch_bullets(marker_mismatches),
             )
         )
     if group_marker_mismatches:
         sections.append(
-            render_section(
+            section_payload(
                 'Intra-package marker mismatches',
                 bullets=_render_group_marker_mismatch_bullets(group_marker_mismatches),
             )
         )
     if invalid_requirements:
         sections.append(
-            render_section(
+            section_payload(
                 'Invalid requirements',
                 bullets=sorted(invalid_requirements),
             )
         )
     if missing_min_versions:
         sections.append(
-            render_section(
+            section_payload(
                 'Missing minimum versions',
                 bullets=sorted(missing_min_versions),
             )
         )
     sections.append(
-        render_section(
+        section_payload(
             'Hint',
             bullets=[
                 'align external dependency specifiers and marker usage across package '
@@ -372,7 +395,7 @@ def _render_failure_report(
             ],
         )
     )
-    return render_report('Dependency consistency', sections)
+    return sections
 
 
 # ============================================================================
@@ -406,16 +429,20 @@ def main() -> int:
         or invalid_requirements
         or missing_min_versions
     ):
+        report_sections = _failure_report_sections(
+            package_count=package_count,
+            conflicts=conflicts,
+            marker_mismatches=marker_mismatches,
+            group_marker_mismatches=group_marker_mismatches,
+            invalid_requirements=invalid_requirements,
+            missing_min_versions=missing_min_versions,
+        )
         emit_report(
-            _render_failure_report(
-                package_count=package_count,
-                conflicts=conflicts,
-                marker_mismatches=marker_mismatches,
-                group_marker_mismatches=group_marker_mismatches,
-                invalid_requirements=invalid_requirements,
-                missing_min_versions=missing_min_versions,
-            ),
+            render_report_payload('Dependency consistency', report_sections),
             level='error',
+            report_type='dependency_consistency',
+            report_title='Dependency consistency',
+            report_sections=report_sections,
         )
         return 1
 

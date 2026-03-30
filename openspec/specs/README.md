@@ -90,7 +90,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 | `architecture`    | Capabilities that govern static structure, package boundaries, and modeling surfaces.                          | `architecture-modeling`, `layer-direction`, `package-isolation`, `repo-ontology-governance` |
 | `interop`         | Capabilities that govern provider and bridge contracts between repository truth and external tooling.          | `mcp-bridge-contracts`, `mcp-configuration-governance`, `provider-boundaries`               |
 | `proof`           | Capabilities that govern proof thresholds, proof lanes, and retained evidence.                                 | `evidence-thresholds`, `proof-baseline`, `proof-lane-execution`                             |
-| `repo-governance` | Capabilities that govern repository defaults, document lifecycle, and other current-truth governance surfaces. | `defaults-governance`, `document-lifecycle`                                                 |
+| `repo-governance` | Capabilities that govern repository defaults, document lifecycle, and other current-truth governance surfaces. | `defaults-governance`, `document-lifecycle`, `output-governance`                            |
 | `runtime`         | Capabilities that govern runtime loading, readiness, and scheduled execution behavior.                         | `runtime-boundary-loading`, `runtime-readiness`, `schedule-maintenance`                     |
 | `spec-governance` | Capabilities that govern OpenSpec lifecycle authority, topology, and validation.                               | `change-lifecycle`, `official-surface-reuse`, `openspec-validation`, `taxonomy-governance`  |
 
@@ -110,6 +110,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 | `mcp-configuration-governance` | `interop`         | `tracked-mcp-configuration-model` | declarative MCP composition and target-export governance   | Tracked governance for MCP configuration composition, target adaptation, and export selection.                                                                |
 | `official-surface-reuse`       | `spec-governance` | `openspec-lifecycle-authority`    | official OpenSpec semantic authority                       | Official OpenSpec CLI, schema, and template surfaces remain the semantic source of truth while repo-local lifecycle extensions stay additive.                 |
 | `openspec-validation`          | `spec-governance` | `repo-openspec-validation-layer`  | repo-local validation over live OpenSpec truth             | Repo-local OpenSpec validation, delta parsing, taxonomy overview sync, and routing evidence rules.                                                            |
+| `output-governance`            | `repo-governance` | `governed-output-surfaces`        | canonical human-and-agent report structure                 | Canonical human-and-agent report structure for governed multi-line output surfaces.                                                                           |
 | `package-isolation`            | `architecture`    | `package-boundary-contracts`      | package isolation and allowed package shape                | Package shape, package boundaries, and isolated dependency contracts.                                                                                         |
 | `proof-baseline`               | `proof`           | `baseline-proof-gates`            | minimum proof thresholds                                   | Baseline proof requirements such as tests, lint, builds, and coverage.                                                                                        |
 | `proof-lane-execution`         | `proof`           | `proof-lane-composition`          | how proof lanes execute and compose                        | How proof lanes execute safely, batch work, and verify end-to-end operational flows.                                                                          |
@@ -134,6 +135,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 - `mcp-configuration-governance`: Is the change about which tracked MCP surface owns composition, target adaptation, runtime policy, or explicit export selection?
 - `official-surface-reuse`: Is the change about whether official OpenSpec CLI, schema, or template semantics remain primary and whether repo-local helpers stay additive?
 - `openspec-validation`: Is the change about repository validation of OpenSpec artifacts, taxonomy projections, routing metadata, or other additive policy checks?
+- `output-governance`: Is the change about shared multi-line report structure, rendering hierarchy, or additive report metadata for governed output surfaces?
 - `package-isolation`: Is the change about what belongs inside a package boundary or how packages may depend on one another?
 - `proof-baseline`: Is the change about baseline proof thresholds such as tests, lint, builds, or other minimum acceptance gates?
 - `proof-lane-execution`: Is the change about how proof lanes batch work, choose execution paths, or compose end-to-end verification flows?
@@ -168,6 +170,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 - `mcp-configuration-governance`: `lifecycle`, `surface`, `consumer`, `authority`
 - `official-surface-reuse`: `lifecycle`, `surface`, `consumer`, `authority`
 - `openspec-validation`: `lifecycle`, `surface`, `consumer`, `authority`
+- `output-governance`: `lifecycle`, `surface`, `consumer`, `authority`
 - `package-isolation`: `lifecycle`, `surface`, `consumer`, `authority`
 - `proof-baseline`: `lifecycle`, `surface`, `consumer`, `authority`
 - `proof-lane-execution`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
@@ -192,6 +195,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 - `mcp-configuration-governance`: `authority=repo-local`; `consumer=agent,hybrid`; `lifecycle=authoring,validation`; `surface=mcp,schema`
 - `official-surface-reuse`: `authority=official,repo-local`; `consumer=human,agent`; `lifecycle=authoring,validation,archive`; `surface=cli,docs`
 - `openspec-validation`: `authority=repo-local`; `consumer=human,agent`; `lifecycle=validation,authoring`; `surface=schema,docs,cli`
+- `output-governance`: `authority=repo-local`; `consumer=human,agent`; `lifecycle=runtime,validation`; `surface=cli,mcp,schema`
 - `package-isolation`: `authority=repo-local`; `consumer=human,hybrid`; `lifecycle=authoring,validation`; `surface=schema,docs`
 - `proof-baseline`: `authority=repo-local`; `consumer=human,agent`; `lifecycle=validation`; `surface=cli,docs,schema`
 - `proof-lane-execution`: `authority=official,repo-local`; `consumer=agent,hybrid`; `execution=host,container`; `lifecycle=validation,runtime`; `surface=cli,mcp,docs`

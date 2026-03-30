@@ -39,8 +39,8 @@ from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import task_exists
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.task_worktree import ensure_task_worktree
 from di_effect_tooling.repo.worktree_runtime import describe_task_worktree_binding
@@ -69,13 +69,13 @@ _CLAIM_WORKTREE_BOOTSTRAP_ENV = 'DI_EFFECT_AGENT_WORKTREE_BOOTSTRAP_ACTIVE'
 # ============================================================================
 
 
-def claim_task(task_id: str, agent_id: str, ttl_min: int, force: bool = False) -> int:
+def claim_task(task_id: str, agent_id: str, ttl_minutes: int, force: bool = False) -> int:
     """Create or take over a claim for a task.
 
     Args:
         task_id (str): Task identifier to claim.
         agent_id (str): Agent identifier for the claim.
-        ttl_min (int): Time-to-live in minutes.
+        ttl_minutes (int): Time-to-live in minutes.
         force (bool): Whether to force takeover of stale claims.
 
     Returns:
@@ -114,7 +114,7 @@ def claim_task(task_id: str, agent_id: str, ttl_min: int, force: bool = False) -
         'agent': agent_id,
         'created': now_ts(),
         'touched': now_ts(),
-        'ttl_minutes': ttl_min,
+        'ttl_minutes': ttl_minutes,
         'task_branch': binding.task_branch,
         'checkout_root': binding.current_root.as_posix(),
         'checkout_branch': binding.current_branch,
@@ -137,7 +137,7 @@ def claim_task(task_id: str, agent_id: str, ttl_min: int, force: bool = False) -
             'type': 'claim',
             'agent': agent_id,
             'task_id': task_id,
-            'ttl_minutes': ttl_min,
+            'ttl_minutes': ttl_minutes,
             'task_branch': binding.task_branch,
             'checkout_root': binding.current_root.as_posix(),
             'checkout_branch': binding.current_branch,
@@ -208,7 +208,7 @@ def run_claim(args: SimpleNamespace) -> int:
     )
     if bootstrap_exit is not None:
         return bootstrap_exit
-    result = claim_task(args.task_id, agent_id, args.ttl_min, force=args.force)
+    result = claim_task(args.task_id, agent_id, args.ttl_minutes, force=args.force)
     if result != 0 or not args.sync_files:
         return result
     files = git_status_files()
@@ -339,7 +339,16 @@ def _maybe_bootstrap_claim(
     agent_id: str,
     task: Optional[Dict],
 ) -> Optional[int]:
-    """Bootstrap and re-run claim from the canonical task worktree when needed."""
+    """Bootstrap and re-run claim from the canonical task worktree when needed.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI arguments for the current claim invocation.
+        agent_id (str): Agent identifier used for the re-run command.
+        task (Optional[Dict]): Current task payload, if already resolved from control-plane state.
+
+    Returns:
+        Optional[int]: Exit code override when the bootstrap path handled the claim, else ``None``.
+    """
     if os.environ.get(_CLAIM_WORKTREE_BOOTSTRAP_ENV) == '1':
         return None
     if not bool(getattr(args, 'bootstrap_worktree', True)):
@@ -374,7 +383,7 @@ def _maybe_bootstrap_claim(
         'claim',
         task_id,
         '--ttl-min',
-        str(int(getattr(args, 'ttl_min', DEFAULT_CLAIM_TTL_MIN) or DEFAULT_CLAIM_TTL_MIN)),
+        str(int(getattr(args, 'ttl_minutes', DEFAULT_CLAIM_TTL_MIN) or DEFAULT_CLAIM_TTL_MIN)),
     ]
     if bool(getattr(args, 'force', False)):
         command.append('--force')
@@ -461,7 +470,12 @@ def _emit_claim_report(
     """
     sections = []
     if rows:
-        sections.append(render_section('Summary', rows=rows))
+        sections.append(section_payload('Summary', rows=rows))
     if body:
-        sections.append(render_section('Details', body=body))
-    emit_report(render_report(title, sections))
+        sections.append(section_payload('Details', body=body))
+    emit_report(
+        render_report_payload(title, sections),
+        report_type='agent_claim',
+        report_title=title,
+        report_sections=sections,
+    )

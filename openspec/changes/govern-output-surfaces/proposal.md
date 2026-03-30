@@ -1,0 +1,68 @@
+# Proposal: Govern output surfaces
+
+---
+
+## Why
+
+The repository already had multiple human-facing and agent-facing output paths, but they did not
+share one explicit report contract. Multi-line CLI, MCP, doctor, agent, and check-script reports
+could drift in structure, metadata, and presentation, which made terminal output harder to scan and
+made agent-safe parsing depend on callsite-specific conventions.
+
+This change formalizes one governed report surface for those multi-line outputs. The goal is not to
+restyle everything. The goal is to keep human terminal text readable and stable while making the
+same report structure available to agent and JSON consumers without duplicate rendering logic.
+
+---
+
+## What Changes
+
+In scope:
+
+- define one canonical report payload with title, optional summary, and ordered section content
+- route governed multi-line report surfaces through shared rendering and transport helpers
+- attach additive structured metadata at `emit_report(...)` transport points without changing human
+  report text
+- extend proof coverage for representative check, MCP, resource, doctor, and agent report surfaces
+
+Out of scope:
+
+- redesign one-line status messages or generic log lines that are not governed reports
+- introduce a new external logging backend or schema versioning layer
+- change command semantics, validation logic, or repository policy ownership outside output surfaces
+
+---
+
+## Capabilities
+
+### New Capabilities
+
+None.
+
+### Modified Capabilities
+
+- `output-governance`: change=governed multi-line reports MUST reuse one canonical section payload
+  and additive transport metadata while preserving human terminal text; facet:lifecycle=runtime,validation;
+  facet:surface=cli,mcp; facet:consumer=human,agent; facet:authority=repo-local
+
+---
+
+## Impact
+
+- Affected code/tests:
+
+  - `packages/di-effect-tooling/src/di_effect_tooling/cli/presentation.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/cli/output.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/cli/check_reporting.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py`
+  - `packages/di-effect-cli/src/di_effect_cli/resources/commands.py`
+  - `scripts/checks/check_dependency_floor.py`
+  - `tests/unit/di_effect_tooling/test_output.py`
+  - `tests/unit/di_effect_tooling/test_mcp_cli.py`
+
+- Interfaces, migrations, or operational risks:
+
+  - JSON consumers receive additive `report_*` metadata for governed report surfaces.
+  - Human multi-line report text is expected to remain stable; any presentation drift is a
+    regression.
+  - The taxonomy gains one new capability so future report-surface changes have a stable owner.

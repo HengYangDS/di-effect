@@ -25,8 +25,8 @@ from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.format.checks import collect_extension_violations_scoped
@@ -150,6 +150,29 @@ def _render_failure_report(
     scoped_paths: Optional[List[str]],
 ) -> str:
     """Render one human-facing format-selection failure report."""
+    return render_report_payload(
+        'Format selection',
+        _failure_report_sections(
+            violations,
+            json_violations,
+            json_allowlist_violations,
+            exception_issues,
+            changed_only=changed_only,
+            scoped_paths=scoped_paths,
+        ),
+    )
+
+
+def _failure_report_sections(
+    violations: List[Tuple[str, str]],
+    json_violations: List[Tuple[str, str]],
+    json_allowlist_violations: List[str],
+    exception_issues: List[str],
+    *,
+    changed_only: bool,
+    scoped_paths: Optional[List[str]],
+) -> List[dict]:
+    """Return structured format-selection failure-report sections."""
     issue_total = (
         len(violations)
         + len(json_violations)
@@ -157,7 +180,7 @@ def _render_failure_report(
         + len(exception_issues)
     )
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Status', 'failed'),
@@ -175,51 +198,51 @@ def _render_failure_report(
     ]
     if violations:
         sections.append(
-            render_section(
+            section_payload(
                 'Extension violations',
                 bullets=['{0} ({1})'.format(rel, ext) for rel, ext in sorted(violations)],
             )
         )
     if json_violations:
         sections.append(
-            render_section(
+            section_payload(
                 'JSON violations',
                 bullets=['{0}: {1}'.format(rel, reason) for rel, reason in sorted(json_violations)],
             )
         )
     if json_allowlist_violations:
         sections.append(
-            render_section(
+            section_payload(
                 'JSON allowlist violations',
                 bullets=sorted(json_allowlist_violations),
             )
         )
     if exception_issues:
         sections.append(
-            render_section(
+            section_payload(
                 'Format exception registry issues',
                 bullets=sorted(exception_issues),
             )
         )
     sections.append(
-        render_section(
+        section_payload(
             'Allowed prefixes by extension',
             bullets=_render_allowed_prefix_bullets(),
         )
     )
     sections.append(
-        render_section(
+        section_payload(
             'Allowed root files',
             bullets=_render_allowed_root_file_bullets(),
         )
     )
     sections.append(
-        render_section(
+        section_payload(
             'Hint',
             bullets=['see docs/guides/reference/format-selection-guide.md for policy'],
         )
     )
-    return render_report('Format selection', sections)
+    return sections
 
 
 def _emit_violations(
@@ -247,16 +270,20 @@ def _emit_violations(
             emit_check_success('Format selection')
         return 0
 
+    report_sections = _failure_report_sections(
+        violations,
+        json_violations,
+        json_allowlist_violations,
+        exception_issues,
+        changed_only=changed_only,
+        scoped_paths=scoped_paths,
+    )
     emit_report(
-        _render_failure_report(
-            violations,
-            json_violations,
-            json_allowlist_violations,
-            exception_issues,
-            changed_only=changed_only,
-            scoped_paths=scoped_paths,
-        ),
+        render_report_payload('Format selection', report_sections),
         level='error',
+        report_type='format_selection',
+        report_title='Format selection',
+        report_sections=report_sections,
     )
     return 1
 

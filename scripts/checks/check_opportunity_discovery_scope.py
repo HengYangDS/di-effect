@@ -19,8 +19,8 @@ from typing import Tuple
 
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from scripts.checks import check_no_shims_or_deprecated as check_no_shims
 from scripts.maintenance import audit_process_lifecycle as audit_process
 from scripts.maintenance import build_repo_graph_index as graph_index
@@ -154,8 +154,16 @@ def _format_scope_snapshot() -> Dict[str, object]:
 
 def _render_failure_report(issues: Sequence[str], snapshot: Dict[str, object]) -> str:
     """Render one human-facing discovery-scope failure report."""
+    return render_report_payload(
+        'Opportunity Discovery Scope',
+        _failure_report_sections(issues, snapshot),
+    )
+
+
+def _failure_report_sections(issues: Sequence[str], snapshot: Dict[str, object]) -> List[dict]:
+    """Return structured opportunity-discovery failure-report sections."""
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Status', 'failed'),
@@ -163,21 +171,21 @@ def _render_failure_report(issues: Sequence[str], snapshot: Dict[str, object]) -
                 ('Required surfaces', len(REQUIRED_SURFACES)),
             ],
         ),
-        render_section('Issues', bullets=list(issues)),
+        section_payload('Issues', bullets=list(issues)),
     ]
     refactor_prefixes = tuple(str(item) for item in snapshot.get('refactor_prefixes', ()) or ())
     if refactor_prefixes:
-        sections.append(render_section('Refactor Prefixes', bullets=refactor_prefixes))
+        sections.append(section_payload('Refactor Prefixes', bullets=refactor_prefixes))
     skill_rule_prefixes = tuple(str(item) for item in snapshot.get('skill_rule_prefixes', ()) or ())
     if skill_rule_prefixes:
-        sections.append(render_section('Skill Rule Prefixes', bullets=skill_rule_prefixes))
+        sections.append(section_payload('Skill Rule Prefixes', bullets=skill_rule_prefixes))
     defaults = snapshot.get('include_tests_defaults')
     if isinstance(defaults, dict):
         rows = []
         for key in sorted(defaults):
             rows.append((str(key), bool(defaults.get(key))))
-        sections.append(render_section('include_tests Defaults', rows=rows))
-    return render_report('Opportunity Discovery Scope', sections)
+        sections.append(section_payload('include_tests Defaults', rows=rows))
+    return sections
 
 
 # ============================================================================
@@ -190,9 +198,13 @@ def main() -> int:
     issues = _collect_issues()
     if issues:
         snapshot = _format_scope_snapshot()
+        report_sections = _failure_report_sections(issues, snapshot)
         emit_report(
-            _render_failure_report(issues, snapshot),
+            render_report_payload('Opportunity Discovery Scope', report_sections),
             level='error',
+            report_type='opportunity_discovery_scope',
+            report_title='Opportunity Discovery Scope',
+            report_sections=report_sections,
         )
         return 1
     emit_check_success('Opportunity discovery scope')

@@ -30,6 +30,7 @@ from di_effect_tooling.repo.section_governance_policy import (
 )
 from di_effect_tooling.repo.section_governance_policy import load_exceptions
 from di_effect_tooling.repo.section_governance_policy import load_policy
+from di_effect_tooling.repo.section_governance_policy import resolve_env_policy_defaults
 from di_effect_tooling.repo.section_governance_reporting import build_atlas
 from di_effect_tooling.repo.section_governance_reporting import compare_baseline
 from di_effect_tooling.repo.section_governance_reporting import load_trend_baseline
@@ -234,6 +235,9 @@ def _run(options: SectionGovernanceOptions) -> int:
     except (ValueError, TypeError) as exc:
         emit_check_error('Section governance', reason=str(exc))
         return 2
+    env_exceptions_default, env_trend_baseline_default, _env_root_profile = (
+        resolve_env_policy_defaults()
+    )
 
     selected_profiles = {name.strip().lower() for name in options.profile if name.strip()}
     known_profiles = {profile.name.lower() for profile in policy.profiles}
@@ -247,10 +251,12 @@ def _run(options: SectionGovernanceOptions) -> int:
 
     exceptions_token = options.exceptions
     if exceptions_token == SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH:
-        exceptions_token = policy.default_exceptions_path
+        exceptions_token = env_exceptions_default or policy.default_exceptions_path
     exceptions_path = _resolve_repo_path(root, exceptions_token)
 
-    if options.fail_on_regression and not (options.trend_baseline or policy.trend_baseline_path):
+    if options.fail_on_regression and not (
+        options.trend_baseline or env_trend_baseline_default or policy.trend_baseline_path
+    ):
         emit_check_error(
             'Section governance',
             reason='--fail-on-regression requires --trend-baseline or policy meta.trend_baseline',
@@ -295,7 +301,7 @@ def _run(options: SectionGovernanceOptions) -> int:
     trend_compare = None
     trend_baseline_token = options.trend_baseline
     if not trend_baseline_token and options.fail_on_regression:
-        trend_baseline_token = policy.trend_baseline_path
+        trend_baseline_token = env_trend_baseline_default or policy.trend_baseline_path
     if trend_baseline_token:
         trend_baseline_path = _resolve_repo_path(root, trend_baseline_token)
         baseline_payload, baseline_issues = load_trend_baseline(trend_baseline_path)

@@ -12,8 +12,8 @@ Boundary: Does not collect diagnostics or mutate runtime state.
 import time
 from typing import Optional
 
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 
 # ============================================================================
 # Exports
@@ -43,14 +43,14 @@ def format_diagnostics(payload: dict) -> str:
     unresolved = payload.get('unresolved_edges', []) or []
     config = payload.get('config', {}) or {}
     sections = [
-        render_section(
+        section_payload(
             'Versions',
             rows=[
                 ('Registry version', payload.get('registry_version')),
                 ('Graph version', payload.get('graph_version')),
             ],
         ),
-        render_section(
+        section_payload(
             'Plan Cache',
             rows=[
                 ('Hits', plan.get('hits', 0)),
@@ -59,7 +59,7 @@ def format_diagnostics(payload: dict) -> str:
                 ('Size', '{0} / {1}'.format(plan.get('size', 0), plan.get('maxsize', 0))),
             ],
         ),
-        render_section(
+        section_payload(
             'Dependency Graph',
             rows=[
                 ('Nodes', graph.get('node_count', 0)),
@@ -71,7 +71,7 @@ def format_diagnostics(payload: dict) -> str:
     ]
     if config:
         sections.append(
-            render_section(
+            section_payload(
                 'Config',
                 rows=[
                     ('Auto compile', config.get('auto_compile')),
@@ -88,7 +88,7 @@ def format_diagnostics(payload: dict) -> str:
         )
     if unresolved:
         sections.append(
-            render_section(
+            section_payload(
                 'Unresolved Edges',
                 bullets=[
                     '{dependent} -> {dependency} ({mode})'.format(
@@ -100,7 +100,7 @@ def format_diagnostics(payload: dict) -> str:
                 ],
             )
         )
-    return render_report('Doctor Diagnostics', sections)
+    return render_report_payload('Doctor Diagnostics', sections)
 
 
 def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting flow
@@ -129,7 +129,7 @@ def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting 
     plan_cache = snapshot.get('plan_cache', {}) or {}
     plans = snapshot.get('plans', []) or []
     sections = [
-        render_section(
+        section_payload(
             'Plan Cache',
             rows=[
                 ('Hits', plan_cache.get('hits', 0)),
@@ -147,7 +147,7 @@ def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting 
     auto_prune = snapshot.get('auto_prune')
     if schema_version is not None or policy:
         sections.append(
-            render_section(
+            section_payload(
                 'Snapshot',
                 rows=[
                     ('Schema version', schema_version),
@@ -159,7 +159,7 @@ def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting 
     pruned = snapshot.get('pruned')
     if pruned:
         sections.append(
-            render_section(
+            section_payload(
                 'Pruning',
                 rows=[
                     ('Removed', pruned.get('removed', 0)),
@@ -169,8 +169,8 @@ def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting 
             )
         )
     if not plans:
-        sections.append(render_section('Plans', body=['No cached plans.']))
-        return render_report('Plan Cache Snapshot', sections)
+        sections.append(section_payload('Plans', body=['No cached plans.']))
+        return render_report_payload('Plan Cache Snapshot', sections)
     for plan in plans:
         plan_id = plan.get('plan_id') or '<unknown>'
         computation = plan.get('computation') or '<unknown>'
@@ -246,8 +246,8 @@ def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting 
                             current_version=sample.get('current_version'),
                         )
                     )
-        sections.append(render_section('Plan {0}'.format(plan_id), rows=rows, bullets=bullets))
-    return render_report('Plan Cache Snapshot', sections)
+        sections.append(section_payload('Plan {0}'.format(plan_id), rows=rows, bullets=bullets))
+    return render_report_payload('Plan Cache Snapshot', sections)
 
 
 # ============================================================================

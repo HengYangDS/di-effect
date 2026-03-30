@@ -22,8 +22,8 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.repo.paths.formatting import format_path
 
 # ============================================================================
@@ -405,10 +405,16 @@ def _emit_process_issue_report(
         rows (Sequence[Tuple[str, object]]): Summary rows.
         hint (Optional[str]): Optional remediation hint.
     """
-    sections = [render_section('Summary', rows=rows)]
+    sections = [section_payload('Summary', rows=rows)]
     if hint:
-        sections.append(render_section('Hint', bullets=[hint]))
-    emit_report(render_report(title, sections), level='error')
+        sections.append(section_payload('Hint', bullets=[hint]))
+    emit_report(
+        render_report_payload(title, sections),
+        level='error',
+        report_type='process_issue',
+        report_title=title,
+        report_sections=sections,
+    )
 
 
 def _coerce_text(value: object) -> str:

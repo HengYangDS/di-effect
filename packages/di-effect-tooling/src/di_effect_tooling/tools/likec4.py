@@ -23,8 +23,8 @@ from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import require_executable
@@ -74,10 +74,16 @@ def _emit_likec4_issue_report(
         rows: Summary rows.
         hint: Optional remediation hint.
     """
-    sections = [render_section('Summary', rows=rows)]
+    sections = [section_payload('Summary', rows=rows)]
     if hint:
-        sections.append(render_section('Hint', bullets=[hint]))
-    emit_report(render_report(title, sections), level='error')
+        sections.append(section_payload('Hint', bullets=[hint]))
+    emit_report(
+        render_report_payload(title, sections),
+        level='error',
+        report_type='likec4_issue',
+        report_title=title,
+        report_sections=sections,
+    )
 
 
 app = typer.Typer(help='Run LikeC4 CLI with repo-standard paths.', add_completion=False)

@@ -10,8 +10,8 @@ from typing import Sequence
 
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.repo.tool_stack_compose_metadata import autonomy_gate_image
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_CI_GATE_SERVICE
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
@@ -50,13 +50,19 @@ def _emit_default_usage_report(title: str, *, body: str, key: str = '') -> None:
     if key:
         rows.append(('Key', key))
     sections = [
-        render_section('Summary', rows=rows),
-        render_section(
+        section_payload('Summary', rows=rows),
+        section_payload(
             'Supported Keys',
             body=[', '.join(_SUPPORTED_DEFAULT_KEYS)],
         ),
     ]
-    emit_report(render_report(title, sections), level='error')
+    emit_report(
+        render_report_payload(title, sections),
+        level='error',
+        report_type='tool_stack_default_usage',
+        report_title=title,
+        report_sections=sections,
+    )
 
 
 def _resolve_default_value(key: str) -> str:

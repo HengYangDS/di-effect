@@ -41,8 +41,8 @@ from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.process.commands import run_command
 
 # ============================================================================
@@ -336,17 +336,21 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                 emit_json(payload, json_lines=args.json_lines)
                 return 0
             if not args.quiet:
+                sections = _commit_plan_sections(
+                    task_id=task_id,
+                    candidates=plan_data['candidates'],
+                    total_lines=plan_data['total_lines'],
+                    branch_name=branch_name,
+                    subject=subject,
+                    body=body,
+                    push=bool(config.get('push')) and not push_deferred_reason,
+                    push_reason=push_deferred_reason,
+                )
                 emit_report(
-                    _render_commit_plan_report(
-                        task_id=task_id,
-                        candidates=plan_data['candidates'],
-                        total_lines=plan_data['total_lines'],
-                        branch_name=branch_name,
-                        subject=subject,
-                        body=body,
-                        push=bool(config.get('push')) and not push_deferred_reason,
-                        push_reason=push_deferred_reason,
-                    )
+                    render_report_payload('Commit Plan', sections),
+                    report_type='commit_plan',
+                    report_title='Commit Plan',
+                    report_sections=sections,
                 )
             return 0
 
@@ -446,6 +450,32 @@ def _render_commit_plan_report(
     push: Any,
     push_reason: str,
 ) -> str:
+    return render_report_payload(
+        'Commit Plan',
+        _commit_plan_sections(
+            task_id=task_id,
+            candidates=candidates,
+            total_lines=total_lines,
+            branch_name=branch_name,
+            subject=subject,
+            body=body,
+            push=push,
+            push_reason=push_reason,
+        ),
+    )
+
+
+def _commit_plan_sections(
+    *,
+    task_id: str,
+    candidates: List[str],
+    total_lines: int,
+    branch_name: Any,
+    subject: str,
+    body: str,
+    push: Any,
+    push_reason: str,
+) -> List[dict]:
     summary_rows = [
         ('Task', task_id),
         ('Files', len(candidates)),
@@ -455,18 +485,15 @@ def _render_commit_plan_report(
     ]
     if push_reason:
         summary_rows.append(('Push Gate', push_reason))
-    return render_report(
-        'Commit Plan',
-        [
-            render_section(
-                'Summary',
-                rows=summary_rows,
-            ),
-            render_section('Files', bullets=candidates or ['(none)']),
-            render_section(
-                'Commit Message',
-                rows=[('Subject', subject)],
-                body=[body.replace('\n', '; ')] if body else [],
-            ),
-        ],
-    )
+    return [
+        section_payload(
+            'Summary',
+            rows=summary_rows,
+        ),
+        section_payload('Files', bullets=candidates or ['(none)']),
+        section_payload(
+            'Commit Message',
+            rows=[('Subject', subject)],
+            body=[body.replace('\n', '; ')] if body else [],
+        ),
+    ]

@@ -1,0 +1,41 @@
+# Tasks: Govern output surfaces
+
+---
+
+## Status
+
+- State: implemented
+- Progress: 8/9 completed
+- Last Updated: 2026-03-30
+
+---
+
+## Change Preparation
+
+- [x] 0.1 Confirm the change stays scoped to governed multi-line reports rather than all logging.
+- [x] 0.2 Confirm no existing live capability owns the shared report-structure contract cleanly.
+- [x] 0.3 Record the cross-surface design decisions and OpenSpec routing boundary.
+
+---
+
+## Implementation
+
+- [x] 1.1 Add shared presentation helpers for title, summary, sections, rows, body text, and
+  bullets.
+- [x] 1.2 Update governed report callsites to emit shared `report_*` metadata from the same section
+  payload used for human rendering.
+- [x] 1.3 Extend targeted regression coverage for representative check, MCP, resource, doctor, and
+  agent report surfaces.
+
+---
+
+## Validation
+
+- [x] 2.1 Run targeted lint and unit validation for the changed output-governance surfaces.
+- [x] 2.2 Run the fast changed-only policy lane with the OpenSpec delta in place.
+
+---
+
+## Closeout
+
+- [ ] 3.1 Archive the change after merge and synchronize the live capability spec.

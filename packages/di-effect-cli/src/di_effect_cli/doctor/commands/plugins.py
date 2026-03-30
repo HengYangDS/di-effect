@@ -15,8 +15,8 @@ import di_effect_cli.doctor.plugins as plugins
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 from di_effect_cli.doctor.serializers import emit_json
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 
 # ============================================================================
 # Exports
@@ -67,9 +67,9 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
             cached = plugins.plugins_cache_hit(cache_ctx, fingerprint)
             if cached:
                 rich_print(
-                    render_report(
+                    render_report_payload(
                         'Plugin Inspection',
-                        [render_section('Result', body=['CLI plugins cache hit; skipping.'])],
+                        [section_payload('Result', body=['CLI plugins cache hit; skipping.'])],
                     )
                 )
                 return
@@ -93,9 +93,9 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
             plugins.update_plugins_cache(cache_ctx, fingerprint, ok=not failures)
         if strict and failures:
             rich_print(
-                render_report(
+                render_report_payload(
                     'Plugin check failed.',
-                    [render_section('Summary', rows=[('Failures', len(failures))])],
+                    [section_payload('Summary', rows=[('Failures', len(failures))])],
                 )
             )
             raise typer.Exit(code=1)
@@ -112,7 +112,7 @@ def _render_plugins_report(payload: list, *, verbose: bool, failures: list) -> s
         status = str(item.get('status') or 'unknown')
         status_counts[status] = status_counts.get(status, 0) + 1
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Plugins', len(payload)),
@@ -132,10 +132,10 @@ def _render_plugins_report(payload: list, *, verbose: bool, failures: list) -> s
         )
     ]
     if not payload:
-        sections.append(render_section('Plugins', body=['No plugins discovered.']))
-        return render_report('Plugin Inspection', sections)
+        sections.append(section_payload('Plugins', body=['No plugins discovered.']))
+        return render_report_payload('Plugin Inspection', sections)
     sections.append(
-        render_section(
+        section_payload(
             'Plugins',
             bullets=[_plugin_summary_line(item) for item in payload],
         )
@@ -156,9 +156,9 @@ def _render_plugins_report(payload: list, *, verbose: bool, failures: list) -> s
                 for err in item.get('manifest_errors') or []
             ]
             sections.append(
-                render_section('Plugin {0}'.format(item.get('name')), rows=rows, bullets=bullets)
+                section_payload('Plugin {0}'.format(item.get('name')), rows=rows, bullets=bullets)
             )
-    return render_report('Plugin Inspection', sections)
+    return render_report_payload('Plugin Inspection', sections)
 
 
 def _plugin_summary_line(item: dict) -> str:

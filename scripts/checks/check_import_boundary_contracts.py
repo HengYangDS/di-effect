@@ -16,8 +16,8 @@ from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -299,8 +299,23 @@ def _render_failure_report(
     source_scope_violations: List[str],
 ) -> str:
     """Render a structured import-boundary failure report."""
+    return render_report_payload(
+        'Import boundary contracts',
+        _failure_report_sections(
+            internal_violations=internal_violations,
+            source_scope_violations=source_scope_violations,
+        ),
+    )
+
+
+def _failure_report_sections(
+    *,
+    internal_violations: List[str],
+    source_scope_violations: List[str],
+) -> List[dict]:
+    """Return structured import-boundary failure-report sections."""
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Status', 'failed'),
@@ -312,14 +327,14 @@ def _render_failure_report(
     ]
     if internal_violations:
         sections.append(
-            render_section('Core Internal Boundary Violations', bullets=internal_violations)
+            section_payload('Core Internal Boundary Violations', bullets=internal_violations)
         )
     if source_scope_violations:
         sections.append(
-            render_section('Source-Scope Contract Violations', bullets=source_scope_violations)
+            section_payload('Source-Scope Contract Violations', bullets=source_scope_violations)
         )
     sections.append(
-        render_section(
+        section_payload(
             'Hint',
             bullets=[
                 'remove forbidden core-internal imports or primitive shadowing outside exempt boundaries',
@@ -327,7 +342,7 @@ def _render_failure_report(
             ],
         )
     )
-    return render_report('Import boundary contracts', sections)
+    return sections
 
 
 # ============================================================================
@@ -344,9 +359,16 @@ def main() -> int:
         emit_check_success('Import boundary contracts')
         return 0
 
+    report_sections = _failure_report_sections(
+        internal_violations=internal_boundary_violations,
+        source_scope_violations=source_scope_violations,
+    )
     emit_report(
-        _render_failure_report(internal_boundary_violations, source_scope_violations),
+        render_report_payload('Import boundary contracts', report_sections),
         level='error',
+        report_type='import_boundary_contracts',
+        report_title='Import boundary contracts',
+        report_sections=report_sections,
     )
     return 1
 

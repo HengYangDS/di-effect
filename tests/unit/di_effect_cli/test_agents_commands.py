@@ -257,7 +257,7 @@ def test_claim_commands(monkeypatch, tmp_path):
     monkeypatch.setattr(claims_cmd, 'get_agent_id', lambda args: args.agent)
     monkeypatch.setattr(claims_cmd, 'git_status_files', lambda: ['a.py'])
     args = SimpleNamespace(
-        task_id='task-1', ttl_min=5, force=False, agent='agent-1', sync_files=True
+        task_id='task-1', ttl_minutes=5, force=False, agent='agent-1', sync_files=True
     )
     assert claims_cmd.run_claim(args) == 0
 
@@ -344,7 +344,7 @@ def test_claim_sync_no_git_status_files_human(monkeypatch, capsys):
 
     args = SimpleNamespace(
         task_id='task-1',
-        ttl_min=5,
+        ttl_minutes=5,
         force=False,
         agent='agent-1',
         sync_files=True,
@@ -398,7 +398,7 @@ def test_run_claim_bootstraps_primary_checkout(monkeypatch, tmp_path):
 
     args = SimpleNamespace(
         task_id='task-1',
-        ttl_min=5,
+        ttl_minutes=5,
         force=False,
         agent='agent-1',
         sync_files=False,
@@ -483,7 +483,7 @@ def test_diagnostics_commands(monkeypatch, capsys):
         score_config=None,
         claim=True,
         force=False,
-        ttl_min=5,
+        ttl_minutes=5,
         agent='agent-1',
     )
     assert diagnostics_cmd.run_focus(args) == 0
@@ -529,7 +529,7 @@ def test_runtime_pulse_and_watch(monkeypatch, tmp_path):
         avoid_overlap=False,
         score_config=None,
         force=False,
-        ttl_min=1,
+        ttl_minutes=1,
         max_cycles=1,
     )
     assert runtime_cmd.run_watch(args) == 0
@@ -558,7 +558,7 @@ def test_runtime_watch_quiet_warnings(monkeypatch, capsys):
         avoid_overlap=False,
         score_config=None,
         force=False,
-        ttl_min=1,
+        ttl_minutes=1,
         max_cycles=1,
     )
     assert runtime_cmd.run_watch(args) == 0
@@ -759,7 +759,7 @@ def test_diagnostics_focus_human(monkeypatch, capsys):
         score_config=None,
         claim=False,
         force=False,
-        ttl_min=5,
+        ttl_minutes=5,
         agent='agent-1',
     )
     assert diagnostics_cmd.run_focus(args) == 0
@@ -828,7 +828,7 @@ def test_runtime_autopilot(monkeypatch):
         avoid_overlap=False,
         score_config=None,
         force=False,
-        ttl_min=1,
+        ttl_minutes=1,
         sync_files=False,
         auto_release_idle=False,
         release_after_min=5,
@@ -861,7 +861,7 @@ def test_runtime_autopilot_rejects_primary_checkout(monkeypatch):
         avoid_overlap=False,
         score_config=None,
         force=False,
-        ttl_min=1,
+        ttl_minutes=1,
         sync_files=False,
         auto_release_idle=False,
         release_after_min=5,

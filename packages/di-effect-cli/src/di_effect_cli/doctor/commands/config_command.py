@@ -23,8 +23,8 @@ from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
 from di_effect_cli.doctor.serializers import safe_json
 from di_effect_core.exceptions.config import ConfigError
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.config.env import collect_env_keys
 from di_effect_tooling.config.env import default_env_prefix
 from di_effect_tooling.config.env import env_overrides
@@ -244,7 +244,7 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
             if not resolved or missing:
                 if not json_output:
                     sections = [
-                        render_section(
+                        section_payload(
                             'Summary',
                             rows=[
                                 ('Status', 'failed'),
@@ -254,9 +254,9 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
                         )
                     ]
                     if not resolved:
-                        sections.append(render_section('Details', body=['No keys discovered.']))
+                        sections.append(section_payload('Details', body=['No keys discovered.']))
                     rich_print(
-                        render_report('Config check failed.', sections),
+                        render_report_payload('Config check failed.', sections),
                         file=sys.stderr,
                     )
                 raise typer.Exit(code=1)

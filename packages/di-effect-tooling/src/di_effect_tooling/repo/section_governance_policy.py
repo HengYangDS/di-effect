@@ -2,13 +2,14 @@
 
 Responsibility: load section-governance defaults, policy config, and exception registries.
 Usage: imported by the section-governance CLI and repo helpers that need canonical policy state.
-Boundary: filesystem reads only; no mutation beyond module-state initialization, process execution, or network access.
+Boundary: filesystem reads only; no process execution or network access.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import os
 from datetime import date
 from datetime import datetime
 from datetime import timezone
@@ -41,6 +42,7 @@ __all__ = [
     'SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH',
     'load_exceptions',
     'load_policy',
+    'resolve_env_policy_defaults',
 ]
 
 # ============================================================================
@@ -204,6 +206,28 @@ def load_exceptions(
             entries.append(entry)
 
     return tuple(entries), tuple(issues)
+
+
+def resolve_env_policy_defaults() -> Tuple[Optional[str], Optional[str], Optional[str]]:
+    """Resolve default-path overrides from an explicit external policy file.
+
+    Returns:
+        Tuple[Optional[str], Optional[str], Optional[str]]: Override values for the exception
+            registry path, trend baseline path, and root-critical profile. Each item is ``None``
+            when no explicit override is active.
+    """
+    raw = os.environ.get(SECTION_GOVERNANCE_POLICY_ENV, '').strip()
+    if not raw:
+        return None, None, None
+    try:
+        policy = load_policy(Path(raw).expanduser())
+    except (OSError, TypeError, ValueError, ConfigError):
+        return None, None, None
+    return (
+        policy.default_exceptions_path,
+        policy.trend_baseline_path,
+        policy.root_critical_profile,
+    )
 
 
 # ============================================================================

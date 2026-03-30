@@ -58,7 +58,16 @@ def test_run_emits_failure_report_when_contract_findings_exist(monkeypatch, tmp_
                 contracts_label='docs/_meta/contracts.toml',
                 warn_only=False,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'doc_contracts',
+                'report_title': 'Doc contracts',
+                'report_sections': module._findings_report_sections(  # noqa: SLF001
+                    findings=findings,
+                    contracts_label='docs/_meta/contracts.toml',
+                    warn_only=False,
+                ),
+            },
         )
     ]
 
@@ -94,7 +103,16 @@ def test_run_emits_warning_report_when_warn_only_is_enabled(monkeypatch, tmp_pat
                 contracts_label='docs/_meta/contracts.toml',
                 warn_only=True,
             ),
-            {'level': 'warning'},
+            {
+                'level': 'warning',
+                'report_type': 'doc_contracts',
+                'report_title': 'Doc contracts',
+                'report_sections': module._findings_report_sections(  # noqa: SLF001
+                    findings=findings,
+                    contracts_label='docs/_meta/contracts.toml',
+                    warn_only=True,
+                ),
+            },
         )
     ]
 

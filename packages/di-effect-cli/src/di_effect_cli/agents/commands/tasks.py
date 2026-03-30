@@ -41,8 +41,8 @@ from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import task_exists
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.cli.runtime import typer
 
 # ============================================================================
@@ -501,7 +501,12 @@ def _emit_task_report(
     """
     sections = []
     if rows:
-        sections.append(render_section('Summary', rows=rows))
+        sections.append(section_payload('Summary', rows=rows))
     if bullets:
-        sections.append(render_section('Tasks', bullets=bullets))
-    emit_report(render_report(title, sections))
+        sections.append(section_payload('Tasks', bullets=bullets))
+    emit_report(
+        render_report_payload(title, sections),
+        report_type='agent_tasks',
+        report_title=title,
+        report_sections=sections,
+    )

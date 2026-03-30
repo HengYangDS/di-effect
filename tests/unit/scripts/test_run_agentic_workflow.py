@@ -578,7 +578,7 @@ def test_resolve_runtime_execution_root_bootstraps_primary_checkout(monkeypatch,
         ),
     )
 
-    def _resolve_task_branch(task_id: str) -> str:
+    def _resolve_task_branch(task_id: str, **_kwargs) -> str:  # noqa: ANN003
         return 'task/{0}'.format(task_id)
 
     monkeypatch.setattr(
@@ -637,6 +637,53 @@ def test_has_any_tasks_returns_false_for_noop_without_runtime_probe(monkeypatch,
         )
         is False
     )
+
+
+def test_select_control_plane_task_id_uses_focus_json_lines(monkeypatch, tmp_path):
+    calls = []
+
+    def _fake_run_command(command, **kwargs):  # noqa: ANN001
+        calls.append((list(command), dict(kwargs)))
+        return SimpleNamespace(
+            returncode=0,
+            stdout='\n'.join(['not-json', '{"task_id":"task-42"}']),
+            stderr='',
+        )
+
+    monkeypatch.setattr(task_worktree_helpers, 'run_command', _fake_run_command)
+
+    task_id = task_worktree_helpers._select_control_plane_task_id(  # noqa: SLF001
+        root=tmp_path,
+        env={'AGENTS_DIR': 'C:/agents'},
+    )
+
+    assert task_id == 'task-42'
+    assert calls[0][0][-2:] == ['focus', '--json-lines']
+    assert calls[0][1]['cwd'] == tmp_path
+    assert calls[0][1]['env'] == {'AGENTS_DIR': 'C:/agents'}
+
+
+def test_resolve_control_plane_task_branch_reads_shared_events_log(tmp_path):
+    agents_dir = tmp_path / 'agents'
+    agents_dir.mkdir(parents=True)
+    (agents_dir / 'events.log').write_text(
+        '\n'.join(
+            [
+                json.dumps({'task_id': 'task-1', 'task_branch': 'demo-branch'}),
+                json.dumps({'payload': {'task_id': 'task-1', 'task_branch': 'custom-branch'}}),
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    branch = task_worktree_helpers._resolve_control_plane_task_branch(  # noqa: SLF001
+        'task-1',
+        root=tmp_path,
+        env={'AGENTS_DIR': str(agents_dir)},
+    )
+
+    assert branch == 'task/custom-branch'
 
 
 def test_write_weekly_metrics_uses_events_and_steps(tmp_path):
