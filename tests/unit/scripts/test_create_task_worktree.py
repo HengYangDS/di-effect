@@ -230,3 +230,139 @@ def test_run_repairs_primary_before_and_after_worktree_creation(
         (linked, linked, None),
         (primary, linked, 'dev'),
     ]
+
+
+def test_run_executes_optional_ide_bootstrap_actions(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    primary = tmp_path / 'di-effect'
+    primary.mkdir(parents=True, exist_ok=True)
+    created = tmp_path / 'di-effect-task-demo'
+    calls = {
+        'apply': [],
+        'launcher': [],
+        'launch': [],
+    }
+    status = _status(primary_root=primary, current_root=primary)
+
+    def _record_apply(worktree_root: Path) -> None:
+        calls['apply'].append(worktree_root)
+
+    monkeypatch.setattr(
+        module,
+        'repair_primary_worktree_branch',
+        lambda *args, **kwargs: status,  # noqa: ANN003
+    )
+    monkeypatch.setattr(module, 'list_git_worktrees', lambda _root: ())
+    monkeypatch.setattr(
+        module,
+        '_build_worktree_add_command',
+        lambda *args, **kwargs: ['git', 'worktree', 'add', str(created), 'task/demo'],  # noqa: ANN003
+    )
+    monkeypatch.setattr(
+        module,
+        'run_command',
+        lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout='', stderr=''),  # noqa: ANN003
+    )
+    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        module,
+        '_apply_ide_template',
+        _record_apply,
+    )
+    monkeypatch.setattr(
+        module,
+        '_resolve_pycharm_launcher',
+        lambda raw_launcher: calls['launcher'].append(raw_launcher) or 'pycharm64.exe',
+    )
+    monkeypatch.setattr(
+        module,
+        '_launch_pycharm',
+        lambda *, launcher, worktree_root: calls['launch'].append((launcher, worktree_root)),
+    )
+
+    code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            branch='demo',
+            path=str(created),
+            base_ref=None,
+            ide_apply=True,
+            open_pycharm=True,
+            pycharm_launcher='custom-pycharm',
+        ),
+        current_root=primary,
+    )
+
+    assert code == 0
+    assert calls['apply'] == [created.resolve()]
+    assert calls['launcher'] == ['custom-pycharm']
+    assert calls['launch'] == [('pycharm64.exe', created.resolve())]
+
+
+def test_resolve_pycharm_launcher_prefers_explicit_option(monkeypatch) -> None:
+    monkeypatch.setattr(module, 'find_executable', lambda name: name if name == 'custom' else None)
+
+    assert module._resolve_pycharm_launcher('custom') == 'custom'  # noqa: SLF001
+
+
+def test_resolve_pycharm_launcher_uses_env_when_option_missing(monkeypatch) -> None:
+    monkeypatch.setattr(module, 'find_executable', lambda _name: None)
+    monkeypatch.setattr(module, '_iter_windows_launcher_paths', lambda: ())
+    monkeypatch.setenv('DI_EFFECT_PYCHARM_LAUNCHER', 'env-launcher')
+    monkeypatch.setattr(
+        module,
+        '_resolve_launcher_token',
+        lambda raw: 'resolved-env-launcher' if raw == 'env-launcher' else None,
+    )
+
+    assert module._resolve_pycharm_launcher(None) == 'resolved-env-launcher'  # noqa: SLF001
+
+
+def test_run_returns_error_when_explicit_launcher_cannot_be_resolved(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    primary = tmp_path / 'di-effect'
+    primary.mkdir(parents=True, exist_ok=True)
+    created = tmp_path / 'di-effect-task-demo'
+    status = _status(primary_root=primary, current_root=primary)
+
+    monkeypatch.setattr(
+        module,
+        'repair_primary_worktree_branch',
+        lambda *args, **kwargs: status,  # noqa: ANN003
+    )
+    monkeypatch.setattr(module, 'list_git_worktrees', lambda _root: ())
+    monkeypatch.setattr(
+        module,
+        '_build_worktree_add_command',
+        lambda *args, **kwargs: ['git', 'worktree', 'add', str(created), 'task/demo'],  # noqa: ANN003
+    )
+    monkeypatch.setattr(
+        module,
+        'run_command',
+        lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout='', stderr=''),  # noqa: ANN003
+    )
+    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        module,
+        '_resolve_pycharm_launcher',
+        lambda _raw: (_ for _ in ()).throw(
+            RuntimeError('Requested PyCharm launcher was not found')
+        ),
+    )
+
+    code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            branch='demo',
+            path=str(created),
+            base_ref=None,
+            ide_apply=False,
+            open_pycharm=True,
+            pycharm_launcher='missing',
+        ),
+        current_root=primary,
+    )
+
+    assert code == 1

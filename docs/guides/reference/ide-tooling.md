@@ -186,6 +186,19 @@ To apply the template locally after opening the project in PyCharm:
 - [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py) with `--ide-dir .idea`
 - [`scripts/run/run_ide_apply.py`](../../../scripts/run/run_ide_apply.py)
 
+For multi-worktree development:
+
+- Keep the primary checkout [`di-effect`](../../../AGENTS.md) window pinned to `dev`; do not switch
+  that PyCharm project onto `task/*`, `master`, or other branches.
+- Create task worktrees from the primary checkout with
+  [`scripts/git/create_task_worktree.py`](../../../scripts/git/create_task_worktree.py). Recommended
+  command:
+  `python -m scripts.git.create_task_worktree <task-id> --ide-apply --open-pycharm`
+- Open each task worktree in its own PyCharm window. Treat that task-scoped window as the only
+  place where branch-local implementation happens.
+- If PyCharm is not on `PATH`, pass `--pycharm-launcher <path>` or set
+  `DI_EFFECT_PYCHARM_LAUNCHER` / `PYCHARM_LAUNCHER`.
+
 To audit local `.idea` drift without writing changes:
 
 - [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py) with
@@ -295,7 +308,8 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
     [`openspec/`](../../../openspec/)
   - [`.aiassistant/rules/mcp-tooling.md`](../../../.aiassistant/rules/mcp-tooling.md) -> `.config/tooling/mcp/**` rooted at
     [`.config/tooling/mcp/`](../../../.config/tooling/mcp/), `tools/mcp/**` rooted at
-    [`tools/mcp/`](../../../tools/mcp/README.md), `.ai/mcp/**` rooted at [`.ai/mcp/`](../../../.ai/mcp/),
+    [`tools/mcp/`](../../../tools/mcp/README.md), `.ai/mcp/**` rendered via
+    [`scripts/sync/sync_local_mcp_config.py`](../../../scripts/sync/sync_local_mcp_config.py),
     and `packages/di-effect-tooling/src/di_effect_tooling/mcp/**` rooted at
     [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/)
 
