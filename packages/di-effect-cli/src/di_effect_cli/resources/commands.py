@@ -23,8 +23,8 @@ from di_effect_stdlib.resources.resolver import ResourceResolver
 from di_effect_stdlib.resources.resolver import ResourceResolverConfig
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 
 # ============================================================================
 # Exports
@@ -123,7 +123,13 @@ def register_resources_command(app: Any, typer: Any) -> None:
                 stream=sys.stdout,
             )
         else:
-            emit_report(_render_resolved_resource(resolved))
+            sections = _resolved_resource_sections(resolved)
+            emit_report(
+                render_report_payload('Resolved Resource', sections),
+                report_type='resolved_resource',
+                report_title='Resolved Resource',
+                report_sections=sections,
+            )
 
     app.add_typer(resources, name='resources')
 
@@ -186,6 +192,10 @@ def _serialize_resolved(resolved: ResolvedResource) -> dict:
 
 
 def _render_resolved_resource(resolved: ResolvedResource) -> str:
+    return render_report_payload('Resolved Resource', _resolved_resource_sections(resolved))
+
+
+def _resolved_resource_sections(resolved: ResolvedResource) -> List[dict]:
     summary_rows = [
         ('Input', resolved.value),
         ('Path', str(resolved.path)),
@@ -202,7 +212,7 @@ def _render_resolved_resource(resolved: ResolvedResource) -> str:
     ):
         if value:
             metadata_rows.append((label, value))
-    sections = [render_section('Summary', rows=summary_rows)]
+    sections = [section_payload('Summary', rows=summary_rows)]
     if metadata_rows:
-        sections.append(render_section('Metadata', rows=metadata_rows))
-    return render_report('Resolved Resource', sections)
+        sections.append(section_payload('Metadata', rows=metadata_rows))
+    return sections

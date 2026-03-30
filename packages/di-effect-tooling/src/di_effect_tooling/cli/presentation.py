@@ -11,6 +11,7 @@ Boundary: Pure formatting only; no stream writes, logging config, or CLI parsing
 
 import json
 from typing import Any
+from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Sequence
@@ -24,10 +25,13 @@ from di_effect_core.serde.core import safe_encode
 
 __all__ = [
     'humanize_value',
+    'render_report_payload',
     'render_bullets',
     'render_report',
     'render_rows',
+    'render_section_payload',
     'render_section',
+    'section_payload',
 ]
 
 # ============================================================================
@@ -37,6 +41,7 @@ __all__ = [
 _DEFAULT_INDENT = 2
 _REPORT_RULE_CHAR = '='
 _EMPTY_VALUE = '-'
+_ROW_ITEM_SIZE = 2
 
 # ============================================================================
 # Public API
@@ -112,6 +117,37 @@ def render_bullets(items: Sequence[str], *, indent: int = _DEFAULT_INDENT) -> st
     return '\n'.join(lines)
 
 
+def section_payload(
+    title: str,
+    *,
+    rows: Sequence[Tuple[str, Any]] = (),
+    bullets: Sequence[str] = (),
+    body: Sequence[str] = (),
+) -> Dict[str, object]:
+    """Build one JSON-friendly report section payload.
+
+    Args:
+        title (str): Section title.
+        rows (Sequence[Tuple[str, Any]]): Optional aligned row content.
+        bullets (Sequence[str]): Optional bullet items.
+        body (Sequence[str]): Optional body lines.
+
+    Returns:
+        Dict[str, object]: Structured section payload with stable keys.
+    """
+    payload: Dict[str, object] = {'title': str(title)}
+    encoded_rows = _encode_payload_rows(rows)
+    encoded_body = _encode_payload_lines(body)
+    encoded_bullets = _encode_payload_lines(bullets)
+    if encoded_rows:
+        payload['rows'] = encoded_rows
+    if encoded_body:
+        payload['body'] = encoded_body
+    if encoded_bullets:
+        payload['bullets'] = encoded_bullets
+    return payload
+
+
 def render_section(
     title: str,
     *,
@@ -140,6 +176,23 @@ def render_section(
     return '\n'.join(chunks)
 
 
+def render_section_payload(section: Dict[str, object]) -> str:
+    """Render one structured section payload as human-facing text.
+
+    Args:
+        section (Dict[str, object]): Structured section payload.
+
+    Returns:
+        str: Rendered human-facing section block.
+    """
+    return render_section(
+        str(section.get('title') or ''),
+        rows=_decode_payload_rows(section.get('rows')),
+        bullets=_decode_payload_lines(section.get('bullets')),
+        body=_decode_payload_lines(section.get('body')),
+    )
+
+
 def render_report(title: str, sections: Sequence[str], *, summary: str = '') -> str:
     """Render a full report with a heading and titled sections.
 
@@ -164,9 +217,71 @@ def render_report(title: str, sections: Sequence[str], *, summary: str = '') -> 
     return '\n'.join(lines)
 
 
+def render_report_payload(
+    title: str,
+    sections: Sequence[Dict[str, object]],
+    *,
+    summary: str = '',
+) -> str:
+    """Render one structured report payload as human-facing text.
+
+    Args:
+        title (str): Report title.
+        sections (Sequence[Dict[str, object]]): Structured section payloads.
+        summary (str): Optional summary paragraph.
+
+    Returns:
+        str: Human-facing report text.
+    """
+    return render_report(
+        title,
+        [render_section_payload(section) for section in sections],
+        summary=summary,
+    )
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _encode_payload_rows(rows: Sequence[Tuple[str, Any]]) -> List[Dict[str, object]]:
+    encoded: List[Dict[str, object]] = []
+    for label, value in rows:
+        encoded.append(
+            {
+                'label': str(label),
+                'value': safe_encode(value),
+            }
+        )
+    return encoded
+
+
+def _encode_payload_lines(values: Sequence[str]) -> List[str]:
+    return [str(value) for value in values]
+
+
+def _decode_payload_rows(value: object) -> List[Tuple[str, Any]]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return []
+    decoded: List[Tuple[str, Any]] = []
+    for item in value:
+        if isinstance(item, dict):
+            decoded.append((str(item.get('label') or ''), item.get('value')))
+            continue
+        if isinstance(item, (list, tuple)) and len(item) == _ROW_ITEM_SIZE:
+            decoded.append((str(item[0]), item[1]))
+    return decoded
+
+
+def _decode_payload_lines(value: object) -> List[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value]
+    return [str(item) for item in value]
 
 
 def _render_body(lines: Sequence[str], *, indent: int = _DEFAULT_INDENT) -> str:

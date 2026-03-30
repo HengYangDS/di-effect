@@ -157,6 +157,7 @@ def emit_report(
     stream: Optional[Any] = None,
     level: str = 'info',
     flush: bool = True,
+    **fields: Any,
 ) -> None:
     """Emit a human-facing multi-line report directly to a concrete stream.
 
@@ -165,13 +166,16 @@ def emit_report(
         stream (Optional[Any]): Stream override; defaults to stdout.
         level (str): Log level label used when JSON logging is enabled.
         flush (bool): Flush the target stream after writing.
+        **fields (Any): Structured report metadata emitted in JSON mode only.
     """
+    report_fields = fields if is_log_json() else {}
     _emit_to_stream(
         message,
         stream or sys.stdout,
         end='\n',
         flush=flush,
         level=level,
+        **report_fields,
     )
 
 

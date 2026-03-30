@@ -198,6 +198,26 @@ def test_emit_report_json(monkeypatch):
     assert payload['level'] == 'warning'
 
 
+def test_emit_report_json_includes_structured_fields(monkeypatch):
+    module = _reload_output()
+    monkeypatch.setenv(module.LOG_JSON_ENV, '1')
+    buffer = StringIO()
+    module.emit_report(
+        'line one\nline two',
+        stream=buffer,
+        level='warning',
+        report_type='demo_report',
+        report_title='Demo Report',
+        report_sections=[{'title': 'Summary', 'body': ['line one']}],
+    )
+    payload = json.loads(buffer.getvalue())
+    assert payload['message'] == 'line one\nline two'
+    assert payload['level'] == 'warning'
+    assert payload['report_type'] == 'demo_report'
+    assert payload['report_title'] == 'Demo Report'
+    assert payload['report_sections'] == [{'title': 'Summary', 'body': ['line one']}]
+
+
 def test_emit_passthrough_bypasses_json_wrapping(monkeypatch):
     module = _reload_output()
     monkeypatch.setenv(module.LOG_JSON_ENV, '1')

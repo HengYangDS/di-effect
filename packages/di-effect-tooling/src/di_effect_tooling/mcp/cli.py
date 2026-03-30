@@ -33,8 +33,8 @@ from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.cli.presentation import render_report_payload
+from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.runtime.assembly import McpAssembly
@@ -843,7 +843,11 @@ def doctor(  # noqa: PLR0913, PLR0915, C901
     if json_mode:
         emit_line(json.dumps(payload, indent=2), flush=True)
     else:
-        emit_report(_render_mcp_doctor_report(payload))
+        _emit_mcp_report(
+            'MCP Doctor',
+            report_type='mcp_doctor',
+            sections=_mcp_doctor_report_sections(payload),
+        )
     return 0 if ok else 1
 
 
@@ -1022,7 +1026,11 @@ def gate(  # noqa: PLR0913
     if args.json_output:
         emit_line(json.dumps(payload, indent=2), flush=True)
     else:
-        emit_report(_render_mcp_gate_report(payload))
+        _emit_mcp_report(
+            'MCP Gate',
+            report_type='mcp_gate',
+            sections=_mcp_gate_report_sections(payload),
+        )
     return 0 if ok else 1
 
 
@@ -1089,7 +1097,11 @@ def explain_profile(
         emit_line(json.dumps(payload, indent=2), flush=True)
         return 0
 
-    emit_report(_render_mcp_profile_report(payload))
+    _emit_mcp_report(
+        'MCP Profile',
+        report_type='mcp_profile',
+        sections=_mcp_profile_report_sections(payload),
+    )
     return 0
 
 
@@ -1215,7 +1227,11 @@ def validate_assembly(  # noqa: C901
     if args.json_output:
         emit_line(json.dumps(payload, indent=2), flush=True)
     else:
-        emit_report(_render_mcp_assembly_report(payload))
+        _emit_mcp_report(
+            'MCP Assembly',
+            report_type='mcp_assembly',
+            sections=_mcp_assembly_report_sections(payload),
+        )
     return 0 if ok else 1
 
 
@@ -1270,21 +1286,10 @@ def paths(
         pycharm_root = resolve_pycharm_root(args.pycharm_config_root)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
-    emit_report(
-        render_report(
-            'MCP Paths',
-            [
-                render_section(
-                    'Summary',
-                    rows=[
-                        ('Repo root', str(root)),
-                        ('PyCharm root', pycharm_root),
-                        ('Junie config', default_junie_path()),
-                        ('AI config', default_ai_path()),
-                    ],
-                )
-            ],
-        )
+    _emit_mcp_report(
+        'MCP Paths',
+        report_type='mcp_paths',
+        sections=_mcp_paths_report_sections(root=root, pycharm_root=pycharm_root),
     )
     return 0
 
@@ -1317,13 +1322,11 @@ def list_clients(
         script_path=Path(__file__),
     )
     clients = resolve_clients(None)
-    sections = []
-    rows = [(str(client['label']), str(client['config_path'])) for client in clients]
-    if rows:
-        sections.append(render_section('Clients', rows=rows))
-    else:
-        sections.append(render_section('Clients', body=['No clients resolved.']))
-    emit_report(render_report('MCP Clients', sections))
+    _emit_mcp_report(
+        'MCP Clients',
+        report_type='mcp_clients',
+        sections=_mcp_clients_report_sections(clients),
+    )
     return 0
 
 
@@ -1342,6 +1345,30 @@ def _status_label(ok: bool) -> str:
         str: Human-facing status label.
     """
     return 'ok' if ok else 'failed'
+
+
+def _emit_mcp_report(
+    title: str,
+    *,
+    report_type: str,
+    sections: List[Dict[str, object]],
+    level: str = 'info',
+) -> None:
+    """Emit one structured MCP report.
+
+    Args:
+        title (str): Report title.
+        report_type (str): Stable report type token.
+        sections (List[Dict[str, object]]): Structured section payloads.
+        level (str): Log level label.
+    """
+    emit_report(
+        render_report_payload(title, sections),
+        level=level,
+        report_type=report_type,
+        report_title=title,
+        report_sections=sections,
+    )
 
 
 def _join_human_list(values: Iterable[str]) -> str:
@@ -1373,14 +1400,14 @@ def _format_mcp_doctor_check(entry: Dict[str, object]) -> str:
     return '{0}: {1} ({2}) - {3}'.format(name, status, requirement, detail)
 
 
-def _render_mcp_doctor_report(payload: Dict[str, object]) -> str:
-    """Render human-facing doctor diagnostics.
+def _mcp_doctor_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
+    """Build structured MCP doctor report sections.
 
     Args:
         payload (Dict[str, object]): Doctor payload.
 
     Returns:
-        str: Human-facing report text.
+        List[Dict[str, object]]: Structured section payloads.
     """
     checks = cast(List[Dict[str, object]], payload.get('checks') or [])
     managed_launchers = cast(List[str], payload.get('managed_launchers') or [])
@@ -1396,7 +1423,7 @@ def _render_mcp_doctor_report(payload: Dict[str, object]) -> str:
         else:
             optional_findings += 1
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Status', _status_label(bool(payload.get('ok')))),
@@ -1409,7 +1436,7 @@ def _render_mcp_doctor_report(payload: Dict[str, object]) -> str:
     ]
     if managed_launchers or optional_launchers or host_launcher_policy:
         sections.append(
-            render_section(
+            section_payload(
                 'Launchers',
                 rows=[
                     ('Managed', _join_human_list(managed_launchers)),
@@ -1423,12 +1450,24 @@ def _render_mcp_doctor_report(payload: Dict[str, object]) -> str:
         )
     if checks:
         sections.append(
-            render_section(
+            section_payload(
                 'Checks',
                 bullets=[_format_mcp_doctor_check(entry) for entry in checks],
             )
         )
-    return render_report('MCP Doctor', sections)
+    return sections
+
+
+def _render_mcp_doctor_report(payload: Dict[str, object]) -> str:
+    """Render a human-facing MCP doctor report from structured sections.
+
+    Args:
+        payload (Dict[str, object]): Doctor payload.
+
+    Returns:
+        str: Human-facing report text.
+    """
+    return render_report_payload('MCP Doctor', _mcp_doctor_report_sections(payload))
 
 
 def _collect_doctor_required_executables(
@@ -1584,14 +1623,14 @@ def _build_doctor_host_launcher_policy_payload(
     }
 
 
-def _render_mcp_gate_report(payload: Dict[str, object]) -> str:
-    """Render human-facing MCP gate diagnostics.
+def _mcp_gate_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
+    """Build structured MCP gate report sections.
 
     Args:
         payload (Dict[str, object]): Gate payload.
 
     Returns:
-        str: Human-facing report text.
+        List[Dict[str, object]]: Structured section payloads.
     """
     required_servers = cast(List[str], payload.get('required_servers') or [])
     available_servers = cast(List[str], payload.get('available_servers') or [])
@@ -1609,37 +1648,49 @@ def _render_mcp_gate_report(payload: Dict[str, object]) -> str:
     event_path = str(payload.get('event_path') or '').strip()
     if event_path:
         summary_rows.append(('Event log', event_path))
-    sections = [render_section('Summary', rows=summary_rows)]
+    sections = [section_payload('Summary', rows=summary_rows)]
     sections.append(
-        render_section(
+        section_payload(
             'Required Servers',
             bullets=required_servers or ['(none)'],
         )
     )
     if missing_servers:
-        sections.append(render_section('Missing Servers', bullets=missing_servers))
+        sections.append(section_payload('Missing Servers', bullets=missing_servers))
     if invalid_servers:
-        sections.append(render_section('Invalid Servers', bullets=invalid_servers))
+        sections.append(section_payload('Invalid Servers', bullets=invalid_servers))
     if memory_db_issues:
-        sections.append(render_section('Memory DB Hygiene', bullets=memory_db_issues))
+        sections.append(section_payload('Memory DB Hygiene', bullets=memory_db_issues))
     if available_servers:
         sections.append(
-            render_section(
+            section_payload(
                 'Available Servers',
                 body=[_join_human_list(available_servers)],
             )
         )
-    return render_report('MCP Gate', sections)
+    return sections
 
 
-def _render_mcp_profile_report(payload: Dict[str, object]) -> str:
-    """Render human-facing MCP profile details.
+def _render_mcp_gate_report(payload: Dict[str, object]) -> str:
+    """Render a human-facing MCP gate report from structured sections.
+
+    Args:
+        payload (Dict[str, object]): Gate payload.
+
+    Returns:
+        str: Human-facing report text.
+    """
+    return render_report_payload('MCP Gate', _mcp_gate_report_sections(payload))
+
+
+def _mcp_profile_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
+    """Build structured MCP profile report sections.
 
     Args:
         payload (Dict[str, object]): Profile payload.
 
     Returns:
-        str: Human-facing report text.
+        List[Dict[str, object]]: Structured section payloads.
     """
     aliases = cast(List[str], payload.get('aliases') or [])
     provider_selection = cast(Dict[str, str], payload.get('provider_selection') or {})
@@ -1647,7 +1698,7 @@ def _render_mcp_profile_report(payload: Dict[str, object]) -> str:
     required_env = cast(List[str], payload.get('required_env') or [])
     gate_required_by_stage = cast(Dict[str, List[str]], payload.get('gate_required_by_stage') or {})
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Profile', str(payload.get('canonical_profile') or '-')),
@@ -1658,7 +1709,7 @@ def _render_mcp_profile_report(payload: Dict[str, object]) -> str:
     ]
     if provider_selection:
         sections.append(
-            render_section(
+            section_payload(
                 'Providers',
                 rows=[
                     (capability_name, provider_name)
@@ -1681,16 +1732,16 @@ def _render_mcp_profile_report(payload: Dict[str, object]) -> str:
                     ),
                 )
             )
-        sections.append(render_section('Components', rows=component_rows))
+        sections.append(section_payload('Components', rows=component_rows))
     sections.append(
-        render_section(
+        section_payload(
             'Environment',
             rows=[('Required env', _join_human_list(required_env))],
         )
     )
     if gate_required_by_stage:
         sections.append(
-            render_section(
+            section_payload(
                 'Gate Requirements',
                 rows=[
                     (stage_name, _join_human_list(names))
@@ -1698,17 +1749,29 @@ def _render_mcp_profile_report(payload: Dict[str, object]) -> str:
                 ],
             )
         )
-    return render_report('MCP Profile', sections)
+    return sections
 
 
-def _render_mcp_assembly_report(payload: Dict[str, object]) -> str:
-    """Render human-facing MCP assembly diagnostics.
+def _render_mcp_profile_report(payload: Dict[str, object]) -> str:
+    """Render a human-facing MCP profile report from structured sections.
+
+    Args:
+        payload (Dict[str, object]): Profile payload.
+
+    Returns:
+        str: Human-facing report text.
+    """
+    return render_report_payload('MCP Profile', _mcp_profile_report_sections(payload))
+
+
+def _mcp_assembly_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
+    """Build structured MCP assembly report sections.
 
     Args:
         payload (Dict[str, object]): Assembly validation payload.
 
     Returns:
-        str: Human-facing report text.
+        List[Dict[str, object]]: Structured section payloads.
     """
     capabilities = cast(List[str], payload.get('capabilities') or [])
     gate_stages = cast(List[str], payload.get('gate_stages') or [])
@@ -1719,7 +1782,7 @@ def _render_mcp_assembly_report(payload: Dict[str, object]) -> str:
     issues = cast(List[str], payload.get('issues') or [])
     missing_env = cast(Dict[str, List[str]], payload.get('missing_env') or {})
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Status', _status_label(bool(payload.get('ok')))),
@@ -1728,7 +1791,7 @@ def _render_mcp_assembly_report(payload: Dict[str, object]) -> str:
                 ('Profiles checked', len(selected_profiles)),
             ],
         ),
-        render_section(
+        section_payload(
             'Assembly',
             rows=[
                 ('Selected profiles', _join_human_list(selected_profiles)),
@@ -1741,16 +1804,16 @@ def _render_mcp_assembly_report(payload: Dict[str, object]) -> str:
     ]
     if aliases:
         sections.append(
-            render_section(
+            section_payload(
                 'Aliases',
                 rows=[(key, value) for key, value in sorted(aliases.items())],
             )
         )
     if issues:
-        sections.append(render_section('Issues', bullets=issues))
+        sections.append(section_payload('Issues', bullets=issues))
     if missing_env:
         sections.append(
-            render_section(
+            section_payload(
                 'Missing Environment',
                 rows=[
                     (profile_name, _join_human_list(names))
@@ -1758,7 +1821,57 @@ def _render_mcp_assembly_report(payload: Dict[str, object]) -> str:
                 ],
             )
         )
-    return render_report('MCP Assembly', sections)
+    return sections
+
+
+def _render_mcp_assembly_report(payload: Dict[str, object]) -> str:
+    """Render a human-facing MCP assembly report from structured sections.
+
+    Args:
+        payload (Dict[str, object]): Assembly validation payload.
+
+    Returns:
+        str: Human-facing report text.
+    """
+    return render_report_payload('MCP Assembly', _mcp_assembly_report_sections(payload))
+
+
+def _mcp_paths_report_sections(*, root: Path, pycharm_root: str) -> List[Dict[str, object]]:
+    """Build structured MCP paths report sections.
+
+    Args:
+        root (Path): Repository root path.
+        pycharm_root (str): Resolved PyCharm config root.
+
+    Returns:
+        List[Dict[str, object]]: Structured section payloads.
+    """
+    return [
+        section_payload(
+            'Summary',
+            rows=[
+                ('Repo root', str(root)),
+                ('PyCharm root', pycharm_root),
+                ('Junie config', default_junie_path()),
+                ('AI config', default_ai_path()),
+            ],
+        )
+    ]
+
+
+def _mcp_clients_report_sections(clients: Iterable[Dict[str, str]]) -> List[Dict[str, object]]:
+    """Build structured MCP clients report sections.
+
+    Args:
+        clients (Iterable[Dict[str, str]]): Resolved MCP client descriptors.
+
+    Returns:
+        List[Dict[str, object]]: Structured section payloads.
+    """
+    rows = [(str(client['label']), str(client['config_path'])) for client in clients]
+    if rows:
+        return [section_payload('Clients', rows=rows)]
+    return [section_payload('Clients', body=['No clients resolved.'])]
 
 
 def _resolve_install_client_configs(args: SimpleNamespace) -> List[Dict[str, str]]:

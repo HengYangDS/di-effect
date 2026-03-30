@@ -14,6 +14,15 @@ import di_effect_cli.resources.commands as resources_commands
 from di_effect_stdlib.resources.resolver import ResolvedResource
 
 # ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _row_lookup(section: dict) -> dict:
+    return {str(item['label']): item['value'] for item in section.get('rows', [])}
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
@@ -94,7 +103,14 @@ def test_resources_command_resolve_path(tmp_path, monkeypatch):
     assert 'Resolved Resource' in captured['values'][0]
     assert str(target) in captured['values'][0]
     assert 'absolute' in captured['values'][0]
-    assert captured['kwargs'] == {}
+    assert captured['kwargs']['report_type'] == 'resolved_resource'
+    assert captured['kwargs']['report_title'] == 'Resolved Resource'
+    sections = captured['kwargs']['report_sections']
+    assert [section['title'] for section in sections] == ['Summary']
+    rows = _row_lookup(sections[0])
+    assert rows['Input'] == str(target)
+    assert rows['Path'] == str(target)
+    assert rows['Source'] == 'absolute'
 
 
 def test_resources_command_resolve_json(tmp_path, monkeypatch):
@@ -185,6 +201,14 @@ def test_resources_command_builds_config(tmp_path, monkeypatch):
     assert captured['type'] == 'sql'
     assert 'Resolved Resource' in captured['emit'][0]
     assert str(tmp_path / 'resolved.txt') in captured['emit'][0]
+    assert captured['emit_kwargs']['report_type'] == 'resolved_resource'
+    assert captured['emit_kwargs']['report_title'] == 'Resolved Resource'
+    sections = captured['emit_kwargs']['report_sections']
+    assert [section['title'] for section in sections] == ['Summary']
+    rows = _row_lookup(sections[0])
+    assert rows['Input'] == 'alpha'
+    assert rows['Path'] == str((tmp_path / 'resolved.txt').resolve())
+    assert rows['Source'] == 'absolute'
 
 
 def test_resources_package_boundary_has_no_registration_helper():
