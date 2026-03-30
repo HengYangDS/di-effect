@@ -9,37 +9,37 @@ Boundary: Delegates persistence to state/io helpers; no CLI registration.
 # Imports
 # ============================================================================
 
-import sys
 from types import SimpleNamespace
-from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_cli.agents.commands.task_contracts import args_responsible_agent_id
+from di_effect_cli.agents.commands.task_contracts import dependency_reference_error
+from di_effect_cli.agents.commands.task_contracts import normalize_acceptance
+from di_effect_cli.agents.commands.task_contracts import normalize_task_branch_value
+from di_effect_cli.agents.commands.task_contracts import responsible_agent_id_option_provided
+from di_effect_cli.agents.commands.task_contracts import shared_coordination_error
+from di_effect_cli.agents.commands.task_contracts import task_contract_error
+from di_effect_cli.agents.commands.task_contracts import task_responsible_agent_id
 from di_effect_cli.agents.commands.validators import risk_budget_option
 from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.identity import get_agent_id
+from di_effect_cli.agents.core.identity import normalize_context_refs
+from di_effect_cli.agents.core.identity import normalize_task_ids
 from di_effect_cli.agents.core.identity import validate_task_id
-from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.git.status import git_status_files
 from di_effect_cli.agents.io.files import merge_files
 from di_effect_cli.agents.io.files import normalize_files
-from di_effect_cli.agents.io.output import emit_json
 from di_effect_cli.agents.io.output import fail
 from di_effect_cli.agents.io.paths import ensure_layout
-from di_effect_cli.agents.io.paths import get_paths
 from di_effect_cli.agents.state.board import sync_board
 from di_effect_cli.agents.state.claims import claims_for_agent
 from di_effect_cli.agents.state.claims import load_claims
-from di_effect_cli.agents.state.coordination import build_coordination_state
 from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
-from di_effect_cli.agents.state.projection import build_state_projection
-from di_effect_cli.agents.state.projection import state_projection_counts
 from di_effect_cli.agents.state.tasks import build_state
-from di_effect_cli.agents.state.tasks import status_counts
 from di_effect_cli.agents.state.tasks import task_exists
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
@@ -53,7 +53,6 @@ __all__ = [
     'run_files',
     'run_init',
     'run_move',
-    'run_status',
     'run_sync',
     'run_task_add',
     'run_task_update',
@@ -78,7 +77,7 @@ def run_init(_args: SimpleNamespace) -> int:
     return 0
 
 
-def run_task_add(args: SimpleNamespace) -> int:  # noqa: C901
+def run_task_add(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR0912
     """Add a new control-plane task.
 
     Args:
@@ -97,18 +96,27 @@ def run_task_add(args: SimpleNamespace) -> int:  # noqa: C901
     if args.task_id in tasks:
         return fail('Task already exists. Use task update instead.')
     files = normalize_files(args.files)
+    try:
+        depends_on_task_ids = normalize_task_ids(getattr(args, 'depends_on', None), strict=True)
+    except ValueError as exc:
+        return fail('Invalid depends-on task id. {0}'.format(exc))
+    context_refs = normalize_context_refs(getattr(args, 'context_ref', None))
     shared_files = normalize_files(getattr(args, 'shared_files', ''))
     shared_file_owner_task_id = str(getattr(args, 'shared_file_owner_task_id', '') or '').strip()
     commit_cadence_minutes = int(getattr(args, 'commit_cadence_minutes', 0) or 0)
     commit_type = str(getattr(args, 'commit_type', '') or '')
+    try:
+        task_branch = normalize_task_branch_value(args.task_id, getattr(args, 'task_branch', None))
+    except ValueError as exc:
+        return fail(str(exc))
     goal = str(getattr(args, 'goal', '') or '').strip()
-    acceptance = _normalize_acceptance(getattr(args, 'acceptance', None))
-    responsible_agent_id = _args_responsible_agent_id(args)
+    acceptance = normalize_acceptance(getattr(args, 'acceptance', None))
+    responsible_agent_id = args_responsible_agent_id(args)
     try:
         risk_budget = risk_budget_option(getattr(args, 'risk_budget', None))
     except typer.BadParameter as exc:
         return fail(str(exc))
-    contract_error = _task_contract_error(
+    contract_error = task_contract_error(
         goal=goal,
         acceptance=acceptance,
         risk_budget=risk_budget,
@@ -116,9 +124,16 @@ def run_task_add(args: SimpleNamespace) -> int:  # noqa: C901
     )
     if contract_error:
         return fail(contract_error)
+    dependency_error = dependency_reference_error(
+        task_id=args.task_id,
+        depends_on_task_ids=depends_on_task_ids,
+        tasks=tasks,
+    )
+    if dependency_error:
+        return fail(dependency_error)
     if args.files_from_git:
         files = merge_files(files, git_status_files())
-    coordination_error = _shared_coordination_error(
+    coordination_error = shared_coordination_error(
         files=files,
         shared_files=shared_files,
         shared_file_owner_task_id=shared_file_owner_task_id,
@@ -134,11 +149,16 @@ def run_task_add(args: SimpleNamespace) -> int:  # noqa: C901
         'scope': args.scope,
         'priority': args.priority,
         'files': files,
+        'task_branch': task_branch,
         'goal': goal,
         'acceptance': acceptance,
         'risk_budget': risk_budget,
         'responsible_agent_id': responsible_agent_id,
     }
+    if depends_on_task_ids:
+        event['depends_on_task_ids'] = depends_on_task_ids
+    if context_refs:
+        event['context_refs'] = context_refs
     if commit_type:
         event['commit_type'] = commit_type
     if shared_files:
@@ -173,10 +193,13 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
         return fail('Task not found. Use task add first.')
     files: List[str] = []
     commit_type_provided = getattr(args, 'commit_type', None) is not None
+    task_branch_provided = getattr(args, 'task_branch', None) is not None
     goal_provided = getattr(args, 'goal', None) is not None
     acceptance_provided = getattr(args, 'acceptance', None) is not None
     risk_budget_provided = getattr(args, 'risk_budget', None) is not None
-    responsible_agent_id_provided = _responsible_agent_id_option_provided(args)
+    responsible_agent_id_provided = responsible_agent_id_option_provided(args)
+    depends_on_provided = getattr(args, 'depends_on', None) is not None
+    context_refs_provided = getattr(args, 'context_ref', None) is not None
     shared_files_provided = getattr(args, 'shared_files', None) is not None
     shared_file_owner_task_id_provided = (
         getattr(args, 'shared_file_owner_task_id', None) is not None
@@ -184,12 +207,25 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
     commit_cadence_minutes_provided = getattr(args, 'commit_cadence_minutes', None) is not None
     goal = str(getattr(args, 'goal', '') or '').strip() if goal_provided else ''
     acceptance = (
-        _normalize_acceptance(getattr(args, 'acceptance', None)) if acceptance_provided else []
+        normalize_acceptance(getattr(args, 'acceptance', None)) if acceptance_provided else []
     )
     responsible_agent_id = (
-        _args_responsible_agent_id(args)
+        args_responsible_agent_id(args)
         if responsible_agent_id_provided
-        else _task_responsible_agent_id(current_task)
+        else task_responsible_agent_id(current_task)
+    )
+    try:
+        depends_on_task_ids = (
+            normalize_task_ids(getattr(args, 'depends_on', None), strict=True)
+            if depends_on_provided
+            else list(current_task.get('depends_on_task_ids') or [])
+        )
+    except ValueError as exc:
+        return fail('Invalid depends-on task id. {0}'.format(exc))
+    context_refs = (
+        normalize_context_refs(getattr(args, 'context_ref', None))
+        if context_refs_provided
+        else list(current_task.get('context_refs') or [])
     )
     shared_files = (
         normalize_files(getattr(args, 'shared_files', None))
@@ -207,6 +243,14 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
         else int(current_task.get('commit_cadence_minutes') or 0)
     )
     try:
+        task_branch = (
+            normalize_task_branch_value(args.task_id, getattr(args, 'task_branch', None))
+            if task_branch_provided
+            else str(current_task.get('task_branch') or '').strip()
+        )
+    except ValueError as exc:
+        return fail(str(exc))
+    try:
         risk_budget = risk_budget_option(getattr(args, 'risk_budget', None))
     except typer.BadParameter as exc:
         return fail(str(exc))
@@ -220,10 +264,13 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
     if not (
         args.title
         or args.scope
+        or task_branch_provided
         or goal_provided
         or acceptance_provided
         or risk_budget_provided
         or responsible_agent_id_provided
+        or depends_on_provided
+        or context_refs_provided
         or shared_files_provided
         or shared_file_owner_task_id_provided
         or commit_cadence_minutes_provided
@@ -232,9 +279,10 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
         or commit_type_provided
     ):
         return fail(
-            'No updates provided. Use --title, --scope, --goal, --acceptance, '
-            '--risk-budget, --responsible-agent-id, --type, --files, --shared-files, '
-            '--shared-file-owner-task-id, or --commit-cadence-minutes.'
+            'No updates provided. Use --title, --scope, --task-branch, --goal, --acceptance, '
+            '--risk-budget, --responsible-agent-id, --depends-on, --context-ref, --type, '
+            '--files, --shared-files, --shared-file-owner-task-id, or '
+            '--commit-cadence-minutes.'
         )
     if goal_provided and not goal:
         return fail('Goal cannot be empty when --goal is provided.')
@@ -242,10 +290,31 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
         return fail('Acceptance cannot be empty when --acceptance is provided.')
     if risk_budget_provided and not risk_budget:
         return fail('Risk budget cannot be empty when --risk-budget is provided.')
+    if task_branch_provided and not task_branch:
+        return fail('Task branch cannot be empty when --task-branch is provided.')
     if responsible_agent_id_provided and not responsible_agent_id:
         return fail(
             'Responsible agent id cannot be empty when --responsible-agent-id or deprecated --owner is provided.'
         )
+    if (
+        depends_on_provided
+        and getattr(args, 'depends_on', None) is not None
+        and not depends_on_task_ids
+    ):
+        return fail('Depends-on list cannot be empty when --depends-on is provided.')
+    dependency_error = dependency_reference_error(
+        task_id=args.task_id,
+        depends_on_task_ids=depends_on_task_ids,
+        tasks=current_tasks,
+    )
+    if dependency_error:
+        return fail(dependency_error)
+    if (
+        context_refs_provided
+        and getattr(args, 'context_ref', None) is not None
+        and not context_refs
+    ):
+        return fail('Context-ref list cannot be empty when --context-ref is provided.')
     if shared_files_provided and not shared_files:
         return fail('Shared files cannot be empty when --shared-files is provided.')
     if shared_file_owner_task_id_provided and not shared_file_owner_task_id:
@@ -253,7 +322,7 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
             'Shared-file owner task id cannot be empty when --shared-file-owner-task-id is provided.'
         )
     combined_files = files if files_changed else list(current_task.get('files') or [])
-    coordination_error = _shared_coordination_error(
+    coordination_error = shared_coordination_error(
         files=combined_files,
         shared_files=shared_files,
         shared_file_owner_task_id=shared_file_owner_task_id,
@@ -269,6 +338,8 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
         event['title'] = args.title
     if args.scope is not None:
         event['scope'] = args.scope
+    if task_branch_provided:
+        event['task_branch'] = task_branch
     if goal_provided:
         event['goal'] = goal
     if acceptance_provided:
@@ -277,6 +348,10 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
         event['risk_budget'] = risk_budget
     if responsible_agent_id_provided:
         event['responsible_agent_id'] = responsible_agent_id
+    if depends_on_provided:
+        event['depends_on_task_ids'] = depends_on_task_ids
+    if context_refs_provided:
+        event['context_refs'] = context_refs
     if shared_files_provided:
         event['shared_files'] = shared_files
     if shared_file_owner_task_id_provided:
@@ -406,205 +481,9 @@ def run_sync(_args: SimpleNamespace) -> int:
     return 0
 
 
-def run_status(args: SimpleNamespace) -> int:
-    """Print the current control-plane board view.
-
-    Args:
-        args (SimpleNamespace): Parsed CLI arguments.
-
-    Returns:
-        int: Exit code.
-    """
-    sync_board()
-    json_lines = bool(getattr(args, 'json_lines', False))
-    json_output = bool(getattr(args, 'json', False) or json_lines)
-    if json_output:
-        events = load_events()
-        tasks, _ = build_state(events)
-        claims = load_claims()
-        coordination = build_coordination_state(tasks, claims)
-        projection = build_state_projection(tasks, claims, events)
-        counts = status_counts(tasks)
-        payload = {
-            'summary': {
-                'total': sum(counts.values()),
-                'now': counts['now'],
-                'next': counts['next'],
-                'blocked': counts['blocked'],
-                'done': counts['done'],
-                'claims': len(claims),
-                'stale_claims': len([claim for claim in claims.values() if claim.get('stale')]),
-                'coordination_warnings': len(coordination['warnings']),
-                'state_projection': state_projection_counts(projection),
-            },
-            'tasks': [
-                _status_task_payload(
-                    tasks[task_id],
-                    claims.get(task_id),
-                    projection.get(task_id),
-                    coordination['tasks'].get(task_id),
-                )
-                for task_id in sorted(tasks)
-            ],
-        }
-        emit_json(payload, json_lines=json_lines)
-        return 0
-    board_file = get_paths().board_file
-    if board_file.exists():
-        emit_line(board_file.read_text(encoding='utf-8'), stream=sys.stdout)
-    return 0
-
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _args_responsible_agent_id(args: SimpleNamespace) -> str:
-    """Return the live task field while tolerating the deprecated CLI alias.
-
-    Args:
-        args (SimpleNamespace): Parsed CLI arguments.
-
-    Returns:
-        str: Preferred responsible-agent identifier.
-    """
-    return str(getattr(args, 'responsible_agent_id', getattr(args, 'owner', '')) or '').strip()
-
-
-def _responsible_agent_id_option_provided(args: SimpleNamespace) -> bool:
-    """Return whether the live flag or deprecated CLI alias was provided.
-
-    Args:
-        args (SimpleNamespace): Parsed CLI arguments.
-
-    Returns:
-        bool: True when either responsible-agent option is present.
-    """
-    return (
-        getattr(args, 'responsible_agent_id', None) is not None
-        or getattr(args, 'owner', None) is not None
-    )
-
-
-def _task_responsible_agent_id(task: Dict) -> str:
-    """Return the live task field while tolerating pre-migration snapshots.
-
-    Args:
-        task (Dict): Task payload from control-plane state.
-
-    Returns:
-        str: Preferred responsible-agent identifier from stored task state.
-    """
-    return str(task.get('responsible_agent_id') or task.get('owner') or '').strip()
-
-
-def _normalize_acceptance(value: object) -> List[str]:
-    if value is None:
-        return []
-    candidates: List[str] = []
-    if isinstance(value, str):
-        candidates = [value]
-    elif isinstance(value, (list, tuple)):
-        candidates = [str(item) for item in value]
-    else:
-        candidates = [str(value)]
-    normalized: List[str] = []
-    seen = set()
-    for item in candidates:
-        for line in item.replace('\r', '\n').split('\n'):
-            for token in line.split(','):
-                criterion = token.strip()
-                if not criterion or criterion in seen:
-                    continue
-                normalized.append(criterion)
-                seen.add(criterion)
-    return normalized
-
-
-def _status_task_payload(
-    task: Dict,
-    claim: Optional[Dict],
-    projected: Optional[Dict],
-    coordination: Optional[Dict],
-) -> Dict:
-    payload = {
-        'task_id': task.get('id') or '',
-        'title': task.get('title') or '',
-        'status': task.get('status') or 'next',
-        'scope': task.get('scope') or '',
-        'priority': int(task.get('priority') or 0),
-        'files': list(task.get('files') or []),
-        'shared_files': list(task.get('shared_files') or []),
-        'responsible_agent_id': _task_responsible_agent_id(task),
-        'shared_file_owner_task_id': task.get('shared_file_owner_task_id') or '',
-        'commit_cadence_minutes': int(task.get('commit_cadence_minutes') or 0),
-        'last_commit_ts': task.get('last_commit_ts'),
-        'last_push_ts': task.get('last_push_ts'),
-        'push_pending': _push_pending(task),
-    }
-    if claim:
-        payload['claim'] = {
-            'agent': claim.get('agent') or 'unknown',
-            'stale': bool(claim.get('stale')),
-            'ttl_minutes': int(claim.get('ttl_minutes') or 0),
-        }
-    else:
-        payload['claim'] = None
-    payload['coordination'] = coordination or {}
-    payload['state_projection'] = projected or {}
-    return payload
-
-
-def _task_contract_error(
-    *,
-    goal: str,
-    acceptance: List[str],
-    risk_budget: object,
-    responsible_agent_id: str,
-) -> str:
-    if not goal:
-        return 'Missing required field: --goal'
-    if not acceptance:
-        return 'Missing required field: --acceptance'
-    if not risk_budget:
-        return 'Missing required field: --risk-budget'
-    if not responsible_agent_id:
-        return 'Missing required field: --responsible-agent-id'
-    return ''
-
-
-def _shared_coordination_error(
-    *,
-    files: List[str],
-    shared_files: List[str],
-    shared_file_owner_task_id: str,
-) -> str:
-    if shared_file_owner_task_id:
-        error = validate_task_id(shared_file_owner_task_id)
-        if error:
-            return 'Invalid shared-file owner task id. {0}'.format(error)
-    if shared_files and not shared_file_owner_task_id:
-        return 'Shared files require --shared-file-owner-task-id.'
-    if shared_file_owner_task_id and not shared_files:
-        return 'Shared-file owner task id requires --shared-files.'
-    if not shared_files:
-        return ''
-    file_set = set(files)
-    outside = [path for path in shared_files if path and path not in file_set]
-    if outside:
-        return 'Shared files must be a subset of task.files: {0}.'.format(', '.join(outside))
-    return ''
-
-
-def _push_pending(task: Dict) -> bool:
-    last_commit = parse_ts(task.get('last_commit_ts'))
-    if not last_commit:
-        return False
-    last_push = parse_ts(task.get('last_push_ts'))
-    if not last_push:
-        return True
-    return last_commit > last_push
 
 
 def _emit_task_report(

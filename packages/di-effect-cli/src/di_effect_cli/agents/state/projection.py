@@ -14,6 +14,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 # ============================================================================
 # Exports
@@ -71,11 +72,18 @@ def build_state_projection(
         task = tasks[task_id]
         claim = claims.get(task_id)
         signals = signals_by_task.get(task_id, _empty_signals())
-        state, reason, missing_fields = _project_task_state(task, claim, signals)
+        blocked_dependencies = _unresolved_dependency_ids(task, tasks)
+        state, reason, missing_fields = _project_task_state(
+            task,
+            claim,
+            signals,
+            blocked_dependencies=blocked_dependencies,
+        )
         projected[task_id] = {
             'state': state,
             'reason': reason,
             'missing_fields': missing_fields,
+            'blocked_dependencies': blocked_dependencies,
             'stale_claim': bool(claim and claim.get('stale')),
         }
     return projected
@@ -90,7 +98,7 @@ def state_projection_counts(projection: Dict[str, Dict[str, Any]]) -> Dict[str, 
     Returns:
         Dict[str, int]: Counts keyed by projected task state.
     """
-    counts = dict.fromkeys(STATE_PROJECTION_ORDER, 0)
+    counts = cast(Dict[str, int], dict.fromkeys(STATE_PROJECTION_ORDER, 0))
     for entry in projection.values():
         state = str(entry.get('state') or '')
         if state in counts:
@@ -121,6 +129,14 @@ def state_projection_warnings(
             warnings.append(
                 'Task {0} is intake; missing fields: {1}.'.format(task_id, missing_text)
             )
+        blocked_dependencies = task_projection.get('blocked_dependencies') or []
+        if blocked_dependencies:
+            warnings.append(
+                'Task {0} is blocked by unresolved dependencies: {1}.'.format(
+                    task_id,
+                    ', '.join([str(item) for item in blocked_dependencies]),
+                )
+            )
         if state == 'blocked' and (tasks.get(task_id, {}).get('status') != 'blocked'):
             warnings.append('Task {0} projected blocked by control signals.'.format(task_id))
     return warnings
@@ -135,17 +151,21 @@ def _project_task_state(  # noqa: C901, PLR0911
     task: Dict[str, Any],
     claim: Optional[Dict[str, Any]],
     signals: Dict[str, bool],
+    *,
+    blocked_dependencies: List[str],
 ) -> Tuple[str, str, List[str]]:
     status = str(task.get('status') or 'next')
     missing_fields = _missing_contract_fields(task)
     has_active_claim = bool(claim and not claim.get('stale'))
 
-    if status == 'blocked' or signals.get('gate_blocked'):
-        return 'blocked', 'runtime blocked or gate blocked signal', missing_fields
     if signals.get('learned'):
         return 'learned', 'learned signal observed', missing_fields
     if signals.get('merged') or status == 'done':
         return 'merged', 'release done or merge signal observed', missing_fields
+    if blocked_dependencies:
+        return 'blocked', 'unresolved dependency signal', missing_fields
+    if status == 'blocked' or signals.get('gate_blocked'):
+        return 'blocked', 'runtime blocked or gate blocked signal', missing_fields
     if missing_fields:
         return 'intake', 'missing required task contract fields', missing_fields
     if signals.get('review_required'):
@@ -174,6 +194,20 @@ def _missing_contract_fields(task: Dict[str, Any]) -> List[str]:
         if not str(value or '').strip():
             missing.append(field)
     return missing
+
+
+def _unresolved_dependency_ids(
+    task: Dict[str, Any],
+    tasks: Dict[str, Dict[str, Any]],
+) -> List[str]:
+    blocked: List[str] = []
+    for dependency_id in task.get('depends_on_task_ids') or []:
+        dependency_task = tasks.get(str(dependency_id)) or {}
+        dependency_status = str(dependency_task.get('status') or 'missing').strip() or 'missing'
+        if dependency_status == 'done':
+            continue
+        blocked.append(str(dependency_id))
+    return blocked
 
 
 def _collect_signals(events: List[Dict[str, Any]]) -> Dict[str, Dict[str, bool]]:  # noqa: C901, PLR0912

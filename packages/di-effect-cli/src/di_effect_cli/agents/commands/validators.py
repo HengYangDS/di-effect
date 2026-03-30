@@ -11,6 +11,7 @@ Boundary: Pure validation; no I/O or state.
 
 from typing import Optional
 
+from di_effect_cli.agents.core.constants import NOTE_KIND_ALLOWED
 from di_effect_cli.agents.core.constants import PRIORITY_MAX
 from di_effect_cli.agents.core.constants import PRIORITY_MIN
 from di_effect_cli.agents.core.constants import STATUS_ORDER
@@ -23,6 +24,7 @@ from di_effect_tooling.cli.runtime import typer
 __all__ = [
     'branch_strategy_option',
     'commit_cadence_minutes_option',
+    'note_kind_option',
     'priority_option',
     'risk_budget_option',
     'release_status_option',
@@ -111,6 +113,27 @@ def release_status_option(value: str) -> str:
     return status_option(value)
 
 
+def note_kind_option(value: str) -> str:
+    """Validate structured coordination-note kinds.
+
+    Args:
+        value (str): Note kind token.
+
+    Returns:
+        str: Validated note kind.
+
+    Raises:
+        typer.BadParameter: When the note kind is invalid.
+    """
+    token = str(value or '').strip().lower()
+    if not token:
+        return 'note'
+    if token not in NOTE_KIND_ALLOWED:
+        message = 'Note kind must be one of: {0}.'.format(', '.join(NOTE_KIND_ALLOWED))
+        raise typer.BadParameter(message)
+    return token
+
+
 def branch_strategy_option(value: str) -> str:
     """Validate the branch strategy option.
 
@@ -125,7 +148,7 @@ def branch_strategy_option(value: str) -> str:
     """
     if not value:
         return value
-    allowed = ('agent', 'task', 'none')
+    allowed = ('task', 'none')
     if value not in allowed:
         message = 'Branch strategy must be one of: {0}.'.format(', '.join(allowed))
         raise typer.BadParameter(message)

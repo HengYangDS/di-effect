@@ -59,6 +59,7 @@ DOCKER_PRUNE_ON_START_ENV = 'DI_EFFECT_DOCKER_PRUNE_ON_GATE_START'
 PRE_PUSH_STRICT_ENV = 'DI_EFFECT_PRE_PUSH_STRICT'
 PRE_PUSH_HARDENING_ENV = 'DI_EFFECT_PRE_PUSH_HARDENING'
 DOCKER_GATE_COMPOSE_RELATIVE = AUTONOMY_COMPOSE_RELATIVE
+PRIMARY_WORKTREE_GUARD_MODULE = 'scripts.checks.check_primary_worktree_branch'
 DOCKER_GATE_SERVICE = 'gate-dev'
 DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 DOCKER_SHADOW_EXEC_MODULE = 'scripts.run.run_docker_shadow_exec'
@@ -132,6 +133,11 @@ def _run_capture(
         universal_newlines=True,
     )
     return int(result.returncode), result.stdout or '', result.stderr or ''
+
+
+def _run_primary_worktree_guard(repo_root: Path) -> int:
+    """Validate that the primary checkout stays pinned to the integration branch."""
+    return _run([sys.executable, '-m', PRIMARY_WORKTREE_GUARD_MODULE], cwd=repo_root)
 
 
 def _git_executable() -> str:
@@ -526,6 +532,10 @@ def main() -> int:  # noqa: C901
     if os.environ.get('DI_EFFECT_SKIP_PRE_PUSH') == '1':
         sys.stdout.write('pre-push skipped via DI_EFFECT_SKIP_PRE_PUSH=1\n')
         return _finish(0)
+
+    guard_code = _run_primary_worktree_guard(root)
+    if guard_code != 0:
+        return _finish(guard_code)
 
     _reap_stale_index_lock(root)
     changed_files, template_checks_required = _resolve_template_check_scope(root)

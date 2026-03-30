@@ -13,6 +13,8 @@ from typing import Any
 from typing import Dict
 from typing import List
 
+from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -26,7 +28,7 @@ __all__ = [
 # ============================================================================
 
 
-def build_coordination_state(  # noqa: C901, PLR0912
+def build_coordination_state(  # noqa: C901, PLR0912, PLR0915
     tasks: Dict[str, Dict[str, Any]],
     claims: Dict[str, Dict[str, Any]],
 ) -> Dict[str, Any]:
@@ -39,7 +41,7 @@ def build_coordination_state(  # noqa: C901, PLR0912
     Returns:
         Dict[str, Any]: Coordination analysis with task/file reports and warnings.
     """
-    task_reports = {
+    task_reports: Dict[str, Dict[str, Any]] = {
         task_id: {
             'blocked_overlap_files': [],
             'invalid_shared_ownership_files': [],
@@ -47,12 +49,53 @@ def build_coordination_state(  # noqa: C901, PLR0912
             'non_owned_shared_files': [],
             'foreign_active_overlap_task_ids': [],
             'foreign_active_shared_task_ids': [],
+            'checkout_root': '',
+            'checkout_branch': '',
+            'checkout_kind': '',
+            'expected_task_branch': '',
+            'expected_checkout_root': '',
+            'checkout_conflict_task_ids': [],
+            'branch_mismatch': False,
         }
         for task_id in sorted(tasks)
     }
     warnings: List[str] = []
     for task_id in sorted(tasks):
         task = tasks[task_id]
+        claim = claims.get(task_id) or {}
+        task_branch = _expected_task_branch(task_id, task, claim)
+        report = task_reports[task_id]
+        report['expected_task_branch'] = task_branch
+        report['checkout_root'] = str(claim.get('checkout_root') or '').strip()
+        report['checkout_branch'] = str(claim.get('checkout_branch') or '').strip()
+        report['checkout_kind'] = str(claim.get('checkout_kind') or '').strip()
+        report['expected_checkout_root'] = str(claim.get('expected_checkout_root') or '').strip()
+        report['branch_mismatch'] = bool(
+            report['checkout_branch']
+            and report['expected_task_branch']
+            and report['checkout_branch'] != report['expected_task_branch']
+        )
+        if report['branch_mismatch'] and not claim.get('stale'):
+            warnings.append(
+                'Task {0} is claimed on branch {1} but expects {2}.'.format(
+                    task_id,
+                    report['checkout_branch'],
+                    report['expected_task_branch'],
+                )
+            )
+        if (
+            report['checkout_root']
+            and report['expected_checkout_root']
+            and report['checkout_root'] != report['expected_checkout_root']
+            and not claim.get('stale')
+        ):
+            warnings.append(
+                'Task {0} is bound to checkout {1} instead of canonical task worktree {2}.'.format(
+                    task_id,
+                    report['checkout_root'],
+                    report['expected_checkout_root'],
+                )
+            )
         files = list(task.get('files') or [])
         shared_files = list(task.get('shared_files') or [])
         shared_file_owner_task_id = str(task.get('shared_file_owner_task_id') or '').strip()
@@ -77,6 +120,34 @@ def build_coordination_state(  # noqa: C901, PLR0912
                     shared_file_owner_task_id,
                 )
             )
+
+    checkout_map: Dict[str, List[str]] = {}
+    for task_id in sorted(claims):
+        claim = claims[task_id]
+        if claim.get('stale'):
+            continue
+        checkout_root = str(claim.get('checkout_root') or '').strip()
+        if not checkout_root:
+            continue
+        checkout_map.setdefault(checkout_root, []).append(task_id)
+    for checkout_root in sorted(checkout_map):
+        task_ids = sorted(dict.fromkeys(checkout_map[checkout_root]))
+        if len(task_ids) <= 1:
+            continue
+        warnings.append(
+            'Multiple active tasks share checkout {0}: {1}.'.format(
+                checkout_root,
+                ', '.join(task_ids),
+            )
+        )
+        for task_id in task_ids:
+            task_report = task_reports.get(task_id)
+            if not task_report:
+                continue
+            for foreign_task_id in task_ids:
+                if foreign_task_id == task_id:
+                    continue
+                _append_unique(task_report['checkout_conflict_task_ids'], foreign_task_id)
 
     file_map: Dict[str, List[str]] = {}
     for task_id in sorted(tasks):
@@ -202,3 +273,13 @@ def _preview(items: List[str], *, limit: int = 3) -> str:
     if len(items) > limit:
         preview = '{0}, ...'.format(preview)
     return preview
+
+
+def _expected_task_branch(task_id: str, task: Dict[str, Any], claim: Dict[str, Any]) -> str:
+    token = str(task.get('task_branch') or claim.get('task_branch') or task_id or '').strip()
+    if not token:
+        return ''
+    try:
+        return normalize_task_branch_name(token)
+    except ValueError:
+        return token

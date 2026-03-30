@@ -112,7 +112,7 @@ def sync_board() -> None:
 # ============================================================================
 
 
-def _render_task_line(  # noqa: C901, PLR0912
+def _render_task_line(  # noqa: C901, PLR0912, PLR0915
     task: Dict,
     claim: Optional[Dict],
     projected: Optional[Dict],
@@ -126,6 +126,12 @@ def _render_task_line(  # noqa: C901, PLR0912
         meta.append('claim: none')
     if task.get('scope'):
         meta.append('scope: {0}'.format(task['scope']))
+    if task.get('task_branch'):
+        meta.append('task-branch: {0}'.format(task['task_branch']))
+    if task.get('depends_on_task_ids'):
+        meta.append('depends-on: {0}'.format(_preview(task['depends_on_task_ids'])))
+    if task.get('context_refs'):
+        meta.append('context: {0}'.format(_preview(task['context_refs'])))
     if task.get('responsible_agent_id'):
         meta.append('responsible-agent: {0}'.format(task['responsible_agent_id']))
     if task.get('commit_type'):
@@ -141,6 +147,8 @@ def _render_task_line(  # noqa: C901, PLR0912
         meta.append('shared-file-owner-task: {0}'.format(task['shared_file_owner_task_id']))
     if task.get('commit_cadence_minutes'):
         meta.append('commit-cadence: {0}m'.format(task['commit_cadence_minutes']))
+    if task.get('handoff_ref'):
+        meta.append('handoff: ready')
     if _push_pending(task):
         meta.append('push: pending')
     if projected and projected.get('state'):
@@ -151,7 +159,24 @@ def _render_task_line(  # noqa: C901, PLR0912
             if len(missing_fields) > MISSING_FIELD_PREVIEW_LIMIT:
                 preview = '{0}/...'.format(preview)
             meta.append('missing: {0}'.format(preview))
+        blocked_dependencies = projected.get('blocked_dependencies') or []
+        if blocked_dependencies:
+            meta.append('deps-blocked: {0}'.format(_preview(blocked_dependencies)))
     if coordination:
+        if coordination.get('checkout_root'):
+            meta.append(
+                'checkout: {0}'.format(
+                    _checkout_summary(
+                        coordination.get('checkout_kind'),
+                        coordination.get('checkout_root'),
+                        coordination.get('checkout_branch'),
+                    )
+                )
+            )
+        if coordination.get('branch_mismatch'):
+            meta.append('checkout-branch: mismatch')
+        if coordination.get('checkout_conflict_task_ids'):
+            meta.append('checkout: shared')
         if coordination.get('blocked_overlap_files'):
             meta.append('overlap: blocked')
         if coordination.get('invalid_shared_ownership_files'):
@@ -179,12 +204,25 @@ def _render_notes(notes: List[Dict]) -> List[str]:
         agent = note.get('agent') or 'unknown'
         task_id = note.get('task_id')
         message = note.get('message') or ''
+        kind = str(note.get('kind') or '').strip()
+        refs = list(note.get('refs') or [])
+        related_task_ids = list(note.get('related_task_ids') or [])
         prefix = '[{0}] '.format(task_id) if task_id else ''
-        lines.append('- {0} {1} {2}{3}'.format(ts, agent, prefix, message).strip())
+        suffix: List[str] = []
+        if kind and kind != 'note':
+            suffix.append('kind={0}'.format(kind))
+        if related_task_ids:
+            suffix.append('related={0}'.format(', '.join([str(item) for item in related_task_ids])))
+        if refs:
+            suffix.append('refs={0}'.format(', '.join([str(item) for item in refs])))
+        line = '- {0} {1} {2}{3}'.format(ts, agent, prefix, message).strip()
+        if suffix:
+            line += ' ({0})'.format('; '.join(suffix))
+        lines.append(line)
     return lines
 
 
-def _render_agents() -> List[str]:
+def _render_agents() -> List[str]:  # noqa: C901
     heartbeats = load_agent_heartbeats()
     if not heartbeats:
         return ['- (empty)']
@@ -201,6 +239,15 @@ def _render_agents() -> List[str]:
         capabilities = heartbeat.get('capabilities')
         if capabilities:
             meta.append('caps: {0}'.format(capabilities))
+        checkout_root = heartbeat.get('checkout_root') or heartbeat.get('worktree_root')
+        checkout_branch = heartbeat.get('checkout_branch') or heartbeat.get('branch')
+        checkout_kind = heartbeat.get('checkout_kind') or heartbeat.get('checkout_role')
+        if checkout_root:
+            meta.append(
+                'checkout: {0}'.format(
+                    _checkout_summary(checkout_kind, checkout_root, checkout_branch)
+                )
+            )
         age_seconds = heartbeat.get('age_seconds')
         if isinstance(age_seconds, int):
             meta.append('age: {0}m'.format(max(0, int(age_seconds / 60))))
@@ -222,6 +269,19 @@ def _preview(items: List[str], *, limit: int = 3) -> str:
     if len(items) > limit:
         preview = '{0}, ...'.format(preview)
     return preview
+
+
+def _checkout_summary(kind: object, root: object, branch: object) -> str:
+    root_token = str(root or '').replace('\\', '/').rstrip('/')
+    root_name = root_token.rsplit('/', 1)[-1] if root_token else ''
+    kind_token = str(kind or '').strip()
+    branch_token = str(branch or '').strip()
+    summary = root_name or root_token or '?'
+    if kind_token:
+        summary = '{0}:{1}'.format(kind_token, summary)
+    if branch_token:
+        summary = '{0}@{1}'.format(summary, branch_token)
+    return summary
 
 
 def _push_pending(task: Dict) -> bool:

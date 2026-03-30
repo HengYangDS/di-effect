@@ -12,8 +12,11 @@ Boundary: Pure transformations over event data; no I/O beyond caller-provided ev
 from typing import Dict
 from typing import List
 from typing import Tuple
+from typing import cast
 
 from di_effect_cli.agents.core.constants import STATUS_ORDER
+from di_effect_cli.agents.core.identity import normalize_context_refs
+from di_effect_cli.agents.core.identity import normalize_task_ids
 from di_effect_cli.agents.io.files import normalize_files
 from di_effect_cli.agents.state.events import load_events
 
@@ -24,7 +27,9 @@ from di_effect_cli.agents.state.events import load_events
 __all__ = [
     'build_state',
     'status_counts',
+    'task_dependency_entries',
     'task_exists',
+    'unresolved_dependency_entries',
 ]
 
 # ============================================================================
@@ -32,7 +37,7 @@ __all__ = [
 # ============================================================================
 
 
-def build_state(
+def build_state(  # noqa: C901
     events: List[Dict],
 ) -> Tuple[Dict[str, Dict], List[Dict]]:
     """Build task state and notes from control-plane events.
@@ -61,6 +66,11 @@ def build_state(
             _update_task(tasks, task_id, event, force_status='now')
             continue
         if event_type == 'release':
+            if not task_id:
+                continue
+            _update_task(tasks, task_id, event)
+            continue
+        if event_type == 'task.handoff':
             if not task_id:
                 continue
             _update_task(tasks, task_id, event)
@@ -95,13 +105,50 @@ def status_counts(tasks: Dict[str, Dict]) -> Dict[str, int]:
     Returns:
         Dict[str, int]: Status counts keyed by status.
     """
-    counts = dict.fromkeys(STATUS_ORDER, 0)
+    counts = cast(Dict[str, int], dict.fromkeys(STATUS_ORDER, 0))
     for task in tasks.values():
         status = task.get('status') or 'next'
         if status not in counts:
             continue
         counts[status] += 1
     return counts
+
+
+def task_dependency_entries(task: Dict, tasks: Dict[str, Dict]) -> List[Dict[str, object]]:
+    """Return resolved dependency entries for one task.
+
+    Args:
+        task (Dict): Task mapping to inspect.
+        tasks (Dict[str, Dict]): Full task mapping used to resolve dependency status.
+
+    Returns:
+        List[Dict[str, object]]: Dependency entries with task id, status, and resolution flag.
+    """
+    entries: List[Dict[str, object]] = []
+    for dependency_id in normalize_task_ids(task.get('depends_on_task_ids')):
+        dependency_task = tasks.get(dependency_id) or {}
+        dependency_status = str(dependency_task.get('status') or 'missing').strip() or 'missing'
+        entries.append(
+            {
+                'task_id': dependency_id,
+                'status': dependency_status,
+                'resolved': dependency_status == 'done',
+            }
+        )
+    return entries
+
+
+def unresolved_dependency_entries(task: Dict, tasks: Dict[str, Dict]) -> List[Dict[str, object]]:
+    """Return unresolved dependency entries for one task.
+
+    Args:
+        task (Dict): Task mapping to inspect.
+        tasks (Dict[str, Dict]): Full task mapping used to resolve dependency status.
+
+    Returns:
+        List[Dict[str, object]]: Dependency entries that are not yet resolved.
+    """
+    return [entry for entry in task_dependency_entries(task, tasks) if not entry['resolved']]
 
 
 # ============================================================================
@@ -114,18 +161,25 @@ def _task_entry(task_id: str) -> Dict:
         'id': task_id,
         'title': 'UNDEFINED',
         'commit_type': '',
+        'task_branch': '',
         'status': 'next',
         'scope': '',
         'goal': '',
         'acceptance': [],
         'risk_budget': '',
         'responsible_agent_id': '',
+        'depends_on_task_ids': [],
+        'context_refs': [],
         'files': [],
         'shared_files': [],
         'shared_file_owner_task_id': '',
         'commit_cadence_minutes': 0,
         'reason': '',
         'priority': 0,
+        'handoff_ref': '',
+        'handoff_json_ref': '',
+        'handoff_next_action': '',
+        'handoff_updated': None,
         'updated': None,
         'last_commit_ts': None,
         'last_push_ts': None,
@@ -138,6 +192,8 @@ def _apply_task_fields(task: Dict, event: Dict) -> None:  # noqa: C901, PLR0912
         task['title'] = str(_event_field(event, 'title'))
     if _event_has(event, 'commit_type'):
         task['commit_type'] = str(_event_field(event, 'commit_type') or '')
+    if _event_has(event, 'task_branch'):
+        task['task_branch'] = str(_event_field(event, 'task_branch') or '')
     if _event_has(event, 'scope'):
         task['scope'] = str(_event_field(event, 'scope') or '')
     if _event_has(event, 'goal'):
@@ -157,6 +213,14 @@ def _apply_task_fields(task: Dict, event: Dict) -> None:  # noqa: C901, PLR0912
     elif _event_has(event, 'owner'):
         # Compatibility read for legacy events recorded before responsible_agent_id.
         task['responsible_agent_id'] = str(_event_field(event, 'owner') or '')
+    if _event_has(event, 'depends_on_task_ids'):
+        task['depends_on_task_ids'] = normalize_task_ids(_event_field(event, 'depends_on_task_ids'))
+    elif _event_has(event, 'depends_on'):
+        task['depends_on_task_ids'] = normalize_task_ids(_event_field(event, 'depends_on'))
+    if _event_has(event, 'context_refs'):
+        task['context_refs'] = normalize_context_refs(_event_field(event, 'context_refs'))
+    elif _event_has(event, 'context_ref'):
+        task['context_refs'] = normalize_context_refs(_event_field(event, 'context_ref'))
     if _event_has(event, 'files'):
         task['files'] = normalize_files(_event_field(event, 'files'))
     if _event_has(event, 'shared_files'):
@@ -173,6 +237,14 @@ def _apply_task_fields(task: Dict, event: Dict) -> None:  # noqa: C901, PLR0912
         task['reason'] = str(_event_field(event, 'reason') or '')
     if _event_has(event, 'priority'):
         task['priority'] = _event_int(event, 'priority')
+    if _event_has(event, 'handoff_ref'):
+        task['handoff_ref'] = str(_event_field(event, 'handoff_ref') or '')
+    if _event_has(event, 'handoff_json_ref'):
+        task['handoff_json_ref'] = str(_event_field(event, 'handoff_json_ref') or '')
+    if _event_has(event, 'handoff_next_action'):
+        task['handoff_next_action'] = str(_event_field(event, 'handoff_next_action') or '')
+    if _event_has(event, 'handoff_updated'):
+        task['handoff_updated'] = _event_field(event, 'handoff_updated')
 
 
 def _update_task(

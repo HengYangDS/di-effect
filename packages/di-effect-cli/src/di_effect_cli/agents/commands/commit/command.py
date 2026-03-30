@@ -10,25 +10,23 @@ Boundary: Delegates git operations to control-plane git helpers; no CLI registra
 # ============================================================================
 
 import shlex
-from datetime import datetime
-from datetime import timezone
 from typing import Any
 from typing import Dict
 from typing import List
-from typing import Optional
 
+from di_effect_cli.agents.commands.commit.coordination import expected_task_branch
+from di_effect_cli.agents.commands.commit.coordination import push_cooldown_reason
+from di_effect_cli.agents.commands.commit.coordination import shared_worktree_branch_switch_error
+from di_effect_cli.agents.commands.commit.coordination import task_worktree_coordination_error
 from di_effect_cli.agents.commands.commit.message import build_commit_message
 from di_effect_cli.agents.commands.commit.plan import build_commit_plan
 from di_effect_cli.agents.commands.commit.staging import stage_files
 from di_effect_cli.agents.core.config import load_git_config
 from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
-from di_effect_cli.agents.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.agents.core.identity import get_agent_id
 from di_effect_cli.agents.core.identity import validate_task_id
-from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.git.branches import git_checkout_branch
 from di_effect_cli.agents.git.branches import git_current_branch
-from di_effect_cli.agents.git.branches import normalize_branch_name
 from di_effect_cli.agents.git.run import git_run
 from di_effect_cli.agents.git.status import git_has_staged_changes
 from di_effect_cli.agents.io.files import merge_files
@@ -165,6 +163,7 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
         return quiet_fail('Task {0} not found. Use task add first.'.format(task_id))
     task_data: Dict[str, Any] = task
     claim = claims.get(task_id)
+    expected_branch = expected_task_branch(task_id, task_data)
     if config.get('require_claim'):
         if not claim:
             return quiet_fail('Task {0} is not claimed. Claim it first.'.format(task_id))
@@ -195,6 +194,7 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
     json_context.update(
         {
             'task_id': task_id,
+            'task_branch': expected_branch,
             'status': status,
             'scope': scope,
             'priority': priority,
@@ -257,36 +257,42 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                 return quiet_fail(error_message, benign=True)
             if plan is None:
                 return quiet_fail('Commit plan missing.', benign=True)
-        branch_strategy = config.get('branch_strategy') or 'agent'
-        branch_name = None
-        if branch_strategy != 'none':
-            if branch_strategy == 'agent':
-                branch_segment = agent_id
-            elif branch_strategy == 'task':
-                branch_segment = task_id
-            else:
-                return quiet_fail('Unsupported branch strategy: {0}.'.format(branch_strategy))
-            branch_name = '{0}/{1}'.format(
-                config.get('branch_prefix') or 'agents',
-                normalize_branch_name(branch_segment),
-            )
-            current_branch = git_current_branch()
-            branch_switch_error = _shared_worktree_branch_switch_error(
+        branch_strategy = config.get('branch_strategy') or 'task'
+        branch_name = expected_branch if branch_strategy == 'task' else ''
+        current_branch = git_current_branch()
+        current_root = get_paths().root.resolve()
+        coordination_error = task_worktree_coordination_error(
+            task_id=task_id,
+            task_data=task_data,
+            claim=claim,
+            current_branch=current_branch,
+            target_branch=branch_name or None,
+            current_root=current_root,
+        )
+        if coordination_error:
+            return quiet_fail(coordination_error, benign=True)
+        if branch_strategy == 'task':
+            branch_switch_error = shared_worktree_branch_switch_error(
                 agent_id=agent_id,
                 task_id=task_id,
                 current_branch=current_branch,
                 target_branch=branch_name,
                 claims=claims,
                 enabled=bool(config.get('protect_shared_worktree_branch_switch', True)),
+                current_root=current_root,
             )
             if branch_switch_error:
                 return quiet_fail(branch_switch_error, benign=True)
             if current_branch != branch_name and not git_checkout_branch(branch_name):
                 return quiet_fail('Failed to switch to branch {0}.'.format(branch_name))
+        elif branch_strategy != 'none':
+            return quiet_fail(
+                'Unsupported branch strategy: {0}. Use task or none.'.format(branch_strategy)
+            )
 
         push_deferred_reason = ''
         if config.get('push'):
-            push_deferred_reason = _push_cooldown_reason(
+            push_deferred_reason = push_cooldown_reason(
                 events=events,
                 task_id=task_id,
                 agent_id=agent_id,
@@ -464,100 +470,3 @@ def _render_commit_plan_report(
             ),
         ],
     )
-
-
-def _shared_worktree_branch_switch_error(
-    *,
-    agent_id: str,
-    task_id: str,
-    current_branch: Any,
-    target_branch: str,
-    claims: Dict[str, Dict[str, Any]],
-    enabled: bool,
-) -> str:
-    if not enabled:
-        return ''
-    if not current_branch or current_branch == target_branch:
-        return ''
-    foreign_claims = []
-    for foreign_task_id in sorted(claims):
-        claim = claims[foreign_task_id]
-        if claim.get('stale'):
-            continue
-        if foreign_task_id == task_id:
-            continue
-        if claim.get('agent') == agent_id:
-            continue
-        foreign_claims.append('{0}({1})'.format(foreign_task_id, claim.get('agent') or 'unknown'))
-    if not foreign_claims:
-        return ''
-    preview = ', '.join(foreign_claims[:OVERLAP_PREVIEW_LIMIT])
-    if len(foreign_claims) > OVERLAP_PREVIEW_LIMIT:
-        preview = '{0}, ...'.format(preview)
-    return (
-        'Unsafe shared-worktree branch switch {0} -> {1} while foreign active claims exist: {2}. '
-        'Use branch_strategy=none or isolated worktrees.'
-    ).format(current_branch, target_branch, preview)
-
-
-def _push_cooldown_reason(
-    *,
-    events: List[Dict[str, Any]],
-    task_id: str,
-    agent_id: str,
-    cooldown_seconds: int,
-) -> str:
-    if cooldown_seconds <= 0:
-        return ''
-    latest = _latest_push_event(events)
-    if not latest:
-        return ''
-    if latest.get('task_id') == task_id or latest.get('agent') == agent_id:
-        return ''
-    latest_ts = parse_ts(str(latest.get('ts') or ''))
-    if not latest_ts:
-        return ''
-    elapsed = int(max(0.0, (datetime.now(timezone.utc) - latest_ts).total_seconds()))
-    if elapsed >= cooldown_seconds:
-        return ''
-    remaining = cooldown_seconds - elapsed
-    return 'cooldown {0}s remaining after push by {1}/{2}'.format(
-        remaining,
-        latest.get('task_id') or 'unknown-task',
-        latest.get('agent') or 'unknown-agent',
-    )
-
-
-def _latest_push_event(events: List[Dict[str, Any]]) -> Dict[str, Any]:
-    latest: Dict[str, Any] = {}
-    latest_ts: Optional[datetime] = None
-    for event in events:
-        event_type = str(_event_field(event, 'type') or '').strip()
-        task_id = str(_event_field(event, 'task_id') or '').strip()
-        if not task_id:
-            continue
-        is_push = event_type == 'push'
-        if not is_push and event_type == 'note':
-            message = str(_event_field(event, 'message') or '').strip().lower()
-            is_push = message.startswith('push ')
-        if not is_push:
-            continue
-        event_ts = parse_ts(str(event.get('ts') or ''))
-        if not event_ts:
-            continue
-        if latest_ts is not None and event_ts <= latest_ts:
-            continue
-        latest_ts = event_ts
-        latest = {
-            'task_id': task_id,
-            'agent': event.get('agent') or '',
-            'ts': event.get('ts') or '',
-        }
-    return latest
-
-
-def _event_field(event: Dict[str, Any], key: str) -> Any:
-    payload = event.get('payload')
-    if isinstance(payload, dict) and key in payload:
-        return payload[key]
-    return event.get(key)

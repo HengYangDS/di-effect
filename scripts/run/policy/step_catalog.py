@@ -574,6 +574,10 @@ def _build_base_steps(context: dict) -> List[dict]:
             'Check work-tracking control-plane lock',
             work_tracking_control_plane_lock_command,
         ),
+        _make_step(
+            'Check primary worktree branch',
+            [sys.executable, 'scripts/checks/check_primary_worktree_branch.py'],
+        ),
         *(
             [
                 _make_step(

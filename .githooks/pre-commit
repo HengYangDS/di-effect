@@ -69,6 +69,7 @@ ROOT_ARTIFACT_CHECK_TTL_ENV = 'DI_EFFECT_ROOT_ARTIFACT_CHECK_TTL_SECONDS'
 DOCKER_GATE_SERVICE = 'gate-dev'
 DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 DOCKER_GATE_COMPOSE_RELATIVE = AUTONOMY_COMPOSE_RELATIVE
+PRIMARY_WORKTREE_GUARD_MODULE = 'scripts.checks.check_primary_worktree_branch'
 PRE_COMMIT_FAST_CONFIG_RELATIVE = Path('.pre-commit-fast.yaml')
 SCOPED_PRE_COMMIT_RUNNER_MODULE = 'scripts.run.run_scoped_pre_commit'
 DOCKER_SHADOW_EXEC_MODULE = 'scripts.run.run_docker_shadow_exec'
@@ -226,6 +227,16 @@ def _hook_run_capture(command: Sequence[str], *, cwd: Path) -> Tuple[int, str, s
         str(result.stdout or ''),
         str(result.stderr or ''),
     )
+
+
+def _run_primary_worktree_guard(repo_root: Path) -> int:
+    """Validate that the primary checkout stays pinned to the integration branch."""
+    result = _run(
+        [sys.executable, '-m', PRIMARY_WORKTREE_GUARD_MODULE],
+        cwd=repo_root,
+        capture=False,
+    )
+    return int(result.returncode)
 
 
 def _finalize_pre_commit(
@@ -763,9 +774,6 @@ def _should_run_root_artifact_check(repo_root: Path) -> bool:
     return not _is_root_artifact_check_fresh(repo_root)
 
 
-# Validation
-
-
 def _check_violations(staged_paths: Sequence[str]) -> Dict[str, List[str]]:
     """Check staged files for encoding/line-ending violations."""
     violations: Dict[str, List[str]] = {}
@@ -846,6 +854,9 @@ def main() -> int:  # noqa: C901
     manifest_rel_path = _write_changed_files_manifest(repo_root, staged_paths)
     if host_mode and not _allow_host_gates():
         sys.stdout.write('[pre-commit] host fast path selected (local toolchain available).\n')
+    guard_code = _run_primary_worktree_guard(repo_root)
+    if guard_code != 0:
+        return _finish(guard_code)
     if not host_mode and not needs_docker_gate:
         sys.stdout.write(
             '[pre-commit] all runnable steps are host-safe; skipping docker gate startup.\n'

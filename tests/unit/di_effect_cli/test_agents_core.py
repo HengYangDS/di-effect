@@ -39,10 +39,13 @@ def _make_paths(root: Path) -> SimpleNamespace:
     base_dir = root / 'agents'
     return SimpleNamespace(
         root=root,
+        checkout_root=root,
+        state_root=root,
         base_dir=base_dir,
         events_file=base_dir / 'events.log',
         board_file=base_dir / 'board.md',
         claims_dir=base_dir / 'claims',
+        handoffs_dir=base_dir / 'handoffs',
         lock_file=base_dir / '.lock',
         git_lock_file=base_dir / 'git.lock',
     )
@@ -71,6 +74,11 @@ def test_identity_json_output_and_time(monkeypatch, tmp_path, capsys):
 
     assert identity_mod.validate_task_id('task-1') is None
     assert identity_mod.validate_task_id('BAD') is not None
+    assert identity_mod.normalize_task_ids('task-1, task-2, task-1') == ['task-1', 'task-2']
+    assert identity_mod.normalize_context_refs(['docs\\adr.md', 'docs/adr.md']) == ['docs/adr.md']
+    assert identity_mod.normalize_context_refs(['docs\\spec.md', 'docs/spec.md', '']) == [
+        'docs/spec.md'
+    ]
 
     payload = {'ok': True}
     path = tmp_path / 'data.json'
@@ -99,6 +107,7 @@ def test_paths_and_files(monkeypatch, tmp_path):
     paths_mod.ensure_layout()
     assert paths.base_dir.exists()
     assert paths.claims_dir.exists()
+    assert paths.handoffs_dir.exists()
     assert paths.events_file.exists()
 
     assert files_mod.normalize_files('a.py, b.py') == ['a.py', 'b.py']
@@ -125,6 +134,38 @@ def test_get_paths_prefers_current_checkout_root(monkeypatch, tmp_path):
     paths_mod.get_paths.cache_clear()
 
 
+def test_get_paths_shares_state_root_with_primary_checkout(monkeypatch, tmp_path):
+    primary_root = tmp_path / 'primary'
+    primary_root.mkdir(parents=True, exist_ok=True)
+    (primary_root / '.git').mkdir(parents=True, exist_ok=True)
+    (primary_root / 'pyproject.toml').write_text(
+        '[project]\nname = "di-effect"\n', encoding='utf-8'
+    )
+    (primary_root / 'packages').mkdir(parents=True, exist_ok=True)
+    (primary_root / '.config' / 'tooling' / 'agents').mkdir(parents=True, exist_ok=True)
+
+    linked_root = tmp_path / 'linked'
+    linked_root.mkdir(parents=True, exist_ok=True)
+    linked_gitdir = primary_root / '.git' / 'worktrees' / 'linked'
+    linked_gitdir.mkdir(parents=True, exist_ok=True)
+    (linked_root / '.git').write_text(f'gitdir: {linked_gitdir.as_posix()}\n', encoding='utf-8')
+    (linked_root / 'pyproject.toml').write_text('[project]\nname = "di-effect"\n', encoding='utf-8')
+    (linked_root / 'packages').mkdir(parents=True, exist_ok=True)
+    (linked_root / '.config' / 'tooling' / 'agents').mkdir(parents=True, exist_ok=True)
+
+    monkeypatch.chdir(linked_root)
+    monkeypatch.delenv('AGENTS_DIR', raising=False)
+    monkeypatch.setattr(paths_mod, 'repo_root', lambda: primary_root)
+    paths_mod.get_paths.cache_clear()
+
+    paths = paths_mod.get_paths()
+
+    assert paths.root == linked_root
+    assert paths.state_root == primary_root
+    assert paths.base_dir == primary_root / 'var' / 'tools' / 'agents'
+    paths_mod.get_paths.cache_clear()
+
+
 def test_get_paths_falls_back_to_canonical_root_outside_checkout(monkeypatch, tmp_path):
     canonical_root = _make_repo_checkout(tmp_path / 'canonical')
     outside = tmp_path / 'outside'
@@ -132,6 +173,7 @@ def test_get_paths_falls_back_to_canonical_root_outside_checkout(monkeypatch, tm
     monkeypatch.chdir(outside)
     monkeypatch.delenv('AGENTS_DIR', raising=False)
     monkeypatch.setattr(paths_mod, 'repo_root', lambda: canonical_root)
+    monkeypatch.setattr(paths_mod, 'resolve_repo_root', lambda _path: outside)
     paths_mod.get_paths.cache_clear()
 
     paths = paths_mod.get_paths()

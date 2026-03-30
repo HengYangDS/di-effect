@@ -19,6 +19,7 @@ from typing import List
 
 from di_effect_cli.agents.core.time import now_ts
 from di_effect_cli.agents.core.time import parse_ts
+from di_effect_cli.agents.core.worktree import current_checkout_metadata
 from di_effect_cli.agents.io.json import read_json
 from di_effect_cli.agents.io.json import write_json
 from di_effect_cli.agents.io.paths import get_paths
@@ -52,6 +53,7 @@ def write_agent_heartbeat(agent_id: str) -> None:
         'pid': os.getpid(),
         'host': socket.gethostname(),
     }
+    payload.update(current_checkout_metadata())
     provider = os.environ.get('AGENT_PROVIDER')
     if provider:
         payload['provider'] = provider

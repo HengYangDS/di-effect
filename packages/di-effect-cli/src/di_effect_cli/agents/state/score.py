@@ -15,10 +15,13 @@ from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Tuple
 from typing import TypedDict
 
 from di_effect_cli.agents.core.time import parse_ts
+from di_effect_cli.agents.core.worktree import same_worktree_root
 from di_effect_cli.agents.state.coordination import build_coordination_state
+from di_effect_cli.agents.state.tasks import unresolved_dependency_entries
 
 # ============================================================================
 # Exports
@@ -68,6 +71,9 @@ def analyze_state(  # noqa: C901
     coordination = build_coordination_state(tasks, claims)
     warnings: List[str] = list(coordination['warnings'])
     suggestions: List[str] = []
+    shared_worktree_warnings, shared_worktree_suggestions = _shared_worktree_claim_warnings(claims)
+    warnings.extend(shared_worktree_warnings)
+    suggestions.extend(shared_worktree_suggestions)
     now = datetime.now(timezone.utc)
     for task in sorted(tasks.values(), key=lambda item: str(item.get('id', ''))):
         task_id = task['id']
@@ -75,6 +81,7 @@ def analyze_state(  # noqa: C901
         title = task.get('title')
         claim = claims.get(task_id)
         task_coordination = coordination['tasks'].get(task_id) or {}
+        unresolved_dependencies = unresolved_dependency_entries(task, tasks)
         if title == 'UNDEFINED':
             warnings.append('Task {0} has no title.'.format(task_id))
         if status == 'now' and not claim:
@@ -84,7 +91,21 @@ def analyze_state(  # noqa: C901
             warnings.append('Task {0} is blocked without a reason.'.format(task_id))
         if claim and status != 'now':
             warnings.append('Task {0} has a claim but status is {1}.'.format(task_id, status))
-        if status == 'next' and not claim:
+        if unresolved_dependencies:
+            detail = ', '.join(
+                [
+                    '{0}({1})'.format(item['task_id'], item['status'])
+                    for item in unresolved_dependencies
+                ]
+            )
+            warnings.append('Task {0} is gated by dependencies: {1}.'.format(task_id, detail))
+            suggestions.append(
+                'Finish dependency tasks before claiming {0}: {1}.'.format(
+                    task_id,
+                    ', '.join([str(item['task_id']) for item in unresolved_dependencies]),
+                )
+            )
+        if status == 'next' and not claim and not unresolved_dependencies:
             suggestions.append('Claim {0} (next unclaimed).'.format(task_id))
         commit_cadence_minutes = _safe_int(task.get('commit_cadence_minutes'))
         if commit_cadence_minutes and claim and not claim.get('stale'):
@@ -156,6 +177,7 @@ def select_candidate(
     now = datetime.now(timezone.utc)
     candidates: List[Dict] = []
     for task in tasks.values():
+        unresolved_dependencies = unresolved_dependency_entries(task, tasks)
         scored = _score_task(
             task=task,
             claim=claims.get(task['id']),
@@ -163,6 +185,7 @@ def select_candidate(
             avoid_overlap=avoid_overlap,
             active_files=active_files,
             task_coordination=coordination['tasks'].get(task['id']) or {},
+            unresolved_dependencies=unresolved_dependencies,
             score_config=score_config,
             now=now,
         )
@@ -188,6 +211,7 @@ def _score_task(  # noqa: C901, PLR0912
     avoid_overlap: bool,
     active_files: set,
     task_coordination: Dict[str, Any],
+    unresolved_dependencies: List[Dict[str, object]],
     score_config: Dict[str, Any],
     now: datetime,
 ) -> Optional[Dict[str, Any]]:
@@ -199,6 +223,8 @@ def _score_task(  # noqa: C901, PLR0912
     if claim and claim.get('stale') and not include_stale:
         return None
     if not claim and status not in ('now', 'next', 'blocked'):
+        return None
+    if unresolved_dependencies:
         return None
 
     blocked_overlap_files: List[str] = []
@@ -302,3 +328,67 @@ def _safe_int(value: Any) -> int:
         return int(value or 0)
     except (TypeError, ValueError):
         return 0
+
+
+def _shared_worktree_claim_warnings(
+    claims: Dict[str, Dict[str, Any]],
+) -> Tuple[List[str], List[str]]:
+    warnings: List[str] = []
+    suggestions: List[str] = []
+    active_claims = [claim for claim in claims.values() if not claim.get('stale')]
+    for claim in active_claims:
+        checkout_kind = _claim_field(claim, 'checkout_kind', 'checkout_role')
+        if checkout_kind == 'primary':
+            warnings.append(
+                'Task {0} is claimed from the primary checkout.'.format(
+                    claim.get('task_id') or 'unknown-task'
+                )
+            )
+            suggestions.append(
+                'Move {0} into its linked task worktree before continuing.'.format(
+                    claim.get('task_id') or 'that task'
+                )
+            )
+        task_branch = str(claim.get('task_branch') or '').strip()
+        checkout_branch = _claim_field(claim, 'checkout_branch', 'branch')
+        if task_branch and checkout_branch and task_branch != checkout_branch:
+            warnings.append(
+                'Task {0} claim branch drifted: expected {1}, current {2}.'.format(
+                    claim.get('task_id') or 'unknown-task',
+                    task_branch,
+                    checkout_branch,
+                )
+            )
+    seen_roots: List[str] = []
+    for claim in active_claims:
+        root = _claim_field(claim, 'checkout_root', 'worktree_root')
+        if not root or root in seen_roots:
+            continue
+        seen_roots.append(root)
+        colliding = [
+            item
+            for item in active_claims
+            if same_worktree_root(root, _claim_field(item, 'checkout_root', 'worktree_root'))
+        ]
+        if len(colliding) <= 1:
+            continue
+        preview = ', '.join(
+            [
+                '{0}({1})'.format(
+                    item.get('task_id') or 'unknown-task',
+                    item.get('agent') or 'unknown-agent',
+                )
+                for item in sorted(colliding, key=lambda entry: str(entry.get('task_id') or ''))
+            ]
+        )
+        warnings.append('Active claims share one worktree: {0}.'.format(preview))
+        suggestions.append('Split those tasks into separate linked worktrees.')
+    return warnings, suggestions
+
+
+def _claim_field(claim: Dict[str, Any], *keys: str) -> str:
+    for key in keys:
+        token = str(claim.get(key) or '').strip()
+        if token:
+            return token
+    return ''

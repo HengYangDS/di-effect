@@ -13,11 +13,14 @@ import os
 import time
 from contextlib import suppress
 from pathlib import Path
+from typing import Any
 from typing import Dict
 from typing import List
+from typing import Optional
 
 from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.agents.core.time import now_ts
+from di_effect_cli.agents.core.worktree import current_checkout_metadata
 from di_effect_cli.agents.io.json import read_json
 from di_effect_cli.agents.io.json import write_json
 from di_effect_cli.agents.io.paths import get_paths
@@ -64,6 +67,20 @@ def load_claims() -> Dict[str, Dict]:
             'age_seconds': age,
             'stale': stale,
             'path': path,
+            'task_branch': str(data.get('task_branch') or '').strip(),
+            'checkout_root': str(
+                data.get('checkout_root') or data.get('worktree_root') or ''
+            ).strip(),
+            'checkout_branch': str(data.get('checkout_branch') or data.get('branch') or '').strip(),
+            'checkout_kind': str(
+                data.get('checkout_kind') or data.get('checkout_role') or ''
+            ).strip(),
+            'primary_root': str(data.get('primary_root') or '').strip(),
+            'primary_expected_branch': str(
+                data.get('primary_expected_branch') or data.get('expected_primary_branch') or ''
+            ).strip(),
+            'primary_matches_expected': bool(data.get('primary_matches_expected')),
+            'expected_checkout_root': str(data.get('expected_checkout_root') or '').strip(),
         }
     return claims
 
@@ -81,14 +98,35 @@ def claims_for_agent(agent_id: str, claims: Dict[str, Dict]) -> List[Dict]:
     return [claim for claim in claims.values() if claim.get('agent') == agent_id]
 
 
-def touch_claim_file(path: Path) -> None:
+def touch_claim_file(
+    path: Path,
+    *,
+    checkout_metadata: Optional[Dict[str, Any]] = None,
+) -> None:
     """Refresh a claim file timestamp and touched field.
 
     Args:
         path (Path): Claim file path to update.
+        checkout_metadata (Optional[Dict[str, Any]]): Optional checkout metadata refresh payload.
     """
     data = read_json(path) or {}
     data['touched'] = now_ts()
+    metadata = checkout_metadata or current_checkout_metadata()
+    for key in (
+        'checkout_root',
+        'checkout_branch',
+        'checkout_kind',
+        'primary_root',
+        'primary_expected_branch',
+        'worktree_root',
+        'branch',
+        'checkout_role',
+        'expected_primary_branch',
+    ):
+        value = metadata.get(key)
+        if value is None:
+            continue
+        data[key] = value
     write_json(path, data)
     with suppress(OSError):
         os.utime(str(path), None)

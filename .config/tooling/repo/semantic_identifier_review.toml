@@ -1,7 +1,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-28"
+updated = "2026-03-30"
 
 [scan]
 python_roots = ["packages", "scripts"]
@@ -39,10 +39,10 @@ decision = "retain"
 reason = "catalog_owner mirrors the upstream BI metadata contract and distinguishes it from ownership.team."
 
 [[structured_key_entries]]
-path = "packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py"
+path = "packages/di-effect-cli/src/di_effect_cli/agents/commands/task_contracts.py"
 key = "owner"
 decision = "retain"
-reason = "owner is read only as a deprecated task-contract compatibility alias while live control-plane writes emit responsible_agent_id."
+reason = "owner remains a deprecated compatibility alias while task contracts migrate to responsible_agent_id."
 
 [[structured_key_entries]]
 path = "packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py"
@@ -73,6 +73,12 @@ path = "packages/di-effect-cli/src/di_effect_cli/agents/git/branches.py"
 symbol = "git_current_branch"
 decision = "retain"
 reason = "current identifies live VCS state selection, not editorial status."
+
+[[symbol_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/agents/core/worktree.py"
+symbol = "current_checkout_metadata"
+decision = "retain"
+reason = "current distinguishes the live checkout snapshot from stored claim or presence metadata."
 
 [[symbol_entries]]
 path = "packages/di-effect-compat/src/di_effect_compat/pluggy.py"

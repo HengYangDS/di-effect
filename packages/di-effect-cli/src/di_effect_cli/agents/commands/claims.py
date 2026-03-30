@@ -20,6 +20,8 @@ from typing import Tuple
 from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.agents.core.identity import get_agent_id
+from di_effect_cli.agents.core.identity import normalize_context_refs
+from di_effect_cli.agents.core.identity import normalize_task_ids
 from di_effect_cli.agents.core.identity import validate_task_id
 from di_effect_cli.agents.core.time import now_ts
 from di_effect_cli.agents.git.status import git_status_files
@@ -31,10 +33,13 @@ from di_effect_cli.agents.io.paths import get_paths
 from di_effect_cli.agents.state.board import sync_board
 from di_effect_cli.agents.state.claims import touch_claim_file
 from di_effect_cli.agents.state.events import append_event
+from di_effect_cli.agents.state.events import load_events
+from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import task_exists
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.repo.worktree_runtime import describe_task_worktree_binding
 
 # ============================================================================
 # Exports
@@ -78,12 +83,40 @@ def claim_task(task_id: str, agent_id: str, ttl_min: int, force: bool = False) -
             claim_path.unlink()
         except OSError:
             return fail('Failed to remove stale claim.')
+    tasks, _ = build_state(load_events())
+    task = tasks.get(task_id) or {}
+    dependency_error = _claim_dependency_error(task, tasks)
+    if dependency_error:
+        return fail(dependency_error)
+    try:
+        binding = describe_task_worktree_binding(
+            get_paths().root,
+            branch_name=str(task.get('task_branch') or task_id).strip() or task_id,
+            current_root=get_paths().root,
+        )
+    except RuntimeError as exc:
+        return fail(str(exc))
+    binding_error = _claim_binding_error(task_id, binding)
+    if binding_error:
+        return fail(binding_error)
     claim = {
         'task_id': task_id,
         'agent': agent_id,
         'created': now_ts(),
         'touched': now_ts(),
         'ttl_minutes': ttl_min,
+        'task_branch': binding.task_branch,
+        'checkout_root': binding.current_root.as_posix(),
+        'checkout_branch': binding.current_branch,
+        'checkout_kind': binding.current_checkout_kind,
+        'primary_root': binding.primary_root.as_posix(),
+        'primary_expected_branch': binding.primary_expected_branch,
+        'primary_matches_expected': binding.primary_matches_expected,
+        'expected_checkout_root': binding.expected_task_worktree_path.as_posix(),
+        'worktree_root': binding.current_root.as_posix(),
+        'branch': binding.current_branch,
+        'checkout_role': binding.current_checkout_kind,
+        'expected_primary_branch': binding.primary_expected_branch,
     }
     try:
         write_json(claim_path, claim, indent=2, mode='x')
@@ -95,6 +128,18 @@ def claim_task(task_id: str, agent_id: str, ttl_min: int, force: bool = False) -
             'agent': agent_id,
             'task_id': task_id,
             'ttl_minutes': ttl_min,
+            'task_branch': binding.task_branch,
+            'checkout_root': binding.current_root.as_posix(),
+            'checkout_branch': binding.current_branch,
+            'checkout_kind': binding.current_checkout_kind,
+            'primary_root': binding.primary_root.as_posix(),
+            'primary_expected_branch': binding.primary_expected_branch,
+            'primary_matches_expected': binding.primary_matches_expected,
+            'expected_checkout_root': binding.expected_task_worktree_path.as_posix(),
+            'worktree_root': binding.current_root.as_posix(),
+            'branch': binding.current_branch,
+            'checkout_role': binding.current_checkout_kind,
+            'expected_primary_branch': binding.primary_expected_branch,
         }
     )
     sync_board()
@@ -145,7 +190,8 @@ def run_claim(args: SimpleNamespace) -> int:
     agent_id = get_agent_id(args)
     if not agent_id:
         return fail(AGENT_ID_REQUIRED_MESSAGE)
-    if not task_exists(args.task_id):
+    tasks, _ = build_state(load_events())
+    if args.task_id not in tasks and not task_exists(args.task_id):
         return fail('Task not found. Use task add first.')
     result = claim_task(args.task_id, agent_id, args.ttl_min, force=args.force)
     if result != 0 or not args.sync_files:
@@ -199,13 +245,29 @@ def run_note(args: SimpleNamespace) -> int:
     agent_id = get_agent_id(args)
     if not agent_id:
         return fail(AGENT_ID_REQUIRED_MESSAGE)
+    task_id = str(getattr(args, 'task_id', '') or '').strip()
+    if task_id:
+        error = validate_task_id(task_id)
+        if error:
+            return fail(error)
+    try:
+        related_task_ids = normalize_task_ids(getattr(args, 'related_task', None), strict=True)
+    except ValueError as exc:
+        return fail('Invalid related-task id. {0}'.format(exc))
+    refs = normalize_context_refs(getattr(args, 'ref', None))
+    kind = str(getattr(args, 'kind', 'note') or 'note').strip().lower() or 'note'
     event = {
         'type': 'note',
         'agent': agent_id,
         'message': args.message,
+        'kind': kind,
     }
-    if args.task_id:
-        event['task_id'] = args.task_id
+    if task_id:
+        event['task_id'] = task_id
+    if related_task_ids:
+        event['related_task_ids'] = related_task_ids
+    if refs:
+        event['refs'] = refs
     append_event(event)
     sync_board()
     return 0
@@ -254,6 +316,53 @@ def _claim_is_stale(path: Path, data: Dict) -> bool:
     except OSError:
         return False
     return age > ttl * 60
+
+
+def _claim_binding_error(task_id: str, binding: object) -> str:
+    current_checkout_kind = str(getattr(binding, 'current_checkout_kind', '') or '').strip()
+    current_branch = str(getattr(binding, 'current_branch', '') or '').strip()
+    task_branch = str(getattr(binding, 'task_branch', '') or '').strip()
+    primary_expected_branch = str(getattr(binding, 'primary_expected_branch', '') or '').strip()
+    primary_root = getattr(binding, 'primary_root', None)
+    expected_checkout_root = getattr(binding, 'expected_task_worktree_path', None)
+    if not getattr(binding, 'primary_matches_expected', False):
+        return (
+            'Primary checkout must remain on {0} before claiming tasks. Repair {1} first.'
+        ).format(
+            primary_expected_branch or 'dev',
+            primary_root.as_posix() if primary_root is not None else 'the primary checkout',
+        )
+    if current_checkout_kind == 'primary':
+        return (
+            'Refusing to claim {0} from the primary checkout. Use linked worktree {1} '
+            'on branch {2}.'
+        ).format(
+            task_id,
+            expected_checkout_root.as_posix()
+            if expected_checkout_root is not None
+            else 'for this task',
+            task_branch or 'task/{0}'.format(task_id),
+        )
+    if not current_branch or current_branch != task_branch:
+        return ('Current worktree is on {0}; task {1} must be claimed from branch {2}.').format(
+            current_branch or 'DETACHED',
+            task_id,
+            task_branch or 'task/{0}'.format(task_id),
+        )
+    return ''
+
+
+def _claim_dependency_error(task: Dict, tasks: Dict[str, Dict]) -> str:
+    unresolved = []
+    for dependency_id in task.get('depends_on_task_ids') or []:
+        dependency_task = tasks.get(dependency_id) or {}
+        dependency_status = str(dependency_task.get('status') or 'missing').strip() or 'missing'
+        if dependency_status == 'done':
+            continue
+        unresolved.append('{0}({1})'.format(dependency_id, dependency_status))
+    if not unresolved:
+        return ''
+    return 'Task is blocked by unresolved dependencies: {0}.'.format(', '.join(unresolved))
 
 
 def _emit_claim_report(

@@ -93,6 +93,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ROOT-331"
+path = "_generated/governance_mapping.md"
+title = "Governance Mapping"
+type = "spec"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ROOT-328"
 path = "_generated/quality_tooling_inventory.md"
 title = "Quality Tooling Inventory"
