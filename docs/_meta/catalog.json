@@ -1578,7 +1578,7 @@
       "path": "guides/reference/format-selection-guide.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 24842,
+      "size_bytes": 24813,
       "type": "guide"
     },
     {
@@ -1592,7 +1592,7 @@
       "path": "guides/reference/ide-tooling.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 26068,
+      "size_bytes": 28285,
       "type": "guide"
     },
     {
@@ -1662,7 +1662,7 @@
       "path": "guides/reference/repo-layout.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 22541,
+      "size_bytes": 22524,
       "type": "guide"
     },
     {
@@ -1690,7 +1690,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 201386,
+      "size_bytes": 201720,
       "type": "guide"
     },
     {
@@ -1795,7 +1795,7 @@
       "path": "onboarding/contributing.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 10514,
+      "size_bytes": 10753,
       "type": "spec"
     },
     {
@@ -2005,14 +2005,14 @@
       "path": "operations/blueprint/bp-023-claim-centric-living-system-blueprint.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 14979,
+      "size_bytes": 14931,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 46429,
+      "size_bytes": 46383,
       "type": "spec"
     },
     {

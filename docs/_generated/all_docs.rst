@@ -123,6 +123,7 @@ All Docs
    ../architecture/implementation-roadmap/unified-optimization-strategy
    ../architecture/lifecycle-and-diagnostics
    ../architecture/lifecycle-and-diagnostics-health-checks
+   ../architecture/lifecycle-and-diagnostics-runtime
    ../architecture/type-system
    ../architecture/type-system/computation-injector-and-supporting-types
    ../architecture/type-system/core-spec-and-generic-constraints
