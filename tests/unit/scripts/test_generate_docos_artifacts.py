@@ -33,3 +33,39 @@ def test_generate_docos_artifacts_cli_invokes_generators(monkeypatch, tmp_path: 
     assert result.exit_code == 0, result.output
     assert calls['catalog_root'] == tmp_path
     assert calls['manifest_root'] == tmp_path
+
+
+def test_generate_docos_artifacts_check_mode_succeeds_when_outputs_match(
+    monkeypatch,
+    tmp_path: Path,
+):
+    """Check mode should pass when tracked outputs already match expected renders."""
+    catalog_text = '{\n  "generated": true\n}\n'
+    manifest_text = '{\n  "stable_paths": []\n}\n'
+    meta_dir = tmp_path / 'docs' / '_meta'
+    meta_dir.mkdir(parents=True, exist_ok=True)
+    (meta_dir / 'catalog.json').write_text(catalog_text, encoding='utf-8')
+    (meta_dir / 'agent_manifest.json').write_text(manifest_text, encoding='utf-8')
+
+    monkeypatch.setattr(module, 'render_catalog', lambda root: catalog_text)
+    monkeypatch.setattr(module, 'render_agent_manifest', lambda root: manifest_text)
+
+    result = CliRunner().invoke(module.app, ['--root', str(tmp_path), '--check'])
+
+    assert result.exit_code == 0, result.output
+
+
+def test_generate_docos_artifacts_check_mode_reports_drift(monkeypatch, tmp_path: Path):
+    """Check mode should fail when one generated output is stale or missing."""
+    catalog_text = '{\n  "generated": true\n}\n'
+    manifest_text = '{\n  "stable_paths": []\n}\n'
+    meta_dir = tmp_path / 'docs' / '_meta'
+    meta_dir.mkdir(parents=True, exist_ok=True)
+    (meta_dir / 'catalog.json').write_text('stale\n', encoding='utf-8')
+
+    monkeypatch.setattr(module, 'render_catalog', lambda root: catalog_text)
+    monkeypatch.setattr(module, 'render_agent_manifest', lambda root: manifest_text)
+
+    result = CliRunner().invoke(module.app, ['--root', str(tmp_path), '--check'])
+
+    assert result.exit_code == 1, result.output

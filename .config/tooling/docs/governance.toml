@@ -23,6 +23,12 @@ high_impact = [
   "docs/guides/reference/runbook-registry.md",
 ]
 
+[doc_classes.generated]
+patterns = ["docs/_generated/*.md", "docs/_generated/**/*.md", "docs/_meta/health-report.md"]
+max_age_days = 0
+metadata_field = "Last Updated"
+metadata_required = false
+
 [doc_classes.core]
 patterns = ["docs/**", "README.md", "docs/INSTALL.md"]
 max_age_days = 90

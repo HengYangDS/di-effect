@@ -2,8 +2,8 @@
 
 This directory bootstraps the repository governance kernel described in the active blueprints.
 It does not replace local owner truth. It binds existing owner surfaces to claims, proofs,
-projections, and exceptions so the repository can move from hand-maintained gates to compiled
-governance.
+projections, exceptions, and compiled principles so the repository can move from hand-maintained
+gates to compiled governance.
 
 ## Design Intent
 
@@ -32,8 +32,12 @@ governance.
 - [`profile.toml`](profile.toml): claim bindings, proof closures, projection closures, stage
   policy.
 - [`exceptions.toml`](exceptions.toml): central exception registry policy and empty-state baseline.
+  Active entries may waive principle-linked `tool_backend_ids`, but only through the same central,
+  expiring exception path.
 - [`universal_gate_mvp.md`](universal_gate_mvp.md): MVP design and rollout path for the compiled
   universal gate.
+- [`.config/tooling/repo/meta/principles.toml`](../.config/tooling/repo/meta/principles.toml):
+  principle registry compiled into the kernel graph and plan.
 
 ---
 

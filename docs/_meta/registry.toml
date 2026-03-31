@@ -2,8 +2,13 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-30"
+updated = "2026-03-31"
 source = "docos"
+
+[[domains]]
+code = "ROOT"
+name = "Repository Root"
+prefixes = [""]
 
 [[domains]]
 code = "ARCH"
@@ -108,6 +113,18 @@ notes = ""
 doc_id = "DOC-ROOT-328"
 path = "_generated/quality_tooling_inventory.md"
 title = "Quality Tooling Inventory"
+type = "spec"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ROOT-332"
+path = "_generated/repo_ontology_summary.md"
+title = "Repo Ontology Summary"
 type = "spec"
 domain = "ROOT"
 status = "active"
@@ -1440,6 +1457,18 @@ notes = ""
 doc_id = "DOC-ARCH-052"
 path = "architecture/lifecycle-and-diagnostics-health-checks.md"
 title = "Lifecycle and Diagnostics - Runtime Health Checks"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-060"
+path = "architecture/lifecycle-and-diagnostics-runtime.md"
+title = "Lifecycle and Diagnostics"
 type = "spec"
 domain = "ARCH"
 status = "active"

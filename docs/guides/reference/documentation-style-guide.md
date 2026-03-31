@@ -191,6 +191,9 @@ print("ok")
   ([update_doc_auto_blocks.py](../../../scripts/maintenance/update_doc_auto_blocks.py)).
 - Auto blocks are checked via `python -m scripts.checks.check_doc_freshness`
   ([check_doc_freshness.py](../../../scripts/checks/check_doc_freshness.py)).
+- Tracked generated Markdown must stay commit-stable: do not store render-time wall-clock stamps or
+  checkout-specific Git state in committed docs; keep volatile provenance in runtime/state artifacts
+  instead.
 
 ### Templates and Placeholders
 

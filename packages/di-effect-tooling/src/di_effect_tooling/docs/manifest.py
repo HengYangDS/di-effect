@@ -9,7 +9,6 @@ Boundary: Reads repo metadata and writes generated JSON; no network or subproces
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Any
 from typing import Dict
@@ -19,12 +18,13 @@ from typing import Tuple
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.docs.json_render import render_repo_json
 
 # ============================================================================
 # Exports
 # ============================================================================
 
-__all__ = ['generate_agent_manifest']
+__all__ = ['build_agent_manifest_payload', 'generate_agent_manifest', 'render_agent_manifest']
 
 # ============================================================================
 # Types and Constants
@@ -41,22 +41,22 @@ _MACHINE_DOC_SUFFIXES = {'.yaml', '.yml', '.toml', '.json'}
 # ============================================================================
 
 
-def generate_agent_manifest(
+def build_agent_manifest_payload(
     root: Path,
     *,
     stable_paths_file: Optional[Path] = None,
     registry_file: Optional[Path] = None,
-    output_path: Optional[Path] = None,
-) -> Path:
-    """Build ``agent_manifest.json`` and write it.
+) -> Dict[str, Any]:
+    """Build one in-memory ``agent_manifest.json`` payload.
 
-    Returns the path to the generated file.
+    Returns:
+        Dict[str, Any]: Manifest payload ready for rendering.
     """
-    sp_file, reg_file, out_file = _resolve_manifest_paths(
+    sp_file, reg_file, _out_file = _resolve_manifest_paths(
         root,
         stable_paths_file=stable_paths_file,
         registry_file=registry_file,
-        output_path=output_path,
+        output_path=None,
     )
     stable = _load_optional_toml(sp_file)
     registry = _load_optional_toml(reg_file)
@@ -68,7 +68,7 @@ def generate_agent_manifest(
     stable_entries = _build_stable_entries(root, stable)
     machine_docs = _build_machine_docs(root, docs_root, registry)
 
-    manifest: Dict[str, Any] = {
+    return {
         'generated': True,
         'stable_paths': stable_entries,
         'stable_path_count': len(stable_entries),
@@ -76,9 +76,47 @@ def generate_agent_manifest(
         'machine_doc_count': len(machine_docs),
     }
 
+
+def render_agent_manifest(
+    root: Path,
+    *,
+    stable_paths_file: Optional[Path] = None,
+    registry_file: Optional[Path] = None,
+) -> str:
+    """Render ``agent_manifest.json`` as normalized JSON text."""
+    manifest = build_agent_manifest_payload(
+        root,
+        stable_paths_file=stable_paths_file,
+        registry_file=registry_file,
+    )
+    return render_repo_json(manifest)
+
+
+def generate_agent_manifest(
+    root: Path,
+    *,
+    stable_paths_file: Optional[Path] = None,
+    registry_file: Optional[Path] = None,
+    output_path: Optional[Path] = None,
+) -> Path:
+    """Build ``agent_manifest.json`` and write it.
+
+    Returns the path to the generated file.
+    """
+    _sp_file, _reg_file, out_file = _resolve_manifest_paths(
+        root,
+        stable_paths_file=stable_paths_file,
+        registry_file=registry_file,
+        output_path=output_path,
+    )
+
     write_text(
         out_file,
-        json.dumps(manifest, indent=2, ensure_ascii=False) + '\n',
+        render_agent_manifest(
+            root,
+            stable_paths_file=stable_paths_file,
+            registry_file=registry_file,
+        ),
         encoding='utf-8',
         newline='\n',
         ensure_parent=True,

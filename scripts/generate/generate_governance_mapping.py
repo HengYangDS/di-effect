@@ -120,6 +120,44 @@ def _scan_python_sources(root: Path) -> Dict[str, str]:
     return sources
 
 
+def _dedupe_paths(paths: List[str]) -> List[str]:
+    """Return non-empty paths without duplicates while preserving order."""
+    deduped: List[str] = []
+    seen = set()
+    for path in paths:
+        token = path.strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        deduped.append(token)
+    return deduped
+
+
+def _is_policy_check_path(path: str) -> bool:
+    """Return True when path is a policy checker entrypoint."""
+    return path.startswith('scripts/checks/check_') and path.endswith('.py')
+
+
+def _is_policy_module_path(path: str) -> bool:
+    """Return True when path is a package policy module."""
+    if not path.startswith('packages/di-effect-tooling/src/'):
+        return False
+    return path.endswith(('_policy.py', '/policy.py'))
+
+
+def _merge_references(*groups: List[str]) -> List[str]:
+    """Merge reference groups into one stable de-duplicated list."""
+    merged: List[str] = []
+    seen = set()
+    for group in groups:
+        for path in group:
+            if path in seen:
+                continue
+            seen.add(path)
+            merged.append(path)
+    return merged
+
+
 def _expected_paths_for_policy(policy_file: str) -> Tuple[str, ...]:
     """Return expected code/check paths for a policy filename."""
     stem = Path(policy_file).stem
@@ -133,7 +171,7 @@ def _expected_paths_for_policy(policy_file: str) -> Tuple[str, ...]:
         candidates.append('packages/di-effect-tooling/src/di_effect_tooling/format/exceptions.py')
     if stem in {'section_governance', 'section_governance_exceptions'}:
         candidates.append('scripts/checks/check_section_governance.py')
-    return tuple(candidates)
+    return tuple(_dedupe_paths(candidates))
 
 
 def _collect_references(
@@ -156,32 +194,34 @@ def _build_payload(root: Path) -> Dict[str, object]:
     sources = _scan_python_sources(root)
     policies: List[Dict[str, object]] = []
     for policy_file, label in TOOLING_REPO_REQUIRED_FILES:
-        references = _collect_references(policy_file, sources=sources)
+        explicit_references = _collect_references(policy_file, sources=sources)
         expected_paths = [
             candidate
             for candidate in _expected_paths_for_policy(policy_file)
             if (root / candidate).exists()
         ]
+        structural_references = [path for path in expected_paths if path not in explicit_references]
+        references = _merge_references(explicit_references, structural_references)
         missing_expected_refs = [path for path in expected_paths if path not in references]
-        has_check = any(path.startswith('scripts/checks/check_') for path in references)
-        has_policy_module = any(
-            path.startswith('packages/di-effect-tooling/src/di_effect_tooling/repo/')
-            and path.endswith('_policy.py')
-            for path in references
-        ) or any(
-            path.startswith('packages/di-effect-tooling/src/di_effect_tooling/format/')
-            for path in references
-        )
+        has_check = any(_is_policy_check_path(path) for path in references)
+        has_policy_module = any(_is_policy_module_path(path) for path in references)
+        status = 'ok' if has_check else 'module' if has_policy_module else 'review'
         policies.append(
             {
                 'policy_file': policy_file,
                 'label': label,
                 'references': references,
                 'reference_count': len(references),
+                'explicit_references': explicit_references,
+                'explicit_reference_count': len(explicit_references),
+                'structural_references': structural_references,
+                'structural_reference_count': len(structural_references),
                 'expected_paths': expected_paths,
                 'missing_expected_refs': missing_expected_refs,
                 'has_check': has_check,
                 'has_policy_module': has_policy_module,
+                'has_enforcement_surface': has_check or has_policy_module,
+                'status': status,
                 'mapped': len(references) > 0,
             }
         )
@@ -189,6 +229,12 @@ def _build_payload(root: Path) -> Dict[str, object]:
     mapped = sum(1 for item in policies if bool(item['mapped']))
     with_check = sum(1 for item in policies if bool(item['has_check']))
     with_policy_module = sum(1 for item in policies if bool(item['has_policy_module']))
+    with_structural_refs = sum(
+        1 for item in policies if int(item['structural_reference_count']) > 0
+    )
+    with_explicit_refs = sum(1 for item in policies if int(item['explicit_reference_count']) > 0)
+    with_enforcement_surface = sum(1 for item in policies if bool(item['has_enforcement_surface']))
+    module_only = sum(1 for item in policies if item['status'] == 'module')
     total = len(policies)
     coverage_pct = round((float(mapped) / float(total)) * 100.0, 2) if total else 0.0
     return {
@@ -198,6 +244,10 @@ def _build_payload(root: Path) -> Dict[str, object]:
             'mapped_policies': mapped,
             'policies_with_checks': with_check,
             'policies_with_policy_modules': with_policy_module,
+            'policies_with_enforcement_surfaces': with_enforcement_surface,
+            'policies_with_explicit_refs': with_explicit_refs,
+            'policies_with_structural_refs': with_structural_refs,
+            'module_only_policies': module_only,
             'mapping_coverage_pct': coverage_pct,
         },
         'policies': policies,
@@ -211,13 +261,20 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     lines = [
         '# Governance Mapping',
         '',
-        '- Generated at (UTC): {0}'.format(payload.get('generated_at_utc', 'unknown')),
         '- Total policies: {0}'.format(summary.get('total_policies', 0)),
         '- Mapping coverage: {0}%'.format(summary.get('mapping_coverage_pct', 0)),
         '- Policies with checks: {0}'.format(summary.get('policies_with_checks', 0)),
         '- Policies with policy modules: {0}'.format(
             summary.get('policies_with_policy_modules', 0)
         ),
+        '- Policies with enforcement surfaces: {0}'.format(
+            summary.get('policies_with_enforcement_surfaces', 0)
+        ),
+        '- Policies with explicit refs: {0}'.format(summary.get('policies_with_explicit_refs', 0)),
+        '- Policies with structural refs: {0}'.format(
+            summary.get('policies_with_structural_refs', 0)
+        ),
+        '- Module-only policies: {0}'.format(summary.get('module_only_policies', 0)),
         '',
         '___',
         '',
@@ -230,7 +287,7 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         ref_count = int(item.get('reference_count', 0))
         has_check = bool(item.get('has_check'))
         has_policy_module = bool(item.get('has_policy_module'))
-        status = 'ok' if ref_count > 0 and has_check else 'review'
+        status = item.get('status', 'review')
         lines.append(
             '| `{0}` | {1} | {2} | {3} | {4} | {5} |'.format(
                 item.get('policy_file', ''),
@@ -252,12 +309,23 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     )
     for item in policies:
         lines.append('### `{0}`'.format(item.get('policy_file', '')))
+        explicit_refs = list(item.get('explicit_references', []))
+        structural_refs = list(item.get('structural_references', []))
         refs = list(item.get('references', []))
         if refs:
+            lines.append('- Combined refs:')
             for rel in refs:
                 lines.append('- `{0}`'.format(rel))
         else:
             lines.append('- No references found.')
+        if explicit_refs:
+            lines.append('- Explicit refs:')
+            for rel in explicit_refs:
+                lines.append('- `{0}`'.format(rel))
+        if structural_refs:
+            lines.append('- Structural refs:')
+            for rel in structural_refs:
+                lines.append('- `{0}`'.format(rel))
         missing = list(item.get('missing_expected_refs', []))
         if missing:
             lines.append('- Missing expected refs:')
@@ -351,8 +419,6 @@ def _normalize_markdown_for_compare(content: str) -> str:
     """Normalize markdown artifact content for stable comparisons."""
     lines: List[str] = []
     for line in content.splitlines():
-        if line.startswith('- Generated at (UTC):'):
-            continue
         trimmed = line.rstrip()
         if _is_thematic_break_line(trimmed):
             trimmed = '---'

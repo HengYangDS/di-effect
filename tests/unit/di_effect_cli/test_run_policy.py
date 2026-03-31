@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from scripts.run import run_policy as run_policy_module
 
 # ============================================================================
@@ -224,7 +225,39 @@ def test_policy_steps_include_quality_inventory_check(tmp_path):
         'scripts/generate/generate_quality_tool_inventory.py',
         '--check',
     ]
-    assert target['modes'] == list(run_policy_module.QUALITY_INVENTORY_POLICY_MODES)
+    assert target['modes'] == list(QUALITY_INVENTORY_POLICY_MODES)
+
+
+def test_policy_steps_include_repo_ontology_and_docos_artifact_checks(tmp_path):
+    steps = run_policy_module._policy_steps(  # noqa: SLF001
+        changed_only=False,
+        base=None,
+        head=None,
+        root=tmp_path,
+        changed_files=None,
+        docs_scoped_files=None,
+        docs_changed_only=False,
+        mypy_changed_only=False,
+        cli_changed_only=False,
+        flags={},
+        policy_mode='full',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    by_label = {step['label']: step for step in steps}
+
+    assert by_label['Check Repo ontology compiled view']['command'] == [
+        run_policy_module.sys.executable,
+        'scripts/generate/generate_repo_ontology_view.py',
+        '--check',
+    ]
+    assert by_label['Check DocOS artifacts']['command'] == [
+        run_policy_module.sys.executable,
+        '-m',
+        'scripts.docs.generate_docos_artifacts',
+        '--check',
+    ]
 
 
 def test_policy_steps_section_governance_warn_stage(monkeypatch, tmp_path):

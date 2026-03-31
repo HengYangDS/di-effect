@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-03-30
+- **Last Updated**: 2026-03-31
 - **Status**: Active
 - **Role**: SSOT registry view
 - **Owner**: Architecture Committee
@@ -21,6 +21,7 @@ The canonical machine-readable source of truth is [`docs/_meta/registry.toml`](.
 
 | Code     | Domain                        | Example            | Notes                             |
 | -------- | ----------------------------- | ------------------ | --------------------------------- |
+| ROOT     | Repository Root               | `DOC-ROOT-001`     | Path/domain mapping from taxonomy |
 | ARCH     | Architecture                  | `DOC-ARCH-001`     | Path/domain mapping from taxonomy |
 | ADR      | Architecture Decision Records | `DOC-ADR-001`      | Path/domain mapping from taxonomy |
 | DEC      | Tool & Process Decisions      | `DOC-DEC-001`      | Path/domain mapping from taxonomy |
@@ -51,6 +52,7 @@ Rules:
 
 | Code     | Path Prefix           | Example                                                                 |
 | -------- | --------------------- | ----------------------------------------------------------------------- |
+| ROOT     | (root)                | [`README.md`](../README.md)                                             |
 | ARCH     | architecture/         | [`architecture/README.md`](../architecture/README.md)                   |
 | ADR      | adr/                  | [`adr/README.md`](../adr/README.md)                                     |
 | DEC      | dec/                  | [`dec/README.md`](../dec/README.md)                                     |
@@ -87,6 +89,17 @@ Rules:
 
 ## Registry
 
+### Repository Root
+
+| Doc ID       | Path                                                                                    | Role  | Status | Notes |
+| ------------ | --------------------------------------------------------------------------------------- | ----- | ------ | ----- |
+| DOC-ROOT-329 | [`README.md`](../README.md)                                                             | Index | Active |       |
+| DOC-ROOT-331 | [`_generated/governance_mapping.md`](../_generated/governance_mapping.md)               | Spec  | Active |       |
+| DOC-ROOT-328 | [`_generated/quality_tooling_inventory.md`](../_generated/quality_tooling_inventory.md) | Spec  | Active |       |
+| DOC-ROOT-332 | [`_generated/repo_ontology_summary.md`](../_generated/repo_ontology_summary.md)         | Spec  | Active |       |
+| DOC-ROOT-330 | [`_meta/health-report.md`](../_meta/health-report.md)                                   | Spec  | Active |       |
+| DOC-ROOT-072 | [`zones/README.md`](../zones/README.md)                                                 | Index | Active |       |
+
 ### Architecture
 
 | Doc ID       | Path                                                                                                                                                                            | Role  | Status | Notes |
@@ -120,6 +133,7 @@ Rules:
 | DOC-ARCH-037 | [`architecture/implementation-roadmap/type-system-implementation-guide.md`](../architecture/implementation-roadmap/type-system-implementation-guide.md)                         | Spec  | Active |       |
 | DOC-ARCH-039 | [`architecture/implementation-roadmap/unified-optimization-strategy.md`](../architecture/implementation-roadmap/unified-optimization-strategy.md)                               | Spec  | Active |       |
 | DOC-ARCH-052 | [`architecture/lifecycle-and-diagnostics-health-checks.md`](../architecture/lifecycle-and-diagnostics-health-checks.md)                                                         | Spec  | Active |       |
+| DOC-ARCH-060 | [`architecture/lifecycle-and-diagnostics-runtime.md`](../architecture/lifecycle-and-diagnostics-runtime.md)                                                                     | Spec  | Active |       |
 | DOC-ARCH-050 | [`architecture/lifecycle-and-diagnostics.md`](../architecture/lifecycle-and-diagnostics.md)                                                                                     | Spec  | Active |       |
 | DOC-ARCH-059 | [`architecture/type-system.md`](../architecture/type-system.md)                                                                                                                 | Spec  | Active |       |
 | DOC-ARCH-048 | [`architecture/type-system/computation-injector-and-supporting-types.md`](../architecture/type-system/computation-injector-and-supporting-types.md)                             | Spec  | Active |       |
@@ -729,4 +743,4 @@ Rules:
 
 | Version | Date       | Summary                                                                                                                         |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0     | 2026-03-30 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |
+| 1.0     | 2026-03-31 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |

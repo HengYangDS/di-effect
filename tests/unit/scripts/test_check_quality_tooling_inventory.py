@@ -93,7 +93,7 @@ def test_run_accepts_group_based_allowlist(monkeypatch, tmp_path):
 
     assert exit_code == 0
     assert messages == [
-        'Quality tooling inventory coverage passed: uncovered checks 1/1, uncovered run scripts 2/2.'
+        'Quality tooling inventory coverage passed: uncovered checks 1/1, uncovered run scripts 2/2, backend gaps 0, excepted backends 0.'
     ]
 
 
@@ -139,6 +139,8 @@ def test_run_emits_failure_report_for_unknown_and_over_limit(monkeypatch, tmp_pa
                 root=tmp_path,
                 uncovered_checks=['scripts/checks/check_unknown_policy.py'],
                 uncovered_runs=['scripts/run/run_unknown_tool.py'],
+                missing_backend_ids=[],
+                excepted_backend_ids=[],
                 unknown_checks=['scripts/checks/check_unknown_policy.py'],
                 unknown_runs=['scripts/run/run_unknown_tool.py'],
                 violations=[
@@ -180,4 +182,90 @@ def test_run_emits_error_when_script_coverage_is_missing(monkeypatch, tmp_path):
     assert exit_code == 2
     assert messages == [
         'Quality tooling inventory coverage error: missing script_coverage in quality_inventory.json.'
+    ]
+
+
+def test_run_fails_for_missing_unexcepted_principle_backend(monkeypatch, tmp_path):
+    reports = []
+    inventory = tmp_path / 'quality_inventory.json'
+    inventory.write_text(
+        json.dumps(
+            {
+                'script_coverage': {
+                    'uncovered_check_scripts': [],
+                    'uncovered_run_scripts': [],
+                },
+                'principle_tool_backends': {
+                    'summary': {
+                        'missing_backend_ids': ['semgrep'],
+                        'excepted_backend_ids': [],
+                    }
+                },
+            }
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            inventory=str(inventory),
+            max_uncovered_checks=0,
+            max_uncovered_runs=0,
+            warn_only=False,
+        )
+    )
+
+    assert exit_code == 1
+    assert reports[0][1] == {'level': 'error'}
+    assert 'Missing principle backends' in reports[0][0]
+    assert 'semgrep' in reports[0][0]
+
+
+def test_run_reports_excepted_principle_backends_without_failing(monkeypatch, tmp_path):
+    messages = []
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
+    inventory = tmp_path / 'quality_inventory.json'
+    inventory.write_text(
+        json.dumps(
+            {
+                'script_coverage': {
+                    'uncovered_check_scripts': [],
+                    'uncovered_run_scripts': [],
+                },
+                'principle_tool_backends': {
+                    'summary': {
+                        'missing_backend_ids': [],
+                        'excepted_backend_ids': ['deptry', 'jscpd', 'semgrep'],
+                    }
+                },
+            }
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            inventory=str(inventory),
+            max_uncovered_checks=0,
+            max_uncovered_runs=0,
+            warn_only=False,
+        )
+    )
+
+    assert exit_code == 0
+    assert messages == [
+        'Quality tooling inventory coverage passed: uncovered checks 0/0, uncovered run scripts 0/0, backend gaps 0, excepted backends 3.'
     ]

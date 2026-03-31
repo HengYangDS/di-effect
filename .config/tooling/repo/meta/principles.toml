@@ -1,0 +1,325 @@
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-31"
+status = "active"
+description = "Canonical principle registry for compiled repository governance."
+
+[policy]
+single_registry = true
+require_truth_refs = true
+require_governed_claims = true
+require_blocking_proof_sets = true
+require_full_proof_sets = true
+require_telemetry_keys = true
+require_exception_policy = true
+require_tool_backends = true
+faithfulness_first = true
+clarity_after_faithfulness = true
+style_after_clarity = true
+
+[coverage]
+required_principle_ids = [
+  "identity-invariant",
+  "ownership-invariant",
+  "projection-invariant",
+  "function-preservation",
+  "structural-compression",
+  "explicit-contracts",
+  "proof-first-quality",
+  "evidence-first-optimization",
+  "semantic-fidelity",
+  "tool-first",
+  "exception-discipline",
+]
+required_claim_ids = [
+  "kernel-governance",
+  "openspec-truth",
+  "docos-governance",
+  "repoos-governance",
+  "mcp-assembly",
+  "work-control",
+  "runtime-shells",
+  "collaboration-runtime",
+  "proof-fabric",
+  "capability-landscape",
+]
+
+[[principle]]
+id = "identity-invariant"
+kind = "ontology"
+owner = "architecture-committee"
+truth_refs = [
+  "system/charter.md",
+  "docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
+]
+governed_claims = [
+  "openspec-truth",
+  "docos-governance",
+  "repoos-governance",
+  "mcp-assembly",
+  "capability-landscape",
+]
+invariant = "Asset identity remains typed and path-independent."
+earliest_stage = "edit"
+construction_sets = []
+blocking_proof_sets = [
+  "kernel-bootstrap-validate",
+  "mcp-render-contract",
+  "resource-schema",
+]
+full_proof_sets = ["policy-full"]
+telemetry_keys = ["claim_resolution_default_count", "typed_asset_drift_count"]
+exception_policy = "central_registry_only"
+implementation_mode = "custom"
+tool_backends = ["governance-kernel"]
+
+[[principle]]
+id = "ownership-invariant"
+kind = "ontology"
+owner = "architecture-committee"
+truth_refs = [
+  "system/charter.md",
+  "docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
+]
+governed_claims = [
+  "kernel-governance",
+  "openspec-truth",
+  "docos-governance",
+  "repoos-governance",
+  "work-control",
+]
+invariant = "Each invariant has one canonical owner and one exception policy."
+earliest_stage = "edit"
+construction_sets = []
+blocking_proof_sets = [
+  "kernel-bootstrap-validate",
+  "work-tracking-static",
+]
+full_proof_sets = ["policy-full"]
+telemetry_keys = ["multi_owner_claim_count", "exception_owner_mismatch_count"]
+exception_policy = "central_registry_only"
+implementation_mode = "custom"
+tool_backends = ["governance-kernel"]
+
+[[principle]]
+id = "projection-invariant"
+kind = "ontology"
+owner = "architecture-committee"
+truth_refs = [
+  "system/charter.md",
+  "docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
+]
+governed_claims = [
+  "docos-governance",
+  "repoos-governance",
+  "mcp-assembly",
+  "proof-fabric",
+]
+invariant = "Derived views remain disposable and must never become owner truth."
+earliest_stage = "commit"
+construction_sets = ["construct-doc-surface", "construct-mcp-profile"]
+blocking_proof_sets = [
+  "kernel-bootstrap-validate",
+  "doc-registry-sync",
+  "mcp-render-contract",
+]
+full_proof_sets = ["policy-full"]
+telemetry_keys = ["manual_projection_count", "projection_drift_count"]
+exception_policy = "central_registry_only"
+implementation_mode = "mixed"
+tool_backends = ["governance-kernel", "docs-generator"]
+
+[[principle]]
+id = "function-preservation"
+kind = "behavior"
+owner = "architecture-committee"
+truth_refs = [
+  "system/charter.md",
+  "rules/guidelines/quality_assurance.md",
+]
+governed_claims = [
+  "openspec-truth",
+  "capability-landscape",
+  "proof-fabric",
+]
+invariant = "Accepted changes must not silently remove or alter declared behavior."
+earliest_stage = "commit"
+construction_sets = ["construct-openspec-change", "construct-resource-pack"]
+blocking_proof_sets = ["spec-deltas", "type-fast"]
+full_proof_sets = ["policy-full"]
+telemetry_keys = ["undocumented_behavior_delta_count", "feature_regression_escape_count"]
+exception_policy = "central_registry_only"
+implementation_mode = "mixed"
+tool_backends = ["pytest", "governance-kernel"]
+
+[[principle]]
+id = "structural-compression"
+kind = "structure"
+owner = "architecture-committee"
+truth_refs = [
+  "rules/guidelines/context_rationale.md",
+  "rules/guidelines/implementation_reference.md",
+]
+governed_claims = [
+  "capability-landscape",
+  "proof-fabric",
+  "collaboration-runtime",
+]
+invariant = "Structure must stay cohesive, low-overlap, and cheap to change."
+earliest_stage = "commit"
+construction_sets = []
+blocking_proof_sets = ["type-fast", "policy-local"]
+full_proof_sets = ["policy-full"]
+telemetry_keys = ["soft_split_trigger_count", "cross_module_change_span_count"]
+exception_policy = "central_registry_only"
+implementation_mode = "mixed"
+tool_backends = ["import-linter", "governance-kernel"]
+
+[[principle]]
+id = "explicit-contracts"
+kind = "behavior"
+owner = "architecture-committee"
+truth_refs = [
+  "rules/guidelines/implementation_reference.md",
+  "rules/guidelines/context_rationale.md",
+]
+governed_claims = [
+  "capability-landscape",
+  "mcp-assembly",
+  "runtime-shells",
+  "collaboration-runtime",
+]
+invariant = "Boundary behavior, exports, and error channels stay explicit rather than implicit."
+earliest_stage = "commit"
+construction_sets = []
+blocking_proof_sets = [
+  "execution-boundary",
+  "mcp-render-contract",
+  "type-fast",
+]
+full_proof_sets = ["policy-full"]
+telemetry_keys = ["implicit_boundary_violation_count", "error_channel_escape_count"]
+exception_policy = "central_registry_only"
+implementation_mode = "mixed"
+tool_backends = ["mypy", "governance-kernel"]
+
+[[principle]]
+id = "proof-first-quality"
+kind = "quality"
+owner = "architecture-committee"
+truth_refs = [
+  "rules/guidelines/quality_assurance.md",
+  "rules/guidelines/context_rationale.md",
+]
+governed_claims = [
+  "proof-fabric",
+  "capability-landscape",
+  "collaboration-runtime",
+]
+invariant = "Quality claims require executable proof before merge, not post-hoc assertion."
+earliest_stage = "commit"
+construction_sets = []
+blocking_proof_sets = ["spec-deltas", "doc-fast", "type-fast"]
+full_proof_sets = ["policy-full"]
+telemetry_keys = ["changed_line_coverage_regression_count", "late_test_escape_count"]
+exception_policy = "central_registry_only"
+implementation_mode = "mixed"
+tool_backends = ["pytest", "diff-coverage", "governance-kernel"]
+
+[[principle]]
+id = "evidence-first-optimization"
+kind = "performance"
+owner = "architecture-committee"
+truth_refs = [
+  "rules/guidelines/context_rationale.md",
+  "rules/guidelines/quick_reference.md",
+]
+governed_claims = [
+  "capability-landscape",
+  "proof-fabric",
+  "runtime-shells",
+]
+invariant = "Optimization must be triggered by evidence, budgets, or regressions."
+earliest_stage = "push"
+construction_sets = []
+blocking_proof_sets = ["policy-local", "type-fast"]
+full_proof_sets = ["policy-full"]
+telemetry_keys = ["performance_budget_violation_count", "performance_regression_escape_count"]
+exception_policy = "central_registry_only"
+implementation_mode = "mixed"
+tool_backends = ["pytest-benchmark", "governance-kernel"]
+
+[[principle]]
+id = "semantic-fidelity"
+kind = "language"
+owner = "architecture-committee"
+truth_refs = [
+  "rules/guidelines/context_rationale.md",
+  ".config/tooling/repo/meta/vocabulary.toml",
+]
+governed_claims = [
+  "docos-governance",
+  "repoos-governance",
+  "collaboration-runtime",
+]
+invariant = "Meaning is preserved before readability and style across names, docs, and translations."
+earliest_stage = "commit"
+construction_sets = ["construct-doc-surface"]
+blocking_proof_sets = ["doc-fast", "agent-backend-contract"]
+full_proof_sets = ["policy-full"]
+telemetry_keys = ["legacy_term_escape_count", "semantic_review_override_count"]
+exception_policy = "central_registry_only"
+implementation_mode = "mixed"
+tool_backends = ["vale", "governance-kernel"]
+
+[[principle]]
+id = "tool-first"
+kind = "tooling"
+owner = "architecture-committee"
+truth_refs = [
+  "system/charter.md",
+  ".config/tooling/repo/meta/principles.toml",
+]
+governed_claims = [
+  "repoos-governance",
+  "proof-fabric",
+  "runtime-shells",
+]
+invariant = "Generic invariants should prefer mature tools over hand-rolled custom checks."
+earliest_stage = "commit"
+construction_sets = []
+blocking_proof_sets = [
+  "principle-registry-validate",
+  "principle-coverage-validate",
+]
+full_proof_sets = ["policy-full"]
+telemetry_keys = ["custom_checker_justification_gap_count", "tool_adoption_exception_count"]
+exception_policy = "central_registry_only"
+implementation_mode = "external_first"
+tool_backends = ["import-linter", "semgrep", "deptry", "jscpd"]
+
+[[principle]]
+id = "exception-discipline"
+kind = "governance"
+owner = "architecture-committee"
+truth_refs = [
+  "system/charter.md",
+  "system/exceptions.toml",
+]
+governed_claims = [
+  "kernel-governance",
+  "repoos-governance",
+]
+invariant = "Every exception is explicit, bounded, owned, justified, and expiring."
+earliest_stage = "commit"
+construction_sets = []
+blocking_proof_sets = [
+  "kernel-bootstrap-validate",
+  "principle-coverage-validate",
+]
+full_proof_sets = ["policy-full"]
+telemetry_keys = ["expired_exception_count", "out_of_band_waiver_attempt_count"]
+exception_policy = "central_registry_only"
+implementation_mode = "custom"
+tool_backends = ["governance-kernel"]

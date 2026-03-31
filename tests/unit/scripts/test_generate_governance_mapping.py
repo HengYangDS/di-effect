@@ -16,6 +16,7 @@ from scripts.generate import generate_governance_mapping as module
 def test_expected_paths_for_section_governance_include_checker():
     expected = module._expected_paths_for_policy('section_governance.toml')  # noqa: SLF001
     assert 'scripts/checks/check_section_governance.py' in expected
+    assert expected.count('scripts/checks/check_section_governance.py') == 1
 
 
 def test_collect_references_matches_file_and_rel_policy_tokens():
@@ -42,6 +43,10 @@ def test_render_markdown_includes_policy_matrix():
                 'mapping_coverage_pct': 100.0,
                 'policies_with_checks': 1,
                 'policies_with_policy_modules': 1,
+                'policies_with_enforcement_surfaces': 1,
+                'policies_with_explicit_refs': 1,
+                'policies_with_structural_refs': 0,
+                'module_only_policies': 0,
             },
             'policies': [
                 {
@@ -50,13 +55,94 @@ def test_render_markdown_includes_policy_matrix():
                     'reference_count': 2,
                     'has_check': True,
                     'has_policy_module': True,
+                    'status': 'ok',
                     'references': ['scripts/checks/check_doc_metrics.py'],
+                    'explicit_references': ['scripts/checks/check_doc_metrics.py'],
+                    'structural_references': [],
                     'missing_expected_refs': [],
                 }
             ],
         }
     )
     assert '| `doc_metrics.toml` | doc metrics policy | 2 | yes | yes | ok |' in markdown
+    assert '- **Last Updated**:' not in markdown
+    assert '- Generated at (UTC):' not in markdown
+    assert '- Policies with enforcement surfaces: 1' in markdown
+    assert '- Explicit refs:' in markdown
+
+
+def test_check_artifacts_detects_legacy_generated_timestamp_line(tmp_path):
+    payload = {
+        'generated_at_utc': '2026-03-05T00:00:00+00:00',
+        'summary': {
+            'total_policies': 1,
+            'mapping_coverage_pct': 100.0,
+            'policies_with_checks': 1,
+            'policies_with_policy_modules': 1,
+            'policies_with_enforcement_surfaces': 1,
+            'policies_with_explicit_refs': 1,
+            'policies_with_structural_refs': 0,
+            'module_only_policies': 0,
+        },
+        'policies': [],
+    }
+    markdown = module._render_markdown(payload)  # noqa: SLF001
+    output_json = tmp_path / 'mapping.json'
+    output_md = tmp_path / 'mapping.md'
+    docs_output = tmp_path / 'mapping.docs.md'
+
+    output_json.write_text('{}\n', encoding='utf-8')
+    output_md.write_text(
+        markdown.replace(
+            '- Total policies: 1',
+            '- Generated at (UTC): 2026-03-05T00:00:00+00:00\n- Total policies: 1',
+        ),
+        encoding='utf-8',
+    )
+    docs_output.write_text(markdown, encoding='utf-8')
+
+    assert (
+        module._check_artifacts(  # noqa: SLF001
+            payload=payload,
+            markdown=markdown,
+            output_json=output_json,
+            output_md=output_md,
+            docs_output=docs_output,
+        )
+        == 1
+    )
+
+
+def test_build_payload_promotes_existing_expected_paths_to_structural_refs(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        module,
+        'TOOLING_REPO_REQUIRED_FILES',
+        [('cli_framework.toml', 'cli framework policy')],
+    )
+    monkeypatch.setattr(
+        module,
+        '_expected_paths_for_policy',
+        lambda _policy_file: ('check.py', 'policy.py'),
+    )
+    monkeypatch.setattr(module, '_is_policy_check_path', lambda path: path == 'check.py')
+    monkeypatch.setattr(module, '_is_policy_module_path', lambda path: path == 'policy.py')
+    check_path = tmp_path / 'check.py'
+    module_path = tmp_path / 'policy.py'
+    check_path.write_text('print("ok")\n', encoding='utf-8')
+    module_path.write_text('POLICY = True\n', encoding='utf-8')
+
+    payload = module._build_payload(tmp_path)  # noqa: SLF001
+
+    assert payload['summary']['policies_with_checks'] == 1
+    assert payload['summary']['policies_with_policy_modules'] == 1
+    assert payload['summary']['policies_with_enforcement_surfaces'] == 1
+    assert payload['summary']['policies_with_structural_refs'] == 1
+    item = payload['policies'][0]
+    assert item['explicit_references'] == []
+    assert item['structural_references'] == ['check.py', 'policy.py']
+    assert item['has_check'] is True
+    assert item['has_policy_module'] is True
+    assert item['status'] == 'ok'
 
 
 def test_format_markdown_output_uses_repo_profile(monkeypatch):

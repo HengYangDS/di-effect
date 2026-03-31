@@ -7,6 +7,13 @@ updated = "2026-03-27"
 # ── Docs-internal domains ────────────────────────────────────────────
 
 [[domains]]
+code = "ROOT"
+name = "Repository Root"
+prefixes = [""]
+default_type = "spec"
+default_owner = "architecture-committee"
+
+[[domains]]
 code = "ARCH"
 name = "Architecture"
 prefixes = ["architecture/"]

@@ -91,7 +91,19 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
         'ci_templates',
     ]
     assert by_label['Check agent backend contract']['requires'] == ['markdown']
+    assert by_label['Check Repo ontology compiled view']['requires'] == [
+        'docs',
+        'scripts',
+        'config',
+        'packages',
+    ]
     assert by_label['Check doc registry sync']['requires'] == ['docs', 'scripts']
+    assert by_label['Check DocOS artifacts']['requires'] == [
+        'docs',
+        'scripts',
+        'config',
+        'packages',
+    ]
     assert by_label['Check doc naming']['requires'] == ['docs_md', 'doc_naming_policy']
     assert by_label['Check doc filename casing']['requires'] == ['markdown', 'doc_naming_policy']
     assert by_label['Check doc path guidance']['requires'] == ['markdown']
@@ -412,9 +424,31 @@ def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_
     quality_inventory_coverage_step = by_label['Check quality tooling inventory coverage']
     governance_mapping_step = by_label['Check governance mapping']
     governance_scorecard_step = by_label['Generate governance scorecard']
+    repo_ontology_step = by_label['Check Repo ontology compiled view']
+    docos_artifacts_step = by_label['Check DocOS artifacts']
 
     assert flags['quality_inventory'] is True
     assert flags['governance_reporting'] is True
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            repo_ontology_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='full',
+        )
+        is True
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            docos_artifacts_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='full',
+        )
+        is True
+    )
     assert (
         run_policy._should_run_step(  # noqa: SLF001
             quality_inventory_step,

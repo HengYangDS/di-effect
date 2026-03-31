@@ -1,13 +1,13 @@
 # Data Platform - Fast Read
 
-One-page orientation extracted from the guide entrypoint.
-
 - **Index**: [Data Platform Guide](README.md)
-- **Back**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
 - **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
 - **Status**: Active
-- **Last Updated**: 2026-03-27
+- **Last Updated**: 2026-03-31
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
+
+One-page orientation extracted from the guide entrypoint.
 
 ---
 

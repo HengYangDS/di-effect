@@ -8,7 +8,6 @@ import fnmatch
 import json
 import os
 import re
-import subprocess
 import sys
 from datetime import date
 from datetime import datetime
@@ -306,7 +305,6 @@ def _render_status_metrics(root: Path) -> str:
     packages = _count_packages(root / 'packages')
     python_policy = _read_python_policy(root / 'pyproject.toml')
     summary = _read_summary(root / 'var/reports/tests/summary.json')
-    current_head = _read_git_head(root)
 
     lines = [
         '- Tests (latest junit): {0} total, {1} failed, {2} errors, {3} skipped'.format(
@@ -333,9 +331,7 @@ def _render_status_metrics(root: Path) -> str:
             python_policy.get('max', 'unknown'),
             python_policy.get('default', 'unknown'),
         ),
-        '- Test evidence: {0}'.format(
-            _format_test_evidence(summary, current_head, junit['timestamp'])
-        ),
+        '- Test evidence: {0}'.format(_format_test_evidence(summary, junit['timestamp'])),
     ]
     return '\n'.join(lines)
 
@@ -607,25 +603,6 @@ def _read_summary(path: Path) -> Dict[str, str]:
     return result
 
 
-def _read_git_head(root: Path) -> Optional[str]:
-    """Return the current Git HEAD short hash when available."""
-    try:
-        result = subprocess.run(
-            ['git', 'rev-parse', '--short=8', 'HEAD'],
-            check=False,
-            cwd=str(root),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            universal_newlines=True,
-        )
-    except OSError:
-        return None
-    if result.returncode != 0:
-        return None
-    head = result.stdout.strip()
-    return head or None
-
-
 def _coverage_status(
     coverage: Optional[float],
     fail_under: Optional[float],
@@ -640,23 +617,18 @@ def _coverage_status(
 
 def _format_test_evidence(
     summary: Dict[str, str],
-    current_head: Optional[str],
     junit_timestamp: str,
 ) -> str:
-    """Render test evidence status from retained report metadata."""
+    """Render commit-stable test evidence metadata for tracked docs."""
     status = summary.get('status') or 'unknown'
     ended = summary.get('end') or summary.get('start') or junit_timestamp or 'unknown'
     report_commit = summary.get('report_commit') or 'unknown'
     report_dirty = summary.get('report_dirty') or 'unknown'
-    current = current_head or 'unknown'
-    freshness = _format_test_evidence_freshness(report_commit, current_head)
-    return '{0}, end {1}, report commit {2}, current head {3}, report dirty {4}, {5}'.format(
+    return '{0}, end {1}, report commit {2}, report dirty {3}'.format(
         status,
         ended,
         report_commit,
-        current,
         report_dirty,
-        freshness,
     )
 
 
@@ -674,17 +646,6 @@ def _format_test_collection(summary: Dict[str, str], junit: Dict[str, str]) -> s
         deselected or 'unknown',
         total or 'unknown',
     )
-
-
-def _format_test_evidence_freshness(report_commit: str, current_head: Optional[str]) -> str:
-    """Render whether retained evidence matches the current Git head."""
-    normalized_report = str(report_commit or '').strip()
-    normalized_head = str(current_head or '').strip()
-    if not normalized_report or not normalized_head or normalized_report == 'unknown':
-        return 'freshness unknown'
-    if normalized_report == normalized_head:
-        return 'matches current HEAD'
-    return 'stale vs current HEAD'
 
 
 def _format_pct(value: Optional[float]) -> str:

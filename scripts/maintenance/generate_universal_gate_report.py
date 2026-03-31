@@ -125,17 +125,27 @@ def _build_summary_payload(rows: List[Dict[str, object]]) -> Dict[str, object]:
     """Aggregate universal-gate telemetry rows into one summary payload."""
     run_rows = [row for row in rows if str(row.get('type') or '') == 'universal_gate.run']
     plan_rows = [row for row in rows if str(row.get('type') or '') == 'universal_gate.plan']
+    claims = _build_frequency_rows(plan_rows, key='claimIds')
+    principles = _build_frequency_rows(plan_rows, key='principleIds')
+    proof_sets = _build_frequency_rows(plan_rows, key='proofSetIds')
+    projections = _build_frequency_rows(plan_rows, key='projectionIds')
+    construction_sets = _build_frequency_rows(plan_rows, key='constructionSetIds')
     return {
         'schema_version': REPORT_SCHEMA_VERSION,
         'generated_at_utc': utc_now_timestamp(),
-        'summary': _build_run_summary(run_rows, plan_rows),
+        'summary': _build_run_summary(
+            run_rows,
+            plan_rows,
+            principle_rows=principles,
+        ),
         'source_breakdown': _build_run_breakdown(run_rows, key='source'),
         'stage_breakdown': _build_run_breakdown(run_rows, key='stage'),
         'failure_reasons': _build_reason_breakdown(run_rows),
-        'claims': _build_frequency_rows(plan_rows, key='claimIds'),
-        'proof_sets': _build_frequency_rows(plan_rows, key='proofSetIds'),
-        'projections': _build_frequency_rows(plan_rows, key='projectionIds'),
-        'construction_sets': _build_frequency_rows(plan_rows, key='constructionSetIds'),
+        'claims': claims,
+        'principles': principles,
+        'proof_sets': proof_sets,
+        'projections': projections,
+        'construction_sets': construction_sets,
         'tightening_cues': _build_tightening_cues(plan_rows),
     }
 
@@ -143,6 +153,8 @@ def _build_summary_payload(rows: List[Dict[str, object]]) -> Dict[str, object]:
 def _build_run_summary(
     run_rows: List[Dict[str, object]],
     plan_rows: List[Dict[str, object]],
+    *,
+    principle_rows: List[Dict[str, object]],
 ) -> Dict[str, object]:
     """Build top-level run and plan summary counts."""
     success_count = 0
@@ -165,6 +177,7 @@ def _build_run_summary(
         'plan_count': len(plan_rows),
         'unique_source_count': len(_non_empty_tokens(run_rows, key='source')),
         'unique_stage_count': len(_non_empty_tokens(run_rows, key='stage')),
+        'unique_principle_count': len(principle_rows),
     }
 
 
@@ -354,6 +367,7 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         '| Plan events | {0} |'.format(int(summary.get('plan_count', 0))),
         '| Unique sources | {0} |'.format(int(summary.get('unique_source_count', 0))),
         '| Unique stages | {0} |'.format(int(summary.get('unique_stage_count', 0))),
+        '| Unique principles | {0} |'.format(int(summary.get('unique_principle_count', 0))),
         '',
         '## By Source',
         '',
@@ -374,6 +388,10 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         '## Top Claims',
         '',
         _render_frequency_table(payload.get('claims')),
+        '',
+        '## Top Principles',
+        '',
+        _render_frequency_table(payload.get('principles')),
         '',
         '## Tightening Cues',
         '',

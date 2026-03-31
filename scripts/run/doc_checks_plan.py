@@ -680,10 +680,10 @@ def _build_ssot_steps(
         )
     )
     steps.extend(
-        _build_chunked_steps(
-            'Check SSOT metadata',
+        _build_ssot_metadata_steps(
             suffix,
-            lambda chunk: build_module_command(SSOT_METADATA, *chunk),
+            include_full_scan_when_empty=True,
+            warn_only_full_scan=True,
         )
     )
     steps.extend(
@@ -760,6 +760,13 @@ def _build_ssot_fast_steps(
         )
     )
     steps.extend(
+        _build_ssot_metadata_steps(
+            suffix,
+            include_full_scan_when_empty=False,
+            warn_only_full_scan=False,
+        )
+    )
+    steps.extend(
         _build_chunked_steps(
             'SSOT doc size (warn-only)',
             suffix,
@@ -767,6 +774,30 @@ def _build_ssot_fast_steps(
         )
     )
     return steps
+
+
+def _build_ssot_metadata_steps(
+    rel_ssot: Sequence[str],
+    *,
+    include_full_scan_when_empty: bool,
+    warn_only_full_scan: bool,
+) -> List[Dict[str, List[str]]]:
+    """Build SSOT metadata steps for changed-scope or full-scan modes."""
+    suffix = list(rel_ssot) if rel_ssot else []
+    if suffix:
+        return _build_chunked_steps(
+            'Check SSOT metadata',
+            suffix,
+            lambda chunk: build_module_command(SSOT_METADATA, *chunk),
+        )
+    if not include_full_scan_when_empty:
+        return []
+    command = build_module_command(SSOT_METADATA, '--all')
+    label = 'Check SSOT metadata'
+    if warn_only_full_scan:
+        command.append('--warn-only')
+        label = 'Check SSOT metadata (warn-only)'
+    return [_make_step(label, command)]
 
 
 def _build_linkcheck_command(output_dir: str) -> List[str]:

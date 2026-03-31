@@ -12,15 +12,15 @@ links: []
 
 # DEC-XXX: [English Title]
 
-- **Last Updated**: 2026-03-27 (replace when creating the DEC)
+- **Last Updated**: 2026-03-31 (replace when creating the DEC)
 - **Decision Makers**: [Team] | [Role]
 - **Status**: Draft | Accepted | Superseded
 - **Decision Date**: YYYY-MM-DD
 - **Scope**: [SDD workflow | Modeling tools | Quality tooling | Control plane | ...]
+- **Reference map**: [DEC Index](../README.md)
 
 Reference maps:
 
-- [DEC Index](../README.md)
 - [ADR Index](../../adr/README.md)
 - [OpenSpec Change Workflow](../../../openspec/changes/README.md)
 

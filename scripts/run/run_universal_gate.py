@@ -187,6 +187,7 @@ def _run(args: SimpleNamespace) -> int:
                 reason='' if code == 0 else 'proof_command_failed',
                 path_count=_summary_value(plan, 'pathCount'),
                 claim_count=_summary_value(plan, 'claimCount'),
+                principle_count=_summary_value(plan, 'principleCount'),
                 proof_set_count=_summary_value(plan, 'proofSetCount'),
                 projection_count=_summary_value(plan, 'projectionCount'),
                 construction_set_count=_summary_value(plan, 'constructionSetCount'),
@@ -205,6 +206,7 @@ def _run(args: SimpleNamespace) -> int:
             reason='',
             path_count=_summary_value(plan, 'pathCount'),
             claim_count=_summary_value(plan, 'claimCount'),
+            principle_count=_summary_value(plan, 'principleCount'),
             proof_set_count=_summary_value(plan, 'proofSetCount'),
             projection_count=_summary_value(plan, 'projectionCount'),
             construction_set_count=_summary_value(plan, 'constructionSetCount'),
@@ -309,6 +311,7 @@ def _append_telemetry(path: Path, plan: dict, *, source: str) -> None:
         'source': source,
         'paths': plan.get('paths', []),
         'claimIds': [item.get('id') for item in plan.get('claims', [])],
+        'principleIds': [item.get('id') for item in plan.get('principles', [])],
         'proofSetIds': [item.get('id') for item in plan.get('proofSets', [])],
         'projectionIds': [item.get('id') for item in plan.get('projections', [])],
         'constructionSetIds': [item.get('id') for item in plan.get('constructionSets', [])],
@@ -328,6 +331,7 @@ def _append_run_telemetry(
     reason: str,
     path_count: int,
     claim_count: int = 0,
+    principle_count: int = 0,
     proof_set_count: int = 0,
     projection_count: int = 0,
     construction_set_count: int = 0,
@@ -344,6 +348,7 @@ def _append_run_telemetry(
         'reason': str(reason or '').strip(),
         'pathCount': int(path_count),
         'claimCount': int(claim_count),
+        'principleCount': int(principle_count),
         'proofSetCount': int(proof_set_count),
         'projectionCount': int(projection_count),
         'constructionSetCount': int(construction_set_count),
@@ -445,6 +450,7 @@ def _emit_summary(plan: dict, plan_json_path: Path, telemetry_path: Path, *, sou
     emit_line('Stage: {0}'.format(plan.get('stage')))
     emit_line('Paths: {0}'.format(summary.get('pathCount', 0)))
     emit_line('Claims: {0}'.format(_join_ids(plan.get('claims', []))))
+    emit_line('Principles: {0}'.format(_join_ids(plan.get('principles', []))))
     emit_line('Proof sets: {0}'.format(_join_ids(plan.get('proofSets', []))))
     emit_line('Projections: {0}'.format(_join_ids(plan.get('projections', []))))
     emit_line('Construction sets: {0}'.format(_join_ids(plan.get('constructionSets', []))))

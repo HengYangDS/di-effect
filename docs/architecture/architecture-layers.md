@@ -1,7 +1,8 @@
 # Architecture Layers and Concurrency
 
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-03-31
 - **Status**: Active
+- **Reference map**: [Core Documents Index](README.md)
 
 Five-layer architecture, DSL design, concurrency model, core components, data flow, and module dependencies.
 

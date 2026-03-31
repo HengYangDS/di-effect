@@ -1,0 +1,74 @@
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-31"
+status = "active"
+description = "Canonical terminology and translation anchors for governance semantics."
+
+[policy]
+require_preferred_terms = true
+forbid_deprecated_aliases = true
+translation_pairs_required = true
+faithfulness_first = true
+clarity_after_faithfulness = true
+style_after_clarity = true
+
+[[preferred_term]]
+id = "repo-plane"
+term = "plane"
+scope = "repo-ontology"
+description = "Repo-wide ontology partition defined by ADR-038."
+forbidden_aliases = ["repo layer", "repository layer", "tier"]
+
+[[preferred_term]]
+id = "owner-truth"
+term = "owner truth"
+scope = "governance"
+description = "Local canonical truth owned by its natural surface."
+forbidden_aliases = ["copied truth", "duplicate ssot"]
+
+[[preferred_term]]
+id = "proof-closure"
+term = "proof closure"
+scope = "governance"
+description = "Minimum executable evidence attached to a claim transition."
+forbidden_aliases = ["gate pile", "check pile"]
+
+[[preferred_term]]
+id = "function-preservation"
+term = "function preservation"
+scope = "change-governance"
+description = "Accepted changes must not silently remove declared behavior."
+forbidden_aliases = ["silent simplification"]
+
+[[preferred_term]]
+id = "semantic-fidelity"
+term = "semantic fidelity"
+scope = "language-quality"
+description = "Meaning is preserved before readability and style tuning."
+forbidden_aliases = ["pretty wording first"]
+
+[[preferred_term]]
+id = "mature-tool"
+term = "mature tool"
+scope = "tooling"
+description = "Use proven external tooling for generic invariants before custom code."
+forbidden_aliases = ["hand-rolled checker by default"]
+
+[[translation_pair]]
+source = "信"
+target = "faithfulness"
+scope = "language-quality"
+description = "Preserve intended meaning before optimizing readability or style."
+
+[[translation_pair]]
+source = "达"
+target = "clarity"
+scope = "language-quality"
+description = "Make the preserved meaning easy to understand and act on."
+
+[[translation_pair]]
+source = "雅"
+target = "style"
+scope = "language-quality"
+description = "Apply stylistic refinement only after meaning and clarity hold."

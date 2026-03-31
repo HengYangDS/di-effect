@@ -482,6 +482,12 @@ def _collect_githook_entrypoint_script_refs(root: Path, known_paths: Set[str]) -
         if not path.is_file():
             continue
         refs.update(_extract_script_refs_from_python(path, root=root, known_paths=known_paths))
+    githooks_dir = root / '.githooks'
+    if githooks_dir.is_dir():
+        for path in sorted(githooks_dir.glob('*.py')):
+            if not path.is_file():
+                continue
+            refs.update(_extract_script_refs_from_python(path, root=root, known_paths=known_paths))
     return refs
 
 

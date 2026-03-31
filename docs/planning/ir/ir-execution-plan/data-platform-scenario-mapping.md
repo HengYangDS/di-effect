@@ -1,9 +1,8 @@
 # Data Platform Scenario Mapping
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit
-  Envelope)](../ir-001-execution-plan.md)
+- **Last Updated**: 2026-03-31
+- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](../ir-001-execution-plan.md)
 
 ## Data Platform Scenario Mapping (MySQL -> DolphinDB -> Service)
 

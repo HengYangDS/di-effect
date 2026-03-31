@@ -1,11 +1,8 @@
 # Information Architecture Canonicalization Plan
 
 - **Status**: Transitional
-- **Last Updated**: 2026-03-19
-- **Current Authority**:
-  [`docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`](../../../operations/blueprint/bp-001-repository-mechanism-landscape.md);
-  [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md);
-  [`docs/operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md`](../../../operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md)
+- **Last Updated**: 2026-03-31
+- **Current Authority**: [BP-001 Repository Mechanism Landscape](../../../operations/blueprint/bp-001-repository-mechanism-landscape.md); [BP-002 Local-First Pluggable Architecture](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md); [BP-009 Stability Window and Doc Governance Playbook](../../../operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md)
 - **Archive Candidate**: Yes. Move to archive when DocOS governance flow and blueprint playbooks fully replace this file as operator entry.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)

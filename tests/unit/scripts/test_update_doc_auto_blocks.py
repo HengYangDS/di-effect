@@ -148,7 +148,7 @@ def test_format_test_collection_reports_unavailable_when_inconsistent() -> None:
     assert rendered == 'collection summary unavailable'
 
 
-def test_format_test_evidence_marks_stale_report_commit() -> None:
+def test_format_test_evidence_omits_checkout_head() -> None:
     rendered = mod._format_test_evidence(  # noqa: SLF001
         {
             'status': 'failed',
@@ -156,11 +156,10 @@ def test_format_test_evidence_marks_stale_report_commit() -> None:
             'report_commit': 'd4c5e3ef',
             'report_dirty': 'true',
         },
-        'abc12345',
         '2026-03-25T18:10:52.686825+00:00',
     )
 
-    assert rendered.endswith('stale vs current HEAD')
+    assert rendered == 'failed, end 2026-03-10T11:53:46Z, report commit d4c5e3ef, report dirty true'
 
 
 def test_render_status_metrics_reports_threshold_and_report_identity(
@@ -204,8 +203,6 @@ def test_render_status_metrics_reports_threshold_and_report_identity(
             'total': '0',
         },
     )
-    monkeypatch.setattr(mod, '_read_git_head', lambda _root: 'abc12345')
-
     rendered = mod._render_status_metrics(tmp_path)  # noqa: SLF001
 
     assert '- Tests (latest junit): 1 total, 0 failed, 1 errors, 0 skipped' in rendered
@@ -213,7 +210,7 @@ def test_render_status_metrics_reports_threshold_and_report_identity(
     assert '- Coverage (line-rate): 86.43% vs fail-under 95.00% (below threshold)' in rendered
     assert (
         '- Test evidence: failed, end 2026-03-10T11:53:46Z, report commit d4c5e3ef, '
-        'current head abc12345, report dirty true, stale vs current HEAD'
+        'report dirty true'
     ) in rendered
 
 

@@ -735,8 +735,10 @@ SSOT documents live under the SSOT root ([`docs/`](../../docs/README.md); [SSOT 
 and are policy-gated. Rationale: SSOT prevents conflicting guidance and enables automated
 validation. **SSOT metadata (required):**
 
-- After H1: **Status**, **Last Updated/Date**, **Reference map** (domain map or parent doc for split
-  sections).
+- After H1: place one contiguous metadata block before any body text.
+- Inside that block, use top-level single-line `- **Key**:` bullets only.
+- Required keys: **Status**, **Last Updated/Date**, **Reference map** (domain map or parent doc for
+  split sections); see [Document Metadata](metadata.md) for the parser-stable contract.
 - Docs must be registered in [REGISTRY](../../docs/_meta/registry.toml)
   ([SSOT Reference Map](appendices/ssot_reference_map.md)) with Doc IDs.
 - Maintain doc counts after edits ([SSOT Reference Map](appendices/ssot_reference_map.md)).

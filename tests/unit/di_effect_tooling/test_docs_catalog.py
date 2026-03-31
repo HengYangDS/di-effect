@@ -148,3 +148,27 @@ def test_catalog_propagates_extended_fields(tmp_path: Path):
     assert entry['render'] == 'sphinx'
     assert entry['portal'] is True
     assert entry['type'] == 'spec'
+
+
+def test_catalog_uses_repo_canonical_json_escaping(tmp_path: Path):
+    """Tracked JSON should match pretty-format-json unicode escaping."""
+    root = tmp_path
+    meta = root / 'docs' / '_meta'
+    meta.mkdir(parents=True)
+    (root / 'docs' / 'guide.md').write_text('# Guide\n', encoding='utf-8')
+    (meta / 'registry.toml').write_text(
+        '[meta]\nversion = 1\n\n[[documents]]\npath = "docs/guide.md"\ndomain = "GUIDE"\n',
+        encoding='utf-8',
+    )
+    (meta / 'collections.toml').write_text(
+        '[metadata]\nversion = 1\n\n'
+        '[[collection]]\nid = "start"\nlabel = "Start — Core"\n'
+        'entries = ["docs/guide.md"]\n',
+        encoding='utf-8',
+    )
+
+    out = generate_catalog(root)
+    text = out.read_text('utf-8')
+
+    assert '\\u2014' in text
+    assert '—' not in text

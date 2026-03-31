@@ -163,6 +163,9 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - Canonical docs live in [Architecture](../architecture/README.md), [Guides](../guides/README.md),
   [ADR](../adr/README.md), [DEC](../dec/README.md), and [Planning](../planning/README.md). Update
   the registry and counts as required.
+- Keep SSOT metadata immediately under the H1 as one contiguous block of top-level single-line
+  `- **Key**: value` bullets. Do not place intro paragraphs or indented continuation lines before
+  the block ends. Contract: [Document Metadata](../../rules/guidelines/metadata.md).
 - Follow the design style guide: [design-style-guide.md](../guides/design/design-style-guide.md)
 - Format Markdown with `python -m scripts.run.run_markdown_format`
   ([run_markdown_format.py](../../scripts/run/run_markdown_format.py)).
@@ -172,6 +175,8 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
   ([normalize_markdown_thematic_breaks.py](../../scripts/maintenance/normalize_markdown_thematic_breaks.py)).
 - Use native Markdown in .md (avoid Sphinx/MyST directives); run
   `python -m scripts.run.run_doc_checks_fast` for quick validation.
+- Use `python -m scripts.checks.check_ssot_metadata` when you need a focused metadata-only gate for
+  the documents you just changed.
 
 ---
 

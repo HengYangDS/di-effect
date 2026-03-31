@@ -40,7 +40,9 @@ def test_compile_plan_selects_cross_claim_commit_proof_by_path_scope() -> None:
     plan = module.compile_governance_plan(profile, ['packages/demo.py'], stage='commit')
 
     assert [item['id'] for item in plan['claims']] == ['capability-landscape']
+    assert 'function-preservation' in [item['id'] for item in plan['principles']]
     assert [item['id'] for item in plan['proofSets']] == ['spec-deltas']
+    assert plan['summary']['principleCount'] >= 1
     assert plan['summary']['proofSetCount'] == 1
 
 
@@ -127,3 +129,74 @@ def test_validate_bootstrap_reports_unknown_proof_reference(monkeypatch) -> None
     issues = module.validate_governance_kernel_bootstrap(root)
 
     assert any('unknown proof set: missing-proof-set' in issue for issue in issues)
+
+
+def test_compile_graph_includes_principles() -> None:
+    root = repo_root()
+    profile = module.load_governance_kernel_profile(root)
+    exceptions_payload = module.load_governance_kernel_exceptions(root)
+    principles_payload = module.load_governance_principles(root, profile=profile)
+
+    graph = module.compile_governance_graph(
+        profile,
+        exceptions_payload,
+        principles_payload=principles_payload,
+    )
+
+    assert 'principles' in graph
+    assert any(item['id'] == 'identity-invariant' for item in graph['principles'])
+    assert any(
+        relation['from'] == 'identity-invariant' and relation['type'] == 'governs'
+        for relation in graph['relationships']
+    )
+
+
+def test_validate_principle_coverage_reports_uncovered_required_claim(monkeypatch) -> None:
+    root = repo_root()
+    principles_payload = deepcopy(module.load_governance_principles(root))
+    for principle in principles_payload['principle']:
+        if 'capability-landscape' in principle.get('governed_claims', []):
+            principle['governed_claims'] = [
+                claim_id
+                for claim_id in principle['governed_claims']
+                if claim_id != 'capability-landscape'
+            ]
+
+    monkeypatch.setattr(
+        module,
+        'load_governance_principles',
+        lambda _root=None, profile=None: principles_payload,
+    )
+
+    issues = module.validate_governance_principle_coverage(root)
+
+    assert any('required claim is not covered: capability-landscape' in issue for issue in issues)
+
+
+def test_validate_principle_coverage_reports_unknown_backend_exception_ref(monkeypatch) -> None:
+    root = repo_root()
+    exceptions_payload = deepcopy(module.load_governance_kernel_exceptions(root))
+    exceptions_payload['entries'] = [
+        {
+            'id': 'tool-first.bad-backend-ref',
+            'active': True,
+            'claim_id': 'repoos-governance',
+            'principle_ids': ['tool-first'],
+            'tool_backend_ids': ['unknown-backend'],
+            'owner': 'architecture-committee',
+            'reason': 'Invalid backend waiver for regression test.',
+            'created_utc': '2026-03-31T00:00:00Z',
+            'expires_utc': '2026-04-30T00:00:00Z',
+            'required_stage': 'scheduled',
+        }
+    ]
+
+    monkeypatch.setattr(
+        module,
+        'load_governance_kernel_exceptions',
+        lambda _root=None: exceptions_payload,
+    )
+
+    issues = module.validate_governance_principle_coverage(root)
+
+    assert any('unknown tool_backend_id: unknown-backend' in issue for issue in issues)

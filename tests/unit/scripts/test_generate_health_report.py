@@ -97,6 +97,8 @@ def test_health_report_contains_metrics(tmp_path: Path):
     catalog, manifest, output = _setup(tmp_path)
     _generate_health_report(catalog, manifest, output)
     text = output.read_text('utf-8')
+    assert '- **Last Updated**:' not in text
+    assert '- **Generated**:' not in text
     assert _table_has(text, 'Total documents', '3')
     assert '100.0%' in text
     assert _table_has(text, 'Machine documents', '1')

@@ -150,3 +150,21 @@ def test_manifest_writes_lf_line_endings(tmp_path: Path):
     payload = out.read_bytes()
 
     assert b'\r\n' not in payload
+
+
+def test_manifest_uses_repo_canonical_json_escaping(tmp_path: Path):
+    """Tracked JSON should match pretty-format-json unicode escaping."""
+    root = _setup(tmp_path)
+    sp = root / 'docs' / '_meta' / 'stable_paths.toml'
+    sp.write_text(
+        '[metadata]\nversion = 1\n\n'
+        '[[stable_path]]\npath = "rules/agents/agents.md"\n'
+        'reason = "Agent entrypoint — canonical"\nconsumers = ["all-agents"]\n',
+        encoding='utf-8',
+    )
+
+    out = generate_agent_manifest(root)
+    text = out.read_text('utf-8')
+
+    assert '\\u2014' in text
+    assert '—' not in text

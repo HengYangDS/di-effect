@@ -41,6 +41,11 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
         '_resolve_markdown_paths',
         lambda _args, _root: [markdown_file],
     )
+    monkeypatch.setattr(
+        run_doc_checks_fast,
+        '_resolve_changed_markdown_rel_paths',
+        lambda _args, _root, _md_paths: ['docs/a.md'],
+    )
     monkeypatch.setattr(run_doc_checks_fast, 'rel_paths', lambda _root, _paths: ['docs/a.md'])
     monkeypatch.setattr(
         run_doc_checks_fast,
@@ -91,13 +96,18 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
     assert code == 0
     assert [call['label'] for call in calls['commands']] == [
         'Check doc registry sync',
+        'Check DocOS artifacts',
         'Docs opportunity scan',
     ]
     assert calls['commands'][0]['command'] == run_doc_checks_fast.build_module_command(
         'scripts.docs.generate_ssot_views',
         '--check',
     )
-    assert '--detect-only' in calls['commands'][1]['command']
+    assert calls['commands'][1]['command'] == run_doc_checks_fast.build_module_command(
+        'scripts.docs.generate_docos_artifacts',
+        '--check',
+    )
+    assert '--detect-only' in calls['commands'][2]['command']
     assert all(call['cwd'] == tmp_path for call in calls['commands'])
     assert calls['steps'] is not None
     assert len(calls['steps']['steps']) == 1
@@ -151,7 +161,16 @@ def test_run_with_deleted_docs_only_executes_registry_sync_check(monkeypatch, tm
             ),
             'cwd': tmp_path,
             'env': {},
-        }
+        },
+        {
+            'label': 'Check DocOS artifacts',
+            'command': run_doc_checks_fast.build_module_command(
+                'scripts.docs.generate_docos_artifacts',
+                '--check',
+            ),
+            'cwd': tmp_path,
+            'env': {},
+        },
     ]
 
 

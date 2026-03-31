@@ -20,16 +20,31 @@ expired_entries_block = true
 required_stages = ["commit", "push", "ci_full", "scheduled"]
 
 [empty_state]
-active_entries = 0
-message = "No active exceptions are registered."
+active_entries = 1
+message = "Active exceptions are registered below."
 
 [example_entry]
 id = "example.temporary-waiver"
 active = false
 claim_id = "docos-governance"
+principle_ids = ["projection-invariant"]
+tool_backend_ids = []
 owner = "architecture-committee"
 reason = "Temporary waiver while a generator is migrated."
 created_utc = "2026-03-28T00:00:00Z"
 expires_utc = "2026-04-27T00:00:00Z"
 required_stage = "ci_full"
 mitigation = "Replace manual projection with a declared derive command."
+
+[[entries]]
+id = "tool-first.external-backend-adoption"
+active = true
+claim_id = "repoos-governance"
+principle_ids = ["tool-first"]
+tool_backend_ids = ["deptry", "jscpd", "semgrep"]
+owner = "architecture-committee"
+reason = "Selected mature backends remain in staged adoption while existing repo-specific checks are consolidated behind central evidence and routing."
+created_utc = "2026-03-31T00:00:00Z"
+expires_utc = "2026-06-29T00:00:00Z"
+required_stage = "scheduled"
+mitigation = "Adopt each backend behind one canonical runner and remove this exception as soon as the inventory reports active or adapted evidence."

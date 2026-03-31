@@ -1,7 +1,8 @@
 # Type System Specification
 
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-03-31
 - **Status**: Active
+- **Reference map**: [Core Documents Index](README.md)
 
 Core type system specification, layer-by-layer type definitions, advanced types, constraints, and generics.
 
@@ -38,12 +39,3 @@ Python 3.6-3.13; examples may show `@frozen` for brevity.
 - [Effect and Monad Laws](type-system/effect-and-monad-laws.md)
 - [Computation, Injector, and Supporting Types](type-system/computation-injector-and-supporting-types.md)
 - [Core Spec and Generic Constraints](type-system/core-spec-and-generic-constraints.md)
-
-```{toctree}
-:hidden:
-:maxdepth: 1
-
-type-system/effect-and-monad-laws
-type-system/computation-injector-and-supporting-types
-type-system/core-spec-and-generic-constraints
-```

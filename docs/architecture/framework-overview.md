@@ -1,7 +1,8 @@
 # Framework Overview
 
-- **Last Updated**: 2026-03-23
+- **Last Updated**: 2026-03-31
 - **Status**: Active
+- **Reference map**: [Core Documents Index](README.md)
 
 Project status, quick start concepts, examples, FAQ, and glossary for the DI + Effect framework.
 
@@ -19,7 +20,7 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 
 <!-- DOC-AUTO: doc_freshness_audit -->
 
-- Governed docs: 366
+- Governed docs: 370
 - Stale (age): 0
 - Missing metadata: 0
 - All governed docs are within freshness windows.
@@ -40,8 +41,8 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 ### Project Status
 
 This report is based on retained repo evidence (tests, coverage, ADR index, package count). Treat
-test and coverage lines as current only when the retained report commit matches current `HEAD`. For
-freshness signals and review obligations across docs, see
+test and coverage lines as current only when the retained report commit matches the checkout or
+branch tip under review. For freshness signals and review obligations across docs, see
 [Documentation Audit](#documentation-audit).
 
 <!-- DOC-AUTO: status_metrics -->
@@ -52,7 +53,7 @@ freshness signals and review obligations across docs, see
 - ADRs: 37 total (37 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: unknown, end unknown, report commit unknown, current head c3733bb4, report dirty unknown, freshness unknown
+- Test evidence: unknown, end unknown, report commit unknown, report dirty unknown
 
 <!-- /DOC-AUTO -->
 
@@ -122,7 +123,7 @@ the parent file as the entry point.
 | [Core Type System Specification](type-system.md) + [Supporting Types](type-system/computation-injector-and-supporting-types.md)                                                                                                                                                          | Type system, five-layer architecture, generics |
 | [Core Type Implementation](implementation-reference/core-type-implementation.md) + [Dependency Injection System Implementation](implementation-reference/dependency-injection-system-implementation.md) + [Utility Implementations](implementation-reference/utility-implementations.md) | Core implementation modules                    |
 | [Hooks and Plugin System](implementation-reference/hooks-and-plugin-system.md) + [Testing and Acceptance Standards](implementation-reference/testing-and-acceptance-standards.md)                                                                                                        | Plugin system, testing standards               |
-| [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#compilation-optimization-and-caching) + [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md#lifecycle-and-diagnostics)                                                                                          | Performance and diagnostics implementation     |
+| [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#compilation-optimization-and-caching) + [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)                                                                                                            | Performance and diagnostics implementation     |
 | [Implementation Guide](implementation-roadmap.md)                                                                                                                                                                                                                                        | 178                                            |
 | [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                                                                                                                  | 211                                            |
 | [Planning Directory](../planning/README.md)                                                                                                                                                                                                                                              | 61                                             |

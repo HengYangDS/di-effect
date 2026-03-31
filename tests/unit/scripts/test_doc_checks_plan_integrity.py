@@ -103,3 +103,58 @@ def test_build_doc_check_steps_omits_repo_wide_integrity_gates_for_path_limited_
         'scripts.checks.check_active_doc_spec_links',
         doc_path,
     ]
+
+
+def test_build_doc_check_steps_includes_fast_ssot_metadata_gate_for_changed_ssot_scope():
+    doc_path = 'docs/guides/reference/spec-workflow.md'
+
+    steps = doc_checks_plan.build_doc_check_steps(
+        rel_all=[doc_path],
+        rel_docs=[doc_path],
+        rel_ssot=[doc_path],
+        doc_jobs=None,
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+        markdown_root='.',
+        docs_linkcheck_output=None,
+        include_ssot=True,
+        include_linkcheck=False,
+        path_limited=True,
+        ssot_mode='fast',
+    )
+    by_label = {step['label']: step for step in steps}
+
+    assert by_label['Check SSOT metadata']['command'] == [
+        doc_checks_plan.sys.executable,
+        '-m',
+        'scripts.checks.check_ssot_metadata',
+        doc_path,
+    ]
+
+
+def test_build_doc_check_steps_uses_warn_only_ssot_metadata_for_repo_wide_full_scan():
+    steps = doc_checks_plan.build_doc_check_steps(
+        rel_all=[],
+        rel_docs=[],
+        rel_ssot=[],
+        doc_jobs=None,
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+        markdown_root='.',
+        docs_linkcheck_output=None,
+        include_ssot=True,
+        include_linkcheck=False,
+        path_limited=False,
+        ssot_mode='full',
+    )
+    by_label = {step['label']: step for step in steps}
+
+    assert by_label['Check SSOT metadata (warn-only)']['command'] == [
+        doc_checks_plan.sys.executable,
+        '-m',
+        'scripts.checks.check_ssot_metadata',
+        '--all',
+        '--warn-only',
+    ]

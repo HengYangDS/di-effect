@@ -1,11 +1,9 @@
 # Quality Tooling Inventory
 
-- **Last Updated**: 2026-03-30
-- Generated at (UTC): 2026-03-30T04:27:59Z
-- Policy steps: 144
-- Policy tools: 130
-- Pre-commit hooks: 54
-- Pre-commit tools: 52
+- Policy steps: 148
+- Policy tools: 134
+- Pre-commit hooks: 56
+- Pre-commit tools: 54
 - just recipes (quality): 100
 - just commands (quality): 207
 - lint config files: 23
@@ -26,10 +24,21 @@
 - curated-action stacks: 2
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced scripts: 170
-- transitively covered scripts: 309
+- direct-referenced scripts: 177
+- transitively covered scripts: 319
 - uncovered check scripts: 0
 - uncovered run scripts: 0
+- principles tracked: 11
+- principle-declared backends: 11
+- active principle backends: 5
+- adapter-only principle backends: 3
+- excepted principle backends: 3
+- missing principle backends: 0
+- principle backend coverage: 100.0%
+- fully covered principles: 10
+- excepted principles: 1
+- partially covered principles: 0
+- uncovered principles: 0
 
 ---
 
@@ -37,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          131 |            118 |
-| full      |          131 |            124 |
-| scheduled |          132 |            131 |
+| local     |          135 |            122 |
+| full      |          135 |            128 |
+| scheduled |          136 |            135 |
 
 ---
 
@@ -73,7 +82,7 @@
 | Check OpenSpec change completeness         | `scripts/checks/check_openspec_change_completeness.py`      | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_openspec_change_completeness.py`                                                                                                 |
 | Check OpenSpec taxonomy overview           | `scripts/checks/check_openspec_taxonomy_overview.py`        | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_openspec_taxonomy_overview.py`                                                                                                   |
 | Check Python 3.6 compatibility             | `scripts/checks/check_py36_compat.py`                       | `full,local,scheduled` | `python`                                       | `python scripts/checks/check_py36_compat.py`                                                                                                                  |
-| Check SSOT metadata                        | `scripts/checks/check_ssot_metadata.py`                     | `full,local,scheduled` | `docs_ssot_md`                                 | `python scripts/checks/check_ssot_metadata.py docs/architecture docs/guides docs/adr docs/dec docs/planning`                                                  |
+| Check SSOT metadata                        | `scripts/checks/check_ssot_metadata.py`                     | `full,local,scheduled` | `docs_ssot_md`                                 | `python scripts/checks/check_ssot_metadata.py --all --warn-only`                                                                                              |
 | Check Temporal domain boundaries           | `scripts/checks/check_temporal_domain_boundaries.py`        | `full,local,scheduled` | `text`                                         | `python scripts/checks/check_temporal_domain_boundaries.py`                                                                                                   |
 | Check Temporal runtime governance          | `scripts/checks/check_temporal_runtime_governance.py`       | `full,local,scheduled` | `text`                                         | `python scripts/checks/check_temporal_runtime_governance.py`                                                                                                  |
 | Check TypeVar imports                      | `scripts/checks/check_typevar_imports.py`                   | `full,local,scheduled` | `core`                                         | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core`                                                                   |
@@ -83,6 +92,7 @@
 | Check agentic workflow summary contract    | `scripts/checks/check_agentic_workflow_summary_contract.py` | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_agentic_workflow_summary_contract.py`                                                                                            |
 | Check artifact path defaults               | `scripts/checks/check_artifact_path_defaults.py`            | `full,local,scheduled` | `scripts`                                      | `python scripts/checks/check_artifact_path_defaults.py`                                                                                                       |
 | Check assembly dependency contracts        | `scripts/checks/check_assembly_dependency_contracts.py`     | `full,local,scheduled` | `packages`                                     | `python scripts/checks/check_assembly_dependency_contracts.py`                                                                                                |
+| Check branch promotion policy              | `scripts/checks/check_branch_promotion_policy.py`           | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_branch_promotion_policy.py`                                                                                                      |
 | Check compact metric lines                 | `scripts/maintenance/normalize_markdown_compact_metrics.py` | `full,local,scheduled` | `markdown`                                     | `python scripts/maintenance/normalize_markdown_compact_metrics.py --check`                                                                                    |
 | Check compat imports                       | `scripts/checks/check_compat_imports.py`                    | `full,local,scheduled` | `packages`                                     | `python scripts/checks/check_compat_imports.py`                                                                                                               |
 | Check compat public exports                | `scripts/checks/check_compat_public_api.py`                 | `full,local,scheduled` | `packages`                                     | `python scripts/checks/check_compat_public_api.py`                                                                                                            |
@@ -112,6 +122,8 @@
 | Check format selection guide allowlist     | `scripts/sync/sync_format_selection_guide.py`               | `full,local,scheduled` | `docs_ssot`                                    | `python scripts/sync/sync_format_selection_guide.py --check`                                                                                                  |
 | Check format template schema               | `scripts/checks/check_format_template_schema.py`            | `full,local,scheduled` | `text`                                         | `python scripts/checks/check_format_template_schema.py`                                                                                                       |
 | Check governance mapping                   | `scripts/generate/generate_governance_mapping.py`           | `full,local,scheduled` | `governance_reporting`                         | `python scripts/generate/generate_governance_mapping.py --check`                                                                                              |
+| Check governance principle coverage        | `scripts/checks/check_principle_coverage.py`                | `full,local,scheduled` | `config`                                       | `python scripts/checks/check_principle_coverage.py`                                                                                                           |
+| Check governance principle registry        | `scripts/checks/check_principle_registry.py`                | `full,local,scheduled` | `config`                                       | `python scripts/checks/check_principle_registry.py`                                                                                                           |
 | Check guidelines links                     | `scripts/checks/check_guidelines_links.py`                  | `full,local,scheduled` | `markdown`                                     | `python scripts/checks/check_guidelines_links.py`                                                                                                             |
 | Check handoff recovery contract            | `scripts/checks/check_handoff_recovery_contract.py`         | `full,local,scheduled` | `handoff,scripts`                              | `python scripts/checks/check_handoff_recovery_contract.py`                                                                                                    |
 | Check hosted CI definitions                | `scripts.maintenance.hosted_ci_validation`                  | `full,local,scheduled` | `hosted_ci`                                    | `python -m scripts.maintenance.hosted_ci_validation --gitlab-dry-run --gitlab-include-jobs`                                                                   |
@@ -148,6 +160,7 @@
 | Check pipeline specs                       | `scripts/checks/check_pipeline_specs.py`                    | `full,local,scheduled` | `examples,packages`                            | `python scripts/checks/check_pipeline_specs.py`                                                                                                               |
 | Check plugin manifest schema               | `scripts/checks/check_plugin_manifest_schema.py`            | `full,local,scheduled` | `core`                                         | `python scripts/checks/check_plugin_manifest_schema.py`                                                                                                       |
 | Check policy SSOT guard                    | `scripts/checks/check_policy_ssot_guard.py`                 | `full,local,scheduled` | `config,packages`                              | `python scripts/checks/check_policy_ssot_guard.py`                                                                                                            |
+| Check primary worktree branch              | `scripts/checks/check_primary_worktree_branch.py`           | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_primary_worktree_branch.py`                                                                                                      |
 | Check private import boundaries            | `scripts/checks/check_visibility_paths.py`                  | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_visibility_paths.py`                                                                                                             |
 | Check private import boundaries            | `scripts/checks/check_visibility_paths.py`                  | `local`                | `packages`                                     | `python scripts/checks/check_visibility_paths.py --changed-only --base HEAD --head HEAD`                                                                      |
 | Check public import contracts              | `scripts/checks/check_public_import_contracts.py`           | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_public_import_contracts.py`                                                                                                      |
@@ -202,6 +215,56 @@
 | `glab`       | `validator` | `gitlab-pipelines` | `gitlab-ci`  |       3 | yes           | no       | `scripts.maintenance.gitlab_ci_validation,scripts.maintenance.hosted_ci_validation,scripts.run.run_gitlab_ci_local,scripts.run.run_quality_advisory_audits`                    | `.gitlab-ci.yml,.config/ci/gitlab-ci.local.yml,.config/ci/gitlab-ci.local.matrix.yml`                                                                                                                  |
 | `hadolint`   | `linter`    | `dockerfiles`      | `dockerfile` |       3 | yes           | no       | `scripts.maintenance.style_opportunity_autopilot,scripts.run.run_quality_advisory_audits,scripts.maintenance.manage_autonomy_runtime`                                          | `tools/agentic/Dockerfile,tools/autonomy/Dockerfile,tools/dagster/Dockerfile`                                                                                                                          |
 | `shfmt`      | `formatter` | `shell-scripts`    | `shell`      |      13 | yes           | yes      | `scripts.maintenance.style_opportunity_autopilot,scripts.run.run_quality_advisory_audits,scripts.maintenance.manage_autonomy_runtime`                                          | `tools/airflow/scripts/run_airflow.sh,tools/autonomy/scripts/autonomy_tmux.sh,tools/autonomy/scripts/entrypoint.sh,tools/autonomy/scripts/run_ci_emulators.sh,tools/autonomy/scripts/run_ci_parity.sh` |
+
+---
+
+## Principle Backend Coverage
+
+| Metric                       |  Value |
+| ---------------------------- | -----: |
+| Principles                   |     11 |
+| Declared backends            |     11 |
+| Active backends              |      5 |
+| Adapter-only backends        |      3 |
+| Excepted backends            |      3 |
+| Missing backends             |      0 |
+| Coverage                     | 100.0% |
+| Fully covered principles     |     10 |
+| Excepted principles          |      1 |
+| Partially covered principles |      0 |
+| Uncovered principles         |      0 |
+
+### Backend Evidence
+
+| Backend             | State      | Principles                                                                                                                                                                                                           | Observed Tools                                                                                                                                                          | Repo Paths                                                                                                                                         | Exceptions                             |
+| ------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `deptry`            | `excepted` | `tool-first`                                                                                                                                                                                                         | \`\`                                                                                                                                                                    | \`\`                                                                                                                                               | `tool-first.external-backend-adoption` |
+| `diff-coverage`     | `adapted`  | `proof-first-quality`                                                                                                                                                                                                | \`\`                                                                                                                                                                    | `.config/tooling/repo/diff_coverage.toml,scripts/run/run_quality_advisory_audits.py`                                                               | \`\`                                   |
+| `docs-generator`    | `adapted`  | `projection-invariant`                                                                                                                                                                                               | \`\`                                                                                                                                                                    | `scripts/generate/generate_governance_mapping.py,scripts/generate/generate_policy_appendix.py,scripts/generate/generate_quality_tool_inventory.py` | \`\`                                   |
+| `governance-kernel` | `active`   | `evidence-first-optimization,exception-discipline,explicit-contracts,function-preservation,identity-invariant,ownership-invariant,projection-invariant,proof-first-quality,semantic-fidelity,structural-compression` | `scripts.checks.check_principle_coverage,scripts.checks.check_principle_registry,scripts/checks/check_principle_coverage.py,scripts/checks/check_principle_registry.py` | `packages/di-effect-tooling/src/di_effect_tooling/repo/governance_kernel.py,scripts/run/run_universal_gate.py`                                     | \`\`                                   |
+| `import-linter`     | `active`   | `structural-compression,tool-first`                                                                                                                                                                                  | `scripts.run.run_import_linter`                                                                                                                                         | `.config/lint/python/import-linter.ini,scripts/run/run_import_linter.py`                                                                           | \`\`                                   |
+| `jscpd`             | `excepted` | `tool-first`                                                                                                                                                                                                         | \`\`                                                                                                                                                                    | \`\`                                                                                                                                               | `tool-first.external-backend-adoption` |
+| `mypy`              | `active`   | `explicit-contracts`                                                                                                                                                                                                 | `scripts.run.run_mypy,scripts/run/run_mypy.py`                                                                                                                          | `scripts/run/run_mypy.py`                                                                                                                          | \`\`                                   |
+| `pytest`            | `active`   | `function-preservation,proof-first-quality`                                                                                                                                                                          | `scripts.run.run_tests`                                                                                                                                                 | `scripts/run/run_tests.py`                                                                                                                         | \`\`                                   |
+| `pytest-benchmark`  | `adapted`  | `evidence-first-optimization`                                                                                                                                                                                        | \`\`                                                                                                                                                                    | `scripts/run/run_benchmarks.py,tests/benchmarks/conftest.py`                                                                                       | \`\`                                   |
+| `semgrep`           | `excepted` | `tool-first`                                                                                                                                                                                                         | \`\`                                                                                                                                                                    | \`\`                                                                                                                                               | `tool-first.external-backend-adoption` |
+| `vale`              | `active`   | `semantic-fidelity`                                                                                                                                                                                                  | `scripts.run.run_vale`                                                                                                                                                  | `.config/lint/prose/vale-strict.ini,scripts/run/run_vale.py`                                                                                       | \`\`                                   |
+
+### Principle Coverage
+
+| Principle                     | Status     | Coverage | Active                            | Adapter-only       | Excepted               | Missing |
+| ----------------------------- | ---------- | -------: | --------------------------------- | ------------------ | ---------------------- | ------- |
+| `identity-invariant`          | `covered`  |   100.0% | `governance-kernel`               | \`\`               | \`\`                   | \`\`    |
+| `ownership-invariant`         | `covered`  |   100.0% | `governance-kernel`               | \`\`               | \`\`                   | \`\`    |
+| `projection-invariant`        | `covered`  |   100.0% | `governance-kernel`               | `docs-generator`   | \`\`                   | \`\`    |
+| `function-preservation`       | `covered`  |   100.0% | `governance-kernel,pytest`        | \`\`               | \`\`                   | \`\`    |
+| `structural-compression`      | `covered`  |   100.0% | `governance-kernel,import-linter` | \`\`               | \`\`                   | \`\`    |
+| `explicit-contracts`          | `covered`  |   100.0% | `governance-kernel,mypy`          | \`\`               | \`\`                   | \`\`    |
+| `proof-first-quality`         | `covered`  |   100.0% | `governance-kernel,pytest`        | `diff-coverage`    | \`\`                   | \`\`    |
+| `evidence-first-optimization` | `covered`  |   100.0% | `governance-kernel`               | `pytest-benchmark` | \`\`                   | \`\`    |
+| `semantic-fidelity`           | `covered`  |   100.0% | `governance-kernel,vale`          | \`\`               | \`\`                   | \`\`    |
+| `tool-first`                  | `excepted` |   100.0% | `import-linter`                   | \`\`               | `deptry,jscpd,semgrep` | \`\`    |
+| `exception-discipline`        | `covered`  |   100.0% | `governance-kernel`               | \`\`               | \`\`                   | \`\`    |
 
 ---
 
@@ -303,6 +366,8 @@ Launcher
 | local                                                               | `check-ini-syntax`                   | `scripts.checks.check_ini_syntax`                        | \`\`     | `python -m scripts.checks.check_ini_syntax`                                      |
 | local                                                               | `check-module-layout`                | `scripts.checks.check_module_layout`                     | \`\`     | `python -m scripts.checks.check_module_layout --changed-only`                    |
 | local                                                               | `check-package-data-layout`          | `scripts.checks.check_package_data_layout`               | \`\`     | `python -m scripts.checks.check_package_data_layout`                             |
+| local                                                               | `check-principle-coverage`           | `scripts.checks.check_principle_coverage`                | \`\`     | `python -m scripts.checks.check_principle_coverage`                              |
+| local                                                               | `check-principle-registry`           | `scripts.checks.check_principle_registry`                | \`\`     | `python -m scripts.checks.check_principle_registry`                              |
 | local                                                               | `check-script-literals`              | `scripts.checks.check_script_literals`                   | \`\`     | `python -m scripts.checks.check_script_literals --changed-only`                  |
 | local                                                               | `check-section-governance`           | `scripts.checks.check_section_governance`                | \`\`     | `python -m scripts.checks.check_section_governance --check --changed-only`       |
 | local                                                               | `check-spec-deltas`                  | `scripts.checks.check_spec_deltas`                       | \`\`     | `python -m scripts.checks.check_spec_deltas`                                     |

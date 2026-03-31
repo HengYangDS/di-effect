@@ -8,6 +8,7 @@
     "version",
     "generatedAtUtc",
     "claims",
+    "principles",
     "proofSets",
     "projections",
     "relationships"
@@ -25,6 +26,12 @@
       "type": "array",
       "items": {
         "$ref": "#/definitions/claim"
+      }
+    },
+    "principles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/principle"
       }
     },
     "proofSets": {
@@ -185,6 +192,94 @@
         }
       }
     },
+    "principle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "owner",
+        "invariant",
+        "earliestStage",
+        "governedClaimIds",
+        "blockingProofSetIds",
+        "fullProofSetIds",
+        "telemetryKeys",
+        "exceptionPolicy",
+        "toolBackends"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "invariant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "truthRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": []
+        },
+        "earliestStage": {
+          "$ref": "#/definitions/stage"
+        },
+        "governedClaimIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          }
+        },
+        "blockingProofSetIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          }
+        },
+        "fullProofSetIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          }
+        },
+        "constructionSetIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          },
+          "default": []
+        },
+        "telemetryKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "exceptionPolicy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolBackends": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
     "projection": {
       "type": "object",
       "additionalProperties": false,
@@ -236,6 +331,20 @@
         "claimId": {
           "$ref": "#/definitions/identifier"
         },
+        "principleIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          },
+          "default": []
+        },
+        "toolBackendIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          },
+          "default": []
+        },
         "owner": {
           "type": "string",
           "minLength": 1
@@ -271,9 +380,14 @@
             "owns",
             "proves",
             "derives",
+            "governs",
+            "blocked_by",
+            "validated_by",
+            "constructed_by",
             "guards",
             "emits",
-            "routes_to"
+            "routes_to",
+            "waives"
           ]
         },
         "to": {

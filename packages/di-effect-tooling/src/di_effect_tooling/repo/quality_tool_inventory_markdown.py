@@ -44,10 +44,11 @@ def render_quality_tool_inventory_markdown(payload: Dict[str, object]) -> str:
     summary = _object_dict(payload.get('summary'))
     policy = _object_dict(payload.get('policy'))
     sections = [
-        _summary_lines(payload, summary),
+        _summary_lines(summary),
         _policy_mode_lines(policy),
         _policy_step_lines(policy),
         _external_quality_lines(_object_dict(payload.get('external_quality_tools'))),
+        _principle_backend_lines(_object_dict(payload.get('principle_tool_backends'))),
         _tool_stack_lines(_object_dict(payload.get('tool_stacks'))),
         _pre_commit_lines(_object_dict(payload.get('pre_commit'))),
         _justfile_lines(_object_dict(payload.get('justfile'))),
@@ -98,12 +99,10 @@ def _divider_lines() -> List[str]:
     return ['', '---', '']
 
 
-def _summary_lines(payload: Dict[str, object], summary: Dict[str, object]) -> List[str]:
+def _summary_lines(summary: Dict[str, object]) -> List[str]:
     return [
         '# Quality Tooling Inventory',
         '',
-        '- **Last Updated**: {0}'.format(str(payload.get('generated_at_utc', 'unknown'))[:10]),
-        '- Generated at (UTC): {0}'.format(payload.get('generated_at_utc', 'unknown')),
         '- Policy steps: {0}'.format(summary.get('policy_step_count', 0)),
         '- Policy tools: {0}'.format(summary.get('policy_tool_count', 0)),
         '- Pre-commit hooks: {0}'.format(summary.get('pre_commit_hook_count', 0)),
@@ -146,6 +145,27 @@ def _summary_lines(payload: Dict[str, object], summary: Dict[str, object]) -> Li
         '- transitively covered scripts: {0}'.format(summary.get('covered_script_count', 0)),
         '- uncovered check scripts: {0}'.format(summary.get('uncovered_check_script_count', 0)),
         '- uncovered run scripts: {0}'.format(summary.get('uncovered_run_script_count', 0)),
+        '- principles tracked: {0}'.format(summary.get('principle_count', 0)),
+        '- principle-declared backends: {0}'.format(summary.get('principle_backend_count', 0)),
+        '- active principle backends: {0}'.format(summary.get('active_principle_backend_count', 0)),
+        '- adapter-only principle backends: {0}'.format(
+            summary.get('adapted_principle_backend_count', 0)
+        ),
+        '- excepted principle backends: {0}'.format(
+            summary.get('excepted_principle_backend_count', 0)
+        ),
+        '- missing principle backends: {0}'.format(
+            summary.get('missing_principle_backend_count', 0)
+        ),
+        '- principle backend coverage: {0}%'.format(
+            summary.get('principle_backend_coverage_pct', 0.0)
+        ),
+        '- fully covered principles: {0}'.format(summary.get('fully_covered_principle_count', 0)),
+        '- excepted principles: {0}'.format(summary.get('excepted_principle_count', 0)),
+        '- partially covered principles: {0}'.format(
+            summary.get('partially_covered_principle_count', 0)
+        ),
+        '- uncovered principles: {0}'.format(summary.get('uncovered_principle_count', 0)),
     ]
 
 
@@ -212,6 +232,81 @@ def _external_quality_lines(external_quality: Dict[str, object]) -> List[str]:
                 'yes' if bool(tool.get('auto_fix')) else 'no',
                 table_cell(','.join(string_list(tool.get('entrypoints')))),
                 table_cell(','.join(string_list(tool.get('sample_targets')))),
+            )
+        )
+    return lines
+
+
+def _principle_backend_lines(principle_tool_backends: Dict[str, object]) -> List[str]:
+    summary = _object_dict(principle_tool_backends.get('summary'))
+    backends = _object_list(principle_tool_backends.get('backends'))
+    principles = _object_list(principle_tool_backends.get('principles'))
+    lines = [
+        '## Principle Backend Coverage',
+        '',
+        '| Metric | Value |',
+        '| --- | ---: |',
+        '| Principles | {0} |'.format(_coerce_int(summary.get('principle_count', 0))),
+        '| Declared backends | {0} |'.format(_coerce_int(summary.get('declared_backend_count', 0))),
+        '| Active backends | {0} |'.format(_coerce_int(summary.get('active_backend_count', 0))),
+        '| Adapter-only backends | {0} |'.format(
+            _coerce_int(summary.get('adapted_backend_count', 0))
+        ),
+        '| Excepted backends | {0} |'.format(_coerce_int(summary.get('excepted_backend_count', 0))),
+        '| Missing backends | {0} |'.format(_coerce_int(summary.get('missing_backend_count', 0))),
+        '| Coverage | {0}% |'.format(summary.get('backend_coverage_pct', 0.0)),
+        '| Fully covered principles | {0} |'.format(
+            _coerce_int(summary.get('fully_covered_principle_count', 0))
+        ),
+        '| Excepted principles | {0} |'.format(
+            _coerce_int(summary.get('excepted_principle_count', 0))
+        ),
+        '| Partially covered principles | {0} |'.format(
+            _coerce_int(summary.get('partially_covered_principle_count', 0))
+        ),
+        '| Uncovered principles | {0} |'.format(
+            _coerce_int(summary.get('uncovered_principle_count', 0))
+        ),
+        '',
+        '### Backend Evidence',
+        '',
+        '| Backend | State | Principles | Observed Tools | Repo Paths | Exceptions |',
+        '| --- | --- | --- | --- | --- | --- |',
+    ]
+    for backend in backends:
+        if not isinstance(backend, dict):
+            continue
+        lines.append(
+            '| `{0}` | `{1}` | `{2}` | `{3}` | `{4}` | `{5}` |'.format(
+                table_cell(safe_string(backend.get('id'))),
+                table_cell(safe_string(backend.get('state'))),
+                table_cell(','.join(string_list(backend.get('principle_ids')))),
+                table_cell(','.join(string_list(backend.get('observed_tool_tokens')))),
+                table_cell(','.join(string_list(backend.get('observed_repo_paths')))),
+                table_cell(','.join(string_list(backend.get('exception_ids')))),
+            )
+        )
+    lines.extend(
+        [
+            '',
+            '### Principle Coverage',
+            '',
+            '| Principle | Status | Coverage | Active | Adapter-only | Excepted | Missing |',
+            '| --- | --- | ---: | --- | --- | --- | --- |',
+        ]
+    )
+    for principle in principles:
+        if not isinstance(principle, dict):
+            continue
+        lines.append(
+            '| `{0}` | `{1}` | {2}% | `{3}` | `{4}` | `{5}` | `{6}` |'.format(
+                table_cell(safe_string(principle.get('id'))),
+                table_cell(safe_string(principle.get('status'))),
+                principle.get('coverage_pct', 0.0),
+                table_cell(','.join(string_list(principle.get('active_backends')))),
+                table_cell(','.join(string_list(principle.get('adapted_backends')))),
+                table_cell(','.join(string_list(principle.get('excepted_backends')))),
+                table_cell(','.join(string_list(principle.get('missing_backends')))),
             )
         )
     return lines

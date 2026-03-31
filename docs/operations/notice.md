@@ -1,7 +1,7 @@
 # SSOT Notice
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-31
 - **Reference map**: [Docs Index](../README.md)
 
 This directory contains the final design SSOT for di-effect. It is the canonical source for
@@ -41,6 +41,14 @@ set. Direct checks and SSOT tooling are registered as:
 - SSOT-26: SSOT metadata lint
 - SSOT-27: var layout lint
 - SSOT-29: IDE settings sync check
+
+SSOT-26 expects a parser-stable metadata block immediately after each governed SSOT H1:
+
+- one contiguous run of top-level single-line `- **Key**:` bullets
+- required keys: `Status`, `Last Updated`/`Date`, and `Reference map`
+- no intro paragraph or indented continuation lines before the block ends
+
+Full authoring contract: [Document Metadata](../../rules/guidelines/metadata.md).
 
 Policy-aligned naming governance also runs through
 `python -m scripts.checks.check_non_semantic_naming`

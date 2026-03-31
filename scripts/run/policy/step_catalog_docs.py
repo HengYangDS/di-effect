@@ -19,6 +19,20 @@ _POLICY_MODE_FULL = policy_constants.POLICY_MODE_FULL
 _POLICY_MODE_SCHEDULED = policy_constants.POLICY_MODE_SCHEDULED
 
 
+def _build_ssot_metadata_command(ssot_scan_targets: List[str]) -> List[str]:
+    """Build the SSOT metadata command with safe full-scan adoption semantics."""
+    if ssot_scan_targets and all(
+        not target.lower().endswith('.md') for target in ssot_scan_targets
+    ):
+        return [
+            sys.executable,
+            'scripts/checks/check_ssot_metadata.py',
+            '--all',
+            '--warn-only',
+        ]
+    return [sys.executable, 'scripts/checks/check_ssot_metadata.py', *ssot_scan_targets]
+
+
 def _docs_and_reporting_steps(
     *,
     docs_root_value: str,
@@ -200,7 +214,7 @@ def _docs_and_reporting_steps(
         ),
         _make_step(
             'Check SSOT metadata',
-            [sys.executable, 'scripts/checks/check_ssot_metadata.py', *ssot_scan_targets],
+            _build_ssot_metadata_command(ssot_scan_targets),
             requires=['docs_ssot_md'],
         ),
         _make_step(

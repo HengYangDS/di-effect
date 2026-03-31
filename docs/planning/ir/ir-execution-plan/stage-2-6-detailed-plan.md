@@ -1,9 +1,8 @@
 # Stage 2-6 Detailed Plan
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit
-  Envelope)](../ir-001-execution-plan.md)
+- **Last Updated**: 2026-03-31
+- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](../ir-001-execution-plan.md)
 
 ## Stage 2-6 Detailed Plan (Post Month 1)
 

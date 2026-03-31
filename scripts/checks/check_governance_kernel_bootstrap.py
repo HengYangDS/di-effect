@@ -12,6 +12,8 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.governance_kernel import GOVERNANCE_KERNEL_EXCEPTIONS_PATH
 from di_effect_tooling.repo.governance_kernel import GOVERNANCE_KERNEL_PROFILE_PATH
 from di_effect_tooling.repo.governance_kernel import GOVERNANCE_KERNEL_SCHEMA_PATH
+from di_effect_tooling.repo.governance_kernel import GOVERNANCE_PRINCIPLES_PATH
+from di_effect_tooling.repo.governance_kernel import GOVERNANCE_VOCABULARY_PATH
 from di_effect_tooling.repo.governance_kernel import validate_governance_kernel_bootstrap
 from di_effect_tooling.repo.root import repo_root
 
@@ -37,6 +39,8 @@ def main() -> int:
                 ('Schema', GOVERNANCE_KERNEL_SCHEMA_PATH.as_posix()),
                 ('Profile', GOVERNANCE_KERNEL_PROFILE_PATH.as_posix()),
                 ('Exceptions', GOVERNANCE_KERNEL_EXCEPTIONS_PATH.as_posix()),
+                ('Principles', GOVERNANCE_PRINCIPLES_PATH.as_posix()),
+                ('Vocabulary', GOVERNANCE_VOCABULARY_PATH.as_posix()),
             ],
             issues=issues,
             hint='Run: python -m scripts.run.run_universal_gate --stage commit system/profile.toml',

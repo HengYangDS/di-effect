@@ -68,13 +68,16 @@ def test_run_writes_plan_and_telemetry(tmp_path: Path, monkeypatch) -> None:
         json.loads(line) for line in telemetry_path.read_text(encoding='utf-8').splitlines()
     ]
     assert payload['stage'] == 'commit'
+    assert 'function-preservation' in [item['id'] for item in payload['principles']]
     assert [item['id'] for item in payload['proofSets']] == ['spec-deltas']
     assert telemetry[0]['type'] == 'universal_gate.plan'
+    assert 'function-preservation' in telemetry[0]['principleIds']
     assert telemetry[0]['proofSetIds'] == ['spec-deltas']
     assert telemetry[0]['source'] == 'hook_pre_commit'
     assert telemetry[1]['type'] == 'universal_gate.run'
     assert telemetry[1]['mode'] == 'observe'
     assert telemetry[1]['status'] == 'success'
+    assert telemetry[1]['principleCount'] >= 1
     assert telemetry[1]['source'] == 'hook_pre_commit'
     assert captured[0] == 'Universal gate observe plan compiled.'
 
@@ -102,7 +105,11 @@ def test_run_uses_git_changed_files_when_no_paths(tmp_path: Path, monkeypatch) -
 
     assert code == 0
     payload = json.loads(plan_path.read_text(encoding='utf-8'))
-    assert [item['id'] for item in payload['proofSets']] == ['kernel-bootstrap-validate']
+    assert [item['id'] for item in payload['proofSets']] == [
+        'kernel-bootstrap-validate',
+        'principle-coverage-validate',
+        'principle-registry-validate',
+    ]
 
 
 def test_run_excludes_handoff_proof_for_generic_proof_fabric_script(
@@ -268,21 +275,43 @@ def test_run_execute_invokes_selected_proof_commands(tmp_path: Path, monkeypatch
         (
             ['python', '-m', 'scripts.checks.check_governance_kernel_bootstrap'],
             module.repo_root(),
-        )
+        ),
+        (
+            ['python', '-m', 'scripts.checks.check_principle_coverage'],
+            module.repo_root(),
+        ),
+        (
+            ['python', '-m', 'scripts.checks.check_principle_registry'],
+            module.repo_root(),
+        ),
     ]
     assert telemetry[0]['type'] == 'universal_gate.plan'
     assert telemetry[0]['mode'] == 'execute'
     assert telemetry[1]['type'] == 'universal_gate.proof'
     assert telemetry[1]['proofSetId'] == 'kernel-bootstrap-validate'
     assert telemetry[1]['status'] == 'success'
-    assert telemetry[2]['type'] == 'universal_gate.run'
-    assert telemetry[2]['mode'] == 'execute'
+    assert telemetry[2]['type'] == 'universal_gate.proof'
+    assert telemetry[2]['proofSetId'] == 'principle-coverage-validate'
     assert telemetry[2]['status'] == 'success'
+    assert telemetry[3]['type'] == 'universal_gate.proof'
+    assert telemetry[3]['proofSetId'] == 'principle-registry-validate'
+    assert telemetry[3]['status'] == 'success'
+    assert telemetry[4]['type'] == 'universal_gate.run'
+    assert telemetry[4]['mode'] == 'execute'
+    assert telemetry[4]['status'] == 'success'
     assert (
         captured[0]
         == 'Executing proof set kernel-bootstrap-validate: python -m scripts.checks.check_governance_kernel_bootstrap'
     )
-    assert captured[1] == 'Universal gate execute plan compiled.'
+    assert (
+        captured[1]
+        == 'Executing proof set principle-coverage-validate: python -m scripts.checks.check_principle_coverage'
+    )
+    assert (
+        captured[2]
+        == 'Executing proof set principle-registry-validate: python -m scripts.checks.check_principle_registry'
+    )
+    assert captured[3] == 'Universal gate execute plan compiled.'
 
 
 def test_run_execute_fails_fast_on_first_proof_error(tmp_path: Path, monkeypatch) -> None:

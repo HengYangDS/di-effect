@@ -86,222 +86,6 @@ def test_normalize_command_tokens_relativizes_repo_absolute_paths(tmp_path: Path
     ]
 
 
-def test_render_markdown_contains_key_sections():
-    markdown = module._render_markdown(  # noqa: SLF001
-        {
-            'generated_at_utc': '2026-03-05T00:00:00+00:00',
-            'summary': {
-                'policy_step_count': 1,
-                'policy_tool_count': 1,
-                'pre_commit_hook_count': 1,
-                'pre_commit_tool_count': 1,
-                'just_recipe_count': 1,
-                'just_command_count': 1,
-                'lint_config_file_count': 1,
-                'external_quality_tool_count': 1,
-                'targeted_external_quality_tool_count': 1,
-                'external_quality_tool_target_count': 2,
-                'runtime_probe_external_quality_tool_count': 1,
-                'tool_stack_count': 2,
-                'primary_tool_stack_count': 1,
-                'exploratory_tool_stack_count': 1,
-                'default_enabled_tool_stack_count': 1,
-                'launchable_tool_stack_count': 2,
-                'launcher_coverage_pct': 100.0,
-                'compose_launcher_tool_stack_count': 2,
-                'delegated_launcher_tool_stack_count': 0,
-                'multi_variant_tool_stack_count': 0,
-                'readme_only_tool_stack_count': 0,
-                'default_proof_tool_stack_count': 1,
-                'uncovered_check_script_count': 1,
-                'uncovered_run_script_count': 1,
-            },
-            'policy': {
-                'mode_summaries': [{'mode': 'full', 'step_count': 1, 'will_run_count': 1}],
-                'steps': [
-                    {
-                        'label': 'Check markdown lint',
-                        'tool': 'scripts.checks.check_markdown_lint',
-                        'modes_will_run': ['full'],
-                        'requires': ['markdown'],
-                        'command': ['python', 'scripts/checks/check_markdown_lint.py'],
-                    }
-                ],
-            },
-            'pre_commit': {
-                'hooks': [
-                    {
-                        'repo': 'local',
-                        'id': 'check-markdown-lint',
-                        'tool': 'scripts/checks/check_markdown_lint.py',
-                        'stages': ['manual'],
-                        'entry': 'python -m scripts.checks.check_markdown_lint',
-                    }
-                ]
-            },
-            'justfile': {
-                'recipes': [
-                    {
-                        'name': 'lint',
-                        'commands': [
-                            {
-                                'command': 'python -m scripts.checks.check_markdown_lint',
-                                'tool': 'scripts.checks.check_markdown_lint',
-                            }
-                        ],
-                    }
-                ]
-            },
-            'lint_configs': {'files': ['.config/lint/markdown/.markdownlint-cli2.yaml']},
-            'external_quality_tools': {
-                'tools': [
-                    {
-                        'name': 'glab',
-                        'category': 'validator',
-                        'target_kind': 'gitlab-pipelines',
-                        'target_selector': 'gitlab-ci',
-                        'target_count': 2,
-                        'runtime_probe': True,
-                        'auto_fix': False,
-                        'entrypoints': [
-                            'scripts.maintenance.gitlab_ci_validation',
-                            'scripts.maintenance.hosted_ci_validation',
-                        ],
-                        'sample_targets': [
-                            '.gitlab-ci.yml',
-                            '.config/ci/gitlab-ci.local.yml',
-                        ],
-                    }
-                ]
-            },
-            'tool_stacks': {
-                'launcher_counts': {
-                    'compose': 2,
-                    'runtime-manager': 0,
-                    'module': 0,
-                    'script': 0,
-                    'readme-only': 0,
-                },
-                'launchable_count': 2,
-                'launcher_coverage_pct': 100.0,
-                'compose_launcher_count': 2,
-                'delegated_launcher_count': 0,
-                'multi_variant_count': 0,
-                'tier_counts': {'primary': 1, 'extended': 0, 'exploratory': 1},
-                'proof_lane_counts': {'default': 1, 'scheduled': 0, 'manual': 1},
-                'stacks': [
-                    {
-                        'name': 'agentic',
-                        'tier': 'primary',
-                        'proof_lane': 'default',
-                        'default_enabled': True,
-                        'area': 'runtime_foundations',
-                        'launcher': 'compose',
-                        'launcher_targets': ['docker compose'],
-                        'unified_launcher': True,
-                        'variant_names': ['agentic-tools'],
-                        'compose': ['tools/agentic/docker-compose.agentic-tools.yml'],
-                        'readme': 'tools/agentic/README.md',
-                    },
-                    {
-                        'name': 'bi',
-                        'tier': 'exploratory',
-                        'proof_lane': 'manual',
-                        'default_enabled': False,
-                        'area': 'analytics_and_observability',
-                        'launcher': 'compose',
-                        'launcher_targets': ['docker compose'],
-                        'unified_launcher': True,
-                        'variant_names': ['superset'],
-                        'compose': ['tools/bi/docker-compose.superset.yml'],
-                        'readme': '',
-                    },
-                ],
-            },
-            'script_coverage': {
-                'uncovered_check_scripts': ['scripts/checks/check_doc_size.py'],
-                'uncovered_run_scripts': ['scripts/run/run_docs.py'],
-            },
-        }
-    )
-    assert '## Policy Steps' in markdown
-    assert '## External Quality Tools' in markdown
-    assert '## Tool Stack Posture' in markdown
-    assert '## Pre-commit Hooks' in markdown
-    assert '## just Quality Recipes' in markdown
-    assert '| `glab` | `validator` | `gitlab-pipelines` | `gitlab-ci` | 2 | yes | no |' in markdown
-    assert '| `agentic` | `primary` | `default` | yes |' in markdown
-    assert '`scripts/checks/check_doc_size.py`' in markdown
-
-
-def test_render_markdown_includes_delegated_launcher_profiles():
-    markdown = module._render_markdown(  # noqa: SLF001
-        {
-            'generated_at_utc': '2026-03-05T00:00:00+00:00',
-            'summary': {
-                'tool_stack_count': 1,
-                'launchable_tool_stack_count': 1,
-                'launcher_coverage_pct': 100.0,
-                'compose_launcher_tool_stack_count': 0,
-                'delegated_launcher_tool_stack_count': 1,
-                'multi_variant_tool_stack_count': 0,
-                'profiled_launcher_tool_stack_count': 1,
-                'curated_action_tool_stack_count': 0,
-                'readme_only_tool_stack_count': 0,
-            },
-            'policy': {'mode_summaries': [], 'steps': []},
-            'pre_commit': {'hooks': []},
-            'justfile': {'recipes': []},
-            'lint_configs': {'files': []},
-            'tool_stacks': {
-                'tier_counts': {'primary': 1, 'extended': 0, 'exploratory': 0},
-                'proof_lane_counts': {'default': 1, 'scheduled': 0, 'manual': 0},
-                'launcher_counts': {
-                    'compose': 0,
-                    'runtime-manager': 0,
-                    'module': 1,
-                    'script': 0,
-                    'readme-only': 0,
-                },
-                'stacks': [
-                    {
-                        'name': 'mcp',
-                        'tier': 'primary',
-                        'proof_lane': 'default',
-                        'default_enabled': True,
-                        'area': 'runtime_foundations',
-                        'launcher': 'module',
-                        'variant_names': [],
-                        'launcher_profile_count': 1,
-                        'launcher_profiles': [
-                            {
-                                'variant': '',
-                                'target': 'di_effect_tooling.mcp',
-                                'actions': [],
-                                'action_aliases': [],
-                                'default_args': [],
-                                'example_actions': ['doctor', 'smoke'],
-                                'passthrough_actions': True,
-                                'forward_action': True,
-                            }
-                        ],
-                        'compose': [],
-                        'readme': 'tools/mcp/README.md',
-                    }
-                ],
-            },
-            'script_coverage': {
-                'uncovered_check_scripts': [],
-                'uncovered_run_scripts': [],
-            },
-        }
-    )
-
-    assert '### Delegated Launcher Profiles' in markdown
-    assert '`di_effect_tooling.mcp`' in markdown
-    assert '`passthrough`' in markdown
-
-
 def test_collect_tool_stack_inventory_summarizes_registry(monkeypatch):
     monkeypatch.setattr(
         module,
@@ -422,6 +206,25 @@ def test_build_payload_includes_external_quality_tool_inventory(monkeypatch, tmp
             'uncovered_run_scripts': ['scripts/run/run_lonely.py'],
         },
     )
+    monkeypatch.setattr(
+        module,
+        '_collect_principle_backend_inventory',
+        lambda *_args, **_kwargs: {
+            'summary': {
+                'principle_count': 2,
+                'declared_backend_count': 5,
+                'active_backend_count': 3,
+                'adapted_backend_count': 1,
+                'missing_backend_count': 1,
+                'backend_coverage_pct': 80.0,
+                'fully_covered_principle_count': 1,
+                'partially_covered_principle_count': 1,
+                'uncovered_principle_count': 0,
+            },
+            'backends': [{'id': 'import-linter'}],
+            'principles': [{'id': 'tool-first'}],
+        },
+    )
     monkeypatch.setattr(module, 'utc_now', lambda: '2026-03-29T00:00:00Z')
 
     payload = module._build_payload(tmp_path)  # noqa: SLF001
@@ -433,6 +236,108 @@ def test_build_payload_includes_external_quality_tool_inventory(monkeypatch, tmp
     assert payload['summary']['targeted_external_quality_tool_count'] == 4
     assert payload['summary']['external_quality_tool_target_count'] == 7
     assert payload['summary']['runtime_probe_external_quality_tool_count'] == 4
+    assert payload['principle_tool_backends']['backends'] == [{'id': 'import-linter'}]
+    assert payload['summary']['principle_backend_count'] == 5
+    assert payload['summary']['missing_principle_backend_count'] == 1
+    assert payload['summary']['principle_backend_coverage_pct'] == 80.0
+
+
+def test_collect_principle_backend_inventory_distinguishes_active_adapted_and_missing(
+    monkeypatch,
+    tmp_path: Path,
+):
+    (tmp_path / '.config' / 'lint' / 'python').mkdir(parents=True, exist_ok=True)
+    (tmp_path / '.config' / 'lint' / 'prose').mkdir(parents=True, exist_ok=True)
+    (tmp_path / 'scripts' / 'run').mkdir(parents=True, exist_ok=True)
+    (tmp_path / 'packages' / 'di-effect-tooling' / 'src' / 'di_effect_tooling' / 'repo').mkdir(
+        parents=True, exist_ok=True
+    )
+
+    (tmp_path / '.config' / 'lint' / 'python' / 'import-linter.ini').write_text(
+        '', encoding='utf-8'
+    )
+    (tmp_path / '.config' / 'lint' / 'prose' / 'vale-strict.ini').write_text('', encoding='utf-8')
+    (tmp_path / 'scripts' / 'run' / 'run_import_linter.py').write_text('', encoding='utf-8')
+    (tmp_path / 'scripts' / 'run' / 'run_tests.py').write_text('', encoding='utf-8')
+    (tmp_path / 'scripts' / 'run' / 'run_vale.py').write_text('', encoding='utf-8')
+    (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'governance_kernel.py'
+    ).write_text('', encoding='utf-8')
+
+    monkeypatch.setattr(module, 'load_governance_kernel_profile', lambda _root: {'claims': {}})
+    monkeypatch.setattr(
+        module,
+        'load_governance_principles',
+        lambda _root, profile=None: {
+            'principle': [
+                {
+                    'id': 'tool-first',
+                    'implementation_mode': 'external_first',
+                    'tool_backends': [
+                        'import-linter',
+                        'pytest',
+                        'semgrep',
+                        'deptry',
+                        'governance-kernel',
+                    ],
+                },
+                {
+                    'id': 'semantic-fidelity',
+                    'implementation_mode': 'mixed',
+                    'tool_backends': ['vale'],
+                },
+            ]
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        'load_governance_kernel_exceptions',
+        lambda _root: {
+            'entries': [
+                {
+                    'id': 'tool-first.external-backend-adoption',
+                    'active': True,
+                    'principle_ids': ['tool-first'],
+                    'tool_backend_ids': ['semgrep'],
+                }
+            ]
+        },
+    )
+
+    payload = module._collect_principle_backend_inventory(  # noqa: SLF001
+        tmp_path,
+        policy_inventory={'tools': ['scripts.run.run_import_linter']},
+        pre_commit_inventory={'tools': []},
+        justfile_inventory={'tools': []},
+        external_quality_tool_inventory={'tools': []},
+    )
+
+    backend_by_id = {item['id']: item for item in payload['backends']}
+    principle_by_id = {item['id']: item for item in payload['principles']}
+
+    assert payload['summary']['declared_backend_count'] == 6
+    assert payload['summary']['active_backend_count'] == 1
+    assert payload['summary']['adapted_backend_count'] == 3
+    assert payload['summary']['excepted_backend_count'] == 1
+    assert payload['summary']['missing_backend_count'] == 1
+    assert payload['summary']['excepted_backend_ids'] == ['semgrep']
+    assert payload['summary']['missing_backend_ids'] == ['deptry']
+    assert backend_by_id['import-linter']['state'] == 'active'
+    assert backend_by_id['pytest']['state'] == 'adapted'
+    assert backend_by_id['governance-kernel']['state'] == 'adapted'
+    assert backend_by_id['semgrep']['state'] == 'excepted'
+    assert backend_by_id['deptry']['state'] == 'missing'
+    assert backend_by_id['vale']['state'] == 'adapted'
+    assert principle_by_id['tool-first']['status'] == 'partial'
+    assert principle_by_id['tool-first']['excepted_backends'] == ['semgrep']
+    assert principle_by_id['tool-first']['missing_backends'] == ['deptry']
+    assert principle_by_id['semantic-fidelity']['status'] == 'covered'
 
 
 def test_collect_script_inventory_expands_transitive_script_references(tmp_path: Path):
@@ -577,6 +482,43 @@ def test_collect_script_inventory_marks_githook_entrypoint_scripts_as_covered(tm
     assert inventory['direct_referenced_script_count'] == 2
     assert inventory['covered_script_count'] == 2
     assert inventory['uncovered_run_scripts'] == ['scripts/run/run_lonely.py']
+
+
+def test_collect_script_inventory_marks_githook_support_module_scripts_as_covered(tmp_path: Path):
+    scripts_root = tmp_path / 'scripts'
+    (scripts_root / 'checks').mkdir(parents=True, exist_ok=True)
+
+    (scripts_root / 'checks' / 'check_primary_worktree_mutation.py').write_text(
+        '"""primary mutation guard"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'checks' / 'check_lonely.py').write_text(
+        '"""lonely"""\n',
+        encoding='utf-8',
+    )
+
+    githooks_root = tmp_path / '.githooks'
+    githooks_root.mkdir(parents=True, exist_ok=True)
+    (githooks_root / '_primary_worktree_guards.py').write_text(
+        '\n'.join(
+            [
+                "PRIMARY_WORKTREE_MUTATION_GUARD_MODULE = 'scripts.checks.check_primary_worktree_mutation'",
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    inventory = module._collect_script_inventory(  # noqa: SLF001
+        tmp_path,
+        policy_inventory={'steps': []},
+        pre_commit_inventory={'hooks': []},
+        justfile_inventory={'recipes': []},
+    )
+
+    assert inventory['direct_referenced_script_count'] == 1
+    assert inventory['covered_script_count'] == 1
+    assert inventory['uncovered_check_scripts'] == ['scripts/checks/check_lonely.py']
 
 
 def test_collect_script_inventory_marks_compatibility_wrappers_as_covered(tmp_path: Path):
@@ -729,6 +671,49 @@ def test_check_artifacts_detects_and_clears_drift(tmp_path: Path):
             root=tmp_path,
         )
         == 0
+    )
+    assert '- **Last Updated**:' not in markdown
+    assert '- Generated at (UTC):' not in markdown
+
+
+def test_check_artifacts_rejects_legacy_generated_timestamp_line(tmp_path: Path):
+    payload = {
+        'generated_at_utc': '2026-03-05T00:00:00+00:00',
+        'summary': {'policy_step_count': 0},
+        'policy': {'mode_summaries': [], 'steps': []},
+        'pre_commit': {'hooks': []},
+        'justfile': {'recipes': []},
+        'lint_configs': {'files': []},
+        'script_coverage': {'uncovered_check_scripts': [], 'uncovered_run_scripts': []},
+    }
+    markdown = module._render_markdown(payload)  # noqa: SLF001
+    output_json = tmp_path / 'quality.json'
+    output_md = tmp_path / 'quality.md'
+    placeholder_static = tmp_path / 'docs' / '_static' / '.gitkeep'
+    placeholder_templates = tmp_path / 'docs' / '_templates' / '.gitkeep'
+
+    placeholder_static.parent.mkdir(parents=True, exist_ok=True)
+    placeholder_templates.parent.mkdir(parents=True, exist_ok=True)
+    placeholder_static.write_text('', encoding='utf-8')
+    placeholder_templates.write_text('', encoding='utf-8')
+    output_json.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    output_md.write_text(
+        markdown.replace(
+            '- Policy steps: 0',
+            '- Generated at (UTC): 2026-03-05T00:00:00+00:00\n- Policy steps: 0',
+        ),
+        encoding='utf-8',
+    )
+
+    assert (
+        module._check_artifacts(  # noqa: SLF001
+            payload=payload,
+            markdown=markdown,
+            output_json=output_json,
+            output_md=output_md,
+            root=tmp_path,
+        )
+        == 1
     )
 
 

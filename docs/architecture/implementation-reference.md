@@ -1,7 +1,8 @@
 # Implementation Reference
 
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-03-31
 - **Status**: Active
+- **Reference map**: [Core Documents Index](README.md)
 
 Core type implementation, dependency injection system, utilities, hooks and plugin system, testing standards.
 
@@ -15,15 +16,3 @@ This entry point keeps stable anchors and links to focused section files under t
 - [Hooks and Plugin System](implementation-reference/hooks-and-plugin-system.md)
 - [Testing and Acceptance Standards](implementation-reference/testing-and-acceptance-standards.md)
 - [Core Type Implementation Appendix](implementation-reference/core-type-implementation-appendix.md)
-
-```{toctree}
-:hidden:
-:maxdepth: 1
-
-implementation-reference/core-type-implementation
-implementation-reference/dependency-injection-system-implementation
-implementation-reference/utility-implementations
-implementation-reference/hooks-and-plugin-system
-implementation-reference/testing-and-acceptance-standards
-implementation-reference/core-type-implementation-appendix
-```

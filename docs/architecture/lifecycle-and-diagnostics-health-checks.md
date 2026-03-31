@@ -1,6 +1,9 @@
 # Lifecycle and Diagnostics - Runtime Health Checks
 
-- **Parent**: [Lifecycle, Compilation, and Diagnostics](lifecycle-and-diagnostics.md)
+- **Status**: Active
+- **Last Updated**: 2026-03-31
+- **Reference map**: [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)
+- **Parent**: [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)
 - **Purpose**: Runtime health-state guidance and appendix navigation extracted from the main lifecycle guide.
 
 ---
@@ -96,7 +99,7 @@ class HealthCheck:
 ## Lifecycle and Diagnostics
 
 - **Document Series**: 04 Advanced Features (Part 2/2)
-- **Previous**: [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#compilation-optimization-and-caching)
+- **Previous**: [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)
 - **Next**: [Implementation Guide](implementation-roadmap.md)
 - **Reading Time**: 25 minutes
 

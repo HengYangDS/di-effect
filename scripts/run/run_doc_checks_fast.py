@@ -43,6 +43,8 @@ PRIMARY_DOC_CHECK_LABEL_PREFIXES = (
 )
 DOC_REGISTRY_SYNC_LABEL = 'Check doc registry sync'
 DOC_REGISTRY_SYNC_MODULE = 'scripts.docs.generate_ssot_views'
+DOCOS_ARTIFACTS_LABEL = 'Check DocOS artifacts'
+DOCOS_ARTIFACTS_MODULE = 'scripts.docs.generate_docos_artifacts'
 
 # ============================================================================
 # CLI
@@ -171,6 +173,9 @@ def run(  # noqa: PLR0913 - CLI options surface
         sync_exit = _run_doc_registry_sync_check(root, env=env)
         if sync_exit != 0:
             return sync_exit
+        docos_exit = _run_docos_artifact_check(root, env=env)
+        if docos_exit != 0:
+            return docos_exit
 
     if not md_paths:
         emit_line('No markdown files to check.')
@@ -317,6 +322,20 @@ def _run_doc_registry_sync_check(
     return run_labeled_command(
         DOC_REGISTRY_SYNC_LABEL,
         build_module_command(DOC_REGISTRY_SYNC_MODULE, '--check'),
+        cwd=root,
+        env=env,
+    )
+
+
+def _run_docos_artifact_check(
+    root: Path,
+    *,
+    env: Mapping[str, str],
+) -> int:
+    """Run the DocOS generated-artifact consistency check."""
+    return run_labeled_command(
+        DOCOS_ARTIFACTS_LABEL,
+        build_module_command(DOCOS_ARTIFACTS_MODULE, '--check'),
         cwd=root,
         env=env,
     )

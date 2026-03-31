@@ -41,16 +41,29 @@ def test_policy_steps_scope_doc_checks_to_changed_ssot_paths(tmp_path):
         None,
     )
     by_label = {step['label']: step for step in steps}
+    repo_ontology_step = by_label['Check Repo ontology compiled view']
     doc_registry_sync_step = by_label['Check doc registry sync']
+    docos_artifacts_step = by_label['Check DocOS artifacts']
     doc_naming_step = by_label['Check doc naming']
     doc_filename_step = by_label['Check doc filename casing']
     doc_path_guidance_step = by_label['Check doc path guidance']
     doc_registry_step = by_label['Check doc registry']
 
+    assert repo_ontology_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/generate/generate_repo_ontology_view.py',
+        '--check',
+    ]
     assert doc_registry_sync_step['command'] == [
         run_policy.sys.executable,
         '-m',
         'scripts.docs.generate_ssot_views',
+        '--check',
+    ]
+    assert docos_artifacts_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.docs.generate_docos_artifacts',
         '--check',
     ]
     assert doc_naming_step['command'][:4] == [
@@ -104,10 +117,21 @@ def test_policy_steps_run_doc_registry_sync_for_docs_meta_and_generator_changes(
         None,
     )
     docs_step = {step['label']: step for step in docs_steps}['Check doc registry sync']
+    docs_docos_step = {step['label']: step for step in docs_steps}['Check DocOS artifacts']
 
     assert (
         run_policy._should_run_step(  # noqa: SLF001
             docs_step,
+            changed_only=True,
+            flags=docs_flags,
+            changed_files=docs_changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            docs_docos_step,
             changed_only=True,
             flags=docs_flags,
             changed_files=docs_changed_files,
@@ -138,6 +162,9 @@ def test_policy_steps_run_doc_registry_sync_for_docs_meta_and_generator_changes(
         None,
     )
     generator_step = {step['label']: step for step in generator_steps}['Check doc registry sync']
+    generator_docos_step = {step['label']: step for step in generator_steps}[
+        'Check DocOS artifacts'
+    ]
 
     assert (
         run_policy._should_run_step(  # noqa: SLF001
@@ -145,6 +172,100 @@ def test_policy_steps_run_doc_registry_sync_for_docs_meta_and_generator_changes(
             changed_only=True,
             flags=generator_flags,
             changed_files=generator_changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            generator_docos_step,
+            changed_only=True,
+            flags=generator_flags,
+            changed_files=generator_changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
+
+
+def test_policy_steps_run_repo_ontology_view_check_for_repo_meta_changes(tmp_path):
+    meta_path = tmp_path / '.config' / 'tooling' / 'repo' / 'meta' / 'asset_kinds.toml'
+    meta_path.parent.mkdir(parents=True, exist_ok=True)
+    meta_path.write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    changed_files = ['.config/tooling/repo/meta/asset_kinds.toml']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        [],
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    repo_ontology_step = {step['label']: step for step in steps}[
+        'Check Repo ontology compiled view'
+    ]
+
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            repo_ontology_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
+
+
+def test_policy_steps_run_docos_artifact_check_for_package_generator_changes(tmp_path):
+    module_path = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'docs'
+        / 'catalog.py'
+    )
+    module_path.parent.mkdir(parents=True, exist_ok=True)
+    module_path.write_text('def render() -> None:\n    return None\n', encoding='utf-8')
+    changed_files = ['packages/di-effect-tooling/src/di_effect_tooling/docs/catalog.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        [],
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    docos_step = {step['label']: step for step in steps}['Check DocOS artifacts']
+
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            docos_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
             policy_mode='local',
         )
         is True

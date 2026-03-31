@@ -53,12 +53,20 @@ entrypoint = "python -m scripts.run.run_universal_gate"
 plan_json = "var/reports/system/universal_gate/plan.json"
 telemetry_jsonl = "var/system/telemetry.jsonl"
 
+[principle_registry]
+principles_path = ".config/tooling/repo/meta/principles.toml"
+vocabulary_path = ".config/tooling/repo/meta/vocabulary.toml"
+
 [claims."kernel-governance"]
 description = "Semantic kernel bootstrap, profile, and central exception registry."
 owner_globs = [
   "system/**",
 ]
-proof_sets = ["kernel-bootstrap-validate"]
+proof_sets = [
+  "kernel-bootstrap-validate",
+  "principle-registry-validate",
+  "principle-coverage-validate",
+]
 projection_sets = []
 construction_sets = []
 earliest_stage = "edit"
@@ -236,6 +244,37 @@ supports_changed_only = true
 runtime_requirement = "filesystem"
 commands = ["python -m scripts.checks.check_governance_kernel_bootstrap"]
 path_scopes = ["system/**"]
+
+[proof_sets."principle-registry-validate"]
+description = "Validate compiled principle and vocabulary registry structure."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["python -m scripts.checks.check_principle_registry"]
+path_scopes = [
+  ".config/tooling/repo/meta/principles.toml",
+  ".config/tooling/repo/meta/vocabulary.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/governance_kernel.py",
+  "scripts/checks/check_principle_registry.py",
+  "system/kernel.schema.json",
+  "system/profile.toml",
+]
+
+[proof_sets."principle-coverage-validate"]
+description = "Validate principle-to-claim/proof/construction coverage closure."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["python -m scripts.checks.check_principle_coverage"]
+path_scopes = [
+  ".config/tooling/repo/meta/principles.toml",
+  ".config/tooling/repo/meta/vocabulary.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/governance_kernel.py",
+  "scripts/checks/check_principle_coverage.py",
+  "system/exceptions.toml",
+  "system/kernel.schema.json",
+  "system/profile.toml",
+]
 
 [proof_sets."openspec-change-completeness"]
 description = "Require active change folders to be implementation-ready."

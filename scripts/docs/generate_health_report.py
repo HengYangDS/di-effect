@@ -15,8 +15,6 @@ Usage::
 
 import json
 from collections import Counter
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -142,13 +140,9 @@ def _generate_health_report(
     # Collections
     collections = catalog.get('collections', [])
 
-    now = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
-
     lines = [
         '# DocOS Health Report',
         '',
-        '- **Last Updated**: {0}'.format(datetime.now(timezone.utc).date().isoformat()),
-        f'- **Generated**: {now}',
         f'- **Catalog source**: `{catalog_path}`',
         f'- **Manifest source**: `{manifest_path}`',
         '',

@@ -203,8 +203,37 @@ def test_render_markdown_includes_projection_table(tmp_path: Path) -> None:
     markdown = module._render_markdown(payload)  # noqa: SLF001
 
     assert '# Repo Ontology Summary' in markdown
+    assert '- Generated at (UTC):' not in markdown
     assert '| `architecture_views` | `derived` |' in markdown
     assert '| `defines` | Defines target. |' in markdown
+
+
+def test_check_artifacts_rejects_legacy_generated_timestamp_line(tmp_path: Path) -> None:
+    _write_repo_meta_fixture(tmp_path)
+    payload = module._build_payload(tmp_path)  # noqa: SLF001
+    markdown = module._render_markdown(payload)  # noqa: SLF001
+    output_json = tmp_path / 'repo_ontology.json'
+    output_md = tmp_path / 'repo_ontology.md'
+
+    output_json.write_text('{}\n', encoding='utf-8')
+    output_md.write_text(
+        markdown.replace(
+            '- Meta root: `.config/tooling/repo/meta`',
+            '- Generated at (UTC): 2026-03-05T00:00:00+00:00\n- Meta root: `.config/tooling/repo/meta`',
+        ),
+        encoding='utf-8',
+    )
+
+    assert (
+        module._check_artifacts(  # noqa: SLF001
+            payload=payload,
+            markdown=markdown,
+            output_json=output_json,
+            output_md=output_md,
+            root=tmp_path,
+        )
+        == 1
+    )
 
 
 def test_format_markdown_output_uses_repo_profile(monkeypatch) -> None:

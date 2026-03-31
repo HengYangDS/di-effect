@@ -142,8 +142,6 @@ def _normalize_markdown_for_compare(content: str) -> str:
     """Normalize markdown content for stable comparisons."""
     lines: List[str] = []
     for line in content.splitlines():
-        if line.startswith('- Generated at (UTC):'):
-            continue
         trimmed = line.rstrip()
         if not trimmed:
             continue

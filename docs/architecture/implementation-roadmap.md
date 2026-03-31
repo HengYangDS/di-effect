@@ -1,7 +1,8 @@
 # Implementation Roadmap and Optimization
 
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-03-31
 - **Status**: Active
+- **Reference map**: [Core Documents Index](README.md)
 
 Phased implementation plan (MVP through production), optimization strategy, and policy engine.
 

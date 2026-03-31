@@ -9,7 +9,6 @@ Boundary: Reads and writes local repo files only; no command execution.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Any
 from typing import Dict
@@ -18,12 +17,13 @@ from typing import Optional
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.docs.json_render import render_repo_json
 
 # ============================================================================
 # Exports
 # ============================================================================
 
-__all__ = ['generate_catalog']
+__all__ = ['build_catalog_payload', 'generate_catalog', 'render_catalog']
 
 # ============================================================================
 # Types and Constants
@@ -38,27 +38,24 @@ _DEFAULT_OUTPUT = Path('docs/_meta/catalog.json')
 # ============================================================================
 
 
-def generate_catalog(
+def build_catalog_payload(
     root: Path,
     *,
     registry_path: Optional[Path] = None,
     collections_path: Optional[Path] = None,
-    output_path: Optional[Path] = None,
-) -> Path:
-    """Build ``catalog.json`` from registry and collection metadata.
+) -> Dict[str, Any]:
+    """Build one in-memory ``catalog.json`` payload.
 
     Args:
         root (Path): Repository root path.
         registry_path (Optional[Path]): Optional registry path override.
         collections_path (Optional[Path]): Optional collections path override.
-        output_path (Optional[Path]): Optional output path override.
 
     Returns:
-        Path: Generated catalog file path.
+        Dict[str, Any]: Catalog payload ready for rendering.
     """
     reg_file = root / (registry_path or _DEFAULT_REGISTRY)
     col_file = root / (collections_path or _DEFAULT_COLLECTIONS)
-    out_file = root / (output_path or _DEFAULT_OUTPUT)
 
     registry = _load_toml(reg_file)
     collections = _load_toml(col_file) if col_file.is_file() else {}
@@ -91,17 +88,57 @@ def generate_catalog(
                 cat_entry[field] = entry[field]
         entries.append(cat_entry)
 
-    catalog = {
+    return {
         'generated': True,
         'entry_count': len(entries),
         'collections': collections.get('collection', []),
         'entries': entries,
     }
 
+
+def render_catalog(
+    root: Path,
+    *,
+    registry_path: Optional[Path] = None,
+    collections_path: Optional[Path] = None,
+) -> str:
+    """Render ``catalog.json`` as normalized JSON text."""
+    catalog = build_catalog_payload(
+        root,
+        registry_path=registry_path,
+        collections_path=collections_path,
+    )
+    return render_repo_json(catalog)
+
+
+def generate_catalog(
+    root: Path,
+    *,
+    registry_path: Optional[Path] = None,
+    collections_path: Optional[Path] = None,
+    output_path: Optional[Path] = None,
+) -> Path:
+    """Build ``catalog.json`` from registry and collection metadata.
+
+    Args:
+        root (Path): Repository root path.
+        registry_path (Optional[Path]): Optional registry path override.
+        collections_path (Optional[Path]): Optional collections path override.
+        output_path (Optional[Path]): Optional output path override.
+
+    Returns:
+        Path: Generated catalog file path.
+    """
+    out_file = root / (output_path or _DEFAULT_OUTPUT)
+
     out_file.parent.mkdir(parents=True, exist_ok=True)
     write_text(
         out_file,
-        json.dumps(catalog, indent=2, ensure_ascii=False) + '\n',
+        render_catalog(
+            root,
+            registry_path=registry_path,
+            collections_path=collections_path,
+        ),
         encoding='utf-8',
         newline='\n',
     )

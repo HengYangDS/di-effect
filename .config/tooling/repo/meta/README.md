@@ -33,6 +33,10 @@ It does not replace:
 - [`surface_roles.toml`](surface_roles.toml): top-level and key subroot plane mapping.
 - [`projection_contracts.toml`](projection_contracts.toml): rules for building downstream
   catalogs, diagrams, and reports.
+- [`principles.toml`](principles.toml): compiled principle registry with owner, proof, and telemetry
+  closure. Declared mature-tool backends are enforced by evidence or central timed exception.
+- [`vocabulary.toml`](vocabulary.toml): canonical terminology and translation anchors for semantic
+  fidelity.
 
 ---
 

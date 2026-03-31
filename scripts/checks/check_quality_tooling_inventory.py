@@ -263,6 +263,8 @@ def _render_failure_report(
     root: Path,
     uncovered_checks: List[str],
     uncovered_runs: List[str],
+    missing_backend_ids: List[str],
+    excepted_backend_ids: List[str],
     unknown_checks: List[str],
     unknown_runs: List[str],
     violations: List[str],
@@ -285,6 +287,8 @@ def _render_failure_report(
                 ('Uncovered run scripts', len(uncovered_runs)),
                 ('Allowed uncovered run scripts', max_uncovered_runs),
                 ('Unknown uncovered run scripts', len(unknown_runs)),
+                ('Missing principle backends', len(missing_backend_ids)),
+                ('Excepted principle backends', len(excepted_backend_ids)),
             ],
         ),
         render_section('Violations', bullets=violations),
@@ -317,11 +321,25 @@ def _render_failure_report(
                 bullets=sorted(unknown_runs),
             )
         )
+    if missing_backend_ids:
+        sections.append(
+            render_section(
+                'Missing principle backends',
+                bullets=sorted(missing_backend_ids),
+            )
+        )
+    if excepted_backend_ids:
+        sections.append(
+            render_section(
+                'Excepted principle backends',
+                bullets=sorted(excepted_backend_ids),
+            )
+        )
     sections.append(
         render_section(
             'Hint',
             bullets=[
-                'update the quality inventory, the explicit allowlists, or the uncovered-count thresholds together so the policy stays intentional'
+                'update the quality inventory, the explicit allowlists, the central exception registry, or the uncovered-count thresholds together so the policy stays intentional'
             ],
         )
     )
@@ -361,9 +379,18 @@ def _run(args: SimpleNamespace) -> int:
             reason='missing script_coverage in {0}'.format(format_path(inventory_path, root)),
         )
         return 2
+    principle_tool_backends = payload.get('principle_tool_backends')
+    principle_backend_summary = (
+        principle_tool_backends.get('summary')
+        if isinstance(principle_tool_backends, dict)
+        and isinstance(principle_tool_backends.get('summary'), dict)
+        else {}
+    )
 
     uncovered_checks = _list_value(coverage, 'uncovered_check_scripts')
     uncovered_runs = _list_value(coverage, 'uncovered_run_scripts')
+    missing_backend_ids = _list_value(principle_backend_summary, 'missing_backend_ids')
+    excepted_backend_ids = _list_value(principle_backend_summary, 'excepted_backend_ids')
     allowed_checks = set(QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS)
     allowed_check_groups = set(QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS)
     allowed_runs = set(QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS)
@@ -401,15 +428,21 @@ def _run(args: SimpleNamespace) -> int:
                 int(args.max_uncovered_runs),
             )
         )
+    if missing_backend_ids:
+        violations.append(
+            'Found principle-declared backends without active evidence or central exception.'
+        )
 
     if not violations:
         emit_check_success(
             'Quality tooling inventory coverage',
-            detail='uncovered checks {0}/{1}, uncovered run scripts {2}/{3}'.format(
+            detail='uncovered checks {0}/{1}, uncovered run scripts {2}/{3}, backend gaps {4}, excepted backends {5}'.format(
                 len(uncovered_checks),
                 int(args.max_uncovered_checks),
                 len(uncovered_runs),
                 int(args.max_uncovered_runs),
+                len(missing_backend_ids),
+                len(excepted_backend_ids),
             ),
         )
         return 0
@@ -420,6 +453,8 @@ def _run(args: SimpleNamespace) -> int:
             root=root,
             uncovered_checks=uncovered_checks,
             uncovered_runs=uncovered_runs,
+            missing_backend_ids=missing_backend_ids,
+            excepted_backend_ids=excepted_backend_ids,
             unknown_checks=unknown_checks,
             unknown_runs=unknown_runs,
             violations=violations,

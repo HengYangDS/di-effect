@@ -339,7 +339,7 @@ def render_repo_ontology_summary(view: Mapping[str, object]) -> str:
     projection_contracts = view.get('projection_contracts', [])
     relation_types = view.get('relation_types', [])
 
-    lines = _repo_ontology_summary_intro_lines(view=view, meta=meta, summary=summary)
+    lines = _repo_ontology_summary_intro_lines(meta=meta, summary=summary)
     lines.extend(_repo_ontology_source_file_lines(meta.get('source_files', {})))
     lines.extend(_repo_ontology_plane_lines(planes))
     lines.extend(_repo_ontology_asset_kind_lines(asset_kinds))
@@ -356,14 +356,12 @@ def render_repo_ontology_summary(view: Mapping[str, object]) -> str:
 
 def _repo_ontology_summary_intro_lines(
     *,
-    view: Mapping[str, object],
     meta: object,
     summary: object,
 ) -> List[str]:
     """Return summary header lines for the RepoOS markdown view.
 
     Args:
-        view (Mapping[str, object]): Compiled RepoOS view.
         meta (object): View metadata mapping.
         summary (object): View summary mapping.
 
@@ -373,7 +371,6 @@ def _repo_ontology_summary_intro_lines(
     return [
         '# Repo Ontology Summary',
         '',
-        '- Generated at (UTC): {0}'.format(view.get('generated_at_utc', 'unknown')),
         '- Meta root: `{0}`'.format(_safe_string_from_mapping(meta, 'meta_root')),
         '- Asset kinds: {0}'.format(_safe_number_from_mapping(summary, 'asset_kind_count')),
         '- Relation types: {0}'.format(_safe_number_from_mapping(summary, 'relation_type_count')),

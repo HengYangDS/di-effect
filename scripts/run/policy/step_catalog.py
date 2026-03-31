@@ -212,6 +212,16 @@ def _build_base_steps(context: dict) -> List[dict]:
             modes=list(QUALITY_INVENTORY_COVERAGE_MODES),
         ),
         _make_step(
+            'Check governance principle registry',
+            [sys.executable, 'scripts/checks/check_principle_registry.py'],
+            requires=['config'],
+        ),
+        _make_step(
+            'Check governance principle coverage',
+            [sys.executable, 'scripts/checks/check_principle_coverage.py'],
+            requires=['config'],
+        ),
+        _make_step(
             'Audit strict quality profiles',
             [sys.executable, 'scripts/run/run_quality_strict_audits.py'],
             requires=['lint_config', 'text'],
@@ -316,9 +326,19 @@ def _build_base_steps(context: dict) -> List[dict]:
             requires=['text'],
         ),
         _make_step(
+            'Check Repo ontology compiled view',
+            [sys.executable, 'scripts/generate/generate_repo_ontology_view.py', '--check'],
+            requires=['docs', 'scripts', 'config', 'packages'],
+        ),
+        _make_step(
             'Check doc registry sync',
             doc_registry_sync_command,
             requires=['docs', 'scripts'],
+        ),
+        _make_step(
+            'Check DocOS artifacts',
+            [sys.executable, '-m', 'scripts.docs.generate_docos_artifacts', '--check'],
+            requires=['docs', 'scripts', 'config', 'packages'],
         ),
         _make_step(
             'Check doc naming',

@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
+from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
@@ -50,6 +51,11 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DOC_METRICS_PATH = Path(DOCS_METRICS_JSON)
+_DOC_HEALTH_SCORES = {
+    'excellent': 100.0,
+    'good': 90.0,
+    'needs_improvement': 80.0,
+}
 
 # ============================================================================
 # CLI
@@ -184,6 +190,20 @@ def _load_json(path: Path) -> Dict[str, object]:
         return {}
 
 
+def _string_items(value: object) -> List[str]:
+    """Return non-empty string items."""
+    if not isinstance(value, list):
+        return []
+    items: List[str] = []
+    for item in value:
+        if not isinstance(item, str):
+            continue
+        token = item.strip()
+        if token:
+            items.append(token)
+    return items
+
+
 def _ensure_section_atlas(root: Path, path: Path) -> Dict[str, object]:
     """Ensure section atlas exists, generating it when missing."""
     payload = _load_json(path)
@@ -213,6 +233,23 @@ def _ensure_mapping_payload(root: Path, path: Path) -> Dict[str, object]:
         'scripts.generate.generate_governance_mapping',
         '--output',
         path.as_posix(),
+    ]
+    run_command(command, cwd=root)
+    return _load_json(path)
+
+
+def _ensure_doc_metrics_payload(root: Path, path: Path) -> Dict[str, object]:
+    """Ensure documentation metrics payload exists when using the canonical path."""
+    payload = _load_json(path)
+    if payload:
+        return payload
+    default_path = _abs_path(root, _DOC_METRICS_PATH)
+    if path != default_path:
+        return {}
+    command = [
+        sys.executable,
+        'scripts/checks/check_doc_metrics.py',
+        '--json',
     ]
     run_command(command, cwd=root)
     return _load_json(path)
@@ -259,6 +296,16 @@ def _quality_inventory_signal(
         if isinstance(tool_stacks.get('proof_lane_counts'), dict)
         else {}
     )
+    principle_backends = (
+        quality_inventory_payload.get('principle_tool_backends')
+        if isinstance(quality_inventory_payload.get('principle_tool_backends'), dict)
+        else {}
+    )
+    principle_backend_summary = (
+        principle_backends.get('summary')
+        if isinstance(principle_backends.get('summary'), dict)
+        else {}
+    )
     launcher_counts = (
         tool_stacks.get('launcher_counts')
         if isinstance(tool_stacks.get('launcher_counts'), dict)
@@ -273,6 +320,15 @@ def _quality_inventory_signal(
     runtime_surface_complete = (
         tool_stack_count == launchable_tool_stack_count
         and int(launcher_counts.get('readme-only', 0)) == 0
+    )
+    principle_backend_inventory_present = bool(principle_backend_summary)
+    missing_principle_backend_ids = _string_items(
+        principle_backend_summary.get('missing_backend_ids')
+    )
+    principle_backend_complete = (
+        principle_backend_inventory_present
+        and int(principle_backend_summary.get('missing_backend_count', 0)) == 0
+        and not missing_principle_backend_ids
     )
     within_threshold = uncovered_checks <= int(
         quality_max_uncovered_checks
@@ -310,6 +366,37 @@ def _quality_inventory_signal(
         'exploratory_tool_stack_count': int(tier_counts.get('exploratory', 0)),
         'default_proof_tool_stack_count': int(proof_lane_counts.get('default', 0)),
         'manual_proof_tool_stack_count': int(proof_lane_counts.get('manual', 0)),
+        'principle_backend_inventory_present': principle_backend_inventory_present,
+        'principle_backend_count': int(principle_backend_summary.get('declared_backend_count', 0)),
+        'active_principle_backend_count': int(
+            principle_backend_summary.get('active_backend_count', 0)
+        ),
+        'adapted_principle_backend_count': int(
+            principle_backend_summary.get('adapted_backend_count', 0)
+        ),
+        'excepted_principle_backend_count': int(
+            principle_backend_summary.get('excepted_backend_count', 0)
+        ),
+        'missing_principle_backend_count': int(
+            principle_backend_summary.get('missing_backend_count', 0)
+        ),
+        'principle_backend_coverage_pct': float(
+            principle_backend_summary.get('backend_coverage_pct', 0.0)
+        ),
+        'fully_covered_principle_count': int(
+            principle_backend_summary.get('fully_covered_principle_count', 0)
+        ),
+        'excepted_principle_count': int(
+            principle_backend_summary.get('excepted_principle_count', 0)
+        ),
+        'partially_covered_principle_count': int(
+            principle_backend_summary.get('partially_covered_principle_count', 0)
+        ),
+        'uncovered_principle_count': int(
+            principle_backend_summary.get('uncovered_principle_count', 0)
+        ),
+        'missing_principle_backend_ids': missing_principle_backend_ids,
+        'principle_backend_complete': principle_backend_complete,
     }
 
 
@@ -340,6 +427,8 @@ def _doc_score(doc_metrics: Dict[str, object]) -> float:
     raw = quality.get('documentation_health', 80)
     if isinstance(raw, (int, float)):
         return _bounded_score(float(raw))
+    if isinstance(raw, str):
+        return _DOC_HEALTH_SCORES.get(raw.strip().lower(), 80.0)
     return 80.0
 
 
@@ -351,8 +440,15 @@ def _mapping_score(mapping_payload: Dict[str, object]) -> float:
     total = float(summary.get('total_policies', 0))
     coverage = float(summary.get('mapping_coverage_pct', 0))
     policies_with_checks = float(summary.get('policies_with_checks', 0))
+    policies_with_enforcement = float(
+        summary.get(
+            'policies_with_enforcement_surfaces',
+            max(policies_with_checks, float(summary.get('policies_with_policy_modules', 0))),
+        )
+    )
+    enforcement_ratio = (policies_with_enforcement / total) * 100.0 if total > 0 else 0.0
     check_ratio = (policies_with_checks / total) * 100.0 if total > 0 else 0.0
-    return _bounded_score((coverage * 0.7) + (check_ratio * 0.3))
+    return _bounded_score((coverage * 0.5) + (enforcement_ratio * 0.3) + (check_ratio * 0.2))
 
 
 def _weighted_average(
@@ -399,6 +495,7 @@ def _build_payload(
         and not has_regression
         and bool(quality_inventory.get('within_threshold'))
         and bool(quality_inventory.get('runtime_surface_complete'))
+        and bool(quality_inventory.get('principle_backend_complete'))
         else 'review'
     )
     return {
@@ -432,6 +529,10 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         if isinstance(signals.get('quality_inventory'), dict)
         else {}
     )
+    mapping_summary = (
+        signals.get('mapping_summary') if isinstance(signals.get('mapping_summary'), dict) else {}
+    )
+    doc_quality = signals.get('doc_quality') if isinstance(signals.get('doc_quality'), dict) else {}
     lines = [
         '# Governance Scorecard',
         '',
@@ -465,6 +566,19 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         '- Minimum score: {0}'.format(int(scores.get('minimum_score', 0))),
         '- Current overall score: {0}'.format(scores.get('overall', 0)),
         '- Gate status: {0}'.format(scores.get('status', 'review')),
+        '- Documentation health: {0}'.format(doc_quality.get('documentation_health', 'unknown')),
+        '- Documentation metadata completeness: {0:.1f}%'.format(
+            float(doc_quality.get('metadata_completeness', 0.0))
+        ),
+        '- Policies with enforcement surfaces: {0}'.format(
+            int(mapping_summary.get('policies_with_enforcement_surfaces', 0))
+        ),
+        '- Policies with direct checks: {0}'.format(
+            int(mapping_summary.get('policies_with_checks', 0))
+        ),
+        '- Policies with policy modules: {0}'.format(
+            int(mapping_summary.get('policies_with_policy_modules', 0))
+        ),
         '- Uncovered checks: {0} (max {1})'.format(
             int(quality_inventory.get('uncovered_check_script_count', 0)),
             int(quality_inventory.get('max_uncovered_checks', 0)),
@@ -511,6 +625,46 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         '- Manual-proof tool stacks: {0}'.format(
             int(quality_inventory.get('manual_proof_tool_stack_count', 0))
         ),
+        '- Principle backend inventory present: {0}'.format(
+            'yes' if bool(quality_inventory.get('principle_backend_inventory_present')) else 'no'
+        ),
+        '- Principle-declared backends: {0}'.format(
+            int(quality_inventory.get('principle_backend_count', 0))
+        ),
+        '- Active principle backends: {0}'.format(
+            int(quality_inventory.get('active_principle_backend_count', 0))
+        ),
+        '- Adapter-only principle backends: {0}'.format(
+            int(quality_inventory.get('adapted_principle_backend_count', 0))
+        ),
+        '- Excepted principle backends: {0}'.format(
+            int(quality_inventory.get('excepted_principle_backend_count', 0))
+        ),
+        '- Missing principle backends: {0}'.format(
+            int(quality_inventory.get('missing_principle_backend_count', 0))
+        ),
+        '- Principle backend coverage: {0}%'.format(
+            quality_inventory.get('principle_backend_coverage_pct', 0.0)
+        ),
+        '- Fully covered principles: {0}'.format(
+            int(quality_inventory.get('fully_covered_principle_count', 0))
+        ),
+        '- Excepted principles: {0}'.format(
+            int(quality_inventory.get('excepted_principle_count', 0))
+        ),
+        '- Partially covered principles: {0}'.format(
+            int(quality_inventory.get('partially_covered_principle_count', 0))
+        ),
+        '- Uncovered principles: {0}'.format(
+            int(quality_inventory.get('uncovered_principle_count', 0))
+        ),
+        '- Principle backend complete: {0}'.format(
+            'yes' if bool(quality_inventory.get('principle_backend_complete')) else 'no'
+        ),
+        '- Missing principle backend ids: {0}'.format(
+            ', '.join(_string_items(quality_inventory.get('missing_principle_backend_ids')))
+            or 'none'
+        ),
         '',
     ]
     return '\n'.join(lines)
@@ -532,7 +686,7 @@ def _run(args: SimpleNamespace) -> int:
             'Section-governance atlas unavailable: {0}'.format(section_atlas_path), file=sys.stderr
         )
         return 1
-    doc_metrics = _load_json(doc_metrics_path)
+    doc_metrics = _ensure_doc_metrics_payload(root, doc_metrics_path)
     mapping_payload = _ensure_mapping_payload(root, mapping_path)
     if not mapping_payload:
         emit_line(

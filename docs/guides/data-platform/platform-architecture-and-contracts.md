@@ -1,15 +1,16 @@
 # Data Platform - Architecture and Contracts
 
-- **Parent**: [Data Platform Guide](README.md)
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
+- **Status**: Active
+- **Last Updated**: 2026-03-31
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 - **Purpose**: Architecture boundary, extensibility, and contract detail extracted from the guide index.
 
 ---
 
 ## Platform Architecture - Overview
-
-- **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Show the platform boundary and runtime dependencies.
 

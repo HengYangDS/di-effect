@@ -185,6 +185,18 @@ repos:
     language: system
     pass_filenames: false
     files: ^(\.pre-commit-config\.yaml|\.config/)
+  - id: check-principle-registry
+    name: Check governance principle registry
+    entry: python -m scripts.checks.check_principle_registry
+    language: system
+    pass_filenames: false
+    files: ^(\.config/tooling/repo/meta/(principles|vocabulary)\.toml(\.meta\.toml)?|system/(profile\.toml|kernel\.schema\.json)|packages/di-effect-tooling/src/di_effect_tooling/repo/governance_kernel\.py|scripts/checks/check_principle_registry\.py)$
+  - id: check-principle-coverage
+    name: Check governance principle coverage
+    entry: python -m scripts.checks.check_principle_coverage
+    language: system
+    pass_filenames: false
+    files: ^(\.config/tooling/repo/meta/(principles|vocabulary)\.toml(\.meta\.toml)?|system/(exceptions\.toml|profile\.toml|kernel\.schema\.json)|packages/di-effect-tooling/src/di_effect_tooling/repo/governance_kernel\.py|scripts/checks/check_principle_coverage\.py)$
   - id: check-spec-deltas
     name: Require spec delta for code changes
     entry: python -m scripts.checks.check_spec_deltas

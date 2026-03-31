@@ -42,6 +42,7 @@ def test_build_summary_payload_aggregates_runs_and_plan_frequencies():
                 'stage': 'commit',
                 'source': 'hook_pre_commit',
                 'claimIds': ['proof-fabric'],
+                'principleIds': ['proof-first-quality'],
                 'proofSetIds': ['spec-deltas', 'type-fast'],
                 'projectionIds': ['quality-inventory'],
                 'constructionSetIds': [],
@@ -51,6 +52,7 @@ def test_build_summary_payload_aggregates_runs_and_plan_frequencies():
                 'stage': 'ci_fast',
                 'source': 'ci_pipeline',
                 'claimIds': ['proof-fabric'],
+                'principleIds': ['proof-first-quality', 'tool-first'],
                 'proofSetIds': ['spec-deltas'],
                 'projectionIds': [],
                 'constructionSetIds': [],
@@ -68,6 +70,9 @@ def test_build_summary_payload_aggregates_runs_and_plan_frequencies():
     }
     assert payload['proof_sets'][0]['id'] == 'spec-deltas'
     assert payload['proof_sets'][0]['count'] == 2
+    assert payload['principles'][0]['id'] == 'proof-first-quality'
+    assert payload['principles'][0]['count'] == 2
+    assert payload['summary']['unique_principle_count'] == 2
     assert payload['tightening_cues'][0]['proof_set_id'] == 'spec-deltas'
     assert payload['tightening_cues'][0]['earliest_observed_stage'] == 'commit'
 
@@ -84,6 +89,7 @@ def test_render_markdown_includes_core_sections():
                 'plan_count': 2,
                 'unique_source_count': 2,
                 'unique_stage_count': 2,
+                'unique_principle_count': 2,
             },
             'source_breakdown': [
                 {
@@ -116,6 +122,14 @@ def test_render_markdown_includes_core_sections():
                     'stages': ['commit', 'ci_fast'],
                 }
             ],
+            'principles': [
+                {
+                    'id': 'proof-first-quality',
+                    'count': 2,
+                    'sources': ['ci_pipeline', 'hook_pre_commit'],
+                    'stages': ['commit', 'ci_fast'],
+                }
+            ],
             'claims': [],
             'tightening_cues': [
                 {
@@ -132,6 +146,10 @@ def test_render_markdown_includes_core_sections():
     assert '## By Source' in markdown
     assert '| hook_pre_commit | 1 | 1 | 0 | 2 | 1 | 2 |' in markdown
     assert '## Failure Reasons' in markdown
+    assert '## Top Principles' in markdown
+    assert (
+        '| proof-first-quality | 2 | ci_pipeline, hook_pre_commit | commit, ci_fast |' in markdown
+    )
     assert '## Tightening Cues' in markdown
     assert '| spec-deltas | 2 | commit | ci_pipeline, hook_pre_commit |' in markdown
 
@@ -160,6 +178,7 @@ def test_run_writes_json_and_markdown_reports(tmp_path: Path):
                         'stage': 'commit',
                         'source': 'hook_pre_commit',
                         'claimIds': ['proof-fabric'],
+                        'principleIds': ['proof-first-quality'],
                         'proofSetIds': ['spec-deltas'],
                         'projectionIds': [],
                         'constructionSetIds': [],

@@ -1,11 +1,8 @@
 # Authority Lock GitLab Single-Master Plan
 
 - **Status**: Transitional
-- **Last Updated**: 2026-03-19
-- **Current Authority**:
-  [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md);
-  [`docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md);
-  [`docs/operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md`](../../../operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md)
+- **Last Updated**: 2026-03-31
+- **Current Authority**: [BP-002 Local-First Pluggable Architecture](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md); [BP-004 Implementation Program and Legacy Erasure](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md); [BP-013 Active Scope Guard and Provider Contract Decoupling](../../../operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md)
 - **Archive Candidate**: Yes. Move to archive when authority-lock operation is fully covered by blueprint runbooks and cutover evidence.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
