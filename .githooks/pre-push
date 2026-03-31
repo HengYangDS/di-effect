@@ -35,6 +35,8 @@ from _git_locking import reap_stale_index_lock as _shared_reap_stale_index_lock
 from _hook_env import _env_enabled
 from _hook_env import _env_float
 from _hook_perf import _finalize_hook as _shared_finalize_hook
+from _hook_repo_loaders import load_branch_promotion_policy as _load_branch_promotion_policy
+from _hook_repo_loaders import load_shadow_env_module as _load_shadow_env_module
 from _hook_steps import emit_execution_plan as _emit_execution_plan
 from _hook_steps import has_runnable_steps as _has_runnable_steps
 from _hook_steps import runnable_group_steps as _runnable_group_steps
@@ -52,15 +54,6 @@ from _primary_worktree_guards import (
 from _repo_env import resolve_tools_env_file
 from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
-
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
-from di_effect_tooling.repo.branch_promotion_policy import (
-    BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES,
-)
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
-from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
-from di_effect_tooling.repo.shadow_env import DOCKER_SHADOW_ENV_BLOCKLIST
 
 # ============================================================================
 # Config
@@ -292,7 +285,7 @@ def _run_in_docker_gate_capture(root: Path, command: Sequence[str]) -> Tuple[int
         root,
         command,
         env=None,
-        env_blocklist=DOCKER_SHADOW_ENV_BLOCKLIST,
+        env_blocklist=_docker_shadow_env_blocklist(),
         compose_relative=DOCKER_GATE_COMPOSE_RELATIVE,
         project_name=DOCKER_GATE_PROJECT_NAME,
         service=DOCKER_GATE_SERVICE,
@@ -427,7 +420,8 @@ def _resolve_template_check_scope_from_payload(
 
 def _normalize_head_branch_name(ref: str) -> str:
     """Return one normalized branch token for ``refs/heads/*`` refs."""
-    token = normalize_branch_name(str(ref or '').strip())
+    policy = _load_branch_promotion_policy()
+    token = policy.normalize_branch_name(str(ref or '').strip())
     return token.strip()
 
 
@@ -438,8 +432,25 @@ def _collect_push_branch_policy_violations(  # noqa: C901
     payload = str(stdin_payload or '').strip()
     if not payload:
         return ()
-    task_prefix, proof_prefix = BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES
-    review_prefix = BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
+    policy = _load_branch_promotion_policy()
+    local_only_prefixes = tuple(
+        str(item).strip()
+        for item in getattr(policy, 'BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES', ())
+        if str(item).strip()
+    )
+    task_prefix = local_only_prefixes[0] if len(local_only_prefixes) > 0 else 'task/'
+    proof_prefix = local_only_prefixes[1] if len(local_only_prefixes) > 1 else 'integration/'
+    review_prefix = str(getattr(policy, 'BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX', '') or '').strip()
+    integration_branches = tuple(
+        str(item).strip()
+        for item in getattr(policy, 'BRANCH_PROMOTION_INTEGRATION_BRANCHES', ())
+        if str(item).strip()
+    )
+    release_branches = tuple(
+        str(item).strip()
+        for item in getattr(policy, 'BRANCH_PROMOTION_RELEASE_BRANCHES', ())
+        if str(item).strip()
+    )
     violations = []
     for raw_line in payload.splitlines():
         line = raw_line.strip()
@@ -483,7 +494,7 @@ def _collect_push_branch_policy_violations(  # noqa: C901
                 'local-only.'.format(remote_branch, proof_prefix)
             )
             continue
-        if remote_branch in BRANCH_PROMOTION_INTEGRATION_BRANCHES:
+        if remote_branch in integration_branches:
             violations.append(
                 'Direct push to integration branch {0} is blocked; publish {1}* and merge via '
                 'review, or set {2}=1 for break-glass automation.'.format(
@@ -493,7 +504,7 @@ def _collect_push_branch_policy_violations(  # noqa: C901
                 )
             )
             continue
-        if remote_branch in BRANCH_PROMOTION_RELEASE_BRANCHES:
+        if remote_branch in release_branches:
             violations.append(
                 'Direct push to release branch {0} is blocked; promote via the tracked release '
                 'workflow, or set {1}=1 for break-glass automation.'.format(
@@ -503,6 +514,13 @@ def _collect_push_branch_policy_violations(  # noqa: C901
             )
             continue
     return tuple(violations)
+
+
+def _docker_shadow_env_blocklist() -> Tuple[str, ...]:
+    """Return the current-worktree Docker shadow env blocklist."""
+    module = _load_shadow_env_module()
+    raw = getattr(module, 'DOCKER_SHADOW_ENV_BLOCKLIST', ())
+    return tuple(str(item).strip() for item in raw if str(item).strip())
 
 
 def _run_push_branch_policy(stdin_payload: str) -> int:

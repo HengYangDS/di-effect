@@ -18,9 +18,8 @@ from typing import List
 from typing import Optional
 from typing import Set
 
+from _hook_repo_loaders import load_execution_boundary_policy
 from _hook_steps import build_hook_step as _build_hook_step
-
-from di_effect_tooling.repo.execution_boundary_policy import PRE_PUSH_HOST_SAFE_STEPS
 
 # ============================================================================
 # Exports
@@ -32,13 +31,19 @@ __all__ = []
 # Types and Constants
 # ============================================================================
 
-_PRE_PUSH_HOST_SAFE_STEP_IDS = frozenset(PRE_PUSH_HOST_SAFE_STEPS)
 MCP_EVENT_LOG_PATH_ENV = 'DI_EFFECT_MCP_EVENT_LOG_PATH'
 _MCP_EVENT_LOG_RELATIVE = 'var/tools/mcp/events.jsonl'
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _pre_push_host_safe_step_ids() -> frozenset[str]:
+    """Return the current-worktree set of host-safe pre-push step ids."""
+    module = load_execution_boundary_policy()
+    raw = getattr(module, 'PRE_PUSH_HOST_SAFE_STEPS', ())
+    return frozenset(str(step).strip() for step in raw if str(step).strip())
 
 
 def _build_shared_env(
@@ -72,7 +77,7 @@ def _build_pre_push_steps(
     """Build grouped pre-push step payloads."""
 
     def _host_safe(step_id: str) -> bool:
-        return str(step_id or '').strip() in _PRE_PUSH_HOST_SAFE_STEP_IDS
+        return str(step_id or '').strip() in _pre_push_host_safe_step_ids()
 
     strict_detail = 'strict mode requested' if strict_mode else 'strict mode not requested'
     hardening_detail = (

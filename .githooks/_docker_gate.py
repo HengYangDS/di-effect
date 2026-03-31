@@ -22,9 +22,8 @@ from typing import Sequence
 from typing import TextIO
 from typing import Tuple
 
-from di_effect_tooling.repo.docker_exec import build_docker_exec_command
-from di_effect_tooling.repo.docker_exec import resolve_compose_service_container_id
-from di_effect_tooling.repo.shadow_env import sanitize_shadow_env
+from _hook_repo_loaders import load_docker_exec_module
+from _hook_repo_loaders import load_shadow_env_module
 
 # ============================================================================
 # Exports
@@ -35,6 +34,24 @@ __all__ = []
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _build_docker_exec_command(**kwargs) -> List[str]:
+    """Delegate ``docker exec`` command building to the current-worktree repo helper."""
+    module = load_docker_exec_module()
+    return list(module.build_docker_exec_command(**kwargs))
+
+
+def _resolve_compose_service_container_id(**kwargs) -> str:
+    """Delegate compose service container lookup to the current-worktree repo helper."""
+    module = load_docker_exec_module()
+    return str(module.resolve_compose_service_container_id(**kwargs))
+
+
+def _sanitize_shadow_env(env: Optional[Dict[str, str]]) -> Dict[str, str]:
+    """Delegate Docker shadow env filtering to the current-worktree repo helper."""
+    module = load_shadow_env_module()
+    return dict(module.sanitize_shadow_env(env))
 
 
 def _compose_path(root: Path, compose_relative: Path) -> Path:
@@ -299,7 +316,7 @@ def _docker_shadow_command(
         wrapper.append('--reuse-shadow-root')
     if refresh_shadow_root:
         wrapper.append('--refresh-shadow-root')
-    for key, value in sorted(sanitize_shadow_env(env).items()):
+    for key, value in sorted(_sanitize_shadow_env(env).items()):
         wrapper.extend(['--env', '{0}={1}'.format(key, value)])
     wrapper.append('--')
     wrapper.extend(list(command))
@@ -329,7 +346,7 @@ def _docker_shadow_admin_command(
         '--shadow-root',
         str(shadow_root),
     ]
-    for key, value in sorted(sanitize_shadow_env(env).items()):
+    for key, value in sorted(_sanitize_shadow_env(env).items()):
         wrapper.extend(['--env', '{0}={1}'.format(key, value)])
     wrapper.append('--prepare-only' if action_name == 'prepare' else '--cleanup-only')
     return wrapper
@@ -434,7 +451,7 @@ def _resolve_docker_gate_container_id(
     run_capture: Callable[..., Tuple[int, str, str]],
 ) -> str:
     """Resolve the running container id for one Docker gate service."""
-    return resolve_compose_service_container_id(
+    return _resolve_compose_service_container_id(
         root=root,
         compose_base_command=_compose_base_command(
             root,
@@ -471,7 +488,7 @@ def _docker_gate_exec_command(
         run_capture=run_capture,
     )
     if container_id:
-        return build_docker_exec_command(
+        return _build_docker_exec_command(
             container_id=container_id,
             command=command,
             env=filtered_env,

@@ -21,6 +21,8 @@
 - Added targeted unit coverage for submit export and branch publication policy.
 - Repaired the `origin/dev` backport test fixtures so hook-isolated git plumbing remains covered
   after the shared integration support extraction.
+- Bootstrapped hook entrypoints from the active worktree so `pre-commit`/`pre-push` stop importing
+  repo Python modules from unrelated editable-install checkouts.
 - Updated contributor, IDE, runbook, and script-surface docs to describe the unified branch model.
 
 ---

@@ -5,6 +5,8 @@
 # ============================================================================
 
 import importlib.util
+import os
+import subprocess
 import sys
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
@@ -37,6 +39,13 @@ def _load_pre_push_module():
 
 pre_push_hook = _load_pre_push_module()
 
+
+def _write_namespace_module(root: Path, relative_path: str, content: str) -> None:
+    path = root / relative_path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding='utf-8')
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -56,6 +65,42 @@ def test_resolve_docker_python_prefers_cached_candidate(monkeypatch, tmp_path: P
 
     assert resolved == 'python3'
     assert seen[0] == ['python3', '--version']
+
+
+def test_pre_push_bootstraps_current_worktree_python_paths_before_imports(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[3]
+    fake_src = tmp_path / 'shadow-src'
+    _write_namespace_module(
+        fake_src,
+        'di_effect_tooling/repo/branch_promotion_policy.py',
+        '\n'.join(
+            [
+                'BRANCH_PROMOTION_INTEGRATION_BRANCHES = ()',
+                'BRANCH_PROMOTION_RELEASE_BRANCHES = ()',
+                "BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX = 'submit/'",
+                '',
+                'def normalize_branch_name(value):',
+                "    return str(value or '').strip()",
+                '',
+            ]
+        ),
+    )
+    env = dict(os.environ)
+    env['DI_EFFECT_SKIP_PRE_PUSH'] = '1'
+    env['PYTHONPATH'] = str(fake_src)
+
+    result = subprocess.run(
+        [sys.executable, str(root / '.githooks' / 'pre-push')],
+        cwd=str(root),
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0
+    assert 'pre-push skipped via DI_EFFECT_SKIP_PRE_PUSH=1' in result.stdout
+    assert 'ImportError' not in result.stderr
 
 
 def test_build_pre_push_steps_routes_strict_mode_to_direct_host_safe_proof_steps():

@@ -20,9 +20,8 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from _hook_repo_loaders import load_execution_boundary_policy
 from _hook_steps import build_hook_step as _build_hook_step
-
-from di_effect_tooling.repo.execution_boundary_policy import PRE_COMMIT_HOST_SAFE_STEPS
 
 # ============================================================================
 # Exports
@@ -34,12 +33,18 @@ __all__ = []
 # Types and Constants
 # ============================================================================
 
-_PRE_COMMIT_HOST_SAFE_STEP_IDS = frozenset(PRE_COMMIT_HOST_SAFE_STEPS)
 _TRUE_TOKENS = {'1', 'true', 'yes', 'on'}
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _pre_commit_host_safe_step_ids() -> frozenset[str]:
+    """Return the current-worktree set of host-safe pre-commit step ids."""
+    module = load_execution_boundary_policy()
+    raw = getattr(module, 'PRE_COMMIT_HOST_SAFE_STEPS', ())
+    return frozenset(str(step).strip() for step in raw if str(step).strip())
 
 
 def _env_enabled(name: str, *, default: bool = False) -> bool:
@@ -197,7 +202,7 @@ def _build_pre_commit_steps(
     """Build the pre-commit execution plan."""
 
     def _host_safe(step_id: str) -> bool:
-        return str(step_id or '').strip() in _PRE_COMMIT_HOST_SAFE_STEP_IDS
+        return str(step_id or '').strip() in _pre_commit_host_safe_step_ids()
 
     has_staged_paths = bool(staged_paths)
     semantic_enabled = bool(config_exists and has_staged_paths)

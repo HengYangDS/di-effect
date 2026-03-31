@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +17,43 @@ from tests.unit.scripts._pre_commit_hook_support import pre_commit_hook
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _write_namespace_module(root: Path, relative_path: str, content: str) -> None:
+    path = root / relative_path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding='utf-8')
+
+
+def test_pre_commit_bootstraps_current_worktree_python_paths_before_imports(
+    tmp_path: Path,
+) -> None:
+    root = Path(__file__).resolve().parents[3]
+    fake_src = tmp_path / 'shadow-src'
+    _write_namespace_module(
+        fake_src,
+        'di_effect_tooling/repo/execution_boundary_policy.py',
+        '\n'.join(
+            [
+                'PRE_PUSH_HOST_SAFE_STEPS = ()',
+                '',
+            ]
+        ),
+    )
+    env = dict(os.environ)
+    env['PYTHONPATH'] = str(fake_src)
+
+    result = subprocess.run(
+        [sys.executable, str(root / '.githooks' / 'pre-commit')],
+        cwd=str(root),
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert '[pre-commit] execution order:' in result.stdout
+    assert 'ImportError' not in result.stderr
 
 
 def test_build_pre_commit_steps_disables_semantic_step_without_staged_paths():
