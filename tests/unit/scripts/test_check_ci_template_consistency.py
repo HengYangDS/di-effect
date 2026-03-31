@@ -79,6 +79,16 @@ def test_shared_required_tokens_include_repo_bootstrapped_mcp_smoke():
     )
 
 
+def test_repo_gitlab_template_bootstraps_git_for_slim_images():
+    gitlab_rel = checker.TEMPLATE_PATHS['gitlab']  # noqa: SLF001
+    content = (checker.repo_root() / gitlab_rel).read_text(encoding='utf-8')
+
+    assert 'if ! command -v git >/dev/null 2>&1; then' in content
+    assert 'apt-get install -y git' in content
+    assert 'apk add --no-cache git' in content
+    assert 'microdnf install -y git' in content
+
+
 def test_main_emits_failure_report_when_templates_drift(monkeypatch, tmp_path: Path):
     reports = []
 
