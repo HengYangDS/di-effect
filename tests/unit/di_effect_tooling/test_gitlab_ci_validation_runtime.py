@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -50,6 +51,57 @@ def test_auto_backend_falls_back_to_gitlab_ci_local_when_glab_auth_unusable(tmp_
 
     assert command == [
         '/usr/bin/gitlab-ci-local',
+        '--file',
+        '.gitlab-ci.yml',
+        '--list',
+    ]
+
+
+def test_auto_backend_rejects_gitlab_ci_local_in_hosted_ci_without_docker(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.setenv('CI', 'true')
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
+    monkeypatch.delenv('GITLAB_CI', raising=False)
+
+    with pytest.raises(SystemExit) as exc:
+        module.build_gitlab_validation_command(
+            root=tmp_path,
+            validator='auto',
+            pipeline_file='.gitlab-ci.yml',
+            resolver=lambda name: '/usr/bin/{0}'.format(name) if name == 'npx' else None,
+            npx_resolver=lambda *_args, **_kwargs: ['/usr/bin/npx', '--yes', 'gitlab-ci-local'],
+            auth_checker=lambda _root: False,
+        )
+
+    assert exc.value.code == 127
+
+
+def test_auto_backend_uses_gitlab_ci_local_in_hosted_ci_when_docker_ready(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.setenv('CI', 'true')
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
+    monkeypatch.delenv('GITLAB_CI', raising=False)
+    monkeypatch.setattr(
+        module, 'run_command', lambda *args, **kwargs: SimpleNamespace(returncode=0)
+    )
+
+    command = module.build_gitlab_validation_command(
+        root=tmp_path,
+        validator='auto',
+        pipeline_file='.gitlab-ci.yml',
+        resolver=lambda name: '/usr/bin/{0}'.format(name) if name in {'docker', 'npx'} else None,
+        npx_resolver=lambda *_args, **_kwargs: ['/usr/bin/npx', '--yes', 'gitlab-ci-local'],
+        auth_checker=lambda _root: False,
+    )
+
+    assert command == [
+        '/usr/bin/npx',
+        '--yes',
+        'gitlab-ci-local',
         '--file',
         '.gitlab-ci.yml',
         '--list',

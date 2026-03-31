@@ -53,6 +53,23 @@ def test_build_doc_check_steps_includes_integrity_gates_for_full_docs_scope():
         'scripts.checks.check_active_doc_spec_links',
         doc_path,
     ]
+    assert by_label['Check doc auto blocks']['command'] == [
+        doc_checks_plan.sys.executable,
+        '-m',
+        'scripts.maintenance.update_doc_auto_blocks',
+        '--check',
+    ]
+    assert by_label['Check reference breaks']['command'] == [
+        doc_checks_plan.sys.executable,
+        '-m',
+        'scripts.maintenance.normalize_markdown_reference_breaks',
+        '--check',
+    ]
+    assert by_label['Check opaque stage markers']['command'] == [
+        doc_checks_plan.sys.executable,
+        '-m',
+        'scripts.checks.check_opaque_stage_markers',
+    ]
 
 
 def test_build_doc_check_steps_omits_repo_wide_integrity_gates_for_path_limited_scope():
@@ -77,6 +94,9 @@ def test_build_doc_check_steps_omits_repo_wide_integrity_gates_for_path_limited_
 
     assert 'Check doc depth' not in by_label
     assert 'Check doc orphans' not in by_label
+    assert 'Check doc auto blocks' not in by_label
+    assert 'Check reference breaks' not in by_label
+    assert 'Check opaque stage markers' not in by_label
     assert by_label['Check active doc/spec links']['command'] == [
         doc_checks_plan.sys.executable,
         '-m',

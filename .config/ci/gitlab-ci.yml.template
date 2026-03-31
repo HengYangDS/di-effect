@@ -95,13 +95,36 @@ before_script:
   node --version
   npm --version
 
+.install_actionlint: &install_actionlint |
+  set -euo pipefail
+  ACTIONLINT_VERSION="1.7.11"
+  case "$(uname -m)" in
+    x86_64|amd64) actionlint_arch="amd64" ;;
+    aarch64|arm64) actionlint_arch="arm64" ;;
+    *)
+      echo "Unsupported architecture for actionlint: $(uname -m)" >&2
+      exit 1
+      ;;
+  esac
+  mkdir -p .bin
+  curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" \
+    | tar -xz -C .bin actionlint
+  chmod +x .bin/actionlint
+  export PATH="$(pwd)/.bin:${PATH}"
+  actionlint -version
+
 # ==============================================================================
 # Jobs
 # ==============================================================================
 policy:
   stage: policy
   script:
+  - mkdir -p var/artifacts/likec4 var/reports/compliance
+  - printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
+  - printf 'placeholder\n' > var/reports/compliance/placeholder.txt
   - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+  - *install_node_24
+  - *install_actionlint
   - |
     if [ "${DI_EFFECT_LIKEC4:-0}" = "1" ]; then
       if command -v npm >/dev/null 2>&1; then
@@ -196,7 +219,26 @@ docs:
     if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
       python -m scripts.run.run_doc_checks
     else
-      python -m scripts.run.run_doc_checks --skip-docs-linkcheck
+      base=""
+      head="${CI_COMMIT_SHA:-HEAD}"
+      if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
+        base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+      elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+        base="${CI_COMMIT_BEFORE_SHA}"
+      fi
+      if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+        base=""
+      fi
+      if [ -n "${base}" ]; then
+        doc_paths="$(git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '\.(md|rst)$' || true)"
+      else
+        doc_paths="$(git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}" | grep -E '\.(md|rst)$' || true)"
+      fi
+      if [ -n "${doc_paths}" ]; then
+        python -m scripts.run.run_doc_checks --skip-docs-linkcheck ${doc_paths}
+      else
+        echo "No documentation files changed; skipping repository doc checks."
+      fi
     fi
   - python -m scripts.checks.check_doc_metrics
   artifacts:
