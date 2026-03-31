@@ -438,7 +438,11 @@ def _gitlab_ci_local_auto_usable(
 
 
 def _is_hosted_ci_environment() -> bool:
-    """Return whether the current process is running in hosted CI."""
+    """Return whether the current process is running in hosted CI.
+
+    Returns:
+        bool: True when hosted CI environment variables are active.
+    """
     return (
         os.environ.get('CI') == 'true'
         or os.environ.get('GITHUB_ACTIONS') == 'true'
