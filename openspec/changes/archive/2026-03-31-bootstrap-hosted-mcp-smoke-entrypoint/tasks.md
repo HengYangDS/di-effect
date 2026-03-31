@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 7/8 completed
+- State: archived
+- Progress: 8/8 completed
 - Last Updated: 2026-03-31
 
 ---
@@ -39,4 +39,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the hosted MCP smoke wrapper is integrated and verified.
+- [x] 3.1 Archive the change after the hosted MCP smoke wrapper is integrated and verified.
