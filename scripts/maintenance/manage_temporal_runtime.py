@@ -187,8 +187,6 @@ _default_dispatch_report_path = (
     _optional_profile_text(_PROFILE['defaults']['dispatch_report_path'])
     or AUTONOMY_TEMPORAL_DISPATCH_NDJSON
 )
-_CANONICAL_TEMPORAL_NAMESPACE = temporal_governance.CANONICAL_NAMESPACE
-_DEFAULT_TEMPORAL_NAMESPACE = temporal_governance.DEFAULT_NAMESPACE
 _default_temporal_address = _resolve_profile_string_default(
     'temporal_address',
     env_keys=(_TEMPORAL_ADDRESS_ENV, _TEMPORAL_WORKER_ADDRESS_ENV),
@@ -197,7 +195,7 @@ _default_temporal_address = _resolve_profile_string_default(
 _default_temporal_namespace = _resolve_profile_string_default(
     'temporal_namespace',
     env_keys=(_TEMPORAL_NAMESPACE_ENV,),
-    fallback=_CANONICAL_TEMPORAL_NAMESPACE,
+    fallback=temporal_governance.CANONICAL_NAMESPACE,
 )
 _default_temporal_task_queue = _resolve_profile_string_default(
     'temporal_task_queue',
@@ -667,7 +665,7 @@ def _run(args: SimpleNamespace) -> int:
             if (
                 probe_default_namespace
                 and bool(status.get('all_required_running'))
-                and temporal_namespace != _DEFAULT_TEMPORAL_NAMESPACE
+                and temporal_namespace != temporal_governance.DEFAULT_NAMESPACE
             ):
                 default_namespace_probe = _probe_default_namespace_isolation(
                     compose_file=compose_file,
@@ -1195,7 +1193,7 @@ def _probe_default_namespace_isolation(  # noqa: PLR0913
         '--address',
         str(temporal_address),
         '--ns',
-        _DEFAULT_TEMPORAL_NAMESPACE,
+        temporal_governance.DEFAULT_NAMESPACE,
         'schedule',
         'list',
     ]
@@ -1212,7 +1210,7 @@ def _probe_default_namespace_isolation(  # noqa: PLR0913
         '--address',
         str(temporal_address),
         '--ns',
-        _DEFAULT_TEMPORAL_NAMESPACE,
+        temporal_governance.DEFAULT_NAMESPACE,
         'wf',
         'listall',
         '--open',
@@ -1234,7 +1232,7 @@ def _probe_default_namespace_isolation(  # noqa: PLR0913
         'checked': checked,
         'healthy': healthy,
         'not_applicable': False,
-        'default_namespace': _DEFAULT_TEMPORAL_NAMESPACE,
+        'default_namespace': temporal_governance.DEFAULT_NAMESPACE,
         'schedule_count': len(schedule_ids),
         'schedule_ids': schedule_ids,
         'open_workflow_count': len(open_workflow_ids),

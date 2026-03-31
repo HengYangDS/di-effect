@@ -23,6 +23,7 @@
 - Removed attr-rooted fake-private local shim clusters from policy orchestration modules such as `step_catalog`, `step_builder`, `step_catalog_docs`, `work_tracking_commands`, and the constant layer in `run_policy`.
 - Updated `run_policy` tests to assert and patch the real `policy_constants` namespace instead of local underscore rebinding shells.
 - Removed unconsumed attr-rooted helper alias stock from `run_matrix_tests` and direct conda-helper rebinding from `run_mypy`, updating the affected matrix logging test to patch the real helper namespace.
+- Removed attr-rooted helper alias stock from `autonomous_evolve` and Temporal runtime/schedule defaults, moving affected tests to the real helper or domain namespaces instead of local underscore rebinding shells.
 - Validated the cleanup with targeted Ruff, pytest, repo-local alias-shim enforcement, `check_spec_deltas`, and `openspec validate --changes`.
 
 ---

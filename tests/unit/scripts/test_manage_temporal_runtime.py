@@ -800,7 +800,10 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
         assert reloaded._DEFAULTS.max_timed_out_workflows == 2  # noqa: SLF001
         assert reloaded._DEFAULTS.max_submission_failure_rate == 0.5  # noqa: SLF001
         assert reloaded._DEFAULTS.temporal_address == 'temporal:8233'  # noqa: SLF001
-        assert reloaded._DEFAULTS.temporal_namespace == reloaded._CANONICAL_TEMPORAL_NAMESPACE  # noqa: SLF001
+        assert (
+            reloaded._DEFAULTS.temporal_namespace
+            == reloaded.temporal_governance.CANONICAL_NAMESPACE
+        )
         assert reloaded._DEFAULTS.temporal_task_queue == 'di-effect-custom'  # noqa: SLF001
         assert reloaded._DEFAULTS.temporal_namespace_retention == '240h'  # noqa: SLF001
         assert reloaded._DEFAULTS.temporal_namespace_description == 'custom namespace'  # noqa: SLF001

@@ -275,7 +275,9 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
         assert reloaded._DEFAULTS.address == 'localhost:8233'  # noqa: SLF001
         assert reloaded._DEFAULTS.namespace == 'di-effect'  # noqa: SLF001
         assert reloaded._DEFAULTS.task_queue == 'di-effect-custom'  # noqa: SLF001
-        assert reloaded._DEFAULTS.workflow_name == reloaded._DEFAULT_WORKFLOW_TEMPLATE  # noqa: SLF001
+        assert (
+            reloaded._DEFAULTS.workflow_name == reloaded.temporal_domain.DEFAULT_WORKFLOW_TEMPLATE
+        )
         assert reloaded._DEFAULTS.schedule_prefix == reloaded.AUTONOMY_COMPOSE_PROJECT_NAME  # noqa: SLF001
         assert reloaded._DEFAULTS.temporal_jobs == ','.join(  # noqa: SLF001
             reloaded.ENABLED_JOB_NAMES + reloaded.UNSUPPORTED_JOB_NAMES
