@@ -461,7 +461,9 @@ redirect tracked repo changes into linked task worktrees before implementation c
 
 Local branch integration and release promotion MUST run through one dedicated linked integration
 worktree so the primary checkout stays on the canonical integration branch and remains a
-coordination-only root.
+coordination-only root. Internal replay and fast-forward git plumbing for that promotion path MUST
+isolate repository hook execution so local hook side effects cannot mutate the worktree during
+integration itself.
 
 #### Scenario: task branch integrates into dev through the integration worktree
 
@@ -470,31 +472,6 @@ coordination-only root.
 - THEN it MUST create or reuse the canonical linked integration worktree
 - AND it MUST apply the source branch there instead of switching the primary checkout away from
   `dev`
-- AND it MUST fast-forward the primary checkout on `dev` only after the integration worktree
-  succeeds
-
-#### Scenario: local master promotion remains a dev-only fast-forward
-
-- GIVEN local integration updated `dev`
-- AND the operator requests `--promote-master`
-- WHEN the integration script evaluates the release branch
-- THEN it MUST fast-forward `master` only from the integrated `dev` result
-- AND it MUST refuse promotion when local `master` is not an ancestor of `dev`
-
-#### Scenario: local-first integration does not require a hosted remote
-
-- GIVEN the repository has no usable hosted remote or the operator omits `--push`
-- WHEN local branch integration succeeds
-- THEN the workflow MUST still complete the local `task/* -> dev -> master` coordination steps
-- AND it MUST NOT require GitLab CI, GitHub Actions, or runner state
-
-#### Scenario: dirty or ambiguous integration state fails closed
-
-- GIVEN the canonical integration worktree already exists
-- AND that worktree is dirty or the source branch contains merge commits outside the supported
-  replay contract
-- WHEN the integration workflow starts
-- THEN it MUST fail before mutating `dev` or `master`
-- AND it MUST preserve the primary checkout on `dev`
-
----
+- AND it MUST disable repository hook execution for the internal replay and fast-forward plumbing
+- AND it MUST fast-forward the primary checkout on `dev` only after the hook-isolated integration
+  worktree succeeds

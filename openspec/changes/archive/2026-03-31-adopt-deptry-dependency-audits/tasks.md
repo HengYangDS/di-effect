@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 7/8 completed
+- State: archived
+- Progress: 8/8 completed
 - Last Updated: 2026-03-31
+
+---
+
+## Completed Work
 
 ---
 
@@ -40,4 +44,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after merge and synchronize any promoted live specs.
+- [x] 3.1 Archive the change after merge and synchronize any promoted live specs.
