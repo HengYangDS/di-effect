@@ -54,9 +54,9 @@ separate changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_archive_references.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_archive_references.py)
-  - [`tests/unit/di_effect_tooling/test_openspec_archive_layout.py`](../../../tests/unit/di_effect_tooling/test_openspec_archive_layout.py)
-  - [`openspec/changes/archive/`](../archive/)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_archive_references.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_archive_references.py)
+  - [`tests/unit/di_effect_tooling/test_openspec_archive_layout.py`](../../../../tests/unit/di_effect_tooling/test_openspec_archive_layout.py)
+  - [`openspec/changes/archive/`](../)
 
 - Interfaces, migrations, or operational risks:
 
