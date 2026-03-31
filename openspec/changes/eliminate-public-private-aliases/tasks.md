@@ -24,6 +24,7 @@
 - Updated `run_policy` tests to assert and patch the real `policy_constants` namespace instead of local underscore rebinding shells.
 - Removed unconsumed attr-rooted helper alias stock from `run_matrix_tests` and direct conda-helper rebinding from `run_mypy`, updating the affected matrix logging test to patch the real helper namespace.
 - Removed attr-rooted helper alias stock from `autonomous_evolve` and Temporal runtime/schedule defaults, moving affected tests to the real helper or domain namespaces instead of local underscore rebinding shells.
+- Removed attr-rooted alias stock from `discover_refactor_opportunities`, `generate_quality_tool_inventory`, and `di_effect_core.injector.asyncio`, moving affected tests to `profile_signals`, `quality_tool_inventory_sources`, and `async_resolver`.
 - Validated the cleanup with targeted Ruff, pytest, repo-local alias-shim enforcement, `check_spec_deltas`, and `openspec validate --changes`.
 
 ---

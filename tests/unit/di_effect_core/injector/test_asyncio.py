@@ -8,6 +8,7 @@ import asyncio
 
 import pytest
 
+import di_effect_core.injector.services.async_resolver as async_resolver
 from di_effect_core.computation.core import Computation
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.cycle import DependencyCycleError
@@ -16,9 +17,6 @@ from di_effect_core.exceptions.resource import ResolutionDepthExceededError
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.injector.asyncio import _async_resolution_set
-from di_effect_core.injector.asyncio import _async_resolution_stack
-from di_effect_core.injector.asyncio import _resolve_lazy_async
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.global_cache import clear_global_cache
@@ -93,14 +91,14 @@ async def test_async_injector_lazy_resolution_and_cycle_guard():
     assert isinstance(await lazy, Foo)
 
     target = TypeKey(Foo)
-    token = _async_resolution_stack.set((target,))
-    set_token = _async_resolution_set.set(frozenset({target}))
+    token = async_resolver._async_resolution_stack.set((target,))
+    set_token = async_resolver._async_resolution_set.set(frozenset({target}))
     try:
         with pytest.raises(DependencyCycleError):
-            await _resolve_lazy_async(injector, target)
+            await async_resolver._resolve_lazy_async(injector, target)
     finally:
-        _async_resolution_stack.reset(token)
-        _async_resolution_set.reset(set_token)
+        async_resolver._async_resolution_stack.reset(token)
+        async_resolver._async_resolution_set.reset(set_token)
 
 
 @pytest.mark.asyncio
@@ -124,14 +122,14 @@ async def test_async_injector_resolve_missing_dependency():
 async def test_async_injector_resolve_cycle_detection():
     injector = AsyncInjector()
     target = TypeKey(Foo)
-    token = _async_resolution_stack.set((target,))
-    set_token = _async_resolution_set.set(frozenset({target}))
+    token = async_resolver._async_resolution_stack.set((target,))
+    set_token = async_resolver._async_resolution_set.set(frozenset({target}))
     try:
         with pytest.raises(DependencyCycleError):
             await injector.resolve(target)
     finally:
-        _async_resolution_stack.reset(token)
-        _async_resolution_set.reset(set_token)
+        async_resolver._async_resolution_stack.reset(token)
+        async_resolver._async_resolution_set.reset(set_token)
 
 
 @pytest.mark.asyncio
@@ -142,14 +140,14 @@ async def test_async_injector_resolve_depth_limit():
 
     stack_key = TypeKey(Foo)
     target = TypeKey(Bar)
-    token = _async_resolution_stack.set((stack_key,))
-    set_token = _async_resolution_set.set(frozenset({stack_key}))
+    token = async_resolver._async_resolution_stack.set((stack_key,))
+    set_token = async_resolver._async_resolution_set.set(frozenset({stack_key}))
     try:
         with pytest.raises(ResolutionDepthExceededError) as exc_info:
             await injector.resolve(target)
     finally:
-        _async_resolution_stack.reset(token)
-        _async_resolution_set.reset(set_token)
+        async_resolver._async_resolution_stack.reset(token)
+        async_resolver._async_resolution_set.reset(set_token)
 
     assert exc_info.value.depth == 2
     assert exc_info.value.limit == 1

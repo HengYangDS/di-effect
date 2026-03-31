@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+from di_effect_tooling.repo import quality_tool_inventory_sources as inventory_sources
 from scripts.generate import generate_quality_tool_inventory as module
 
 # ============================================================================
@@ -16,7 +17,7 @@ from scripts.generate import generate_quality_tool_inventory as module
 
 
 def test_parse_justfile_recipes_extracts_recipe_commands():
-    recipes = module._parse_justfile_recipes(  # noqa: SLF001
+    recipes = inventory_sources._parse_justfile_recipes(
         '\n'.join(
             [
                 'check: lint test',
@@ -35,13 +36,16 @@ def test_parse_justfile_recipes_extracts_recipe_commands():
 
 
 def test_is_quality_recipe_matches_name_and_command():
-    assert module._is_quality_recipe('lint', ['echo hello']) is True  # noqa: SLF001
+    assert inventory_sources._is_quality_recipe('lint', ['echo hello']) is True
     assert (
-        module._is_quality_recipe('build', ['python -m scripts.checks.check_ini_syntax'])  # noqa: SLF001
+        inventory_sources._is_quality_recipe('build', ['python -m scripts.checks.check_ini_syntax'])
         is True
     )
-    assert module._is_quality_recipe('build', ['glab ci lint .gitlab-ci.yml']) is True  # noqa: SLF001
-    assert module._is_quality_recipe('deploy', ['python -m scripts.ops.airflow_ops']) is False  # noqa: SLF001
+    assert inventory_sources._is_quality_recipe('build', ['glab ci lint .gitlab-ci.yml']) is True
+    assert (
+        inventory_sources._is_quality_recipe('deploy', ['python -m scripts.ops.airflow_ops'])
+        is False
+    )
 
 
 def test_normalize_script_token_handles_module_and_path():

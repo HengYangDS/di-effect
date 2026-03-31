@@ -30,7 +30,6 @@ from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
-from di_effect_tooling.repo import quality_tool_inventory_sources as inventory_sources
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.governance_kernel import load_governance_kernel_exceptions
 from di_effect_tooling.repo.governance_kernel import load_governance_kernel_profile
@@ -79,10 +78,6 @@ _PLACEHOLDER_PATHS = (
     Path('docs/_static/.gitkeep'),
     Path('docs/_templates/.gitkeep'),
 )
-
-# Re-export shared parsing helpers for tests and callers that inspect the generator surface.
-_is_quality_recipe = inventory_sources._is_quality_recipe
-_parse_justfile_recipes = inventory_sources._parse_justfile_recipes
 
 # ============================================================================
 # CLI
