@@ -63,3 +63,12 @@ mode and MUST add structured report metadata only as additive fields when JSON l
 - THEN the proof MUST keep invoking the current section-governance execution surface
 - AND it MUST use the stable shared policy, target, and result models instead of removed private
   helper aliases
+
+#### Scenario: report-only checks accept additive metadata without rewriting their text contract
+
+- GIVEN a governed check-script regression test exercises a report-only failure helper such as lock
+  marker validation
+- WHEN the shared output transport adds structured report metadata to the emitted kwargs
+- THEN the proof MUST keep asserting the rendered report text contract
+- AND it MUST treat the additive `report_*` metadata as required fields rather than as a failure
+  caused by unexpected extra kwargs

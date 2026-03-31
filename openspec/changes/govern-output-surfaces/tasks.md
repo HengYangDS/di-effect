@@ -35,7 +35,8 @@
 - [x] 2.2 Run the fast changed-only policy lane with the OpenSpec delta in place.
 - [x] 2.3 Align representative check-script regression assertions with the additive report metadata
   contract and rerun the affected test files, including output-contract proofs that now target the
-  current section-governance execution surface.
+  current section-governance execution surface and report-only checks such as lock marker
+  validation.
 
 ---
 
