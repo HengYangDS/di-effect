@@ -49,16 +49,18 @@ def test_run_emits_failure_report_when_freshness_violations_exist(monkeypatch, t
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            reporting_module.render_check_failure_report(
-                'Document freshness',
-                issues=failures,
-                hint='update freshness metadata or archive stale docs according to the governance policy',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == reporting_module.render_check_failure_report(
+        'Document freshness',
+        issues=failures,
+        hint='update freshness metadata or archive stale docs according to the governance policy',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Document freshness'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_freshness_checks_pass(monkeypatch, tmp_path: Path):

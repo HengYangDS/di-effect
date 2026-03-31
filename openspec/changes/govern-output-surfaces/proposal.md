@@ -78,6 +78,9 @@ None.
   - `tests/unit/scripts/test_check_doc_anchors.py`
   - `tests/unit/scripts/test_check_doc_depth.py`
   - `tests/unit/scripts/test_check_doc_filename_casing.py`
+  - `tests/unit/scripts/test_check_doc_freshness_outputs.py`
+  - `tests/unit/scripts/test_check_doc_heading_numbering.py`
+  - `tests/unit/scripts/test_check_doc_imports.py`
   - `tests/unit/scripts/test_check_lock_platform_markers.py`
   - `tests/unit/scripts/test_check_pyproject_layout.py`
   - `tests/unit/scripts/test_check_section_governance_outputs.py`

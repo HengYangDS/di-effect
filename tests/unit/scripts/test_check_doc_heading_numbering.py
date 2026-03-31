@@ -73,17 +73,19 @@ def test_run_emits_failure_report_for_numbered_headings(monkeypatch, tmp_path: P
     exit_code = _run(SimpleNamespace(root=str(tmp_path)))
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Heading numbering',
-                rows=[('Root', tmp_path.resolve().as_posix())],
-                issues=['doc.md:3: ## 1 First'],
-                hint='replace bare sequential heading numbers with semantic headings',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Heading numbering',
+        rows=[('Root', tmp_path.resolve().as_posix())],
+        issues=['doc.md:3: ## 1 First'],
+        hint='replace bare sequential heading numbers with semantic headings',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Heading numbering'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_headings_are_semantic(monkeypatch, tmp_path: Path) -> None:

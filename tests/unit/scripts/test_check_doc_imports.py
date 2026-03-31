@@ -239,16 +239,18 @@ def test_run_emits_failure_report_when_import_examples_are_stale(
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Doc import examples',
-                issues=issues,
-                hint='use real owning modules and symbols; do not document alias or non-existent imports',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Doc import examples',
+        issues=issues,
+        hint='use real owning modules and symbols; do not document alias or non-existent imports',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Doc import examples'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_import_examples_are_valid(monkeypatch, tmp_path: Path) -> None:
