@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: implemented
-- Progress: 8/9 completed
+- State: archived
+- Progress: 9/9 completed
 - Last Updated: 2026-03-31
+
+---
+
+## Completed Work
 
 ---
 
@@ -35,4 +39,4 @@
   surfaces.
 - [x] 2.2 Run live `manage_youtrack_runtime doctor` / `recover` smokes against the local YouTrack
   runtime.
-- [ ] 2.3 Archive the change after integration and live spec synchronization.
+- [x] 2.3 Archive the change after integration and live spec synchronization.
