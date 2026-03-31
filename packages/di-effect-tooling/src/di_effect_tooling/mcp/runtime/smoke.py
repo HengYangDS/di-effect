@@ -47,6 +47,7 @@ DEFAULT_TOOL_CALLS: Dict[str, Tuple[str, Optional[Dict[str, object]]]] = {
     'di-effect-agents': ('agents_doctor', {'json_lines': True}),
     'openspec': ('spec_bridge_status', None),
 }
+_TOOL_CALL_TIMEOUT_GRACE_SECONDS = 5
 _ENV_VAR_PATTERN = re.compile(
     r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)|%([A-Za-z_][A-Za-z0-9_]*)%'
 )
@@ -339,6 +340,29 @@ def _tool_call_for(
     return tool_calls[name]
 
 
+def _resolve_tool_call_timeout(timeout: int, tool_args: Optional[Dict[str, object]]) -> int:
+    """Resolve the client-side timeout budget for one tool call."""
+    call_timeout = max(1, int(timeout))
+    if not tool_args:
+        return call_timeout
+    raw_timeout = tool_args.get('timeout_seconds')
+    if isinstance(raw_timeout, bool) or not isinstance(raw_timeout, int) or raw_timeout <= 0:
+        return call_timeout
+    return max(call_timeout, int(raw_timeout) + _TOOL_CALL_TIMEOUT_GRACE_SECONDS)
+
+
+def _resolve_check_server_timeout(
+    timeout: int,
+    tool_call: Optional[Tuple[str, Optional[Dict[str, object]]]],
+) -> int:
+    """Resolve the outer timeout budget for one server smoke check."""
+    call_timeout = max(1, int(timeout))
+    if tool_call is not None:
+        _, tool_args = tool_call
+        call_timeout = _resolve_tool_call_timeout(timeout, tool_args)
+    return max(timeout * 2, timeout + call_timeout)
+
+
 def _smoke_error_text(exc: BaseException) -> str:
     """Render one stable error string for structured smoke results.
 
@@ -559,7 +583,7 @@ async def _check_server(
                     tool_error = False
                     if call:
                         tool_name, tool_args = call
-                        with anyio.fail_after(timeout):
+                        with anyio.fail_after(_resolve_tool_call_timeout(timeout, tool_args)):
                             result = await session.call_tool(tool_name, tool_args)
                         if result is not None:
                             tool_error = bool(getattr(result, 'isError', False))
@@ -620,7 +644,8 @@ async def _run_smoke(  # noqa: C901
 
     async def _run_one(server_name: str) -> None:
         try:
-            with anyio.fail_after(timeout * 2):
+            tool_call = _tool_call_for(server_name, tool_calls)
+            with anyio.fail_after(_resolve_check_server_timeout(timeout, tool_call)):
                 payload = await _check_server(
                     server_name,
                     mcp_servers[server_name],

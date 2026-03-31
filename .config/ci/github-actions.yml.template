@@ -169,12 +169,28 @@ jobs:
       run: |
         set -euo pipefail
         GITLEAKS_VERSION="8.18.4"
-        mkdir -p .bin
-        curl -fsSL --retry 5 --retry-delay 2 --retry-connrefused \
-          -o .bin/gitleaks.tar.gz \
-          "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-        tar -xzf .bin/gitleaks.tar.gz -C .bin gitleaks
-        rm -f .bin/gitleaks.tar.gz
+        GITLEAKS_ARCHIVE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+        GITLEAKS_URL="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${GITLEAKS_ARCHIVE}"
+        mkdir -p .bin var/tmp
+        archive_path="var/tmp/${GITLEAKS_ARCHIVE}"
+        attempt=1
+        max_attempts=3
+        while [ "${attempt}" -le "${max_attempts}" ]; do
+          rm -f "${archive_path}"
+          if curl --fail --show-error --location --retry 3 --retry-all-errors \
+            --output "${archive_path}" "${GITLEAKS_URL}" \
+            && tar -tzf "${archive_path}" >/dev/null 2>&1; then
+            break
+          fi
+          if [ "${attempt}" -eq "${max_attempts}" ]; then
+            echo "Failed to download a valid gitleaks archive from ${GITLEAKS_URL}." >&2
+            exit 1
+          fi
+          attempt=$((attempt + 1))
+          sleep 2
+        done
+        tar -xzf "${archive_path}" -C .bin gitleaks
+        chmod +x .bin/gitleaks
         echo "$(pwd)/.bin" >> $GITHUB_PATH
     - name: Run gitleaks (all files)
       run: |

@@ -16,6 +16,8 @@ from di_effect_tooling.mcp.runtime.smoke import _expand_env_value
 from di_effect_tooling.mcp.runtime.smoke import _is_ignorable_stdio_shutdown_error
 from di_effect_tooling.mcp.runtime.smoke import _normalize_argv
 from di_effect_tooling.mcp.runtime.smoke import _normalize_env
+from di_effect_tooling.mcp.runtime.smoke import _resolve_check_server_timeout
+from di_effect_tooling.mcp.runtime.smoke import _resolve_tool_call_timeout
 from di_effect_tooling.mcp.runtime.smoke import _resolve_tool_calls
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
 
@@ -91,6 +93,17 @@ def test_resolve_tool_calls_applies_runtime_override():
     assert calls['di-effect-runbook'][0] == 'runbook_get'
 
 
+def test_resolve_tool_call_timeout_respects_probe_timeout_with_grace():
+    assert _resolve_tool_call_timeout(20, None) == 20
+    assert _resolve_tool_call_timeout(20, {'timeout_seconds': 10}) == 20
+    assert _resolve_tool_call_timeout(20, {'timeout_seconds': 30}) == 35
+
+
+def test_resolve_check_server_timeout_budget_extends_for_probe_timeout():
+    assert _resolve_check_server_timeout(20, None) == 40
+    assert _resolve_check_server_timeout(20, ('openspec', {'timeout_seconds': 30})) == 55
+
+
 def test_is_ignorable_stdio_shutdown_error_accepts_broken_resource_group(monkeypatch):
     monkeypatch.setattr(smoke_module, 'anyio', anyio)
     exc = _FakeExceptionGroup('shutdown', [anyio.BrokenResourceError()])
@@ -154,6 +167,88 @@ def test_check_server_ignores_broken_resource_error_after_success(monkeypatch, t
     assert payload['name'] == 'desktop-commander'
     assert payload['tool_names'] == ['get_config']
     assert payload['tool_error'] is False
+
+
+def test_check_server_extends_call_timeout_from_probe_args(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(smoke_module, 'anyio', anyio)
+    monkeypatch.setattr(smoke_module, 'StdioServerParameters', lambda **kwargs: kwargs)
+    monkeypatch.setattr(smoke_module, 'apply_pythonpath', lambda env, root, layout=None: env)
+
+    recorded_timeouts = []
+
+    class _FakeFailAfter(object):
+        def __init__(self, seconds: int) -> None:
+            self.seconds = seconds
+
+        def __enter__(self):
+            recorded_timeouts.append(self.seconds)
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    def _fake_fail_after(seconds: int):
+        return _FakeFailAfter(seconds)
+
+    monkeypatch.setattr(smoke_module.anyio, 'fail_after', _fake_fail_after)
+
+    class _FakeResult(object):
+        def __init__(self) -> None:
+            self.isError = False
+
+        def model_dump(self):
+            return {'ok': True}
+
+    class _FakeStdioClient(object):
+        async def __aenter__(self):
+            return object(), object()
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+    class _FakeSession(object):
+        def __init__(self, _read, _write) -> None:
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+        async def initialize(self):
+            return {'ok': True}
+
+        async def list_tools(self):
+            return SimpleNamespace(tools=[SimpleNamespace(name='openspec')])
+
+        async def call_tool(self, _tool_name, _tool_args):
+            return _FakeResult()
+
+    monkeypatch.setattr(
+        smoke_module,
+        'stdio_client',
+        lambda server, errlog=None: _FakeStdioClient(),
+    )
+    monkeypatch.setattr(smoke_module, 'ClientSession', _FakeSession)
+
+    async def _run():
+        return await smoke_module._check_server(  # noqa: SLF001
+            'openspec',
+            {'command': 'python', 'args': ['-m', 'server']},
+            str(tmp_path),
+            str(tmp_path / 'agents'),
+            20,
+            {'openspec': ('openspec', {'args': ['list', '--json'], 'timeout_seconds': 30})},
+            layout=SimpleNamespace(var_dirname='var', tools_state_dirname='tools'),
+        )
+
+    payload = anyio.run(_run)
+
+    assert payload['name'] == 'openspec'
+    assert payload['tool_names'] == ['openspec']
+    assert payload['tool_error'] is False
+    assert recorded_timeouts == [20, 20, 35]
 
 
 def test_resolve_config_prefers_current_checkout_root_over_config_inference(

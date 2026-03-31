@@ -98,6 +98,8 @@ by repository proof steps exist before policy, hook, or external-tool download s
 - THEN every changed Python file in scope MUST satisfy the repository Ruff format contract
 - AND the proof lane MUST NOT stop at formatter drift before validating the intended compat or
   runtime convergence behavior
+- AND hosted Python 3.12 proof lanes MUST still select the dev lock bootstrap when the base image
+  exports a patch-level `PYTHON_VERSION` value such as `3.12.11`
 
 #### Scenario: hosted MCP smoke reports structured server failures instead of raw task-group noise
 
@@ -107,3 +109,14 @@ by repository proof steps exist before policy, hook, or external-tool download s
 - THEN the smoke runner MUST convert that exit into a structured per-server failure result
 - AND the emitted failure detail MUST surface the underlying server error instead of only
   `unhandled errors in a TaskGroup`
+
+#### Scenario: hosted MCP smoke keeps tool-specific timeout budgets intact
+
+- GIVEN a hosted proof lane runs MCP smoke against a configured server with a tool probe that
+  passes `timeout_seconds`
+- AND the declared tool timeout exceeds the default per-step smoke timeout
+- WHEN the smoke runner wraps the MCP `call_tool` request and the surrounding per-server check
+- THEN the outer smoke timeout budget MUST allow at least the declared tool timeout plus response
+  and teardown grace
+- AND the proof lane MUST NOT fail only because the smoke harness cancels a probe before its own
+  declared timeout budget expires

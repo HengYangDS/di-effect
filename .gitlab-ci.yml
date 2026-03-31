@@ -98,7 +98,13 @@ before_script:
     python -m pip install --upgrade pip
   fi
 - |
-  if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+  use_dev_lock=0
+  case "${PYTHON_VERSION:-3.12}" in
+    3.12|3.12.*)
+      use_dev_lock=1
+      ;;
+  esac
+  if [ "${use_dev_lock}" = "1" ] && [ -f .config/requirements/requirements-dev.lock ]; then
     python -m pip install -r .config/requirements/requirements-dev.lock
     # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
     # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
@@ -151,6 +157,33 @@ before_script:
   chmod +x .bin/actionlint
   export PATH="$(pwd)/.bin:${PATH}"
   actionlint -version
+
+.install_gitleaks: &install_gitleaks |
+  set -euo pipefail
+  GITLEAKS_VERSION="8.18.4"
+  GITLEAKS_ARCHIVE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+  GITLEAKS_URL="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${GITLEAKS_ARCHIVE}"
+  mkdir -p .bin var/tmp
+  archive_path="var/tmp/${GITLEAKS_ARCHIVE}"
+  attempt=1
+  max_attempts=3
+  while [ "${attempt}" -le "${max_attempts}" ]; do
+    rm -f "${archive_path}"
+    if curl --fail --show-error --location --retry 3 --retry-all-errors \
+      --output "${archive_path}" "${GITLEAKS_URL}" \
+      && tar -tzf "${archive_path}" >/dev/null 2>&1; then
+      break
+    fi
+    if [ "${attempt}" -eq "${max_attempts}" ]; then
+      echo "Failed to download a valid gitleaks archive from ${GITLEAKS_URL}." >&2
+      exit 1
+    fi
+    attempt=$((attempt + 1))
+    sleep 2
+  done
+  tar -xzf "${archive_path}" -C .bin gitleaks
+  chmod +x .bin/gitleaks
+  export PATH="$(pwd)/.bin:${PATH}"
 
 # ==============================================================================
 # Jobs
@@ -224,7 +257,13 @@ precommit:
   - *install_node_24
   - python -m pip install --upgrade pip
   - |
-    if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+    use_dev_lock=0
+    case "${PYTHON_VERSION:-3.12}" in
+      3.12|3.12.*)
+        use_dev_lock=1
+        ;;
+    esac
+    if [ "${use_dev_lock}" = "1" ] && [ -f .config/requirements/requirements-dev.lock ]; then
       python -m pip install -r .config/requirements/requirements-dev.lock
     else
       python -m pip install -r .config/requirements/requirements-dev.txt
@@ -255,16 +294,7 @@ gitleaks:
   stage: policy
   script:
   - *install_pre_commit
-  - |
-    set -euo pipefail
-    GITLEAKS_VERSION="8.18.4"
-    mkdir -p .bin
-    curl -fsSL --retry 5 --retry-delay 2 --retry-connrefused \
-      -o .bin/gitleaks.tar.gz \
-      "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-    tar -xzf .bin/gitleaks.tar.gz -C .bin gitleaks
-    rm -f .bin/gitleaks.tar.gz
-    export PATH="$(pwd)/.bin:${PATH}"
+  - *install_gitleaks
   - mkdir -p var/reports/gitleaks
   - set -o pipefail
   - python -m pre_commit run gitleaks --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
