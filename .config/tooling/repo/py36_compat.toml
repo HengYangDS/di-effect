@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-26"
+updated = "2026-04-01"
 
 [scan]
 extra_roots = [
@@ -33,6 +33,22 @@ default_base = ""
 
 [rules]
 disallowed_annotation_generics = [
+  "collections.abc.AsyncGenerator",
+  "collections.abc.AsyncIterable",
+  "collections.abc.AsyncIterator",
+  "collections.abc.Awaitable",
+  "collections.abc.Callable",
+  "collections.abc.Collection",
+  "collections.abc.Coroutine",
+  "collections.abc.Generator",
+  "collections.abc.Iterable",
+  "collections.abc.Iterator",
+  "collections.abc.Mapping",
+  "collections.abc.MutableMapping",
+  "collections.abc.MutableSequence",
+  "collections.abc.MutableSet",
+  "collections.abc.Sequence",
+  "collections.abc.Set",
   "re.Match",
   "re.Pattern",
   "subprocess.CompletedProcess",
