@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 5/6 completed
+- State: archived
+- Progress: 6/6 completed
 - Last Updated: 2026-03-31
+
+---
+
+## Completed Work
 
 ---
 
@@ -35,4 +39,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the bootstrap follow-up lands on `dev`.
+- [x] 3.1 Archive the change after the bootstrap follow-up lands on `dev`.
