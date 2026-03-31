@@ -4,9 +4,9 @@
 
 ## Status
 
-- State: active
-- Progress: 10/11 completed
-- Last Updated: 2026-04-01
+- State: archived
+- Progress: 11/11 completed
+- Last Updated: 2026-03-31
 
 ---
 
@@ -41,4 +41,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the task branch is integrated through `dev`.
+- [x] 3.1 Archive the change after the task branch is integrated through `dev`.
