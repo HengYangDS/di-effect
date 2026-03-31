@@ -19,31 +19,26 @@ from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.check_reporting import emit_check_usage
 from di_effect_tooling.git.commands import git_changed_files
-from di_effect_tooling.repo.package_init_boundary_analysis import (
-    MODULE_GETATTR_MESSAGE as _MODULE_GETATTR_MESSAGE,
-)
-from di_effect_tooling.repo.package_init_boundary_analysis import (
-    NONEMPTY_ALL_MESSAGE as _NONEMPTY_ALL_MESSAGE,
-)
-from di_effect_tooling.repo.package_init_boundary_analysis import (
-    PUBLIC_DEFINITION_MESSAGE as _PUBLIC_DEFINITION_MESSAGE,
-)
-from di_effect_tooling.repo.package_init_boundary_analysis import (
-    SAME_PACKAGE_IMPORT_MESSAGE as _SAME_PACKAGE_IMPORT_MESSAGE,
-)
+from di_effect_tooling.repo.package_init_boundary_analysis import MODULE_GETATTR_MESSAGE
+from di_effect_tooling.repo.package_init_boundary_analysis import NONEMPTY_ALL_MESSAGE
+from di_effect_tooling.repo.package_init_boundary_analysis import PUBLIC_DEFINITION_MESSAGE
+from di_effect_tooling.repo.package_init_boundary_analysis import SAME_PACKAGE_IMPORT_MESSAGE
 from di_effect_tooling.repo.package_init_boundary_analysis import is_package_init_boundary_exempt
 from di_effect_tooling.repo.package_init_boundary_analysis import scan_package_init_path
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
-# Config
+# Exports
 # ============================================================================
 
-MODULE_GETATTR_MESSAGE = _MODULE_GETATTR_MESSAGE
-NONEMPTY_ALL_MESSAGE = _NONEMPTY_ALL_MESSAGE
-PUBLIC_DEFINITION_MESSAGE = _PUBLIC_DEFINITION_MESSAGE
-SAME_PACKAGE_IMPORT_MESSAGE = _SAME_PACKAGE_IMPORT_MESSAGE
+__all__ = [
+    'MODULE_GETATTR_MESSAGE',
+    'NONEMPTY_ALL_MESSAGE',
+    'PUBLIC_DEFINITION_MESSAGE',
+    'SAME_PACKAGE_IMPORT_MESSAGE',
+    'main',
+]
 
 # ============================================================================
 # Helpers

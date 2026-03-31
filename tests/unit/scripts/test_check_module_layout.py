@@ -181,6 +181,27 @@ def test_side_effect_violations_respect_schema_path_exceptions(tmp_path):
     assert regular_issues == ['Import-time expression (side effect) is not allowed']
 
 
+def test_script_shared_context_allows_public_shared_helpers(tmp_path):
+    source = "def shared_api():\n    '''Return shared result.'''\n    return 1\n"
+    path = _write(tmp_path / 'scripts' / 'run' / 'doc_checks_plan.py', source)
+
+    script_issues = check_module_layout._script_public_helper_violations(  # noqa: SLF001
+        ast.parse(source),
+        'script',
+        path=path,
+        root=tmp_path,
+    )
+    shared_issues = check_module_layout._script_public_helper_violations(  # noqa: SLF001
+        ast.parse(source),
+        'script_shared',
+        path=path,
+        root=tmp_path,
+    )
+
+    assert script_issues == ['Script helper "shared_api" must be private (prefix underscore)']
+    assert shared_issues == []
+
+
 def test_run_emits_failure_report(monkeypatch, tmp_path, capsys):
     offender = tmp_path / 'packages' / 'demo.py'
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)

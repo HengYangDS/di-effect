@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-import di_effect_stdlib.io._windows_long_path as windows_long_path
 import di_effect_stdlib.io.text as text_io
+from di_effect_stdlib.io import _windows_long_path
 
 # ============================================================================
 # Tests
@@ -49,8 +49,8 @@ def test_normalize_windows_long_path_skips_resolve_for_short_absolute_path(monke
         calls.append(str(self))
         raise AssertionError('resolve should not be called for absolute short paths')
 
-    monkeypatch.setattr(windows_long_path.os, 'name', 'nt')
+    monkeypatch.setattr(_windows_long_path.os, 'name', 'nt')
     monkeypatch.setattr(type(path), 'resolve', _unexpected_resolve)
 
-    assert windows_long_path.normalize_windows_long_path(path) == path
+    assert _windows_long_path.normalize_windows_long_path(path) == path
     assert calls == []

@@ -548,6 +548,11 @@ def _build_base_steps(context: dict) -> List[dict]:
             requires=['scripts'],
         ),
         _make_step(
+            'Check public/private alias shims',
+            [sys.executable, 'scripts/checks/check_public_private_alias_shims.py'],
+            requires=['python'],
+        ),
+        _make_step(
             'Check tracked backup/residual artifacts',
             [sys.executable, 'scripts/checks/check_no_backup_artifacts.py'],
             requires=['text'],

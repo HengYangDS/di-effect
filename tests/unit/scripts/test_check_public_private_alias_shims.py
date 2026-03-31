@@ -1,0 +1,95 @@
+"""Tests for scripts.checks.check_public_private_alias_shims."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from scripts.checks import check_public_private_alias_shims as module
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding='utf-8')
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_collect_issues_flags_public_private_alias_shim(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',
+        '\n'.join(
+            [
+                'def _helper() -> int:',
+                '    return 1',
+                '',
+                'helper = _helper',
+            ]
+        )
+        + '\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'packages/demo/src/demo.py:4: define helper directly instead of aliasing _helper'
+    ]
+
+
+def test_collect_issues_ignores_non_matching_alias_names(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'scripts' / 'demo.py',
+        'exported = _different_name\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == []
+
+
+def test_collect_issues_flags_private_import_reexport_alias(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'tests' / 'demo.py',
+        'from scripts.checks.demo import _helper as helper\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'tests/demo.py:1: avoid aliasing private import scripts.checks.demo._helper as helper; '
+        'import it by its real name or rename the source symbol'
+    ]
+
+
+def test_collect_issues_ignores_dunder_module_aliases(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'tests' / 'demo.py',
+        'import package.__main__ as package_main\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == []
+
+
+def test_main_reports_success_when_no_alias_shims_exist(monkeypatch, tmp_path: Path) -> None:
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, '_collect_issues', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(
+        module, 'emit_check_success', lambda title, **kwargs: messages.append((title, kwargs))
+    )  # noqa: E501
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == [('Public/private alias shims', {})]

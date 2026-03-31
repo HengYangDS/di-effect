@@ -167,9 +167,7 @@ def test_ensure_opportunity_engine_contract_reports_open_without_apply(tmp_path:
 
     assert finding['status'] == 'open'
     assert finding['fixable'] is True
-    assert 'missing public alias execute_opportunity_cycle = _execute_opportunity_cycle' in str(
-        finding['details']
-    )
+    assert 'private def _execute_opportunity_cycle() detected' in str(finding['details'])
 
 
 def test_ensure_opportunity_engine_contract_applies_fix(tmp_path: Path):
@@ -200,12 +198,12 @@ def test_ensure_opportunity_engine_contract_applies_fix(tmp_path: Path):
     engine_text = engine.read_text(encoding='utf-8')
     docs_text = docs.read_text(encoding='utf-8')
     assert finding['status'] == 'fixed'
-    assert 'def _run_command_specs(' in engine_text
-    assert 'def _execute_opportunity_cycle(' in engine_text
-    assert 'def run_command_specs(' not in engine_text
-    assert 'def execute_opportunity_cycle(' not in engine_text
-    assert 'run_command_specs = _run_command_specs' in engine_text
-    assert 'execute_opportunity_cycle = _execute_opportunity_cycle' in engine_text
+    assert 'def _run_command_specs(' not in engine_text
+    assert 'def _execute_opportunity_cycle(' not in engine_text
+    assert 'def run_command_specs(' in engine_text
+    assert 'def execute_opportunity_cycle(' in engine_text
+    assert 'run_command_specs = _run_command_specs' not in engine_text
+    assert 'execute_opportunity_cycle = _execute_opportunity_cycle' not in engine_text
     assert (
         'from scripts.maintenance.opportunity_engine import execute_opportunity_cycle' in docs_text
     )
@@ -219,14 +217,11 @@ def test_probe_opportunity_engine_rewrites_passes_when_stable(monkeypatch, tmp_p
     engine.parent.mkdir(parents=True, exist_ok=True)
     docs.parent.mkdir(parents=True, exist_ok=True)
     engine.write_text(
-        'def _run_command_specs():\n'
+        'def run_command_specs():\n'
         '    return []\n'
         '\n'
-        'def _execute_opportunity_cycle():\n'
-        '    return {}\n'
-        '\n'
-        'run_command_specs = _run_command_specs\n'
-        'execute_opportunity_cycle = _execute_opportunity_cycle\n',
+        'def execute_opportunity_cycle():\n'
+        '    return {}\n',
         encoding='utf-8',
     )
     docs.write_text(
@@ -304,14 +299,11 @@ def test_probe_opportunity_engine_rewrites_applies_contract_fix(monkeypatch, tmp
     engine.parent.mkdir(parents=True, exist_ok=True)
     docs.parent.mkdir(parents=True, exist_ok=True)
     engine.write_text(
-        'def _run_command_specs():\n'
+        'def run_command_specs():\n'
         '    return []\n'
         '\n'
-        'def _execute_opportunity_cycle():\n'
-        '    return {}\n'
-        '\n'
-        'run_command_specs = _run_command_specs\n'
-        'execute_opportunity_cycle = _execute_opportunity_cycle\n',
+        'def execute_opportunity_cycle():\n'
+        '    return {}\n',
         encoding='utf-8',
     )
     docs.write_text(
@@ -328,7 +320,8 @@ def test_probe_opportunity_engine_rewrites_applies_contract_fix(monkeypatch, tmp
         _ = root, command
         engine.write_text(
             engine.read_text(encoding='utf-8')
-            + '\n\ndef execute_opportunity_cycle():\n    return {}\n',
+            + '\nrun_command_specs = _run_command_specs\n'
+            + 'execute_opportunity_cycle = _execute_opportunity_cycle\n',
             encoding='utf-8',
         )
         return 0, '', ''
@@ -340,8 +333,8 @@ def test_probe_opportunity_engine_rewrites_applies_contract_fix(monkeypatch, tmp
     )
 
     assert finding['status'] == 'fixed'
-    assert 'def execute_opportunity_cycle(' not in engine.read_text(encoding='utf-8')
-    assert 'execute_opportunity_cycle = _execute_opportunity_cycle' in engine.read_text(
+    assert 'def execute_opportunity_cycle(' in engine.read_text(encoding='utf-8')
+    assert 'execute_opportunity_cycle = _execute_opportunity_cycle' not in engine.read_text(
         encoding='utf-8'
     )
     assert (

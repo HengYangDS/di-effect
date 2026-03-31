@@ -174,6 +174,42 @@
         "configure_pycache_prefix"
       ]
     },
+    "script_shared": {
+      "order": [
+        "Imports",
+        "Type Checking",
+        "Local Imports",
+        "Exports",
+        "Types and Constants",
+        "Config",
+        "CLI",
+        "Public API",
+        "Helpers",
+        "Definitions",
+        "Tests",
+        "Module State",
+        "Main"
+      ],
+      "allow_unknown": false,
+      "helper_section": "Helpers",
+      "helpers_private_only": true,
+      "definition_docstrings": "all",
+      "size_limits": {
+        "soft": 800,
+        "hard": 1200,
+        "soft_level": "error",
+        "hard_level": "error"
+      },
+      "split_triggers": {
+        "max_exports": 12,
+        "max_public_classes": 2,
+        "max_public_functions": 8,
+        "level": "error"
+      },
+      "allowed_top_level_calls": [
+        "configure_pycache_prefix"
+      ]
+    },
     "tool": {
       "order": [
         "Imports",
@@ -324,6 +360,17 @@
         "scripts/checks/check_config_layout.py"
       ],
       "context": "checker_engine"
+    },
+    {
+      "paths": [
+        "scripts/_internal/opportunity_engine.py",
+        "scripts/maintenance/autonomy_service_registry.py",
+        "scripts/maintenance/opportunity_engine.py",
+        "scripts/maintenance/refactor_ssot_signals.py",
+        "scripts/maintenance/refactor_structural_signals.py",
+        "scripts/run/doc_checks_plan.py"
+      ],
+      "context": "script_shared"
     },
     {
       "paths": [

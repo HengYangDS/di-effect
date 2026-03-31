@@ -57,11 +57,11 @@ MANAGED_PROCESS_LIFECYCLE_ALLOWLIST = frozenset(
 )
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
-def _list_services() -> List[Dict[str, object]]:
+def list_services() -> List[Dict[str, object]]:
     """Return copy-safe autonomy service registry records."""
     out: List[Dict[str, object]] = []
     for item in _SERVICES:
@@ -72,6 +72,3 @@ def _list_services() -> List[Dict[str, object]]:
         row['managed_files'] = list(managed_files) if isinstance(managed_files, tuple) else []
         out.append(row)
     return out
-
-
-list_services = _list_services

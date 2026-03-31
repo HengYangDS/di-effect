@@ -27,18 +27,11 @@ _PYDANTIC_V1 = optional('pydantic', '<2')
 _PYDANTIC_V2 = optional('pydantic', '>=2')
 _PYDANTIC_ANY = optional('pydantic')
 
-PYDANTIC_V1 = _PYDANTIC_V1
-PYDANTIC_V2 = _PYDANTIC_V2
-PYDANTIC_ANY = _PYDANTIC_ANY
-
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
-    'PYDANTIC_V1',
-    'PYDANTIC_V2',
-    'PYDANTIC_ANY',
     'normalize_pydantic_errors',
     'resolve_model_validator',
     'resolve_pydantic_error',

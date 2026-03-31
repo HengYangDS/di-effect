@@ -10,21 +10,24 @@ Prefer imports from ``scripts.maintenance.refactor_structural_signals``.
 from scripts.maintenance import refactor_structural_signals as _public
 
 # ============================================================================
-# Helpers
+# Types and Constants
 # ============================================================================
 
-collect_dry_duplicate_signals = _public.collect_dry_duplicate_signals
-collect_semantic_clone_signals = _public.collect_semantic_clone_signals
-collect_solid_signals = _public.collect_solid_signals
-collect_shim_reexport_signals = _public.collect_shim_reexport_signals
+_LEGACY_NAME_MAP = {
+    '_collect_dry_duplicate_signals': 'collect_dry_duplicate_signals',
+    '_collect_semantic_clone_signals': 'collect_semantic_clone_signals',
+    '_collect_solid_signals': 'collect_solid_signals',
+    '_collect_shim_reexport_signals': 'collect_shim_reexport_signals',
+}
 
-# Backward-compatible aliases for legacy imports.
-_collect_dry_duplicate_signals = collect_dry_duplicate_signals
-_collect_semantic_clone_signals = collect_semantic_clone_signals
-_collect_solid_signals = collect_solid_signals
-_collect_shim_reexport_signals = collect_shim_reexport_signals
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def __getattr__(name: str):
     """Delegate unknown attributes to the public module."""
+    legacy = _LEGACY_NAME_MAP.get(name)
+    if legacy is not None:
+        return getattr(_public, legacy)
     return getattr(_public, name)

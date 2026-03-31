@@ -202,6 +202,30 @@ def test_policy_steps_include_script_private_access_check(tmp_path):
     ]
 
 
+def test_policy_steps_include_public_private_alias_shim_check(tmp_path):
+    steps = run_policy_module._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
+        root=tmp_path,
+        changed_files=['packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py'],
+        docs_scoped_files=[],
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        flags={'python': True},
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    target = next(step for step in steps if step.get('label') == 'Check public/private alias shims')
+    assert target['command'] == [
+        run_policy_module.sys.executable,
+        'scripts/checks/check_public_private_alias_shims.py',
+    ]
+
+
 def test_policy_steps_include_quality_inventory_check(tmp_path):
     steps = run_policy_module._policy_steps(  # noqa: SLF001
         changed_only=False,

@@ -13,8 +13,6 @@ from scripts.run import doc_checks_plan as _doc_checks_plan
 # Helpers
 # ============================================================================
 
-build_doc_check_steps = _doc_checks_plan.build_doc_check_steps
-
 
 def __getattr__(name: str):
     """Delegate unknown attributes to the public module."""

@@ -23,25 +23,11 @@ SSOT_SHADOW_DOC_EXCLUDE = {'README.md', 'index.md'}
 MARKDOWN_H1_RE = re.compile(r'^\s*#\s+(.+?)\s*$')
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
-def _normalize_path(value: str) -> str:
-    """Normalize path separators and trim."""
-    return value.replace('\\', '/').lstrip('./').strip()
-
-
-def _to_repo_relative(root: Path, path: Path) -> str:
-    """Convert filesystem path to normalized repo-relative path when possible."""
-    try:
-        rel = path.relative_to(root)
-    except ValueError:
-        rel = path
-    return _normalize_path(rel.as_posix())
-
-
-def _markdown_primary_heading_key(path: Path) -> Optional[str]:
+def markdown_primary_heading_key(path: Path) -> Optional[str]:
     """Return normalized first markdown H1 heading, excluding front matter."""
     try:
         lines = read_text(path, encoding='utf-8', errors='replace').splitlines()
@@ -72,13 +58,13 @@ def _markdown_primary_heading_key(path: Path) -> Optional[str]:
     return None
 
 
-def _slugify_shadow_key(value: str) -> str:
+def slugify_shadow_key(value: str) -> str:
     """Build stable slug token for SSOT shadow keys."""
     token = re.sub(r'[^a-z0-9]+', '-', value.lower()).strip('-')
     return token or 'unknown'
 
 
-def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
+def collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
     """Collect SSOT shadow-surface signals for docs naming overlaps."""
     ssot: Dict[str, List[str]] = defaultdict(list)
     other_docs: Dict[str, List[str]] = defaultdict(list)
@@ -95,7 +81,7 @@ def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
         name = Path(rel).name
         if name in SSOT_SHADOW_DOC_EXCLUDE:
             continue
-        title_key = _markdown_primary_heading_key(path)
+        title_key = markdown_primary_heading_key(path)
         if is_ssot_doc_path(rel):
             ssot[name].append(rel)
             if title_key:
@@ -143,7 +129,7 @@ def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
         signals.append(
             {
                 'key': '__domain__/docs-governance/ssot-shadow-title/{0}'.format(
-                    _slugify_shadow_key(title_key)
+                    slugify_shadow_key(title_key)
                 ),
                 'path': None,
                 'domain': 'docs-governance',
@@ -163,6 +149,20 @@ def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
     return signals
 
 
-markdown_primary_heading_key = _markdown_primary_heading_key
-slugify_shadow_key = _slugify_shadow_key
-collect_ssot_shadow_signals = _collect_ssot_shadow_signals
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _normalize_path(value: str) -> str:
+    """Normalize path separators and trim."""
+    return value.replace('\\', '/').lstrip('./').strip()
+
+
+def _to_repo_relative(root: Path, path: Path) -> str:
+    """Convert filesystem path to normalized repo-relative path when possible."""
+    try:
+        rel = path.relative_to(root)
+    except ValueError:
+        rel = path
+    return _normalize_path(rel.as_posix())

@@ -584,7 +584,7 @@ def _module_import_violations(tree: ast.Module) -> List[str]:
 
 def _import_block_violations(tree: ast.Module, context: str) -> List[str]:
     """Return import block violations."""
-    if context in ('script', 'tool', 'example', 'entrypoint'):
+    if context in ('script', 'script_shared', 'tool', 'example', 'entrypoint'):
         return _script_import_violations(tree)
     return _module_import_violations(tree)
 
@@ -1572,7 +1572,7 @@ def _typer_app_placement_violations(
     context: str,
 ) -> List[str]:
     """Return Typer app placement violations."""
-    if context not in ('script', 'tool', 'entrypoint'):
+    if context not in ('script', 'script_shared', 'tool', 'entrypoint'):
         return []
     assignments = _typer_cli_assignments(tree)
     if not assignments:
@@ -1630,7 +1630,7 @@ def _typer_command_placement_violations(  # noqa: C901 - explicit lint reporting
     context: str,
 ) -> List[str]:
     """Return Typer command placement violations."""
-    if context not in ('script', 'tool', 'entrypoint'):
+    if context not in ('script', 'script_shared', 'tool', 'entrypoint'):
         return []
     commands: List[Tuple[int, int, str]] = []
     for node in tree.body:
@@ -1756,7 +1756,7 @@ def _main_section_violations(
     context: str,
 ) -> List[str]:
     """Return Main section violations."""
-    if context not in ('script', 'tool', 'example', 'entrypoint'):
+    if context not in ('script', 'script_shared', 'tool', 'example', 'entrypoint'):
         return []
     issues: List[str] = []
     main_start, main_end = _main_section_bounds(lines)

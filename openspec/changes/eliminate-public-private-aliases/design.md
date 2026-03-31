@@ -1,0 +1,57 @@
+# Design: Eliminate public/private alias shims
+
+---
+
+## Decision
+
+Use direct canonical names at definition sites and enforce the rule with one repo-local AST proof gate wired into pre-commit and policy execution.
+
+---
+
+## Rationale
+
+The anti-pattern is structural, not cosmetic.
+
+1. one semantic role should have one canonical spelling at the definition site
+1. a leading underscore communicates a boundary claim, so using it for shared/public semantics is misleading
+1. alias shells make review, grep, blame, and stack-trace interpretation less trustworthy because the visible public name is no longer the authoritative definition name
+
+That makes `public = _public` and `import _private as public` both invalid for canonical shared naming. They are different syntax forms of the same governance failure.
+
+---
+
+## Design Choices
+
+### Canonical Names Live Where Symbols Are Defined
+
+- when a helper is genuinely shared or public, rename the definition itself to the canonical public name
+- remove the trailing alias shell instead of preserving two names for the same role
+- where compatibility must survive, use explicit compatibility routing such as bounded `__getattr__` maps or legacy-name registries rather than silent alias assignments
+
+### Detect Semantics, Not Text Shapes
+
+- replace line-oriented regex scanning with AST analysis
+- fail top-level assignment and annotated-assignment shims such as `helper = _helper`
+- fail top-level private-import alias variants such as `from pkg import _helper as helper` and `import pkg._shared as shared`
+- exempt dunder names such as `__main__` because they are Python special-form modules, not private-boundary spellings
+
+### Keep Enforcement Local-First
+
+- the authoritative enforcement point is the repository itself: task worktree, pre-commit, and `run_policy`
+- remote GitLab or other PR systems are downstream coordination surfaces, not the primary source of governance truth
+- this keeps violation detection front-loaded and cheap, and avoids letting remote review become the first place structural naming drift is noticed
+
+---
+
+## Validation Plan
+
+- run targeted Ruff checks on the new AST-backed checker and the touched tests
+- run targeted pytest coverage for:
+
+  - the new alias-shim checker
+  - policy-step wiring
+  - touched cleanup regressions in `policy_loader`, CLI/tooling, and affected tests
+
+- run the repo-local alias-shim checker directly against the workspace
+- run `python -m scripts.checks.check_spec_deltas`
+- run `openspec validate --changes`

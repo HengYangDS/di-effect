@@ -1,0 +1,48 @@
+# Tasks: Eliminate public/private alias shims
+
+---
+
+## Status
+
+- State: in-progress
+- Progress: 7/8 completed
+- Last Updated: 2026-03-31
+
+---
+
+## Completed Work
+
+- Inventoried and removed repo-wide same-name `public = _public` shims from governed Python files.
+- Renamed canonical shared helpers so public names are defined directly instead of being re-exposed from private spellings.
+- Converted compatibility-oriented maintenance surfaces to bounded explicit legacy routing instead of same-name alias shells.
+- Added an AST-backed `check_public_private_alias_shims` proof gate and wired it into policy execution and pre-commit.
+- Removed remaining private-import-as-public alias variants from touched tests and corrected one stale `check_doc_depth` assertion in the same touched test surface so the file validates cleanly.
+- Validated the cleanup with targeted Ruff, pytest, repo-local alias-shim enforcement, `check_spec_deltas`, and `openspec validate --changes`.
+
+---
+
+## Change Preparation
+
+- [x] 0.1 Inventory the repo-wide alias-shim anti-pattern and confirm the real scope includes equivalent import-alias variants.
+- [x] 0.2 Route the invariant to `proof-baseline` and keep the authority repo-local instead of remote-review-first.
+
+---
+
+## Implementation
+
+- [x] 1.1 Remove same-name `public = _public` shims from governed Python sources.
+- [x] 1.2 Remove equivalent top-level private-import alias variants that disguise `_private` names as public local names.
+- [x] 1.3 Add and wire one AST-backed repo-local checker for assignment and import alias shims.
+
+---
+
+## Validation
+
+- [x] 2.1 Add targeted regression coverage for the checker, policy wiring, and touched cleanup surfaces.
+- [x] 2.2 Run targeted lint, pytest, repo-local checker, and OpenSpec validation for the change.
+
+---
+
+## Closeout
+
+- [ ] 3.1 Archive the change after validation passes and the cleanup is integrated through the local-first workflow.

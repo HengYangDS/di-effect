@@ -18,6 +18,10 @@ from di_effect_tooling.workflow.steps import run_labeled_command
 # Types and Constants
 # ============================================================================
 
+Detector = Callable[..., Dict[str, object]]
+CommandBuilder = Callable[[Dict[str, object]], List['CommandSpec']]
+RemainingCounter = Callable[[Dict[str, object]], int]
+
 
 class CommandSpec(NamedTuple):
     """Command execution descriptor."""
@@ -27,16 +31,12 @@ class CommandSpec(NamedTuple):
     required: bool = True
 
 
-Detector = Callable[..., Dict[str, object]]
-CommandBuilder = Callable[[Dict[str, object]], List[CommandSpec]]
-RemainingCounter = Callable[[Dict[str, object]], int]
-
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
-def _run_command_specs(
+def run_command_specs(
     *,
     root: Path,
     specs: List[CommandSpec],
@@ -62,15 +62,7 @@ def _run_command_specs(
     return records, exit_code
 
 
-def _invoke_detector(detector: Detector, *, scope: List[Path], root: Path) -> Dict[str, object]:
-    """Call detector with keyword or positional style."""
-    params = signature(detector).parameters
-    if 'scope' in params or 'root' in params:
-        return detector(scope=scope, root=root)
-    return detector(scope, root)
-
-
-def _execute_opportunity_cycle(
+def execute_opportunity_cycle(
     *,
     root: Path,
     scope: List[Path],
@@ -89,12 +81,12 @@ def _execute_opportunity_cycle(
     exit_code = 0
 
     if apply:
-        action_records, action_exit = _run_command_specs(root=root, specs=build_actions(before))
+        action_records, action_exit = run_command_specs(root=root, specs=build_actions(before))
         if action_exit != 0:
             exit_code = action_exit
 
     if checks:
-        check_records, checks_exit = _run_command_specs(root=root, specs=build_checks(before))
+        check_records, checks_exit = run_command_specs(root=root, specs=build_checks(before))
         if checks_exit != 0 and exit_code == 0:
             exit_code = checks_exit
 
@@ -116,5 +108,14 @@ def _execute_opportunity_cycle(
     }
 
 
-run_command_specs = _run_command_specs
-execute_opportunity_cycle = _execute_opportunity_cycle
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _invoke_detector(detector: Detector, *, scope: List[Path], root: Path) -> Dict[str, object]:
+    """Call detector with keyword or positional style."""
+    params = signature(detector).parameters
+    if 'scope' in params or 'root' in params:
+        return detector(scope=scope, root=root)
+    return detector(scope, root)

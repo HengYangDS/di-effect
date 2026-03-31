@@ -9,10 +9,10 @@ import importlib.util
 
 import pytest
 
-import di_effect_stdlib.logging._shared as logging_shared
 import di_effect_stdlib.logging.core as logging_core
 import di_effect_stdlib.logging.processors as logging_processors
 from di_effect_stdlib.context import scoped_context
+from di_effect_stdlib.logging import _shared
 
 # ============================================================================
 # Tests
@@ -42,15 +42,15 @@ def test_configure_requires_structlog(monkeypatch):
 
 
 def test_system_helpers_fallback(monkeypatch):
-    logging_shared._get_node_name.cache_clear()
-    monkeypatch.setattr(logging_shared.platform, 'node', lambda: (_ for _ in ()).throw(OSError()))
-    assert logging_shared._get_node_name() == 'unknown'
-    logging_shared._get_node_name.cache_clear()
+    _shared._get_node_name.cache_clear()
+    monkeypatch.setattr(_shared.platform, 'node', lambda: (_ for _ in ()).throw(OSError()))
+    assert _shared._get_node_name() == 'unknown'
+    _shared._get_node_name.cache_clear()
 
-    thread_id, thread_name = logging_shared._get_thread_info()
+    thread_id, thread_name = _shared._get_thread_info()
     assert isinstance(thread_id, int)
     assert isinstance(thread_name, str)
-    assert isinstance(logging_shared._get_current_pid(), int)
+    assert isinstance(_shared._get_current_pid(), int)
 
 
 def test_logging_processors_typing_fallback(monkeypatch):
