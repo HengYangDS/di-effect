@@ -50,7 +50,16 @@ def _resolve_runtime_state(
     target_login: str,
     user_id: str,
 ) -> Dict[str, object]:
-    """Discover the Hub user, auth module, and canonical/non-canonical details."""
+    """Discover the Hub user, auth module, and canonical/non-canonical details.
+
+    Args:
+        client (HubApi): Hub client used for recovery discovery.
+        target_login (str): Canonical login that recovery should enforce.
+        user_id (str): Optional explicit Hub user id override.
+
+    Returns:
+        Dict[str, object]: Runtime recovery state payload used by planning and verification.
+    """
     user = _resolve_user(client=client, target_login=target_login, user_id=user_id)
     details = _coerce_dict_items(user.get('details') if isinstance(user, dict) else [])
     login_details = [item for item in details if _detail_type_matches(item, _LOGIN_DETAIL_TOKEN)]
@@ -101,7 +110,19 @@ def _resolve_runtime_state(
 def _resolve_user(  # noqa: C901
     *, client: HubApi, target_login: str, user_id: str
 ) -> Dict[str, object]:
-    """Resolve the canonical Hub user by explicit id, login search, or login-detail search."""
+    """Resolve the canonical Hub user by explicit id, login search, or login-detail search.
+
+    Args:
+        client (HubApi): Hub client used for user discovery.
+        target_login (str): Canonical login to resolve.
+        user_id (str): Optional explicit Hub user id override.
+
+    Returns:
+        Dict[str, object]: Canonical Hub user payload.
+
+    Raises:
+        RuntimeError: Raised when the target login resolves to zero or multiple Hub users.
+    """
     explicit_user_id = str(user_id or '').strip()
     if explicit_user_id:
         return client.get_user(explicit_user_id)
@@ -158,7 +179,19 @@ def _resolve_auth_module(
     login_details: List[Dict[str, object]],
     target_login_details: List[Dict[str, object]],
 ) -> Dict[str, object]:
-    """Resolve the core auth module used for local Hub password logins."""
+    """Resolve the core auth module used for local Hub password logins.
+
+    Args:
+        client (HubApi): Hub client used to inspect configured auth modules.
+        login_details (List[Dict[str, object]]): Login details present on the target user.
+        target_login_details (List[Dict[str, object]]): Login details that already match the target.
+
+    Returns:
+        Dict[str, object]: Resolved auth module payload.
+
+    Raises:
+        RuntimeError: Raised when a single suitable auth module cannot be resolved.
+    """
     candidates = target_login_details or login_details
     modules = []
     for detail in candidates:
@@ -201,7 +234,27 @@ def _build_plan(  # noqa: C901
     default_password_env: str,
     source_none: str,
 ) -> Tuple[List[Dict[str, object]], List[str], Dict[str, object]]:
-    """Build one mutation plan and report blockers before any apply step."""
+    """Build one mutation plan and report blockers before any apply step.
+
+    Args:
+        state (Mapping[str, object]): Runtime discovery state payload.
+        target_login (str): Canonical login that recovery should enforce.
+        display_name (str): Canonical display name for the target user.
+        clear_profile_email (bool): Whether profile email should be cleared.
+        prune_extra_details (bool): Whether non-canonical details should be removed.
+        password_source (str): Source label for the provided password.
+        password_env_name (str): Environment variable used for password lookup.
+        password_check (Mapping[str, object]): Pre-flight password verification payload.
+        default_password_env (str): Default password env variable name.
+        source_none (str): Sentinel label for missing password input.
+
+    Returns:
+        Tuple[List[Dict[str, object]], List[str], Dict[str, object]]: Planned actions,
+            blocking messages, and analysis payload.
+
+    Raises:
+        TypeError: Raised when required state payloads are not JSON objects.
+    """
     user = state.get('user')
     if not isinstance(user, dict):
         raise TypeError('state.user must be a JSON object')
@@ -293,7 +346,7 @@ def _build_plan(  # noqa: C901
         'target_password_invalid': password_check_failed,
         'password_reset_required': password_reset_required,
         'extra_detail_count': len(extra_details),
-        'retired_identifiers_to_verify': list(state.get('retired_identifiers', []))
+        'retired_identifiers_to_verify': _coerce_string_items(state.get('retired_identifiers'))
         if prune_extra_details
         else [],
     }
@@ -305,7 +358,15 @@ def _build_delete_detail_actions(
     *,
     phase: str,
 ) -> List[Dict[str, object]]:
-    """Render delete actions for one detail list."""
+    """Render delete actions for one detail list.
+
+    Args:
+        details (List[Dict[str, object]]): Detail payloads that should be removed.
+        phase (str): Plan phase label that owns the delete actions.
+
+    Returns:
+        List[Dict[str, object]]: Delete-action payloads for the provided details.
+    """
     actions: List[Dict[str, object]] = []
     for detail in details:
         actions.append(
@@ -327,7 +388,16 @@ def _preview_plan(
     status: str,
     message: str,
 ) -> List[Dict[str, object]]:
-    """Render one plan as non-mutating preview action results."""
+    """Render one plan as non-mutating preview action results.
+
+    Args:
+        plan (List[Dict[str, object]]): Planned recovery actions.
+        status (str): Preview status token to stamp onto each action.
+        message (str): Preview message to stamp onto each action.
+
+    Returns:
+        List[Dict[str, object]]: Preview action payloads that mirror the plan structure.
+    """
     return [{**item, 'status': status, 'message': message} for item in plan]
 
 
@@ -338,7 +408,21 @@ def _apply_plan(  # noqa: C901
     plan: List[Dict[str, object]],
     password: str,
 ) -> List[Dict[str, object]]:
-    """Apply one plan sequentially, stopping after the first mutation failure."""
+    """Apply one plan sequentially, stopping after the first mutation failure.
+
+    Args:
+        client (HubApi): Hub client used for mutation steps.
+        state (Mapping[str, object]): Runtime discovery state payload.
+        plan (List[Dict[str, object]]): Planned recovery actions to apply.
+        password (str): Canonical password used when creating the target login detail.
+
+    Returns:
+        List[Dict[str, object]]: Action result payloads in execution order.
+
+    Raises:
+        RuntimeError: Raised when required user/auth-module state or action inputs are missing.
+        TypeError: Raised when required state payloads are not JSON objects.
+    """
     user = state.get('user')
     auth_module = state.get('auth_module')
     if not isinstance(user, dict) or not isinstance(auth_module, dict):
@@ -409,7 +493,14 @@ def _apply_plan(  # noqa: C901
 
 
 def _coerce_dict_items(raw: object) -> List[Dict[str, object]]:
-    """Normalize one arbitrary collection payload to a list of JSON objects."""
+    """Normalize one arbitrary collection payload to a list of JSON objects.
+
+    Args:
+        raw (object): Arbitrary value that may contain JSON object items.
+
+    Returns:
+        List[Dict[str, object]]: JSON object items extracted from the input.
+    """
     if not isinstance(raw, list):
         return []
     items: List[Dict[str, object]] = []
@@ -419,8 +510,34 @@ def _coerce_dict_items(raw: object) -> List[Dict[str, object]]:
     return items
 
 
+def _coerce_string_items(raw: object) -> List[str]:
+    """Normalize one arbitrary collection payload to a list of non-empty strings.
+
+    Args:
+        raw (object): Arbitrary value that may contain string-like items.
+
+    Returns:
+        List[str]: Non-empty strings extracted from the input.
+    """
+    if not isinstance(raw, list):
+        return []
+    items: List[str] = []
+    for item in raw:
+        token = str(item or '').strip()
+        if token:
+            items.append(token)
+    return items
+
+
 def _unique_non_empty(values: List[str]) -> List[str]:
-    """Return stable unique non-empty strings."""
+    """Return stable unique non-empty strings.
+
+    Args:
+        values (List[str]): Candidate strings to normalize and deduplicate.
+
+    Returns:
+        List[str]: Ordered non-empty unique strings.
+    """
     seen = set()
     ordered: List[str] = []
     for item in values:

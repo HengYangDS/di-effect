@@ -22,7 +22,8 @@
 
 - [x] 1.1 Move the YouTrack admin recovery implementation into
   `di_effect_tooling.work_tracking.youtrack_admin_recovery`.
-- [x] 1.2 Keep `scripts/run/run_youtrack_admin_recovery.py` as a thin CLI wrapper and update
+- [x] 1.2 Keep `scripts/run/run_youtrack_admin_recovery.py` as a thin CLI wrapper, normalize
+  parameter errors at the wrapper boundary, and update
   `scripts.maintenance.manage_youtrack_runtime` to call the package module.
 - [x] 1.3 Route the `youtrack` tool-stack `doctor` / `recover` actions through the runtime-manager
   launcher and update docs/env examples to match the canonical admin recovery contract.

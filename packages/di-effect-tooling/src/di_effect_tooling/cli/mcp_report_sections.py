@@ -40,7 +40,14 @@ __all__ = [
 
 
 def mcp_doctor_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
-    """Build structured MCP doctor report sections."""
+    """Build structured MCP doctor report sections.
+
+    Args:
+        payload (Dict[str, object]): MCP doctor payload to summarize.
+
+    Returns:
+        List[Dict[str, object]]: Structured report sections for human-facing rendering.
+    """
     checks = cast(List[Dict[str, object]], payload.get('checks') or [])
     managed_launchers = cast(List[str], payload.get('managed_launchers') or [])
     optional_launchers = cast(List[str], payload.get('optional_launchers') or [])
@@ -91,7 +98,14 @@ def mcp_doctor_report_sections(payload: Dict[str, object]) -> List[Dict[str, obj
 
 
 def mcp_gate_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
-    """Build structured MCP gate report sections."""
+    """Build structured MCP gate report sections.
+
+    Args:
+        payload (Dict[str, object]): MCP gate payload to summarize.
+
+    Returns:
+        List[Dict[str, object]]: Structured report sections for gate summaries.
+    """
     required_servers = cast(List[str], payload.get('required_servers') or [])
     available_servers = cast(List[str], payload.get('available_servers') or [])
     missing_servers = cast(List[str], payload.get('missing_servers') or [])
@@ -132,7 +146,14 @@ def mcp_gate_report_sections(payload: Dict[str, object]) -> List[Dict[str, objec
 
 
 def mcp_profile_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
-    """Build structured MCP profile report sections."""
+    """Build structured MCP profile report sections.
+
+    Args:
+        payload (Dict[str, object]): MCP profile payload to summarize.
+
+    Returns:
+        List[Dict[str, object]]: Structured report sections for profile details.
+    """
     aliases = cast(List[str], payload.get('aliases') or [])
     provider_selection = cast(Dict[str, str], payload.get('provider_selection') or {})
     components = cast(List[Dict[str, object]], payload.get('components') or [])
@@ -194,7 +215,14 @@ def mcp_profile_report_sections(payload: Dict[str, object]) -> List[Dict[str, ob
 
 
 def mcp_assembly_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
-    """Build structured MCP assembly report sections."""
+    """Build structured MCP assembly report sections.
+
+    Args:
+        payload (Dict[str, object]): MCP assembly payload to summarize.
+
+    Returns:
+        List[Dict[str, object]]: Structured report sections for assembly diagnostics.
+    """
     capabilities = cast(List[str], payload.get('capabilities') or [])
     gate_stages = cast(List[str], payload.get('gate_stages') or [])
     canonical_profiles = cast(List[str], payload.get('canonical_profiles') or [])
@@ -247,7 +275,15 @@ def mcp_assembly_report_sections(payload: Dict[str, object]) -> List[Dict[str, o
 
 
 def mcp_paths_report_sections(*, root: Path, pycharm_root: str) -> List[Dict[str, object]]:
-    """Build structured MCP paths report sections."""
+    """Build structured MCP paths report sections.
+
+    Args:
+        root (Path): Repository root used to resolve repo-local config paths.
+        pycharm_root (str): JetBrains data root resolved for the active workstation.
+
+    Returns:
+        List[Dict[str, object]]: Structured report sections for MCP path defaults.
+    """
     return [
         section_payload(
             'Summary',

@@ -11,7 +11,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_tooling.work_tracking import youtrack_admin_recovery as module
+import di_effect_tooling.work_tracking.youtrack_admin_recovery as module
 
 # ============================================================================
 # Helpers

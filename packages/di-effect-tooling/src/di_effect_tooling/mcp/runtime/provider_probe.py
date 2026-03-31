@@ -40,7 +40,16 @@ def resolve_work_provider_runtime_probe(
     environ: Optional[Mapping[str, str]] = None,
     timeout_seconds: float = 1.0,
 ) -> Dict[str, object]:
-    """Return the normalized runtime probe payload for one work provider."""
+    """Return the normalized runtime probe payload for one work provider.
+
+    Args:
+        provider (Optional[str]): Optional provider override.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping override.
+        timeout_seconds (float): Timeout in seconds for local runtime probes.
+
+    Returns:
+        Dict[str, object]: Normalized runtime probe payload for the selected provider.
+    """
     return _resolve_runtime_probe(
         provider,
         environ=environ,
@@ -49,5 +58,12 @@ def resolve_work_provider_runtime_probe(
 
 
 def render_work_provider_runtime_probe_summary(payload: Mapping[str, object]) -> str:
-    """Return the human-facing runtime probe summary for one payload."""
+    """Return the human-facing runtime probe summary for one payload.
+
+    Args:
+        payload (Mapping[str, object]): Runtime probe payload to summarize.
+
+    Returns:
+        str: Human-facing runtime probe summary line.
+    """
     return _render_runtime_probe_summary(payload)

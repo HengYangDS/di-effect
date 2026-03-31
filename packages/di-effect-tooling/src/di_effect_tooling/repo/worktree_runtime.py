@@ -329,9 +329,6 @@ def _repair_checkout_args(root: Path, *, expected_branch: str) -> list:
 
     Returns:
         list: Git checkout arguments that restore the expected branch.
-
-    Raises:
-        RuntimeError: If the expected branch does not exist locally or on ``origin``.
     """
     return build_integration_checkout_args(root, branch_name=expected_branch)
 

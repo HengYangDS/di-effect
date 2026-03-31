@@ -7,6 +7,8 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from scripts.maintenance import manage_youtrack_runtime as module
 
 # ============================================================================
@@ -158,3 +160,15 @@ def test_run_recover_stops_when_provider_gate_fails(monkeypatch) -> None:
 
     assert exit_code == 1
     assert captured['recovery_called'] is False
+
+
+def test_run_recover_converts_recovery_parameter_error(monkeypatch) -> None:
+    monkeypatch.setattr(module.run_work_tracking_provider, '_run', lambda *_args, **_kwargs: 0)
+
+    def _raise_parameter_error(_args):  # noqa: ANN001
+        raise module.youtrack_admin_recovery.ParameterError('target-login must not be empty')
+
+    monkeypatch.setattr(module.youtrack_admin_recovery, 'run', _raise_parameter_error)
+
+    with pytest.raises(module.typer.BadParameter, match='target-login must not be empty'):
+        module._run(_args(action='recover'))

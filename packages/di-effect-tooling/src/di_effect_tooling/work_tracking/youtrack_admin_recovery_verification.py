@@ -40,7 +40,17 @@ def _verify_identifier(
     identifier: str,
     password: str,
 ) -> Dict[str, object]:
-    """Verify one login or alias against the core auth module."""
+    """Verify one login or alias against the core auth module.
+
+    Args:
+        client (HubApi): Hub client used for credential verification.
+        auth_module (Mapping[str, object]): Auth module payload that owns the identifier.
+        identifier (str): Login or alias to verify.
+        password (str): Candidate password for the identifier.
+
+    Returns:
+        Dict[str, object]: Verification result payload for report serialization.
+    """
     token = str(password or '')
     user_key = str(identifier or '').strip()
     if not token:
@@ -94,7 +104,18 @@ def _verify_retired_identifiers(
     password: str,
     enabled: bool,
 ) -> Dict[str, object]:
-    """Verify that retired aliases no longer authenticate after apply."""
+    """Verify that retired aliases no longer authenticate after apply.
+
+    Args:
+        client (HubApi): Hub client used for credential verification.
+        auth_module (Mapping[str, object]): Auth module payload that owned the retired aliases.
+        identifiers (List[str]): Retired identifiers to verify.
+        password (str): Candidate password used for verification.
+        enabled (bool): Whether retired-identifier verification should run.
+
+    Returns:
+        Dict[str, object]: Verification payload for the retired identifiers block.
+    """
     deduped = _unique_non_empty(identifiers)
     if not enabled:
         return {
@@ -140,7 +161,21 @@ def _build_structural_checks(
     clear_profile_email: bool,
     prune_extra_details: bool,
 ) -> Dict[str, Dict[str, object]]:
-    """Build structural state checks for the recovered runtime."""
+    """Build structural state checks for the recovered runtime.
+
+    Args:
+        state (Mapping[str, object]): Runtime recovery state payload to inspect.
+        target_login (str): Canonical login that should remain after recovery.
+        display_name (str): Expected display name for the recovered user.
+        clear_profile_email (bool): Whether profile email should be cleared.
+        prune_extra_details (bool): Whether extra login details should be removed.
+
+    Returns:
+        Dict[str, Dict[str, object]]: Named structural checks for report serialization.
+
+    Raises:
+        TypeError: Raised when ``state['user']`` is not a JSON object.
+    """
     user = state.get('user')
     if not isinstance(user, dict):
         raise TypeError('state.user must be a JSON object')
@@ -189,7 +224,17 @@ def _collect_verification_failures(
     structural_checks: Mapping[str, Mapping[str, object]],
     require_password_check: bool,
 ) -> List[str]:
-    """Collect load-bearing verification failures for report and exit status."""
+    """Collect load-bearing verification failures for report and exit status.
+
+    Args:
+        post_password_check (Mapping[str, object]): Verification payload for the target login.
+        retired_identifier_checks (Mapping[str, object]): Verification payload for retired aliases.
+        structural_checks (Mapping[str, Mapping[str, object]]): Structural state check payloads.
+        require_password_check (bool): Whether failed password verification should block apply.
+
+    Returns:
+        List[str]: Human-facing verification failure messages.
+    """
     failures: List[str] = []
     if (
         require_password_check
@@ -239,7 +284,18 @@ def _resolve_status(
     action_failures: List[Dict[str, object]],
     verification_failures: List[str],
 ) -> str:
-    """Resolve one high-level status token for CLI exit and report summaries."""
+    """Resolve one high-level status token for CLI exit and report summaries.
+
+    Args:
+        apply (bool): Whether the recovery plan was applied.
+        blockers (List[str]): Blocking prerequisites detected before apply.
+        plan (List[Dict[str, object]]): Planned recovery actions.
+        action_failures (List[Dict[str, object]]): Failed action payloads from apply.
+        verification_failures (List[str]): Post-apply verification failure messages.
+
+    Returns:
+        str: Status token used by the CLI report and exit logic.
+    """
     if blockers or action_failures:
         return 'blocked'
     if not apply:
@@ -254,7 +310,14 @@ def _resolve_status(
 
 
 def _summarize_state(state: Mapping[str, object]) -> Dict[str, object]:
-    """Render one runtime state snapshot into report-safe summary fields."""
+    """Render one runtime state snapshot into report-safe summary fields.
+
+    Args:
+        state (Mapping[str, object]): Runtime state payload to summarize.
+
+    Returns:
+        Dict[str, object]: Report-safe summary fields for the runtime state.
+    """
     user = state.get('user')
     auth_module = state.get('auth_module')
     if not isinstance(user, dict) or not isinstance(auth_module, dict):
@@ -276,26 +339,40 @@ def _summarize_state(state: Mapping[str, object]) -> Dict[str, object]:
         'login_detail_count': len(_coerce_dict_items(state.get('login_details'))),
         'target_login_detail_count': len(_coerce_dict_items(state.get('target_login_details'))),
         'extra_detail_count': len(_coerce_dict_items(state.get('extra_details'))),
-        'retired_identifiers': list(state.get('retired_identifiers', [])),
-        'details': [
-            {
-                'id': str(item.get('id', '') or '').strip(),
-                'type': str(item.get('type', '') or '').strip(),
-                'identifier': _detail_identifier(item),
-                'auth_module_id': str(item.get('authModule', {}).get('id', '') or '').strip()
-                if isinstance(item.get('authModule'), dict)
-                else '',
-                'auth_module_name': str(item.get('authModule', {}).get('name', '') or '').strip()
-                if isinstance(item.get('authModule'), dict)
-                else '',
-            }
-            for item in details
-        ],
+        'retired_identifiers': _coerce_string_items(state.get('retired_identifiers')),
+        'details': [_summarize_detail(item) for item in details],
+    }
+
+
+def _summarize_detail(item: Mapping[str, object]) -> Dict[str, object]:
+    """Render one user-detail payload into report-safe summary fields.
+
+    Args:
+        item (Mapping[str, object]): User-detail payload to summarize.
+
+    Returns:
+        Dict[str, object]: Report-safe summary fields for the user detail.
+    """
+    auth_module = item.get('authModule')
+    auth_module_payload = auth_module if isinstance(auth_module, dict) else {}
+    return {
+        'id': str(item.get('id', '') or '').strip(),
+        'type': str(item.get('type', '') or '').strip(),
+        'identifier': _detail_identifier(item),
+        'auth_module_id': str(auth_module_payload.get('id', '') or '').strip(),
+        'auth_module_name': str(auth_module_payload.get('name', '') or '').strip(),
     }
 
 
 def _coerce_dict_items(raw: object) -> List[Dict[str, object]]:
-    """Normalize one arbitrary collection payload to a list of JSON objects."""
+    """Normalize one arbitrary collection payload to a list of JSON objects.
+
+    Args:
+        raw (object): Arbitrary value that may contain JSON object items.
+
+    Returns:
+        List[Dict[str, object]]: JSON object items extracted from the input.
+    """
     if not isinstance(raw, list):
         return []
     items: List[Dict[str, object]] = []
@@ -305,8 +382,34 @@ def _coerce_dict_items(raw: object) -> List[Dict[str, object]]:
     return items
 
 
+def _coerce_string_items(raw: object) -> List[str]:
+    """Normalize one arbitrary collection payload to a list of non-empty strings.
+
+    Args:
+        raw (object): Arbitrary value that may contain string-like items.
+
+    Returns:
+        List[str]: Ordered non-empty string items extracted from the input.
+    """
+    if not isinstance(raw, list):
+        return []
+    items: List[str] = []
+    for item in raw:
+        token = str(item or '').strip()
+        if token:
+            items.append(token)
+    return items
+
+
 def _unique_non_empty(values: List[str]) -> List[str]:
-    """Return stable unique non-empty strings."""
+    """Return stable unique non-empty strings.
+
+    Args:
+        values (List[str]): Candidate strings to normalize and deduplicate.
+
+    Returns:
+        List[str]: Ordered non-empty unique strings.
+    """
     seen = set()
     ordered: List[str] = []
     for item in values:
@@ -319,5 +422,9 @@ def _unique_non_empty(values: List[str]) -> List[str]:
 
 
 def _utc_now() -> str:
-    """Return UTC timestamp."""
+    """Return the current UTC timestamp.
+
+    Returns:
+        str: Current UTC timestamp rendered in ISO-like ``YYYY-MM-DDTHH:MM:SSZ`` format.
+    """
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')

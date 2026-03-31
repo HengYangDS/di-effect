@@ -35,7 +35,11 @@ JUNIE_MCP_CONFIG_ENV = 'DI_EFFECT_JUNIE_MCP_CONFIG'
 
 
 def default_ai_path() -> str:
-    """Return the default AI Assistant MCP config path."""
+    """Return the default AI Assistant MCP config path.
+
+    Returns:
+        str: Environment override when configured, otherwise the default AI MCP config path.
+    """
     env_override = os.environ.get(AI_MCP_CONFIG_ENV, '').strip()
     if env_override:
         return env_override
@@ -43,7 +47,11 @@ def default_ai_path() -> str:
 
 
 def default_junie_path() -> str:
-    """Return the default Junie MCP config path."""
+    """Return the default Junie MCP config path.
+
+    Returns:
+        str: Environment override when configured, otherwise the default Junie MCP config path.
+    """
     env_override = os.environ.get(JUNIE_MCP_CONFIG_ENV, '').strip()
     if env_override:
         return env_override

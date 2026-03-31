@@ -9,7 +9,9 @@ import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Dict
 from typing import Optional
+from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -208,7 +210,7 @@ def _run(args: SimpleNamespace) -> int:
     return 0
 
 
-def _resolve_provider_environ(args: SimpleNamespace) -> tuple[dict[str, str], dict[str, object]]:
+def _resolve_provider_environ(args: SimpleNamespace) -> Tuple[Dict[str, str], Dict[str, object]]:
     """Load the merged provider environment for local-first readiness checks."""
     env_file = str(getattr(args, 'env_file', DEFAULT_ENV_FILE) or DEFAULT_ENV_FILE)
     no_env_file = bool(getattr(args, 'no_env_file', False))

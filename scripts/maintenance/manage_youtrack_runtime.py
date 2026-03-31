@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from typing import Optional
 from typing import Sequence
 
+import di_effect_tooling.work_tracking.youtrack_admin_recovery as youtrack_admin_recovery
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -23,7 +24,6 @@ from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_REL
-from di_effect_tooling.work_tracking import youtrack_admin_recovery
 from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
 from scripts.run import run_work_tracking_provider
 
@@ -195,7 +195,10 @@ def _run(args: SimpleNamespace) -> int:
     exit_code = run_work_tracking_provider._run(_provider_args(args, require_ready=require_ready))
     if exit_code != 0:
         return exit_code
-    return youtrack_admin_recovery.run(_recovery_args(args, apply=(action == 'recover')))
+    try:
+        return youtrack_admin_recovery.run(_recovery_args(args, apply=(action == 'recover')))
+    except youtrack_admin_recovery.ParameterError as exc:
+        raise typer.BadParameter(str(exc)) from exc
 
 
 def _run_compose_action(args: SimpleNamespace, *, action: str) -> int:

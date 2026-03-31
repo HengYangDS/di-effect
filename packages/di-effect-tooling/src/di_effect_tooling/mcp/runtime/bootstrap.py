@@ -46,10 +46,25 @@ def apply_repo_pythonpath(script_path: Optional[Path] = None) -> Path:
 
 
 def build_repo_pythonpath(root: Optional[Path] = None, include_root: bool = True) -> str:
-    """Return the repo-local PYTHONPATH for one checkout."""
+    """Return the repo-local PYTHONPATH for one checkout.
+
+    Args:
+        root (Optional[Path]): Optional checkout root override.
+        include_root (bool): Whether the checkout root itself should be included.
+
+    Returns:
+        str: Repo-local ``PYTHONPATH`` value for the checkout.
+    """
     return build_pythonpath(root, include_root=include_root)
 
 
 def resolve_checkout_root(start: Optional[Union[str, Path]] = None) -> Path:
-    """Resolve the active checkout root for MCP entrypoints."""
+    """Resolve the active checkout root for MCP entrypoints.
+
+    Args:
+        start (Optional[Union[str, Path]]): Optional path where repo-root discovery should begin.
+
+    Returns:
+        Path: Resolved checkout root for the current MCP entrypoint.
+    """
     return resolve_repo_root(start)

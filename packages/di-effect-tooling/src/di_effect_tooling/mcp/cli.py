@@ -806,7 +806,7 @@ def doctor(  # noqa: PLR0912, PLR0913, PLR0915, C901
             config_parent.exists(),
             f'{client["config_path"]} (parent: {config_parent})',
         )
-        required_managed_servers = ()
+        required_managed_servers: Tuple[str, ...] = ()
         if managed_payload is not None:
             required_managed_servers = _collect_required_managed_servers(
                 managed_payload,
@@ -825,7 +825,7 @@ def doctor(  # noqa: PLR0912, PLR0913, PLR0915, C901
             config_detail,
         )
 
-    if managed_template is not None and assembly is not None:
+    if managed_template is not None and assembly is not None and managed_payload is not None:
         managed_launchers = sorted(
             _collect_doctor_required_executables(
                 managed_payload,
@@ -856,7 +856,7 @@ def doctor(  # noqa: PLR0912, PLR0913, PLR0915, C901
         )
 
     repo_local_ai_config = (root / '.ai' / 'mcp' / 'mcp.json').resolve()
-    repo_local_required_managed_servers = ()
+    repo_local_required_managed_servers: Tuple[str, ...] = ()
     if managed_payload is not None:
         repo_local_required_managed_servers = _collect_required_managed_servers(
             managed_payload,
@@ -1475,7 +1475,14 @@ def _collect_required_managed_servers(
 
 
 def _doctor_requires_youtrack_runtime(managed_payload: Dict[str, object]) -> bool:
-    """Return whether one managed payload requires local YouTrack runtime checks."""
+    """Return whether one managed payload requires local YouTrack runtime checks.
+
+    Args:
+        managed_payload (Dict[str, object]): Managed MCP payload to inspect.
+
+    Returns:
+        bool: True when the payload includes the YouTrack server and needs local runtime checks.
+    """
     try:
         servers = _require_mcp_servers_map(managed_payload, source='managed MCP payload')
     except SystemExit:

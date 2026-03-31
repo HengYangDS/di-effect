@@ -47,13 +47,27 @@ def mcp_status_label(ok: bool) -> str:
 
 
 def mcp_join_human_list(values: Iterable[str]) -> str:
-    """Join display values for human-facing MCP reports."""
+    """Join display values for human-facing MCP reports.
+
+    Args:
+        values (Iterable[str]): Raw display values to normalize and join.
+
+    Returns:
+        str: Comma-separated values, or ``(none)`` when no non-empty items remain.
+    """
     items = [str(value).strip() for value in values if str(value).strip()]
     return ', '.join(items) if items else '(none)'
 
 
 def mcp_format_doctor_check(entry: Dict[str, object]) -> str:
-    """Render one MCP doctor check as a readable bullet item."""
+    """Render one MCP doctor check as a readable bullet item.
+
+    Args:
+        entry (Dict[str, object]): MCP doctor check payload.
+
+    Returns:
+        str: Human-facing bullet line that summarizes the check outcome.
+    """
     name = str(entry.get('name') or '-').replace('_', ' ')
     status = 'ok' if bool(entry.get('ok')) else 'fail'
     requirement = 'required' if bool(entry.get('required')) else 'optional'

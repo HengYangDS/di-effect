@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+import di_effect_tooling.work_tracking.youtrack_admin_recovery as recovery_module
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -16,7 +17,6 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.work_tracking import youtrack_admin_recovery as recovery_module
 from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
 
 # ============================================================================
@@ -131,7 +131,20 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    return recovery_module.run(args)
+    return _run_recovery(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run_recovery(args: SimpleNamespace) -> int:
+    """Run recovery and normalize runtime parameter errors for CLI callers."""
+    try:
+        return recovery_module.run(args)
+    except recovery_module.ParameterError as exc:
+        raise typer.BadParameter(str(exc)) from exc
 
 
 # ============================================================================

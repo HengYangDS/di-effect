@@ -133,6 +133,9 @@ def run_project(args: SimpleNamespace) -> int:
     failed = [item for item in actions if str(item.get('status') or '') == 'failed']
     report_rel = _report_json_path(authority_provider=authority_provider, args=args)
     report_path = root / report_rel
+    state_mirror_actor = str(
+        getattr(args, 'owner', DEFAULT_STATE_MIRROR_OWNER) or DEFAULT_STATE_MIRROR_OWNER
+    )
     report = {
         'generated_at': _utc_now(),
         'command_surface': 'agents.project',
@@ -146,9 +149,7 @@ def run_project(args: SimpleNamespace) -> int:
             'env_file': str(getattr(args, 'env_file', _DEFAULT_ENV_FILE) or _DEFAULT_ENV_FILE),
             'no_env_file': bool(getattr(args, 'no_env_file', False)),
             'use_mcp_auth_token_fallback': bool(getattr(args, 'use_mcp_auth_token_fallback', True)),
-            'owner': str(
-                getattr(args, 'owner', DEFAULT_STATE_MIRROR_OWNER) or DEFAULT_STATE_MIRROR_OWNER
-            ),
+            'state_mirror_actor': state_mirror_actor,
             'report_json': report_rel.as_posix(),
         },
         'env_overlay': {

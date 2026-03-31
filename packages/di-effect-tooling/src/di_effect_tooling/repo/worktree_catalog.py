@@ -31,7 +31,16 @@ __all__ = [
 
 
 class WorktreeInfo(NamedTuple):
-    """Structured worktree row from ``git worktree list --porcelain``."""
+    """Structured worktree row from ``git worktree list --porcelain``.
+
+    Attributes:
+        path (Path): Absolute worktree path.
+        head (str): Git HEAD commit sha for the worktree.
+        branch (str): Normalized branch name when attached.
+        is_detached (bool): Whether the worktree is detached from a branch.
+        is_bare (bool): Whether the worktree is a bare checkout.
+        is_primary (bool): Whether the worktree is the primary checkout root.
+    """
 
     path: Path
     head: str
@@ -47,7 +56,17 @@ class WorktreeInfo(NamedTuple):
 
 
 def list_git_worktrees(root: Path) -> Tuple[WorktreeInfo, ...]:
-    """Return parsed git worktree rows for one repository."""
+    """Return parsed git worktree rows for one repository.
+
+    Args:
+        root (Path): Repository root where ``git worktree list`` should run.
+
+    Returns:
+        Tuple[WorktreeInfo, ...]: Parsed git worktree rows.
+
+    Raises:
+        RuntimeError: Raised when ``git worktree list --porcelain`` fails.
+    """
     result = run_command(
         ['git', 'worktree', 'list', '--porcelain'],
         cwd=root,
@@ -68,7 +87,14 @@ def list_git_worktrees(root: Path) -> Tuple[WorktreeInfo, ...]:
 
 
 def _normalize_branch_name(value: object) -> str:
-    """Return one normalized branch token."""
+    """Return one normalized branch token.
+
+    Args:
+        value (object): Raw branch token from git porcelain output.
+
+    Returns:
+        str: Normalized branch name without ``refs/heads/`` or ``origin/`` prefixes.
+    """
     if not isinstance(value, str):
         return ''
     token = value.strip()
@@ -80,7 +106,14 @@ def _normalize_branch_name(value: object) -> str:
 
 
 def _parse_worktree_list(payload: str) -> Tuple[WorktreeInfo, ...]:
-    """Parse ``git worktree list --porcelain`` payload."""
+    """Parse ``git worktree list --porcelain`` payload.
+
+    Args:
+        payload (str): Raw porcelain payload returned by git.
+
+    Returns:
+        Tuple[WorktreeInfo, ...]: Parsed worktree rows.
+    """
     rows = []
     current: Optional[dict] = None
     for raw_line in str(payload or '').splitlines():
@@ -108,7 +141,17 @@ def _parse_worktree_list(payload: str) -> Tuple[WorktreeInfo, ...]:
 
 
 def _build_worktree_info(payload: dict) -> WorktreeInfo:
-    """Build one structured worktree row from parsed porcelain fields."""
+    """Build one structured worktree row from parsed porcelain fields.
+
+    Args:
+        payload (dict): Parsed porcelain field mapping for one worktree row.
+
+    Returns:
+        WorktreeInfo: Structured worktree row.
+
+    Raises:
+        RuntimeError: Raised when the parsed payload does not include a worktree path.
+    """
     raw_path = str(payload.get('path', '') or '').strip()
     if not raw_path:
         raise RuntimeError('Malformed git worktree list output: missing worktree path.')

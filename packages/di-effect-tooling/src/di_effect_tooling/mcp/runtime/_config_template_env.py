@@ -38,7 +38,17 @@ def _build_repo_template_env_values(
     prefer_process_env: bool,
     allow_process_env: bool,
 ) -> Dict[str, str]:
-    """Build env-derived MCP template values from one env mapping."""
+    """Build env-derived MCP template values from one env mapping.
+
+    Args:
+        root (Path): Repository root used to resolve repo-relative paths.
+        repo_env (Dict[str, str]): Repo-local environment mapping.
+        prefer_process_env (bool): Whether process env should override repo-local env first.
+        allow_process_env (bool): Whether process env may participate in resolution.
+
+    Returns:
+        Dict[str, str]: Template environment values for MCP config rendering.
+    """
     values: Dict[str, str] = {}
     skills_dir = _resolve_repo_relative_env_path(
         'SKILLS_DIR',
@@ -100,7 +110,17 @@ def _resolve_env_value(
     prefer_process_env: bool = True,
     allow_process_env: bool = True,
 ) -> Optional[str]:
-    """Return a stripped environment value when set and non-empty."""
+    """Return a stripped environment value when set and non-empty.
+
+    Args:
+        name (str): Environment variable name to resolve.
+        fallback (Optional[Dict[str, str]]): Optional fallback mapping when process env is unset.
+        prefer_process_env (bool): Whether process env should be checked before fallback.
+        allow_process_env (bool): Whether process env may be consulted at all.
+
+    Returns:
+        Optional[str]: Normalized non-empty environment value when present.
+    """
     raw = None
     if allow_process_env and prefer_process_env:
         raw = os.environ.get(name)
@@ -124,7 +144,18 @@ def _resolve_repo_relative_env_path(
     prefer_process_env: bool = True,
     allow_process_env: bool = True,
 ) -> Optional[str]:
-    """Resolve a repo env path as an absolute normalized path when possible."""
+    """Resolve a repo env path as an absolute normalized path when possible.
+
+    Args:
+        name (str): Environment variable name that stores the path token.
+        root (Path): Repository root used to resolve relative paths.
+        fallback (Optional[Dict[str, str]]): Optional fallback mapping when process env is unset.
+        prefer_process_env (bool): Whether process env should be checked before fallback.
+        allow_process_env (bool): Whether process env may be consulted at all.
+
+    Returns:
+        Optional[str]: Absolute normalized path when the env value is present.
+    """
     value = _resolve_env_value(
         name,
         fallback=fallback,
@@ -140,7 +171,14 @@ def _resolve_repo_relative_env_path(
 
 
 def _is_absolute_env_path(value: str) -> bool:
-    """Return whether one environment path token is absolute on POSIX, Windows, or UNC."""
+    """Return whether one environment path token is absolute on POSIX, Windows, or UNC.
+
+    Args:
+        value (str): Environment path token to inspect.
+
+    Returns:
+        bool: True when the path token is absolute on a supported platform.
+    """
     token = str(value or '').strip()
     if not token:
         return False
@@ -155,7 +193,16 @@ def _build_mysql_template_env_values(
     prefer_process_env: bool,
     allow_process_env: bool,
 ) -> Dict[str, str]:
-    """Return MySQL MCP template vars derived from integration env SSOT."""
+    """Return MySQL MCP template vars derived from integration env SSOT.
+
+    Args:
+        fallback (Dict[str, str]): Repo-local fallback environment mapping.
+        prefer_process_env (bool): Whether process env should override fallback values first.
+        allow_process_env (bool): Whether process env may participate in resolution.
+
+    Returns:
+        Dict[str, str]: MySQL template environment values derived from integration settings.
+    """
     values: Dict[str, str] = {}
     host = _resolve_env_value(
         'DI_EFFECT_IT_MYSQL_HOST',
@@ -202,7 +249,16 @@ def _build_mssql_template_env_values(
     prefer_process_env: bool,
     allow_process_env: bool,
 ) -> Dict[str, str]:
-    """Return MSSQL MCP template vars derived from the canonical DSN."""
+    """Return MSSQL MCP template vars derived from the canonical DSN.
+
+    Args:
+        fallback (Dict[str, str]): Repo-local fallback environment mapping.
+        prefer_process_env (bool): Whether process env should override fallback values first.
+        allow_process_env (bool): Whether process env may participate in resolution.
+
+    Returns:
+        Dict[str, str]: MSSQL template environment values derived from the canonical DSN.
+    """
     dsn = _resolve_env_value(
         'DI_EFFECT_IT_MSSQL_DSN',
         fallback=fallback,
@@ -230,7 +286,14 @@ def _build_mssql_template_env_values(
 
 
 def _parse_semicolon_mapping(value: str) -> Dict[str, str]:
-    """Parse ``key=value`` segments separated by semicolons into one mapping."""
+    """Parse ``key=value`` segments separated by semicolons into one mapping.
+
+    Args:
+        value (str): Semicolon-separated ``key=value`` segments.
+
+    Returns:
+        Dict[str, str]: Lower-cased mapping parsed from the semicolon-delimited input.
+    """
     fields: Dict[str, str] = {}
     for segment in value.split(';'):
         token = segment.strip()

@@ -21,7 +21,7 @@ from typing import Optional
 from typing import Tuple
 from typing import cast
 
-from di_effect_tooling.mcp.runtime import smoke_diagnostics
+import di_effect_tooling.mcp.runtime.smoke_diagnostics
 from di_effect_tooling.mcp.runtime.config import read_json
 from di_effect_tooling.mcp.runtime.config import render_template_text
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
@@ -50,8 +50,10 @@ DEFAULT_TOOL_CALLS: Dict[str, Tuple[str, Optional[Dict[str, object]]]] = {
 _ENV_VAR_PATTERN = re.compile(
     r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)|%([A-Za-z_][A-Za-z0-9_]*)%'
 )
-diagnose_smoke_failure = smoke_diagnostics.diagnose_smoke_failure
-_smoke_failure_hint_from_errlog = smoke_diagnostics._smoke_failure_hint_from_errlog
+diagnose_smoke_failure = di_effect_tooling.mcp.runtime.smoke_diagnostics.diagnose_smoke_failure
+_smoke_failure_hint_from_errlog = (
+    di_effect_tooling.mcp.runtime.smoke_diagnostics._smoke_failure_hint_from_errlog
+)
 
 # ============================================================================
 # Exports

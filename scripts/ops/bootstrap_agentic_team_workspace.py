@@ -42,7 +42,9 @@ from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_ENV
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 from di_effect_tooling.work_tracking.runtime_probe import render_work_provider_runtime_probe_summary
 from di_effect_tooling.work_tracking.runtime_probe import resolve_work_provider_runtime_probe
-from scripts.ops.bootstrap_agentic_team_workspace_role_matrix import _write_role_matrix
+from scripts.ops.bootstrap_agentic_team_workspace_role_matrix import (
+    write_role_matrix as write_role_matrix_file,
+)
 
 # ============================================================================
 # Config
@@ -467,7 +469,7 @@ def run(  # noqa: PLR0913
             ):
                 return 1
 
-    if write_role_matrix and not _write_role_matrix(
+    if write_role_matrix and not write_role_matrix_file(
         template_path=role_matrix_template_path,
         output_path=role_matrix_output_path,
         work_provider=resolved_work_provider,

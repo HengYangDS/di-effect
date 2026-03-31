@@ -13,6 +13,7 @@ from typing import Dict
 from typing import List
 from typing import Mapping
 from typing import Optional
+from typing import Tuple
 
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
@@ -136,8 +137,15 @@ def _normalize_missing_env(raw: object) -> List[str]:
 def _resolve_provider_environ(
     *,
     environ: Optional[Mapping[str, str]],
-) -> tuple[Dict[str, str], Dict[str, object]]:
-    """Resolve provider env for local-first execution-mode reporting."""
+) -> Tuple[Dict[str, str], Dict[str, object]]:
+    """Resolve provider env for local-first execution-mode reporting.
+
+    Args:
+        environ (Optional[Mapping[str, str]]): Optional explicit environment mapping override.
+
+    Returns:
+        Tuple[Dict[str, str], Dict[str, object]]: Resolved environment mapping and load metadata.
+    """
     if environ is not None:
         return dict(environ), {
             'env_file': '',

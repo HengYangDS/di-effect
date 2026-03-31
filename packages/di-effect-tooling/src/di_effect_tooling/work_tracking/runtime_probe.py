@@ -60,7 +60,16 @@ def resolve_work_provider_runtime_probe(
     environ: Optional[Mapping[str, str]] = None,
     timeout_seconds: float = 1.0,
 ) -> Dict[str, object]:
-    """Resolve one provider runtime reachability payload."""
+    """Resolve one provider runtime reachability payload.
+
+    Args:
+        provider (Optional[str]): Optional provider override.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping override.
+        timeout_seconds (float): Timeout in seconds for local runtime probes.
+
+    Returns:
+        Dict[str, object]: Normalized runtime probe payload for the selected provider.
+    """
     provider_name = resolve_work_provider_name(provider)
     env_map = dict(os.environ)
     if environ is not None:
@@ -132,7 +141,14 @@ def resolve_work_provider_runtime_probe(
 
 
 def render_work_provider_runtime_probe_summary(payload: Mapping[str, object]) -> str:
-    """Render one human-facing runtime probe summary."""
+    """Render one human-facing runtime probe summary.
+
+    Args:
+        payload (Mapping[str, object]): Runtime probe payload to summarize.
+
+    Returns:
+        str: Human-facing runtime probe summary line.
+    """
     endpoint = str(payload.get('runtime_endpoint') or '').strip()
     detail = str(payload.get('runtime_detail') or '').strip() or '-'
     if bool(payload.get('runtime_checked')):
@@ -163,7 +179,23 @@ def _build_runtime_probe_payload(
     runtime_detail: str,
     runtime_auth_payload: Optional[Mapping[str, object]],
 ) -> Dict[str, object]:
-    """Return one normalized runtime probe payload."""
+    """Return one normalized runtime probe payload.
+
+    Args:
+        provider (str): Resolved work-tracking provider name.
+        runtime_check_required (bool): Whether a runtime probe is required for the provider.
+        runtime_checked (bool): Whether the runtime endpoint was probed.
+        runtime_ready (bool): Whether the runtime is considered reachable and usable.
+        runtime_local_endpoint (bool): Whether the endpoint is local to the workstation.
+        runtime_endpoint (str): Effective runtime endpoint URL.
+        runtime_host (str): Effective runtime host name.
+        runtime_port (int): Effective runtime port number.
+        runtime_detail (str): Human-facing runtime probe detail.
+        runtime_auth_payload (Optional[Mapping[str, object]]): Supplemental auth-probe payload.
+
+    Returns:
+        Dict[str, object]: Normalized runtime probe payload.
+    """
     auth_payload = dict(runtime_auth_payload or {})
     return {
         'provider': provider,
@@ -181,13 +213,20 @@ def _build_runtime_probe_payload(
         'runtime_auth_advisory_only': bool(auth_payload.get('runtime_auth_advisory_only')),
         'runtime_auth_endpoint': str(auth_payload.get('runtime_auth_endpoint') or ''),
         'runtime_auth_host': str(auth_payload.get('runtime_auth_host') or ''),
-        'runtime_auth_port': int(auth_payload.get('runtime_auth_port') or 0),
+        'runtime_auth_port': _parse_port(str(auth_payload.get('runtime_auth_port') or '')),
         'runtime_auth_detail': str(auth_payload.get('runtime_auth_detail') or ''),
     }
 
 
 def _resolve_youtrack_runtime_endpoint(environ: Mapping[str, str]) -> Tuple[str, str, int, bool]:
-    """Resolve the effective local YouTrack MCP endpoint from env."""
+    """Resolve the effective local YouTrack MCP endpoint from env.
+
+    Args:
+        environ (Mapping[str, str]): Environment mapping to inspect.
+
+    Returns:
+        Tuple[str, str, int, bool]: Endpoint URL, host, port, and local-endpoint flag.
+    """
     raw_url = str(environ.get(YOUTRACK_MCP_URL_ENV, '') or '').strip()
     env_port = _parse_port(str(environ.get(YOUTRACK_PORT_ENV, '') or ''))
     if raw_url:
@@ -211,7 +250,17 @@ def _resolve_youtrack_auth_runtime_probe(
     timeout_seconds: float,
     direct_bearer_auth_configured: bool,
 ) -> Dict[str, object]:
-    """Resolve one YouTrack auth runtime probe payload."""
+    """Resolve one YouTrack auth runtime probe payload.
+
+    Args:
+        endpoint (str): YouTrack MCP endpoint that exposed the protected resource metadata.
+        endpoint_ready (bool): Whether the main MCP endpoint is reachable.
+        timeout_seconds (float): Timeout in seconds for auth-endpoint probes.
+        direct_bearer_auth_configured (bool): Whether direct bearer auth is already configured.
+
+    Returns:
+        Dict[str, object]: Supplemental auth-runtime probe payload.
+    """
     payload = {
         'runtime_auth_check_required': False,
         'runtime_auth_checked': False,
@@ -301,7 +350,14 @@ def _resolve_youtrack_auth_runtime_probe(
 
 
 def _has_youtrack_direct_bearer_auth(environ: Mapping[str, str]) -> bool:
-    """Return whether direct Bearer auth is configured for the YouTrack MCP endpoint."""
+    """Return whether direct Bearer auth is configured for the YouTrack MCP endpoint.
+
+    Args:
+        environ (Mapping[str, str]): Environment mapping to inspect.
+
+    Returns:
+        bool: True when direct bearer auth is configured for the endpoint.
+    """
     auth_header = str(environ.get(YOUTRACK_MCP_AUTH_ENV, '') or '').strip()
     token = extract_bearer_token(auth_header)
     if token and not is_placeholder_value(token):
@@ -311,7 +367,14 @@ def _has_youtrack_direct_bearer_auth(environ: Mapping[str, str]) -> bool:
 
 
 def _build_protected_resource_metadata_url(endpoint: str) -> str:
-    """Return the OAuth protected-resource metadata URL for one MCP endpoint."""
+    """Return the OAuth protected-resource metadata URL for one MCP endpoint.
+
+    Args:
+        endpoint (str): MCP endpoint URL to transform.
+
+    Returns:
+        str: Protected-resource metadata URL for the endpoint, or an empty string.
+    """
     parsed = urlparse(str(endpoint or '').strip())
     if not parsed.scheme or not parsed.netloc:
         return ''
@@ -329,7 +392,15 @@ def _build_protected_resource_metadata_url(endpoint: str) -> str:
 
 
 def _load_json_url(url: str, *, timeout_seconds: float) -> Tuple[Optional[Dict[str, object]], str]:
-    """Load one JSON object from a URL for local runtime discovery."""
+    """Load one JSON object from a URL for local runtime discovery.
+
+    Args:
+        url (str): Metadata URL to load.
+        timeout_seconds (float): Timeout in seconds for the HTTP request.
+
+    Returns:
+        Tuple[Optional[Dict[str, object]], str]: Decoded JSON object and human-facing status detail.
+    """
     if not url:
         return None, 'metadata URL is empty'
     parsed = urlparse(url)
@@ -358,7 +429,14 @@ def _load_json_url(url: str, *, timeout_seconds: float) -> Tuple[Optional[Dict[s
 
 
 def _parse_port(raw: str) -> int:
-    """Parse a port token and fall back to zero when invalid."""
+    """Parse a port token and fall back to zero when invalid.
+
+    Args:
+        raw (str): Raw port token to parse.
+
+    Returns:
+        int: Parsed port number, or zero when the token is invalid.
+    """
     text = str(raw or '').strip()
     if not text:
         return 0
@@ -372,7 +450,14 @@ def _parse_port(raw: str) -> int:
 
 
 def _scheme_default_port(scheme: str) -> int:
-    """Return the default port for one URL scheme."""
+    """Return the default port for one URL scheme.
+
+    Args:
+        scheme (str): URL scheme to inspect.
+
+    Returns:
+        int: Default port for the scheme, or zero when none is known.
+    """
     scheme_name = str(scheme or '').strip().lower()
     if scheme_name == 'https':
         return 443
@@ -382,12 +467,28 @@ def _scheme_default_port(scheme: str) -> int:
 
 
 def _is_local_host(host: str) -> bool:
-    """Return whether one endpoint host is local."""
+    """Return whether one endpoint host is local.
+
+    Args:
+        host (str): Host name to inspect.
+
+    Returns:
+        bool: True when the host resolves to a known local address token.
+    """
     return str(host or '').strip().lower() in _LOCAL_HOSTS
 
 
 def _probe_tcp_endpoint(host: str, port: int, *, timeout_seconds: float) -> Tuple[bool, str]:
-    """Probe one TCP endpoint and return reachability detail."""
+    """Probe one TCP endpoint and return reachability detail.
+
+    Args:
+        host (str): Host name to probe.
+        port (int): TCP port to probe.
+        timeout_seconds (float): Timeout in seconds for the TCP connection attempt.
+
+    Returns:
+        Tuple[bool, str]: Reachability flag and human-facing probe detail.
+    """
     try:
         connection = socket.create_connection((host, port), timeout_seconds)
     except OSError as exc:

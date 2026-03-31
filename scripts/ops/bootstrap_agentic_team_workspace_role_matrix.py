@@ -31,6 +31,7 @@ __all__ = [
     '_load_role_matrix_template',
     '_resolve_role_matrix_human_login',
     '_rewrite_node',
+    'write_role_matrix',
     '_write_role_matrix',
 ]
 
@@ -196,3 +197,6 @@ def _build_role_matrix_metadata(
         }
     )
     return meta_payload
+
+
+write_role_matrix = _write_role_matrix

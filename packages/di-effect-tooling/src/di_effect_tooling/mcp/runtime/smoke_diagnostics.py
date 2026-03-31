@@ -36,7 +36,16 @@ _REMOTE_SERVER_URL_RE = re.compile(r'Connecting to remote server: (?P<url>\S+)')
 
 
 def diagnose_smoke_failure(*, name: str, exc: BaseException, errlog_path: Path) -> str:
-    """Return a human-facing smoke failure diagnostic."""
+    """Return a human-facing smoke failure diagnostic.
+
+    Args:
+        name (str): MCP server name whose smoke check failed.
+        exc (BaseException): Original exception raised by the smoke flow.
+        errlog_path (Path): Path to the captured stderr log for the smoke run.
+
+    Returns:
+        str: Human-facing smoke failure diagnostic or hint.
+    """
     hint = _smoke_failure_hint_from_errlog(name=name, errlog_path=errlog_path)
     if hint:
         return hint
@@ -52,7 +61,15 @@ def diagnose_smoke_failure(*, name: str, exc: BaseException, errlog_path: Path) 
 
 
 def _smoke_failure_hint_from_errlog(*, name: str, errlog_path: Path) -> str:
-    """Extract actionable hints from one smoke stderr log."""
+    """Extract actionable hints from one smoke stderr log.
+
+    Args:
+        name (str): MCP server name whose stderr log is being inspected.
+        errlog_path (Path): Path to the stderr log file.
+
+    Returns:
+        str: Actionable hint extracted from the log, or an empty string when none match.
+    """
     try:
         content = errlog_path.read_text(encoding='utf-8', errors='ignore')
     except OSError:

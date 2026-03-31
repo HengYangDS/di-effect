@@ -9,18 +9,19 @@ Boundary: Calls local Hub APIs, resolves env overlays, and writes one JSON repor
 # Imports
 # ============================================================================
 
+import builtins
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Dict
+from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from di_effect_tooling.cli.output import emit_line
-from di_effect_tooling.cli.runtime import typer
+import di_effect_tooling.work_tracking.youtrack_admin_recovery_state as state_helpers
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_ARTIFACTS_ROOT
-from di_effect_tooling.work_tracking import youtrack_admin_recovery_state as state_helpers
 from di_effect_tooling.work_tracking import (
     youtrack_admin_recovery_verification as verification_helpers,
 )
@@ -52,6 +53,7 @@ __all__ = [
     'DEFAULT_TIMEOUT_SECONDS',
     'HubApi',
     'HubRequestError',
+    'ParameterError',
     'WORK_TRACKING_MCP_FALLBACK_OPTION_HELP',
     'run',
 ]
@@ -71,21 +73,36 @@ _SOURCE_NONE = 'none'
 _detail_identifier = _detail_identifier_source
 _extract_profile_email = _extract_profile_email_source
 
+
+class ParameterError(ValueError):
+    """Raised when recovery runtime arguments are invalid."""
+
+
 # ============================================================================
 # Public API
 # ============================================================================
 
 
 def run(args: SimpleNamespace) -> int:
-    """Execute recovery analysis and optional mutation flow."""
+    """Execute recovery analysis and optional mutation flow.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI arguments for recovery analysis or apply mode.
+
+    Returns:
+        int: Exit code derived from the recovery status.
+
+    Raises:
+        ParameterError: If one required runtime argument is invalid.
+    """
     timeout_seconds = int(getattr(args, 'timeout_seconds', DEFAULT_TIMEOUT_SECONDS))
     if timeout_seconds < 1:
-        raise typer.BadParameter('timeout-seconds must be >= 1')
+        raise ParameterError('timeout-seconds must be >= 1')
 
     target_login = str(getattr(args, 'target_login', DEFAULT_TARGET_LOGIN) or '').strip()
     display_name = str(getattr(args, 'display_name', '') or '').strip() or target_login
     if not target_login:
-        raise typer.BadParameter('target-login must not be empty')
+        raise ParameterError('target-login must not be empty')
 
     root = repo_root()
     env, env_overlay = _resolve_env_overlay(root=root, args=args)
@@ -98,9 +115,11 @@ def run(args: SimpleNamespace) -> int:
         target_login=target_login,
         user_id=str(getattr(args, 'user_id', '') or '').strip(),
     )
+    pre_user = _coerce_mapping(pre_state.get('user'))
+    pre_auth_module = _coerce_mapping(pre_state.get('auth_module'))
     pre_password_check = verification_helpers._verify_identifier(
         client=client,
-        auth_module=pre_state['auth_module'],
+        auth_module=pre_auth_module,
         identifier=target_login,
         password=password_value,
     )
@@ -147,25 +166,29 @@ def run(args: SimpleNamespace) -> int:
             post_state = state_helpers._resolve_runtime_state(
                 client=client,
                 target_login=target_login,
-                user_id=str(pre_state.get('user', {}).get('id') or ''),
+                user_id=str(pre_user.get('id', '') or '').strip(),
             )
         except (HubRequestError, RuntimeError, TypeError, ValueError) as exc:  # pragma: no cover
             post_state_error = str(exc)
+    post_auth_module = _coerce_mapping(post_state.get('auth_module'))
 
     if bool(getattr(args, 'apply', False)) and not post_state_error:
         post_password_check = verification_helpers._verify_identifier(
             client=client,
-            auth_module=post_state['auth_module'],
+            auth_module=post_auth_module,
             identifier=target_login,
             password=password_value,
         )
     else:
         post_password_check = dict(pre_password_check)
+    retired_identifiers_to_verify = _coerce_string_items(
+        analysis.get('retired_identifiers_to_verify')
+    )
 
     retired_identifier_checks = verification_helpers._verify_retired_identifiers(
         client=client,
-        auth_module=post_state['auth_module'],
-        identifiers=list(analysis.get('retired_identifiers_to_verify', [])),
+        auth_module=post_auth_module,
+        identifiers=retired_identifiers_to_verify,
         password=password_value,
         enabled=bool(getattr(args, 'apply', False)) and not blockers and not post_state_error,
     )
@@ -246,7 +269,7 @@ def run(args: SimpleNamespace) -> int:
         encoding='utf-8',
     )
 
-    emit_line(
+    _emit_line(
         'YouTrack admin recovery: status={0} planned={1} failed={2} output={3}'.format(
             status,
             len(plan),
@@ -262,10 +285,28 @@ def run(args: SimpleNamespace) -> int:
 # ============================================================================
 
 
+def _emit_line(message: str) -> None:
+    """Emit one human-facing line without importing the CLI module layer.
+
+    Args:
+        message (str): Human-facing message text.
+    """
+    printer = getattr(builtins, 'emit_line', print)
+    printer(str(message))
+
+
 def _resolve_env_overlay(
     *, root: Path, args: SimpleNamespace
-) -> Tuple[dict[str, str], dict[str, object]]:
-    """Load merged env and fallback metadata for the recovery script."""
+) -> Tuple[Dict[str, str], Dict[str, object]]:
+    """Load merged env and fallback metadata for the recovery script.
+
+    Args:
+        root (Path): Repository root used to resolve the env file.
+        args (SimpleNamespace): Parsed CLI arguments.
+
+    Returns:
+        Tuple[Dict[str, str], Dict[str, object]]: Resolved environment mapping and overlay metadata.
+    """
     env_file = str(getattr(args, 'env_file', DEFAULT_ENV_FILE) or DEFAULT_ENV_FILE)
     no_env_file = bool(getattr(args, 'no_env_file', False))
     use_fallback = bool(getattr(args, 'use_mcp_auth_token_fallback', True))
@@ -284,7 +325,18 @@ def _resolve_env_overlay(
 
 
 def _build_client(*, env: Mapping[str, str], timeout_seconds: int) -> HubApi:
-    """Construct one Hub REST client from normalized env values."""
+    """Construct one Hub REST client from normalized env values.
+
+    Args:
+        env (Mapping[str, str]): Normalized environment mapping with YouTrack connection fields.
+        timeout_seconds (int): Request timeout in seconds.
+
+    Returns:
+        HubApi: Configured Hub API client.
+
+    Raises:
+        RuntimeError: If the configured URL or token is missing or still placeholder-shaped.
+    """
     base_url = str(env.get(YOUTRACK_URL_ENV, '') or '').strip()
     if is_placeholder_value(base_url):
         message = '{0} is missing or still placeholder-shaped'.format(YOUTRACK_URL_ENV)
@@ -297,7 +349,15 @@ def _build_client(*, env: Mapping[str, str], timeout_seconds: int) -> HubApi:
 
 
 def _resolve_target_password(*, args: SimpleNamespace, env: Mapping[str, str]) -> Tuple[str, str]:
-    """Resolve one target password from CLI or env without leaking its value."""
+    """Resolve one target password from CLI or env without leaking its value.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI arguments.
+        env (Mapping[str, str]): Normalized environment mapping.
+
+    Returns:
+        Tuple[str, str]: Password value and the source label describing where it came from.
+    """
     cli_password = str(getattr(args, 'password', '') or '')
     if cli_password and not is_generic_placeholder_value(cli_password):
         return cli_password, 'cli'
@@ -307,3 +367,36 @@ def _resolve_target_password(*, args: SimpleNamespace, env: Mapping[str, str]) -
         if env_password and not is_generic_placeholder_value(env_password):
             return env_password, 'env:{0}'.format(env_name)
     return '', _SOURCE_NONE
+
+
+def _coerce_mapping(raw: object) -> Dict[str, object]:
+    """Normalize one arbitrary value to a JSON object mapping.
+
+    Args:
+        raw (object): Candidate value that may already be a JSON object.
+
+    Returns:
+        Dict[str, object]: JSON object mapping or an empty mapping when the value is invalid.
+    """
+    if not isinstance(raw, dict):
+        return {}
+    return raw
+
+
+def _coerce_string_items(raw: object) -> List[str]:
+    """Normalize one arbitrary collection payload to a list of non-empty strings.
+
+    Args:
+        raw (object): Candidate collection payload.
+
+    Returns:
+        List[str]: Ordered non-empty string items extracted from the input.
+    """
+    if not isinstance(raw, list):
+        return []
+    items: List[str] = []
+    for item in raw:
+        token = str(item or '').strip()
+        if token:
+            items.append(token)
+    return items

@@ -568,7 +568,14 @@ def _string_env_map(raw: Optional[Mapping[str, str]]) -> Dict[str, str]:
 
 
 def _resolve_primary_tools_env_local_path(root: Path) -> Optional[Path]:
-    """Return primary-worktree tools local env path when current worktree lacks one."""
+    """Return primary-worktree tools local env path when current worktree lacks one.
+
+    Args:
+        root (Path): Current worktree root.
+
+    Returns:
+        Optional[Path]: Primary worktree env-local path when it exists and differs from ``root``.
+    """
     primary_root = _resolve_primary_worktree_root(root)
     if primary_root is None or _same_path(primary_root, root):
         return None
@@ -579,7 +586,14 @@ def _resolve_primary_tools_env_local_path(root: Path) -> Optional[Path]:
 
 
 def _resolve_primary_worktree_root(root: Path) -> Optional[Path]:
-    """Return the repository primary worktree root when Git worktree state is available."""
+    """Return the repository primary worktree root when Git worktree state is available.
+
+    Args:
+        root (Path): Current worktree root.
+
+    Returns:
+        Optional[Path]: Primary worktree root when Git worktree state can be resolved.
+    """
     resolved_root = Path(root).resolve()
     git_marker = resolved_root / '.git'
     if not resolved_root.is_dir() or not git_marker.exists():
@@ -597,5 +611,13 @@ def _resolve_primary_worktree_root(root: Path) -> Optional[Path]:
 
 
 def _same_path(left: Path, right: Path) -> bool:
-    """Return whether two paths resolve to the same filesystem location."""
+    """Return whether two paths resolve to the same filesystem location.
+
+    Args:
+        left (Path): First path to compare.
+        right (Path): Second path to compare.
+
+    Returns:
+        bool: True when both paths resolve to the same filesystem location.
+    """
     return os.path.normcase(str(left.resolve())) == os.path.normcase(str(right.resolve()))

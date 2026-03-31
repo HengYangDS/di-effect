@@ -29,12 +29,12 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import iter_package_dirs
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.root import repo_root
-from scripts.sync._ide_settings_lock import _ide_sync_lock
-from scripts.sync._ide_settings_xml import _find_component
-from scripts.sync._ide_settings_xml import _parse_xml
-from scripts.sync._ide_settings_xml import _remove_option
-from scripts.sync._ide_settings_xml import _serialize
-from scripts.sync._ide_settings_xml import _set_option
+from scripts.sync.ide_settings_lock import ide_sync_lock
+from scripts.sync.ide_settings_xml import find_component
+from scripts.sync.ide_settings_xml import parse_xml
+from scripts.sync.ide_settings_xml import remove_option
+from scripts.sync.ide_settings_xml import serialize
+from scripts.sync.ide_settings_xml import set_option
 
 # ============================================================================
 # Config
@@ -166,11 +166,11 @@ def _sync_misc(path: Path, sdk_name: Optional[str]) -> str:
     for component in list(root.findall('component')):
         if component.get('name') == 'Black':
             root.remove(component)
-    project_root = _find_component(root, 'ProjectRootManager', create=True)
+    project_root = find_component(root, 'ProjectRootManager', create=True)
     if project_root is not None and sdk_name:
         project_root.set('project-jdk-name', sdk_name)
         project_root.set('project-jdk-type', 'Python SDK')
-    return _serialize(tree)
+    return serialize(tree)
 
 
 def _project_tree() -> ET.ElementTree:
@@ -321,7 +321,7 @@ def _sync_iml(
             if entry.get('type') == 'jdk':
                 entry.set('jdkName', sdk_name)
                 entry.set('jdkType', 'Python SDK')
-    return _serialize(tree)
+    return serialize(tree)
 
 
 def _sync_ruff(
@@ -333,69 +333,69 @@ def _sync_ruff(
     template_path: Optional[Path] = None,
 ) -> str:
     """Return sync ruff."""
-    tree = _parse_xml(path, template_path)
+    tree = parse_xml(path, template_path)
     root = tree.getroot()
-    component = _find_component(root, 'RuffConfigService', create=True)
+    component = find_component(root, 'RuffConfigService', create=True)
     if component is None:
-        return _serialize(tree)
+        return serialize(tree)
     use_global = ruff_mode.lower() == 'global'
-    _set_option(component, 'alwaysUseGlobalRuff', 'true' if use_global else 'false')
+    set_option(component, 'alwaysUseGlobalRuff', 'true' if use_global else 'false')
     if use_global:
-        _set_option(component, 'globalRuffExecutablePath', ruff_path or 'ruff')
+        set_option(component, 'globalRuffExecutablePath', ruff_path or 'ruff')
     else:
-        _remove_option(component, 'globalRuffExecutablePath')
-    _set_option(component, 'runRuffOnSave', 'true' if run_on_save else 'false')
-    _set_option(component, 'runRuffOnReformatCode', 'true')
-    _set_option(component, 'useRuffFormat', 'true')
-    _set_option(component, 'useRuffLsp', 'false')
-    _set_option(component, 'useRuffServer', 'false')
-    _set_option(component, 'useRuffImportOptimizer', 'true')
-    return _serialize(tree)
+        remove_option(component, 'globalRuffExecutablePath')
+    set_option(component, 'runRuffOnSave', 'true' if run_on_save else 'false')
+    set_option(component, 'runRuffOnReformatCode', 'true')
+    set_option(component, 'useRuffFormat', 'true')
+    set_option(component, 'useRuffLsp', 'false')
+    set_option(component, 'useRuffServer', 'false')
+    set_option(component, 'useRuffImportOptimizer', 'true')
+    return serialize(tree)
 
 
 def _sync_mypy(
     path: Path, mypy_path: Optional[str], *, template_path: Optional[Path] = None
 ) -> str:
     """Return sync mypy."""
-    tree = _parse_xml(path, template_path)
+    tree = parse_xml(path, template_path)
     root = tree.getroot()
-    component = _find_component(root, 'MypySettings', create=True)
+    component = find_component(root, 'MypySettings', create=True)
     if component is None:
-        return _serialize(tree)
-    _set_option(component, 'projectDirectory', '$PROJECT_DIR$')
-    _set_option(component, 'configFilePath', '$PROJECT_DIR$/pyproject.toml')
-    _set_option(component, 'arguments', '')
-    _set_option(component, 'excludeNonProjectFiles', 'true')
+        return serialize(tree)
+    set_option(component, 'projectDirectory', '$PROJECT_DIR$')
+    set_option(component, 'configFilePath', '$PROJECT_DIR$/pyproject.toml')
+    set_option(component, 'arguments', '')
+    set_option(component, 'excludeNonProjectFiles', 'true')
     if mypy_path:
-        _set_option(component, 'useProjectSdk', 'false')
-        _set_option(component, 'executablePath', mypy_path)
+        set_option(component, 'useProjectSdk', 'false')
+        set_option(component, 'executablePath', mypy_path)
     else:
-        _set_option(component, 'useProjectSdk', 'true')
-        _remove_option(component, 'executablePath')
-    return _serialize(tree)
+        set_option(component, 'useProjectSdk', 'true')
+        remove_option(component, 'executablePath')
+    return serialize(tree)
 
 
 def _sync_code_style_config(path: Path, *, template_path: Optional[Path] = None) -> str:
     """Return sync code style config."""
-    tree = _parse_xml(path, template_path)
+    tree = parse_xml(path, template_path)
     root = tree.getroot()
     state = root.find('state')
     if state is None:
         state = ET.SubElement(root, 'state')
-    _set_option(state, 'USE_PER_PROJECT_SETTINGS', 'true')
-    _set_option(state, 'PREFERRED_PROJECT_CODE_STYLE', 'Project')
-    return _serialize(tree)
+    set_option(state, 'USE_PER_PROJECT_SETTINGS', 'true')
+    set_option(state, 'PREFERRED_PROJECT_CODE_STYLE', 'Project')
+    return serialize(tree)
 
 
 def _sync_code_style_project(
     path: Path, line_length: int, *, template_path: Optional[Path] = None
 ) -> str:
     """Return sync code style project."""
-    tree = _parse_xml(path, template_path)
+    tree = parse_xml(path, template_path)
     root = tree.getroot()
     settings = root.find('.//codeStyleSettings[@language="Python"]')
     if settings is None:
-        return _serialize(tree)
+        return serialize(tree)
     for option in settings.findall('option'):
         if option.get('name') == 'RIGHT_MARGIN':
             option.set('value', str(line_length))
@@ -404,32 +404,32 @@ def _sync_code_style_project(
         option = ET.SubElement(settings, 'option')
         option.set('name', 'RIGHT_MARGIN')
         option.set('value', str(line_length))
-    return _serialize(tree)
+    return serialize(tree)
 
 
 def _sync_profiles_settings(path: Path, *, template_path: Optional[Path] = None) -> str:
     """Return sync profiles settings."""
-    tree = _parse_xml(path, template_path)
+    tree = parse_xml(path, template_path)
     root = tree.getroot()
     settings = root.find('settings')
     if settings is None:
         settings = ET.SubElement(root, 'settings')
-    _set_option(settings, 'PROJECT_PROFILE', 'Project Default')
-    _set_option(settings, 'USE_PROJECT_PROFILE', 'true')
+    set_option(settings, 'PROJECT_PROFILE', 'Project Default')
+    set_option(settings, 'USE_PROJECT_PROFILE', 'true')
     version = settings.find('version')
     if version is None:
         version = ET.SubElement(settings, 'version')
     version.set('value', '1.0')
-    return _serialize(tree)
+    return serialize(tree)
 
 
 def _sync_inspection_profile(path: Path, *, template_path: Optional[Path] = None) -> str:
     """Return sync inspection profile."""
-    tree = _parse_xml(path, template_path)
+    tree = parse_xml(path, template_path)
     root = tree.getroot()
     profile = root.find('profile')
     if profile is None:
-        return _serialize(tree)
+        return serialize(tree)
     found = {'MypyInspection': False, 'RuffInspection': False}
     for tool in profile.findall('inspection_tool'):
         class_name = tool.get('class') or ''
@@ -449,7 +449,7 @@ def _sync_inspection_profile(path: Path, *, template_path: Optional[Path] = None
         tool.set('enabled', 'true')
         tool.set('enabled_by_default', 'true')
         tool.set('level', 'ERROR' if class_name == 'MypyInspection' else 'WARNING')
-    return _serialize(tree)
+    return serialize(tree)
 
 
 def _load_junie_settings(path: Path) -> dict:
@@ -460,7 +460,7 @@ def _load_junie_settings(path: Path) -> dict:
         tree = ET.parse(path)
     except ET.ParseError:
         return {}
-    component = _find_component(tree.getroot(), 'JunieProject')
+    component = find_component(tree.getroot(), 'JunieProject')
     if component is None:
         return {}
     raw = (component.text or '').strip()
@@ -511,7 +511,7 @@ def _sync_modules(module_project_path: str) -> str:
     module = ET.SubElement(modules, 'module')
     module.set('fileurl', _project_relative_url(module_project_path))
     module.set('filepath', '$PROJECT_DIR$/{0}'.format(_project_relative_path(module_project_path)))
-    return _serialize(tree)
+    return serialize(tree)
 
 
 def _sync_vcs() -> str:
@@ -523,7 +523,7 @@ def _sync_vcs() -> str:
     mapping = ET.SubElement(component, 'mapping')
     mapping.set('directory', '$PROJECT_DIR$')
     mapping.set('vcs', 'Git')
-    return _serialize(tree)
+    return serialize(tree)
 
 
 def _sync_file(
@@ -842,7 +842,7 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('IDE settings directory not found: {0}'.format(idea_dir))
         return 2
     try:
-        with _ide_sync_lock(root):
+        with ide_sync_lock(root):
             return _run_locked(args, root, idea_dir)
     except RuntimeError as exc:
         emit_line(str(exc))
