@@ -1,12 +1,12 @@
 # Governance Mapping
 
-- Total policies: 45
+- Total policies: 46
 - Mapping coverage: 100.0%
-- Policies with checks: 37
-- Policies with policy modules: 44
-- Policies with enforcement surfaces: 44
-- Policies with explicit refs: 45
-- Policies with structural refs: 34
+- Policies with checks: 38
+- Policies with policy modules: 45
+- Policies with enforcement surfaces: 45
+- Policies with explicit refs: 46
+- Policies with structural refs: 35
 - Module-only policies: 7
 
 ---
@@ -31,6 +31,7 @@
 | `layout.toml`                        | repo layout policy                 |    3 | no    | yes    | module |
 | `resource_rules.toml`                | resource rules policy              |    1 | no    | yes    | module |
 | `script_literals.toml`               | script literals policy             |    2 | yes   | yes    | ok     |
+| `json_rendering.toml`                | json rendering policy              |    2 | yes   | yes    | ok     |
 | `deptry.toml`                        | deptry policy                      |    3 | no    | yes    | module |
 | `path_resolution_wrappers.toml`      | path resolution wrapper policy     |    2 | yes   | yes    | ok     |
 | `script_private_access.toml`         | script private access policy       |    2 | yes   | yes    | ok     |
@@ -220,6 +221,16 @@
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/script_literals_policy.py`
 - Structural refs:
 - `scripts/checks/check_script_literals.py`
+
+### `json_rendering.toml`
+
+- Combined refs:
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/json_rendering_policy.py`
+- `scripts/checks/check_json_rendering.py`
+- Explicit refs:
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/json_rendering_policy.py`
+- Structural refs:
+- `scripts/checks/check_json_rendering.py`
 
 ### `deptry.toml`
 

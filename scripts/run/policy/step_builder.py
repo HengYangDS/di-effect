@@ -268,6 +268,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         '--check',
     ]
     deptry_command = [sys.executable, '-m', 'scripts.run.run_deptry']
+    json_rendering_command = [sys.executable, 'scripts/checks/check_json_rendering.py']
     script_literals_command = [sys.executable, 'scripts/checks/check_script_literals.py']
     tool_stack_drift_command = [sys.executable, 'scripts/checks/check_tool_stack_drift.py']
     cross_platform_compat_command = [
@@ -282,6 +283,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _append_changed_scope(doc_redirect_mapping_duplication_command, base=base, head=head)
         _append_changed_scope(package_metadata_policy_command, base=base, head=head)
         _append_changed_scope(deptry_command, base=base, head=head)
+        _append_changed_scope(json_rendering_command, base=base, head=head)
         _append_changed_scope(script_literals_command, base=base, head=head)
         _append_changed_scope(tool_stack_drift_command, base=base, head=head)
         _append_changed_scope(cross_platform_compat_command, base=base, head=head)
@@ -289,13 +291,15 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             inline_targets = list(dict.fromkeys(changed_files))
             if _should_inline_bom_targets(inline_targets):
                 package_metadata_policy_command.extend(inline_targets)
+                json_rendering_command.extend(inline_targets)
                 script_literals_command.extend(inline_targets)
                 tool_stack_drift_command.extend(inline_targets)
                 cross_platform_compat_command.extend(inline_targets)
             else:
                 emit_line(
                     'Changed target list too long for inline scope args; '
-                    'script literals/tool-stack drift/cross-platform/package-metadata checks '
+                    'json-rendering/script literals/tool-stack drift/cross-platform/'
+                    'package-metadata checks '
                     'will resolve git scope.'
                 )
     if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:

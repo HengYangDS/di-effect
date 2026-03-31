@@ -126,6 +126,7 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     assert any('Missing resource rules policy' in issue for issue in issues)
     assert any('Missing script literals policy' in issue for issue in issues)
     assert any('Missing deptry policy' in issue for issue in issues)
+    assert any('Missing json rendering policy' in issue for issue in issues)
     assert any('Missing cli framework policy' in issue for issue in issues)
     assert any('Missing cli config policy' in issue for issue in issues)
     assert any('Missing diff coverage policy' in issue for issue in issues)
@@ -180,6 +181,7 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'resource_rules.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'script_literals.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'deptry.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'json_rendering.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'path_resolution_wrappers.toml').write_text(
         '[meta]\nversion = 1\n', encoding='utf-8'
     )

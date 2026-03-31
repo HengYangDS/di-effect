@@ -196,6 +196,10 @@ path = "script_literals.toml"
 label = "script literals policy"
 
 [[tooling_repo.required]]
+path = "json_rendering.toml"
+label = "json rendering policy"
+
+[[tooling_repo.required]]
 path = "deptry.toml"
 label = "deptry policy"
 

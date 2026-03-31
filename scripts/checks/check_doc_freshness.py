@@ -399,7 +399,7 @@ def _write_archive_proposal(root: Path, stale: List[Dict[str, object]]) -> None:
         'description': 'Documents exceeding freshness threshold — candidates for archival.',
         'candidates': stale,
     }
-    out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding='utf-8')
+    out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True), encoding='utf-8')
     emit_check_notice(
         'Document freshness',
         notice='archive proposal written: {0} ({1})'.format(

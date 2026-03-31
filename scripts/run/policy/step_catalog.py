@@ -85,6 +85,7 @@ def _build_base_steps(context: dict) -> List[dict]:
     section_governance_command = context['section_governance_command']
     tool_stack_drift_command = context['tool_stack_drift_command']
     deptry_command = context['deptry_command']
+    json_rendering_command = context['json_rendering_command']
     script_literals_command = context['script_literals_command']
     cross_platform_compat_command = context['cross_platform_compat_command']
     hosted_ci_validation_enabled = context['hosted_ci_validation_enabled']
@@ -520,6 +521,11 @@ def _build_base_steps(context: dict) -> List[dict]:
             'Check non-canonical artifact paths',
             [sys.executable, 'scripts/checks/check_noncanonical_artifact_paths.py'],
             requires=['markdown'],
+        ),
+        _make_step(
+            'Check JSON rendering',
+            json_rendering_command,
+            requires=['python'],
         ),
         _make_step(
             'Check script literals',

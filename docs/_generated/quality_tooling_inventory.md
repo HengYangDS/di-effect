@@ -1,9 +1,9 @@
 # Quality Tooling Inventory
 
-- Policy steps: 152
-- Policy tools: 137
-- Pre-commit hooks: 57
-- Pre-commit tools: 55
+- Policy steps: 154
+- Policy tools: 138
+- Pre-commit hooks: 58
+- Pre-commit tools: 56
 - just recipes (quality): 100
 - just commands (quality): 207
 - lint config files: 23
@@ -24,8 +24,8 @@
 - curated-action stacks: 3
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced scripts: 180
-- transitively covered scripts: 322
+- direct-referenced scripts: 181
+- transitively covered scripts: 323
 - uncovered check scripts: 0
 - uncovered run scripts: 2
 - principles tracked: 11
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          138 |            125 |
-| full      |          138 |            131 |
-| scheduled |          139 |            138 |
+| local     |          139 |            126 |
+| full      |          139 |            132 |
+| scheduled |          140 |            139 |
 
 ---
 
@@ -73,6 +73,8 @@
 | Check CLI smoke                            | `scripts/checks/check_cli_smoke.py`                         | `full,local,scheduled` | `cli_smoke`                                    | `python scripts/checks/check_cli_smoke.py`                                                                                                                    |
 | Check DocOS artifacts                      | `scripts.docs.generate_docos_artifacts`                     | `full,local,scheduled` | `config,docs,packages,scripts`                 | `python -m scripts.docs.generate_docos_artifacts --check`                                                                                                     |
 | Check IDE settings                         | `scripts/sync/sync_ide_settings.py`                         | `full,local,scheduled` | \`\`                                           | `python scripts/sync/sync_ide_settings.py --check --ide-dir .config/ide/pycharm`                                                                              |
+| Check JSON rendering                       | `scripts/checks/check_json_rendering.py`                    | `full,scheduled`       | `python`                                       | `python scripts/checks/check_json_rendering.py`                                                                                                               |
+| Check JSON rendering                       | `scripts/checks/check_json_rendering.py`                    | `local`                | `python`                                       | `python scripts/checks/check_json_rendering.py --changed-only --base HEAD --head HEAD`                                                                        |
 | Check MCP example overlay sync             | `scripts/sync/sync_mcp_examples.py`                         | `full,local,scheduled` | `cli,packages`                                 | `python scripts/sync/sync_mcp_examples.py --check`                                                                                                            |
 | Check MCP render contract                  | `scripts/checks/check_mcp_render_contract.py`               | `full,local,scheduled` | `config,mcp`                                   | `python scripts/checks/check_mcp_render_contract.py`                                                                                                          |
 | Check MCP/service invocation evidence      | `scripts/checks/check_mcp_service_invocations.py`           | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_mcp_service_invocations.py`                                                                                                      |
@@ -369,6 +371,7 @@ Launcher
 | local                                                               | `check-execution-boundary`           | `scripts.checks.check_execution_boundary`                | \`\`     | `python -m scripts.checks.check_execution_boundary`                              |
 | local                                                               | `check-format-selection`             | `scripts.checks.check_format_selection`                  | \`\`     | `python -m scripts.checks.check_format_selection`                                |
 | local                                                               | `check-ini-syntax`                   | `scripts.checks.check_ini_syntax`                        | \`\`     | `python -m scripts.checks.check_ini_syntax`                                      |
+| local                                                               | `check-json-rendering`               | `scripts.checks.check_json_rendering`                    | \`\`     | `python -m scripts.checks.check_json_rendering --changed-only`                   |
 | local                                                               | `check-module-layout`                | `scripts.checks.check_module_layout`                     | \`\`     | `python -m scripts.checks.check_module_layout --changed-only`                    |
 | local                                                               | `check-package-data-layout`          | `scripts.checks.check_package_data_layout`               | \`\`     | `python -m scripts.checks.check_package_data_layout`                             |
 | local                                                               | `check-principle-coverage`           | `scripts.checks.check_principle_coverage`                | \`\`     | `python -m scripts.checks.check_principle_coverage`                              |

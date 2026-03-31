@@ -113,6 +113,7 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     assert by_label['Check tools state']['requires'] == ['tools', 'config']
     assert by_label['Check test layout']['requires'] == ['tests']
     assert by_label['Check non-canonical artifact paths']['requires'] == ['markdown']
+    assert by_label['Check JSON rendering']['requires'] == ['python']
     assert by_label['Check script literals']['requires'] == ['text']
     assert by_label['Check tool-stack drift']['requires'] == ['text']
     assert by_label['Check Temporal runtime governance']['requires'] == ['text']

@@ -595,6 +595,7 @@ def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
     identifier_review_step = by_label['Check semantic identifier review']
     doc_redirect_mapping_step = by_label['Check doc redirect mapping duplication']
     package_metadata_step = by_label['Check package metadata policy tables']
+    json_rendering_step = by_label['Check JSON rendering']
     script_literals_step = by_label['Check script literals']
     tool_stack_step = by_label['Check tool-stack drift']
     cross_platform_step = by_label['Check cross-platform compatibility']
@@ -639,6 +640,16 @@ def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
         'HEAD',
         'scripts/run/run_policy.py',
     ]
+    assert json_rendering_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_json_rendering.py',
+        '--changed-only',
+        '--base',
+        'origin/main',
+        '--head',
+        'HEAD',
+        'scripts/run/run_policy.py',
+    ]
     assert script_literals_step['command'] == [
         run_policy.sys.executable,
         'scripts/checks/check_script_literals.py',
@@ -671,6 +682,7 @@ def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
         'HEAD',
         'scripts/run/run_policy.py',
     ]
+    assert json_rendering_step['requires'] == ['python']
     assert non_semantic_step['requires'] == ['text']
     assert doc_redirect_mapping_step['requires'] == ['text']
 

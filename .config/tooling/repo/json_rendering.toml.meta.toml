@@ -1,0 +1,6 @@
+# Sidecar metadata for json_rendering.toml
+owner = "architecture-committee"
+description = "Canonical JSON rendering policy for tracked and proof-governed Python sources."
+doc_type = "machine-policy"
+last_validated = "2026-03-31"
+schema_ref = "resources/schema/docos/policy-toml.schema.json"

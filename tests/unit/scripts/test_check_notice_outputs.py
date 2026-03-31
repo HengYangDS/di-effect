@@ -135,6 +135,20 @@ def test_doc_freshness_emits_notice_when_archive_proposal_is_written(monkeypatch
     ]
 
 
+def test_doc_freshness_archive_proposal_uses_canonical_json_escaping(tmp_path: Path):
+    check_doc_freshness._write_archive_proposal(  # noqa: SLF001
+        tmp_path,
+        [{'path': 'docs/guide.md', 'label': 'Guide — Archive'}],
+    )
+
+    payload = (tmp_path / 'var' / 'reports' / 'docs' / 'archive-candidates.json').read_text(
+        encoding='utf-8'
+    )
+
+    assert '\\u2014' in payload
+    assert '—' not in payload
+
+
 def test_non_semantic_naming_emits_notice_on_changed_only_fallback(monkeypatch, tmp_path: Path):
     messages = []
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)

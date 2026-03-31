@@ -206,6 +206,29 @@ def test_run_fails_when_custom_baseline_is_missing(monkeypatch, tmp_path):
     assert any('Ty baseline' in line and 'not found' in line for line in lines)
 
 
+def test_write_baseline_uses_canonical_json_escaping(tmp_path):
+    baseline_path = tmp_path / 'rules' / 'lint' / 'baselines' / 'ty-baseline.json'
+
+    run_ty._write_baseline(  # noqa: SLF001
+        baseline_path,
+        [
+            {
+                'path': 'packages/demo.py',
+                'line': 1,
+                'column': 2,
+                'severity': 'error',
+                'rule': 'demo',
+                'message': 'message — detail',
+            }
+        ],
+    )
+
+    payload = baseline_path.read_text(encoding='utf-8')
+
+    assert '\\u2014' in payload
+    assert '—' not in payload
+
+
 def test_resolve_targets_keeps_directory_target(tmp_path):
     pkg = tmp_path / 'packages'
     pkg.mkdir()
