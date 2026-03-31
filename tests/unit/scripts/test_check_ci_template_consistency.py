@@ -67,6 +67,14 @@ def test_shared_required_tokens_include_refactor_and_cross_platform_contract():
     assert any('check_cross_platform_compat --report-path' in token for token in tokens)
 
 
+def test_shared_required_tokens_include_repo_bootstrapped_mcp_smoke():
+    tokens = checker.SHARED_REQUIRED_TOKENS  # noqa: SLF001
+    assert any(
+        'python -m scripts.run.run_mcp_smoke --use-ai-config --servers openspec' in token
+        for token in tokens
+    )
+
+
 def test_main_emits_failure_report_when_templates_drift(monkeypatch, tmp_path: Path):
     reports = []
 

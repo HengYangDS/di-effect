@@ -134,6 +134,12 @@ policy:
       base="${CI_COMMIT_BEFORE_SHA}"
       head="${CI_COMMIT_SHA}"
     fi
+    if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+      base=""
+    fi
+    if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+      python -m scripts.run.run_mcp_smoke --use-ai-config --servers openspec
+    fi
     if [ "${policy_mode}" = "fast" ]; then
       if [ -n "${base}" ]; then
         python -m scripts.run.run_policy --mode "${policy_mode}" --base "${base}" --head "${head}"

@@ -85,6 +85,23 @@ jobs:
     - name: LikeC4 mermaid
       if: ${{ env.DI_EFFECT_LIKEC4 == '1' }}
       run: python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
+    - name: OpenSpec MCP smoke
+      run: |
+        base=""
+        head="${GITHUB_SHA:-HEAD}"
+        if [ -n "${GITHUB_BASE_SHA:-}" ]; then
+          base="${GITHUB_BASE_SHA}"
+        elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+          base="${GITHUB_EVENT_BEFORE}"
+        fi
+        if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+          base=""
+        fi
+        if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+          python -m scripts.run.run_mcp_smoke --use-ai-config --servers openspec
+        else
+          echo "OpenSpec MCP smoke skipped."
+        fi
     - name: Policy gates
       run: |
         mode="${DI_EFFECT_POLICY_MODE:-}"
