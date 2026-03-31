@@ -133,19 +133,21 @@ def test_main_emits_failure_report_when_runtime_contract_drifts(monkeypatch, tmp
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Agentic toolchain runtime contract',
-                issues=['missing required file: tools/agentic/Dockerfile'],
-                hint=(
-                    'keep Dockerfile, compose service, env example, and runtime docs aligned '
-                    'with the Docker-first agentic toolchain contract'
-                ),
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Agentic toolchain runtime contract',
+        issues=['missing required file: tools/agentic/Dockerfile'],
+        hint=(
+            'keep Dockerfile, compose service, env example, and runtime docs aligned '
+            'with the Docker-first agentic toolchain contract'
+        ),
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Agentic toolchain runtime contract'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_runtime_contract_is_clean(monkeypatch, tmp_path: Path):

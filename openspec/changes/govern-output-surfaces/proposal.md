@@ -71,6 +71,13 @@ None.
   - `tests/unit/scripts/test_check_cli_config.py`
   - `tests/unit/scripts/test_check_cli_framework.py`
   - `tests/unit/scripts/test_check_commit_messages.py`
+  - `tests/unit/scripts/test_check_agentic_toolchain_runtime.py`
+  - `tests/unit/scripts/test_check_compat_public_api.py`
+  - `tests/unit/scripts/test_check_cross_platform_compat.py`
+  - `tests/unit/scripts/test_check_diff_coverage.py`
+  - `tests/unit/scripts/test_check_doc_anchors.py`
+  - `tests/unit/scripts/test_check_doc_depth.py`
+  - `tests/unit/scripts/test_check_doc_filename_casing.py`
   - `tests/unit/scripts/test_check_lock_platform_markers.py`
   - `tests/unit/scripts/test_check_pyproject_layout.py`
   - `tests/unit/scripts/test_check_section_governance_outputs.py`

@@ -120,23 +120,25 @@ def test_run_emits_failure_report_when_threshold_is_missed(monkeypatch, tmp_path
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Diff coverage',
-                rows=[
-                    ('Coverage', '50.00%'),
-                    ('Covered lines', 1),
-                    ('Changed lines', 2),
-                    ('Threshold', '90.00%'),
-                    ('Missing lines', 1),
-                ],
-                issues=['scripts/demo.py:2'],
-                issue_title='Missing lines',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Diff coverage',
+        rows=[
+            ('Coverage', '50.00%'),
+            ('Covered lines', 1),
+            ('Changed lines', 2),
+            ('Threshold', '90.00%'),
+            ('Missing lines', 1),
+        ],
+        issues=['scripts/demo.py:2'],
+        issue_title='Missing lines',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Diff coverage'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_error_when_coverage_report_is_missing(monkeypatch, tmp_path: Path):

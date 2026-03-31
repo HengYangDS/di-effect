@@ -75,19 +75,21 @@ def test_main_emits_failure_report_when_violations_detected(monkeypatch, tmp_pat
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Compat public exports',
-                rows=[('Files', 1)],
-                issues=[
-                    'packages/di-effect-compat/src/di_effect_compat/alpha.py:7: private import alias "_zone"'
-                ],
-                hint='export public names directly; avoid private alias forwarding',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Compat public exports',
+        rows=[('Files', 1)],
+        issues=[
+            'packages/di-effect-compat/src/di_effect_compat/alpha.py:7: private import alias "_zone"'
+        ],
+        hint='export public names directly; avoid private alias forwarding',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Compat public exports'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_scan_is_clean(monkeypatch, tmp_path: Path):

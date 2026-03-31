@@ -246,17 +246,19 @@ def test_run_emits_failure_report_when_cross_platform_issues_exist(monkeypatch, 
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Cross-platform compatibility',
-                rows=[('Report', 'var/reports/compliance/cross-platform.json')],
-                issues=['README.md:12 issue'],
-                hint='run with --fix to apply known-safe replacements for common drift patterns',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Cross-platform compatibility',
+        rows=[('Report', 'var/reports/compliance/cross-platform.json')],
+        issues=['README.md:12 issue'],
+        hint='run with --fix to apply known-safe replacements for common drift patterns',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Cross-platform compatibility'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_cross_platform_scan_is_clean(monkeypatch, tmp_path: Path):

@@ -83,17 +83,19 @@ def test_run_emits_failure_report_for_deep_directories(monkeypatch, tmp_path: Pa
     exit_code = _run(SimpleNamespace(root=str(tmp_path), max_depth=3))
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Doc depth',
-                rows=[('Root', tmp_path.as_posix()), ('Max depth', 3)],
-                issues=['depth=4 a/b/c/d'],
-                hint='flatten deep documentation directories or adjust exempt roots deliberately',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Doc depth',
+        rows=[('Root', tmp_path.as_posix()), ('Max depth', 3)],
+        issues=['depth=4 a/b/c/d'],
+        hint='flatten deep documentation directories or adjust exempt roots deliberately',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Doc depth'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_depth_is_within_limit(monkeypatch, tmp_path: Path) -> None:

@@ -4,8 +4,30 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import di_effect_tooling.cli.check_rendering as rendering_module
 from scripts.checks import check_config_layout
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _assert_artifact_literal_check_allows_module(
+    *,
+    relative_module_path: Path,
+    content: str,
+    check_fn,
+) -> None:
+    with TemporaryDirectory(prefix='cfg-layout-') as root_dir:
+        root = Path(root_dir)
+        defaults_module = root / relative_module_path
+        defaults_module.parent.mkdir(parents=True, exist_ok=True)
+        defaults_module.write_text(content, encoding='utf-8')
+        assert check_fn(root) == []
+
 
 # ============================================================================
 # Tests
@@ -464,24 +486,14 @@ def test_check_work_tracking_artifact_path_literals_reports_hardcoded_literal(tm
     )
 
 
-def test_check_work_tracking_artifact_path_literals_allows_ssot_module(tmp_path):
-    defaults_module = (
-        tmp_path
-        / 'packages'
-        / 'di-effect-tooling'
-        / 'src'
-        / 'di_effect_tooling'
-        / 'repo'
-        / 'work_tracking_defaults.py'
+def test_check_work_tracking_artifact_path_literals_allows_ssot_module():
+    _assert_artifact_literal_check_allows_module(
+        relative_module_path=Path(
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py'
+        ),
+        content="WORK_TRACKING_ARTIFACTS_ROOT = 'var/artifacts/work_tracking'\n",
+        check_fn=check_config_layout._check_work_tracking_artifact_path_literals,  # noqa: SLF001
     )
-    defaults_module.parent.mkdir(parents=True, exist_ok=True)
-    defaults_module.write_text(
-        "WORK_TRACKING_ARTIFACTS_ROOT = 'var/artifacts/work_tracking'\n",
-        encoding='utf-8',
-    )
-
-    issues = check_config_layout._check_work_tracking_artifact_path_literals(tmp_path)  # noqa: SLF001
-    assert issues == []
 
 
 def test_check_docs_artifact_path_literals_reports_hardcoded_literal(tmp_path):
@@ -501,24 +513,14 @@ def test_check_docs_artifact_path_literals_reports_hardcoded_literal(tmp_path):
     )
 
 
-def test_check_docs_artifact_path_literals_allows_ssot_module(tmp_path):
-    defaults_module = (
-        tmp_path
-        / 'packages'
-        / 'di-effect-tooling'
-        / 'src'
-        / 'di_effect_tooling'
-        / 'repo'
-        / 'docs_artifact_defaults.py'
+def test_check_docs_artifact_path_literals_allows_ssot_module():
+    _assert_artifact_literal_check_allows_module(
+        relative_module_path=Path(
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/docs_artifact_defaults.py'
+        ),
+        content="DOCS_ARTIFACTS_ROOT = 'var/artifacts/docs'\n",
+        check_fn=check_config_layout._check_docs_artifact_path_literals,  # noqa: SLF001
     )
-    defaults_module.parent.mkdir(parents=True, exist_ok=True)
-    defaults_module.write_text(
-        "DOCS_ARTIFACTS_ROOT = 'var/artifacts/docs'\n",
-        encoding='utf-8',
-    )
-
-    issues = check_config_layout._check_docs_artifact_path_literals(tmp_path)  # noqa: SLF001
-    assert issues == []
 
 
 def test_check_learning_artifact_path_literals_reports_hardcoded_literal(tmp_path):
@@ -538,24 +540,14 @@ def test_check_learning_artifact_path_literals_reports_hardcoded_literal(tmp_pat
     )
 
 
-def test_check_learning_artifact_path_literals_allows_ssot_module(tmp_path):
-    defaults_module = (
-        tmp_path
-        / 'packages'
-        / 'di-effect-tooling'
-        / 'src'
-        / 'di_effect_tooling'
-        / 'repo'
-        / 'learning_artifact_defaults.py'
+def test_check_learning_artifact_path_literals_allows_ssot_module():
+    _assert_artifact_literal_check_allows_module(
+        relative_module_path=Path(
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/learning_artifact_defaults.py'
+        ),
+        content="LEARNING_ARTIFACTS_ROOT = 'var/artifacts/learning'\n",
+        check_fn=check_config_layout._check_learning_artifact_path_literals,  # noqa: SLF001
     )
-    defaults_module.parent.mkdir(parents=True, exist_ok=True)
-    defaults_module.write_text(
-        "LEARNING_ARTIFACTS_ROOT = 'var/artifacts/learning'\n",
-        encoding='utf-8',
-    )
-
-    issues = check_config_layout._check_learning_artifact_path_literals(tmp_path)  # noqa: SLF001
-    assert issues == []
 
 
 def test_check_completions_artifact_path_literals_reports_hardcoded_literal(tmp_path):
@@ -575,24 +567,14 @@ def test_check_completions_artifact_path_literals_reports_hardcoded_literal(tmp_
     )
 
 
-def test_check_completions_artifact_path_literals_allows_ssot_module(tmp_path):
-    defaults_module = (
-        tmp_path
-        / 'packages'
-        / 'di-effect-tooling'
-        / 'src'
-        / 'di_effect_tooling'
-        / 'repo'
-        / 'completions_artifact_defaults.py'
+def test_check_completions_artifact_path_literals_allows_ssot_module():
+    _assert_artifact_literal_check_allows_module(
+        relative_module_path=Path(
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/completions_artifact_defaults.py'
+        ),
+        content="COMPLETIONS_ARTIFACTS_ROOT = 'var/artifacts/completions'\n",
+        check_fn=check_config_layout._check_completions_artifact_path_literals,  # noqa: SLF001
     )
-    defaults_module.parent.mkdir(parents=True, exist_ok=True)
-    defaults_module.write_text(
-        "COMPLETIONS_ARTIFACTS_ROOT = 'var/artifacts/completions'\n",
-        encoding='utf-8',
-    )
-
-    issues = check_config_layout._check_completions_artifact_path_literals(tmp_path)  # noqa: SLF001
-    assert issues == []
 
 
 def test_check_diagrams_artifact_path_literals_reports_hardcoded_literal(tmp_path):
@@ -612,24 +594,14 @@ def test_check_diagrams_artifact_path_literals_reports_hardcoded_literal(tmp_pat
     )
 
 
-def test_check_diagrams_artifact_path_literals_allows_ssot_module(tmp_path):
-    defaults_module = (
-        tmp_path
-        / 'packages'
-        / 'di-effect-tooling'
-        / 'src'
-        / 'di_effect_tooling'
-        / 'repo'
-        / 'diagrams_artifact_defaults.py'
+def test_check_diagrams_artifact_path_literals_allows_ssot_module():
+    _assert_artifact_literal_check_allows_module(
+        relative_module_path=Path(
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/diagrams_artifact_defaults.py'
+        ),
+        content="DIAGRAMS_ARTIFACTS_ROOT = 'var/artifacts/diagrams'\n",
+        check_fn=check_config_layout._check_diagrams_artifact_path_literals,  # noqa: SLF001
     )
-    defaults_module.parent.mkdir(parents=True, exist_ok=True)
-    defaults_module.write_text(
-        "DIAGRAMS_ARTIFACTS_ROOT = 'var/artifacts/diagrams'\n",
-        encoding='utf-8',
-    )
-
-    issues = check_config_layout._check_diagrams_artifact_path_literals(tmp_path)  # noqa: SLF001
-    assert issues == []
 
 
 def test_check_golden_path_artifact_path_literals_reports_hardcoded_literal(tmp_path):
@@ -649,24 +621,14 @@ def test_check_golden_path_artifact_path_literals_reports_hardcoded_literal(tmp_
     )
 
 
-def test_check_golden_path_artifact_path_literals_allows_ssot_module(tmp_path):
-    defaults_module = (
-        tmp_path
-        / 'packages'
-        / 'di-effect-tooling'
-        / 'src'
-        / 'di_effect_tooling'
-        / 'repo'
-        / 'golden_path_artifact_defaults.py'
+def test_check_golden_path_artifact_path_literals_allows_ssot_module():
+    _assert_artifact_literal_check_allows_module(
+        relative_module_path=Path(
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/golden_path_artifact_defaults.py'
+        ),
+        content="GOLDEN_PATH_ARTIFACTS_ROOT = 'var/artifacts/golden_path'\n",
+        check_fn=check_config_layout._check_golden_path_artifact_path_literals,  # noqa: SLF001
     )
-    defaults_module.parent.mkdir(parents=True, exist_ok=True)
-    defaults_module.write_text(
-        "GOLDEN_PATH_ARTIFACTS_ROOT = 'var/artifacts/golden_path'\n",
-        encoding='utf-8',
-    )
-
-    issues = check_config_layout._check_golden_path_artifact_path_literals(tmp_path)  # noqa: SLF001
-    assert issues == []
 
 
 def test_check_e2e_artifact_path_literals_reports_hardcoded_literal(tmp_path):
@@ -686,24 +648,14 @@ def test_check_e2e_artifact_path_literals_reports_hardcoded_literal(tmp_path):
     )
 
 
-def test_check_e2e_artifact_path_literals_allows_ssot_module(tmp_path):
-    defaults_module = (
-        tmp_path
-        / 'packages'
-        / 'di-effect-tooling'
-        / 'src'
-        / 'di_effect_tooling'
-        / 'repo'
-        / 'e2e_artifact_defaults.py'
+def test_check_e2e_artifact_path_literals_allows_ssot_module():
+    _assert_artifact_literal_check_allows_module(
+        relative_module_path=Path(
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/e2e_artifact_defaults.py'
+        ),
+        content="E2E_ARTIFACTS_ROOT = 'var/artifacts/e2e'\n",
+        check_fn=check_config_layout._check_e2e_artifact_path_literals,  # noqa: SLF001
     )
-    defaults_module.parent.mkdir(parents=True, exist_ok=True)
-    defaults_module.write_text(
-        "E2E_ARTIFACTS_ROOT = 'var/artifacts/e2e'\n",
-        encoding='utf-8',
-    )
-
-    issues = check_config_layout._check_e2e_artifact_path_literals(tmp_path)  # noqa: SLF001
-    assert issues == []
 
 
 def test_check_ir_cas_artifact_path_literals_reports_hardcoded_literal(tmp_path):
@@ -722,18 +674,12 @@ def test_check_ir_cas_artifact_path_literals_reports_hardcoded_literal(tmp_path)
     )
 
 
-def test_check_ir_cas_artifact_path_literals_allows_package_constant_module(tmp_path):
-    defaults_module = (
-        tmp_path / 'packages' / 'di-effect-data' / 'src' / 'di_effect_data' / 'ir' / 'constants.py'
+def test_check_ir_cas_artifact_path_literals_allows_package_constant_module():
+    _assert_artifact_literal_check_allows_module(
+        relative_module_path=Path('packages/di-effect-data/src/di_effect_data/ir/constants.py'),
+        content="DEFAULT_IR_CAS_ROOT = 'var/artifacts/ir-cas'\n",
+        check_fn=check_config_layout._check_ir_cas_artifact_path_literals,  # noqa: SLF001
     )
-    defaults_module.parent.mkdir(parents=True, exist_ok=True)
-    defaults_module.write_text(
-        "DEFAULT_IR_CAS_ROOT = 'var/artifacts/ir-cas'\n",
-        encoding='utf-8',
-    )
-
-    issues = check_config_layout._check_ir_cas_artifact_path_literals(tmp_path)  # noqa: SLF001
-    assert issues == []
 
 
 def test_check_tools_env_contract_reports_missing_compose_key(tmp_path):

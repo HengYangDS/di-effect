@@ -74,16 +74,18 @@ def test_run_emits_failure_report_for_broken_anchor_references(monkeypatch, tmp_
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Doc anchors',
-                issues=['{0} -> guide.md#missing (missing anchor in guide.md)'.format(doc_path)],
-                hint='update links or headings so markdown anchor targets resolve within the selected docs root',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Doc anchors',
+        issues=['{0} -> guide.md#missing (missing anchor in guide.md)'.format(doc_path)],
+        hint='update links or headings so markdown anchor targets resolve within the selected docs root',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Doc anchors'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_all_anchor_references_resolve(monkeypatch, tmp_path: Path):
