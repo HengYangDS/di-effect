@@ -10,7 +10,6 @@ Boundary: No cache eviction policy beyond the wrappers.
 # ============================================================================
 
 from functools import lru_cache
-from importlib import import_module
 from typing import Any
 from typing import Callable
 from typing import TypeVar
@@ -43,7 +42,7 @@ except ImportError:
     try:
         backports_cached_property = cast(
             Any,
-            import_module('backports.cached_property'),
+            __import__('backports.cached_property', fromlist=['cached_property']),
         ).cached_property
     except ImportError as exc:
         raise ImportError('backports.cached_property is required on Python < 3.8') from exc

@@ -28,6 +28,15 @@ runner = CliRunner()
 # ============================================================================
 
 
+def _find_namespace_arg(mock, attribute: str) -> SimpleNamespace:
+    for call in mock.call_args_list:
+        for arg in call.args:
+            if isinstance(arg, SimpleNamespace) and hasattr(arg, attribute):
+                return arg
+    message = 'Expected command namespace carrying attribute: {0}'.format(attribute)
+    raise AssertionError(message)
+
+
 def test_ctx_args_without_agent() -> None:
     """ctx_args returns a namespace even when the context has no shared agent."""
     ctx = SimpleNamespace(obj=None)
@@ -151,8 +160,9 @@ def test_app_status_command_passes_json_flags() -> None:
 
     assert mock.called
     assert result.exit_code == 0
-    assert mock.call_args.args[0].json_lines is True
-    assert mock.call_args.args[0].json is False
+    args = _find_namespace_arg(mock, 'json_lines')
+    assert args.json_lines is True
+    assert args.json is False
 
 
 def test_app_project_command_delegates_to_root_registration() -> None:
@@ -162,7 +172,7 @@ def test_app_project_command_delegates_to_root_registration() -> None:
 
     assert mock.called
     assert result.exit_code == 0
-    assert mock.call_args.args[0].apply is True
+    assert _find_namespace_arg(mock, 'apply').apply is True
 
 
 def test_app_init_command_delegates_to_root_registration() -> None:
@@ -222,7 +232,7 @@ def test_app_task_add_command_delegates_to_task_registration() -> None:
 
     assert mock.called
     assert result.exit_code == 0
-    assert mock.call_args.args[0].reason == 'waiting on dependency'
+    assert _find_namespace_arg(mock, 'reason').reason == 'waiting on dependency'
 
 
 def test_app_task_handoff_command_delegates_to_task_registration() -> None:

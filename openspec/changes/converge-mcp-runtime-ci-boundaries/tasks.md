@@ -53,7 +53,11 @@
   `host.docker.internal` by rendering the bridge with `mcp-remote --allow-http`, keep hosted
   changed-only policy artifact generation steps ordered ahead of their dependent handoff contract
   validation in clean CI worktrees, and record approved raw-gitleaks false-positive fingerprints
-  for governed policy-registry key identifiers that are not secrets.
+  for governed policy-registry key identifiers that are not secrets, keep newline-controlled
+  report/handoff writers on version-compatible file IO helpers for Python 3.7-3.9 proof lanes, and
+  harden CI-sensitive unit tests so hosted environment variables and repo-local pytest temp roots do
+  not create false regressions unrelated to the runtime boundary change, while keeping handoff
+  markdown rendering on explicitly normalized string lists so hosted `ty` policy lanes stay green.
 
 ---
 

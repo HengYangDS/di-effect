@@ -150,3 +150,7 @@ def test_apply_payload_requires_compatibility_surface_metadata():
                 'symbol_entries': [],
             }
         )
+
+
+def test_optional_iso_date_accepts_valid_token() -> None:
+    assert module._as_optional_iso_date('2026-06-30', label='module_entries.sunset') == '2026-06-30'

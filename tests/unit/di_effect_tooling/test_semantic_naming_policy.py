@@ -195,3 +195,11 @@ def test_apply_payload_requires_exception_change_slug():
                 ],
             }
         )
+
+
+def test_as_iso_date_parses_valid_date() -> None:
+    assert semantic_naming_policy._as_iso_date('2099-12-31', label='expires_on') == date(
+        2099,
+        12,
+        31,
+    )

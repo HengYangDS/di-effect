@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import shutil
+import tempfile
 from pathlib import Path
 
 import di_effect_tooling.repo.root as root_mod
@@ -49,9 +51,11 @@ def test_repo_root_prefers_current_checkout_root(monkeypatch, tmp_path):
 
 def test_repo_root_falls_back_to_package_checkout_outside_repo(monkeypatch, tmp_path):
     canonical_root = _make_repo_checkout(tmp_path / 'canonical')
-    outside = tmp_path / 'outside'
-    outside.mkdir(parents=True, exist_ok=True)
-    monkeypatch.chdir(outside)
-    monkeypatch.setattr(root_mod, '__file__', str(_make_root_module_file(canonical_root)))
-
-    assert root_mod.repo_root() == canonical_root
+    outside = Path(tempfile.mkdtemp(prefix='di-effect-outside-root-')).resolve()
+    try:
+        monkeypatch.chdir(outside)
+        monkeypatch.setattr(root_mod, '__file__', str(_make_root_module_file(canonical_root)))
+        assert root_mod.repo_root() == canonical_root
+    finally:
+        monkeypatch.chdir(tmp_path)
+        shutil.rmtree(str(outside), ignore_errors=True)

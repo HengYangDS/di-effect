@@ -16,6 +16,7 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -274,8 +275,8 @@ def _run(args: SimpleNamespace) -> int:
 
     report_text = json.dumps(payload, indent=2, ensure_ascii=True) + '\n'
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(report_text, encoding='utf-8', newline='\n')
-    archive_path.write_text(report_text, encoding='utf-8', newline='\n')
+    write_text(output_path, report_text, encoding='utf-8', newline='\n')
+    write_text(archive_path, report_text, encoding='utf-8', newline='\n')
 
     index_entry = {
         'generated_at': payload['generated_at'],
