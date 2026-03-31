@@ -24,6 +24,7 @@ import di_effect_cli.agents.state.board as board_mod
 import di_effect_cli.agents.state.claims as claims_mod
 import di_effect_cli.agents.state.coordination as coordination_mod
 import di_effect_cli.agents.state.events as events_mod
+import di_effect_cli.agents.state.execution_mode as execution_mode_mod
 import di_effect_cli.agents.state.presence as presence_mod
 import di_effect_cli.agents.state.projection as projection_mod
 import di_effect_cli.agents.state.score as score_mod
@@ -512,6 +513,53 @@ def test_coordination_state_tracks_shared_owner_and_blocked_overlap():
     assert 'conflict.py' in coordination['tasks']['t2']['blocked_overlap_files']
 
 
+def test_execution_mode_reports_split_authority(monkeypatch):
+    monkeypatch.setattr(
+        execution_mode_mod,
+        'resolve_control_plane_lock_status',
+        lambda *args, **kwargs: {
+            'provider': 'youtrack',
+            'single_master_provider': 'youtrack',
+            'control_plane_locked': True,
+            'ready': False,
+            'missing_env': ['DI_EFFECT_YOUTRACK_TOKEN'],
+        },
+    )
+
+    payload = execution_mode_mod.build_execution_mode(local_task_count=3)
+
+    assert payload['mode'] == 'local-first-split-authority'
+    assert payload['mutation_plane'] == 'control_plane'
+    assert payload['authority_plane'] == 'youtrack'
+    assert payload['direct_provider_mutations'] is False
+    assert payload['runtime_task_count'] == 3
+    assert payload['local_only_operations']
+    assert any('DI_EFFECT_YOUTRACK_TOKEN' in warning for warning in payload['warnings'])
+
+
+def test_execution_mode_reports_aligned_local_authority(monkeypatch):
+    monkeypatch.setattr(
+        execution_mode_mod,
+        'resolve_control_plane_lock_status',
+        lambda *args, **kwargs: {
+            'provider': 'control_plane',
+            'single_master_provider': 'control_plane',
+            'control_plane_locked': True,
+            'ready': True,
+            'missing_env': [],
+        },
+    )
+
+    payload = execution_mode_mod.build_execution_mode(local_task_count=1)
+
+    assert payload['mode'] == 'aligned-local-authority'
+    assert payload['authority_plane'] == 'control_plane'
+    assert payload['direct_provider_mutations'] is True
+    assert payload['provider_projection_active'] is True
+    assert payload['local_only_operations'] == []
+    assert payload['warnings'] == []
+
+
 def test_score_analyze_reports_cadence_and_push_pending():
     tasks = {
         't1': {
@@ -589,6 +637,18 @@ def test_board_sync(monkeypatch, tmp_path):
     monkeypatch.setattr(board_mod, 'now_ts', lambda: '2026-02-28T00:00:00Z')
     monkeypatch.setattr(
         board_mod,
+        'build_execution_mode',
+        lambda **kwargs: {
+            'summary': 'agents CLI mutates local control-plane state under var/tools/agents; configured authority plane is youtrack',
+            'authority_plane': 'youtrack',
+            'provider_status': {'control_plane_locked': True, 'ready': False},
+            'warnings': [
+                'Configured authority plane is youtrack, but this CLI writes task state to var/tools/agents.'
+            ],
+        },
+    )
+    monkeypatch.setattr(
+        board_mod,
         'build_state',
         lambda events: (
             {
@@ -633,6 +693,9 @@ def test_board_sync(monkeypatch, tmp_path):
     assert 'Agent Board' in content
     assert 'Task 1' in content
     assert 'Task 2' in content
+    assert 'Execution mode:' in content
+    assert 'Authority provider: youtrack' in content
+    assert 'Execution warnings:' in content
     assert 'State projection:' in content
     assert 'projection:' in content
     assert 'responsible-agent: agent-1' in content

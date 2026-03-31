@@ -17,7 +17,7 @@ from typing import Optional
 from typing import Tuple
 from typing import cast
 
-from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
+from di_effect_tooling.repo.paths.strings import normalize_slash_path
 
 # ============================================================================
 # Exports

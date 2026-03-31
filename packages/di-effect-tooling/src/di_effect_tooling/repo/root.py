@@ -11,6 +11,7 @@ Boundary: Does not validate repo contents beyond marker presence.
 
 from pathlib import Path
 from typing import Optional
+from typing import Union
 
 # ============================================================================
 # Exports
@@ -38,16 +39,16 @@ def repo_root() -> Path:
     return resolve_repo_root(Path(__file__))
 
 
-def resolve_repo_root(start: Optional[Path] = None) -> Path:
+def resolve_repo_root(start: Optional[Union[str, Path]] = None) -> Path:
     """Resolve repo root based on pyproject or VCS markers.
 
     Args:
-        start (Optional[Path]): Starting path (file or directory).
+        start (Optional[Union[str, Path]]): Starting path (file or directory).
 
     Returns:
         Path: Resolved repository root.
     """
-    candidate = (start or Path.cwd()).resolve()
+    candidate = Path(start).expanduser().resolve() if start else Path.cwd().resolve()
     if candidate.is_file():
         candidate = candidate.parent
     parents = (candidate, *candidate.parents)

@@ -45,7 +45,7 @@ def test_run_writes_repo_local_mcp_config(tmp_path: Path, monkeypatch):
         SimpleNamespace(
             check=False,
             target='.ai/mcp/mcp.json',
-            profile='agentic-memory',
+            profile=sync_local_mcp_config.DEFAULT_PROFILE,
             python_cmd='python',
             mcp_python=None,
             ensure_venv_flag=False,
@@ -223,7 +223,7 @@ def test_run_check_passes_when_repo_local_mcp_config_matches(tmp_path: Path, mon
         SimpleNamespace(
             check=True,
             target='.ai/mcp/mcp.json',
-            profile='agentic-memory',
+            profile=sync_local_mcp_config.DEFAULT_PROFILE,
             python_cmd='python',
             mcp_python=None,
             ensure_venv_flag=False,
@@ -252,7 +252,7 @@ def test_run_check_detects_repo_local_mcp_drift(tmp_path: Path, monkeypatch):
         SimpleNamespace(
             check=True,
             target='.ai/mcp/mcp.json',
-            profile='agentic-memory',
+            profile=sync_local_mcp_config.DEFAULT_PROFILE,
             python_cmd='python',
             mcp_python=None,
             ensure_venv_flag=False,

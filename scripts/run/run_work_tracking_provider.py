@@ -23,6 +23,8 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_summary
+from di_effect_tooling.work_tracking.runtime_probe import render_work_provider_runtime_probe_summary
+from di_effect_tooling.work_tracking.runtime_probe import resolve_work_provider_runtime_probe
 
 # ============================================================================
 # Config
@@ -53,6 +55,16 @@ def run(
         '--require-ready',
         help='Fail when required provider environment variables are missing.',
     ),
+    require_runtime: bool = typer.Option(
+        False,
+        '--require-runtime/--allow-runtime-unreachable',
+        help='Fail when the provider uses a local runtime endpoint that is unreachable.',
+    ),
+    runtime_timeout: float = typer.Option(
+        1.0,
+        '--runtime-timeout',
+        help='Timeout in seconds for local runtime endpoint probes.',
+    ),
     enforce_single_master: bool = typer.Option(
         True,
         '--enforce-single-master/--allow-non-master',
@@ -81,6 +93,8 @@ def run(
     args = SimpleNamespace(
         provider=provider,
         require_ready=require_ready,
+        require_runtime=require_runtime,
+        runtime_timeout=runtime_timeout,
         enforce_single_master=enforce_single_master,
         allow_adapter_mode=allow_adapter_mode,
         mcp_profile=mcp_profile,
@@ -108,6 +122,12 @@ def _run(args: SimpleNamespace) -> int:
         args.provider,
         allow_adapter_mode=bool(args.allow_adapter_mode),
         enforce_single_master=bool(args.enforce_single_master),
+    )
+    payload.update(
+        resolve_work_provider_runtime_probe(
+            args.provider,
+            timeout_seconds=float(getattr(args, 'runtime_timeout', 1.0)),
+        )
     )
     if args.mcp_profile:
         payload.update(_resolve_mcp_profile_compatibility(args.mcp_profile))
@@ -143,11 +163,17 @@ def _run(args: SimpleNamespace) -> int:
                 payload.get('control_plane_locked'),
             )
         )
+        emit_line('runtime={0}'.format(render_work_provider_runtime_probe_summary(payload)))
         violations = payload.get('violations')
         if isinstance(violations, list) and violations:
             emit_line('violations={0}'.format('; '.join(str(item) for item in violations)))
     if args.require_ready and not bool(payload.get('ready')):
         emit_line('Work provider is not ready.', file=sys.stderr)
+        return 1
+    if bool(getattr(args, 'require_runtime', False)) and not bool(
+        payload.get('runtime_ready', True)
+    ):
+        emit_line('Work provider runtime is not reachable.', file=sys.stderr)
         return 1
     violations = payload.get('violations')
     if isinstance(violations, list) and violations:

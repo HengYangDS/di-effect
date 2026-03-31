@@ -23,6 +23,7 @@ from di_effect_cli.agents.state.board import sync_board
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.coordination import build_coordination_state
 from di_effect_cli.agents.state.events import load_events
+from di_effect_cli.agents.state.execution_mode import build_execution_mode
 from di_effect_cli.agents.state.projection import build_state_projection
 from di_effect_cli.agents.state.projection import state_projection_counts
 from di_effect_cli.agents.state.tasks import build_state
@@ -61,6 +62,7 @@ def run_status(args: SimpleNamespace) -> int:
         coordination = build_coordination_state(tasks, claims)
         projection = build_state_projection(tasks, claims, events)
         counts = status_counts(tasks)
+        execution_mode = build_execution_mode(local_task_count=len(tasks))
         payload = {
             'summary': {
                 'total': sum(counts.values()),
@@ -73,6 +75,7 @@ def run_status(args: SimpleNamespace) -> int:
                 'coordination_warnings': len(coordination['warnings']),
                 'state_projection': state_projection_counts(projection),
             },
+            'execution_mode': execution_mode,
             'tasks': [
                 _status_task_payload(
                     tasks[task_id],

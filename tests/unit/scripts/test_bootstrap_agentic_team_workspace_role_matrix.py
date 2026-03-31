@@ -2,7 +2,7 @@
 
 import json
 
-from scripts.ops import bootstrap_agentic_team_workspace as module
+from scripts.ops import bootstrap_agentic_team_workspace_role_matrix as module
 
 
 def test_resolve_role_matrix_human_login_prefers_explicit_env(monkeypatch):

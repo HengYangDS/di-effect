@@ -92,3 +92,44 @@ def test_pytest_sessionfinish_removes_configured_run_dir(monkeypatch, tmp_path: 
 
     assert not current.exists()
     assert not sibling.exists()
+
+
+def test_configure_pytest_cache_redirects_to_fallback_when_default_is_unwritable(
+    monkeypatch,
+    tmp_path: Path,
+):
+    default_cache = tmp_path / 'var' / 'cache' / 'pytest_cache'
+    fallback_cache = tmp_path / 'var' / 'tmp' / 'pytest' / 'cache'
+    cache = SimpleNamespace(_cachedir=default_cache)
+    config = SimpleNamespace(cache=cache)
+    monkeypatch.setattr(repo_conftest, '_PYTEST_CACHE_FALLBACK_DIR', fallback_cache)
+    calls = []
+
+    def _fake_ensure(path: Path) -> bool:
+        calls.append(path)
+        return path == fallback_cache
+
+    monkeypatch.setattr(repo_conftest, '_ensure_directory_writable', _fake_ensure)
+
+    repo_conftest._configure_pytest_cache(config)  # noqa: SLF001
+
+    assert cache._cachedir == fallback_cache
+    assert calls == [default_cache, fallback_cache]
+
+
+def test_configure_pytest_cache_keeps_default_when_writable(monkeypatch, tmp_path: Path):
+    default_cache = tmp_path / 'var' / 'cache' / 'pytest_cache'
+    cache = SimpleNamespace(_cachedir=default_cache)
+    config = SimpleNamespace(cache=cache)
+    calls = []
+
+    def _fake_ensure(path: Path) -> bool:
+        calls.append(path)
+        return path == default_cache
+
+    monkeypatch.setattr(repo_conftest, '_ensure_directory_writable', _fake_ensure)
+
+    repo_conftest._configure_pytest_cache(config)  # noqa: SLF001
+
+    assert cache._cachedir == default_cache
+    assert calls == [default_cache]

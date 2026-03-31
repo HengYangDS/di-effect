@@ -1,7 +1,8 @@
 # Agent Coordination (Control Plane)
 
 Purpose: Define the durable orchestration protocol for multi-agent work when Human interacts in the
-IDE, `OpenSpec` owns normative change modeling, and `YouTrack` owns executable task state.
+IDE, `OpenSpec` owns normative change modeling, and `YouTrack` is the policy target for executable
+task state.
 
 ---
 
@@ -18,9 +19,18 @@ IDE, `OpenSpec` owns normative change modeling, and `YouTrack` owns executable t
 
 - Human interacts through IDE Agent surfaces; Human is not the default `YouTrack` front door.
 - `OpenSpec` change modeling happens before `YouTrack` execution modeling.
-- `YouTrack` is the executable task-state truth for role claims and execution progress.
-- `var/tools/agents/*` is an auxiliary runtime coordination surface, not the normative or execution
-  SSOT.
+- `YouTrack` is the policy authority for executable task state when the external work-tracking
+  channel is configured and exercised.
+- `python -m di_effect_cli.agents.cli` currently runs local-first against `var/tools/agents/*`;
+  unless an explicit provider-backed projection or mirror step runs, local CLI activity does not
+  imply direct `YouTrack` mutation.
+- Provider-backed projection stays opt-in and explicit. Use tracked work-tracking scripts such as
+  `python -m scripts.run.run_work_tracking_state_mirror`, or the narrower
+  `python -m di_effect_cli.agents.cli project` surface, when local runtime state must be mirrored
+  into `YouTrack`; do not assume `task`, `claim`, `release`, or `note` mutate external providers.
+- `var/tools/agents/*` is always an auxiliary runtime coordination surface relative to policy SSOT;
+  for the current local CLI entrypoint it is also the mutation plane that must advertise alignment
+  or drift versus the configured authority.
 - `board.md` is a generated local view. It can be regenerated at any time.
 - `claims/*.lock` are leases for local runtime coordination; at most one active claim per task id.
 
@@ -33,7 +43,11 @@ IDE, `OpenSpec` owns normative change modeling, and `YouTrack` owns executable t
 1. Only after `OpenSpec` is executable-ready may work be projected into `YouTrack`.
 1. Worker seats claim role-scoped `YouTrack` tasks.
 1. Local `var/tools/agents/*` state exists only to support runtime automation, lease handling,
-   telemetry, and convenience views.
+   telemetry, and convenience views; when an entrypoint still mutates local runtime first, it must
+   surface that split explicitly instead of pretending external projection already happened.
+1. For the local-first `agents` CLI, external authority writes happen only through the explicit
+   projection surface (`project` or the tracked mirror script), never as hidden side effects of
+   local task lifecycle commands.
 
 ---
 
@@ -239,6 +253,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
    `--acceptance "Changed tests pass" --risk-budget medium --responsible-agent-id $AGENT_ID`
 1. `python -m di_effect_cli.agents.cli claim task-1`
 1. `python -m di_effect_cli.agents.cli note "Started work" --task task-1`
+1. `python -m di_effect_cli.agents.cli project` (dry-run authority projection plan)
 1. `python -m di_effect_cli.agents.cli release task-1 --status done`
 
 ---
@@ -246,17 +261,23 @@ Use `priority 0..5` consistently to signal urgency and importance:
 ## Core commands
 
 - `init`
-- `task add|update` (`task add` requires `--goal`, `--acceptance`, `--risk-budget`, `--responsible-agent-id`; deprecated legacy alias `--owner` remains temporarily accepted for compatibility)
+- `task add|update` (`task add` requires `--goal`, `--acceptance`, `--risk-budget`,
+  `--responsible-agent-id`; `task add --status blocked` also requires `--reason`; deprecated
+  legacy alias `--owner` remains temporarily accepted for compatibility)
 - `task add|update --files-from-git` (capture changed files from `git status`)
 - `task add|update --priority 0..5` (manual priority signal used by scoring)
 - `claim` (from the primary checkout, materializes or reuses the canonical linked task worktree
   and re-runs there before lease creation)
+- `claim` fails closed when the current checkout already carries another active non-stale task
+  claim, or when foreign active file overlap lacks a valid shared-file ownership contract.
 - New linked task worktrees resolve their default base from authoritative local git refs, not by
   blindly preferring the primary checkout's current local `dev` branch tip.
 - `claim --sync-files` (claim + auto-sync `git status` files)
-- `move`
+- `move` (`move --status blocked` requires `--reason`)
 - `release`
 - `note`
+- `project` (explicitly mirror local `control_plane` task state into the configured authority
+  provider; default is dry-run, `--apply` performs provider mutations)
 - `sync`
 - `status`
 - `touch`

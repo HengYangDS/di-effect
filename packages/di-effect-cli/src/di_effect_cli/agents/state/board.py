@@ -21,6 +21,7 @@ from di_effect_cli.agents.io.paths import get_paths
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.coordination import build_coordination_state
 from di_effect_cli.agents.state.events import load_events
+from di_effect_cli.agents.state.execution_mode import build_execution_mode
 from di_effect_cli.agents.state.presence import load_agent_heartbeats
 from di_effect_cli.agents.state.projection import STATE_PROJECTION_ORDER
 from di_effect_cli.agents.state.projection import build_state_projection
@@ -54,6 +55,7 @@ def sync_board() -> None:
     """
     events = load_events()
     tasks, notes = build_state(events)
+    execution_mode = build_execution_mode(local_task_count=len(tasks))
     claims = load_claims()
     coordination = build_coordination_state(tasks, claims)
     projection = build_state_projection(tasks, claims, events)
@@ -62,6 +64,19 @@ def sync_board() -> None:
     lines: List[str] = []
     lines.append('# Agent Board (control-plane)')
     lines.append('Last updated: {0} UTC'.format(now_ts().replace('Z', '')))
+    lines.append('Execution mode: {0}'.format(execution_mode.get('summary') or 'unknown'))
+    provider_status = execution_mode.get('provider_status')
+    provider_status_dict = provider_status if isinstance(provider_status, dict) else {}
+    lines.append(
+        'Authority provider: {0} (locked={1}, ready={2})'.format(
+            execution_mode.get('authority_plane') or 'unknown',
+            'yes' if provider_status_dict.get('control_plane_locked') else 'no',
+            'yes' if provider_status_dict.get('ready') else 'no',
+        )
+    )
+    execution_warnings = _execution_mode_warnings(execution_mode)
+    if execution_warnings:
+        lines.append('Execution warnings: {0}'.format('; '.join(execution_warnings)))
     lines.append(
         'State projection: {0}'.format(
             ', '.join(
@@ -220,6 +235,21 @@ def _render_notes(notes: List[Dict]) -> List[str]:
             line += ' ({0})'.format('; '.join(suffix))
         lines.append(line)
     return lines
+
+
+def _execution_mode_warnings(execution_mode: Dict[str, object]) -> List[str]:
+    """Return normalized execution-mode warning strings.
+
+    Args:
+        execution_mode (Dict[str, object]): Execution-mode payload.
+
+    Returns:
+        List[str]: Stable warning lines.
+    """
+    raw = execution_mode.get('warnings')
+    if not isinstance(raw, list):
+        return []
+    return [str(item) for item in raw if str(item).strip()]
 
 
 def _render_agents() -> List[str]:  # noqa: C901

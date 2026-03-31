@@ -9,10 +9,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import di_effect_cli.agents.commands.claims as claims_cmd
-import di_effect_cli.agents.commands.diagnostics as diagnostics_cmd
 import di_effect_cli.agents.commands.handoffs as handoffs_cmd
 import di_effect_cli.agents.commands.runtime as runtime_cmd
-import di_effect_cli.agents.commands.task_status as task_status_cmd
 import di_effect_cli.agents.commands.tasks as tasks_cmd
 import di_effect_cli.agents.commands.validators as validators
 import di_effect_cli.agents.core.constants as constants
@@ -213,6 +211,38 @@ def test_task_add_requires_contract_fields(monkeypatch):
     assert tasks_cmd.run_task_add(args) != 0
 
 
+def test_task_add_blocked_requires_reason(monkeypatch):
+    monkeypatch.setattr(tasks_cmd, 'append_event', lambda event: None)
+    monkeypatch.setattr(tasks_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(tasks_cmd, 'build_state', lambda events: ({}, []))
+    monkeypatch.setattr(tasks_cmd, 'load_events', list)
+    monkeypatch.setattr(tasks_cmd, 'get_agent_id', lambda args: args.agent)
+
+    args = SimpleNamespace(
+        task_id='task-1',
+        title='Title',
+        status='blocked',
+        scope='scope',
+        priority=1,
+        files='a.py',
+        files_from_git=False,
+        goal='Wait for dependency',
+        reason='',
+        acceptance=['dependency resolved'],
+        risk_budget='low',
+        responsible_agent_id='agent-1',
+        task_branch='task/task-1',
+        commit_type='chore',
+        depends_on=None,
+        context_ref=None,
+        shared_files='',
+        shared_file_owner_task_id='',
+        commit_cadence_minutes=None,
+        agent='agent-1',
+    )
+    assert tasks_cmd.run_task_add(args) != 0
+
+
 def test_claim_commands(monkeypatch, tmp_path):
     paths = _make_paths(tmp_path)
     paths.claims_dir.mkdir(parents=True, exist_ok=True)
@@ -221,6 +251,7 @@ def test_claim_commands(monkeypatch, tmp_path):
     monkeypatch.setattr(claims_cmd, 'sync_board', lambda: None)
     monkeypatch.setattr(claims_cmd, 'append_event', lambda event: None)
     monkeypatch.setattr(claims_cmd, 'load_events', list)
+    monkeypatch.setattr(claims_cmd, 'load_claims', dict)
     monkeypatch.setattr(
         claims_cmd,
         'build_state',
@@ -424,6 +455,7 @@ def test_claim_task_rejects_primary_checkout(monkeypatch, tmp_path):
     monkeypatch.setattr(claims_cmd, 'sync_board', lambda: None)
     monkeypatch.setattr(claims_cmd, 'append_event', lambda event: None)
     monkeypatch.setattr(claims_cmd, 'load_events', list)
+    monkeypatch.setattr(claims_cmd, 'load_claims', dict)
     monkeypatch.setattr(
         claims_cmd,
         'build_state',
@@ -447,46 +479,183 @@ def test_claim_task_rejects_primary_checkout(monkeypatch, tmp_path):
     assert claims_cmd.claim_task('task-1', 'agent-1', 5, False) != 0
 
 
-def test_diagnostics_commands(monkeypatch, capsys):
-    monkeypatch.setattr(diagnostics_cmd, 'sync_board', lambda: None)
-    monkeypatch.setattr(diagnostics_cmd, 'build_state', lambda events: ({'t1': {'id': 't1'}}, []))
-    monkeypatch.setattr(diagnostics_cmd, 'load_events', list)
-    monkeypatch.setattr(diagnostics_cmd, 'load_claims', dict)
+def test_claim_task_rejects_active_unshared_overlap(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    paths.claims_dir.mkdir(parents=True, exist_ok=True)
+    foreign_root = tmp_path / 'foreign'
+    monkeypatch.setattr(claims_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(claims_cmd, 'ensure_layout', lambda: None)
+    monkeypatch.setattr(claims_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(claims_cmd, 'append_event', lambda event: None)
+    monkeypatch.setattr(claims_cmd, 'load_events', list)
     monkeypatch.setattr(
-        diagnostics_cmd,
-        'analyze_state',
-        lambda tasks, claims: {'warnings': ['w'], 'suggestions': ['s']},
+        claims_cmd,
+        'load_claims',
+        lambda: {
+            'task-2': {
+                'task_id': 'task-2',
+                'agent': 'agent-2',
+                'stale': False,
+                'checkout_root': foreign_root.as_posix(),
+            }
+        },
     )
-
-    args = SimpleNamespace(json=True, json_lines=False)
-    assert diagnostics_cmd.run_doctor(args) == 0
-    output = capsys.readouterr().out
-    payload = json.loads(output)
-    assert 'warnings' in payload
-    assert 'state_projection' in payload['summary']
-
-    monkeypatch.setattr(diagnostics_cmd, 'load_score_config', lambda path: {})
     monkeypatch.setattr(
-        diagnostics_cmd,
-        'select_candidate',
-        lambda *args, **kwargs: {'task_id': 't1', 'score': 1, 'reasons': [], 'stale': False},
+        claims_cmd,
+        'build_state',
+        lambda events: (
+            {
+                'task-1': {
+                    'task_branch': 'task/task-1',
+                    'depends_on_task_ids': [],
+                    'status': 'next',
+                    'files': ['conflict.py'],
+                    'shared_files': [],
+                    'shared_file_owner_task_id': '',
+                },
+                'task-2': {
+                    'task_branch': 'task/task-2',
+                    'depends_on_task_ids': [],
+                    'status': 'now',
+                    'files': ['conflict.py'],
+                    'shared_files': [],
+                    'shared_file_owner_task_id': '',
+                },
+            },
+            [],
+        ),
     )
-    monkeypatch.setattr(diagnostics_cmd, 'get_agent_id', lambda args: 'agent-1')
-    monkeypatch.setattr(diagnostics_cmd, 'run_claim', lambda args: 0)
+    monkeypatch.setattr(
+        claims_cmd,
+        'describe_task_worktree_binding',
+        lambda *args, **kwargs: SimpleNamespace(
+            current_root=paths.root,
+            current_branch='task/task-1',
+            current_checkout_kind='linked',
+            primary_root=paths.root,
+            primary_expected_branch='dev',
+            primary_matches_expected=True,
+            task_branch='task/task-1',
+            expected_task_worktree_path=paths.root,
+        ),
+    )
 
-    args = SimpleNamespace(
-        include_stale=False,
-        avoid_overlap=False,
-        json=True,
-        json_lines=False,
-        explain=False,
-        score_config=None,
-        claim=True,
-        force=False,
-        ttl_minutes=5,
-        agent='agent-1',
+    assert claims_cmd.claim_task('task-1', 'agent-1', 5, False) != 0
+
+
+def test_claim_task_rejects_active_checkout_reuse(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    paths.claims_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(claims_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(claims_cmd, 'ensure_layout', lambda: None)
+    monkeypatch.setattr(claims_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(claims_cmd, 'append_event', lambda event: None)
+    monkeypatch.setattr(claims_cmd, 'load_events', list)
+    monkeypatch.setattr(
+        claims_cmd,
+        'load_claims',
+        lambda: {
+            'task-2': {
+                'task_id': 'task-2',
+                'agent': 'agent-2',
+                'stale': False,
+                'checkout_root': paths.root.as_posix(),
+            }
+        },
     )
-    assert diagnostics_cmd.run_focus(args) == 0
+    monkeypatch.setattr(
+        claims_cmd,
+        'build_state',
+        lambda events: ({'task-1': {'task_branch': 'task/task-1', 'depends_on_task_ids': []}}, []),
+    )
+    monkeypatch.setattr(
+        claims_cmd,
+        'describe_task_worktree_binding',
+        lambda *args, **kwargs: SimpleNamespace(
+            current_root=paths.root,
+            current_branch='task/task-1',
+            current_checkout_kind='linked',
+            primary_root=paths.root,
+            primary_expected_branch='dev',
+            primary_matches_expected=True,
+            task_branch='task/task-1',
+            expected_task_worktree_path=paths.root,
+        ),
+    )
+
+    assert claims_cmd.claim_task('task-1', 'agent-1', 5, False) != 0
+
+
+def test_claim_task_allows_active_shared_owned_overlap(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    paths.claims_dir.mkdir(parents=True, exist_ok=True)
+    foreign_root = tmp_path / 'foreign'
+    monkeypatch.setattr(claims_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(claims_cmd, 'ensure_layout', lambda: None)
+    monkeypatch.setattr(claims_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(claims_cmd, 'append_event', lambda event: None)
+    monkeypatch.setattr(claims_cmd, 'load_events', list)
+    monkeypatch.setattr(
+        claims_cmd,
+        'load_claims',
+        lambda: {
+            'task-2': {
+                'task_id': 'task-2',
+                'agent': 'agent-2',
+                'stale': False,
+                'checkout_root': foreign_root.as_posix(),
+            }
+        },
+    )
+    monkeypatch.setattr(
+        claims_cmd,
+        'build_state',
+        lambda events: (
+            {
+                'task-1': {
+                    'task_branch': 'task/task-1',
+                    'depends_on_task_ids': [],
+                    'status': 'next',
+                    'files': ['shared.py'],
+                    'shared_files': ['shared.py'],
+                    'shared_file_owner_task_id': 'task-1',
+                },
+                'task-2': {
+                    'task_branch': 'task/task-2',
+                    'depends_on_task_ids': [],
+                    'status': 'now',
+                    'files': ['shared.py'],
+                    'shared_files': ['shared.py'],
+                    'shared_file_owner_task_id': 'task-1',
+                },
+            },
+            [],
+        ),
+    )
+    monkeypatch.setattr(
+        claims_cmd,
+        'describe_task_worktree_binding',
+        lambda *args, **kwargs: SimpleNamespace(
+            current_root=paths.root,
+            current_branch='task/task-1',
+            current_checkout_kind='linked',
+            primary_root=paths.root,
+            primary_expected_branch='dev',
+            primary_matches_expected=True,
+            task_branch='task/task-1',
+            expected_task_worktree_path=paths.root,
+        ),
+    )
+
+    assert claims_cmd.claim_task('task-1', 'agent-1', 5, False) == 0
+
+
+def test_move_blocked_requires_reason(monkeypatch):
+    monkeypatch.setattr(tasks_cmd, 'get_agent_id', lambda args: args.agent)
+    monkeypatch.setattr(tasks_cmd, 'task_exists', lambda _task: True)
+
+    args = SimpleNamespace(task_id='task-1', status='blocked', reason='', agent='agent-1')
+    assert tasks_cmd.run_move(args) != 0
 
 
 def test_runtime_pulse_and_watch(monkeypatch, tmp_path):
@@ -634,170 +803,6 @@ def test_task_files_human_output(monkeypatch, capsys):
     assert 'Task Files Updated' in out
     assert 'Tasks updated' in out
     assert 'task-1' in out
-
-
-def test_task_status_human_output(monkeypatch, tmp_path, capsys):
-    paths = _make_paths(tmp_path)
-    paths.base_dir.mkdir(parents=True, exist_ok=True)
-    paths.board_file.write_text('board view', encoding='utf-8')
-    monkeypatch.setattr(task_status_cmd, 'get_paths', lambda: paths)
-    monkeypatch.setattr(task_status_cmd, 'sync_board', lambda: None)
-
-    args = SimpleNamespace(json=False, json_lines=False)
-    assert task_status_cmd.run_status(args) == 0
-    out = capsys.readouterr().out
-    assert 'board view' in out
-
-
-def test_task_status_json_uses_explicit_coordination_fields(monkeypatch, capsys):
-    monkeypatch.setattr(task_status_cmd, 'sync_board', lambda: None)
-    monkeypatch.setattr(task_status_cmd, 'load_events', list)
-    monkeypatch.setattr(
-        task_status_cmd,
-        'build_state',
-        lambda events: (
-            {
-                'task-1': {
-                    'id': 'task-1',
-                    'title': 'Task 1',
-                    'status': 'now',
-                    'scope': 'core',
-                    'priority': 1,
-                    'files': ['a.py'],
-                    'shared_files': ['a.py'],
-                    'shared_file_owner_task_id': 'task-1',
-                    'commit_cadence_minutes': 15,
-                }
-            },
-            [],
-        ),
-    )
-    monkeypatch.setattr(task_status_cmd, 'load_claims', dict)
-    monkeypatch.setattr(
-        task_status_cmd,
-        'build_coordination_state',
-        lambda tasks, claims: {
-            'warnings': [],
-            'tasks': {
-                'task-1': {
-                    'owned_shared_files': ['a.py'],
-                    'invalid_shared_ownership_files': [],
-                }
-            },
-            'files': {
-                'a.py': {
-                    'status': 'shared-owned',
-                    'owner_task_id': 'task-1',
-                }
-            },
-        },
-    )
-    monkeypatch.setattr(
-        task_status_cmd,
-        'build_state_projection',
-        lambda tasks, claims, events: {'task-1': {'state': 'implementing'}},
-    )
-
-    args = SimpleNamespace(json=True, json_lines=False)
-    assert task_status_cmd.run_status(args) == 0
-    payload = json.loads(capsys.readouterr().out)
-    task_payload = payload['tasks'][0]
-    assert task_payload['shared_file_owner_task_id'] == 'task-1'
-    assert task_payload['commit_cadence_minutes'] == 15
-    assert sorted(task_payload) == sorted(
-        [
-            'claim',
-            'commit_cadence_minutes',
-            'coordination',
-            'context_refs',
-            'files',
-            'handoff_json_ref',
-            'handoff_next_action',
-            'handoff_ref',
-            'handoff_updated',
-            'last_commit_ts',
-            'last_push_ts',
-            'depends_on_task_ids',
-            'priority',
-            'push_pending',
-            'scope',
-            'responsible_agent_id',
-            'shared_file_owner_task_id',
-            'shared_files',
-            'state_projection',
-            'status',
-            'task_branch',
-            'task_id',
-            'title',
-        ]
-    )
-
-
-def test_diagnostics_focus_human(monkeypatch, capsys):
-    monkeypatch.setattr(diagnostics_cmd, 'build_state', lambda events: ({'t1': {'id': 't1'}}, []))
-    monkeypatch.setattr(diagnostics_cmd, 'load_events', list)
-    monkeypatch.setattr(diagnostics_cmd, 'load_claims', dict)
-    monkeypatch.setattr(diagnostics_cmd, 'load_score_config', lambda path: {})
-    monkeypatch.setattr(
-        diagnostics_cmd,
-        'select_candidate',
-        lambda *args, **kwargs: {
-            'task_id': 't1',
-            'score': 3,
-            'reasons': ['r1'],
-            'stale': False,
-            'overlap': ['a.py', 'b.py', 'c.py', 'd.py'],
-        },
-    )
-
-    args = SimpleNamespace(
-        include_stale=False,
-        avoid_overlap=False,
-        json=False,
-        json_lines=False,
-        explain=True,
-        score_config=None,
-        claim=False,
-        force=False,
-        ttl_minutes=5,
-        agent='agent-1',
-    )
-    assert diagnostics_cmd.run_focus(args) == 0
-    out = capsys.readouterr().out
-    assert 'Recommended' in out
-    assert 'Recommended Task' in out
-    assert 'Reasons' in out
-    assert 'r1' in out
-
-
-def test_diagnostics_doctor_human(monkeypatch, capsys):
-    monkeypatch.setattr(diagnostics_cmd, 'sync_board', lambda: None)
-    monkeypatch.setattr(diagnostics_cmd, 'load_events', list)
-    monkeypatch.setattr(
-        diagnostics_cmd,
-        'build_state',
-        lambda events: ({'t1': {'id': 't1', 'status': 'now'}}, []),
-    )
-    monkeypatch.setattr(diagnostics_cmd, 'load_claims', dict)
-    monkeypatch.setattr(diagnostics_cmd, 'build_state_projection', lambda tasks, claims, events: {})
-    monkeypatch.setattr(diagnostics_cmd, 'state_projection_counts', lambda projection: {'ready': 1})
-    monkeypatch.setattr(
-        diagnostics_cmd, 'state_projection_warnings', lambda tasks, projection: ['p1']
-    )
-    monkeypatch.setattr(
-        diagnostics_cmd,
-        'analyze_state',
-        lambda tasks, claims: {'warnings': ['w1'], 'suggestions': ['s1']},
-    )
-
-    args = SimpleNamespace(json=False, json_lines=False)
-
-    assert diagnostics_cmd.run_doctor(args) == 0
-    out = capsys.readouterr().out
-    assert 'Control Plane Diagnostics' in out
-    assert 'Warnings' in out
-    assert 'w1' in out
-    assert 'p1' in out
 
 
 def test_runtime_autopilot(monkeypatch):

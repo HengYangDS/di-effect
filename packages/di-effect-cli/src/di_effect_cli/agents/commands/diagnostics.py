@@ -23,6 +23,7 @@ from di_effect_cli.agents.io.output import fail
 from di_effect_cli.agents.state.board import sync_board
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import load_events
+from di_effect_cli.agents.state.execution_mode import build_execution_mode
 from di_effect_cli.agents.state.projection import build_state_projection
 from di_effect_cli.agents.state.projection import state_projection_counts
 from di_effect_cli.agents.state.projection import state_projection_warnings
@@ -66,7 +67,11 @@ def run_doctor(args: SimpleNamespace) -> int:
     projection = build_state_projection(tasks, claims, events)
     projection_counts = state_projection_counts(projection)
     analysis = analyze_state(tasks, claims)
-    warnings = _dedupe_lines(analysis['warnings'] + state_projection_warnings(tasks, projection))
+    execution_mode = build_execution_mode(local_task_count=len(tasks))
+    execution_warnings = _execution_mode_warnings(execution_mode)
+    warnings = _dedupe_lines(
+        analysis['warnings'] + state_projection_warnings(tasks, projection) + execution_warnings
+    )
     json_lines = getattr(args, 'json_lines', False)
     if json_lines:
         args.json = True
@@ -82,6 +87,7 @@ def run_doctor(args: SimpleNamespace) -> int:
                 'stale_claims': len([c for c in claims.values() if c.get('stale')]),
                 'state_projection': projection_counts,
             },
+            'execution_mode': execution_mode,
             'warnings': warnings,
             'suggestions': analysis['suggestions'],
         }
@@ -91,7 +97,14 @@ def run_doctor(args: SimpleNamespace) -> int:
     _emit_diagnostics_report(
         'Control Plane Diagnostics',
         report_type='control_plane_diagnostics',
-        sections=_doctor_report_sections(counts, claims, projection_counts, warnings, analysis),
+        sections=_doctor_report_sections(
+            counts,
+            claims,
+            projection_counts,
+            warnings,
+            analysis,
+            execution_mode,
+        ),
     )
     return 0
 
@@ -234,7 +247,11 @@ def _doctor_report_sections(
     projection_counts: Dict[str, int],
     warnings: List[str],
     analysis: StateAnalysis,
+    execution_mode: Dict[str, object],
 ) -> List[dict]:
+    provider_status = execution_mode.get('provider_status')
+    provider_status_dict = provider_status if isinstance(provider_status, dict) else {}
+    execution_warnings = _execution_mode_warnings(execution_mode)
     return [
         section_payload(
             'Summary',
@@ -257,6 +274,17 @@ def _doctor_report_sections(
                 ),
             ],
         ),
+        section_payload(
+            'Execution Mode',
+            rows=[
+                ('Mode', execution_mode.get('mode')),
+                ('Mutation plane', execution_mode.get('mutation_plane')),
+                ('Authority plane', execution_mode.get('authority_plane')),
+                ('Provider ready', provider_status_dict.get('ready')),
+                ('Locked', provider_status_dict.get('control_plane_locked')),
+            ],
+            bullets=execution_warnings or ['(none)'],
+        ),
         section_payload('Warnings', bullets=warnings[:10] or ['(none)']),
         section_payload(
             'Suggestions',
@@ -271,10 +299,18 @@ def _render_doctor_report(
     projection_counts: Dict[str, int],
     warnings: List[str],
     analysis: StateAnalysis,
+    execution_mode: Dict[str, object],
 ) -> str:
     return render_report_payload(
         'Control Plane Diagnostics',
-        _doctor_report_sections(counts, claims, projection_counts, warnings, analysis),
+        _doctor_report_sections(
+            counts,
+            claims,
+            projection_counts,
+            warnings,
+            analysis,
+            execution_mode,
+        ),
     )
 
 
@@ -307,3 +343,18 @@ def _render_focus_report(candidate: Dict[str, object], *, summary: str, explain:
         'Recommended Task',
         _focus_report_sections(candidate, summary=summary, explain=explain),
     )
+
+
+def _execution_mode_warnings(execution_mode: Dict[str, object]) -> List[str]:
+    """Return normalized execution-mode warning strings.
+
+    Args:
+        execution_mode (Dict[str, object]): Execution-mode payload.
+
+    Returns:
+        List[str]: Stable warning lines.
+    """
+    raw = execution_mode.get('warnings')
+    if not isinstance(raw, list):
+        return []
+    return [str(item) for item in raw if str(item).strip()]

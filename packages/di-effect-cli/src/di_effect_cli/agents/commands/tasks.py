@@ -110,6 +110,7 @@ def run_task_add(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR0912
     except ValueError as exc:
         return fail(str(exc))
     goal = str(getattr(args, 'goal', '') or '').strip()
+    reason = str(getattr(args, 'reason', '') or '').strip()
     acceptance = normalize_acceptance(getattr(args, 'acceptance', None))
     responsible_agent_id = args_responsible_agent_id(args)
     try:
@@ -124,6 +125,9 @@ def run_task_add(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR0912
     )
     if contract_error:
         return fail(contract_error)
+    status_reason_error = _blocked_status_reason_error(status=args.status, reason=reason)
+    if status_reason_error:
+        return fail(status_reason_error)
     dependency_error = dependency_reference_error(
         task_id=args.task_id,
         depends_on_task_ids=depends_on_task_ids,
@@ -159,6 +163,8 @@ def run_task_add(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR0912
         event['depends_on_task_ids'] = depends_on_task_ids
     if context_refs:
         event['context_refs'] = context_refs
+    if reason:
+        event['reason'] = reason
     if commit_type:
         event['commit_type'] = commit_type
     if shared_files:
@@ -386,14 +392,18 @@ def run_move(args: SimpleNamespace) -> int:
         return fail(AGENT_ID_REQUIRED_MESSAGE)
     if not task_exists(args.task_id):
         return fail('Task not found. Use task add first.')
+    reason = str(getattr(args, 'reason', '') or '').strip()
+    status_reason_error = _blocked_status_reason_error(status=args.status, reason=reason)
+    if status_reason_error:
+        return fail(status_reason_error)
     event = {
         'type': 'task.move',
         'agent': agent_id,
         'task_id': args.task_id,
         'status': args.status,
     }
-    if args.reason:
-        event['reason'] = args.reason
+    if reason:
+        event['reason'] = reason
     append_event(event)
     sync_board()
     return 0
@@ -510,3 +520,21 @@ def _emit_task_report(
         report_title=title,
         report_sections=sections,
     )
+
+
+def _blocked_status_reason_error(*, status: str, reason: str) -> str:
+    """Require one explicit reason when a task enters blocked status.
+
+    Args:
+        status (str): Candidate task status token.
+        reason (str): Candidate blocked reason text.
+
+    Returns:
+        str: Validation error message, or an empty string when valid.
+    """
+    normalized_status = str(status or '').strip().lower()
+    if normalized_status != 'blocked':
+        return ''
+    if str(reason or '').strip():
+        return ''
+    return 'Blocked status requires --reason.'

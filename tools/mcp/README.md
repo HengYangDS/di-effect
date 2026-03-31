@@ -123,6 +123,8 @@ Repository proof keeps two MCP evidence layers separate:
 - Install the home Junie MCP config with `just mcp-junie-install`.
 - Smoke the home Junie MCP config with `just mcp-junie-smoke`.
 - Refresh and validate the home Junie MCP config end-to-end with `just mcp-junie-refresh`.
+- Refresh home AI/Junie MCP configs, PyCharm enabled MCP commands, repo-local `.ai/mcp/mcp.json`,
+  local `.idea` AI settings, and then re-audit with `just ai-ide-refresh profile=agentic-team`.
 - Validate the repo-local AI config with `just mcp-local-check`.
 - Smoke the repo-local AI config with `just mcp-local-smoke`.
 - Refresh and validate the repo-local AI config end-to-end with `just mcp-local-refresh`.
@@ -138,8 +140,10 @@ Repository proof keeps two MCP evidence layers separate:
   tool call through MCP rather than only bridge-status metadata.
 - Preflight diagnostics (runtime, executables, concrete client config files, repo-local `.ai/mcp/mcp.json`
   when present):
-  `python -m di_effect_tooling.mcp doctor --json`.
+  `just _mcp args="doctor --profile agentic-team --json"`.
+- Work-tracking runtime truth for the policy-default `YouTrack` provider:
+  `python -m scripts.run.run_work_tracking_provider --provider youtrack --require-runtime --json-output`.
 - Assembly schema and integrity validator:
   `python -m di_effect_tooling.mcp validate-assembly --json`.
 - Profile composition explainer:
-  `python -m di_effect_tooling.mcp explain-profile --profile agentic-memory --json`.
+  `python -m di_effect_tooling.mcp explain-profile --profile agentic-team --json`.

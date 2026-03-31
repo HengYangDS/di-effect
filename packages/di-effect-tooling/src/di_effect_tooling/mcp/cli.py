@@ -31,10 +31,16 @@ from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.mcp_report_sections import mcp_assembly_report_sections
+from di_effect_tooling.cli.mcp_report_sections import mcp_doctor_report_sections
+from di_effect_tooling.cli.mcp_report_sections import mcp_gate_report_sections
+from di_effect_tooling.cli.mcp_report_sections import mcp_paths_report_sections
+from di_effect_tooling.cli.mcp_report_sections import mcp_profile_report_sections
+from di_effect_tooling.cli.mcp_reporting import mcp_clients_report_sections
+from di_effect_tooling.cli.mcp_reporting import repo_local_ai_config_path
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
-from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.runtime.assembly import McpAssembly
@@ -51,8 +57,6 @@ from di_effect_tooling.mcp.runtime.config import render_template
 from di_effect_tooling.mcp.runtime.config import render_template_text
 from di_effect_tooling.mcp.runtime.config import sanitize_mcp_payload_for_target
 from di_effect_tooling.mcp.runtime.config import write_json
-from di_effect_tooling.mcp.runtime.paths import build_repo_pythonpath
-from di_effect_tooling.mcp.runtime.paths import resolve_repo_root
 from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
 from di_effect_tooling.mcp.runtime.pycharm import resolve_pycharm_root
 from di_effect_tooling.mcp.runtime.pycharm import update_pycharm_servers
@@ -69,6 +73,10 @@ from di_effect_tooling.mcp.runtime.templates import load_template_text
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.pythonpath import build_pythonpath
+from di_effect_tooling.repo.root import resolve_repo_root
+from di_effect_tooling.work_tracking.runtime_probe import render_work_provider_runtime_probe_summary
+from di_effect_tooling.work_tracking.runtime_probe import resolve_work_provider_runtime_probe
 
 # ============================================================================
 # Exports
@@ -330,6 +338,11 @@ def smoke(  # noqa: PLR0913
         '--use-junie-config',
         help='Load the default user-level Junie MCP config.',
     ),
+    use_repo_local_ai_config: bool = typer.Option(
+        False,
+        '--use-repo-local-ai-config',
+        help='Load the repo-local AI MCP config for the active checkout.',
+    ),
     write_event: bool = typer.Option(
         True,
         '--event-log/--no-event-log',
@@ -357,6 +370,7 @@ def smoke(  # noqa: PLR0913
         mcp_config (Optional[str]): MCP config path override.
         use_ai_config (bool): Use default AI Assistant MCP config.
         use_junie_config (bool): Use default Junie MCP config.
+        use_repo_local_ai_config (bool): Use repo-local AI MCP config for the active checkout.
         write_event (bool): Whether to append smoke events to JSONL.
         event_log_path (Optional[str]): Optional event log path override.
         config_path (Optional[str]): CLI config file path.
@@ -379,6 +393,7 @@ def smoke(  # noqa: PLR0913
         mcp_config=mcp_config,
         use_ai_config=use_ai_config,
         use_junie_config=use_junie_config,
+        use_repo_local_ai_config=use_repo_local_ai_config,
         write_event=write_event,
         event_log_path=event_log_path,
     )
@@ -391,10 +406,22 @@ def smoke(  # noqa: PLR0913
         script_path=Path(__file__),
     )
 
-    if args.use_ai_config and args.use_junie_config:
-        raise SystemExit('Choose one of --use-ai-config or --use-junie-config.')
+    selected_configs = [
+        flag
+        for flag in (
+            bool(args.use_ai_config),
+            bool(args.use_junie_config),
+            bool(args.use_repo_local_ai_config),
+        )
+        if flag
+    ]
+    if len(selected_configs) > 1:
+        raise SystemExit(
+            'Choose only one of --use-ai-config, --use-junie-config, or --use-repo-local-ai-config.'
+        )
 
-    runtime_spec = load_mcp_runtime_spec(root=resolve_repo_root(args.repo_root_path))
+    repo_root = resolve_repo_root(args.repo_root_path)
+    runtime_spec = load_mcp_runtime_spec(root=repo_root)
     if args.timeout is None:
         args.timeout = runtime_spec.default_timeout
 
@@ -403,9 +430,11 @@ def smoke(  # noqa: PLR0913
         config_path = default_ai_path()
     elif args.use_junie_config:
         config_path = default_junie_path()
+    elif args.use_repo_local_ai_config:
+        config_path = repo_local_ai_config_path(repo_root)
 
     config, resolved_root, resolved_python = resolve_config(
-        repo_root_path=args.repo_root_path,
+        repo_root_path=str(repo_root),
         mcp_python=args.mcp_python,
         python_cmd=args.python_cmd,
         ensure_venv_flag=args.ensure_venv_flag,
@@ -436,6 +465,9 @@ def smoke(  # noqa: PLR0913
         server_names,
         spec=runtime_spec,
     )
+    failed_servers = [
+        str(item.get('name', '')) for item in results if not bool(item.get('ok', False))
+    ]
     if args.write_event:
         resolved_event_path = _resolve_gate_event_path(Path(resolved_root), args.event_log_path)
         summary = [
@@ -447,7 +479,6 @@ def smoke(  # noqa: PLR0913
             }
             for item in results
         ]
-        failed_servers = [item['name'] for item in summary if not bool(item['ok'])]
         _append_mcp_event(
             resolved_event_path,
             event='mcp_smoke',
@@ -463,7 +494,7 @@ def smoke(  # noqa: PLR0913
             },
         )
     emit_line(json.dumps(results, indent=2), flush=True)
-    return 0
+    return 0 if not failed_servers else 1
 
 
 @app.command()
@@ -580,7 +611,7 @@ def render(  # noqa: PLR0913
 
 
 @app.command()
-def doctor(  # noqa: PLR0913, PLR0915, C901
+def doctor(  # noqa: PLR0912, PLR0913, PLR0915, C901
     ctx: typer.Context,
     repo_root_path: Optional[str] = typer.Option(
         None,
@@ -744,6 +775,16 @@ def doctor(  # noqa: PLR0913, PLR0915, C901
         shared_overlay = None
         assembly = None
 
+    if managed_template is not None and assembly is not None:
+        merged_payload = _merge_template_with_shared(
+            template=managed_template, shared=shared_overlay
+        )
+        normalized_payload = normalize_mcp_payload_for_host(
+            merged_payload,
+            runtime_spec=runtime_spec,
+        )
+        managed_payload = normalized_payload or merged_payload
+
     try:
         client_configs = resolve_clients(
             args.clients,
@@ -765,10 +806,18 @@ def doctor(  # noqa: PLR0913, PLR0915, C901
             config_parent.exists(),
             f'{client["config_path"]} (parent: {config_parent})',
         )
+        required_managed_servers = ()
+        if managed_payload is not None:
+            required_managed_servers = _collect_required_managed_servers(
+                managed_payload,
+                target=target_name,
+                runtime_spec=runtime_spec,
+            )
         config_ok, config_detail = _diagnose_mcp_config_path(
             client_config_path,
             target=target_name,
             runtime_spec=runtime_spec,
+            required_managed_servers=required_managed_servers,
         )
         _record(
             f'client_{client["key"]}_config',
@@ -777,14 +826,6 @@ def doctor(  # noqa: PLR0913, PLR0915, C901
         )
 
     if managed_template is not None and assembly is not None:
-        merged_payload = _merge_template_with_shared(
-            template=managed_template, shared=shared_overlay
-        )
-        normalized_payload = normalize_mcp_payload_for_host(
-            merged_payload,
-            runtime_spec=runtime_spec,
-        )
-        managed_payload = normalized_payload or merged_payload
         managed_launchers = sorted(
             _collect_doctor_required_executables(
                 managed_payload,
@@ -815,10 +856,18 @@ def doctor(  # noqa: PLR0913, PLR0915, C901
         )
 
     repo_local_ai_config = (root / '.ai' / 'mcp' / 'mcp.json').resolve()
+    repo_local_required_managed_servers = ()
+    if managed_payload is not None:
+        repo_local_required_managed_servers = _collect_required_managed_servers(
+            managed_payload,
+            target='repo-local-ai',
+            runtime_spec=runtime_spec,
+        )
     repo_local_ok, repo_local_detail = _diagnose_mcp_config_path(
         repo_local_ai_config,
         target='repo-local-ai',
         runtime_spec=runtime_spec,
+        required_managed_servers=repo_local_required_managed_servers,
     )
     _record(
         'repo_local_ai_config',
@@ -826,6 +875,14 @@ def doctor(  # noqa: PLR0913, PLR0915, C901
         repo_local_detail,
         required=repo_local_ai_config.exists(),
     )
+    if managed_payload is not None and _doctor_requires_youtrack_runtime(managed_payload):
+        runtime_probe = resolve_work_provider_runtime_probe('youtrack')
+        _record(
+            'youtrack_runtime',
+            bool(runtime_probe.get('runtime_ready', False)),
+            render_work_provider_runtime_probe_summary(runtime_probe),
+            required=bool(runtime_probe.get('runtime_check_required')),
+        )
 
     if strict_mode:
         ok = all(bool(entry['ok']) for entry in checks)
@@ -846,7 +903,7 @@ def doctor(  # noqa: PLR0913, PLR0915, C901
         _emit_mcp_report(
             'MCP Doctor',
             report_type='mcp_doctor',
-            sections=_mcp_doctor_report_sections(payload),
+            sections=mcp_doctor_report_sections(payload),
         )
     return 0 if ok else 1
 
@@ -1029,7 +1086,7 @@ def gate(  # noqa: PLR0913
         _emit_mcp_report(
             'MCP Gate',
             report_type='mcp_gate',
-            sections=_mcp_gate_report_sections(payload),
+            sections=mcp_gate_report_sections(payload),
         )
     return 0 if ok else 1
 
@@ -1100,7 +1157,7 @@ def explain_profile(
     _emit_mcp_report(
         'MCP Profile',
         report_type='mcp_profile',
-        sections=_mcp_profile_report_sections(payload),
+        sections=mcp_profile_report_sections(payload),
     )
     return 0
 
@@ -1230,7 +1287,7 @@ def validate_assembly(  # noqa: C901
         _emit_mcp_report(
             'MCP Assembly',
             report_type='mcp_assembly',
-            sections=_mcp_assembly_report_sections(payload),
+            sections=mcp_assembly_report_sections(payload),
         )
     return 0 if ok else 1
 
@@ -1289,7 +1346,7 @@ def paths(
     _emit_mcp_report(
         'MCP Paths',
         report_type='mcp_paths',
-        sections=_mcp_paths_report_sections(root=root, pycharm_root=pycharm_root),
+        sections=mcp_paths_report_sections(root=root, pycharm_root=pycharm_root),
     )
     return 0
 
@@ -1321,11 +1378,15 @@ def list_clients(
         log_json=log_json,
         script_path=Path(__file__),
     )
+    root = resolve_repo_root(None)
     clients = resolve_clients(None)
     _emit_mcp_report(
         'MCP Clients',
         report_type='mcp_clients',
-        sections=_mcp_clients_report_sections(clients),
+        sections=mcp_clients_report_sections(
+            clients,
+            repo_local_ai_config=repo_local_ai_config_path(root),
+        ),
     )
     return 0
 
@@ -1333,18 +1394,6 @@ def list_clients(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _status_label(ok: bool) -> str:
-    """Return a stable human-facing status label.
-
-    Args:
-        ok (bool): Status flag.
-
-    Returns:
-        str: Human-facing status label.
-    """
-    return 'ok' if ok else 'failed'
 
 
 def _emit_mcp_report(
@@ -1369,105 +1418,6 @@ def _emit_mcp_report(
         report_title=title,
         report_sections=sections,
     )
-
-
-def _join_human_list(values: Iterable[str]) -> str:
-    """Join display values for human-facing reports.
-
-    Args:
-        values (Iterable[str]): Values to join.
-
-    Returns:
-        str: Comma-separated display text.
-    """
-    items = [str(value).strip() for value in values if str(value).strip()]
-    return ', '.join(items) if items else '(none)'
-
-
-def _format_mcp_doctor_check(entry: Dict[str, object]) -> str:
-    """Render one doctor check as a readable bullet item.
-
-    Args:
-        entry (Dict[str, object]): Doctor check entry.
-
-    Returns:
-        str: Human-facing bullet text.
-    """
-    name = str(entry.get('name') or '-').replace('_', ' ')
-    status = 'ok' if bool(entry.get('ok')) else 'fail'
-    requirement = 'required' if bool(entry.get('required')) else 'optional'
-    detail = str(entry.get('detail') or '-')
-    return '{0}: {1} ({2}) - {3}'.format(name, status, requirement, detail)
-
-
-def _mcp_doctor_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
-    """Build structured MCP doctor report sections.
-
-    Args:
-        payload (Dict[str, object]): Doctor payload.
-
-    Returns:
-        List[Dict[str, object]]: Structured section payloads.
-    """
-    checks = cast(List[Dict[str, object]], payload.get('checks') or [])
-    managed_launchers = cast(List[str], payload.get('managed_launchers') or [])
-    optional_launchers = cast(List[str], payload.get('optional_launchers') or [])
-    host_launcher_policy = cast(Dict[str, object], payload.get('host_launcher_policy') or {})
-    required_failures = 0
-    optional_findings = 0
-    for entry in checks:
-        if bool(entry.get('ok')):
-            continue
-        if bool(entry.get('required')):
-            required_failures += 1
-        else:
-            optional_findings += 1
-    sections = [
-        section_payload(
-            'Summary',
-            rows=[
-                ('Status', _status_label(bool(payload.get('ok')))),
-                ('Mode', 'strict' if bool(payload.get('strict')) else 'default'),
-                ('Checks', len(checks)),
-                ('Required failures', required_failures),
-                ('Optional findings', optional_findings),
-            ],
-        )
-    ]
-    if managed_launchers or optional_launchers or host_launcher_policy:
-        sections.append(
-            section_payload(
-                'Launchers',
-                rows=[
-                    ('Managed', _join_human_list(managed_launchers)),
-                    ('Optional', _join_human_list(optional_launchers)),
-                    (
-                        'Windows wrapper suffix',
-                        str(host_launcher_policy.get('windows_wrapper_suffix') or '-'),
-                    ),
-                ],
-            )
-        )
-    if checks:
-        sections.append(
-            section_payload(
-                'Checks',
-                bullets=[_format_mcp_doctor_check(entry) for entry in checks],
-            )
-        )
-    return sections
-
-
-def _render_mcp_doctor_report(payload: Dict[str, object]) -> str:
-    """Render a human-facing MCP doctor report from structured sections.
-
-    Args:
-        payload (Dict[str, object]): Doctor payload.
-
-    Returns:
-        str: Human-facing report text.
-    """
-    return render_report_payload('MCP Doctor', _mcp_doctor_report_sections(payload))
 
 
 def _collect_doctor_required_executables(
@@ -1498,6 +1448,39 @@ def _collect_doctor_required_executables(
             _collect_doctor_payload_executables(payload, resolved_python=resolved_python)
         )
     return executables
+
+
+def _collect_required_managed_servers(
+    managed_payload: Dict[str, object],
+    *,
+    target: Optional[str],
+    runtime_spec: McpRuntimeSpec,
+) -> Tuple[str, ...]:
+    """Return required managed server names for one target-specific MCP payload.
+
+    Args:
+        managed_payload (Dict[str, object]): Managed MCP payload under inspection.
+        target (Optional[str]): Target alias/name used for payload adaptation.
+        runtime_spec (McpRuntimeSpec): MCP runtime spec for host normalization.
+
+    Returns:
+        Tuple[str, ...]: Required server names expected in the concrete target config.
+    """
+    adapted = sanitize_mcp_payload_for_target(managed_payload, target=target)
+    target_payload = adapted or managed_payload
+    normalized = normalize_mcp_payload_for_host(target_payload, runtime_spec=runtime_spec)
+    expected_payload = normalized or target_payload
+    servers = _require_mcp_servers_map(expected_payload, source='doctor target payload')
+    return tuple(sorted(str(name).strip() for name in servers if str(name).strip()))
+
+
+def _doctor_requires_youtrack_runtime(managed_payload: Dict[str, object]) -> bool:
+    """Return whether one managed payload requires local YouTrack runtime checks."""
+    try:
+        servers = _require_mcp_servers_map(managed_payload, source='managed MCP payload')
+    except SystemExit:
+        return False
+    return 'youtrack' in servers
 
 
 def _iter_doctor_managed_payloads(
@@ -1621,257 +1604,6 @@ def _build_doctor_host_launcher_policy_payload(
         'windows_preserve_suffixes': list(policy.windows_preserve_suffixes),
         'posix_strip_suffixes': list(policy.posix_strip_suffixes),
     }
-
-
-def _mcp_gate_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
-    """Build structured MCP gate report sections.
-
-    Args:
-        payload (Dict[str, object]): Gate payload.
-
-    Returns:
-        List[Dict[str, object]]: Structured section payloads.
-    """
-    required_servers = cast(List[str], payload.get('required_servers') or [])
-    available_servers = cast(List[str], payload.get('available_servers') or [])
-    missing_servers = cast(List[str], payload.get('missing_servers') or [])
-    invalid_servers = cast(List[str], payload.get('invalid_servers') or [])
-    memory_db_issues = cast(List[str], payload.get('memory_db_issues') or [])
-    summary_rows = [
-        ('Status', _status_label(bool(payload.get('ok')))),
-        ('Profile', str(payload.get('profile') or '-')),
-        ('Stage', str(payload.get('stage') or '-')),
-        ('Strict', bool(payload.get('strict'))),
-        ('Required servers', len(required_servers)),
-        ('Available servers', len(available_servers)),
-    ]
-    event_path = str(payload.get('event_path') or '').strip()
-    if event_path:
-        summary_rows.append(('Event log', event_path))
-    sections = [section_payload('Summary', rows=summary_rows)]
-    sections.append(
-        section_payload(
-            'Required Servers',
-            bullets=required_servers or ['(none)'],
-        )
-    )
-    if missing_servers:
-        sections.append(section_payload('Missing Servers', bullets=missing_servers))
-    if invalid_servers:
-        sections.append(section_payload('Invalid Servers', bullets=invalid_servers))
-    if memory_db_issues:
-        sections.append(section_payload('Memory DB Hygiene', bullets=memory_db_issues))
-    if available_servers:
-        sections.append(
-            section_payload(
-                'Available Servers',
-                body=[_join_human_list(available_servers)],
-            )
-        )
-    return sections
-
-
-def _render_mcp_gate_report(payload: Dict[str, object]) -> str:
-    """Render a human-facing MCP gate report from structured sections.
-
-    Args:
-        payload (Dict[str, object]): Gate payload.
-
-    Returns:
-        str: Human-facing report text.
-    """
-    return render_report_payload('MCP Gate', _mcp_gate_report_sections(payload))
-
-
-def _mcp_profile_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
-    """Build structured MCP profile report sections.
-
-    Args:
-        payload (Dict[str, object]): Profile payload.
-
-    Returns:
-        List[Dict[str, object]]: Structured section payloads.
-    """
-    aliases = cast(List[str], payload.get('aliases') or [])
-    provider_selection = cast(Dict[str, str], payload.get('provider_selection') or {})
-    components = cast(List[Dict[str, object]], payload.get('components') or [])
-    required_env = cast(List[str], payload.get('required_env') or [])
-    gate_required_by_stage = cast(Dict[str, List[str]], payload.get('gate_required_by_stage') or {})
-    sections = [
-        section_payload(
-            'Summary',
-            rows=[
-                ('Profile', str(payload.get('canonical_profile') or '-')),
-                ('Aliases', _join_human_list(aliases)),
-                ('Description', str(payload.get('description') or '(none)') or '(none)'),
-            ],
-        )
-    ]
-    if provider_selection:
-        sections.append(
-            section_payload(
-                'Providers',
-                rows=[
-                    (capability_name, provider_name)
-                    for capability_name, provider_name in provider_selection.items()
-                ],
-            )
-        )
-    if components:
-        component_rows = []
-        for component in components:
-            component_servers = cast(List[str], component.get('servers') or [])
-            component_name = str(component.get('name') or '-')
-            component_resource = str(component.get('resource') or '-')
-            component_rows.append(
-                (
-                    component_name,
-                    '{0} -> {1}'.format(
-                        component_resource,
-                        _join_human_list(component_servers),
-                    ),
-                )
-            )
-        sections.append(section_payload('Components', rows=component_rows))
-    sections.append(
-        section_payload(
-            'Environment',
-            rows=[('Required env', _join_human_list(required_env))],
-        )
-    )
-    if gate_required_by_stage:
-        sections.append(
-            section_payload(
-                'Gate Requirements',
-                rows=[
-                    (stage_name, _join_human_list(names))
-                    for stage_name, names in gate_required_by_stage.items()
-                ],
-            )
-        )
-    return sections
-
-
-def _render_mcp_profile_report(payload: Dict[str, object]) -> str:
-    """Render a human-facing MCP profile report from structured sections.
-
-    Args:
-        payload (Dict[str, object]): Profile payload.
-
-    Returns:
-        str: Human-facing report text.
-    """
-    return render_report_payload('MCP Profile', _mcp_profile_report_sections(payload))
-
-
-def _mcp_assembly_report_sections(payload: Dict[str, object]) -> List[Dict[str, object]]:
-    """Build structured MCP assembly report sections.
-
-    Args:
-        payload (Dict[str, object]): Assembly validation payload.
-
-    Returns:
-        List[Dict[str, object]]: Structured section payloads.
-    """
-    capabilities = cast(List[str], payload.get('capabilities') or [])
-    gate_stages = cast(List[str], payload.get('gate_stages') or [])
-    canonical_profiles = cast(List[str], payload.get('canonical_profiles') or [])
-    contract_profiles = cast(List[str], payload.get('contract_profiles') or [])
-    selected_profiles = cast(List[str], payload.get('selected_profiles') or [])
-    aliases = cast(Dict[str, str], payload.get('aliases') or {})
-    issues = cast(List[str], payload.get('issues') or [])
-    missing_env = cast(Dict[str, List[str]], payload.get('missing_env') or {})
-    sections = [
-        section_payload(
-            'Summary',
-            rows=[
-                ('Status', _status_label(bool(payload.get('ok')))),
-                ('Schema version', payload.get('schema_version')),
-                ('Default profile', str(payload.get('default_profile') or '-')),
-                ('Profiles checked', len(selected_profiles)),
-            ],
-        ),
-        section_payload(
-            'Assembly',
-            rows=[
-                ('Selected profiles', _join_human_list(selected_profiles)),
-                ('Capabilities', _join_human_list(capabilities)),
-                ('Gate stages', _join_human_list(gate_stages)),
-                ('Canonical profiles', _join_human_list(canonical_profiles)),
-                ('Contract profiles', _join_human_list(contract_profiles)),
-            ],
-        ),
-    ]
-    if aliases:
-        sections.append(
-            section_payload(
-                'Aliases',
-                rows=[(key, value) for key, value in sorted(aliases.items())],
-            )
-        )
-    if issues:
-        sections.append(section_payload('Issues', bullets=issues))
-    if missing_env:
-        sections.append(
-            section_payload(
-                'Missing Environment',
-                rows=[
-                    (profile_name, _join_human_list(names))
-                    for profile_name, names in sorted(missing_env.items())
-                ],
-            )
-        )
-    return sections
-
-
-def _render_mcp_assembly_report(payload: Dict[str, object]) -> str:
-    """Render a human-facing MCP assembly report from structured sections.
-
-    Args:
-        payload (Dict[str, object]): Assembly validation payload.
-
-    Returns:
-        str: Human-facing report text.
-    """
-    return render_report_payload('MCP Assembly', _mcp_assembly_report_sections(payload))
-
-
-def _mcp_paths_report_sections(*, root: Path, pycharm_root: str) -> List[Dict[str, object]]:
-    """Build structured MCP paths report sections.
-
-    Args:
-        root (Path): Repository root path.
-        pycharm_root (str): Resolved PyCharm config root.
-
-    Returns:
-        List[Dict[str, object]]: Structured section payloads.
-    """
-    return [
-        section_payload(
-            'Summary',
-            rows=[
-                ('Repo root', str(root)),
-                ('PyCharm root', pycharm_root),
-                ('Junie config', default_junie_path()),
-                ('AI config', default_ai_path()),
-            ],
-        )
-    ]
-
-
-def _mcp_clients_report_sections(clients: Iterable[Dict[str, str]]) -> List[Dict[str, object]]:
-    """Build structured MCP clients report sections.
-
-    Args:
-        clients (Iterable[Dict[str, str]]): Resolved MCP client descriptors.
-
-    Returns:
-        List[Dict[str, object]]: Structured section payloads.
-    """
-    rows = [(str(client['label']), str(client['config_path'])) for client in clients]
-    if rows:
-        return [section_payload('Clients', rows=rows)]
-    return [section_payload('Clients', body=['No clients resolved.'])]
 
 
 def _resolve_install_client_configs(args: SimpleNamespace) -> List[Dict[str, str]]:
@@ -2348,12 +2080,14 @@ def _run_smoke_subprocess(args: SimpleNamespace, resolved_python: str, resolved_
         cmd.append('--use-ai-config')
     if args.use_junie_config:
         cmd.append('--use-junie-config')
+    if args.use_repo_local_ai_config:
+        cmd.append('--use-repo-local-ai-config')
     if not args.write_event:
         cmd.append('--no-event-log')
     if args.event_log_path:
         cmd.extend(['--event-log-path', str(args.event_log_path)])
     env = dict(os.environ)
-    env['PYTHONPATH'] = build_repo_pythonpath(Path(resolved_root))
+    env['PYTHONPATH'] = build_pythonpath(Path(resolved_root))
     result = run_command(cmd, cwd=Path(resolved_root), env=env)
     return result.returncode
 
@@ -2386,6 +2120,8 @@ def _resolve_smoke_config_source(args: SimpleNamespace, config_path: Optional[st
         return 'ai_config'
     if bool(args.use_junie_config):
         return 'junie_config'
+    if bool(args.use_repo_local_ai_config):
+        return 'repo_local_ai_config'
     if config_path:
         return 'explicit_config'
     return 'rendered_template'
@@ -2737,6 +2473,7 @@ def _diagnose_mcp_config_path(
     *,
     target: Optional[str],
     runtime_spec: McpRuntimeSpec,
+    required_managed_servers: Tuple[str, ...] = (),
 ) -> Tuple[bool, str]:
     """Diagnose a concrete MCP config file.
 
@@ -2744,6 +2481,8 @@ def _diagnose_mcp_config_path(
         config_path (Path): MCP config file path.
         target (Optional[str]): Target alias/name whose tracked payload mutations must already be applied.
         runtime_spec (McpRuntimeSpec): Runtime policy for host normalization.
+        required_managed_servers (Tuple[str, ...]): Managed server names that must remain present in
+            the concrete config after target-specific adaptation.
 
     Returns:
         Tuple[bool, str]: Boolean status and human-readable detail.
@@ -2767,7 +2506,11 @@ def _diagnose_mcp_config_path(
     if target is not None:
         sanitized = sanitize_mcp_payload_for_target(payload, target=target)
         normalized = normalize_mcp_payload_for_host(sanitized, runtime_spec=runtime_spec)
-        missing_required_servers = _collect_missing_target_servers(servers, target=target)
+        missing_required_servers = _collect_missing_target_servers(
+            servers,
+            target=target,
+            required_managed_servers=required_managed_servers,
+        )
         if normalized != payload or missing_required_servers:
             return False, _build_target_drift_detail(
                 config_path,
@@ -2783,22 +2526,25 @@ def _collect_missing_target_servers(
     servers: Dict[str, object],
     *,
     target: str,
+    required_managed_servers: Tuple[str, ...] = (),
 ) -> Tuple[str, ...]:
     """Return required managed servers missing from one target-specific config payload.
 
     Args:
         servers (Dict[str, object]): Parsed MCP server map.
         target (str): Target alias/name used for adaptation.
+        required_managed_servers (Tuple[str, ...]): Managed server names that must remain present in
+            the concrete config payload.
 
     Returns:
         Tuple[str, ...]: Missing managed server names required by the tracked target family.
     """
     rules = load_mcp_target_rules()
     canonical_target = rules.canonical_target(target)
-    if canonical_target != LOCAL_CLIENT_TARGET:
-        return ()
-    required_servers = ('desktop-commander',)
-    return tuple(name for name in required_servers if name not in servers)
+    required_servers = list(required_managed_servers)
+    if canonical_target == LOCAL_CLIENT_TARGET and 'desktop-commander' not in required_servers:
+        required_servers.append('desktop-commander')
+    return tuple(sorted(name for name in required_servers if name not in servers))
 
 
 def _build_target_drift_detail(
@@ -2829,9 +2575,13 @@ def _build_target_drift_detail(
         sanitized_payload,
         source=f'sanitized {config_path}',
     )
-    if 'desktop-commander' in missing_required_servers:
-        issues.append('add desktop-commander')
-    elif 'desktop-commander' in original_servers and 'desktop-commander' not in sanitized_servers:
+    for server_name in missing_required_servers:
+        issues.append('add {0}'.format(server_name))
+    if (
+        'desktop-commander' not in missing_required_servers
+        and 'desktop-commander' in original_servers
+        and 'desktop-commander' not in sanitized_servers
+    ):
         issues.append('remove desktop-commander')
     if original_servers.get('memory') != sanitized_servers.get('memory'):
         issues.append('replace semantic memory with official server-memory')

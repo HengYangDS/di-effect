@@ -36,6 +36,7 @@ from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_REPO_PA
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_MCP_PROFILE
 
 # ============================================================================
 # Config
@@ -43,7 +44,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_TARGET = Path('.ai/mcp/mcp.json')
-DEFAULT_PROFILE = 'agentic-memory'
+DEFAULT_PROFILE = WORK_TRACKING_DEFAULT_MCP_PROFILE
 SQLITE_URL_PREFIX = 'sqlite:///'
 TRACKED_REPO_LOCAL_ENV_KEYS = frozenset(
     (*MCP_TEMPLATE_DIRECT_ENV_KEYS, *MCP_TEMPLATE_REPO_PATH_ENV_KEYS)

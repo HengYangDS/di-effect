@@ -21,6 +21,7 @@ from typing import Optional
 from typing import Tuple
 from typing import cast
 
+from di_effect_tooling.mcp.runtime import smoke_diagnostics
 from di_effect_tooling.mcp.runtime.config import read_json
 from di_effect_tooling.mcp.runtime.config import render_template_text
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
@@ -49,6 +50,8 @@ DEFAULT_TOOL_CALLS: Dict[str, Tuple[str, Optional[Dict[str, object]]]] = {
 _ENV_VAR_PATTERN = re.compile(
     r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)|%([A-Za-z_][A-Za-z0-9_]*)%'
 )
+diagnose_smoke_failure = smoke_diagnostics.diagnose_smoke_failure
+_smoke_failure_hint_from_errlog = smoke_diagnostics._smoke_failure_hint_from_errlog
 
 # ============================================================================
 # Exports
@@ -548,7 +551,8 @@ async def _check_server(
     except BaseException as exc:
         if payload is not None and _is_ignorable_stdio_shutdown_error(exc):
             return payload
-        raise
+        diagnostic = diagnose_smoke_failure(name=name, exc=exc, errlog_path=errlog_path)
+        raise RuntimeError(diagnostic) from exc
     if payload is None:
         raise RuntimeError('MCP smoke completed without returning a payload.')
     return payload
@@ -575,6 +579,12 @@ async def _run_smoke(  # noqa: C901
             raise SystemExit('MCP config server payloads must be objects.')
         mcp_servers[name] = payload
     if server_names:
+        missing_names = [name for name in server_names if name not in mcp_servers]
+        if missing_names:
+            requested = ', '.join(missing_names)
+            available = ', '.join(sorted(mcp_servers)) or '(none)'
+            message = f'Requested MCP servers not configured: {requested}. Available: {available}.'
+            raise SystemExit(message)
         mcp_servers = {k: v for k, v in mcp_servers.items() if k in server_names}
     if not mcp_servers:
         raise SystemExit('No MCP servers configured; run di_effect_tooling.mcp install first.')
