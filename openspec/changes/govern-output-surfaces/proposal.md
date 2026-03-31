@@ -23,6 +23,8 @@ In scope:
 - route governed multi-line report surfaces through shared rendering and transport helpers
 - attach additive structured metadata at `emit_report(...)` transport points without changing human
   report text
+- align representative check-script regression tests with the additive `report_*` metadata contract
+  so proof lanes assert required fields instead of exact legacy kwargs subsets
 - extend proof coverage for representative check, MCP, resource, doctor, and agent report surfaces
 
 Out of scope:
@@ -59,6 +61,8 @@ None.
   - `scripts/checks/check_dependency_floor.py`
   - `tests/unit/di_effect_tooling/test_output.py`
   - `tests/unit/di_effect_tooling/test_mcp_cli.py`
+  - `tests/unit/scripts/test_check_ci_template_consistency.py`
+  - `tests/unit/scripts/test_check_mcp_service_invocations.py`
 
 - Interfaces, migrations, or operational risks:
 

@@ -47,3 +47,11 @@ mode and MUST add structured report metadata only as additive fields when JSON l
   `report_sections`
 - AND the emitted structured fields MUST include `report_summary` when a summary is present
 - AND the human-readable report message body MUST remain present in the transport payload
+
+#### Scenario: regression proofs treat additive report metadata as additive
+
+- GIVEN a governed check-script regression test captures `emit_report(...)` keyword arguments
+- WHEN the transport includes required additive metadata for the emitted report
+- THEN the proof MUST assert required fields such as `report_type`, `report_title`,
+  `report_sections`, and `level`
+- AND the proof MUST NOT require the keyword-argument mapping to equal a smaller legacy subset

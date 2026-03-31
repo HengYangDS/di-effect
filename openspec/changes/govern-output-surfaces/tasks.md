@@ -5,8 +5,8 @@
 ## Status
 
 - State: implemented
-- Progress: 8/9 completed
-- Last Updated: 2026-03-30
+- Progress: 9/10 completed
+- Last Updated: 2026-03-31
 
 ---
 
@@ -33,6 +33,8 @@
 
 - [x] 2.1 Run targeted lint and unit validation for the changed output-governance surfaces.
 - [x] 2.2 Run the fast changed-only policy lane with the OpenSpec delta in place.
+- [x] 2.3 Align representative check-script regression assertions with the additive report metadata
+  contract and rerun the affected test files.
 
 ---
 

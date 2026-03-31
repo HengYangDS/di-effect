@@ -90,29 +90,31 @@ def test_main_emits_failure_report_when_openspec_scope_lacks_evidence(
     )
 
     assert module.main() == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'MCP/service invocation evidence',
-                rows=[
-                    ('Changed files', 1),
-                    ('Required services', 'openspec'),
-                    ('Event log', 'var/tools/mcp/events.jsonl'),
-                    ('Max evidence age (hours)', 24),
-                ],
-                issues=[
-                    'openspec: no recent evidence found in var/tools/mcp/events.jsonl within 24 hour(s)'
-                ],
-                hint=(
-                    'python -m di_effect_tooling.mcp smoke --use-ai-config --servers openspec; '
-                    'set DI_EFFECT_ALLOW_MCP_SERVICE_BYPASS=1 with '
-                    'DI_EFFECT_MCP_SERVICE_BYPASS_REASON only for emergency bypass'
-                ),
-                issue_title='Missing evidence',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'MCP/service invocation evidence',
+        rows=[
+            ('Changed files', 1),
+            ('Required services', 'openspec'),
+            ('Event log', 'var/tools/mcp/events.jsonl'),
+            ('Max evidence age (hours)', 24),
+        ],
+        issues=[
+            'openspec: no recent evidence found in var/tools/mcp/events.jsonl within 24 hour(s)'
+        ],
+        hint=(
+            'python -m di_effect_tooling.mcp smoke --use-ai-config --servers openspec; '
+            'set DI_EFFECT_ALLOW_MCP_SERVICE_BYPASS=1 with '
+            'DI_EFFECT_MCP_SERVICE_BYPASS_REASON only for emergency bypass'
+        ),
+        issue_title='Missing evidence',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'MCP/service invocation evidence'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_passes_when_openspec_tool_invocation_event_exists(monkeypatch, tmp_path: Path):
