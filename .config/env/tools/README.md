@@ -146,6 +146,16 @@ Optional work-tracking runtime tuning:
 
 - `DI_EFFECT_YOUTRACK_TIMEOUT_SECONDS`
 - `DI_EFFECT_GITLAB_TIMEOUT_SECONDS`
+- `DI_EFFECT_YOUTRACK_ADMIN_PASSWORD` for local Hub admin recovery flows when
+  `python -m scripts.run.run_youtrack_admin_recovery` runs without `--password`
+
+Local YouTrack admin recovery:
+
+- Set `DI_EFFECT_YOUTRACK_ADMIN_PASSWORD` in `.env.tools.local` or pass `--password` directly.
+- Dry-run state inspection:
+  `python -m scripts.run.run_youtrack_admin_recovery`
+- Apply canonical login repair and password reset:
+  `python -m scripts.run.run_youtrack_admin_recovery --apply`
 
 Work-tracking ops cycle keys use the policy-prefixed namespace only:
 
