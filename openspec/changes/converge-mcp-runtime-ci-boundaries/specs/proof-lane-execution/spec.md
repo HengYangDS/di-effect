@@ -26,14 +26,19 @@ by repository proof steps exist before policy, hook, or external-tool download s
 - THEN it MUST leave the base image unchanged
 - AND the proof lane MUST continue directly to the Python dependency bootstrap
 
-#### Scenario: OpenSpec-sensitive policy diffs prewarm MCP evidence before policy gates
+#### Scenario: MCP-sensitive policy diffs prewarm governed service evidence before policy gates
 
 - GIVEN a hosted proof-lane policy job resolves a changed-only diff
-- AND that diff touches `openspec/` or the governed OpenSpec bridge/runtime surfaces
+- AND that diff touches `openspec/` or the governed `mcp-core` bridge/runtime surfaces
 - WHEN the job prepares to execute changed-only policy gates
-- THEN it MUST install the runtime prerequisites needed by the OpenSpec MCP bridge
-- AND it MUST run an OpenSpec MCP smoke check before invoking the policy gate entrypoint
-- AND the policy lane MUST emit fresh OpenSpec invocation evidence for downstream proof checks
+- THEN it MUST install the runtime prerequisites needed by the repo-local governed MCP services
+- AND it MUST run MCP smoke against the governed service set implied by that diff before invoking
+  the policy gate entrypoint
+- AND `mcp-core` diffs MUST prewarm `di-effect-agents`, `di-effect-runbook`,
+  `di-effect-ssot`, and `openspec`
+- AND OpenSpec-only diffs MUST prewarm at least `openspec`
+- AND the policy lane MUST emit fresh invocation evidence for every required governed service for
+  downstream proof checks
 
 #### Scenario: hosted pre-commit and raw gitleaks scans stay within the CI diff scope
 

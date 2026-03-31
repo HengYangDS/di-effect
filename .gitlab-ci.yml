@@ -232,9 +232,21 @@ policy:
     if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
       base=""
     fi
-    if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+    changed_paths=""
+    if [ -n "${base}" ]; then
+      changed_paths="$(git diff --name-only --diff-filter=ACMRT "${base}" "${head}")"
+    elif [ -n "${head}" ]; then
+      changed_paths="$(git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}")"
+    fi
+    smoke_servers=""
+    if printf '%s\n' "${changed_paths}" | grep -E '^(\.config/tooling/mcp/|packages/di-effect-tooling/src/di_effect_tooling/mcp/|tools/mcp/)' >/dev/null 2>&1; then
+      smoke_servers="di-effect-agents,di-effect-runbook,di-effect-ssot,openspec"
+    elif printf '%s\n' "${changed_paths}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+      smoke_servers="openspec"
+    fi
+    if [ -n "${smoke_servers}" ]; then
       python -m scripts.sync.sync_local_mcp_config --ensure-venv
-      python -m scripts.run.run_mcp_smoke --use-repo-local-ai-config --ensure-venv --servers openspec
+      python -m scripts.run.run_mcp_smoke --use-repo-local-ai-config --ensure-venv --servers "${smoke_servers}"
     fi
     if [ "${policy_mode}" = "fast" ]; then
       if [ -n "${base}" ]; then

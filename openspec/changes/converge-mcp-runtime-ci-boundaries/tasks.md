@@ -28,11 +28,12 @@
 - [x] 1.5 Bootstrap direct pipeline-spec script imports before runtime module loading and install
   `pre-commit` explicitly in CI lanes that invoke `python -m pre_commit`.
 - [x] 1.6 Scope hosted pre-commit and raw gitleaks proof lanes to the resolved CI diff, prewarm
-  OpenSpec MCP evidence for OpenSpec-sensitive policy diffs through a repo-bootstrapped smoke
-  wrapper that syncs repo-local MCP config with an ensured MCP venv before hosted smoke
-  execution, seed hosted policy artifact directories with placeholders, keep the hosted 3.12 dev
-  lock bootstrap selected when runner images export patch-level `PYTHON_VERSION` values, harden
-  hosted gitleaks binary bootstrap against truncated archive downloads, and align the shared CI
+  governed MCP evidence for OpenSpec-sensitive and `mcp-core` policy diffs through a
+  repo-bootstrapped smoke wrapper that syncs repo-local MCP config with an ensured MCP venv
+  before hosted smoke execution and selects the governed service set implied by the resolved diff,
+  seed hosted policy artifact directories with placeholders, keep the hosted 3.12 dev lock
+  bootstrap selected when runner images export patch-level `PYTHON_VERSION` values, harden hosted
+  gitleaks binary bootstrap against truncated archive downloads, and align the shared CI
   consistency token policy with the new hosted-lane contract.
 - [x] 1.7 Restore Python 3.6-3.9 compat-lane bootstrap by making generated requirements,
   low-version runtime helpers, and governance/MCP smoke tests safe on the declared support floor.
