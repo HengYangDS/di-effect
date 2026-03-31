@@ -31,6 +31,8 @@ def _write_sync_report(  # noqa: ANN001
     skipped_opportunities=0,
     failed_actions=0,
     skip_reasons=None,
+    open_task_stale_hours=72,
+    planning_skipped=None,
     actions=None,
 ):
     report_path = root / str(report_relative_path or module.SKILLS_OPPORTUNITY_TASKS_JSON)
@@ -43,6 +45,7 @@ def _write_sync_report(  # noqa: ANN001
                 'apply': apply,
                 'inputs': {
                     'apply_mode': apply_mode,
+                    'open_task_stale_hours': open_task_stale_hours,
                     'work_provider': work_provider,
                 },
                 'metrics': {
@@ -53,6 +56,7 @@ def _write_sync_report(  # noqa: ANN001
                 'planning': {
                     'refresh_planned': refresh_planned,
                     'skip_reasons': skip_reasons or {},
+                    'skipped': planning_skipped or [],
                     'skipped_total': skipped_opportunities,
                 },
                 'actions': actions or [],
@@ -307,8 +311,37 @@ def test_load_skill_sync_summary_reads_top_skip_reason(tmp_path):
     assert summary['capacity_top_skip_summary'] == 'none'
     assert summary['converged_skip_count'] == 12
     assert summary['converged_top_skip_summary'] == 'already_open:12'
+    assert summary['open_skip_count'] == 12
+    assert summary['fresh_open_skip_count'] == 0
+    assert summary['stale_open_skip_count'] == 0
+    assert summary['unknown_open_skip_count'] == 12
+    assert summary['open_skip_summary'] == '12(unknown:12)'
     assert summary['business_skip_count'] == 2
     assert summary['business_top_skip_summary'] == 'below_roi:2'
+
+
+def test_load_skill_sync_summary_surfaces_open_skip_breakdown(tmp_path):
+    _write_sync_report(
+        tmp_path,
+        apply=True,
+        apply_mode='canary',
+        skipped_opportunities=5,
+        skip_reasons={'already_open': 4, 'below_roi': 1},
+        planning_skipped=[
+            {'reason': 'already_open', 'age_hours': 12.5},
+            {'reason': 'already_open', 'age_hours': 84.0},
+            {'reason': 'already_open'},
+            {'reason': 'below_roi', 'age_hours': 90.0},
+        ],
+    )
+
+    summary = module.load_skill_sync_summary(root=tmp_path)
+
+    assert summary['open_skip_count'] == 4
+    assert summary['fresh_open_skip_count'] == 1
+    assert summary['stale_open_skip_count'] == 1
+    assert summary['unknown_open_skip_count'] == 2
+    assert summary['open_skip_summary'] == '4(fresh_open:1, stale_open:1, unknown:2)'
 
 
 def test_load_skill_sync_summary_counts_preview_actions_from_dry_run_report(tmp_path):
@@ -393,6 +426,7 @@ def test_load_refactor_sync_summary_marks_missing_report(tmp_path):
     assert summary['capacity_top_skip_summary'] == 'none'
     assert summary['converged_top_skip_summary'] == 'none'
     assert summary['business_top_skip_summary'] == 'none'
+    assert summary['open_skip_summary'] == '0(none)'
     assert summary['other_top_skip_summary'] == 'none'
 
 
@@ -463,6 +497,10 @@ def test_run_keep_going_runs_all_steps_after_non_fatal_failure(monkeypatch, tmp_
                 refresh_planned=1,
                 skipped_opportunities=2,
                 skip_reasons={'already_open': 2},
+                planning_skipped=[
+                    {'reason': 'already_open', 'age_hours': 8.0},
+                    {'reason': 'already_open', 'age_hours': 18.0},
+                ],
                 actions=[],
             )
         return 0
@@ -491,13 +529,14 @@ def test_run_keep_going_runs_all_steps_after_non_fatal_failure(monkeypatch, tmp_
     assert any('discovery_status=opportunities_found' in line for line in emitted)
     assert any('sync_report=fresh' in line for line in emitted)
     assert any(
-        'Opportunity sync summary: provider=control_plane, mode=apply/canary, planned=0, refreshed=1, preview_actions=0, skipped=2, capacity_skips=0(none), converged_skips=2(already_open:2), business_skips=0(none), top_skip=already_open:2'
+        'Opportunity sync summary: provider=control_plane, mode=apply/canary, planned=0, refreshed=1, preview_actions=0, skipped=2, open_skips=2(fresh_open:2), capacity_skips=0(none), converged_skips=2(already_open:2), business_skips=0(none), top_skip=already_open:2'
         in line
         for line in emitted
     )
     assert any('sync_planned=0' in line for line in emitted)
     assert any('sync_refreshed=1' in line for line in emitted)
     assert any('sync_preview_actions=0' in line for line in emitted)
+    assert any('sync_open_skips=2(fresh_open:2)' in line for line in emitted)
     assert any('sync_capacity_skips=0(none)' in line for line in emitted)
     assert any('sync_converged_skips=2(already_open:2)' in line for line in emitted)
     assert any('sync_business_skips=0(none)' in line for line in emitted)

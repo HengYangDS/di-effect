@@ -56,6 +56,15 @@ skip/convergence outcomes before unattended execution is reported.
   summaries
 - AND it MUST distinguish capacity, converged, and business skip buckets
 
+#### Scenario: bundle summary surfaces already-open freshness visibility
+
+- GIVEN a fresh skill sync report contains converged `already_open` skips
+- WHEN the bundle emits operator-facing sync summaries
+- THEN it MUST expose an `open_skips` summary that distinguishes `fresh_open`, `stale_open`, and
+  unknown-age already-open skips
+- AND the learning/runtime helper that interprets the sync report MUST preserve the same
+  breakdown for downstream schedule and operator surfaces
+
 ## ADDED Requirements
 
 ### Requirement: Opportunity Sync Reuses Existing Open Tasks Safely

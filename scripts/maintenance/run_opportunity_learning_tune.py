@@ -122,6 +122,7 @@ def _run(args: SimpleNamespace) -> int:
     sync_refresh_summary = 'not_checked'
     sync_preview_summary = 'not_checked'
     sync_top_skip_summary = 'not_checked'
+    sync_open_skip_summary = 'not_checked'
     sync_capacity_skip_summary = 'not_checked'
     sync_converged_skip_summary = 'not_checked'
     sync_business_skip_summary = 'not_checked'
@@ -194,6 +195,7 @@ def _run(args: SimpleNamespace) -> int:
                 sync_refresh_summary = str(sync_operator_view.get('refreshed') or '0')
                 sync_preview_summary = str(sync_operator_view.get('preview_actions') or '0')
                 sync_top_skip_summary = str(sync_operator_view.get('top_skip') or 'none')
+                sync_open_skip_summary = str(sync_operator_view.get('open_skips') or '0(none)')
                 sync_capacity_skip_summary = str(
                     sync_operator_view.get('capacity_skips') or '0(none)'
                 )
@@ -204,7 +206,7 @@ def _run(args: SimpleNamespace) -> int:
                     sync_operator_view.get('business_skips') or '0(none)'
                 )
                 emit_line(
-                    'Opportunity sync summary: provider={0}, mode={1}/{2}, planned={3}, refreshed={4}, preview_actions={5}, skipped={6}, capacity_skips={7}, converged_skips={8}, business_skips={9}, top_skip={10}'.format(
+                    'Opportunity sync summary: provider={0}, mode={1}/{2}, planned={3}, refreshed={4}, preview_actions={5}, skipped={6}, open_skips={7}, capacity_skips={8}, converged_skips={9}, business_skips={10}, top_skip={11}'.format(
                         str(sync_operator_view.get('provider') or 'unknown'),
                         str(sync_operator_view.get('execution_mode') or 'dry-run'),
                         str(sync_operator_view.get('apply_mode') or 'unknown'),
@@ -212,6 +214,7 @@ def _run(args: SimpleNamespace) -> int:
                         sync_refresh_summary,
                         sync_preview_summary,
                         int(sync_operator_view.get('skipped') or 0),
+                        sync_open_skip_summary,
                         sync_capacity_skip_summary,
                         sync_converged_skip_summary,
                         sync_business_skip_summary,
@@ -272,7 +275,7 @@ def _run(args: SimpleNamespace) -> int:
             )
         )
     emit_line(
-        'Opportunity learning tune: profile={0}, commands={1}, failed={2}, discovery_report={3}, discovery_inputs={4}, discovery_status={5}, sync_report={6}, sync_planned={7}, sync_refreshed={8}, sync_preview_actions={9}, sync_capacity_skips={10}, sync_converged_skips={11}, sync_business_skips={12}, sync_top_skip={13}, refactor_report={14}, refactor_generated_at={15}, refactor_age_minutes={16}, refactor_planned={17}, refactor_refreshed={18}, refactor_preview_actions={19}, refactor_capacity_skips={20}, refactor_converged_skips={21}, refactor_business_skips={22}, refactor_top_skip={23}'.format(
+        'Opportunity learning tune: profile={0}, commands={1}, failed={2}, discovery_report={3}, discovery_inputs={4}, discovery_status={5}, sync_report={6}, sync_planned={7}, sync_refreshed={8}, sync_preview_actions={9}, sync_open_skips={10}, sync_capacity_skips={11}, sync_converged_skips={12}, sync_business_skips={13}, sync_top_skip={14}, refactor_report={15}, refactor_generated_at={16}, refactor_age_minutes={17}, refactor_planned={18}, refactor_refreshed={19}, refactor_preview_actions={20}, refactor_capacity_skips={21}, refactor_converged_skips={22}, refactor_business_skips={23}, refactor_top_skip={24}'.format(
             args.profile,
             len(commands),
             len(failures),
@@ -283,6 +286,7 @@ def _run(args: SimpleNamespace) -> int:
             sync_planned_summary,
             sync_refresh_summary,
             sync_preview_summary,
+            sync_open_skip_summary,
             sync_capacity_skip_summary,
             sync_converged_skip_summary,
             sync_business_skip_summary,

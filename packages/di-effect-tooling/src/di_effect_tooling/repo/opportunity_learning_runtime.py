@@ -23,6 +23,7 @@ from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_TAS
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
+from di_effect_tooling.repo.opportunity_sync_skip_summary import summarize_open_skip_breakdown
 from di_effect_tooling.repo.skill_discovery_health import summarize_input_health
 from di_effect_tooling.workflow.telemetry import parse_int
 from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
@@ -264,6 +265,11 @@ def _load_opportunity_sync_summary(
     if not isinstance(actions, list):
         actions = []
     skip_summary = _summarize_skip_reasons(planning.get('skip_reasons'))
+    open_skip_summary = summarize_open_skip_breakdown(
+        skip_reasons=skip_summary.get('skip_reasons'),
+        skipped=planning.get('skipped'),
+        stale_hours=inputs.get('open_task_stale_hours'),
+    )
     preview_actions = _count_action_statuses(actions, status='planned')
     if preview_actions == 0 and not bool(payload.get('apply')):
         preview_actions = int(metrics.get('planned_actions') or 0)
@@ -282,6 +288,7 @@ def _load_opportunity_sync_summary(
         ),
         'failed_actions': int(metrics.get('failed_actions') or 0),
         **skip_summary,
+        **open_skip_summary,
     }
 
 
@@ -322,6 +329,11 @@ def _empty_opportunity_sync_summary(*, report_path: Path) -> Dict[str, object]:
         'business_top_skip_reason': '',
         'business_top_skip_count': 0,
         'business_top_skip_summary': 'none',
+        'open_skip_count': 0,
+        'fresh_open_skip_count': 0,
+        'stale_open_skip_count': 0,
+        'unknown_open_skip_count': 0,
+        'open_skip_summary': '0(none)',
         'other_skip_count': 0,
         'other_top_skip_reason': '',
         'other_top_skip_count': 0,
@@ -392,6 +404,7 @@ def _build_sync_operator_view(summary: object) -> Dict[str, object]:
         'preview_actions': str(payload.get('preview_actions') or 0),
         'skipped': int(payload.get('skipped_opportunities') or 0),
         'top_skip': str(payload.get('top_skip_summary') or 'none'),
+        'open_skips': str(payload.get('open_skip_summary') or '0(none)'),
         'capacity_skips': _format_skip_bucket_summary(
             count=int(payload.get('capacity_skip_count') or 0),
             top_summary=str(payload.get('capacity_top_skip_summary') or 'none'),
