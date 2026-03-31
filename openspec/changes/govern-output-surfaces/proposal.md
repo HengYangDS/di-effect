@@ -89,6 +89,9 @@ None.
   - `tests/unit/scripts/test_check_doc_registry_completeness.py`
   - `tests/unit/scripts/test_check_doc_sidecars.py`
   - `tests/unit/scripts/test_check_guidelines_links.py`
+  - `tests/unit/scripts/test_check_execution_boundary.py`
+  - `tests/unit/scripts/test_check_ini_syntax.py`
+  - `tests/unit/scripts/test_check_legacy_selector_residue.py`
   - `tests/unit/scripts/test_check_lock_platform_markers.py`
   - `tests/unit/scripts/test_check_markdown_format.py`
   - `tests/unit/scripts/test_check_markdown_format_idempotence.py`
@@ -97,8 +100,16 @@ None.
   - `tests/unit/scripts/test_check_markdown_structure.py`
   - `tests/unit/scripts/test_check_mermaid_label_len.py`
   - `tests/unit/scripts/test_check_pyproject_layout.py`
+  - `tests/unit/scripts/test_check_no_backup_artifacts.py`
+  - `tests/unit/scripts/test_check_noncanonical_artifact_paths.py`
+  - `tests/unit/scripts/test_check_opaque_stage_markers.py`
+  - `tests/unit/scripts/test_check_require_callable.py`
   - `tests/unit/scripts/test_check_section_governance_outputs.py`
   - `tests/unit/scripts/test_check_mcp_service_invocations.py`
+  - `tests/unit/scripts/test_check_test_layout.py`
+  - `tests/unit/scripts/test_check_tools_state.py`
+  - `tests/unit/scripts/test_check_var_layout.py`
+  - `tests/unit/scripts/test_check_visibility_paths.py`
 
 - Interfaces, migrations, or operational risks:
 

@@ -61,15 +61,17 @@ def test_main_emits_failure_report_for_invalid_ini(monkeypatch, tmp_path: Path):
     exit_code = module.main([ini_path.relative_to(tmp_path).as_posix()])
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'INI syntax',
-                issues=module._collect_issues([ini_path.resolve()], tmp_path),  # noqa: SLF001
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'INI syntax',
+        issues=module._collect_issues([ini_path.resolve()], tmp_path),  # noqa: SLF001
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'INI syntax'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_ini_is_valid(monkeypatch, tmp_path: Path):

@@ -45,16 +45,18 @@ def test_main_emits_failure_report_when_layer_root_contains_test_files(monkeypat
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Test layout',
-                issues=['tests/unit/test_root.py'],
-                hint='move tests under tests/<layer>/<component>/ or tests/e2e/<domain>/',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Test layout',
+        issues=['tests/unit/test_root.py'],
+        hint='move tests under tests/<layer>/<component>/ or tests/e2e/<domain>/',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Test layout'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_tests_are_nested_under_components(monkeypatch, tmp_path: Path):

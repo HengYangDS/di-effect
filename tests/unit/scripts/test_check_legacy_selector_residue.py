@@ -62,16 +62,18 @@ def test_main_emits_failure_report_when_legacy_selector_issues_exist(monkeypatch
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Legacy selector residue',
-                issues=issues,
-                hint='replace legacy phase selectors with stage terminology in active autonomy execution surfaces',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Legacy selector residue',
+        issues=issues,
+        hint='replace legacy phase selectors with stage terminology in active autonomy execution surfaces',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Legacy selector residue'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_legacy_selector_surface_is_clean(monkeypatch, tmp_path: Path):

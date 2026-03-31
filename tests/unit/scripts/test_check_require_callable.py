@@ -41,16 +41,18 @@ def test_main_emits_failure_report_when_callable_violations_exist(monkeypatch, t
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            reporting_module.render_check_failure_report(
-                'Require callable',
-                issues=['packages/demo/plugins.py:3: if callable(plugin):'],
-                hint='use di_effect_core.optional.core.require_callable for callability checks',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == reporting_module.render_check_failure_report(
+        'Require callable',
+        issues=['packages/demo/plugins.py:3: if callable(plugin):'],
+        hint='use di_effect_core.optional.core.require_callable for callability checks',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Require callable'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_callable_usage_is_clean(monkeypatch, tmp_path: Path):

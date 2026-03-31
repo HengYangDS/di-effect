@@ -80,16 +80,18 @@ def test_main_emits_failure_report_when_opaque_markers_are_found(monkeypatch, tm
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Opaque stage marker',
-                issues=['docs/guide.md:4: forbidden marker "P1-01" (replace step ids)'],
-                hint='replace opaque P* stage markers with semantic identifiers or semantic stage names',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Opaque stage marker',
+        issues=['docs/guide.md:4: forbidden marker "P1-01" (replace step ids)'],
+        hint='replace opaque P* stage markers with semantic identifiers or semantic stage names',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Opaque stage marker'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_no_opaque_markers_are_found(monkeypatch, tmp_path: Path):

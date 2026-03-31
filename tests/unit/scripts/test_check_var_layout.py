@@ -41,17 +41,19 @@ def test_main_emits_failure_report_for_unexpected_var_entries(monkeypatch, tmp_p
             'var/zeta',
         ]
     )
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Var layout',
-                issues=expected_issues,
-                hint='use RUN-50 to normalize the var/ layout',
-                issue_title='Unexpected entries',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Var layout',
+        issues=expected_issues,
+        hint='use RUN-50 to normalize the var/ layout',
+        issue_title='Unexpected entries',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Var layout'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_var_layout_is_clean(monkeypatch, tmp_path: Path):

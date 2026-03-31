@@ -40,22 +40,24 @@ def test_main_emits_failure_report_for_state_and_cache_entries(monkeypatch, tmp_
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Tools state',
-                issues=[
-                    'tool state: tools/alpha/state.db',
-                    'tool state: tools/zeta/state.db',
-                    'tool cache: tools/alpha/__pycache__',
-                    'tool cache: tools/zeta/__pycache__',
-                ],
-                hint='move tool state under var/tools and remove tool cache directories from tools/',
-                issue_title='Unexpected entries',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Tools state',
+        issues=[
+            'tool state: tools/alpha/state.db',
+            'tool state: tools/zeta/state.db',
+            'tool cache: tools/alpha/__pycache__',
+            'tool cache: tools/zeta/__pycache__',
+        ],
+        hint='move tool state under var/tools and remove tool cache directories from tools/',
+        issue_title='Unexpected entries',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Tools state'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_tools_tree_is_clean(monkeypatch, tmp_path: Path):

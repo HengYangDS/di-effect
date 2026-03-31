@@ -123,17 +123,19 @@ def test_run_emits_failure_report_for_private_import_violations(monkeypatch, tmp
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Private import boundary',
-                issues=[
-                    'packages/di-effect-core/src/di_effect_core/service.py: line 1: private import from di_effect_stdlib: di_effect_stdlib._private.module'
-                ],
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Private import boundary',
+        issues=[
+            'packages/di-effect-core/src/di_effect_core/service.py: line 1: private import from di_effect_stdlib: di_effect_stdlib._private.module'
+        ],
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Private import boundary'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_no_private_import_violations_exist(monkeypatch, tmp_path: Path):

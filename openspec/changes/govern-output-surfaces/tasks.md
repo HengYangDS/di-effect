@@ -41,9 +41,12 @@
   governance, native-markdown governance, redirect-mapping duplication governance, registry
   completeness governance, sidecar governance, markdown format governance, markdown idempotence
   governance, markdown line-break governance, markdown math governance, markdown structure
-  governance, mermaid label governance, guidelines-link governance, CLI/promotion governance
-  checks, agentic runtime contract enforcement, compat public export governance, and cross-platform
-  compatibility checks.
+  governance, mermaid label governance, guidelines-link governance, execution-boundary
+  governance, ini-syntax governance, legacy-selector governance, backup-artifact governance,
+  noncanonical-artifact-path governance, opaque-stage-marker governance, require-callable
+  governance, test-layout governance, tools-state governance, var-layout governance, private-import
+  boundary governance, CLI/promotion governance checks, agentic runtime contract enforcement,
+  compat public export governance, and cross-platform compatibility checks.
 
 ---
 

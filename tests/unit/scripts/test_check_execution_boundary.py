@@ -352,16 +352,18 @@ def test_main_emits_failure_report_when_boundary_issues_are_found(monkeypatch, t
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Execution boundary',
-                issues=issues,
-                hint='route host execution through the docker gate and keep agent profile contracts aligned',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Execution boundary',
+        issues=issues,
+        hint='route host execution through the docker gate and keep agent profile contracts aligned',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Execution boundary'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_boundary_is_clean(monkeypatch, tmp_path: Path):

@@ -55,16 +55,18 @@ def test_main_emits_failure_report_for_tracked_backup_artifacts(monkeypatch, tmp
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Backup/residual artifacts',
-                issues=['tracked backup artifact detected: scripts/run/demo.py.bak'],
-                hint='remove tracked backup/residual files and runtime residue to keep no-legacy guarantees',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Backup/residual artifacts',
+        issues=['tracked backup artifact detected: scripts/run/demo.py.bak'],
+        hint='remove tracked backup/residual files and runtime residue to keep no-legacy guarantees',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Backup/residual artifacts'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_no_backup_artifacts_are_tracked(monkeypatch, tmp_path: Path):

@@ -40,16 +40,18 @@ def test_main_emits_failure_report_when_noncanonical_paths_are_detected(
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            reporting_module.render_check_failure_report(
-                'Non-canonical artifact paths',
-                issues=["docs/guide.md:1 contains non-canonical path '{0}'".format(marker)],
-                hint='use var/evidence and {0}/* instead'.format(module.E2E_ARTIFACTS_ROOT),
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == reporting_module.render_check_failure_report(
+        'Non-canonical artifact paths',
+        issues=["docs/guide.md:1 contains non-canonical path '{0}'".format(marker)],
+        hint='use var/evidence and {0}/* instead'.format(module.E2E_ARTIFACTS_ROOT),
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Non-canonical artifact paths'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_artifact_paths_are_canonical(monkeypatch, tmp_path: Path):
