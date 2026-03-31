@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 11/12 completed
+- Progress: 12/13 completed
 - Last Updated: 2026-03-31
 
 ---
@@ -27,6 +27,9 @@
 - [x] 1.4 Add a governed repo worktree catalog helper and align module dependency contracts.
 - [x] 1.5 Bootstrap direct pipeline-spec script imports before runtime module loading and install
   `pre-commit` explicitly in CI lanes that invoke `python -m pre_commit`.
+- [x] 1.6 Scope hosted pre-commit and raw gitleaks proof lanes to the resolved CI diff, prewarm
+  OpenSpec MCP evidence for OpenSpec-sensitive policy diffs, and align the shared CI consistency
+  token policy with the new hosted-lane contract.
 
 ---
 

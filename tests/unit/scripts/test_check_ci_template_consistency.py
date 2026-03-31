@@ -87,19 +87,17 @@ def test_main_emits_failure_report_when_templates_drift(monkeypatch, tmp_path: P
     exit_code = checker.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'CI template consistency',
-                rows=[('Templates', len(checker.TEMPLATE_PATHS))],
-                issues=[
-                    'Missing shared CI token in github: "python -m scripts.checks.check_cli_config"'
-                ],
-                hint='keep GitHub and GitLab CI templates aligned on shared required governance tokens',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'CI template consistency',
+        rows=[('Templates', len(checker.TEMPLATE_PATHS))],
+        issues=['Missing shared CI token in github: "python -m scripts.checks.check_cli_config"'],
+        hint='keep GitHub and GitLab CI templates aligned on shared required governance tokens',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'CI template consistency'
 
 
 def test_main_emits_success_when_templates_are_consistent(monkeypatch, tmp_path: Path):
