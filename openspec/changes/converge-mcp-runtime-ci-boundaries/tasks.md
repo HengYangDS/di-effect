@@ -29,7 +29,8 @@
   `pre-commit` explicitly in CI lanes that invoke `python -m pre_commit`.
 - [x] 1.6 Scope hosted pre-commit and raw gitleaks proof lanes to the resolved CI diff, prewarm
   OpenSpec MCP evidence for OpenSpec-sensitive policy diffs through a repo-bootstrapped smoke
-  wrapper, and align the shared CI consistency token policy with the new hosted-lane contract.
+  wrapper that syncs repo-local MCP config before hosted smoke execution, and align the shared CI
+  consistency token policy with the new hosted-lane contract.
 
 ---
 

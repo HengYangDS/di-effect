@@ -178,7 +178,8 @@ policy:
       base=""
     fi
     if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
-      python -m scripts.run.run_mcp_smoke --use-ai-config --servers openspec
+      python -m scripts.sync.sync_local_mcp_config
+      python -m scripts.run.run_mcp_smoke --use-repo-local-ai-config --servers openspec
     fi
     if [ "${policy_mode}" = "fast" ]; then
       if [ -n "${base}" ]; then
