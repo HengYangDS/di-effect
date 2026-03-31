@@ -14,7 +14,7 @@ inherited manifest scope when the active policy run requires repo-wide validatio
 #### Scenario: SSOT metadata check reuses the resolved changed scope
 
 - GIVEN a changed-only proof lane materializes a concrete changed-file scope
-- AND [`scripts/checks/check_ssot_metadata.py`](../../../../../scripts/checks/check_ssot_metadata.py)
+- AND [`scripts/checks/check_ssot_metadata.py`](../../../../../../scripts/checks/check_ssot_metadata.py)
   runs without explicit markdown paths and without `--all`
 - WHEN the checker resolves its targets
 - THEN it MUST scan only changed governed SSOT markdown files

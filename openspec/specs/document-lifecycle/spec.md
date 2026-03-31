@@ -12,15 +12,35 @@ Lifecycle, freshness, status, naming scope, and authored-content integrity for g
 
 ### Requirement: Document Lifecycle
 
-Every document under [`docs/`](../../../docs/README.md) MUST have a `Status` field and a
-`Last Updated` date.
+Every document under [`docs/`](../../../docs/README.md) MUST publish `Status`, `Reference map`,
+and freshness metadata. Ordinary governed docs MUST use `Last Updated`; ADR records MAY satisfy the
+freshness field with `Last Updated`, `Date`, or `Updated`.
 
-#### Scenario: Stale document detection
+#### Scenario: governed SSOT docs require reference map metadata
 
-- GIVEN a document whose `Last Updated` exceeds its `review_after` threshold
-- WHEN the freshness check runs
-- THEN the document is flagged as stale
-- AND an issue is created for review
+- GIVEN a governed SSOT document under [`docs/`](../../../docs/README.md)
+- WHEN [`scripts/checks/check_ssot_metadata.py`](../../../scripts/checks/check_ssot_metadata.py)
+  validates the file
+- THEN the document MUST expose `Status` and `Reference map` metadata after the H1
+- AND non-ADR docs MUST expose `Last Updated`
+
+#### Scenario: governed SSOT metadata uses one parser-stable block
+
+- GIVEN a governed SSOT document under [`docs/`](../../../docs/README.md)
+- WHEN [`scripts/checks/check_ssot_metadata.py`](../../../scripts/checks/check_ssot_metadata.py)
+  validates the file
+- THEN the first non-blank lines after the H1 MUST form one contiguous metadata block
+- AND each metadata entry MUST use a top-level single-line `- **Key**:` bullet
+- AND the metadata block MUST end before body paragraphs, tables, code fences, or ordinary body
+  bullet lists
+
+#### Scenario: ADR metadata accepts tracked freshness aliases
+
+- GIVEN an ADR record under `docs/adr/accepted/`, `docs/adr/archives/`, or legacy
+  `docs/ssot/adr/`
+- WHEN the SSOT metadata proof validates the file
+- THEN `Last Updated`, `Date`, or `Updated` MAY satisfy the freshness requirement
+- AND `Reference map` MUST still remain required
 
 ### Requirement: ADR Traceability
 
@@ -355,3 +375,44 @@ sections into same-named section folders and the parent page keeps the stable en
 - WHEN document lifecycle gates scan registry, naming, links, and size
 - THEN the companion pages MUST be registered and link-valid
 - AND the parent plus companion pages MUST remain on canonical governed paths
+
+### Requirement: Tracked Generated Docs Must Stay Commit-Stable
+
+Tracked generated Markdown documents and generated status summaries in governed docs MUST store only
+commit-stable provenance fields.
+
+#### Scenario: tracked generated view omits render-time metadata
+
+- GIVEN a tracked generated Markdown view under `docs/`
+- WHEN the repository refreshes that view for commit
+- THEN the stored Markdown MUST NOT embed render-time dates or timestamps
+- AND any volatile provenance MUST stay in runtime or state artifacts instead of the committed doc
+
+#### Scenario: tracked status summary renders retained report identity
+
+- GIVEN a governed document contains a generated status auto block
+- WHEN the repository refreshes that block for commit
+- THEN the stored summary MUST include only retained evidence fields such as status, end time,
+  report commit, and report dirty state
+- AND it MUST NOT embed the checkout's current Git `HEAD` or any equivalent self-referential value
+
+#### Scenario: freshness comparison stays outside the stored artifact
+
+- GIVEN an operator wants to know whether retained test evidence matches the checkout under review
+- WHEN that comparison is made
+- THEN the comparison MAY happen at render time or review time
+- AND the tracked governed document itself MUST remain stable after commit
+
+### Requirement: Oversized Architecture Guides Split On Semantic Boundaries
+
+Governed architecture guides that split into companion documents MUST preserve the original
+entrypoint and MUST refresh dependent navigation surfaces together.
+
+#### Scenario: compilation and runtime concerns are split into companion guides
+
+- GIVEN a governed architecture guide mixes compilation/cache content with runtime lifecycle
+  diagnostics
+- WHEN maintainers split the guide into companion documents
+- THEN the original path MUST remain the entrypoint for its topic family
+- AND the new companion document MUST carry its own metadata and reading order
+- AND registry, index, and appendix references MUST refresh in the same change

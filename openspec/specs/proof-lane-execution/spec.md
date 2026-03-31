@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged
@@ -377,42 +379,14 @@ that consume the shared changed-files manifest contract, whether they resolve th
 `git_changed_files(root, base=None, head=None)` or through the manifest env itself, and MUST clear
 inherited manifest scope when the active policy run requires repo-wide validation.
 
-#### Scenario: changed-only policy run materializes its resolved scope for nested checks
+#### Scenario: SSOT metadata check reuses the resolved changed scope
 
-- GIVEN `python -m scripts.run.run_policy --mode fast --changed-only` resolves a concrete changed
-  file list
-- WHEN the runtime launches nested checks that call `git_changed_files(root, base=None, head=None)`
-- THEN the runtime MUST write the resolved changed-file list to a manifest
-- AND it MUST point `DI_EFFECT_CHANGED_FILES_MANIFEST` at that manifest for downstream steps
-- AND nested checks MUST evaluate the same changed scope as the parent policy run
-
-#### Scenario: known-empty changed scope stays empty for nested checks
-
-- GIVEN a hook or policy runtime resolves the changed-file scope successfully
-- AND the resolved scope is the empty set rather than an unknown fallback
-- WHEN it materializes `DI_EFFECT_CHANGED_FILES_MANIFEST` for downstream changed-only steps
-- THEN it MUST still write the manifest file
-- AND nested checks MUST preserve the empty scope instead of falling back to dirty working-tree
-  discovery
-
-#### Scenario: import-boundary check narrows to manifest-listed boundary files
-
-- GIVEN `python -m scripts.run.run_policy --mode fast --changed-only` materializes
-  `DI_EFFECT_CHANGED_FILES_MANIFEST`
-- AND [`scripts/checks/check_import_boundary_contracts.py`](../../../scripts/checks/check_import_boundary_contracts.py)
-  runs without explicit file arguments
-- WHEN the checker resolves its boundary candidates
-- THEN it MUST restrict analysis to manifest-listed Python files under the configured scan roots
-- AND it MUST ignore untouched boundary files outside that manifest scope
-
-#### Scenario: full policy run clears inherited manifest scope
-
-- GIVEN a parent shell already exports `DI_EFFECT_CHANGED_FILES_MANIFEST`
-- AND `python -m scripts.run.run_policy --mode full` requires repo-wide validation
-- WHEN the runtime launches nested checks
-- THEN it MUST clear the inherited manifest env for those downstream steps
-- AND nested checks MUST retain repo-wide validation semantics rather than reusing stale
-  changed-only scope
+- GIVEN a changed-only proof lane materializes a concrete changed-file scope
+- AND [`scripts/checks/check_ssot_metadata.py`](../../../scripts/checks/check_ssot_metadata.py)
+  runs without explicit markdown paths and without `--all`
+- WHEN the checker resolves its targets
+- THEN it MUST scan only changed governed SSOT markdown files
+- AND it MUST ignore changed non-SSOT paths outside that governed markdown surface
 
 ### Requirement: Changed-Test Proof Subprocesses Isolate Hook Control Env
 
@@ -535,32 +509,17 @@ their semantics instead of leaving those paths unproved or borrowing unrelated p
 
 ### Requirement: Universal Gate Supports Explicit Fast-Fail Execution
 
-The repository-local universal gate MUST remain observe-only by default and MUST execute selected
-proof-set commands only when an operator explicitly passes `--execute`.
+The repository-local universal gate MUST remain observe-only by default, MUST execute selected
+proof-set commands only when an operator explicitly passes `--execute`, and MUST surface selected
+governing principles in plan and run telemetry for both modes.
 
-#### Scenario: default invocation remains observe-only
+#### Scenario: plan and run telemetry retain selected principles
 
 - GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit system/profile.toml`
-  using [`system/profile.toml`](../../../system/profile.toml)
-- WHEN the universal gate resolves the proof plan
-- THEN it MUST emit deterministic routing and telemetry without executing proof-set commands
-- AND the command MUST preserve the current observe-only default behavior
-
-#### Scenario: explicit execution runs proof commands in deterministic order
-
-- GIVEN an operator runs
-  `python -m scripts.run.run_universal_gate --stage commit --execute system/profile.toml` using
-  [`system/profile.toml`](../../../system/profile.toml)
-- WHEN the universal gate compiles proof-set commands for the selected claims
-- THEN it MUST execute those proof commands in deterministic plan order
-- AND each executed proof command MUST be recorded as execution telemetry distinct from plan compilation
-
-#### Scenario: explicit execution fails fast on the first proof error
-
-- GIVEN an executed proof-set command returns a non-zero exit status
-- WHEN `run_universal_gate --execute` is delegating the compiled proof plan
-- THEN the universal gate MUST stop on that first failing proof command
-- AND the command MUST return a non-zero exit code to the caller
+- WHEN the universal gate compiles its observe-mode plan or appends run telemetry
+- THEN the plan MUST include selected `principles` and `summary.principleCount`
+- AND plan telemetry MUST record `principleIds`
+- AND run telemetry MUST record `principleCount` whether the gate stays observe-only or executes
 
 ### Requirement: Universal Gate Report Summarizes Execution Breakdown
 
@@ -568,25 +527,13 @@ The repository MUST provide a derived universal-gate summary report that aggrega
 `universal_gate.plan` and `universal_gate.run` telemetry into operator-readable execution,
 routing, and tightening signals.
 
-#### Scenario: report aggregates run and plan telemetry into JSON and Markdown views
+#### Scenario: report summarizes principle frequency and uniqueness
 
-- GIVEN universal-gate telemetry contains `universal_gate.run` and `universal_gate.plan` rows
+- GIVEN universal-gate plan telemetry records selected `principleIds`
 - WHEN `python -m scripts.maintenance.generate_universal_gate_report` builds the summary report
-- THEN it MUST emit one machine-readable JSON summary and one Markdown summary
-- AND the summaries MUST include total run counts, source breakdown, stage breakdown, and failure
-  reasons
-- AND the summaries MUST include frequency rows for claims, proof sets, projections, and
-  construction sets observed in plan telemetry
-
-#### Scenario: report derives tightening cues from observed proof planning
-
-- GIVEN universal-gate plan telemetry records proof-set selection across multiple stages or sources
-- WHEN the summary report is generated
-- THEN it MUST emit tightening cues keyed by proof-set identity
-- AND each tightening cue MUST include planned run count, earliest observed stage, and the observed
-  source set
-- AND the report MUST remain descriptive telemetry output rather than silently changing proof
-  routing or execution behavior
+- THEN it MUST emit principle frequency rows and a unique principle count in JSON and Markdown
+- AND the rendered report MUST expose the observed top principles without changing proof routing or
+  verdicts
 
 ### Requirement: Opportunity Learning Bundle Tunes Skill And Refactor Lanes
 
@@ -623,29 +570,20 @@ The repository MUST preserve repo-wide semantics when it runs
 contract is repo-wide MUST execute with repo-wide scope and MUST NOT silently degrade to
 changed-only semantics.
 
-#### Scenario: module layout stays repo-wide in full policy mode
+#### Scenario: SSOT metadata root fallback becomes explicit advisory full scan
 
-- GIVEN `python -m scripts.run.run_policy --mode full`
-- AND module layout is part of the governed full proof lane
-- WHEN the step command is materialized for execution
-- THEN the step MUST execute without changed-only scope
-- AND any required step-local override MUST be supplied by the policy runtime rather than by the
-  operator
-- AND the resulting evidence MUST reflect repo-wide execution semantics
+- GIVEN a repo-wide or catalog-style doc proof plan only has broad SSOT root targets rather than
+  explicit markdown files
+- WHEN it materializes the SSOT metadata step command
+- THEN the lane MUST call `python -m scripts.checks.check_ssot_metadata --all`
+- AND advisory full-scan planning MAY add `--warn-only` without redefining changed-only behavior
 
-#### Scenario: fast changed-only policy keeps explicit scoped behavior
+#### Scenario: changed-scope doc proof keeps explicit markdown targets
 
-- GIVEN `python -m scripts.run.run_policy --mode fast --changed-only`
-- WHEN a diff-aware proof step is eligible for changed-only execution
-- THEN the lane MAY pass changed-only arguments or env overrides to that step
-- AND the scoped behavior MUST remain explicit in the lane contract
-
-#### Scenario: direct module-layout invocation keeps its local ergonomic default
-
-- GIVEN an operator runs `python -m scripts.checks.check_module_layout` directly
-- WHEN no explicit `DI_EFFECT_MODULE_LAYOUT_FULL=1` override is set
-- THEN the command MAY default to changed-only execution for local iteration
-- AND that direct-command default MUST NOT redefine the semantics of `run_policy --mode full`
+- GIVEN a changed-only doc proof plan resolves explicit governed SSOT markdown files
+- WHEN it materializes the SSOT metadata step command
+- THEN the lane MUST pass those markdown paths directly to the checker
+- AND it MUST NOT replace that concrete changed scope with `--all`
 
 ### Requirement: Local CI Pipeline Mirrors Hosted CI Validation Surfaces
 

@@ -203,40 +203,41 @@ The quality tooling inventory MUST converge to zero uncovered scripts by modelin
 canonical policy steps, tracked justfile entrypoints, and compatibility wrappers that delegate to
 already-covered proof lanes.
 
-#### Scenario: compatibility wrapper delegates to canonical checks
+#### Scenario: principle governance checks are published through tracked proof lanes
 
-- GIVEN a compatibility wrapper script delegates only to canonical proof checks
-- WHEN the quality tooling inventory is regenerated
-- THEN the wrapper MUST count as covered once all canonical targets are covered
-- AND the inventory MUST not require an uncovered allowlist entry for that wrapper
-
-#### Scenario: documented run entrypoint is published as a tracked proof lane
-
-- GIVEN a tracked [`scripts/run/`](../../../scripts/run/) entrypoint is documented for operator
-  use
-- WHEN maintainers publish it through the tracked justfile surface
-- THEN the quality tooling inventory MUST count that run entrypoint as covered
-- AND uncovered run counts MUST converge to zero without exception groups
+- GIVEN `system/profile.toml` publishes `principle-registry-validate` and
+  `principle-coverage-validate`
+- AND `scripts.run.policy.step_catalog` publishes the same check entrypoints in the policy
+  inventory surface
+- WHEN `python -m scripts.generate.generate_quality_tool_inventory` rebuilds the inventory
+- THEN both principle-governance checks MUST count as covered proof entrypoints
+- AND the inventory MUST NOT treat those tracked entrypoints as uncovered script debt
 
 ### Requirement: Quality Inventory And Advisory Proof Surfaces Reuse Canonical Tooling Runtimes
 
 Quality inventory generation and advisory proof surfaces MUST reuse canonical package-owned tooling
 runtimes for external tool catalogs, script coverage, and rendered inventory output.
 
-#### Scenario: external quality governance reuses one canonical catalog
+#### Scenario: principle backend coverage uses canonical evidence and central exceptions
 
-- GIVEN advisory audits, hosted-CI style discovery, and quality inventory generation inspect
-  mature external quality tools
-- WHEN they need target discovery, advisory planning, or provider metadata
-- THEN they MUST reuse one canonical package-owned external quality tool catalog
-- AND the repository MUST not keep script-private duplicate catalogs for the same tool set
+- GIVEN a principle declares mature-tool backends in
+  `.config/tooling/repo/meta/principles.toml`
+- AND `system/exceptions.toml` carries an active exception with matching `tool_backend_ids`
+- WHEN quality inventory generation or `check_quality_tooling_inventory` evaluates backend
+  coverage
+- THEN observed runners MUST normalize to canonical backend IDs
+- AND tracked repo-path evidence MAY classify a backend as `adapted`
+- AND an active matching central exception MAY classify a backend as `excepted` rather than
+  `missing`
+- AND missing backend IDs without a matching active exception MUST still fail the proof surface
 
-#### Scenario: quality inventory coverage reuses one canonical script-coverage runtime
+#### Scenario: rendered quality inventory exposes principle backend coverage
 
-- GIVEN `scripts.generate.generate_quality_tool_inventory` regenerates the proof inventory
-- WHEN it computes script coverage and rendered Markdown output
-- THEN it MUST reuse canonical package-owned coverage and rendering helpers
-- AND deleted script-local helper modules MUST not remain as live proof-helper ownership surfaces
+- GIVEN principle backend coverage has been computed from canonical backend evidence
+- WHEN quality inventory Markdown or governance scorecard projections are rendered
+- THEN they MUST include principle backend counts and missing backend IDs
+- AND they MUST report per-principle coverage through covered, excepted, partial, or missing
+  status rather than collapsing all backend gaps into one undifferentiated metric
 
 ### Requirement: Config-Layout Artifact Default Governance Keeps Regression Coverage
 

@@ -31,27 +31,18 @@ The repository MUST assign canonical identity through typed asset IDs and declar
 ### Requirement: Repo-Wide Meta Plane Stays Separate From Domain Control Planes
 
 The repository MUST place repo-wide ontology and projection inputs under
-[`.config/tooling/repo/meta/README.md`](../../../.config/tooling/repo/meta/README.md) and MUST keep
-domain-specific control planes authoritative only for their own domains.
+`.config/tooling/repo/meta/` and MUST keep domain-specific control planes authoritative only for
+their own domains.
 
-#### Scenario: DocOS remains authoritative for docs-domain governance only
+#### Scenario: principle and vocabulary registries stay repo-meta truth
 
-- GIVEN a documentation asset under [`docs/`](../../../docs/README.md)
-- WHEN DocOS classifies or validates that asset
-- THEN [`docs/_meta/`](../../../docs/_meta/) MUST remain the authoritative documentation-domain
-  control plane
-- AND non-document assets MUST NOT use [`docs/_meta/`](../../../docs/_meta/) as their canonical
-  metadata owner
-
-#### Scenario: Repo meta governs non-doc surfaces
-
-- GIVEN a package, proof surface, action script, environment shell, or resource pack outside
-  [`docs/`](../../../docs/README.md)
-- WHEN automation needs canonical repo-wide ontology metadata
-- THEN it MUST resolve that metadata from
-  [`.config/tooling/repo/meta/README.md`](../../../.config/tooling/repo/meta/README.md) or a
-  compiled view derived from it
-- AND domain control planes MAY consume that metadata only as downstream projections where needed
+- GIVEN repository governance needs canonical principle, terminology, or translation metadata for
+  non-doc invariants
+- WHEN the governance kernel, proof inventory, or derived reporting surfaces resolve that metadata
+- THEN they MUST load `.config/tooling/repo/meta/principles.toml` and
+  `.config/tooling/repo/meta/vocabulary.toml` as repo-meta truth
+- AND downstream docs, reports, schemas, and telemetry MAY project those registries but MUST NOT
+  become the canonical owner surface
 
 ### Requirement: Top-Level Surfaces Map To Stable Repo Planes
 
