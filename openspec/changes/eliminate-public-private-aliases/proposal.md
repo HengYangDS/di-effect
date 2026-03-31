@@ -27,6 +27,7 @@ In scope:
 - remove equivalent top-level import-alias variants that disguise `_private` names as public local names or disguise public names as fake-private local names
 - remove equivalent top-level assignment-alias variants that disguise `_private` names as public local names or disguise public names as fake-private local names
 - remove top-level `public = _private_module.public_symbol` export aliases from governed Python sources
+- remove high-churn private local shims rebound from public namespace attributes in policy orchestration modules when the underscore spelling is not semantically private
 - rename canonical shared helpers so their definition sites use the real public names directly
 - keep compat façades compliant with dependency-hygiene policy by using explicit dynamic export loading instead of static third-party import aliases
 - keep bounded compatibility handling explicit where needed instead of using silent alias shells
@@ -77,11 +78,17 @@ None.
   - [`scripts/generate/generate_completions.py`](../../../scripts/generate/generate_completions.py)
   - [`scripts/maintenance/_refactor_ssot_signals.py`](../../../scripts/maintenance/_refactor_ssot_signals.py)
   - [`scripts/maintenance/_refactor_structural_signals.py`](../../../scripts/maintenance/_refactor_structural_signals.py)
+  - [`scripts/run/policy/step_builder.py`](../../../scripts/run/policy/step_builder.py)
   - [`scripts/run/policy/step_catalog.py`](../../../scripts/run/policy/step_catalog.py)
+  - [`scripts/run/policy/step_catalog_docs.py`](../../../scripts/run/policy/step_catalog_docs.py)
+  - [`scripts/run/policy/work_tracking_commands.py`](../../../scripts/run/policy/work_tracking_commands.py)
+  - [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py)
   - [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml)
   - [`.pre-commit-fast.yaml`](../../../.pre-commit-fast.yaml)
   - [`tests/unit/scripts/test_check_public_private_alias_shims.py`](../../../tests/unit/scripts/test_check_public_private_alias_shims.py)
   - [`tests/unit/di_effect_cli/test_run_policy.py`](../../../tests/unit/di_effect_cli/test_run_policy.py)
+  - [`tests/unit/scripts/test_run_policy_defaults.py`](../../../tests/unit/scripts/test_run_policy_defaults.py)
+  - [`tests/unit/scripts/test_run_policy_work_tracking.py`](../../../tests/unit/scripts/test_run_policy_work_tracking.py)
   - [`openspec/specs/proof-baseline/spec.md`](../../specs/proof-baseline/spec.md)
 
 - Interfaces, migrations, or operational risks:

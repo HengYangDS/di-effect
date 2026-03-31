@@ -20,6 +20,8 @@
 - Removed repo-wide public-source/private-local import aliases such as `from pkg import helper as _helper` and updated affected tests to follow the new non-private naming surface.
 - Removed remaining direct top-level name-assignment shims such as `exported = _impl` and `_scan_roots = SCAN_ROOTS` from governed Python sources.
 - Removed remaining private-import-as-public alias variants from touched tests and corrected one stale `check_doc_depth` assertion in the same touched test surface so the file validates cleanly.
+- Removed attr-rooted fake-private local shim clusters from policy orchestration modules such as `step_catalog`, `step_builder`, `step_catalog_docs`, `work_tracking_commands`, and the constant layer in `run_policy`.
+- Updated `run_policy` tests to assert and patch the real `policy_constants` namespace instead of local underscore rebinding shells.
 - Validated the cleanup with targeted Ruff, pytest, repo-local alias-shim enforcement, `check_spec_deltas`, and `openspec validate --changes`.
 
 ---

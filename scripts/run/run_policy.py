@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -44,215 +43,11 @@ from scripts.run.policy import targets as policy_targets
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-_PYTHON_EXECUTABLE = sys.executable
 _WORK_TRACKING_PROVIDER_HELPERS = (default_master_provider, default_adapter_provider)
 _PROFILE_ENV = 'DI_EFFECT_RUN_POLICY_PROFILE_PATH'
 _PROFILE_DEFAULT_REL = Path('.config/tooling/automation/run_policy.toml')
 _PROFILE_PKGDATA_REL = ('pkgdata', 'profiles', 'automation', 'run_policy.toml')
-_POLICY_MODE_ENV = policy_constants.POLICY_MODE_ENV
-_POLICY_DOCS_CHANGED_ENV = policy_constants.POLICY_DOCS_CHANGED_ENV
-_POLICY_MYPY_CHANGED_ENV = policy_constants.POLICY_MYPY_CHANGED_ENV
-_POLICY_CLI_CHANGED_ENV = policy_constants.POLICY_CLI_CHANGED_ENV
-_POLICY_WORK_TRACKING_STRICT_READINESS_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_STRICT_READINESS_ENV
-)
-_POLICY_WORK_TRACKING_RECONCILE_ENV = policy_constants.POLICY_WORK_TRACKING_RECONCILE_ENV
-_POLICY_WORK_TRACKING_RECONCILE_EXIT_ON_DRIFT_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_RECONCILE_EXIT_ON_DRIFT_ENV
-)
-_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV
-)
-_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV
-)
-_POLICY_WORK_TRACKING_STABILITY_WINDOW_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_STABILITY_WINDOW_ENV
-)
-_POLICY_WORK_TRACKING_STABILITY_REQUIRED_RUNS_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_STABILITY_REQUIRED_RUNS_ENV
-)
-_POLICY_WORK_TRACKING_STABILITY_MAX_ALLOWED_DRIFT_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_STABILITY_MAX_ALLOWED_DRIFT_ENV
-)
-_POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS_ENV
-)
-_POLICY_WORK_TRACKING_STABILITY_RUN_DAILY_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_STABILITY_RUN_DAILY_ENV
-)
-_POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT_ENV
-)
-_POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV
-)
-_POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_ENV = policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_ENV
-_POLICY_WORK_TRACKING_MASTER_SWITCH_PRIMARY_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_PRIMARY_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SECONDARY_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SECONDARY_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_REQUIRE_READY_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_REQUIRE_READY_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_ALLOW_DRIFT_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_ALLOW_DRIFT_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_PRIMARY_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_PRIMARY_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_SECONDARY_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_SECONDARY_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV
-)
-_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_ENV = policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_ENV
-_POLICY_WORK_TRACKING_OPS_CYCLE_SOURCE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_SOURCE_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_TARGET_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_TARGET_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_RUN_DAILY_RECONCILE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_RUN_DAILY_RECONCILE_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_RUN_STABILITY_WINDOW_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_RUN_STABILITY_WINDOW_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_RUN_MASTER_SWITCH_SNAPSHOT_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_RUN_MASTER_SWITCH_SNAPSHOT_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_DAILY_EXIT_ON_DRIFT_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_DAILY_EXIT_ON_DRIFT_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRED_RUNS_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRED_RUNS_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_MAX_ALLOWED_DRIFT_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_MAX_ALLOWED_DRIFT_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRE_OK_STATUS_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRE_OK_STATUS_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_REQUIRE_READY_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_REQUIRE_READY_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_ALLOW_DRIFT_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_ALLOW_DRIFT_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_CONTINUE_ON_FAILURE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_CONTINUE_ON_FAILURE_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_CONTINUE_ON_FAILURE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_CONTINUE_ON_FAILURE_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_ENV_FILE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_ENV_FILE_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_NO_ENV_FILE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_NO_ENV_FILE_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_USE_MCP_AUTH_FALLBACK_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_USE_MCP_AUTH_FALLBACK_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_OUTPUT_JSON_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_OUTPUT_JSON_ENV
-)
 QUALITY_INVENTORY_POLICY_MODES = lint_gate_policy.QUALITY_INVENTORY_POLICY_MODES
-
-_POLICY_WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR_ENV
-)
-_POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV = (
-    policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV
-)
-_POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV = policy_constants.POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV
-_POLICY_NON_SEMANTIC_NAMING_ENV = policy_constants.POLICY_NON_SEMANTIC_NAMING_ENV
-_POLICY_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_ENV = (
-    policy_constants.POLICY_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_ENV
-)
-_SECTION_GOVERNANCE_STAGE_ENV = policy_constants.SECTION_GOVERNANCE_STAGE_ENV
-_POLICY_MODE_FAST = policy_constants.POLICY_MODE_FAST
-_POLICY_MODE_LOCAL = policy_constants.POLICY_MODE_LOCAL
-_POLICY_MODE_FULL = policy_constants.POLICY_MODE_FULL
-_POLICY_MODE_SCHEDULED = policy_constants.POLICY_MODE_SCHEDULED
-_SECTION_GOVERNANCE_STAGE_WARN = policy_constants.SECTION_GOVERNANCE_STAGE_WARN
-_SECTION_GOVERNANCE_STAGE_CHANGED = policy_constants.SECTION_GOVERNANCE_STAGE_CHANGED
-_SECTION_GOVERNANCE_STAGE_FULL = policy_constants.SECTION_GOVERNANCE_STAGE_FULL
-_SECTION_GOVERNANCE_STAGES = policy_constants.SECTION_GOVERNANCE_STAGES
-_SECTION_GOVERNANCE_TREND_BASELINE = policy_constants.SECTION_GOVERNANCE_TREND_BASELINE
-_POLICY_MODES = policy_constants.POLICY_MODES
-_POLICY_CHANGES_MD_ENV = policy_constants.POLICY_CHANGES_MD_ENV
-_MAX_INLINE_TARGETS = policy_constants.MAX_INLINE_TARGETS
-_MAX_INLINE_TARGETS_LEN = policy_constants.MAX_INLINE_TARGETS_LEN
-_CLI_TOOLING_PATHS = policy_constants.CLI_TOOLING_PATHS
-_TEXT_SUFFIXES = policy_constants.TEXT_SUFFIXES
-_FAST_POLICY_MODES = policy_constants.FAST_POLICY_MODES
-_CLEAR_PYTHONPATH_LABELS = policy_constants.CLEAR_PYTHONPATH_LABELS
-_FAST_STEP_ENV_OVERRIDES = policy_constants.FAST_STEP_ENV_OVERRIDES
 
 # ============================================================================
 # CLI
@@ -457,22 +252,30 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     )
     _apply_policy_mode(args)
     if args.docs_changed_only is None:
-        default_docs_changed = args.policy_mode in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}
+        default_docs_changed = args.policy_mode in {
+            policy_constants.POLICY_MODE_FAST,
+            policy_constants.POLICY_MODE_LOCAL,
+        }
         args.docs_changed_only = get_env_bool(
-            _POLICY_DOCS_CHANGED_ENV, default=default_docs_changed
+            policy_constants.POLICY_DOCS_CHANGED_ENV, default=default_docs_changed
         )
     if args.mypy_changed_only is None:
         default_mypy_changed = args.policy_mode in {
-            _POLICY_MODE_FAST,
-            _POLICY_MODE_LOCAL,
-            _POLICY_MODE_FULL,
+            policy_constants.POLICY_MODE_FAST,
+            policy_constants.POLICY_MODE_LOCAL,
+            policy_constants.POLICY_MODE_FULL,
         }
         args.mypy_changed_only = get_env_bool(
-            _POLICY_MYPY_CHANGED_ENV, default=default_mypy_changed
+            policy_constants.POLICY_MYPY_CHANGED_ENV, default=default_mypy_changed
         )
     if args.cli_changed_only is None:
-        default_cli_changed = args.policy_mode in {_POLICY_MODE_FAST, _POLICY_MODE_LOCAL}
-        args.cli_changed_only = get_env_bool(_POLICY_CLI_CHANGED_ENV, default=default_cli_changed)
+        default_cli_changed = args.policy_mode in {
+            policy_constants.POLICY_MODE_FAST,
+            policy_constants.POLICY_MODE_LOCAL,
+        }
+        args.cli_changed_only = get_env_bool(
+            policy_constants.POLICY_CLI_CHANGED_ENV, default=default_cli_changed
+        )
     _validate_list_mode(args)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     if args.fast:
@@ -489,33 +292,33 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         docs_scoped_files = _resolve_docs_scoped_files(root, args, changed_files)
     section_governance_stage = _resolve_section_governance_stage(args.policy_mode)
     work_tracking_lock_strict_readiness = get_env_bool(
-        _POLICY_WORK_TRACKING_STRICT_READINESS_ENV,
+        policy_constants.POLICY_WORK_TRACKING_STRICT_READINESS_ENV,
         default=False,
     )
     work_tracking_reconcile_enabled = get_env_bool(
-        _POLICY_WORK_TRACKING_RECONCILE_ENV,
+        policy_constants.POLICY_WORK_TRACKING_RECONCILE_ENV,
         default=False,
     )
     work_tracking_stability_window_enabled = get_env_bool(
-        _POLICY_WORK_TRACKING_STABILITY_WINDOW_ENV,
+        policy_constants.POLICY_WORK_TRACKING_STABILITY_WINDOW_ENV,
         default=False,
     )
     work_tracking_master_switch_enabled = get_env_bool(
-        _POLICY_WORK_TRACKING_MASTER_SWITCH_ENV,
+        policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_ENV,
         default=False,
     )
     work_tracking_master_switch_snapshot_enabled = get_env_bool(
-        _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV,
+        policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV,
         default=False,
     )
     work_tracking_ops_cycle_enabled = get_env_bool(
-        _POLICY_WORK_TRACKING_OPS_CYCLE_ENV,
+        policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_ENV,
         default=False,
     )
     active_scope_legacy_terms_enabled = _resolve_active_scope_legacy_terms_enabled(args.policy_mode)
     non_semantic_naming_enabled = _resolve_non_semantic_naming_enabled(args.policy_mode)
     planning_archive_candidate_queue_dry_run_enabled = get_env_bool(
-        _POLICY_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_ENV,
+        policy_constants.POLICY_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_ENV,
         default=False,
     )
     steps = _policy_steps(
@@ -693,7 +496,6 @@ _should_run_step = policy_shared._should_run_step
 _append_changed_scope = policy_step_builder._append_changed_scope
 _append_diff_window = policy_step_builder._append_diff_window
 _apply_local_overrides = policy_step_builder._apply_local_overrides
-_env_int = policy_step_builder._env_int
 
 
 def _policy_steps(*args, **kwargs):  # noqa: ANN202, ANN001
@@ -705,9 +507,9 @@ def _policy_steps(*args, **kwargs):  # noqa: ANN202, ANN001
 
 def _resolve_active_scope_legacy_terms_enabled(policy_mode: str) -> bool:
     """Return whether active-scope legacy term gate should run."""
-    scheduled_default = policy_mode == _POLICY_MODE_SCHEDULED
+    scheduled_default = policy_mode == policy_constants.POLICY_MODE_SCHEDULED
     return get_env_bool(
-        _POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV,
+        policy_constants.POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV,
         default=scheduled_default,
     )
 
@@ -716,7 +518,7 @@ def _resolve_non_semantic_naming_enabled(policy_mode: str) -> bool:
     """Return whether non-semantic naming gate should run."""
     _ = policy_mode
     return get_env_bool(
-        _POLICY_NON_SEMANTIC_NAMING_ENV,
+        policy_constants.POLICY_NON_SEMANTIC_NAMING_ENV,
         default=True,
     )
 

@@ -38,6 +38,13 @@ forms of the same governance failure.
 - fail top-level public-import alias variants such as `from pkg import helper as _helper` and `import pkg.shared as _shared`
 - exempt dunder names such as `__main__` because they are Python special-form modules, not private-boundary spellings
 
+### Reduce Stock Before Raising The Next Gate
+
+- policy orchestration files had a large secondary stock of locals such as `_make_step = policy_shared._make_step` and `_POLICY_FOO = policy_constants.POLICY_FOO`
+- these names are misleading for the same reason as direct alias shims: the underscore spelling suggests privacy where the symbol is actually a shared public namespace member
+- this batch removes that stock in high-churn policy modules and updates tests to patch or assert against the real namespace owners
+- the checker is intentionally not yet extended to fail `private_local = public_namespace.symbol` repo-wide until the remaining stock is driven down further, so the spec does not overstate current enforcement
+
 ### Keep Enforcement Local-First
 
 - the authoritative enforcement point is the repository itself: task worktree, pre-commit, and `run_policy`
@@ -53,7 +60,7 @@ forms of the same governance failure.
 
   - the new alias-shim checker
   - policy-step wiring
-  - touched cleanup regressions in `policy_loader`, CLI/tooling, and affected tests
+  - touched cleanup regressions in `policy_loader`, CLI/tooling, policy orchestration modules, and affected tests
 
 - run the repo-local alias-shim checker directly against the workspace
 - run `python -m scripts.checks.check_spec_deltas`

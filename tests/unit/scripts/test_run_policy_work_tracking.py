@@ -49,8 +49,8 @@ def test_policy_steps_enable_dual_track_reconcile_step(tmp_path, monkeypatch):
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
-            run_policy._POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV: 'gitlab',  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV: 'youtrack',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV: 'gitlab',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV: 'youtrack',  # noqa: SLF001
         }
         if name in mapping:
             return mapping[name]
@@ -99,14 +99,14 @@ def test_policy_steps_enable_work_tracking_stability_window_step(tmp_path, monke
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
-            run_policy._POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV: 'youtrack',  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV: 'gitlab',  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_STABILITY_REQUIRED_RUNS_ENV: '7',  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_STABILITY_MAX_ALLOWED_DRIFT_ENV: '0',  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV: 'youtrack',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV: 'gitlab',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_STABILITY_REQUIRED_RUNS_ENV: '7',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_STABILITY_MAX_ALLOWED_DRIFT_ENV: '0',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV: (  # noqa: SLF001
                 'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson'
             ),
-            run_policy._POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV: (  # noqa: SLF001
                 'var/artifacts/work_tracking/stability_window/switch_youtrack/policy.json'
             ),
         }
@@ -116,9 +116,9 @@ def test_policy_steps_enable_work_tracking_stability_window_step(tmp_path, monke
 
     def _fake_get_env_bool(name, default=False):  # noqa: ANN001
         mapping = {
-            run_policy._POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_STABILITY_RUN_DAILY_ENV: False,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_STABILITY_RUN_DAILY_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT_ENV: False,  # noqa: SLF001
         }
         if name in mapping:
             return mapping[name]
@@ -177,12 +177,12 @@ def test_policy_steps_enable_work_tracking_master_switch_drill_step(tmp_path, mo
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_PRIMARY_ENV: 'youtrack',  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SECONDARY_ENV: 'gitlab',  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_PRIMARY_ENV: 'youtrack',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SECONDARY_ENV: 'gitlab',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV: (  # noqa: SLF001
                 '.config/env/tools/.env.switch.local'
             ),
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON_ENV: (  # noqa: SLF001
                 'var/artifacts/work_tracking/master_switch_drill/switch_youtrack.policy.json'
             ),
         }
@@ -192,12 +192,12 @@ def test_policy_steps_enable_work_tracking_master_switch_drill_step(tmp_path, mo
 
     def _fake_get_env_bool(name, default=False):  # noqa: ANN001
         mapping = {
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_REQUIRE_READY_ENV: False,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_ALLOW_DRIFT_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_REQUIRE_READY_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_ALLOW_DRIFT_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV: False,  # noqa: SLF001
         }
         if name in mapping:
             return mapping[name]
@@ -254,28 +254,28 @@ def test_policy_steps_enable_work_tracking_master_switch_snapshot_step(tmp_path,
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_PRIMARY_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_PRIMARY_ENV: (  # noqa: SLF001
                 'youtrack'
             ),
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_SECONDARY_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_SECONDARY_ENV: (  # noqa: SLF001
                 'gitlab'
             ),
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV: (  # noqa: SLF001
                 '.config/env/tools/.env.snapshot.local'
             ),
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV: (  # noqa: SLF001
                 'policy_20260319'
             ),
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV: (  # noqa: SLF001
                 'var/artifacts/work_tracking/master_switch_drill/runs/policy'
             ),
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV: (  # noqa: SLF001
                 'var/artifacts/work_tracking/master_switch_drill/archive/policy'
             ),
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV: (  # noqa: SLF001
                 'var/artifacts/work_tracking/master_switch_drill/latest.policy.snapshot.json'
             ),
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV: (  # noqa: SLF001
                 'var/artifacts/work_tracking/master_switch_drill/index.policy.snapshot.ndjson'
             ),
         }
@@ -285,12 +285,12 @@ def test_policy_steps_enable_work_tracking_master_switch_snapshot_step(tmp_path,
 
     def _fake_get_env_bool(name, default=False):  # noqa: ANN001
         mapping = {
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV: False,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV: False,  # noqa: SLF001
         }
         if name in mapping:
             return mapping[name]
@@ -356,22 +356,22 @@ def test_policy_steps_enable_work_tracking_ops_cycle_step(tmp_path, monkeypatch)
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_SOURCE_ENV: 'youtrack',  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_TARGET_ENV: 'gitlab',  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_ENV_FILE_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_SOURCE_ENV: 'youtrack',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_TARGET_ENV: 'gitlab',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_ENV_FILE_ENV: (  # noqa: SLF001
                 '.config/env/tools/.env.ops.local'
             ),
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_OUTPUT_JSON_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_OUTPUT_JSON_ENV: (  # noqa: SLF001
                 'var/artifacts/work_tracking/ops_cycle/latest.policy.json'
             ),
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR_ENV: (  # noqa: SLF001
                 'var/artifacts/work_tracking/ops_cycle/archive/policy'
             ),
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV: (  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV: (  # noqa: SLF001
                 'var/artifacts/work_tracking/ops_cycle/index.policy.ndjson'
             ),
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRED_RUNS_ENV: '7',  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_MAX_ALLOWED_DRIFT_ENV: '1',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRED_RUNS_ENV: '7',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_MAX_ALLOWED_DRIFT_ENV: '1',  # noqa: SLF001
         }
         if name in mapping:
             return mapping[name]
@@ -379,18 +379,18 @@ def test_policy_steps_enable_work_tracking_ops_cycle_step(tmp_path, monkeypatch)
 
     def _fake_get_env_bool(name, default=False):  # noqa: ANN001
         mapping = {
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_RUN_DAILY_RECONCILE_ENV: False,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_RUN_STABILITY_WINDOW_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_RUN_MASTER_SWITCH_SNAPSHOT_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_DAILY_EXIT_ON_DRIFT_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRE_OK_STATUS_ENV: False,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_REQUIRE_READY_ENV: False,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_ALLOW_DRIFT_ENV: False,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_NO_ENV_FILE_ENV: True,  # noqa: SLF001
-            run_policy._POLICY_WORK_TRACKING_OPS_CYCLE_USE_MCP_AUTH_FALLBACK_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_RUN_DAILY_RECONCILE_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_RUN_STABILITY_WINDOW_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_RUN_MASTER_SWITCH_SNAPSHOT_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_DAILY_EXIT_ON_DRIFT_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRE_OK_STATUS_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_REQUIRE_READY_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_ALLOW_DRIFT_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_CONTINUE_ON_FAILURE_ENV: False,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_NO_ENV_FILE_ENV: True,  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_USE_MCP_AUTH_FALLBACK_ENV: False,  # noqa: SLF001
         }
         if name in mapping:
             return mapping[name]
@@ -465,7 +465,7 @@ def test_policy_steps_normalize_blank_work_tracking_env_file_to_canonical_defaul
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
-            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV: '   ',  # noqa: SLF001
+            run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV: '   ',  # noqa: SLF001
         }
         if name in mapping:
             return mapping[name]
