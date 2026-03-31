@@ -37,6 +37,13 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_DISABLED_HOOKS_DIRNAME = 'no-hooks'
+_GITDIR_FILE_PREFIX = 'gitdir:'
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -254,7 +261,7 @@ def _source_replay_commits(root: Path, *, base_ref: str, head_ref: str) -> Tuple
 def _cherry_pick_commits(root: Path, commits: Sequence[str]) -> None:
     """Replay one linear commit range into the integration worktree."""
     command = ['cherry-pick', *list(commits)]
-    result = _run_git(root, command, capture_output=True)
+    result = _run_git(root, command, capture_output=True, disable_hooks=True)
     if result.returncode == 0:
         return
     _abort_cherry_pick(root)
@@ -267,7 +274,7 @@ def _cherry_pick_commits(root: Path, commits: Sequence[str]) -> None:
 
 def _abort_cherry_pick(root: Path) -> None:
     """Best-effort cleanup for failed cherry-pick attempts."""
-    _run_git(root, ['cherry-pick', '--abort'], capture_output=True)
+    _run_git(root, ['cherry-pick', '--abort'], capture_output=True, disable_hooks=True)
 
 
 def _fast_forward_primary(root: Path, *, integration_worktree_branch: str) -> None:
@@ -276,6 +283,7 @@ def _fast_forward_primary(root: Path, *, integration_worktree_branch: str) -> No
         root,
         ['merge', '--ff-only', integration_worktree_branch],
         capture_output=True,
+        disable_hooks=True,
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -369,10 +377,49 @@ def _is_ancestor(root: Path, *, older: str, newer: str) -> bool:
     raise RuntimeError(message)
 
 
-def _run_git(root: Path, args: Sequence[str], *, capture_output: bool):
+def _resolve_git_dir(root: Path) -> Path:
+    """Resolve the concrete git directory for a checkout or linked worktree."""
+    git_entry = root / '.git'
+    if git_entry.is_dir():
+        return git_entry.resolve()
+    if git_entry.is_file():
+        payload = git_entry.read_text(encoding='utf-8', errors='replace').strip()
+        if not payload.lower().startswith(_GITDIR_FILE_PREFIX):
+            message = 'Malformed .git file at {0}.'.format(git_entry)
+            raise RuntimeError(message)
+        raw_git_dir = payload[len(_GITDIR_FILE_PREFIX) :].strip()
+        if not raw_git_dir:
+            message = 'Malformed .git file at {0}.'.format(git_entry)
+            raise RuntimeError(message)
+        git_dir = Path(raw_git_dir)
+        if not git_dir.is_absolute():
+            git_dir = (git_entry.parent / git_dir).resolve()
+        return git_dir.resolve()
+    message = 'Git metadata is missing for checkout: {0}'.format(root)
+    raise RuntimeError(message)
+
+
+def _disabled_hooks_path(root: Path) -> Path:
+    """Return the empty hooks directory used to isolate integration plumbing."""
+    hooks_path = (_resolve_git_dir(root) / _DISABLED_HOOKS_DIRNAME).resolve()
+    hooks_path.mkdir(parents=True, exist_ok=True)
+    return hooks_path
+
+
+def _run_git(
+    root: Path,
+    args: Sequence[str],
+    *,
+    capture_output: bool,
+    disable_hooks: bool = False,
+):
     """Run one git command inside the repository checkout."""
+    command = ['git']
+    if disable_hooks:
+        command.extend(['-c', 'core.hooksPath={0}'.format(_disabled_hooks_path(root).as_posix())])
+    command.extend(list(args))
     return run_command(
-        ['git', *list(args)],
+        command,
         cwd=root,
         capture_output=capture_output,
         encoding='utf-8',
