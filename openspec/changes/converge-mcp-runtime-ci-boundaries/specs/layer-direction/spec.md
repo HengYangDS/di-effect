@@ -31,3 +31,13 @@ reporting, or repo-env callers need helper behavior that lives outside their own
 - WHEN repository policy evaluates the same-assembly imports
 - THEN the target worktree helper MUST belong to an explicit module dependency scope
 - AND the support-to-worktree edge MUST be declared in the module dependency contracts
+
+#### Scenario: compatibility callers keep stable wrapper exports after helper refactors
+
+- GIVEN compat validation imports `scripts.run.run_policy`,
+  `di_effect_tooling.mcp.runtime.clients`, or `di_effect_stdlib.logging.core`
+- WHEN runtime or config helpers move behind narrower governed wrapper surfaces
+- THEN those legacy module surfaces MUST continue to expose the compatibility names that governed
+  callers and tests still target
+- AND the re-exported names MUST preserve environment override constants and typing fallbacks needed
+  by the supported compat lanes

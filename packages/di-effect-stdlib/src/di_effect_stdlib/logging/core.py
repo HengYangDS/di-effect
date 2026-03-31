@@ -21,7 +21,7 @@ from typing_extensions import Protocol
 from di_effect_core.optional.core import optional
 from di_effect_stdlib.logging._shared import _level_to_int
 from di_effect_stdlib.logging._state import _state
-from di_effect_stdlib.logging.processors import Processor
+from di_effect_stdlib.logging.processors import Processor as LoggingProcessor
 from di_effect_stdlib.logging.processors import _build_default_processors
 
 # ============================================================================
@@ -36,6 +36,8 @@ _STRUCTLOG = optional('structlog')
 
 __all__ = [
     'BoundLogger',
+    'FilteringBoundLogger',
+    'Processor',
     'configure',
     'configure_defaults',
     'get_logger',
@@ -48,6 +50,13 @@ __all__ = [
 # ============================================================================
 # Types and Constants
 # ============================================================================
+
+try:
+    from structlog.typing import FilteringBoundLogger
+    from structlog.typing import Processor
+except ImportError:
+    FilteringBoundLogger = Any
+    Processor = LoggingProcessor
 
 
 class BoundLogger(Protocol):
@@ -86,7 +95,7 @@ def configure(
     json_output: bool = True,
     pretty: bool = False,
     stream: TextIO = sys.stdout,
-    processors: Optional[List[Processor]] = None,
+    processors: Optional[List[LoggingProcessor]] = None,
     safe_encode_values: bool = True,
     **kwargs: Any,
 ) -> None:
@@ -139,7 +148,7 @@ def configure_defaults(
     json_output: bool = True,
     pretty: bool = False,
     stream: TextIO = sys.stdout,
-    processors: Optional[List[Processor]] = None,
+    processors: Optional[List[LoggingProcessor]] = None,
     safe_encode_values: bool = True,
     *,
     auto_configure: bool = True,

@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 14/15 completed
+- Progress: 15/16 completed
 - Last Updated: 2026-03-31
 
 ---
@@ -34,6 +34,8 @@
   consistency token policy with the new hosted-lane contract.
 - [x] 1.7 Restore Python 3.6-3.9 compat-lane bootstrap by making generated requirements,
   low-version runtime helpers, and governance/MCP smoke tests safe on the declared support floor.
+- [x] 1.8 Restore compatibility exports and explicit backend import failures that the compat suite
+  still validates on run-policy, MCP client, logging, and map-backend helper surfaces.
 
 ---
 

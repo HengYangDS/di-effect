@@ -35,7 +35,8 @@ In scope:
 - Add one governed repo worktree catalog helper and align module dependency contracts with the
   current MCP/report/worktree helper ownership.
 - Restore low-version compat lane execution by aligning generated requirements, runtime typing
-  helpers, and governance/MCP smoke tests with the declared Python 3.6-3.9 support envelope.
+  helpers, legacy compatibility exports, and governance/MCP smoke tests with the declared Python
+  3.6-3.9 support envelope.
 
 Out of scope:
 
@@ -87,7 +88,9 @@ None.
   - `packages/di-effect-core/src/di_effect_core/result/safe.py`
   - `packages/di-effect-stdlib/src/di_effect_stdlib/config/base.py`
   - `packages/di-effect-stdlib/src/di_effect_stdlib/config/env.py`
+  - `packages/di-effect-stdlib/src/di_effect_stdlib/logging/core.py`
   - `packages/di-effect-tooling/pyproject.toml`
+  - `scripts/run/run_policy.py`
   - `tests/unit/di_effect_tooling/test_mcp_smoke.py`
   - `tests/unit/scripts/test_check_section_governance_outputs.py`
   - `tests/unit/di_effect_tooling/test_worktree_runtime.py`

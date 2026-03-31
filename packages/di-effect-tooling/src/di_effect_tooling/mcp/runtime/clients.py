@@ -13,6 +13,8 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_tooling.config.mcp_clients import AI_MCP_CONFIG_ENV
+from di_effect_tooling.config.mcp_clients import JUNIE_MCP_CONFIG_ENV
 from di_effect_tooling.config.mcp_clients import default_ai_path
 from di_effect_tooling.config.mcp_clients import default_junie_path
 
@@ -21,6 +23,8 @@ from di_effect_tooling.config.mcp_clients import default_junie_path
 # ============================================================================
 
 __all__ = [
+    'AI_MCP_CONFIG_ENV',
+    'JUNIE_MCP_CONFIG_ENV',
     'available_client_names',
     'default_ai_path',
     'default_junie_path',

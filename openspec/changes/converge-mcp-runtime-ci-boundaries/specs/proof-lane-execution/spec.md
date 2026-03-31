@@ -74,5 +74,7 @@ by repository proof steps exist before policy, hook, or external-tool download s
 - THEN those requirements MUST resolve interpreter-compatible package versions for each supported
   lane
 - AND low-version helper imports MUST avoid Python 3.6 syntax or runtime traps during bootstrap
+- AND optional-backend helpers MUST raise explicit import failures when a requested backend is
+  unavailable so compat validation can prove fallback behavior deterministically
 - AND governance or MCP smoke tests that require unsupported runtime dependencies on older lanes
   MUST skip explicitly instead of failing during test collection
