@@ -10,20 +10,21 @@ Boundary: Calls local Hub APIs, resolves env overlays, and writes one JSON repor
 # ============================================================================
 
 import json
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
+from typing import Dict
+from typing import List
 from typing import Mapping
 from typing import Tuple
+from typing import cast
 
-from di_effect_tooling.cli.output import emit_line
-from di_effect_tooling.cli.runtime import typer
+import di_effect_tooling.work_tracking.youtrack_admin_recovery_state as state_helpers
+import di_effect_tooling.work_tracking.youtrack_admin_recovery_verification as verification_helpers
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_ARTIFACTS_ROOT
-from di_effect_tooling.work_tracking import youtrack_admin_recovery_state as state_helpers
-from di_effect_tooling.work_tracking import (
-    youtrack_admin_recovery_verification as verification_helpers,
-)
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TOKEN_ENV
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_URL_ENV
 from di_effect_tooling.work_tracking.env_contract import is_generic_placeholder_value
@@ -70,6 +71,9 @@ REPORT_SCHEMA_VERSION = 1
 _SOURCE_NONE = 'none'
 _detail_identifier = _detail_identifier_source
 _extract_profile_email = _extract_profile_email_source
+_typer = cast(Any, import_module('typer'))
+BadParameter = _typer.BadParameter
+emit_line = _typer.echo
 
 # ============================================================================
 # Public API
@@ -77,15 +81,25 @@ _extract_profile_email = _extract_profile_email_source
 
 
 def run(args: SimpleNamespace) -> int:
-    """Execute recovery analysis and optional mutation flow."""
+    """Execute recovery analysis and optional mutation flow.
+
+    Args:
+        args (SimpleNamespace): CLI/runtime arguments that control recovery behavior.
+
+    Returns:
+        int: ``0`` when recovery is ready, applied, or noop; otherwise ``1``.
+
+    Raises:
+        BadParameter: If a required CLI argument is empty or malformed.
+    """
     timeout_seconds = int(getattr(args, 'timeout_seconds', DEFAULT_TIMEOUT_SECONDS))
     if timeout_seconds < 1:
-        raise typer.BadParameter('timeout-seconds must be >= 1')
+        raise BadParameter('timeout-seconds must be >= 1')
 
     target_login = str(getattr(args, 'target_login', DEFAULT_TARGET_LOGIN) or '').strip()
     display_name = str(getattr(args, 'display_name', '') or '').strip() or target_login
     if not target_login:
-        raise typer.BadParameter('target-login must not be empty')
+        raise BadParameter('target-login must not be empty')
 
     root = repo_root()
     env, env_overlay = _resolve_env_overlay(root=root, args=args)
@@ -98,9 +112,10 @@ def run(args: SimpleNamespace) -> int:
         target_login=target_login,
         user_id=str(getattr(args, 'user_id', '') or '').strip(),
     )
+    pre_auth_module = cast(Mapping[str, object], pre_state['auth_module'])
     pre_password_check = verification_helpers._verify_identifier(
         client=client,
-        auth_module=pre_state['auth_module'],
+        auth_module=pre_auth_module,
         identifier=target_login,
         password=password_value,
     )
@@ -144,28 +159,37 @@ def run(args: SimpleNamespace) -> int:
     post_state_error = ''
     if bool(getattr(args, 'apply', False)) and not blockers:
         try:
+            pre_user = pre_state.get('user', {})
+            pre_user_mapping = pre_user if isinstance(pre_user, dict) else {}
             post_state = state_helpers._resolve_runtime_state(
                 client=client,
                 target_login=target_login,
-                user_id=str(pre_state.get('user', {}).get('id') or ''),
+                user_id=str(pre_user_mapping.get('id') or ''),
             )
         except (HubRequestError, RuntimeError, TypeError, ValueError) as exc:  # pragma: no cover
             post_state_error = str(exc)
 
     if bool(getattr(args, 'apply', False)) and not post_state_error:
+        post_auth_module = cast(Mapping[str, object], post_state['auth_module'])
         post_password_check = verification_helpers._verify_identifier(
             client=client,
-            auth_module=post_state['auth_module'],
+            auth_module=post_auth_module,
             identifier=target_login,
             password=password_value,
         )
     else:
+        post_auth_module = pre_auth_module
         post_password_check = dict(pre_password_check)
 
+    retired_identifier_values = analysis.get('retired_identifiers_to_verify', [])
+    retired_identifiers_raw = (
+        retired_identifier_values if isinstance(retired_identifier_values, list) else []
+    )
+    retired_identifiers: List[str] = [str(item) for item in retired_identifiers_raw]
     retired_identifier_checks = verification_helpers._verify_retired_identifiers(
         client=client,
-        auth_module=post_state['auth_module'],
-        identifiers=list(analysis.get('retired_identifiers_to_verify', [])),
+        auth_module=post_auth_module,
+        identifiers=retired_identifiers,
         password=password_value,
         enabled=bool(getattr(args, 'apply', False)) and not blockers and not post_state_error,
     )
@@ -264,8 +288,16 @@ def run(args: SimpleNamespace) -> int:
 
 def _resolve_env_overlay(
     *, root: Path, args: SimpleNamespace
-) -> Tuple[dict[str, str], dict[str, object]]:
-    """Load merged env and fallback metadata for the recovery script."""
+) -> Tuple[Dict[str, str], Dict[str, object]]:
+    """Load merged env and fallback metadata for the recovery script.
+
+    Args:
+        root (Path): Repository root used to resolve env overlays.
+        args (SimpleNamespace): CLI/runtime arguments with env-loading overrides.
+
+    Returns:
+        Tuple[Dict[str, str], Dict[str, object]]: Merged env mapping and loader metadata.
+    """
     env_file = str(getattr(args, 'env_file', DEFAULT_ENV_FILE) or DEFAULT_ENV_FILE)
     no_env_file = bool(getattr(args, 'no_env_file', False))
     use_fallback = bool(getattr(args, 'use_mcp_auth_token_fallback', True))
@@ -284,7 +316,18 @@ def _resolve_env_overlay(
 
 
 def _build_client(*, env: Mapping[str, str], timeout_seconds: int) -> HubApi:
-    """Construct one Hub REST client from normalized env values."""
+    """Construct one Hub REST client from normalized env values.
+
+    Args:
+        env (Mapping[str, str]): Merged runtime env values.
+        timeout_seconds (int): Request timeout for the Hub API client.
+
+    Returns:
+        HubApi: Configured client for Hub API calls.
+
+    Raises:
+        RuntimeError: If the base URL or token is missing or still placeholder-shaped.
+    """
     base_url = str(env.get(YOUTRACK_URL_ENV, '') or '').strip()
     if is_placeholder_value(base_url):
         message = '{0} is missing or still placeholder-shaped'.format(YOUTRACK_URL_ENV)
@@ -297,7 +340,15 @@ def _build_client(*, env: Mapping[str, str], timeout_seconds: int) -> HubApi:
 
 
 def _resolve_target_password(*, args: SimpleNamespace, env: Mapping[str, str]) -> Tuple[str, str]:
-    """Resolve one target password from CLI or env without leaking its value."""
+    """Resolve one target password from CLI or env without leaking its value.
+
+    Args:
+        args (SimpleNamespace): CLI/runtime arguments that may contain password overrides.
+        env (Mapping[str, str]): Merged runtime env values.
+
+    Returns:
+        Tuple[str, str]: Password value and one stable source label.
+    """
     cli_password = str(getattr(args, 'password', '') or '')
     if cli_password and not is_generic_placeholder_value(cli_password):
         return cli_password, 'cli'
