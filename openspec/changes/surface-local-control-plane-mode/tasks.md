@@ -6,7 +6,7 @@
 
 - State: in-progress
 - Progress: 9/10 completed
-- Last Updated: 2026-03-31
+- Last Updated: 2026-04-01
 
 ---
 
@@ -30,7 +30,8 @@
 
 ## Validation
 
-- [x] 2.1 Run targeted `di_effect_cli` and work-tracking unit tests without coverage gating.
+- [x] 2.1 Run targeted `di_effect_cli`, repo-local MCP bootstrap, and Windows-safe IDE/worktree
+  unit tests without coverage gating.
 - [x] 2.2 Run `python -m ruff check` on changed Python files.
 - [x] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
 - [ ] 2.4 Archive the change after task-branch integration and live spec synchronization.

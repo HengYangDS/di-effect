@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from typing import List
 
@@ -261,8 +262,10 @@ def test_sync_file_reports_missing_managed_file_in_check_mode(tmp_path: Path):
     assert not target.exists()
 
 
-def test_run_updates_local_module_declared_in_modules_xml(tmp_path: Path, monkeypatch):
-    root = tmp_path
+def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
+    temp_dir = TemporaryDirectory(prefix='di-ide-')
+    request.addfinalizer(temp_dir.cleanup)
+    root = Path(temp_dir.name)
     _create_repo_layout(root)
     idea_dir = root / '.idea'
     template_dir = root / '.config' / 'ide' / 'pycharm'

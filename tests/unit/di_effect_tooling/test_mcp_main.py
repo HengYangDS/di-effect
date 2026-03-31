@@ -6,6 +6,7 @@
 
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pytest
 
@@ -73,17 +74,12 @@ def test_run_current_checkout_module_uses_repo_pythonpath(monkeypatch, tmp_path:
     assert captured['cwd'] == str(Path.cwd())
 
 
-def test_current_module_repo_root_resolves_from_module_file(monkeypatch, tmp_path: Path):
-    checkout_root = tmp_path / 'task'
-    module_file = (
-        checkout_root
-        / 'packages'
-        / 'di-effect-tooling'
-        / 'src'
-        / 'di_effect_tooling'
-        / 'mcp'
-        / '__main__.py'
-    )
+def test_current_module_repo_root_resolves_from_module_file(monkeypatch, request):
+    temp_dir = TemporaryDirectory(prefix='di-mcp-')
+    request.addfinalizer(temp_dir.cleanup)
+    checkout_root = Path(temp_dir.name) / 'task'
+    checkout_root.mkdir()
+    module_file = checkout_root / 'p' / '__main__.py'
     module_file.parent.mkdir(parents=True)
     module_file.write_text('# test\n', encoding='utf-8')
     (checkout_root / '.git').mkdir()
