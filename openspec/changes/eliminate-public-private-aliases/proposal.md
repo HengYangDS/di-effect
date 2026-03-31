@@ -8,6 +8,7 @@ The repository already claims strong SSOT, DRY, and public/private boundary disc
 
 - canonical shared names were implemented as private symbols and then re-exposed with `public = _public`
 - private modules or helpers were imported as public local names such as `from pkg import _helper as helper`
+- public names were also rebound from private module handles such as `symbol = _module.symbol`
 
 That structure is not harmless style noise. It creates two names for one semantic role, weakens grepability and review clarity, and lies about boundary intent. If a symbol is canonical enough to be shared under a public name, the definition site should carry that canonical name directly.
 
@@ -21,7 +22,9 @@ In scope:
 
 - remove repo-wide same-name `public = _public` shims from governed Python sources
 - remove equivalent top-level private-import alias variants that disguise `_private` names as public local names
+- remove top-level `public = _private_module.public_symbol` export aliases from governed Python sources
 - rename canonical shared helpers so their definition sites use the real public names directly
+- keep compat façades compliant with dependency-hygiene policy by using explicit dynamic export loading instead of static third-party import aliases
 - keep bounded compatibility handling explicit where needed instead of using silent alias shells
 - add one AST-backed proof gate for these patterns and wire it into repo-local policy and pre-commit execution
 - add targeted regression coverage and an OpenSpec delta for the new invariant
@@ -42,7 +45,7 @@ None.
 
 ### Modified Capabilities
 
-- `proof-baseline`: change=repo-local proof gates MUST fail Python sources that disguise private implementations through same-name public alias shims or public aliases of private imports, while keeping dunder-module imports out of scope for this rule; facet:lifecycle=validation; facet:surface=cli,schema; facet:consumer=human,agent; facet:authority=repo-local
+- `proof-baseline`: change=repo-local proof gates MUST fail Python sources that disguise private implementations through same-name public alias shims, public aliases of private imports, or public aliases of private module-handle attributes, while keeping dunder-module imports out of scope for this rule; facet:lifecycle=validation; facet:surface=cli,schema; facet:consumer=human,agent; facet:authority=repo-local
 
 ---
 
@@ -51,7 +54,17 @@ None.
 - Affected code/tests:
 
   - [`packages/di-effect-cli/src/di_effect_cli/cli.py`](../../../packages/di-effect-cli/src/di_effect_cli/cli.py)
+  - [`packages/di-effect-compat/src/di_effect_compat/cachetools.py`](../../../packages/di-effect-compat/src/di_effect_compat/cachetools.py)
+  - [`packages/di-effect-compat/src/di_effect_compat/lazy_object_proxy.py`](../../../packages/di-effect-compat/src/di_effect_compat/lazy_object_proxy.py)
+  - [`packages/di-effect-compat/src/di_effect_compat/packaging.py`](../../../packages/di-effect-compat/src/di_effect_compat/packaging.py)
+  - [`packages/di-effect-compat/src/di_effect_compat/pluggy.py`](../../../packages/di-effect-compat/src/di_effect_compat/pluggy.py)
   - [`packages/di-effect-compat/src/di_effect_compat/pydantic.py`](../../../packages/di-effect-compat/src/di_effect_compat/pydantic.py)
+  - [`packages/di-effect-compat/src/di_effect_compat/tenacity.py`](../../../packages/di-effect-compat/src/di_effect_compat/tenacity.py)
+  - [`packages/di-effect-core/src/di_effect_core/graph/_shared.py`](../../../packages/di-effect-core/src/di_effect_core/graph/_shared.py)
+  - [`packages/di-effect-core/src/di_effect_core/graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py)
+  - [`packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py`](../../../packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py)
+  - [`packages/di-effect-data/src/di_effect_data/pipeline/spec/normalization.py`](../../../packages/di-effect-data/src/di_effect_data/pipeline/spec/normalization.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/cli/check_reporting.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/cli/check_reporting.py)
   - [`packages/di-effect-tooling/src/di_effect_tooling/docs/paths.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/docs/paths.py)
   - [`packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_hardening_opportunity_engine.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_hardening_opportunity_engine.py)
   - [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py)

@@ -9,8 +9,9 @@ Boundary: No retry policy or orchestration logic.
 # Imports
 # ============================================================================
 
-import importlib
+from importlib import import_module
 from typing import Any
+from typing import Tuple
 
 # ============================================================================
 # Exports
@@ -30,30 +31,31 @@ __all__ = [
 # ============================================================================
 
 
-def _load_tenacity() -> Any:
-    """Import the tenacity module or raise an explicit ImportError.
-
-    Returns:
-        Any: Imported tenacity module.
-
-    Raises:
-        ImportError: If tenacity is not installed.
-    """
+def _load_tenacity_exports() -> Tuple[Any, Any, Any, Any, Any, Any]:
+    """Return tenacity public exports or raise one explicit ImportError."""
     try:
-        return importlib.import_module('tenacity')
+        module = import_module('tenacity')
     except ImportError as exc:
         raise ImportError('tenacity is required for retry features') from exc
+    return (
+        module.AsyncRetrying,
+        module.Retrying,
+        module.retry_if_exception_type,
+        module.stop_after_attempt,
+        module.wait_exponential,
+        module.wait_fixed,
+    )
 
 
 # ============================================================================
 # Module State
 # ============================================================================
 
-_tenacity = _load_tenacity()
-
-AsyncRetrying = _tenacity.AsyncRetrying
-Retrying = _tenacity.Retrying
-retry_if_exception_type = _tenacity.retry_if_exception_type
-stop_after_attempt = _tenacity.stop_after_attempt
-wait_exponential = _tenacity.wait_exponential
-wait_fixed = _tenacity.wait_fixed
+(
+    AsyncRetrying,
+    Retrying,
+    retry_if_exception_type,
+    stop_after_attempt,
+    wait_exponential,
+    wait_fixed,
+) = _load_tenacity_exports()

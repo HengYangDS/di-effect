@@ -9,8 +9,9 @@ Boundary: No cache policy or runtime configuration.
 # Imports
 # ============================================================================
 
-import importlib
+from importlib import import_module
 from typing import Any
+from typing import Tuple
 
 # ============================================================================
 # Exports
@@ -27,27 +28,17 @@ __all__ = [
 # ============================================================================
 
 
-def _load_cachetools() -> Any:
-    """Import the cachetools module or raise an explicit ImportError.
-
-    Returns:
-        Any: Imported cachetools module.
-
-    Raises:
-        ImportError: If cachetools is not installed.
-    """
+def _load_cachetools_exports() -> Tuple[Any, Any, Any]:
+    """Return cachetools public exports or raise one explicit ImportError."""
     try:
-        return importlib.import_module('cachetools')
+        module = import_module('cachetools')
     except ImportError as exc:
         raise ImportError('cachetools is required for caching features') from exc
+    return module.LFUCache, module.LRUCache, module.TTLCache
 
 
 # ============================================================================
 # Module State
 # ============================================================================
 
-_cachetools = _load_cachetools()
-
-LFUCache = _cachetools.LFUCache
-LRUCache = _cachetools.LRUCache
-TTLCache = _cachetools.TTLCache
+LFUCache, LRUCache, TTLCache = _load_cachetools_exports()

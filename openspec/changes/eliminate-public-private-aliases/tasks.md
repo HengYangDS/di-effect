@@ -6,7 +6,7 @@
 
 - State: in-progress
 - Progress: 7/8 completed
-- Last Updated: 2026-03-31
+- Last Updated: 2026-04-01
 
 ---
 
@@ -16,6 +16,7 @@
 - Renamed canonical shared helpers so public names are defined directly instead of being re-exposed from private spellings.
 - Converted compatibility-oriented maintenance surfaces to bounded explicit legacy routing instead of same-name alias shells.
 - Added an AST-backed `check_public_private_alias_shims` proof gate and wired it into policy execution and pre-commit.
+- Extended the alias-shim proof gate to fail `public = _private_module.public_symbol` exports and removed the remaining governed stock of that pattern.
 - Removed remaining private-import-as-public alias variants from touched tests and corrected one stale `check_doc_depth` assertion in the same touched test surface so the file validates cleanly.
 - Validated the cleanup with targeted Ruff, pytest, repo-local alias-shim enforcement, `check_spec_deltas`, and `openspec validate --changes`.
 

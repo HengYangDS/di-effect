@@ -9,7 +9,6 @@ Boundary: No IO side effects.
 # Imports
 # ============================================================================
 
-import importlib
 import re
 from typing import Any
 from typing import Iterable
@@ -34,8 +33,6 @@ __all__ = []
 
 _CYCLE_ARGS_MIN = 2
 _CYCLE_ARGS_INDEX = 1
-_GRAPHLIB = cast(Any, importlib.import_module('graphlib'))
-CycleError = _GRAPHLIB.CycleError
 
 # ============================================================================
 # Private Helpers

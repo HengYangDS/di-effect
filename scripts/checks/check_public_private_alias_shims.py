@@ -51,6 +51,11 @@ def _assignment_alias_issue(public_name: str) -> str:
     return 'define {0} directly instead of aliasing _{0}'.format(public_name)
 
 
+def _attribute_alias_issue(public_name: str, private_source: str) -> str:
+    """Render a top-level private-root attribute alias finding."""
+    return 'define {0} directly instead of aliasing {1}'.format(public_name, private_source)
+
+
 def _import_alias_issue(private_source: str, public_name: str) -> str:
     """Render a top-level private-import alias finding."""
     return (
@@ -69,6 +74,37 @@ def _is_private_name(name: str) -> bool:
     return name.startswith('_') and not (name.startswith('__') and name.endswith('__'))
 
 
+def _private_attribute_source(value: ast.AST) -> Optional[str]:
+    """Return dotted private-root attribute source when value aliases a private module handle."""
+    parts: List[str] = []
+    current = value
+    while isinstance(current, ast.Attribute):
+        parts.append(current.attr)
+        current = current.value
+    if not parts:
+        return None
+    if not isinstance(current, ast.Name) or not _is_private_name(current.id):
+        return None
+    parts.append(current.id)
+    parts.reverse()
+    return '.'.join(parts)
+
+
+def _assignment_issue(public_name: str, value: ast.AST) -> Optional[str]:
+    """Return a top-level alias-shim message for one assignment target/value pair."""
+    if public_name.startswith('_'):
+        return None
+    if isinstance(value, ast.Name) and _matches_same_name_private_alias(
+        public_name=public_name,
+        private_name=value.id,
+    ):
+        return _assignment_alias_issue(public_name)
+    private_source = _private_attribute_source(value)
+    if private_source is None:
+        return None
+    return _attribute_alias_issue(public_name, private_source)
+
+
 def _iter_module_issues(tree: ast.AST) -> List[Tuple[int, str]]:
     """Collect top-level alias-shim findings from one parsed module."""
     issues: List[Tuple[int, str]] = []
@@ -81,26 +117,19 @@ def _iter_module_issues(tree: ast.AST) -> List[Tuple[int, str]]:
             if len(node.targets) != 1:
                 continue
             target = node.targets[0]
-            if not isinstance(target, ast.Name) or not isinstance(node.value, ast.Name):
+            if not isinstance(target, ast.Name):
                 continue
             public_name = target.id
-            private_name = node.value.id
-            if _matches_same_name_private_alias(
-                public_name=public_name,
-                private_name=private_name,
-            ):
-                issues.append((lineno, _assignment_alias_issue(public_name)))
+            issue = _assignment_issue(public_name, node.value)
+            if issue is not None:
+                issues.append((lineno, issue))
             continue
         if isinstance(node, ast.AnnAssign):
-            if not isinstance(node.target, ast.Name) or not isinstance(node.value, ast.Name):
+            if not isinstance(node.target, ast.Name) or node.value is None:
                 continue
-            public_name = node.target.id
-            private_name = node.value.id
-            if _matches_same_name_private_alias(
-                public_name=public_name,
-                private_name=private_name,
-            ):
-                issues.append((lineno, _assignment_alias_issue(public_name)))
+            issue = _assignment_issue(node.target.id, node.value)
+            if issue is not None:
+                issues.append((lineno, issue))
             continue
         if isinstance(node, ast.ImportFrom):
             module_prefix = '.' * int(getattr(node, 'level', 0))

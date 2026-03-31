@@ -69,6 +69,31 @@ def test_collect_issues_flags_private_import_reexport_alias(tmp_path: Path) -> N
     ]
 
 
+def test_collect_issues_flags_private_module_attribute_alias(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',
+        'render_check_error = _rendering.render_check_error\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'packages/demo/src/demo.py:1: define render_check_error directly instead of aliasing '
+        '_rendering.render_check_error'
+    ]
+
+
+def test_collect_issues_ignores_public_module_attribute_alias(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',
+        'render_check_error = rendering.render_check_error\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == []
+
+
 def test_collect_issues_ignores_dunder_module_aliases(tmp_path: Path) -> None:
     _write(
         tmp_path / 'tests' / 'demo.py',
