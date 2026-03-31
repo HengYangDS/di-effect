@@ -11,11 +11,13 @@ Boundary: Local file reads only; no subprocess or network access.
 
 import re
 from pathlib import Path
+from typing import Any
 from typing import Dict
 from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
@@ -288,12 +290,12 @@ def _build_capability_overview(
         CapabilityOverview: Computed result.
     """
     if profile is None:
-        return CapabilityOverview(
+        return _construct_capability_overview(
             capability=capability,
             purpose=purpose,
             recommended_facets={},
         )
-    return CapabilityOverview(
+    return _construct_capability_overview(
         capability=capability,
         purpose=purpose,
         family=profile.family,
@@ -305,6 +307,19 @@ def _build_capability_overview(
         recommended_facets=dict(profile.recommended_facets),
         profile_path=profile.profile_path,
     )
+
+
+def _construct_capability_overview(**kwargs: object) -> CapabilityOverview:
+    """Construct one ``CapabilityOverview`` while preserving static-typing compatibility.
+
+    Args:
+        **kwargs (object): Keyword arguments forwarded to ``CapabilityOverview``.
+
+    Returns:
+        CapabilityOverview: Constructed overview instance.
+    """
+    overview_type = cast(Any, CapabilityOverview)
+    return cast(CapabilityOverview, overview_type(**kwargs))
 
 
 def _profile_text(entry: object, field: str) -> Optional[str]:
@@ -379,7 +394,7 @@ def _normalize_taxonomy_overview_markdown(root: Path, content: str) -> str:
         str: Computed result.
 
     Raises:
-        ValueError: Raised when markdown normalization is unavailable.
+        ValueError: Raised when markdown normalization fails with an invalid repo config.
     """
     path = root / OPENSPEC_TAXONOMY_README_PATH
     try:
@@ -388,7 +403,9 @@ def _normalize_taxonomy_overview_markdown(root: Path, content: str) -> str:
             content,
             config_dir=resolve_mdformat_config_dir(root),
         )
-    except (ModuleNotFoundError, RuntimeError) as exc:
+    except ModuleNotFoundError:
+        return content.rstrip('\n') + '\n'
+    except RuntimeError as exc:
         message = 'Failed to normalize OpenSpec taxonomy overview markdown: {0}'.format(exc)
         raise ValueError(message) from exc
     return normalized.rstrip('\n') + '\n'

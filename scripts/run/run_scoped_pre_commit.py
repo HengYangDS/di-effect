@@ -25,7 +25,7 @@ try:
     from pre_commit.commands import run as pre_commit_run
     from pre_commit.store import Store
 except ImportError:
-    pre_commit_run = None
+    pre_commit_run = SimpleNamespace(_get_diff=lambda: b'', run=None)
     Store = None
 
 from di_effect_tooling.cli.config import CONFIG_OPTION

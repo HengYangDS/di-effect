@@ -69,6 +69,7 @@ _DEFAULTS = SimpleNamespace(
 _NODE_RE = re.compile(r'^\s*([A-Za-z0-9_]+)@\{')
 _EDGE_RE = re.compile(r'^\s*([A-Za-z0-9_]+)\s*-[.\-]*>\s*([A-Za-z0-9_]+)')
 _LABEL_RE = re.compile(r'label:\s*"([^"]+)"')
+_HOST_PATH = type(Path())
 
 _COMMON_GRAPHVIZ_BIN_CANDIDATES = (
     Path('/opt/homebrew/bin'),
@@ -89,6 +90,18 @@ _RENDERER_TIE_PREFERENCE = {
 _TRANSLATE_RE = re.compile(r'translate\(\s*([-\d.]+)(?:[,\s]+([-\d.]+))?\s*\)')
 _NUMBER_RE = re.compile(r'-?\d+(?:\.\d+)?')
 _FENCE_START_RE = re.compile(r'^\s*([`~]{3,})\s*mermaid(?:\s+.*)?$')
+
+
+def _host_path(value: str) -> Path:
+    """Build one host-native Path without consulting a monkeypatched os.name."""
+    return _HOST_PATH(str(value))
+
+
+def _host_path_join(*parts: str) -> Path:
+    """Join path text using the host-native Path class captured at import time."""
+    return _HOST_PATH(os.path.join(*[str(part) for part in parts]))
+
+
 _FENCE_END_RE = re.compile(r'^\s*([`~]{3,})\s*$')
 
 # ============================================================================
@@ -428,7 +441,7 @@ def _resolve_graphviz_bin_dir() -> Optional[Path]:
     dot_from_path = find_executable('dot')
     unflatten_from_path = find_executable('unflatten')
     if dot_from_path and unflatten_from_path:
-        return Path(dot_from_path).resolve().parent
+        return _host_path(dot_from_path).resolve().parent
     for candidate in _iter_graphviz_bin_candidates():
         resolved = _resolve_graphviz_bin_override(str(candidate))
         if resolved is not None:
@@ -452,12 +465,12 @@ def _resolve_graphviz_bin_override(raw: str) -> Optional[Path]:
     token = str(raw or '').strip()
     if not token:
         return None
-    resolved = _resolve_graphviz_bin_candidate(Path(token).expanduser())
+    resolved = _resolve_graphviz_bin_candidate(_host_path(token).expanduser())
     if resolved is not None:
         return resolved
     resolved_command = find_executable(token)
     if resolved_command:
-        return _resolve_graphviz_bin_candidate(Path(resolved_command))
+        return _resolve_graphviz_bin_candidate(_host_path(resolved_command))
     return None
 
 
@@ -468,7 +481,7 @@ def _iter_graphviz_bin_candidates() -> List[Path]:
         raw = str(os.environ.get(env_key) or '').strip()
         if not raw:
             continue
-        candidate = Path(raw) / 'Graphviz' / 'bin'
+        candidate = _host_path_join(raw, 'Graphviz', 'bin')
         if candidate not in candidates:
             candidates.append(candidate)
     for candidate in _COMMON_GRAPHVIZ_BIN_CANDIDATES:

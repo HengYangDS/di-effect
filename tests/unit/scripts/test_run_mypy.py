@@ -202,6 +202,10 @@ def test_candidate_env_roots_include_active_conda_base(monkeypatch, tmp_path: Pa
 def test_candidate_env_roots_include_windows_system_conda_locations(monkeypatch, tmp_path: Path):
     home = tmp_path / 'home'
     home.mkdir()
+    expected_program_data_miniconda = Path('E:/ProgramData/Miniconda3/envs')
+    expected_program_data_miniforge = Path('E:/ProgramData/Miniforge3/envs')
+    expected_system_drive_anaconda = Path('F:/Anaconda3/envs')
+    expected_system_drive_mambaforge = Path('F:/Mambaforge/envs')
     monkeypatch.delenv(run_mypy.MYPY_CONDA_ENVS_ENV, raising=False)
     monkeypatch.delenv('CONDA_EXE', raising=False)
     monkeypatch.delenv('MAMBA_EXE', raising=False)
@@ -216,10 +220,10 @@ def test_candidate_env_roots_include_windows_system_conda_locations(monkeypatch,
 
     roots = run_mypy._candidate_env_roots()  # noqa: SLF001
 
-    assert Path('E:/ProgramData/Miniconda3/envs') in roots
-    assert Path('E:/ProgramData/Miniforge3/envs') in roots
-    assert Path('F:/Anaconda3/envs') in roots
-    assert Path('F:/Mambaforge/envs') in roots
+    assert expected_program_data_miniconda in roots
+    assert expected_program_data_miniforge in roots
+    assert expected_system_drive_anaconda in roots
+    assert expected_system_drive_mambaforge in roots
 
 
 def test_select_python_exe_accepts_path_command(monkeypatch):

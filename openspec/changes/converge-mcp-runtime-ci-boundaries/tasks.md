@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 20/21 completed
+- Progress: 21/22 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -72,6 +72,9 @@
   `re.Match` runtime annotations in OpenSpec task-status helpers, widening git-command mock
   assertions to tuple-style call access for Python 3.7 proof lanes, and making Mermaid render
   failure tests patch command selection so hosted compat jobs do not depend on `npx` being present.
+- [x] 1.14 Restore Python 3.6 access to opportunity-default compatibility constants by exporting
+  legacy history/markdown/weights aliases as real module globals instead of relying only on
+  module-level `__getattr__`, which is unavailable on the declared support floor.
 
 ---
 

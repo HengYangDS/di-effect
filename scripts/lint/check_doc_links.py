@@ -42,11 +42,6 @@ from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.lint.gate_policy import DOC_LINKS_DEFAULT_ROOT
 from di_effect_tooling.repo.root import repo_root
 
-try:
-    from myst_parser.mdit_to_docutils.base import default_slugify as _myst_default_slugify
-except ImportError:  # pragma: no cover - fallback used only when optional dependency is absent
-    _myst_default_slugify = None
-
 # ============================================================================
 # Config
 # ============================================================================
@@ -356,16 +351,14 @@ class _LinkChecker:
         """Convert markdown heading to anchor format."""
         heading = re.sub(r'\s+#*\s*$', '', heading).strip()
         heading = re.sub(r'<[A-Za-z/][^>]*>', '', heading)
-        if _myst_default_slugify is not None:
-            return _myst_default_slugify(heading)
         # Remove markdown formatting markers while preserving underscores used in identifiers.
         heading = re.sub(r'[*`]', '', heading)
         # Convert to lowercase.
         heading = heading.lower()
-        # Remove non-word punctuation; keep underscores to match common markdown sluggers.
+        # Remove non-word punctuation while preserving literal hyphens already present in headings.
         heading = re.sub(r'[^\w\s-]', '', heading)
-        # Convert spaces to hyphens and keep leading hyphen when emoji/symbol prefixes are stripped.
-        return re.sub(r'\s+', '-', heading)
+        # Preserve spacing gaps introduced by stripped symbols so legacy doc anchors stay stable.
+        return re.sub(r'\s', '-', heading)
 
     def print_report(self) -> None:
         """Print link check report."""

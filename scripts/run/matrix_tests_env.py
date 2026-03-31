@@ -48,6 +48,7 @@ _REQUIRES_PYTHON_PATTERN = re.compile(r'requires-python\s*=\s*[\'"]([^\'"]+)[\'"
 _MATRIX_CONDA_ENVS_ENV = 'DI_EFFECT_MATRIX_CONDA_ENVS'
 _HOME_CONDA_ROOT_NAMES = ('miniconda3', 'anaconda3', 'miniforge3', 'mambaforge')
 _WINDOWS_SYSTEM_CONDA_ROOT_NAMES = ('Miniconda3', 'Anaconda3', 'Miniforge3', 'Mambaforge')
+_HOST_PATH = type(Path())
 
 # ============================================================================
 # Helpers
@@ -172,6 +173,11 @@ def _append_unique_path(paths: List[Path], candidate: Path) -> None:
         paths.append(candidate)
 
 
+def _host_path_join(*parts: str) -> Path:
+    """Join path text using the host-native Path class captured at import time."""
+    return _HOST_PATH(os.path.join(*[str(part) for part in parts]))
+
+
 def _build_home_conda_env_dirs(home: Path) -> List[Path]:
     """Build common home-scoped conda env directories."""
     paths = [home / '.conda' / 'envs']
@@ -186,12 +192,11 @@ def _build_windows_system_conda_env_dirs() -> List[Path]:
     program_data = _resolve_env_ignore_case('PROGRAMDATA', 'ProgramData')
     if program_data:
         for name in _WINDOWS_SYSTEM_CONDA_ROOT_NAMES:
-            _append_unique_path(paths, Path(program_data) / name / 'envs')
+            _append_unique_path(paths, _host_path_join(program_data, name, 'envs'))
     system_drive = _resolve_env_ignore_case('SYSTEMDRIVE', 'SystemDrive').rstrip('/\\')
     if system_drive:
-        drive_root = Path(system_drive + '/')
         for name in _WINDOWS_SYSTEM_CONDA_ROOT_NAMES:
-            _append_unique_path(paths, drive_root / name / 'envs')
+            _append_unique_path(paths, _host_path_join(system_drive + os.path.sep, name, 'envs'))
     return paths
 
 

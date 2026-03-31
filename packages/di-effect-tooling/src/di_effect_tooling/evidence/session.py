@@ -676,7 +676,13 @@ def _drain_command_output(
     last_heartbeat = started
     while True:
         try:
-            item = output_queue.get(timeout=0.5)
+            item = output_queue.get(
+                timeout=_next_output_wait_timeout(
+                    started=started,
+                    heartbeat_seconds=heartbeat_seconds,
+                    timeout_seconds=timeout_seconds,
+                )
+            )
         except queue.Empty:
             timeout_code, last_heartbeat = _handle_idle_process(
                 proc,
@@ -706,6 +712,31 @@ def _drain_command_output(
         last_output = time.monotonic()
     reader.join(timeout=1.0)
     return proc.wait()
+
+
+def _next_output_wait_timeout(
+    *,
+    started: float,
+    heartbeat_seconds: float,
+    timeout_seconds: float,
+) -> float:
+    """Return the next queue wait interval for command output polling.
+
+    Args:
+        started (float): Command start timestamp from ``time.monotonic``.
+        heartbeat_seconds (float): Idle interval before heartbeats are emitted.
+        timeout_seconds (float): Maximum allowed runtime before forced termination.
+
+    Returns:
+        float: Queue wait interval in seconds.
+    """
+    wait_timeout = 0.5
+    if heartbeat_seconds > 0:
+        wait_timeout = min(wait_timeout, heartbeat_seconds)
+    if timeout_seconds > 0:
+        remaining = timeout_seconds - (time.monotonic() - started)
+        wait_timeout = min(wait_timeout, max(remaining, 0.01))
+    return max(wait_timeout, 0.01)
 
 
 def _safe_json(value: object) -> object:

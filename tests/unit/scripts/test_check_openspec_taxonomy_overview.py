@@ -7,8 +7,11 @@
 from pathlib import Path
 from unittest.mock import ANY
 
+import pytest
+
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
+import di_effect_tooling.repo.openspec_taxonomy as taxonomy_module
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.openspec_taxonomy import OPENSPEC_TAXONOMY_OVERVIEW_BEGIN
@@ -91,6 +94,7 @@ def test_main_passes_when_overview_matches(tmp_path, monkeypatch):
 
 
 def test_collect_issues_accepts_mdformat_normalized_overview(tmp_path):
+    pytest.importorskip('mdformat')
     _write_live_capability(tmp_path, 'change-lifecycle')
     _write_readme(tmp_path, render_live_taxonomy_overview(tmp_path))
 
@@ -117,6 +121,24 @@ def test_collect_issues_reports_missing_markers(tmp_path, monkeypatch):
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
 
     assert any('missing generated taxonomy overview markers' in issue for issue in issues)
+
+
+def test_collect_issues_falls_back_when_mdformat_is_unavailable(tmp_path, monkeypatch):
+    _write_live_capability(tmp_path, 'change-lifecycle')
+    _write_readme(tmp_path, '| Capability | stale |\n')
+
+    def _raise_missing(*_args, **_kwargs):  # noqa: ANN001
+        raise ModuleNotFoundError("No module named 'mdformat'")
+
+    monkeypatch.setattr(taxonomy_module, 'format_markdown', _raise_missing)
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        '{0} generated taxonomy overview is out of sync with live capability specs.'.format(
+            module.OPENSPEC_TAXONOMY_README_PATH.as_posix()
+        )
+    ]
 
 
 def test_main_fails_when_overview_drifts(tmp_path, monkeypatch):
