@@ -157,7 +157,15 @@ def apply_pythonpath(
 
 
 def _pythonpath_entries(base: Path, *, include_root: bool) -> List[Path]:
-    """Return repo PYTHONPATH entries as absolute source-side paths."""
+    """Return repo PYTHONPATH entries as absolute source-side paths.
+
+    Args:
+        base (Path): Repository root used to resolve source entries.
+        include_root (bool): Whether to include the repository root itself.
+
+    Returns:
+        List[Path]: Ordered absolute source-side PYTHONPATH entries.
+    """
     paths: List[Path] = []
     if include_root:
         paths.append(base)
@@ -166,7 +174,16 @@ def _pythonpath_entries(base: Path, *, include_root: bool) -> List[Path]:
 
 
 def _map_pythonpath_entry(base: Path, entry: Path, target_root: str) -> str:
-    """Project one source-side PYTHONPATH entry onto a mirrored target root."""
+    """Project one source-side PYTHONPATH entry onto a mirrored target root.
+
+    Args:
+        base (Path): Repository root used as the relative source anchor.
+        entry (Path): One source-side PYTHONPATH entry to project.
+        target_root (str): Mirrored checkout root path in slash-normalized form.
+
+    Returns:
+        str: Mirrored PYTHONPATH entry rooted under ``target_root``.
+    """
     relative = entry.relative_to(base)
     target = PurePosixPath(normalize_slash_path(str(target_root)))
     if str(relative) in {'', '.'}:

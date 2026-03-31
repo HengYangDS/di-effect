@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 16/17 completed
+- Progress: 17/18 completed
 - Last Updated: 2026-03-31
 
 ---
@@ -38,6 +38,8 @@
   still validates on run-policy, MCP client, logging, and map-backend helper surfaces.
 - [x] 1.9 Clear policy follow-on regressions triggered by those restored compat surfaces so static
   analysis, public-import contracts, and generated CLI artifacts stay green in hosted policy runs.
+- [x] 1.10 Keep governed repo-pythonpath helper docstrings aligned with hosted policy lint gates so
+  formatting-only follow-on commits do not re-break the changed-only policy lane.
 
 ---
 

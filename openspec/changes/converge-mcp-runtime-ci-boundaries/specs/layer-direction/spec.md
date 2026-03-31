@@ -43,3 +43,6 @@ reporting, or repo-env callers need helper behavior that lives outside their own
   by the supported compat lanes
 - AND the wrapper/import shape used to preserve those names MUST still satisfy repository public
   import contracts and static-analysis policy gates
+- AND changed helper modules that stay within those governed surfaces MUST retain policy-complete
+  signature/docstring metadata so hosted changed-only lint gates continue to pass after follow-on
+  formatting or cleanup commits
