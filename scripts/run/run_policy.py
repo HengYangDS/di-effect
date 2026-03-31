@@ -27,16 +27,13 @@ from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
-from scripts.run.policy import change_flags as policy_change_flags
 from scripts.run.policy import changes as policy_changes
 from scripts.run.policy import constants as policy_constants
 from scripts.run.policy import execution as policy_execution
 from scripts.run.policy import listing as policy_listing
 from scripts.run.policy import modes as policy_modes
-from scripts.run.policy import python_steps as policy_python_steps
 from scripts.run.policy import shared as policy_shared
 from scripts.run.policy import step_builder as policy_step_builder
-from scripts.run.policy import targets as policy_targets
 
 # ============================================================================
 # Config
@@ -250,7 +247,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         log_json=log_json,
         script_path=Path(__file__),
     )
-    _apply_policy_mode(args)
+    policy_modes._apply_policy_mode(args)
     if args.docs_changed_only is None:
         default_docs_changed = args.policy_mode in {
             policy_constants.POLICY_MODE_FAST,
@@ -276,7 +273,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         args.cli_changed_only = get_env_bool(
             policy_constants.POLICY_CLI_CHANGED_ENV, default=default_cli_changed
         )
-    _validate_list_mode(args)
+    policy_modes._validate_list_mode(args)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     if args.fast:
         args.changed_only = True
@@ -288,9 +285,9 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         change_flags = {}
         docs_scoped_files = None
     else:
-        changed_files, change_flags = _resolve_changed(root, args)
-        docs_scoped_files = _resolve_docs_scoped_files(root, args, changed_files)
-    section_governance_stage = _resolve_section_governance_stage(args.policy_mode)
+        changed_files, change_flags = policy_changes._resolve_changed(root, args)
+        docs_scoped_files = policy_changes._resolve_docs_scoped_files(root, args, changed_files)
+    section_governance_stage = policy_modes._resolve_section_governance_stage(args.policy_mode)
     work_tracking_lock_strict_readiness = get_env_bool(
         policy_constants.POLICY_WORK_TRACKING_STRICT_READINESS_ENV,
         default=False,
@@ -346,9 +343,9 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         planning_archive_candidate_queue_dry_run_enabled,
         non_semantic_naming_enabled,
     )
-    steps = _attach_step_groups(steps)
+    steps = policy_shared._attach_step_groups(steps)
     if args.list_gates:
-        _emit_gate_list(
+        policy_listing._emit_gate_list(
             steps,
             changed_only=args.changed_only,
             change_flags=change_flags,
@@ -417,11 +414,11 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     )
     if manifest_path is not None and args.verbose_output:
         evidence.emit('changed_scope_manifest={0}'.format(manifest_path))
-    steps = _attach_step_groups(steps)
+    steps = policy_shared._attach_step_groups(steps)
 
     exit_code = 0
     try:
-        exit_code, ran_any, timings = _run_steps(
+        exit_code, ran_any, timings = policy_execution._run_steps(
             steps,
             args=args,
             env=env,
@@ -430,8 +427,8 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             change_flags=change_flags,
             changed_files=changed_files,
         )
-        _emit_timing_summary(evidence, timings, verbose=args.verbose_output)
-        exit_code = _record_timing_telemetry(
+        policy_execution._emit_timing_summary(evidence, timings, verbose=args.verbose_output)
+        exit_code = policy_execution._record_timing_telemetry(
             evidence=evidence,
             root=root,
             policy_mode=args.policy_mode,
@@ -457,45 +454,6 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
 # ============================================================================
 # Helpers
 # ============================================================================
-
-_normalize_changed = policy_change_flags._normalize_changed
-_has_prefix = policy_change_flags._has_prefix
-_has_suffix = policy_change_flags._has_suffix
-_is_text_path = policy_change_flags._is_text_path
-_build_change_flags = policy_change_flags._build_change_flags
-_ruff_default_paths = policy_targets._ruff_default_paths
-_collect_ruff_targets = policy_targets._collect_ruff_targets
-_collect_pydoclint_targets = policy_targets._collect_pydoclint_targets
-_collect_docstr_targets = policy_targets._collect_docstr_targets
-_path_under_roots = policy_targets._path_under_roots
-_py36_allowed_roots = policy_targets._py36_allowed_roots
-_collect_py36_targets = policy_targets._collect_py36_targets
-_collect_changed_package_python_targets = policy_targets._collect_changed_package_python_targets
-_collect_changed_python_targets = policy_targets._collect_changed_python_targets
-_append_pydoclint_step = policy_python_steps._append_pydoclint_step
-_append_docstr_coverage_step = policy_python_steps._append_docstr_coverage_step
-_append_public_import_contracts_step = policy_python_steps._append_public_import_contracts_step
-_append_mypy_step = policy_python_steps._append_mypy_step
-_append_ty_step = policy_python_steps._append_ty_step
-_build_py36_step = policy_python_steps._build_py36_step
-_collect_markdown_targets = policy_targets._collect_markdown_targets
-_include_changes_md = policy_targets._include_changes_md
-_filter_markdown_targets = policy_targets._filter_markdown_targets
-_is_cli_script_path = policy_change_flags._is_cli_script_path
-_is_cli_script_file = policy_change_flags._is_cli_script_file
-_collect_cli_smoke_targets = policy_change_flags._collect_cli_smoke_targets
-_collect_bom_targets = policy_targets._collect_bom_targets
-_should_inline_bom_targets = policy_targets._should_inline_targets
-_should_inline_doc_targets = policy_targets._should_inline_targets
-_should_inline_ruff_targets = policy_targets._should_inline_targets
-_has_missing_cli_scripts = policy_change_flags._has_missing_cli_scripts
-_resolve_cli_change_flags = policy_change_flags._resolve_cli_change_flags
-
-_make_step = policy_shared._make_step
-_should_run_step = policy_shared._should_run_step
-_append_changed_scope = policy_step_builder._append_changed_scope
-_append_diff_window = policy_step_builder._append_diff_window
-_apply_local_overrides = policy_step_builder._apply_local_overrides
 
 
 def _policy_steps(*args, **kwargs):  # noqa: ANN202, ANN001
@@ -523,19 +481,6 @@ def _resolve_non_semantic_naming_enabled(policy_mode: str) -> bool:
     )
 
 
-_print_steps = policy_listing._print_steps
-_list_steps_payload = policy_listing._list_steps_payload
-
-_validate_list_mode = policy_modes._validate_list_mode
-_normalize_policy_mode = policy_modes._normalize_policy_mode
-_apply_policy_mode = policy_modes._apply_policy_mode
-_normalize_section_governance_stage = policy_modes._normalize_section_governance_stage
-_resolve_section_governance_stage = policy_modes._resolve_section_governance_stage
-
-_resolve_changed = policy_changes._resolve_changed
-_resolve_docs_scoped_files = policy_changes._resolve_docs_scoped_files
-
-
 def _handle_changed_only(
     args: SimpleNamespace,
     changed_files: Optional[List[str]],
@@ -560,15 +505,6 @@ def _handle_changed_only(
         assumption_recorder=record_assumption,
     )
 
-
-_emit_gate_list = policy_listing._emit_gate_list
-
-_step_env = policy_shared._build_step_env
-_attach_step_groups = policy_shared._attach_step_groups
-_run_steps = policy_execution._run_steps
-
-_emit_timing_summary = policy_execution._emit_timing_summary
-_record_timing_telemetry = policy_execution._record_timing_telemetry
 
 # ============================================================================
 # Main

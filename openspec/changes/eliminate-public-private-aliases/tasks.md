@@ -27,6 +27,8 @@
 - Removed attr-rooted alias stock from `discover_refactor_opportunities`, `generate_quality_tool_inventory`, and `di_effect_core.injector.asyncio`, moving affected tests to `profile_signals`, `quality_tool_inventory_sources`, and `async_resolver`.
 - Removed attr-rooted alias stock from Docker shadow materialization/state helpers, rewiring runtime/host/shared callers and affected tests directly to `docker_shadow_state` and `docker_shadow_transfer`.
 - Removed attr-rooted fake-private helper rebinding from `discover_skill_opportunities`, rewiring the script and affected tests directly to `skill_opportunity_runtime` for the runtime-owned private surface.
+- Removed the final attr-rooted fake-private helper stock from `run_policy`, rewiring production calls and affected tests to the real `policy_change_flags`, `policy_shared`, `policy_changes`, `policy_modes`, `policy_execution`, and `policy_listing` owner namespaces.
+- Reduced the tracked attr-rooted fake-private alias inventory to zero (`python var/tmp/scan_public_attr_private_locals.py` => `TOTAL 0`).
 - Validated the cleanup with targeted Ruff, pytest, repo-local alias-shim enforcement, `check_spec_deltas`, and `openspec validate --changes`.
 
 ---

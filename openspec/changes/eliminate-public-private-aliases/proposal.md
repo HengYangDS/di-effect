@@ -109,7 +109,11 @@ None.
   - [`tests/unit/scripts/test_manage_temporal_runtime.py`](../../../tests/unit/scripts/test_manage_temporal_runtime.py)
   - [`tests/unit/scripts/test_manage_temporal_schedules.py`](../../../tests/unit/scripts/test_manage_temporal_schedules.py)
   - [`tests/unit/scripts/test_run_docker_shadow_exec.py`](../../../tests/unit/scripts/test_run_docker_shadow_exec.py)
+  - [`tests/unit/scripts/test_run_policy_change_flags.py`](../../../tests/unit/scripts/test_run_policy_change_flags.py)
   - [`tests/unit/scripts/test_run_policy_defaults.py`](../../../tests/unit/scripts/test_run_policy_defaults.py)
+  - [`tests/unit/scripts/test_run_policy_list_mode.py`](../../../tests/unit/scripts/test_run_policy_list_mode.py)
+  - [`tests/unit/scripts/test_run_policy_steps_contracts.py`](../../../tests/unit/scripts/test_run_policy_steps_contracts.py)
+  - [`tests/unit/scripts/test_run_policy_steps_scope.py`](../../../tests/unit/scripts/test_run_policy_steps_scope.py)
   - [`tests/unit/scripts/test_run_policy_work_tracking.py`](../../../tests/unit/scripts/test_run_policy_work_tracking.py)
   - [`openspec/specs/proof-baseline/spec.md`](../../specs/proof-baseline/spec.md)
 

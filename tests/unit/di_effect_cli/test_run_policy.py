@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -100,7 +101,7 @@ def test_policy_steps_include_temporal_runtime_governance_check(tmp_path):
     )
     command = target['command']
     assert command == [
-        run_policy_module.sys.executable,
+        sys.executable,
         'scripts/checks/check_temporal_runtime_governance.py',
     ]
 
@@ -125,7 +126,7 @@ def test_policy_steps_include_temporal_domain_boundaries_check(tmp_path):
     target = next(step for step in steps if step.get('label') == 'Check Temporal domain boundaries')
     command = target['command']
     assert command == [
-        run_policy_module.sys.executable,
+        sys.executable,
         'scripts/checks/check_temporal_domain_boundaries.py',
     ]
 
@@ -149,7 +150,7 @@ def test_policy_steps_include_path_resolution_wrapper_check(tmp_path):
     )
     target = next(step for step in steps if step.get('label') == 'Check path-resolution wrappers')
     assert target['command'] == [
-        run_policy_module.sys.executable,
+        sys.executable,
         'scripts/checks/check_path_resolution_wrappers.py',
     ]
 
@@ -173,7 +174,7 @@ def test_policy_steps_include_artifact_path_defaults_check(tmp_path):
     )
     target = next(step for step in steps if step.get('label') == 'Check artifact path defaults')
     assert target['command'] == [
-        run_policy_module.sys.executable,
+        sys.executable,
         'scripts/checks/check_artifact_path_defaults.py',
     ]
 
@@ -197,7 +198,7 @@ def test_policy_steps_include_script_private_access_check(tmp_path):
     )
     target = next(step for step in steps if step.get('label') == 'Check script private-access')
     assert target['command'] == [
-        run_policy_module.sys.executable,
+        sys.executable,
         'scripts/checks/check_script_private_access.py',
     ]
 
@@ -221,7 +222,7 @@ def test_policy_steps_include_public_private_alias_shim_check(tmp_path):
     )
     target = next(step for step in steps if step.get('label') == 'Check public/private alias shims')
     assert target['command'] == [
-        run_policy_module.sys.executable,
+        sys.executable,
         'scripts/checks/check_public_private_alias_shims.py',
     ]
 
@@ -245,7 +246,7 @@ def test_policy_steps_include_quality_inventory_check(tmp_path):
     )
     target = next(step for step in steps if step.get('label') == 'Check quality tooling inventory')
     assert target['command'] == [
-        run_policy_module.sys.executable,
+        sys.executable,
         'scripts/generate/generate_quality_tool_inventory.py',
         '--check',
     ]
@@ -272,12 +273,12 @@ def test_policy_steps_include_repo_ontology_and_docos_artifact_checks(tmp_path):
     by_label = {step['label']: step for step in steps}
 
     assert by_label['Check Repo ontology compiled view']['command'] == [
-        run_policy_module.sys.executable,
+        sys.executable,
         'scripts/generate/generate_repo_ontology_view.py',
         '--check',
     ]
     assert by_label['Check DocOS artifacts']['command'] == [
-        run_policy_module.sys.executable,
+        sys.executable,
         '-m',
         'scripts.docs.generate_docos_artifacts',
         '--check',
@@ -331,7 +332,7 @@ def test_policy_steps_section_governance_full_stage(monkeypatch, tmp_path):
 
 
 def test_policy_steps_include_ty_gate_when_supported(tmp_path):
-    if run_policy_module.sys.version_info < (3, 8):
+    if sys.version_info < (3, 8):
         pytest.skip('ty gate requires Python 3.8+')
     target = tmp_path / 'packages' / 'demo' / 'src' / 'demo.py'
     target.parent.mkdir(parents=True, exist_ok=True)
