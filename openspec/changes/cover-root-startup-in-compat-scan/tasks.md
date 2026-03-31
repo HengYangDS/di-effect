@@ -12,14 +12,16 @@
 
 ## Change Preparation
 
-- [x] 0.1 Confirm the default compat-import proof surface leaves `repo_startup.py` uncovered when
-  the extra-path policy omits it.
+- [x] 0.1 Confirm the default compat-import proof surface leaves tracked root startup helpers such
+  as `repo_startup.py` or `repo_path_bootstrap.py` uncovered when the extra-path policy omits
+  them.
 
 ---
 
 ## Implementation
 
-- [x] 1.1 Add `repo_startup.py` to the tracked compat-import extra-path policy.
+- [x] 1.1 Add tracked root startup helpers such as `repo_startup.py` and
+  `repo_path_bootstrap.py` to the compat-import extra-path policy.
 - [x] 1.2 Keep the targeted compat-import policy proof aligned with the expanded default surface.
 
 ---

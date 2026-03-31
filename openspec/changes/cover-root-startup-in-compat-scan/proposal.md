@@ -6,9 +6,10 @@
 
 The default compat-import proof surface is intended to cover repository Python outside package
 sources through tracked extra paths such as `conftest.py` and `sitecustomize.py`. After the repo
-gained the root startup helper `repo_startup.py`, the default compat-import scan silently narrowed:
-the startup hook was left outside the configured extra-path surface even though the proof still
-claimed to cover all repository Python except the docs Sphinx config.
+gained root startup helpers such as `repo_startup.py` and `repo_path_bootstrap.py`, the default
+compat-import scan silently narrowed: newly added startup hooks were left outside the configured
+extra-path surface even though the proof still claimed to cover all repository Python except the
+docs Sphinx config.
 
 ---
 
@@ -16,7 +17,8 @@ claimed to cover all repository Python except the docs Sphinx config.
 
 In scope:
 
-- add `repo_startup.py` to the default compat-import extra-path policy
+- add tracked root startup helpers such as `repo_startup.py` and `repo_path_bootstrap.py` to the
+  default compat-import extra-path policy
 - keep targeted compat-import policy proof aligned with the expanded default scan surface
 - record the proof-lane expectation that tracked repo-root startup hooks stay inside compat-import
   scope
@@ -54,6 +56,6 @@ None.
 
 - Interfaces, migrations, or operational risks:
 
-  - `check_compat_imports` regains default coverage for the tracked root startup helper
-    `repo_startup.py`
+  - `check_compat_imports` regains default coverage for tracked root startup helpers such as
+    `repo_startup.py` and `repo_path_bootstrap.py`
   - targeted compat-import proof remains aligned with the configured default scan surface
