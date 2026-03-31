@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: implemented
-- Progress: 10/11 completed
+- State: archived
+- Progress: 11/11 completed
 - Last Updated: 2026-03-31
+
+---
+
+## Completed Work
 
 ---
 
@@ -37,4 +41,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the local-first workflow is validated and merged.
+- [x] 3.1 Archive the change after the local-first workflow is validated and merged.
