@@ -132,19 +132,21 @@ def test_run_emits_failure_report_when_sidecar_violations_exist(monkeypatch):
     exit_code = module._run(SimpleNamespace(registry='docs/_meta/registry.toml'))  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Doc sidecars',
-                issues=violations,
-                hint=(
-                    'add sidecar metadata files with owner, description, and doc_type '
-                    'for each machine document'
-                ),
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Doc sidecars',
+        issues=violations,
+        hint=(
+            'add sidecar metadata files with owner, description, and doc_type '
+            'for each machine document'
+        ),
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Doc sidecars'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_sidecars_are_valid(monkeypatch):

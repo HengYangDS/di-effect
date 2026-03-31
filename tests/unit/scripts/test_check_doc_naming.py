@@ -104,19 +104,20 @@ def test_run_emits_failure_report_when_doc_names_violate_policy(
     exit_code = module._run(SimpleNamespace(root='docs', paths=[]))  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Doc naming',
-                issues=issues,
-                hint=(
-                    'rename markdown files to governed kebab-case, ordered-series, '
-                    'or ADR naming patterns'
-                ),
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Doc naming',
+        issues=issues,
+        hint=(
+            'rename markdown files to governed kebab-case, ordered-series, or ADR naming patterns'
+        ),
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Doc naming'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_doc_names_are_valid(monkeypatch, tmp_path: Path) -> None:

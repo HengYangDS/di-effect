@@ -64,17 +64,19 @@ def test_run_emits_failure_report_when_registry_entries_are_incomplete(monkeypat
     exit_code = module._run(SimpleNamespace(registry='docs/_meta/registry.toml'))  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Registry completeness',
-                rows=[('Registry', 'docs/_meta/registry.toml')],
-                issues=issues,
-                hint='add knowledge_class, authority, render, and portal to every registry entry',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Registry completeness',
+        rows=[('Registry', 'docs/_meta/registry.toml')],
+        issues=issues,
+        hint='add knowledge_class, authority, render, and portal to every registry entry',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Registry completeness'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_registry_entries_are_complete(monkeypatch):

@@ -202,19 +202,18 @@ def test_main_emits_failure_report_when_guidance_issues_exist(monkeypatch, tmp_p
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Doc path guidance',
-                issues=issues,
-                hint=(
-                    'use markdown links for repo paths and avoid stale or host-specific '
-                    'path references'
-                ),
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Doc path guidance',
+        issues=issues,
+        hint=('use markdown links for repo paths and avoid stale or host-specific path references'),
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Doc path guidance'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_guidance_is_clean(monkeypatch, tmp_path: Path):

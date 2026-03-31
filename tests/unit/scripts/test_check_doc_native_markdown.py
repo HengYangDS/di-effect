@@ -54,16 +54,18 @@ def test_run_emits_failure_report_when_non_native_syntax_is_detected(monkeypatch
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            reporting_module.render_check_failure_report(
-                'Native Markdown syntax',
-                issues=issues,
-                hint='remove Sphinx/MyST directives or move them to .rst files',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == reporting_module.render_check_failure_report(
+        'Native Markdown syntax',
+        issues=issues,
+        hint='remove Sphinx/MyST directives or move them to .rst files',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Native Markdown syntax'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_only_native_markdown_is_present(monkeypatch, tmp_path: Path):

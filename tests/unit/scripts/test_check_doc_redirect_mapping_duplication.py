@@ -227,15 +227,17 @@ def test_run_emits_failure_report_when_duplications_are_found(monkeypatch):
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Doc redirect mapping duplication',
-                issues=['source.py: explicit mapping duplicates redirect SSOT'],
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Doc redirect mapping duplication',
+        issues=['source.py: explicit mapping duplicates redirect SSOT'],
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Doc redirect mapping duplication'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_no_duplications_are_found(monkeypatch):

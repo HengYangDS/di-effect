@@ -41,19 +41,21 @@ def test_run_emits_failure_report_when_local_module_reference_is_missing(
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            reporting_module.render_check_failure_report(
-                'Doc module commands',
-                issues=module._format_missing(missing, tmp_path),  # noqa: SLF001
-                hint=(
-                    'update python -m examples to reference existing local modules or '
-                    'mark placeholders explicitly'
-                ),
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == reporting_module.render_check_failure_report(
+        'Doc module commands',
+        issues=module._format_missing(missing, tmp_path),  # noqa: SLF001
+        hint=(
+            'update python -m examples to reference existing local modules or '
+            'mark placeholders explicitly'
+        ),
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Doc module commands'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_local_module_references_are_valid(monkeypatch, tmp_path: Path):

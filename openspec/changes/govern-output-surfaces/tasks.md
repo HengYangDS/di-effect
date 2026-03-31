@@ -37,9 +37,10 @@
   contract and rerun the affected test files, including output-contract proofs that now target the
   current section-governance execution surface and report-only checks such as lock marker
   validation, pyproject layout drift, doc/path governance checks, doc heading numbering and
-  freshness governance, doc import-example governance, CLI/promotion governance checks, agentic
-  runtime contract enforcement, compat public export governance, and cross-platform compatibility
-  checks.
+  freshness governance, doc import-example governance, doc module-command governance, doc naming
+  governance, native-markdown governance, redirect-mapping duplication governance, registry
+  completeness governance, sidecar governance, CLI/promotion governance checks, agentic runtime
+  contract enforcement, compat public export governance, and cross-platform compatibility checks.
 
 ---
 

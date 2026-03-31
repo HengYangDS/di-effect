@@ -81,6 +81,13 @@ None.
   - `tests/unit/scripts/test_check_doc_freshness_outputs.py`
   - `tests/unit/scripts/test_check_doc_heading_numbering.py`
   - `tests/unit/scripts/test_check_doc_imports.py`
+  - `tests/unit/scripts/test_check_doc_modules.py`
+  - `tests/unit/scripts/test_check_doc_naming.py`
+  - `tests/unit/scripts/test_check_doc_native_markdown.py`
+  - `tests/unit/scripts/test_check_doc_path_guidance.py`
+  - `tests/unit/scripts/test_check_doc_redirect_mapping_duplication.py`
+  - `tests/unit/scripts/test_check_doc_registry_completeness.py`
+  - `tests/unit/scripts/test_check_doc_sidecars.py`
   - `tests/unit/scripts/test_check_lock_platform_markers.py`
   - `tests/unit/scripts/test_check_pyproject_layout.py`
   - `tests/unit/scripts/test_check_section_governance_outputs.py`
