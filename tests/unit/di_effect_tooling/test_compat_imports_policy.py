@@ -29,6 +29,7 @@ def test_defaults_are_loaded():
     )
     assert '.githooks' in compat_imports_policy.COMPAT_IMPORTS_EXTRA_PATHS
     assert 'conftest.py' in compat_imports_policy.COMPAT_IMPORTS_EXTRA_PATHS
+    assert 'repo_startup.py' in compat_imports_policy.COMPAT_IMPORTS_EXTRA_PATHS
     assert 'scripts' in compat_imports_policy.COMPAT_IMPORTS_EXTRA_PATHS
     assert 'sitecustomize.py' in compat_imports_policy.COMPAT_IMPORTS_EXTRA_PATHS
 
