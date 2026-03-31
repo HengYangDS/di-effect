@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
 from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
@@ -113,6 +115,23 @@ def test_load_runtime_spec_uses_self_contained_packaged_defaults(tmp_path):
     assert spec.repo_packages == ()
     assert spec.doctor_optional_executables == ('docker',)
     assert spec.host_command_policy.windows_wrapper_suffix == '.cmd'
+
+
+def test_load_runtime_spec_applies_repo_openspec_smoke_timeout_override():
+    repo_root = Path(__file__).resolve().parents[3]
+
+    spec = load_mcp_runtime_spec(root=repo_root)
+
+    openspec_probe = next(
+        (probe for probe in spec.smoke_tool_calls if probe[0] == 'openspec'),
+        None,
+    )
+
+    assert openspec_probe == (
+        'openspec',
+        'openspec',
+        {'args': ['list', '--json'], 'timeout_seconds': 60},
+    )
 
 
 def test_resolve_runtime_config_path_rejects_empty_env(monkeypatch):

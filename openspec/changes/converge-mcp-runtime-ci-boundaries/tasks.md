@@ -89,6 +89,9 @@
 - [ ] 2.5 Push the task branch, verify the GitLab pipeline passes on the configured local runner,
   and archive the change after integration.
 
+  - Follow-up: raise the repo OpenSpec smoke probe timeout budget to 60s so cold hosted
+    `npx @fission-ai/openspec list --json` fallbacks do not fail the policy lane before the native
+    bridge can return proof output.
   - Follow-up: clear hosted-policy regressions exposed after the GitLab validator fallback change
     (`pydoclint` contract drift and CLI completion refresh).
   - Follow-up: scope the hosted GitLab docs proof lane to changed documentation paths so unrelated
