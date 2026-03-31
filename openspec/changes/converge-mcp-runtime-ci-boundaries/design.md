@@ -6,7 +6,7 @@ The branch pipeline is now executing on a local Docker-backed GitLab runner with
 images. That exposed two real contracts:
 
 1. the proof lane needs explicit base-tool bootstrap on slim images; and
-2. the governed MCP/report/worktree helper graph must match the module dependency contracts that
+1. the governed MCP/report/worktree helper graph must match the module dependency contracts that
    the policy lane enforces.
 
 The failing imports were not random. They reflected helper ownership that had drifted after recent

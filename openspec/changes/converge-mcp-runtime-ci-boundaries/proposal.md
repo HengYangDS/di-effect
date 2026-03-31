@@ -8,7 +8,7 @@ The local GitLab Docker runner now executes the branch pipeline with Linux `pyth
 containers. Two separate drifts surfaced immediately:
 
 1. the proof lane assumed `git` and `curl` already existed in slim job images; and
-2. recent MCP/runtime helper additions crossed governed module boundaries without matching
+1. recent MCP/runtime helper additions crossed governed module boundaries without matching
    module-scope ownership or wrapper surfaces.
 
 That combination meant the pipeline failed before it could prove the intended MCP/runtime behavior.

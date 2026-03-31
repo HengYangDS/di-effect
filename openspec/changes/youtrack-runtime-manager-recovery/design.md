@@ -7,7 +7,7 @@
 The repo already had two adjacent local YouTrack surfaces:
 
 1. `scripts.maintenance.manage_youtrack_runtime` for stack lifecycle commands
-2. `scripts.run.run_youtrack_admin_recovery` for Hub admin-login repair
+1. `scripts.run.run_youtrack_admin_recovery` for Hub admin-login repair
 
 They were not actually one runtime contract. The stack registry still treated `youtrack` like a
 Compose-only surface, so `doctor` / `recover` did not share one authoritative execution path.

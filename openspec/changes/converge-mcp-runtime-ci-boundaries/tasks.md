@@ -42,5 +42,8 @@
 - [x] 2.3 Run `python -m scripts.sync.sync_ci_templates --target gitlab --check`.
 - [ ] 2.4 Push the task branch, verify the GitLab pipeline passes on the configured local runner,
   and archive the change after integration.
+
   - Follow-up: clear hosted-policy regressions exposed after the GitLab validator fallback change
     (`pydoclint` contract drift and CLI completion refresh).
+  - Follow-up: scope the hosted GitLab docs proof lane to changed documentation paths so unrelated
+    full-repository Markdown debt does not block runtime-convergence verification.

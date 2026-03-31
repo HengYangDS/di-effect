@@ -133,7 +133,7 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     Returns:
         List[Dict[str, List[str]]]: Ordered list of step descriptors.
     """
-    steps = _build_markdown_steps(rel_all)
+    steps = _build_markdown_steps(rel_all, path_limited=path_limited)
 
     if not path_limited or rel_docs or rel_all:
         steps.extend(
@@ -296,7 +296,9 @@ def _build_chunked_steps(
     ]
 
 
-def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
+def _build_markdown_steps(
+    rel_all: Sequence[str], *, path_limited: bool
+) -> List[Dict[str, List[str]]]:
     """Build markdown-related check steps."""
     suffix = list(rel_all) if rel_all else []
     steps: List[Dict[str, List[str]]] = []
@@ -363,18 +365,19 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
             lambda chunk: build_module_command(MARKDOWN_NATIVE, *chunk),
         )
     )
-    steps.append(
-        _make_step(
-            'Check doc auto blocks',
-            build_module_command(DOC_AUTO_BLOCKS, '--check'),
+    if not path_limited:
+        steps.append(
+            _make_step(
+                'Check doc auto blocks',
+                build_module_command(DOC_AUTO_BLOCKS, '--check'),
+            )
         )
-    )
-    steps.append(
-        _make_step(
-            'Check reference breaks',
-            build_module_command(DOC_REFERENCE_BREAKS, '--check'),
+        steps.append(
+            _make_step(
+                'Check reference breaks',
+                build_module_command(DOC_REFERENCE_BREAKS, '--check'),
+            )
         )
-    )
     steps.extend(
         _build_chunked_steps(
             'Check compact metric lines',
@@ -403,12 +406,13 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
             lambda chunk: build_module_command(DOC_IMPORTS, *chunk),
         )
     )
-    steps.append(
-        _make_step(
-            'Check opaque stage markers',
-            build_module_command(OPAQUE_STAGE_MARKERS),
+    if not path_limited:
+        steps.append(
+            _make_step(
+                'Check opaque stage markers',
+                build_module_command(OPAQUE_STAGE_MARKERS),
+            )
         )
-    )
     steps.extend(
         _build_chunked_steps(
             'Check markdown lint',

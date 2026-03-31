@@ -87,6 +87,8 @@ conversation history alone.
   state root
 - AND task state MUST record the handoff reference, next action, and updated timestamp
 
+---
+
 ## MODIFIED Requirements
 
 ### Requirement: Shared-Worktree Branch Switching Preserves Foreign Claims

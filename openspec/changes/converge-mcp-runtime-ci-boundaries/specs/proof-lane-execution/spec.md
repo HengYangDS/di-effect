@@ -47,6 +47,16 @@ by repository proof steps exist before policy, hook, or external-tool download s
 - AND those lanes MUST NOT fail only because of unrelated whole-repository baseline debt outside
   the resolved diff scope
 
+#### Scenario: hosted documentation proof lanes stay within the CI diff scope
+
+- GIVEN a hosted GitLab documentation proof lane runs outside scheduled full-audit pipelines
+- WHEN the lane resolves the provider base/head refs for the current branch or merge request
+- THEN it MUST pass only the changed Markdown and reStructuredText paths into the repository doc
+  checks
+- AND it MUST keep scheduled documentation audits on the full repository scope
+- AND it MUST NOT fail only because of unrelated documentation baseline debt outside the resolved
+  diff scope
+
 #### Scenario: hosted GitLab validation only auto-selects CI-safe validator backends
 
 - GIVEN a hosted proof-lane validation step runs GitLab CI definition checks with `validator=auto`

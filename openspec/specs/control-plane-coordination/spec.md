@@ -7,7 +7,9 @@
 Multi-agent coordination state, claim isolation, and master-provider rules.
 
 ---
+
 ## Requirements
+
 ### Requirement: Single-Master Provider
 
 The work-tracking control plane MUST enforce exactly one master provider at any time.
@@ -467,5 +469,3 @@ coordination-only root.
 - WHEN the integration workflow starts
 - THEN it MUST fail before mutating `dev` or `master`
 - AND it MUST preserve the primary checkout on `dev`
-
----
