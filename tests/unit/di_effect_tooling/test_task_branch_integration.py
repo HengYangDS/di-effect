@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Sequence
 from unittest.mock import patch
 
 import pytest
@@ -50,20 +51,7 @@ def _status(primary_root: Path) -> PrimaryWorktreeStatus:
     )
 
 
-def _prepare_checkout_pair(primary_root: Path, integration_root: Path) -> None:
-    primary_root.mkdir(parents=True, exist_ok=True)
-    (primary_root / '.git').mkdir(parents=True, exist_ok=True)
-    integration_root.mkdir(parents=True, exist_ok=True)
-    integration_git_dir = primary_root / '.git' / 'worktrees' / integration_root.name
-    integration_git_dir.mkdir(parents=True, exist_ok=True)
-    (integration_root / '.git').write_text(
-        'gitdir: {0}\n'.format(integration_git_dir.as_posix()),
-        encoding='utf-8',
-    )
-
-
 def _bootstrap(primary_root: Path, integration_root: Path) -> IntegrationWorktreeBootstrapResult:
-    _prepare_checkout_pair(primary_root, integration_root)
     status = _status(primary_root)
     return IntegrationWorktreeBootstrapResult(
         integration_branch='dev',
@@ -75,7 +63,7 @@ def _bootstrap(primary_root: Path, integration_root: Path) -> IntegrationWorktre
     )
 
 
-def _assert_hook_isolated_command(command: list[str], *expected_git_args: str) -> None:
+def _assert_hook_isolated_command(command: Sequence[str], *expected_git_args: str) -> None:
     assert command[:2] == ['git', '-c']
     assert command[2].startswith('core.hooksPath=')
     assert command[3:] == list(expected_git_args)
@@ -148,18 +136,8 @@ def test_integrate_task_branch_replays_commits_promotes_release_and_pushes(
     assert result.promoted_release_branch == 'master'
     assert result.pushed_refs == ('dev', 'master')
     assert run_command.call_args_list[1].args[0] == ['git', 'reset', '--hard', 'origin/dev']
-    _assert_hook_isolated_command(
-        run_command.call_args_list[5].args[0],
-        'cherry-pick',
-        'c1',
-        'c2',
-    )
-    _assert_hook_isolated_command(
-        run_command.call_args_list[6].args[0],
-        'merge',
-        '--ff-only',
-        'integration/dev',
-    )
+    assert run_command.call_args_list[5].args[0] == ['git', 'cherry-pick', 'c1', 'c2']
+    assert run_command.call_args_list[6].args[0] == ['git', 'merge', '--ff-only', 'integration/dev']
     assert run_command.call_args_list[7].args[0] == [
         'git',
         'merge-base',
@@ -271,14 +249,13 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
     assert result.replayed_commits == ()
     assert result.promoted_release_branch is None
     assert result.pushed_refs == ()
-    commands = [call.args[0] for call in run_command.call_args_list]
-    assert commands[:4] == [
+    assert [call.args[0] for call in run_command.call_args_list] == [
         ['git', 'reset', '--hard', 'origin/dev'],
         ['git', 'merge-base', 'origin/dev', 'task/demo'],
         ['git', 'rev-list', '--merges', 'base123..task/demo'],
         ['git', 'rev-list', '--reverse', 'base123..task/demo'],
+        ['git', 'merge', '--ff-only', 'integration/dev'],
     ]
-    _assert_hook_isolated_command(commands[4], 'merge', '--ff-only', 'integration/dev')
 
 
 def test_assert_push_remote_exists_raises_when_remote_missing(tmp_path: Path) -> None:
@@ -358,33 +335,6 @@ def test_cherry_pick_commits_aborts_and_raises_on_failure(tmp_path: Path) -> Non
     assert run_git.call_args_list[1].args[1] == ['cherry-pick', '--abort']
 
 
-def test_run_git_uses_empty_hooks_dir_for_linked_worktree(tmp_path: Path) -> None:
-    primary = tmp_path / 'di-effect'
-    integration_root = tmp_path / 'di-effect-integration-dev'
-    _prepare_checkout_pair(primary, integration_root)
-
-    with patch.object(module, 'run_command', return_value=_completed()) as run_command:
-        module._run_git(  # noqa: SLF001
-            integration_root,
-            ['status', '--short'],
-            capture_output=True,
-            disable_hooks=True,
-        )
-
-    command = run_command.call_args.args[0]
-    hooks_path = (
-        primary / '.git' / 'worktrees' / integration_root.name / module._DISABLED_HOOKS_DIRNAME
-    )
-    assert hooks_path.is_dir()
-    assert command == [
-        'git',
-        '-c',
-        'core.hooksPath={0}'.format(hooks_path.as_posix()),
-        'status',
-        '--short',
-    ]
-
-
 def test_promote_release_branch_rejects_missing_release_branch(tmp_path: Path) -> None:
     with patch.object(
         module,
@@ -449,3 +399,139 @@ def test_is_ancestor_handles_false_and_errors(tmp_path: Path) -> None:
         return_value=_completed(returncode=2, stderr='bad ref'),
     ), pytest.raises(RuntimeError, match='Failed to compare refs'):
         module._is_ancestor(tmp_path, older='master', newer='dev')  # noqa: SLF001
+
+
+def test_normalize_submit_branch_name_defaults_from_task_branch() -> None:
+    assert module.normalize_submit_branch_name('', source_branch='task/demo') == 'submit/demo'
+
+
+def test_normalize_submit_branch_name_rejects_task_and_integration_names() -> None:
+    with pytest.raises(ValueError, match='task/\\* or integration/\\*'):
+        module.normalize_submit_branch_name('task/demo')
+
+    with pytest.raises(ValueError, match='task/\\* or integration/\\*'):
+        module.normalize_submit_branch_name('integration/dev')
+
+
+def test_export_submit_branch_replays_commits_materializes_branch_and_pushes(
+    tmp_path: Path,
+) -> None:
+    primary = tmp_path / 'di-effect'
+    integration_root = tmp_path / 'di-effect-integration-dev'
+    bootstrap = _bootstrap(primary, integration_root)
+    commands = iter(
+        [
+            _completed(stdout='https://example.test/repo.git\n'),
+            _completed(),
+            _completed(stdout='base123\n'),
+            _completed(stdout=''),
+            _completed(stdout='c1\nc2\n'),
+            _completed(),
+            _completed(),
+            _completed(stdout='submitsha\n'),
+            _completed(),
+        ]
+    )
+
+    with patch.object(module, 'ensure_integration_worktree', return_value=bootstrap), patch.object(
+        module,
+        'git_ref_exists',
+        return_value=True,
+    ), patch.object(
+        module,
+        'git_is_dirty',
+        return_value=False,
+    ), patch.object(
+        module,
+        'resolve_authoritative_integration_ref',
+        return_value='origin/dev',
+    ), patch.object(
+        module,
+        'run_command',
+        side_effect=lambda *args, **kwargs: next(commands),
+    ) as run_command, patch.object(
+        module,
+        'evaluate_primary_worktree_branch',
+        return_value=_status(primary),
+    ):
+        result = module.export_submit_branch(
+            primary,
+            source_branch='demo',
+            current_root=primary,
+            push=True,
+        )
+
+    assert result.source_branch == 'task/demo'
+    assert result.submit_branch == 'submit/demo'
+    assert result.remote_submit_branch == 'submit/demo'
+    assert result.replayed_commits == ('c1', 'c2')
+    assert result.exported_commit == 'submitsha'
+    assert result.pushed_refs == ('submit/demo',)
+    commands_seen = [call.args[0] for call in run_command.call_args_list]
+    assert commands_seen[1:5] == [
+        ['git', 'reset', '--hard', 'origin/dev'],
+        ['git', 'merge-base', 'origin/dev', 'task/demo'],
+        ['git', 'rev-list', '--merges', 'base123..task/demo'],
+        ['git', 'rev-list', '--reverse', 'base123..task/demo'],
+    ]
+    _assert_hook_isolated_command(commands_seen[5], 'cherry-pick', 'c1', 'c2')
+    assert commands_seen[6] == ['git', 'branch', '-f', 'submit/demo', 'integration/dev']
+    assert commands_seen[7] == ['git', 'rev-parse', 'submit/demo']
+    assert commands_seen[8] == [
+        'git',
+        'push',
+        '--force-with-lease',
+        'origin',
+        'refs/heads/submit/demo:refs/heads/submit/demo',
+    ]
+    assert not any(command[1:3] == ['merge', '--ff-only'] for command in commands_seen[1:])
+
+
+def test_export_submit_branch_uses_custom_remote_submit_branch(tmp_path: Path) -> None:
+    primary = tmp_path / 'di-effect'
+    integration_root = tmp_path / 'di-effect-integration-dev'
+    bootstrap = _bootstrap(primary, integration_root)
+    commands = iter(
+        [
+            _completed(),
+            _completed(stdout='base123\n'),
+            _completed(stdout=''),
+            _completed(stdout=''),
+            _completed(),
+            _completed(stdout='submitsha\n'),
+        ]
+    )
+
+    with patch.object(module, 'ensure_integration_worktree', return_value=bootstrap), patch.object(
+        module,
+        'git_ref_exists',
+        return_value=True,
+    ), patch.object(
+        module,
+        'git_is_dirty',
+        return_value=False,
+    ), patch.object(
+        module,
+        'resolve_authoritative_integration_ref',
+        return_value='origin/dev',
+    ), patch.object(
+        module,
+        'run_command',
+        side_effect=lambda *args, **kwargs: next(commands),
+    ), patch.object(
+        module,
+        'evaluate_primary_worktree_branch',
+        return_value=_status(primary),
+    ):
+        result = module.export_submit_branch(
+            primary,
+            source_branch='demo',
+            submit_branch='submit/demo-local',
+            remote_submit_branch='submit/demo-review',
+            current_root=primary,
+            push=False,
+        )
+
+    assert result.submit_branch == 'submit/demo-local'
+    assert result.remote_submit_branch == 'submit/demo-review'
+    assert result.pushed_refs == ()

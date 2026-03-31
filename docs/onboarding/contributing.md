@@ -10,9 +10,22 @@ Thanks for contributing to di-effect!
 - master: release and stable integration
 - dev: active development work
 
-Open merge requests from feature branches into dev, then merge dev into master for releases.
-Hosted CI rejects merge or pull requests that target `master` from any source branch other than
-`dev` (or another tracked integration alias).
+Use one branch lifecycle model in both offline and remote collaboration:
+
+- Local/offline closure: `task/* -> integration/dev -> dev -> master`
+- Remote/reviewed closure: `task/* -> integration/dev -> submit/* -> dev -> master`
+
+`task/*` is the local execution branch. `integration/dev` is the local-only proof lane. `submit/*`
+is the only remote review-candidate branch role for developers. Do not publish `task/*` or
+`integration/*` to the canonical remote.
+For reviewed collaboration, export a candidate with
+`python -m scripts.git.export_submit_branch task/<task-id> --push`, open the merge request
+`submit/<task-id> -> dev`, and let approved maintainers merge `dev -> master`.
+For pure local closure with no remote review surface, land with
+`python -m scripts.git.integrate_task_branch task/<task-id> [--promote-master]`.
+Hosted CI rejects merge or pull requests that target `dev` from any source branch other than
+`submit/*`, and rejects merge or pull requests that target `master` from any source branch other
+than `dev` (or another tracked integration alias).
 Close dev -> master MRs once master is fast-forwarded to avoid stale open requests.
 Keep the primary IDE checkout on `dev`, but do tracked implementation work from linked `task/*`
 worktrees. New task worktrees auto-resolve their default base from the authoritative local git refs
@@ -30,6 +43,41 @@ recovery archive succeeds and you want the source checkout cleaned.
 After a task branch has been integrated and no longer backs an active worktree, archive it with
 `python -m scripts.git.archive_task_branch_refs <task-id>`; add `--delete` only when you want the
 local ref removed after bundle verification.
+
+### Branch Role Matrix
+
+This model keeps local-only and hosted-review flows logically identical. The only extra step in the
+hosted path is exporting the proven result as `submit/*` for maintainer review.
+
+| Branch role     | Scope                   | Developer push | Maintainer merge                        | Purpose                                                                   |
+| --------------- | ----------------------- | -------------- | --------------------------------------- | ------------------------------------------------------------------------- |
+| `task/*`        | local only              | local only     | n/a                                     | per-task execution branch; never publish                                  |
+| `integration/*` | local only              | local only     | n/a                                     | proof lane used to replay and verify finished task work                   |
+| `submit/*`      | remote review surface   | yes            | yes, into `dev` if approval is required | per-task review candidate branch                                          |
+| `dev`           | shared canonical branch | no direct push | yes, from `submit/*` only               | team integration branch; there is one shared `dev`, not one per developer |
+| `master`        | shared canonical branch | no direct push | yes, from `dev` only                    | stable release branch                                                     |
+
+Multiple developers do not publish personal `dev` branches. Each developer keeps the primary
+checkout on the shared local `dev`, implements work inside linked `task/*` worktrees, proves the
+result via `integration/*`, and publishes only `submit/<task-id>` when remote review is needed.
+
+### GitLab Admin Baseline
+
+- Protect `task/*` with no developer push and no merge. Those branches are local execution state,
+  not remote collaboration surfaces.
+- Protect `integration/*` with no developer push and no merge. Those branches are local proof
+  state, not shared review branches.
+- Protect `dev` with no direct push. If your governance model requires maintainer approval for
+  `submit/* -> dev`, set merge authority to maintainers and require MR approval.
+- Protect `master` with no direct push and maintainer-only merge authority. Require MR approval for
+  `dev -> master`.
+- Keep `submit/*` as the only developer-publishable review branch surface. In GitLab this usually
+  means leaving `submit/*` unprotected, or protecting it only when developers still retain push
+  permission to create/update their review branches.
+- Enable merge checks that are edition-agnostic: pipeline must pass, discussions must be resolved,
+  and squash-on-merge should be required or strongly preferred.
+- Prefer deleting source branches after merge so remote `submit/*` branches do not accumulate after
+  acceptance.
 
 ---
 
@@ -118,7 +166,10 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 
 - Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged
   files).
-- Repo `pre-push` hook runs collaboration hardening + fast local CI before push. Emergency bypass:
+- Repo `pre-push` hook runs collaboration hardening + fast local CI before push. It blocks
+  publishing `task/*`, `integration/*`, and direct `dev`/`master` updates by default so the remote
+  path stays `submit/* -> dev -> master`. Break-glass branch publication override:
+  `DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH=1 git push`. Full emergency bypass:
   `DI_EFFECT_SKIP_PRE_PUSH=1 git push`.
 - Bootstrap git hygiene defaults (hooks + local prune): `just git-setup`.
 - Optional global prune defaults: `just git-setup-global`.

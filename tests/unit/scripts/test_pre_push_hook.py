@@ -391,6 +391,70 @@ def test_run_serial_named_steps_reuses_shared_shadow_root_in_docker_mode(
         assert command[0:2] == ['python', '-m']
 
 
+def test_read_push_stdin_tolerates_captured_input(monkeypatch) -> None:
+    class _BrokenStdin:
+        def read(self) -> str:
+            raise OSError('captured')
+
+    monkeypatch.setattr(sys, 'stdin', _BrokenStdin())
+
+    assert pre_push_hook._read_push_stdin() == ''  # noqa: SLF001
+
+
+def test_collect_push_branch_policy_violations_blocks_local_task_and_integration_branches():
+    payload = '\n'.join(
+        [
+            'refs/heads/task/demo abc refs/heads/submit/demo {0}'.format('0' * 40),
+            'refs/heads/integration/dev abc refs/heads/submit/demo {0}'.format('0' * 40),
+        ]
+    )
+
+    violations = pre_push_hook._collect_push_branch_policy_violations(payload)  # noqa: SLF001
+
+    assert any(
+        'Local task branch task/demo must not be published directly' in item for item in violations
+    )
+    assert any(
+        'Local integration branch integration/dev is proof-only' in item for item in violations
+    )
+
+
+def test_collect_push_branch_policy_violations_blocks_remote_task_integration_and_protected_refs():
+    payload = '\n'.join(
+        [
+            'HEAD abc refs/heads/task/demo {0}'.format('0' * 40),
+            'HEAD abc refs/heads/integration/dev {0}'.format('0' * 40),
+            'HEAD abc refs/heads/dev {0}'.format('0' * 40),
+            'HEAD abc refs/heads/master {0}'.format('0' * 40),
+        ]
+    )
+
+    violations = pre_push_hook._collect_push_branch_policy_violations(payload)  # noqa: SLF001
+
+    assert any(
+        'Remote task branch publication is blocked for task/demo' in item for item in violations
+    )
+    assert any(
+        'Remote integration branch publication is blocked for integration/dev' in item
+        for item in violations
+    )
+    assert any('Direct push to integration branch dev is blocked' in item for item in violations)
+    assert any('Direct push to release branch master is blocked' in item for item in violations)
+
+
+def test_run_push_branch_policy_allows_break_glass_override(monkeypatch, capsys) -> None:
+    monkeypatch.setenv(pre_push_hook.ALLOW_RESTRICTED_BRANCH_PUSH_ENV, '1')  # noqa: SLF001
+
+    code = pre_push_hook._run_push_branch_policy(  # noqa: SLF001
+        'HEAD abc refs/heads/dev {0}'.format('0' * 40)
+    )
+
+    captured = capsys.readouterr()
+
+    assert code == 0
+    assert pre_push_hook.ALLOW_RESTRICTED_BRANCH_PUSH_ENV in captured.out
+
+
 def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path: Path):
     serial_batches = []
     parallel_calls = []

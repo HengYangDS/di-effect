@@ -32,6 +32,18 @@ def test_evaluate_passes_for_gitlab_dev_to_master_promotion() -> None:
     assert result.detail == 'gitlab context accepted: dev -> master'
 
 
+def test_evaluate_passes_for_gitlab_submit_to_dev_review() -> None:
+    result = module._evaluate(  # noqa: SLF001
+        {
+            'CI_MERGE_REQUEST_SOURCE_BRANCH_NAME': 'submit/demo',
+            'CI_MERGE_REQUEST_TARGET_BRANCH_NAME': 'dev',
+        }
+    )
+
+    assert result.status == 'pass'
+    assert result.detail == 'gitlab context accepted: submit/demo -> dev'
+
+
 def test_evaluate_passes_for_github_dev_alias_with_ref_prefixes() -> None:
     result = module._evaluate(  # noqa: SLF001
         {
@@ -44,7 +56,19 @@ def test_evaluate_passes_for_github_dev_alias_with_ref_prefixes() -> None:
     assert result.detail == 'github context accepted: dev -> master'
 
 
-def test_evaluate_skips_non_release_target_branch() -> None:
+def test_evaluate_skips_target_branch_outside_managed_promotion_scope() -> None:
+    result = module._evaluate(  # noqa: SLF001
+        {
+            'CI_MERGE_REQUEST_SOURCE_BRANCH_NAME': 'task/demo',
+            'CI_MERGE_REQUEST_TARGET_BRANCH_NAME': 'staging',
+        }
+    )
+
+    assert result.status == 'skip'
+    assert 'outside managed promotion scope' in result.detail
+
+
+def test_evaluate_fails_when_integration_branch_bypasses_submit_review() -> None:
     result = module._evaluate(  # noqa: SLF001
         {
             'CI_MERGE_REQUEST_SOURCE_BRANCH_NAME': 'task/demo',
@@ -52,8 +76,12 @@ def test_evaluate_skips_non_release_target_branch() -> None:
         }
     )
 
-    assert result.status == 'skip'
-    assert 'outside release promotion scope' in result.detail
+    assert result.status == 'fail'
+    assert ('Source branch', 'task/demo') in result.rows
+    assert ('Target branch', 'dev') in result.rows
+    assert ('Allowed source branches', module._REVIEW_SOURCES_TEXT) in result.rows  # noqa: SLF001
+    assert any('only accepts review candidate branches' in issue for issue in result.issues)
+    assert any('merge that review branch into dev' in issue.lower() for issue in result.issues)
 
 
 def test_evaluate_fails_when_release_branch_bypasses_dev() -> None:
@@ -69,7 +97,7 @@ def test_evaluate_fails_when_release_branch_bypasses_dev() -> None:
     assert any(
         'only accepts promotions from integration branches' in issue for issue in result.issues
     )
-    assert any('promote dev into master' in issue.lower() for issue in result.issues)
+    assert any('into an integration branch first' in issue.lower() for issue in result.issues)
 
 
 def test_evaluate_fails_when_provider_context_is_incomplete() -> None:
@@ -133,11 +161,12 @@ def test_main_emits_failure_report(monkeypatch) -> None:
                 f'branches: {module._ALLOWED_SOURCES_TEXT}.'  # noqa: SLF001
             ),
             (
-                'Promote the current source branch "task/demo" into dev first, then '
-                'promote dev into master.'
+                'Promote the current source branch "task/demo" into an integration '
+                f'branch first ({module._INTEGRATION_TARGETS_TEXT}), then promote that '  # noqa: SLF001
+                'branch into master.'
             ),
         ),
-        hint='promote task/feature branches into dev first, then fast-forward master from dev',
+        hint='export submit/* into dev first, then promote dev into master',
     )
     assert kwargs['level'] == 'error'
     assert kwargs['report_type'] == 'check_failure'

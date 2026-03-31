@@ -1,6 +1,7 @@
-"""Enforce the canonical promotion path into release branches.
+"""Enforce the canonical promotion path into integration and release branches.
 
-Responsibility: Reject hosted merge/pull requests that bypass the integration branch.
+Responsibility: Reject hosted merge/pull requests that bypass the tracked review and promotion
+branches.
 Usage: Run under hosted CI or through the shared run_policy lane.
 Boundary: Reads CI env vars and repository policy; does not modify repository state.
 """
@@ -23,8 +24,10 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
 from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
+from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
 from di_effect_tooling.repo.branch_promotion_policy import is_integration_branch
 from di_effect_tooling.repo.branch_promotion_policy import is_release_branch
+from di_effect_tooling.repo.branch_promotion_policy import is_review_branch
 from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
 
 # ============================================================================
@@ -35,6 +38,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 CHECK_TITLE = 'Branch promotion policy'
 _ALLOWED_SOURCES_TEXT = ', '.join(BRANCH_PROMOTION_INTEGRATION_BRANCHES)
 _RELEASE_TARGETS_TEXT = ', '.join(BRANCH_PROMOTION_RELEASE_BRANCHES)
+_REVIEW_SOURCES_TEXT = '{0}*'.format(BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX)
+_INTEGRATION_TARGETS_TEXT = ', '.join(BRANCH_PROMOTION_INTEGRATION_BRANCHES)
 
 
 class PromotionContext(NamedTuple):
@@ -123,12 +128,41 @@ def _evaluate(env: Mapping[str, str]) -> CheckResult:
         )
     if context is None:
         return CheckResult(status='skip', detail='not running in merge/pull request CI context')
+    if is_integration_branch(context.target_branch):
+        if is_review_branch(context.source_branch):
+            return CheckResult(
+                status='pass',
+                detail=(
+                    f'{context.provider} context accepted: '
+                    f'{context.source_branch} -> {context.target_branch}'
+                ),
+            )
+        return CheckResult(
+            status='fail',
+            rows=(
+                ('Provider', context.provider),
+                ('Source branch', context.source_branch),
+                ('Target branch', context.target_branch),
+                ('Allowed source branches', _REVIEW_SOURCES_TEXT),
+            ),
+            issues=(
+                (
+                    f'Integration branch "{context.target_branch}" only accepts review '
+                    f'candidate branches: {_REVIEW_SOURCES_TEXT}.'
+                ),
+                (
+                    f'Export the current source branch "{context.source_branch}" into '
+                    f'{_REVIEW_SOURCES_TEXT} first, then merge that review branch into '
+                    f'{context.target_branch}.'
+                ),
+            ),
+        )
     if not is_release_branch(context.target_branch):
         return CheckResult(
             status='skip',
             detail=(
-                f'target branch "{context.target_branch}" is outside release promotion scope '
-                f'({_RELEASE_TARGETS_TEXT})'
+                f'target branch "{context.target_branch}" is outside managed promotion scope '
+                f'({_INTEGRATION_TARGETS_TEXT} -> {_RELEASE_TARGETS_TEXT})'
             ),
         )
     if is_integration_branch(context.source_branch):
@@ -153,8 +187,9 @@ def _evaluate(env: Mapping[str, str]) -> CheckResult:
                 f'integration branches: {_ALLOWED_SOURCES_TEXT}.'
             ),
             (
-                f'Promote the current source branch "{context.source_branch}" into dev first, '
-                'then promote dev into master.'
+                f'Promote the current source branch "{context.source_branch}" into an integration '
+                f'branch first ({_INTEGRATION_TARGETS_TEXT}), then promote that branch into '
+                f'{context.target_branch}.'
             ),
         ),
     )
@@ -179,7 +214,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         CHECK_TITLE,
         rows=result.rows,
         issues=result.issues,
-        hint='promote task/feature branches into dev first, then fast-forward master from dev',
+        hint='export submit/* into dev first, then promote dev into master',
     )
     return 1
 

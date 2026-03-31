@@ -37,7 +37,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 # ============================================================================
 
 app = typer.Typer(
-    help='Replay one finished task branch through the dedicated local integration worktree.',
+    help='Replay one finished task branch through the dedicated local integration worktree for offline/local closure.',
     add_completion=False,
 )
 
@@ -64,7 +64,7 @@ _PROMOTE_MASTER_OPTION = typer.Option(
 _PUSH_OPTION = typer.Option(
     False,
     '--push/--no-push',
-    help='Push updated integration/release refs after local integration succeeds.',
+    help='Push updated integration/release refs after local integration succeeds. Reserved for guarded automation or break-glass accepted-branch publication.',
 )
 
 

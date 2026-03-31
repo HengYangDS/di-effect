@@ -202,10 +202,18 @@ For multi-worktree development:
   `python -m scripts.git.create_task_worktree <task-id> --ide-apply --open-pycharm`
 - Open each task worktree in its own PyCharm window. Treat that task-scoped window as the only
   place where branch-local implementation happens.
-- When a task branch is ready to land, run
+- When a task branch is ready for offline/local closure, run
   [`scripts/git/integrate_task_branch.py`](../../../scripts/git/integrate_task_branch.py) instead
   of switching the primary checkout away from `dev`. Recommended command:
   `python -m scripts.git.integrate_task_branch task/<task-id> [--promote-master]`
+- When a task branch needs remote review, run
+  [`scripts/git/export_submit_branch.py`](../../../scripts/git/export_submit_branch.py) to create
+  the canonical review candidate from local proof. Recommended command:
+  `python -m scripts.git.export_submit_branch task/<task-id> --push`
+- Open the remote merge request from `submit/<task-id>` into `dev`. Keep `integration/dev`
+  local-only; do not push `task/*` or `integration/*`.
+- Treat `integrate_task_branch --push` as guarded automation or break-glass publication only, not
+  the normal developer review path.
 - After a task branch lands and no longer backs an active worktree, archive the local ref with
   [`scripts/git/archive_task_branch_refs.py`](../../../scripts/git/archive_task_branch_refs.py)
   instead of deleting it ad hoc or leaving stale `task/*` refs behind. Recommended command:
@@ -218,6 +226,8 @@ For multi-worktree development:
 - Local hooks now reject raw primary-checkout `commit`, `cherry-pick`, merge-commit, and rebase
   commit creation for tracked repo changes. Use the dedicated integration-worktree command instead
   of manual primary-checkout branch switching.
+- Local hooks also reject direct publication of `task/*`, `integration/*`, `dev`, and `master` by
+  default. Export `submit/*` for normal review publication.
 - Do not use PyCharm Shelf as a hidden task buffer in either the primary or task-scoped windows. If
   `.idea/shelf` appears, run `python -m scripts.git.recover_ide_shelf` from that checkout to
   archive/apply the hidden shelf into the correct task worktree first. Add

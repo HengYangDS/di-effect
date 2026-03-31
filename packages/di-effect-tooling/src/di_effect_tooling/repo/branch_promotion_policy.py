@@ -20,12 +20,15 @@ from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 __all__ = [
     'BRANCH_PROMOTION_INTEGRATION_BRANCHES',
-    'BRANCH_PROMOTION_POLICY_DEFAULT_PATH',
-    'BRANCH_PROMOTION_POLICY_ENV',
-    'BRANCH_PROMOTION_POLICY_PATH',
+    'BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES',
     'BRANCH_PROMOTION_RELEASE_BRANCHES',
+    'BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX',
+    'BRANCH_PROMOTION_TASK_BRANCH_PREFIX',
+    'BRANCH_PROMOTION_PROOF_BRANCH_PREFIX',
+    'is_local_only_branch',
     'is_integration_branch',
     'is_release_branch',
+    'is_review_branch',
     'normalize_branch_name',
 ]
 
@@ -39,6 +42,10 @@ BRANCH_PROMOTION_POLICY_PATH = BRANCH_PROMOTION_POLICY_DEFAULT_PATH.as_posix()
 
 BRANCH_PROMOTION_RELEASE_BRANCHES: Tuple[str, ...] = ()
 BRANCH_PROMOTION_INTEGRATION_BRANCHES: Tuple[str, ...] = ()
+BRANCH_PROMOTION_TASK_BRANCH_PREFIX = ''
+BRANCH_PROMOTION_PROOF_BRANCH_PREFIX = ''
+BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX = ''
+BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES: Tuple[str, ...] = ()
 
 # ============================================================================
 # Public API
@@ -88,6 +95,36 @@ def is_integration_branch(branch: object) -> bool:
     return normalize_branch_name(branch) in BRANCH_PROMOTION_INTEGRATION_BRANCHES
 
 
+def is_review_branch(branch: object) -> bool:
+    """Return True when the branch is a tracked review-candidate branch.
+
+    Args:
+        branch (object): Candidate branch token.
+
+    Returns:
+        bool: True when the normalized branch uses the configured review prefix.
+    """
+    token = normalize_branch_name(branch)
+    prefix = BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
+    return bool(prefix) and token.startswith(prefix) and len(token) > len(prefix)
+
+
+def is_local_only_branch(branch: object) -> bool:
+    """Return True when the branch uses one local-only execution/proof prefix.
+
+    Args:
+        branch (object): Candidate branch token.
+
+    Returns:
+        bool: True when the normalized branch uses a local-only prefix with a suffix.
+    """
+    token = normalize_branch_name(branch)
+    for prefix in BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES:
+        if token.startswith(prefix) and len(token) > len(prefix):
+            return True
+    return False
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -121,14 +158,44 @@ def _as_string_tuple(raw: object, *, label: str) -> Tuple[str, ...]:
     return tuple(values)
 
 
+def _normalize_branch_prefix(raw: object, *, label: str) -> str:
+    """Return one canonical branch-role prefix ending in ``/``.
+
+    Args:
+        raw (object): Candidate branch-role prefix.
+        label (str): Field label used in diagnostics.
+
+    Returns:
+        str: Normalized branch-role prefix with one trailing slash.
+
+    Raises:
+        TypeError: If ``raw`` is not a string value.
+        ValueError: If the normalized prefix is empty.
+    """
+    if not isinstance(raw, str):
+        raise TypeError(f'Expected {label} str, got {type(raw).__name__}')
+    token = normalize_branch_name(raw).strip()
+    token = token.strip('/')
+    if not token:
+        raise ValueError(f'{label} must contain a non-empty branch prefix')
+    return '{0}/'.format(token)
+
+
 def _apply_payload(payload: dict) -> None:
     """Apply policy payload values into module constants.
 
     Args:
         payload (dict): Parsed policy payload.
+
+    Raises:
+        ValueError: If tracked branch-role prefixes are not distinct.
     """
     global BRANCH_PROMOTION_RELEASE_BRANCHES  # noqa: PLW0603
     global BRANCH_PROMOTION_INTEGRATION_BRANCHES  # noqa: PLW0603
+    global BRANCH_PROMOTION_TASK_BRANCH_PREFIX  # noqa: PLW0603
+    global BRANCH_PROMOTION_PROOF_BRANCH_PREFIX  # noqa: PLW0603
+    global BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX  # noqa: PLW0603
+    global BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES  # noqa: PLW0603
 
     branches = payload['branches']
     BRANCH_PROMOTION_RELEASE_BRANCHES = _as_string_tuple(
@@ -138,6 +205,30 @@ def _apply_payload(payload: dict) -> None:
     BRANCH_PROMOTION_INTEGRATION_BRANCHES = _as_string_tuple(
         branches['integration'],
         label='branches.integration',
+    )
+    naming = payload['naming']
+    BRANCH_PROMOTION_TASK_BRANCH_PREFIX = _normalize_branch_prefix(
+        naming['task_prefix'],
+        label='naming.task_prefix',
+    )
+    BRANCH_PROMOTION_PROOF_BRANCH_PREFIX = _normalize_branch_prefix(
+        naming['proof_prefix'],
+        label='naming.proof_prefix',
+    )
+    BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX = _normalize_branch_prefix(
+        naming['review_prefix'],
+        label='naming.review_prefix',
+    )
+    prefixes = (
+        BRANCH_PROMOTION_TASK_BRANCH_PREFIX,
+        BRANCH_PROMOTION_PROOF_BRANCH_PREFIX,
+        BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX,
+    )
+    if len(set(prefixes)) != len(prefixes):
+        raise ValueError('Branch promotion naming prefixes must be distinct.')
+    BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES = (
+        BRANCH_PROMOTION_TASK_BRANCH_PREFIX,
+        BRANCH_PROMOTION_PROOF_BRANCH_PREFIX,
     )
 
 

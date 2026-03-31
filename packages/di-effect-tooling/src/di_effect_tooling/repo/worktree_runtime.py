@@ -21,6 +21,7 @@ from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
 from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
+from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_TASK_BRANCH_PREFIX
 from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
 from di_effect_tooling.repo.integration_branch import build_integration_checkout_args
 
@@ -130,14 +131,17 @@ def normalize_task_branch_name(value: object) -> str:
     token = token.strip('/')
     if token in BRANCH_PROMOTION_INTEGRATION_BRANCHES or token in BRANCH_PROMOTION_RELEASE_BRANCHES:
         raise ValueError('Task branch must not reuse protected integration or release branches.')
-    if token.startswith('task/'):
-        suffix = token[len('task/') :].strip('/')
+    task_prefix = BRANCH_PROMOTION_TASK_BRANCH_PREFIX
+    if token.startswith(task_prefix):
+        suffix = token[len(task_prefix) :].strip('/')
         if not suffix:
-            raise ValueError('Task branch name must include a suffix after task/.')
-        return 'task/{0}'.format(suffix)
+            message = f'Task branch name must include a suffix after {task_prefix}.'
+            raise ValueError(message)
+        return '{0}{1}'.format(task_prefix, suffix)
     if '/' in token:
-        raise ValueError('Task worktree branches must use task/* naming.')
-    return 'task/{0}'.format(token)
+        message = f'Task worktree branches must use {task_prefix}* naming.'
+        raise ValueError(message)
+    return '{0}{1}'.format(task_prefix, token)
 
 
 def build_default_task_worktree_path(primary_root: Path, branch_name: object) -> Path:
@@ -373,9 +377,6 @@ def _repair_checkout_args(root: Path, *, expected_branch: str) -> list:
 
     Returns:
         list: Git checkout arguments that restore the expected branch.
-
-    Raises:
-        RuntimeError: If the expected branch does not exist locally or on ``origin``.
     """
     return build_integration_checkout_args(root, branch_name=expected_branch)
 

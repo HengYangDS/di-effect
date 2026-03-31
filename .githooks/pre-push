@@ -53,6 +53,13 @@ from _repo_env import resolve_tools_env_file
 from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
 
+from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
+from di_effect_tooling.repo.branch_promotion_policy import (
+    BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES,
+)
+from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
+from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
+from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
 from di_effect_tooling.repo.shadow_env import DOCKER_SHADOW_ENV_BLOCKLIST
 
 # ============================================================================
@@ -63,6 +70,7 @@ ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 DOCKER_PRUNE_ON_START_ENV = 'DI_EFFECT_DOCKER_PRUNE_ON_GATE_START'
 PRE_PUSH_STRICT_ENV = 'DI_EFFECT_PRE_PUSH_STRICT'
 PRE_PUSH_HARDENING_ENV = 'DI_EFFECT_PRE_PUSH_HARDENING'
+ALLOW_RESTRICTED_BRANCH_PUSH_ENV = 'DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH'
 DOCKER_GATE_COMPOSE_RELATIVE = AUTONOMY_COMPOSE_RELATIVE
 DOCKER_GATE_SERVICE = 'gate-dev'
 DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
@@ -381,9 +389,26 @@ def _requires_ci_template_checks(changed_files: Optional[Set[str]]) -> bool:
     )
 
 
+def _read_push_stdin() -> str:
+    """Read the git pre-push stdin payload once and tolerate captured test stdin."""
+    try:
+        return str(sys.stdin.read() or '')
+    except OSError:
+        return ''
+
+
 def _resolve_template_check_scope(root: Path) -> Tuple[Optional[Set[str]], bool]:
     """Resolve push-changed files and template-check relevance."""
-    push_stdin = sys.stdin.read()
+    push_stdin = _read_push_stdin()
+    return _resolve_template_check_scope_from_payload(root, push_stdin)
+
+
+def _resolve_template_check_scope_from_payload(
+    root: Path,
+    stdin_payload: str,
+) -> Tuple[Optional[Set[str]], bool]:
+    """Resolve push-changed files and template-check relevance from one payload."""
+    push_stdin = str(stdin_payload or '')
     changed_files = _collect_push_changed_files(root, push_stdin)
     template_checks_required = _requires_ci_template_checks(changed_files)
     if changed_files is None:
@@ -398,6 +423,103 @@ def _resolve_template_check_scope(root: Path) -> Tuple[Optional[Set[str]], bool]
             )
         )
     return changed_files, template_checks_required
+
+
+def _normalize_head_branch_name(ref: str) -> str:
+    """Return one normalized branch token for ``refs/heads/*`` refs."""
+    token = normalize_branch_name(str(ref or '').strip())
+    return token.strip()
+
+
+def _collect_push_branch_policy_violations(  # noqa: C901
+    stdin_payload: str,
+) -> Tuple[str, ...]:
+    """Return branch publication violations for one push payload."""
+    payload = str(stdin_payload or '').strip()
+    if not payload:
+        return ()
+    task_prefix, proof_prefix = BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES
+    review_prefix = BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
+    violations = []
+    for raw_line in payload.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        parts = line.split()
+        if len(parts) < PUSH_STDIN_REF_FIELD_COUNT:
+            violations.append('Unable to parse pushed refs from pre-push payload.')
+            continue
+        local_ref, local_sha, remote_ref, _remote_sha = parts[:PUSH_STDIN_REF_FIELD_COUNT]
+        if local_sha == _ZERO_GIT_SHA:
+            continue
+        local_branch = _normalize_head_branch_name(local_ref)
+        remote_branch = _normalize_head_branch_name(remote_ref)
+        if local_branch.startswith(task_prefix):
+            violations.append(
+                'Local task branch {0} must not be published directly; export {1}* first with '
+                '`python -m scripts.git.export_submit_branch {0} --push`.'.format(
+                    local_branch,
+                    review_prefix,
+                )
+            )
+            continue
+        if local_branch.startswith(proof_prefix):
+            violations.append(
+                'Local integration branch {0} is proof-only and must not be published; materialize '
+                'one {1}* branch before pushing.'.format(local_branch, review_prefix)
+            )
+            continue
+        if remote_branch.startswith(task_prefix):
+            violations.append(
+                'Remote task branch publication is blocked for {0}; publish {1}* instead.'.format(
+                    remote_branch,
+                    review_prefix,
+                )
+            )
+            continue
+        if remote_branch.startswith(proof_prefix):
+            violations.append(
+                'Remote integration branch publication is blocked for {0}; {1}* remains '
+                'local-only.'.format(remote_branch, proof_prefix)
+            )
+            continue
+        if remote_branch in BRANCH_PROMOTION_INTEGRATION_BRANCHES:
+            violations.append(
+                'Direct push to integration branch {0} is blocked; publish {1}* and merge via '
+                'review, or set {2}=1 for break-glass automation.'.format(
+                    remote_branch,
+                    review_prefix,
+                    ALLOW_RESTRICTED_BRANCH_PUSH_ENV,
+                )
+            )
+            continue
+        if remote_branch in BRANCH_PROMOTION_RELEASE_BRANCHES:
+            violations.append(
+                'Direct push to release branch {0} is blocked; promote via the tracked release '
+                'workflow, or set {1}=1 for break-glass automation.'.format(
+                    remote_branch,
+                    ALLOW_RESTRICTED_BRANCH_PUSH_ENV,
+                )
+            )
+            continue
+    return tuple(violations)
+
+
+def _run_push_branch_policy(stdin_payload: str) -> int:
+    """Validate branch publication policy for the active push payload."""
+    violations = _collect_push_branch_policy_violations(stdin_payload)
+    if not violations:
+        return 0
+    if os.environ.get(ALLOW_RESTRICTED_BRANCH_PUSH_ENV) == '1':
+        sys.stdout.write(
+            '[pre-push] restricted branch publication override active via {0}=1\n'.format(
+                ALLOW_RESTRICTED_BRANCH_PUSH_ENV
+            )
+        )
+        return 0
+    for violation in violations:
+        sys.stderr.write('ERROR: {0}\n'.format(violation))
+    return 2
 
 
 def _build_shared_env(root: Path, changed_files: Optional[Set[str]]) -> dict:
@@ -503,7 +625,7 @@ def _run_serial_named_steps(
 # ============================================================================
 
 
-def main() -> int:  # noqa: C901
+def main() -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
     """Run pre-push gates."""
     root = _repo_root()
     started_total = time.monotonic()
@@ -543,7 +665,17 @@ def main() -> int:  # noqa: C901
         return _finish(guard_code)
 
     _reap_stale_index_lock(root)
-    changed_files, template_checks_required = _resolve_template_check_scope(root)
+    push_stdin = _read_push_stdin()
+    push_policy_code = _run_push_branch_policy(push_stdin)
+    if push_policy_code != 0:
+        return _finish(push_policy_code)
+    if push_stdin:
+        changed_files, template_checks_required = _resolve_template_check_scope_from_payload(
+            root,
+            push_stdin,
+        )
+    else:
+        changed_files, template_checks_required = _resolve_template_check_scope(root)
     shared_env = _build_shared_env(root, changed_files)
     manifest_rel_path = str(shared_env.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip() or None
     plan_steps = _build_pre_push_steps(

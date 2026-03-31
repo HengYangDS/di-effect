@@ -1,24 +1,31 @@
-"""Local-first task-branch integration helpers.
+"""Local-first task-branch proof, landing, and submit-branch helpers.
 
-Responsibility: Replay finished task branches through a dedicated integration worktree while the primary checkout stays on the integration branch.
-Usage: Import from local Git scripts that coordinate `task/* -> dev -> master` promotion.
-Boundary: May mutate git refs and worktrees only inside the dedicated integration checkout and the primary integration/release branches.
+Responsibility: Replay finished task branches through the proof lane while the primary checkout stays on the integration branch.
+Usage: Import from local Git scripts that coordinate offline landing and online submit-branch export.
+Boundary: May mutate git refs and worktrees only inside the dedicated integration checkout, the primary integration/release branches, and tracked submit refs.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import subprocess
 from pathlib import Path
 from typing import NamedTuple
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+import di_effect_tooling.repo.task_branch_integration_support as support
 from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
+from di_effect_tooling.repo.branch_promotion_policy import (
+    BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES,
+)
 from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
+from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
 from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
 from di_effect_tooling.repo.integration_branch import resolve_authoritative_integration_ref
 from di_effect_tooling.repo.integration_worktree import ensure_integration_worktree
@@ -32,16 +39,19 @@ from di_effect_tooling.repo.worktree_runtime import primary_integration_branch
 # ============================================================================
 
 __all__ = [
+    'TaskBranchSubmitResult',
     'TaskBranchIntegrationResult',
+    'export_submit_branch',
     'integrate_task_branch',
+    'normalize_submit_branch_name',
 ]
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_DISABLED_HOOKS_DIRNAME = 'no-hooks'
-_GITDIR_FILE_PREFIX = 'gitdir:'
+_DISABLED_HOOKS_DIRNAME = support._DISABLED_HOOKS_DIRNAME
+_GITDIR_FILE_PREFIX = support._GITDIR_FILE_PREFIX
 
 # ============================================================================
 # Public API
@@ -49,7 +59,18 @@ _GITDIR_FILE_PREFIX = 'gitdir:'
 
 
 class TaskBranchIntegrationResult(NamedTuple):
-    """Structured outcome for one local task-branch integration cycle."""
+    """Structured outcome for one local task-branch integration cycle.
+
+    Attributes:
+        source_branch (str): Canonical local task branch that was replayed.
+        integration_branch (str): Canonical integration branch kept on the primary checkout.
+        integration_worktree_branch (str): Local-only integration worktree branch used for proof.
+        integration_worktree_path (Path): Filesystem path for the linked integration worktree.
+        replayed_commits (Tuple[str, ...]): Linear commit list replayed into the proof lane.
+        promoted_release_branch (Optional[str]): Release branch promoted after integration, if any.
+        pushed_refs (Tuple[str, ...]): Refs pushed to the remote after local integration.
+        primary_status (PrimaryWorktreeStatus): Final primary-worktree status after integration.
+    """
 
     source_branch: str
     integration_branch: str
@@ -59,6 +80,71 @@ class TaskBranchIntegrationResult(NamedTuple):
     promoted_release_branch: Optional[str]
     pushed_refs: Tuple[str, ...]
     primary_status: PrimaryWorktreeStatus
+
+
+class TaskBranchSubmitResult(NamedTuple):
+    """Structured outcome for one submit-branch export cycle.
+
+    Attributes:
+        source_branch (str): Canonical local task branch that was replayed.
+        submit_branch (str): Local tracked submit branch materialized from the proof lane.
+        remote_submit_branch (str): Remote submit branch name used for push or export.
+        integration_branch (str): Canonical integration branch kept on the primary checkout.
+        integration_worktree_branch (str): Local-only integration worktree branch used for proof.
+        integration_worktree_path (Path): Filesystem path for the linked integration worktree.
+        replayed_commits (Tuple[str, ...]): Linear commit list replayed into the proof lane.
+        exported_commit (str): Commit SHA exported into the submit branch.
+        pushed_refs (Tuple[str, ...]): Refs pushed to the remote after export.
+        primary_status (PrimaryWorktreeStatus): Final primary-worktree status after export.
+    """
+
+    source_branch: str
+    submit_branch: str
+    remote_submit_branch: str
+    integration_branch: str
+    integration_worktree_branch: str
+    integration_worktree_path: Path
+    replayed_commits: Tuple[str, ...]
+    exported_commit: str
+    pushed_refs: Tuple[str, ...]
+    primary_status: PrimaryWorktreeStatus
+
+
+def normalize_submit_branch_name(value: object, *, source_branch: object = None) -> str:
+    """Normalize one submit branch token to ``submit/<slug>``.
+
+    Args:
+        value (object): Candidate submit branch token.
+        source_branch (object): Optional task branch used to derive the submit suffix.
+
+    Returns:
+        str: Canonical submit branch name.
+
+    Raises:
+        ValueError: If the candidate branch token is empty or violates submit-branch rules.
+    """
+    token = normalize_branch_name(value).strip()
+    review_prefix = BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
+    if not token:
+        if source_branch is None:
+            raise ValueError('Submit branch name must be non-empty.')
+        task_branch = normalize_task_branch_name(source_branch)
+        return '{0}{1}'.format(review_prefix, task_branch.split('/', 1)[1])
+    token = token.strip('/')
+    if token in BRANCH_PROMOTION_INTEGRATION_BRANCHES or token in BRANCH_PROMOTION_RELEASE_BRANCHES:
+        raise ValueError('Submit branch must not reuse protected integration or release branches.')
+    if token.startswith(review_prefix):
+        suffix = token[len(review_prefix) :].strip('/')
+        if not suffix:
+            message = f'Submit branch name must include a suffix after {review_prefix}.'
+            raise ValueError(message)
+        return '{0}{1}'.format(review_prefix, suffix)
+    if any(token.startswith(prefix) for prefix in BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES):
+        raise ValueError('Submit branch must not reuse task/* or integration/* naming.')
+    if '/' in token:
+        message = f'Submit branches must use {review_prefix}* naming.'
+        raise ValueError(message)
+    return '{0}{1}'.format(review_prefix, token)
 
 
 def integrate_task_branch(
@@ -72,13 +158,195 @@ def integrate_task_branch(
     push: bool = False,
     remote_name: str = 'origin',
 ) -> TaskBranchIntegrationResult:
-    """Replay one task branch through the dedicated integration worktree."""
+    """Replay one task branch through the dedicated integration worktree.
+
+    Args:
+        root (Path): Repository root.
+        source_branch (object): Candidate local task branch to replay.
+        current_root (Optional[Path]): Current checkout root when running from a linked worktree.
+        target_path (Optional[Path]): Optional explicit integration worktree path override.
+        expected_primary_branch (Optional[str]): Expected primary integration branch override.
+        promote_release (bool): Whether to fast-forward the release branch after integration.
+        push (bool): Whether to push updated refs after local integration.
+        remote_name (str): Remote name used when pushing refs.
+
+    Returns:
+        TaskBranchIntegrationResult: Structured local integration outcome.
+    """
+    if push:
+        _assert_push_remote_exists(root, remote_name=remote_name)
+    prepared = _prepare_task_branch_replay(
+        root,
+        source_branch=source_branch,
+        current_root=current_root,
+        target_path=target_path,
+        expected_primary_branch=expected_primary_branch,
+        remote_name=remote_name,
+    )
+    _fast_forward_primary(
+        prepared.primary_root,
+        integration_worktree_branch=prepared.integration_worktree_branch,
+    )
+    promoted_release_branch = None
+    if promote_release:
+        promoted_release_branch = _promote_release_branch(
+            prepared.primary_root,
+            integration_branch=prepared.integration_branch,
+        )
+    pushed_refs: Tuple[str, ...] = ()
+    if push:
+        refs = [prepared.integration_branch]
+        if promoted_release_branch:
+            refs.append(promoted_release_branch)
+        _push_updated_refs(prepared.primary_root, remote_name=remote_name, refs=refs)
+        pushed_refs = tuple(refs)
+    final_status = evaluate_primary_worktree_branch(
+        prepared.primary_root,
+        current_root=current_root,
+        expected_branch=prepared.integration_branch,
+    )
+    return TaskBranchIntegrationResult(
+        source_branch=prepared.source_branch,
+        integration_branch=prepared.integration_branch,
+        integration_worktree_branch=prepared.integration_worktree_branch,
+        integration_worktree_path=prepared.integration_worktree_path.resolve(),
+        replayed_commits=prepared.replayed_commits,
+        promoted_release_branch=promoted_release_branch,
+        pushed_refs=pushed_refs,
+        primary_status=final_status,
+    )
+
+
+def export_submit_branch(
+    root: Path,
+    *,
+    source_branch: object,
+    submit_branch: object = None,
+    remote_submit_branch: object = None,
+    current_root: Optional[Path] = None,
+    target_path: Optional[Path] = None,
+    expected_primary_branch: Optional[str] = None,
+    push: bool = False,
+    remote_name: str = 'origin',
+) -> TaskBranchSubmitResult:
+    """Replay one task branch locally and export one tracked ``submit/*`` branch.
+
+    Args:
+        root (Path): Repository root.
+        source_branch (object): Candidate local task branch to replay.
+        submit_branch (object): Optional local submit branch override.
+        remote_submit_branch (object): Optional remote submit branch override.
+        current_root (Optional[Path]): Current checkout root when running from a linked worktree.
+        target_path (Optional[Path]): Optional explicit integration worktree path override.
+        expected_primary_branch (Optional[str]): Expected primary integration branch override.
+        push (bool): Whether to push the exported submit branch to the remote.
+        remote_name (str): Remote name used when pushing refs.
+
+    Returns:
+        TaskBranchSubmitResult: Structured submit-branch export outcome.
+    """
+    if push:
+        _assert_push_remote_exists(root, remote_name=remote_name)
+    prepared = _prepare_task_branch_replay(
+        root,
+        source_branch=source_branch,
+        current_root=current_root,
+        target_path=target_path,
+        expected_primary_branch=expected_primary_branch,
+        remote_name=remote_name,
+    )
+    local_submit_branch = normalize_submit_branch_name(
+        submit_branch,
+        source_branch=prepared.source_branch,
+    )
+    remote_submit_branch_name = normalize_submit_branch_name(
+        remote_submit_branch,
+        source_branch=prepared.source_branch,
+    )
+    exported_commit = _materialize_branch_from_ref(
+        prepared.primary_root,
+        branch_name=local_submit_branch,
+        start_ref=prepared.integration_worktree_branch,
+    )
+    pushed_refs: Tuple[str, ...] = ()
+    if push:
+        _push_branch_ref(
+            prepared.primary_root,
+            remote_name=remote_name,
+            local_branch=local_submit_branch,
+            remote_branch=remote_submit_branch_name,
+        )
+        pushed_refs = (remote_submit_branch_name,)
+    final_status = evaluate_primary_worktree_branch(
+        prepared.primary_root,
+        current_root=current_root,
+        expected_branch=prepared.integration_branch,
+    )
+    return TaskBranchSubmitResult(
+        source_branch=prepared.source_branch,
+        submit_branch=local_submit_branch,
+        remote_submit_branch=remote_submit_branch_name,
+        integration_branch=prepared.integration_branch,
+        integration_worktree_branch=prepared.integration_worktree_branch,
+        integration_worktree_path=prepared.integration_worktree_path.resolve(),
+        replayed_commits=prepared.replayed_commits,
+        exported_commit=exported_commit,
+        pushed_refs=pushed_refs,
+        primary_status=final_status,
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+class _PreparedTaskBranchReplay(NamedTuple):
+    """Prepared replay context shared by local landing and submit export.
+
+    Attributes:
+        source_branch (str): Canonical local task branch that was replayed.
+        integration_branch (str): Canonical integration branch kept on the primary checkout.
+        integration_worktree_branch (str): Local-only integration worktree branch used for proof.
+        integration_worktree_path (Path): Filesystem path for the linked integration worktree.
+        primary_root (Path): Primary checkout root that remains on the integration branch.
+        replayed_commits (Tuple[str, ...]): Linear commit list replayed into the proof lane.
+    """
+
+    source_branch: str
+    integration_branch: str
+    integration_worktree_branch: str
+    integration_worktree_path: Path
+    primary_root: Path
+    replayed_commits: Tuple[str, ...]
+
+
+def _prepare_task_branch_replay(
+    root: Path,
+    *,
+    source_branch: object,
+    current_root: Optional[Path],
+    target_path: Optional[Path],
+    expected_primary_branch: Optional[str],
+    remote_name: str,
+) -> _PreparedTaskBranchReplay:
+    """Replay one task branch into the dedicated integration worktree.
+
+    Args:
+        root (Path): Repository root.
+        source_branch (object): Candidate local task branch to replay.
+        current_root (Optional[Path]): Current checkout root when running from a linked worktree.
+        target_path (Optional[Path]): Optional explicit integration worktree path override.
+        expected_primary_branch (Optional[str]): Expected primary integration branch override.
+        remote_name (str): Remote name used to resolve the authoritative integration ref.
+
+    Returns:
+        _PreparedTaskBranchReplay: Prepared replay context used by landing and submit export.
+    """
     task_branch = normalize_task_branch_name(source_branch)
     integration_branch = normalize_branch_name(expected_primary_branch).strip()
     if not integration_branch:
         integration_branch = primary_integration_branch()
-    if push:
-        _assert_push_remote_exists(root, remote_name=remote_name)
     bootstrap = ensure_integration_worktree(
         root,
         current_root=current_root,
@@ -98,7 +366,9 @@ def integrate_task_branch(
     )
     _reset_integration_worktree(integration_root, authoritative_ref=authoritative_ref)
     merge_base = _merge_base(
-        primary_root, authoritative_ref=authoritative_ref, source_branch=task_branch
+        primary_root,
+        authoritative_ref=authoritative_ref,
+        source_branch=task_branch,
     )
     replayed_commits = _source_replay_commits(
         primary_root,
@@ -107,222 +377,184 @@ def integrate_task_branch(
     )
     if replayed_commits:
         _cherry_pick_commits(integration_root, replayed_commits)
-    _fast_forward_primary(primary_root, integration_worktree_branch=bootstrap.worktree_branch)
-    promoted_release_branch = None
-    if promote_release:
-        promoted_release_branch = _promote_release_branch(
-            primary_root,
-            integration_branch=integration_branch,
-        )
-    pushed_refs = ()
-    if push:
-        refs = [integration_branch]
-        if promoted_release_branch:
-            refs.append(promoted_release_branch)
-        _push_updated_refs(primary_root, remote_name=remote_name, refs=refs)
-        pushed_refs = tuple(refs)
-    final_status = evaluate_primary_worktree_branch(
-        primary_root,
-        current_root=current_root,
-        expected_branch=integration_branch,
-    )
-    return TaskBranchIntegrationResult(
+    return _PreparedTaskBranchReplay(
         source_branch=task_branch,
         integration_branch=integration_branch,
         integration_worktree_branch=bootstrap.worktree_branch,
         integration_worktree_path=integration_root.resolve(),
+        primary_root=primary_root,
         replayed_commits=tuple(replayed_commits),
-        promoted_release_branch=promoted_release_branch,
-        pushed_refs=pushed_refs,
-        primary_status=final_status,
     )
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def _assert_push_remote_exists(root: Path, *, remote_name: str) -> None:
-    """Fail early when push was requested but the target remote is unavailable."""
-    result = _run_git(
-        root,
-        ['remote', 'get-url', remote_name],
-        capture_output=True,
-    )
-    if result.returncode != 0:
-        detail = str(result.stderr or result.stdout or '').strip()
-        message = 'Push requested, but remote {0} is unavailable: {1}'.format(
-            remote_name,
-            detail or 'missing remote',
-        )
-        raise RuntimeError(message)
+    """Delegate push-remote validation to support helpers.
+
+    Args:
+        root (Path): Repository root.
+        remote_name (str): Remote name that must exist before push.
+    """
+    support._assert_push_remote_exists(root, remote_name=remote_name, run_git_fn=_run_git)
 
 
 def _assert_source_branch_exists(root: Path, branch_name: str) -> None:
-    """Require the task branch to exist locally before replay begins."""
-    if git_ref_exists(root, 'refs/heads/{0}'.format(branch_name)):
-        return
-    message = 'Task branch does not exist locally: {0}'.format(branch_name)
-    raise RuntimeError(message)
+    """Delegate task-branch existence validation to support helpers.
+
+    Args:
+        root (Path): Repository root.
+        branch_name (str): Canonical local task branch name.
+    """
+    support._assert_source_branch_exists(
+        root,
+        branch_name,
+        git_ref_exists_fn=git_ref_exists,
+    )
 
 
 def _assert_clean_checkout(root: Path, *, label: str) -> None:
-    """Fail when a checkout is dirty or its dirty state cannot be determined."""
-    dirty = git_is_dirty(root)
-    if dirty is None:
-        message = 'Unable to determine whether {0} is dirty: {1}'.format(label, root)
-        raise RuntimeError(message)
-    if dirty:
-        message = '{0} must be clean before local branch integration can run.'.format(label)
-        raise RuntimeError(message)
+    """Delegate clean-checkout validation to support helpers.
+
+    Args:
+        root (Path): Checkout root to inspect.
+        label (str): Human-readable label used in diagnostics.
+    """
+    support._assert_clean_checkout(root, label=label, git_is_dirty_fn=git_is_dirty)
 
 
 def _reset_integration_worktree(root: Path, *, authoritative_ref: str) -> None:
-    """Reset the dedicated integration branch to the authoritative integration ref."""
-    result = _run_git(
+    """Delegate integration reset to support helpers.
+
+    Args:
+        root (Path): Integration worktree root.
+        authoritative_ref (str): Authoritative integration ref used as the reset target.
+    """
+    support._reset_integration_worktree(
         root,
-        ['reset', '--hard', authoritative_ref],
-        capture_output=True,
+        authoritative_ref=authoritative_ref,
+        run_git_fn=_run_git,
     )
-    if result.returncode != 0:
-        detail = str(result.stderr or result.stdout or '').strip()
-        message = 'Failed to reset the dedicated integration worktree to {0}: {1}'.format(
-            authoritative_ref,
-            detail or 'unknown error',
-        )
-        raise RuntimeError(message)
 
 
 def _merge_base(root: Path, *, authoritative_ref: str, source_branch: str) -> str:
-    """Return the merge-base between the integration ref and the source task branch."""
-    result = _run_git(
+    """Delegate merge-base resolution to support helpers.
+
+    Args:
+        root (Path): Repository root.
+        authoritative_ref (str): Authoritative integration ref.
+        source_branch (str): Canonical local task branch name.
+
+    Returns:
+        str: Merge-base SHA between the integration ref and source branch.
+    """
+    return support._merge_base(
         root,
-        ['merge-base', authoritative_ref, source_branch],
-        capture_output=True,
+        authoritative_ref=authoritative_ref,
+        source_branch=source_branch,
+        run_git_fn=_run_git,
     )
-    if result.returncode != 0:
-        detail = str(result.stderr or result.stdout or '').strip()
-        message = 'Failed to resolve merge-base for {0} and {1}: {2}'.format(
-            authoritative_ref,
-            source_branch,
-            detail or 'unknown error',
-        )
-        raise RuntimeError(message)
-    merge_base = str(result.stdout or '').strip()
-    if not merge_base:
-        message = 'Merge-base resolution returned an empty ref for {0}.'.format(source_branch)
-        raise RuntimeError(message)
-    return merge_base
 
 
 def _source_replay_commits(root: Path, *, base_ref: str, head_ref: str) -> Tuple[str, ...]:
-    """Return the linear commit list that must be replayed into the integration worktree."""
-    merge_result = _run_git(
+    """Delegate replay-commit discovery to support helpers.
+
+    Args:
+        root (Path): Repository root.
+        base_ref (str): Merge-base or integration ref used as the replay boundary.
+        head_ref (str): Task branch head ref used as the replay source.
+
+    Returns:
+        Tuple[str, ...]: Linear commit SHAs that must be replayed in order.
+    """
+    return support._source_replay_commits(
         root,
-        ['rev-list', '--merges', '{0}..{1}'.format(base_ref, head_ref)],
-        capture_output=True,
+        base_ref=base_ref,
+        head_ref=head_ref,
+        run_git_fn=_run_git,
     )
-    if merge_result.returncode != 0:
-        detail = str(merge_result.stderr or merge_result.stdout or '').strip()
-        message = 'Failed to inspect merge commits for {0}: {1}'.format(
-            head_ref,
-            detail or 'unknown error',
-        )
-        raise RuntimeError(message)
-    merge_commits = tuple(
-        line.strip() for line in str(merge_result.stdout or '').splitlines() if line.strip()
-    )
-    if merge_commits:
-        message = (
-            'Task branch {0} contains merge commits after {1}; replay through the dedicated '
-            'integration worktree supports linear task branches only.'
-        ).format(
-            head_ref,
-            base_ref,
-        )
-        raise RuntimeError(message)
-    result = _run_git(
-        root,
-        ['rev-list', '--reverse', '{0}..{1}'.format(base_ref, head_ref)],
-        capture_output=True,
-    )
-    if result.returncode != 0:
-        detail = str(result.stderr or result.stdout or '').strip()
-        message = 'Failed to list replay commits for {0}: {1}'.format(
-            head_ref,
-            detail or 'unknown error',
-        )
-        raise RuntimeError(message)
-    commits = [line.strip() for line in str(result.stdout or '').splitlines() if line.strip()]
-    return tuple(commits)
 
 
 def _cherry_pick_commits(root: Path, commits: Sequence[str]) -> None:
-    """Replay one linear commit range into the integration worktree."""
-    command = ['cherry-pick', *list(commits)]
-    result = _run_git(root, command, capture_output=True, disable_hooks=True)
-    if result.returncode == 0:
-        return
-    _abort_cherry_pick(root)
-    detail = str(result.stderr or result.stdout or '').strip()
-    message = 'Failed to replay task commits in the dedicated integration worktree: {0}'.format(
-        detail or 'unknown cherry-pick error',
-    )
-    raise RuntimeError(message)
+    """Delegate commit replay to support helpers.
+
+    Args:
+        root (Path): Integration worktree root.
+        commits (Sequence[str]): Linear commit SHAs to replay.
+    """
+    support._cherry_pick_commits(root, commits, run_git_fn=_run_git)
 
 
 def _abort_cherry_pick(root: Path) -> None:
-    """Best-effort cleanup for failed cherry-pick attempts."""
-    _run_git(root, ['cherry-pick', '--abort'], capture_output=True, disable_hooks=True)
+    """Delegate cherry-pick abort cleanup to support helpers.
+
+    Args:
+        root (Path): Integration worktree root.
+    """
+    support._abort_cherry_pick(root, run_git_fn=_run_git)
 
 
 def _fast_forward_primary(root: Path, *, integration_worktree_branch: str) -> None:
-    """Fast-forward the primary integration branch from the integration worktree result."""
-    result = _run_git(
+    """Delegate primary fast-forward to support helpers.
+
+    Args:
+        root (Path): Primary checkout root.
+        integration_worktree_branch (str): Local-only proof ref to merge.
+    """
+    support._fast_forward_primary(
         root,
-        ['merge', '--ff-only', integration_worktree_branch],
-        capture_output=True,
-        disable_hooks=True,
+        integration_worktree_branch=integration_worktree_branch,
+        run_git_fn=_run_git,
     )
-    if result.returncode != 0:
-        detail = str(result.stderr or result.stdout or '').strip()
-        message = 'Failed to fast-forward the primary integration branch from {0}: {1}'.format(
-            integration_worktree_branch,
-            detail or 'unknown merge error',
-        )
-        raise RuntimeError(message)
 
 
 def _promote_release_branch(root: Path, *, integration_branch: str) -> str:
-    """Fast-forward the canonical release branch from the integrated primary branch."""
-    release_branch = _release_branch_name()
-    if not git_ref_exists(root, 'refs/heads/{0}'.format(release_branch)):
-        message = 'Release branch is missing locally: {0}'.format(release_branch)
-        raise RuntimeError(message)
-    if not _is_ancestor(root, older=release_branch, newer=integration_branch):
-        message = 'Release branch {0} is not an ancestor of {1}; fast-forward blocked.'.format(
-            release_branch,
-            integration_branch,
-        )
-        raise RuntimeError(message)
-    result = _run_git(
+    """Delegate release-branch promotion to support helpers.
+
+    Args:
+        root (Path): Primary checkout root.
+        integration_branch (str): Canonical integration branch already updated locally.
+
+    Returns:
+        str: Promoted release branch name.
+    """
+    return support._promote_release_branch(
         root,
-        ['branch', '-f', release_branch, integration_branch],
-        capture_output=True,
+        integration_branch=integration_branch,
+        run_git_fn=_run_git,
+        git_ref_exists_fn=git_ref_exists,
+        is_ancestor_fn=_is_ancestor,
+        release_branches=BRANCH_PROMOTION_RELEASE_BRANCHES,
     )
-    if result.returncode != 0:
-        detail = str(result.stderr or result.stdout or '').strip()
-        message = 'Failed to fast-forward release branch {0}: {1}'.format(
-            release_branch,
-            detail or 'unknown error',
-        )
-        raise RuntimeError(message)
-    return release_branch
+
+
+def _materialize_branch_from_ref(root: Path, *, branch_name: str, start_ref: str) -> str:
+    """Delegate submit-branch materialization to support helpers.
+
+    Args:
+        root (Path): Repository root.
+        branch_name (str): Local branch name to create or refresh.
+        start_ref (str): Proof ref used as the branch start point.
+
+    Returns:
+        str: Commit SHA resolved for the refreshed branch.
+    """
+    return support._materialize_branch_from_ref(
+        root,
+        branch_name=branch_name,
+        start_ref=start_ref,
+        run_git_fn=_run_git,
+        rev_parse_fn=_rev_parse,
+    )
 
 
 def _release_branch_name() -> str:
-    """Return the canonical release branch for local promotion."""
+    """Return the canonical release branch for local promotion.
+
+    Returns:
+        str: Canonical release branch name used for local promotion.
+
+    Raises:
+        RuntimeError: If the release-branch policy is missing or resolves to a blank token.
+    """
     if not BRANCH_PROMOTION_RELEASE_BRANCHES:
         raise RuntimeError('Branch promotion policy must declare at least one release branch.')
     token = normalize_branch_name(BRANCH_PROMOTION_RELEASE_BRANCHES[0]).strip()
@@ -331,79 +563,95 @@ def _release_branch_name() -> str:
     return token
 
 
+def _push_branch_ref(
+    root: Path,
+    *,
+    remote_name: str,
+    local_branch: str,
+    remote_branch: str,
+) -> None:
+    """Delegate submit-branch push to support helpers.
+
+    Args:
+        root (Path): Repository root.
+        remote_name (str): Remote name used for push.
+        local_branch (str): Local branch name to push.
+        remote_branch (str): Remote branch name to update.
+    """
+    support._push_branch_ref(
+        root,
+        remote_name=remote_name,
+        local_branch=local_branch,
+        remote_branch=remote_branch,
+        run_git_fn=_run_git,
+    )
+
+
 def _push_updated_refs(root: Path, *, remote_name: str, refs: Sequence[str]) -> None:
-    """Push updated local refs after successful local integration."""
-    command = ['push', remote_name, *_unique_refs(refs)]
-    result = _run_git(root, command, capture_output=True)
-    if result.returncode != 0:
-        detail = str(result.stderr or result.stdout or '').strip()
-        message = 'Failed to push updated refs via {0}: {1}'.format(
-            remote_name,
-            detail or 'unknown push error',
-        )
-        raise RuntimeError(message)
+    """Delegate post-integration ref push to support helpers.
+
+    Args:
+        root (Path): Repository root.
+        remote_name (str): Remote name used for push.
+        refs (Sequence[str]): Local refs that must be pushed.
+    """
+    support._push_updated_refs(
+        root,
+        remote_name=remote_name,
+        refs=refs,
+        run_git_fn=_run_git,
+    )
 
 
-def _unique_refs(refs: Sequence[str]) -> list:
-    """Return refs in stable order with duplicates removed."""
-    seen = set()
-    ordered = []
-    for raw in refs:
-        token = str(raw or '').strip()
-        if not token or token in seen:
-            continue
-        seen.add(token)
-        ordered.append(token)
-    return ordered
+def _rev_parse(root: Path, ref: str) -> Optional[str]:
+    """Delegate ref resolution to support helpers.
+
+    Args:
+        root (Path): Repository root.
+        ref (str): Git ref to resolve.
+
+    Returns:
+        Optional[str]: Resolved SHA when the ref exists; otherwise ``None``.
+    """
+    return support._rev_parse(root, ref, run_git_fn=_run_git)
 
 
 def _is_ancestor(root: Path, *, older: str, newer: str) -> bool:
-    """Return whether one ref is an ancestor of another."""
-    result = _run_git(
-        root,
-        ['merge-base', '--is-ancestor', older, newer],
-        capture_output=True,
-    )
-    if result.returncode == 0:
-        return True
-    if result.returncode == 1:
-        return False
-    detail = str(result.stderr or result.stdout or '').strip()
-    message = 'Failed to compare refs {0} and {1}: {2}'.format(
-        older,
-        newer,
-        detail or 'unknown merge-base error',
-    )
-    raise RuntimeError(message)
+    """Delegate ancestry checks to support helpers.
+
+    Args:
+        root (Path): Repository root.
+        older (str): Candidate ancestor ref.
+        newer (str): Candidate descendant ref.
+
+    Returns:
+        bool: True when ``older`` is an ancestor of ``newer``.
+    """
+    return support._is_ancestor(root, older=older, newer=newer, run_git_fn=_run_git)
 
 
 def _resolve_git_dir(root: Path) -> Path:
-    """Resolve the concrete git directory for a checkout or linked worktree."""
-    git_entry = root / '.git'
-    if git_entry.is_dir():
-        return git_entry.resolve()
-    if git_entry.is_file():
-        payload = git_entry.read_text(encoding='utf-8', errors='replace').strip()
-        if not payload.lower().startswith(_GITDIR_FILE_PREFIX):
-            message = 'Malformed .git file at {0}.'.format(git_entry)
-            raise RuntimeError(message)
-        raw_git_dir = payload[len(_GITDIR_FILE_PREFIX) :].strip()
-        if not raw_git_dir:
-            message = 'Malformed .git file at {0}.'.format(git_entry)
-            raise RuntimeError(message)
-        git_dir = Path(raw_git_dir)
-        if not git_dir.is_absolute():
-            git_dir = (git_entry.parent / git_dir).resolve()
-        return git_dir.resolve()
-    message = 'Git metadata is missing for checkout: {0}'.format(root)
-    raise RuntimeError(message)
+    """Delegate git-directory resolution to support helpers.
+
+    Args:
+        root (Path): Checkout root whose ``.git`` entry should be resolved.
+
+    Returns:
+        Path: Concrete git directory for the checkout or linked worktree.
+    """
+    return support._resolve_git_dir(root)
 
 
 def _disabled_hooks_path(root: Path) -> Path:
-    """Return the empty hooks directory used to isolate integration plumbing."""
-    hooks_path = (_resolve_git_dir(root) / _DISABLED_HOOKS_DIRNAME).resolve()
-    hooks_path.mkdir(parents=True, exist_ok=True)
-    return hooks_path
+    """Delegate hook-isolation path resolution to support helpers.
+
+    Args:
+        root (Path): Checkout root whose git metadata owns the hook-isolation directory.
+
+    Returns:
+        Path: Empty hooks directory used for integration plumbing commands.
+    """
+    return support._disabled_hooks_path(root)
 
 
 def _run_git(
@@ -412,16 +660,22 @@ def _run_git(
     *,
     capture_output: bool,
     disable_hooks: bool = False,
-):
-    """Run one git command inside the repository checkout."""
-    command = ['git']
-    if disable_hooks:
-        command.extend(['-c', 'core.hooksPath={0}'.format(_disabled_hooks_path(root).as_posix())])
-    command.extend(list(args))
-    return run_command(
-        command,
-        cwd=root,
+) -> subprocess.CompletedProcess:
+    """Run one git command inside the repository checkout.
+
+    Args:
+        root (Path): Checkout root used as the git working directory.
+        args (Sequence[str]): Git arguments excluding the ``git`` executable itself.
+        capture_output (bool): Whether command stdout and stderr should be captured.
+        disable_hooks (bool): Whether to run git with an isolated empty hooks directory.
+
+    Returns:
+        subprocess.CompletedProcess: Command result returned by ``run_command``.
+    """
+    return support._run_git(
+        root,
+        args,
         capture_output=capture_output,
-        encoding='utf-8',
-        errors='replace',
+        run_command_fn=run_command,
+        disable_hooks=disable_hooks,
     )
