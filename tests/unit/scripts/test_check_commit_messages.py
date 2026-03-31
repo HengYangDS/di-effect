@@ -49,23 +49,25 @@ def test_run_emits_failure_report_when_subject_is_invalid(monkeypatch, tmp_path)
     exit_code = module._run('HEAD~1..HEAD')  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            reporting_module.render_check_failure_report(
-                'Commit subjects',
-                rows=[
-                    ('Range', 'HEAD~1..HEAD'),
-                    ('Allowed types', 'feat, fix'),
-                    ('Subject max', 72),
-                    ('Invalid subjects', 1),
-                ],
-                issues=['abcdef123456: bad subject (invalid format)'],
-                hint='examples: feat(scope): task_id | summary; fix: summary',
-                issue_title='Invalid commits',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == reporting_module.render_check_failure_report(
+        'Commit subjects',
+        rows=[
+            ('Range', 'HEAD~1..HEAD'),
+            ('Allowed types', 'feat, fix'),
+            ('Subject max', 72),
+            ('Invalid subjects', 1),
+        ],
+        issues=['abcdef123456: bad subject (invalid format)'],
+        hint='examples: feat(scope): task_id | summary; fix: summary',
+        issue_title='Invalid commits',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Commit subjects'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_error_when_git_history_cannot_be_read(monkeypatch, tmp_path) -> None:

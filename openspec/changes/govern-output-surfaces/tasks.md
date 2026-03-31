@@ -36,7 +36,8 @@
 - [x] 2.3 Align representative check-script regression assertions with the additive report metadata
   contract and rerun the affected test files, including output-contract proofs that now target the
   current section-governance execution surface and report-only checks such as lock marker
-  validation, pyproject layout drift, and doc/path governance checks.
+  validation, pyproject layout drift, doc/path governance checks, and CLI/promotion governance
+  checks.
 
 ---
 

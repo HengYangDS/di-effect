@@ -67,8 +67,8 @@ mode and MUST add structured report metadata only as additive fields when JSON l
 #### Scenario: report-only and governance checks accept additive metadata without rewriting their text contract
 
 - GIVEN a governed check-script regression test exercises a report-only failure helper such as lock
-  marker validation, pyproject layout drift detection, ADR governance, or artifact path default
-  validation
+  marker validation, pyproject layout drift detection, ADR governance, artifact path default
+  validation, CLI wiring governance, or branch-promotion enforcement
 - WHEN the shared output transport adds structured report metadata to the emitted kwargs
 - THEN the proof MUST keep asserting the rendered report text contract
 - AND it MUST treat the additive `report_*` metadata as required fields rather than as a failure

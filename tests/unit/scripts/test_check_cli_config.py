@@ -84,20 +84,22 @@ def test_run_emits_failure_report_for_wiring_failures(monkeypatch, tmp_path: Pat
     exit_code = module._run()  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'CLI config wiring',
-                rows=[('Documentation', module.DOC_PATH.as_posix())],
-                issues=['scripts/run/demo.py missing: CONFIG_OPTION, LOG_JSON_OPTION'],
-                hint=(
-                    'wire CONFIG_OPTION, CONFIG_SECTION_OPTION, LOG_JSON_OPTION, and '
-                    'apply_cli_options(..., script_path=Path(__file__)) in governed CLI scripts'
-                ),
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'CLI config wiring',
+        rows=[('Documentation', module.DOC_PATH.as_posix())],
+        issues=['scripts/run/demo.py missing: CONFIG_OPTION, LOG_JSON_OPTION'],
+        hint=(
+            'wire CONFIG_OPTION, CONFIG_SECTION_OPTION, LOG_JSON_OPTION, and '
+            'apply_cli_options(..., script_path=Path(__file__)) in governed CLI scripts'
+        ),
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'CLI config wiring'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_wiring_is_clean(monkeypatch, tmp_path: Path):

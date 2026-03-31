@@ -117,28 +117,30 @@ def test_main_emits_failure_report(monkeypatch) -> None:
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Branch promotion policy',
-                rows=(
-                    ('Provider', 'gitlab'),
-                    ('Source branch', 'task/demo'),
-                    ('Target branch', 'master'),
-                    ('Allowed source branches', module._ALLOWED_SOURCES_TEXT),  # noqa: SLF001
-                ),
-                issues=(
-                    (
-                        'Release branch "master" only accepts promotions from integration '
-                        f'branches: {module._ALLOWED_SOURCES_TEXT}.'  # noqa: SLF001
-                    ),
-                    (
-                        'Promote the current source branch "task/demo" into dev first, then '
-                        'promote dev into master.'
-                    ),
-                ),
-                hint='promote task/feature branches into dev first, then fast-forward master from dev',
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Branch promotion policy',
+        rows=(
+            ('Provider', 'gitlab'),
+            ('Source branch', 'task/demo'),
+            ('Target branch', 'master'),
+            ('Allowed source branches', module._ALLOWED_SOURCES_TEXT),  # noqa: SLF001
+        ),
+        issues=(
+            (
+                'Release branch "master" only accepts promotions from integration '
+                f'branches: {module._ALLOWED_SOURCES_TEXT}.'  # noqa: SLF001
             ),
-            {'level': 'error'},
-        )
-    ]
+            (
+                'Promote the current source branch "task/demo" into dev first, then '
+                'promote dev into master.'
+            ),
+        ),
+        hint='promote task/feature branches into dev first, then fast-forward master from dev',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Branch promotion policy'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']

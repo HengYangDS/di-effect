@@ -92,16 +92,18 @@ def test_run_emits_failure_report_for_framework_violations(monkeypatch, tmp_path
     exit_code = module._run(module.SimpleNamespace(root=None, paths=None))  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'CLI framework',
-                issues=['packages/di-effect-cli/doctor.py:7: direct click import: import click'],
-                hint='use framework CLI adapters instead of direct argparse/click/typer imports in enforced surfaces',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'CLI framework',
+        issues=['packages/di-effect-cli/doctor.py:7: direct click import: import click'],
+        hint='use framework CLI adapters instead of direct argparse/click/typer imports in enforced surfaces',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'CLI framework'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_framework_usage_is_clean(monkeypatch, tmp_path: Path):
