@@ -5,8 +5,8 @@
 ## Status
 
 - State: in-progress
-- Progress: 10/12 completed
-- Last Updated: 2026-03-31
+- Progress: 11/12 completed
+- Last Updated: 2026-04-01
 
 ---
 
@@ -19,8 +19,10 @@
   opportunity-sync safety, and schedule health surfacing.
 - Validated the change package with OpenSpec change validation, completeness, and diff-hygiene
   checks.
-- Re-ran `run_policy --mode fast --changed-only` far enough to clear the OpenSpec blocker and
-  isolate the remaining failure to an existing markdown-tool conflict on five already-dirty docs.
+- Passed targeted no-coverage pytest validation for schedule maintenance, discovery/runtime,
+  learning tune, and skill/refactor sync entrypoints on Windows.
+- Passed `python -m scripts.run.run_policy --mode fast --changed-only` after local-first helper
+  extraction, compatibility restoration, and OpenSpec delta staging.
 
 ---
 
@@ -50,7 +52,7 @@
 
 - [x] 2.1 Run `openspec validate --changes`.
 - [x] 2.2 Run `python -m scripts.checks.check_openspec_change_completeness`.
-- [ ] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
+- [x] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
 - [x] 2.4 Run `git diff --check`.
 
 ---
