@@ -79,6 +79,15 @@ def test_shared_required_tokens_include_repo_bootstrapped_mcp_smoke():
     )
 
 
+def test_shared_required_tokens_include_scoped_pre_commit_and_diff_gitleaks():
+    tokens = checker.SHARED_REQUIRED_TOKENS  # noqa: SLF001
+    assert any(
+        'run_scoped_pre_commit --pre-commit-config .pre-commit-fast.yaml' in token
+        for token in tokens
+    )
+    assert any('.bin/gitleaks detect --source . --log-opts' in token for token in tokens)
+
+
 def test_repo_gitlab_template_bootstraps_git_for_slim_images():
     gitlab_rel = checker.TEMPLATE_PATHS['gitlab']  # noqa: SLF001
     content = (checker.repo_root() / gitlab_rel).read_text(encoding='utf-8')
@@ -87,6 +96,13 @@ def test_repo_gitlab_template_bootstraps_git_for_slim_images():
     assert 'apt-get install -y git' in content
     assert 'apk add --no-cache git' in content
     assert 'microdnf install -y git' in content
+
+
+def test_repo_templates_scope_precommit_and_raw_gitleaks_to_diff():
+    for rel_path in checker.TEMPLATE_PATHS.values():  # noqa: SLF001
+        content = (checker.repo_root() / rel_path).read_text(encoding='utf-8')
+        assert 'run_scoped_pre_commit --pre-commit-config .pre-commit-fast.yaml' in content
+        assert '.bin/gitleaks detect --source . --log-opts' in content
 
 
 def test_main_emits_failure_report_when_templates_drift(monkeypatch, tmp_path: Path):

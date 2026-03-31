@@ -208,7 +208,26 @@ precommit:
       python -m pip install -r .config/requirements/requirements-dev.txt
     fi
   - *install_pre_commit
-  - python -m pre_commit run --all-files --hook-stage manual --color always
+  - |
+    base=""
+    head="${CI_COMMIT_SHA:-HEAD}"
+    manifest="var/tmp/precommit/changed-files.txt"
+    if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+    elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_COMMIT_BEFORE_SHA}"
+    fi
+    if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+      base=""
+    fi
+    mkdir -p "$(dirname "${manifest}")"
+    if [ -n "${base}" ]; then
+      git diff --name-only --diff-filter=ACMRT "${base}" "${head}" > "${manifest}"
+    else
+      git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}" > "${manifest}"
+    fi
+    export DI_EFFECT_CHANGED_FILES_MANIFEST="${manifest}"
+    python -m scripts.run.run_scoped_pre_commit --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color
 
 gitleaks:
   stage: policy
@@ -224,7 +243,23 @@ gitleaks:
   - mkdir -p var/reports/gitleaks
   - set -o pipefail
   - python -m pre_commit run gitleaks --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
-  - .bin/gitleaks detect --no-git --report-format json --report-path var/reports/gitleaks/report.json --redact
+  - |
+    set -euo pipefail
+    base=""
+    head="${CI_COMMIT_SHA:-HEAD}"
+    if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+    elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_COMMIT_BEFORE_SHA}"
+    fi
+    if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+      base=""
+    fi
+    if [ -n "${base}" ]; then
+      .bin/gitleaks detect --source . --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+    else
+      .bin/gitleaks detect --source . --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+    fi
   artifacts:
     when: always
     paths:
