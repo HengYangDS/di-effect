@@ -51,6 +51,21 @@ def _assignment_alias_issue(public_name: str) -> str:
     return 'define {0} directly instead of aliasing _{0}'.format(public_name)
 
 
+def _private_source_assignment_alias_issue(private_source: str, public_name: str) -> str:
+    """Render a top-level private-source name alias finding."""
+    return (
+        'avoid aliasing private name {0} as {1}; define {1} directly or rename the source symbol'
+    ).format(private_source, public_name)
+
+
+def _private_local_assignment_alias_issue(public_source: str, private_name: str) -> str:
+    """Render a top-level public-source/private-local name alias finding."""
+    return (
+        'avoid aliasing public name {0} as {1}; use the source symbol directly or keep a '
+        'descriptive non-private name'
+    ).format(public_source, private_name)
+
+
 def _attribute_alias_issue(public_name: str, private_source: str) -> str:
     """Render a top-level private-root attribute alias finding."""
     return 'define {0} directly instead of aliasing {1}'.format(public_name, private_source)
@@ -98,19 +113,28 @@ def _private_attribute_source(value: ast.AST) -> Optional[str]:
     return '.'.join(parts)
 
 
-def _assignment_issue(public_name: str, value: ast.AST) -> Optional[str]:
+def _assignment_issue(target_name: str, value: ast.AST) -> Optional[str]:
     """Return a top-level alias-shim message for one assignment target/value pair."""
-    if public_name.startswith('_'):
+    if isinstance(value, ast.Name):
+        source_name = value.id
+        if _is_private_name(target_name):
+            if _is_private_name(source_name):
+                return None
+            return _private_local_assignment_alias_issue(source_name, target_name)
+        if _is_private_name(source_name):
+            if _matches_same_name_private_alias(
+                public_name=target_name,
+                private_name=source_name,
+            ):
+                return _assignment_alias_issue(target_name)
+            return _private_source_assignment_alias_issue(source_name, target_name)
         return None
-    if isinstance(value, ast.Name) and _matches_same_name_private_alias(
-        public_name=public_name,
-        private_name=value.id,
-    ):
-        return _assignment_alias_issue(public_name)
+    if target_name.startswith('_'):
+        return None
     private_source = _private_attribute_source(value)
     if private_source is None:
         return None
-    return _attribute_alias_issue(public_name, private_source)
+    return _attribute_alias_issue(target_name, private_source)
 
 
 def _iter_module_issues(tree: ast.AST) -> List[Tuple[int, str]]:

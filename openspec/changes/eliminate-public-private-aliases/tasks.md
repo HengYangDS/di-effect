@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 8/9 completed
+- Progress: 9/10 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -18,6 +18,7 @@
 - Added an AST-backed `check_public_private_alias_shims` proof gate and wired it into policy execution and pre-commit.
 - Extended the alias-shim proof gate to fail `public = _private_module.public_symbol` exports and removed the remaining governed stock of that pattern.
 - Removed repo-wide public-source/private-local import aliases such as `from pkg import helper as _helper` and updated affected tests to follow the new non-private naming surface.
+- Removed remaining direct top-level name-assignment shims such as `exported = _impl` and `_scan_roots = SCAN_ROOTS` from governed Python sources.
 - Removed remaining private-import-as-public alias variants from touched tests and corrected one stale `check_doc_depth` assertion in the same touched test surface so the file validates cleanly.
 - Validated the cleanup with targeted Ruff, pytest, repo-local alias-shim enforcement, `check_spec_deltas`, and `openspec validate --changes`.
 
@@ -35,6 +36,7 @@
 - [x] 1.1 Remove same-name `public = _public` shims from governed Python sources.
 - [x] 1.2 Remove equivalent top-level private-import alias variants that disguise `_private` names as public local names.
 - [x] 1.2b Remove equivalent top-level public-import alias variants that disguise public names as fake-private local names.
+- [x] 1.2c Remove equivalent top-level direct assignment aliases that disguise `_private` names as public local names or disguise public names as fake-private local names.
 - [x] 1.3 Add and wire one AST-backed repo-local checker for assignment and import alias shims.
 
 ---

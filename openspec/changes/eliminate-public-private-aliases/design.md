@@ -16,9 +16,9 @@ The anti-pattern is structural, not cosmetic.
 1. a leading underscore communicates a boundary claim, so using it for shared/public semantics is misleading
 1. alias shells make review, grep, blame, and stack-trace interpretation less trustworthy because the visible public name is no longer the authoritative definition name
 
-That makes `public = _public`, `import _private as public`, and `import public as _private`
-all invalid for canonical shared naming. They are different syntax forms of the same
-governance failure.
+That makes `public = _public`, `public = _impl`, `_private = PUBLIC`, `import _private as public`,
+and `import public as _private` all invalid for canonical shared naming. They are different syntax
+forms of the same governance failure.
 
 ---
 
@@ -33,7 +33,7 @@ governance failure.
 ### Detect Semantics, Not Text Shapes
 
 - replace line-oriented regex scanning with AST analysis
-- fail top-level assignment and annotated-assignment shims such as `helper = _helper`
+- fail top-level assignment and annotated-assignment shims such as `helper = _helper`, `helper = _impl`, and `_helper = HELPER`
 - fail top-level private-import alias variants such as `from pkg import _helper as helper` and `import pkg._shared as shared`
 - fail top-level public-import alias variants such as `from pkg import helper as _helper` and `import pkg.shared as _shared`
 - exempt dunder names such as `__main__` because they are Python special-form modules, not private-boundary spellings

@@ -10,6 +10,8 @@ The repository already claims strong SSOT, DRY, and public/private boundary disc
 - private modules or helpers were imported as public local names such as `from pkg import _helper as helper`
 - public modules or helpers were imported as fake-private local names such as `from pkg import helper as _helper`
 - public names were also rebound from private module handles such as `symbol = _module.symbol`
+- public names were rebound from private names with non-matching spellings such as `exported = _impl`
+- private local names were rebound from public names such as `_scan_roots = SCAN_ROOTS`
 
 That structure is not harmless style noise. It creates two names for one semantic role, weakens grepability and review clarity, and lies about boundary intent. If a symbol is canonical enough to be shared under a public name, the definition site should carry that canonical name directly.
 
@@ -23,6 +25,7 @@ In scope:
 
 - remove repo-wide same-name `public = _public` shims from governed Python sources
 - remove equivalent top-level import-alias variants that disguise `_private` names as public local names or disguise public names as fake-private local names
+- remove equivalent top-level assignment-alias variants that disguise `_private` names as public local names or disguise public names as fake-private local names
 - remove top-level `public = _private_module.public_symbol` export aliases from governed Python sources
 - rename canonical shared helpers so their definition sites use the real public names directly
 - keep compat façades compliant with dependency-hygiene policy by using explicit dynamic export loading instead of static third-party import aliases
@@ -46,7 +49,7 @@ None.
 
 ### Modified Capabilities
 
-- `proof-baseline`: change=repo-local proof gates MUST fail Python sources that disguise private implementations through same-name public alias shims, public aliases of private imports, private local aliases of public imports, or public aliases of private module-handle attributes, while keeping dunder-module imports out of scope for this rule; facet:lifecycle=validation; facet:surface=cli,schema; facet:consumer=human,agent; facet:authority=repo-local
+- `proof-baseline`: change=repo-local proof gates MUST fail Python sources that disguise private implementations through top-level public/private assignment shims, public aliases of private imports, private local aliases of public imports, or public aliases of private module-handle attributes, while keeping dunder-module imports out of scope for this rule; facet:lifecycle=validation; facet:surface=cli,schema; facet:consumer=human,agent; facet:authority=repo-local
 
 ---
 

@@ -12,6 +12,7 @@ implementations behind public alias shells.
 #### Scenario: policy lanes fail private symbols disguised as public names
 
 - GIVEN a repository Python source introduces `public = _public`, `public: T = _public`, a
+  top-level alias such as `public = _impl` or `_private = PUBLIC`,
   top-level alias that imports `_private` or `pkg._private` as a public local name, or a
   top-level alias that imports `public` or `pkg.public` as a fake-private local name
 - WHEN pre-commit or policy proof gates evaluate governed Python files

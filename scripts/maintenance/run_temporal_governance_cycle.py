@@ -44,8 +44,6 @@ _PROFILE_PKGDATA_REL = (
     'automation',
     'run_temporal_governance_cycle.toml',
 )
-_AUTONOMY_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
-_AUTONOMY_COMPOSE_FILE = AUTONOMY_COMPOSE_REL
 _TEMPORAL_RUNTIME_REPORT_PATH = str(manage_temporal_runtime._DEFAULTS.report_path)
 
 _PROFILE = load_toml_pkgdata_profile_strict(
@@ -303,9 +301,9 @@ def _gate_ci_exec(inner_command: Sequence[str]) -> List[str]:
         'docker',
         'compose',
         '--project-name',
-        _AUTONOMY_PROJECT_NAME,
+        AUTONOMY_COMPOSE_PROJECT_NAME,
         '-f',
-        _AUTONOMY_COMPOSE_FILE,
+        AUTONOMY_COMPOSE_REL,
         'exec',
         '-T',
         'gate-ci',

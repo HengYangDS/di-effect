@@ -44,7 +44,7 @@ def test_collect_issues_flags_public_private_alias_shim(tmp_path: Path) -> None:
     ]
 
 
-def test_collect_issues_ignores_non_matching_alias_names(tmp_path: Path) -> None:
+def test_collect_issues_flags_private_source_assignment_alias(tmp_path: Path) -> None:
     _write(
         tmp_path / 'scripts' / 'demo.py',
         'exported = _different_name\n',
@@ -52,7 +52,24 @@ def test_collect_issues_ignores_non_matching_alias_names(tmp_path: Path) -> None
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
 
-    assert issues == []
+    assert issues == [
+        'scripts/demo.py:1: avoid aliasing private name _different_name as exported; define '
+        'exported directly or rename the source symbol'
+    ]
+
+
+def test_collect_issues_flags_private_local_assignment_alias(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'scripts' / 'demo.py',
+        '_scan_roots = SCAN_ROOTS\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'scripts/demo.py:1: avoid aliasing public name SCAN_ROOTS as _scan_roots; use the '
+        'source symbol directly or keep a descriptive non-private name'
+    ]
 
 
 def test_collect_issues_flags_private_import_reexport_alias(tmp_path: Path) -> None:
