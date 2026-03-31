@@ -134,6 +134,24 @@ before_script:
 .install_pre_commit: &install_pre_commit |
   python -m pip install pre-commit
 
+.install_actionlint: &install_actionlint |
+  set -euo pipefail
+  ACTIONLINT_VERSION="1.7.11"
+  case "$(uname -m)" in
+    x86_64|amd64) actionlint_arch="amd64" ;;
+    aarch64|arm64) actionlint_arch="arm64" ;;
+    *)
+      echo "Unsupported architecture for actionlint: $(uname -m)" >&2
+      exit 1
+      ;;
+  esac
+  mkdir -p .bin
+  curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" \
+    | tar -xz -C .bin actionlint
+  chmod +x .bin/actionlint
+  export PATH="$(pwd)/.bin:${PATH}"
+  actionlint -version
+
 # ==============================================================================
 # Jobs
 # ==============================================================================
@@ -145,6 +163,7 @@ policy:
   - printf 'placeholder\n' > var/reports/compliance/placeholder.txt
   - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
   - *install_node_24
+  - *install_actionlint
   - |
     if [ "${DI_EFFECT_LIKEC4:-0}" = "1" ]; then
       if command -v npm >/dev/null 2>&1; then
