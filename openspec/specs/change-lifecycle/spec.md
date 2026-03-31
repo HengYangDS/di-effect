@@ -48,14 +48,19 @@ change state actually transitioned to canonical archive state.
 ### Requirement: Archive Closeout Preserves Archived Markdown Link Validity
 
 Repo-local OpenSpec archive closeout MUST preserve valid repo-relative Markdown links after an
-active change moves into the canonical archive path.
+active change moves into the canonical archive path, and change artifacts MUST avoid dead Markdown
+links for non-tracked local or runtime paths.
 
-#### Scenario: archived change rewrites repo-root relative links after path transition
+#### Scenario: change artifacts render non-tracked local and runtime paths as literals
 
-- GIVEN an active change document contains Markdown links that correctly target repo-root surfaces
-  from `openspec/changes/<slug>/`
-- WHEN repo-local archive closeout moves that change under `openspec/changes/archive/<date-slug>/`
-- THEN the archived Markdown MUST rewrite those repo-root relative link targets so they still
-  resolve from the archived path
-- AND change-local links that remain valid inside the archived change directory MUST stay unchanged
-- AND archive closeout MUST NOT succeed while leaving those moved repo-root relative links broken
+- GIVEN an active or archived change artifact mentions a local-only `.ai/...` path or a runtime
+  artifact path under `var/`
+- AND the repository does not track a live target at that location
+- WHEN maintainers clean up documentation debt in that artifact
+- THEN the path MUST be rendered as a literal code reference instead of a Markdown link
+- AND tracked repository targets MUST keep valid repo-relative Markdown links
+#### Scenario: nested change specs keep tracked repo-root links valid
+
+- GIVEN an active change spec under `openspec/changes/<slug>/specs/<capability>/spec.md`
+- WHEN that spec links to a tracked repo-root file
+- THEN the relative path MUST resolve from the nested spec location during doc-link validation

@@ -59,12 +59,12 @@ changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - [`.aiassistant/rules/mcp-tooling.md`](../../../.aiassistant/rules/mcp-tooling.md)
-  - [`docs/guides/reference/format-selection-guide.md`](../../../docs/guides/reference/format-selection-guide.md)
-  - [`docs/guides/reference/repo-layout.md`](../../../docs/guides/reference/repo-layout.md)
-  - [`docs/operations/blueprint/`](../../../docs/operations/blueprint/)
-  - [`openspec/changes/archive/`](../../../openspec/changes/archive/)
-  - [`openspec/changes/cover-root-startup-in-compat-scan/specs/proof-lane-execution/spec.md`](../../../openspec/changes/cover-root-startup-in-compat-scan/specs/proof-lane-execution/spec.md)
+  - [`.aiassistant/rules/mcp-tooling.md`](../../../../.aiassistant/rules/mcp-tooling.md)
+  - [`docs/guides/reference/format-selection-guide.md`](../../../../docs/guides/reference/format-selection-guide.md)
+  - [`docs/guides/reference/repo-layout.md`](../../../../docs/guides/reference/repo-layout.md)
+  - [`docs/operations/blueprint/`](../../../../docs/operations/blueprint/)
+  - [`openspec/changes/archive/`](../../../../openspec/changes/archive/)
+  - [`openspec/changes/cover-root-startup-in-compat-scan/specs/proof-lane-execution/spec.md`](../../../../openspec/changes/cover-root-startup-in-compat-scan/specs/proof-lane-execution/spec.md)
 
 - Interfaces, migrations, or operational risks:
 

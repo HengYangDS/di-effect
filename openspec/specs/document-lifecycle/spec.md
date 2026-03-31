@@ -77,17 +77,17 @@ The `run_policy` document naming step MUST enforce naming rules only within the 
 ### Requirement: CLI Inventory Sync Preserves Authored Content
 
 Generated CLI inventory synchronization MUST update only the designated generated block in the
-runbook surface.
+runbook surface, and governed docs MUST avoid dead Markdown links for non-tracked local or runtime
+paths.
 
-#### Scenario: governed docs refresh canonical SSOT references without changing authored meaning
+#### Scenario: governed docs render non-tracked local and runtime paths as literals
 
-- GIVEN a governed document references one canonical repo control surface, generated view, or SSOT
-  entrypoint
-- WHEN maintainers run the tracked hygiene refresh for that document
-- THEN the stored form MAY replace raw path prose with a stable tracked link to the same canonical
-  surface
-- AND authored meaning outside that structural reference normalization MUST remain unchanged
-
+- GIVEN a governed document mentions a local-only `.ai/...` path or a runtime artifact path under
+  `var/`
+- AND the repository does not track a live target at that location
+- WHEN maintainers normalize the document
+- THEN the path MUST be rendered as a literal code reference instead of a Markdown link
+- AND tracked repository targets MAY remain Markdown links
 ### Requirement: DocOS And RepoOS Stay Separate
 
 The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control
