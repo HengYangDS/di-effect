@@ -148,8 +148,11 @@ def _emit_binary_install_hints() -> None:
     emit_line('  Linux/macOS (bash):')
     emit_line(
         '    GITLEAKS_VERSION=8.18.4 && mkdir -p .bin && '
-        'curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/'
-        'gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz -C .bin gitleaks'
+        'curl -fsSL --retry 5 --retry-delay 2 --retry-connrefused '
+        '-o .bin/gitleaks.tar.gz '
+        '"https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/'
+        'gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" && '
+        'tar -xzf .bin/gitleaks.tar.gz -C .bin gitleaks && rm -f .bin/gitleaks.tar.gz'
     )
     emit_line('  macOS (Homebrew):')
     emit_line('    brew install gitleaks')

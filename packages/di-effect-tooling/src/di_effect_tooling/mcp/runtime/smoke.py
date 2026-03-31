@@ -339,6 +339,26 @@ def _tool_call_for(
     return tool_calls[name]
 
 
+def _smoke_error_text(exc: BaseException) -> str:
+    """Render one stable error string for structured smoke results.
+
+    Args:
+        exc (BaseException): Exception raised by one server smoke task.
+
+    Returns:
+        str: Human-facing error detail.
+    """
+    detail = str(exc).strip()
+    if detail:
+        return detail
+    code = getattr(exc, 'code', None)
+    if code is not None:
+        rendered = str(code).strip()
+        if rendered:
+            return rendered
+    return exc.__class__.__name__
+
+
 def _flatten_exception_group(exc: BaseException) -> Tuple[BaseException, ...]:
     """Flatten nested exception groups into leaf exceptions.
 
@@ -614,8 +634,14 @@ async def _run_smoke(  # noqa: C901
                 raise SystemExit('MCP smoke payload missing boolean tool_error field.')
             payload['ok'] = not payload['tool_error']
             results_by_name[server_name] = payload
-        except Exception as exc:  # noqa: BLE001
-            results_by_name[server_name] = {'name': server_name, 'ok': False, 'error': str(exc)}
+        except BaseException as exc:
+            if isinstance(exc, KeyboardInterrupt):
+                raise
+            results_by_name[server_name] = {
+                'name': server_name,
+                'ok': False,
+                'error': _smoke_error_text(exc),
+            }
 
     async with anyio.create_task_group() as task_group:
         for name in ordered_names:

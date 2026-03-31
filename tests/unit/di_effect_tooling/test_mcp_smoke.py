@@ -232,6 +232,32 @@ def test_run_smoke_rejects_unknown_requested_servers(tmp_path: Path):
         )
 
 
+def test_run_smoke_converts_system_exit_into_structured_server_failure(monkeypatch, tmp_path: Path):
+    async def _raise_system_exit(*_args, **_kwargs):
+        raise SystemExit('MCP server config missing or invalid: args')
+
+    monkeypatch.setattr(smoke_module, 'anyio', anyio)
+    monkeypatch.setattr(smoke_module, '_check_server', _raise_system_exit)
+
+    results = anyio.run(
+        smoke_module._run_smoke,  # noqa: SLF001
+        {'mcpServers': {'openspec': {'command': 'python', 'args': ['-m', 'server']}}},
+        str(tmp_path),
+        1,
+        ['openspec'],
+        SimpleNamespace(var_dirname='var', tools_state_dirname='tools'),
+        None,
+    )
+
+    assert results == [
+        {
+            'name': 'openspec',
+            'ok': False,
+            'error': 'MCP server config missing or invalid: args',
+        }
+    ]
+
+
 def test_smoke_failure_hint_reports_youtrack_protected_resource_mismatch(tmp_path: Path):
     errlog = tmp_path / 'mcp_smoke_youtrack.log'
     errlog.write_text(

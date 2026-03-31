@@ -30,8 +30,9 @@
 - [x] 1.6 Scope hosted pre-commit and raw gitleaks proof lanes to the resolved CI diff, prewarm
   OpenSpec MCP evidence for OpenSpec-sensitive policy diffs through a repo-bootstrapped smoke
   wrapper that syncs repo-local MCP config with an ensured MCP venv before hosted smoke
-  execution, seed hosted policy artifact directories with placeholders, and align the shared CI
-  consistency token policy with the new hosted-lane contract.
+  execution, seed hosted policy artifact directories with placeholders, harden hosted gitleaks
+  binary bootstrap against truncated archive downloads, and align the shared CI consistency token
+  policy with the new hosted-lane contract.
 - [x] 1.7 Restore Python 3.6-3.9 compat-lane bootstrap by making generated requirements,
   low-version runtime helpers, and governance/MCP smoke tests safe on the declared support floor.
 - [x] 1.8 Restore compatibility exports and explicit backend import failures that the compat suite
@@ -39,7 +40,8 @@
 - [x] 1.9 Clear policy follow-on regressions triggered by those restored compat surfaces so static
   analysis, public-import contracts, and generated CLI artifacts stay green in hosted policy runs.
 - [x] 1.10 Keep governed repo-pythonpath helper docstrings aligned with hosted policy lint gates so
-  formatting-only follow-on commits do not re-break the changed-only policy lane.
+  formatting-only follow-on commits do not re-break the changed-only policy lane, and surface
+  structured MCP smoke failures instead of raw task-group noise when hosted runtime probes fail.
 
 ---
 

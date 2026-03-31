@@ -44,6 +44,8 @@ by repository proof steps exist before policy, hook, or external-tool download s
   fast pre-commit entrypoint instead of a whole-repository run
 - AND the raw gitleaks lane MUST scan only the resolved commit range, falling back to the current
   commit when the base ref is unavailable in the checkout
+- AND hosted gitleaks binary bootstrap MUST download a complete release archive before extraction,
+  retry transient transfer failures, and avoid piping a truncated stream directly into `tar`
 - AND those lanes MUST NOT fail only because of unrelated whole-repository baseline debt outside
   the resolved diff scope
 
@@ -96,3 +98,12 @@ by repository proof steps exist before policy, hook, or external-tool download s
 - THEN every changed Python file in scope MUST satisfy the repository Ruff format contract
 - AND the proof lane MUST NOT stop at formatter drift before validating the intended compat or
   runtime convergence behavior
+
+#### Scenario: hosted MCP smoke reports structured server failures instead of raw task-group noise
+
+- GIVEN a hosted proof lane runs MCP smoke against one or more configured servers
+- WHEN one server exits through a `SystemExit`-class validation or runtime boundary inside the async
+  per-server smoke task
+- THEN the smoke runner MUST convert that exit into a structured per-server failure result
+- AND the emitted failure detail MUST surface the underlying server error instead of only
+  `unhandled errors in a TaskGroup`
