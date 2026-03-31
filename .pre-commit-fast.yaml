@@ -98,6 +98,12 @@ repos:
     language: system
     pass_filenames: false
     types: [python]
+  - id: deptry
+    name: deptry dependency hygiene
+    entry: python -m scripts.run.run_deptry --changed-only
+    language: system
+    pass_filenames: false
+    files: ^(packages/|\.config/tooling/repo/deptry\.toml|pyproject\.toml|scripts/run/run_deptry\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/deptry_policy\.py)
   - id: check-visibility-paths
     name: Check visibility boundaries (SSOT)
     entry: python -m scripts.checks.check_visibility_paths --changed-only

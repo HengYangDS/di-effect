@@ -272,6 +272,53 @@ def test_policy_steps_run_docos_artifact_check_for_package_generator_changes(tmp
     )
 
 
+def test_policy_steps_include_deptry_changed_scope_and_diff_window(tmp_path):
+    package_file = tmp_path / 'packages' / 'demo' / 'src' / 'di_effect_demo' / 'api.py'
+    package_file.parent.mkdir(parents=True, exist_ok=True)
+    package_file.write_text('VALUE = 1\n', encoding='utf-8')
+    changed_files = ['packages/demo/src/di_effect_demo/api.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        'origin/dev',
+        'HEAD',
+        tmp_path,
+        changed_files,
+        [],
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    deptry_step = {step['label']: step for step in steps}['Check deptry dependency hygiene']
+
+    assert deptry_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.run.run_deptry',
+        '--changed-only',
+        '--base',
+        'origin/dev',
+        '--head',
+        'HEAD',
+    ]
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            deptry_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
+
+
 def test_policy_steps_run_doc_filename_casing_for_root_markdown_changes(tmp_path):
     agents = tmp_path / 'AGENTS.md'
     agents.write_text('# Agent Entry Points\n', encoding='utf-8')

@@ -248,6 +248,7 @@ def test_collect_principle_backend_inventory_distinguishes_active_adapted_and_mi
 ):
     (tmp_path / '.config' / 'lint' / 'python').mkdir(parents=True, exist_ok=True)
     (tmp_path / '.config' / 'lint' / 'prose').mkdir(parents=True, exist_ok=True)
+    (tmp_path / '.config' / 'tooling' / 'repo').mkdir(parents=True, exist_ok=True)
     (tmp_path / 'scripts' / 'run').mkdir(parents=True, exist_ok=True)
     (tmp_path / 'packages' / 'di-effect-tooling' / 'src' / 'di_effect_tooling' / 'repo').mkdir(
         parents=True, exist_ok=True
@@ -257,6 +258,8 @@ def test_collect_principle_backend_inventory_distinguishes_active_adapted_and_mi
         '', encoding='utf-8'
     )
     (tmp_path / '.config' / 'lint' / 'prose' / 'vale-strict.ini').write_text('', encoding='utf-8')
+    (tmp_path / '.config' / 'tooling' / 'repo' / 'deptry.toml').write_text('', encoding='utf-8')
+    (tmp_path / 'scripts' / 'run' / 'run_deptry.py').write_text('', encoding='utf-8')
     (tmp_path / 'scripts' / 'run' / 'run_import_linter.py').write_text('', encoding='utf-8')
     (tmp_path / 'scripts' / 'run' / 'run_tests.py').write_text('', encoding='utf-8')
     (tmp_path / 'scripts' / 'run' / 'run_vale.py').write_text('', encoding='utf-8')
@@ -312,7 +315,7 @@ def test_collect_principle_backend_inventory_distinguishes_active_adapted_and_mi
 
     payload = module._collect_principle_backend_inventory(  # noqa: SLF001
         tmp_path,
-        policy_inventory={'tools': ['scripts.run.run_import_linter']},
+        policy_inventory={'tools': ['scripts.run.run_deptry', 'scripts.run.run_import_linter']},
         pre_commit_inventory={'tools': []},
         justfile_inventory={'tools': []},
         external_quality_tool_inventory={'tools': []},
@@ -322,21 +325,21 @@ def test_collect_principle_backend_inventory_distinguishes_active_adapted_and_mi
     principle_by_id = {item['id']: item for item in payload['principles']}
 
     assert payload['summary']['declared_backend_count'] == 6
-    assert payload['summary']['active_backend_count'] == 1
+    assert payload['summary']['active_backend_count'] == 2
     assert payload['summary']['adapted_backend_count'] == 3
     assert payload['summary']['excepted_backend_count'] == 1
-    assert payload['summary']['missing_backend_count'] == 1
+    assert payload['summary']['missing_backend_count'] == 0
     assert payload['summary']['excepted_backend_ids'] == ['semgrep']
-    assert payload['summary']['missing_backend_ids'] == ['deptry']
+    assert payload['summary']['missing_backend_ids'] == []
+    assert backend_by_id['deptry']['state'] == 'active'
     assert backend_by_id['import-linter']['state'] == 'active'
     assert backend_by_id['pytest']['state'] == 'adapted'
     assert backend_by_id['governance-kernel']['state'] == 'adapted'
     assert backend_by_id['semgrep']['state'] == 'excepted'
-    assert backend_by_id['deptry']['state'] == 'missing'
     assert backend_by_id['vale']['state'] == 'adapted'
-    assert principle_by_id['tool-first']['status'] == 'partial'
+    assert principle_by_id['tool-first']['status'] == 'excepted'
     assert principle_by_id['tool-first']['excepted_backends'] == ['semgrep']
-    assert principle_by_id['tool-first']['missing_backends'] == ['deptry']
+    assert principle_by_id['tool-first']['missing_backends'] == []
     assert principle_by_id['semantic-fidelity']['status'] == 'covered'
 
 

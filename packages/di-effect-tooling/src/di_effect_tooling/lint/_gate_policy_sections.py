@@ -110,6 +110,7 @@ def _quality_policy_constants(payload: dict) -> Dict[str, object]:
 
     return {
         'POLICY_GATE_IMPORT_LINTER_MODES': _as_modes(policy_gates['import_linter_modes']),
+        'POLICY_GATE_DEPTRY_MODES': _as_modes(policy_gates['deptry_modes']),
         'POLICY_GATE_BANDIT_MODES': _as_modes(policy_gates['bandit_modes']),
         'POLICY_GATE_PIP_AUDIT_MODES': _as_modes(policy_gates['pip_audit_modes']),
         'QUALITY_INVENTORY_OUTPUT_JSON': _as_rel_path(

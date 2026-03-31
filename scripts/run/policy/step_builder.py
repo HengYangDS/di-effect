@@ -267,6 +267,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         'scripts/sync/sync_package_metadata_policy.py',
         '--check',
     ]
+    deptry_command = [sys.executable, '-m', 'scripts.run.run_deptry']
     script_literals_command = [sys.executable, 'scripts/checks/check_script_literals.py']
     tool_stack_drift_command = [sys.executable, 'scripts/checks/check_tool_stack_drift.py']
     cross_platform_compat_command = [
@@ -280,6 +281,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _append_changed_scope(semantic_identifier_review_command, base=base, head=head)
         _append_changed_scope(doc_redirect_mapping_duplication_command, base=base, head=head)
         _append_changed_scope(package_metadata_policy_command, base=base, head=head)
+        _append_changed_scope(deptry_command, base=base, head=head)
         _append_changed_scope(script_literals_command, base=base, head=head)
         _append_changed_scope(tool_stack_drift_command, base=base, head=head)
         _append_changed_scope(cross_platform_compat_command, base=base, head=head)

@@ -1,0 +1,4 @@
+# Sidecar metadata for deptry.toml
+description = "Canonical deptry rollout policy for governed package dependency audits."
+owner = "architecture-committee"
+status = "active"

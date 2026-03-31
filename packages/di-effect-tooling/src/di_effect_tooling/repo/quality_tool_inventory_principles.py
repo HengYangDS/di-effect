@@ -32,6 +32,7 @@ _PRINCIPLE_BACKEND_ALIAS_MAP = {
     'check_principle_registry': 'governance-kernel',
     'diff-coverage': 'diff-coverage',
     'diff_coverage': 'diff-coverage',
+    'deptry': 'deptry',
     'docs-generator': 'docs-generator',
     'governance-kernel': 'governance-kernel',
     'import-linter': 'import-linter',
@@ -43,6 +44,7 @@ _PRINCIPLE_BACKEND_ALIAS_MAP = {
     'pytest-benchmark': 'pytest-benchmark',
     'pytest_benchmark': 'pytest-benchmark',
     'run_benchmarks.py': 'pytest-benchmark',
+    'run_deptry.py': 'deptry',
     'run_import_linter.py': 'import-linter',
     'run_mypy.py': 'mypy',
     'run_pip_audit.py': 'pip-audit',
@@ -53,6 +55,7 @@ _PRINCIPLE_BACKEND_ALIAS_MAP = {
     'scripts.checks.check_principle_coverage': 'governance-kernel',
     'scripts.checks.check_principle_registry': 'governance-kernel',
     'scripts.run.run_benchmarks': 'pytest-benchmark',
+    'scripts.run.run_deptry': 'deptry',
     'scripts.run.run_import_linter': 'import-linter',
     'scripts.run.run_mypy': 'mypy',
     'scripts.run.run_pip_audit': 'pip-audit',
@@ -63,6 +66,7 @@ _PRINCIPLE_BACKEND_ALIAS_MAP = {
     'scripts/checks/check_principle_coverage.py': 'governance-kernel',
     'scripts/checks/check_principle_registry.py': 'governance-kernel',
     'scripts/run/run_benchmarks.py': 'pytest-benchmark',
+    'scripts/run/run_deptry.py': 'deptry',
     'scripts/run/run_import_linter.py': 'import-linter',
     'scripts/run/run_mypy.py': 'mypy',
     'scripts/run/run_pip_audit.py': 'pip-audit',
@@ -78,6 +82,10 @@ _PRINCIPLE_BACKEND_PATH_EVIDENCE = {
     'diff-coverage': (
         '.config/tooling/repo/diff_coverage.toml',
         'scripts/run/run_quality_advisory_audits.py',
+    ),
+    'deptry': (
+        '.config/tooling/repo/deptry.toml',
+        'scripts/run/run_deptry.py',
     ),
     'docs-generator': (
         'scripts/generate/generate_governance_mapping.py',

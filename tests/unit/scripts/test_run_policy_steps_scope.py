@@ -138,6 +138,16 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
         'packages',
         'config',
     ]
+    assert by_label['Check deptry dependency hygiene']['requires'] == [
+        'packages',
+        'pyproject',
+        'config',
+    ]
+    assert by_label['Check deptry dependency hygiene']['modes'] == [
+        'local',
+        'full',
+        'scheduled',
+    ]
     assert by_label['Check import boundary contracts']['requires'] == [
         'packages',
         'tests',

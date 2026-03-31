@@ -8,6 +8,7 @@ import sys
 from typing import List
 
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_BANDIT_MODES
+from di_effect_tooling.lint.gate_policy import POLICY_GATE_DEPTRY_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_IMPORT_LINTER_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_PIP_AUDIT_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_ADVISORY_MODES
@@ -83,6 +84,7 @@ def _build_base_steps(context: dict) -> List[dict]:
     no_shims_command = context['no_shims_command']
     section_governance_command = context['section_governance_command']
     tool_stack_drift_command = context['tool_stack_drift_command']
+    deptry_command = context['deptry_command']
     script_literals_command = context['script_literals_command']
     cross_platform_compat_command = context['cross_platform_compat_command']
     hosted_ci_validation_enabled = context['hosted_ci_validation_enabled']
@@ -319,6 +321,12 @@ def _build_base_steps(context: dict) -> List[dict]:
             [sys.executable, '-m', 'scripts.run.run_import_linter'],
             requires=['packages'],
             modes=list(POLICY_GATE_IMPORT_LINTER_MODES),
+        ),
+        _make_step(
+            'Check deptry dependency hygiene',
+            deptry_command,
+            requires=['packages', 'pyproject', 'config'],
+            modes=list(POLICY_GATE_DEPTRY_MODES),
         ),
         _make_step(
             'Check BOM markers and line endings',

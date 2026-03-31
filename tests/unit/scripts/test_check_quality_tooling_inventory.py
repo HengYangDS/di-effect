@@ -244,7 +244,7 @@ def test_run_reports_excepted_principle_backends_without_failing(monkeypatch, tm
                 'principle_tool_backends': {
                     'summary': {
                         'missing_backend_ids': [],
-                        'excepted_backend_ids': ['deptry', 'jscpd', 'semgrep'],
+                        'excepted_backend_ids': ['jscpd', 'semgrep'],
                     }
                 },
             }
@@ -267,5 +267,5 @@ def test_run_reports_excepted_principle_backends_without_failing(monkeypatch, tm
 
     assert exit_code == 0
     assert messages == [
-        'Quality tooling inventory coverage passed: uncovered checks 0/0, uncovered run scripts 0/0, backend gaps 0, excepted backends 3.'
+        'Quality tooling inventory coverage passed: uncovered checks 0/0, uncovered run scripts 0/0, backend gaps 0, excepted backends 2.'
     ]

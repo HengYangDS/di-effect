@@ -301,7 +301,7 @@ def test_quality_inventory_signal_treats_excepted_backends_as_complete():
                     'declared_backend_count': 4,
                     'active_backend_count': 1,
                     'adapted_backend_count': 0,
-                    'excepted_backend_count': 3,
+                    'excepted_backend_count': 2,
                     'missing_backend_count': 0,
                     'backend_coverage_pct': 100.0,
                     'fully_covered_principle_count': 0,
@@ -309,7 +309,7 @@ def test_quality_inventory_signal_treats_excepted_backends_as_complete():
                     'partially_covered_principle_count': 0,
                     'uncovered_principle_count': 0,
                     'missing_backend_ids': [],
-                    'excepted_backend_ids': ['deptry', 'jscpd', 'semgrep'],
+                    'excepted_backend_ids': ['jscpd', 'semgrep'],
                 }
             },
         },
@@ -317,7 +317,7 @@ def test_quality_inventory_signal_treats_excepted_backends_as_complete():
         quality_max_uncovered_runs=0,
     )
 
-    assert signal['excepted_principle_backend_count'] == 3
+    assert signal['excepted_principle_backend_count'] == 2
     assert signal['excepted_principle_count'] == 1
     assert signal['principle_backend_complete'] is True
     assert signal['missing_principle_backend_ids'] == []
