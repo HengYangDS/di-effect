@@ -22,6 +22,7 @@
 - Removed remaining private-import-as-public alias variants from touched tests and corrected one stale `check_doc_depth` assertion in the same touched test surface so the file validates cleanly.
 - Removed attr-rooted fake-private local shim clusters from policy orchestration modules such as `step_catalog`, `step_builder`, `step_catalog_docs`, `work_tracking_commands`, and the constant layer in `run_policy`.
 - Updated `run_policy` tests to assert and patch the real `policy_constants` namespace instead of local underscore rebinding shells.
+- Removed unconsumed attr-rooted helper alias stock from `run_matrix_tests` and direct conda-helper rebinding from `run_mypy`, updating the affected matrix logging test to patch the real helper namespace.
 - Validated the cleanup with targeted Ruff, pytest, repo-local alias-shim enforcement, `check_spec_deltas`, and `openspec validate --changes`.
 
 ---

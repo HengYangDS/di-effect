@@ -285,8 +285,6 @@ def run(  # noqa: PLR0913 - CLI options surface
 # Helpers
 # ============================================================================
 
-run_timed_command = runner_helpers.run_timed_command
-
 
 def _run(args: SimpleNamespace, remainder: List[str]) -> int:
     """Run matrix execution flow."""
@@ -321,58 +319,9 @@ def _run_timed_probe(
         log_path=log_path,
         error_prefix=error_prefix,
         evidence=evidence,
-        command_runner=run_timed_command,
+        command_runner=runner_helpers.run_timed_command,
     )
 
-
-_normalize_remainder = env_helpers._normalize_remainder
-_normalize_root = env_helpers._normalize_root
-_conda_root_from_exe = env_helpers._conda_root_from_exe
-_conda_roots_from_env = env_helpers._conda_roots_from_env
-_conda_roots_from_cmd = env_helpers._conda_roots_from_cmd
-_get_conda_roots = env_helpers._get_conda_roots
-_parse_envlist = env_helpers._parse_envlist
-_load_tox_envlist = env_helpers._load_tox_envlist
-_env_to_version = env_helpers._env_to_version
-_parse_version_tuple = env_helpers._parse_version_tuple
-_load_policy_range = env_helpers._load_policy_range
-_read_requires_python = env_helpers._read_requires_python
-_parse_requires_python_spec = env_helpers._parse_requires_python_spec
-_resolve_supported_range = env_helpers._resolve_supported_range
-_build_default_envlist = env_helpers._build_default_envlist
-_is_supported_version = env_helpers._is_supported_version
-_resolve_python = env_helpers._resolve_python
-_build_windows_candidates = env_helpers._build_windows_candidates
-_build_posix_candidates = env_helpers._build_posix_candidates
-_build_candidates = env_helpers._build_candidates
-_build_env_for_python = env_helpers._build_env_for_python
-_explicit_python_map = env_helpers._explicit_python_map
-_resolve_envlist = env_helpers._resolve_envlist
-_build_matrix = env_helpers._build_matrix
-
-_run_with_tee = runner_helpers._run_with_tee
-_write_logs = runner_helpers._write_logs
-_check_ssl_module = runner_helpers._check_ssl_module
-_get_python_version = runner_helpers._get_python_version
-_maybe_upgrade_pip = runner_helpers._maybe_upgrade_pip
-_bootstrap_requirements = runner_helpers._bootstrap_requirements
-_format_timestamp = runner_helpers._format_timestamp
-_load_summary = runner_helpers._load_summary
-_render_matrix_markdown = runner_helpers._render_matrix_markdown
-_write_matrix_summary = runner_helpers._write_matrix_summary
-_copy_matrix_summary = runner_helpers._copy_matrix_summary
-_RunContext = runner_helpers._RunContext
-_prepare_reports_root = runner_helpers._prepare_reports_root
-_finalize_matrix = runner_helpers._finalize_matrix
-_prepare_pytest_args = runner_helpers._prepare_pytest_args
-_prepare_base_env = runner_helpers._prepare_base_env
-_missing_python_entry = runner_helpers._missing_python_entry
-_apply_env_defaults = runner_helpers._apply_env_defaults
-_maybe_bootstrap_env = runner_helpers._maybe_bootstrap_env
-_build_run_args = runner_helpers._build_run_args
-_load_run_summary = runner_helpers._load_run_summary
-_record_env_result = runner_helpers._record_env_result
-_emit_matrix_summary = runner_helpers._emit_matrix_summary
 
 # ============================================================================
 # Main

@@ -41,7 +41,7 @@ def test_run_timed_probe_logs_oserror(monkeypatch, tmp_path: Path):
         del args, kwargs
         raise OSError('missing executable')
 
-    monkeypatch.setattr(run_matrix_tests, 'run_timed_command', _raise_oserror)
+    monkeypatch.setattr(run_matrix_tests.runner_helpers, 'run_timed_command', _raise_oserror)
 
     result = run_matrix_tests._run_timed_probe(  # noqa: SLF001
         ['python', '--version'],

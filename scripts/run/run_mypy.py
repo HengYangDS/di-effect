@@ -40,10 +40,6 @@ from scripts.run import matrix_tests_env as conda_env_helpers
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-_normalize_root = conda_env_helpers._normalize_root
-_conda_root_from_exe = conda_env_helpers._conda_root_from_exe
-_build_home_conda_env_dirs = conda_env_helpers._build_home_conda_env_dirs
-_build_windows_system_conda_env_dirs = conda_env_helpers._build_windows_system_conda_env_dirs
 
 
 MYPY_ENV_OVERRIDE = 'DI_EFFECT_MYPY_PYTHON'
@@ -260,13 +256,13 @@ def _candidate_env_roots_from_process_env() -> Tuple[Path, ...]:
         value = os.environ.get(key, '').strip()
         if not value:
             continue
-        base = _conda_root_from_exe(Path(value))
+        base = conda_env_helpers._conda_root_from_exe(Path(value))
         if base is not None:
             _append_unique_root(roots, base / 'envs')
 
     prefix = os.environ.get('CONDA_PREFIX', '').strip()
     if prefix:
-        prefix_path = _normalize_root(Path(prefix))
+        prefix_path = conda_env_helpers._normalize_root(Path(prefix))
         if prefix_path is not None:
             if prefix_path.parent.name.lower() == 'envs':
                 _append_unique_root(roots, prefix_path.parent)
@@ -275,7 +271,7 @@ def _candidate_env_roots_from_process_env() -> Tuple[Path, ...]:
 
     mamba_root = os.environ.get('MAMBA_ROOT_PREFIX', '').strip()
     if mamba_root:
-        root = _normalize_root(Path(mamba_root))
+        root = conda_env_helpers._normalize_root(Path(mamba_root))
         if root is not None:
             _append_unique_root(roots, root / 'envs')
     return tuple(roots)
@@ -296,7 +292,7 @@ def _candidate_env_roots_from_cmd() -> Tuple[Path, ...]:
         output = str(result.stdout or '').strip()
         if not output:
             continue
-        root = _normalize_root(Path(output))
+        root = conda_env_helpers._normalize_root(Path(output))
         if root is not None:
             _append_unique_root(roots, root / 'envs')
     return tuple(roots)
@@ -304,7 +300,7 @@ def _candidate_env_roots_from_cmd() -> Tuple[Path, ...]:
 
 def _candidate_windows_system_env_roots() -> Tuple[Path, ...]:
     """Return candidate system-level Windows conda env roots."""
-    return tuple(_build_windows_system_conda_env_dirs())
+    return tuple(conda_env_helpers._build_windows_system_conda_env_dirs())
 
 
 def _candidate_env_roots() -> Tuple[Path, ...]:
@@ -316,14 +312,14 @@ def _candidate_env_roots() -> Tuple[Path, ...]:
             candidate = token.strip()
             if not candidate:
                 continue
-            resolved = _normalize_root(Path(candidate))
+            resolved = conda_env_helpers._normalize_root(Path(candidate))
             if resolved is not None:
                 _append_unique_root(roots, resolved)
 
     for candidate in _candidate_env_roots_from_process_env():
         _append_unique_root(roots, candidate)
 
-    for candidate in _build_home_conda_env_dirs(Path.home()):
+    for candidate in conda_env_helpers._build_home_conda_env_dirs(Path.home()):
         _append_unique_root(roots, candidate)
     if os.name == 'nt':
         for candidate in _candidate_windows_system_env_roots():
