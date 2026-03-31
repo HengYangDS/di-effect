@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+import di_effect_tooling.lint.gate_policy as lint_gate_policy
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -21,7 +22,6 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
-from di_effect_tooling.lint import gate_policy as lint_gate_policy
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.pythonpath import apply_pythonpath

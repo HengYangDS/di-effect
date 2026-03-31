@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 15/16 completed
+- Progress: 16/17 completed
 - Last Updated: 2026-03-31
 
 ---
@@ -36,6 +36,8 @@
   low-version runtime helpers, and governance/MCP smoke tests safe on the declared support floor.
 - [x] 1.8 Restore compatibility exports and explicit backend import failures that the compat suite
   still validates on run-policy, MCP client, logging, and map-backend helper surfaces.
+- [x] 1.9 Clear policy follow-on regressions triggered by those restored compat surfaces so static
+  analysis, public-import contracts, and generated CLI artifacts stay green in hosted policy runs.
 
 ---
 

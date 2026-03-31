@@ -41,3 +41,5 @@ reporting, or repo-env callers need helper behavior that lives outside their own
   callers and tests still target
 - AND the re-exported names MUST preserve environment override constants and typing fallbacks needed
   by the supported compat lanes
+- AND the wrapper/import shape used to preserve those names MUST still satisfy repository public
+  import contracts and static-analysis policy gates

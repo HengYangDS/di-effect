@@ -52,8 +52,12 @@ __all__ = [
 # ============================================================================
 
 try:
-    from structlog.typing import FilteringBoundLogger
-    from structlog.typing import Processor
+    _structlog_typing = cast(
+        Any,
+        __import__('structlog.typing', fromlist=['FilteringBoundLogger', 'Processor']),
+    )
+    FilteringBoundLogger = _structlog_typing.FilteringBoundLogger
+    Processor = _structlog_typing.Processor
 except ImportError:
     FilteringBoundLogger = Any
     Processor = LoggingProcessor
@@ -106,7 +110,7 @@ def configure(
         json_output (bool): Use JSON renderer (True) or console renderer (False)
         pretty (bool): Pretty-print JSON (only if json_output=True)
         stream (TextIO): Output stream (default: stdout)
-        processors (Optional[List[Processor]]): Custom processor list (overrides defaults)
+        processors (Optional[List[LoggingProcessor]]): Custom processor list (overrides defaults)
         safe_encode_values (bool): Encode event values via core safe_encode.
         **kwargs (Any): Additional arguments passed to structlog.configure()
 
@@ -161,7 +165,7 @@ def configure_defaults(
         json_output (bool): Use JSON renderer (True) or console renderer (False)
         pretty (bool): Pretty-print JSON (only if json_output=True)
         stream (TextIO): Output stream (default: stdout)
-        processors (Optional[List[Processor]]): Custom processor list (overrides defaults)
+        processors (Optional[List[LoggingProcessor]]): Custom processor list (overrides defaults)
         safe_encode_values (bool): Encode event values via core safe_encode.
         auto_configure (bool): Whether get_logger should auto-configure.
         **kwargs (Any): Additional arguments passed to structlog.configure().

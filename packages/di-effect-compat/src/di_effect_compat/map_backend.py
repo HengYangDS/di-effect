@@ -292,7 +292,7 @@ def select_map_backend(mode: str) -> MapBackendSelection[KMap, V]:
         MapBackendSelection[KMap, V]: Computed result.
     """
     factory, info = _select_backend(mode)
-    return MapBackendSelection(factory=factory, info=info)
+    return _new_map_backend_selection(factory=factory, info=info)
 
 
 def set_map_backend_mode(mode: str) -> NoReturn:
@@ -378,6 +378,38 @@ def _build_backend_info(*, mode: str, selected: str, version: Optional[str]) -> 
     }
 
 
+def _new_map_backend_selection(
+    *,
+    factory: MapBackendFactory[KMap, V],
+    info: dict,
+) -> MapBackendSelection[KMap, V]:
+    """Build a selection while keeping attrs-generated init ty-compatible.
+
+    Args:
+        factory (MapBackendFactory[KMap, V]): Backend factory for the selection.
+        info (dict): Backend metadata payload.
+
+    Returns:
+        MapBackendSelection[KMap, V]: Constructed backend selection.
+    """
+    return cast(
+        MapBackendSelection[KMap, V],
+        cast(Any, MapBackendSelection)(factory=factory, info=info),
+    )
+
+
+def _new_map_backend(data: MapData) -> '_MapBackend[KMap, V]':
+    """Build a backend wrapper while keeping attrs-generated init ty-compatible.
+
+    Args:
+        data (MapData): Persistent backend payload to wrap.
+
+    Returns:
+        _MapBackend[KMap, V]: Wrapped backend instance.
+    """
+    return cast(_MapBackend[KMap, V], cast(Any, _MapBackend)(data))
+
+
 def _immutables_factory(
     values: Optional[TypingMapping[KMap, V]] = None,
 ) -> MapBackend[KMap, V]:
@@ -391,7 +423,7 @@ def _immutables_factory(
     """
     immutables = _load_immutables()
     data = values if values is not None else {}
-    return cast(MapBackend[KMap, V], _MapBackend(immutables.Map(data)))
+    return cast(MapBackend[KMap, V], _new_map_backend(immutables.Map(data)))
 
 
 def _pyrsistent_factory(
@@ -406,7 +438,7 @@ def _pyrsistent_factory(
         MapBackend[KMap, V]: Computed result.
     """
     data = values if values is not None else {}
-    return cast(MapBackend[KMap, V], _MapBackend(_PYRSISTENT.pmap(data)))
+    return cast(MapBackend[KMap, V], _new_map_backend(_PYRSISTENT.pmap(data)))
 
 
 def _empty_pyrsistent_map() -> MapData:
@@ -482,7 +514,7 @@ class _MapBackend(MappingABC, Generic[KMap, V]):
         Returns:
             _MapBackend[KMap, V]: Updated backend instance.
         """
-        return cast(_MapBackend[KMap, V], _MapBackend(self._data.set(key, value)))
+        return _new_map_backend(self._data.set(key, value))
 
     def delete(self, key: KMap) -> '_MapBackend[KMap, V]':
         """Return a new backend with the key removed.
@@ -501,7 +533,7 @@ class _MapBackend(MappingABC, Generic[KMap, V]):
             raise TypeError('MapBackend data does not support delete or remove')
         if key not in self._data:
             raise KeyError(key)
-        return cast(_MapBackend[KMap, V], _MapBackend(self._delete(key)))
+        return _new_map_backend(self._delete(key))
 
     def update(self, values: TypingMapping[KMap, V]) -> '_MapBackend[KMap, V]':
         """Return a new backend updated with provided values.
@@ -514,7 +546,7 @@ class _MapBackend(MappingABC, Generic[KMap, V]):
         """
         if _is_map_backend(values):
             values = cast(MapBackend[KMap, V], values).to_dict()
-        return cast(_MapBackend[KMap, V], _MapBackend(self._data.update(values)))
+        return _new_map_backend(self._data.update(values))
 
     def items(self) -> TypingItemsView[KMap, V]:
         """Return an iterable over key/value pairs.
