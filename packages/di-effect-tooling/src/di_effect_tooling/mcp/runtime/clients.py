@@ -19,6 +19,8 @@ from typing import Optional
 # ============================================================================
 
 __all__ = [
+    'AI_MCP_CONFIG_ENV',
+    'JUNIE_MCP_CONFIG_ENV',
     'available_client_names',
     'default_ai_path',
     'default_junie_path',

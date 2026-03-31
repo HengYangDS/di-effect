@@ -21,6 +21,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.lint import gate_policy as lint_gate_policy
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
@@ -220,6 +221,8 @@ _POLICY_WORK_TRACKING_OPS_CYCLE_USE_MCP_AUTH_FALLBACK_ENV = (
 _POLICY_WORK_TRACKING_OPS_CYCLE_OUTPUT_JSON_ENV = (
     policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_OUTPUT_JSON_ENV
 )
+QUALITY_INVENTORY_POLICY_MODES = lint_gate_policy.QUALITY_INVENTORY_POLICY_MODES
+
 _POLICY_WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR_ENV = (
     policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR_ENV
 )

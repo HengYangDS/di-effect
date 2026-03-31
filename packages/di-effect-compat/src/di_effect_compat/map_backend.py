@@ -11,7 +11,6 @@ Boundary: No business logic or persistence policy.
 
 import functools
 from collections.abc import Mapping as MappingABC
-from importlib import import_module
 from typing import Any
 from typing import Callable
 from typing import Generic
@@ -353,7 +352,7 @@ def _load_pyrsistent() -> Any:
             'install a supported pyrsistent version.'
         ) from exc
     try:
-        return cast(Any, import_module('pyrsistent'))
+        return cast(Any, __import__('pyrsistent', fromlist=['pmap']))
     except ImportError as exc:
         raise ImportError(
             'pyrsistent is required by di_effect_compat.map_backend; '
@@ -596,7 +595,7 @@ def _load_immutables() -> Any:
         ImportError: If immutables is not installed.
     """
     try:
-        return cast(Any, import_module('immutables'))
+        return cast(Any, __import__('immutables', fromlist=['Map']))
     except ImportError as exc:
         raise ImportError('immutables is required for immutables map mode') from exc
 
