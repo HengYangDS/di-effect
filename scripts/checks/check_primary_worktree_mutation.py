@@ -1,7 +1,7 @@
 """Reject tracked commit mutations from the primary checkout.
 
 Responsibility: Keep implementation commits inside linked task worktrees.
-Usage: Run directly or via the local git pre-commit hook.
+Usage: Run directly or via the local git pre-commit/prepare-commit-msg hooks.
 Boundary: Reads git worktree state and staged index scope only; never mutates repo state.
 """
 
@@ -45,6 +45,7 @@ _STAGED_PREVIEW_LIMIT = 5
 _BOOTSTRAP_COMMAND = (
     'python -m scripts.git.create_task_worktree <task-id> --ide-apply --open-pycharm'
 )
+_INTEGRATE_COMMAND = 'python -m scripts.git.integrate_task_branch <task-branch> [--promote-master]'
 _HANDOFF_COMMAND = 'python -m scripts.git.handoff_primary_worktree'
 
 
@@ -107,9 +108,10 @@ def _run(*, root: Path, env: Mapping[str, str]) -> int:
         issues=result.issues,
         hint=(
             'Keep the primary checkout on dev for coordination only. '
-            'Create or reuse a linked task worktree before staging tracked repo changes, or use '
-            '`{0}` when dirty primary scope must be handed off first.'
-        ).format(_HANDOFF_COMMAND),
+            'Create or reuse a linked task worktree for implementation, use `{0}` to replay a '
+            'finished task branch through the dedicated integration worktree, or use `{1}` when '
+            'dirty primary scope must be handed off first.'
+        ).format(_INTEGRATE_COMMAND, _HANDOFF_COMMAND),
     )
     return 1
 
@@ -212,6 +214,9 @@ def _mutation_issues(
             status.expected_branch,
         ),
         'Create or reuse a linked task worktree first: `{0}`'.format(_BOOTSTRAP_COMMAND),
+        'For finished task branches, replay integration through the dedicated integration worktree: `{0}`'.format(
+            _INTEGRATE_COMMAND
+        ),
     ]
     if preview:
         issues.append(

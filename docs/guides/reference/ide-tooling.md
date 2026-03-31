@@ -199,6 +199,13 @@ For multi-worktree development:
   `python -m scripts.git.create_task_worktree <task-id> --ide-apply --open-pycharm`
 - Open each task worktree in its own PyCharm window. Treat that task-scoped window as the only
   place where branch-local implementation happens.
+- When a task branch is ready to land, run
+  [`scripts/git/integrate_task_branch.py`](../../../scripts/git/integrate_task_branch.py) instead
+  of switching the primary checkout away from `dev`. Recommended command:
+  `python -m scripts.git.integrate_task_branch task/<task-id> [--promote-master]`
+- Local hooks now reject raw primary-checkout `commit`, `cherry-pick`, merge-commit, and rebase
+  commit creation for tracked repo changes. Use the dedicated integration-worktree command instead
+  of manual primary-checkout branch switching.
 - Do not use PyCharm Shelf as a hidden task buffer in either the primary or task-scoped windows. If
   `.idea/shelf` appears, run `python -m scripts.git.recover_ide_shelf` from that checkout to
   archive/apply the hidden shelf into the correct task worktree first. Add

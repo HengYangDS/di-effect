@@ -122,6 +122,7 @@ def test_evaluate_fails_when_primary_has_staged_tracked_files(monkeypatch, tmp_p
         for issue in result.issues
     )
     assert any('create_task_worktree' in issue for issue in result.issues)
+    assert any('integrate_task_branch' in issue for issue in result.issues)
 
 
 def test_evaluate_fails_closed_when_primary_branch_drifted(monkeypatch, tmp_path: Path) -> None:
@@ -169,5 +170,6 @@ def test_run_emits_failure_report(monkeypatch, tmp_path: Path) -> None:
     rendered, kwargs = reports[0]
     assert 'Primary worktree commit isolation' in rendered
     assert 'linked task worktree' in rendered
+    assert 'integrate_task_branch' in rendered
     assert 'handoff_primary_worktree' in rendered
     assert kwargs['level'] == 'error'

@@ -1,0 +1,55 @@
+#!/usr/bin/env python
+"""Commit-creation guard hook.
+
+Responsibility: block primary-checkout commit creation before Git finalizes a commit message.
+Usage: invoked by git as the prepare-commit-msg hook for commit, cherry-pick, merge, and rebase commit flows.
+Boundary: runs shared primary-worktree guard modules only; no message mutation or staging changes.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import subprocess
+from pathlib import Path
+
+from _primary_worktree_guards import (
+    run_primary_worktree_branch_guard as _shared_run_primary_worktree_branch_guard,
+)
+from _primary_worktree_guards import (
+    run_primary_worktree_mutation_guard as _shared_run_primary_worktree_mutation_guard,
+)
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run(command, *, cwd, capture=False):
+    """Run one guard command from the hook context."""
+    _ = capture
+    return subprocess.run(command, cwd=str(cwd), check=False)  # noqa: S603
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Run primary-worktree guards before commit creation continues."""
+    branch_code = _shared_run_primary_worktree_branch_guard(repo_root=_REPO_ROOT, run_command=_run)
+    if branch_code != 0:
+        return branch_code
+    return _shared_run_primary_worktree_mutation_guard(repo_root=_REPO_ROOT, run_command=_run)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
