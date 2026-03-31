@@ -38,18 +38,20 @@ def test_run_emits_failure_report_for_layout_mismatches(monkeypatch, tmp_path: P
     exit_code = module._run(SimpleNamespace(package=[]))  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Pyproject.toml layout',
-                rows=[('Packages', 1)],
-                issues=['packages/pkg-demo/pyproject.toml'],
-                hint='run the SSOT pyproject formatter to restore canonical ordering and layout',
-                issue_title='Mismatched files',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Pyproject.toml layout',
+        rows=[('Packages', 1)],
+        issues=['packages/pkg-demo/pyproject.toml'],
+        hint='run the SSOT pyproject formatter to restore canonical ordering and layout',
+        issue_title='Mismatched files',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Pyproject.toml layout'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_layout_matches(monkeypatch, tmp_path: Path):

@@ -64,6 +64,7 @@ None.
   - `tests/unit/di_effect_tooling/test_mcp_cli.py`
   - `tests/unit/scripts/test_check_ci_template_consistency.py`
   - `tests/unit/scripts/test_check_lock_platform_markers.py`
+  - `tests/unit/scripts/test_check_pyproject_layout.py`
   - `tests/unit/scripts/test_check_section_governance_outputs.py`
   - `tests/unit/scripts/test_check_mcp_service_invocations.py`
 
