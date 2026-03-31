@@ -70,7 +70,11 @@ def test_shared_required_tokens_include_refactor_and_cross_platform_contract():
 def test_shared_required_tokens_include_repo_bootstrapped_mcp_smoke():
     tokens = checker.SHARED_REQUIRED_TOKENS  # noqa: SLF001
     assert any(
-        'python -m scripts.run.run_mcp_smoke --use-ai-config --servers openspec' in token
+        'python -m scripts.sync.sync_local_mcp_config --ensure-venv' in token for token in tokens
+    )
+    assert any(
+        'python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec'
+        in token
         for token in tokens
     )
 
