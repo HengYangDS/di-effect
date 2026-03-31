@@ -62,6 +62,10 @@ None.
   - `scripts/checks/check_dependency_floor.py`
   - `tests/unit/di_effect_tooling/test_output.py`
   - `tests/unit/di_effect_tooling/test_mcp_cli.py`
+  - `tests/unit/scripts/test_check_active_legacy_terms.py`
+  - `tests/unit/scripts/test_check_adr_code_links.py`
+  - `tests/unit/scripts/test_check_adr_metadata.py`
+  - `tests/unit/scripts/test_check_artifact_path_defaults.py`
   - `tests/unit/scripts/test_check_ci_template_consistency.py`
   - `tests/unit/scripts/test_check_lock_platform_markers.py`
   - `tests/unit/scripts/test_check_pyproject_layout.py`

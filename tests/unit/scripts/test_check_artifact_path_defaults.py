@@ -128,15 +128,17 @@ def test_main_emits_failure_report_for_artifact_path_default_violations(
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Artifact path defaults',
-                issues=['missing_required_import:di_effect_tooling.repo.autonomy_defaults:demo.py'],
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Artifact path defaults',
+        issues=['missing_required_import:di_effect_tooling.repo.autonomy_defaults:demo.py'],
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Artifact path defaults'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_artifact_path_defaults_are_clean(monkeypatch, tmp_path: Path):

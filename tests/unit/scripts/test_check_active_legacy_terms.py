@@ -87,15 +87,17 @@ def test_main_emits_failure_report_when_active_scope_uses_legacy_terms(monkeypat
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Active-scope legacy term',
-                issues=['docs/active.md:1: forbidden legacy term "TaskMaster" in active scope'],
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Active-scope legacy term',
+        issues=['docs/active.md:1: forbidden legacy term "TaskMaster" in active scope'],
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Active-scope legacy term'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_active_scope_is_clean(monkeypatch, tmp_path: Path):

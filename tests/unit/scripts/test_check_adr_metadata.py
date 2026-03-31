@@ -36,16 +36,18 @@ def test_run_emits_failure_report_for_metadata_mismatches(monkeypatch, tmp_path:
     exit_code = module._run(SimpleNamespace(paths=[]))  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'ADR metadata',
-                issues=['docs/ssot/adr/ADR-001-demo.md: missing Latest Version metadata'],
-                hint='keep Latest Version and Updated metadata aligned with Version History table data',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'ADR metadata',
+        issues=['docs/ssot/adr/ADR-001-demo.md: missing Latest Version metadata'],
+        hint='keep Latest Version and Updated metadata aligned with Version History table data',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'ADR metadata'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_metadata_is_consistent(monkeypatch, tmp_path: Path):

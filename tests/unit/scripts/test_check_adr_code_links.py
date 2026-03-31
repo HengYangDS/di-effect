@@ -186,17 +186,19 @@ def test_main_emits_failure_report_when_registry_validation_fails(monkeypatch, t
     exit_code = links_check.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'ADR code links',
-                rows=[('Registry', links_check.REGISTRY_REL.as_posix())],
-                issues=['missing reverse mapping: packages/demo -> ADR-002'],
-                hint='keep docs/adr/adr-code-links.md symmetric with ADR files and governed code paths',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'ADR code links',
+        rows=[('Registry', links_check.REGISTRY_REL.as_posix())],
+        issues=['missing reverse mapping: packages/demo -> ADR-002'],
+        hint='keep docs/adr/adr-code-links.md symmetric with ADR files and governed code paths',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'ADR code links'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_registry_is_clean(monkeypatch, tmp_path):
