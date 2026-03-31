@@ -103,4 +103,4 @@ policy:
 
 ## Evidence
 
-- [var/artifacts/autonomy/cutover_stage_rollout_report.json](../../../../var/artifacts/autonomy/cutover_stage_rollout_report.json)
+- `var/artifacts/autonomy/cutover_stage_rollout_report.json`

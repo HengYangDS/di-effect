@@ -60,7 +60,7 @@ Out of scope:
   - [scripts/checks/check_config_layout.py](../../../../scripts/checks/check_config_layout.py)
   - [scripts/checks/check_artifact_path_defaults.py](../../../../scripts/checks/check_artifact_path_defaults.py)
   - [scripts/run/run_policy.py](../../../../scripts/run/run_policy.py)
-  - [var/artifacts/...](../../../../var/artifacts)
+  - `var/artifacts/...`
 
 - Validation:
 

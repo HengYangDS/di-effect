@@ -123,7 +123,7 @@ ssot_refs: []
 - [docs/planning/cutover/co-010-openspec-inventory-and-cutover-matrix.md](../../../../docs/planning/cutover/co-010-openspec-inventory-and-cutover-matrix.md)
 - docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md
 - [docs/\_generated/](../../../../docs/_generated)
-- [var/artifacts/work_tracking/](../../../../var/artifacts/work_tracking)
+- `var/artifacts/work_tracking/`
 
 ---
 
@@ -192,15 +192,15 @@ ssot_refs: []
 - P1~P6 rollout artifacts include:
 
   - `var/artifacts/openspec/spec_toolchain_probe.p1p6.json`
-  - [var/artifacts/work_tracking/cutover_dry_run.p1p6.plan.json](../../../../var/artifacts/work_tracking/cutover_dry_run.p1p6.plan.json)
-  - [var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json](../../../../var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json)
-  - [var/artifacts/work_tracking/cutover_dry_run.p1p6.validate.json](../../../../var/artifacts/work_tracking/cutover_dry_run.p1p6.validate.json)
-  - [var/artifacts/work_tracking/cutover_dry_run.p1p6.release.json](../../../../var/artifacts/work_tracking/cutover_dry_run.p1p6.release.json)
-  - [var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.dryrun.p1p6.json](../../../../var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.dryrun.p1p6.json)
-  - [var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.p1p6.json](../../../../var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.p1p6.json)
-  - [var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json](../../../../var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json)
-  - [var/artifacts/skills/opportunity_tasks.p1p6.json](../../../../var/artifacts/skills/opportunity_tasks.p1p6.json)
-  - [var/artifacts/refactor/opportunity_tasks.p1p6.json](../../../../var/artifacts/refactor/opportunity_tasks.p1p6.json)
+  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.plan.json`
+  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json`
+  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.validate.json`
+  - `var/artifacts/work_tracking/cutover_dry_run.p1p6.release.json`
+  - `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.dryrun.p1p6.json`
+  - `var/artifacts/work_tracking/state_mirror.youtrack_to_gitlab.apply.p1p6.json`
+  - `var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json`
+  - `var/artifacts/skills/opportunity_tasks.p1p6.json`
+  - `var/artifacts/refactor/opportunity_tasks.p1p6.json`
   - `var/artifacts/specfact/drift_sync.p1p6.json`
 
 - Policy evidence is captured by `python -m scripts.run.run_policy --mode fast --changed-only` and

@@ -89,5 +89,5 @@ This change records and scopes the remediation.
 
 ## Evidence
 
-- [var/artifacts/autonomy/autonomy_full_rollout_report.json](../../../../var/artifacts/autonomy/autonomy_full_rollout_report.json)
-- [var/reports/governance/governance-scorecard.json](../../../../var/reports/governance/governance-scorecard.json)
+- `var/artifacts/autonomy/autonomy_full_rollout_report.json`
+- `var/reports/governance/governance-scorecard.json`

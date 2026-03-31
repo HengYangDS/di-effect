@@ -58,8 +58,8 @@ ssot_refs: []
   - Reads `rules/lint/baselines/ty-baseline.json`.
   - Produces deterministic wave plans:
 
-    - [var/reports/quality/ty-baseline-wave-plan.json](../../../../var/reports/quality/ty-baseline-wave-plan.json)
-    - [var/reports/quality/ty-baseline-wave-plan.md](../../../../var/reports/quality/ty-baseline-wave-plan.md)
+    - `var/reports/quality/ty-baseline-wave-plan.json`
+    - `var/reports/quality/ty-baseline-wave-plan.md`
 
   - Supports `--check`, `--changed-only`, `--wave-target`, and `--max-waves`.
 

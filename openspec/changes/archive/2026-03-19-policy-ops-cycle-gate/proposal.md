@@ -80,5 +80,5 @@ ssot_refs: []
 
 ## Evidence
 
-- [var/artifacts/work_tracking/ops_cycle/index.ndjson](../../../../var/artifacts/work_tracking/ops_cycle/index.ndjson)
-- [var/artifacts/work_tracking/reconcile_daily/index.ndjson](../../../../var/artifacts/work_tracking/reconcile_daily/index.ndjson)
+- `var/artifacts/work_tracking/ops_cycle/index.ndjson`
+- `var/artifacts/work_tracking/reconcile_daily/index.ndjson`

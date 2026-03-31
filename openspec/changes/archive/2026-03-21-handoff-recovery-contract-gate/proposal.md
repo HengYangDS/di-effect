@@ -88,4 +88,4 @@ remains source-of-truth input.
 
 ## Evidence
 
-- [var/artifacts/handoffs/recovery_contract.json](../../../../var/artifacts/handoffs/recovery_contract.json)
+- `var/artifacts/handoffs/recovery_contract.json`

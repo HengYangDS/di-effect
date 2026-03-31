@@ -55,7 +55,7 @@ ssot_refs: []
 - [tests/unit/scripts/test_check_opportunity_discovery_scope.py](../../../../tests/unit/scripts/test_check_opportunity_discovery_scope.py)
 - `tests/unit/scripts/test_run_policy.py`
 - [docs/\_generated/quality_tooling_inventory.md](../../../../docs/_generated/quality_tooling_inventory.md)
-- [var/reports/quality/quality_tooling_inventory.json](../../../../var/reports/quality/quality_tooling_inventory.json)
+- `var/reports/quality/quality_tooling_inventory.json`
 
 ---
 

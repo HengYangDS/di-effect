@@ -100,7 +100,7 @@ Mitigation:
 
 ## Evidence
 
-- [var/artifacts/autonomy/cutover_stage_rollout_report.json](../../../../var/artifacts/autonomy/cutover_stage_rollout_report.json)
+- `var/artifacts/autonomy/cutover_stage_rollout_report.json`
 - `var/artifacts/openspec/spec_toolchain_probe.live.json`
 - `var/state/rollout/checkpoints/`
 - `var/state/rollout/handoffs/`

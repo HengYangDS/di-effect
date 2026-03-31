@@ -64,7 +64,7 @@ separate changes or separately classified change units before implementation.
   - [tests/unit/di_effect_tooling/test_mcp_targets.py](../../../../tests/unit/di_effect_tooling/test_mcp_targets.py)
   - [tests/unit/scripts/test_check_mcp_render_contract.py](../../../../tests/unit/scripts/test_check_mcp_render_contract.py)
   - [tests/unit/scripts/test_sync_local_mcp_config.py](../../../../tests/unit/scripts/test_sync_local_mcp_config.py)
-  - [.ai/mcp/mcp.json](../../../../.ai/mcp/mcp.json)
+  - `.ai/mcp/mcp.json`
   - [tools/mcp/README.md](../../../../tools/mcp/README.md)
 
 - Interfaces, migrations, or operational risks:

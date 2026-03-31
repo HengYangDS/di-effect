@@ -46,8 +46,8 @@
 
 ## Evidence
 
-- [var/artifacts/openspec/full_chain_drill.json](../../../../var/artifacts/openspec/full_chain_drill.json)
-- [var/artifacts/openspec/full_chain_drill.md](../../../../var/artifacts/openspec/full_chain_drill.md)
-- [var/artifacts/openspec/routing_signals.full_chain.json](../../../../var/artifacts/openspec/routing_signals.full_chain.json)
-- [var/artifacts/openspec/routing_signals.full_chain.md](../../../../var/artifacts/openspec/routing_signals.full_chain.md)
-- [var/artifacts/openspec/spec_toolchain_probe.full_chain.json](../../../../var/artifacts/openspec/spec_toolchain_probe.full_chain.json)
+- `var/artifacts/openspec/full_chain_drill.json`
+- `var/artifacts/openspec/full_chain_drill.md`
+- `var/artifacts/openspec/routing_signals.full_chain.json`
+- `var/artifacts/openspec/routing_signals.full_chain.md`
+- `var/artifacts/openspec/spec_toolchain_probe.full_chain.json`

@@ -83,6 +83,6 @@ Mitigation:
 
 ## Evidence
 
-- [var/artifacts/autonomy/cutover_stage_rollout_report.json](../../../../var/artifacts/autonomy/cutover_stage_rollout_report.json)
+- `var/artifacts/autonomy/cutover_stage_rollout_report.json`
 - `var/evidence/rollout/checkpoints/*.json`
 - `var/evidence/rollout/handoffs/*.md`

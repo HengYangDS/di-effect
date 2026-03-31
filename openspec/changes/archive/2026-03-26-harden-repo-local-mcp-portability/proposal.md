@@ -65,7 +65,7 @@ separate changes or separately classified change units before implementation.
   - [tests/unit/scripts/test_sync_local_mcp_config.py](../../../../tests/unit/scripts/test_sync_local_mcp_config.py)
   - `rules/lint/baselines/pydoclint-baseline.json`
   - `rules/lint/baselines/ty-baseline.json`
-  - [.ai/mcp/mcp.json](../../../../.ai/mcp/mcp.json)
+  - `.ai/mcp/mcp.json`
 
 - Interfaces, migrations, or operational risks:
 

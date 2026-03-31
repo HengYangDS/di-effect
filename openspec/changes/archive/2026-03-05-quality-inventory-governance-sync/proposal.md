@@ -42,7 +42,7 @@ ssot_refs: []
 - Synced artifacts and docs:
 
   - [docs/\_generated/quality_tooling_inventory.md](../../../../docs/_generated/quality_tooling_inventory.md)
-  - [var/reports/quality/quality_tooling_inventory.json](../../../../var/reports/quality/quality_tooling_inventory.json)
+  - `var/reports/quality/quality_tooling_inventory.json`
   - `docs/ssot/_meta/registry.toml`
   - `docs/ssot/guides/reference/runbook-registry.md`
   - `docs/ssot/guides/reference/repo-governance-operating-model.md`

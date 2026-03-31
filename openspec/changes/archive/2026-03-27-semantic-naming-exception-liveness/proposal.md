@@ -61,7 +61,7 @@ changes or separately classified change units before implementation.
   - [docs/guides/reference/repo-layout.md](../../../../docs/guides/reference/repo-layout.md)
   - [docs/guides/design/design-style-guide.md](../../../../docs/guides/design/design-style-guide.md)
   - [docs/operations/notice.md](../../../../docs/operations/notice.md)
-  - [var/evidence/2026-03-27-naming-ssot-audit/exception-retirement-plan.md](../../../../var/evidence/2026-03-27-naming-ssot-audit/exception-retirement-plan.md)
+  - `var/evidence/2026-03-27-naming-ssot-audit/exception-retirement-plan.md`
 
 - Interfaces, migrations, or operational risks:
 

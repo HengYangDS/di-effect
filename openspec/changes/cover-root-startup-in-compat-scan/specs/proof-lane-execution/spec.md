@@ -12,7 +12,7 @@ to optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode keeps tracked repo-root startup hooks inside compat-import scope
 
-- GIVEN [`scripts/checks/check_compat_imports.py`](../../../../scripts/checks/check_compat_imports.py)
+- GIVEN [`scripts/checks/check_compat_imports.py`](../../../../../scripts/checks/check_compat_imports.py)
   runs inside `python -m scripts.run.run_policy --mode full`
 - AND tracked repo-root startup hooks such as `repo_startup.py`, `conftest.py`, or
   `sitecustomize.py` exist outside package source roots

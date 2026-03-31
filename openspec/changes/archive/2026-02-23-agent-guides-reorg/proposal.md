@@ -40,7 +40,7 @@ ssot_refs: []
 - [scripts/checks/check_module_layout.py](../../../../scripts/checks/check_module_layout.py)
 - [scripts/maintenance/normalize_module_layout.py](../../../../scripts/maintenance/normalize_module_layout.py)
 - [scripts/checks/check_spec_deltas.py](../../../../scripts/checks/check_spec_deltas.py)
-- [.ai/mcp/mcp.json](../../../../.ai/mcp/mcp.json) (removed)
+- `.ai/mcp/mcp.json` (removed)
 - `.github/workflows/documentation-quality.yml` (removed)
 
 ---

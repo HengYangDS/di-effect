@@ -107,8 +107,8 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 
 ## Evidence
 
-- [var/artifacts/autonomy/autonomy_full_rollout_report.json](../../../../var/artifacts/autonomy/autonomy_full_rollout_report.json)
-- [var/artifacts/autonomy/autonomy_runtime_report.json](../../../../var/artifacts/autonomy/autonomy_runtime_report.json)
+- `var/artifacts/autonomy/autonomy_full_rollout_report.json`
+- `var/artifacts/autonomy/autonomy_runtime_report.json`
 
 ---
 

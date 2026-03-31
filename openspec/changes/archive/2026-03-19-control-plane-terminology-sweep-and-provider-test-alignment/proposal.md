@@ -90,5 +90,5 @@ ssot_refs: []
 
 ## Evidence
 
-- [var/reports/compliance/\*](../../../../var/reports/compliance)
-- [var/artifacts/autonomy/process_lifecycle_audit.json](../../../../var/artifacts/autonomy/process_lifecycle_audit.json)
+- `var/reports/compliance/\*`
+- `var/artifacts/autonomy/process_lifecycle_audit.json`

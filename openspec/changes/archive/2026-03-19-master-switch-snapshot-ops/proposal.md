@@ -83,6 +83,6 @@ ssot_refs: []
 
 ## Evidence
 
-- [var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json](../../../../var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json)
-- [var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json](../../../../var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json)
-- [var/artifacts/work_tracking/master_switch_drill/switch_youtrack/policy.live.json](../../../../var/artifacts/work_tracking/master_switch_drill/switch_youtrack/policy.live.json)
+- `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json`
+- `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json`
+- `var/artifacts/work_tracking/master_switch_drill/switch_youtrack/policy.live.json`

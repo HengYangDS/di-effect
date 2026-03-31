@@ -86,6 +86,6 @@ ssot_refs: []
 
 ## Evidence
 
-- [var/artifacts/work_tracking/cutover_dry_run.w1w2.json](../../../../var/artifacts/work_tracking/cutover_dry_run.w1w2.json)
-- [var/artifacts/work_tracking/ops_cycle/w1w2.latest.json](../../../../var/artifacts/work_tracking/ops_cycle/w1w2.latest.json)
-- [var/artifacts/work_tracking/state_mirror.youtrack_runtime_plan.json](../../../../var/artifacts/work_tracking/state_mirror.youtrack_runtime_plan.json)
+- `var/artifacts/work_tracking/cutover_dry_run.w1w2.json`
+- `var/artifacts/work_tracking/ops_cycle/w1w2.latest.json`
+- `var/artifacts/work_tracking/state_mirror.youtrack_runtime_plan.json`

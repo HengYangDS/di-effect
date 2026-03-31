@@ -152,7 +152,7 @@ var/system/
 Rules:
 
 1. [`system/`](../../../system/) is the semantic kernel root.
-1. [`var/system/`](../../../var/system/) is runtime coordination and telemetry only.
+1. `var/system/` is runtime coordination and telemetry only.
 1. Generated outputs under `system/generated/` never own truth.
 1. Local owner truths remain in their natural domains.
 
@@ -368,7 +368,7 @@ Exit criteria:
 ### Phase 6: Introduce Capsules And Structured Handoff
 
 Generate boot, claim, task, proof, and handoff capsules. Add leases and structured handoff runtime
-under [`var/system/`](../../../var/system/).
+under `var/system/`.
 
 Exit criteria:
 
