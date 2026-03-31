@@ -271,40 +271,29 @@ policy:
       if [ -n "${DI_EFFECT_YOUTRACK_URL:-}" ] && [ -z "${YOUTRACK_MCP_URL:-}" ]; then
         export YOUTRACK_MCP_URL="${DI_EFFECT_YOUTRACK_URL%/}/mcp"
       fi
+      upsert_env_file_var() {
+        key="$1"
+        value="$2"
+        file=".config/env/tools/.env.tools.local"
+        if [ -z "${value}" ]; then
+          return 0
+        fi
+        if [ -f "${file}" ] && grep -q "^${key}=" "${file}"; then
+          tmp="${file}.tmp"
+          sed "s|^${key}=.*|${key}=${value}|" "${file}" > "${tmp}"
+          mv "${tmp}" "${file}"
+        else
+          printf '%s=%s\n' "${key}" "${value}" >> "${file}"
+        fi
+      }
       if [ -n "${DI_EFFECT_YOUTRACK_URL:-}" ] || [ -n "${DI_EFFECT_YOUTRACK_TOKEN:-}" ] || [ -n "${DI_EFFECT_YOUTRACK_PROJECT:-}" ] || [ -n "${YOUTRACK_MCP_URL:-}" ] || [ -n "${YOUTRACK_MCP_AUTH_HEADER:-}" ]; then
         mkdir -p .config/env/tools
-        python - <<'PY'
-        from pathlib import Path
-        import os
-
-        path = Path('.config/env/tools/.env.tools.local')
-        updates = {
-            'DI_EFFECT_YOUTRACK_URL': os.environ.get('DI_EFFECT_YOUTRACK_URL', ''),
-            'DI_EFFECT_YOUTRACK_TOKEN': os.environ.get('DI_EFFECT_YOUTRACK_TOKEN', ''),
-            'DI_EFFECT_YOUTRACK_PROJECT': os.environ.get('DI_EFFECT_YOUTRACK_PROJECT', ''),
-            'YOUTRACK_MCP_URL': os.environ.get('YOUTRACK_MCP_URL', ''),
-            'YOUTRACK_MCP_AUTH_HEADER': os.environ.get('YOUTRACK_MCP_AUTH_HEADER', ''),
-        }
-        lines = path.read_text(encoding='utf-8').splitlines() if path.exists() else []
-        rendered = []
-        seen = set()
-        for raw in lines:
-            stripped = raw.strip()
-            if not stripped or stripped.startswith('#') or '=' not in raw:
-                rendered.append(raw)
-                continue
-            key, _ = raw.split('=', 1)
-            key = key.strip()
-            if key in updates and updates[key]:
-                rendered.append('{0}={1}'.format(key, updates[key]))
-                seen.add(key)
-                continue
-            rendered.append(raw)
-        for key, value in updates.items():
-            if value and key not in seen:
-                rendered.append('{0}={1}'.format(key, value))
-        path.write_text('\n'.join(rendered) + '\n', encoding='utf-8')
-        PY
+        touch .config/env/tools/.env.tools.local
+        upsert_env_file_var "DI_EFFECT_YOUTRACK_URL" "${DI_EFFECT_YOUTRACK_URL:-}"
+        upsert_env_file_var "DI_EFFECT_YOUTRACK_TOKEN" "${DI_EFFECT_YOUTRACK_TOKEN:-}"
+        upsert_env_file_var "DI_EFFECT_YOUTRACK_PROJECT" "${DI_EFFECT_YOUTRACK_PROJECT:-}"
+        upsert_env_file_var "YOUTRACK_MCP_URL" "${YOUTRACK_MCP_URL:-}"
+        upsert_env_file_var "YOUTRACK_MCP_AUTH_HEADER" "${YOUTRACK_MCP_AUTH_HEADER:-}"
       fi
       python -m scripts.sync.sync_local_mcp_config --ensure-venv
       python -m scripts.run.run_mcp_smoke --use-repo-local-ai-config --ensure-venv --servers "${smoke_servers}"
