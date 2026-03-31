@@ -9,6 +9,7 @@ Boundary: Read local tool availability and run validator commands; no CLI surfac
 # Imports
 # ============================================================================
 
+import os
 from pathlib import Path
 from typing import Callable
 from typing import List
@@ -373,8 +374,8 @@ def _resolve_gitlab_validator_backend(
             npx_resolver=npx_resolver,
         ) and (auth_checker(root) if auth_checker is not None else _glab_auth_usable(root)):
             return 'glab'
-        if gitlab_validator_available(
-            LOCAL_GITLAB_VALIDATOR,
+        if _gitlab_ci_local_auto_usable(
+            root=root,
             resolver=resolver,
             npx_resolver=npx_resolver,
         ):
@@ -395,6 +396,54 @@ def _resolve_gitlab_validator_backend(
     ):
         raise SystemExit(127)
     return LOCAL_GITLAB_VALIDATOR
+
+
+def _gitlab_ci_local_auto_usable(
+    *,
+    root: Optional[Path] = None,
+    resolver: Optional[Callable[[str], Optional[str]]] = None,
+    npx_resolver: Optional[Callable[..., Optional[Sequence[str]]]] = None,
+) -> bool:
+    """Return whether auto-selection may safely choose ``gitlab-ci-local``.
+
+    Args:
+        root (Optional[Path]): Optional repository root used for docker checks.
+        resolver (Optional[Callable[[str], Optional[str]]]):
+            Optional executable resolver override.
+        npx_resolver (Optional[Callable[..., Optional[Sequence[str]]]]):
+            Optional ``npx`` command resolver override.
+
+    Returns:
+        bool: True when the local emulator is usable for auto-selection.
+    """
+    if not gitlab_validator_available(
+        LOCAL_GITLAB_VALIDATOR,
+        resolver=resolver,
+        npx_resolver=npx_resolver,
+    ):
+        return False
+    if not _is_hosted_ci_environment():
+        return True
+    resolve = find_executable if resolver is None else resolver
+    docker = resolve('docker')
+    if not docker:
+        return False
+    result = run_command(
+        [docker, 'info'],
+        cwd=root if root is not None else repo_root(),
+        check=False,
+        capture_output=True,
+    )
+    return int(result.returncode) == 0
+
+
+def _is_hosted_ci_environment() -> bool:
+    """Return whether the current process is running in hosted CI."""
+    return (
+        os.environ.get('CI') == 'true'
+        or os.environ.get('GITHUB_ACTIONS') == 'true'
+        or os.environ.get('GITLAB_CI') == 'true'
+    )
 
 
 def _normalized_extra_args(extra_args: Optional[Sequence[str]]) -> List[str]:

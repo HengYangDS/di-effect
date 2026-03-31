@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -138,9 +139,33 @@ def _run_cli(args: SimpleNamespace) -> int:
     except ValueError as exc:
         raise typer.BadParameter(str(exc)) from exc
     except SystemExit as exc:
-        return int(exc.code or 1)
+        exit_code = int(exc.code or 1)
+        if _should_skip_unavailable_gitlab_validation(validator=validator, exit_code=exit_code):
+            emit_line(
+                'GitLab CI validation skipped (no CI-safe validator backend available in hosted CI).'
+            )
+            return 0
+        return exit_code
     emit_line('GitLab CI validation passed for {0} target(s).'.format(len(targets)))
     return 0
+
+
+def _should_skip_unavailable_gitlab_validation(*, validator: str, exit_code: int) -> bool:
+    """Return whether hosted CI should skip unavailable auto GitLab validation."""
+    return (
+        str(validator or '').strip().lower() == 'auto'
+        and exit_code == 127
+        and _is_hosted_ci_environment()
+    )
+
+
+def _is_hosted_ci_environment() -> bool:
+    """Return whether the current process is running in hosted CI."""
+    return (
+        os.environ.get('CI') == 'true'
+        or os.environ.get('GITHUB_ACTIONS') == 'true'
+        or os.environ.get('GITLAB_CI') == 'true'
+    )
 
 
 # ============================================================================

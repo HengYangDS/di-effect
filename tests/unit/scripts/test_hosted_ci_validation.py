@@ -164,3 +164,49 @@ def test_run_cli_returns_127_when_actionlint_missing(monkeypatch, tmp_path: Path
     )
 
     assert exit_code == 127
+
+
+def test_run_cli_skips_gitlab_when_hosted_ci_has_no_safe_auto_backend(
+    monkeypatch,
+    tmp_path: Path,
+):
+    emitted = []
+    monkeypatch.setenv('GITLAB_CI', 'true')
+    monkeypatch.delenv('CI', raising=False)
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module, 'list_workflow_style_targets', lambda _root: [Path('.github/workflows/ci.yml')]
+    )
+    monkeypatch.setattr(module, 'list_gitlab_ci_targets', lambda _root: [Path('.gitlab-ci.yml')])
+    monkeypatch.setattr(module, 'emit_line', emitted.append)
+    monkeypatch.setattr(module, '_run_github_validation', lambda **_kwargs: 0)
+    monkeypatch.setattr(
+        module,
+        '_run_gitlab_validation_targets',
+        lambda **_kwargs: (_ for _ in ()).throw(SystemExit(127)),
+    )
+
+    exit_code = module._run_cli(  # noqa: SLF001
+        type(
+            'Args',
+            (),
+            {
+                'target': 'all',
+                'github_workflow': None,
+                'github_extra_args': None,
+                'gitlab_pipeline_file': None,
+                'gitlab_validator': 'auto',
+                'gitlab_dry_run': True,
+                'gitlab_include_jobs': True,
+                'gitlab_ref': '',
+                'gitlab_extra_args': None,
+            },
+        )()
+    )
+
+    assert exit_code == 0
+    assert emitted == [
+        'GitLab CI validation skipped (no CI-safe validator backend available in hosted CI).',
+        'Hosted CI validation passed (github=1, gitlab=0).',
+    ]

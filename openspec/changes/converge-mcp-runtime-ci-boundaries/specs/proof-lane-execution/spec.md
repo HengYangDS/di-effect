@@ -46,3 +46,13 @@ by repository proof steps exist before policy, hook, or external-tool download s
   commit when the base ref is unavailable in the checkout
 - AND those lanes MUST NOT fail only because of unrelated whole-repository baseline debt outside
   the resolved diff scope
+
+#### Scenario: hosted GitLab validation only auto-selects CI-safe validator backends
+
+- GIVEN a hosted proof-lane validation step runs GitLab CI definition checks with `validator=auto`
+- AND API-backed `glab` validation is unavailable or unusable in that environment
+- AND the remaining fallback is the Docker-backed `gitlab-ci-local` emulator
+- WHEN the hosted runner cannot execute Docker-backed GitLab validation safely
+- THEN auto-selection MUST NOT choose `gitlab-ci-local`
+- AND the hosted validation entrypoint MUST emit an explicit skip instead of failing only because
+  no CI-safe GitLab validator backend is available

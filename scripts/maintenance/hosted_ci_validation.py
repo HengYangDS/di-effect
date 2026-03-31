@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -269,18 +270,32 @@ def _run_cli(args: SimpleNamespace) -> int:
                 if not pipelines:
                     emit_line('GitLab CI validation skipped (no pipeline targets).')
                 else:
-                    exit_code = _run_gitlab_validation_targets(
-                        root=root,
-                        pipeline_files=pipelines,
-                        validator=validator,
-                        dry_run=bool(getattr(args, 'gitlab_dry_run', False)),
-                        include_jobs=bool(getattr(args, 'gitlab_include_jobs', False)),
-                        ref=str(getattr(args, 'gitlab_ref', '') or ''),
-                        extra_args=list(getattr(args, 'gitlab_extra_args', []) or []),
-                    )
-                    if exit_code != 0:
-                        return exit_code
-                    gitlab_count = len(pipelines)
+                    try:
+                        exit_code = _run_gitlab_validation_targets(
+                            root=root,
+                            pipeline_files=pipelines,
+                            validator=validator,
+                            dry_run=bool(getattr(args, 'gitlab_dry_run', False)),
+                            include_jobs=bool(getattr(args, 'gitlab_include_jobs', False)),
+                            ref=str(getattr(args, 'gitlab_ref', '') or ''),
+                            extra_args=list(getattr(args, 'gitlab_extra_args', []) or []),
+                        )
+                    except SystemExit as exc:
+                        exit_code = int(exc.code or 1)
+                        if _should_skip_unavailable_gitlab_validation(
+                            validator=validator,
+                            exit_code=exit_code,
+                        ):
+                            emit_line(
+                                'GitLab CI validation skipped '
+                                '(no CI-safe validator backend available in hosted CI).'
+                            )
+                        else:
+                            return exit_code
+                    else:
+                        if exit_code != 0:
+                            return exit_code
+                        gitlab_count = len(pipelines)
     except ValueError as exc:
         raise typer.BadParameter(str(exc)) from exc
     except SystemExit as exc:
@@ -295,6 +310,24 @@ def _run_cli(args: SimpleNamespace) -> int:
         )
     )
     return 0
+
+
+def _should_skip_unavailable_gitlab_validation(*, validator: str, exit_code: int) -> bool:
+    """Return whether hosted CI should skip unavailable auto GitLab validation."""
+    return (
+        str(validator or '').strip().lower() == 'auto'
+        and exit_code == 127
+        and _is_hosted_ci_environment()
+    )
+
+
+def _is_hosted_ci_environment() -> bool:
+    """Return whether the current process is running in hosted CI."""
+    return (
+        os.environ.get('CI') == 'true'
+        or os.environ.get('GITHUB_ACTIONS') == 'true'
+        or os.environ.get('GITLAB_CI') == 'true'
+    )
 
 
 # ============================================================================
