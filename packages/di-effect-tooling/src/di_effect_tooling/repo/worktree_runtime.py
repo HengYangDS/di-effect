@@ -23,6 +23,8 @@ from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_INTE
 from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
 from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
 from di_effect_tooling.repo.integration_branch import build_integration_checkout_args
+from di_effect_tooling.repo.worktree_catalog import WorktreeInfo
+from di_effect_tooling.repo.worktree_catalog import list_git_worktrees
 
 # ============================================================================
 # Exports
@@ -46,26 +48,6 @@ __all__ = [
 # ============================================================================
 
 PRIMARY_WORKTREE_AUTOFIX_ENV = 'DI_EFFECT_PRIMARY_WORKTREE_AUTOFIX_ACTIVE'
-
-
-class WorktreeInfo(NamedTuple):
-    """Structured worktree row from ``git worktree list --porcelain``.
-
-    Attributes:
-        path (Path): Worktree root path.
-        head (str): Resolved HEAD SHA for the worktree row.
-        branch (str): Normalized branch name, or empty when detached.
-        is_detached (bool): Whether the worktree row is detached.
-        is_bare (bool): Whether the worktree row represents a bare checkout.
-        is_primary (bool): Whether the worktree is the primary checkout.
-    """
-
-    path: Path
-    head: str
-    branch: str
-    is_detached: bool
-    is_bare: bool
-    is_primary: bool
 
 
 class PrimaryWorktreeStatus(NamedTuple):
@@ -193,32 +175,6 @@ def describe_task_worktree_binding(
             task_branch,
         ).resolve(),
     )
-
-
-def list_git_worktrees(root: Path) -> Tuple[WorktreeInfo, ...]:
-    """Return parsed git worktree rows for one repository.
-
-    Args:
-        root (Path): Repository root used to run ``git worktree list``.
-
-    Returns:
-        Tuple[WorktreeInfo, ...]: Parsed worktree rows.
-
-    Raises:
-        RuntimeError: If Git cannot report worktree state.
-    """
-    result = run_command(
-        ['git', 'worktree', 'list', '--porcelain'],
-        cwd=root,
-        capture_output=True,
-        encoding='utf-8',
-        errors='replace',
-    )
-    if result.returncode != 0:
-        detail = str(result.stderr or result.stdout or '').strip()
-        message = 'git worktree list --porcelain failed: {0}'.format(detail or 'unknown')
-        raise RuntimeError(message)
-    return _parse_worktree_list(str(result.stdout or ''))
 
 
 def evaluate_primary_worktree_branch(
@@ -378,69 +334,6 @@ def _repair_checkout_args(root: Path, *, expected_branch: str) -> list:
         RuntimeError: If the expected branch does not exist locally or on ``origin``.
     """
     return build_integration_checkout_args(root, branch_name=expected_branch)
-
-
-def _parse_worktree_list(payload: str) -> Tuple[WorktreeInfo, ...]:
-    """Parse ``git worktree list --porcelain`` payload.
-
-    Args:
-        payload (str): Raw porcelain payload.
-
-    Returns:
-        Tuple[WorktreeInfo, ...]: Parsed worktree rows.
-    """
-    rows = []
-    current: Optional[dict] = None
-    for raw_line in str(payload or '').splitlines():
-        line = str(raw_line or '').rstrip()
-        if not line:
-            if current is not None:
-                rows.append(_build_worktree_info(current))
-                current = None
-            continue
-        if line.startswith('worktree '):
-            if current is not None:
-                rows.append(_build_worktree_info(current))
-            current = {'path': line[len('worktree ') :].strip()}
-            continue
-        if current is None:
-            continue
-        if ' ' in line:
-            key, value = line.split(' ', 1)
-            current[key.strip()] = value.strip()
-            continue
-        current[line] = True
-    if current is not None:
-        rows.append(_build_worktree_info(current))
-    return tuple(rows)
-
-
-def _build_worktree_info(payload: dict) -> WorktreeInfo:
-    """Build one structured worktree row from parsed porcelain fields.
-
-    Args:
-        payload (dict): Parsed porcelain fields for one worktree row.
-
-    Returns:
-        WorktreeInfo: Structured worktree row.
-
-    Raises:
-        RuntimeError: If the payload omits the worktree path.
-    """
-    raw_path = str(payload.get('path', '') or '').strip()
-    if not raw_path:
-        raise RuntimeError('Malformed git worktree list output: missing worktree path.')
-    path = Path(raw_path).resolve()
-    branch_value = normalize_branch_name(payload.get('branch', ''))
-    git_marker = path / '.git'
-    return WorktreeInfo(
-        path=path,
-        head=str(payload.get('HEAD', '') or '').strip(),
-        branch=branch_value,
-        is_detached=bool(payload.get('detached')) or branch_value in {'', 'HEAD'},
-        is_bare=bool(payload.get('bare')),
-        is_primary=git_marker.is_dir(),
-    )
 
 
 def _primary_worktree(worktrees: Tuple[WorktreeInfo, ...]) -> WorktreeInfo:

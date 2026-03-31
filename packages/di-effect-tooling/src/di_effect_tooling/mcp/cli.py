@@ -46,6 +46,8 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.runtime.assembly import McpAssembly
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.mcp.runtime.bootstrap import apply_repo_pythonpath
+from di_effect_tooling.mcp.runtime.bootstrap import build_repo_pythonpath as build_pythonpath
+from di_effect_tooling.mcp.runtime.bootstrap import resolve_checkout_root as resolve_repo_root
 from di_effect_tooling.mcp.runtime.clients import available_client_names
 from di_effect_tooling.mcp.runtime.clients import default_ai_path
 from di_effect_tooling.mcp.runtime.clients import default_junie_path
@@ -58,6 +60,8 @@ from di_effect_tooling.mcp.runtime.config import render_template_text
 from di_effect_tooling.mcp.runtime.config import sanitize_mcp_payload_for_target
 from di_effect_tooling.mcp.runtime.config import write_json
 from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
+from di_effect_tooling.mcp.runtime.provider_probe import render_work_provider_runtime_probe_summary
+from di_effect_tooling.mcp.runtime.provider_probe import resolve_work_provider_runtime_probe
 from di_effect_tooling.mcp.runtime.pycharm import resolve_pycharm_root
 from di_effect_tooling.mcp.runtime.pycharm import update_pycharm_servers
 from di_effect_tooling.mcp.runtime.smoke import resolve_config
@@ -73,10 +77,6 @@ from di_effect_tooling.mcp.runtime.templates import load_template_text
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
-from di_effect_tooling.repo.pythonpath import build_pythonpath
-from di_effect_tooling.repo.root import resolve_repo_root
-from di_effect_tooling.work_tracking.runtime_probe import render_work_provider_runtime_probe_summary
-from di_effect_tooling.work_tracking.runtime_probe import resolve_work_provider_runtime_probe
 
 # ============================================================================
 # Exports

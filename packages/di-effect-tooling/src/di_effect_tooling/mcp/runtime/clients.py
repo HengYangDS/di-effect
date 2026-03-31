@@ -9,10 +9,12 @@ Boundary: Returns path strings only; no filesystem mutation.
 # Imports
 # ============================================================================
 
-import os
 from typing import Dict
 from typing import List
 from typing import Optional
+
+from di_effect_tooling.config.mcp_clients import default_ai_path
+from di_effect_tooling.config.mcp_clients import default_junie_path
 
 # ============================================================================
 # Exports
@@ -26,39 +28,8 @@ __all__ = [
 ]
 
 # ============================================================================
-# Types and Constants
-# ============================================================================
-
-AI_MCP_CONFIG_ENV = 'DI_EFFECT_AI_MCP_CONFIG'
-JUNIE_MCP_CONFIG_ENV = 'DI_EFFECT_JUNIE_MCP_CONFIG'
-
-# ============================================================================
 # Public API
 # ============================================================================
-
-
-def default_ai_path() -> str:
-    """Return the default AI Assistant MCP config path.
-
-    Returns:
-        str: Default MCP config path for AI Assistant.
-    """
-    env_override = os.environ.get(AI_MCP_CONFIG_ENV, '').strip()
-    if env_override:
-        return env_override
-    return os.path.join(os.path.expanduser('~'), '.ai', 'mcp', 'mcp.json')
-
-
-def default_junie_path() -> str:
-    """Return the default Junie MCP config path.
-
-    Returns:
-        str: Default MCP config path for Junie.
-    """
-    env_override = os.environ.get(JUNIE_MCP_CONFIG_ENV, '').strip()
-    if env_override:
-        return env_override
-    return os.path.join(os.path.expanduser('~'), '.junie', 'mcp', 'mcp.json')
 
 
 def resolve_clients(

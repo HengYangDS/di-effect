@@ -1,0 +1,37 @@
+# Tasks: Converge MCP Runtime Boundaries In CI
+
+---
+
+## Status
+
+- State: in-progress
+- Progress: 10/11 completed
+- Last Updated: 2026-03-31
+
+---
+
+## Change Preparation
+
+- [x] 0.1 Confirm the failure is limited to CI base tooling and same-assembly dependency routing.
+- [x] 0.2 Route the change to `layer-direction` and `proof-lane-execution` instead of inventing a
+  new capability.
+- [x] 0.3 Add delta specs for module-scope wrapper ownership and slim-image proof-lane bootstrap.
+
+---
+
+## Implementation
+
+- [x] 1.1 Bootstrap Linux CI base tools required by `gitleaks` and policy jobs.
+- [x] 1.2 Move MCP client path defaults into a governed config helper.
+- [x] 1.3 Route MCP CLI repo and provider helper access through `mcp.runtime` wrappers.
+- [x] 1.4 Add a governed repo worktree catalog helper and align module dependency contracts.
+
+---
+
+## Validation
+
+- [x] 2.1 Run `python scripts/checks/check_module_dependency_contracts.py`.
+- [x] 2.2 Run targeted MCP/worktree unit tests without the global coverage gate.
+- [x] 2.3 Run `python -m scripts.sync.sync_ci_templates --target gitlab --check`.
+- [ ] 2.4 Push the task branch, verify the GitLab pipeline passes on the configured local runner,
+  and archive the change after integration.

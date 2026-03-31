@@ -19,8 +19,8 @@ from di_effect_tooling.cli.mcp_reporting import mcp_join_human_list
 from di_effect_tooling.cli.mcp_reporting import mcp_status_label
 from di_effect_tooling.cli.mcp_reporting import repo_local_ai_config_path
 from di_effect_tooling.cli.presentation import section_payload
-from di_effect_tooling.mcp.runtime.clients import default_ai_path
-from di_effect_tooling.mcp.runtime.clients import default_junie_path
+from di_effect_tooling.config.mcp_clients import default_ai_path
+from di_effect_tooling.config.mcp_clients import default_junie_path
 
 # ============================================================================
 # Exports

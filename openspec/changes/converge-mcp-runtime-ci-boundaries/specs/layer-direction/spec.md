@@ -1,0 +1,33 @@
+# Layer Direction Specification Delta
+
+---
+
+## MODIFIED Requirements
+
+### Requirement: Assembly-internal import direction uses module dependency contracts
+
+Governed same-assembly helper surfaces MUST expose wrapper or config-owned entrypoints when MCP,
+reporting, or repo-env callers need helper behavior that lives outside their own module scope.
+
+#### Scenario: MCP CLI crosses helper boundaries through declared runtime wrappers
+
+- GIVEN `di-effect-tooling.mcp.cli` needs checkout-root, repo PYTHONPATH, or work-provider runtime
+  probe helpers
+- WHEN repository policy evaluates the same-assembly imports
+- THEN those imports MUST resolve through declared `mcp.runtime` helper modules
+- AND `di-effect-tooling.mcp.cli` MUST NOT import disallowed repo or work-tracking modules
+  directly
+
+#### Scenario: report helpers consume config-owned MCP client paths
+
+- GIVEN governed CLI report builders need default MCP client config paths
+- WHEN repository policy evaluates the same-assembly imports
+- THEN those helpers MUST resolve through a declared config-owned helper surface
+- AND report helpers MUST NOT depend on `mcp.runtime` only to obtain path defaults
+
+#### Scenario: repo env helpers target a governed worktree catalog
+
+- GIVEN repo env helpers need parsed git worktree rows
+- WHEN repository policy evaluates the same-assembly imports
+- THEN the target worktree helper MUST belong to an explicit module dependency scope
+- AND the support-to-worktree edge MUST be declared in the module dependency contracts

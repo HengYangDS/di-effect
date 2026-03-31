@@ -11,6 +11,7 @@ from unittest.mock import patch
 import pytest
 
 import di_effect_tooling.repo.task_worktree as task_module
+import di_effect_tooling.repo.worktree_catalog as catalog_module
 import di_effect_tooling.repo.worktree_runtime as module
 
 # ============================================================================
@@ -76,7 +77,7 @@ def test_list_git_worktrees_parses_primary_and_linked_rows(tmp_path: Path) -> No
         ]
     )
 
-    with patch.object(module, 'run_command', return_value=_completed(stdout=payload)):
+    with patch.object(catalog_module, 'run_command', return_value=_completed(stdout=payload)):
         result = module.list_git_worktrees(primary)
 
     assert result[0].path == primary.resolve()

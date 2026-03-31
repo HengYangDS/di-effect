@@ -11,8 +11,11 @@ Boundary: No external command execution; sys.path only.
 
 from pathlib import Path
 from typing import Optional
+from typing import Union
 
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.pythonpath import build_pythonpath
+from di_effect_tooling.repo.root import resolve_repo_root
 
 # ============================================================================
 # Exports
@@ -20,6 +23,8 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 __all__ = [
     'apply_repo_pythonpath',
+    'build_repo_pythonpath',
+    'resolve_checkout_root',
 ]
 
 # ============================================================================
@@ -38,3 +43,13 @@ def apply_repo_pythonpath(script_path: Optional[Path] = None) -> Path:
     """
     target = script_path or Path(__file__)
     return bootstrap_script(target, include_packages=True)
+
+
+def build_repo_pythonpath(root: Optional[Path] = None, include_root: bool = True) -> str:
+    """Return the repo-local PYTHONPATH for one checkout."""
+    return build_pythonpath(root, include_root=include_root)
+
+
+def resolve_checkout_root(start: Optional[Union[str, Path]] = None) -> Path:
+    """Resolve the active checkout root for MCP entrypoints."""
+    return resolve_repo_root(start)

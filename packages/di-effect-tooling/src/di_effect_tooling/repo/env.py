@@ -19,7 +19,7 @@ from typing import Tuple
 from typing import Union
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.repo.worktree_runtime import list_git_worktrees
+from di_effect_tooling.repo.worktree_catalog import list_git_worktrees
 
 # ============================================================================
 # Exports
