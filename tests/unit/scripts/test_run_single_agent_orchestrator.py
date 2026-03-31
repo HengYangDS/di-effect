@@ -304,7 +304,33 @@ def test_collect_cycle_delta_paths_includes_incremental_changes():
     assert delta == ['packages/di-effect-tooling/src/a.py', 'scripts/x.py']
 
 
-def test_role_curator_runs_memory_maintenance(monkeypatch, tmp_path: Path):
+def test_role_curator_uses_shared_learning_bundle_and_memory_maintenance(
+    monkeypatch, tmp_path: Path
+):
+    (tmp_path / orchestrator.SKILLS_OPPORTUNITIES_JSON).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / orchestrator.SKILLS_OPPORTUNITIES_JSON).write_text(
+        json.dumps(
+            {
+                'generated_at': '2026-03-31T04:30:00Z',
+                'diagnostics': {
+                    'status': 'no_recent_signals',
+                    'message': 'missing upstream inputs',
+                    'selected_domain_count': 0,
+                    'input_health': {
+                        'events_log': {'status': 'missing'},
+                        'assumptions_root': {'status': 'recent'},
+                        'tests_summary': {'status': 'recent'},
+                        'coverage_xml': {'status': 'recent'},
+                        'sync_task_report': {'status': 'recent'},
+                    },
+                },
+                'opportunities': [],
+            },
+            ensure_ascii=True,
+        )
+        + '\n',
+        encoding='utf-8',
+    )
     captured = {'commands': []}
 
     def _fake_run_commands(*, root: Path, commands, dry_run: bool):  # noqa: ANN001
@@ -325,13 +351,120 @@ def test_role_curator_runs_memory_maintenance(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(orchestrator, '_run_commands', _fake_run_commands)
     result = orchestrator._role_curator({'root': tmp_path, 'dry_run': True})  # noqa: SLF001
     assert result['status'] == 'ok'
+    assert result['skill_discovery']['status'] == 'no_recent_signals'
+    assert result['skill_discovery']['inputs_status'] == 'degraded'
+    assert result['skill_discovery']['degraded_inputs'] == ['events_log']
     commands = [' '.join(command) for command in captured['commands']]
+    assert any(
+        'scripts.maintenance.run_opportunity_learning_tune' in command for command in commands
+    )
+    assert any('--profile unattended --keep-going' in command for command in commands)
     assert any('scripts.maintenance.maintain_autonomy_memory' in command for command in commands)
+
+
+def test_run_cycle_emits_skill_discovery_in_terminal_summary(monkeypatch, tmp_path: Path):
+    emitted = []
+    monkeypatch.setattr(orchestrator, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(orchestrator, '_git_status_paths', lambda _root: [])
+    monkeypatch.setattr(orchestrator, '_git_diff_numstat', lambda _root: {})
+    monkeypatch.setattr(
+        orchestrator.learning_tune_bundle,
+        'load_skill_discovery_health',
+        lambda *, root: {
+            'status': 'no_recent_signals',
+            'inputs_status': 'degraded',
+            'degraded_inputs': ['events_log'],
+        },
+    )
+    monkeypatch.setattr(
+        orchestrator,
+        '_ROLE_HANDLERS',
+        {
+            'curator': lambda _ctx: {
+                'role': 'curator',
+                'status': 'ok',
+                'exit_code': 0,
+                'skill_discovery': {
+                    'status': 'no_recent_signals',
+                    'inputs_status': 'degraded',
+                },
+            }
+        },
+    )
+    monkeypatch.setattr(orchestrator, 'emit_line', emitted.append)
+    args = SimpleNamespace(
+        profile='daily',
+        stage='curator',
+        verify_mode='fast',
+        artifact_root='var/artifacts/autonomy',
+        decision_specs_path='var/artifacts/autonomy/decision_specs.json',
+        verify_report_path='var/artifacts/autonomy/verify_report.json',
+        cycle_report_path='var/artifacts/autonomy/latest_cycle_summary.json',
+        events_log_path='var/artifacts/autonomy/events_summary.jsonl',
+        memory_db_path='var/tools/autonomy/memory/autonomy_memory_summary.sqlite',
+        memory_log_path='var/artifacts/autonomy/memory_log_summary.jsonl',
+        max_decisions=10,
+        max_changed_files=20,
+        max_added_lines=1000,
+        max_removed_lines=1000,
+        failure_budget=2,
+        require_decision_spec_coverage=False,
+        auto_rollback_on_governor_failure=False,
+        rollback_command_timeout_seconds=10,
+        continue_on_failure=True,
+        commit=False,
+        commit_message='x',
+        commit_retries=0,
+        commit_no_verify_fallback=True,
+        dry_run=True,
+        executor_mode='full',
+        disable_scout_role=False,
+        disable_curator_role=False,
+        enable_opportunity_discovery=True,
+    )
+
+    code = orchestrator._run_cycle(args)  # noqa: SLF001
+
+    assert code == 0
+    assert any(
+        'Role curator: status=ok exit_code=0 duration=' in line
+        and 'skill_discovery=no_recent_signals/degraded' in line
+        for line in emitted
+    )
+    assert any(
+        'Single-agent cycle report:' in line
+        and 'skill_discovery=no_recent_signals/degraded' in line
+        for line in emitted
+    )
 
 
 def test_run_cycle_emits_reports(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(orchestrator, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(orchestrator, '_git_status_paths', lambda _root: [])
+    (tmp_path / orchestrator.SKILLS_OPPORTUNITIES_JSON).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / orchestrator.SKILLS_OPPORTUNITIES_JSON).write_text(
+        json.dumps(
+            {
+                'generated_at': '2026-03-31T04:31:00Z',
+                'diagnostics': {
+                    'status': 'opportunities_found',
+                    'message': 'ranked opportunities available',
+                    'selected_domain_count': 2,
+                    'input_health': {
+                        'events_log': {'status': 'recent'},
+                        'assumptions_root': {'status': 'recent'},
+                        'tests_summary': {'status': 'recent'},
+                        'coverage_xml': {'status': 'recent'},
+                        'sync_task_report': {'status': 'recent'},
+                    },
+                },
+                'opportunities': [{'id': 'skill-1'}, {'id': 'skill-2'}],
+            },
+            ensure_ascii=True,
+        )
+        + '\n',
+        encoding='utf-8',
+    )
     monkeypatch.setattr(
         orchestrator,
         '_ROLE_HANDLERS',
@@ -372,9 +505,15 @@ def test_run_cycle_emits_reports(monkeypatch, tmp_path: Path):
     )
     code = orchestrator._run_cycle(args)  # noqa: SLF001
     assert code == 0
-    assert (tmp_path / 'var' / 'artifacts' / 'autonomy' / 'latest_cycle.json').exists()
+    cycle_path = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'latest_cycle.json'
+    assert cycle_path.exists()
     assert (tmp_path / 'var' / 'artifacts' / 'autonomy' / 'events.jsonl').exists()
     assert (tmp_path / 'var' / 'tools' / 'autonomy' / 'memory' / 'autonomy_memory.sqlite').exists()
+    payload = json.loads(cycle_path.read_text(encoding='utf-8'))
+    skill_discovery = payload['summary']['skill_discovery']
+    assert skill_discovery['status'] == 'opportunities_found'
+    assert skill_discovery['inputs_status'] == 'healthy'
+    assert skill_discovery['opportunity_count'] == 2
 
 
 def test_role_governor_fails_when_decision_spec_coverage_missing(monkeypatch, tmp_path: Path):

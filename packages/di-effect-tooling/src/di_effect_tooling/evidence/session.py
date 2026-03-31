@@ -115,24 +115,15 @@ def resolve_evidence_dir(
     """
     if evidence_tag:
         return resolve_repo_evidence_dir(root) / evidence_tag
-    if evidence_dir:
-        path = Path(evidence_dir)
-        if not path.is_absolute():
-            path = root / path
-        return path
     env_dir = os.environ.get(EVIDENCE_DIR_ENV)
-    if env_dir:
-        path = Path(env_dir)
-        if not path.is_absolute():
-            path = root / path
-        return path
     env_log = os.environ.get(EVIDENCE_LOG_ENV)
-    if env_log:
-        path = Path(env_log)
-        if not path.is_absolute():
-            path = root / path
-        return path.parent
-    return None
+    raw_path = evidence_dir or env_dir or env_log
+    if not raw_path:
+        return None
+    path = Path(raw_path)
+    if not path.is_absolute():
+        path = root / path
+    return path if (evidence_dir or env_dir) else path.parent
 
 
 def assumptions_path(evidence_dir: Optional[Path]) -> Optional[Path]:
@@ -190,8 +181,10 @@ def record_assumption(
     if not path:
         return
     assumptions = load_assumptions(path)
+    recorded_at = _utc_now()
     entry = {
-        'id': '{0}-auto-{1}'.format(_utc_now(), len(assumptions) + 1),
+        'id': '{0}-auto-{1}'.format(recorded_at, len(assumptions) + 1),
+        'timestamp': recorded_at,
         'context': context,
         'decision': decision,
         'alternatives': list(alternatives or []),

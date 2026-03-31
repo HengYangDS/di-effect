@@ -14,8 +14,6 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
-from typing import Tuple
-from xml.etree import ElementTree as ET
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -31,6 +29,28 @@ from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_MAR
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_WEIGHTS_JSON
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.skill_discovery_catalog import load_skill_catalog as _load_skill_catalog
+from di_effect_tooling.repo.skill_discovery_diagnostics import (
+    build_skill_discovery_diagnostics as _build_discovery_diagnostics,
+)
+from di_effect_tooling.repo.skill_discovery_diagnostics import (
+    record_rank_evaluation as _record_rank_evaluation,
+)
+from di_effect_tooling.repo.skill_discovery_health import (
+    collect_input_health as _collect_input_health,
+)
+from di_effect_tooling.repo.skill_discovery_health import event_timestamp as _event_timestamp
+from di_effect_tooling.repo.skill_discovery_health import load_assumptions as _load_assumptions
+from di_effect_tooling.repo.skill_discovery_quality import (
+    collect_quality_signals as _collect_quality_signals,
+)
+from di_effect_tooling.repo.skill_discovery_resolution import (
+    resolve_discovery_inputs as _resolve_discovery_inputs,
+)
+from di_effect_tooling.repo.skill_discovery_resolution import (
+    serialize_input_resolution as _serialize_input_resolution,
+)
+from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 from di_effect_tooling.workflow.jsonio import load_jsonl_objects
 from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
@@ -214,6 +234,22 @@ def _build_report(
     scoring_weights_path: Optional[Path] = None,
 ) -> Dict[str, object]:
     """Build the opportunity report payload."""
+    raw_evidence_root = evidence_root
+    raw_events_path = events_path
+    raw_tests_summary_path = tests_summary_path
+    raw_coverage_xml_path = coverage_xml_path
+    resolved_inputs = _resolve_discovery_inputs(
+        root=root,
+        evidence_root=evidence_root,
+        events_path=events_path,
+        tests_summary_path=tests_summary_path,
+        coverage_xml_path=coverage_xml_path,
+        primary_worktree_resolver=evaluate_primary_worktree_branch,
+    )
+    evidence_root = Path(resolved_inputs['assumptions_root']['path'])
+    events_path = Path(resolved_inputs['events_log']['path'])
+    tests_summary_path = Path(resolved_inputs['tests_summary']['path'])
+    coverage_xml_path = Path(resolved_inputs['coverage_xml']['path'])
     skill_catalog = _load_skill_catalog(skills_root)
     previous_payload = _load_json(output_path=previous_report_path)
     effective_scoring_path = scoring_weights_path or (root / SCORING_WEIGHTS_PATH_DEFAULT)
@@ -238,23 +274,34 @@ def _build_report(
         history_glob=CAUSALITY_HISTORY_GLOB_DEFAULT,
     )
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
+    input_health = _collect_input_health(
+        evidence_root=evidence_root,
+        events_resolution=resolved_inputs['events_log'],
+        assumptions_resolution=resolved_inputs['assumptions_root'],
+        tests_summary_resolution=resolved_inputs['tests_summary'],
+        coverage_xml_resolution=resolved_inputs['coverage_xml'],
+        sync_task_report_path=root / SYNC_TASK_REPORT_PATH_DEFAULT,
+        cutoff=cutoff,
+    )
     domain_signals = _init_domain_signals()
 
     event_rows = _load_jsonl(events_path)
     _apply_event_signals(domain_signals, event_rows, cutoff)
 
-    assumptions = _load_assumptions(evidence_root)
+    assumptions = _load_assumptions(evidence_root, cutoff=cutoff)
     _apply_assumption_signals(domain_signals, assumptions)
 
     quality = _collect_quality_signals(
         tests_summary_path=tests_summary_path,
         coverage_xml_path=coverage_xml_path,
         target_coverage=target_coverage,
+        coverage_signal_floor=COVERAGE_SIGNAL_FLOOR,
     )
     _apply_quality_signals(domain_signals, quality)
     _apply_sync_pressure_signals(domain_signals, sync_pressure)
     _apply_causality_signals(domain_signals, causality_feedback)
 
+    evaluation_trace: List[Dict[str, object]] = []
     opportunities = _rank_opportunities(
         domain_signals=domain_signals,
         existing_skills=skill_catalog,
@@ -265,10 +312,21 @@ def _build_report(
         adaptive_domain_weights=sync_feedback.get('weights')
         if isinstance(sync_feedback.get('weights'), dict)
         else {},
+        evaluation_trace=evaluation_trace,
     )
     _apply_trends(opportunities, previous_payload)
     _apply_stability(opportunities, previous_payload)
     metrics = _build_metrics(opportunities, previous_payload)
+    diagnostics = _build_discovery_diagnostics(
+        opportunities=opportunities,
+        evaluation_trace=evaluation_trace,
+        event_rows=event_rows,
+        cutoff=cutoff,
+        assumptions=assumptions,
+        input_health=input_health,
+        quality=quality,
+        skill_count=len(skill_catalog),
+    )
 
     return {
         'generated_at': _utc_now(),
@@ -280,6 +338,20 @@ def _build_report(
             'events_path': str(events_path),
             'tests_summary_path': str(tests_summary_path),
             'coverage_xml_path': str(coverage_xml_path),
+            'configured_inputs': {
+                'evidence_root': str(raw_evidence_root),
+                'events_path': str(raw_events_path),
+                'tests_summary_path': str(raw_tests_summary_path),
+                'coverage_xml_path': str(raw_coverage_xml_path),
+            },
+            'resolved_inputs': {
+                'assumptions_root': _serialize_input_resolution(
+                    resolved_inputs['assumptions_root']
+                ),
+                'events_log': _serialize_input_resolution(resolved_inputs['events_log']),
+                'tests_summary': _serialize_input_resolution(resolved_inputs['tests_summary']),
+                'coverage_xml': _serialize_input_resolution(resolved_inputs['coverage_xml']),
+            },
             'scoring_weights_path': str(effective_scoring_path),
             'sync_task_report_path': str(root / SYNC_TASK_REPORT_PATH_DEFAULT),
             'sync_task_history_glob': SYNC_TASK_HISTORY_GLOB_DEFAULT,
@@ -293,141 +365,14 @@ def _build_report(
         'causality_feedback': causality_feedback,
         'quality': quality,
         'metrics': metrics,
+        'diagnostics': diagnostics,
         'opportunities': opportunities,
     }
-
-
-def _load_skill_catalog(skills_root: Path) -> Dict[str, Dict[str, str]]:
-    """Load available skills from SKILL.md frontmatter."""
-    catalog: Dict[str, Dict[str, str]] = {}
-    if not skills_root.exists():
-        return catalog
-    for entry in sorted(skills_root.iterdir()):
-        if not entry.is_dir():
-            continue
-        skill_md = entry / 'SKILL.md'
-        if not skill_md.exists():
-            continue
-        frontmatter = _parse_frontmatter(skill_md)
-        name = frontmatter.get('name') or entry.name
-        catalog[name] = {
-            'path': str(skill_md),
-            'description': frontmatter.get('description', ''),
-        }
-    return catalog
-
-
-def _parse_frontmatter(path: Path) -> Dict[str, str]:
-    """Parse simple YAML frontmatter fields from SKILL.md."""
-    text = path.read_text(encoding='utf-8')
-    lines = text.splitlines()
-    if len(lines) < 3 or lines[0].strip() != '---':
-        return {}
-    payload: Dict[str, str] = {}
-    for line in lines[1:]:
-        if line.strip() == '---':
-            break
-        if ':' not in line:
-            continue
-        key, value = line.split(':', 1)
-        payload[key.strip()] = value.strip().strip('"')
-    return payload
 
 
 def _load_jsonl(path: Path) -> List[Dict[str, object]]:
     """Load JSONL rows from path."""
     return load_jsonl_objects(path)
-
-
-def _load_assumptions(evidence_root: Path) -> List[Dict[str, object]]:
-    """Load assumption records from evidence directories."""
-    rows: List[Dict[str, object]] = []
-    if not evidence_root.exists():
-        return rows
-    for path in evidence_root.rglob('assumptions.json'):
-        try:
-            payload = json.loads(path.read_text(encoding='utf-8'))
-        except ValueError:
-            continue
-        if not isinstance(payload, list):
-            continue
-        for item in payload:
-            if isinstance(item, dict):
-                rows.append(item)
-    return rows
-
-
-def _collect_quality_signals(
-    *,
-    tests_summary_path: Path,
-    coverage_xml_path: Path,
-    target_coverage: float,
-) -> Dict[str, object]:
-    """Collect gate and coverage signals from test reports."""
-    status = 'missing'
-    gate_failures = 0
-    failed_tests = 0
-    if tests_summary_path.exists():
-        summary = _load_json(output_path=tests_summary_path)
-        status = str(summary.get('status') or 'unknown')
-        exit_code = int(summary.get('exit_code') or 0)
-        outcomes = summary.get('outcomes')
-        if isinstance(outcomes, dict):
-            failed_tests = int(outcomes.get('failed') or 0) + int(outcomes.get('error') or 0)
-        if exit_code != 0 or failed_tests > 0:
-            gate_failures = 1
-    coverage_ratio = None
-    coverage_gap = 0.0
-    hotspots: List[Dict[str, object]] = []
-    if coverage_xml_path.exists():
-        coverage_ratio, hotspots = _extract_coverage_hotspots(coverage_xml_path)
-        if (
-            coverage_ratio is not None
-            and coverage_ratio >= COVERAGE_SIGNAL_FLOOR
-            and coverage_ratio < target_coverage
-        ):
-            coverage_gap = round(target_coverage - coverage_ratio, 6)
-        elif coverage_ratio is not None and coverage_ratio < COVERAGE_SIGNAL_FLOOR:
-            hotspots = []
-    return {
-        'status': status,
-        'gate_failures': gate_failures,
-        'failed_tests': failed_tests,
-        'coverage_ratio': coverage_ratio,
-        'target_coverage': target_coverage,
-        'coverage_signal_floor': COVERAGE_SIGNAL_FLOOR,
-        'coverage_gap': coverage_gap,
-        'hotspots': hotspots,
-    }
-
-
-def _extract_coverage_hotspots(path: Path) -> Tuple[Optional[float], List[Dict[str, object]]]:
-    """Extract total coverage and top missed-line hotspots from coverage XML."""
-    try:
-        root = ET.fromstring(path.read_text(encoding='utf-8'))
-    except ET.ParseError:
-        return None, []
-    ratio = _safe_float(root.attrib.get('line-rate'))
-    misses_by_file: Dict[str, int] = {}
-    for class_node in root.findall('.//class'):
-        filename = str(class_node.attrib.get('filename') or '').strip()
-        if not filename:
-            continue
-        missed = 0
-        for line_node in class_node.findall('./lines/line'):
-            hits = int(line_node.attrib.get('hits') or 0)
-            if hits == 0:
-                missed += 1
-        if missed > 0:
-            misses_by_file[filename] = misses_by_file.get(filename, 0) + missed
-    hotspots = [
-        {'file': file_path, 'missed_lines': missed}
-        for file_path, missed in sorted(
-            misses_by_file.items(),
-            key=lambda item: (-item[1], item[0]),
-        )[:8]
-    ]
-    return ratio, hotspots
 
 
 def _init_domain_signals() -> Dict[str, Dict[str, object]]:
@@ -476,7 +421,7 @@ def _apply_event_signals(
 ) -> None:
     """Apply task and file activity signals from events."""
     for row in rows:
-        ts = _parse_ts(str(row.get('ts') or ''))
+        ts = _event_timestamp(row)
         if ts is not None and ts < cutoff:
             continue
         event_domains = set()
@@ -855,6 +800,7 @@ def _rank_opportunities(
     top: int,
     previous_payload: Optional[Dict[str, object]] = None,
     adaptive_domain_weights: Optional[Dict[str, float]] = None,
+    evaluation_trace: Optional[List[Dict[str, object]]] = None,
 ) -> List[Dict[str, object]]:
     """Rank domain signals into create/update opportunities."""
     opportunities: List[Dict[str, object]] = []
@@ -878,6 +824,27 @@ def _rank_opportunities(
         revisit_hits = int(signals['revisit_hits'])
         gate_failures = int(signals['gate_failures'])
         coverage_gap = float(signals['coverage_gap'])
+        target_skill = DOMAIN_SKILL_MAP.get(domain, '')
+        has_skill = bool(target_skill and target_skill in existing_skills)
+        action = 'update' if has_skill else 'create'
+        suggested = target_skill or _suggest_skill_name(domain)
+        opportunity_signals = {
+            'task_hits': task_hits,
+            'text_hits': text_hits,
+            'blocked_hits': blocked_hits,
+            'conflict_hits': conflict_hits,
+            'revisit_hits': revisit_hits,
+            'sync_pressure_hits': sync_pressure_hits,
+            'sync_noise_hits': sync_noise_hits,
+            'sync_failed_hits': sync_failed_hits,
+            'causality_diverged_hits': causality_diverged_hits,
+            'causality_aligned_hits': causality_aligned_hits,
+            'causality_shift_hits': causality_shift_hits,
+            'gate_failures': gate_failures,
+            'coverage_gap': round(coverage_gap, 6),
+            'dynamic_hits': dynamic_hits,
+            'dynamic_domain': dynamic_domain,
+        }
         blocked_weight = max(2, int(scoring.get('revisit_weight') or 0) // 2)
         blocked_score = blocked_hits * blocked_weight
         conflict_penalty_weight = max(1, int(scoring.get('task_hit_weight') or 0) // 2)
@@ -919,13 +886,33 @@ def _rank_opportunities(
         )
         score = int(base_score)
         if dynamic_domain and dynamic_hits < DYNAMIC_DOMAIN_MIN_HITS:
+            _record_rank_evaluation(
+                evaluation_trace,
+                domain=domain,
+                action=action,
+                target=suggested,
+                score=score,
+                reason='insufficient_dynamic_hits',
+                signals=opportunity_signals,
+                samples=list(signals['samples'])
+                if isinstance(signals.get('samples'), list)
+                else [],
+            )
             continue
         if score <= 0:
+            _record_rank_evaluation(
+                evaluation_trace,
+                domain=domain,
+                action=action,
+                target=suggested,
+                score=score,
+                reason='non_positive_score',
+                signals=opportunity_signals,
+                samples=list(signals['samples'])
+                if isinstance(signals.get('samples'), list)
+                else [],
+            )
             continue
-        target_skill = DOMAIN_SKILL_MAP.get(domain, '')
-        has_skill = bool(target_skill and target_skill in existing_skills)
-        action = 'update' if has_skill else 'create'
-        suggested = target_skill or _suggest_skill_name(domain)
         if action == 'create':
             score += int(scoring.get('create_bonus') or 0)
         score_multiplier = _domain_multiplier(scoring, domain)
@@ -1025,22 +1012,7 @@ def _rank_opportunities(
                 'expected_roi': expected_roi,
                 'utility': utility,
                 'utility_score': float(utility.get('utility_score') or 0.0),
-                'signals': {
-                    'task_hits': task_hits,
-                    'text_hits': text_hits,
-                    'blocked_hits': blocked_hits,
-                    'conflict_hits': conflict_hits,
-                    'revisit_hits': revisit_hits,
-                    'sync_pressure_hits': sync_pressure_hits,
-                    'sync_noise_hits': sync_noise_hits,
-                    'sync_failed_hits': sync_failed_hits,
-                    'causality_diverged_hits': causality_diverged_hits,
-                    'causality_aligned_hits': causality_aligned_hits,
-                    'causality_shift_hits': causality_shift_hits,
-                    'gate_failures': gate_failures,
-                    'coverage_gap': round(coverage_gap, 6),
-                    'dynamic_hits': dynamic_hits,
-                },
+                'signals': opportunity_signals,
                 'samples': list(signals['samples']),
                 'rationale': _build_rationale(
                     domain=domain,

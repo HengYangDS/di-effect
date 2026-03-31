@@ -21,6 +21,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+import di_effect_tooling.repo.opportunity_learning_runtime as learning_tune_bundle
+import di_effect_tooling.repo.opportunity_schedule_health as schedule_health
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -478,12 +480,10 @@ def _run(args: SimpleNamespace) -> int:
     report_path = resolve_repo_path(repo_root(), str(args.report_path))
     _write_json(report_path, payload)
     emit_line(
-        'Temporal schedules action={0} exit_code={1} expected={2} present={3} active={4}'.format(
-            payload.get('action'),
-            payload.get('exit_code'),
-            payload.get('summary', {}).get('expected_count', 0),
-            payload.get('summary', {}).get('present_count', 0),
-            payload.get('summary', {}).get('active_count', 0),
+        schedule_health.build_schedule_run_summary(
+            action=payload.get('action'),
+            exit_code=payload.get('exit_code'),
+            summary=payload.get('summary'),
         )
     )
     return int(payload.get('exit_code', 1))
@@ -495,14 +495,21 @@ def _execute(args: SimpleNamespace) -> Dict[str, object]:
     if action not in VALID_ACTIONS:
         raise typer.BadParameter('action must be one of: apply, status, doctor, remove')
 
-    specs, ignored_jobs = _resolve_schedule_specs(args)
+    root = repo_root()
+    artifact_health = schedule_health.load_schedule_artifact_health(root)
+    skill_discovery = dict(artifact_health.get('skill_discovery') or {})
+    refactor_sync = dict(artifact_health.get('refactor_sync') or {})
+    specs, ignored_jobs = _resolve_schedule_specs(
+        args,
+        skill_discovery=skill_discovery,
+        refactor_sync=refactor_sync,
+    )
     issues: List[str] = []
     errors: List[str] = []
     records: List[Dict[str, object]] = []
     extra_present: List[str] = []
 
-    if Client is None or Schedule is None:
-        issues.append('temporalio_unavailable')
+    def _payload(exit_code: int) -> Dict[str, object]:
         return _build_payload(
             action=action,
             args=args,
@@ -512,8 +519,17 @@ def _execute(args: SimpleNamespace) -> Dict[str, object]:
             extra_present=extra_present,
             ignored_jobs=ignored_jobs,
             desired_specs=specs,
-            exit_code=2,
+            skill_discovery=skill_discovery,
+            refactor_sync=refactor_sync,
+            exit_code=exit_code,
         )
+
+    if action == 'doctor':
+        issues.extend(schedule_health.skill_discovery_doctor_issues(skill_discovery))
+
+    if Client is None or Schedule is None:
+        issues.append('temporalio_unavailable')
+        return _payload(2)
 
     try:
         details = _run_async(
@@ -526,17 +542,7 @@ def _execute(args: SimpleNamespace) -> Dict[str, object]:
     except Exception as exc:
         issues.append('temporal_connection_failed')
         errors.append(str(exc))
-        return _build_payload(
-            action=action,
-            args=args,
-            issues=issues,
-            errors=errors,
-            records=records,
-            extra_present=extra_present,
-            ignored_jobs=ignored_jobs,
-            desired_specs=specs,
-            exit_code=1,
-        )
+        return _payload(1)
 
     if not isinstance(details, dict):
         details = {}
@@ -560,17 +566,7 @@ def _execute(args: SimpleNamespace) -> Dict[str, object]:
     exit_code = int(details.get('exit_code', 0))
     if action == 'doctor' and issues:
         exit_code = 1
-    return _build_payload(
-        action=action,
-        args=args,
-        issues=issues,
-        errors=errors,
-        records=records,
-        extra_present=extra_present,
-        ignored_jobs=ignored_jobs,
-        desired_specs=specs,
-        exit_code=exit_code,
-    )
+    return _payload(exit_code)
 
 
 async def _execute_async(
@@ -959,8 +955,25 @@ def _resolve_schedule_workflow_name(*, args: SimpleNamespace, job_name: str) -> 
     )
 
 
+def _job_metadata(
+    job_name: str,
+    skill_discovery: Optional[Dict[str, object]],
+    refactor_sync: Optional[Dict[str, object]],
+) -> Dict[str, str]:
+    """Return UI metadata for one managed schedule job."""
+    return schedule_health.augment_schedule_job_metadata(
+        job_name=job_name,
+        metadata=dict(_JOB_METADATA.get(job_name) or {}),
+        skill_discovery=skill_discovery,
+        refactor_sync=refactor_sync,
+    )
+
+
 def _resolve_schedule_specs(
     args: SimpleNamespace,
+    *,
+    skill_discovery: Optional[Dict[str, object]] = None,
+    refactor_sync: Optional[Dict[str, object]] = None,
 ) -> Tuple[List[Dict[str, object]], List[Dict[str, str]]]:
     """Resolve desired schedule specs from runtime settings."""
     selected_jobs = _normalize_job_names(_parse_csv(str(args.temporal_jobs)))
@@ -1000,7 +1013,7 @@ def _resolve_schedule_specs(
                 workflow_name=_resolve_schedule_workflow_name(
                     args=args, job_name='single-agent-cycle'
                 ),
-                metadata=dict(_JOB_METADATA.get('single-agent-cycle') or {}),
+                metadata=_job_metadata('single-agent-cycle', skill_discovery, refactor_sync),
             )
         )
 
@@ -1014,7 +1027,7 @@ def _resolve_schedule_specs(
                 workflow_name=_resolve_schedule_workflow_name(
                     args=args, job_name='opportunity-discovery'
                 ),
-                metadata=dict(_JOB_METADATA.get('opportunity-discovery') or {}),
+                metadata=_job_metadata('opportunity-discovery', skill_discovery, refactor_sync),
             )
         )
 
@@ -1029,7 +1042,7 @@ def _resolve_schedule_specs(
                     workflow_name=_resolve_schedule_workflow_name(
                         args=args, job_name='learning-tune'
                     ),
-                    metadata=dict(_JOB_METADATA.get('learning-tune') or {}),
+                    metadata=_job_metadata('learning-tune', skill_discovery, refactor_sync),
                 )
             )
         if 'learning-ingest' in selected_set:
@@ -1179,13 +1192,7 @@ def _build_opportunity_discovery_command(args: SimpleNamespace) -> List[str]:
 
 def _build_learning_tune_command() -> List[str]:
     """Build learning tune command."""
-    return [
-        sys.executable,
-        '-m',
-        'scripts.maintenance.run_opportunity_learning_tune',
-        '--profile',
-        'unattended',
-    ]
+    return learning_tune_bundle.build_bundle_command(profile='unattended', fail_fast=False)
 
 
 def _resolve_cycle_executor_mode(raw: str) -> str:
@@ -1241,38 +1248,20 @@ def _build_payload(  # noqa: PLR0913
     ignored_jobs: Sequence[Dict[str, str]],
     exit_code: int,
     desired_specs: Sequence[Dict[str, object]] = (),
+    skill_discovery: Optional[Dict[str, object]] = None,
+    refactor_sync: Optional[Dict[str, object]] = None,
 ) -> Dict[str, object]:
     """Build normalized command payload."""
     rows = list(records)
-    desired_jobs = []
-    for spec in desired_specs:
-        if not isinstance(spec, dict):
-            continue
-        desired_jobs.append(
-            {
-                'job_name': str(spec.get('job_name') or '').strip(),
-                'schedule_id': str(spec.get('schedule_id') or '').strip(),
-                'workflow_name': str(spec.get('workflow_name') or '').strip(),
-                'every_minutes': int(spec.get('every_minutes', 0) or 0),
-                'execution_timeout_seconds': int(spec.get('execution_timeout_seconds', 0) or 0),
-                'metadata': dict(spec.get('metadata') or {}),
-                'temporal_contract': dict(spec.get('temporal_contract') or {}),
-            }
-        )
-    missing = [row['schedule_id'] for row in rows if not bool(row.get('present'))]
-    paused = [row['schedule_id'] for row in rows if bool(row.get('paused'))]
-    summary = {
-        'expected_count': len(rows),
-        'present_count': len([row for row in rows if bool(row.get('present'))]),
-        'active_count': len(
-            [row for row in rows if bool(row.get('present')) and not bool(row.get('paused'))]
-        ),
-        'missing_schedule_ids': missing,
-        'paused_schedule_ids': paused,
-        'extra_present_schedule_ids': list(extra_present),
-        'running': len([row for row in rows if bool(row.get('present'))]) > 0,
-        'healthy': not missing and not paused,
-    }
+    desired_jobs = schedule_health.build_schedule_desired_jobs(desired_specs)
+    summary = schedule_health.build_schedule_summary(
+        records=rows,
+        extra_present=extra_present,
+        issues=issues,
+        errors=errors,
+        skill_discovery=skill_discovery,
+        refactor_sync=refactor_sync,
+    )
     return {
         'generated_at': _utc_now(),
         'action': action,
@@ -1285,10 +1274,15 @@ def _build_payload(  # noqa: PLR0913
         'issues': _dedupe_items(issues),
         'errors': _dedupe_items(errors),
         'summary': summary,
+        'artifact_health': dict(summary.get('artifact_health') or {}),
         'desired_jobs': desired_jobs,
         'schedules': rows,
         'ignored_jobs': list(ignored_jobs),
     }
+
+
+_skill_discovery_doctor_issues = schedule_health.skill_discovery_doctor_issues
+_augment_job_metadata = schedule_health.augment_schedule_job_metadata
 
 
 def _is_not_found_error(exc: Exception) -> bool:

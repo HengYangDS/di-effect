@@ -169,6 +169,8 @@ def test_record_assumption(tmp_path):
     data = json.loads(path.read_text(encoding='utf-8'))
     assert len(data) == 1
     assert data[0]['decision'] == 'chose A'
+    assert isinstance(data[0].get('timestamp'), str)
+    assert data[0]['id'].startswith(data[0]['timestamp'])
 
 
 def test_record_assumption_none_dir():
