@@ -20,9 +20,13 @@ from urllib import error as urllib_error
 from urllib import request as urllib_request
 from urllib.parse import urlparse
 
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_AUTH_ENV
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_URL_ENV
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_DEFAULT
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TOKEN_ENV
+from di_effect_tooling.work_tracking.env_contract import extract_bearer_token
+from di_effect_tooling.work_tracking.env_contract import is_placeholder_value
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 
 # ============================================================================
@@ -91,12 +95,17 @@ def resolve_work_provider_runtime_probe(
         )
 
     reachable, detail = _probe_tcp_endpoint(host, port, timeout_seconds=timeout_seconds)
+    direct_bearer_auth_configured = _has_youtrack_direct_bearer_auth(env_map)
     auth_probe = _resolve_youtrack_auth_runtime_probe(
         endpoint,
         endpoint_ready=reachable,
         timeout_seconds=timeout_seconds,
+        direct_bearer_auth_configured=direct_bearer_auth_configured,
     )
-    runtime_ready = reachable and bool(auth_probe.get('runtime_auth_ready', True))
+    runtime_ready = reachable and (
+        bool(auth_probe.get('runtime_auth_ready', True))
+        or bool(auth_probe.get('runtime_auth_advisory_only'))
+    )
     runtime_detail = detail
     auth_endpoint = str(auth_probe.get('runtime_auth_endpoint') or '').strip()
     auth_detail = str(auth_probe.get('runtime_auth_detail') or '').strip()
@@ -169,6 +178,7 @@ def _build_runtime_probe_payload(
         'runtime_auth_check_required': bool(auth_payload.get('runtime_auth_check_required')),
         'runtime_auth_checked': bool(auth_payload.get('runtime_auth_checked')),
         'runtime_auth_ready': bool(auth_payload.get('runtime_auth_ready', True)),
+        'runtime_auth_advisory_only': bool(auth_payload.get('runtime_auth_advisory_only')),
         'runtime_auth_endpoint': str(auth_payload.get('runtime_auth_endpoint') or ''),
         'runtime_auth_host': str(auth_payload.get('runtime_auth_host') or ''),
         'runtime_auth_port': int(auth_payload.get('runtime_auth_port') or 0),
@@ -199,12 +209,14 @@ def _resolve_youtrack_auth_runtime_probe(
     *,
     endpoint_ready: bool,
     timeout_seconds: float,
+    direct_bearer_auth_configured: bool,
 ) -> Dict[str, object]:
     """Resolve one YouTrack auth runtime probe payload."""
     payload = {
         'runtime_auth_check_required': False,
         'runtime_auth_checked': False,
         'runtime_auth_ready': True,
+        'runtime_auth_advisory_only': False,
         'runtime_auth_endpoint': '',
         'runtime_auth_host': '',
         'runtime_auth_port': 0,
@@ -271,15 +283,31 @@ def _resolve_youtrack_auth_runtime_probe(
         return payload
 
     reachable, detail = _probe_tcp_endpoint(auth_host, auth_port, timeout_seconds=timeout_seconds)
+    advisory_only = bool(direct_bearer_auth_configured) and not reachable
+    if advisory_only:
+        detail = (
+            '{0}; direct bearer auth is configured so this auth endpoint remains advisory only'
+        ).format(detail)
     payload.update(
         {
-            'runtime_auth_check_required': True,
+            'runtime_auth_check_required': not advisory_only,
             'runtime_auth_checked': True,
             'runtime_auth_ready': reachable,
+            'runtime_auth_advisory_only': advisory_only,
             'runtime_auth_detail': detail,
         }
     )
     return payload
+
+
+def _has_youtrack_direct_bearer_auth(environ: Mapping[str, str]) -> bool:
+    """Return whether direct Bearer auth is configured for the YouTrack MCP endpoint."""
+    auth_header = str(environ.get(YOUTRACK_MCP_AUTH_ENV, '') or '').strip()
+    token = extract_bearer_token(auth_header)
+    if token and not is_placeholder_value(token):
+        return True
+    direct_token = str(environ.get(YOUTRACK_TOKEN_ENV, '') or '').strip()
+    return bool(direct_token) and not is_placeholder_value(direct_token)
 
 
 def _build_protected_resource_metadata_url(endpoint: str) -> str:

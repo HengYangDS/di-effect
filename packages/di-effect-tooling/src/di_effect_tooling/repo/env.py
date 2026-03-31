@@ -9,6 +9,7 @@ Boundary: No network access; local filesystem I/O only.
 # Imports
 # ============================================================================
 
+import os
 from pathlib import Path
 from typing import Callable
 from typing import Dict
@@ -18,6 +19,7 @@ from typing import Tuple
 from typing import Union
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.worktree_runtime import list_git_worktrees
 
 # ============================================================================
 # Exports
@@ -394,6 +396,9 @@ def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Option
     candidate = root / TOOLS_ENV_LOCAL_REL_PATH
     if candidate.exists():
         return candidate
+    primary_local_candidate = _resolve_primary_tools_env_local_path(root)
+    if primary_local_candidate is not None:
+        return primary_local_candidate
     candidate = root / TOOLS_ENV_EXAMPLE_REL_PATH
     if candidate.exists():
         return candidate
@@ -531,11 +536,14 @@ def _repo_env_candidate_paths(root: Path) -> Tuple[Path, ...]:
         Tuple[Path, ...]: Resolved candidate env file paths.
     """
     candidates = []
-    for rel_path in (
-        TOOLS_ENV_LOCAL_REL_PATH,
-        TOOLS_ENV_EXAMPLE_REL_PATH,
-        INTEGRATION_ENV_EXAMPLE_REL_PATH,
-    ):
+    local_tools_env = (root / TOOLS_ENV_LOCAL_REL_PATH).resolve()
+    if local_tools_env.is_file():
+        candidates.append(local_tools_env)
+    else:
+        primary_tools_env = _resolve_primary_tools_env_local_path(root)
+        if primary_tools_env is not None and primary_tools_env not in candidates:
+            candidates.append(primary_tools_env)
+    for rel_path in (TOOLS_ENV_EXAMPLE_REL_PATH, INTEGRATION_ENV_EXAMPLE_REL_PATH):
         resolved = (root / rel_path).resolve()
         if resolved not in candidates:
             candidates.append(resolved)
@@ -557,3 +565,37 @@ def _string_env_map(raw: Optional[Mapping[str, str]]) -> Dict[str, str]:
     for key, value in raw.items():
         env[str(key)] = str(value)
     return env
+
+
+def _resolve_primary_tools_env_local_path(root: Path) -> Optional[Path]:
+    """Return primary-worktree tools local env path when current worktree lacks one."""
+    primary_root = _resolve_primary_worktree_root(root)
+    if primary_root is None or _same_path(primary_root, root):
+        return None
+    candidate = (primary_root / TOOLS_ENV_LOCAL_REL_PATH).resolve()
+    if candidate.is_file():
+        return candidate
+    return None
+
+
+def _resolve_primary_worktree_root(root: Path) -> Optional[Path]:
+    """Return the repository primary worktree root when Git worktree state is available."""
+    resolved_root = Path(root).resolve()
+    git_marker = resolved_root / '.git'
+    if not resolved_root.is_dir() or not git_marker.exists():
+        return None
+    try:
+        worktrees = list_git_worktrees(resolved_root)
+    except (OSError, RuntimeError, ValueError):
+        return None
+    for worktree in worktrees:
+        if worktree.is_primary:
+            return worktree.path.resolve()
+    if worktrees:
+        return worktrees[0].path.resolve()
+    return None
+
+
+def _same_path(left: Path, right: Path) -> bool:
+    """Return whether two paths resolve to the same filesystem location."""
+    return os.path.normcase(str(left.resolve())) == os.path.normcase(str(right.resolve()))

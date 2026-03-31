@@ -131,6 +131,31 @@ def test_build_template_vars_loads_memory_backend_urls_from_tools_env_file(
     assert mapping['REDIS_URL'] == 'redis://localhost:6379/0'
 
 
+def test_build_template_vars_prefers_tools_env_values_over_process_env(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.setenv('YOUTRACK_MCP_URL', 'http://process-env:8081/mcp')
+    monkeypatch.setenv('YOUTRACK_MCP_AUTH_HEADER', 'Bearer process-secret')
+    tools_env = tmp_path / '.config' / 'env' / 'tools'
+    tools_env.mkdir(parents=True)
+    (tools_env / '.env.tools.local').write_text(
+        '\n'.join(
+            (
+                'YOUTRACK_MCP_URL=http://repo-local:8081/mcp',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer repo-local-secret',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    mapping = _build_template_vars(str(tmp_path), 'python')
+
+    assert mapping['YOUTRACK_MCP_URL'] == 'http://repo-local:8081/mcp'
+    assert mapping['YOUTRACK_MCP_AUTH_HEADER'] == 'Bearer repo-local-secret'
+
+
 def test_normalize_mcp_payload_for_host_rewrites_windows_npx_wrappers():
     payload = {
         'mcpServers': {

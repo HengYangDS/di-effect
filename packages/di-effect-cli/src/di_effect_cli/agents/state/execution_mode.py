@@ -11,8 +11,13 @@ Boundary: Reads policy and environment readiness only; no provider API calls or 
 
 from typing import Dict
 from typing import List
+from typing import Mapping
+from typing import Optional
 
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
+from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
+from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env
 
 # ============================================================================
 # Exports
@@ -45,19 +50,26 @@ _LOCAL_RUNTIME_OPERATIONS = (
 # ============================================================================
 
 
-def build_execution_mode(*, local_task_count: int) -> Dict[str, object]:
+def build_execution_mode(
+    *,
+    local_task_count: int,
+    environ: Optional[Mapping[str, str]] = None,
+) -> Dict[str, object]:
     """Return the current local-vs-authority execution mode.
 
     Args:
         local_task_count (int): Number of tasks present in the local control-plane runtime state.
+        environ (Optional[Mapping[str, str]]): Explicit provider env mapping override.
 
     Returns:
         Dict[str, object]: Structured execution-mode payload.
     """
+    provider_environ, env_overlay = _resolve_provider_environ(environ=environ)
     provider_status = resolve_control_plane_lock_status(
         None,
         allow_adapter_mode=False,
         enforce_single_master=True,
+        environ=provider_environ,
     )
     authority_plane = (
         str(
@@ -96,6 +108,7 @@ def build_execution_mode(*, local_task_count: int) -> Dict[str, object]:
         'provider_projection_active': aligned,
         'local_only_operations': [] if aligned else list(_LOCAL_RUNTIME_OPERATIONS),
         'provider_status': dict(provider_status),
+        'provider_env_overlay': env_overlay,
         'summary': summary,
         'warnings': warnings,
     }
@@ -118,6 +131,33 @@ def _normalize_missing_env(raw: object) -> List[str]:
     if not isinstance(raw, list):
         return []
     return [str(item).strip() for item in raw if str(item).strip()]
+
+
+def _resolve_provider_environ(
+    *,
+    environ: Optional[Mapping[str, str]],
+) -> tuple[Dict[str, str], Dict[str, object]]:
+    """Resolve provider env for local-first execution-mode reporting."""
+    if environ is not None:
+        return dict(environ), {
+            'env_file': '',
+            'no_env_file': True,
+            'use_mcp_auth_token_fallback': False,
+            'token_fallback_applied': False,
+            'url_fallback_applied': False,
+        }
+    resolved, metadata = load_work_tracking_env(
+        root=repo_root(),
+        env_file=TOOLS_ENV_LOCAL_REL,
+        no_env_file=False,
+        use_mcp_auth_token_fallback=True,
+    )
+    return resolved, {
+        'env_file': TOOLS_ENV_LOCAL_REL,
+        'no_env_file': False,
+        'use_mcp_auth_token_fallback': True,
+        **metadata,
+    }
 
 
 def _build_execution_mode_warnings(

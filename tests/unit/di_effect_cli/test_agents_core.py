@@ -516,6 +516,11 @@ def test_coordination_state_tracks_shared_owner_and_blocked_overlap():
 def test_execution_mode_reports_split_authority(monkeypatch):
     monkeypatch.setattr(
         execution_mode_mod,
+        'load_work_tracking_env',
+        lambda **_kwargs: ({}, {'token_fallback_applied': False, 'url_fallback_applied': False}),
+    )
+    monkeypatch.setattr(
+        execution_mode_mod,
         'resolve_control_plane_lock_status',
         lambda *args, **kwargs: {
             'provider': 'youtrack',
@@ -540,6 +545,11 @@ def test_execution_mode_reports_split_authority(monkeypatch):
 def test_execution_mode_reports_aligned_local_authority(monkeypatch):
     monkeypatch.setattr(
         execution_mode_mod,
+        'load_work_tracking_env',
+        lambda **_kwargs: ({}, {'token_fallback_applied': False, 'url_fallback_applied': False}),
+    )
+    monkeypatch.setattr(
+        execution_mode_mod,
         'resolve_control_plane_lock_status',
         lambda *args, **kwargs: {
             'provider': 'control_plane',
@@ -558,6 +568,56 @@ def test_execution_mode_reports_aligned_local_authority(monkeypatch):
     assert payload['provider_projection_active'] is True
     assert payload['local_only_operations'] == []
     assert payload['warnings'] == []
+
+
+def test_execution_mode_uses_shared_work_tracking_env(monkeypatch, tmp_path):
+    monkeypatch.setattr(execution_mode_mod, 'repo_root', lambda: tmp_path)
+    captured = {}
+
+    def _fake_load_env(
+        *, root, env_file, no_env_file, use_mcp_auth_token_fallback, source_env=None
+    ):  # noqa: ANN001
+        _ = source_env
+        captured['loader'] = {
+            'root': root,
+            'env_file': env_file,
+            'no_env_file': no_env_file,
+            'use_mcp_auth_token_fallback': use_mcp_auth_token_fallback,
+        }
+        return (
+            {
+                'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8081',
+                'DI_EFFECT_YOUTRACK_TOKEN': 'token',
+                'DI_EFFECT_YOUTRACK_PROJECT': 'PROJ',
+            },
+            {'token_fallback_applied': True, 'url_fallback_applied': False},
+        )
+
+    def _fake_status(provider, **kwargs):  # noqa: ANN001
+        captured['provider'] = provider
+        captured['environ'] = dict(kwargs.get('environ') or {})
+        return {
+            'provider': 'youtrack',
+            'single_master_provider': 'youtrack',
+            'control_plane_locked': True,
+            'ready': True,
+            'missing_env': [],
+        }
+
+    monkeypatch.setattr(execution_mode_mod, 'load_work_tracking_env', _fake_load_env)
+    monkeypatch.setattr(execution_mode_mod, 'resolve_control_plane_lock_status', _fake_status)
+
+    payload = execution_mode_mod.build_execution_mode(local_task_count=2)
+
+    assert captured['loader'] == {
+        'root': tmp_path,
+        'env_file': '.config/env/tools/.env.tools.local',
+        'no_env_file': False,
+        'use_mcp_auth_token_fallback': True,
+    }
+    assert captured['provider'] is None
+    assert captured['environ']['DI_EFFECT_YOUTRACK_TOKEN'] == 'token'
+    assert payload['provider_env_overlay']['token_fallback_applied'] is True
 
 
 def test_score_analyze_reports_cadence_and_push_pending():
