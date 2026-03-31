@@ -1,7 +1,7 @@
 # Runbook Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-03-27
+- **Last Updated**: 2026-04-01
 - **Reference map**: [Reference Guides Index](README.md)
 
 **Reference guide** | canonical run/test commands (SSOT)
@@ -115,6 +115,7 @@ When a script applies safe defaults without confirmation, it records the choice 
 | `python -m scripts.generate.generate_repo_ontology_view`             | Generate RepoOS compiled view artifacts.                                                    | [`scripts/generate/generate_repo_ontology_view.py`](../../../scripts/generate/generate_repo_ontology_view.py)                                                 |
 | `python -m scripts.generate.generate_resource_registry`              | Generate resource registry and lock data from resource packs.                               | [`scripts/generate/generate_resource_registry.py`](../../../scripts/generate/generate_resource_registry.py)                                                   |
 | `python -m scripts.generate.resource_tool`                           | Resource pack helper tooling.                                                               | [`scripts/generate/resource_tool.py`](../../../scripts/generate/resource_tool.py)                                                                             |
+| `python -m scripts.git.archive_task_branch_refs`                     | Archive one or more finished local task refs and optionally delete them after bundle verification. | [`scripts/git/archive_task_branch_refs.py`](../../../scripts/git/archive_task_branch_refs.py)                                                                 |
 | `python -m scripts.git.create_task_worktree`                         | Create one task worktree while preserving the primary checkout invariant.                   | [`scripts/git/create_task_worktree.py`](../../../scripts/git/create_task_worktree.py)                                                                         |
 | `python -m scripts.git.fast_forward_master`                          | Fast-forward a target branch from an integration branch with guardrails.                    | [`scripts/git/fast_forward_master.py`](../../../scripts/git/fast_forward_master.py)                                                                           |
 | `python -m scripts.git.handoff_primary_worktree`                     | Hand off dirty primary-checkout changes into a linked task worktree.                        | [`scripts/git/handoff_primary_worktree.py`](../../../scripts/git/handoff_primary_worktree.py)                                                                 |

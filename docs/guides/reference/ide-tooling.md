@@ -1,7 +1,7 @@
 # IDE Tooling Alignment (PyCharm + Ruff + Mypy)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-31
+- **Last Updated**: 2026-04-01
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -203,6 +203,10 @@ For multi-worktree development:
   [`scripts/git/integrate_task_branch.py`](../../../scripts/git/integrate_task_branch.py) instead
   of switching the primary checkout away from `dev`. Recommended command:
   `python -m scripts.git.integrate_task_branch task/<task-id> [--promote-master]`
+- After a task branch lands and no longer backs an active worktree, archive the local ref with
+  [`scripts/git/archive_task_branch_refs.py`](../../../scripts/git/archive_task_branch_refs.py)
+  instead of deleting it ad hoc or leaving stale `task/*` refs behind. Recommended command:
+  `python -m scripts.git.archive_task_branch_refs <task-id> [--delete]`
 - Local hooks now reject raw primary-checkout `commit`, `cherry-pick`, merge-commit, and rebase
   commit creation for tracked repo changes. Use the dedicated integration-worktree command instead
   of manual primary-checkout branch switching.
