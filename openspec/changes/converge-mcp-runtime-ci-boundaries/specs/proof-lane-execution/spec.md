@@ -78,3 +78,13 @@ by repository proof steps exist before policy, hook, or external-tool download s
   unavailable so compat validation can prove fallback behavior deterministically
 - AND governance or MCP smoke tests that require unsupported runtime dependencies on older lanes
   MUST skip explicitly instead of failing during test collection
+
+#### Scenario: compat metadata remediations preserve canonical pyproject layout
+
+- GIVEN a compat-lane remediation changes `packages/*/pyproject.toml` dependency declarations to
+  keep supported Python proof lanes installable
+- WHEN the hosted policy lane validates package metadata after that remediation
+- THEN the changed package metadata MUST continue to satisfy the repository canonical pyproject
+  layout and dependency-grouping contract
+- AND the proof lane MUST NOT fail only because the compatibility fix left dependency entries in a
+  non-canonical group ordering
