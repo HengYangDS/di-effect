@@ -15,6 +15,11 @@ That combination meant the pipeline failed before it could prove the intended MC
 The repository needs the CI bootstrap and same-assembly import contracts to converge on the current
 runtime design.
 
+Once those hosted-lane regressions were cleared, the compat matrix exposed a second drift: Python
+3.6-3.9 lanes no longer shared a coherent bootstrap. Generated dev requirements pulled
+interpreter-incompatible tool versions, several runtime helpers tripped Python 3.6 syntax/runtime
+edges, and one governance output-contract test still targeted a retired CLI surface.
+
 ---
 
 ## What Changes
@@ -29,6 +34,8 @@ In scope:
   wrappers instead of direct cross-scope imports.
 - Add one governed repo worktree catalog helper and align module dependency contracts with the
   current MCP/report/worktree helper ownership.
+- Restore low-version compat lane execution by aligning generated requirements, runtime typing
+  helpers, and governance/MCP smoke tests with the declared Python 3.6-3.9 support envelope.
 
 Out of scope:
 
@@ -72,6 +79,17 @@ None.
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/env.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/worktree_catalog.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/worktree_runtime.py`
+  - `packages/di-effect-compat/src/di_effect_compat/attrs.py`
+  - `packages/di-effect-compat/src/di_effect_compat/map_backend.py`
+  - `packages/di-effect-core/src/di_effect_core/config/env.py`
+  - `packages/di-effect-core/src/di_effect_core/result/base.py`
+  - `packages/di-effect-core/src/di_effect_core/result/combinators.py`
+  - `packages/di-effect-core/src/di_effect_core/result/safe.py`
+  - `packages/di-effect-stdlib/src/di_effect_stdlib/config/base.py`
+  - `packages/di-effect-stdlib/src/di_effect_stdlib/config/env.py`
+  - `packages/di-effect-tooling/pyproject.toml`
+  - `tests/unit/di_effect_tooling/test_mcp_smoke.py`
+  - `tests/unit/scripts/test_check_section_governance_outputs.py`
   - `tests/unit/di_effect_tooling/test_worktree_runtime.py`
 
 - Interfaces, migrations, or operational risks:
@@ -79,5 +97,8 @@ None.
   - MCP user-facing commands stay stable; the change is ownership and bootstrap convergence only.
   - GitLab Linux jobs now tolerate slimmer base images without silently depending on preinstalled
     packages.
+  - Compat-matrix lanes now install interpreter-appropriate dev dependencies and avoid Python 3.6
+    runtime traps while keeping MCP smoke coverage on Python 3.9+ where the runtime dependencies
+    are supported.
   - Module dependency contracts now describe the actual helper routing used by MCP/report/worktree
     code, reducing future policy regressions.

@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 12/13 completed
+- Progress: 14/15 completed
 - Last Updated: 2026-03-31
 
 ---
@@ -32,6 +32,8 @@
   wrapper that syncs repo-local MCP config with an ensured MCP venv before hosted smoke
   execution, seed hosted policy artifact directories with placeholders, and align the shared CI
   consistency token policy with the new hosted-lane contract.
+- [x] 1.7 Restore Python 3.6-3.9 compat-lane bootstrap by making generated requirements,
+  low-version runtime helpers, and governance/MCP smoke tests safe on the declared support floor.
 
 ---
 
@@ -40,7 +42,10 @@
 - [x] 2.1 Run `python scripts/checks/check_module_dependency_contracts.py`.
 - [x] 2.2 Run targeted MCP/worktree unit tests without the global coverage gate.
 - [x] 2.3 Run `python -m scripts.sync.sync_ci_templates --target gitlab --check`.
-- [ ] 2.4 Push the task branch, verify the GitLab pipeline passes on the configured local runner,
+- [x] 2.4 Run targeted low-version validation in `python:3.6`, `python:3.7`, `python:3.8`, and
+  `python:3.9` containers without the coverage gate to confirm compat-lane bootstrap before
+  re-running hosted CI.
+- [ ] 2.5 Push the task branch, verify the GitLab pipeline passes on the configured local runner,
   and archive the change after integration.
 
   - Follow-up: clear hosted-policy regressions exposed after the GitLab validator fallback change

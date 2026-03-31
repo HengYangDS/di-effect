@@ -66,3 +66,13 @@ by repository proof steps exist before policy, hook, or external-tool download s
 - THEN auto-selection MUST NOT choose `gitlab-ci-local`
 - AND the hosted validation entrypoint MUST emit an explicit skip instead of failing only because
   no CI-safe GitLab validator backend is available
+
+#### Scenario: compat lanes keep declared low-version toolchains executable
+
+- GIVEN the proof lane validates the repository support floor across Python 3.6, 3.7, 3.8, and 3.9
+- WHEN the compat lane installs generated dev requirements and imports runtime/config helpers
+- THEN those requirements MUST resolve interpreter-compatible package versions for each supported
+  lane
+- AND low-version helper imports MUST avoid Python 3.6 syntax or runtime traps during bootstrap
+- AND governance or MCP smoke tests that require unsupported runtime dependencies on older lanes
+  MUST skip explicitly instead of failing during test collection

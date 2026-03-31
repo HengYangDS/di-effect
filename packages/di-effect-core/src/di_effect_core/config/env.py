@@ -246,5 +246,5 @@ def _set_env_key_cache(cache: Dict[str, str], size: int) -> None:
 # Module State
 # ============================================================================
 
-_ENV_KEY_CACHE: Dict[str, str] = {}
+_ENV_KEY_CACHE = {}  # type: Dict[str, str]
 _ENV_KEY_CACHE_SIZE = -1

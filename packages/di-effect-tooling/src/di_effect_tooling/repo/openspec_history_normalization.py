@@ -806,7 +806,7 @@ def _validate_facet_value_rules(
 # Module State
 # ============================================================================
 
-_ROUTE_RULES: Tuple[HistoricalRouteRule, ...] = ()
-_ROUTE_RULE_LOOKUP: Dict[Tuple[str, Optional[str]], HistoricalRouteRule] = {}
-_FACET_AXIS_ALIASES: Dict[str, str] = {}
-_FACET_VALUE_RULES: Dict[Tuple[str, str], HistoricalFacetRule] = {}
+_ROUTE_RULES = ()  # type: Tuple[HistoricalRouteRule, ...]
+_ROUTE_RULE_LOOKUP = {}  # type: Dict[Tuple[str, Optional[str]], HistoricalRouteRule]
+_FACET_AXIS_ALIASES = {}  # type: Dict[str, str]
+_FACET_VALUE_RULES = {}  # type: Dict[Tuple[str, str], HistoricalFacetRule]

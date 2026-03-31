@@ -40,6 +40,7 @@ base = [
   "pytest-asyncio>=0.16,<0.21",
   "allure-pytest>=2.12.0,<2.13",
   "hypothesis>=5.0,<6.0",
+  "docformatter==1.5.1",
 ]
 "python_version >= '3.7'" = [
   "ruff==0.15.1",
@@ -70,7 +71,7 @@ base = [
   "pydeps==3.0.2",
   "pyan3==1.2.0",
 ]
-"python_version < '3.14'" = ["docformatter==1.7.5"]
+"python_version >= '3.7' and python_version < '3.14'" = ["docformatter==1.7.5"]
 
 # ------------------------------------------------------------------------------
 # Optional Requirements Groups (SSOT)
@@ -159,7 +160,6 @@ asyncio_default_fixture_loop_scope = "function"
 filterwarnings = [
   "ignore:.*get_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
   "ignore:.*set_event_loop_policy.*:DeprecationWarning:pytest_asyncio",
-  "ignore::pluggy.PluggyTeardownRaisedWarning",
 ]
 
 [tool.pytest_env]
