@@ -72,16 +72,6 @@ RunProcess = Callable[..., object]
 ComposeBaseCommand = Callable[[Path], List[str]]
 ExecCommandBuilder = Callable[..., List[str]]
 
-_copy_snapshot_paths_host = docker_shadow_transfer._copy_snapshot_paths_host
-_copy_snapshot_paths_local = docker_shadow_transfer._copy_snapshot_paths_local
-_delete_shadow_state = docker_shadow_state._delete_shadow_state
-_load_docker_container_cache = docker_shadow_state._load_docker_container_cache
-_load_shadow_state = docker_shadow_state._load_shadow_state
-_state_cached_docker_objects_dir = docker_shadow_state._state_cached_docker_objects_dir
-_state_matches_docker_alternates = docker_shadow_state._state_matches_docker_alternates
-_write_docker_container_cache = docker_shadow_state._write_docker_container_cache
-_write_shadow_state = docker_shadow_state._write_shadow_state
-
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -482,7 +472,7 @@ def _materialize_shadow_local(
         run_git_null_lines_fn=run_git_null_lines_fn,
         include_git_objects=not bool(source_objects_dir),
     )
-    _copy_snapshot_paths_local(source_root, shadow_root, rel_paths)
+    docker_shadow_transfer._copy_snapshot_paths_local(source_root, shadow_root, rel_paths)
     if source_objects_dir:
         _write_git_alternates_file_local(
             shadow_root,
@@ -526,7 +516,9 @@ def _materialize_shadow_host(
     """
     reset_shadow_root_fn()
     source_objects_dir = (
-        _load_docker_container_cache(root, container_id=container_id).get('source_objects_dir', '')
+        docker_shadow_state._load_docker_container_cache(root, container_id=container_id).get(
+            'source_objects_dir', ''
+        )
         if container_id
         else ''
     )
@@ -540,7 +532,7 @@ def _materialize_shadow_host(
             exec_command_builder=exec_command_builder,
         )
         if container_id and source_objects_dir:
-            _write_docker_container_cache(
+            docker_shadow_state._write_docker_container_cache(
                 root,
                 container_id=container_id,
                 source_objects_dir=str(source_objects_dir),
@@ -551,7 +543,7 @@ def _materialize_shadow_host(
         run_git_null_lines_fn=run_git_null_lines_fn,
         include_git_objects=not bool(source_objects_dir),
     )
-    _copy_snapshot_paths_host(
+    docker_shadow_transfer._copy_snapshot_paths_host(
         root,
         extract_command=exec_command_builder(
             command=['tar', '-xf', '-', '-C', str(shadow_root)],
@@ -622,7 +614,7 @@ def _store_shadow_state_from_source(
         source_root,
         run_git_capture_bytes_fn=run_git_capture_bytes_fn,
     )
-    _write_shadow_state(
+    docker_shadow_state._write_shadow_state(
         source_root,
         shadow_root=shadow_root,
         head=head,
@@ -650,7 +642,7 @@ def _should_refresh_shadow_root(
         Tuple[bool, str, List[str], List[str], List[str]]: Refresh readiness, head, modified,
             deleted, and untracked paths.
     """
-    state = _load_shadow_state(
+    state = docker_shadow_state._load_shadow_state(
         source_root,
         shadow_root=shadow_root,
     )
@@ -711,7 +703,7 @@ def _refresh_shadow_local(
         ),
         _extra_snapshot_paths(source_root, env),
     )
-    _copy_snapshot_paths_local(source_root, shadow_root, rel_paths)
+    docker_shadow_transfer._copy_snapshot_paths_local(source_root, shadow_root, rel_paths)
     if source_objects_dir:
         _write_git_alternates_file_local(
             shadow_root,
@@ -759,11 +751,13 @@ def _refresh_shadow_host(
     )
     if not can_refresh:
         return None
-    state = _load_shadow_state(root, shadow_root=shadow_root)
-    source_objects_dir = _state_cached_docker_objects_dir(state, container_id=container_id)
+    state = docker_shadow_state._load_shadow_state(root, shadow_root=shadow_root)
+    source_objects_dir = docker_shadow_state._state_cached_docker_objects_dir(
+        state, container_id=container_id
+    )
     if not source_objects_dir:
         source_objects_dir = (
-            _load_docker_container_cache(root, container_id=container_id).get(
+            docker_shadow_state._load_docker_container_cache(root, container_id=container_id).get(
                 'source_objects_dir', ''
             )
             if container_id
@@ -779,7 +773,7 @@ def _refresh_shadow_host(
             exec_command_builder=exec_command_builder,
         )
         if container_id and source_objects_dir:
-            _write_docker_container_cache(
+            docker_shadow_state._write_docker_container_cache(
                 root,
                 container_id=container_id,
                 source_objects_dir=str(source_objects_dir),
@@ -793,7 +787,7 @@ def _refresh_shadow_host(
         ),
         _extra_snapshot_paths(root, env),
     )
-    _copy_snapshot_paths_host(
+    docker_shadow_transfer._copy_snapshot_paths_host(
         root,
         extract_command=exec_command_builder(
             command=['tar', '-xf', '-', '-C', str(shadow_root)],
@@ -803,7 +797,7 @@ def _refresh_shadow_host(
         cwd=root,
         rel_paths=rel_paths,
     )
-    if source_objects_dir and not _state_matches_docker_alternates(
+    if source_objects_dir and not docker_shadow_state._state_matches_docker_alternates(
         state,
         container_id=container_id,
         source_objects_dir=str(source_objects_dir or ''),

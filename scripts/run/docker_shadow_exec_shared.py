@@ -25,6 +25,7 @@ from di_effect_tooling.repo.shadow_env import sanitize_shadow_env
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 from scripts.run import docker_shadow_materialization
+from scripts.run import docker_shadow_state
 
 # ============================================================================
 # Exports
@@ -261,7 +262,7 @@ def _delete_shadow_state(source_root: Path, *, shadow_root: str, ephemeral: bool
     """Drop reusable shadow metadata when one explicit shadow root becomes unsafe."""
     if ephemeral:
         return
-    docker_shadow_materialization._delete_shadow_state(source_root, shadow_root=shadow_root)
+    docker_shadow_state._delete_shadow_state(source_root, shadow_root=shadow_root)
 
 
 def _store_shadow_state(

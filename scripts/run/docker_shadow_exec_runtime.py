@@ -22,6 +22,7 @@ from di_effect_tooling.repo.pythonpath import build_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from scripts.run import docker_shadow_exec_shared as shadow_shared
 from scripts.run import docker_shadow_materialization
+from scripts.run import docker_shadow_state
 from scripts.run import docker_shadow_transfer
 
 # ============================================================================
@@ -133,7 +134,7 @@ def _ensure_shadow_local_ready(
             ):
                 return
         except (OSError, RuntimeError):
-            docker_shadow_materialization._delete_shadow_state(
+            docker_shadow_state._delete_shadow_state(
                 source_root,
                 shadow_root=str(shadow_root),
             )
