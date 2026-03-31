@@ -1,0 +1,95 @@
+"""Focused tests for quality tool inventory script coverage surfaces."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from scripts.generate import generate_quality_tool_inventory as module
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_collect_script_inventory_marks_ci_template_scripts_as_covered(tmp_path: Path):
+    scripts_root = tmp_path / 'scripts'
+    (scripts_root / 'run').mkdir(parents=True, exist_ok=True)
+
+    (scripts_root / 'run' / 'run_mcp_smoke.py').write_text(
+        '"""mcp smoke"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'run' / 'run_lonely.py').write_text(
+        '"""lonely wrapper"""\n',
+        encoding='utf-8',
+    )
+
+    ci_root = tmp_path / '.config' / 'ci'
+    ci_root.mkdir(parents=True, exist_ok=True)
+    ci_command = (
+        'python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --servers openspec'
+    )
+    (ci_root / 'github-actions.yml.template').write_text(
+        '\n'.join(['jobs:', '  proof:', '    steps:', f'      - run: {ci_command}']) + '\n',
+        encoding='utf-8',
+    )
+    (ci_root / 'gitlab-ci.yml.template').write_text(
+        '\n'.join(['proof:', '  script:', f'    - {ci_command}']) + '\n',
+        encoding='utf-8',
+    )
+
+    inventory = module._collect_script_inventory(  # noqa: SLF001
+        tmp_path,
+        policy_inventory={'steps': []},
+        pre_commit_inventory={'hooks': []},
+        justfile_inventory={'recipes': []},
+    )
+
+    assert inventory['direct_referenced_script_count'] == 1
+    assert inventory['covered_script_count'] == 1
+    assert inventory['uncovered_run_scripts'] == ['scripts/run/run_lonely.py']
+
+
+def test_collect_script_inventory_marks_runbook_cli_inventory_scripts_as_covered(tmp_path: Path):
+    scripts_root = tmp_path / 'scripts'
+    (scripts_root / 'run').mkdir(parents=True, exist_ok=True)
+
+    (scripts_root / 'run' / 'run_youtrack_admin_recovery.py').write_text(
+        '"""recovery wrapper"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'run' / 'run_lonely.py').write_text(
+        '"""lonely wrapper"""\n',
+        encoding='utf-8',
+    )
+
+    runbook = tmp_path / 'docs' / 'guides' / 'reference' / 'runbook-registry.md'
+    runbook.parent.mkdir(parents=True, exist_ok=True)
+    runbook.write_text(
+        '\n'.join(
+            [
+                '# Runbook Registry',
+                '',
+                '<!-- CLI-INVENTORY:START -->',
+                '| Command | Purpose | Source |',
+                '| --- | --- | --- |',
+                '| `python -m scripts.run.run_youtrack_admin_recovery` | Recover admin | [`scripts/run/run_youtrack_admin_recovery.py`](../../../scripts/run/run_youtrack_admin_recovery.py) |',  # noqa: E501
+                '<!-- CLI-INVENTORY:END -->',
+                '',
+            ]
+        ),
+        encoding='utf-8',
+    )
+
+    inventory = module._collect_script_inventory(  # noqa: SLF001
+        tmp_path,
+        policy_inventory={'steps': []},
+        pre_commit_inventory={'hooks': []},
+        justfile_inventory={'recipes': []},
+    )
+
+    assert inventory['direct_referenced_script_count'] == 1
+    assert inventory['covered_script_count'] == 1
+    assert inventory['uncovered_run_scripts'] == ['scripts/run/run_lonely.py']

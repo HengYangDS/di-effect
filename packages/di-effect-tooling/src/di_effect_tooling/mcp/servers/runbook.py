@@ -27,7 +27,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.servers.shared import bootstrap_repo_paths
 from di_effect_tooling.mcp.servers.shared import build_repo_paths
 from di_effect_tooling.mcp.servers.shared import fastmcp
-from di_effect_tooling.mcp.servers.shared import read_text
+from di_effect_tooling.repo.runbook_registry_inventory import load_runbook_cli_inventory
 
 # ============================================================================
 # Exports
@@ -46,7 +46,6 @@ __all__ = [
 # ============================================================================
 
 APP_NAME = 'di-effect-runbook'
-_MIN_RUNBOOK_COLUMNS = 3
 
 
 class _MCPRuntimeProtocol(Protocol):
@@ -166,23 +165,7 @@ def _load_cli_inventory() -> List[Dict[str, str]]:
     Returns:
         List[Dict[str, str]]: Parsed command entries.
     """
-    path = REPO_PATHS.runbook_registry
-    if not path.exists():
-        return []
-    text = read_text(path)
-    start = '<!-- CLI-INVENTORY:START -->'
-    end = '<!-- CLI-INVENTORY:END -->'
-    if start not in text or end not in text:
-        return []
-    block = text.split(start, 1)[1].split(end, 1)[0]
-    lines = [line.strip() for line in block.splitlines() if line.strip().startswith('|')]
-    rows: List[Dict[str, str]] = []
-    for line in lines[2:]:
-        parts = [part.strip() for part in line.strip('|').split('|')]
-        if len(parts) < _MIN_RUNBOOK_COLUMNS:
-            continue
-        rows.append({'command': parts[0], 'purpose': parts[1], 'source': parts[2]})
-    return rows
+    return load_runbook_cli_inventory(REPO_PATHS.runbook_registry)
 
 
 def _match_score(text: str, query: str) -> int:

@@ -29,6 +29,15 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.layout import CLI_PACKAGE
 from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.runbook_registry_inventory import (
+    RUNBOOK_CLI_INVENTORY_END_MARKER as END_MARKER,
+)
+from di_effect_tooling.repo.runbook_registry_inventory import (
+    RUNBOOK_CLI_INVENTORY_START_MARKER as START_MARKER,
+)
+from di_effect_tooling.repo.runbook_registry_inventory import (
+    resolve_runbook_registry as _resolve_shared_runbook_registry,
+)
 from di_effect_tooling.workflow.cache import load_cache_entries
 from di_effect_tooling.workflow.cache import resolve_cache_enabled
 from di_effect_tooling.workflow.cache import resolve_cache_path
@@ -40,19 +49,12 @@ from di_effect_tooling.workflow.cache import save_cache_entries
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-START_MARKER = '<!-- CLI-INVENTORY:START -->'
-END_MARKER = '<!-- CLI-INVENTORY:END -->'
-
 CACHE_ENV = 'DI_EFFECT_CLI_INVENTORY_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_CLI_INVENTORY_CACHE_PATH'
 CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/cli_inventory.json')
 TIMING_ENV = 'DI_EFFECT_CLI_INVENTORY_TIMING'
 DEFAULT_CHECK = False
-RUNBOOK_REGISTRY_CANDIDATES = (
-    Path('docs/guides/reference/runbook-registry.md'),
-    Path('docs/ssot/guides/reference/runbook-registry.md'),
-)
 
 # ============================================================================
 # CLI
@@ -255,11 +257,7 @@ def _collect_cli_sources(root: Path) -> List[Path]:
 
 def _resolve_runbook_registry(root: Path) -> Path:
     """Resolve the current runbook registry path with backward-compatible fallbacks."""
-    for candidate in RUNBOOK_REGISTRY_CANDIDATES:
-        path = root / candidate
-        if path.exists():
-            return path
-    return root / RUNBOOK_REGISTRY_CANDIDATES[0]
+    return _resolve_shared_runbook_registry(root)
 
 
 def _compute_fingerprint(root: Path, runbook: Path, config_dir: Optional[Path]) -> Optional[str]:  # noqa: C901

@@ -21,11 +21,19 @@ from typing import Optional
 from typing import Set
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.ci_template_consistency_policy import (
+    CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH,
+)
+from di_effect_tooling.repo.ci_template_consistency_policy import (
+    CI_TEMPLATE_CONSISTENCY_GITLAB_TEMPLATE_PATH,
+)
 from di_effect_tooling.repo.governance_kernel import load_governance_kernel_profile
 from di_effect_tooling.repo.quality_tool_inventory_common import module_token_to_script_path
 from di_effect_tooling.repo.quality_tool_inventory_common import normalize_script_token
 from di_effect_tooling.repo.quality_tool_inventory_common import safe_string
 from di_effect_tooling.repo.quality_tool_inventory_common import string_list
+from di_effect_tooling.repo.runbook_registry_inventory import load_runbook_cli_inventory
+from di_effect_tooling.repo.runbook_registry_inventory import resolve_runbook_registry
 
 # ============================================================================
 # Exports
@@ -491,6 +499,46 @@ def _collect_githook_entrypoint_script_refs(root: Path, known_paths: Set[str]) -
     return refs
 
 
+def _collect_ci_template_script_refs(root: Path, known_paths: Set[str]) -> Set[str]:
+    """Collect script refs from tracked CI template sources.
+
+    Args:
+        root (Path): Repository root.
+        known_paths (Set[str]): Known repo-relative script paths.
+
+    Returns:
+        Set[str]: Repo-relative script refs extracted from tracked CI template text.
+    """
+    refs: Set[str] = set()
+    for rel_path in _CI_TEMPLATE_PATHS:
+        path = root / rel_path
+        if not path.is_file():
+            continue
+        try:
+            text = read_text(path, encoding='utf-8-sig', errors='replace')
+        except OSError:
+            continue
+        refs.update(_extract_script_string_refs(text, known_paths))
+    return refs
+
+
+def _collect_runbook_cli_script_refs(root: Path, known_paths: Set[str]) -> Set[str]:
+    """Collect script refs from the tracked runbook CLI inventory block.
+
+    Args:
+        root (Path): Repository root.
+        known_paths (Set[str]): Known repo-relative script paths.
+
+    Returns:
+        Set[str]: Repo-relative script refs extracted from runbook CLI commands.
+    """
+    runbook = resolve_runbook_registry(root)
+    refs: Set[str] = set()
+    for row in load_runbook_cli_inventory(runbook):
+        refs.update(_extract_script_string_refs(safe_string(row.get('command')), known_paths))
+    return refs
+
+
 def _collect_policy_script_refs(policy_inventory: Dict[str, object]) -> Set[str]:
     """Collect directly referenced scripts from policy inventory rows.
 
@@ -583,6 +631,8 @@ def _collect_direct_referenced_scripts(
     referenced.update(_collect_pre_commit_script_refs(pre_commit_inventory))
     referenced.update(_collect_justfile_script_refs(justfile_inventory))
     referenced.update(_collect_githook_entrypoint_script_refs(root, known_paths))
+    referenced.update(_collect_ci_template_script_refs(root, known_paths))
+    referenced.update(_collect_runbook_cli_script_refs(root, known_paths))
     return referenced
 
 
@@ -629,6 +679,10 @@ _GITHOOK_ENTRYPOINTS = (
 _SCRIPTS_ROOT = Path('scripts')
 _SCRIPT_MODULE_LITERAL_RE = re.compile(r'\bscripts\.(?:checks|run)\.[A-Za-z0-9_\.]+\b')
 _SCRIPT_PATH_LITERAL_RE = re.compile(r'\bscripts/(?:checks|run)/[A-Za-z0-9_\-/]+\.py\b')
+_CI_TEMPLATE_PATHS = (
+    Path(str(CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH)),
+    Path(str(CI_TEMPLATE_CONSISTENCY_GITLAB_TEMPLATE_PATH)),
+)
 _COMPATIBILITY_SCRIPT_ALIASES = {
     'scripts/checks/check_internal_imports.py': (
         'scripts/checks/check_package_import_contracts.py',
