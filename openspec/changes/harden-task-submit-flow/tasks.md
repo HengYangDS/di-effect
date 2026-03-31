@@ -6,7 +6,7 @@
 
 - State: in-progress
 - Progress: 8/9 completed
-- Last Updated: 2026-03-31
+- Last Updated: 2026-04-01
 
 ---
 
@@ -19,6 +19,8 @@
   publication by default.
 - Extended hosted branch-promotion checks so merge requests must follow `submit/* -> dev -> master`.
 - Added targeted unit coverage for submit export and branch publication policy.
+- Repaired the `origin/dev` backport test fixtures so hook-isolated git plumbing remains covered
+  after the shared integration support extraction.
 - Updated contributor, IDE, runbook, and script-surface docs to describe the unified branch model.
 
 ---

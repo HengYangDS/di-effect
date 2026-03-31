@@ -51,7 +51,20 @@ def _status(primary_root: Path) -> PrimaryWorktreeStatus:
     )
 
 
+def _prepare_checkout_pair(primary_root: Path, integration_root: Path) -> None:
+    primary_root.mkdir(parents=True, exist_ok=True)
+    (primary_root / '.git').mkdir(parents=True, exist_ok=True)
+    integration_root.mkdir(parents=True, exist_ok=True)
+    integration_git_dir = primary_root / '.git' / 'worktrees' / integration_root.name
+    integration_git_dir.mkdir(parents=True, exist_ok=True)
+    (integration_root / '.git').write_text(
+        'gitdir: {0}\n'.format(integration_git_dir.as_posix()),
+        encoding='utf-8',
+    )
+
+
 def _bootstrap(primary_root: Path, integration_root: Path) -> IntegrationWorktreeBootstrapResult:
+    _prepare_checkout_pair(primary_root, integration_root)
     status = _status(primary_root)
     return IntegrationWorktreeBootstrapResult(
         integration_branch='dev',
@@ -136,8 +149,18 @@ def test_integrate_task_branch_replays_commits_promotes_release_and_pushes(
     assert result.promoted_release_branch == 'master'
     assert result.pushed_refs == ('dev', 'master')
     assert run_command.call_args_list[1].args[0] == ['git', 'reset', '--hard', 'origin/dev']
-    assert run_command.call_args_list[5].args[0] == ['git', 'cherry-pick', 'c1', 'c2']
-    assert run_command.call_args_list[6].args[0] == ['git', 'merge', '--ff-only', 'integration/dev']
+    _assert_hook_isolated_command(
+        run_command.call_args_list[5].args[0],
+        'cherry-pick',
+        'c1',
+        'c2',
+    )
+    _assert_hook_isolated_command(
+        run_command.call_args_list[6].args[0],
+        'merge',
+        '--ff-only',
+        'integration/dev',
+    )
     assert run_command.call_args_list[7].args[0] == [
         'git',
         'merge-base',
@@ -249,13 +272,14 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
     assert result.replayed_commits == ()
     assert result.promoted_release_branch is None
     assert result.pushed_refs == ()
-    assert [call.args[0] for call in run_command.call_args_list] == [
+    commands = [call.args[0] for call in run_command.call_args_list]
+    assert commands[:4] == [
         ['git', 'reset', '--hard', 'origin/dev'],
         ['git', 'merge-base', 'origin/dev', 'task/demo'],
         ['git', 'rev-list', '--merges', 'base123..task/demo'],
         ['git', 'rev-list', '--reverse', 'base123..task/demo'],
-        ['git', 'merge', '--ff-only', 'integration/dev'],
     ]
+    _assert_hook_isolated_command(commands[4], 'merge', '--ff-only', 'integration/dev')
 
 
 def test_assert_push_remote_exists_raises_when_remote_missing(tmp_path: Path) -> None:
