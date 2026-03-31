@@ -159,6 +159,13 @@ def test_load_rules_uses_policy_overrides(monkeypatch, tmp_path: Path):
         importlib.reload(module)
 
 
+def test_module_avoids_runtime_re_pattern_annotations_for_py36():
+    source = Path(check_cross_platform_compat.__file__).read_text(encoding='utf-8')
+
+    assert '-> re.Pattern' not in source
+    assert 'from typing import Pattern' in source
+
+
 def test_parse_args_accepts_report_path():
     parsed = check_cross_platform_compat._parse_args(  # noqa: SLF001
         ['--fix', '--report-path', 'var/reports/compliance/cross-platform.json']

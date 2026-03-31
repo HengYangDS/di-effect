@@ -92,6 +92,9 @@
   - Follow-up: raise the repo OpenSpec smoke probe timeout budget to 60s so cold hosted
     `npx @fission-ai/openspec list --json` fallbacks do not fail the policy lane before the native
     bridge can return proof output.
+  - Follow-up: keep the cross-platform compatibility checker importable on Python 3.6 by using
+    `typing.Pattern[...]` runtime annotations instead of `re.Pattern`, so the compat matrix can
+    import the checker before executing the rest of the fast test slice.
   - Follow-up: clear hosted-policy regressions exposed after the GitLab validator fallback change
     (`pydoclint` contract drift and CLI completion refresh).
   - Follow-up: scope the hosted GitLab docs proof lane to changed documentation paths so unrelated
