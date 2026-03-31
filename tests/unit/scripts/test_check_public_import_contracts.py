@@ -360,8 +360,12 @@ def test_main_reports_contract_violations(tmp_path: Path, monkeypatch) -> None:
 
     assert exit_code == 1
     assert len(reports) == 1
-    rendered = reports[0][0]
-    assert reports[0][1] == {'level': 'error'}
+    rendered, kwargs = reports[0]
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Public import contract'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
     assert 'README.md:2:' in rendered
     assert 'use canonical concrete-module imports' in rendered.lower()
 
@@ -384,16 +388,18 @@ def test_main_emits_failure_report_for_contract_violations(monkeypatch, tmp_path
     exit_code = module.main(['README.md'])
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Public import contract',
-                issues=['README.md:2: public symbol `Injector` must use canonical import'],
-                hint='use canonical concrete-module imports; do not add package-root alias surfaces',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Public import contract',
+        issues=['README.md:2: public symbol `Injector` must use canonical import'],
+        hint='use canonical concrete-module imports; do not add package-root alias surfaces',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Public import contract'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_contracts_are_clean(monkeypatch, tmp_path: Path) -> None:

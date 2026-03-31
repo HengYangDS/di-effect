@@ -154,8 +154,12 @@ def test_main_ignores_archives_and_flags_active_docs(tmp_path: Path, monkeypatch
 
     assert exit_code == 1
     assert len(reports) == 1
-    rendered = reports[0][0]
-    assert reports[0][1] == {'level': 'error'}
+    rendered, kwargs = reports[0]
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Active doc OpenSpec spec-link'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
     assert 'docs/dec/accepted/demo.md:3:' in rendered
     assert 'docs/dec/archives/demo.md:3:' not in rendered
     assert 'point active docs to live capability-local spec.md surfaces only' in rendered.lower()

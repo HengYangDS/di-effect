@@ -112,9 +112,14 @@ def test_main_emits_failure_report_when_backend_markers_exist(monkeypatch, tmp_p
 
     assert exit_code == 1
     assert len(reports) == 1
-    assert reports[0][1] == {'level': 'error'}
-    assert 'Agent backend contract' in reports[0][0]
-    assert 'use shared tracked skills under skills/' in reports[0][0].lower()
+    report, kwargs = reports[0]
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Agent backend contract'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
+    assert 'Agent backend contract' in report
+    assert 'use shared tracked skills under skills/' in report.lower()
 
 
 def test_main_emits_success_when_backend_markers_are_absent(monkeypatch, tmp_path: Path):

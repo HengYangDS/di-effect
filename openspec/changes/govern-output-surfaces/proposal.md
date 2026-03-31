@@ -62,9 +62,11 @@ None.
   - `scripts/checks/check_dependency_floor.py`
   - `tests/unit/di_effect_tooling/test_output.py`
   - `tests/unit/di_effect_tooling/test_mcp_cli.py`
+  - `tests/unit/scripts/test_check_active_doc_spec_links.py`
   - `tests/unit/scripts/test_check_active_legacy_terms.py`
   - `tests/unit/scripts/test_check_adr_code_links.py`
   - `tests/unit/scripts/test_check_adr_metadata.py`
+  - `tests/unit/scripts/test_check_agent_backend_contract.py`
   - `tests/unit/scripts/test_check_artifact_path_defaults.py`
   - `tests/unit/scripts/test_check_branch_promotion_policy.py`
   - `tests/unit/scripts/test_check_ci_template_consistency.py`
@@ -100,6 +102,7 @@ None.
   - `tests/unit/scripts/test_check_markdown_structure.py`
   - `tests/unit/scripts/test_check_mermaid_label_len.py`
   - `tests/unit/scripts/test_check_pyproject_layout.py`
+  - `tests/unit/scripts/test_check_public_import_contracts.py`
   - `tests/unit/scripts/test_check_no_backup_artifacts.py`
   - `tests/unit/scripts/test_check_noncanonical_artifact_paths.py`
   - `tests/unit/scripts/test_check_opaque_stage_markers.py`
