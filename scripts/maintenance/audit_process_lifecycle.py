@@ -46,6 +46,7 @@ _DEFAULTS = SimpleNamespace(
 _INCLUDE_PREFIXES: Sequence[str] = ('scripts/', 'packages/', 'tools/', 'examples/', 'tests/')
 _SCAN_SUFFIXES: Sequence[str] = ('.py',)
 _MAX_FINDINGS = 300
+_REGEX_TYPE = type(re.compile(''))
 
 _SIGNALS: Sequence[Dict[str, object]] = (
     {
@@ -236,7 +237,7 @@ def _scan_line(
     for spec in _SIGNALS:
         signal = str(spec['signal'])
         pattern = spec['pattern']
-        if not isinstance(pattern, re.Pattern):
+        if not isinstance(pattern, _REGEX_TYPE):
             continue
         if not pattern.search(line):
             continue

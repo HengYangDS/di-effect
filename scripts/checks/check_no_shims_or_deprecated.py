@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
@@ -59,7 +60,7 @@ _ALLOWLISTED_PATHS = frozenset(
         'scripts/maintenance/generate_abstraction_recommendations.py',
     }
 )
-_MARKERS: Tuple[Tuple[str, re.Pattern], ...] = (
+_MARKERS: Tuple[Tuple[str, Pattern[str]], ...] = (
     (
         'compatibility shim marker',
         re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.IGNORECASE),

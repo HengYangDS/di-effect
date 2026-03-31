@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Pattern
 from typing import Set
 from typing import Tuple
 
@@ -86,7 +87,7 @@ def _module_to_package(module: str) -> Optional[str]:
     return 'di-effect-' + suffix.replace('_', '-')
 
 
-def _collect_imports_from_text(text: str, pattern: re.Pattern) -> Set[str]:
+def _collect_imports_from_text(text: str, pattern: Pattern[str]) -> Set[str]:
     """Return imported internal package names from one source file."""
     imported = {match.lower() for match in pattern.findall(text)}
     try:
