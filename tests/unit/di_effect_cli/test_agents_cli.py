@@ -7,6 +7,7 @@
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import patch
 
 from typer.testing import CliRunner
@@ -28,10 +29,12 @@ runner = CliRunner()
 # ============================================================================
 
 
-def _find_namespace_arg(mock, attribute: str) -> SimpleNamespace:
+def _find_namespace_arg(mock, attribute: str) -> Any:
     for call in mock.call_args_list:
-        for arg in call.args:
-            if isinstance(arg, SimpleNamespace) and hasattr(arg, attribute):
+        args = call[0] if len(call) > 0 else ()
+        kwargs = call[1] if len(call) > 1 else {}
+        for arg in (*args, *kwargs.values()):
+            if hasattr(arg, attribute):
                 return arg
     message = 'Expected command namespace carrying attribute: {0}'.format(attribute)
     raise AssertionError(message)

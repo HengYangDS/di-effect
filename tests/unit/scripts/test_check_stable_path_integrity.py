@@ -7,6 +7,7 @@ Boundary: Uses temporary files only; no network, subprocess, or repo writes.
 
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -85,7 +86,12 @@ def test_run_emits_failure_report_for_missing_stable_paths(monkeypatch, tmp_path
                 issues=['stable_paths file not found: docs/_meta/stable_paths.toml'],
                 hint='restore missing stable paths or update the stable path registry only through approved governance',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

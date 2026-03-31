@@ -33,10 +33,19 @@ def test_main_passes_when_registry_matches_live_specs(monkeypatch) -> None:
         lambda profiles, *, live_capabilities, root: [],
     )
     monkeypatch.setitem(module.main.__globals__, 'repo_root', lambda: None)
-    monkeypatch.setitem(module.main.__globals__, 'emit_line', emitted.append)
+    monkeypatch.setitem(
+        module.main.__globals__,
+        'emit_check_success',
+        lambda title, *, detail=None: emitted.append((title, detail)),
+    )
 
     assert module.main() == 0
-    assert any('check passed' in line for line in emitted)
+    assert emitted == [
+        (
+            'OpenSpec capability profiles',
+            'all tracked profiles align with the live capability catalog',
+        )
+    ]
 
 
 def test_main_fails_when_registry_does_not_cover_live_specs(monkeypatch) -> None:
@@ -59,10 +68,29 @@ def test_main_fails_when_registry_does_not_cover_live_specs(monkeypatch) -> None
         ],
     )
     monkeypatch.setitem(module.main.__globals__, 'repo_root', lambda: None)
-    monkeypatch.setitem(module.main.__globals__, 'emit_line', emitted.append)
+    monkeypatch.setitem(
+        module.main.__globals__,
+        'emit_check_failure_report',
+        lambda title, **kwargs: emitted.append((title, kwargs)),
+    )
 
     assert module.main() == 1
-    assert any('drift detected' in line for line in emitted)
+    assert emitted == [
+        (
+            'OpenSpec capability profiles',
+            {
+                'rows': [('Profiles', 0), ('Live capabilities', 1)],
+                'issues': [
+                    'live capability `change-lifecycle` is missing sibling `capability.toml`'
+                ],
+                'hint': (
+                    'update capability.toml files and family metadata so tracked profiles align '
+                    'with the live capability catalog'
+                ),
+                'issue_title': 'Alignment issues',
+            },
+        )
+    ]
 
 
 def test_direct_script_loading_bootstraps_repo_root(monkeypatch) -> None:

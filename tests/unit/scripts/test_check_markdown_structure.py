@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -70,7 +71,12 @@ def test_run_emits_failure_report_when_structure_issues_are_found(monkeypatch, t
                 issues=issues,
                 hint='keep thematic breaks before H2 headings and ensure tables use valid separators with consistent column counts',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

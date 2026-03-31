@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from types import ModuleType
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -81,7 +82,12 @@ def test_run_emits_failure_report_for_broken_anchor_references(monkeypatch, tmp_
                 issues=['{0} -> guide.md#missing (missing anchor in guide.md)'.format(doc_path)],
                 hint='update links or headings so markdown anchor targets resolve within the selected docs root',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

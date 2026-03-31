@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -117,7 +118,12 @@ def test_run_emits_failure_report_when_template_report_has_validation_issues(tmp
                 issues=['templates/config.example.toml: missing required key "name"'],
                 hint='fix template/schema violations and regenerate the report',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 
@@ -160,7 +166,12 @@ def test_run_emits_failure_report_when_report_file_is_out_of_date(tmp_path, monk
                 issues=['Report out of date: var/reports/format-template-schema.json'],
                 hint='fix template/schema violations and regenerate the report',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

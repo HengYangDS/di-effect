@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -49,7 +50,12 @@ def test_main_emits_failure_report_for_unexpected_var_entries(monkeypatch, tmp_p
                 hint='use RUN-50 to normalize the var/ layout',
                 issue_title='Unexpected entries',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

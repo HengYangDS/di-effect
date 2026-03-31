@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_freshness as module
@@ -56,7 +57,12 @@ def test_run_emits_failure_report_when_freshness_violations_exist(monkeypatch, t
                 issues=failures,
                 hint='update freshness metadata or archive stale docs according to the governance policy',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

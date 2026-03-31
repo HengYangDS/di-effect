@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from unittest.mock import ANY
+
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
@@ -88,7 +90,12 @@ def test_run_emits_failure_report_when_line_break_issues_are_found(monkeypatch, 
                 issues=issues,
                 hint='use bullet lists for metadata, avoid trailing backslashes, and split compact multi-metric lines',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

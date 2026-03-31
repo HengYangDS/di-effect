@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -131,7 +132,12 @@ def test_run_emits_failure_report_for_private_import_violations(monkeypatch, tmp
                     'packages/di-effect-core/src/di_effect_core/service.py: line 1: private import from di_effect_stdlib: di_effect_stdlib._private.module'
                 ],
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

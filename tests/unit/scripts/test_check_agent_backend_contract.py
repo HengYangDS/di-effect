@@ -1,6 +1,7 @@
 """Tests for scripts.checks.check_agent_backend_contract."""
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_agent_backend_contract as module
@@ -112,7 +113,12 @@ def test_main_emits_failure_report_when_backend_markers_exist(monkeypatch, tmp_p
 
     assert exit_code == 1
     assert len(reports) == 1
-    assert reports[0][1] == {'level': 'error'}
+    assert reports[0][1] == {
+        'level': 'error',
+        'report_type': 'check_failure',
+        'report_title': ANY,
+        'report_sections': ANY,
+    }
     assert 'Agent backend contract' in reports[0][0]
     assert 'use shared tracked skills under skills/' in reports[0][0].lower()
 

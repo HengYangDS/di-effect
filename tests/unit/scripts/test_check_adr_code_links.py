@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -194,7 +195,12 @@ def test_main_emits_failure_report_when_registry_validation_fails(monkeypatch, t
                 issues=['missing reverse mapping: packages/demo -> ADR-002'],
                 hint='keep docs/adr/adr-code-links.md symmetric with ADR files and governed code paths',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

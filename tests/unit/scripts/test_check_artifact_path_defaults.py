@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -134,7 +135,12 @@ def test_main_emits_failure_report_for_artifact_path_default_violations(
                 'Artifact path defaults',
                 issues=['missing_required_import:di_effect_tooling.repo.autonomy_defaults:demo.py'],
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

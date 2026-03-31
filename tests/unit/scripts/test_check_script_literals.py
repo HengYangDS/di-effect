@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -97,7 +98,12 @@ def test_main_emits_failure_report_for_script_literals(monkeypatch, tmp_path: Pa
                 issues=["scripts/checks/demo.py:1 contains hard-coded 'resource path'"],
                 hint='use resource.uri (res://) and resource pack entries instead of literal paths',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

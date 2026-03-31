@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_modules as module
@@ -51,7 +52,12 @@ def test_run_emits_failure_report_when_local_module_reference_is_missing(
                     'mark placeholders explicitly'
                 ),
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

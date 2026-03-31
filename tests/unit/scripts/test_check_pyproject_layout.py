@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -47,7 +48,12 @@ def test_run_emits_failure_report_for_layout_mismatches(monkeypatch, tmp_path: P
                 hint='run the SSOT pyproject formatter to restore canonical ordering and layout',
                 issue_title='Mismatched files',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

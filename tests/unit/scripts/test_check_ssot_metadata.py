@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_ssot_metadata as module
@@ -55,7 +56,12 @@ def test_run_emits_failure_report_when_ssot_metadata_is_missing(monkeypatch, tmp
                 issues=issues,
                 hint='add metadata bullets after the H1 with Status, Last Updated (or Date), and Reference map',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

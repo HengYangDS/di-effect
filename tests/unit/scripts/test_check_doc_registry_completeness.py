@@ -7,6 +7,7 @@ Boundary: Uses temporary files only; no network, subprocess, or repo writes.
 
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -72,7 +73,12 @@ def test_run_emits_failure_report_when_registry_entries_are_incomplete(monkeypat
                 issues=issues,
                 hint='add knowledge_class, authority, render, and portal to every registry entry',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

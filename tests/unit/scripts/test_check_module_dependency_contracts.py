@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -199,7 +200,12 @@ def test_main_emits_failure_report_when_violations_are_found(monkeypatch, tmp_pa
                 issues=violations,
                 hint='update module_dependency_contracts.toml [module_scope] or move imports to an allowed scope',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

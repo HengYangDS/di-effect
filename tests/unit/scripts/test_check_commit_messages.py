@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from unittest.mock import ANY
+
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_commit_messages as module
 
@@ -63,7 +65,12 @@ def test_run_emits_failure_report_when_subject_is_invalid(monkeypatch, tmp_path)
                 hint='examples: feat(scope): task_id | summary; fix: summary',
                 issue_title='Invalid commits',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

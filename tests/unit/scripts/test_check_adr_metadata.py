@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -43,7 +44,12 @@ def test_run_emits_failure_report_for_metadata_mismatches(monkeypatch, tmp_path:
                 issues=['docs/ssot/adr/ADR-001-demo.md: missing Latest Version metadata'],
                 hint='keep Latest Version and Updated metadata aligned with Version History table data',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

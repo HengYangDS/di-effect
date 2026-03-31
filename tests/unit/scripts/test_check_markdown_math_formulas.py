@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from unittest.mock import ANY
+
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
@@ -124,7 +126,12 @@ def test_run_emits_failure_report_when_math_issues_are_found(monkeypatch, tmp_pa
                 issues=issues,
                 hint='fix malformed $$ blocks and remove formatter-induced escape sequences such as \\\\frac or \\_',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 17/18 completed
+- Progress: 18/19 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -58,6 +58,12 @@
   harden CI-sensitive unit tests so hosted environment variables and repo-local pytest temp roots do
   not create false regressions unrelated to the runtime boundary change, while keeping handoff
   markdown rendering on explicitly normalized string lists so hosted `ty` policy lanes stay green.
+- [x] 1.11 Close the remaining hosted proof-lane regressions by removing Python 3.6
+  `contextvars.ContextVar[...]` runtime annotations from governed stdlib surfaces, forcing cached
+  `importlib_metadata` fallbacks through explicit imports, widening CLI mock namespace assertions to
+  Python 3.7 call semantics, aligning structured check-failure tests with their emitted metadata,
+  updating doc/OpenSpec check expectations to the current fast-lane runtime plan, and re-exporting
+  the YouTrack admin recovery line-emission hook for runtime-manager tests.
 
 ---
 

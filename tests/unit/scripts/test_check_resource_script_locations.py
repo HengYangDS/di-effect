@@ -6,6 +6,7 @@
 
 import json
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -150,7 +151,12 @@ def test_main_emits_failure_report_for_script_placement_violations(
                 hint='move scripts into resources/packs/<pack>/... and register them in resources/registry/resources.json',
                 issue_title='Placement issues',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

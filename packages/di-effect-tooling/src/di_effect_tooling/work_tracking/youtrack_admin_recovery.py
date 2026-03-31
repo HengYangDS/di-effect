@@ -51,6 +51,7 @@ __all__ = [
     'DEFAULT_PASSWORD_ENV',
     'DEFAULT_TARGET_LOGIN',
     'DEFAULT_TIMEOUT_SECONDS',
+    'emit_line',
     'HubApi',
     'HubRequestError',
     'ParameterError',
@@ -81,6 +82,16 @@ class ParameterError(ValueError):
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+def emit_line(message: str) -> None:
+    """Emit one human-facing line without importing the CLI module layer.
+
+    Args:
+        message (str): Human-facing message text.
+    """
+    printer = getattr(builtins, 'emit_line', print)
+    printer(str(message))
 
 
 def run(args: SimpleNamespace) -> int:
@@ -269,7 +280,7 @@ def run(args: SimpleNamespace) -> int:
         encoding='utf-8',
     )
 
-    _emit_line(
+    emit_line(
         'YouTrack admin recovery: status={0} planned={1} failed={2} output={3}'.format(
             status,
             len(plan),
@@ -283,16 +294,6 @@ def run(args: SimpleNamespace) -> int:
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _emit_line(message: str) -> None:
-    """Emit one human-facing line without importing the CLI module layer.
-
-    Args:
-        message (str): Human-facing message text.
-    """
-    printer = getattr(builtins, 'emit_line', print)
-    printer(str(message))
 
 
 def _resolve_env_overlay(

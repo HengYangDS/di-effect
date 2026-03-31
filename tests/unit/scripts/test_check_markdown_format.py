@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -112,7 +113,12 @@ def test_run_emits_failure_report_when_format_issues_are_found(monkeypatch, tmp_
                 issues=issues,
                 hint='keep H1/title rules, use lowercase fenced code-block languages, and avoid prompt or blank-edge fences',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

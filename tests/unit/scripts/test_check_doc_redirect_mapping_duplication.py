@@ -5,6 +5,7 @@
 # ============================================================================
 
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -233,7 +234,12 @@ def test_run_emits_failure_report_when_duplications_are_found(monkeypatch):
                 'Doc redirect mapping duplication',
                 issues=['source.py: explicit mapping duplicates redirect SSOT'],
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

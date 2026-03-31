@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_active_doc_spec_links as module
@@ -155,7 +156,12 @@ def test_main_ignores_archives_and_flags_active_docs(tmp_path: Path, monkeypatch
     assert exit_code == 1
     assert len(reports) == 1
     rendered = reports[0][0]
-    assert reports[0][1] == {'level': 'error'}
+    assert reports[0][1] == {
+        'level': 'error',
+        'report_type': 'check_failure',
+        'report_title': ANY,
+        'report_sections': ANY,
+    }
     assert 'docs/dec/accepted/demo.md:3:' in rendered
     assert 'docs/dec/archives/demo.md:3:' not in rendered
     assert 'point active docs to live capability-local spec.md surfaces only' in rendered.lower()

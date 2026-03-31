@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from unittest.mock import ANY
+
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_package_build_targets as check
@@ -106,7 +108,12 @@ def test_main_emits_failure_report_for_build_target_mismatches(monkeypatch, tmp_
                     'packages/pkg-a/pyproject.toml: missing [tool.hatch.build.targets.wheel] table'
                 ],
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

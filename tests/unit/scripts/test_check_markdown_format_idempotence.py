@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -110,7 +111,12 @@ def test_run_emits_failure_report_when_formatter_errors_occur(monkeypatch, tmp_p
                 issues=['docs/guide.md: formatter crashed'],
                 hint='fix formatter runtime errors before checking markdown idempotence',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 
@@ -155,7 +161,12 @@ def test_run_emits_failure_report_when_markdown_is_not_idempotent(monkeypatch, t
                 hint='run the canonical markdown formatter and commit the normalized output',
                 issue_title='Files',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

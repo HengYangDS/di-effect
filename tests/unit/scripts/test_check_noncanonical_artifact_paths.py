@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_noncanonical_artifact_paths as module
@@ -47,7 +48,12 @@ def test_main_emits_failure_report_when_noncanonical_paths_are_detected(
                 issues=["docs/guide.md:1 contains non-canonical path '{0}'".format(marker)],
                 hint='use var/evidence and {0}/* instead'.format(module.E2E_ARTIFACTS_ROOT),
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

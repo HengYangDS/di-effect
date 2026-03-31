@@ -41,6 +41,11 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
         '_resolve_markdown_paths',
         lambda _args, _root: [markdown_file],
     )
+    monkeypatch.setattr(
+        run_doc_checks_fast,
+        '_resolve_changed_markdown_rel_paths',
+        lambda _args, _root, _md_paths: ['docs/a.md'],
+    )
     monkeypatch.setattr(run_doc_checks_fast, 'rel_paths', lambda _root, _paths: ['docs/a.md'])
     monkeypatch.setattr(
         run_doc_checks_fast,

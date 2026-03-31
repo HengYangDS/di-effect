@@ -11,6 +11,7 @@ from datetime import timezone
 from pathlib import Path
 from typing import Dict
 from typing import List
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -110,7 +111,12 @@ def test_main_emits_failure_report_when_openspec_scope_lacks_evidence(
                 ),
                 issue_title='Missing evidence',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
@@ -61,7 +62,12 @@ def test_run_emits_failure_report_when_non_native_syntax_is_detected(monkeypatch
                 issues=issues,
                 hint='remove Sphinx/MyST directives or move them to .rst files',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

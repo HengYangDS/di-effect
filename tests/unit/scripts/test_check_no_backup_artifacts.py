@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -62,7 +63,12 @@ def test_main_emits_failure_report_for_tracked_backup_artifacts(monkeypatch, tmp
                 issues=['tracked backup artifact detected: scripts/run/demo.py.bak'],
                 hint='remove tracked backup/residual files and runtime residue to keep no-legacy guarantees',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

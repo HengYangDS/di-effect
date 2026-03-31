@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -361,7 +362,12 @@ def test_main_reports_contract_violations(tmp_path: Path, monkeypatch) -> None:
     assert exit_code == 1
     assert len(reports) == 1
     rendered = reports[0][0]
-    assert reports[0][1] == {'level': 'error'}
+    assert reports[0][1] == {
+        'level': 'error',
+        'report_type': 'check_failure',
+        'report_title': ANY,
+        'report_sections': ANY,
+    }
     assert 'README.md:2:' in rendered
     assert 'use canonical concrete-module imports' in rendered.lower()
 
@@ -391,7 +397,12 @@ def test_main_emits_failure_report_for_contract_violations(monkeypatch, tmp_path
                 issues=['README.md:2: public symbol `Injector` must use canonical import'],
                 hint='use canonical concrete-module imports; do not add package-root alias surfaces',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

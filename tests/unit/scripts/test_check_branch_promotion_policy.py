@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from unittest.mock import ANY
+
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_branch_promotion_policy as module
@@ -139,6 +141,11 @@ def test_main_emits_failure_report(monkeypatch) -> None:
                 ),
                 hint='promote task/feature branches into dev first, then fast-forward master from dev',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]

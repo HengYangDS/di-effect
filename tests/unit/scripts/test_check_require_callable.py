@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_require_callable as module
@@ -48,7 +49,12 @@ def test_main_emits_failure_report_when_callable_violations_exist(monkeypatch, t
                 issues=['packages/demo/plugins.py:3: if callable(plugin):'],
                 hint='use di_effect_core.optional.core.require_callable for callability checks',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 

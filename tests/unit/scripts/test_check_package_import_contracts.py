@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from unittest.mock import ANY
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -145,7 +146,12 @@ def test_main_emits_failure_report_for_missing_contract_rows(monkeypatch, tmp_pa
                 'Package import contract',
                 issues=['missing assembly dependency contract row: di-effect-cli'],
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 
@@ -188,7 +194,12 @@ def test_main_emits_failure_report_for_import_contract_violations(monkeypatch, t
                     'di-effect-core: imported packages not allowed by assembly dependency contracts: di-effect-data',
                 ],
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': ANY,
+                'report_sections': ANY,
+            },
         )
     ]
 
