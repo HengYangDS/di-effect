@@ -30,7 +30,8 @@
 - [x] 1.6 Scope hosted pre-commit and raw gitleaks proof lanes to the resolved CI diff, prewarm
   OpenSpec MCP evidence for OpenSpec-sensitive policy diffs through a repo-bootstrapped smoke
   wrapper that syncs repo-local MCP config with an ensured MCP venv before hosted smoke
-  execution, and align the shared CI consistency token policy with the new hosted-lane contract.
+  execution, seed hosted policy artifact directories with placeholders, and align the shared CI
+  consistency token policy with the new hosted-lane contract.
 
 ---
 

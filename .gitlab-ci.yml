@@ -140,6 +140,9 @@ before_script:
 policy:
   stage: policy
   script:
+  - mkdir -p var/artifacts/likec4 var/reports/compliance
+  - printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
+  - printf 'placeholder\n' > var/reports/compliance/placeholder.txt
   - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
   - *install_node_24
   - |
