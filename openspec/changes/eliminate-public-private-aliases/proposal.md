@@ -50,7 +50,7 @@ None.
 
 ### Modified Capabilities
 
-- `proof-baseline`: change=repo-local proof gates MUST fail Python sources that disguise private implementations through top-level public/private assignment shims, public aliases of private imports, private local aliases of public imports, or public aliases of private module-handle attributes, while keeping dunder-module imports out of scope for this rule; facet:lifecycle=validation; facet:surface=cli,schema; facet:consumer=human,agent; facet:authority=repo-local
+- `proof-baseline`: change=repo-local proof gates MUST fail Python sources that disguise private implementations through top-level public/private assignment shims, public aliases of private imports, private local aliases of public imports, private local aliases of public-root attributes, or public aliases of private module-handle attributes, while keeping dunder-module imports out of scope for this rule; facet:lifecycle=validation; facet:surface=cli,schema; facet:consumer=human,agent; facet:authority=repo-local
 
 ---
 

@@ -29,6 +29,7 @@
 - Removed attr-rooted fake-private helper rebinding from `discover_skill_opportunities`, rewiring the script and affected tests directly to `skill_opportunity_runtime` for the runtime-owned private surface.
 - Removed the final attr-rooted fake-private helper stock from `run_policy`, rewiring production calls and affected tests to the real `policy_change_flags`, `policy_shared`, `policy_changes`, `policy_modes`, `policy_execution`, and `policy_listing` owner namespaces.
 - Reduced the tracked attr-rooted fake-private alias inventory to zero (`python var/tmp/scan_public_attr_private_locals.py` => `TOTAL 0`).
+- Promoted the former attr-rooted fake-private inventory scan into the repo-local AST proof gate so commits and policy lanes now fail `private local <- public-root attribute` shims directly.
 - Validated the cleanup with targeted Ruff, pytest, repo-local alias-shim enforcement, `check_spec_deltas`, and `openspec validate --changes`.
 
 ---

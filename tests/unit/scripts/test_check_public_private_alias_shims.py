@@ -128,6 +128,32 @@ def test_collect_issues_flags_private_module_attribute_alias(tmp_path: Path) -> 
     ]
 
 
+def test_collect_issues_flags_public_attribute_private_local_alias(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'scripts' / 'demo.py',
+        '_render_markdown = opportunity_runtime._render_markdown\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'scripts/demo.py:1: avoid aliasing public attribute '
+        'opportunity_runtime._render_markdown as _render_markdown; use the source attribute '
+        'directly or keep a descriptive non-private name'
+    ]
+
+
+def test_collect_issues_ignores_private_root_attribute_private_local_alias(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'scripts' / 'demo.py',
+        '_render_markdown = _runtime._render_markdown\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == []
+
+
 def test_collect_issues_ignores_public_module_attribute_alias(tmp_path: Path) -> None:
     _write(
         tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',

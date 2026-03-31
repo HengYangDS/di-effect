@@ -66,6 +66,14 @@ def _private_local_assignment_alias_issue(public_source: str, private_name: str)
     ).format(public_source, private_name)
 
 
+def _private_local_attribute_alias_issue(public_source: str, private_name: str) -> str:
+    """Render a top-level public-root attribute/private-local alias finding."""
+    return (
+        'avoid aliasing public attribute {0} as {1}; use the source attribute directly or keep a '
+        'descriptive non-private name'
+    ).format(public_source, private_name)
+
+
 def _attribute_alias_issue(public_name: str, private_source: str) -> str:
     """Render a top-level private-root attribute alias finding."""
     return 'define {0} directly instead of aliasing {1}'.format(public_name, private_source)
@@ -97,8 +105,8 @@ def _is_private_name(name: str) -> bool:
     return name.startswith('_') and not (name.startswith('__') and name.endswith('__'))
 
 
-def _private_attribute_source(value: ast.AST) -> Optional[str]:
-    """Return dotted private-root attribute source when value aliases a private module handle."""
+def _attribute_source(value: ast.AST) -> Optional[Tuple[str, str]]:
+    """Return one dotted attribute source plus its root name."""
     parts: List[str] = []
     current = value
     while isinstance(current, ast.Attribute):
@@ -106,11 +114,34 @@ def _private_attribute_source(value: ast.AST) -> Optional[str]:
         current = current.value
     if not parts:
         return None
-    if not isinstance(current, ast.Name) or not _is_private_name(current.id):
+    if not isinstance(current, ast.Name):
         return None
-    parts.append(current.id)
+    root_name = current.id
+    parts.append(root_name)
     parts.reverse()
-    return '.'.join(parts)
+    return root_name, '.'.join(parts)
+
+
+def _private_attribute_source(value: ast.AST) -> Optional[str]:
+    """Return dotted private-root attribute source when value aliases a private module handle."""
+    source = _attribute_source(value)
+    if source is None:
+        return None
+    root_name, dotted_source = source
+    if not _is_private_name(root_name):
+        return None
+    return dotted_source
+
+
+def _public_attribute_source(value: ast.AST) -> Optional[str]:
+    """Return dotted public-root attribute source when value feeds a fake-private local."""
+    source = _attribute_source(value)
+    if source is None:
+        return None
+    root_name, dotted_source = source
+    if _is_private_name(root_name):
+        return None
+    return dotted_source
 
 
 def _assignment_issue(target_name: str, value: ast.AST) -> Optional[str]:
@@ -129,8 +160,11 @@ def _assignment_issue(target_name: str, value: ast.AST) -> Optional[str]:
                 return _assignment_alias_issue(target_name)
             return _private_source_assignment_alias_issue(source_name, target_name)
         return None
-    if target_name.startswith('_'):
-        return None
+    if _is_private_name(target_name):
+        public_source = _public_attribute_source(value)
+        if public_source is None:
+            return None
+        return _private_local_attribute_alias_issue(public_source, target_name)
     private_source = _private_attribute_source(value)
     if private_source is None:
         return None
