@@ -52,7 +52,7 @@ def test_resolve_authoritative_integration_ref_prefers_remote_when_remote_is_des
         result = module.resolve_authoritative_integration_ref(tmp_path, branch_name='dev')
 
     assert result == 'origin/dev'
-    assert run_command.call_args.args[0] == [
+    assert run_command.call_args[0][0] == [
         'git',
         'merge-base',
         '--is-ancestor',

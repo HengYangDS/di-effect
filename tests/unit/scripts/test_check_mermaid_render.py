@@ -143,6 +143,7 @@ def test_run_emits_failure_report_for_legacy_theme_violations(monkeypatch, tmp_p
         '_extract_blocks',
         lambda _path: [(6, '%%{init: {"theme": "neutral"}}%%\nflowchart LR\nA --> B')],
     )
+    monkeypatch.setattr(check_mermaid_render, '_select_command', lambda _repo: ['mmdc'])
     monkeypatch.setattr(check_mermaid_render, '_render_block', lambda *args, **kwargs: 0)
     monkeypatch.setattr(
         check_mermaid_render,

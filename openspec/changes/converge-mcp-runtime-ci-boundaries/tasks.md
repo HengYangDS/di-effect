@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 19/20 completed
+- Progress: 20/21 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -68,6 +68,10 @@
   `ScopedContextVar` constructor cast, normalizing YouTrack admin recovery mapping coercion to an
   explicit `Dict[str, object]`, and replaying the changed-only policy gate before re-running GitLab
   CI.
+- [x] 1.13 Clear the next hosted compat-lane follow-ons by replacing Python 3.6-incompatible
+  `re.Match` runtime annotations in OpenSpec task-status helpers, widening git-command mock
+  assertions to tuple-style call access for Python 3.7 proof lanes, and making Mermaid render
+  failure tests patch command selection so hosted compat jobs do not depend on `npx` being present.
 
 ---
 
