@@ -17,10 +17,6 @@ from typing import Tuple
 if TYPE_CHECKING:
     from di_effect_data.pipeline.spec.core import PipelineSpec
 
-from di_effect_tooling.cli.check_reporting import emit_check_error
-from di_effect_tooling.cli.check_reporting import emit_check_failure_report
-from di_effect_tooling.cli.check_reporting import emit_check_success
-
 # ============================================================================
 # Config
 # ============================================================================
@@ -130,6 +126,9 @@ def _bootstrap() -> Path:
 def _run() -> int:
     """Execute the pipeline-spec validation check."""
     script_root = _bootstrap()
+    from di_effect_tooling.cli.check_reporting import emit_check_error
+    from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+    from di_effect_tooling.cli.check_reporting import emit_check_success
     from di_effect_tooling.repo.pythonpath import apply_sys_path
 
     apply_sys_path(script_root)
