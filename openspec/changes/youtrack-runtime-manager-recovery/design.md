@@ -30,6 +30,8 @@ the script layout boundary.
 - Replacing Docker Compose for normal lifecycle commands.
 - Introducing a new work-tracking capability or provider policy.
 - Adding hidden mutation behavior to `doctor`.
+- Pulling in control-plane projection, MCP runtime policy-gate, or IDE sync convergence work that
+  depends on the explicit projection/runtime stack instead of the local YouTrack recovery contract.
 
 ---
 
