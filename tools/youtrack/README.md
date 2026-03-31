@@ -80,6 +80,9 @@ canonical login remains.
 ## Notes
 
 - Keep this stack local-first for personal development and virtual team simulation.
+- The generated YouTrack MCP bridge passes `--allow-http` so trusted local Docker hostnames such as
+  `host.docker.internal` can reach repo-local HTTP runtimes from containerized runners. Keep those
+  HTTP endpoints confined to trusted local networks.
 - For production collaboration, point `YOUTRACK_MCP_URL` to your managed YouTrack endpoint and keep
   token scope minimal.
 - The canonical local host binding is now a single `DI_EFFECT_YOUTRACK_PORT`. Historical local

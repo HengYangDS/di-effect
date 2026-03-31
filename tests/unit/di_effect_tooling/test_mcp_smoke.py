@@ -413,3 +413,23 @@ def test_smoke_failure_hint_reports_youtrack_auth_server_connection_refused(tmp_
     assert 'http://127.0.0.1:8080/hub' in message
     assert 'http://localhost:8081/mcp' in message
     assert 'Hub auth URL' in message
+
+
+def test_smoke_failure_hint_reports_youtrack_non_local_http_requires_allow_http(tmp_path: Path):
+    errlog = tmp_path / 'mcp_smoke_youtrack.log'
+    errlog.write_text(
+        (
+            '[830] Error: Non-HTTPS URLs are only allowed for localhost or when --allow-http '
+            'flag is provided\n'
+        ),
+        encoding='utf-8',
+    )
+
+    message = smoke_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
+        name='youtrack',
+        errlog_path=errlog,
+    )
+
+    assert '--allow-http' in message
+    assert 'host.docker.internal' in message
+    assert 'YOUTRACK_MCP_URL' in message

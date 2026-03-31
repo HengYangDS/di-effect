@@ -45,8 +45,9 @@
 - [x] 1.10 Keep governed repo-pythonpath helper docstrings aligned with hosted policy lint gates so
   formatting-only follow-on commits do not re-break the changed-only policy lane, and surface
   structured MCP smoke failures instead of raw task-group noise when hosted runtime probes fail,
-  while preserving probe-specific timeout budgets when an MCP tool declares a longer runtime than
-  the default smoke step timeout.
+  preserve probe-specific timeout budgets when an MCP tool declares a longer runtime than the
+  default smoke step timeout, and allow trusted local HTTP YouTrack MCP hostnames such as
+  `host.docker.internal` by rendering the bridge with `mcp-remote --allow-http`.
 
 ---
 

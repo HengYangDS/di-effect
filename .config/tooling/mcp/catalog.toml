@@ -249,6 +249,7 @@ args = [
   "-y",
   "mcp-remote@0.1.38",
   "${YOUTRACK_MCP_URL}",
+  "--allow-http",
   "--header",
   "Authorization:${YOUTRACK_MCP_AUTH_HEADER}",
 ]

@@ -127,3 +127,13 @@ by repository proof steps exist before policy, hook, or external-tool download s
   and teardown grace
 - AND the proof lane MUST NOT fail only because the smoke harness cancels a probe before its own
   declared timeout budget expires
+
+#### Scenario: hosted YouTrack smoke allows trusted local HTTP bridge endpoints
+
+- GIVEN a hosted proof lane runs the YouTrack MCP bridge against a trusted local runtime exposed
+  through a non-`localhost` HTTP hostname such as `host.docker.internal`
+- WHEN the generated `mcp-remote` command is rendered for that bridge
+- THEN it MUST pass `--allow-http` so the local containerized runner can reach the trusted HTTP
+  endpoint without requiring TLS
+- AND smoke diagnostics MUST surface an explicit `--allow-http` remediation instead of only raw
+  task-group noise if a non-local HTTP endpoint is rejected before initialization
