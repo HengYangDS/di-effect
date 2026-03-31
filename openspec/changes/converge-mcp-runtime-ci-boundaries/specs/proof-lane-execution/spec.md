@@ -93,6 +93,8 @@ by repository proof steps exist before policy, hook, or external-tool download s
   `TypedDict` from `typing_extensions` while Python 3.7 remains in scope
 - AND scoped maintenance scripts MUST defer optional `pre_commit` imports until execution paths
   require them on compat lanes
+- AND package metadata updates required by compat fixes MUST preserve canonical `pyproject.toml`
+  layout so hosted policy lanes continue after dependency changes
 - AND optional-backend helpers MUST raise explicit import failures when a requested backend is
   unavailable so compat validation can prove fallback behavior deterministically
 - AND governance or MCP smoke tests that require unsupported runtime dependencies on older lanes

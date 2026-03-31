@@ -43,7 +43,8 @@
   collection/context helper imports on Python 3.6-3.8, typing-extension-backed low-floor typing
   symbols, and scoped pre-commit utilities that defer optional imports on compat lanes.
 - [x] 1.9 Clear policy follow-on regressions triggered by those restored compat surfaces so static
-  analysis, public-import contracts, and generated CLI artifacts stay green in hosted policy runs.
+  analysis, package metadata layout, public-import contracts, and generated CLI artifacts stay
+  green in hosted policy runs.
 - [x] 1.10 Keep governed repo-pythonpath helper docstrings aligned with hosted policy lint gates so
   formatting-only follow-on commits do not re-break the changed-only policy lane, and surface
   structured MCP smoke failures instead of raw task-group noise when hosted runtime probes fail,
