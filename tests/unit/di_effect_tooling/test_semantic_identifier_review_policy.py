@@ -44,6 +44,14 @@ def test_defaults_are_loaded():
     )
 
 
+def test_dynamic_exports_are_materialized_as_module_globals():
+    policy = module.load_semantic_identifier_review_policy()
+
+    for export_name, field_name in module._DYNAMIC_POLICY_EXPORTS.items():  # noqa: SLF001
+        assert export_name in module.__dict__
+        assert module.__dict__[export_name] == getattr(policy, field_name)
+
+
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'semantic_identifier_review.toml'
     policy_path.write_text(

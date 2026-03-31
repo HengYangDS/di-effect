@@ -97,6 +97,10 @@
     annotations plus host-compatible compiled-regex type checks instead of direct `re.Pattern` /
     `re.Match` runtime references, so the compat matrix can import the fast test slice before
     execution.
+  - Follow-up: bind semantic identifier review policy exports as real module globals instead of
+    relying only on module-level `__getattr__`, so Python 3.6 compat lanes can import the review
+    constants from `scripts.checks.check_semantic_identifier_review` and downstream public-import
+    contract checks.
   - Follow-up: clear hosted-policy regressions exposed after the GitLab validator fallback change
     (`pydoclint` contract drift and CLI completion refresh).
   - Follow-up: scope the hosted GitLab docs proof lane to changed documentation paths so unrelated
