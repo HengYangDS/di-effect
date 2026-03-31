@@ -29,7 +29,8 @@ by repository proof steps exist before policy, hook, or external-tool download s
 #### Scenario: MCP-sensitive policy diffs prewarm governed service evidence before policy gates
 
 - GIVEN a hosted proof-lane policy job resolves a changed-only diff
-- AND that diff touches `openspec/` or the governed `mcp-core` bridge/runtime surfaces
+- AND that diff touches `openspec/`, the governed `mcp-core` bridge/runtime surfaces, or
+  YouTrack-governed work-tracking surfaces
 - WHEN the job prepares to execute changed-only policy gates
 - THEN it MUST install the runtime prerequisites needed by the repo-local governed MCP services
 - AND it MUST run MCP smoke against the governed service set implied by that diff before invoking
@@ -37,6 +38,7 @@ by repository proof steps exist before policy, hook, or external-tool download s
 - AND `mcp-core` diffs MUST prewarm `di-effect-agents`, `di-effect-runbook`,
   `di-effect-ssot`, and `openspec`
 - AND OpenSpec-only diffs MUST prewarm at least `openspec`
+- AND YouTrack-sensitive diffs MUST prewarm `youtrack` using the configured provider runtime env
 - AND the policy lane MUST emit fresh invocation evidence for every required governed service for
   downstream proof checks
 

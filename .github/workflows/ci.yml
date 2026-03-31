@@ -106,12 +106,38 @@ jobs:
           changed_paths="$(git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}")"
         fi
         smoke_servers=""
+        add_smoke_server() {
+          candidate="$1"
+          case ",${smoke_servers}," in
+            *,"${candidate}",*) ;;
+            *)
+              if [ -n "${smoke_servers}" ]; then
+                smoke_servers="${smoke_servers},${candidate}"
+              else
+                smoke_servers="${candidate}"
+              fi
+              ;;
+          esac
+        }
         if printf '%s\n' "${changed_paths}" | grep -E '^(\.config/tooling/mcp/|packages/di-effect-tooling/src/di_effect_tooling/mcp/|tools/mcp/)' >/dev/null 2>&1; then
-          smoke_servers="di-effect-agents,di-effect-runbook,di-effect-ssot,openspec"
-        elif printf '%s\n' "${changed_paths}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
-          smoke_servers="openspec"
+          add_smoke_server "di-effect-agents"
+          add_smoke_server "di-effect-runbook"
+          add_smoke_server "di-effect-ssot"
+          add_smoke_server "openspec"
+        fi
+        if printf '%s\n' "${changed_paths}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+          add_smoke_server "openspec"
+        fi
+        if printf '%s\n' "${changed_paths}" | grep -E '^(tools/youtrack/|scripts/run/run_youtrack_|scripts/run/run_work_tracking_|scripts/checks/check_work_tracking_control_plane_lock\.py|packages/di-effect-tooling/src/di_effect_tooling/work_tracking/)' >/dev/null 2>&1; then
+          add_smoke_server "youtrack"
         fi
         if [ -n "${smoke_servers}" ]; then
+          if [ -n "${DI_EFFECT_YOUTRACK_TOKEN:-}" ] && [ -z "${YOUTRACK_MCP_AUTH_HEADER:-}" ]; then
+            export YOUTRACK_MCP_AUTH_HEADER="Bearer ${DI_EFFECT_YOUTRACK_TOKEN}"
+          fi
+          if [ -n "${DI_EFFECT_YOUTRACK_URL:-}" ] && [ -z "${YOUTRACK_MCP_URL:-}" ]; then
+            export YOUTRACK_MCP_URL="${DI_EFFECT_YOUTRACK_URL%/}/mcp"
+          fi
           python -m scripts.sync.sync_local_mcp_config --ensure-venv
           python -m scripts.run.run_mcp_smoke --use-repo-local-ai-config --ensure-venv --servers "${smoke_servers}"
         else
