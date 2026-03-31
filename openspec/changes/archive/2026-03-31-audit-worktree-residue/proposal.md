@@ -41,7 +41,7 @@ None.
 
 ## Impact
 
-- [`scripts/maintenance/audit_worktree_residue.py`](../../../scripts/maintenance/audit_worktree_residue.py)
-- [`tests/unit/scripts/test_audit_worktree_residue.py`](../../../tests/unit/scripts/test_audit_worktree_residue.py)
-- [`openspec/specs/control-plane-coordination/spec.md`](../../../openspec/specs/control-plane-coordination/spec.md)
-- [`docs/guides/reference/runbook-registry.md`](../../../docs/guides/reference/runbook-registry.md)
+- [`scripts/maintenance/audit_worktree_residue.py`](../../../../scripts/maintenance/audit_worktree_residue.py)
+- [`tests/unit/scripts/test_audit_worktree_residue.py`](../../../../tests/unit/scripts/test_audit_worktree_residue.py)
+- [`openspec/specs/control-plane-coordination/spec.md`](../../../../openspec/specs/control-plane-coordination/spec.md)
+- [`docs/guides/reference/runbook-registry.md`](../../../../docs/guides/reference/runbook-registry.md)

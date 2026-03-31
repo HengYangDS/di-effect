@@ -6,7 +6,7 @@
 
 The canonical invocation and operator workflow are already documented in the runbook registry and
 the local-first worktree guides. The remaining drift is narrower: the Git helper family index in
-[`scripts/README.md`](../../../scripts/README.md) still does not list the new archive command.
+[`scripts/README.md`](../../../../scripts/README.md) still does not list the new archive command.
 
 The previous direct doc edit proved the repository policy boundary: this path is treated as a
 governed helper-inventory surface, so the sync needs an explicit OpenSpec change instead of an

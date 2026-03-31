@@ -41,11 +41,11 @@ None.
 
 ## Impact
 
-- [scripts/run/run_mcp_smoke.py](../../../scripts/run/run_mcp_smoke.py)
-- [.config/ci/github-actions.yml.template](../../../.config/ci/github-actions.yml.template)
-- [.config/ci/gitlab-ci.yml.template](../../../.config/ci/gitlab-ci.yml.template)
-- [.github/workflows/ci.yml](../../../.github/workflows/ci.yml)
-- [.gitlab-ci.yml](../../../.gitlab-ci.yml)
-- [.config/tooling/repo/ci_template_consistency.toml](../../../.config/tooling/repo/ci_template_consistency.toml)
-- [tests/unit/scripts/test_run_mcp_smoke.py](../../../tests/unit/scripts/test_run_mcp_smoke.py)
-- [tests/unit/scripts/test_check_ci_template_consistency.py](../../../tests/unit/scripts/test_check_ci_template_consistency.py)
+- [scripts/run/run_mcp_smoke.py](../../../../scripts/run/run_mcp_smoke.py)
+- [.config/ci/github-actions.yml.template](../../../../.config/ci/github-actions.yml.template)
+- [.config/ci/gitlab-ci.yml.template](../../../../.config/ci/gitlab-ci.yml.template)
+- [.github/workflows/ci.yml](../../../../.github/workflows/ci.yml)
+- [.gitlab-ci.yml](../../../../.gitlab-ci.yml)
+- [.config/tooling/repo/ci_template_consistency.toml](../../../../.config/tooling/repo/ci_template_consistency.toml)
+- [tests/unit/scripts/test_run_mcp_smoke.py](../../../../tests/unit/scripts/test_run_mcp_smoke.py)
+- [tests/unit/scripts/test_check_ci_template_consistency.py](../../../../tests/unit/scripts/test_check_ci_template_consistency.py)

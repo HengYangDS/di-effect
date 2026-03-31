@@ -6,7 +6,7 @@
 
 `python -m scripts.git.archive_task_branch_refs` is now the canonical local-first closeout command
 for archiving finished task refs before optional deletion. The runbook registry, IDE tooling guide,
-and contributing guide already point operators at that flow, but [`scripts/README.md`](../../../scripts/README.md)
+and contributing guide already point operators at that flow, but [`scripts/README.md`](../../../../scripts/README.md)
 still omits the command from the Git helper inventory.
 
 That leaves one canonical discovery surface inconsistent with the live workflow. Operators who start
@@ -19,7 +19,7 @@ hoc local deletion.
 
 In scope:
 
-- add `archive_task_branch_refs` to the Git helper section in [`scripts/README.md`](../../../scripts/README.md)
+- add `archive_task_branch_refs` to the Git helper section in [`scripts/README.md`](../../../../scripts/README.md)
 - route the helper-inventory discoverability update through the existing `document-lifecycle`
   capability instead of treating it as an untracked docs-only exception
 
@@ -49,7 +49,7 @@ separate changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - [`scripts/README.md`](../../../scripts/README.md)
+  - [`scripts/README.md`](../../../../scripts/README.md)
   - [`openspec/changes/document-task-ref-archive-readme/`](./)
 
 - Interfaces, migrations, or operational risks:

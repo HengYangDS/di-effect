@@ -27,7 +27,7 @@
 
 ## Implementation
 
-- [x] 1.1 Add `archive_task_branch_refs` to the Git helper inventory in [`scripts/README.md`](../../../scripts/README.md).
+- [x] 1.1 Add `archive_task_branch_refs` to the Git helper inventory in [`scripts/README.md`](../../../../scripts/README.md).
 
 ---
 

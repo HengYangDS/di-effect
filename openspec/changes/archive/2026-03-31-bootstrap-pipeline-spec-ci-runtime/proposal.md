@@ -40,9 +40,9 @@ None.
 
 ## Impact
 
-- [`.config/ci/github-actions.yml.template`](../../../.config/ci/github-actions.yml.template)
-- [`.config/ci/gitlab-ci.yml.template`](../../../.config/ci/gitlab-ci.yml.template)
-- [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)
-- [`.gitlab-ci.yml`](../../../.gitlab-ci.yml)
-- [`scripts/checks/check_pipeline_specs.py`](../../../scripts/checks/check_pipeline_specs.py)
-- [`tests/unit/scripts/test_check_pipeline_specs.py`](../../../tests/unit/scripts/test_check_pipeline_specs.py)
+- [`.config/ci/github-actions.yml.template`](../../../../.config/ci/github-actions.yml.template)
+- [`.config/ci/gitlab-ci.yml.template`](../../../../.config/ci/gitlab-ci.yml.template)
+- [`.github/workflows/ci.yml`](../../../../.github/workflows/ci.yml)
+- [`.gitlab-ci.yml`](../../../../.gitlab-ci.yml)
+- [`scripts/checks/check_pipeline_specs.py`](../../../../scripts/checks/check_pipeline_specs.py)
+- [`tests/unit/scripts/test_check_pipeline_specs.py`](../../../../tests/unit/scripts/test_check_pipeline_specs.py)

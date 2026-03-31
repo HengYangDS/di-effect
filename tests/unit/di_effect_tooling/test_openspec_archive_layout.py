@@ -410,6 +410,92 @@ def test_plan_archive_reference_sync_preserves_nested_spec_delta_bullets(tmp_pat
     assert plans == []
 
 
+def test_plan_archive_reference_sync_rewrites_repo_root_relative_links_for_archived_changes(
+    tmp_path: Path,
+):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    proposal_path = archive_root / '2026-03-20-demo' / 'proposal.md'
+    _write(
+        proposal_path,
+        '\n'.join(
+            [
+                '# Demo Change',
+                '',
+                '- [`scripts/README.md`](../../../scripts/README.md)',
+                '- [`Live Spec`](../../../openspec/specs/change-lifecycle/spec.md)',
+                '- [`Local Delta`](specs/change-lifecycle/spec.md)',
+            ]
+        )
+        + '\n',
+    )
+    _write(archive_root / '2026-03-20-demo' / '.openspec.yaml', 'schema: spec-driven\n')
+    _write(tmp_path / 'scripts' / 'README.md', '# Scripts\n')
+    _write(tmp_path / 'openspec' / 'specs' / 'change-lifecycle' / 'spec.md', '# Live Spec\n')
+
+    plans = plan_archive_reference_sync(_snapshot(archive_root))
+
+    assert len(plans) == 1
+    content = plans[0]['content']
+    assert '](../../../../scripts/README.md)' in content
+    assert '](../../../../openspec/specs/change-lifecycle/spec.md)' in content
+    assert '](specs/change-lifecycle/spec.md)' in content
+
+
+def test_plan_archive_reference_sync_preserves_already_archived_repo_root_relative_links(
+    tmp_path: Path,
+):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    proposal_path = archive_root / '2026-03-20-demo' / 'proposal.md'
+    _write(
+        proposal_path,
+        '\n'.join(
+            [
+                '# Demo Change',
+                '',
+                '- [`scripts/README.md`](../../../../scripts/README.md)',
+                '- [`Live Spec`](../../../../openspec/specs/change-lifecycle/spec.md)',
+            ]
+        )
+        + '\n',
+    )
+    _write(archive_root / '2026-03-20-demo' / '.openspec.yaml', 'schema: spec-driven\n')
+
+    plans = plan_archive_reference_sync(_snapshot(archive_root))
+
+    assert plans == []
+
+
+def test_plan_archive_reference_sync_preserves_valid_openspec_root_relative_links(
+    tmp_path: Path,
+):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    proposal_path = archive_root / '2026-03-20-demo' / 'proposal.md'
+    _write(
+        proposal_path,
+        '\n'.join(
+            [
+                '# Demo Change',
+                '',
+                '- [openspec/specs/](../../../specs)',
+                '- [openspec/config.yaml](../../../config.yaml)',
+                '- [openspec/schemas/template.md](../../../schemas/di-effect-spec-driven/templates/proposal.md)',
+            ]
+        )
+        + '\n',
+    )
+    _write(archive_root / '2026-03-20-demo' / '.openspec.yaml', 'schema: spec-driven\n')
+    _write(tmp_path / 'openspec' / 'config.yaml', 'schema: spec-driven\n')
+    _write(tmp_path / 'openspec' / 'specs' / 'README.md', '# Specs\n')
+    _write(
+        tmp_path / 'openspec' / 'schemas' / 'di-effect-spec-driven' / 'templates' / 'proposal.md',
+        '# Proposal Template\n',
+    )
+
+    plans = plan_archive_reference_sync(_snapshot(archive_root))
+
+    assert plans == []
+
+
 def test_apply_archive_cleanup_syncs_existing_archive_status(tmp_path: Path):
     archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
     change_root = archive_root / '2026-03-20-demo'
