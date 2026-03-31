@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 10/11 completed
+- Progress: 11/12 completed
 - Last Updated: 2026-03-31
 
 ---
@@ -25,6 +25,8 @@
 - [x] 1.2 Move MCP client path defaults into a governed config helper.
 - [x] 1.3 Route MCP CLI repo and provider helper access through `mcp.runtime` wrappers.
 - [x] 1.4 Add a governed repo worktree catalog helper and align module dependency contracts.
+- [x] 1.5 Bootstrap direct pipeline-spec script imports before runtime module loading and install
+  `pre-commit` explicitly in CI lanes that invoke `python -m pre_commit`.
 
 ---
 

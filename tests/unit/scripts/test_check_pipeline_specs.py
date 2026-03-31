@@ -4,10 +4,19 @@
 # Imports
 # ============================================================================
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_pipeline_specs as module
+
+# ============================================================================
+# Config
+# ============================================================================
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 # ============================================================================
 # Tests
@@ -47,20 +56,19 @@ def test_run_emits_failure_report_when_specs_have_errors(monkeypatch, tmp_path: 
     exit_code = module._run()  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            reporting_module.render_check_failure_report(
-                'Pipeline specs',
-                rows=[
-                    ('Profile', 'strict'),
-                    ('Specs', 1),
-                ],
-                issues=['orders: [error] missing source config'],
-                hint='update example pipeline specs or policy exceptions to satisfy strict validation',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == reporting_module.render_check_failure_report(
+        'Pipeline specs',
+        rows=[
+            ('Profile', 'strict'),
+            ('Specs', 1),
+        ],
+        issues=['orders: [error] missing source config'],
+        hint='update example pipeline specs or policy exceptions to satisfy strict validation',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
 
 
 def test_run_emits_error_when_builder_collection_fails(monkeypatch, tmp_path: Path) -> None:
@@ -84,3 +92,35 @@ def test_run_emits_error_when_builder_collection_fails(monkeypatch, tmp_path: Pa
 
     assert exit_code == 2
     assert messages == ['Pipeline specs error: Unsupported pipeline spec builder mode: unknown.']
+
+
+def test_module_loads_from_file_path_without_repo_pythonpath(tmp_path: Path) -> None:
+    script_path = REPO_ROOT / 'scripts' / 'checks' / 'check_pipeline_specs.py'
+    env = dict(os.environ)
+    env.pop('PYTHONPATH', None)
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            '-S',
+            '-c',
+            (
+                'import importlib.util, pathlib; '
+                f'script_path = pathlib.Path({str(script_path)!r}); '
+                "spec = importlib.util.spec_from_file_location('check_pipeline_specs_direct', script_path); "
+                'module = importlib.util.module_from_spec(spec); '
+                'assert spec is not None and spec.loader is not None; '
+                'spec.loader.exec_module(module); '
+                'print(module.__name__)'
+            ),
+        ],
+        capture_output=True,
+        check=False,
+        cwd=tmp_path,
+        env=env,
+        text=True,
+        timeout=20,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout.strip() == 'check_pipeline_specs_direct'

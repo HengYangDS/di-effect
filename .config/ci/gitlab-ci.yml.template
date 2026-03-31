@@ -131,6 +131,9 @@ before_script:
   node --version
   npm --version
 
+.install_pre_commit: &install_pre_commit |
+  python -m pip install pre-commit
+
 # ==============================================================================
 # Jobs
 # ==============================================================================
@@ -196,11 +199,13 @@ precommit:
     else
       python -m pip install -r .config/requirements/requirements-dev.txt
     fi
+  - *install_pre_commit
   - python -m pre_commit run --all-files --hook-stage manual --color always
 
 gitleaks:
   stage: policy
   script:
+  - *install_pre_commit
   - |
     set -euo pipefail
     GITLEAKS_VERSION="8.18.4"
