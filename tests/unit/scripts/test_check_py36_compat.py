@@ -114,6 +114,24 @@ def test_check_syntax_py36_flags_collections_abc_runtime_generics(tmp_path: Path
     assert 'is unavailable on Python 3.6 runtime annotations' in issue
 
 
+def test_check_syntax_py36_flags_contextvar_runtime_generics(tmp_path: Path):
+    path = _write(
+        tmp_path,
+        'contextvar_runtime_generics.py',
+        (
+            'import contextvars\n'
+            'from typing import Optional\n'
+            '\n'
+            'current: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](\n'
+            '    "demo", default=None\n'
+            ')\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'contextvars.ContextVar[...] is unavailable on Python 3.6 runtime annotations' in issue
+
+
 def test_check_syntax_py36_flags_completed_process_annotations(tmp_path: Path):
     path = _write(
         tmp_path,

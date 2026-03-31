@@ -87,6 +87,12 @@ by repository proof steps exist before policy, hook, or external-tool download s
 - AND low-version helper imports MUST avoid Python 3.6 syntax or runtime traps during bootstrap
 - AND typed collection helper modules MUST avoid evaluating `collections.abc` generic subscripts at
   import time on Python 3.6-3.8
+- AND context helper modules MUST avoid evaluating `contextvars.ContextVar` generic subscripts at
+  import time on Python 3.6-3.8
+- AND low-floor CLI/runtime helpers MUST source compatibility-only typing symbols such as
+  `TypedDict` from `typing_extensions` while Python 3.7 remains in scope
+- AND scoped maintenance scripts MUST defer optional `pre_commit` imports until execution paths
+  require them on compat lanes
 - AND optional-backend helpers MUST raise explicit import failures when a requested backend is
   unavailable so compat validation can prove fallback behavior deterministically
 - AND governance or MCP smoke tests that require unsupported runtime dependencies on older lanes

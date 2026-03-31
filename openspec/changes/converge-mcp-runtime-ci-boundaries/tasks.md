@@ -39,8 +39,9 @@
 - [x] 1.7 Restore Python 3.6-3.9 compat-lane bootstrap by making generated requirements,
   low-version runtime helpers, and governance/MCP smoke tests safe on the declared support floor.
 - [x] 1.8 Restore compatibility exports and explicit backend import failures that the compat suite
-  still validates on run-policy, MCP client, logging, map-backend helper surfaces, and persistent
-  collection helper imports on Python 3.6-3.8.
+  still validates on run-policy, MCP client, logging, map-backend helper surfaces, persistent
+  collection/context helper imports on Python 3.6-3.8, typing-extension-backed low-floor typing
+  symbols, and scoped pre-commit utilities that defer optional imports on compat lanes.
 - [x] 1.9 Clear policy follow-on regressions triggered by those restored compat surfaces so static
   analysis, public-import contracts, and generated CLI artifacts stay green in hosted policy runs.
 - [x] 1.10 Keep governed repo-pythonpath helper docstrings aligned with hosted policy lint gates so

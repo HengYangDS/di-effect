@@ -5,12 +5,13 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-26"
+updated = "2026-04-01"
 
 [scan]
 extra_paths = [
   ".githooks",
   "conftest.py",
+  "repo_path_bootstrap.py",
   "tests",
   "scripts",
   "examples",
@@ -34,6 +35,7 @@ disallowed_typing_symbols = [
   "Literal",
   "ParamSpec",
   "Protocol",
+  "TypedDict",
   "TypeAlias",
 ]
 disallowed_backports = [

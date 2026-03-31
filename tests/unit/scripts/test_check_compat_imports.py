@@ -58,6 +58,18 @@ def test_scan_file_flags_typing_symbol_import_from_typing(tmp_path: Path) -> Non
     assert hits == [(1, 'from typing import Protocol')]
 
 
+def test_scan_file_flags_typed_dict_import_from_typing(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path / 'demo.py',
+        'from typing import TypedDict\n\nclass Demo(TypedDict):\n    value: str\n',
+    )
+
+    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
+
+    assert uses_typing_extensions is False
+    assert hits == [(1, 'from typing import TypedDict')]
+
+
 def test_scan_file_flags_typing_symbol_via_alias_attribute(tmp_path: Path) -> None:
     path = _write(
         tmp_path / 'demo.py',
