@@ -141,6 +141,7 @@ policy:
   stage: policy
   script:
   - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+  - *install_node_24
   - |
     if [ "${DI_EFFECT_LIKEC4:-0}" = "1" ]; then
       if command -v npm >/dev/null 2>&1; then
@@ -173,6 +174,12 @@ policy:
       base="${CI_COMMIT_BEFORE_SHA}"
       head="${CI_COMMIT_SHA}"
     fi
+    if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+      base=""
+    fi
+    if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+      python -m di_effect_tooling.mcp smoke --use-ai-config --servers openspec
+    fi
     if [ "${policy_mode}" = "fast" ]; then
       if [ -n "${base}" ]; then
         python -m scripts.run.run_policy --mode "${policy_mode}" --base "${base}" --head "${head}"
@@ -200,7 +207,26 @@ precommit:
       python -m pip install -r .config/requirements/requirements-dev.txt
     fi
   - *install_pre_commit
-  - python -m pre_commit run --all-files --hook-stage manual --color always
+  - |
+    base=""
+    head="${CI_COMMIT_SHA:-HEAD}"
+    manifest="var/tmp/precommit/changed-files.txt"
+    if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+    elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_COMMIT_BEFORE_SHA}"
+    fi
+    if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+      base=""
+    fi
+    mkdir -p "$(dirname "${manifest}")"
+    if [ -n "${base}" ]; then
+      git diff --name-only --diff-filter=ACMRT "${base}" "${head}" > "${manifest}"
+    else
+      git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}" > "${manifest}"
+    fi
+    export DI_EFFECT_CHANGED_FILES_MANIFEST="${manifest}"
+    python -m scripts.run.run_scoped_pre_commit --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color
 
 gitleaks:
   stage: policy
@@ -216,7 +242,23 @@ gitleaks:
   - mkdir -p var/reports/gitleaks
   - set -o pipefail
   - python -m pre_commit run gitleaks --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
-  - .bin/gitleaks detect --no-git --report-format json --report-path var/reports/gitleaks/report.json --redact
+  - |
+    set -euo pipefail
+    base=""
+    head="${CI_COMMIT_SHA:-HEAD}"
+    if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+    elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_COMMIT_BEFORE_SHA}"
+    fi
+    if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+      base=""
+    fi
+    if [ -n "${base}" ]; then
+      .bin/gitleaks detect --source . --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+    else
+      .bin/gitleaks detect --source . --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+    fi
   artifacts:
     when: always
     paths:

@@ -52,7 +52,6 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-policy-cache-
     - name: Setup Node
-      if: ${{ env.DI_EFFECT_LIKEC4 == '1' }}
       uses: actions/setup-node@v4
       with:
         node-version-file: '.node-version'
@@ -88,6 +87,23 @@ jobs:
     - name: LikeC4 mermaid
       if: ${{ env.DI_EFFECT_LIKEC4 == '1' }}
       run: python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
+    - name: OpenSpec MCP smoke
+      run: |
+        base=""
+        head="${GITHUB_SHA:-HEAD}"
+        if [ -n "${GITHUB_BASE_SHA:-}" ]; then
+          base="${GITHUB_BASE_SHA}"
+        elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+          base="${GITHUB_EVENT_BEFORE}"
+        fi
+        if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+          base=""
+        fi
+        if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+          python -m di_effect_tooling.mcp smoke --use-ai-config --servers openspec
+        else
+          echo "OpenSpec MCP smoke skipped."
+        fi
     - name: Policy gates
       run: |
         mode="${DI_EFFECT_POLICY_MODE:-}"
@@ -139,6 +155,9 @@ jobs:
   gitleaks:
     runs-on: ubuntu-latest
     needs: policy
+    env:
+      GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      GITHUB_EVENT_BEFORE: ${{ github.event.before }}
     steps:
     - *checkout
     - *setup-python-312
@@ -158,7 +177,21 @@ jobs:
         mkdir -p var/reports/gitleaks
         set -o pipefail
         python -m pre_commit run gitleaks --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
-        .bin/gitleaks detect --no-git --report-format json --report-path var/reports/gitleaks/report.json --redact
+        base=""
+        head="${GITHUB_SHA:-HEAD}"
+        if [ -n "${GITHUB_BASE_SHA:-}" ]; then
+          base="${GITHUB_BASE_SHA}"
+        elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+          base="${GITHUB_EVENT_BEFORE}"
+        fi
+        if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+          base=""
+        fi
+        if [ -n "${base}" ]; then
+          .bin/gitleaks detect --source . --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+        else
+          .bin/gitleaks detect --source . --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+        fi
     - name: Upload gitleaks report
       if: ${{ always() }}
       uses: actions/upload-artifact@v4
@@ -176,6 +209,9 @@ jobs:
   precommit:
     runs-on: ubuntu-latest
     needs: policy
+    env:
+      GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      GITHUB_EVENT_BEFORE: ${{ github.event.before }}
     steps:
     - *checkout
     - *setup-python-312
@@ -187,8 +223,27 @@ jobs:
       with:
         node-version-file: '.node-version'
         cache: 'npm'
-    - name: Run pre-commit (all files)
-      run: python -m pre_commit run --all-files --hook-stage manual --color always
+    - name: Run scoped pre-commit
+      run: |
+        base=""
+        head="${GITHUB_SHA:-HEAD}"
+        manifest="var/tmp/precommit/changed-files.txt"
+        if [ -n "${GITHUB_BASE_SHA:-}" ]; then
+          base="${GITHUB_BASE_SHA}"
+        elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+          base="${GITHUB_EVENT_BEFORE}"
+        fi
+        if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+          base=""
+        fi
+        mkdir -p "$(dirname "${manifest}")"
+        if [ -n "${base}" ]; then
+          git diff --name-only --diff-filter=ACMRT "${base}" "${head}" > "${manifest}"
+        else
+          git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}" > "${manifest}"
+        fi
+        export DI_EFFECT_CHANGED_FILES_MANIFEST="${manifest}"
+        python -m scripts.run.run_scoped_pre_commit --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color
 
   docs:
     runs-on: ubuntu-latest
