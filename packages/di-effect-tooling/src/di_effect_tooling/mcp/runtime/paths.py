@@ -13,9 +13,9 @@ import os
 from pathlib import Path
 from typing import Optional
 
-from di_effect_tooling.repo.paths.strings import normalize_slash_path as _normalize_slash_path
-from di_effect_tooling.repo.pythonpath import build_pythonpath as _build_pythonpath
-from di_effect_tooling.repo.root import repo_root as _repo_root
+from di_effect_tooling.repo.paths.strings import normalize_slash_path as normalize_slash_path_source
+from di_effect_tooling.repo.pythonpath import build_pythonpath
+from di_effect_tooling.repo.root import repo_root as repo_root_source
 
 # ============================================================================
 # Exports
@@ -40,7 +40,7 @@ def repo_root() -> Path:
     Returns:
         Path: Repository root path.
     """
-    return _repo_root()
+    return repo_root_source()
 
 
 def resolve_repo_root(value: Optional[str] = None) -> Path:
@@ -66,7 +66,7 @@ def build_repo_pythonpath(root: Optional[Path] = None) -> str:
     Returns:
         str: PYTHONPATH string.
     """
-    return _build_pythonpath(root or repo_root())
+    return build_pythonpath(root or repo_root())
 
 
 def normalize_slash_path(value: str) -> str:
@@ -78,7 +78,7 @@ def normalize_slash_path(value: str) -> str:
     Returns:
         str: Normalized path string.
     """
-    return _normalize_slash_path(value)
+    return normalize_slash_path_source(value)
 
 
 def normalize_pythonpath(value: str) -> str:

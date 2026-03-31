@@ -20,7 +20,7 @@ from typing import cast
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.repo.paths.resolution import resolve_repo_path as _resolve_repo_path
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path as resolve_repo_path_source
 
 # ============================================================================
 # Exports
@@ -58,7 +58,7 @@ def resolve_repo_path(root: Path, value: str) -> Path:
     Returns:
         Path: Absolute resolved path.
     """
-    return _resolve_repo_path(root, value)
+    return resolve_repo_path_source(root, value)
 
 
 def load_toml_payload(path: Path) -> dict:

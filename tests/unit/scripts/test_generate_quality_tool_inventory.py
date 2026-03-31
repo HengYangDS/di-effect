@@ -45,16 +45,16 @@ def test_is_quality_recipe_matches_name_and_command():
 
 
 def test_normalize_script_token_handles_module_and_path():
-    assert module._normalize_script_token('scripts.checks.check_doc_anchors') == (  # noqa: SLF001
+    assert module.normalize_script_token('scripts.checks.check_doc_anchors') == (
         'scripts/checks/check_doc_anchors.py'
     )
-    assert module._normalize_script_token('scripts/checks/check_doc_anchors.py') == (  # noqa: SLF001
+    assert module.normalize_script_token('scripts/checks/check_doc_anchors.py') == (
         'scripts/checks/check_doc_anchors.py'
     )
 
 
 def test_normalize_command_tokens_collapses_python_executable():
-    command = module._normalize_command_tokens(  # noqa: SLF001
+    command = module.normalize_command_tokens(
         [
             r'C:\Python312\python.exe',
             '-m',
@@ -71,7 +71,7 @@ def test_normalize_command_tokens_relativizes_repo_absolute_paths(tmp_path: Path
     absolute_repo_path = (
         tmp_path / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core'
     ).as_posix()
-    command = module._normalize_command_tokens(  # noqa: SLF001
+    command = module.normalize_command_tokens(
         [
             '/usr/local/bin/python',
             'scripts/checks/check_typevar_imports.py',
@@ -116,7 +116,7 @@ def test_collect_tool_stack_inventory_summarizes_registry(monkeypatch):
         ),
     )
 
-    payload = module._collect_tool_stack_inventory(  # noqa: SLF001
+    payload = module.collect_tool_stack_inventory(  # noqa: SLF001
         tool_stack_registry=module.TOOL_STACK_REGISTRY,
         launcher_kinds=module.TOOL_STACK_LAUNCHER_KINDS,
         runtime_surface_fn=module.tool_stack_runtime_surface,
@@ -163,7 +163,7 @@ def test_build_payload_includes_external_quality_tool_inventory(monkeypatch, tmp
         '_collect_justfile_inventory',
         lambda _root: {'recipe_count': 3, 'command_count': 5},
     )
-    monkeypatch.setattr(module, '_collect_lint_config_inventory', lambda _root: {'file_count': 4})
+    monkeypatch.setattr(module, 'collect_lint_config_inventory', lambda _root: {'file_count': 4})
     monkeypatch.setattr(
         module,
         '_collect_external_quality_tool_inventory',
@@ -178,7 +178,7 @@ def test_build_payload_includes_external_quality_tool_inventory(monkeypatch, tmp
     )
     monkeypatch.setattr(
         module,
-        '_collect_tool_stack_inventory',
+        'collect_tool_stack_inventory',
         lambda **_kwargs: {
             'stack_count': 6,
             'tier_counts': {'primary': 2, 'exploratory': 1},
@@ -196,7 +196,7 @@ def test_build_payload_includes_external_quality_tool_inventory(monkeypatch, tmp
     )
     monkeypatch.setattr(
         module,
-        '_collect_script_inventory',
+        'collect_script_inventory',
         lambda *_args, **_kwargs: {
             'check_script_count': 8,
             'run_script_count': 9,
@@ -385,7 +385,7 @@ def test_collect_script_inventory_expands_transitive_script_references(tmp_path:
         encoding='utf-8',
     )
 
-    inventory = module._collect_script_inventory(  # noqa: SLF001
+    inventory = module.collect_script_inventory(  # noqa: SLF001
         tmp_path,
         policy_inventory={
             'steps': [
@@ -420,7 +420,7 @@ def test_collect_script_inventory_marks_justfile_script_tools_as_covered(tmp_pat
         encoding='utf-8',
     )
 
-    inventory = module._collect_script_inventory(  # noqa: SLF001
+    inventory = module.collect_script_inventory(  # noqa: SLF001
         tmp_path,
         policy_inventory={'steps': []},
         pre_commit_inventory={'hooks': []},
@@ -475,7 +475,7 @@ def test_collect_script_inventory_marks_githook_entrypoint_scripts_as_covered(tm
         encoding='utf-8',
     )
 
-    inventory = module._collect_script_inventory(  # noqa: SLF001
+    inventory = module.collect_script_inventory(  # noqa: SLF001
         tmp_path,
         policy_inventory={'steps': []},
         pre_commit_inventory={'hooks': []},
@@ -512,7 +512,7 @@ def test_collect_script_inventory_marks_githook_support_module_scripts_as_covere
         encoding='utf-8',
     )
 
-    inventory = module._collect_script_inventory(  # noqa: SLF001
+    inventory = module.collect_script_inventory(  # noqa: SLF001
         tmp_path,
         policy_inventory={'steps': []},
         pre_commit_inventory={'hooks': []},
@@ -541,7 +541,7 @@ def test_collect_script_inventory_marks_compatibility_wrappers_as_covered(tmp_pa
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('"""stub"""\n', encoding='utf-8')
 
-    inventory = module._collect_script_inventory(  # noqa: SLF001
+    inventory = module.collect_script_inventory(  # noqa: SLF001
         tmp_path,
         policy_inventory={
             'steps': [
@@ -611,7 +611,7 @@ def test_collect_script_inventory_marks_governance_kernel_proof_commands_as_cove
         },
     )
 
-    inventory = module._collect_script_inventory(  # noqa: SLF001
+    inventory = module.collect_script_inventory(  # noqa: SLF001
         tmp_path,
         policy_inventory={
             'steps': [
@@ -641,7 +641,7 @@ def test_check_artifacts_detects_and_clears_drift(tmp_path: Path):
         'lint_configs': {'files': []},
         'script_coverage': {'uncovered_check_scripts': [], 'uncovered_run_scripts': []},
     }
-    markdown = module._render_markdown(payload)  # noqa: SLF001
+    markdown = module.render_markdown(payload)  # noqa: SLF001
     output_json = tmp_path / 'quality.json'
     output_md = tmp_path / 'quality.md'
     placeholder_static = tmp_path / 'docs' / '_static' / '.gitkeep'
@@ -689,7 +689,7 @@ def test_check_artifacts_rejects_legacy_generated_timestamp_line(tmp_path: Path)
         'lint_configs': {'files': []},
         'script_coverage': {'uncovered_check_scripts': [], 'uncovered_run_scripts': []},
     }
-    markdown = module._render_markdown(payload)  # noqa: SLF001
+    markdown = module.render_markdown(payload)  # noqa: SLF001
     output_json = tmp_path / 'quality.json'
     output_md = tmp_path / 'quality.md'
     placeholder_static = tmp_path / 'docs' / '_static' / '.gitkeep'
@@ -730,7 +730,7 @@ def test_check_artifacts_detects_side_artifact_drift(tmp_path: Path):
         'lint_configs': {'files': []},
         'script_coverage': {'uncovered_check_scripts': [], 'uncovered_run_scripts': []},
     }
-    markdown = module._render_markdown(payload)  # noqa: SLF001
+    markdown = module.render_markdown(payload)  # noqa: SLF001
     output_json = tmp_path / 'quality.json'
     output_md = tmp_path / 'quality.md'
     output_json.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
@@ -771,7 +771,7 @@ def test_write_artifacts_normalizes_side_artifacts(tmp_path: Path):
         'lint_configs': {'files': []},
         'script_coverage': {'uncovered_check_scripts': [], 'uncovered_run_scripts': []},
     }
-    markdown = module._render_markdown(payload)  # noqa: SLF001
+    markdown = module.render_markdown(payload)  # noqa: SLF001
     output_json = Path('var/reports/quality/quality_tooling_inventory.json')
     output_md = Path('docs/_generated/quality_tooling_inventory.md')
 

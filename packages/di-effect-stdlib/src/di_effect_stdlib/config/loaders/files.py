@@ -20,7 +20,7 @@ from typing import cast
 
 from di_effect_compat.toml import tomllib
 from di_effect_core.constants import DEFAULT_ENCODING
-from di_effect_core.exceptions.config import ConfigError as _ConfigError
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 
@@ -99,7 +99,7 @@ def load_env_file(path: str) -> Dict[str, str]:
         _ConfigError: Raised when the operation fails.
     """
     if not optional_available(_DOTENV):
-        raise _ConfigError(
+        raise ConfigError(
             'python-dotenv is required to load .env files',
             path=path,
             dependency='python-dotenv',
@@ -108,9 +108,9 @@ def load_env_file(path: str) -> Dict[str, str]:
         dotenv = _DOTENV.require('load_env_file')
         values = dotenv.dotenv_values(path)
     except OSError as exc:
-        raise _ConfigError('Failed to read .env file', path=path) from exc
+        raise ConfigError('Failed to read .env file', path=path) from exc
     except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
-        raise _ConfigError('Failed to parse .env file', path=path) from exc
+        raise ConfigError('Failed to parse .env file', path=path) from exc
     return {k: v for k, v in values.items() if k}
 
 
@@ -128,7 +128,7 @@ def load_env_file_fallback(path: str) -> Dict[str, str]:
     """
     try:
         return load_env_file(path)
-    except _ConfigError as exc:
+    except ConfigError as exc:
         if exc.context.get('dependency') == 'python-dotenv':
             return _parse_env_fallback(path)
         raise
@@ -188,11 +188,11 @@ def _load_mapping_file(
             with open(path, mode, encoding=encoding) as handle:
                 data = loader(handle)
     except OSError as exc:
-        raise _ConfigError(read_error, path=path) from exc
+        raise ConfigError(read_error, path=path) from exc
     except ValueError as exc:
-        raise _ConfigError(parse_error, path=path) from exc
+        raise ConfigError(parse_error, path=path) from exc
     if not isinstance(data, Mapping):
-        raise _ConfigError(mapping_error, path=path)
+        raise ConfigError(mapping_error, path=path)
     return dict(data)
 
 
@@ -215,7 +215,7 @@ def _parse_env_fallback(path: str) -> Dict[str, str]:
     except FileNotFoundError:
         return values
     except OSError as exc:
-        raise _ConfigError('Failed to read .env file', path=path) from exc
+        raise ConfigError('Failed to read .env file', path=path) from exc
 
     for raw in lines:
         line = raw.strip()

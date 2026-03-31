@@ -7,7 +7,7 @@ Prefer imports from ``scripts.maintenance.refactor_ssot_signals``.
 # Imports
 # ============================================================================
 
-from scripts.maintenance import refactor_ssot_signals as _public
+from scripts.maintenance import refactor_ssot_signals
 
 # ============================================================================
 # Types and Constants
@@ -28,5 +28,5 @@ def __getattr__(name: str):
     """Delegate unknown attributes to the public module."""
     legacy = _LEGACY_NAME_MAP.get(name)
     if legacy is not None:
-        return getattr(_public, legacy)
-    return getattr(_public, name)
+        return getattr(refactor_ssot_signals, legacy)
+    return getattr(refactor_ssot_signals, name)

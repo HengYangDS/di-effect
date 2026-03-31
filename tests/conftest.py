@@ -37,10 +37,10 @@ from tests._allure import dynamic_story
 from tests._allure import dynamic_sub_suite
 from tests._allure import dynamic_suite
 from tests._allure import dynamic_tag
-from tests._factories import adapter_context_factory as _adapter_context_factory
-from tests._factories import pipeline_spec_factory as _pipeline_spec_factory
-from tests._factories import run_context_factory as _run_context_factory
-from tests._factories import step_spec_factory as _step_spec_factory
+from tests._factories import adapter_context_factory as adapter_context_factory_source
+from tests._factories import pipeline_spec_factory as pipeline_spec_factory_source
+from tests._factories import run_context_factory as run_context_factory_source
+from tests._factories import step_spec_factory as step_spec_factory_source
 from tests._snapshots import Snapshot
 
 # ============================================================================
@@ -88,12 +88,12 @@ for path in PACKAGE_DIRS:
     sys.path.insert(0, str(path))
 
 _SQLITE_CONNECTIONS: List[sqlite3.Connection] = []
-_SQLITE_CONNECT = sqlite3.connect
+sqlite_connect_source = sqlite3.connect
 
 
 def _track_sqlite_connect(*args, **kwargs):
     """Return track SQLite connect."""
-    conn = _SQLITE_CONNECT(*args, **kwargs)
+    conn = sqlite_connect_source(*args, **kwargs)
     _SQLITE_CONNECTIONS.append(conn)
     return conn
 
@@ -999,22 +999,22 @@ def temp_path(tmp_path):
 
 @pytest.fixture
 def run_context_factory():
-    return _run_context_factory
+    return run_context_factory_source
 
 
 @pytest.fixture
 def adapter_context_factory():
-    return _adapter_context_factory
+    return adapter_context_factory_source
 
 
 @pytest.fixture
 def step_spec_factory():
-    return _step_spec_factory
+    return step_spec_factory_source
 
 
 @pytest.fixture
 def pipeline_spec_factory():
-    return _pipeline_spec_factory
+    return pipeline_spec_factory_source
 
 
 @pytest.fixture

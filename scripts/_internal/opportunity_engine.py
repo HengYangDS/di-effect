@@ -7,7 +7,7 @@ Prefer imports from ``scripts.maintenance.opportunity_engine``.
 # Imports
 # ============================================================================
 
-from scripts.maintenance import opportunity_engine as _opportunity_engine
+from scripts.maintenance import opportunity_engine
 
 # ============================================================================
 # Helpers
@@ -16,4 +16,4 @@ from scripts.maintenance import opportunity_engine as _opportunity_engine
 
 def __getattr__(name: str):
     """Delegate unknown attributes to the public module."""
-    return getattr(_opportunity_engine, name)
+    return getattr(opportunity_engine, name)

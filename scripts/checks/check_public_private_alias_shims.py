@@ -56,12 +56,20 @@ def _attribute_alias_issue(public_name: str, private_source: str) -> str:
     return 'define {0} directly instead of aliasing {1}'.format(public_name, private_source)
 
 
-def _import_alias_issue(private_source: str, public_name: str) -> str:
-    """Render a top-level private-import alias finding."""
+def _private_source_import_alias_issue(private_source: str, public_name: str) -> str:
+    """Render a top-level private-source import alias finding."""
     return (
         'avoid aliasing private import {0} as {1}; import it by its real name or rename '
         'the source symbol'
     ).format(private_source, public_name)
+
+
+def _private_local_import_alias_issue(public_source: str, private_name: str) -> str:
+    """Render a top-level public-source/private-local import alias finding."""
+    return (
+        'avoid aliasing public import {0} as {1}; import it by its real name or use a '
+        'descriptive non-private alias'
+    ).format(public_source, private_name)
 
 
 def _matches_same_name_private_alias(*, public_name: str, private_name: str) -> bool:
@@ -135,26 +143,42 @@ def _iter_module_issues(tree: ast.AST) -> List[Tuple[int, str]]:
             module_prefix = '.' * int(getattr(node, 'level', 0))
             module_name = getattr(node, 'module', None) or ''
             for alias in node.names:
-                public_name = alias.asname
-                if public_name is None or public_name.startswith('_'):
-                    continue
-                private_source = alias.name
-                if not _is_private_name(private_source):
+                local_name = alias.asname
+                if local_name is None:
                     continue
                 dotted_source = '{0}{1}'.format(module_prefix, module_name)
+                import_source = alias.name
                 if dotted_source:
-                    private_source = '{0}.{1}'.format(dotted_source, private_source)
-                issues.append((lineno, _import_alias_issue(private_source, public_name)))
+                    import_source = '{0}.{1}'.format(dotted_source, import_source)
+                if local_name.startswith('_'):
+                    if _is_private_name(alias.name):
+                        continue
+                    issues.append(
+                        (lineno, _private_local_import_alias_issue(import_source, local_name))
+                    )
+                    continue
+                if not _is_private_name(alias.name):
+                    continue
+                issues.append(
+                    (lineno, _private_source_import_alias_issue(import_source, local_name))
+                )
             continue
         if isinstance(node, ast.Import):
             for alias in node.names:
-                public_name = alias.asname
-                if public_name is None or public_name.startswith('_'):
+                local_name = alias.asname
+                if local_name is None:
                     continue
                 leaf_name = alias.name.rsplit('.', 1)[-1]
+                if local_name.startswith('_'):
+                    if _is_private_name(leaf_name):
+                        continue
+                    issues.append(
+                        (lineno, _private_local_import_alias_issue(alias.name, local_name))
+                    )
+                    continue
                 if not _is_private_name(leaf_name):
                     continue
-                issues.append((lineno, _import_alias_issue(alias.name, public_name)))
+                issues.append((lineno, _private_source_import_alias_issue(alias.name, local_name)))
     return issues
 
 

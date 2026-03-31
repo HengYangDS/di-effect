@@ -20,7 +20,7 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
-from _hook_steps import build_hook_step as _build_hook_step
+from _hook_steps import build_hook_step
 
 from di_effect_tooling.repo.execution_boundary_policy import PRE_COMMIT_HOST_SAFE_STEPS
 
@@ -219,7 +219,7 @@ def _build_pre_commit_steps(
             else 'observe-only semantic routing'
         )
     return [
-        _build_hook_step(
+        build_hook_step(
             step_id='root_artifact_heal',
             label='root artifact heal',
             group='fix',
@@ -228,7 +228,7 @@ def _build_pre_commit_steps(
             host_safe=_host_safe('root_artifact_heal'),
             stage_key='root_artifact',
         ),
-        _build_hook_step(
+        build_hook_step(
             step_id='root_artifact_policy',
             label='root artifact policy',
             group='structural',
@@ -237,7 +237,7 @@ def _build_pre_commit_steps(
             host_safe=_host_safe('root_artifact_policy'),
             stage_key='root_artifact',
         ),
-        _build_hook_step(
+        build_hook_step(
             step_id='universal_gate_mirror',
             label='universal gate mirror',
             group='semantic',
@@ -247,7 +247,7 @@ def _build_pre_commit_steps(
             shared_shadow_safe=True,
             stage_key='hook_stage',
         ),
-        _build_hook_step(
+        build_hook_step(
             step_id='pre_commit_hook_stage',
             label='pre-commit hook stage',
             group='semantic',

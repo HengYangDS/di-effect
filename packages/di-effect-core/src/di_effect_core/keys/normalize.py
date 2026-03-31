@@ -16,7 +16,7 @@ from typing import Sequence
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
-from di_effect_core.normalize.path import normalize_path as _normalize_path
+from di_effect_core.normalize.path import normalize_path as normalize_path_source
 
 # ============================================================================
 # Exports
@@ -43,7 +43,7 @@ def normalize_path(path: Sequence[str]) -> str:
     Returns:
         str: Canonical dotted identifier.
     """
-    return _normalize_path(path, field='Path')
+    return normalize_path_source(path, field='Path')
 
 
 def ensure_dep_key(value: DepKey) -> DepKey:

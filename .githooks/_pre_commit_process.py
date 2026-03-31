@@ -20,7 +20,7 @@ from typing import Sequence
 from _docker_gate import _cleanup_docker_shadow as _shared_cleanup_docker_shadow
 from _docker_gate import _prepare_docker_shadow as _shared_prepare_docker_shadow
 from _docker_gate import _run_docker_shadow_result as _shared_run_docker_shadow_result
-from _git_locking import reap_stale_index_lock as _shared_reap_stale_index_lock
+from _git_locking import reap_stale_index_lock as shared_reap_stale_index_lock
 from _hook_env import _env_float
 from _pre_commit_runtime import _completed_process as _completed_process_impl
 from _pre_commit_runtime import _is_windows_argv_limit_error as _is_windows_argv_limit_error_impl
@@ -61,7 +61,7 @@ PRE_COMMIT_COMMAND_TIMEOUT_EXIT_CODE = 124
 
 def _reap_stale_index_lock(repo_root: Path) -> bool:
     """Remove stale index.lock when no git process is running."""
-    return _shared_reap_stale_index_lock(
+    return shared_reap_stale_index_lock(
         root=repo_root,
         stale_seconds=PRE_COMMIT_INDEX_LOCK_STALE_SECONDS,
         hook_label='pre-commit',

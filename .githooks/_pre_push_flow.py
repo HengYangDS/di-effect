@@ -18,7 +18,7 @@ from typing import List
 from typing import Optional
 from typing import Set
 
-from _hook_steps import build_hook_step as _build_hook_step
+from _hook_steps import build_hook_step
 
 from di_effect_tooling.repo.execution_boundary_policy import PRE_PUSH_HOST_SAFE_STEPS
 
@@ -86,7 +86,7 @@ def _build_pre_push_steps(
         else 'no template-sensitive changes'
     )
     return [
-        _build_hook_step(
+        build_hook_step(
             step_id='collaboration_hardening_check',
             label='collaboration hardening check',
             group='structural',
@@ -109,7 +109,7 @@ def _build_pre_push_steps(
                 '--fail-on-open',
             ],
         ),
-        _build_hook_step(
+        build_hook_step(
             step_id='universal_gate_mirror',
             label='universal gate mirror',
             group='semantic',
@@ -142,7 +142,7 @@ def _build_pre_push_steps(
                 'hook_pre_push',
             ],
         ),
-        _build_hook_step(
+        build_hook_step(
             step_id='policy_fast_changed_only',
             label='policy changed-only check',
             group='semantic',
@@ -167,7 +167,7 @@ def _build_pre_push_steps(
                 '--changed-only',
             ],
         ),
-        _build_hook_step(
+        build_hook_step(
             step_id='changed_tests_fast',
             label='changed tests fast check',
             group='semantic',
@@ -192,7 +192,7 @@ def _build_pre_push_steps(
                 'none',
             ],
         ),
-        _build_hook_step(
+        build_hook_step(
             step_id='hosted_ci_template_sync_check',
             label='hosted CI template sync check',
             group='integration',
@@ -219,7 +219,7 @@ def _build_pre_push_steps(
                 '--check',
             ],
         ),
-        _build_hook_step(
+        build_hook_step(
             step_id='hosted_ci_template_logic_consistency',
             label='hosted CI template logic consistency',
             group='integration',

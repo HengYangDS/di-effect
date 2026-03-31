@@ -29,29 +29,17 @@ from urllib.request import Request
 from urllib.request import urlopen
 
 from di_effect_core.exceptions.config import ConfigError
-from di_effect_tooling.work_tracking.env_contract import (
-    GITLAB_PROJECT_ID_ENV as _GITLAB_PROJECT_ID_ENV,
-)
-from di_effect_tooling.work_tracking.env_contract import (
-    GITLAB_TIMEOUT_DEFAULT as _GITLAB_TIMEOUT_DEFAULT,
-)
-from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_ENV as _GITLAB_TIMEOUT_ENV
-from di_effect_tooling.work_tracking.env_contract import GITLAB_TOKEN_ENV as _GITLAB_TOKEN_ENV
-from di_effect_tooling.work_tracking.env_contract import GITLAB_URL_ENV as _GITLAB_URL_ENV
-from di_effect_tooling.work_tracking.env_contract import (
-    YOUTRACK_PROJECT_ENV as _YOUTRACK_PROJECT_ENV,
-)
-from di_effect_tooling.work_tracking.env_contract import (
-    YOUTRACK_TIMEOUT_DEFAULT as _YOUTRACK_TIMEOUT_DEFAULT,
-)
-from di_effect_tooling.work_tracking.env_contract import (
-    YOUTRACK_TIMEOUT_ENV as _YOUTRACK_TIMEOUT_ENV,
-)
-from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TOKEN_ENV as _YOUTRACK_TOKEN_ENV
-from di_effect_tooling.work_tracking.env_contract import YOUTRACK_URL_ENV as _YOUTRACK_URL_ENV
-from di_effect_tooling.work_tracking.env_contract import (
-    is_generic_placeholder_value as _is_generic_placeholder_value,
-)
+from di_effect_tooling.work_tracking.env_contract import GITLAB_PROJECT_ID_ENV
+from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_DEFAULT
+from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_ENV
+from di_effect_tooling.work_tracking.env_contract import GITLAB_TOKEN_ENV
+from di_effect_tooling.work_tracking.env_contract import GITLAB_URL_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PROJECT_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TIMEOUT_DEFAULT
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TIMEOUT_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TOKEN_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_URL_ENV
+from di_effect_tooling.work_tracking.env_contract import is_generic_placeholder_value
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 
 # ============================================================================
@@ -1176,12 +1164,12 @@ def _make_gitlab_client() -> _GitLabTaskClient:
     Returns:
         _GitLabTaskClient: Computed result.
     """
-    base_url = _required_env_value(_GITLAB_URL_ENV, provider='gitlab')
-    token = _required_env_value(_GITLAB_TOKEN_ENV, provider='gitlab')
-    project_id = _required_env_value(_GITLAB_PROJECT_ID_ENV, provider='gitlab')
+    base_url = _required_env_value(GITLAB_URL_ENV, provider='gitlab')
+    token = _required_env_value(GITLAB_TOKEN_ENV, provider='gitlab')
+    project_id = _required_env_value(GITLAB_PROJECT_ID_ENV, provider='gitlab')
     timeout = _safe_positive_int(
-        os.environ.get(_GITLAB_TIMEOUT_ENV),
-        default=_GITLAB_TIMEOUT_DEFAULT,
+        os.environ.get(GITLAB_TIMEOUT_ENV),
+        default=GITLAB_TIMEOUT_DEFAULT,
     )
     return _GitLabTaskClient(
         base_url=base_url,
@@ -1197,12 +1185,12 @@ def _make_youtrack_client() -> _YouTrackTaskClient:
     Returns:
         _YouTrackTaskClient: Computed result.
     """
-    base_url = _required_env_value(_YOUTRACK_URL_ENV, provider='youtrack')
-    token = _required_env_value(_YOUTRACK_TOKEN_ENV, provider='youtrack')
-    project = _required_env_value(_YOUTRACK_PROJECT_ENV, provider='youtrack')
+    base_url = _required_env_value(YOUTRACK_URL_ENV, provider='youtrack')
+    token = _required_env_value(YOUTRACK_TOKEN_ENV, provider='youtrack')
+    project = _required_env_value(YOUTRACK_PROJECT_ENV, provider='youtrack')
     timeout = _safe_positive_int(
-        os.environ.get(_YOUTRACK_TIMEOUT_ENV),
-        default=_YOUTRACK_TIMEOUT_DEFAULT,
+        os.environ.get(YOUTRACK_TIMEOUT_ENV),
+        default=YOUTRACK_TIMEOUT_DEFAULT,
     )
     return _YouTrackTaskClient(
         base_url=base_url,
@@ -1853,7 +1841,7 @@ def _looks_like_placeholder(raw: str) -> bool:
     Returns:
         bool: Computed result.
     """
-    return _is_generic_placeholder_value(raw)
+    return is_generic_placeholder_value(raw)
 
 
 def _state_error_metadata(exc: Exception, *, provider: str) -> Dict[str, object]:

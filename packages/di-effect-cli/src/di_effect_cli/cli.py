@@ -16,7 +16,7 @@ from typing import cast
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
-from di_effect_tooling.cli.runtime import typer as _typer
+from di_effect_tooling.cli.runtime import typer
 
 # ============================================================================
 # Exports
@@ -81,7 +81,7 @@ def require_typer(_feature: str = 'cli') -> Any:
     Returns:
         Any: Imported typer module.
     """
-    return _typer
+    return typer
 
 
 def _echo(*args: Any, **kwargs: Any) -> None:
@@ -97,9 +97,9 @@ def _echo(*args: Any, **kwargs: Any) -> None:
     kwargs.pop('flush', None)
     message = sep.join(str(arg) for arg in args) + end
     if file is None:
-        _typer.echo(message, nl=False, **kwargs)
+        typer.echo(message, nl=False, **kwargs)
         return
     if file is sys.stderr:
-        _typer.echo(message, nl=False, err=True, **kwargs)
+        typer.echo(message, nl=False, err=True, **kwargs)
         return
     file.write(message)

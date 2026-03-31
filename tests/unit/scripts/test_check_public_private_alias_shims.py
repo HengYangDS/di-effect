@@ -69,6 +69,34 @@ def test_collect_issues_flags_private_import_reexport_alias(tmp_path: Path) -> N
     ]
 
 
+def test_collect_issues_flags_public_import_private_local_alias(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',
+        'from typing import get_type_hints as _get_type_hints\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'packages/demo/src/demo.py:1: avoid aliasing public import typing.get_type_hints as '
+        '_get_type_hints; import it by its real name or use a descriptive non-private alias'
+    ]
+
+
+def test_collect_issues_flags_public_module_import_private_local_alias(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',
+        'import datetime as _dt\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'packages/demo/src/demo.py:1: avoid aliasing public import datetime as _dt; import it '
+        'by its real name or use a descriptive non-private alias'
+    ]
+
+
 def test_collect_issues_flags_private_module_attribute_alias(tmp_path: Path) -> None:
     _write(
         tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',
@@ -87,6 +115,17 @@ def test_collect_issues_ignores_public_module_attribute_alias(tmp_path: Path) ->
     _write(
         tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',
         'render_check_error = rendering.render_check_error\n',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == []
+
+
+def test_collect_issues_ignores_public_import_non_private_alias(tmp_path: Path) -> None:
+    _write(
+        tmp_path / 'packages' / 'demo' / 'src' / 'demo.py',
+        'from typing import get_type_hints as get_type_hints_source\n',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001

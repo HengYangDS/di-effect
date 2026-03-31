@@ -14,24 +14,14 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from di_effect_tooling.work_tracking.youtrack_hub_api import (
-    CORE_AUTH_MODULE_TYPE as _CORE_AUTH_MODULE_TYPE,
-)
-from di_effect_tooling.work_tracking.youtrack_hub_api import (
-    EMAIL_DETAIL_TOKEN as _EMAIL_DETAIL_TOKEN,
-)
-from di_effect_tooling.work_tracking.youtrack_hub_api import (
-    LOGIN_DETAIL_TOKEN as _LOGIN_DETAIL_TOKEN,
-)
+from di_effect_tooling.work_tracking.youtrack_hub_api import CORE_AUTH_MODULE_TYPE
+from di_effect_tooling.work_tracking.youtrack_hub_api import EMAIL_DETAIL_TOKEN
+from di_effect_tooling.work_tracking.youtrack_hub_api import LOGIN_DETAIL_TOKEN
 from di_effect_tooling.work_tracking.youtrack_hub_api import HubApi
 from di_effect_tooling.work_tracking.youtrack_hub_api import HubRequestError
-from di_effect_tooling.work_tracking.youtrack_hub_api import detail_identifier as _detail_identifier
-from di_effect_tooling.work_tracking.youtrack_hub_api import (
-    detail_type_matches as _detail_type_matches,
-)
-from di_effect_tooling.work_tracking.youtrack_hub_api import (
-    extract_profile_email as _extract_profile_email,
-)
+from di_effect_tooling.work_tracking.youtrack_hub_api import detail_identifier
+from di_effect_tooling.work_tracking.youtrack_hub_api import detail_type_matches
+from di_effect_tooling.work_tracking.youtrack_hub_api import extract_profile_email
 
 # ============================================================================
 # Exports
@@ -53,8 +43,8 @@ def _resolve_runtime_state(
     """Discover the Hub user, auth module, and canonical/non-canonical details."""
     user = _resolve_user(client=client, target_login=target_login, user_id=user_id)
     details = _coerce_dict_items(user.get('details') if isinstance(user, dict) else [])
-    login_details = [item for item in details if _detail_type_matches(item, _LOGIN_DETAIL_TOKEN)]
-    email_details = [item for item in details if _detail_type_matches(item, _EMAIL_DETAIL_TOKEN)]
+    login_details = [item for item in details if detail_type_matches(item, LOGIN_DETAIL_TOKEN)]
+    email_details = [item for item in details if detail_type_matches(item, EMAIL_DETAIL_TOKEN)]
     target_login_details = [
         item for item in login_details if str(item.get('login', '') or '').strip() == target_login
     ]
@@ -71,17 +61,17 @@ def _resolve_runtime_state(
         for item in details
         if (
             str(item.get('id', '') or '').strip() != primary_target_detail_id
-            or not _detail_type_matches(item, _LOGIN_DETAIL_TOKEN)
-            or _detail_identifier(item) != target_login
+            or not detail_type_matches(item, LOGIN_DETAIL_TOKEN)
+            or detail_identifier(item) != target_login
         )
         and (
-            _detail_type_matches(item, _LOGIN_DETAIL_TOKEN)
-            or _detail_type_matches(item, _EMAIL_DETAIL_TOKEN)
+            detail_type_matches(item, LOGIN_DETAIL_TOKEN)
+            or detail_type_matches(item, EMAIL_DETAIL_TOKEN)
         )
     ]
     retired_identifiers = _unique_non_empty(
         [str(user.get('login', '') or '').strip()]
-        + [_detail_identifier(item) for item in extra_details]
+        + [detail_identifier(item) for item in extra_details]
     )
     retired_identifiers = [
         item for item in retired_identifiers if item and str(item) != str(target_login)
@@ -124,7 +114,7 @@ def _resolve_user(  # noqa: C901
             filtered.append(item)
             continue
         details = _coerce_dict_items(item.get('details') if isinstance(item, dict) else [])
-        if target_login in [_detail_identifier(detail) for detail in details]:
+        if target_login in [detail_identifier(detail) for detail in details]:
             filtered.append(item)
     filtered_ids = _unique_non_empty([str(item.get('id', '') or '').strip() for item in filtered])
     if len(filtered_ids) == 1:
@@ -134,7 +124,7 @@ def _resolve_user(  # noqa: C901
         raise RuntimeError(message)
 
     detail_hits = [
-        item for item in client.list_user_details() if _detail_identifier(item) == target_login
+        item for item in client.list_user_details() if detail_identifier(item) == target_login
     ]
     user_ids = _unique_non_empty(
         [
@@ -179,7 +169,7 @@ def _resolve_auth_module(
     core_modules = [
         item
         for item in active
-        if _CORE_AUTH_MODULE_TYPE in str(item.get('type', '') or '').strip().lower()
+        if CORE_AUTH_MODULE_TYPE in str(item.get('type', '') or '').strip().lower()
     ]
     if core_modules:
         return dict(core_modules[0])
@@ -215,7 +205,7 @@ def _build_plan(  # noqa: C901
         str(user.get('login', '') or '').strip() != target_login
         or str(user.get('name', '') or '').strip() != display_name
     )
-    needs_profile_email_clear = bool(clear_profile_email and _extract_profile_email(user))
+    needs_profile_email_clear = bool(clear_profile_email and extract_profile_email(user))
     target_login_detail_missing = len(target_login_details) == 0
     password_check_attempted = bool(password_check.get('attempted'))
     password_check_failed = bool(password_check_attempted and not password_check.get('ok'))
@@ -314,7 +304,7 @@ def _build_delete_detail_actions(
                 'action': 'delete-user-detail',
                 'detail_id': str(detail.get('id', '') or '').strip(),
                 'detail_type': str(detail.get('type', '') or '').strip(),
-                'identifier': _detail_identifier(detail),
+                'identifier': detail_identifier(detail),
                 'reason': 'remove non-canonical login/email detail',
             }
         )

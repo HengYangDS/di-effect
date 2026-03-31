@@ -32,12 +32,6 @@ from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBA
 from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env
 from di_effect_tooling.work_tracking.youtrack_hub_api import HubApi
 from di_effect_tooling.work_tracking.youtrack_hub_api import HubRequestError
-from di_effect_tooling.work_tracking.youtrack_hub_api import (
-    detail_identifier as _detail_identifier_source,
-)
-from di_effect_tooling.work_tracking.youtrack_hub_api import (
-    extract_profile_email as _extract_profile_email_source,
-)
 
 # ============================================================================
 # Exports
@@ -68,8 +62,6 @@ DEFAULT_TIMEOUT_SECONDS = 8
 DEFAULT_OUTPUT = WORK_TRACKING_ARTIFACTS_ROOT + '/youtrack_admin_recovery.json'
 REPORT_SCHEMA_VERSION = 1
 _SOURCE_NONE = 'none'
-_detail_identifier = _detail_identifier_source
-_extract_profile_email = _extract_profile_email_source
 
 # ============================================================================
 # Public API

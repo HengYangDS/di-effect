@@ -11,8 +11,8 @@ Boundary: No filesystem mutation or I/O.
 
 from pathlib import Path
 
-from di_effect_stdlib.io.paths import format_path as _format_path
-from di_effect_stdlib.io.paths import normalize_path as _normalize_path
+from di_effect_stdlib.io.paths import format_path as format_path_source
+from di_effect_stdlib.io.paths import normalize_path as normalize_path_source
 
 # ============================================================================
 # Exports
@@ -38,7 +38,7 @@ def normalize_path(path: Path, base: Path) -> Path:
     Returns:
         Path: Normalized path.
     """
-    return _normalize_path(path, base)
+    return normalize_path_source(path, base)
 
 
 def format_path(path: Path, root: Path) -> str:
@@ -51,4 +51,4 @@ def format_path(path: Path, root: Path) -> str:
     Returns:
         str: Formatted path.
     """
-    return _format_path(path, root)
+    return format_path_source(path, root)

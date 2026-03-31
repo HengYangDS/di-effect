@@ -18,7 +18,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_core.exceptions.config import ConfigError as _ConfigError
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_stdlib.config.loaders.files import load_env_file
 from di_effect_stdlib.config.loaders.files import load_json_file
@@ -124,13 +124,13 @@ def load_config_file(
         _ConfigError: Raised when the operation fails.
     """
     if not isinstance(loaders, Mapping):
-        raise _ConfigError('Config loaders must be a mapping', path=path)
+        raise ConfigError('Config loaders must be a mapping', path=path)
     _, ext = os.path.splitext(path)
     if not ext:
-        raise _ConfigError('Config file extension is required', path=path)
+        raise ConfigError('Config file extension is required', path=path)
     loader = loaders.get(ext.lower())
     if loader is None:
-        raise _ConfigError(
+        raise ConfigError(
             'Unsupported config file extension',
             path=path,
             extension=ext,

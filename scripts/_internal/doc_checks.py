@@ -7,7 +7,7 @@ Prefer imports from ``scripts.run.doc_checks_plan``.
 # Imports
 # ============================================================================
 
-from scripts.run import doc_checks_plan as _doc_checks_plan
+from scripts.run import doc_checks_plan
 
 # ============================================================================
 # Helpers
@@ -16,4 +16,4 @@ from scripts.run import doc_checks_plan as _doc_checks_plan
 
 def __getattr__(name: str):
     """Delegate unknown attributes to the public module."""
-    return getattr(_doc_checks_plan, name)
+    return getattr(doc_checks_plan, name)
