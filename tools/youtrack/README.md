@@ -17,6 +17,7 @@ Purpose: run a local YouTrack Server instance for role-based multi-agent coordin
 
 ```bash
 docker compose --env-file .config/env/tools/.env.tools.local -f tools/youtrack/docker-compose.youtrack.yml up -d
+python -m di_effect_tooling.tools.stacks up youtrack
 ```
 
 UI endpoint:
@@ -34,6 +35,7 @@ MCP endpoint:
 
 ```bash
 docker compose --env-file .config/env/tools/.env.tools.local -f tools/youtrack/docker-compose.youtrack.yml down
+python -m di_effect_tooling.tools.stacks down youtrack
 ```
 
 ---
@@ -49,6 +51,28 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/youtrack/d
    `python -m di_effect_tooling.mcp install --profile agentic-team`
 1. Validate:
    `python -m di_effect_tooling.mcp gate --profile agentic-team --stage plan --strict`
+
+---
+
+## Admin Recovery
+
+When the local Hub admin login drifts into duplicate aliases or the password is unknown, use the
+cross-platform recovery entrypoint instead of editing runtime state by hand.
+
+1. Set `DI_EFFECT_YOUTRACK_ADMIN_PASSWORD` in `.config/env/tools/.env.tools.local`, or pass
+   `--password` directly.
+1. Inspect planned actions:
+   `python -m scripts.run.run_youtrack_admin_recovery`
+1. Apply the canonical login repair:
+   `python -m scripts.run.run_youtrack_admin_recovery --apply`
+1. Use the higher-level runtime-manager wrapper when you want the same flow through tool-stack
+   operations:
+   `python -m di_effect_tooling.tools.stacks run youtrack doctor`
+   `python -m di_effect_tooling.tools.stacks run youtrack recover`
+
+The command targets the canonical `admin` login by default, verifies the requested password when
+the runtime is already healthy, and on apply will prune extra Hub login/email details so only the
+canonical login remains.
 
 ---
 

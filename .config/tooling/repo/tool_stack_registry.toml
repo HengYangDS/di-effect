@@ -208,7 +208,16 @@ proof_lane = "manual"
 default_enabled = false
 readme = "tools/youtrack/README.md"
 compose = ["tools/youtrack/docker-compose.youtrack.yml"]
-launcher = "compose"
+launcher = "runtime-manager"
+[[stack.launcher_profile]]
+variant = ""
+target = "scripts.maintenance.manage_youtrack_runtime"
+actions = ["start", "stop", "restart", "status", "doctor", "recover"]
+action_aliases = ["down=stop", "ps=status", "up=start"]
+default_args = []
+example_actions = ["doctor", "recover"]
+passthrough_actions = false
+forward_action = true
 
 [[stack]]
 name = "likec4"

@@ -65,6 +65,19 @@ def test_resolve_autonomy_temporal_ps_maps_to_temporal_runtime():
     )
 
 
+def test_resolve_youtrack_ps_maps_to_youtrack_runtime_manager():
+    command = module._resolve_stack_command('youtrack', 'ps', variant=None, extra_args=())
+
+    assert command.launcher == 'runtime-manager'
+    assert command.variant is None
+    assert command.argv[:4] == (
+        sys.executable,
+        '-m',
+        'scripts.maintenance.manage_youtrack_runtime',
+        'status',
+    )
+
+
 def test_resolve_mcp_command_passthrough():
     command = module._resolve_stack_command(
         'mcp',
