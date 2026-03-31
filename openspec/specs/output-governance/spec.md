@@ -53,3 +53,29 @@ mode and MUST add structured report metadata only as additive fields when JSON l
   `report_sections`
 - AND the emitted structured fields MUST include `report_summary` when a summary is present
 - AND the human-readable report message body MUST remain present in the transport payload
+
+#### Scenario: regression proofs treat additive report metadata as additive
+
+- GIVEN a governed check-script regression test captures `emit_report(...)` keyword arguments
+- WHEN the transport includes required additive metadata for the emitted report
+- THEN the proof MUST assert required fields such as `report_type`, `report_title`,
+  `report_sections`, and `level`
+- AND the proof MUST NOT require the keyword-argument mapping to equal a smaller legacy subset
+
+#### Scenario: representative output proofs target the current execution surface
+
+- GIVEN a governed check-script output regression test exercises the section-governance report flow
+- WHEN internal helper wiring changes during output-surface refactors
+- THEN the proof MUST keep invoking the current section-governance execution surface
+- AND it MUST use the stable shared policy, target, and result models instead of removed private
+  helper aliases
+
+#### Scenario: report-only and governance checks accept additive metadata without rewriting their text contract
+
+- GIVEN a governed check-script regression test exercises a report-only failure helper such as lock
+  marker validation, pyproject layout drift detection, ADR governance, artifact path default
+  validation, CLI wiring governance, or branch-promotion enforcement
+- WHEN the shared output transport adds structured report metadata to the emitted kwargs
+- THEN the proof MUST keep asserting the rendered report text contract
+- AND it MUST treat the additive `report_*` metadata as required fields rather than as a failure
+  caused by unexpected extra kwargs

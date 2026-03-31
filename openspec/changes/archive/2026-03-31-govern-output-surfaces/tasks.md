@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: implemented
-- Progress: 9/10 completed
-- Last Updated: 2026-04-01
+- State: archived
+- Progress: 10/10 completed
+- Last Updated: 2026-03-31
+
+---
+
+## Completed Work
 
 ---
 
@@ -53,4 +57,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after merge and synchronize the live capability spec.
+- [x] 3.1 Archive the change after merge and synchronize the live capability spec.
