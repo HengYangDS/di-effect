@@ -6,7 +6,7 @@
 
 - State: in-progress
 - Progress: 17/18 completed
-- Last Updated: 2026-03-31
+- Last Updated: 2026-04-01
 
 ---
 
@@ -47,7 +47,10 @@
   structured MCP smoke failures instead of raw task-group noise when hosted runtime probes fail,
   preserve probe-specific timeout budgets when an MCP tool declares a longer runtime than the
   default smoke step timeout, and allow trusted local HTTP YouTrack MCP hostnames such as
-  `host.docker.internal` by rendering the bridge with `mcp-remote --allow-http`.
+  `host.docker.internal` by rendering the bridge with `mcp-remote --allow-http`, keep hosted
+  changed-only policy artifact generation steps ordered ahead of their dependent handoff contract
+  validation in clean CI worktrees, and record approved raw-gitleaks false-positive fingerprints
+  for governed policy-registry key identifiers that are not secrets.
 
 ---
 

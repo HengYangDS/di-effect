@@ -138,6 +138,37 @@ def test_policy_steps_group_order_is_monotonic(tmp_path):
     assert group_orders == sorted(group_orders)
 
 
+def test_policy_steps_keep_handoff_generation_before_validation(tmp_path):
+    changed_files = ['scripts/maintenance/generate_handoff_recovery_contract.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+
+    grouped = run_policy._attach_step_groups(steps)  # noqa: SLF001
+    labels = [step['label'] for step in grouped]
+    generate_index = labels.index('Generate handoff recovery contract')
+    check_index = labels.index('Check handoff recovery contract')
+
+    assert generate_index < check_index
+    assert grouped[generate_index]['group'] == 'Repo Structure'
+    assert grouped[check_index]['group'] == 'Repo Structure'
+
+
 def test_policy_steps_enable_full_module_layout_env_in_full_mode(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
     flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001

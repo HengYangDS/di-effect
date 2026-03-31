@@ -106,6 +106,8 @@ def _classify_step_group(step: dict) -> str:
         return 'security'
     if {'resources'} & requires:
         return 'security'
+    if 'handoff recovery contract' in label:
+        return 'repo_structure'
     if 'generate ' in label or 'audit ' in label or 'report' in label or 'scorecard' in label:
         return 'reporting'
     if {'governance_reporting'} & requires:

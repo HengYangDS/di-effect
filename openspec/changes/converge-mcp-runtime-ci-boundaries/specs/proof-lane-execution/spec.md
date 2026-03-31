@@ -51,6 +51,8 @@ by repository proof steps exist before policy, hook, or external-tool download s
   fast pre-commit entrypoint instead of a whole-repository run
 - AND the raw gitleaks lane MUST scan only the resolved commit range, falling back to the current
   commit when the base ref is unavailable in the checkout
+- AND the raw gitleaks lane MUST honor repository-approved `.gitleaksignore` fingerprints for
+  assessed false positives in that scanned range
 - AND hosted gitleaks binary bootstrap MUST download a complete release archive before extraction,
   retry transient transfer failures, and avoid piping a truncated stream directly into `tar`
 - AND those lanes MUST NOT fail only because of unrelated whole-repository baseline debt outside
@@ -137,3 +139,16 @@ by repository proof steps exist before policy, hook, or external-tool download s
   endpoint without requiring TLS
 - AND smoke diagnostics MUST surface an explicit `--allow-http` remediation instead of only raw
   task-group noise if a non-local HTTP endpoint is rejected before initialization
+
+#### Scenario: hosted changed-only policy generates handoff recovery artifacts before validation
+
+- GIVEN a hosted changed-only policy run selects both `Generate handoff recovery contract` and
+  `Check handoff recovery contract`
+- AND the runner starts from a clean checkout that removes prior `var/` artifacts before policy
+  execution
+- WHEN the policy runner groups read-only validation steps for batched execution
+- THEN it MUST keep the handoff recovery contract generation step in an earlier execution position
+  than the dependent validation step
+- AND the validation step MUST read the freshly generated contract from the current checkout
+- AND the lane MUST NOT fail only because the dependent check ran before the generator recreated the
+  artifact

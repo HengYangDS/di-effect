@@ -4,3 +4,17 @@
 # Prefer rotating/removing the secret; only ignore when risk-assessed and documented.
 # Example:
 # d4f1e2b3c4d5e6f7g8h9i0examplefingerprint
+
+# False positives: policy registry key identifiers flagged as generic-api-key in commit history.
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1046
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1053
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1060
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1088
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1095
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1102
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:860
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:868
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:876
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:908
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:916
+23a345ea55faf13f5b52eed6185f227f7a8c2f26:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:924
