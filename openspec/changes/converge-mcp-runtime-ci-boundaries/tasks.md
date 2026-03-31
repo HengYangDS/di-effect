@@ -28,8 +28,8 @@
 - [x] 1.5 Bootstrap direct pipeline-spec script imports before runtime module loading and install
   `pre-commit` explicitly in CI lanes that invoke `python -m pre_commit`.
 - [x] 1.6 Scope hosted pre-commit and raw gitleaks proof lanes to the resolved CI diff, prewarm
-  OpenSpec MCP evidence for OpenSpec-sensitive policy diffs, and align the shared CI consistency
-  token policy with the new hosted-lane contract.
+  OpenSpec MCP evidence for OpenSpec-sensitive policy diffs through a repo-bootstrapped smoke
+  wrapper, and align the shared CI consistency token policy with the new hosted-lane contract.
 
 ---
 

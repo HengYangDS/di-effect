@@ -22,7 +22,7 @@ shared_required_tokens = [
   "python -m scripts.maintenance.discover_skill_opportunities",
   "var/artifacts/refactor",
   "var/artifacts/skills",
-  "python -m di_effect_tooling.mcp smoke --use-ai-config --servers openspec",
+  "python -m scripts.run.run_mcp_smoke --use-ai-config --servers openspec",
   "python -m scripts.run.run_scoped_pre_commit --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color",
   "python -m pre_commit run gitleaks --all-files --hook-stage manual --color always",
   ".bin/gitleaks detect --source . --log-opts",
