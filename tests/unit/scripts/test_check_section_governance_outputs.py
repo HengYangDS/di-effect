@@ -5,11 +5,15 @@
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
+from di_effect_tooling.repo.section_governance_registry_models import Policy
+from di_effect_tooling.repo.section_governance_result_models import FileResult
+from di_effect_tooling.repo.section_governance_rule_models import Profile
+from di_effect_tooling.repo.section_governance_rule_models import RuleSet
+from di_effect_tooling.repo.section_governance_target_models import CandidateFile
 from scripts.checks import check_section_governance as module
 
 # ============================================================================
@@ -17,8 +21,8 @@ from scripts.checks import check_section_governance as module
 # ============================================================================
 
 
-def _rules() -> module.RuleSet:
-    return module.RuleSet(
+def _rules() -> RuleSet:
+    return RuleSet(
         trim_trailing_whitespace=True,
         normalize_header_prefix_space=True,
         forbid_blank_between_divider_and_header=True,
@@ -30,8 +34,8 @@ def _rules() -> module.RuleSet:
     )
 
 
-def _profile() -> module.Profile:
-    return module.Profile(
+def _profile() -> Profile:
+    return Profile(
         name='python',
         patterns=('**/*.py', '*.py'),
         files=(),
@@ -44,49 +48,47 @@ def _profile() -> module.Profile:
     )
 
 
-def _policy() -> module.Policy:
-    return module.Policy(
+def _policy() -> Policy:
+    return Policy(
         include_globs=('**/*',),
         exclude_globs=(),
         markdown_suffixes=('.md',),
         rules=_rules(),
         profiles=(_profile(),),
-        fallback_profile=module._FALLBACK_PROFILE,  # noqa: SLF001
+        fallback_profile=_profile(),
     )
 
 
-def _args(**overrides) -> SimpleNamespace:
+def _options(**overrides) -> module.SectionGovernanceOptions:
     payload = {
-        'dry_run': False,
+        'check': False,
         'fix': False,
-        'init_missing_sections': False,
-        'fail_on_regression': False,
-        'trend_baseline': None,
         'changed_only': False,
         'base': None,
         'head': None,
         'config': 'dummy.toml',
         'exceptions': 'dummy-exceptions.toml',
         'atlas_out': None,
-        'profile': [],
+        'profile': (),
         'warn_only': False,
-        'paths': [],
+        'dry_run': False,
+        'init_missing_sections': False,
+        'trend_baseline': None,
+        'fail_on_regression': False,
+        'paths': (),
     }
     payload.update(overrides)
-    return SimpleNamespace(**payload)
+    return module.SectionGovernanceOptions(**payload)
 
 
-def _patch_common(monkeypatch, tmp_path: Path, args: SimpleNamespace) -> None:
-    target = tmp_path / 'demo.py'
-    monkeypatch.setattr(module, '_parse_args', lambda _argv: (args, 0))
+def _patch_common(monkeypatch, tmp_path: Path) -> None:
+    target = CandidateFile(path=tmp_path / 'demo.py', rel_path='demo.py')
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, '_load_policy', lambda _path: _policy())
-    monkeypatch.setattr(module, '_load_exceptions', lambda _path, default_path=None: ((), ()))
-    monkeypatch.setattr(module, '_resolve_candidates', lambda _root, _args: ([target], False))
-    monkeypatch.setattr(
-        module, '_filter_targets', lambda _root, candidates, _policy: list(candidates)
-    )
-    monkeypatch.setattr(module, '_resolve_profile', lambda _rel, _policy, _selected: _profile())
+    monkeypatch.setattr(module, 'load_policy', lambda _path: _policy())
+    monkeypatch.setattr(module, 'load_exceptions', lambda _path, default_path=None: ((), ()))
+    monkeypatch.setattr(module, 'resolve_candidates', lambda _root, _options: ([target], False))
+    monkeypatch.setattr(module, 'filter_targets', lambda candidates, _policy: list(candidates))
+    monkeypatch.setattr(module, 'resolve_profile', lambda _rel, _policy, _selected: _profile())
 
 
 # ============================================================================
@@ -94,14 +96,13 @@ def _patch_common(monkeypatch, tmp_path: Path, args: SimpleNamespace) -> None:
 # ============================================================================
 
 
-def test_main_emits_structured_failure_report(monkeypatch, tmp_path: Path):
+def test_run_emits_structured_failure_report(monkeypatch, tmp_path: Path):
     reports = []
-    args = _args()
-    _patch_common(monkeypatch, tmp_path, args)
+    _patch_common(monkeypatch, tmp_path)
     monkeypatch.setattr(
         module,
-        '_analyze_file',
-        lambda *a, **k: module._FileResult(  # noqa: SLF001, ANN001
+        'analyze_file',
+        lambda *a, **k: FileResult(  # noqa: ANN001
             path='demo.py',
             profile='python',
             section_blocks=1,
@@ -112,7 +113,7 @@ def test_main_emits_structured_failure_report(monkeypatch, tmp_path: Path):
         module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
     )
 
-    exit_code = module.main([])
+    exit_code = module._run(_options())  # noqa: SLF001
 
     assert exit_code == 1
     assert reports == [
@@ -144,19 +145,18 @@ def test_main_emits_structured_failure_report(monkeypatch, tmp_path: Path):
     ]
 
 
-def test_main_emits_warn_only_report(monkeypatch, tmp_path: Path):
+def test_run_emits_warn_only_report(monkeypatch, tmp_path: Path):
     reports = []
-    args = _args(warn_only=True)
-    _patch_common(monkeypatch, tmp_path, args)
+    _patch_common(monkeypatch, tmp_path)
     monkeypatch.setattr(
         module,
-        '_load_exceptions',
+        'load_exceptions',
         lambda _path, default_path=None: ((), ('missing exception registry: custom.toml',)),
     )
     monkeypatch.setattr(
         module,
-        '_analyze_file',
-        lambda *a, **k: module._FileResult(  # noqa: SLF001, ANN001
+        'analyze_file',
+        lambda *a, **k: FileResult(  # noqa: ANN001
             path='demo.py',
             profile='python',
             section_blocks=1,
@@ -167,7 +167,7 @@ def test_main_emits_warn_only_report(monkeypatch, tmp_path: Path):
         module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
     )
 
-    exit_code = module.main([])
+    exit_code = module._run(_options(warn_only=True))  # noqa: SLF001
 
     assert exit_code == 0
     assert reports == [
@@ -203,15 +203,14 @@ def test_main_emits_warn_only_report(monkeypatch, tmp_path: Path):
     ]
 
 
-def test_main_emits_dry_run_report_and_success(monkeypatch, tmp_path: Path):
+def test_run_emits_dry_run_report_and_success(monkeypatch, tmp_path: Path):
     reports = []
     messages = []
-    args = _args(fix=True, dry_run=True)
-    _patch_common(monkeypatch, tmp_path, args)
+    _patch_common(monkeypatch, tmp_path)
     monkeypatch.setattr(
         module,
-        '_analyze_file',
-        lambda *a, **k: module._FileResult(  # noqa: SLF001, ANN001
+        'analyze_file',
+        lambda *a, **k: FileResult(  # noqa: ANN001
             path='demo.py',
             profile='python',
             section_blocks=1,
@@ -224,7 +223,7 @@ def test_main_emits_dry_run_report_and_success(monkeypatch, tmp_path: Path):
     )
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
-    exit_code = module.main([])
+    exit_code = module._run(_options(fix=True, dry_run=True))  # noqa: SLF001
 
     assert exit_code == 0
     assert reports == [

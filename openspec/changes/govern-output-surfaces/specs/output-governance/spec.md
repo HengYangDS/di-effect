@@ -55,3 +55,11 @@ mode and MUST add structured report metadata only as additive fields when JSON l
 - THEN the proof MUST assert required fields such as `report_type`, `report_title`,
   `report_sections`, and `level`
 - AND the proof MUST NOT require the keyword-argument mapping to equal a smaller legacy subset
+
+#### Scenario: representative output proofs target the current execution surface
+
+- GIVEN a governed check-script output regression test exercises the section-governance report flow
+- WHEN internal helper wiring changes during output-surface refactors
+- THEN the proof MUST keep invoking the current section-governance execution surface
+- AND it MUST use the stable shared policy, target, and result models instead of removed private
+  helper aliases
