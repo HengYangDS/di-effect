@@ -215,12 +215,12 @@ def _build_report(
 ) -> Dict[str, object]:
     """Build the opportunity report payload."""
     skill_catalog = _load_skill_catalog(skills_root)
-    previous_payload = _load_json(output_path=previous_report_path)
+    previous_payload = opportunity_runtime._load_json(output_path=previous_report_path)
     effective_scoring_path = scoring_weights_path or (root / SCORING_WEIGHTS_PATH_DEFAULT)
-    scoring_payload = _load_json(output_path=effective_scoring_path)
-    scoring = _load_scoring_weights(effective_scoring_path)
-    outcome_stats = _extract_outcome_stats(scoring_payload)
-    sync_feedback = _load_sync_feedback_weights(
+    scoring_payload = opportunity_runtime._load_json(output_path=effective_scoring_path)
+    scoring = opportunity_runtime._load_scoring_weights(effective_scoring_path)
+    outcome_stats = opportunity_runtime._extract_outcome_stats(scoring_payload)
+    sync_feedback = opportunity_runtime._load_sync_feedback_weights(
         root=root,
         window_days=window_days,
         latest_report_path=root / SYNC_TASK_REPORT_PATH_DEFAULT,
@@ -271,7 +271,7 @@ def _build_report(
     metrics = _build_metrics(opportunities, previous_payload)
 
     return {
-        'generated_at': _utc_now(),
+        'generated_at': opportunity_runtime._utc_now(),
         'window_days': window_days,
         'inputs': {
             'root': str(root),
@@ -368,7 +368,7 @@ def _collect_quality_signals(
     gate_failures = 0
     failed_tests = 0
     if tests_summary_path.exists():
-        summary = _load_json(output_path=tests_summary_path)
+        summary = opportunity_runtime._load_json(output_path=tests_summary_path)
         status = str(summary.get('status') or 'unknown')
         exit_code = int(summary.get('exit_code') or 0)
         outcomes = summary.get('outcomes')
@@ -407,7 +407,7 @@ def _extract_coverage_hotspots(path: Path) -> Tuple[Optional[float], List[Dict[s
         root = ET.fromstring(path.read_text(encoding='utf-8'))
     except ET.ParseError:
         return None, []
-    ratio = _safe_float(root.attrib.get('line-rate'))
+    ratio = opportunity_runtime._safe_float(root.attrib.get('line-rate'))
     misses_by_file: Dict[str, int] = {}
     for class_node in root.findall('.//class'):
         filename = str(class_node.attrib.get('filename') or '').strip()
@@ -476,27 +476,27 @@ def _apply_event_signals(
 ) -> None:
     """Apply task and file activity signals from events."""
     for row in rows:
-        ts = _parse_ts(str(row.get('ts') or ''))
+        ts = opportunity_runtime._parse_ts(str(row.get('ts') or ''))
         if ts is not None and ts < cutoff:
             continue
         event_domains = set()
-        files = _extract_event_files(row)
+        files = opportunity_runtime._extract_event_files(row)
         for file_path in files:
-            domain = _classify_path(file_path)
+            domain = opportunity_runtime._classify_path(file_path)
             if domain == 'general':
-                inferred = _infer_emerging_domain_from_path(file_path)
+                inferred = opportunity_runtime._infer_emerging_domain_from_path(file_path)
                 if inferred:
                     domain = inferred
             bucket = _ensure_domain_bucket(domain_signals, domain)
             event_domains.add(domain)
             if domain not in DOMAIN_SKILL_MAP and domain != 'general':
                 bucket['dynamic_hits'] = int(bucket.get('dynamic_hits') or 0) + 1
-            _add_sample(bucket, file_path)
+            opportunity_runtime._add_sample(bucket, file_path)
 
-        event_text = _extract_event_text(row)
-        text_domain = _classify_text(event_text)
+        event_text = opportunity_runtime._extract_event_text(row)
+        text_domain = opportunity_runtime._classify_text(event_text)
         if text_domain == 'general':
-            inferred_text_domain = _infer_emerging_domain_from_text(event_text)
+            inferred_text_domain = opportunity_runtime._infer_emerging_domain_from_text(event_text)
             if inferred_text_domain:
                 text_domain = inferred_text_domain
         if text_domain != 'general':
@@ -505,21 +505,23 @@ def _apply_event_signals(
             event_domains.add(text_domain)
             if text_domain not in DOMAIN_SKILL_MAP:
                 text_bucket['dynamic_hits'] = int(text_bucket.get('dynamic_hits') or 0) + 1
-            _add_sample(text_bucket, 'event-text: {0}'.format(event_text[:140]))
+            opportunity_runtime._add_sample(text_bucket, 'event-text: {0}'.format(event_text[:140]))
 
         if len(event_domains) > 1:
             conflict_size = len(event_domains) - 1
             for domain in event_domains:
                 bucket = _ensure_domain_bucket(domain_signals, domain)
                 bucket['conflict_hits'] = int(bucket.get('conflict_hits') or 0) + conflict_size
-                _add_sample(bucket, 'domain-conflict: {0}'.format(','.join(sorted(event_domains))))
+                opportunity_runtime._add_sample(
+                    bucket, 'domain-conflict: {0}'.format(','.join(sorted(event_domains)))
+                )
 
-        if _event_is_blocked(row):
+        if opportunity_runtime._event_is_blocked(row):
             blocked_domains = event_domains or {text_domain}
             for domain in blocked_domains:
                 bucket = _ensure_domain_bucket(domain_signals, domain)
                 bucket['blocked_hits'] = int(bucket.get('blocked_hits') or 0) + 1
-                _add_sample(bucket, 'blocked event')
+                opportunity_runtime._add_sample(bucket, 'blocked event')
 
         for domain in event_domains:
             bucket = _ensure_domain_bucket(domain_signals, domain)
@@ -541,10 +543,10 @@ def _apply_assumption_signals(
                 str(item.get('reason') or ''),
             ]
         )
-        domain = _classify_text(text)
+        domain = opportunity_runtime._classify_text(text)
         bucket = _ensure_domain_bucket(domain_signals, domain)
         bucket['revisit_hits'] = int(bucket.get('revisit_hits') or 0) + 1
-        _add_sample(bucket, 'assumption: {0}'.format(text.strip()[:140]))
+        opportunity_runtime._add_sample(bucket, 'assumption: {0}'.format(text.strip()[:140]))
 
 
 def _apply_quality_signals(
@@ -560,7 +562,9 @@ def _apply_quality_signals(
             continue
         file_path = str(hotspot.get('file') or '')
         missed = int(hotspot.get('missed_lines') or 0)
-        _add_sample(bucket, 'coverage hotspot: {0} ({1} missed)'.format(file_path, missed))
+        opportunity_runtime._add_sample(
+            bucket, 'coverage hotspot: {0} ({1} missed)'.format(file_path, missed)
+        )
 
 
 def _apply_sync_pressure_signals(
@@ -598,7 +602,7 @@ def _apply_sync_pressure_signals(
             sample_prefix='sync failed',
         )
         if success_hits > 0:
-            _add_sample(bucket, 'sync success: {0}'.format(success_hits))
+            opportunity_runtime._add_sample(bucket, 'sync success: {0}'.format(success_hits))
 
 
 def _apply_causality_signals(
@@ -651,8 +655,8 @@ def _load_sync_pressure_signals(
         paths.append(latest_report_path)
     paths.extend(sorted(root.glob(history_glob)))
     for path in paths:
-        payload = _load_json(output_path=path)
-        generated_at = _parse_ts(str(payload.get('generated_at') or ''))
+        payload = opportunity_runtime._load_json(output_path=path)
+        generated_at = opportunity_runtime._parse_ts(str(payload.get('generated_at') or ''))
         if generated_at is not None and generated_at < cutoff:
             continue
         _collect_sync_pressure_stats(payload, stats)
@@ -701,7 +705,7 @@ def _collect_sync_pressure_stats(
         for row in actions:
             if not isinstance(row, dict):
                 continue
-            domain = _slug(str(row.get('domain') or ''))
+            domain = opportunity_runtime._slug(str(row.get('domain') or ''))
             if not domain:
                 continue
             bucket = _ensure_sync_pressure_bucket(stats, domain)
@@ -717,7 +721,7 @@ def _collect_sync_pressure_stats(
             for row in skipped:
                 if not isinstance(row, dict):
                     continue
-                domain = _slug(str(row.get('domain') or ''))
+                domain = opportunity_runtime._slug(str(row.get('domain') or ''))
                 if not domain:
                     continue
                 bucket = _ensure_sync_pressure_bucket(stats, domain)
@@ -752,8 +756,8 @@ def _load_causality_signals(
     stats: Dict[str, Dict[str, int]] = {}
     files_considered = 0
     for path in sorted(evidence_root.glob(history_glob)):
-        payload = _load_json(output_path=path)
-        generated_at = _parse_ts(str(payload.get('generated_at') or ''))
+        payload = opportunity_runtime._load_json(output_path=path)
+        generated_at = opportunity_runtime._parse_ts(str(payload.get('generated_at') or ''))
         if generated_at is not None and generated_at < cutoff:
             continue
         _collect_causality_stats(payload, stats)
@@ -795,7 +799,7 @@ def _collect_causality_stats(
         for row in links:
             if not isinstance(row, dict):
                 continue
-            domain = _slug(str(row.get('domain') or ''))
+            domain = opportunity_runtime._slug(str(row.get('domain') or ''))
             if not domain:
                 continue
             relation = str(row.get('relation') or '').strip().lower()
@@ -809,7 +813,7 @@ def _collect_causality_stats(
         for row in ranking_deltas:
             if not isinstance(row, dict):
                 continue
-            domain = _slug(str(row.get('domain') or ''))
+            domain = opportunity_runtime._slug(str(row.get('domain') or ''))
             if not domain:
                 continue
             state = str(row.get('state') or '').strip().lower()
@@ -843,7 +847,7 @@ def _accumulate_signal_hits(
     if hits <= 0:
         return
     bucket[key] = int(bucket.get(key) or 0) + int(hits)
-    _add_sample(bucket, '{0}: {1}'.format(sample_prefix, hits))
+    opportunity_runtime._add_sample(bucket, '{0}: {1}'.format(sample_prefix, hits))
 
 
 def _rank_opportunities(
@@ -858,7 +862,7 @@ def _rank_opportunities(
 ) -> List[Dict[str, object]]:
     """Rank domain signals into create/update opportunities."""
     opportunities: List[Dict[str, object]] = []
-    previous_map = _previous_opportunity_map(previous_payload or {})
+    previous_map = opportunity_runtime._previous_opportunity_map(previous_payload or {})
     adaptive_weights = adaptive_domain_weights if isinstance(adaptive_domain_weights, dict) else {}
     for domain, signals in domain_signals.items():
         if domain == 'general':
@@ -925,16 +929,18 @@ def _rank_opportunities(
         target_skill = DOMAIN_SKILL_MAP.get(domain, '')
         has_skill = bool(target_skill and target_skill in existing_skills)
         action = 'update' if has_skill else 'create'
-        suggested = target_skill or _suggest_skill_name(domain)
+        suggested = target_skill or opportunity_runtime._suggest_skill_name(domain)
         if action == 'create':
             score += int(scoring.get('create_bonus') or 0)
-        score_multiplier = _domain_multiplier(scoring, domain)
-        adaptive_multiplier = _domain_adaptive_multiplier(adaptive_weights, domain)
-        multiplier = _clamp(score_multiplier * adaptive_multiplier, 0.60, 1.50)
+        score_multiplier = opportunity_runtime._domain_multiplier(scoring, domain)
+        adaptive_multiplier = opportunity_runtime._domain_adaptive_multiplier(
+            adaptive_weights, domain
+        )
+        multiplier = opportunity_runtime._clamp(score_multiplier * adaptive_multiplier, 0.60, 1.50)
         score = round(score * multiplier)
         opportunity_id = '{0}:{1}:{2}'.format(action, suggested, domain)
         previous_item = previous_map.get(opportunity_id)
-        confidence = _estimate_confidence(
+        confidence = opportunity_runtime._estimate_confidence(
             task_hits=task_hits,
             text_hits=text_hits,
             blocked_hits=blocked_hits,
@@ -951,7 +957,7 @@ def _rank_opportunities(
             dynamic_domain=dynamic_domain,
             sample_count=len(signals['samples']) if isinstance(signals.get('samples'), list) else 0,
         )
-        novelty = _estimate_novelty(
+        novelty = opportunity_runtime._estimate_novelty(
             action=action,
             dynamic_domain=dynamic_domain,
             task_hits=task_hits,
@@ -961,12 +967,12 @@ def _rank_opportunities(
             sync_failed_hits=sync_failed_hits,
             causality_diverged_hits=causality_diverged_hits,
         )
-        novelty_decay = _novelty_decay_factor(
+        novelty_decay = opportunity_runtime._novelty_decay_factor(
             action=action,
             previous_item=previous_item,
         )
-        novelty = round(_clamp(novelty * novelty_decay, 0.05, 0.95), 2)
-        expected_roi = _estimate_expected_roi(
+        novelty = round(opportunity_runtime._clamp(novelty * novelty_decay, 0.05, 0.95), 2)
+        expected_roi = opportunity_runtime._estimate_expected_roi(
             domain=domain,
             action=action,
             dynamic_domain=dynamic_domain,
@@ -978,7 +984,7 @@ def _rank_opportunities(
             causality_aligned_hits=causality_aligned_hits,
             outcome_stats=outcome_stats,
         )
-        priority_score = _priority_score(
+        priority_score = opportunity_runtime._priority_score(
             score=score,
             confidence=confidence,
             novelty=novelty,
@@ -1042,7 +1048,7 @@ def _rank_opportunities(
                     'dynamic_hits': dynamic_hits,
                 },
                 'samples': list(signals['samples']),
-                'rationale': _build_rationale(
+                'rationale': opportunity_runtime._build_rationale(
                     domain=domain,
                     action=action,
                     task_hits=task_hits,
@@ -1175,7 +1181,7 @@ def _write_report(
         json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
         encoding='utf-8',
     )
-    output_markdown_path.write_text(_render_markdown(payload), encoding='utf-8')
+    output_markdown_path.write_text(opportunity_runtime._render_markdown(payload), encoding='utf-8')
     history_dir = output_json_path.parent / 'history'
     history_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
@@ -1185,40 +1191,6 @@ def _write_report(
         encoding='utf-8',
     )
 
-
-_render_markdown = opportunity_runtime._render_markdown
-
-_extract_event_files = opportunity_runtime._extract_event_files
-_extract_event_text = opportunity_runtime._extract_event_text
-_event_is_blocked = opportunity_runtime._event_is_blocked
-_infer_emerging_domain_from_path = opportunity_runtime._infer_emerging_domain_from_path
-_infer_emerging_domain_from_text = opportunity_runtime._infer_emerging_domain_from_text
-_classify_path = opportunity_runtime._classify_path
-_classify_text = opportunity_runtime._classify_text
-_suggest_skill_name = opportunity_runtime._suggest_skill_name
-_slug = opportunity_runtime._slug
-_domain_multiplier = opportunity_runtime._domain_multiplier
-_estimate_confidence = opportunity_runtime._estimate_confidence
-_estimate_novelty = opportunity_runtime._estimate_novelty
-_estimate_expected_roi = opportunity_runtime._estimate_expected_roi
-_domain_outcome_rates = opportunity_runtime._domain_outcome_rates
-_priority_score = opportunity_runtime._priority_score
-_load_scoring_weights = opportunity_runtime._load_scoring_weights
-_extract_outcome_stats = opportunity_runtime._extract_outcome_stats
-_normalize_outcome_bucket = opportunity_runtime._normalize_outcome_bucket
-_load_sync_feedback_weights = opportunity_runtime._load_sync_feedback_weights
-_collect_sync_feedback_stats = opportunity_runtime._collect_sync_feedback_stats
-_ensure_feedback_bucket = opportunity_runtime._ensure_feedback_bucket
-_domain_adaptive_multiplier = opportunity_runtime._domain_adaptive_multiplier
-_previous_opportunity_map = opportunity_runtime._previous_opportunity_map
-_novelty_decay_factor = opportunity_runtime._novelty_decay_factor
-_build_rationale = opportunity_runtime._build_rationale
-_add_sample = opportunity_runtime._add_sample
-_load_json = opportunity_runtime._load_json
-_parse_ts = opportunity_runtime._parse_ts
-_safe_float = opportunity_runtime._safe_float
-_clamp = opportunity_runtime._clamp
-_utc_now = opportunity_runtime._utc_now
 
 # ============================================================================
 # Main

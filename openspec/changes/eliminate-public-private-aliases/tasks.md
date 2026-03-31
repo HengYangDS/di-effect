@@ -26,6 +26,7 @@
 - Removed attr-rooted helper alias stock from `autonomous_evolve` and Temporal runtime/schedule defaults, moving affected tests to the real helper or domain namespaces instead of local underscore rebinding shells.
 - Removed attr-rooted alias stock from `discover_refactor_opportunities`, `generate_quality_tool_inventory`, and `di_effect_core.injector.asyncio`, moving affected tests to `profile_signals`, `quality_tool_inventory_sources`, and `async_resolver`.
 - Removed attr-rooted alias stock from Docker shadow materialization/state helpers, rewiring runtime/host/shared callers and affected tests directly to `docker_shadow_state` and `docker_shadow_transfer`.
+- Removed attr-rooted fake-private helper rebinding from `discover_skill_opportunities`, rewiring the script and affected tests directly to `skill_opportunity_runtime` for the runtime-owned private surface.
 - Validated the cleanup with targeted Ruff, pytest, repo-local alias-shim enforcement, `check_spec_deltas`, and `openspec validate --changes`.
 
 ---
