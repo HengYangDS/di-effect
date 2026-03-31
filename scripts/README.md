@@ -144,6 +144,7 @@ Migration note (2026-03-17):
 
 - [`scripts/git/create_task_worktree.py`](git/create_task_worktree.py): create or reuse the canonical task worktree while preserving the primary checkout invariant.
 - [`scripts/git/integrate_task_branch.py`](git/integrate_task_branch.py): replay one finished task branch through the dedicated local integration worktree and optionally promote `master`.
+- [`scripts/git/archive_task_branch_refs.py`](git/archive_task_branch_refs.py): archive one or more finished local task refs into an off-repo preservation root and optionally delete the local refs after bundle verification.
 - [`scripts/git/handoff_primary_worktree.py`](git/handoff_primary_worktree.py): hand off dirty primary-checkout changes into a linked task worktree.
 - [`scripts/git/fast_forward_master.py`](git/fast_forward_master.py): fast-forward a target branch from an integration branch with guardrails.
 - [`scripts/git/recover_ide_shelf.py`](git/recover_ide_shelf.py): archive/apply hidden JetBrains shelf state into an explicit task worktree; supports optional `--drop-source --repair-primary` once recovery succeeds.
