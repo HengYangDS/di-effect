@@ -88,3 +88,11 @@ by repository proof steps exist before policy, hook, or external-tool download s
   layout and dependency-grouping contract
 - AND the proof lane MUST NOT fail only because the compatibility fix left dependency entries in a
   non-canonical group ordering
+
+#### Scenario: hosted changed-only policy keeps touched Python helpers formatter-clean
+
+- GIVEN a runtime-convergence remediation changes governed Python helpers or their tests
+- WHEN the hosted policy lane runs the changed-only strict profile for that remediation
+- THEN every changed Python file in scope MUST satisfy the repository Ruff format contract
+- AND the proof lane MUST NOT stop at formatter drift before validating the intended compat or
+  runtime convergence behavior
