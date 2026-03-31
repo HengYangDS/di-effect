@@ -381,7 +381,10 @@ def _coerce_mapping(raw: object) -> Dict[str, object]:
     """
     if not isinstance(raw, dict):
         return {}
-    return raw
+    result: Dict[str, object] = {}
+    for key, value in raw.items():
+        result[str(key)] = value
+    return result
 
 
 def _coerce_string_items(raw: object) -> List[str]:

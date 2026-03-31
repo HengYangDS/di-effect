@@ -103,7 +103,7 @@ class ScopedContextVar(Generic[T]):
             name (str): Context variable name.
             default (Optional[T]): Default value when unset.
         """
-        self._var = cast(ContextVar[Optional[T]], ContextVar(name, default=default))
+        self._var = ContextVar(name, default=default)
 
     def get(self) -> Optional[T]:
         """Return the current value.

@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 18/19 completed
+- Progress: 19/20 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -64,6 +64,10 @@
   Python 3.7 call semantics, aligning structured check-failure tests with their emitted metadata,
   updating doc/OpenSpec check expectations to the current fast-lane runtime plan, and re-exporting
   the YouTrack admin recovery line-emission hook for runtime-manager tests.
+- [x] 1.12 Clear the hosted Linux `ty` follow-on regressions by removing the now-redundant
+  `ScopedContextVar` constructor cast, normalizing YouTrack admin recovery mapping coercion to an
+  explicit `Dict[str, object]`, and replaying the changed-only policy gate before re-running GitLab
+  CI.
 
 ---
 
