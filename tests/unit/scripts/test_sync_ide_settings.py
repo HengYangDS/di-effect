@@ -225,6 +225,42 @@ def test_sync_inspection_profile_prefers_template_source_for_local_file(tmp_path
     assert 'MypyInspection' in updated
 
 
+def test_sync_file_creates_missing_managed_file_on_apply(tmp_path: Path):
+    target = tmp_path / '.idea' / 'ruff.xml'
+    changed = []
+    missing = []
+
+    sync._sync_file(  # noqa: SLF001
+        target,
+        '<project version="4" />\n',
+        False,
+        changed,
+        missing,
+    )
+
+    assert changed == [str(target)]
+    assert missing == []
+    assert target.read_text(encoding='utf-8') == '<project version="4" />\n'
+
+
+def test_sync_file_reports_missing_managed_file_in_check_mode(tmp_path: Path):
+    target = tmp_path / '.idea' / 'ruff.xml'
+    changed = []
+    missing = []
+
+    sync._sync_file(  # noqa: SLF001
+        target,
+        '<project version="4" />\n',
+        True,
+        changed,
+        missing,
+    )
+
+    assert changed == [str(target)]
+    assert missing == [str(target)]
+    assert not target.exists()
+
+
 def test_run_updates_local_module_declared_in_modules_xml(tmp_path: Path, monkeypatch):
     root = tmp_path
     _create_repo_layout(root)
@@ -388,11 +424,11 @@ def test_run_updates_local_module_declared_in_modules_xml(tmp_path: Path, monkey
         template_dir / 'runConfigurations' / 'run_mcp_ai_install.xml',
         """<?xml version="1.0" encoding="UTF-8"?>
 <component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile agentic-team --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
     <module name="di-effect" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
     <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
-    <option name="PARAMETERS" value="install --clients ai --profile agentic-memory --skip-pycharm" />
+    <option name="PARAMETERS" value="install --clients ai --profile agentic-team --skip-pycharm" />
     <option name="MODULE_MODE" value="true" />
     <method v="2" />
   </configuration>
@@ -418,11 +454,11 @@ def test_run_updates_local_module_declared_in_modules_xml(tmp_path: Path, monkey
         template_dir / 'runConfigurations' / 'run_mcp_junie_install.xml',
         """<?xml version="1.0" encoding="UTF-8"?>
 <component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp install --clients junie --profile agentic-memory --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+  <configuration name="python -m di_effect_tooling.mcp install --clients junie --profile agentic-team --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
     <module name="di-effect" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
     <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
-    <option name="PARAMETERS" value="install --clients junie --profile agentic-memory --skip-pycharm" />
+    <option name="PARAMETERS" value="install --clients junie --profile agentic-team --skip-pycharm" />
     <option name="MODULE_MODE" value="true" />
     <method v="2" />
   </configuration>
@@ -680,9 +716,9 @@ def test_run_updates_local_module_declared_in_modules_xml(tmp_path: Path, monkey
     assert '--working-tree-scope' in changed_tests_run_config
     assert 'scripts.run.run_ty' in ty_run_config
     assert 'di_effect_tooling.mcp' in mcp_ai_install_config
-    assert '--clients ai --profile agentic-memory --skip-pycharm' in mcp_ai_install_config
+    assert '--clients ai --profile agentic-team --skip-pycharm' in mcp_ai_install_config
     assert 'smoke --use-ai-config' in mcp_ai_smoke_config
-    assert '--clients junie --profile agentic-memory --skip-pycharm' in mcp_junie_install_config
+    assert '--clients junie --profile agentic-team --skip-pycharm' in mcp_junie_install_config
     assert 'smoke --use-junie-config' in mcp_junie_smoke_config
     assert 'doctor' in mcp_doctor_config
     assert 'staleRuff' not in ruff_settings

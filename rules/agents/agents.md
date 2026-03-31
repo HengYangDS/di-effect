@@ -78,9 +78,15 @@ If conflicts exist, obey the highest authority.
 - Control-plane coordination is the standard multi-agent workflow; see
   [rules/agents/coordination.md](./coordination.md).
 - Seat model: 1 Human + 1 Coordinator + 6 Core worker seats + 2 Expansion worker seats.
-- `OpenSpec` owns normative change modeling; `YouTrack` owns executable task state.
-- `var/tools/agents/` is a local auxiliary runtime surface (leases, telemetry, convenience views),
-  not the normative or execution SSOT.
+- `OpenSpec` owns normative change modeling; `YouTrack` is the policy target for executable task
+  state.
+- `var/tools/agents/` is the local-first runtime surface (leases, telemetry, convenience views);
+  for the current `python -m di_effect_cli.agents.cli` entrypoint it is also the mutation plane,
+  so alignment with the configured authority must be reported explicitly.
+- Provider-backed mutation remains explicit: use the tracked work-tracking scripts when projecting
+  local runtime state into `YouTrack`. `python -m di_effect_cli.agents.cli project` is the tracked
+  explicit projection surface; the other everyday `agents` task/claim/release commands still do not
+  implicitly call provider adapters.
 
 ---
 

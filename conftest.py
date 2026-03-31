@@ -11,6 +11,7 @@ Boundary: does not define test cases or suite-specific fixtures.
 
 import os
 import shutil
+import sys
 import tempfile
 import time
 import warnings
@@ -19,7 +20,12 @@ from typing import Optional
 
 import pytest
 
-from repo_startup import bootstrap_repo_paths
+# `pytest` console-script startup does not guarantee the checkout root is importable yet.
+_REPO_ROOT = Path(__file__).resolve().parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from repo_path_bootstrap import bootstrap_repo_paths  # noqa: E402
 
 # ============================================================================
 # Exports
@@ -27,6 +33,7 @@ from repo_startup import bootstrap_repo_paths
 
 __all__ = [
     'pytest_configure',
+    'pytest_sessionstart',
     'pytest_sessionfinish',
 ]
 
@@ -34,10 +41,10 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_REPO_ROOT = Path(__file__).resolve().parent
 _DEFAULT_BASETEMP = Path(tempfile.gettempdir()) / 'di-effect-pytest'
 _PYTEST_RUN_PREFIX = 'run-'
 _PYTEST_RUN_STALE_SECONDS = 12 * 60 * 60
+_PYTEST_CACHE_FALLBACK_DIR = _REPO_ROOT / 'var' / 'tmp' / 'pytest' / 'cache'
 _BENCHMARK_STORAGE = _REPO_ROOT / 'var' / 'benchmarks'
 _BENCHMARK_DEFAULTS = {'.benchmarks', 'benchmarks'}
 _BENCHMARK_FILE_SCHEME = 'file://'
@@ -57,6 +64,12 @@ def pytest_configure(config: pytest.Config) -> None:
     _configure_benchmark_storage(config)
     _cleanup_root_pycache()
     _cleanup_root_benchmarks()
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_sessionstart(session: pytest.Session) -> None:
+    """Re-route pytest cache writes when the configured cache dir is not writable."""
+    _configure_pytest_cache(session.config)
 
 
 @pytest.hookimpl(trylast=True)
@@ -250,6 +263,31 @@ def _cleanup_root_benchmarks() -> None:
             candidate.unlink()
         except OSError:
             continue
+
+
+def _ensure_directory_writable(path: Path) -> bool:
+    """Return whether one directory can accept writes."""
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / '.write-probe'
+        probe.write_text('', encoding='utf-8')
+        probe.unlink()
+    except OSError:
+        return False
+    return True
+
+
+def _configure_pytest_cache(config: pytest.Config) -> None:
+    """Re-route pytest cache writes to a writable fallback when needed."""
+    cache = getattr(config, 'cache', None)
+    cachedir = getattr(cache, '_cachedir', None)
+    if not isinstance(cachedir, Path):
+        return
+    if _ensure_directory_writable(cachedir):
+        return
+    if not _ensure_directory_writable(_PYTEST_CACHE_FALLBACK_DIR):
+        return
+    cache._cachedir = _PYTEST_CACHE_FALLBACK_DIR
 
 
 # ============================================================================

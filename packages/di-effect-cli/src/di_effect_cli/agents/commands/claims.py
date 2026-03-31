@@ -33,7 +33,9 @@ from di_effect_cli.agents.io.output import fail
 from di_effect_cli.agents.io.paths import ensure_layout
 from di_effect_cli.agents.io.paths import get_paths
 from di_effect_cli.agents.state.board import sync_board
+from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.claims import touch_claim_file
+from di_effect_cli.agents.state.coordination import build_coordination_state
 from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.tasks import build_state
@@ -83,21 +85,15 @@ def claim_task(task_id: str, agent_id: str, ttl_minutes: int, force: bool = Fals
     """
     ensure_layout()
     claim_path = get_paths().claims_dir / '{0}.lock'.format(task_id)
-    if claim_path.exists():
-        data = read_json(claim_path) or {}
-        if not force:
-            return fail('Task already claimed. Use --force only for stale claims.')
-        if not _claim_is_stale(claim_path, data):
-            return fail('Claim is active. Takeover allowed only for stale claims.')
-        try:
-            claim_path.unlink()
-        except OSError:
-            return fail('Failed to remove stale claim.')
+    claim_error = _claim_takeover_error(claim_path=claim_path, force=force)
+    if claim_error:
+        return fail(claim_error)
     tasks, _ = build_state(load_events())
     task = tasks.get(task_id) or {}
     dependency_error = _claim_dependency_error(task, tasks)
     if dependency_error:
         return fail(dependency_error)
+    claims = load_claims()
     try:
         binding = describe_task_worktree_binding(
             get_paths().root,
@@ -109,6 +105,14 @@ def claim_task(task_id: str, agent_id: str, ttl_minutes: int, force: bool = Fals
     binding_error = _claim_binding_error(task_id, binding)
     if binding_error:
         return fail(binding_error)
+    coordination_error = _claim_coordination_error(
+        task_id=task_id,
+        tasks=tasks,
+        claims=claims,
+        binding=binding,
+    )
+    if coordination_error:
+        return fail(coordination_error)
     claim = {
         'task_id': task_id,
         'agent': agent_id,
@@ -453,6 +457,154 @@ def _claim_dependency_error(task: Dict, tasks: Dict[str, Dict]) -> str:
     if not unresolved:
         return ''
     return 'Task is blocked by unresolved dependencies: {0}.'.format(', '.join(unresolved))
+
+
+def _claim_takeover_error(*, claim_path: Path, force: bool) -> str:
+    """Return one validation error for existing claim takeover handling.
+
+    Args:
+        claim_path (Path): Existing claim file path.
+        force (bool): Whether forced takeover is allowed.
+
+    Returns:
+        str: Validation error message, or an empty string when valid.
+    """
+    if not claim_path.exists():
+        return ''
+    data = read_json(claim_path) or {}
+    if not force:
+        return 'Task already claimed. Use --force only for stale claims.'
+    if not _claim_is_stale(claim_path, data):
+        return 'Claim is active. Takeover allowed only for stale claims.'
+    try:
+        claim_path.unlink()
+    except OSError:
+        return 'Failed to remove stale claim.'
+    return ''
+
+
+def _claim_coordination_error(
+    *,
+    task_id: str,
+    tasks: Dict[str, Dict],
+    claims: Dict[str, Dict],
+    binding: object,
+) -> str:
+    """Return coordination failures that must block a new claim.
+
+    Args:
+        task_id (str): Task identifier being claimed.
+        tasks (Dict[str, Dict]): Current task state mapping.
+        claims (Dict[str, Dict]): Current claim mapping.
+        binding (object): Bound checkout metadata for the current claim attempt.
+
+    Returns:
+        str: Validation error message, or an empty string when valid.
+    """
+    checkout_conflicts = _active_checkout_conflict_task_ids(
+        task_id=task_id,
+        claims=claims,
+        binding=binding,
+    )
+    if checkout_conflicts:
+        checkout_root = _binding_checkout_root(binding)
+        return (
+            'Checkout {0} already has active claims for tasks: {1}. '
+            'Claim tasks from isolated linked task worktrees.'
+        ).format(checkout_root or '(unknown)', ', '.join(checkout_conflicts))
+    coordination = build_coordination_state(tasks, claims)
+    task_reports = coordination.get('tasks')
+    report = task_reports.get(task_id) if isinstance(task_reports, dict) else {}
+    blocked_files = _normalized_report_list(report, 'blocked_overlap_files')
+    foreign_overlap_task_ids = _normalized_report_list(report, 'foreign_active_overlap_task_ids')
+    if blocked_files and foreign_overlap_task_ids:
+        return (
+            'Task {0} overlaps active tasks {1} without a valid shared-file contract: {2}.'
+        ).format(
+            task_id,
+            ', '.join(foreign_overlap_task_ids),
+            ', '.join(blocked_files),
+        )
+    invalid_files = _normalized_report_list(report, 'invalid_shared_ownership_files')
+    if invalid_files and foreign_overlap_task_ids:
+        return ('Task {0} has invalid shared-file ownership against active tasks {1}: {2}.').format(
+            task_id,
+            ', '.join(foreign_overlap_task_ids),
+            ', '.join(invalid_files),
+        )
+    return ''
+
+
+def _active_checkout_conflict_task_ids(
+    *,
+    task_id: str,
+    claims: Dict[str, Dict],
+    binding: object,
+) -> List[str]:
+    """Return foreign active task ids already bound to the current checkout root.
+
+    Args:
+        task_id (str): Task identifier being claimed.
+        claims (Dict[str, Dict]): Current claim mapping.
+        binding (object): Bound checkout metadata for the current claim attempt.
+
+    Returns:
+        List[str]: Sorted foreign active task ids on the same checkout root.
+    """
+    checkout_root = _binding_checkout_root(binding)
+    if not checkout_root:
+        return []
+    conflicts: List[str] = []
+    for other_task_id in sorted(claims):
+        if other_task_id == task_id:
+            continue
+        claim = claims.get(other_task_id) or {}
+        if claim.get('stale'):
+            continue
+        if str(claim.get('checkout_root') or '').strip() != checkout_root:
+            continue
+        conflicts.append(other_task_id)
+    return conflicts
+
+
+def _binding_checkout_root(binding: object) -> str:
+    """Return the normalized checkout root string from one binding object.
+
+    Args:
+        binding (object): Claim binding metadata object.
+
+    Returns:
+        str: Repo-relative checkout root string when available.
+    """
+    current_root = getattr(binding, 'current_root', None)
+    if current_root is None:
+        return ''
+    if hasattr(current_root, 'as_posix'):
+        return str(current_root.as_posix()).strip()
+    return str(current_root).strip()
+
+
+def _normalized_report_list(report: object, key: str) -> List[str]:
+    """Return one report list field as unique ordered strings.
+
+    Args:
+        report (object): Task coordination report payload.
+        key (str): Field name to extract.
+
+    Returns:
+        List[str]: Normalized ordered unique string values.
+    """
+    if not isinstance(report, dict):
+        return []
+    raw = report.get(key)
+    if not isinstance(raw, list):
+        return []
+    normalized: List[str] = []
+    for item in raw:
+        value = str(item or '').strip()
+        if value and value not in normalized:
+            normalized.append(value)
+    return normalized
 
 
 def _emit_claim_report(

@@ -28,14 +28,18 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STATE_MIRROR_REPORT_JSON
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
+from di_effect_tooling.work_tracking.mirror import DEFAULT_STATE_MIRROR_OWNER
+from di_effect_tooling.work_tracking.mirror import STATE_MIRROR_FIELDS
+from di_effect_tooling.work_tracking.mirror import apply_state_mirror_plan
+from di_effect_tooling.work_tracking.mirror import build_state_mirror_plan
+from di_effect_tooling.work_tracking.mirror import build_state_mirror_task_payload
+from di_effect_tooling.work_tracking.mirror import collect_state_mirror_errors
+from di_effect_tooling.work_tracking.mirror import count_state_mirror_actions
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
 from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env_overlay
 from di_effect_tooling.work_tracking.runtime_env import temporary_env_overlay
-from di_effect_tooling.work_tracking.tasks import create_work_item
 from di_effect_tooling.work_tracking.tasks import load_work_item_state
-from di_effect_tooling.work_tracking.tasks import transition_work_item
-from di_effect_tooling.work_tracking.tasks import update_work_item
 
 # ============================================================================
 # Config
@@ -47,9 +51,8 @@ DEFAULT_SOURCE_PROVIDER = default_master_provider()
 DEFAULT_TARGET_PROVIDER = default_adapter_provider(DEFAULT_SOURCE_PROVIDER)
 DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
 DEFAULT_REPORT_JSON = WORK_TRACKING_STATE_MIRROR_REPORT_JSON
-DEFAULT_OWNER = 'work-tracking-mirror-bot'
-
-MIRROR_FIELDS = ('title', 'scope', 'priority', 'status')
+DEFAULT_OWNER = DEFAULT_STATE_MIRROR_OWNER
+MIRROR_FIELDS = STATE_MIRROR_FIELDS
 
 # ============================================================================
 # CLI
@@ -249,25 +252,15 @@ def _collect_state_errors(
     target_meta: Mapping[str, object],
 ) -> List[str]:
     """Collect structured state-load errors from source/target metadata."""
-    errors: List[str] = []
-    source_error = str(source_meta.get('state_error') or '').strip()
-    if source_error:
-        errors.append('source provider state load failed: {0}'.format(source_error))
-    target_error = str(target_meta.get('state_error') or '').strip()
-    if target_error:
-        errors.append('target provider state load failed: {0}'.format(target_error))
-    return errors
+    return collect_state_mirror_errors(
+        source_meta=source_meta,
+        target_meta=target_meta,
+    )
 
 
 def _count_actions(plan: List[Dict[str, object]]) -> Dict[str, int]:
     """Count planned action types for report summaries."""
-    counts: Dict[str, int] = {}
-    for item in plan:
-        action = str(item.get('action') or '').strip().lower()
-        if not action:
-            continue
-        counts[action] = int(counts.get(action, 0)) + 1
-    return counts
+    return count_state_mirror_actions(plan)
 
 
 def _build_plan(
@@ -279,66 +272,13 @@ def _build_plan(
     prune_stale: bool,
 ) -> List[Dict[str, object]]:
     """Build a normalized mirror action plan."""
-    source_map = _string_key_map(source_state)
-    target_map = _string_key_map(target_state)
-    actions: List[Dict[str, object]] = []
-
-    source_ids = sorted(source_map.keys())
-    target_ids = sorted(target_map.keys())
-    source_set = set(source_ids)
-    target_set = set(target_ids)
-
-    for task_id in source_ids:
-        source_row = _normalized_row(task_id, source_map.get(task_id, {}))
-        target_row = _normalized_row(task_id, target_map.get(task_id, {}))
-        if task_id not in target_set:
-            actions.append(
-                {
-                    'action': 'create',
-                    'task_id': task_id,
-                    'source_provider': source_provider,
-                    'target_provider': target_provider,
-                    'payload': source_row,
-                }
-            )
-            continue
-        field_diff = _field_diff(source_row=source_row, target_row=target_row)
-        if any(item in field_diff for item in ('title', 'scope', 'priority')):
-            actions.append(
-                {
-                    'action': 'update',
-                    'task_id': task_id,
-                    'source_provider': source_provider,
-                    'target_provider': target_provider,
-                    'payload': source_row,
-                    'field_diff': field_diff,
-                }
-            )
-        if 'status' in field_diff:
-            actions.append(
-                {
-                    'action': 'transition',
-                    'task_id': task_id,
-                    'source_provider': source_provider,
-                    'target_provider': target_provider,
-                    'payload': source_row,
-                    'field_diff': field_diff,
-                }
-            )
-
-    if prune_stale:
-        for task_id in sorted(target_set - source_set):
-            target_row = _normalized_row(task_id, target_map.get(task_id, {}))
-            actions.append(
-                {
-                    'action': 'close-stale',
-                    'task_id': task_id,
-                    'source_provider': source_provider,
-                    'target_provider': target_provider,
-                    'payload': target_row,
-                }
-            )
-    return actions
+    return build_state_mirror_plan(
+        source_provider=source_provider,
+        target_provider=target_provider,
+        source_state=source_state,
+        target_state=target_state,
+        prune_stale=prune_stale,
+    )
 
 
 def _apply_plan(
@@ -349,54 +289,12 @@ def _apply_plan(
     owner: str,
 ) -> List[Dict[str, object]]:
     """Apply or preview one mirror plan."""
-    actions: List[Dict[str, object]] = []
-    for item in plan:
-        action = str(item.get('action') or '')
-        task_id = str(item.get('task_id') or '')
-        payload = item.get('payload')
-        normalized = payload if isinstance(payload, dict) else {}
-        if not apply:
-            actions.append(
-                {
-                    'action': action,
-                    'task_id': task_id,
-                    'status': 'planned',
-                    'message': '',
-                }
-            )
-            continue
-        try:
-            request = _build_task_payload(
-                task_id=task_id,
-                row=normalized,
-                owner=owner,
-                action=action,
-            )
-            if action == 'create':
-                result = create_work_item(request, provider=target_provider)
-            elif action == 'update':
-                result = update_work_item(request, provider=target_provider)
-            else:
-                result = transition_work_item(request, provider=target_provider)
-            ok = int(result) == 0
-            actions.append(
-                {
-                    'action': action,
-                    'task_id': task_id,
-                    'status': 'ok' if ok else 'failed',
-                    'message': '',
-                }
-            )
-        except (ValueError, RuntimeError) as exc:
-            actions.append(
-                {
-                    'action': action,
-                    'task_id': task_id,
-                    'status': 'failed',
-                    'message': str(exc),
-                }
-            )
-    return actions
+    return apply_state_mirror_plan(
+        plan=plan,
+        apply=apply,
+        target_provider=target_provider,
+        owner=owner,
+    )
 
 
 def _build_task_payload(
@@ -407,84 +305,12 @@ def _build_task_payload(
     action: str,
 ) -> SimpleNamespace:
     """Build task operation payload from one normalized state row."""
-    status = str(row.get('status') or 'next').strip().lower() or 'next'
-    if action == 'close-stale':
-        status = 'done'
-    title = str(row.get('title') or '').strip() or task_id
-    scope = str(row.get('scope') or '').strip() or 'work-tracking-sync'
-    priority = _safe_positive_int(row.get('priority'), default=2)
-    reason = 'mirror {0} for task {1}'.format(action, task_id)
-    return SimpleNamespace(
+    return build_state_mirror_task_payload(
         task_id=task_id,
-        title=title,
-        status=status,
-        scope=scope,
-        owner=str(owner or DEFAULT_OWNER),
-        goal='Mirror task state across providers.',
-        acceptance=['Source and target providers have aligned lifecycle fields.'],
-        risk_budget='low',
-        commit_type='chore',
-        priority=priority,
-        files='',
-        reason=reason,
-        agent='work-tracking-mirror-bot',
+        row=row,
+        owner=owner,
+        action=action,
     )
-
-
-def _field_diff(
-    *,
-    source_row: Mapping[str, object],
-    target_row: Mapping[str, object],
-) -> Dict[str, Dict[str, object]]:
-    """Compute source/target field diff for mirror fields."""
-    diff: Dict[str, Dict[str, object]] = {}
-    for field in MIRROR_FIELDS:
-        source_value = source_row.get(field)
-        target_value = target_row.get(field)
-        if source_value != target_value:
-            diff[field] = {
-                'source': source_value,
-                'target': target_value,
-            }
-    return diff
-
-
-def _normalized_row(task_id: str, raw: Mapping[str, object]) -> Dict[str, object]:
-    """Normalize one state row for planning."""
-    title = str(raw.get('title') or '').strip()
-    scope = str(raw.get('scope') or '').strip()
-    status = str(raw.get('status') or '').strip().lower() or 'next'
-    priority = _safe_positive_int(raw.get('priority'), default=0)
-    return {
-        'task_id': task_id,
-        'title': title,
-        'scope': scope,
-        'status': status,
-        'priority': priority,
-    }
-
-
-def _string_key_map(rows: Mapping[str, Mapping[str, object]]) -> Dict[str, Dict[str, object]]:
-    """Normalize a mapping to string keys and dict values."""
-    normalized: Dict[str, Dict[str, object]] = {}
-    for key, value in rows.items():
-        task_id = str(key).strip()
-        if not task_id:
-            continue
-        row = value if isinstance(value, dict) else {}
-        normalized[task_id] = dict(row)
-    return normalized
-
-
-def _safe_positive_int(raw: object, *, default: int) -> int:
-    """Parse one positive integer with fallback."""
-    try:
-        value = int(str(raw or '').strip())
-    except ValueError:
-        return default
-    if value < 1:
-        return default
-    return value
 
 
 def _utc_now() -> str:

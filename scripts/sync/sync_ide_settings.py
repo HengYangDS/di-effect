@@ -4,13 +4,9 @@
 # Imports
 # ============================================================================
 
-import io
 import json
 import os
-import time
 import xml.etree.ElementTree as ET
-from contextlib import contextmanager
-from contextlib import suppress
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -33,6 +29,12 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import iter_package_dirs
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.root import repo_root
+from scripts.sync._ide_settings_lock import _ide_sync_lock
+from scripts.sync._ide_settings_xml import _find_component
+from scripts.sync._ide_settings_xml import _parse_xml
+from scripts.sync._ide_settings_xml import _remove_option
+from scripts.sync._ide_settings_xml import _serialize
+from scripts.sync._ide_settings_xml import _set_option
 
 # ============================================================================
 # Config
@@ -67,10 +69,6 @@ _ROOT_EXCLUDE_DIRS = (
     'venv',
 )
 _JUNIE_CONTROLLED_KEYS = ('guidelinesPath',)
-_SYNC_LOCK_RELATIVE = Path('var/tmp/ide-settings-sync.lock')
-_SYNC_LOCK_TIMEOUT_SECONDS = 30.0
-_SYNC_LOCK_POLL_SECONDS = 0.2
-_SYNC_LOCK_STALE_SECONDS = 300.0
 
 # ============================================================================
 # CLI
@@ -159,134 +157,6 @@ def _resolve_line_length(data: dict) -> int:
     if isinstance(line_length, int):
         return line_length
     return 100
-
-
-def _sync_lock_message(lock_path: Path) -> str:
-    """Return the lock contention message."""
-    return (
-        'IDE settings sync is already running; wait for the active sync/check to finish. '
-        'If no sync is active, remove stale lock {0}.'.format(lock_path)
-    )
-
-
-def _remove_stale_sync_lock(lock_path: Path) -> bool:
-    """Remove a stale sync lock file when it is older than the safety window."""
-    try:
-        mtime = lock_path.stat().st_mtime
-    except OSError:
-        return False
-    if time.time() - mtime < _SYNC_LOCK_STALE_SECONDS:
-        return False
-    try:
-        lock_path.unlink()
-    except FileNotFoundError:
-        return True
-    except OSError:
-        return False
-    emit_line(f'Removed stale IDE settings sync lock: {lock_path}')
-    return True
-
-
-@contextmanager
-def _ide_sync_lock(root: Path):
-    """Serialize IDE sync/apply/check calls within one repo."""
-    lock_path = root / _SYNC_LOCK_RELATIVE
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    deadline = time.time() + _SYNC_LOCK_TIMEOUT_SECONDS
-    waiting = False
-    while True:
-        try:
-            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            if _remove_stale_sync_lock(lock_path):
-                continue
-            if time.time() >= deadline:
-                raise RuntimeError(_sync_lock_message(lock_path)) from None
-            if not waiting:
-                emit_line('IDE settings sync lock busy; waiting for active sync/check to finish...')
-                waiting = True
-            time.sleep(_SYNC_LOCK_POLL_SECONDS)
-            continue
-        try:
-            payload = 'pid={0}\nstarted_at={1}\n'.format(os.getpid(), int(time.time()))
-            os.write(fd, payload.encode('utf-8'))
-        except Exception:
-            try:
-                os.close(fd)
-            finally:
-                with suppress(OSError):
-                    lock_path.unlink()
-            raise
-        else:
-            os.close(fd)
-        break
-    try:
-        yield
-    finally:
-        with suppress(FileNotFoundError):
-            lock_path.unlink()
-
-
-def _indent(elem: ET.Element, level: int = 0) -> None:
-    """Return indent."""
-    indent_text = '\n' + '  ' * level
-    if len(elem):
-        if not elem.text or not elem.text.strip():
-            elem.text = indent_text + '  '
-        for child in elem:
-            _indent(child, level + 1)
-        if not elem.tail or not elem.tail.strip():
-            elem.tail = indent_text
-    elif level and (not elem.tail or not elem.tail.strip()):
-        elem.tail = indent_text
-
-
-def _serialize(tree: ET.ElementTree) -> str:
-    """Serialize."""
-    root = tree.getroot()
-    _indent(root)
-    buffer = io.BytesIO()
-    tree.write(buffer, encoding='UTF-8', xml_declaration=True)
-    text = buffer.getvalue().decode('utf-8')
-    if not text.endswith('\n'):
-        text += '\n'
-    return text
-
-
-def _parse_xml(path: Path, template_path: Optional[Path] = None) -> ET.ElementTree:
-    """Parse XML, preferring the tracked template when available."""
-    source_path = template_path if template_path is not None and template_path.exists() else path
-    return ET.parse(source_path)
-
-
-def _find_component(root: ET.Element, name: str, create: bool = False) -> Optional[ET.Element]:
-    """Find component."""
-    for component in root.findall('component'):
-        if component.get('name') == name:
-            return component
-    if not create:
-        return None
-    component = ET.SubElement(root, 'component')
-    component.set('name', name)
-    return component
-
-
-def _set_option(component: ET.Element, name: str, value: str) -> None:
-    """Return set option."""
-    for option in component.findall('option'):
-        if option.get('name') == name:
-            option.set('value', value)
-            return
-    option = ET.SubElement(component, 'option')
-    option.set('name', name)
-    option.set('value', value)
-
-
-def _remove_option(component: ET.Element, name: str) -> None:
-    """Return remove option."""
-    for option in list(component.findall('option')):
-        if option.get('name') == name:
-            component.remove(option)
 
 
 def _sync_misc(path: Path, sdk_name: Optional[str]) -> str:
@@ -663,9 +533,14 @@ def _sync_file(
     changed: list,
     missing: list,
 ) -> None:
-    """Return sync file."""
+    """Sync one managed text file and create it during apply runs when missing."""
     if not path.exists():
-        missing.append(str(path))
+        changed.append(str(path))
+        if check:
+            missing.append(str(path))
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_text(path, updated, encoding='utf-8', newline='\n')
         return
     original = read_text(path, encoding='utf-8')
     if original == updated:

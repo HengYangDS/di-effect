@@ -4,14 +4,10 @@
 # Imports
 # ============================================================================
 
-import copy
-import json
 import os
 import socket
 import sys
 import time
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -22,7 +18,6 @@ from urllib.parse import urlparse
 
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -38,12 +33,16 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_REL_PATH
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_URL_ENV
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_DEFAULT
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_ENV
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
+from di_effect_tooling.work_tracking.runtime_probe import render_work_provider_runtime_probe_summary
+from di_effect_tooling.work_tracking.runtime_probe import resolve_work_provider_runtime_probe
+from scripts.ops.bootstrap_agentic_team_workspace_role_matrix import _write_role_matrix
 
 # ============================================================================
 # Config
@@ -55,8 +54,6 @@ DEFAULT_COMPOSE_FILE = YOUTRACK_COMPOSE_REL_PATH
 DEFAULT_ROLE_MATRIX_TEMPLATE = Path('.config/tooling/agents/team/role-matrix.template.json')
 DEFAULT_ROLE_MATRIX_OUTPUT = Path('var/tools/agents/team/role-matrix.json')
 DEFAULT_SKILL_LIST_FILE = Path('.config/requirements/skills.curated.txt')
-AGENTIC_HUMAN_LOGIN_ENV = 'DI_EFFECT_AGENTIC_HUMAN_LOGIN'
-DEFAULT_HUMAN_LOGIN = 'human'
 DEFAULT_CURATED_SKILLS = (
     'linear',
     'gh-address-comments',
@@ -67,468 +64,6 @@ DEFAULT_CURATED_SKILLS = (
 )
 DEFAULT_WORK_TRACKING_HOST = 'localhost'
 DEFAULT_WORK_TRACKING_WAIT_SECONDS = 180
-
-_WORK_TRACKING_TOKEN_SET = {'work-tracking', 'youtrack', 'gitlab'}
-
-DEFAULT_ROLE_MATRIX = {
-    '_meta': {
-        'design_principles': [
-            'MECE',
-            'SSOT',
-            'DRY',
-        ],
-        'seat_plan': {
-            'free_seats_total': 10,
-            'human_seat_count': 1,
-            'coordinator_seat_count': 1,
-            'worker_seat_capacity': 8,
-            'core_worker_seats': 6,
-            'optional_expansion_seats': 2,
-            'human_login': DEFAULT_HUMAN_LOGIN,
-        },
-        'notes': [
-            'Human interacts through IDE Agent surfaces; Human is not the default YouTrack front door.',
-            'Coordinator is the only orchestration seat; there is no separate PM control loop.',
-            'Stable closure seats are reused across Tech, Data, Research, ML, and Trade scenarios.',
-        ],
-    },
-    'defaults': {
-        'done_requires_common': [
-            'owner',
-            'scope_statement',
-            'evidence_link',
-            'review_status',
-        ],
-        'mcp_server_sets': {
-            'coordination': [
-                'youtrack',
-                'di-effect-runbook',
-                'memory',
-            ],
-            'engineering_core': [
-                'di-effect-ssot',
-                'filesystem',
-                'local-skills',
-                'memory-local',
-            ],
-            'quality_release': [
-                'di-effect-agents',
-                'di-effect-runbook',
-                'memory-local',
-            ],
-            'knowledge': [
-                'docs-mcp-server',
-                'context7',
-                'memory',
-            ],
-            'data_stack': [
-                'duckdb',
-                'mysql',
-                'mssql-reader',
-            ],
-        },
-        'skill_sets': {
-            'planning': [
-                'di-effect-control-plane-coordination',
-                'di-effect-runbook',
-            ],
-            'delivery': [
-                'di-effect-feature-delivery',
-                'di-effect-quality-gate-triage',
-            ],
-            'governance': [
-                'di-effect-ssot-doc-governance',
-                'di-effect-skill-evolution-ops',
-            ],
-            'docs': [
-                'notion-knowledge-capture',
-                'notion-spec-to-implementation',
-            ],
-            'security': [
-                'security-best-practices',
-            ],
-        },
-    },
-    'roles': {
-        'coordinator': {
-            'seat_type': 'agent',
-            'login': 'agent-coordinator',
-            'persona': 'Single orchestration owner',
-            'primary_scope': 'Intent intake, sequencing, dispatch, escalation, and closeout',
-            'scope_in': [
-                'Translate Human intent into OpenSpec-first executable work',
-                'Project executable work into YouTrack role-scoped tasks',
-                'Own dispatch, escalation, and final closeout',
-            ],
-            'scope_out': [
-                'No direct feature implementation ownership',
-                'No direct verification or release closure ownership',
-            ],
-            'handoff_to': [
-                'design',
-                'build',
-                'verify',
-                'knowledge',
-            ],
-            'required_mcp_servers': [
-                'youtrack',
-                'di-effect-runbook',
-                'memory',
-            ],
-            'preferred_skills': [
-                'di-effect-control-plane-coordination',
-            ],
-            'done_requires': [
-                'owner',
-                'scope_statement',
-                'evidence_link',
-                'review_status',
-                'dispatch_summary',
-                'closeout_verdict',
-            ],
-        },
-        'design': {
-            'seat_type': 'agent',
-            'login': 'agent-design',
-            'persona': 'System and strategy design owner',
-            'primary_scope': 'Boundary design, architecture decisions, and integration constraints',
-            'scope_in': [
-                'Design module boundaries and integration contracts',
-                'Maintain ADRs and technical decision records',
-                'Own migration and compatibility strategy',
-            ],
-            'scope_out': [
-                'No backlog prioritization authority',
-                'No final QA release sign-off',
-            ],
-            'handoff_to': [
-                'build',
-                'verify',
-                'knowledge',
-            ],
-            'required_mcp_servers': [
-                'youtrack',
-                'di-effect-ssot',
-                'context7',
-                'local-skills',
-                'memory',
-            ],
-            'preferred_skills': [
-                'di-effect-feature-delivery',
-                'di-effect-ssot-doc-governance',
-            ],
-            'done_requires': [
-                'owner',
-                'scope_statement',
-                'evidence_link',
-                'review_status',
-                'decision_record',
-                'boundary_check',
-            ],
-        },
-        'build': {
-            'seat_type': 'agent',
-            'login': 'agent-build',
-            'persona': 'Implementation owner',
-            'primary_scope': 'Code, config, data pipeline, and execution implementation',
-            'scope_in': [
-                'Implement approved design changes',
-                'Attach test evidence and failure analysis',
-                'Resolve defects assigned by verify/guard',
-            ],
-            'scope_out': [
-                'No architecture authority beyond approved design',
-                'No production release approval',
-            ],
-            'handoff_to': [
-                'verify',
-                'knowledge',
-                'run',
-            ],
-            'required_mcp_servers': [
-                'youtrack',
-                'filesystem',
-                'di-effect-ssot',
-                'memory-local',
-            ],
-            'preferred_skills': [
-                'di-effect-feature-delivery',
-                'di-effect-quality-gate-triage',
-            ],
-            'done_requires': [
-                'owner',
-                'scope_statement',
-                'evidence_link',
-                'review_status',
-                'commit_or_patch_ref',
-                'validation_result',
-            ],
-        },
-        'verify': {
-            'seat_type': 'agent',
-            'login': 'agent-verify',
-            'persona': 'Verification owner',
-            'primary_scope': 'Acceptance validation, regression, and quality verdicts',
-            'scope_in': [
-                'Validate acceptance criteria against artifacts',
-                'Own regression matrix and reopen policy',
-                'Approve or block release readiness',
-            ],
-            'scope_out': [
-                'No feature prioritization authority',
-                'No long-term architecture design ownership',
-            ],
-            'handoff_to': [
-                'coordinator',
-                'run',
-                'knowledge',
-            ],
-            'required_mcp_servers': [
-                'youtrack',
-                'di-effect-agents',
-                'di-effect-runbook',
-                'memory-local',
-            ],
-            'preferred_skills': [
-                'di-effect-quality-gate-triage',
-            ],
-            'done_requires': [
-                'owner',
-                'scope_statement',
-                'evidence_link',
-                'review_status',
-                'verification_notes',
-                'release_readiness',
-            ],
-        },
-        'run': {
-            'seat_type': 'agent',
-            'login': 'agent-run',
-            'persona': 'Runtime evidence owner',
-            'primary_scope': 'Runtime execution, operational evidence, and environment health',
-            'scope_in': [
-                'Maintain local and CI runtime health',
-                'Own deploy/recover runbooks and SLO checks',
-                'Track incident actions and postmortems',
-            ],
-            'scope_out': [
-                'No product scope prioritization',
-                'No feature correctness sign-off',
-            ],
-            'handoff_to': [
-                'verify',
-                'guard',
-                'coordinator',
-            ],
-            'required_mcp_servers': [
-                'youtrack',
-                'docker',
-                'di-effect-runbook',
-                'memory-local',
-            ],
-            'preferred_skills': [
-                'di-effect-quality-gate-triage',
-            ],
-            'done_requires': [
-                'owner',
-                'scope_statement',
-                'evidence_link',
-                'review_status',
-                'runbook_update',
-                'runtime_health_report',
-            ],
-        },
-        'guard': {
-            'seat_type': 'agent',
-            'login': 'agent-guard',
-            'persona': 'Risk, security, and compliance gatekeeper',
-            'primary_scope': 'Risk controls, compliance checks, and policy acceptance',
-            'scope_in': [
-                'Own threat modeling and security risk triage',
-                'Review dependency and supply-chain exposure',
-                'Validate least-privilege and secret hygiene',
-            ],
-            'scope_out': [
-                'No feature scope decisions',
-                'No non-security test closure authority',
-            ],
-            'handoff_to': [
-                'dev',
-                'run',
-                'coordinator',
-            ],
-            'required_mcp_servers': [
-                'youtrack',
-                'di-effect-ssot',
-                'memory-local',
-                'github',
-            ],
-            'preferred_skills': [
-                'security-best-practices',
-            ],
-            'done_requires': [
-                'owner',
-                'scope_statement',
-                'evidence_link',
-                'review_status',
-                'risk_register_update',
-                'mitigation_status',
-            ],
-        },
-        'knowledge': {
-            'seat_type': 'agent',
-            'login': 'agent-knowledge',
-            'persona': 'Documentation and knowledge curator',
-            'primary_scope': 'Knowledge capture, canonical doc sync, onboarding clarity',
-            'scope_in': [
-                'Capture decisions and process updates to docs',
-                'Maintain SSOT links and cross-reference integrity',
-                'Own release notes and change summaries',
-            ],
-            'scope_out': [
-                'No implementation ownership',
-                'No security risk approval authority',
-            ],
-            'handoff_to': [
-                'coordinator',
-                'build',
-                'verify',
-            ],
-            'required_mcp_servers': [
-                'youtrack',
-                'di-effect-ssot',
-                'docs-mcp-server',
-                'memory',
-            ],
-            'preferred_skills': [
-                'di-effect-ssot-doc-governance',
-                'notion-knowledge-capture',
-            ],
-            'done_requires': [
-                'owner',
-                'scope_statement',
-                'evidence_link',
-                'review_status',
-                'doc_diff_link',
-                'ssot_reference_check',
-            ],
-        },
-        'data_overlay': {
-            'seat_type': 'agent',
-            'login': 'agent-data-overlay',
-            'persona': 'Data domain overlay specialist',
-            'primary_scope': 'Data-domain constraints, schemas, and data quality contracts',
-            'scope_in': [
-                'Design and evolve data models and contracts',
-                'Own ETL/ELT pipeline integrity and lineage checks',
-                'Track data quality SLAs and incident causes',
-            ],
-            'scope_out': [
-                'No ML model selection authority',
-                'No product scope prioritization',
-            ],
-            'handoff_to': [
-                'spec',
-                'build',
-                'verify',
-            ],
-            'required_mcp_servers': [
-                'youtrack',
-                'duckdb',
-                'mysql',
-                'mssql-reader',
-                'di-effect-ssot',
-            ],
-            'preferred_skills': [
-                'di-effect-feature-delivery',
-            ],
-            'done_requires': [
-                'owner',
-                'scope_statement',
-                'evidence_link',
-                'review_status',
-                'schema_change_record',
-                'data_quality_report',
-            ],
-        },
-        'spec': {
-            'seat_type': 'agent',
-            'login': 'agent-spec',
-            'persona': 'Specification and acceptance analyst',
-            'primary_scope': 'Acceptance metrics, scope semantics, and decision support',
-            'scope_in': [
-                'Define measurable KPIs and acceptance metrics',
-                'Analyze experiment outcomes and usage signals',
-                'Produce decision briefs for coordinator and design',
-            ],
-            'scope_out': [
-                'No raw pipeline implementation ownership',
-                'No ML model training ownership',
-            ],
-            'handoff_to': [
-                'coordinator',
-                'design',
-                'build',
-            ],
-            'required_mcp_servers': [
-                'youtrack',
-                'duckdb',
-                'docs-mcp-server',
-                'memory',
-            ],
-            'preferred_skills': [
-                'notion-spec-to-implementation',
-                'notion-knowledge-capture',
-            ],
-            'done_requires': [
-                'owner',
-                'scope_statement',
-                'evidence_link',
-                'review_status',
-                'kpi_definition',
-                'analysis_brief',
-            ],
-        },
-        'ml_overlay': {
-            'seat_type': 'agent',
-            'login': 'agent-ml-overlay',
-            'persona': 'ML domain overlay specialist',
-            'primary_scope': 'Model-domain constraints, evaluation, and serving strategy',
-            'scope_in': [
-                'Own model selection, training, and evaluation protocol',
-                'Define model quality and drift monitoring thresholds',
-                'Coordinate deployment constraints with RUN and GUARD',
-            ],
-            'scope_out': [
-                'No product prioritization authority',
-                'No source data contract ownership',
-            ],
-            'handoff_to': [
-                'run',
-                'guard',
-                'verify',
-            ],
-            'required_mcp_servers': [
-                'youtrack',
-                'di-effect-ssot',
-                'context7',
-                'memory-local',
-            ],
-            'preferred_skills': [
-                'di-effect-feature-delivery',
-                'security-best-practices',
-            ],
-            'done_requires': [
-                'owner',
-                'scope_statement',
-                'evidence_link',
-                'review_status',
-                'evaluation_report',
-                'model_risk_note',
-            ],
-        },
-    },
-}
 
 # ============================================================================
 # CLI
@@ -591,6 +126,11 @@ def run(  # noqa: PLR0913
         '--require-work-provider-ready/--allow-work-provider-unready',
         help='Require provider environment readiness before continuing bootstrap.',
     ),
+    require_work_provider_runtime: bool = typer.Option(
+        True,
+        '--require-work-provider-runtime/--allow-work-provider-runtime-down',
+        help='Require local work-tracking runtime reachability before MCP bootstrap continues.',
+    ),
     enforce_single_master_lock: bool = typer.Option(
         True,
         '--enforce-single-master-lock/--allow-non-master-provider',
@@ -610,6 +150,11 @@ def run(  # noqa: PLR0913
         True,
         '--install-mcp/--skip-install-mcp',
         help='Install MCP config for the selected profile.',
+    ),
+    sync_repo_local_mcp: bool = typer.Option(
+        True,
+        '--sync-repo-local-mcp/--skip-repo-local-mcp',
+        help='Sync repo-local AI MCP config for the selected profile.',
     ),
     run_mcp_gates: bool = typer.Option(
         True,
@@ -676,10 +221,12 @@ def run(  # noqa: PLR0913
         wait_for_work_tracking=wait_for_work_tracking,
         work_tracking_wait_seconds=work_tracking_wait_seconds,
         require_work_provider_ready=require_work_provider_ready,
+        require_work_provider_runtime=require_work_provider_runtime,
         enforce_single_master_lock=enforce_single_master_lock,
         allow_adapter_work_provider=allow_adapter_work_provider,
         run_provider_contract_gate=run_provider_contract_gate,
         install_mcp=install_mcp,
+        sync_repo_local_mcp=sync_repo_local_mcp,
         run_mcp_gates=run_mcp_gates,
         write_role_matrix=write_role_matrix,
         role_matrix_template=role_matrix_template,
@@ -708,10 +255,12 @@ def run(  # noqa: PLR0913
     wait_for_work_tracking = args.wait_for_work_tracking
     work_tracking_wait_seconds = args.work_tracking_wait_seconds
     require_work_provider_ready = args.require_work_provider_ready
+    require_work_provider_runtime = args.require_work_provider_runtime
     enforce_single_master_lock = args.enforce_single_master_lock
     allow_adapter_work_provider = args.allow_adapter_work_provider
     run_provider_contract_gate = args.run_provider_contract_gate
     install_mcp = args.install_mcp
+    sync_repo_local_mcp = args.sync_repo_local_mcp
     run_mcp_gates = args.run_mcp_gates
     write_role_matrix = args.write_role_matrix
     role_matrix_template = args.role_matrix_template
@@ -725,8 +274,18 @@ def run(  # noqa: PLR0913
 
     root = _resolve_repo_root(repo_root_path)
     emit_line(f'Repository root: {root}')
+    env_file_path = resolve_tools_env_cli_file(root, env_file)
+    compose_path = _resolve_relative_path(root, compose_file)
+    role_matrix_template_path = _resolve_relative_path(root, role_matrix_template)
+    role_matrix_output_path = _resolve_relative_path(root, role_matrix_output)
+    curated_skill_list_path = _resolve_relative_path(root, curated_skill_list_file)
+    env_values = (
+        load_env_file(env_file_path) if env_file_path is not None and env_file_path.exists() else {}
+    )
+    provider_environ = dict(os.environ)
+    provider_environ.update(env_values)
     resolved_mcp_profile = _resolve_mcp_profile(mcp_profile, root=root)
-    provider_status = resolve_work_provider_status(work_provider)
+    provider_status = resolve_work_provider_status(work_provider, environ=provider_environ)
     resolved_work_provider = str(provider_status['provider'])
     resolved_work_server = _resolve_work_tracking_server(resolved_work_provider)
     missing_env = list(provider_status.get('missing_env', []))
@@ -755,6 +314,7 @@ def run(  # noqa: PLR0913
                 command=provider_guard,
                 cwd=root,
                 dry_run=dry_run,
+                env_overrides=provider_environ,
             )
             != 0
         ):
@@ -769,12 +329,6 @@ def run(  # noqa: PLR0913
             != 0
         ):
             return 1
-
-    env_file_path = resolve_tools_env_cli_file(root, env_file)
-    compose_path = _resolve_relative_path(root, compose_file)
-    role_matrix_template_path = _resolve_relative_path(root, role_matrix_template)
-    role_matrix_output_path = _resolve_relative_path(root, role_matrix_output)
-    curated_skill_list_path = _resolve_relative_path(root, curated_skill_list_file)
 
     if start_work_tracking:
         if resolved_work_provider == 'youtrack':
@@ -802,7 +356,6 @@ def run(  # noqa: PLR0913
                 return 1
 
             if wait_for_work_tracking and not dry_run:
-                env_values = load_env_file(env_file_path) if env_file_path is not None else {}
                 host = _resolve_work_tracking_host(resolved_work_provider, env_values)
                 port = _resolve_work_tracking_port(resolved_work_provider, env_values)
                 emit_line(
@@ -827,6 +380,24 @@ def run(  # noqa: PLR0913
                 )
             )
 
+    if require_work_provider_runtime and not dry_run:
+        runtime_probe = resolve_work_provider_runtime_probe(
+            resolved_work_provider,
+            environ=provider_environ,
+            timeout_seconds=1.0,
+        )
+        if bool(runtime_probe.get('runtime_checked')) or bool(
+            runtime_probe.get('runtime_endpoint')
+        ):
+            emit_line(
+                'Work provider runtime: {0}'.format(
+                    render_work_provider_runtime_probe_summary(runtime_probe)
+                )
+            )
+        if not bool(runtime_probe.get('runtime_ready', True)):
+            emit_line('Work provider runtime requirement failed.')
+            return 1
+
     if install_mcp:
         mcp_install = [
             sys.executable,
@@ -844,6 +415,27 @@ def run(  # noqa: PLR0913
                 command=mcp_install,
                 cwd=root,
                 dry_run=dry_run,
+                env_overrides=provider_environ,
+            )
+            != 0
+        ):
+            return 1
+
+    if sync_repo_local_mcp:
+        repo_local_mcp_sync = [
+            sys.executable,
+            '-m',
+            'scripts.sync.sync_local_mcp_config',
+            '--profile',
+            resolved_mcp_profile,
+        ]
+        if (
+            _run_step(
+                label='mcp_local_sync',
+                command=repo_local_mcp_sync,
+                cwd=root,
+                dry_run=dry_run,
+                env_overrides=provider_environ,
             )
             != 0
         ):
@@ -869,6 +461,7 @@ def run(  # noqa: PLR0913
                     command=gate_cmd,
                     cwd=root,
                     dry_run=dry_run,
+                    env_overrides=provider_environ,
                 )
                 != 0
             ):
@@ -1017,13 +610,29 @@ def _build_compose_command(
     return command
 
 
-def _run_step(*, label: str, command: Sequence[str], cwd: Path, dry_run: bool) -> int:
+def _run_step(
+    *,
+    label: str,
+    command: Sequence[str],
+    cwd: Path,
+    dry_run: bool,
+    env_overrides: Optional[Dict[str, str]] = None,
+) -> int:
     """Run one bootstrap step and emit compact diagnostics."""
     printable = ' '.join(command)
     emit_line(f'[{label}] {printable}')
     if dry_run:
         return 0
-    result = run_command(command, cwd=cwd, capture_output=True, check=False)
+    command_env = apply_pythonpath(root=cwd)
+    if env_overrides:
+        command_env.update(env_overrides)
+    result = run_command(
+        command,
+        cwd=cwd,
+        env=command_env,
+        capture_output=True,
+        check=False,
+    )
     stdout = (result.stdout or '').strip()
     stderr = (result.stderr or '').strip()
     if result.returncode != 0:
@@ -1097,160 +706,22 @@ def _wait_for_port(host: str, port: int, timeout_seconds: int) -> bool:
     return False
 
 
-def _load_role_matrix_template(path: Path) -> Dict[str, object]:
-    """Load role matrix template from JSON file or fall back to defaults."""
-    if not path.exists():
-        fallback_template = repo_root() / DEFAULT_ROLE_MATRIX_TEMPLATE
-        if fallback_template.exists():
-            payload = json.loads(read_text(fallback_template, encoding='utf-8-sig'))
-            if not isinstance(payload, dict):
-                raise TypeError(f'Role matrix template must be a JSON object: {fallback_template}')
-            return payload
-        return copy.deepcopy(DEFAULT_ROLE_MATRIX)
-    payload = json.loads(read_text(path, encoding='utf-8-sig'))
-    if not isinstance(payload, dict):
-        raise TypeError(f'Role matrix template must be a JSON object: {path}')
-    return payload
-
-
-def _resolve_role_matrix_human_login(payload: Dict[str, object]) -> str:
-    """Resolve the human login for one generated role matrix payload."""
-    explicit = str(os.environ.get(AGENTIC_HUMAN_LOGIN_ENV, '') or '').strip()
-    if explicit:
-        return explicit
-
-    template_login = ''
-    meta = payload.get('_meta')
-    if isinstance(meta, dict):
-        seat_plan = meta.get('seat_plan')
-        if isinstance(seat_plan, dict):
-            template_login = str(seat_plan.get('human_login') or '').strip()
-    if not template_login:
-        control_plane = payload.get('control_plane')
-        if isinstance(control_plane, dict):
-            human_admin = control_plane.get('human_admin')
-            if isinstance(human_admin, dict):
-                template_login = str(human_admin.get('login') or '').strip()
-
-    if template_login and template_login != DEFAULT_HUMAN_LOGIN:
-        return template_login
-
-    process_user = str(os.environ.get('USERNAME') or os.environ.get('USER') or '').strip()
-    if process_user:
-        return process_user
-    if template_login:
-        return template_login
-    return DEFAULT_HUMAN_LOGIN
-
-
-def _apply_role_matrix_identity_overrides(payload: Dict[str, object]) -> Dict[str, object]:
-    """Inject portable human identity defaults into one role matrix payload."""
-    human_login = _resolve_role_matrix_human_login(payload)
-    meta = payload.get('_meta')
-    if isinstance(meta, dict):
-        seat_plan = meta.get('seat_plan')
-        if isinstance(seat_plan, dict):
-            seat_plan['human_login'] = human_login
-    control_plane = payload.get('control_plane')
-    if isinstance(control_plane, dict):
-        human_admin = control_plane.get('human_admin')
-        if isinstance(human_admin, dict):
-            human_admin['login'] = human_login
-    return payload
-
-
-def _write_role_matrix(  # noqa: PLR0913
-    *,
-    template_path: Path,
-    output_path: Path,
-    work_provider: str,
-    work_server: str,
-    dry_run: bool,
-) -> bool:
-    """Write runtime role matrix with bootstrap metadata."""
-    try:
-        payload = _load_role_matrix_template(template_path)
-    except Exception as exc:  # pragma: no cover - defensive
-        emit_line(f'Failed to load role matrix template: {exc}')
-        return False
-    payload = _apply_role_matrix_provider_overrides(payload, work_server=work_server)
-    payload = _apply_role_matrix_identity_overrides(payload)
-    existing_meta = payload.get('_meta')
-    meta_payload = dict(existing_meta) if isinstance(existing_meta, dict) else {}
-    meta_payload.update(
-        {
-            'generated_by': 'scripts.ops.bootstrap_agentic_team_workspace',
-            'generated_at_utc': datetime.now(timezone.utc).isoformat(),
-            'template_path': str(template_path),
-            'work_provider': work_provider,
-            'work_tracking_server': work_server or 'none',
-        }
-    )
-    payload['_meta'] = meta_payload
-    rendered = '{0}\n'.format(json.dumps(payload, indent=2, ensure_ascii=True))
-    emit_line(f'[role_matrix] write -> {output_path}')
-    if dry_run:
-        return True
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(output_path, rendered, encoding='utf-8', newline='\n')
-    return True
-
-
-def _apply_role_matrix_provider_overrides(
-    payload: Dict[str, object],
-    *,
-    work_server: str,
-) -> Dict[str, object]:
-    """Rewrite work-tracking tokens in role-matrix payload for active provider."""
-    rendered = _rewrite_node(payload, work_server=work_server)
-    if not isinstance(rendered, dict):
-        raise TypeError('Role matrix payload must remain a mapping after provider rewrite')
-    return rendered
-
-
-def _rewrite_node(node: object, *, work_server: str) -> object:
-    """Recursively rewrite work-tracking marker tokens in nested payloads."""
-    if isinstance(node, dict):
-        return {key: _rewrite_node(value, work_server=work_server) for key, value in node.items()}
-    if isinstance(node, list):
-        rewritten: List[object] = []
-        seen_tokens = set()
-        for item in node:
-            value = _rewrite_node(item, work_server=work_server)
-            if isinstance(value, str):
-                token = value.strip()
-                if token in _WORK_TRACKING_TOKEN_SET:
-                    if not work_server:
-                        continue
-                    token = work_server
-                    value = token
-                if token and token not in seen_tokens:
-                    rewritten.append(value)
-                    seen_tokens.add(token)
-                continue
-            rewritten.append(value)
-        return rewritten
-    return node
-
-
 def _build_provider_next_step_hint(provider: str) -> str:
     """Render provider-specific next-step guidance after bootstrap completes."""
     if provider == 'youtrack':
         return (
-            'Next: set YOUTRACK_MCP_AUTH_HEADER in your env file, then run '
-            '"python -m di_effect_tooling.mcp smoke --use-ai-config".'
+            'Next: run "just mcp-local-smoke servers=youtrack". If auth redirects to '
+            'localhost:8080, reset or migrate '
+            'var/tools/youtrack/{conf,data} before retrying.'
         )
     if provider == 'gitlab':
         return (
             'Next: ensure bootstrap used --mcp-profile agentic-team-gitlab and set '
             'DI_EFFECT_GITLAB_URL, DI_EFFECT_GITLAB_TOKEN, and '
             'DI_EFFECT_GITLAB_PROJECT_ID, then run '
-            '"python -m di_effect_tooling.mcp smoke --use-ai-config".'
+            '"just mcp-local-smoke servers=gitlab".'
         )
-    return (
-        'Next: verify control-plane local state and run '
-        '"python -m di_effect_tooling.mcp smoke --use-ai-config".'
-    )
+    return 'Next: verify control-plane local state and run "just mcp-local-smoke".'
 
 
 def _read_skill_names_from_file(path: Path) -> List[str]:

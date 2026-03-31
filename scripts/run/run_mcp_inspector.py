@@ -22,9 +22,9 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
-from di_effect_tooling.mcp.runtime.paths import resolve_repo_root
 from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.root import resolve_repo_root
 
 # ============================================================================
 # Config

@@ -62,6 +62,20 @@ Report findings first.
     _write(root / '.aiassistant' / 'rules' / 'openspec-workflow.md', '# OpenSpec\n')
     _write(root / '.aiassistant' / 'rules' / 'mcp-tooling.md', '# MCP\n')
     _write(
+        root / '.ai' / 'mcp' / 'mcp.json',
+        """{
+  "mcpServers": {
+    "di-effect-ssot": {
+      "command": "python"
+    },
+    "youtrack": {
+      "command": "npx"
+    }
+  }
+}
+""",
+    )
+    _write(
         root / '.config' / 'ide' / 'pycharm' / 'junie.xml',
         """<?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
@@ -111,6 +125,28 @@ Report findings first.
         root / '.idea' / 'runConfigurations',
     ):
         for name in run_config_names:
+            if name == 'run_mcp_ai_install.xml':
+                _write(
+                    run_dir / name,
+                    """<component name="ProjectRunConfigurationManager">
+  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile agentic-team --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+    <option name="PARAMETERS" value="install --clients ai --profile agentic-team --skip-pycharm" />
+  </configuration>
+</component>
+""",
+                )
+                continue
+            if name == 'run_mcp_junie_install.xml':
+                _write(
+                    run_dir / name,
+                    """<component name="ProjectRunConfigurationManager">
+  <configuration name="python -m di_effect_tooling.mcp install --clients junie --profile agentic-team --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+    <option name="PARAMETERS" value="install --clients junie --profile agentic-team --skip-pycharm" />
+  </configuration>
+</component>
+""",
+                )
+                continue
             _write(run_dir / name, '<component name="ProjectRunConfigurationManager" />\n')
 
 
@@ -221,10 +257,62 @@ def test_collect_auto_checks_reports_local_run_config_drift(tmp_path: Path):
     assert 'run_ide_apply.xml' in by_name['Local AI/MCP run configurations'].detail
 
 
+def test_collect_auto_checks_reports_mcp_install_profile_drift(tmp_path: Path):
+    _create_recommended_layout(tmp_path)
+    _write(
+        tmp_path / '.config' / 'ide' / 'pycharm' / 'runConfigurations' / 'run_mcp_ai_install.xml',
+        """<component name="ProjectRunConfigurationManager">
+  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+    <option name="PARAMETERS" value="install --clients ai --profile agentic-memory --skip-pycharm" />
+  </configuration>
+</component>
+""",
+    )
+
+    checks = run_ai_ide_audit._collect_auto_checks(  # noqa: SLF001
+        tmp_path,
+        tmp_path / '.idea',
+        tmp_path / '.config' / 'ide' / 'pycharm',
+    )
+    by_name = {check.name: check for check in checks}
+
+    assert by_name['Shared AI/MCP run configurations'].ok is False
+    assert 'run_mcp_ai_install.xml' in by_name['Shared AI/MCP run configurations'].detail
+    assert 'agentic-team' in by_name['Shared AI/MCP run configurations'].detail
+    assert by_name['Local AI/MCP run configurations'].ok is True
+
+
 def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_path: Path):
     _create_recommended_layout(tmp_path)
+    ai_home_config = tmp_path / '.home' / 'ai' / 'mcp.json'
+    junie_home_config = tmp_path / '.home' / 'junie' / 'mcp.json'
     user_root = tmp_path / 'PyCharm2025.3'
     options_dir = user_root / 'options'
+    _write(
+        ai_home_config,
+        """{
+  "mcpServers": {
+    "desktop-commander": {
+      "command": "python"
+    },
+    "youtrack": {
+      "command": "npx"
+    }
+  }
+}
+""",
+    )
+    _write(
+        junie_home_config,
+        """{
+  "mcpServers": {
+    "desktop-commander": {
+      "command": "python"
+    }
+  }
+}
+""",
+    )
     _write(
         options_dir / 'junie.xml',
         """<application>
@@ -237,7 +325,22 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     _write(
         options_dir / 'llm.mcpServers.xml',
         """<application>
-  <component name="McpApplicationServerCommands" autoEnableExternalChanges="true" />
+  <component name="McpApplicationServerCommands" autoEnableExternalChanges="true">
+    <commands>
+      <McpServerConfigurationProperties>
+        <option name="enabled" value="true" />
+        <option name="name" value="desktop-commander" />
+      </McpServerConfigurationProperties>
+      <McpServerConfigurationProperties>
+        <option name="enabled" value="true" />
+        <option name="name" value="youtrack" />
+      </McpServerConfigurationProperties>
+      <McpServerConfigurationProperties>
+        <option name="enabled" value="false" />
+        <option name="name" value="memory" />
+      </McpServerConfigurationProperties>
+    </commands>
+  </component>
 </application>
 """,
     )
@@ -280,6 +383,8 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     monkeypatch.setattr(
         run_ai_ide_audit, 'resolve_pycharm_root', lambda override=None: str(user_root)
     )
+    monkeypatch.setattr(run_ai_ide_audit, 'default_ai_path', lambda: str(ai_home_config))
+    monkeypatch.setattr(run_ai_ide_audit, 'default_junie_path', lambda: str(junie_home_config))
 
     advisories = run_ai_ide_audit._collect_local_user_advisories(  # noqa: SLF001
         tmp_path / '.idea',
@@ -288,20 +393,53 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     by_name = {item.name: item.detail for item in advisories}
 
     assert by_name['Junie project question frequency'] == 'AskWhenNeeded'
+    assert by_name['Repo-local project MCP'] == 'YouTrack enabled (2 server(s))'
+    assert by_name['AI Assistant home MCP config'] == 'YouTrack enabled (2 server(s))'
+    assert by_name['Junie home MCP config'] == 'missing YouTrack (1 server(s))'
     assert by_name['PyCharm user config root'] == str(user_root)
     assert by_name['Junie user model'] == 'Claude Opus 4.6'
     assert by_name['AI Assistant MCP auto-enable'] == 'enabled'
+    assert (
+        by_name['PyCharm enabled MCP commands']
+        == 'YouTrack enabled (2 enabled: desktop-commander, youtrack)'
+    )
     assert by_name['PyCharm MCP server'] == 'server enabled, Brave mode disabled'
     assert by_name['AI Assistant custom prompts'] == '1 custom prompt(s)'
 
 
 def test_collect_local_user_advisories_handles_missing_user_root(monkeypatch, tmp_path: Path):
     _create_recommended_layout(tmp_path)
+    ai_home_config = tmp_path / '.home' / 'ai' / 'mcp.json'
+    junie_home_config = tmp_path / '.home' / 'junie' / 'mcp.json'
+    _write(
+        ai_home_config,
+        """{
+  "mcpServers": {
+    "youtrack": {
+      "command": "npx"
+    }
+  }
+}
+""",
+    )
+    _write(
+        junie_home_config,
+        """{
+  "mcpServers": {
+    "desktop-commander": {
+      "command": "python"
+    }
+  }
+}
+""",
+    )
 
     def _raise_value_error(override=None):  # noqa: ANN001
         raise ValueError('no installed PyCharm config directory')
 
     monkeypatch.setattr(run_ai_ide_audit, 'resolve_pycharm_root', _raise_value_error)
+    monkeypatch.setattr(run_ai_ide_audit, 'default_ai_path', lambda: str(ai_home_config))
+    monkeypatch.setattr(run_ai_ide_audit, 'default_junie_path', lambda: str(junie_home_config))
 
     advisories = run_ai_ide_audit._collect_local_user_advisories(  # noqa: SLF001
         tmp_path / '.idea',
@@ -310,6 +448,9 @@ def test_collect_local_user_advisories_handles_missing_user_root(monkeypatch, tm
     by_name = {item.name: item.detail for item in advisories}
 
     assert by_name['Junie project question frequency'] == 'AskWhenNeeded'
+    assert by_name['Repo-local project MCP'] == 'YouTrack enabled (2 server(s))'
+    assert by_name['AI Assistant home MCP config'] == 'YouTrack enabled (1 server(s))'
+    assert by_name['Junie home MCP config'] == 'missing YouTrack (1 server(s))'
     assert (
         'unavailable: no installed PyCharm config directory' in by_name['PyCharm user config root']
     )
@@ -318,8 +459,8 @@ def test_collect_local_user_advisories_handles_missing_user_root(monkeypatch, tm
 def test_run_mcp_checks_executes_doctor_and_smoke(monkeypatch, tmp_path: Path):
     commands = []
 
-    def _fake_run(command, cwd=None, capture_output=False):  # noqa: ANN001
-        commands.append((list(command), cwd, capture_output))
+    def _fake_run(command, cwd=None, env=None, capture_output=False):  # noqa: ANN001
+        commands.append((list(command), cwd, capture_output, env))
         return CompletedProcess(command, 0, stdout='ok', stderr='')
 
     monkeypatch.setattr(run_ai_ide_audit, 'run_command', _fake_run)
@@ -334,25 +475,38 @@ def test_run_mcp_checks_executes_doctor_and_smoke(monkeypatch, tmp_path: Path):
     assert all(check.ok for check in checks)
     assert commands == [
         (
-            ['/usr/bin/python', '-m', 'di_effect_tooling.mcp', 'doctor'],
+            [
+                '/usr/bin/python',
+                '-m',
+                'di_effect_tooling.mcp',
+                'doctor',
+                '--profile',
+                'agentic-team',
+            ],
             tmp_path,
             True,
+            commands[0][3],
         ),
         (
             ['/usr/bin/python', '-m', 'di_effect_tooling.mcp', 'smoke', '--use-ai-config'],
             tmp_path,
             True,
+            commands[1][3],
         ),
         (
             ['/usr/bin/python', '-m', 'di_effect_tooling.mcp', 'smoke', '--use-junie-config'],
             tmp_path,
             True,
+            commands[2][3],
         ),
     ]
+    assert all(call[3] is not None for call in commands)
+    assert all('PYTHONPATH' in call[3] for call in commands)
+    assert all(str(tmp_path) in call[3]['PYTHONPATH'] for call in commands)
 
 
 def test_run_mcp_checks_surfaces_last_failure_line(monkeypatch, tmp_path: Path):
-    def _fake_run(command, cwd=None, capture_output=False):  # noqa: ANN001
+    def _fake_run(command, cwd=None, env=None, capture_output=False):  # noqa: ANN001
         return CompletedProcess(
             command,
             1,
@@ -372,6 +526,30 @@ def test_run_mcp_checks_surfaces_last_failure_line(monkeypatch, tmp_path: Path):
         "failed: ModuleNotFoundError: No module named 'di_effect_tooling.mcp.runtime.catalog'",
         "failed: ModuleNotFoundError: No module named 'di_effect_tooling.mcp.runtime.catalog'",
     ]
+
+
+def test_summarize_process_output_prefers_failed_json_payload():
+    stdout = """[
+  {
+    "name": "filesystem",
+    "ok": true
+  },
+  {
+    "name": "youtrack",
+    "ok": false,
+    "error": "auth endpoint timed out"
+  },
+  {
+    "name": "memory",
+    "ok": false,
+    "error": "tool call failed"
+  }
+]"""
+
+    assert (
+        run_ai_ide_audit._summarize_process_output(stdout, '', failed=True)  # noqa: SLF001
+        == 'youtrack: auth endpoint timed out; memory: tool call failed'
+    )
 
 
 def test_run_includes_mcp_checks_when_enabled(monkeypatch, tmp_path: Path):
@@ -494,8 +672,12 @@ def test_emit_report_prints_mcp_refresh_commands(monkeypatch):
     assert code == 1
     assert 'Suggested MCP refresh commands:' in emitted
     assert (
-        '- python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm'
+        '- python -m di_effect_tooling.mcp install --clients ai --profile agentic-team --skip-pycharm'
         in emitted
     )
-    assert '- python -m scripts.sync.sync_local_mcp_config' in emitted
-    assert '- python -m di_effect_tooling.mcp doctor' in emitted
+    assert '- python -m scripts.sync.sync_local_mcp_config --profile agentic-team' in emitted
+    assert '- just _mcp args="doctor --profile agentic-team --json"' in emitted
+    assert (
+        '- python -m scripts.run.run_work_tracking_provider --provider youtrack '
+        '--require-runtime --json-output' in emitted
+    )

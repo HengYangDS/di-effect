@@ -52,7 +52,7 @@ freshness signals and review obligations across docs, see
 - ADRs: 37 total (37 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: unknown, end unknown, report commit unknown, current head c3733bb4, report dirty unknown, freshness unknown
+- Test evidence: unknown, end unknown, report commit unknown, current head 218170af, report dirty unknown, freshness unknown
 
 <!-- /DOC-AUTO -->
 

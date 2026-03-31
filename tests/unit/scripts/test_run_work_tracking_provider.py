@@ -71,6 +71,52 @@ def test_run_returns_one_when_required_and_not_ready(monkeypatch):
     assert code == 1
 
 
+def test_run_returns_one_when_runtime_required_and_unreachable(monkeypatch):
+    monkeypatch.setattr(
+        module,
+        'resolve_control_plane_lock_status',
+        lambda _provider, **_kwargs: {
+            'provider': 'youtrack',
+            'allowed_providers': ['youtrack'],
+            'ready': True,
+            'single_master_provider': 'youtrack',
+            'control_plane_locked': True,
+            'violations': [],
+        },
+    )
+    monkeypatch.setattr(
+        module, 'resolve_work_provider_summary', lambda _provider: 'provider=youtrack'
+    )
+    monkeypatch.setattr(
+        module,
+        'resolve_work_provider_runtime_probe',
+        lambda *_args, **_kwargs: {
+            'runtime_ready': False,
+            'runtime_checked': True,
+            'runtime_endpoint': 'http://localhost:8081/mcp',
+            'runtime_detail': 'local endpoint refused the connection',
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        'render_work_provider_runtime_probe_summary',
+        lambda payload: str(payload['runtime_detail']),
+    )
+    code = module._run(
+        SimpleNamespace(
+            provider='youtrack',
+            require_ready=False,
+            require_runtime=True,
+            runtime_timeout=1.0,
+            enforce_single_master=True,
+            allow_adapter_mode=False,
+            mcp_profile=None,
+            json_output=False,
+        )
+    )
+    assert code == 1
+
+
 def test_run_returns_one_when_control_plane_violates(monkeypatch):
     monkeypatch.setattr(
         module,

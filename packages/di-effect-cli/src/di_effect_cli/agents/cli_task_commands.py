@@ -58,6 +58,7 @@ def register_task_commands(task_app: Any, typer_module: Any) -> None:
         status: str = typer_module.Option('next', '--status', callback=status_option),
         scope: str = typer_module.Option('', '--scope'),
         goal: str = typer_module.Option('', '--goal'),
+        reason: str = typer_module.Option('', '--reason'),
         acceptance: Optional[List[str]] = typer_module.Option(  # noqa: B008
             None,
             '--acceptance',
@@ -103,6 +104,7 @@ def register_task_commands(task_app: Any, typer_module: Any) -> None:
                 status=status,
                 scope=scope,
                 goal=goal,
+                reason=reason,
                 acceptance=acceptance,
                 risk_budget=risk_budget,
                 responsible_agent_id=responsible_agent_id,

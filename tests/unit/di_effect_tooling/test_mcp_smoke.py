@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import anyio
+import pytest
 
 import di_effect_tooling.mcp.runtime.smoke as smoke_module
 from di_effect_tooling.mcp.runtime.smoke import _expand_env_value
@@ -207,3 +208,78 @@ def test_resolve_config_uses_config_inference_when_no_checkout_root(monkeypatch,
 
     assert resolved_root == str(config_root.resolve())
     assert resolved_python == 'python'
+
+
+def test_run_smoke_rejects_unknown_requested_servers(tmp_path: Path):
+    with pytest.raises(SystemExit, match='Requested MCP servers not configured: youtrack'):
+        anyio.run(
+            smoke_module._run_smoke,  # noqa: SLF001
+            {'mcpServers': {'di-effect-ssot': {'command': 'python', 'args': ['-m', 'server']}}},
+            str(tmp_path),
+            1,
+            ['youtrack'],
+            SimpleNamespace(var_dirname='var', tools_state_dirname='tools'),
+            None,
+        )
+
+
+def test_smoke_failure_hint_reports_youtrack_protected_resource_mismatch(tmp_path: Path):
+    errlog = tmp_path / 'mcp_smoke_youtrack.log'
+    errlog.write_text(
+        (
+            'Connection error: Error: Protected resource http://localhost:8080/mcp '
+            'does not match expected http://localhost:8081/mcp (or origin)\n'
+        ),
+        encoding='utf-8',
+    )
+
+    message = smoke_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
+        name='youtrack',
+        errlog_path=errlog,
+    )
+
+    assert 'http://localhost:8080/mcp' in message
+    assert 'http://localhost:8081/mcp' in message
+    assert 'var/tools/youtrack/{conf,data}' in message
+
+
+def test_smoke_failure_hint_reports_youtrack_connection_refused(tmp_path: Path):
+    errlog = tmp_path / 'mcp_smoke_youtrack.log'
+    errlog.write_text(
+        (
+            '[39080] Connecting to remote server: http://localhost:8081/mcp\n'
+            "    code: 'ECONNREFUSED'\n"
+        ),
+        encoding='utf-8',
+    )
+
+    message = smoke_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
+        name='youtrack',
+        errlog_path=errlog,
+    )
+
+    assert 'http://localhost:8081/mcp' in message
+    assert 'repo-local work-tracking runtime is not reachable' in message
+
+
+def test_smoke_failure_hint_reports_youtrack_auth_server_connection_refused(tmp_path: Path):
+    errlog = tmp_path / 'mcp_smoke_youtrack.log'
+    errlog.write_text(
+        (
+            '[48832] Discovered authorization server: http://127.0.0.1:8080/hub\n'
+            '[48832] Connecting to remote server: http://localhost:8081/mcp\n'
+            "    code: 'ECONNREFUSED'\n"
+            "    address: '127.0.0.1'\n"
+            '    port: 8080\n'
+        ),
+        encoding='utf-8',
+    )
+
+    message = smoke_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
+        name='youtrack',
+        errlog_path=errlog,
+    )
+
+    assert 'http://127.0.0.1:8080/hub' in message
+    assert 'http://localhost:8081/mcp' in message
+    assert 'Hub auth URL' in message

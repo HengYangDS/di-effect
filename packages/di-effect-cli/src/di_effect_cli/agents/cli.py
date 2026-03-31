@@ -9,6 +9,9 @@ Boundary: CLI composition only; delegates command wiring and execution elsewhere
 # Imports
 # ============================================================================
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -23,6 +26,8 @@ from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.pythonpath import build_pythonpath
+from di_effect_tooling.repo.root import resolve_repo_root
 
 # ============================================================================
 # Exports
@@ -35,7 +40,13 @@ __all__ = [
 ]
 
 # ============================================================================
-# Public API
+# Config
+# ============================================================================
+
+_ACTIVE_ROOT_ENV = 'DI_EFFECT_AGENTS_ACTIVE_ROOT'
+
+# ============================================================================
+# CLI
 # ============================================================================
 
 
@@ -82,8 +93,56 @@ def build_app() -> Any:
     return app
 
 
+def _current_module_repo_root() -> Path:
+    """Return the repo root that provided this module."""
+    return resolve_repo_root(Path(__file__))
+
+
+def _resolve_entrypoint_repo_root() -> Path:
+    """Resolve the repo root that should own this invocation."""
+    candidate = resolve_repo_root(Path.cwd())
+    if _looks_like_checkout_root(candidate):
+        return candidate
+    return _current_module_repo_root()
+
+
+def _looks_like_checkout_root(path: Path) -> bool:
+    """Return whether one path looks like a repo checkout root."""
+    return (
+        path.is_dir()
+        and (path / '.git').exists()
+        and (path / 'pyproject.toml').is_file()
+        and (path / 'packages').is_dir()
+        and (path / '.config' / 'tooling').is_dir()
+    )
+
+
+def _run_current_checkout_module(repo_root: Path) -> int:
+    """Re-exec the agents CLI with repo-local PYTHONPATH for one checkout."""
+    env = dict(os.environ)
+    env['PYTHONPATH'] = build_pythonpath(repo_root)
+    env[_ACTIVE_ROOT_ENV] = str(repo_root)
+    command = [sys.executable, '-m', 'di_effect_cli.agents.cli']
+    command.extend(sys.argv[1:])
+    return subprocess.call(command, env=env, cwd=str(Path.cwd()))  # noqa: S603
+
+
+def _route_current_checkout(repo_root: Path, module_root: Path) -> Optional[int]:
+    """Route execution to the current checkout when the module came from elsewhere."""
+    if repo_root == module_root:
+        return None
+    active_root = os.environ.get(_ACTIVE_ROOT_ENV, '')
+    if active_root == str(repo_root):
+        message = (
+            'Unable to activate current checkout for `python -m di_effect_cli.agents.cli`: '
+            'expected {0}, but module loaded from {1}.'.format(repo_root, module_root)
+        )
+        raise SystemExit(message)
+    return _run_current_checkout_module(repo_root)
+
+
 # ============================================================================
-# Module State
+# Helpers
 # ============================================================================
 
 app = build_app()
@@ -99,6 +158,11 @@ def main() -> int:
     Returns:
         int: Exit code.
     """
+    repo_root = _resolve_entrypoint_repo_root()
+    module_root = _current_module_repo_root()
+    reroute_exit = _route_current_checkout(repo_root, module_root)
+    if reroute_exit is not None:
+        return reroute_exit
     return run_app(app)
 
 

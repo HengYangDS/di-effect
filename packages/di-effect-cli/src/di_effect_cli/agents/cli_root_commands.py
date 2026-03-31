@@ -21,6 +21,8 @@ from di_effect_cli.agents.commands.claims import run_release
 from di_effect_cli.agents.commands.claims import run_touch
 from di_effect_cli.agents.commands.diagnostics import run_doctor
 from di_effect_cli.agents.commands.diagnostics import run_focus
+from di_effect_cli.agents.commands.projection import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
+from di_effect_cli.agents.commands.projection import run_project
 from di_effect_cli.agents.commands.runtime import run_pulse
 from di_effect_cli.agents.commands.task_status import run_status
 from di_effect_cli.agents.commands.tasks import run_files
@@ -198,6 +200,66 @@ def register_root_commands(app: Any, typer_module: Any) -> None:  # noqa: C901
     def _sync(ctx: TyperContext) -> int:
         return run_sync(ctx_args(ctx))
 
+    @app.command('project')
+    def _project(
+        ctx: TyperContext,
+        apply: bool = typer_module.Option(
+            False,
+            '--apply',
+            help='Apply provider mutations. Without this flag, output a dry-run projection plan only.',
+        ),
+        prune_stale: bool = typer_module.Option(
+            False,
+            '--prune-stale/--no-prune-stale',
+            help='Transition authority-only tasks to done status.',
+        ),
+        env_file: str = typer_module.Option(
+            '',
+            '--env-file',
+            help='Dotenv file path used to overlay authority provider env values.',
+        ),
+        no_env_file: bool = typer_module.Option(
+            False,
+            '--no-env-file',
+            help='Skip dotenv overlay and use process env only.',
+        ),
+        report_json: str = typer_module.Option(
+            '',
+            '--report-json',
+            help='Optional repo-relative JSON report path override.',
+        ),
+        use_mcp_auth_token_fallback: bool = typer_module.Option(
+            True,
+            '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
+            help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
+        ),
+        owner: str = typer_module.Option(
+            '',
+            '--owner',
+            help='Owner field recorded for provider-created or updated tasks.',
+        ),
+        json_output: bool = typer_module.Option(False, '--json'),
+        json_lines: bool = typer_module.Option(False, '--json-lines'),
+    ) -> int:
+        return run_project(
+            ctx_args(
+                ctx,
+                apply=apply,
+                prune_stale=prune_stale,
+                env_file=env_file,
+                no_env_file=no_env_file,
+                report_json=report_json,
+                use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
+                owner=owner,
+                json=json_output,
+                json_lines=json_lines,
+            )
+        )
+
     @app.command('status')
-    def _status(ctx: TyperContext) -> int:
-        return run_status(ctx_args(ctx))
+    def _status(
+        ctx: TyperContext,
+        json_output: bool = typer_module.Option(False, '--json'),
+        json_lines: bool = typer_module.Option(False, '--json-lines'),
+    ) -> int:
+        return run_status(ctx_args(ctx, json=json_output, json_lines=json_lines))

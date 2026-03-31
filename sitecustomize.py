@@ -83,7 +83,7 @@ def _configure_pycache_prefix() -> None:
 
 def _configure_repo_paths() -> None:
     """Ensure repo root and package src paths are on sys.path."""
-    from repo_startup import bootstrap_repo_paths
+    from repo_path_bootstrap import bootstrap_repo_paths
 
     bootstrap_repo_paths(_REPO_ROOT)
 

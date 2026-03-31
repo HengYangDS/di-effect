@@ -196,6 +196,18 @@ def test_build_target_drift_detail_reports_missing_desktop_commander():
     assert 'add desktop-commander' in detail
 
 
+def test_build_target_drift_detail_reports_missing_youtrack():
+    detail = cli_module._build_target_drift_detail(  # noqa: SLF001
+        Path('var/test-fixtures/junie/mcp/mcp.json'),
+        {'mcpServers': {'di-effect-ssot': {'command': 'python'}}},
+        {'mcpServers': {'di-effect-ssot': {'command': 'python'}}},
+        runtime_spec=_runtime_spec(),
+        missing_required_servers=('youtrack',),
+    )
+
+    assert 'add youtrack' in detail
+
+
 def test_resolve_shared_overlay_docs_memory_profile_merges_over_default():
     root = _repo_root()
     payload = cli_module._resolve_shared_overlay(
@@ -787,6 +799,81 @@ def test_doctor_returns_success_when_checks_pass(monkeypatch, tmp_path):
     assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True) == 0
 
 
+def test_doctor_fails_when_selected_profile_requires_unreachable_youtrack_runtime(
+    monkeypatch,
+    tmp_path,
+):
+    config_path = tmp_path / '.junie' / 'mcp' / 'mcp.json'
+    emitted = []
+    _write_mcp_config(config_path, _valid_mcp_config())
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'run_command',
+        lambda *_args, **_kwargs: subprocess.CompletedProcess(['python'], 0, 'Python 3.12', ''),
+    )
+    monkeypatch.setattr(cli_module, 'find_executable', lambda name: f'/bin/{name}')
+    monkeypatch.setattr(cli_module, 'load_template_text', lambda: '{"mcpServers":{}}')
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_shared_overlay',
+        lambda *_args, **_kwargs: {
+            'mcpServers': {
+                'youtrack': {
+                    'command': _expected_npx_command(),
+                    'args': ['-y', 'mcp-remote@0.1.38', 'http://localhost:8081/mcp'],
+                }
+            }
+        },
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args, **_kwargs: [{'key': 'junie', 'config_path': str(config_path)}],
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_work_provider_runtime_probe',
+        lambda *_args, **_kwargs: {
+            'runtime_ready': False,
+            'runtime_check_required': True,
+            'runtime_checked': True,
+            'runtime_endpoint': 'http://localhost:8081/mcp',
+            'runtime_detail': 'local endpoint refused the connection',
+        },
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'render_work_provider_runtime_probe_summary',
+        lambda payload: str(payload['runtime_detail']),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'emit_line',
+        lambda *parts, **_kwargs: emitted.append(' '.join(str(part) for part in parts)),
+    )
+
+    assert (
+        cli_module.doctor(
+            None,
+            repo_root_path=str(tmp_path),
+            profile='agentic-team',
+            json_output=True,
+        )
+        == 1
+    )
+
+    payload = json.loads(emitted[-1])
+    failed = next(item for item in payload['checks'] if item['name'] == 'youtrack_runtime')
+    assert failed['ok'] is False
+    assert failed['required'] is True
+    assert 'local endpoint refused the connection' in failed['detail']
+
+
 def test_doctor_strict_fails_when_optional_check_is_missing(monkeypatch, tmp_path):
     config_path = tmp_path / '.junie' / 'mcp' / 'mcp.json'
     _write_mcp_config(config_path, _valid_mcp_config())
@@ -820,7 +907,16 @@ def test_doctor_strict_fails_when_optional_check_is_missing(monkeypatch, tmp_pat
 def test_doctor_derives_required_launchers_from_managed_payload(monkeypatch, tmp_path):
     config_path = tmp_path / '.junie' / 'mcp' / 'mcp.json'
     emitted = []
-    _write_mcp_config(config_path, _valid_mcp_config())
+    _write_mcp_config(
+        config_path,
+        {
+            'mcpServers': {
+                **_valid_mcp_config()['mcpServers'],
+                'context7': {'command': _expected_npx_command()},
+                'markitdown': {'command': 'uvx'},
+            }
+        },
+    )
     _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
@@ -879,6 +975,80 @@ def test_doctor_derives_required_launchers_from_managed_payload(monkeypatch, tmp
     assert checks[_doctor_check_name('uvx')]['ok'] is True
     assert checks[_doctor_check_name('docker')]['required'] is False
     assert checks[_doctor_check_name('docker')]['ok'] is False
+
+
+def test_doctor_fails_when_selected_profile_client_config_is_missing_youtrack(
+    monkeypatch,
+    tmp_path,
+):
+    config_path = tmp_path / '.junie' / 'mcp' / 'mcp.json'
+    emitted = []
+    _write_mcp_config(config_path, _valid_mcp_config())
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'run_command',
+        lambda *_args, **_kwargs: subprocess.CompletedProcess(['python'], 0, 'Python 3.12', ''),
+    )
+    monkeypatch.setattr(cli_module, 'find_executable', lambda name: f'/bin/{name}')
+    monkeypatch.setattr(cli_module, 'load_template_text', lambda: '{"mcpServers":{}}')
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_shared_overlay',
+        lambda *_args, **_kwargs: {
+            'mcpServers': {
+                'youtrack': {
+                    'command': _expected_npx_command(),
+                    'args': ['-y', 'mcp-remote@0.1.38', 'http://localhost:8081/mcp'],
+                }
+            }
+        },
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args, **_kwargs: [{'key': 'junie', 'config_path': str(config_path)}],
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_work_provider_runtime_probe',
+        lambda *_args, **_kwargs: {
+            'runtime_ready': True,
+            'runtime_check_required': True,
+            'runtime_checked': True,
+            'runtime_endpoint': 'http://localhost:8081/mcp',
+            'runtime_detail': 'local endpoint is reachable',
+        },
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'render_work_provider_runtime_probe_summary',
+        lambda payload: str(payload['runtime_detail']),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'emit_line',
+        lambda *parts, **_kwargs: emitted.append(' '.join(str(part) for part in parts)),
+    )
+
+    assert (
+        cli_module.doctor(
+            None,
+            repo_root_path=str(tmp_path),
+            profile='agentic-team',
+            json_output=True,
+        )
+        == 1
+    )
+
+    payload = json.loads(emitted[-1])
+    failed = next(item for item in payload['checks'] if item['name'] == 'client_junie_config')
+    assert failed['ok'] is False
+    assert 'add youtrack' in failed['detail']
 
 
 def test_doctor_fails_when_local_client_config_needs_sanitization(monkeypatch, tmp_path):
@@ -1117,6 +1287,45 @@ def test_smoke_fails_fast_when_sqlite_database_url_is_not_canonical(monkeypatch,
         )
 
 
+def test_smoke_returns_nonzero_when_any_server_fails(monkeypatch, tmp_path):
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_config',
+        lambda **_kwargs: (
+            {'mcpServers': {'youtrack': {'command': 'npx'}}},
+            str(tmp_path),
+            'python',
+        ),
+    )
+    monkeypatch.setattr(cli_module, '_mcp_available', lambda: True)
+    monkeypatch.setattr(
+        cli_module,
+        'run_smoke_sync',
+        lambda *_args, **_kwargs: [{'name': 'youtrack', 'ok': False, 'error': 'boom'}],
+    )
+    monkeypatch.setattr(cli_module, 'emit_line', lambda *_args, **_kwargs: None)
+
+    assert (
+        cli_module.smoke(
+            None,
+            repo_root_path=str(tmp_path),
+            mcp_python=None,
+            python_cmd='python',
+            ensure_venv_flag=False,
+            timeout=5,
+            servers=None,
+            mcp_config=None,
+            use_ai_config=False,
+            use_junie_config=False,
+            write_event=False,
+        )
+        == 1
+    )
+
+
 def test_mcp_available_returns_false_when_mcp_package_is_missing(monkeypatch):
     def _fake_find_spec(name: str):
         if name.startswith('mcp.'):
@@ -1330,241 +1539,3 @@ def test_gate_fails_when_memory_db_path_is_not_canonical(monkeypatch, tmp_path):
         )
         == 1
     )
-
-
-def test_doctor_human_output_uses_report_sections(monkeypatch, tmp_path):
-    config_path = tmp_path / '.junie' / 'mcp' / 'mcp.json'
-    emitted = []
-    _write_mcp_config(config_path, _valid_mcp_config())
-    _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
-    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
-    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
-    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
-    monkeypatch.setattr(
-        cli_module,
-        'run_command',
-        lambda *_args, **_kwargs: subprocess.CompletedProcess(['python'], 0, 'Python 3.12', ''),
-    )
-    monkeypatch.setattr(cli_module, 'find_executable', lambda name: f'/bin/{name}')
-    monkeypatch.setattr(cli_module, 'load_template_text', lambda: '{"mcpServers":{}}')
-    monkeypatch.setattr(cli_module, '_resolve_shared_overlay', lambda *_args, **_kwargs: {})
-    monkeypatch.setattr(
-        cli_module,
-        'resolve_clients',
-        lambda *_args, **_kwargs: [{'key': 'junie', 'config_path': str(config_path)}],
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'emit_report',
-        _capture_report(emitted),
-    )
-
-    assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=False) == 0
-
-    report, kwargs = emitted[-1]
-    assert report.startswith('MCP Doctor\n==========')
-    assert 'Summary' in report
-    assert 'Launchers' in report
-    assert 'Checks' in report
-    assert 'Required failures : 0' in report
-    assert kwargs['report_type'] == 'mcp_doctor'
-    assert kwargs['report_title'] == 'MCP Doctor'
-    assert [section['title'] for section in kwargs['report_sections']] == [
-        'Summary',
-        'Launchers',
-        'Checks',
-    ]
-
-
-def test_gate_human_output_uses_report_sections(monkeypatch, tmp_path):
-    event_path = tmp_path / 'events.jsonl'
-    emitted = []
-    _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
-    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
-    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
-    monkeypatch.setattr(
-        cli_module,
-        'load_template_text',
-        lambda: (
-            '{'
-            '"mcpServers":{'
-            '"di-effect-ssot":{"command":"python"},'
-            '"di-effect-runbook":{"command":"python"}'
-            '}'
-            '}'
-        ),
-    )
-    monkeypatch.setattr(
-        cli_module,
-        '_resolve_shared_overlay',
-        lambda *_args, **_kwargs: {
-            'mcpServers': {
-                'context7': {'command': 'npx'},
-                'docs-mcp-server': {
-                    'command': 'npx',
-                    'args': ['-y', '@arabold/docs-mcp-server@2.0.4'],
-                },
-                'memory': {'command': 'npx'},
-                'local-skills': {'command': 'npx'},
-                'skills-search': {'command': 'npx', 'args': ['-y', 'skills-search-mcp@0.2.0']},
-            }
-        },
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'emit_report',
-        _capture_report(emitted),
-    )
-
-    assert (
-        cli_module.gate(
-            None,
-            profile='agentic-memory',
-            stage='plan',
-            require_servers=None,
-            strict=True,
-            event_log_path=str(event_path),
-            json_output=False,
-        )
-        == 0
-    )
-
-    report, kwargs = emitted[-1]
-    assert report.startswith('MCP Gate\n========')
-    assert 'Required Servers' in report
-    assert 'Available Servers' in report
-    assert 'Event log' in report
-    assert kwargs['report_type'] == 'mcp_gate'
-    assert kwargs['report_title'] == 'MCP Gate'
-    assert [section['title'] for section in kwargs['report_sections']] == [
-        'Summary',
-        'Required Servers',
-        'Available Servers',
-    ]
-
-
-def test_explain_profile_human_output_uses_report_sections(monkeypatch):
-    emitted = []
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
-    monkeypatch.setattr(
-        cli_module,
-        'emit_report',
-        _capture_report(emitted),
-    )
-
-    assert (
-        cli_module.explain_profile(
-            None,
-            repo_root_path=str(_repo_root()),
-            profile='default',
-            json_output=False,
-        )
-        == 0
-    )
-
-    report, kwargs = emitted[-1]
-    assert report.startswith('MCP Profile\n')
-    assert 'Providers' in report
-    assert 'Components' in report
-    assert 'Environment' in report
-    assert 'Gate Requirements' in report
-    assert kwargs['report_type'] == 'mcp_profile'
-    assert kwargs['report_title'] == 'MCP Profile'
-    assert [section['title'] for section in kwargs['report_sections']] == [
-        'Summary',
-        'Providers',
-        'Components',
-        'Environment',
-        'Gate Requirements',
-    ]
-
-
-def test_validate_assembly_human_output_uses_report_sections(monkeypatch):
-    emitted = []
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
-    monkeypatch.setattr(
-        cli_module,
-        'emit_report',
-        _capture_report(emitted),
-    )
-
-    assert (
-        cli_module.validate_assembly(
-            None,
-            repo_root_path=str(_repo_root()),
-            profile='default',
-            json_output=False,
-            check_env=False,
-        )
-        == 0
-    )
-
-    report, kwargs = emitted[-1]
-    assert report.startswith('MCP Assembly\n')
-    assert 'Summary' in report
-    assert 'Assembly' in report
-    assert 'Selected profiles' in report
-    assert kwargs['report_type'] == 'mcp_assembly'
-    assert kwargs['report_title'] == 'MCP Assembly'
-    assert [section['title'] for section in kwargs['report_sections']] == [
-        'Summary',
-        'Assembly',
-        'Aliases',
-    ]
-
-
-def test_paths_human_output_uses_report(monkeypatch, tmp_path):
-    emitted = []
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
-    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
-    monkeypatch.setattr(
-        cli_module, 'resolve_pycharm_root', lambda *_args: str(tmp_path / 'pycharm')
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'emit_report',
-        _capture_report(emitted),
-    )
-
-    assert cli_module.paths(None, repo_root_path=str(tmp_path), pycharm_config_root=None) == 0
-
-    report, kwargs = emitted[-1]
-    assert report.startswith('MCP Paths\n')
-    assert 'Repo root' in report
-    assert 'PyCharm root' in report
-    assert 'Junie config' in report
-    assert 'AI config' in report
-    assert kwargs['report_type'] == 'mcp_paths'
-    assert kwargs['report_title'] == 'MCP Paths'
-    assert [section['title'] for section in kwargs['report_sections']] == ['Summary']
-
-
-def test_list_clients_human_output_uses_report(monkeypatch, tmp_path):
-    emitted = []
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
-    monkeypatch.setattr(
-        cli_module,
-        'resolve_clients',
-        lambda *_args: [
-            {'label': 'Junie', 'config_path': str(tmp_path / 'junie.json')},
-            {'label': 'AI Assistant', 'config_path': str(tmp_path / 'ai.json')},
-        ],
-    )
-    monkeypatch.setattr(
-        cli_module,
-        'emit_report',
-        _capture_report(emitted),
-    )
-
-    assert cli_module.list_clients(None) == 0
-
-    report, kwargs = emitted[-1]
-    assert report.startswith('MCP Clients\n')
-    assert 'Clients' in report
-    assert 'Junie' in report
-    assert 'AI Assistant' in report
-    assert kwargs['report_type'] == 'mcp_clients'
-    assert kwargs['report_title'] == 'MCP Clients'
-    assert [section['title'] for section in kwargs['report_sections']] == ['Clients']

@@ -22,16 +22,27 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.mcp.runtime.clients import default_ai_path
+from di_effect_tooling.mcp.runtime.clients import default_junie_path
 from di_effect_tooling.mcp.runtime.pycharm import resolve_pycharm_root
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
+from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_WORK_TRACKING_PROVIDER = single_master_provider()
+_WORK_TRACKING_PROFILE = mcp_profile_for_provider(_WORK_TRACKING_PROVIDER)
+_WORK_TRACKING_PROVIDER_LABEL = {
+    'gitlab': 'GitLab',
+    'youtrack': 'YouTrack',
+}.get(_WORK_TRACKING_PROVIDER, _WORK_TRACKING_PROVIDER)
 
 
 _DEFAULTS = SimpleNamespace(
@@ -66,6 +77,12 @@ _REQUIRED_TEMPLATE_RUN_CONFIGS = (
     'run_mcp_junie_install.xml',
     'run_mcp_junie_smoke.xml',
 )
+_REQUIRED_RUN_CONFIG_SNIPPETS = {
+    'run_mcp_ai_install.xml': (f'--clients ai --profile {_WORK_TRACKING_PROFILE} --skip-pycharm'),
+    'run_mcp_junie_install.xml': (
+        f'--clients junie --profile {_WORK_TRACKING_PROFILE} --skip-pycharm'
+    ),
+}
 _MANUAL_CHECKS = (
     'AI Assistant: enable Project rules and attach .aiassistant/rules/repo-baseline.md as Always.',
     'AI Assistant: set Path to rules for AI Self-Review = .aiassistant/rules/self-review.md.',
@@ -74,8 +91,12 @@ _MANUAL_CHECKS = (
     'AI Assistant: attach .aiassistant/rules/openspec-workflow.md by file patterns = openspec/**.',
     'AI Assistant: attach .aiassistant/rules/mcp-tooling.md by file patterns = .config/tooling/mcp/**, tools/mcp/**, .ai/mcp/**, packages/di-effect-tooling/src/di_effect_tooling/mcp/**.',
     'AI Assistant: enable usage restrictions from .aiignore and keep Codebase mode on for repo-wide work.',
-    'AI Assistant MCP: keep repo MCP servers at Project level and auto-enable new/changed servers.',
-    'Junie: prefer AI Chat entrypoint, keep guidelines path at AGENTS.md, and keep Python enabled.',
+    'AI Assistant MCP: keep repo MCP servers at Project level, auto-enable new/changed servers, '
+    f'and keep {_WORK_TRACKING_PROVIDER_LABEL} available through the shared '
+    f'{_WORK_TRACKING_PROFILE} profile.',
+    'Junie: prefer AI Chat entrypoint, keep guidelines path at AGENTS.md, keep Python enabled, '
+    f'and keep {_WORK_TRACKING_PROVIDER_LABEL} available through the shared '
+    f'{_WORK_TRACKING_PROFILE} profile unless work tracking is intentionally disabled.',
     'Junie: use Ask for analysis, Code for implementation, and keep the default question rate unless low interruption matters more.',
     'Junie: prefer Action Allowlist before Brave mode and enable semantic indexing for large-repo work.',
     'Models: keep JetBrains AI active for full feature coverage, keep Junie on the default recommended model unless you have a measured reason to pin one, and enable tool calling for OpenAI-compatible providers.',
@@ -90,10 +111,13 @@ _MCP_RUNTIME_CHECK_NAMES = frozenset(
     )
 )
 _MCP_REFRESH_COMMANDS = (
-    'python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm',
-    'python -m di_effect_tooling.mcp install --clients junie --profile agentic-memory --skip-pycharm',
-    'python -m scripts.sync.sync_local_mcp_config',
-    'python -m di_effect_tooling.mcp doctor',
+    f'just ai-ide-refresh profile={_WORK_TRACKING_PROFILE}',
+    f'python -m di_effect_tooling.mcp install --clients ai --profile {_WORK_TRACKING_PROFILE} --skip-pycharm',
+    f'python -m di_effect_tooling.mcp install --clients junie --profile {_WORK_TRACKING_PROFILE} --skip-pycharm',
+    f'python -m scripts.sync.sync_local_mcp_config --profile {_WORK_TRACKING_PROFILE}',
+    f'just _mcp args="doctor --profile {_WORK_TRACKING_PROFILE} --json"',
+    'python -m scripts.run.run_work_tracking_provider '
+    f'--provider {_WORK_TRACKING_PROVIDER} --require-runtime --json-output',
     'python -m scripts.run.run_ai_ide_audit --with-mcp --no-manual',
 )
 
@@ -235,21 +259,32 @@ def _collect_auto_checks(root: Path, idea_dir: Path, template_dir: Path) -> List
 
 def _run_mcp_checks(root: Path, *, python_cmd: str) -> List[AuditCheck]:
     """Run MCP doctor and home config smoke checks."""
+    env = apply_pythonpath(root=root)
     return [
         _run_subprocess_check(
             'MCP doctor',
-            [python_cmd, '-m', 'di_effect_tooling.mcp', 'doctor'],
+            [
+                python_cmd,
+                '-m',
+                'di_effect_tooling.mcp',
+                'doctor',
+                '--profile',
+                _WORK_TRACKING_PROFILE,
+            ],
             cwd=root,
+            env=env,
         ),
         _run_subprocess_check(
             'AI Assistant home MCP smoke',
             [python_cmd, '-m', 'di_effect_tooling.mcp', 'smoke', '--use-ai-config'],
             cwd=root,
+            env=env,
         ),
         _run_subprocess_check(
             'Junie home MCP smoke',
             [python_cmd, '-m', 'di_effect_tooling.mcp', 'smoke', '--use-junie-config'],
             cwd=root,
+            env=env,
         ),
     ]
 
@@ -382,6 +417,17 @@ def _check_run_configs(path: Path, *, name: str) -> AuditCheck:
             False,
             'missing files: {0}'.format(', '.join(sorted(missing))),
         )
+    drifted = []
+    for config_name, expected_snippet in _REQUIRED_RUN_CONFIG_SNIPPETS.items():
+        text = read_text(path / config_name, encoding='utf-8')
+        if expected_snippet not in text:
+            drifted.append('{0} must include {1}'.format(config_name, expected_snippet))
+    if drifted:
+        return AuditCheck(
+            name,
+            False,
+            'profile drift: {0}'.format('; '.join(drifted)),
+        )
     return AuditCheck(name, True, 'audit/install/smoke configs present')
 
 
@@ -395,7 +441,19 @@ def _collect_local_user_advisories(
         AdvisoryItem(
             'Junie project question frequency',
             _describe_junie_question_frequency(idea_dir / 'junie.xml'),
-        )
+        ),
+        AdvisoryItem(
+            'Repo-local project MCP',
+            _describe_work_tracking_mcp_config(idea_dir.parent / '.ai' / 'mcp' / 'mcp.json'),
+        ),
+        AdvisoryItem(
+            'AI Assistant home MCP config',
+            _describe_work_tracking_mcp_config(Path(default_ai_path())),
+        ),
+        AdvisoryItem(
+            'Junie home MCP config',
+            _describe_work_tracking_mcp_config(Path(default_junie_path())),
+        ),
     ]
     try:
         config_root = Path(resolve_pycharm_root(override=pycharm_config_root))
@@ -429,6 +487,10 @@ def _collect_local_user_advisories(
                 ),
             ),
             AdvisoryItem(
+                'PyCharm enabled MCP commands',
+                _describe_pycharm_enabled_mcp_commands(options_dir / 'llm.mcpServers.xml'),
+            ),
+            AdvisoryItem(
                 'PyCharm MCP server',
                 _describe_pycharm_mcp_server(options_dir / 'mcpServer.xml'),
             ),
@@ -450,6 +512,53 @@ def _describe_junie_question_frequency(path: Path) -> str:
     if not isinstance(value, str) or not value.strip():
         return 'default / not explicitly set'
     return value.strip()
+
+
+def _describe_work_tracking_mcp_config(path: Path) -> str:
+    """Describe whether one MCP config payload exposes the selected work-tracking provider."""
+    if not path.exists():
+        return 'not rendered'
+    try:
+        payload = json.loads(read_text(path, encoding='utf-8'))
+    except (json.JSONDecodeError, OSError):
+        return 'unreadable'
+    if not isinstance(payload, dict):
+        return 'invalid payload'
+    servers = payload.get('mcpServers')
+    if not isinstance(servers, dict):
+        return 'invalid payload'
+    if _WORK_TRACKING_PROVIDER in servers:
+        return '{0} enabled ({1} server(s))'.format(
+            _WORK_TRACKING_PROVIDER_LABEL,
+            len(servers),
+        )
+    return 'missing {0} ({1} server(s))'.format(
+        _WORK_TRACKING_PROVIDER_LABEL,
+        len(servers),
+    )
+
+
+def _describe_pycharm_enabled_mcp_commands(path: Path) -> str:
+    """Describe whether PyCharm currently enables the selected work-tracking MCP command."""
+    enabled_names = _load_enabled_pycharm_mcp_commands(path)
+    if enabled_names is None:
+        return 'unknown'
+    if not enabled_names:
+        return 'none enabled'
+    preview = ', '.join(enabled_names[:5])
+    if len(enabled_names) > 5:
+        preview = '{0}, ...'.format(preview)
+    if _WORK_TRACKING_PROVIDER in enabled_names:
+        return '{0} enabled ({1} enabled: {2})'.format(
+            _WORK_TRACKING_PROVIDER_LABEL,
+            len(enabled_names),
+            preview,
+        )
+    return 'missing {0} ({1} enabled: {2})'.format(
+        _WORK_TRACKING_PROVIDER_LABEL,
+        len(enabled_names),
+        preview,
+    )
 
 
 def _describe_junie_user_model(path: Path) -> str:
@@ -566,9 +675,39 @@ def _count_custom_prompts(path: Path) -> Optional[int]:
     return count
 
 
-def _run_subprocess_check(name: str, command: List[str], *, cwd: Path) -> AuditCheck:
+def _load_enabled_pycharm_mcp_commands(path: Path) -> Optional[List[str]]:
+    """Load enabled PyCharm MCP command names from the user-level llm.mcpServers.xml file."""
+    component = _load_component(path, component_name='McpApplicationServerCommands')
+    if component is None:
+        return None
+    commands = component.find('commands')
+    if commands is None:
+        return []
+    enabled_names = []
+    for entry in commands.findall('McpServerConfigurationProperties'):
+        name = ''
+        enabled = False
+        for option in entry.findall('option'):
+            option_name = str(option.get('name') or '').strip()
+            option_value = str(option.get('value') or '').strip()
+            if option_name == 'name':
+                name = option_value
+            elif option_name == 'enabled':
+                enabled = option_value.lower() == 'true'
+        if enabled and name:
+            enabled_names.append(name)
+    return sorted(set(enabled_names))
+
+
+def _run_subprocess_check(
+    name: str,
+    command: List[str],
+    *,
+    cwd: Path,
+    env: Optional[dict] = None,
+) -> AuditCheck:
     """Run one subprocess-backed audit check."""
-    result = run_command(command, cwd=cwd, capture_output=True)
+    result = run_command(command, cwd=cwd, env=env, capture_output=True)
     summary = _summarize_process_output(
         result.stdout or '',
         result.stderr or '',
@@ -588,6 +727,10 @@ def _run_subprocess_check(name: str, command: List[str], *, cwd: Path) -> AuditC
 def _summarize_process_output(stdout: str, stderr: str, *, failed: bool) -> str:
     """Summarize subprocess output to one line."""
     if failed:
+        for stream in (stdout, stderr):
+            summary = _summarize_failed_json_payload(stream)
+            if summary:
+                return summary
         for stream in (stderr, stdout):
             lines = [raw_line.strip() for raw_line in stream.splitlines() if raw_line.strip()]
             if lines:
@@ -598,6 +741,32 @@ def _summarize_process_output(stdout: str, stderr: str, *, failed: bool) -> str:
             if line:
                 return line
     return ''
+
+
+def _summarize_failed_json_payload(stream: str) -> str:
+    """Summarize one JSON result payload by extracting failed entries when present."""
+    text = str(stream or '').strip()
+    if not text:
+        return ''
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return ''
+    if not isinstance(payload, list):
+        return ''
+    failed_items = []
+    for entry in payload:
+        if not isinstance(entry, dict) or bool(entry.get('ok', False)):
+            continue
+        name = str(entry.get('name') or 'server').strip() or 'server'
+        detail = str(entry.get('error') or entry.get('detail') or '').strip()
+        failed_items.append('{0}: {1}'.format(name, detail) if detail else name)
+    if not failed_items:
+        return ''
+    summary = '; '.join(failed_items[:2])
+    if len(failed_items) > 2:
+        summary = '{0}; ...'.format(summary)
+    return summary
 
 
 def _emit_report(

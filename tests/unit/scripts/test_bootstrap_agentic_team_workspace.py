@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 
 import pytest
 
@@ -13,6 +14,7 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_DEFAULT
 from scripts.ops import bootstrap_agentic_team_workspace as module
+from scripts.ops import bootstrap_agentic_team_workspace_role_matrix as role_matrix_module
 
 # ============================================================================
 # Tests
@@ -209,7 +211,7 @@ def test_build_curated_skill_install_command_includes_paths():
 
 
 def test_load_role_matrix_template_uses_default_when_missing(tmp_path):
-    payload = module._load_role_matrix_template(tmp_path / 'missing.json')  # noqa: SLF001
+    payload = role_matrix_module._load_role_matrix_template(tmp_path / 'missing.json')  # noqa: SLF001
     assert isinstance(payload, dict)
     assert 'roles' in payload
     assert 'spec' in payload['roles']
@@ -223,7 +225,7 @@ def test_apply_role_matrix_provider_overrides_rewrites_tracking_tokens():
             'build': {'required_mcp_servers': ['gitlab', 'filesystem']},
         },
     }
-    rendered = module._apply_role_matrix_provider_overrides(  # noqa: SLF001
+    rendered = role_matrix_module._apply_role_matrix_provider_overrides(  # noqa: SLF001
         payload,
         work_server='gitlab',
     )
@@ -290,6 +292,300 @@ def test_build_work_provider_contract_command():
     ]
 
 
+def test_run_step_bootstraps_repo_pythonpath(monkeypatch, tmp_path: Path):
+    captured = {}
+    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        module,
+        'apply_pythonpath',
+        lambda **_kwargs: {'PYTHONPATH': str(tmp_path / 'packages' / 'di-effect-tooling' / 'src')},
+    )
+
+    def _fake_run_command(command, cwd, env, capture_output, check):  # noqa: ANN001
+        captured['command'] = list(command)
+        captured['cwd'] = cwd
+        captured['env'] = dict(env)
+        captured['capture_output'] = capture_output
+        captured['check'] = check
+        return SimpleNamespace(returncode=0, stdout='', stderr='')
+
+    monkeypatch.setattr(module, 'run_command', _fake_run_command)
+
+    exit_code = module._run_step(  # noqa: SLF001
+        label='bootstrap_check',
+        command=['python', '-m', 'di_effect_tooling.mcp', 'paths'],
+        cwd=tmp_path,
+        dry_run=False,
+    )
+
+    assert exit_code == 0
+    assert captured['cwd'] == tmp_path
+    assert captured['env']['PYTHONPATH'] == str(tmp_path / 'packages' / 'di-effect-tooling' / 'src')
+    assert captured['capture_output'] is True
+    assert captured['check'] is False
+
+
+def test_build_provider_next_step_hint_prefers_repo_local_smoke():
+    hint = module._build_provider_next_step_hint('youtrack')  # noqa: SLF001
+    assert 'just mcp-local-smoke servers=youtrack' in hint
+    assert 'run_mcp_cli' not in hint
+
+
+def test_run_uses_direct_mcp_module_for_install_and_gates(monkeypatch, tmp_path: Path):
+    commands = []
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, '_resolve_mcp_profile', lambda *_args, **_kwargs: 'agentic-team')
+    monkeypatch.setattr(
+        module,
+        'resolve_work_provider_status',
+        lambda *_args, **_kwargs: {'provider': 'youtrack', 'ready': True, 'missing_env': []},
+    )
+    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+
+    def _capture_step(*, label, command, cwd, dry_run, env_overrides=None):  # noqa: ANN001, ARG001
+        commands.append((label, list(command)))
+        return 0
+
+    monkeypatch.setattr(module, '_run_step', _capture_step)
+
+    exit_code = module.run(
+        ctx=None,
+        repo_root_path=str(tmp_path),
+        env_file=module.DEFAULT_ENV_FILE,
+        compose_file=str(module.DEFAULT_COMPOSE_FILE),
+        work_provider='youtrack',
+        mcp_profile='agentic-team',
+        start_work_tracking=False,
+        wait_for_work_tracking=False,
+        work_tracking_wait_seconds=1,
+        require_work_provider_ready=True,
+        enforce_single_master_lock=True,
+        allow_adapter_work_provider=False,
+        run_provider_contract_gate=False,
+        install_mcp=True,
+        sync_repo_local_mcp=False,
+        run_mcp_gates=True,
+        write_role_matrix=False,
+        role_matrix_template=str(module.DEFAULT_ROLE_MATRIX_TEMPLATE),
+        role_matrix_output=str(module.DEFAULT_ROLE_MATRIX_OUTPUT),
+        install_curated_skills=False,
+        curated_skills='',
+        curated_skill_list_file=str(module.DEFAULT_SKILL_LIST_FILE),
+        skill_installer_script='',
+        skills_dest='',
+        dry_run=True,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    mcp_install = next(command for label, command in commands if label == 'mcp_install')
+    assert mcp_install[:3] == [module.sys.executable, '-m', 'di_effect_tooling.mcp']
+    assert mcp_install[3:] == ['install', '--profile', 'agentic-team', '--pycharm-servers', 'all']
+    gate_commands = [command for label, command in commands if label.startswith('mcp_gate_')]
+    assert len(gate_commands) == 4
+    for gate_command in gate_commands:
+        assert gate_command[:3] == [module.sys.executable, '-m', 'di_effect_tooling.mcp']
+        assert gate_command[3] == 'gate'
+
+
+def test_run_syncs_repo_local_mcp_for_selected_profile(monkeypatch, tmp_path: Path):
+    commands = []
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, '_resolve_mcp_profile', lambda *_args, **_kwargs: 'agentic-team')
+    monkeypatch.setattr(
+        module,
+        'resolve_work_provider_status',
+        lambda *_args, **_kwargs: {'provider': 'youtrack', 'ready': True, 'missing_env': []},
+    )
+    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+
+    def _capture_step(*, label, command, cwd, dry_run, env_overrides=None):  # noqa: ANN001, ARG001
+        commands.append((label, list(command)))
+        return 0
+
+    monkeypatch.setattr(module, '_run_step', _capture_step)
+
+    exit_code = module.run(
+        ctx=None,
+        repo_root_path=str(tmp_path),
+        env_file=module.DEFAULT_ENV_FILE,
+        compose_file=str(module.DEFAULT_COMPOSE_FILE),
+        work_provider='youtrack',
+        mcp_profile='agentic-team',
+        start_work_tracking=False,
+        wait_for_work_tracking=False,
+        work_tracking_wait_seconds=1,
+        require_work_provider_ready=True,
+        enforce_single_master_lock=True,
+        allow_adapter_work_provider=False,
+        run_provider_contract_gate=False,
+        install_mcp=False,
+        sync_repo_local_mcp=True,
+        run_mcp_gates=False,
+        write_role_matrix=False,
+        role_matrix_template=str(module.DEFAULT_ROLE_MATRIX_TEMPLATE),
+        role_matrix_output=str(module.DEFAULT_ROLE_MATRIX_OUTPUT),
+        install_curated_skills=False,
+        curated_skills='',
+        curated_skill_list_file=str(module.DEFAULT_SKILL_LIST_FILE),
+        skill_installer_script='',
+        skills_dest='',
+        dry_run=True,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    repo_local_sync = next(command for label, command in commands if label == 'mcp_local_sync')
+    assert repo_local_sync == [
+        module.sys.executable,
+        '-m',
+        'scripts.sync.sync_local_mcp_config',
+        '--profile',
+        'agentic-team',
+    ]
+
+
+def test_run_uses_env_file_values_for_provider_status(monkeypatch, tmp_path: Path):
+    env_file = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.local'
+    env_file.parent.mkdir(parents=True, exist_ok=True)
+    env_file.write_text(
+        (
+            'DI_EFFECT_YOUTRACK_URL=http://localhost:8081\n'
+            'DI_EFFECT_YOUTRACK_TOKEN=token\n'
+            'DI_EFFECT_YOUTRACK_PROJECT=PROJ\n'
+            'YOUTRACK_MCP_URL=http://localhost:8081/mcp\n'
+        ),
+        encoding='utf-8',
+    )
+    captured = {}
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, '_resolve_mcp_profile', lambda *_args, **_kwargs: 'agentic-team')
+
+    def _capture_provider_status(provider, environ=None):  # noqa: ANN001
+        captured['provider'] = provider
+        captured['environ'] = dict(environ or {})
+        return {'provider': 'youtrack', 'ready': True, 'missing_env': []}
+
+    monkeypatch.setattr(module, 'resolve_work_provider_status', _capture_provider_status)
+    monkeypatch.setattr(
+        module,
+        'resolve_work_provider_runtime_probe',
+        lambda *_args, **_kwargs: {
+            'runtime_ready': True,
+            'runtime_checked': True,
+            'runtime_endpoint': 'http://localhost:8081/mcp',
+            'runtime_detail': 'local endpoint is reachable',
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        'render_work_provider_runtime_probe_summary',
+        lambda payload: str(payload['runtime_detail']),
+    )
+    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+
+    exit_code = module.run(
+        ctx=None,
+        repo_root_path=str(tmp_path),
+        env_file=module.DEFAULT_ENV_FILE,
+        compose_file=str(module.DEFAULT_COMPOSE_FILE),
+        work_provider='youtrack',
+        mcp_profile='agentic-team',
+        start_work_tracking=False,
+        wait_for_work_tracking=False,
+        work_tracking_wait_seconds=1,
+        require_work_provider_ready=True,
+        require_work_provider_runtime=False,
+        enforce_single_master_lock=True,
+        allow_adapter_work_provider=False,
+        run_provider_contract_gate=False,
+        install_mcp=False,
+        sync_repo_local_mcp=False,
+        run_mcp_gates=False,
+        write_role_matrix=False,
+        role_matrix_template=str(module.DEFAULT_ROLE_MATRIX_TEMPLATE),
+        role_matrix_output=str(module.DEFAULT_ROLE_MATRIX_OUTPUT),
+        install_curated_skills=False,
+        curated_skills='',
+        curated_skill_list_file=str(module.DEFAULT_SKILL_LIST_FILE),
+        skill_installer_script='',
+        skills_dest='',
+        dry_run=True,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert captured['provider'] == 'youtrack'
+    assert captured['environ']['DI_EFFECT_YOUTRACK_TOKEN'] == 'token'
+    assert captured['environ']['YOUTRACK_MCP_URL'] == 'http://localhost:8081/mcp'
+
+
+def test_run_fails_when_runtime_requirement_is_unreachable(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, '_resolve_mcp_profile', lambda *_args, **_kwargs: 'agentic-team')
+    monkeypatch.setattr(
+        module,
+        'resolve_work_provider_status',
+        lambda *_args, **_kwargs: {'provider': 'youtrack', 'ready': True, 'missing_env': []},
+    )
+    monkeypatch.setattr(
+        module,
+        'resolve_work_provider_runtime_probe',
+        lambda *_args, **_kwargs: {
+            'runtime_ready': False,
+            'runtime_checked': True,
+            'runtime_endpoint': 'http://localhost:8081/mcp',
+            'runtime_detail': 'local endpoint refused the connection',
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        'render_work_provider_runtime_probe_summary',
+        lambda payload: str(payload['runtime_detail']),
+    )
+    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+
+    exit_code = module.run(
+        ctx=None,
+        repo_root_path=str(tmp_path),
+        env_file=module.DEFAULT_ENV_FILE,
+        compose_file=str(module.DEFAULT_COMPOSE_FILE),
+        work_provider='youtrack',
+        mcp_profile='agentic-team',
+        start_work_tracking=False,
+        wait_for_work_tracking=False,
+        work_tracking_wait_seconds=1,
+        require_work_provider_ready=True,
+        require_work_provider_runtime=True,
+        enforce_single_master_lock=True,
+        allow_adapter_work_provider=False,
+        run_provider_contract_gate=False,
+        install_mcp=False,
+        sync_repo_local_mcp=False,
+        run_mcp_gates=False,
+        write_role_matrix=False,
+        role_matrix_template=str(module.DEFAULT_ROLE_MATRIX_TEMPLATE),
+        role_matrix_output=str(module.DEFAULT_ROLE_MATRIX_OUTPUT),
+        install_curated_skills=False,
+        curated_skills='',
+        curated_skill_list_file=str(module.DEFAULT_SKILL_LIST_FILE),
+        skill_installer_script='',
+        skills_dest='',
+        dry_run=False,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 1
+
+
 def test_run_falls_back_to_tools_example_env_for_compose(monkeypatch, tmp_path: Path):
     compose_file = tmp_path / 'docker-compose.yml'
     compose_file.write_text('services: {}\n', encoding='utf-8')
@@ -308,7 +604,7 @@ def test_run_falls_back_to_tools_example_env_for_compose(monkeypatch, tmp_path: 
     monkeypatch.setattr(module, '_check_executable', lambda *_args, **_kwargs: True)
     monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
 
-    def _capture_step(*, label, command, cwd, dry_run):  # noqa: ANN001, ARG001
+    def _capture_step(*, label, command, cwd, dry_run, env_overrides=None):  # noqa: ANN001, ARG001
         commands.append((label, list(command)))
         return 0
 
