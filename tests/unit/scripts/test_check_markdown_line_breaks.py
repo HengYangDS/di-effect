@@ -81,16 +81,18 @@ def test_run_emits_failure_report_when_line_break_issues_are_found(monkeypatch, 
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Markdown line-breaks',
-                issues=issues,
-                hint='use bullet lists for metadata, avoid trailing backslashes, and split compact multi-metric lines',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Markdown line-breaks',
+        issues=issues,
+        hint='use bullet lists for metadata, avoid trailing backslashes, and split compact multi-metric lines',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Markdown line-breaks'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_line_break_issues_are_absent(monkeypatch, tmp_path):

@@ -39,8 +39,11 @@
   validation, pyproject layout drift, doc/path governance checks, doc heading numbering and
   freshness governance, doc import-example governance, doc module-command governance, doc naming
   governance, native-markdown governance, redirect-mapping duplication governance, registry
-  completeness governance, sidecar governance, CLI/promotion governance checks, agentic runtime
-  contract enforcement, compat public export governance, and cross-platform compatibility checks.
+  completeness governance, sidecar governance, markdown format governance, markdown idempotence
+  governance, markdown line-break governance, markdown math governance, markdown structure
+  governance, mermaid label governance, guidelines-link governance, CLI/promotion governance
+  checks, agentic runtime contract enforcement, compat public export governance, and cross-platform
+  compatibility checks.
 
 ---
 

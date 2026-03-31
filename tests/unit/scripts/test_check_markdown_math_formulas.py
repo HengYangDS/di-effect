@@ -117,16 +117,18 @@ def test_run_emits_failure_report_when_math_issues_are_found(monkeypatch, tmp_pa
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Markdown math formulas',
-                issues=issues,
-                hint='fix malformed $$ blocks and remove formatter-induced escape sequences such as \\\\frac or \\_',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Markdown math formulas',
+        issues=issues,
+        hint='fix malformed $$ blocks and remove formatter-induced escape sequences such as \\\\frac or \\_',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Markdown math formulas'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_math_issues_are_absent(monkeypatch, tmp_path):

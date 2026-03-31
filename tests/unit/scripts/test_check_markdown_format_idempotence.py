@@ -102,17 +102,19 @@ def test_run_emits_failure_report_when_formatter_errors_occur(monkeypatch, tmp_p
     exit_code = check_markdown_format_idempotence._run(SimpleNamespace(paths=[Path('docs')]))  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Markdown format idempotence',
-                rows=[('Files checked', 1), ('Formatter errors', 1)],
-                issues=['docs/guide.md: formatter crashed'],
-                hint='fix formatter runtime errors before checking markdown idempotence',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Markdown format idempotence',
+        rows=[('Files checked', 1), ('Formatter errors', 1)],
+        issues=['docs/guide.md: formatter crashed'],
+        hint='fix formatter runtime errors before checking markdown idempotence',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Markdown format idempotence'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_failure_report_when_markdown_is_not_idempotent(monkeypatch, tmp_path: Path):
@@ -146,18 +148,20 @@ def test_run_emits_failure_report_when_markdown_is_not_idempotent(monkeypatch, t
     exit_code = check_markdown_format_idempotence._run(SimpleNamespace(paths=[Path('docs')]))  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Markdown format idempotence',
-                rows=[('Files checked', 1), ('Non-idempotent files', 1)],
-                issues=['docs/guide.md'],
-                hint='run the canonical markdown formatter and commit the normalized output',
-                issue_title='Files',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Markdown format idempotence',
+        rows=[('Files checked', 1), ('Non-idempotent files', 1)],
+        issues=['docs/guide.md'],
+        hint='run the canonical markdown formatter and commit the normalized output',
+        issue_title='Files',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Markdown format idempotence'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_markdown_is_idempotent(monkeypatch, tmp_path: Path):

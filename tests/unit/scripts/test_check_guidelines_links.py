@@ -56,16 +56,18 @@ def test_run_emits_failure_report_when_unlinked_references_are_found(monkeypatch
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            reporting_module.render_check_failure_report(
-                'Guidelines link check',
-                issues=issues,
-                hint='replace with markdown links such as [rules/guidelines.md](../rules/guidelines.md)',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == reporting_module.render_check_failure_report(
+        'Guidelines link check',
+        issues=issues,
+        hint='replace with markdown links such as [rules/guidelines.md](../rules/guidelines.md)',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Guidelines link check'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_all_guidelines_references_are_linked(monkeypatch, tmp_path: Path):

@@ -88,7 +88,14 @@ None.
   - `tests/unit/scripts/test_check_doc_redirect_mapping_duplication.py`
   - `tests/unit/scripts/test_check_doc_registry_completeness.py`
   - `tests/unit/scripts/test_check_doc_sidecars.py`
+  - `tests/unit/scripts/test_check_guidelines_links.py`
   - `tests/unit/scripts/test_check_lock_platform_markers.py`
+  - `tests/unit/scripts/test_check_markdown_format.py`
+  - `tests/unit/scripts/test_check_markdown_format_idempotence.py`
+  - `tests/unit/scripts/test_check_markdown_line_breaks.py`
+  - `tests/unit/scripts/test_check_markdown_math_formulas.py`
+  - `tests/unit/scripts/test_check_markdown_structure.py`
+  - `tests/unit/scripts/test_check_mermaid_label_len.py`
   - `tests/unit/scripts/test_check_pyproject_layout.py`
   - `tests/unit/scripts/test_check_section_governance_outputs.py`
   - `tests/unit/scripts/test_check_mcp_service_invocations.py`

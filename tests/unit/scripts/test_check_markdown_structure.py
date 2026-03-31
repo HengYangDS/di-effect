@@ -63,16 +63,18 @@ def test_run_emits_failure_report_when_structure_issues_are_found(monkeypatch, t
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Markdown structure',
-                issues=issues,
-                hint='keep thematic breaks before H2 headings and ensure tables use valid separators with consistent column counts',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Markdown structure',
+        issues=issues,
+        hint='keep thematic breaks before H2 headings and ensure tables use valid separators with consistent column counts',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Markdown structure'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_structure_issues_are_absent(monkeypatch, tmp_path: Path):

@@ -99,20 +99,22 @@ def test_run_emits_failure_report_when_labels_exceed_limit(monkeypatch, tmp_path
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Mermaid label length',
-                rows=[('Files checked', 1), ('Max label length', 18)],
-                issues=[
-                    'docs/diagram.md:3 visible segment 38 > 18: This is a very very long mermaid label'
-                ],
-                hint='shorten long Mermaid labels or add <br/> breaks so each visible segment fits the limit',
-                issue_title='Labels',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Mermaid label length',
+        rows=[('Files checked', 1), ('Max label length', 18)],
+        issues=[
+            'docs/diagram.md:3 visible segment 38 > 18: This is a very very long mermaid label'
+        ],
+        hint='shorten long Mermaid labels or add <br/> breaks so each visible segment fits the limit',
+        issue_title='Labels',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Mermaid label length'
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
 
 
 def test_run_emits_success_when_mermaid_labels_fit_limit(monkeypatch, tmp_path: Path):
