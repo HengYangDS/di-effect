@@ -24,6 +24,7 @@ from typing import List
 # ============================================================================
 
 __all__ = [
+    'load_branch_promotion_evaluator',
     'load_branch_promotion_policy',
     'load_docker_exec_module',
     'load_execution_boundary_policy',
@@ -40,6 +41,14 @@ _TOOLING_SRC = _REPO_ROOT / 'packages' / 'di-effect-tooling' / 'src'
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+def load_branch_promotion_evaluator() -> ModuleType:
+    """Return the current-worktree branch-promotion evaluator module."""
+    return _load_repo_module(
+        module_name='_hook_repo_branch_promotion_evaluator',
+        module_path=_TOOLING_SRC / 'di_effect_tooling' / 'repo' / 'branch_promotion_evaluator.py',
+    )
 
 
 def load_branch_promotion_policy() -> ModuleType:

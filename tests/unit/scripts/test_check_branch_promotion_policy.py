@@ -79,7 +79,7 @@ def test_evaluate_fails_when_integration_branch_bypasses_submit_review() -> None
     assert result.status == 'fail'
     assert ('Source branch', 'task/demo') in result.rows
     assert ('Target branch', 'dev') in result.rows
-    assert ('Allowed source branches', module._REVIEW_SOURCES_TEXT) in result.rows  # noqa: SLF001
+    assert ('Allowed source branches', module.REVIEW_SOURCES_TEXT) in result.rows
     assert any('only accepts review candidate branches' in issue for issue in result.issues)
     assert any('merge that review branch into dev' in issue.lower() for issue in result.issues)
 
@@ -108,10 +108,46 @@ def test_evaluate_fails_when_provider_context_is_incomplete() -> None:
     )
 
     assert result.status == 'fail'
-    assert result.rows == (('Release targets', module._RELEASE_TARGETS_TEXT),)  # noqa: SLF001
+    assert result.rows == (('Release targets', module.RELEASE_TARGETS_TEXT),)
     assert result.issues == (
         'GitHub pull request context is incomplete; expected both GITHUB_HEAD_REF and GITHUB_BASE_REF.',
     )
+
+
+def test_evaluate_delegates_to_shared_branch_promotion_evaluator(monkeypatch) -> None:
+    seen = {}
+
+    def _fake_evaluate_hosted_branch_promotion(  # noqa: ANN001
+        *,
+        provider,
+        source_branch,
+        target_branch,
+    ):
+        seen['provider'] = provider
+        seen['source_branch'] = source_branch
+        seen['target_branch'] = target_branch
+        return module.CheckResult(status='pass', detail='delegated')
+
+    monkeypatch.setattr(
+        module,
+        'evaluate_hosted_branch_promotion',
+        _fake_evaluate_hosted_branch_promotion,
+    )
+
+    result = module._evaluate(  # noqa: SLF001
+        {
+            'GITHUB_HEAD_REF': 'refs/heads/submit/demo',
+            'GITHUB_BASE_REF': 'origin/dev',
+        }
+    )
+
+    assert result.status == 'pass'
+    assert result.detail == 'delegated'
+    assert seen == {
+        'provider': 'github',
+        'source_branch': 'submit/demo',
+        'target_branch': 'dev',
+    }
 
 
 def test_main_emits_skip_message(monkeypatch) -> None:
@@ -153,16 +189,16 @@ def test_main_emits_failure_report(monkeypatch) -> None:
             ('Provider', 'gitlab'),
             ('Source branch', 'task/demo'),
             ('Target branch', 'master'),
-            ('Allowed source branches', module._ALLOWED_SOURCES_TEXT),  # noqa: SLF001
+            ('Allowed source branches', module.ALLOWED_INTEGRATION_SOURCES_TEXT),
         ),
         issues=(
             (
                 'Release branch "master" only accepts promotions from integration '
-                f'branches: {module._ALLOWED_SOURCES_TEXT}.'  # noqa: SLF001
+                f'branches: {module.ALLOWED_INTEGRATION_SOURCES_TEXT}.'
             ),
             (
                 'Promote the current source branch "task/demo" into an integration '
-                f'branch first ({module._INTEGRATION_TARGETS_TEXT}), then promote that '  # noqa: SLF001
+                f'branch first ({module.INTEGRATION_TARGETS_TEXT}), then promote that '
                 'branch into master.'
             ),
         ),

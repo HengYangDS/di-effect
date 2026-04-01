@@ -22,13 +22,25 @@ from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
-from di_effect_tooling.repo.branch_promotion_policy import is_integration_branch
-from di_effect_tooling.repo.branch_promotion_policy import is_release_branch
-from di_effect_tooling.repo.branch_promotion_policy import is_review_branch
+from di_effect_tooling.repo.branch_promotion_evaluator import ALLOWED_INTEGRATION_SOURCES_TEXT
+from di_effect_tooling.repo.branch_promotion_evaluator import INTEGRATION_TARGETS_TEXT
+from di_effect_tooling.repo.branch_promotion_evaluator import RELEASE_TARGETS_TEXT
+from di_effect_tooling.repo.branch_promotion_evaluator import REVIEW_SOURCES_TEXT
+from di_effect_tooling.repo.branch_promotion_evaluator import BranchPromotionEvaluation
+from di_effect_tooling.repo.branch_promotion_evaluator import evaluate_hosted_branch_promotion
 from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'ALLOWED_INTEGRATION_SOURCES_TEXT',
+    'INTEGRATION_TARGETS_TEXT',
+    'RELEASE_TARGETS_TEXT',
+    'REVIEW_SOURCES_TEXT',
+    'main',
+]
 
 # ============================================================================
 # Config
@@ -36,10 +48,6 @@ from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 CHECK_TITLE = 'Branch promotion policy'
-_ALLOWED_SOURCES_TEXT = ', '.join(BRANCH_PROMOTION_INTEGRATION_BRANCHES)
-_RELEASE_TARGETS_TEXT = ', '.join(BRANCH_PROMOTION_RELEASE_BRANCHES)
-_REVIEW_SOURCES_TEXT = '{0}*'.format(BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX)
-_INTEGRATION_TARGETS_TEXT = ', '.join(BRANCH_PROMOTION_INTEGRATION_BRANCHES)
 
 
 class PromotionContext(NamedTuple):
@@ -123,75 +131,21 @@ def _evaluate(env: Mapping[str, str]) -> CheckResult:
     if error:
         return CheckResult(
             status='fail',
-            rows=(('Release targets', _RELEASE_TARGETS_TEXT),),
+            rows=(('Release targets', RELEASE_TARGETS_TEXT),),
             issues=(error,),
         )
     if context is None:
         return CheckResult(status='skip', detail='not running in merge/pull request CI context')
-    if is_integration_branch(context.target_branch):
-        if is_review_branch(context.source_branch):
-            return CheckResult(
-                status='pass',
-                detail=(
-                    f'{context.provider} context accepted: '
-                    f'{context.source_branch} -> {context.target_branch}'
-                ),
-            )
-        return CheckResult(
-            status='fail',
-            rows=(
-                ('Provider', context.provider),
-                ('Source branch', context.source_branch),
-                ('Target branch', context.target_branch),
-                ('Allowed source branches', _REVIEW_SOURCES_TEXT),
-            ),
-            issues=(
-                (
-                    f'Integration branch "{context.target_branch}" only accepts review '
-                    f'candidate branches: {_REVIEW_SOURCES_TEXT}.'
-                ),
-                (
-                    f'Export the current source branch "{context.source_branch}" into '
-                    f'{_REVIEW_SOURCES_TEXT} first, then merge that review branch into '
-                    f'{context.target_branch}.'
-                ),
-            ),
-        )
-    if not is_release_branch(context.target_branch):
-        return CheckResult(
-            status='skip',
-            detail=(
-                f'target branch "{context.target_branch}" is outside managed promotion scope '
-                f'({_INTEGRATION_TARGETS_TEXT} -> {_RELEASE_TARGETS_TEXT})'
-            ),
-        )
-    if is_integration_branch(context.source_branch):
-        return CheckResult(
-            status='pass',
-            detail=(
-                f'{context.provider} context accepted: '
-                f'{context.source_branch} -> {context.target_branch}'
-            ),
-        )
+    result: BranchPromotionEvaluation = evaluate_hosted_branch_promotion(
+        provider=context.provider,
+        source_branch=context.source_branch,
+        target_branch=context.target_branch,
+    )
     return CheckResult(
-        status='fail',
-        rows=(
-            ('Provider', context.provider),
-            ('Source branch', context.source_branch),
-            ('Target branch', context.target_branch),
-            ('Allowed source branches', _ALLOWED_SOURCES_TEXT),
-        ),
-        issues=(
-            (
-                f'Release branch "{context.target_branch}" only accepts promotions from '
-                f'integration branches: {_ALLOWED_SOURCES_TEXT}.'
-            ),
-            (
-                f'Promote the current source branch "{context.source_branch}" into an integration '
-                f'branch first ({_INTEGRATION_TARGETS_TEXT}), then promote that branch into '
-                f'{context.target_branch}.'
-            ),
-        ),
+        status=result.status,
+        detail=result.detail,
+        rows=result.rows,
+        issues=result.issues,
     )
 
 

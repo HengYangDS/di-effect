@@ -534,6 +534,39 @@ def test_collect_push_branch_policy_violations_allows_submit_to_submit_publicati
     assert violations == ()
 
 
+def test_collect_push_branch_policy_violations_delegates_to_shared_evaluator(
+    monkeypatch, tmp_path: Path
+) -> None:
+    seen = {}
+
+    class _FakeEvaluator:
+        @staticmethod
+        def collect_push_publication_violations(  # noqa: ANN001
+            *,
+            local_branch,
+            remote_branch,
+            restricted_branch_push_env,
+        ):
+            seen['local_branch'] = local_branch
+            seen['remote_branch'] = remote_branch
+            seen['restricted_branch_push_env'] = restricted_branch_push_env
+            return ('shared violation',)
+
+    monkeypatch.setattr(pre_push_hook, '_load_branch_promotion_evaluator', lambda: _FakeEvaluator)
+
+    violations = pre_push_hook._collect_push_branch_policy_violations(  # noqa: SLF001
+        'refs/heads/submit/demo abc refs/heads/dev {0}'.format('0' * 40),
+        root=tmp_path,
+    )
+
+    assert violations == ('shared violation',)
+    assert seen == {
+        'local_branch': 'submit/demo',
+        'remote_branch': 'dev',
+        'restricted_branch_push_env': pre_push_hook.ALLOW_RESTRICTED_BRANCH_PUSH_ENV,
+    }
+
+
 def test_run_push_branch_policy_allows_break_glass_override(monkeypatch, capsys) -> None:
     monkeypatch.setenv(pre_push_hook.ALLOW_RESTRICTED_BRANCH_PUSH_ENV, '1')  # noqa: SLF001
 
