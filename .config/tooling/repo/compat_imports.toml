@@ -12,7 +12,6 @@ extra_paths = [
   ".githooks",
   "conftest.py",
   "repo_path_bootstrap.py",
-  "repo_startup.py",
   "tests",
   "scripts",
   "examples",
