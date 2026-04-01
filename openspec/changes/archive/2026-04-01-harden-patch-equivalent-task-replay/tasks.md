@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: active
-- Progress: 5/6 completed
+- State: archived
+- Progress: 6/6 completed
 - Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -35,4 +39,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the repeated integration and cleanup flow passes locally.
+- [x] 3.1 Archive the change after the repeated integration and cleanup flow passes locally.

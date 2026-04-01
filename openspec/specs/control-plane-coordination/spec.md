@@ -119,42 +119,16 @@ The repository primary checkout MUST stay on the canonical integration branch, M
 `integration/dev` as a local proof lane, and MUST separate remote candidate publication from
 accepted integration history.
 
-#### Scenario: offline closure lands task work locally
+#### Scenario: repeated local integration replays only pending task commits
 
-- GIVEN a finished `task/example-fix` branch
-- WHEN the operator runs the tracked local integration command
-- THEN the repository MUST replay the task commits through `integration/dev`
-- AND it MUST fast-forward local `dev` from that proof result
-- AND it MAY fast-forward local `master` only from the integrated `dev` result
-
-#### Scenario: online collaboration exports one submit branch from local proof
-
-- GIVEN a finished `task/example-fix` branch
-- WHEN the operator prepares one remote review candidate
-- THEN the repository MUST replay the task commits through `integration/dev`
-- AND it MUST materialize `submit/example-fix` from the proof result
-- AND it MUST NOT require publishing `task/example-fix` or `integration/dev` to the remote
-
-#### Scenario: hosted review into integration branch only accepts submit candidates
-
-- GIVEN a hosted merge or pull request targets `dev`
-- WHEN the branch-promotion check evaluates the source branch
-- THEN the check MUST fail unless the source branch uses `submit/*`
-- AND the failure MUST direct the operator to export one review candidate branch first
-
-#### Scenario: pre-push blocks publication of local-only branch roles
-
-- GIVEN a push attempts to publish `task/example-fix` or `integration/dev`
-- WHEN the pre-push hook evaluates the ref update
-- THEN the hook MUST fail closed
-- AND the failure MUST direct the operator to export `submit/example-fix` instead
-
-#### Scenario: pre-push blocks direct publication of accepted branches by default
-
-- GIVEN a push attempts to update protected accepted branches such as `dev` or `master`
-- WHEN the pre-push hook evaluates the ref update
-- THEN the hook MUST fail closed by default
-- AND it MAY allow the push only when an explicit break-glass override is set
+- GIVEN a finished `task/example-fix` branch was already replayed into local `dev` through the
+  dedicated integration worktree
+- AND the task branch later receives one additional linear follow-up commit such as OpenSpec
+  closeout
+- WHEN the operator runs the tracked local integration command again for that same task branch
+- THEN the runtime MUST skip task commits whose patches are already present in the target
+  integration branch
+- AND it MUST replay only commits that still carry unlanded patch content
 
 ### Requirement: Hidden IDE Work State Must Surface Explicitly
 
@@ -660,38 +634,10 @@ The repository MUST provide one explicit local-first task-worktree retirement su
 only clean landed linked task worktrees and archives the backing local `task/*` ref before
 optional local ref deletion.
 
-#### Scenario: retirement removes one clean landed task worktree and preserves the local ref by default
+#### Scenario: retirement accepts patch-equivalent landed task branches
 
 - GIVEN `task/example-fix` is checked out in an active linked worktree
-- AND local `dev` already contains the task branch commit ancestry
+- AND local `dev` already contains patch-equivalent copies of every remaining task branch commit
 - WHEN the operator runs `python -m scripts.git.retire_task_worktree task/example-fix`
-- THEN the runtime MUST remove the linked task worktree
-- AND it MUST archive the local `task/example-fix` ref into an off-repo preservation batch
-- AND it MUST leave the local ref intact unless `--delete` was explicitly requested
-
-#### Scenario: dirty linked task worktree blocks retirement
-
-- GIVEN `task/example-fix` is checked out in an active linked worktree
-- AND that linked worktree is dirty
-- WHEN the operator runs the task-worktree retirement command
-- THEN the runtime MUST fail closed
-- AND it MUST identify the dirty linked worktree path
-- AND it MUST NOT remove the worktree or archive/delete the local ref
-
-#### Scenario: unmerged task branch blocks retirement
-
-- GIVEN `task/example-fix` is checked out in an active linked worktree
-- AND local `dev` does not yet contain the task branch commit ancestry
-- WHEN the operator runs the task-worktree retirement command
-- THEN the runtime MUST fail closed
-- AND it MUST direct the operator to integrate or export the task branch first
-- AND it MUST NOT remove the worktree or archive/delete the local ref
-
-#### Scenario: current task worktree cannot retire itself
-
-- GIVEN the current checkout is the linked worktree for `task/example-fix`
-- WHEN the operator runs the task-worktree retirement command from that same checkout
-- THEN the runtime MUST fail closed
-- AND it MUST direct the operator to run the cleanup from the primary checkout or another linked
-  checkout
-- AND it MUST NOT remove the worktree or archive/delete the local ref
+- THEN the runtime MUST treat the task branch as landed for cleanup
+- AND it MUST allow worktree retirement and local ref archive cleanup to proceed
