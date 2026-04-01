@@ -103,6 +103,7 @@ Remote/reviewed closure:
 
 - Canonical contract: `.config/tooling/repo/gitlab_branch_governance.toml`.
 - Validate locally: `python -m scripts.checks.check_gitlab_branch_governance_contract`.
+- Export locally: `python -m scripts.generate.export_gitlab_branch_governance_admin --format markdown|json [--output <path>]`.
 - Protect local-only execution branches `task/*` with no developer push and no merge. Those
   branches are local execution state and stay off the canonical remote.
 - Protect local-only proof branches `integration/*` with no developer push and no merge. Those

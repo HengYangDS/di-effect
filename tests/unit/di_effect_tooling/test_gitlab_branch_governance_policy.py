@@ -33,12 +33,39 @@ def test_render_gitlab_admin_baseline_markdown_includes_contract_summary() -> No
 
     assert '.config/tooling/repo/gitlab_branch_governance.toml' in rendered
     assert 'check_gitlab_branch_governance_contract' in rendered
+    assert 'export_gitlab_branch_governance_admin' in rendered
     assert '`task/*`' in rendered
     assert '`integration/*`' in rendered
     assert '`submit/*`' in rendered
     assert '`dev`' in rendered
     assert '`master`' in rendered
     assert '`required_or_strongly_preferred`' in rendered
+
+
+def test_build_gitlab_admin_baseline_payload_exposes_local_export_surface() -> None:
+    payload = gitlab_branch_governance_policy.build_gitlab_admin_baseline_payload()
+
+    assert payload['meta']['policy_path'] == '.config/tooling/repo/gitlab_branch_governance.toml'
+    assert payload['meta']['validation_command'].endswith(
+        'scripts.checks.check_gitlab_branch_governance_contract'
+    )
+    assert payload['meta']['export_command'].endswith(
+        'scripts.generate.export_gitlab_branch_governance_admin'
+    )
+    assert payload['local_only']['task_patterns'] == ['task/*']
+    assert payload['review']['patterns'] == ['submit/*']
+    assert payload['integration']['allowed_source_patterns'] == ['submit/*']
+    assert payload['release']['allowed_source_branches'] == ['dev', 'develop']
+
+
+def test_render_gitlab_admin_checklist_markdown_includes_sections() -> None:
+    rendered = gitlab_branch_governance_policy.render_gitlab_admin_checklist_markdown()
+
+    assert rendered.startswith('# GitLab Branch Governance Admin Checklist\n')
+    assert '## Review Surface' in rendered
+    assert '## Merge Checks' in rendered
+    assert 'developer push = yes' in rendered
+    assert 'direct push = no' in rendered
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path) -> None:
@@ -96,6 +123,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path) -> None:
         assert module.GITLAB_BRANCH_GOVERNANCE_RELEASE_BRANCHES == ('main',)
         assert module.GITLAB_BRANCH_GOVERNANCE_RELEASE_ALLOWED_SOURCE_BRANCHES == ('dev',)
         assert '`review/*`' in module.render_gitlab_admin_baseline_markdown()
+        assert module.build_gitlab_admin_baseline_payload()['review']['patterns'] == ['review/*']
     finally:
         monkeypatch.delenv('DI_EFFECT_GITLAB_BRANCH_GOVERNANCE_POLICY_PATH', raising=False)
         importlib.reload(module)
