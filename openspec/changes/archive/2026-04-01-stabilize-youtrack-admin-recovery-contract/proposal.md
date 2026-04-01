@@ -34,6 +34,6 @@ None.
 
 ## Impact
 
-- [`packages/di-effect-tooling/src/di_effect_tooling/work_tracking/youtrack_admin_recovery.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/youtrack_admin_recovery.py)
-- [`packages/di-effect-tooling/pyproject.toml`](../../../packages/di-effect-tooling/pyproject.toml)
-- [`tools/youtrack/README.md`](../../../tools/youtrack/README.md)
+- [`packages/di-effect-tooling/src/di_effect_tooling/work_tracking/youtrack_admin_recovery.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/youtrack_admin_recovery.py)
+- [`packages/di-effect-tooling/pyproject.toml`](../../../../packages/di-effect-tooling/pyproject.toml)
+- [`tools/youtrack/README.md`](../../../../tools/youtrack/README.md)

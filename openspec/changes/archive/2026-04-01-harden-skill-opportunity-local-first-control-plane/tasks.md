@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 12/13 completed
+- State: archived
+- Progress: 13/13 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -64,5 +64,5 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the local-first opportunity control-plane behavior is accepted
+- [x] 3.1 Archive the change after the local-first opportunity control-plane behavior is accepted
   and merged into live specs.

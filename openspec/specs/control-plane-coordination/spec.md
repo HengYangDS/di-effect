@@ -10,19 +10,24 @@ Multi-agent coordination state, claim isolation, and master-provider rules.
 ## Requirements
 ### Requirement: Single-Master Provider
 
-The work-tracking control plane MUST enforce exactly one master provider at any time.
+The work-tracking control plane MUST enforce exactly one master provider at any time, and the
+repo-local default/master pair MUST preserve pure-local execution by defaulting both values to
+`control_plane`.
 
-#### Scenario: Master provider mismatch
+#### Scenario: local-first policy resolves control plane as the default master
 
-- GIVEN the control plane lock specifies `youtrack` as master
-- WHEN a runtime check detects `gitlab` is configured as default
-- THEN the check MUST fail with a provider mismatch error
+- GIVEN the tracked repo work-tracking policy
+- WHEN default-provider and single-master checks evaluate ordinary local execution
+- THEN `provider` MUST resolve to `control_plane`
+- AND `single_master` MUST resolve to `control_plane`
+- AND the default path MUST NOT require GitLab or YouTrack readiness
 
-#### Scenario: Consistent master
+#### Scenario: hosted trackers remain adapter-only unless policy changes
 
-- GIVEN both default and master provider are `youtrack`
-- WHEN the control plane lock check runs
-- THEN the check passes with no issues
+- GIVEN `youtrack` and `gitlab` are listed as adapter-only providers in the tracked policy
+- WHEN those providers participate in sync or view operations
+- THEN they MAY act as projection or operation adapters
+- AND they MUST NOT become lifecycle authority unless the tracked policy is deliberately changed
 
 ### Requirement: Local-First Runtime Surfaces Report Mutation And Authority Planes
 
@@ -555,3 +560,96 @@ recoverable history before optional local ref deletion.
 - THEN it MUST fail
 - AND it MUST identify the bound worktree path
 - AND it MUST NOT delete, rebind, or repoint that branch
+
+### Requirement: Local-First Authority Projection Uses One Explicit Dry-Run Surface
+
+The local-first `agents` CLI MUST project task state into the configured authority only through one
+explicit command surface that defaults to dry-run.
+
+#### Scenario: project dry-run plans authority mutations without writing the provider
+
+- GIVEN local runtime task state exists under `control_plane`
+- WHEN an operator runs `python -m di_effect_cli.agents.cli project`
+- THEN the command MUST load local runtime state and authority state
+- AND it MUST write a report describing planned create, update, transition, or close-stale actions
+- AND it MUST NOT mutate the authority provider
+
+#### Scenario: project apply performs authority mutations explicitly
+
+- GIVEN a valid authority provider is configured and ready
+- WHEN an operator runs `python -m di_effect_cli.agents.cli project --apply`
+- THEN the command MAY create, update, transition, or close authority tasks to match local runtime
+- AND the command MUST persist a machine-readable projection report
+
+#### Scenario: project is rejected when authority is local control plane
+
+- GIVEN the configured authority plane is `control_plane`
+- WHEN an operator runs `python -m di_effect_cli.agents.cli project`
+- THEN the command MUST fail closed
+- AND it MUST state that explicit provider projection is not required
+
+### Requirement: Blocked Task States Require Explicit Reason
+
+Local-first task creation and task status transitions MUST reject `blocked` when no explicit reason
+is supplied.
+
+#### Scenario: task add blocked without reason is rejected
+
+- GIVEN an operator runs `task add` with `status=blocked`
+- WHEN no reason is supplied
+- THEN the control-plane MUST reject task creation
+- AND it MUST instruct the operator to provide `--reason`
+
+#### Scenario: task move blocked without reason is rejected
+
+- GIVEN an existing task
+- WHEN an operator runs `move` with `status=blocked` and no reason
+- THEN the control-plane MUST reject the transition
+- AND it MUST NOT append a `task.move` event
+
+### Requirement: Claims Fail Closed On Unsafe Active Coordination
+
+Claim acquisition MUST inspect active local coordination state before writing a lease.
+
+#### Scenario: claim reusing a checkout with another active task is rejected
+
+- GIVEN the current linked checkout root already has a foreign non-stale claim for another task
+- WHEN an operator claims a different task from that same checkout
+- THEN the control-plane MUST reject the claim
+- AND the rejection MUST direct the operator to isolated linked task worktrees
+
+#### Scenario: claim overlapping foreign active files without shared ownership is rejected
+
+- GIVEN the target task overlaps files with a foreign active claimed task
+- AND the overlapping files do not resolve through a valid shared-file ownership contract
+- WHEN claim acquisition runs
+- THEN the control-plane MUST reject the claim before writing the lease
+
+#### Scenario: claim overlapping foreign active files with valid shared ownership is allowed
+
+- GIVEN the target task overlaps files with a foreign active claimed task
+- AND all overlapping files are declared in `shared_files`
+- AND the overlapping tasks resolve to one `shared_file_owner_task_id`
+- WHEN claim acquisition runs
+- THEN the control-plane MAY write the claim lease
+- AND diagnostics MUST continue to surface the overlap as intentional shared ownership
+
+### Requirement: Local-First MCP Profiles Follow The Master Provider
+
+Work-tracking defaults MUST align the default MCP profile with the local-first master provider so
+ordinary local execution resolves the control-plane-facing profile without hosted tracker
+assumptions.
+
+#### Scenario: control-plane default profile resolves to `agentic-memory`
+
+- GIVEN no explicit provider-specific MCP profile override
+- WHEN work-tracking runtime policy resolves its default profile
+- THEN the default MCP profile MUST be `agentic-memory`
+- AND the `control_plane` provider mapping MUST also resolve to `agentic-memory`
+
+#### Scenario: task-provider fallback follows the tracked local-first policy
+
+- GIVEN no explicit task provider override at the task runtime boundary
+- WHEN task provider resolution falls back to the tracked policy default
+- THEN the fallback provider MUST resolve to `control_plane`
+- AND the fallback path MUST NOT hard-code GitLab or any other hosted tracker

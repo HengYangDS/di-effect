@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 8/10 completed
-- Last Updated: 2026-03-31
+- State: archived
+- Progress: 10/10 completed
+- Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -31,10 +35,10 @@
 
 - [x] 2.1 Run targeted `agents` CLI and work-tracking script tests for the projection path.
 - [x] 2.2 Run `openspec validate --changes`.
-- [ ] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
+- [x] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
 
 ---
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the explicit projection command is validated and merged.
+- [x] 3.1 Archive the change after the explicit projection command is validated and merged.

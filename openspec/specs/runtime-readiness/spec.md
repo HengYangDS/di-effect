@@ -104,9 +104,13 @@ gating and canonical admin-login convergence share the same authoritative implem
 - THEN the runtime-manager MUST return the failing status
 - AND it MUST NOT run the admin recovery apply path
 
-#### Scenario: script entrypoints reuse the package-owned recovery implementation
+#### Scenario: package recovery module avoids script-only CLI runtime coupling
 
-- GIVEN a maintenance or script entrypoint needs local YouTrack admin recovery behavior
-- WHEN it dispatches the recovery flow
-- THEN it MUST reuse `di_effect_tooling.work_tracking.youtrack_admin_recovery`
-- AND the script entrypoint MUST stay a thin cross-platform wrapper around that package-owned logic
+- GIVEN `di_effect_tooling.work_tracking.youtrack_admin_recovery` is imported by script or runtime
+  entry surfaces
+- WHEN repository policy or static quality gates validate that package module
+- THEN the package module MUST NOT require script-only CLI runtime helpers for import or execution
+- AND maintenance or script entrypoints that dispatch the recovery flow MUST reuse
+  `di_effect_tooling.work_tracking.youtrack_admin_recovery`
+- AND outer script surfaces MAY adapt CLI-specific output and argument handling around that package
+  implementation

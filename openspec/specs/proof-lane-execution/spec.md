@@ -89,14 +89,27 @@ Changed-only Python hook execution MUST batch targets by a stable package bounda
 
 ### Requirement: Opportunity Sync Full-Chain Verification
 
-Opportunity sync pipelines MUST be validated through a full collect->score->select->sync->verify cycle before declaring run-mode operational readiness.
+Opportunity sync pipelines MUST be validated through a full collect->score->select->sync->verify
+cycle that can complete in pure-local mode through `control_plane` without requiring GitLab or
+YouTrack readiness.
 
-#### Scenario: Refactor and skill opportunity sync via control-plane
+#### Scenario: auto provider resolves to ready control plane for local-first sync
 
-- GIVEN a restored gate baseline after P0 recovery
-- WHEN the operator runs `sync_refactor_opportunity_tasks --work-provider control_plane --apply`
-- THEN at least one opportunity MUST be successfully created in the control-plane
-- AND the output artifact MUST report apply=True with failed_count=0
+- GIVEN `sync_skill_evolution_tasks` or `sync_refactor_opportunity_tasks` runs with
+  `--work-provider auto`
+- AND the local `control_plane` provider is ready
+- WHEN provider resolution runs
+- THEN the effective provider MUST be `control_plane`
+- AND reports MUST record `work_provider_requested=auto`,
+  `work_provider_resolution=auto_ready`, and
+  `work_provider_resolution_reason=local_first_control_plane`
+
+#### Scenario: explicit hosted provider override remains explicit
+
+- GIVEN an operator passes `--work-provider gitlab` or `--work-provider youtrack`
+- WHEN provider resolution runs
+- THEN the effective provider MUST stay on the requested provider
+- AND the report MUST record `work_provider_resolution=explicit`
 
 ### Requirement: Docker-Backed Hook Lanes Resolve Canonical Tools Env
 
@@ -606,31 +619,40 @@ adapter carries machine-readable fields.
 
 ### Requirement: Opportunity Learning Bundle Tunes Skill And Refactor Lanes
 
-The proof lane MUST run opportunity learning through one bundled orchestration that tunes both skill and refactor lanes, prepares refactor sync policy inputs, and records refactor causality evidence before the unattended run is summarized.
+The proof lane MUST run opportunity learning through one bundled orchestration that tunes both
+skill and refactor lanes, verifies fresh discovery and sync artifacts, and summarizes
+skip/convergence outcomes before unattended execution is reported.
 
-#### Scenario: Autonomous evolve includes bundled refactor learning and sync preparation
+#### Scenario: unattended bundle uses canary skill sync
 
-- GIVEN [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py)
-  builds unattended sync steps
-- WHEN the operator enables opportunity learning in the proof lane
-- THEN the step list MUST include refactor opportunity weight tuning and refactor sync-policy tuning before `sync_refactor_opportunity_tasks`
-- AND the refactor sync command MUST honor the shared policy artifact path and canary limits derived from the learning profile
+- GIVEN `run_opportunity_learning_tune` builds commands for the `unattended` profile
+- WHEN it materializes the skill task sync step
+- THEN it MUST call `sync_skill_evolution_tasks --apply --apply-mode canary --canary-create-limit 1`
+- AND the bundle MUST still run the shared tuning and discovery steps before that sync
 
-#### Scenario: Temporal learning schedules invoke the shared bundle runner
+#### Scenario: stale discovery or sync reports fail the bundle
 
-- GIVEN
-  [`scripts/maintenance/manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py)
-  builds the `learning-tune` command
-- WHEN the schedule is materialized for unattended execution
-- THEN it MUST invoke `scripts.maintenance.run_opportunity_learning_tune`
-- AND the bundle runner MUST execute both skill and refactor tuning commands with the selected profile
+- GIVEN the bundle completes a discovery or skill-sync command
+- WHEN the corresponding report is missing or older than the freshness window for that command run
+- THEN the bundle MUST fail
+- AND it MUST report whether the failing artifact was missing or stale
 
-#### Scenario: Autonomous evolve summary includes refactor causality evidence
+#### Scenario: bundle summary exposes refresh, preview, and skip buckets
 
-- GIVEN a proof-lane cycle runs refactor tuning and refactor opportunity discovery
-- WHEN the cycle writes its evidence summary
-- THEN the summary MUST include the refactor causality report payload and report path
-- AND the refactor causality report MUST compare weight drift and ranking drift across the before/after snapshots
+- GIVEN a fresh skill sync report is available
+- WHEN the bundle emits its terminal summary
+- THEN it MUST surface planned actions, refreshed actions, preview actions, and top skip bucket
+  summaries
+- AND it MUST distinguish capacity, converged, and business skip buckets
+
+#### Scenario: bundle summary surfaces already-open freshness visibility
+
+- GIVEN a fresh skill sync report contains converged `already_open` skips
+- WHEN the bundle emits operator-facing sync summaries
+- THEN it MUST expose an `open_skips` summary that distinguishes `fresh_open`, `stale_open`, and
+  unknown-age already-open skips
+- AND the learning/runtime helper that interprets the sync report MUST preserve the same
+  breakdown for downstream schedule and operator surfaces
 
 ### Requirement: Full Policy Mode Preserves Governed Full-Scan Semantics
 
@@ -1039,3 +1061,40 @@ through one shared hook runner so commit and push stages keep the same invocatio
 - WHEN it launches the branch guard module
 - THEN it MUST route that launch through the shared hook guard helper
 - AND the push MUST still stop when the branch guard fails
+
+### Requirement: Opportunity Sync Reuses Existing Open Tasks Safely
+
+Opportunity sync planners MUST converge on existing open tasks by refreshing material contract
+drift, skipping unchanged open tasks, and downgrading unsafe mutation requests to dry-run.
+
+#### Scenario: open task drift plans refresh instead of duplicate create
+
+- GIVEN an open task already exists for one opportunity
+- AND its material contract fields differ from the current generated task spec
+- WHEN the planner evaluates the opportunity
+- THEN it MUST plan a `refresh` operation
+- AND the planned action MUST record the changed `refresh_fields`
+
+#### Scenario: unchanged open task is classified as converged
+
+- GIVEN an open task already exists and matches the current generated task spec
+- WHEN the planner evaluates the opportunity
+- THEN it MUST skip duplicate creation with reason `already_open`
+- AND downstream skill-opportunity runtime MUST classify that reason as a converged skip rather
+  than a learning sample
+
+#### Scenario: preview actions stay neutral in dry-run feedback
+
+- GIVEN opportunity sync runs without effective apply
+- WHEN it emits preview actions
+- THEN preview action status MUST be `planned`
+- AND downstream runtime MUST count those actions as preview-only feedback
+
+#### Scenario: degraded provider state downgrades apply to dry-run
+
+- GIVEN `--apply` was requested for opportunity sync
+- AND provider operations are unsupported or state bootstrap returned `state_error_*` metadata
+- WHEN the planner materializes execution mode
+- THEN it MUST downgrade the run to dry-run
+- AND the report MUST preserve the downgrade reason instead of mutating through an unsafe provider
+  state
