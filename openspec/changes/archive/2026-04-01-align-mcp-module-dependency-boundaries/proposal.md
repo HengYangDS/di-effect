@@ -46,10 +46,10 @@ None.
 
 ## Impact
 
-- [module_dependency_contracts.toml](../../../.config/tooling/repo/module_dependency_contracts.toml)
-- [mcp_report_sections.py](../../../packages/di-effect-tooling/src/di_effect_tooling/cli/mcp_report_sections.py)
-- [__main__.py](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py)
-- [cli.py](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py)
-- [bootstrap.py](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/bootstrap.py)
-- [work_provider_probe.py](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/work_provider_probe.py)
-- [test_module_dependency_contracts_policy.py](../../../tests/unit/di_effect_tooling/test_module_dependency_contracts_policy.py)
+- [module_dependency_contracts.toml](../../../../.config/tooling/repo/module_dependency_contracts.toml)
+- [mcp_report_sections.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/cli/mcp_report_sections.py)
+- [__main__.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py)
+- [cli.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py)
+- [bootstrap.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/bootstrap.py)
+- [work_provider_probe.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/work_provider_probe.py)
+- [test_module_dependency_contracts_policy.py](../../../../tests/unit/di_effect_tooling/test_module_dependency_contracts_policy.py)
