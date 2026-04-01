@@ -25,6 +25,14 @@ task-contract fields consumed by opportunity sync and control-plane planning.
   `responsible_agent_id`, and `files`
 - AND adapter-native ids MAY remain available as supplemental provider metadata
 
+#### Scenario: shared description metadata backfills tracker-native task state fields
+
+- GIVEN a managed GitLab or YouTrack item uses the shared work-item markdown template
+- WHEN tracker-native labels, tags, or fields omit shared state hints
+- THEN adapters MUST parse the shared description metadata through the common description parser
+- AND `scope` and `priority` MUST remain recoverable from description metadata
+- AND YouTrack status fallback MUST also honor the shared description metadata
+
 ### Requirement: Adapter Bootstrap Failures Return Neutral State Metadata
 
 Hosted tracker state loading MUST degrade into neutral empty state plus machine-readable error

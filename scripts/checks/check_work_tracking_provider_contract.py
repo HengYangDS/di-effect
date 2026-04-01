@@ -53,6 +53,7 @@ DISALLOWED_PROVIDER_TOKENS = (
 )
 
 REQUIRED_CONTRACT_PROFILE_SELECTION = {
+    'agentic-memory': ('none',),
     'agentic-team': ('youtrack',),
     'agentic-team-gitlab': ('gitlab',),
 }
@@ -78,27 +79,25 @@ def _collect_issues(root: Path) -> List[str]:
     adapter_only = tuple(str(item) for item in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS)
     master = single_master_provider()
     default_provider = str(WORK_TRACKING_DEFAULT_PROVIDER)
-    expected_adapter = _expected_adapter_provider(master=master, allowed=allowed)
+    expected_adapters = _expected_adapter_providers(master=master, allowed=allowed)
 
     _validate_policy_contract(
         allowed=allowed,
         adapter_only=adapter_only,
         master=master,
-        expected_adapter=expected_adapter,
+        expected_adapters=expected_adapters,
         default_provider=default_provider,
         issues=issues,
     )
 
     _validate_provider_lock_behaviors(
         allowed=allowed,
+        adapter_only=adapter_only,
         master=master,
-        expected_adapter=expected_adapter,
         issues=issues,
     )
     _validate_env_example_keys(root=root, allowed=allowed, issues=issues)
-    _validate_mcp_profile_contract(
-        root=root, allowed=allowed, expected_adapter=expected_adapter, issues=issues
-    )
+    _validate_mcp_profile_contract(root=root, allowed=allowed, issues=issues)
     return issues
 
 
@@ -107,7 +106,7 @@ def _validate_policy_contract(
     allowed: Tuple[str, ...],
     adapter_only: Tuple[str, ...],
     master: str,
-    expected_adapter: Optional[str],
+    expected_adapters: Tuple[str, ...],
     default_provider: str,
     issues: List[str],
 ) -> None:
@@ -124,8 +123,9 @@ def _validate_policy_contract(
             )
         )
 
-    if expected_adapter and expected_adapter not in adapter_only:
-        issues.append('adapter-only providers must include {0}'.format(expected_adapter))
+    for provider in expected_adapters:
+        if provider not in adapter_only:
+            issues.append('adapter-only providers must include {0}'.format(provider))
     if master in adapter_only:
         issues.append('adapter-only providers must not include master provider {0}'.format(master))
 
@@ -142,8 +142,8 @@ def _validate_policy_contract(
 def _validate_provider_lock_behaviors(
     *,
     allowed: Tuple[str, ...],
+    adapter_only: Tuple[str, ...],
     master: str,
-    expected_adapter: Optional[str],
     issues: List[str],
 ) -> None:
     """Validate runtime lock behavior for master, adapter, and orchestrator providers."""
@@ -157,72 +157,85 @@ def _validate_provider_lock_behaviors(
     _expect_bool(master_payload, 'control_plane_locked', True, issues, context='master')
     _expect_empty_violations(master_payload, issues, context='master')
 
-    if expected_adapter:
-        adapter_payload = resolve_control_plane_lock_status(
-            expected_adapter,
+    for provider in allowed:
+        if provider == master:
+            continue
+        if provider in adapter_only:
+            adapter_payload = resolve_control_plane_lock_status(
+                provider,
+                allow_adapter_mode=True,
+                enforce_single_master=True,
+                environ={},
+            )
+            context = 'adapter provider {0} allow-mode'.format(provider)
+            _expect_bool(adapter_payload, 'adapter_only', True, issues, context=context)
+            _expect_bool(
+                adapter_payload,
+                'authoritative_provider',
+                False,
+                issues,
+                context=context,
+            )
+            _expect_bool(
+                adapter_payload,
+                'control_plane_locked',
+                False,
+                issues,
+                context=context,
+            )
+            _expect_bool(
+                adapter_payload,
+                'allowed_in_current_mode',
+                True,
+                issues,
+                context=context,
+            )
+            _expect_empty_violations(adapter_payload, issues, context=context)
+
+            adapter_strict_payload = resolve_control_plane_lock_status(
+                provider,
+                allow_adapter_mode=False,
+                enforce_single_master=True,
+                environ={},
+            )
+            violations = _violations(adapter_strict_payload)
+            if not any('adapter-only' in item for item in violations):
+                issues.append(
+                    'adapter strict-mode must report adapter-only violation: {0} -> {1}'.format(
+                        provider,
+                        '; '.join(violations) or '<none>',
+                    )
+                )
+            continue
+
+        orchestration_payload = resolve_control_plane_lock_status(
+            provider,
             allow_adapter_mode=True,
             enforce_single_master=True,
             environ={},
         )
-        _expect_bool(adapter_payload, 'adapter_only', True, issues, context='adapter allow-mode')
         _expect_bool(
-            adapter_payload,
-            'authoritative_provider',
+            orchestration_payload,
+            'adapter_only',
             False,
             issues,
-            context='adapter allow-mode',
+            context='non-master provider {0}'.format(provider),
         )
-        _expect_bool(
-            adapter_payload, 'control_plane_locked', False, issues, context='adapter allow-mode'
-        )
-        _expect_bool(
-            adapter_payload,
-            'allowed_in_current_mode',
-            True,
-            issues,
-            context='adapter allow-mode',
-        )
-        _expect_empty_violations(adapter_payload, issues, context='adapter allow-mode')
-
-        adapter_strict_payload = resolve_control_plane_lock_status(
-            expected_adapter,
-            allow_adapter_mode=False,
-            enforce_single_master=True,
-            environ={},
-        )
-        violations = _violations(adapter_strict_payload)
-        if not any('adapter-only' in item for item in violations):
-            issues.append(
-                'adapter strict-mode must report adapter-only violation: {0}'.format(
-                    '; '.join(violations) or '<none>'
-                )
-            )
-
-    non_master_providers = tuple(
-        provider for provider in allowed if provider != master and provider != expected_adapter
-    )
-    for provider in non_master_providers:
-        orchestration_payload = resolve_control_plane_lock_status(
-            provider,
-            allow_adapter_mode=False,
-            enforce_single_master=True,
-            environ={},
-        )
-        context = 'non-master provider {0}'.format(provider)
         _expect_bool(
             orchestration_payload,
             'authoritative_provider',
             False,
             issues,
-            context=context,
+            context='non-master provider {0}'.format(provider),
         )
         _expect_bool(
             orchestration_payload,
             'control_plane_locked',
             False,
             issues,
-            context=context,
+            context='non-master provider {0}'.format(provider),
         )
+        context = 'non-master provider {0}'.format(provider)
         orchestration_violations = _violations(orchestration_payload)
         if not any('single-master authority' in item for item in orchestration_violations):
             issues.append(
@@ -259,7 +272,6 @@ def _validate_mcp_profile_contract(
     *,
     root: Path,
     allowed: Tuple[str, ...],
-    expected_adapter: Optional[str],
     issues: List[str],
 ) -> None:
     """Validate MCP contract-profile to work-tracking provider mapping."""
@@ -301,25 +313,14 @@ def _validate_mcp_profile_contract(
                 )
             )
 
-    if expected_adapter and expected_adapter not in set(selected_by_profile.values()):
-        adapter_allowed_by_contract = any(
-            expected_adapter in tuple(values)
-            for values in REQUIRED_CONTRACT_PROFILE_SELECTION.values()
-        )
-        if not adapter_allowed_by_contract:
-            issues.append(
-                'no contract profile selects or allows adapter provider {0}'.format(
-                    expected_adapter
-                )
-            )
 
-
-def _expected_adapter_provider(*, master: str, allowed: Tuple[str, ...]) -> Optional[str]:
-    """Return expected adapter provider paired with current master."""
+def _expected_adapter_providers(*, master: str, allowed: Tuple[str, ...]) -> Tuple[str, ...]:
+    """Return tracker providers that should be adapter-only under the current master."""
+    values = []
     for provider in PRIMARY_TRACKER_PROVIDERS:
         if provider != master and provider in allowed:
-            return provider
-    return None
+            values.append(provider)
+    return tuple(values)
 
 
 def _parse_env_keys(path: Path) -> Set[str]:
@@ -385,15 +386,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     root = repo_root()
     issues = _collect_issues(root)
     allowed = tuple(str(item) for item in WORK_TRACKING_ALLOWED_PROVIDERS)
+    adapter_only = tuple(str(item) for item in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS)
     master = single_master_provider()
-    expected_adapter = _expected_adapter_provider(master=master, allowed=allowed)
     if issues:
         rows = [
             ('Master provider', master),
             ('Allowed providers', len(allowed)),
         ]
-        if expected_adapter:
-            rows.append(('Adapter provider', expected_adapter))
+        if adapter_only:
+            rows.append(('Adapter providers', ', '.join(adapter_only)))
         emit_check_failure_report(
             'Work-Tracking Provider Contract',
             rows=rows,

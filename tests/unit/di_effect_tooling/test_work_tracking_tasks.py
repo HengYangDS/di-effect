@@ -10,14 +10,15 @@ import pytest
 
 import di_effect_tooling.work_tracking.tasks as tasks
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_PROVIDER
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_resolve_task_provider_defaults_to_gitlab_adapter():
-    assert tasks.resolve_task_provider() == 'gitlab'
+def test_resolve_task_provider_defaults_to_policy_provider():
+    assert tasks.resolve_task_provider() == WORK_TRACKING_DEFAULT_PROVIDER
 
 
 def test_provider_capabilities_for_control_plane():
@@ -92,6 +93,120 @@ def test_load_work_item_state_for_youtrack(monkeypatch):
     assert meta['provider'] == 'youtrack'
     assert meta['state_source'] == 'youtrack-issues'
     assert int(meta.get('issues_scanned') or 0) == 5
+
+
+def test_gitlab_client_load_task_state_parses_description_sections(monkeypatch):
+    client = tasks._GitLabTaskClient(  # noqa: SLF001
+        base_url='https://gitlab.example.com',
+        token='token',
+        project_id='123',
+        timeout_seconds=5,
+    )
+    payload = SimpleNamespace(
+        goal='Close the quality gate drift.',
+        acceptance=['Reproduce issue', 'Validate fix'],
+        scope='skills-evolution',
+        owner='skill-evolution-bot',
+        risk_budget='low',
+        commit_type='docs',
+        priority=3,
+        files='skills/demo/SKILL.md,skills/demo/agents/interface.yaml',
+    )
+    description = tasks._build_gitlab_description(  # noqa: SLF001
+        payload=payload,
+        task_id='task-42',
+        status='next',
+    )
+    monkeypatch.setattr(
+        client,
+        '_list_managed_issues',
+        lambda include_closed=True: [  # noqa: ARG005
+            {
+                'iid': 42,
+                'title': 'Task 42',
+                'state': 'opened',
+                'labels': [
+                    'di-effect-work-item',
+                    'provider::gitlab',
+                    'status::next',
+                    'scope::skills-evolution',
+                    'priority::3',
+                    'task-id::task-42',
+                ],
+                'description': description,
+            }
+        ],
+    )
+
+    rows, meta = client.load_task_state()  # noqa: SLF001
+
+    assert meta['issues_scanned'] == 1
+    assert rows['task-42']['goal'] == 'Close the quality gate drift.'
+    assert rows['task-42']['acceptance'] == ['Reproduce issue', 'Validate fix']
+    assert rows['task-42']['risk_budget'] == 'low'
+    assert rows['task-42']['commit_type'] == 'docs'
+    assert rows['task-42']['responsible_agent_id'] == 'skill-evolution-bot'
+    assert rows['task-42']['files'] == [
+        'skills/demo/SKILL.md',
+        'skills/demo/agents/interface.yaml',
+    ]
+
+
+def test_youtrack_client_load_task_state_parses_description_sections(monkeypatch):
+    client = tasks._YouTrackTaskClient(  # noqa: SLF001
+        base_url='https://youtrack.example.com',
+        token='token',
+        project='DIE',
+        timeout_seconds=5,
+    )
+    payload = SimpleNamespace(
+        goal='Refresh external provider skill tasks.',
+        acceptance=['Inspect drift', 'Sync state'],
+        scope='skills-evolution',
+        owner='skill-evolution-bot',
+        risk_budget='low',
+        commit_type='docs',
+        priority=4,
+        files='skills/demo/SKILL.md,skills/demo/agents/interface.yaml',
+    )
+    description = tasks._build_youtrack_description(  # noqa: SLF001
+        payload=payload,
+        task_id='task-77',
+        status='next',
+    )
+    monkeypatch.setattr(
+        client,
+        '_list_managed_issues',
+        lambda include_closed=True: [  # noqa: ARG005
+            {
+                'id': '2-77',
+                'idReadable': 'DIE-77',
+                'summary': 'Task 77',
+                'resolved': None,
+                'tags': [
+                    {'name': 'di-effect-work-item'},
+                    {'name': 'status-next'},
+                    {'name': 'scope-skills-evolution'},
+                    {'name': 'priority-4'},
+                    {'name': 'task-id-task-77'},
+                ],
+                'description': description,
+            }
+        ],
+    )
+
+    rows, meta = client.load_task_state()  # noqa: SLF001
+
+    assert meta['issues_scanned'] == 1
+    assert rows['task-77']['goal'] == 'Refresh external provider skill tasks.'
+    assert rows['task-77']['acceptance'] == ['Inspect drift', 'Sync state']
+    assert rows['task-77']['risk_budget'] == 'low'
+    assert rows['task-77']['commit_type'] == 'docs'
+    assert rows['task-77']['responsible_agent_id'] == 'skill-evolution-bot'
+    assert rows['task-77']['files'] == [
+        'skills/demo/SKILL.md',
+        'skills/demo/agents/interface.yaml',
+    ]
 
 
 def test_load_work_item_state_for_gitlab_captures_adapter_error(monkeypatch):

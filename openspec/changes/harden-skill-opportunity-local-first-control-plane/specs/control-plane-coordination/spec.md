@@ -39,3 +39,10 @@ assumptions.
 - WHEN work-tracking runtime policy resolves its default profile
 - THEN the default MCP profile MUST be `agentic-memory`
 - AND the `control_plane` provider mapping MUST also resolve to `agentic-memory`
+
+#### Scenario: task-provider fallback follows the tracked local-first policy
+
+- GIVEN no explicit task provider override at the task runtime boundary
+- WHEN task provider resolution falls back to the tracked policy default
+- THEN the fallback provider MUST resolve to `control_plane`
+- AND the fallback path MUST NOT hard-code GitLab or any other hosted tracker
