@@ -19,7 +19,7 @@ from typing import Mapping
 from typing import Optional
 
 import di_effect_core.config.env as env_module
-from di_effect_core.exceptions.config import ConfigError as _ConfigError
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
 from di_effect_core.result.safe import attempt
@@ -523,7 +523,7 @@ def _raise_env_cast_error(
         message = f'Failed to cast environment variable {key} list item to type {target_type}'
     else:
         message = f'Failed to cast environment variable {key}={value!r} to type {target_type}'
-    error = _ConfigError(
+    error = ConfigError(
         message,
         key=key,
         value=value,

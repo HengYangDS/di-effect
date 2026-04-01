@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-import di_effect_tooling.packaging.pyproject_layout as pyproject_layout
+from di_effect_tooling.packaging import _pyproject_layout_support
 
 # ============================================================================
 # Tests
@@ -17,7 +17,7 @@ def test_order_variants_prefers_baseline_first():
         "foo>=1.0; python_version >= '3.7'",
     ]
 
-    assert pyproject_layout._order_variants(deps) == [
+    assert _pyproject_layout_support._order_variants(deps) == [
         "foo==1.0; python_version < '3.7'",
         "foo>=1.0; python_version >= '3.7'",
     ]
@@ -29,4 +29,4 @@ def test_order_variants_keeps_original_when_mixed_markers():
         "foo==1.0; sys_platform == 'win32'",
     ]
 
-    assert pyproject_layout._order_variants(deps) == deps
+    assert _pyproject_layout_support._order_variants(deps) == deps

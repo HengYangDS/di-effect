@@ -6,7 +6,6 @@
 
 import pytest
 
-import di_effect_db.sqlalchemy._shared as sqlalchemy_shared
 from di_effect_db.duckdb import create_duckdb_connection
 from di_effect_db.mssql import create_mssql_connection
 from di_effect_db.mssql import create_mssql_pool
@@ -16,6 +15,7 @@ from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.postgres import create_postgres_pool
 from di_effect_db.redis import create_redis_client
 from di_effect_db.sql_builder import build_select_literal_sql
+from di_effect_db.sqlalchemy import _shared
 from di_effect_db.sqlalchemy.config import SqlAlchemyEngineConfig
 from di_effect_db.sqlalchemy.config import SqlAlchemySessionConfig
 from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
@@ -451,9 +451,7 @@ def test_sqlalchemy_di_providers(monkeypatch):
             calls.append((url, kwargs))
             return FakeEngine()
 
-    monkeypatch.setattr(
-        sqlalchemy_shared._SQLALCHEMY, 'require', lambda *_args, **_kwargs: FakeSqlAlchemy
-    )
+    monkeypatch.setattr(_shared._SQLALCHEMY, 'require', lambda *_args, **_kwargs: FakeSqlAlchemy)
 
     config = SqlAlchemyEngineConfig(url='postgres://demo', engine_kwargs={'pool_size': 1})
     session_config = SqlAlchemySessionConfig(session_kwargs={'autoflush': False})

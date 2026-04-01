@@ -65,8 +65,6 @@ _DEFAULTS = SimpleNamespace(
         _PROFILE['defaults']['runtime_matrix_retry_delay_seconds']
     ),
 )
-_AUTONOMY_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
-_AUTONOMY_COMPOSE_FILE = AUTONOMY_COMPOSE_REL
 _GITLAB_CI_LOCAL_MATRIX_CONCURRENCY = '1'
 _AUTONOMY_DOCKER_DOCTOR_TIMEOUT_SECONDS = '180'
 _PROFILE_SMOKE = 'smoke'
@@ -232,9 +230,9 @@ def _stage_commands(
         'docker',
         'compose',
         '--project-name',
-        _AUTONOMY_PROJECT_NAME,
+        AUTONOMY_COMPOSE_PROJECT_NAME,
         '-f',
-        _AUTONOMY_COMPOSE_FILE,
+        AUTONOMY_COMPOSE_REL,
         'exec',
         '-T',
         'runtime',
@@ -243,9 +241,9 @@ def _stage_commands(
         'docker',
         'compose',
         '--project-name',
-        _AUTONOMY_PROJECT_NAME,
+        AUTONOMY_COMPOSE_PROJECT_NAME,
         '-f',
-        _AUTONOMY_COMPOSE_FILE,
+        AUTONOMY_COMPOSE_REL,
         'exec',
         '-T',
         'gate-ci',
@@ -578,9 +576,9 @@ def _base_stage_commands(
                 'docker',
                 'compose',
                 '--project-name',
-                _AUTONOMY_PROJECT_NAME,
+                AUTONOMY_COMPOSE_PROJECT_NAME,
                 '-f',
-                _AUTONOMY_COMPOSE_FILE,
+                AUTONOMY_COMPOSE_REL,
                 'exec',
                 '-T',
                 'runtime',

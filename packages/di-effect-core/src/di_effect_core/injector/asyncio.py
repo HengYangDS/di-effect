@@ -333,12 +333,3 @@ class AsyncInjector:
             Any: Resolved dependency value.
         """
         return await self._async_resolver.resolve_dependency(dep_type)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-_async_resolution_stack = async_resolver._async_resolution_stack
-_async_resolution_set = async_resolver._async_resolution_set
-_resolve_lazy_async = async_resolver._resolve_lazy_async

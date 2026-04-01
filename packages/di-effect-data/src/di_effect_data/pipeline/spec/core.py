@@ -9,14 +9,14 @@ Boundary: No runtime behavior beyond definitions.
 # Imports
 # ============================================================================
 
-import importlib
 from collections import Counter
-from typing import Any
 from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from typing import cast
+
+from graphlib import CycleError
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.collections.pmap import PMap
@@ -57,13 +57,6 @@ __all__ = [
     'PipelineSpec',
     'StepSpec',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_GRAPHLIB = cast(Any, importlib.import_module('graphlib'))
-CycleError = _GRAPHLIB.CycleError
 
 # ============================================================================
 # Public API

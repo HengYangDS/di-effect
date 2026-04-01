@@ -66,6 +66,194 @@ def normalize_rel_path(value: str) -> str:
     return token
 
 
+def resolve_policy_path(*, env_key: str, default_rel: Path) -> Path:
+    """Resolve policy path from env override or repository default.
+
+    Args:
+        env_key (str): Environment variable key for override.
+        default_rel (Path): Default policy path relative to repo root.
+
+    Returns:
+        Path: Resolved policy path.
+    """
+    raw = os.environ.get(env_key, '').strip()
+    if raw:
+        configured = Path(raw).expanduser()
+        if configured.is_absolute():
+            return configured.resolve()
+        return (Path.cwd().resolve() / configured).resolve()
+
+    return _resolve_default_policy_path(default_rel=default_rel)
+
+
+def load_toml_policy_default(*, default_rel: Path) -> Optional[dict]:
+    """Load default TOML policy payload from repository policy path.
+
+    Args:
+        default_rel (Path): Default policy path relative to repo root.
+
+    Returns:
+        Optional[dict]: Parsed payload dict, or None when missing/invalid.
+    """
+    path = _resolve_default_policy_path(default_rel=default_rel)
+    return _load_toml_file(path)
+
+
+def load_toml_policy_override(*, env_key: str) -> Optional[dict]:
+    """Load TOML policy payload only from an environment override path.
+
+    Args:
+        env_key (str): Environment variable key for override path.
+
+    Returns:
+        Optional[dict]: Parsed payload dict, or None when unset/missing/invalid.
+    """
+    raw = os.environ.get(env_key, '').strip()
+    if not raw:
+        return None
+    configured = Path(raw).expanduser()
+    if not configured.is_absolute():
+        configured = Path.cwd().resolve() / configured
+    return _load_toml_file(configured.resolve())
+
+
+def load_toml_policy_strict(*, env_key: str, default_rel: Path) -> dict:
+    """Load strict policy payload from default config and optional env override.
+
+    The default policy file is mandatory and acts as the schema template.
+    When an override is provided, it is merged on top of the default payload
+    and must not introduce unknown keys or incompatible value types.
+
+    Args:
+        env_key (str): Environment variable key for optional override path.
+        default_rel (Path): Default policy path relative to repo root.
+
+    Returns:
+        dict: Fully resolved policy payload.
+
+    Raises:
+        ValueError: If override payload includes invalid value types.
+    """
+    default_path = _resolve_default_policy_path(default_rel=default_rel)
+    try:
+        default_payload = _load_toml_file_strict(
+            default_path,
+            label=f'default policy for {default_rel.as_posix()}',
+        )
+
+        raw = os.environ.get(env_key, '').strip()
+        if not raw:
+            return default_payload
+
+        override_path = Path(raw).expanduser()
+        if not override_path.is_absolute():
+            override_path = Path.cwd().resolve() / override_path
+        override_path = override_path.resolve()
+        override_payload = _load_toml_file_strict(
+            override_path,
+            label=f'override policy from {env_key}',
+        )
+
+        merged_payload = deepcopy(default_payload)
+        _merge_override_into_base(
+            merged_payload,
+            override_payload,
+            path_parts=(),
+            source=f'override policy from {env_key}',
+        )
+        _validate_like_template(
+            merged_payload,
+            default_payload,
+            path_parts=(),
+            source=f'override policy from {env_key}',
+        )
+    except TypeError as exc:
+        raise ValueError(str(exc)) from exc
+    return merged_payload
+
+
+def load_toml_policy(*, env_key: str, default_rel: Path) -> Optional[dict]:
+    """Load TOML policy payload from resolved path.
+
+    Args:
+        env_key (str): Environment variable key for override.
+        default_rel (Path): Default policy path relative to repo root.
+
+    Returns:
+        Optional[dict]: Parsed payload dict, or None when missing/invalid.
+    """
+    path = resolve_policy_path(env_key=env_key, default_rel=default_rel)
+    return _load_toml_file(path)
+
+
+def load_toml_pkgdata_profile_strict(
+    *,
+    package: str,
+    pkgdata_rel: Tuple[str, ...],
+    default_rel: Path,
+    env_key: Optional[str] = None,
+) -> dict:
+    """Load one layered TOML profile from pkgdata baseline plus optional repo override.
+
+    Packaged TOML is the cross-project product baseline. Tracked repo TOML is the collaboration-
+    layer override. An explicit env override path, when provided, takes precedence over the repo
+    path and is validated strictly.
+
+    Args:
+        package (str): Package name containing the baseline TOML resource.
+        pkgdata_rel (Tuple[str, ...]): Resource path for the packaged baseline TOML.
+        default_rel (Path): Repo-relative override path used when no env override is set.
+        env_key (Optional[str]): Env key for an explicit override path.
+
+    Returns:
+        dict: Merged TOML payload.
+
+    Raises:
+        ValueError: If strict loading or shape validation fails.
+    """
+    try:
+        default_payload = _load_toml_pkgdata_strict(
+            package=package,
+            rel_parts=pkgdata_rel,
+            label='default pkgdata profile',
+        )
+        override_source = ''
+        override_payload: Dict[object, object]
+        raw = str(os.environ.get(str(env_key), '')).strip() if env_key else ''
+        if raw:
+            override_path = Path(raw).expanduser()
+            if not override_path.is_absolute():
+                override_path = Path.cwd().resolve() / override_path
+            override_payload = _load_toml_file_strict(
+                override_path.resolve(),
+                label=f'override profile from {env_key}',
+            )
+            override_source = f'override profile from {env_key}'
+        else:
+            override_path = _resolve_default_policy_path(default_rel=default_rel)
+            repo_override_payload = _load_toml_file(override_path)
+            if repo_override_payload is None:
+                return default_payload
+            override_payload = repo_override_payload
+            override_source = f'repo profile override {default_rel.as_posix()}'
+        merged_payload = deepcopy(default_payload)
+        _merge_override_into_base(
+            merged_payload,
+            override_payload,
+            path_parts=(),
+            source=override_source,
+        )
+        _validate_like_template(
+            merged_payload,
+            default_payload,
+            path_parts=(),
+            source=override_source,
+        )
+    except TypeError as exc:
+        raise ValueError(str(exc)) from exc
+    return merged_payload
+
+
 def _resolve_default_policy_path(*, default_rel: Path) -> Path:
     """Resolve a default policy path by walking up from current working directory.
 
@@ -390,203 +578,3 @@ def _merge_override_into_base(
             )
         else:
             base[key] = override_value
-
-
-def _resolve_policy_path(*, env_key: str, default_rel: Path) -> Path:
-    """Resolve policy path from env override or repository default.
-
-    Args:
-        env_key (str): Environment variable key for override.
-        default_rel (Path): Default policy path relative to repo root.
-
-    Returns:
-        Path: Resolved policy path.
-    """
-    raw = os.environ.get(env_key, '').strip()
-    if raw:
-        configured = Path(raw).expanduser()
-        if configured.is_absolute():
-            return configured.resolve()
-        return (Path.cwd().resolve() / configured).resolve()
-
-    return _resolve_default_policy_path(default_rel=default_rel)
-
-
-def _load_toml_policy_default(*, default_rel: Path) -> Optional[dict]:
-    """Load default TOML policy payload from repository policy path.
-
-    Args:
-        default_rel (Path): Default policy path relative to repo root.
-
-    Returns:
-        Optional[dict]: Parsed payload dict, or None when missing/invalid.
-    """
-    path = _resolve_default_policy_path(default_rel=default_rel)
-    return _load_toml_file(path)
-
-
-def _load_toml_policy_override(*, env_key: str) -> Optional[dict]:
-    """Load TOML policy payload only from an environment override path.
-
-    Args:
-        env_key (str): Environment variable key for override path.
-
-    Returns:
-        Optional[dict]: Parsed payload dict, or None when unset/missing/invalid.
-    """
-    raw = os.environ.get(env_key, '').strip()
-    if not raw:
-        return None
-    configured = Path(raw).expanduser()
-    if not configured.is_absolute():
-        configured = Path.cwd().resolve() / configured
-    return _load_toml_file(configured.resolve())
-
-
-def _load_toml_policy_strict(*, env_key: str, default_rel: Path) -> dict:
-    """Load strict policy payload from default config and optional env override.
-
-    The default policy file is mandatory and acts as the schema template.
-    When an override is provided, it is merged on top of the default payload
-    and must not introduce unknown keys or incompatible value types.
-
-    Args:
-        env_key (str): Environment variable key for optional override path.
-        default_rel (Path): Default policy path relative to repo root.
-
-    Returns:
-        dict: Fully resolved policy payload.
-
-    Raises:
-        ValueError: If override payload includes invalid value types.
-    """
-    default_path = _resolve_default_policy_path(default_rel=default_rel)
-    try:
-        default_payload = _load_toml_file_strict(
-            default_path,
-            label=f'default policy for {default_rel.as_posix()}',
-        )
-
-        raw = os.environ.get(env_key, '').strip()
-        if not raw:
-            return default_payload
-
-        override_path = Path(raw).expanduser()
-        if not override_path.is_absolute():
-            override_path = Path.cwd().resolve() / override_path
-        override_path = override_path.resolve()
-        override_payload = _load_toml_file_strict(
-            override_path,
-            label=f'override policy from {env_key}',
-        )
-
-        merged_payload = deepcopy(default_payload)
-        _merge_override_into_base(
-            merged_payload,
-            override_payload,
-            path_parts=(),
-            source=f'override policy from {env_key}',
-        )
-        _validate_like_template(
-            merged_payload,
-            default_payload,
-            path_parts=(),
-            source=f'override policy from {env_key}',
-        )
-    except TypeError as exc:
-        raise ValueError(str(exc)) from exc
-    return merged_payload
-
-
-def _load_toml_policy(*, env_key: str, default_rel: Path) -> Optional[dict]:
-    """Load TOML policy payload from resolved path.
-
-    Args:
-        env_key (str): Environment variable key for override.
-        default_rel (Path): Default policy path relative to repo root.
-
-    Returns:
-        Optional[dict]: Parsed payload dict, or None when missing/invalid.
-    """
-    path = _resolve_policy_path(env_key=env_key, default_rel=default_rel)
-    return _load_toml_file(path)
-
-
-def _load_toml_pkgdata_profile_strict(
-    *,
-    package: str,
-    pkgdata_rel: Tuple[str, ...],
-    default_rel: Path,
-    env_key: Optional[str] = None,
-) -> dict:
-    """Load one layered TOML profile from pkgdata baseline plus optional repo override.
-
-    Packaged TOML is the cross-project product baseline. Tracked repo TOML is the collaboration-
-    layer override. An explicit env override path, when provided, takes precedence over the repo
-    path and is validated strictly.
-
-    Args:
-        package (str): Package name containing the baseline TOML resource.
-        pkgdata_rel (Tuple[str, ...]): Resource path for the packaged baseline TOML.
-        default_rel (Path): Repo-relative override path used when no env override is set.
-        env_key (Optional[str]): Env key for an explicit override path.
-
-    Returns:
-        dict: Merged TOML payload.
-
-    Raises:
-        ValueError: If strict loading or shape validation fails.
-    """
-    try:
-        default_payload = _load_toml_pkgdata_strict(
-            package=package,
-            rel_parts=pkgdata_rel,
-            label='default pkgdata profile',
-        )
-        override_source = ''
-        override_payload: Dict[object, object]
-        raw = str(os.environ.get(str(env_key), '')).strip() if env_key else ''
-        if raw:
-            override_path = Path(raw).expanduser()
-            if not override_path.is_absolute():
-                override_path = Path.cwd().resolve() / override_path
-            override_payload = _load_toml_file_strict(
-                override_path.resolve(),
-                label=f'override profile from {env_key}',
-            )
-            override_source = f'override profile from {env_key}'
-        else:
-            override_path = _resolve_default_policy_path(default_rel=default_rel)
-            repo_override_payload = _load_toml_file(override_path)
-            if repo_override_payload is None:
-                return default_payload
-            override_payload = repo_override_payload
-            override_source = f'repo profile override {default_rel.as_posix()}'
-        merged_payload = deepcopy(default_payload)
-        _merge_override_into_base(
-            merged_payload,
-            override_payload,
-            path_parts=(),
-            source=override_source,
-        )
-        _validate_like_template(
-            merged_payload,
-            default_payload,
-            path_parts=(),
-            source=override_source,
-        )
-    except TypeError as exc:
-        raise ValueError(str(exc)) from exc
-    return merged_payload
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-resolve_policy_path = _resolve_policy_path
-load_toml_policy_default = _load_toml_policy_default
-load_toml_policy_override = _load_toml_policy_override
-load_toml_pkgdata_profile_strict = _load_toml_pkgdata_profile_strict
-load_toml_policy_strict = _load_toml_policy_strict
-load_toml_policy = _load_toml_policy

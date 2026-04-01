@@ -23,10 +23,10 @@ from typing import Sequence
 from di_effect_stdlib.io.text import read_text
 
 from .external_quality_tool_catalog import external_quality_tool_catalog
-from .quality_tool_inventory_common import normalize_command_tokens as _normalize_command_tokens
-from .quality_tool_inventory_common import normalize_script_token as _normalize_script_token
-from .quality_tool_inventory_common import safe_string as _safe_string
-from .quality_tool_inventory_common import string_list as _string_list
+from .quality_tool_inventory_common import normalize_command_tokens
+from .quality_tool_inventory_common import normalize_script_token
+from .quality_tool_inventory_common import safe_string
+from .quality_tool_inventory_common import string_list
 
 # ============================================================================
 # Types and Constants
@@ -95,21 +95,21 @@ def _extract_tool_token(command: Sequence[str]) -> str:
     if not command:
         return ''
     if _is_python_module_command(command):
-        return _safe_string(command[_PYTHON_MODULE_TOKEN_INDEX])
+        return safe_string(command[_PYTHON_MODULE_TOKEN_INDEX])
     if _is_python_script_command(command):
-        return _normalize_script_token(command[_PYTHON_SCRIPT_TOKEN_INDEX])
-    return Path(_safe_string(command[0])).name
+        return normalize_script_token(command[_PYTHON_SCRIPT_TOKEN_INDEX])
+    return Path(safe_string(command[0])).name
 
 
 def _command_to_script_paths(command: Sequence[str]) -> List[str]:
     """Extract referenced repository script paths from a command."""
     paths: List[str] = []
     for token in command:
-        normalized = _normalize_script_token(token)
+        normalized = normalize_script_token(token)
         if _is_repo_script_path(normalized):
             paths.append(normalized)
     if _is_python_module_command(command):
-        module_path = _normalize_script_token(command[_PYTHON_MODULE_TOKEN_INDEX])
+        module_path = normalize_script_token(command[_PYTHON_MODULE_TOKEN_INDEX])
         if _is_repo_script_path(module_path):
             paths.append(module_path)
     return sorted(set(paths))
@@ -134,7 +134,7 @@ def _is_repo_script_path(path: str) -> bool:
 
 def _split_shell_like_command(command: str) -> List[str]:
     """Split one shell-like command string from config surfaces."""
-    text = _safe_string(command)
+    text = safe_string(command)
     if not text:
         return []
     try:
@@ -209,8 +209,8 @@ def _collect_policy_inventory(root: Path) -> Dict[str, object]:
         for step in steps:
             if not isinstance(step, dict):
                 continue
-            label = _safe_string(step.get('label'))
-            command = _normalize_command_tokens(_string_list(step.get('command')), root=root)
+            label = safe_string(step.get('label'))
+            command = normalize_command_tokens(string_list(step.get('command')), root=root)
             if not label or not command:
                 continue
             key = json.dumps({'label': label, 'command': command}, sort_keys=True)
@@ -219,8 +219,8 @@ def _collect_policy_inventory(root: Path) -> Dict[str, object]:
                 item = {
                     'label': label,
                     'command': command,
-                    'requires': sorted(set(_string_list(step.get('requires')))),
-                    'modes_defined': sorted(set(_string_list(step.get('modes')))),
+                    'requires': sorted(set(string_list(step.get('requires')))),
+                    'modes_defined': sorted(set(string_list(step.get('modes')))),
                     'modes_listed': set(),
                     'modes_will_run': set(),
                     'tool': _extract_tool_token(command),
@@ -271,8 +271,8 @@ def _load_pre_commit_payload(root: Path) -> dict:
 
 def _hook_tool_token(hook: Dict[str, object]) -> str:
     """Return a representative tool token for a pre-commit hook."""
-    hook_id = _safe_string(hook.get('id'))
-    entry = _safe_string(hook.get('entry'))
+    hook_id = safe_string(hook.get('id'))
+    entry = safe_string(hook.get('entry'))
     if entry:
         module_match = re.search(r'python\s+-m\s+([A-Za-z0-9_\.]+)', entry)
         if module_match:
@@ -296,15 +296,15 @@ def _collect_pre_commit_inventory(root: Path) -> Dict[str, object]:
         for repo_item in repos:
             if not isinstance(repo_item, dict):
                 continue
-            repo = _safe_string(repo_item.get('repo'))
-            rev = _safe_string(repo_item.get('rev'))
+            repo = safe_string(repo_item.get('repo'))
+            rev = safe_string(repo_item.get('rev'))
             hooks = repo_item.get('hooks')
             if not isinstance(hooks, list):
                 continue
             for hook_item in hooks:
                 if not isinstance(hook_item, dict):
                     continue
-                hook_id = _safe_string(hook_item.get('id'))
+                hook_id = safe_string(hook_item.get('id'))
                 if not hook_id:
                     continue
                 hooks_payload.append(
@@ -312,12 +312,12 @@ def _collect_pre_commit_inventory(root: Path) -> Dict[str, object]:
                         'repo': repo,
                         'rev': rev,
                         'id': hook_id,
-                        'name': _safe_string(hook_item.get('name')),
-                        'alias': _safe_string(hook_item.get('alias')),
-                        'entry': _safe_string(hook_item.get('entry')),
-                        'language': _safe_string(hook_item.get('language')),
-                        'files': _safe_string(hook_item.get('files')),
-                        'stages': _string_list(hook_item.get('stages')),
+                        'name': safe_string(hook_item.get('name')),
+                        'alias': safe_string(hook_item.get('alias')),
+                        'entry': safe_string(hook_item.get('entry')),
+                        'language': safe_string(hook_item.get('language')),
+                        'files': safe_string(hook_item.get('files')),
+                        'stages': string_list(hook_item.get('stages')),
                         'tool': _hook_tool_token(hook_item),
                     }
                 )

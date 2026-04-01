@@ -93,11 +93,11 @@ LYCHEE_EXCLUDED_PATH_PARTS = frozenset(
 )
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
-def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
+def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     *,
     rel_all: Sequence[str],
     rel_docs: Sequence[str],
@@ -234,7 +234,9 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     return steps
 
 
-build_doc_check_steps = _build_doc_check_steps
+# ============================================================================
+# Helpers
+# ============================================================================
 
 
 def _make_step(label: str, command: List[str]) -> Dict[str, List[str]]:

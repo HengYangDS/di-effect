@@ -1,4 +1,4 @@
-"""Tests for packaging.pyproject_layout private helpers."""
+"""Tests for pyproject layout helpers across packaging modules."""
 
 # ============================================================================
 # Imports
@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.packaging.pyproject_layout as mod
+from di_effect_tooling.packaging import _pyproject_layout_support
 
 # ============================================================================
 # _is_table_separator
@@ -84,11 +85,11 @@ def test_merge_plan_order_preserves_input():
 
 
 def test_toml_str_basic():
-    assert mod._toml_str('hello') == '"hello"'  # noqa: SLF001
+    assert _pyproject_layout_support._toml_str('hello') == '"hello"'  # noqa: SLF001
 
 
 def test_toml_str_escapes():
-    assert mod._toml_str('a "b" c') == '"a \\"b\\" c"'  # noqa: SLF001
+    assert _pyproject_layout_support._toml_str('a "b" c') == '"a \\"b\\" c"'  # noqa: SLF001
 
 
 # ============================================================================
@@ -97,13 +98,13 @@ def test_toml_str_escapes():
 
 
 def test_major():
-    result = mod._major('Build')  # noqa: SLF001
+    result = _pyproject_layout_support._major('Build')  # noqa: SLF001
     assert len(result) == 3
     assert '# Build' in result[1]
 
 
 def test_minor():
-    result = mod._minor('Deps', indent=2)  # noqa: SLF001
+    result = _pyproject_layout_support._minor('Deps', indent=2)  # noqa: SLF001
     assert len(result) == 3
     assert result[1].startswith('  # Deps')
 
@@ -115,7 +116,7 @@ def test_minor():
 
 def test_format_authors_single():
     authors = [{'name': 'Alice', 'email': 'alice@example.com'}]
-    result = mod._format_authors(authors)  # noqa: SLF001
+    result = _pyproject_layout_support._format_authors(authors)  # noqa: SLF001
     assert len(result) == 1
     assert 'Alice' in result[0]
     assert 'alice@example.com' in result[0]
@@ -123,45 +124,45 @@ def test_format_authors_single():
 
 def test_format_authors_name_only():
     authors = [{'name': 'Bob'}]
-    result = mod._format_authors(authors)  # noqa: SLF001
+    result = _pyproject_layout_support._format_authors(authors)  # noqa: SLF001
     assert 'Bob' in result[0]
     assert 'email' not in result[0]
 
 
 def test_format_authors_multiple():
     authors = [{'name': 'A'}, {'name': 'B'}]
-    result = mod._format_authors(authors)  # noqa: SLF001
+    result = _pyproject_layout_support._format_authors(authors)  # noqa: SLF001
     assert result[0] == 'authors = ['
     assert result[-1] == ']'
 
 
 def test_format_authors_empty():
-    result = mod._format_authors([])  # noqa: SLF001
+    result = _pyproject_layout_support._format_authors([])  # noqa: SLF001
     assert result == ['authors = []']
 
 
 def test_format_authors_not_list():
     with pytest.raises(TypeError):
-        mod._format_authors('not a list')  # noqa: SLF001
+        _pyproject_layout_support._format_authors('not a list')  # noqa: SLF001
 
 
 def test_format_authors_missing_name():
     with pytest.raises(TypeError):
-        mod._format_authors([{'email': 'x@y.com'}])  # noqa: SLF001
+        _pyproject_layout_support._format_authors([{'email': 'x@y.com'}])  # noqa: SLF001
 
 
 def test_format_authors_empty_name():
     with pytest.raises(TypeError):
-        mod._format_authors([{'name': ''}])  # noqa: SLF001
+        _pyproject_layout_support._format_authors([{'name': ''}])  # noqa: SLF001
 
 
 def test_format_authors_empty_email():
     with pytest.raises(TypeError):
-        mod._format_authors([{'name': 'A', 'email': ''}])  # noqa: SLF001
+        _pyproject_layout_support._format_authors([{'name': 'A', 'email': ''}])  # noqa: SLF001
 
 
 def test_format_authors_non_dict_entry():
-    result = mod._format_authors(['plain-string'])  # noqa: SLF001
+    result = _pyproject_layout_support._format_authors(['plain-string'])  # noqa: SLF001
     assert 'plain-string' in result[0]
 
 
@@ -172,7 +173,7 @@ def test_format_authors_non_dict_entry():
 
 def test_collect_group():
     deps = ['numpy>=1.0', 'pandas>=2.0', 'requests>=3.0']
-    collected, remaining = mod._collect_group(deps, ['numpy', 'pandas'])  # noqa: SLF001
+    collected, remaining = _pyproject_layout_support._collect_group(deps, ['numpy', 'pandas'])  # noqa: SLF001
     assert len(collected) == 2
     assert len(remaining) == 1
 
@@ -183,15 +184,15 @@ def test_collect_group():
 
 
 def test_variant_bias_no_marker():
-    assert mod._variant_bias('pkg>=1.0') == 'none'  # noqa: SLF001
+    assert _pyproject_layout_support._variant_bias('pkg>=1.0') == 'none'  # noqa: SLF001
 
 
 def test_variant_bias_with_python_version_lt():
-    assert mod._variant_bias('pkg>=1; python_version < "3.12"') == 'baseline'  # noqa: SLF001
+    assert _pyproject_layout_support._variant_bias('pkg>=1; python_version < "3.12"') == 'baseline'  # noqa: SLF001
 
 
 def test_variant_bias_with_python_version_gt():
-    assert mod._variant_bias('pkg>=1; python_version >= "3.12"') == 'modern'  # noqa: SLF001
+    assert _pyproject_layout_support._variant_bias('pkg>=1; python_version >= "3.12"') == 'modern'  # noqa: SLF001
 
 
 def test_order_variants_baseline_modern():
@@ -199,13 +200,13 @@ def test_order_variants_baseline_modern():
         'pkg>=1; python_version >= "3.12"',
         'pkg>=1; python_version < "3.12"',
     ]
-    result = mod._order_variants(deps)  # noqa: SLF001
+    result = _pyproject_layout_support._order_variants(deps)  # noqa: SLF001
     assert 'python_version <' in result[0]
 
 
 def test_order_variants_single_returns_as_is():
     deps = ['pkg>=1']
-    result = mod._order_variants(deps)  # noqa: SLF001
+    result = _pyproject_layout_support._order_variants(deps)  # noqa: SLF001
     assert result == ['pkg>=1']
 
 
@@ -216,7 +217,7 @@ def test_order_variants_single_returns_as_is():
 
 def test_order_optional_items_preserves_first_seen_order():
     items = ['zlib>=1', 'aiohttp>=1']
-    result = mod._order_optional_items(items)  # noqa: SLF001
+    result = _pyproject_layout_support._order_optional_items(items)  # noqa: SLF001
     # _order_optional_items preserves first-seen order, not alphabetical
     assert result[0] == 'zlib>=1'
     assert result[1] == 'aiohttp>=1'
@@ -230,7 +231,7 @@ def test_order_optional_items_preserves_first_seen_order():
 def test_normalize_internal():
     deps = ['di-effect-data>=1', 'external>=2', 'di-effect-core>=1']
     order = ['di-effect-core', 'di-effect-data']
-    result = mod._normalize_internal(deps, order)  # noqa: SLF001
+    result = _pyproject_layout_support._normalize_internal(deps, order)  # noqa: SLF001
     internal_names = [d for d in result if 'di-effect' in d]
     assert 'di-effect-core' in internal_names[0]
 
@@ -242,7 +243,7 @@ def test_normalize_internal():
 
 def test_group_other():
     deps = ['numpy>=1', 'pandas>=2']
-    result = mod._group_other(deps)  # noqa: SLF001
+    result = _pyproject_layout_support._group_other(deps)  # noqa: SLF001
     assert len(result) == 2
 
 
@@ -264,17 +265,17 @@ def test_project_table_ok():
 
 def test_require_mapping_key_missing():
     with pytest.raises(ValueError):
-        mod._require_mapping_key({}, 'name', Path('test.toml'))  # noqa: SLF001
+        _pyproject_layout_support._require_mapping_key({}, 'name', Path('test.toml'))  # noqa: SLF001
 
 
 def test_require_str_missing():
     with pytest.raises(ValueError):
-        mod._require_str({}, 'name', Path('test.toml'))  # noqa: SLF001
+        _pyproject_layout_support._require_str({}, 'name', Path('test.toml'))  # noqa: SLF001
 
 
 def test_require_str_not_string():
     with pytest.raises(ValueError):
-        mod._require_str({'name': 42}, 'name', Path('test.toml'))  # noqa: SLF001
+        _pyproject_layout_support._require_str({'name': 42}, 'name', Path('test.toml'))  # noqa: SLF001
 
 
 # ============================================================================
@@ -289,7 +290,9 @@ def test_project_core_fields():
         'description': 'Test package',
         'requires-python': '>=3.12',
     }
-    name, version, _desc, _py = mod._project_core_fields(project, Path('test.toml'))  # noqa: SLF001
+    name, version, _desc, _py = _pyproject_layout_support._project_core_fields(
+        project, Path('test.toml')
+    )  # noqa: SLF001
     assert name == 'di-effect-test'
     assert version == '0.1.0'
 
@@ -300,12 +303,12 @@ def test_project_core_fields():
 
 
 def test_render_readme_line_string():
-    result = mod._render_readme_line('README.md', Path('test.toml'))  # noqa: SLF001
+    result = _pyproject_layout_support._render_readme_line('README.md', Path('test.toml'))  # noqa: SLF001
     assert 'readme' in result.lower()
 
 
 def test_render_readme_line_dict():
-    result = mod._render_readme_line(  # noqa: SLF001
+    result = _pyproject_layout_support._render_readme_line(  # noqa: SLF001
         {'file': 'README.md', 'content-type': 'text/markdown'},
         Path('test.toml'),
     )
@@ -314,22 +317,22 @@ def test_render_readme_line_dict():
 
 def test_render_readme_line_none_raises():
     with pytest.raises(TypeError):
-        mod._render_readme_line(None, Path('test.toml'))  # noqa: SLF001
+        _pyproject_layout_support._render_readme_line(None, Path('test.toml'))  # noqa: SLF001
 
 
 def test_render_license_line_string():
-    result = mod._render_license_line('MIT', Path('test.toml'))  # noqa: SLF001
+    result = _pyproject_layout_support._render_license_line('MIT', Path('test.toml'))  # noqa: SLF001
     assert 'license' in result.lower()
 
 
 def test_render_license_line_dict_with_text():
-    result = mod._render_license_line({'text': 'MIT'}, Path('test.toml'))  # noqa: SLF001
+    result = _pyproject_layout_support._render_license_line({'text': 'MIT'}, Path('test.toml'))  # noqa: SLF001
     assert 'license' in result.lower()
 
 
 def test_render_license_line_none_raises():
     with pytest.raises(TypeError):
-        mod._render_license_line(None, Path('test.toml'))  # noqa: SLF001
+        _pyproject_layout_support._render_license_line(None, Path('test.toml'))  # noqa: SLF001
 
 
 # ============================================================================
@@ -360,14 +363,14 @@ def test_render_pyproject_on_core_package():
 
 
 def test_format_dependencies_empty():
-    result = mod._format_dependencies('test-pkg', [], [])  # noqa: SLF001
+    result = _pyproject_layout_support._format_dependencies('test-pkg', [], [])  # noqa: SLF001
     assert any('dependencies' in line for line in result)
 
 
 def test_format_dependencies_with_internal():
     deps = ['di-effect-core>=0.1', 'numpy>=1.0']
     order = ['di-effect-core']
-    result = mod._format_dependencies('test-pkg', deps, order)  # noqa: SLF001
+    result = _pyproject_layout_support._format_dependencies('test-pkg', deps, order)  # noqa: SLF001
     text = '\n'.join(result)
     assert 'di-effect-core' in text
     assert 'numpy' in text
@@ -379,14 +382,14 @@ def test_format_dependencies_with_internal():
 
 
 def test_format_scripts_empty():
-    result = mod._format_scripts({})  # noqa: SLF001
+    result = _pyproject_layout_support._format_scripts({})  # noqa: SLF001
     # Empty scripts may still return section headers
     assert isinstance(result, list)
 
 
 def test_format_scripts_with_entries():
     scripts = {'mycli': 'mypackage:main'}
-    result = mod._format_scripts(scripts)  # noqa: SLF001
+    result = _pyproject_layout_support._format_scripts(scripts)  # noqa: SLF001
     text = '\n'.join(result)
     assert 'mycli' in text
     assert 'mypackage:main' in text
@@ -398,13 +401,13 @@ def test_format_scripts_with_entries():
 
 
 def test_format_optional_empty():
-    result = mod._format_optional('test-pkg', {})  # noqa: SLF001
+    result = _pyproject_layout_support._format_optional('test-pkg', {})  # noqa: SLF001
     assert result == []
 
 
 def test_format_optional_with_groups():
     optional = {'dev': ['pytest>=7.0', 'ruff>=0.1']}
-    result = mod._format_optional('test-pkg', optional)  # noqa: SLF001
+    result = _pyproject_layout_support._format_optional('test-pkg', optional)  # noqa: SLF001
     text = '\n'.join(result)
     assert 'dev' in text
     assert 'pytest' in text

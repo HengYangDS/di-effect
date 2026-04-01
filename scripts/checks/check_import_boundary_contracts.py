@@ -48,10 +48,6 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
-_SCAN_ROOTS = IMPORT_BOUNDARY_SCAN_ROOTS
-_EXEMPT_PATH_PREFIXES = IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES
-_FORBIDDEN_INTERNAL_PREFIXES = IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES
-_FORBIDDEN_CORE_PRIMITIVES = IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES
 _ORDERED_SOURCE_SCOPE_ROWS = sorted(
     IMPORT_BOUNDARY_SOURCE_SCOPE_ROWS,
     key=lambda row: len(row.path_prefix),
@@ -82,7 +78,7 @@ def _normalize_rel_paths(items: Iterable[str]) -> List[str]:
 
 def _matches_scan_root(rel_path: str) -> bool:
     """Return whether a repo-relative path falls under import-boundary roots."""
-    for root in _SCAN_ROOTS:
+    for root in IMPORT_BOUNDARY_SCAN_ROOTS:
         prefix = str(root).replace('\\', '/').rstrip('/')
         if not prefix:
             continue
@@ -136,7 +132,7 @@ def _iter_full_boundary_files(root: Path):
     if _can_use_git_file_listing(root):
         git_paths = git_ls_files(
             root,
-            list(_SCAN_ROOTS),
+            list(IMPORT_BOUNDARY_SCAN_ROOTS),
             include_untracked=True,
             suffixes=('.py',),
         )
@@ -151,7 +147,7 @@ def _iter_full_boundary_files(root: Path):
                 seen.add(resolved)
                 yield path
             return
-    for rel in _SCAN_ROOTS:
+    for rel in IMPORT_BOUNDARY_SCAN_ROOTS:
         base = root / rel
         if not base.exists():
             continue
@@ -183,7 +179,7 @@ def _module_to_package(module: str) -> Optional[str]:
 
 def _module_internal_prefix(module: str) -> Optional[str]:
     """Return matched forbidden internal module prefix, if any."""
-    for prefix in _FORBIDDEN_INTERNAL_PREFIXES:
+    for prefix in IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES:
         if module == prefix or module.startswith(prefix + '.'):
             return prefix
     return None
@@ -195,7 +191,9 @@ def _is_exempt_path(path: Path, root: Path) -> bool:
         rel = path.relative_to(root).as_posix()
     except ValueError:
         return False
-    return any(rel.startswith(prefix) for prefix in _EXEMPT_PATH_PREFIXES)
+    return any(
+        rel.startswith(prefix) for prefix in IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES
+    )
 
 
 def _source_scope_for_relpath(rel_path: str):
@@ -271,7 +269,7 @@ def _collect_boundary_violations(root: Path) -> Tuple[List[str], List[str]]:
         if exempt_path:
             continue
         for symbol in iter_top_level_symbol_definitions(tree):
-            if symbol.name not in _FORBIDDEN_CORE_PRIMITIVES:
+            if symbol.name not in IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES:
                 continue
             internal_violations.append(
                 '{0}:{1}: {2} "{3}" shadows core primitive; reuse di_effect_core abstraction'.format(

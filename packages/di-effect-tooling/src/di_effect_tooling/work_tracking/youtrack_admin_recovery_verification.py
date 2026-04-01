@@ -17,10 +17,8 @@ from typing import Mapping
 
 from di_effect_tooling.work_tracking.youtrack_hub_api import HubApi
 from di_effect_tooling.work_tracking.youtrack_hub_api import HubRequestError
-from di_effect_tooling.work_tracking.youtrack_hub_api import detail_identifier as _detail_identifier
-from di_effect_tooling.work_tracking.youtrack_hub_api import (
-    extract_profile_email as _extract_profile_email,
-)
+from di_effect_tooling.work_tracking.youtrack_hub_api import detail_identifier
+from di_effect_tooling.work_tracking.youtrack_hub_api import extract_profile_email
 
 # ============================================================================
 # Exports
@@ -146,7 +144,7 @@ def _build_structural_checks(
         raise TypeError('state.user must be a JSON object')
     target_login_details = _coerce_dict_items(state.get('target_login_details'))
     extra_details = _coerce_dict_items(state.get('extra_details'))
-    profile_email = _extract_profile_email(user)
+    profile_email = extract_profile_email(user)
     return {
         'user_login_matches': {
             'ok': str(user.get('login', '') or '').strip() == target_login,
@@ -177,7 +175,7 @@ def _build_structural_checks(
             'ok': (len(extra_details) == 0) if prune_extra_details else True,
             'expected': 0 if prune_extra_details else 'preserved',
             'actual': len(extra_details),
-            'identifiers': [_detail_identifier(item) for item in extra_details],
+            'identifiers': [detail_identifier(item) for item in extra_details],
         },
     }
 
@@ -265,7 +263,7 @@ def _summarize_state(state: Mapping[str, object]) -> Dict[str, object]:
             'id': str(user.get('id', '') or '').strip(),
             'login': str(user.get('login', '') or '').strip(),
             'name': str(user.get('name', '') or '').strip(),
-            'profile_email': _extract_profile_email(user),
+            'profile_email': extract_profile_email(user),
         },
         'auth_module': {
             'id': str(auth_module.get('id', '') or '').strip(),
@@ -281,7 +279,7 @@ def _summarize_state(state: Mapping[str, object]) -> Dict[str, object]:
             {
                 'id': str(item.get('id', '') or '').strip(),
                 'type': str(item.get('type', '') or '').strip(),
-                'identifier': _detail_identifier(item),
+                'identifier': detail_identifier(item),
                 'auth_module_id': str(item.get('authModule', {}).get('id', '') or '').strip()
                 if isinstance(item.get('authModule'), dict)
                 else '',

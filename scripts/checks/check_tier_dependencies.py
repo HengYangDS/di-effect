@@ -5,7 +5,7 @@
 # ============================================================================
 
 from scripts.checks.check_assembly_dependency_contracts import (
-    main as _assembly_dependency_contracts_main,
+    main as assembly_dependency_contracts_main,
 )
 
 # ============================================================================
@@ -15,7 +15,7 @@ from scripts.checks.check_assembly_dependency_contracts import (
 
 def main() -> int:
     """Run the canonical tier-dependency compatibility check."""
-    return _assembly_dependency_contracts_main()
+    return assembly_dependency_contracts_main()
 
 
 if __name__ == '__main__':

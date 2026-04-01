@@ -115,7 +115,6 @@ _GATE_STAGE_PLAN = 'plan'
 _GATE_STAGE_EDIT = 'edit'
 _GATE_STAGE_VALIDATE = 'validate'
 _GATE_STAGE_RELEASE = 'release'
-_REQUIRED_RESOLVED_TEMPLATE_VARS = MCP_TEMPLATE_STRICT_RENDER_KEYS
 
 
 @app.command()
@@ -2141,7 +2140,7 @@ def _assert_no_unresolved_template_vars(payload: Dict[str, object], *, source: s
     unresolved_required = [
         (value_path, name)
         for value_path, name in unresolved
-        if name in _REQUIRED_RESOLVED_TEMPLATE_VARS
+        if name in MCP_TEMPLATE_STRICT_RENDER_KEYS
     ]
     if not unresolved_required:
         return

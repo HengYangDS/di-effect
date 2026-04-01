@@ -16,7 +16,7 @@ from typing import cast
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
-from di_effect_tooling.cli.runtime import typer as _typer
+from di_effect_tooling.cli.runtime import typer
 
 # ============================================================================
 # Exports
@@ -39,16 +39,8 @@ _TQDM = optional('tqdm')
 # Public API
 # ============================================================================
 
-rich_print = cast(Any, None)
-progress = cast(Any, None)
-require_typer = cast(Any, None)
 
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _rich_print(*args: Any, **kwargs: Any) -> None:
+def rich_print(*args: Any, **kwargs: Any) -> None:
     """Print using rich when available, falling back to typer echo.
 
     Args:
@@ -64,7 +56,7 @@ def _rich_print(*args: Any, **kwargs: Any) -> None:
     _echo(*args, **kwargs)
 
 
-def _progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
+def progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
     """Wrap an iterable with tqdm when available.
 
     Args:
@@ -80,7 +72,7 @@ def _progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
     return iterable
 
 
-def _require_typer(_feature: str = 'cli') -> Any:
+def require_typer(_feature: str = 'cli') -> Any:
     """Return the typer module for compatibility.
 
     Args:
@@ -89,7 +81,7 @@ def _require_typer(_feature: str = 'cli') -> Any:
     Returns:
         Any: Imported typer module.
     """
-    return _typer
+    return typer
 
 
 def _echo(*args: Any, **kwargs: Any) -> None:
@@ -105,18 +97,9 @@ def _echo(*args: Any, **kwargs: Any) -> None:
     kwargs.pop('flush', None)
     message = sep.join(str(arg) for arg in args) + end
     if file is None:
-        _typer.echo(message, nl=False, **kwargs)
+        typer.echo(message, nl=False, **kwargs)
         return
     if file is sys.stderr:
-        _typer.echo(message, nl=False, err=True, **kwargs)
+        typer.echo(message, nl=False, err=True, **kwargs)
         return
     file.write(message)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-rich_print = _rich_print
-progress = _progress
-require_typer = _require_typer

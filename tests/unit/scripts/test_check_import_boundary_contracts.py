@@ -79,7 +79,7 @@ def test_collect_source_scope_violations_flags_disallowed_package(tmp_path: Path
     monkeypatch.setattr(
         module, '_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX', {'scripts/': {'di-effect-tooling'}}
     )
-    monkeypatch.setattr(module, '_SCAN_ROOTS', ('scripts',))
+    monkeypatch.setattr(module, 'IMPORT_BOUNDARY_SCAN_ROOTS', ('scripts',))
 
     violations = module._collect_source_scope_violations(tmp_path)  # noqa: SLF001
 
@@ -92,7 +92,7 @@ def test_collect_source_scope_violations_flags_missing_scope(tmp_path: Path, mon
     _write(tmp_path / 'scripts' / 'runner.py', 'import di_effect_tooling\n')
     monkeypatch.setattr(module, '_ORDERED_SOURCE_SCOPE_ROWS', [])
     monkeypatch.setattr(module, '_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX', {})
-    monkeypatch.setattr(module, '_SCAN_ROOTS', ('scripts',))
+    monkeypatch.setattr(module, 'IMPORT_BOUNDARY_SCAN_ROOTS', ('scripts',))
 
     violations = module._collect_source_scope_violations(tmp_path)  # noqa: SLF001
 
@@ -111,7 +111,7 @@ def test_collect_internal_module_boundary_violations_scopes_to_manifest_files(
     manifest.write_text('scripts/runner.py\n', encoding='utf-8')
     git_commands._MANIFEST_CACHE = ('', None, None)  # noqa: SLF001
     monkeypatch.setenv('DI_EFFECT_CHANGED_FILES_MANIFEST', str(manifest))
-    monkeypatch.setattr(module, '_SCAN_ROOTS', ('scripts', 'tools'))
+    monkeypatch.setattr(module, 'IMPORT_BOUNDARY_SCAN_ROOTS', ('scripts', 'tools'))
 
     violations = module._collect_internal_module_boundary_violations(tmp_path)  # noqa: SLF001
 
@@ -142,7 +142,7 @@ def test_collect_source_scope_violations_scopes_to_manifest_files(tmp_path: Path
             'tools/': {'di-effect-tooling'},
         },
     )
-    monkeypatch.setattr(module, '_SCAN_ROOTS', ('scripts', 'tools'))
+    monkeypatch.setattr(module, 'IMPORT_BOUNDARY_SCAN_ROOTS', ('scripts', 'tools'))
 
     violations = module._collect_source_scope_violations(tmp_path)  # noqa: SLF001
 
@@ -174,7 +174,7 @@ def test_main_collects_both_violation_sets_in_single_read_pass(tmp_path: Path, m
         '_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX',
         {'scripts/': {'di-effect-tooling'}},
     )
-    monkeypatch.setattr(module, '_SCAN_ROOTS', ('scripts',))
+    monkeypatch.setattr(module, 'IMPORT_BOUNDARY_SCAN_ROOTS', ('scripts',))
 
     exit_code = module.main()
 

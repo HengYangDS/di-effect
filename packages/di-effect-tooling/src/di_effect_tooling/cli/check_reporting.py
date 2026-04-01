@@ -17,7 +17,10 @@ from typing import Sequence
 from typing import TextIO
 from typing import Tuple
 
-import di_effect_tooling.cli.check_rendering as _rendering
+from di_effect_tooling.cli.check_rendering import render_check_error
+from di_effect_tooling.cli.check_rendering import render_check_notice
+from di_effect_tooling.cli.check_rendering import render_check_skip
+from di_effect_tooling.cli.check_rendering import render_check_success
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
@@ -105,7 +108,7 @@ def emit_check_error(title: str, *, reason: str, file: Optional[TextIO] = None) 
         file (Optional[TextIO]): Optional output stream override.
     """
     emit_line(
-        _rendering.render_check_error(title, reason=reason),
+        render_check_error(title, reason=reason),
         file=sys.stderr if file is None else file,
         level='error',
     )
@@ -118,7 +121,7 @@ def emit_check_notice(title: str, *, notice: str) -> None:
         title (str): Human-facing check title.
         notice (str): Adaptive execution note for the user.
     """
-    emit_line(_rendering.render_check_notice(title, notice=notice))
+    emit_line(render_check_notice(title, notice=notice))
 
 
 def emit_check_skip(title: str, *, reason: str) -> None:
@@ -128,7 +131,7 @@ def emit_check_skip(title: str, *, reason: str) -> None:
         title (str): Human-facing check title.
         reason (str): Why the check did not run.
     """
-    emit_line(_rendering.render_check_skip(title, reason=reason))
+    emit_line(render_check_skip(title, reason=reason))
 
 
 def emit_check_success(title: str, *, detail: Optional[str] = None) -> None:
@@ -138,7 +141,7 @@ def emit_check_success(title: str, *, detail: Optional[str] = None) -> None:
         title (str): Human-facing check title.
         detail (Optional[str]): Optional success detail.
     """
-    emit_line(_rendering.render_check_success(title, detail=detail))
+    emit_line(render_check_success(title, detail=detail))
 
 
 def render_check_failure_report(
@@ -209,9 +212,3 @@ def _check_usage_sections(*, usage: str, description: Optional[str] = None) -> L
     if description:
         sections.append(section_payload('Purpose', body=[description]))
     return sections
-
-
-render_check_error = _rendering.render_check_error
-render_check_notice = _rendering.render_check_notice
-render_check_skip = _rendering.render_check_skip
-render_check_success = _rendering.render_check_success

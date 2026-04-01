@@ -24,7 +24,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.packages import iter_package_pyprojects as _iter_package_pyprojects
+from di_effect_tooling.repo.packages import iter_package_pyprojects
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -169,7 +169,7 @@ def _load_dev_tool_requirements(root: Path) -> List[str]:
 def _collect_internal_packages(root: Path) -> set:
     """Collect internal packages."""
     names = set()
-    for pyproject_path in _iter_package_pyprojects(root):
+    for pyproject_path in iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
         project = data.get('project')
         if not isinstance(project, dict):
@@ -234,7 +234,7 @@ def _build_requirements(root: Path, include_internal: bool) -> Tuple[List[str], 
     package_requirements: List[str] = []
     tooling_requirements: List[str] = []
     internal = _collect_internal_packages(root)
-    for pyproject_path in _iter_package_pyprojects(root):
+    for pyproject_path in iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
         for requirement in _extract_dependencies(data, pyproject_path):
             _append_requirement(

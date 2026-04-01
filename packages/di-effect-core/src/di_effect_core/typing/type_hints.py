@@ -13,7 +13,7 @@ from typing import Any
 from typing import Callable
 from typing import Dict
 from typing import Tuple
-from typing import get_type_hints as _get_type_hints
+from typing import get_type_hints
 
 from di_effect_compat.cache import cache
 
@@ -47,4 +47,4 @@ def get_type_hints_cached(target: Callable[..., Any]) -> Dict[str, Any]:
     Returns:
         Dict[str, Any]: Cached type-hint mapping for the target.
     """
-    return _get_type_hints(target)
+    return get_type_hints(target)

@@ -11,11 +11,11 @@ import pytest
 from graphlib import CycleError
 
 import di_effect_compat.attrs as attrs
-import di_effect_core.graph._shared as graph_shared
 import di_effect_core.graph.core as graph_module
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.collections.pset import pset
 from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.graph import _shared
 from di_effect_core.graph._shared import _cycle_from_exception
 from di_effect_core.graph._shared import _normalize_cycles
 from di_effect_core.graph.core import DependencyGraph
@@ -340,6 +340,6 @@ def test_graph_normalize_cycles_skips_empty():
 
 
 def test_graph_node_name_falls_back(monkeypatch):
-    monkeypatch.setattr(graph_shared, 'key_metadata', lambda _node: {'display': None})
-    monkeypatch.setattr(graph_shared, 'key_display', lambda _node: 'fallback')
-    assert graph_shared._node_name(TypeKey(Foo)) == 'fallback'
+    monkeypatch.setattr(_shared, 'key_metadata', lambda _node: {'display': None})
+    monkeypatch.setattr(_shared, 'key_display', lambda _node: 'fallback')
+    assert _shared._node_name(TypeKey(Foo)) == 'fallback'

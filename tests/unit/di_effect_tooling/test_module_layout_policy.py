@@ -110,6 +110,24 @@ def _policy() -> dict:
                 },
                 'allowed_top_level_calls': ['configure_pycache_prefix'],
             },
+            'script_shared': {
+                'helper_section': 'Helpers',
+                'helpers_private_only': True,
+                'definition_docstrings': 'all',
+                'size_limits': {
+                    'soft': 800,
+                    'hard': 1200,
+                    'soft_level': 'error',
+                    'hard_level': 'error',
+                },
+                'split_triggers': {
+                    'max_exports': 12,
+                    'max_public_classes': 2,
+                    'max_public_functions': 8,
+                    'level': 'error',
+                },
+                'allowed_top_level_calls': ['configure_pycache_prefix'],
+            },
             'test': {
                 'helper_section': 'Helpers',
                 'helpers_private_only': False,
@@ -142,6 +160,10 @@ def _policy() -> dict:
             },
             {'paths': ['packages/**/*.py'], 'context': 'library'},
             {'paths': ['scripts/checks/check_module_layout.py'], 'context': 'checker_engine'},
+            {
+                'paths': ['scripts/run/doc_checks_plan.py'],
+                'context': 'script_shared',
+            },
             {'paths': ['scripts/**/*.py'], 'context': 'script'},
             {
                 'paths': ['conftest.py', 'sitecustomize.py', 'docs/conf.py'],
@@ -184,6 +206,7 @@ def test_resolve_module_layout_context_supports_repo_wide_special_cases(tmp_path
     root = tmp_path
     package_file = _write(root / 'packages' / 'demo' / 'api.py', 'VALUE = 1\n')
     script_file = _write(root / 'scripts' / 'demo.py', 'VALUE = 1\n')
+    shared_script_file = _write(root / 'scripts' / 'run' / 'doc_checks_plan.py', 'VALUE = 1\n')
     hook_file = _write(root / '.githooks' / 'pre-commit', '#!/usr/bin/env python\n')
     helper_file = _write(root / '.githooks' / '_repo_env.py', 'VALUE = 1\n')
     conftest_file = _write(root / 'conftest.py', '#!/usr/bin/env python\n')
@@ -199,6 +222,10 @@ def test_resolve_module_layout_context_supports_repo_wide_special_cases(tmp_path
     )
     assert (
         module_layout_targets.resolve_module_layout_context(root, script_file, policy) == 'script'
+    )
+    assert (
+        module_layout_targets.resolve_module_layout_context(root, shared_script_file, policy)
+        == 'script_shared'
     )
     assert (
         module_layout_targets.resolve_module_layout_context(root, hook_file, policy) == 'entrypoint'
@@ -238,6 +265,10 @@ def test_explicit_target_rules_override_generic_package_and_test_contexts(tmp_pa
         root / 'scripts' / 'checks' / 'check_module_layout.py',
         'VALUE = 1\n',
     )
+    shared_script_file = _write(
+        root / 'scripts' / 'run' / 'doc_checks_plan.py',
+        'VALUE = 1\n',
+    )
     scenario_file = _write(
         root / 'tests' / 'unit' / 'di_effect_tooling' / 'test_mcp_cli.py',
         'VALUE = 1\n',
@@ -250,6 +281,9 @@ def test_explicit_target_rules_override_generic_package_and_test_contexts(tmp_pa
     assert module_layout_targets.resolve_module_layout_context(root, checker_file, policy) == (
         'checker_engine'
     )
+    assert module_layout_targets.resolve_module_layout_context(
+        root, shared_script_file, policy
+    ) == ('script_shared')
     assert module_layout_targets.resolve_module_layout_context(root, scenario_file, policy) == (
         'scenario_suite'
     )
@@ -268,6 +302,7 @@ def test_policy_helpers_return_limits_and_path_specific_exceptions():
     assert module_layout_docstrings.context_definition_docstrings(policy, 'scenario_suite') == (
         'none'
     )
+    assert module_layout_context.helper_section_for_context(policy, 'script_shared') == 'Helpers'
     assert module_layout_context.context_helpers_private_only(policy, 'test') is False
     assert module_layout_context.context_size_limits(policy, 'entrypoint') == (800, 1200)
     assert module_layout_context.context_size_levels(policy, 'entrypoint') == ('error', 'error')

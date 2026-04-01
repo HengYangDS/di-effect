@@ -9,8 +9,8 @@ Boundary: Pure parsing helpers only; no clock or timezone policy.
 # Imports
 # ============================================================================
 
-import datetime as _dt
-import time as _time
+import datetime
+import time
 from typing import Optional
 from typing import Tuple
 from typing import Union
@@ -29,7 +29,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-ParsedIsoValue = Union[_dt.date, _dt.datetime]
+ParsedIsoValue = Union[datetime.date, datetime.datetime]
 
 _DATE_FORMAT = '%Y-%m-%d'
 _DATETIME_FORMATS = (
@@ -85,7 +85,7 @@ def parse_isoformat(value: str) -> ParsedIsoValue:
     return date_fromisoformat(base)
 
 
-def date_fromisoformat(value: str) -> _dt.date:
+def date_fromisoformat(value: str) -> datetime.date:
     """Parse a strict ``YYYY-MM-DD`` date string.
 
     Args:
@@ -101,13 +101,13 @@ def date_fromisoformat(value: str) -> _dt.date:
     if not raw:
         raise ValueError(_invalid_iso_message(value))
     try:
-        parsed = _time.strptime(raw, _DATE_FORMAT)
+        parsed = time.strptime(raw, _DATE_FORMAT)
     except ValueError as exc:
         raise ValueError(_invalid_iso_message(value)) from exc
-    return _dt.date(parsed.tm_year, parsed.tm_mon, parsed.tm_mday)
+    return datetime.date(parsed.tm_year, parsed.tm_mon, parsed.tm_mday)
 
 
-def datetime_fromisoformat(value: str) -> _dt.datetime:
+def datetime_fromisoformat(value: str) -> datetime.datetime:
     """Parse one ISO datetime string with Python 3.6-safe behavior.
 
     Args:
@@ -118,9 +118,9 @@ def datetime_fromisoformat(value: str) -> _dt.datetime:
             midnight.
     """
     parsed = parse_isoformat(value)
-    if isinstance(parsed, _dt.datetime):
+    if isinstance(parsed, datetime.datetime):
         return parsed
-    return _dt.datetime.combine(parsed, _dt.time())
+    return datetime.datetime.combine(parsed, datetime.time())
 
 
 # ============================================================================
@@ -178,7 +178,7 @@ def _normalize_tz_suffix(value: str) -> str:
     return value
 
 
-def _parse_tzinfo(value: Optional[str]) -> Optional[_dt.tzinfo]:
+def _parse_tzinfo(value: Optional[str]) -> Optional[datetime.tzinfo]:
     """Parse one timezone suffix into ``tzinfo``.
 
     Args:
@@ -201,10 +201,10 @@ def _parse_tzinfo(value: Optional[str]) -> Optional[_dt.tzinfo]:
         return None
     if hours > _MAX_TZ_HOUR or minutes > _MAX_TZ_MINUTE:
         return None
-    delta = _dt.timedelta(hours=hours, minutes=minutes)
+    delta = datetime.timedelta(hours=hours, minutes=minutes)
     if normalized[0] == '-':
         delta = -delta
-    return _dt.timezone(delta)
+    return datetime.timezone(delta)
 
 
 def _parse_microseconds(value: str, *, expected: bool) -> Optional[int]:
@@ -232,7 +232,7 @@ def _parse_datetime_value(
     base: str,
     tz_suffix: Optional[str],
     fmt: str,
-) -> Optional[_dt.datetime]:
+) -> Optional[datetime.datetime]:
     """Parse one datetime candidate.
 
     Args:
@@ -258,14 +258,14 @@ def _parse_datetime_value(
         return None
     parse_fmt = '%Y-%m-%d{0}%H:%M:%S'.format(separator)
     try:
-        parsed = _time.strptime(token, parse_fmt)
+        parsed = time.strptime(token, parse_fmt)
     except ValueError:
         return None
 
     tzinfo = _parse_tzinfo(tz_suffix)
     if tz_suffix is not None and tzinfo is None:
         return None
-    return _dt.datetime(
+    return datetime.datetime(
         parsed.tm_year,
         parsed.tm_mon,
         parsed.tm_mday,

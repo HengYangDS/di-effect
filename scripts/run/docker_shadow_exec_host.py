@@ -29,6 +29,7 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.shadow_env import sanitize_shadow_env
 from scripts.run import docker_shadow_exec_shared as shadow_shared
 from scripts.run import docker_shadow_materialization
+from scripts.run import docker_shadow_state
 from scripts.run import docker_shadow_transfer
 
 # ============================================================================
@@ -368,7 +369,7 @@ def _ensure_shadow_host_ready(
 ) -> str:
     """Ensure one host-side shadow root is ready for execution."""
     if reuse_shadow_root:
-        state = docker_shadow_materialization._load_shadow_state(root, shadow_root=shadow_root)
+        state = docker_shadow_state._load_shadow_state(root, shadow_root=shadow_root)
         return str(state.get('docker_source_objects_dir') or '').strip()
     if refresh_shadow_root:
         try:
@@ -380,7 +381,7 @@ def _ensure_shadow_host_ready(
                 **_container_call_kwargs(container_id),
             )
         except (OSError, RuntimeError):
-            docker_shadow_materialization._delete_shadow_state(root, shadow_root=shadow_root)
+            docker_shadow_state._delete_shadow_state(root, shadow_root=shadow_root)
         else:
             if source_objects_dir is not None:
                 return str(source_objects_dir or '')

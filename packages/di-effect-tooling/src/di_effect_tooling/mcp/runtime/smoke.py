@@ -51,7 +51,6 @@ _ENV_VAR_PATTERN = re.compile(
     r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)|%([A-Za-z_][A-Za-z0-9_]*)%'
 )
 diagnose_smoke_failure = smoke_diagnostics.diagnose_smoke_failure
-_smoke_failure_hint_from_errlog = smoke_diagnostics._smoke_failure_hint_from_errlog
 
 # ============================================================================
 # Exports

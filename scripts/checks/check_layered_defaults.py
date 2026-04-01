@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from scripts.checks.check_action_profile_contracts import main as _action_profile_contracts_main
+from scripts.checks.check_action_profile_contracts import main as action_profile_contracts_main
 
 # ============================================================================
 # Main
@@ -13,7 +13,7 @@ from scripts.checks.check_action_profile_contracts import main as _action_profil
 
 def main() -> int:
     """Run the canonical layered-defaults compatibility check."""
-    return _action_profile_contracts_main()
+    return action_profile_contracts_main()
 
 
 if __name__ == '__main__':

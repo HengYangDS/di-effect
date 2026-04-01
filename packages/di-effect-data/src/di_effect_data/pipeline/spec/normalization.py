@@ -9,9 +9,7 @@ Boundary: Does not execute pipelines.
 # Imports
 # ============================================================================
 
-import importlib
 from typing import TYPE_CHECKING
-from typing import Any
 from typing import Callable
 from typing import Iterable
 from typing import Mapping
@@ -20,6 +18,8 @@ from typing import Sequence
 from typing import Tuple
 from typing import Union
 from typing import cast
+
+from graphlib import TopologicalSorter
 
 import di_effect_data.pipeline.schedule as pipeline_schedule
 from di_effect_core.collections.pmap import PMap
@@ -58,8 +58,6 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_GRAPHLIB = cast(Any, importlib.import_module('graphlib'))
-TopologicalSorter = _GRAPHLIB.TopologicalSorter
 _EDGE_PAIR_LEN = 2
 
 Edge = Tuple[str, str]

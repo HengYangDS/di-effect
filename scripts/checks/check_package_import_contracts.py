@@ -24,7 +24,7 @@ from di_effect_tooling.repo.assembly_dependency_contracts_policy import (
     ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES,
 )
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.packages import iter_package_dirs as _iter_package_dirs
+from di_effect_tooling.repo.packages import iter_package_dirs
 from di_effect_tooling.repo.python_ast_scan import iter_import_targets
 from di_effect_tooling.repo.root import repo_root
 
@@ -184,7 +184,7 @@ def main() -> int:
     unused_deps: List[Tuple[str, List[str]]] = []
     missing_contracts: List[str] = []
 
-    for package_dir in _iter_package_dirs(root):
+    for package_dir in iter_package_dirs(root):
         package_name, missing, unexpected, unused, missing_contract = (
             _package_import_contract_report(package_dir)
         )

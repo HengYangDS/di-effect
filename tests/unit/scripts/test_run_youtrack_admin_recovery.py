@@ -59,7 +59,10 @@ class _FakeHubApi(object):
         haystack = [
             str(self.user.get('login', '') or ''),
             str(self.user.get('name', '') or ''),
-        ] + [module._detail_identifier(item) for item in self.user.get('details', [])]
+        ] + [
+            module.verification_helpers.detail_identifier(item)
+            for item in self.user.get('details', [])
+        ]
         if any(token and token in item for item in haystack):
             return [json.loads(json.dumps(self.user))]
         return []
@@ -125,7 +128,7 @@ class _FakeHubApi(object):
         if str(password) != self.active_password:
             return None
         for item in self.user.get('details', []):
-            if module._detail_identifier(item) == str(username):
+            if module.verification_helpers.detail_identifier(item) == str(username):
                 payload = json.loads(json.dumps(item))
                 payload['user'] = {
                     'id': str(self.user.get('id')),
@@ -246,8 +249,10 @@ def test_run_apply_resets_password_and_prunes_aliases(tmp_path, monkeypatch):
     assert payload['status'] == 'applied'
     assert fake.user['login'] == 'admin'
     assert fake.user['name'] == 'admin'
-    assert module._extract_profile_email(fake.user) == ''  # noqa: SLF001
-    assert [module._detail_identifier(item) for item in fake.user['details']] == ['admin']  # noqa: SLF001
+    assert module.verification_helpers.extract_profile_email(fake.user) == ''
+    assert [
+        module.verification_helpers.detail_identifier(item) for item in fake.user['details']
+    ] == ['admin']
     assert payload['verification']['post_target_login']['ok'] is True
     retired = payload['verification']['retired_identifiers']
     assert retired['attempted'] is True
@@ -276,7 +281,9 @@ def test_run_blocks_when_target_login_detail_is_missing_without_password(tmp_pat
     assert exit_code == 1
     assert payload['status'] == 'blocked'
     assert any('target login detail is missing' in item for item in payload['blockers'])
-    assert [module._detail_identifier(item) for item in fake.user['details']] == ['yheng']  # noqa: SLF001
+    assert [
+        module.verification_helpers.detail_identifier(item) for item in fake.user['details']
+    ] == ['yheng']
     assert all(item['status'] == 'blocked' for item in payload['actions'])
 
 

@@ -33,8 +33,6 @@ from di_effect_tooling.repo.paths.output import ensure_output_file
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_OUTPUT = SCRIPT_ROOT / Path(DIAGRAMS_PYAN_CALL_GRAPH_DOT)
 
-_SKIP_PARTS = DEFAULT_SKIP_PARTS
-
 # ============================================================================
 # CLI
 # ============================================================================
@@ -163,7 +161,7 @@ def run(  # noqa: PLR0913 - CLI options surface
 
 def _should_skip_parts(path: Path) -> bool:
     """Return whether skip parts."""
-    return any(part.lower() in _SKIP_PARTS for part in path.parts)
+    return any(part.lower() in DEFAULT_SKIP_PARTS for part in path.parts)
 
 
 def _matches_exclude(path: Path, *, exclude_patterns: List[str]) -> bool:

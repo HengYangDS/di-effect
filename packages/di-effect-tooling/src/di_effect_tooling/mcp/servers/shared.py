@@ -29,7 +29,7 @@ from typing import cast
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_stdlib.io.text import read_text as read_text_file
-from di_effect_tooling.repo.root import repo_root as _repo_root
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Exports
@@ -148,7 +148,7 @@ def build_repo_paths(root: Optional[Path] = None) -> RepoPaths:
     Returns:
         RepoPaths: Repo path container.
     """
-    root_path = (root or _repo_root()).resolve()
+    root_path = (root or repo_root()).resolve()
     return RepoPaths(
         root=root_path,
         docs_root=root_path / 'docs',

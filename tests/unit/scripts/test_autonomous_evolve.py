@@ -239,7 +239,7 @@ def test_build_skill_causality_report_detects_weight_and_rank_changes():
         {'name': 'discover_skill_opportunities', 'exit_code': 0},
         {'name': 'sync_skill_evolution_tasks', 'exit_code': 0},
     ]
-    report = autonomous_evolve._build_skill_causality_report(  # noqa: SLF001
+    report = autonomous_evolve.causality_helpers._build_skill_causality_report(
         before_snapshot=before_snapshot,
         after_snapshot=after_snapshot,
         steps=steps,
@@ -260,7 +260,7 @@ def test_build_skill_causality_report_detects_weight_and_rank_changes():
 
 
 def test_build_skill_causality_report_handles_missing_steps_gracefully():
-    report = autonomous_evolve._build_skill_causality_report(  # noqa: SLF001
+    report = autonomous_evolve.causality_helpers._build_skill_causality_report(
         before_snapshot={},
         after_snapshot={},
         steps=[],
@@ -312,7 +312,7 @@ def test_build_skill_causality_report_adds_divergence_alerts(tmp_path: Path):
         {'name': 'tune_skill_opportunity_weights', 'exit_code': 0},
         {'name': 'discover_skill_opportunities', 'exit_code': 0},
     ]
-    report = autonomous_evolve._build_skill_causality_report(  # noqa: SLF001
+    report = autonomous_evolve.causality_helpers._build_skill_causality_report(
         before_snapshot=before_snapshot,
         after_snapshot=after_snapshot,
         steps=steps,
@@ -376,7 +376,7 @@ def test_build_refactor_causality_report_detects_weight_and_rank_changes():
         {'name': 'discover_refactor_opportunities', 'exit_code': 0},
         {'name': 'sync_refactor_opportunity_tasks', 'exit_code': 0},
     ]
-    report = autonomous_evolve._build_refactor_causality_report(  # noqa: SLF001
+    report = autonomous_evolve.refactor_causality_helpers._build_refactor_causality_report(
         before_snapshot=before_snapshot,
         after_snapshot=after_snapshot,
         steps=steps,
@@ -417,7 +417,9 @@ def test_evaluate_change_budget_detects_exceeded_limit():
 
 
 def test_commit_changes_succeeds_on_first_attempt(monkeypatch, tmp_path: Path):
-    monkeypatch.setattr(autonomous_evolve, '_git_status', lambda: [' M scripts/a.py'])
+    monkeypatch.setattr(
+        autonomous_evolve.runtime_helpers, '_git_status', lambda: [' M scripts/a.py']
+    )
     calls = []
 
     def _fake_run_command(command, **_kwargs):  # noqa: ANN001
@@ -448,7 +450,9 @@ def test_commit_changes_skips_when_manual_window_lock_active(monkeypatch, tmp_pa
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     lock_path.write_text('owner=human\n', encoding='utf-8')
 
-    monkeypatch.setattr(autonomous_evolve, '_git_status', lambda: [' M scripts/a.py'])
+    monkeypatch.setattr(
+        autonomous_evolve.runtime_helpers, '_git_status', lambda: [' M scripts/a.py']
+    )
     calls = []
 
     def _fake_run_command(command, **_kwargs):  # noqa: ANN001
@@ -472,7 +476,9 @@ def test_commit_changes_skips_when_manual_window_lock_active(monkeypatch, tmp_pa
 
 
 def test_commit_changes_retries_after_fixers(monkeypatch, tmp_path: Path):
-    monkeypatch.setattr(autonomous_evolve, '_git_status', lambda: [' M scripts/a.py'])
+    monkeypatch.setattr(
+        autonomous_evolve.runtime_helpers, '_git_status', lambda: [' M scripts/a.py']
+    )
     calls = []
     results = [
         SimpleNamespace(returncode=0, stdout='', stderr=''),
@@ -514,7 +520,9 @@ def test_commit_changes_retries_after_fixers(monkeypatch, tmp_path: Path):
 
 
 def test_commit_changes_uses_no_verify_fallback(monkeypatch, tmp_path: Path):
-    monkeypatch.setattr(autonomous_evolve, '_git_status', lambda: [' M scripts/a.py'])
+    monkeypatch.setattr(
+        autonomous_evolve.runtime_helpers, '_git_status', lambda: [' M scripts/a.py']
+    )
     calls = []
     results = [
         SimpleNamespace(returncode=0, stdout='', stderr=''),

@@ -70,7 +70,7 @@ def test_rich_print_fallback_when_print_missing(monkeypatch):
         captured['err'] = err
 
     monkeypatch.setattr(cli_module, '_RICH', FakeOptional(True, DummyRich()))
-    monkeypatch.setattr(cli_module._typer, 'echo', fake_echo)
+    monkeypatch.setattr(cli_module.typer, 'echo', fake_echo)
     cli_module.rich_print('hello')
     assert 'hello' in captured['message']
     assert captured['err'] is False
@@ -87,7 +87,7 @@ def test_progress_available(monkeypatch):
 
 def test_require_typer(monkeypatch):
     sentinel = object()
-    monkeypatch.setattr(cli_module, '_typer', sentinel)
+    monkeypatch.setattr(cli_module, 'typer', sentinel)
     assert cli_module.require_typer('cli') is sentinel
 
 
@@ -98,7 +98,7 @@ def test_echo_writes_to_stderr(monkeypatch):
         captured['message'] = message
         captured['err'] = err
 
-    monkeypatch.setattr(cli_module._typer, 'echo', fake_echo)
+    monkeypatch.setattr(cli_module.typer, 'echo', fake_echo)
     cli_module._echo('boom', file=sys.stderr)
     assert captured['err'] is True
     assert 'boom' in captured['message']

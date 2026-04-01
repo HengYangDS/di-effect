@@ -282,10 +282,10 @@ def _build_report(  # noqa: PLR0913
     cross_platform_signals = _collect_cross_platform_signals(cross_platform_report_path)
     ssot_shadow_signals = _collect_ssot_shadow_signals(root)
     ssot_churn_overlap_signals = _collect_ssot_churn_overlap_signals(events_path, cutoff=cutoff)
-    dry_signals = _collect_dry_duplicate_signals(python_profiles)
-    semantic_clone_signals = _collect_semantic_clone_signals(python_profiles)
-    solid_signals = _collect_solid_signals(python_profiles)
-    shim_signals = _collect_shim_reexport_signals(python_profiles)
+    dry_signals = profile_signals._collect_dry_duplicate_signals(python_profiles)
+    semantic_clone_signals = profile_signals._collect_semantic_clone_signals(python_profiles)
+    solid_signals = profile_signals._collect_solid_signals(python_profiles)
+    shim_signals = profile_signals._collect_shim_reexport_signals(python_profiles)
     mece_signals = _collect_mece_fragmentation_signals(python_profiles)
     interface_signals = _collect_interface_fragmentation_signals(python_profiles)
     ir_signals = _collect_ir_substrate_signals(python_profiles)
@@ -542,25 +542,6 @@ def _collect_cross_platform_signals(report_path: Path) -> List[Dict[str, object]
     return signals
 
 
-_iter_module_level_definitions = profile_signals._iter_module_level_definitions
-_is_docstring_expr = profile_signals._is_docstring_expr
-_is_all_assignment = profile_signals._is_all_assignment
-_function_body_payload = profile_signals._function_body_payload
-_function_semantic_payload = profile_signals._function_semantic_payload
-_semantic_ast_token = profile_signals._semantic_ast_token
-_extract_import_modules = profile_signals._extract_import_modules
-_extract_import_bindings = profile_signals._extract_import_bindings
-_assignment_value_name = profile_signals._assignment_value_name
-_is_import_alias_assignment = profile_signals._is_import_alias_assignment
-_count_branch_nodes = profile_signals._count_branch_nodes
-_node_end_lineno = profile_signals._node_end_lineno
-_module_matches_prefix = profile_signals._module_matches_prefix
-_collect_dry_duplicate_signals = profile_signals._collect_dry_duplicate_signals
-_collect_semantic_clone_signals = profile_signals._collect_semantic_clone_signals
-_collect_solid_signals = profile_signals._collect_solid_signals
-_collect_shim_reexport_signals = profile_signals._collect_shim_reexport_signals
-
-
 def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
     """Collect structural profiles for Python modules."""
     return profile_signals._collect_python_profiles(
@@ -609,7 +590,7 @@ def _collect_layer_boundary_signals(
     return _collect_profile_signals_with_domain(
         profile_signals._collect_layer_boundary_signals,
         profiles,
-        module_matches_prefix=_module_matches_prefix,
+        module_matches_prefix=profile_signals._module_matches_prefix,
     )
 
 

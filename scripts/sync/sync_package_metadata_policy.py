@@ -27,7 +27,7 @@ from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.packages import iter_package_pyprojects as _iter_package_pyprojects
+from di_effect_tooling.repo.packages import iter_package_pyprojects
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -132,7 +132,7 @@ def _extract_extras(pyproject: Dict[str, object], source: Path) -> List[str]:
 def _collect_extras(root: Path) -> Dict[str, List[str]]:
     """Collect extras for each package."""
     extras_by_package: Dict[str, List[str]] = {}
-    for pyproject_path in _iter_package_pyprojects(root):
+    for pyproject_path in iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
         package_name = _extract_project_name(data, pyproject_path)
         extras_by_package[package_name] = _extract_extras(data, pyproject_path)

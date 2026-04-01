@@ -18,8 +18,8 @@ from typing import Tuple
 from .governance_kernel_registry import load_governance_principles
 from .governance_kernel_support import load_governance_kernel_exceptions
 from .governance_kernel_support import load_governance_kernel_profile
-from .quality_tool_inventory_common import safe_string as _safe_string
-from .quality_tool_inventory_common import string_list as _string_list
+from .quality_tool_inventory_common import safe_string
+from .quality_tool_inventory_common import string_list
 
 # ============================================================================
 # Types and Constants
@@ -128,7 +128,7 @@ def _principle_entries(payload: Dict[str, object]) -> List[Dict[str, object]]:
 
 def _canonical_principle_backend(token: str) -> str:
     """Normalize one repo-specific tool token to a canonical backend id."""
-    cleaned = _safe_string(token).lower().replace('\\', '/')
+    cleaned = safe_string(token).lower().replace('\\', '/')
     if not cleaned:
         return ''
     alias = _PRINCIPLE_BACKEND_ALIAS_MAP.get(cleaned)
@@ -149,13 +149,13 @@ def _mapping_tool_tokens(rows: object, *, field: str) -> List[str]:
     tokens: List[str] = []
     for item in rows:
         if isinstance(item, dict):
-            tokens.append(_safe_string(item.get(field)))
+            tokens.append(safe_string(item.get(field)))
     return tokens
 
 
 def _policy_tool_tokens(policy_inventory: Dict[str, object]) -> List[str]:
     """Collect observed tool tokens from policy inventory payloads."""
-    return list(_string_list(policy_inventory.get('tools'))) + _mapping_tool_tokens(
+    return list(string_list(policy_inventory.get('tools'))) + _mapping_tool_tokens(
         policy_inventory.get('steps'),
         field='tool',
     )
@@ -163,7 +163,7 @@ def _policy_tool_tokens(policy_inventory: Dict[str, object]) -> List[str]:
 
 def _pre_commit_tool_tokens(pre_commit_inventory: Dict[str, object]) -> List[str]:
     """Collect observed tool tokens from pre-commit inventory payloads."""
-    return list(_string_list(pre_commit_inventory.get('tools'))) + _mapping_tool_tokens(
+    return list(string_list(pre_commit_inventory.get('tools'))) + _mapping_tool_tokens(
         pre_commit_inventory.get('hooks'),
         field='tool',
     )
@@ -171,7 +171,7 @@ def _pre_commit_tool_tokens(pre_commit_inventory: Dict[str, object]) -> List[str
 
 def _justfile_tool_tokens(justfile_inventory: Dict[str, object]) -> List[str]:
     """Collect observed tool tokens from justfile inventory payloads."""
-    raw_tokens = list(_string_list(justfile_inventory.get('tools')))
+    raw_tokens = list(string_list(justfile_inventory.get('tools')))
     recipes = justfile_inventory.get('recipes')
     if not isinstance(recipes, list):
         return raw_tokens
@@ -193,7 +193,7 @@ def _group_observed_backend_tokens(raw_tokens: List[str]) -> Dict[str, List[str]
     for raw_token in raw_tokens:
         canonical = _canonical_principle_backend(raw_token)
         if canonical:
-            rows.setdefault(canonical, set()).add(_safe_string(raw_token))
+            rows.setdefault(canonical, set()).add(safe_string(raw_token))
     return {key: sorted(values) for key, values in sorted(rows.items())}
 
 
@@ -233,9 +233,9 @@ def _active_backend_exception_map(
     for item in raw_entries:
         if not isinstance(item, dict) or item.get('active') is not True:
             continue
-        exception_id = _safe_string(item.get('id'))
-        principle_ids = set(_string_list(item.get('principle_ids')))
-        for backend_id in _string_list(item.get('tool_backend_ids')):
+        exception_id = safe_string(item.get('id'))
+        principle_ids = set(string_list(item.get('principle_ids')))
+        for backend_id in string_list(item.get('tool_backend_ids')):
             payload = rows.setdefault(
                 backend_id,
                 {'exception_ids': set(), 'principle_ids': set()},
@@ -290,10 +290,10 @@ def _principle_ids_by_backend(principle_entries: List[Dict[str, object]]) -> Dic
     """Index principle ids by declared backend id."""
     rows: Dict[str, Set[str]] = {}
     for principle in principle_entries:
-        principle_id = _safe_string(principle.get('id'))
+        principle_id = safe_string(principle.get('id'))
         if not principle_id:
             continue
-        for backend_id in sorted(set(_string_list(principle.get('tool_backends')))):
+        for backend_id in sorted(set(string_list(principle.get('tool_backends')))):
             rows.setdefault(backend_id, set()).add(principle_id)
     return rows
 
@@ -342,8 +342,8 @@ def _backend_row(
     observed_tokens = list(observed_backend_tokens.get(backend_id, []))
     observed_paths = _backend_path_hits(root, backend_id)
     exception_payload = backend_exception_map.get(backend_id, {})
-    exception_ids = _string_list(exception_payload.get('exception_ids'))
-    excepted_principle_ids = _string_list(exception_payload.get('principle_ids'))
+    exception_ids = string_list(exception_payload.get('exception_ids'))
+    excepted_principle_ids = string_list(exception_payload.get('principle_ids'))
     state = _backend_state(
         declared_principle_ids=declared_principle_ids,
         observed_tokens=observed_tokens,
@@ -448,8 +448,8 @@ def _principle_row(
     backend_states: Dict[str, str],
 ) -> Tuple[Dict[str, object], str]:
     """Build one principle coverage row and its status."""
-    principle_id = _safe_string(principle.get('id'))
-    declared_backends = sorted(set(_string_list(principle.get('tool_backends'))))
+    principle_id = safe_string(principle.get('id'))
+    declared_backends = sorted(set(string_list(principle.get('tool_backends'))))
     active_backends, adapted_backends, excepted_backends, missing_backends = (
         _principle_backend_groups(declared_backends, backend_states)
     )
@@ -463,7 +463,7 @@ def _principle_row(
     return (
         {
             'id': principle_id,
-            'implementation_mode': _safe_string(principle.get('implementation_mode')),
+            'implementation_mode': safe_string(principle.get('implementation_mode')),
             'status': status,
             'coverage_pct': coverage_pct,
             'declared_backends': declared_backends,
@@ -490,7 +490,7 @@ def _collect_principle_rows(
         'missing': 0,
     }
     for principle in principle_entries:
-        principle_id = _safe_string(principle.get('id'))
+        principle_id = safe_string(principle.get('id'))
         if not principle_id:
             continue
         row, status = _principle_row(principle, backend_states=backend_states)

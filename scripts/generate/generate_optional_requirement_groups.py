@@ -26,7 +26,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.packages import iter_package_pyprojects as _iter_package_pyprojects
+from di_effect_tooling.repo.packages import iter_package_pyprojects
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -87,7 +87,7 @@ def run(
 def _collect_internal_packages(root: Path) -> Set[str]:
     """Return collect internal packages."""
     names: Set[str] = set()
-    for pyproject_path in _iter_package_pyprojects(root):
+    for pyproject_path in iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
         project = data.get('project')
         if not isinstance(project, dict):
@@ -289,7 +289,7 @@ def _collect_requirements(
     seen_pydantic2: Set[str] = set()
     internal = _collect_internal_packages(root)
 
-    for pyproject_path in _iter_package_pyprojects(root):
+    for pyproject_path in iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
         for extra, requirement in _iter_optional_dependencies(data, pyproject_path):
             name = parse_requirement_name(requirement)
@@ -330,7 +330,7 @@ def _collect_profile_requirements(
     seen: Dict[str, Set[str]] = {profile: set() for profile in profile_sets}
     internal = _collect_internal_packages(root)
 
-    for pyproject_path in _iter_package_pyprojects(root):
+    for pyproject_path in iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
         for extra, requirement in _iter_optional_dependencies(data, pyproject_path):
             name = parse_requirement_name(requirement)

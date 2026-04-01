@@ -91,11 +91,6 @@ temporal_governance = _load_temporal_governance_module()
 KNOWN_JOB_NAMES = temporal_domain.KNOWN_JOB_NAMES
 UNSUPPORTED_JOB_NAMES = temporal_domain.UNSUPPORTED_JOB_NAMES
 ENABLED_JOB_NAMES = temporal_domain.DEFAULT_ENABLED_JOB_NAMES
-_JOB_NAME_ALIASES = temporal_domain.JOB_NAME_ALIASES
-_JOB_WORKFLOW_NAMES = temporal_domain.JOB_WORKFLOW_NAMES
-_JOB_METADATA = temporal_domain.JOB_METADATA
-_JOB_TEMPORAL_CONTRACTS = temporal_domain.JOB_TEMPORAL_CONTRACTS
-_DEFAULT_WORKFLOW_TEMPLATE = temporal_domain.DEFAULT_WORKFLOW_TEMPLATE
 VALID_ACTIONS = frozenset({'apply', 'status', 'doctor', 'remove'})
 _AUTONOMY_PROFILE_ENV = 'AUTONOMY_PROFILE'
 _AUTONOMY_CYCLE_STAGE_ENV = 'AUTONOMY_CYCLE_STAGE'
@@ -254,7 +249,7 @@ _default_namespace = _resolve_profile_string_default(
 _default_workflow_name = _resolve_profile_string_default(
     'workflow_name',
     env_key=_AUTONOMY_TEMPORAL_WORKFLOW_NAME_ENV,
-    fallback=_DEFAULT_WORKFLOW_TEMPLATE,
+    fallback=temporal_domain.DEFAULT_WORKFLOW_TEMPLATE,
 )
 _default_schedule_prefix = (
     _optional_profile_text(_PROFILE['defaults']['schedule_prefix']) or AUTONOMY_COMPOSE_PROJECT_NAME
@@ -949,7 +944,10 @@ def _resolve_catchup_window_seconds(*, args: SimpleNamespace, every_minutes: int
 
 def _resolve_schedule_workflow_name(*, args: SimpleNamespace, job_name: str) -> str:
     """Resolve workflow name for one job with backward-compatible template handling."""
-    template = str(getattr(args, 'workflow_name', '') or '').strip() or _DEFAULT_WORKFLOW_TEMPLATE
+    template = (
+        str(getattr(args, 'workflow_name', '') or '').strip()
+        or temporal_domain.DEFAULT_WORKFLOW_TEMPLATE
+    )
     return temporal_domain.resolve_schedule_workflow_name(template=template, job_name=job_name)
 
 
@@ -962,7 +960,7 @@ def _job_metadata(
     """Return UI metadata for one managed schedule job."""
     return schedule_health.augment_schedule_job_metadata(
         job_name=job_name,
-        metadata=dict(_JOB_METADATA.get(job_name) or {}),
+        metadata=dict(temporal_domain.JOB_METADATA.get(job_name) or {}),
         skill_discovery=skill_discovery,
         skill_sync=skill_sync,
         refactor_sync=refactor_sync,
@@ -1062,7 +1060,7 @@ def _resolve_schedule_specs(
                     workflow_name=_resolve_schedule_workflow_name(
                         args=args, job_name='learning-ingest'
                     ),
-                    metadata=dict(_JOB_METADATA.get('learning-ingest') or {}),
+                    metadata=dict(temporal_domain.JOB_METADATA.get('learning-ingest') or {}),
                 )
             )
         if 'learning-memory-maintenance' in selected_set:
@@ -1075,7 +1073,9 @@ def _resolve_schedule_specs(
                     workflow_name=_resolve_schedule_workflow_name(
                         args=args, job_name='learning-memory-maintenance'
                     ),
-                    metadata=dict(_JOB_METADATA.get('learning-memory-maintenance') or {}),
+                    metadata=dict(
+                        temporal_domain.JOB_METADATA.get('learning-memory-maintenance') or {}
+                    ),
                 )
             )
     return specs, ignored_jobs
@@ -1123,7 +1123,7 @@ def _resolve_job_temporal_contract(
     return temporal_domain.resolve_job_temporal_contract(
         job_name=job_name,
         execution_timeout_seconds=execution_timeout_seconds,
-        default_contracts=_JOB_TEMPORAL_CONTRACTS,
+        default_contracts=temporal_domain.JOB_TEMPORAL_CONTRACTS,
     )
 
 

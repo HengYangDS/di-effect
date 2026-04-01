@@ -20,8 +20,8 @@ from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_tooling.repo.layout import DOCS_DIRNAME as _DOCS_DIRNAME
-from di_effect_tooling.repo.root import repo_root as _repo_root
+from di_effect_tooling.repo.layout import DOCS_DIRNAME
+from di_effect_tooling.repo.root import repo_root as repo_root_source
 
 # ============================================================================
 # Exports
@@ -47,7 +47,6 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-DOCS_DIRNAME = _DOCS_DIRNAME
 SSOT_DIRNAME = 'ssot'
 SSOT_DOMAIN_DIRNAMES = ('architecture', 'guides', 'adr', 'dec', 'planning')
 DOC_EXTENSIONS = ('.md',)
@@ -123,7 +122,7 @@ def is_translation_backup(path: Path) -> bool:
 
 def resolve_docs_root(root_value: str, *, repo_root: Optional[Path] = None) -> Path:
     """Resolve a docs root relative to the repository."""
-    base = repo_root or _repo_root()
+    base = repo_root or repo_root_source()
     candidate = Path(root_value)
     if candidate.is_absolute():
         return candidate
