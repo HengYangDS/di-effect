@@ -233,3 +233,27 @@ consistent without changing live capability ownership semantics.
 - THEN the parsed capability entries MUST remain available to downstream validation consumers
 - AND the contract MUST surface the facet-policy failure explicitly instead of silently
   dropping proposal coverage
+
+### Requirement: Workspace Consistency Diagnostics Distinguish Invalid And Transitional States
+
+Repo-local OpenSpec completeness reporting MUST fail impossible active/archive steady states while
+explaining valid post-archive workspace transitions without redefining official CLI lifecycle
+semantics.
+
+#### Scenario: Duplicate active and archived change slugs fail validation
+
+- GIVEN one change slug resolves under both `openspec/changes/<slug>/` and
+  `openspec/changes/archive/<date-slug>/`
+- WHEN `check_openspec_change_completeness` runs
+- THEN the check MUST fail
+- AND the failure MUST identify the duplicate slug and both lifecycle locations
+
+#### Scenario: Post-archive empty workspaces explain pending lifecycle mutations
+
+- GIVEN no active change directories remain under [`openspec/changes/`](../../../README.md)
+- AND the current workspace still has pending lifecycle mutations under
+  [`openspec/changes/`](../../../README.md)
+- WHEN `check_openspec_change_completeness` runs
+- THEN the check MUST explain that official `openspec list` reflects post-archive state before
+  commit
+- AND it MUST NOT fail solely because those lifecycle mutations are still pending in the workspace

@@ -58,10 +58,10 @@ None.
 
 - Affected code/tests:
 
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_workspace_consistency.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_workspace_consistency.py)
-  - [`scripts/checks/check_openspec_change_completeness.py`](../../../scripts/checks/check_openspec_change_completeness.py)
-  - [`tests/unit/di_effect_tooling/test_openspec_workspace_consistency.py`](../../../tests/unit/di_effect_tooling/test_openspec_workspace_consistency.py)
-  - [`tests/unit/scripts/test_check_openspec_change_completeness.py`](../../../tests/unit/scripts/test_check_openspec_change_completeness.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_workspace_consistency.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_workspace_consistency.py)
+  - [`scripts/checks/check_openspec_change_completeness.py`](../../../../scripts/checks/check_openspec_change_completeness.py)
+  - [`tests/unit/di_effect_tooling/test_openspec_workspace_consistency.py`](../../../../tests/unit/di_effect_tooling/test_openspec_workspace_consistency.py)
+  - [`tests/unit/scripts/test_check_openspec_change_completeness.py`](../../../../tests/unit/scripts/test_check_openspec_change_completeness.py)
   - [`openspec/specs/openspec-validation/spec.md`](../../specs/openspec-validation/spec.md)
 
 - Interfaces, migrations, or operational risks:

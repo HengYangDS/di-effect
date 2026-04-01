@@ -4,9 +4,9 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 7/8 completed
-- Last Updated: 2026-03-30
+- State: archived
+- Progress: 8/8 completed
+- Last Updated: 2026-04-01
 
 ---
 
@@ -14,11 +14,11 @@
 
 - Added `di_effect_tooling.repo.openspec_workspace_consistency` to centralize duplicate
   active/archive slug detection and pending lifecycle mutation diagnostics.
-- Extended [`scripts/checks/check_openspec_change_completeness.py`](../../../scripts/checks/check_openspec_change_completeness.py) to fail duplicate active/archive
+- Extended [`scripts/checks/check_openspec_change_completeness.py`](../../../../scripts/checks/check_openspec_change_completeness.py) to fail duplicate active/archive
   slugs and explain valid post-archive empty workspaces with pending lifecycle mutations.
 - Added targeted unit coverage in
-  [`tests/unit/di_effect_tooling/test_openspec_workspace_consistency.py`](../../../tests/unit/di_effect_tooling/test_openspec_workspace_consistency.py) and
-  [`tests/unit/scripts/test_check_openspec_change_completeness.py`](../../../tests/unit/scripts/test_check_openspec_change_completeness.py).
+  [`tests/unit/di_effect_tooling/test_openspec_workspace_consistency.py`](../../../../tests/unit/di_effect_tooling/test_openspec_workspace_consistency.py) and
+  [`tests/unit/scripts/test_check_openspec_change_completeness.py`](../../../../tests/unit/scripts/test_check_openspec_change_completeness.py).
 - Validated the implementation with targeted pytest coverage and the repo-local completeness check.
 
 ---
@@ -50,5 +50,5 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after validation passes and the workspace-consistency behavior is
+- [x] 3.1 Archive the change after validation passes and the workspace-consistency behavior is
   reflected in live specs.
