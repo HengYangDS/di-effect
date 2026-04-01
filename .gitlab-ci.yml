@@ -60,31 +60,25 @@ before_script:
   if ! command -v git >/dev/null 2>&1; then
     missing_packages="${missing_packages} git"
   fi
-  if ! command -v curl >/dev/null 2>&1; then
-    missing_packages="${missing_packages} curl"
-  fi
   if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then
     missing_packages="${missing_packages} ca-certificates"
   fi
   if [ -z "${missing_packages}" ]; then
     :
   elif command -v apt-get >/dev/null 2>&1; then
+    export DEBIAN_FRONTEND=noninteractive
     apt-get update
-    apt-get install -y ${missing_packages}
+    apt-get install -y --no-install-recommends ${missing_packages}
   elif command -v apk >/dev/null 2>&1; then
     apk add --no-cache ${missing_packages}
   elif command -v microdnf >/dev/null 2>&1; then
     microdnf install -y ${missing_packages}
   else
-    echo "git, curl, and CA certificates are required but no supported package manager was found." >&2
+    echo "git and CA certificates are required but no supported package manager was found." >&2
     exit 1
   fi
   if ! command -v git >/dev/null 2>&1; then
     echo "git is required but could not be installed." >&2
-    exit 1
-  fi
-  if ! command -v curl >/dev/null 2>&1; then
-    echo "curl is required but could not be installed." >&2
     exit 1
   fi
   if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then
@@ -125,15 +119,16 @@ before_script:
 .install_node_24: &install_node_24 |
   set -e
   NODE_MAJOR="$(cat .node-version)"
+  export DEBIAN_FRONTEND=noninteractive
   apt-get update
-  apt-get install -y ca-certificates curl gnupg
+  apt-get install -y --no-install-recommends ca-certificates curl gnupg
   install -d -m 0755 /etc/apt/keyrings
   curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
     | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
   echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_${NODE_MAJOR}.x nodistro main" \
     > /etc/apt/sources.list.d/nodesource.list
   apt-get update
-  apt-get install -y nodejs
+  apt-get install -y --no-install-recommends nodejs
   node --version
   npm --version
 
@@ -160,6 +155,11 @@ before_script:
 
 .install_gitleaks: &install_gitleaks |
   set -euo pipefail
+  if ! command -v curl >/dev/null 2>&1; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends curl
+  fi
   GITLEAKS_VERSION="8.18.4"
   GITLEAKS_ARCHIVE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
   GITLEAKS_URL="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${GITLEAKS_ARCHIVE}"
