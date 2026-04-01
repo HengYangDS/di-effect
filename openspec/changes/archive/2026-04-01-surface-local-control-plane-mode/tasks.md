@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 9/10 completed
+- State: archived
+- Progress: 10/10 completed
 - Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -34,4 +38,4 @@
   unit tests without coverage gating.
 - [x] 2.2 Run `python -m ruff check` on changed Python files.
 - [x] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
-- [ ] 2.4 Archive the change after task-branch integration and live spec synchronization.
+- [x] 2.4 Archive the change after task-branch integration and live spec synchronization.
