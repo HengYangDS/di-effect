@@ -5,6 +5,8 @@
 # ============================================================================
 
 import subprocess
+from datetime import datetime
+from datetime import timezone
 from pathlib import Path
 
 import di_effect_tooling.repo.dirty_worktree_handoff as module
@@ -404,6 +406,24 @@ def test_handoff_dirty_task_worktree_rejects_unlanded_retirement(
         raise AssertionError('Expected unlanded source retirement to fail.')
 
     assert 'drop' not in calls
+
+
+def test_resolve_task_worktree_handoff_branch_collapses_existing_handoff_suffixes(
+    monkeypatch,
+) -> None:
+    class _FixedDateTime:
+        @staticmethod
+        def now(_tz):
+            return datetime(2026, 4, 1, 15, 1, 2, tzinfo=timezone.utc)
+
+    monkeypatch.setattr(module, 'datetime', _FixedDateTime)
+
+    result = module._resolve_task_worktree_handoff_branch(  # noqa: SLF001
+        source_branch='task/demo-handoff-20260401-140000-handoff-20260401-141500',
+        requested=None,
+    )
+
+    assert result == 'task/demo-handoff-20260401-150102'
 
 
 def test_git_apply_streams_patch_bytes(monkeypatch, tmp_path: Path) -> None:

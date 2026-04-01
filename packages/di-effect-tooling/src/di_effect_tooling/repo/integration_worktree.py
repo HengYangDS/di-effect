@@ -27,6 +27,7 @@ from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.worktree_runtime import list_git_worktrees
 from di_effect_tooling.repo.worktree_runtime import primary_integration_branch
+from di_effect_tooling.repo.worktree_runtime import prune_git_worktrees
 from di_effect_tooling.repo.worktree_runtime import repair_primary_worktree_branch
 
 # ============================================================================
@@ -151,6 +152,7 @@ def ensure_integration_worktree(
             expected_branch=integration_branch,
         )
     primary_root = status.primary_worktree.path
+    prune_git_worktrees(primary_root)
     worktrees = list_git_worktrees(primary_root)
     resolved_target = (
         Path(target_path).resolve()
@@ -327,7 +329,7 @@ def _find_branch_worktree(
         Optional[WorktreeInfo]: Matching worktree row when the branch is already checked out.
     """
     for worktree in worktrees:
-        if worktree.branch == branch_name:
+        if worktree.branch == branch_name and not worktree.is_prunable:
             return worktree
     return None
 
@@ -447,6 +449,8 @@ def _assert_integration_worktree_target_available(
         RuntimeError: If the target path is already used or is a non-empty directory.
     """
     for worktree in worktrees:
+        if worktree.is_prunable:
+            continue
         if _same_path(worktree.path, target_path):
             message = 'Target worktree path is already in use: {0}.'.format(target_path.as_posix())
             raise RuntimeError(message)

@@ -22,6 +22,7 @@ from di_effect_tooling.repo.task_branch_archive import archive_task_branch_refs
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.worktree_runtime import list_git_worktrees
 from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name
+from di_effect_tooling.repo.worktree_runtime import prune_git_worktrees
 
 # ============================================================================
 # Exports
@@ -84,6 +85,7 @@ def retire_task_worktree(
     )
     primary_root = status.primary_worktree.path.resolve()
     current_checkout_root = status.current_root.resolve()
+    prune_git_worktrees(primary_root)
     task_worktree = _find_task_worktree(primary_root, branch_name=normalized_branch)
     if task_worktree is None:
         message = (
@@ -153,7 +155,7 @@ def retire_task_worktree(
 def _find_task_worktree(root: Path, *, branch_name: str) -> Optional[Path]:
     """Return the active worktree path for one task branch, if present."""
     for worktree in list_git_worktrees(root):
-        if worktree.branch == branch_name:
+        if worktree.branch == branch_name and not worktree.is_prunable:
             return worktree.path.resolve()
     return None
 

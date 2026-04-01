@@ -25,6 +25,7 @@ from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.worktree_runtime import list_git_worktrees
 from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name
+from di_effect_tooling.repo.worktree_runtime import prune_git_worktrees
 
 # ============================================================================
 # Exports
@@ -103,6 +104,7 @@ def archive_task_branch_refs(
         expected_branch=expected_primary_branch,
     )
     primary_root = status.primary_worktree.path.resolve()
+    prune_git_worktrees(primary_root)
     worktrees = list_git_worktrees(primary_root)
     _assert_branches_archivable(primary_root, worktrees=worktrees, branch_names=normalized_branches)
 
@@ -171,7 +173,7 @@ def _assert_branches_archivable(
     active_bindings = {
         str(worktree.branch or '').strip(): worktree.path.resolve()
         for worktree in worktrees
-        if str(worktree.branch or '').strip()
+        if str(worktree.branch or '').strip() and not worktree.is_prunable
     }
     for branch_name in branch_names:
         binding_path = active_bindings.get(branch_name)

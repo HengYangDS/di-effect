@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -167,6 +168,22 @@ def test_audit_task_closeout_keeps_dirty_worktree_in_review(tmp_path: Path) -> N
     assert 'manual_cleanup_required' in entry.reason_codes
 
 
+def test_audit_task_closeout_treats_prunable_worktree_as_ref_only(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path)
+    _create_task_branch(repo)
+    task_worktree = _add_task_worktree(repo, tmp_path)
+    _run_git(repo, 'merge', '--ff-only', 'task/demo')
+    shutil.rmtree(task_worktree)
+
+    result = module.audit_task_closeout(repo)
+    entry = _entry(result, 'task/demo')
+
+    assert entry.classification == 'ready_to_archive_ref'
+    assert entry.has_active_worktree is False
+    assert entry.worktree_dirty is None
+    assert 'prunable_worktree_metadata' in entry.reason_codes
+
+
 def test_closeout_task_branch_retires_landed_clean_worktree(tmp_path: Path) -> None:
     repo = _init_repo(tmp_path)
     _create_task_branch(repo)
@@ -185,6 +202,30 @@ def test_closeout_task_branch_retires_landed_clean_worktree(tmp_path: Path) -> N
     assert result.retirement_result is not None
     assert result.archive_result is None
     assert not task_worktree.exists()
+    deleted_ref = _run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert deleted_ref.returncode != 0
+
+
+def test_closeout_task_branch_prunes_stale_worktree_metadata_before_archiving(
+    tmp_path: Path,
+) -> None:
+    repo = _init_repo(tmp_path)
+    _create_task_branch(repo)
+    task_worktree = _add_task_worktree(repo, tmp_path)
+    _run_git(repo, 'merge', '--ff-only', 'task/demo')
+    archive_root = tmp_path / 'archive'
+    shutil.rmtree(task_worktree)
+
+    result = module.closeout_task_branch(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        delete=True,
+    )
+
+    assert result.integration_result is None
+    assert result.retirement_result is None
+    assert result.archive_result is not None
     deleted_ref = _run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
     assert deleted_ref.returncode != 0
 

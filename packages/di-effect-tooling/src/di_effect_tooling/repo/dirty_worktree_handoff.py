@@ -10,6 +10,7 @@ Boundary: Applies tracked diffs, copies untracked files, and optionally cleans o
 # ============================================================================
 
 import os
+import re
 import shutil
 import subprocess
 from datetime import datetime
@@ -46,6 +47,8 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
+
+_HANDOFF_SUFFIX_PATTERN = re.compile(r'(?:-handoff-\d{8}-\d{6})+$')
 
 
 class DirtyWorktreeScope(NamedTuple):
@@ -442,8 +445,15 @@ def _resolve_task_worktree_handoff_branch(
     if token:
         return normalize_task_branch_name(token)
     stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
-    suffix = _safe_branch_suffix(str(source_branch).removeprefix('task/'))
+    suffix = _handoff_branch_suffix(source_branch)
     return normalize_task_branch_name('{0}-handoff-{1}'.format(suffix, stamp))
+
+
+def _handoff_branch_suffix(source_branch: str) -> str:
+    """Return the stable base suffix used for auto-generated handoff branches."""
+    source_suffix = str(source_branch).removeprefix('task/')
+    collapsed = _HANDOFF_SUFFIX_PATTERN.sub('', source_suffix)
+    return _safe_branch_suffix(collapsed)
 
 
 def _safe_branch_suffix(branch_name: str) -> str:
@@ -461,7 +471,7 @@ def _safe_branch_suffix(branch_name: str) -> str:
 def _find_task_worktree(root: Path, *, branch_name: str) -> Optional[Path]:
     """Return the active worktree path for one task branch, if present."""
     for worktree in list_git_worktrees(root):
-        if worktree.branch == branch_name:
+        if worktree.branch == branch_name and not worktree.is_prunable:
             return worktree.path.resolve()
     return None
 

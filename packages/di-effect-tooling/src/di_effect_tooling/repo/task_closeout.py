@@ -28,6 +28,7 @@ from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.worktree_runtime import list_git_worktrees
 from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name
+from di_effect_tooling.repo.worktree_runtime import prune_git_worktrees
 
 # ============================================================================
 # Exports
@@ -94,10 +95,16 @@ def audit_task_closeout(
         expected_branch=expected_primary_branch,
     )
     primary_root = status.primary_worktree.path.resolve()
+    worktrees = list_git_worktrees(primary_root)
     active_task_worktrees = {
         worktree.branch: worktree.path.resolve()
-        for worktree in list_git_worktrees(primary_root)
-        if str(worktree.branch or '').strip().startswith('task/')
+        for worktree in worktrees
+        if str(worktree.branch or '').strip().startswith('task/') and not worktree.is_prunable
+    }
+    prunable_task_worktrees = {
+        str(worktree.branch or '').strip()
+        for worktree in worktrees
+        if str(worktree.branch or '').strip().startswith('task/') and worktree.is_prunable
     }
     local_task_refs = set(_list_local_task_refs(primary_root))
     branch_names = tuple(sorted(set(active_task_worktrees) | local_task_refs))
@@ -107,6 +114,7 @@ def audit_task_closeout(
             branch_name=branch_name,
             primary_branch=status.expected_branch,
             worktree_path=active_task_worktrees.get(branch_name),
+            worktree_prunable=branch_name in prunable_task_worktrees,
         )
         for branch_name in branch_names
     )
@@ -132,6 +140,7 @@ def closeout_task_branch(
         expected_branch=expected_primary_branch,
     )
     primary_root = status.primary_worktree.path.resolve()
+    prune_git_worktrees(primary_root)
     active_worktree = _find_task_worktree(primary_root, branch_name=normalized_branch)
     if active_worktree is not None and _same_path(status.current_root, active_worktree):
         message = (
@@ -218,6 +227,7 @@ def _build_audit_entry(
     branch_name: str,
     primary_branch: str,
     worktree_path: Optional[Path],
+    worktree_prunable: bool = False,
 ) -> TaskCloseoutAuditEntry:
     """Build one task-closeout audit row."""
     branch_exists = git_ref_exists(root, 'refs/heads/{0}'.format(branch_name))
@@ -241,6 +251,7 @@ def _build_audit_entry(
             has_active_worktree=has_active_worktree,
             worktree_dirty=worktree_dirty,
             landed_in_primary=landed_in_primary,
+            worktree_prunable=worktree_prunable,
         )
     )
     classification, extra_reason_codes, recommended_command = _classify_audit_entry(
@@ -308,9 +319,12 @@ def _audit_reason_codes(
     has_active_worktree: bool,
     worktree_dirty: Optional[bool],
     landed_in_primary: bool,
+    worktree_prunable: bool,
 ) -> Tuple[str, ...]:
     """Return baseline reason codes for one audit row."""
     reason_codes = list(_worktree_reason_codes(has_active_worktree, worktree_dirty))
+    if worktree_prunable:
+        reason_codes.append('prunable_worktree_metadata')
     reason_codes.append('local_ref_exists' if branch_exists else 'missing_local_ref')
     reason_codes.append('landed_in_primary' if landed_in_primary else 'unlanded_in_primary')
     return tuple(reason_codes)
@@ -454,7 +468,7 @@ def _list_local_task_refs(root: Path) -> Tuple[str, ...]:
 def _find_task_worktree(root: Path, *, branch_name: str) -> Optional[Path]:
     """Return the active linked worktree path for one task branch, if present."""
     for worktree in list_git_worktrees(root):
-        if worktree.branch == branch_name:
+        if worktree.branch == branch_name and not worktree.is_prunable:
             return worktree.path.resolve()
     return None
 

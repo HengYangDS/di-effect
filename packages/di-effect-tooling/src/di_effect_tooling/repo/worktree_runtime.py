@@ -39,6 +39,7 @@ __all__ = [
     'list_git_worktrees',
     'normalize_task_branch_name',
     'primary_integration_branch',
+    'prune_git_worktrees',
     'repair_primary_worktree_branch',
 ]
 
@@ -59,6 +60,8 @@ class WorktreeInfo(NamedTuple):
         is_detached (bool): Whether the worktree row is detached.
         is_bare (bool): Whether the worktree row represents a bare checkout.
         is_primary (bool): Whether the worktree is the primary checkout.
+        is_prunable (bool): Whether Git marked the worktree metadata as prunable.
+        prunable_reason (str): Optional Git-provided reason for the prunable state.
     """
 
     path: Path
@@ -67,6 +70,8 @@ class WorktreeInfo(NamedTuple):
     is_detached: bool
     is_bare: bool
     is_primary: bool
+    is_prunable: bool = False
+    prunable_reason: str = ''
 
 
 class PrimaryWorktreeStatus(NamedTuple):
@@ -223,6 +228,33 @@ def list_git_worktrees(root: Path) -> Tuple[WorktreeInfo, ...]:
         message = 'git worktree list --porcelain failed: {0}'.format(detail or 'unknown')
         raise RuntimeError(message)
     return _parse_worktree_list(str(result.stdout or ''))
+
+
+def prune_git_worktrees(root: Path) -> None:
+    """Prune stale Git worktree metadata for one repository.
+
+    Args:
+        root (Path): Repository root used to run ``git worktree prune``.
+
+    Raises:
+        RuntimeError: If Git cannot prune stale worktree metadata.
+    """
+    if not Path(root).is_dir():
+        return
+    result = run_command(
+        ['git', 'worktree', 'prune'],
+        cwd=root,
+        capture_output=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode == 0:
+        return
+    detail = str(result.stderr or result.stdout or '').strip()
+    if 'not a git repository' in detail.lower():
+        return
+    message = 'git worktree prune failed: {0}'.format(detail or 'unknown')
+    raise RuntimeError(message)
 
 
 def evaluate_primary_worktree_branch(
@@ -434,6 +466,8 @@ def _build_worktree_info(payload: dict) -> WorktreeInfo:
     path = Path(raw_path).resolve()
     branch_value = normalize_branch_name(payload.get('branch', ''))
     git_marker = path / '.git'
+    raw_prunable = payload.get('prunable', '')
+    prunable_reason = str(raw_prunable or '').strip() if raw_prunable is not True else ''
     return WorktreeInfo(
         path=path,
         head=str(payload.get('HEAD', '') or '').strip(),
@@ -441,6 +475,8 @@ def _build_worktree_info(payload: dict) -> WorktreeInfo:
         is_detached=bool(payload.get('detached')) or branch_value in {'', 'HEAD'},
         is_bare=bool(payload.get('bare')),
         is_primary=git_marker.is_dir(),
+        is_prunable=bool(raw_prunable),
+        prunable_reason=prunable_reason,
     )
 
 
@@ -500,6 +536,8 @@ def _live_worktree_info(root: Path) -> WorktreeInfo:
         is_detached=branch in {'', 'HEAD'},
         is_bare=False,
         is_primary=(root / '.git').is_dir(),
+        is_prunable=False,
+        prunable_reason='',
     )
 
 

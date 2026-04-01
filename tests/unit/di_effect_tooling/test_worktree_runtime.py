@@ -87,6 +87,32 @@ def test_list_git_worktrees_parses_primary_and_linked_rows(tmp_path: Path) -> No
     assert result[1].is_primary is False
 
 
+def test_list_git_worktrees_marks_prunable_rows(tmp_path: Path) -> None:
+    primary = _make_primary_checkout(tmp_path / 'di-effect')
+    task = tmp_path / 'di-effect-task-demo'
+    payload = '\n'.join(
+        [
+            'worktree {0}'.format(primary.as_posix()),
+            'HEAD abc123',
+            'branch refs/heads/dev',
+            '',
+            'worktree {0}'.format(task.as_posix()),
+            'HEAD def456',
+            'branch refs/heads/task/demo',
+            'prunable gitdir file points to non-existent location',
+            '',
+        ]
+    )
+
+    with patch.object(module, 'run_command', return_value=_completed(stdout=payload)):
+        result = module.list_git_worktrees(primary)
+
+    assert result[1].path == task.resolve()
+    assert result[1].branch == 'task/demo'
+    assert result[1].is_prunable is True
+    assert result[1].prunable_reason == 'gitdir file points to non-existent location'
+
+
 def test_evaluate_primary_worktree_branch_uses_first_primary_entry(tmp_path: Path) -> None:
     primary = _make_primary_checkout(tmp_path / 'di-effect')
     task = _make_linked_checkout(tmp_path / 'di-effect-task-demo')
