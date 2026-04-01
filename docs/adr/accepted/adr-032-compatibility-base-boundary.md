@@ -3,10 +3,10 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-04-01
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-13
-- **Latest Version**: 1.6
+- **Updated**: 2026-04-01
+- **Latest Version**: 1.7
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Global / compatibility boundary
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -66,12 +66,16 @@ keeping stable import paths and zero-overhead behavior on modern Python?
 
 - **Centralization**: Compatibility logic lives in one package boundary.
 - **Zero overhead**: Modern Python paths must not pay extra wrapper costs.
+- **Single authority**: Each governed compatibility capability has exactly one canonical authority
+  (`compat`, `stdlib_same_name`, or `local_shim`).
 
 ### Functional Requirements
 
 - Move runtime backports and backend selection into a dedicated package.
 - Use compat as the public import path for runtime backports and backend selection.
 - Avoid wrapping stdlib-name backports (contextvars, graphlib) to keep import parity.
+- For governed implementation surfaces, forbid second shared compatibility implementations outside
+  the registered canonical authority and explicit exception list.
 - Provide deterministic selection and diagnostics for backends.
 - Keep version markers and dependency ranges in [`pyproject.toml`](../../../pyproject.toml).
 
@@ -126,6 +130,7 @@ backports and backend selection; core depends on compat directly and does not re
 | -------------- | ----------------------------------------- |
 | Centralization | Backports/backends live in compat package |
 | Zero overhead  | Stdlib paths used directly when available |
+| Single authority | Canonical authority and exceptions are tracked as policy |
 
 ### Key Object Mapping - SSOT
 
@@ -143,6 +148,8 @@ backports and backend selection; core depends on compat directly and does not re
 - `contextvars` and `graphlib` use the stdlib import path; backport packages provide the same module
   name on older Python.
 - Core modules import compat symbols directly from `di_effect_compat` to avoid indirection.
+- Governed implementation surfaces must not add second shared compatibility implementations;
+  exceptions must be registered as `stdlib_same_name` or `local_shim` authorities.
 
 ---
 
@@ -180,6 +187,10 @@ backports and backend selection; core depends on compat directly and does not re
   unsupported.
 - Avoid direct imports of backport packages unless the module name matches stdlib.
 - Treat compat as the SSOT for compatibility policy; do not add ad-hoc version checks.
+- If a compatibility capability already has a canonical authority, call it directly instead of
+  adding passthrough wrappers, duplicate fallback logic, or secondary shims.
+- Register any new canonical authority or exception in the tracked compatibility-authority policy
+  before adding implementation code.
 - For `asyncio.run`/`create_task` on Python 3.6, use local shims per
   [ADR-008](adr-008-backports-integration.md); compat does not add wrapper modules.
 
@@ -292,6 +303,7 @@ current = metadata.version("di-effect-core")
 
 | Version | Date       | Change                                                                                                                               |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.7     | 2026-04-01 | Add single-authority governance rule and tracked policy for canonical compat capability ownership                                    |
 | 1.6     | 2026-02-13 | Add fail-fast rule for required compat dependencies                                                                                  |
 | 1.5     | 2026-01-28 | Split compat backports into per-capability di_effect_compat modules                                                                  |
 | 1.4     | 2026-01-28 | Rename compat backend selector module to [`map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)     |

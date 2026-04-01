@@ -3,10 +3,10 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-04-01
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-02-14
-- **Latest Version**: 3.10
+- **Updated**: 2026-04-01
+- **Latest Version**: 3.11
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / runtime backports
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -80,6 +80,8 @@ consistent, and maintainable way across Python 3.6+?
   for importlib metadata).
 - **Behavioral parity**: Fallbacks preserve the observable behavior used by the core.
 - **Deterministic selection**: Feature detection is used instead of version checks.
+- **Single authority**: Each governed compatibility capability has one canonical authority and must
+  not gain a second shared implementation.
 
 ### Functional Requirements
 
@@ -97,6 +99,7 @@ consistent, and maintainable way across Python 3.6+?
   boundary ([ADR-032](adr-032-compatibility-base-boundary.md)) as the public import paths;
   importlib metadata helpers live in
   [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py).
+- Track canonical authority and exception kind for each governed compatibility capability.
 
 **Continued**:
 
@@ -203,6 +206,8 @@ imports; keep importlib metadata helpers in
 - `cached_property` fallback uses `backports.cached_property`; it relies on `__dict__` and does not
   support slots-only classes.
 - New backports must update both `__all__` and this ADR.
+- New canonical authorities and explicit exceptions must also update the tracked
+  compatibility-authority policy.
 - `graphlib` is intentionally not wrapped because `graphlib_backport` provides the stdlib import
   path on Python < 3.9.
 - `asyncio.to_thread` compatibility is provided by a local shim in the async module, not in compat
@@ -248,6 +253,8 @@ imports; keep importlib metadata helpers in
 1. If stdlib and backport behavior are equivalent, import stdlib first and fall back via try/except.
 1. If the backport import path mirrors stdlib behavior (for example `graphlib`), do not re-export
    it.
+1. If a capability already has a canonical authority, do not add secondary wrappers or duplicate
+   fallback implementations on governed surfaces.
 1. Add the capability to `__all__` and update the Public API Mapping table.
 1. For `asyncio.run`/`create_task` on Python 3.6, use a local shim (event loop + `ensure_future`) in
    tests/tools.
@@ -466,6 +473,7 @@ Notes:
 
 | Version | Date       | Change                                                                                                                                 |
 | ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 3.11    | 2026-04-01 | Add single-authority governance rule and require tracked canonical-authority policy updates for new exceptions                         |
 | 3.10    | 2026-02-14 | Require direct public exports in compat capability modules (no private alias re-exports)                                               |
 | 3.9     | 2026-01-31 | Split runtime backports into per-capability di_effect_compat modules; update compat boundary wording                                   |
 | 3.8     | 2026-01-28 | Use backports.cached_property fallback; remove slots-safe guarantee                                                                    |

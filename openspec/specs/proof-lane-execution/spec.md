@@ -676,6 +676,14 @@ changed-only semantics.
 - THEN the lane MUST pass those markdown paths directly to the checker
 - AND it MUST NOT replace that concrete changed scope with `--all`
 
+#### Scenario: compatibility authority proof stays repo-wide in full mode
+
+- GIVEN `scripts/checks/check_compat_capability_authority.py` runs inside
+  `python -m scripts.run.run_policy --mode full`
+- WHEN the lane materializes the governed full-mode policy steps
+- THEN it MUST execute the check against its configured repo-wide scan roots
+- AND it MUST NOT silently narrow that proof to changed-only files or one package-local scope
+
 ### Requirement: Local CI Pipeline Mirrors Hosted CI Validation Surfaces
 
 The local CI pipeline MUST validate hosted CI definitions through a shared hosted-CI stage

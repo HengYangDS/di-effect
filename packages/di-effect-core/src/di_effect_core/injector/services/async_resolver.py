@@ -23,6 +23,7 @@ from typing import cast
 
 import di_effect_core.keys.core as keys
 from di_effect_compat.map_backend import MapBackend
+from di_effect_core.concurrency.asyncio import to_thread
 from di_effect_core.events.payloads import dependency_event
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.cycle import DependencyCycleError
@@ -269,7 +270,7 @@ class AsyncResolver:
         if is_async_callable(factory):
             instance = await factory()
         else:
-            instance = await _to_thread(factory)
+            instance = await to_thread(factory)
         if hasattr(instance, '__post_init__'):
             try:
                 instance.__post_init__()
@@ -335,20 +336,6 @@ async def _gather(*tasks: Awaitable[Any]) -> Any:
     import asyncio
 
     return await asyncio.gather(*tasks)
-
-
-async def _to_thread(factory: Callable[[], Any]) -> Any:
-    """Run a sync factory in a thread.
-
-    Args:
-        factory (Callable[[], Any]): Input factory.
-
-    Returns:
-        Any: Computed result.
-    """
-    from di_effect_core.concurrency.asyncio import to_thread
-
-    return await to_thread(factory)
 
 
 # ============================================================================

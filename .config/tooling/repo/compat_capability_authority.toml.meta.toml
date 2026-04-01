@@ -1,0 +1,6 @@
+# Sidecar metadata for compat_capability_authority.toml
+owner = "architecture-committee"
+description = "Compat capability authority policy."
+doc_type = "machine-policy"
+last_validated = "2026-04-01"
+schema_ref = "resources/schema/docos/policy-toml.schema.json"

@@ -1,0 +1,119 @@
+# ============================================================================
+# Compat Capability Authority Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-04-01"
+
+[scan]
+roots = ["packages", "scripts", "tools", "examples"]
+suffixes = [".py"]
+exclude_paths = ["scripts/checks/check_compat_capability_authority.py"]
+
+[rules]
+fail_on_stale_allowlist = true
+
+[[authority]]
+name = "compat.attrs"
+authority_kind = "compat"
+canonical_module = "di_effect_compat.attrs"
+canonical_symbols = ["define", "field", "frozen"]
+owner_paths = ["packages/di-effect-compat/src/di_effect_compat/attrs.py"]
+allowed_wrapper_functions = []
+
+[[authority]]
+name = "compat.cache"
+authority_kind = "compat"
+canonical_module = "di_effect_compat.cache"
+canonical_symbols = ["cache", "cached_property"]
+owner_paths = ["packages/di-effect-compat/src/di_effect_compat/cache.py"]
+allowed_wrapper_functions = []
+
+[[authority]]
+name = "compat.contextlib"
+authority_kind = "compat"
+canonical_module = "di_effect_compat.contextlib"
+canonical_symbols = ["asynccontextmanager", "nullcontext"]
+owner_paths = ["packages/di-effect-compat/src/di_effect_compat/contextlib.py"]
+allowed_wrapper_functions = []
+
+[[authority]]
+name = "compat.dispatch"
+authority_kind = "compat"
+canonical_module = "di_effect_compat.dispatch"
+canonical_symbols = ["singledispatchmethod"]
+owner_paths = ["packages/di-effect-compat/src/di_effect_compat/dispatch.py"]
+allowed_wrapper_functions = []
+
+[[authority]]
+name = "compat.metadata"
+authority_kind = "compat"
+canonical_module = "di_effect_compat.metadata"
+canonical_symbols = ["entry_points"]
+owner_paths = ["packages/di-effect-compat/src/di_effect_compat/metadata.py"]
+allowed_wrapper_functions = []
+
+[[authority]]
+name = "compat.resources"
+authority_kind = "compat"
+canonical_module = "di_effect_compat.resources"
+canonical_symbols = ["files"]
+owner_paths = ["packages/di-effect-compat/src/di_effect_compat/resources.py"]
+allowed_wrapper_functions = []
+
+[[authority]]
+name = "compat.toml"
+authority_kind = "compat"
+canonical_module = "di_effect_compat.toml"
+canonical_symbols = ["tomllib.load", "tomllib.loads"]
+owner_paths = ["packages/di-effect-compat/src/di_effect_compat/toml.py"]
+allowed_wrapper_functions = []
+
+[[authority]]
+name = "compat.zoneinfo"
+authority_kind = "compat"
+canonical_module = "di_effect_compat.zoneinfo"
+canonical_symbols = ["ZoneInfo", "available_timezones"]
+owner_paths = ["packages/di-effect-compat/src/di_effect_compat/zoneinfo.py"]
+allowed_wrapper_functions = []
+
+[[authority]]
+name = "compat.map_backend"
+authority_kind = "compat"
+canonical_module = "di_effect_compat.map_backend"
+canonical_symbols = [
+  "map_backend",
+  "map_backend_info",
+  "map_backend_info_for",
+  "reset_map_backend_selection",
+  "select_map_backend",
+  "set_map_backend_mode",
+]
+owner_paths = ["packages/di-effect-compat/src/di_effect_compat/map_backend.py"]
+allowed_wrapper_functions = ["packages/di-effect-core/src/di_effect_core/collections/pmap.py:pmap"]
+
+[[authority]]
+name = "stdlib.contextvars"
+authority_kind = "stdlib_same_name"
+canonical_module = "contextvars"
+canonical_symbols = []
+owner_paths = []
+allowed_wrapper_functions = []
+
+[[authority]]
+name = "stdlib.graphlib"
+authority_kind = "stdlib_same_name"
+canonical_module = "graphlib"
+canonical_symbols = []
+owner_paths = []
+allowed_wrapper_functions = []
+
+[[authority]]
+name = "core.asyncio.to_thread"
+authority_kind = "local_shim"
+canonical_module = "di_effect_core.concurrency.asyncio"
+canonical_symbols = ["to_thread"]
+owner_paths = ["packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py"]
+allowed_wrapper_functions = []

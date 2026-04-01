@@ -155,6 +155,34 @@ def test_policy_steps_include_path_resolution_wrapper_check(tmp_path):
     ]
 
 
+def test_policy_steps_include_compat_capability_authority_check(tmp_path):
+    steps = run_policy_module._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
+        root=tmp_path,
+        changed_files=[
+            'packages/di-effect-core/src/di_effect_core/injector/services/async_resolver.py'
+        ],
+        docs_scoped_files=[],
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        flags={'packages': True},
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    target = next(
+        step for step in steps if step.get('label') == 'Check compat capability authority'
+    )
+    assert target['command'] == [
+        sys.executable,
+        'scripts/checks/check_compat_capability_authority.py',
+    ]
+
+
 def test_policy_steps_include_artifact_path_defaults_check(tmp_path):
     steps = run_policy_module._policy_steps(  # noqa: SLF001
         changed_only=True,

@@ -1,7 +1,7 @@
 # Quality Tooling Inventory
 
-- Policy steps: 155
-- Policy tools: 139
+- Policy steps: 157
+- Policy tools: 141
 - Pre-commit hooks: 59
 - Pre-commit tools: 57
 - just recipes (quality): 101
@@ -24,8 +24,8 @@
 - curated-action stacks: 3
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced scripts: 235
-- transitively covered scripts: 330
+- direct-referenced scripts: 237
+- transitively covered scripts: 332
 - uncovered check scripts: 0
 - uncovered run scripts: 0
 - principles tracked: 11
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          140 |            127 |
-| full      |          140 |            133 |
-| scheduled |          141 |            140 |
+| local     |          142 |            129 |
+| full      |          142 |            135 |
+| scheduled |          143 |            142 |
 
 ---
 
@@ -72,6 +72,7 @@
 | Check CLI plugins                          | `di_effect_cli.doctor`                                      | `full,local,scheduled` | `cli_apps`                                     | `python -m di_effect_cli.doctor doctor plugins --check`                                                                                                       |
 | Check CLI smoke                            | `scripts/checks/check_cli_smoke.py`                         | `full,local,scheduled` | `cli_smoke`                                    | `python scripts/checks/check_cli_smoke.py`                                                                                                                    |
 | Check DocOS artifacts                      | `scripts.docs.generate_docos_artifacts`                     | `full,local,scheduled` | `config,docs,packages,scripts`                 | `python -m scripts.docs.generate_docos_artifacts --check`                                                                                                     |
+| Check GitLab branch governance contract    | `scripts/checks/check_gitlab_branch_governance_contract.py` | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_gitlab_branch_governance_contract.py`                                                                                            |
 | Check IDE settings                         | `scripts/sync/sync_ide_settings.py`                         | `full,local,scheduled` | \`\`                                           | `python scripts/sync/sync_ide_settings.py --check --ide-dir .config/ide/pycharm`                                                                              |
 | Check JSON rendering                       | `scripts/checks/check_json_rendering.py`                    | `full,scheduled`       | `python`                                       | `python scripts/checks/check_json_rendering.py`                                                                                                               |
 | Check JSON rendering                       | `scripts/checks/check_json_rendering.py`                    | `local`                | `python`                                       | `python scripts/checks/check_json_rendering.py --changed-only --base HEAD --head HEAD`                                                                        |
@@ -98,6 +99,7 @@
 | Check assembly dependency contracts        | `scripts/checks/check_assembly_dependency_contracts.py`     | `full,local,scheduled` | `packages`                                     | `python scripts/checks/check_assembly_dependency_contracts.py`                                                                                                |
 | Check branch promotion policy              | `scripts/checks/check_branch_promotion_policy.py`           | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_branch_promotion_policy.py`                                                                                                      |
 | Check compact metric lines                 | `scripts/maintenance/normalize_markdown_compact_metrics.py` | `full,local,scheduled` | `markdown`                                     | `python scripts/maintenance/normalize_markdown_compact_metrics.py --check`                                                                                    |
+| Check compat capability authority          | `scripts/checks/check_compat_capability_authority.py`       | `full,local,scheduled` | `examples,packages,scripts,tools`              | `python scripts/checks/check_compat_capability_authority.py`                                                                                                  |
 | Check compat imports                       | `scripts/checks/check_compat_imports.py`                    | `full,local,scheduled` | `packages`                                     | `python scripts/checks/check_compat_imports.py`                                                                                                               |
 | Check compat public exports                | `scripts/checks/check_compat_public_api.py`                 | `full,local,scheduled` | `packages`                                     | `python scripts/checks/check_compat_public_api.py`                                                                                                            |
 | Check compatibility-marker keywords        | `scripts/checks/check_no_shims_or_deprecated.py`            | `full,local,scheduled` | `text`                                         | `python scripts/checks/check_no_shims_or_deprecated.py --changed-only --base HEAD --head HEAD`                                                                |

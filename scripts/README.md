@@ -311,6 +311,7 @@ Migration note (2026-03-17):
 - [`scripts/checks/check_pipeline_specs.py`](checks/check_pipeline_specs.py) (SSOT-21): validate example pipeline specs under strict
   policy rules.
 - [`scripts/checks/check_compat_imports.py`](checks/check_compat_imports.py) (SSOT-14): validate compat usage.
+- [`scripts/checks/check_compat_capability_authority.py`](checks/check_compat_capability_authority.py): block second shared compatibility implementations outside canonical authorities.
 - [`scripts/checks/check_no_shims_or_deprecated.py`](checks/check_no_shims_or_deprecated.py): guard against introducing compatibility bridge/
   forwarding/obsolete-alias markers in changed lines.
 - [`scripts/checks/check_require_callable.py`](checks/check_require_callable.py): require `require_callable` in adapters/plugins.

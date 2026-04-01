@@ -135,6 +135,12 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     assert by_label['Check governance mapping']['requires'] == ['governance_reporting']
     assert by_label['Generate governance scorecard']['requires'] == ['governance_reporting']
     assert by_label['Check hosted CI definitions']['requires'] == ['hosted_ci']
+    assert by_label['Check compat capability authority']['requires'] == [
+        'packages',
+        'scripts',
+        'tools',
+        'examples',
+    ]
     assert by_label['Check package import contracts']['requires'] == [
         'packages',
         'config',

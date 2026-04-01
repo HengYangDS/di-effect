@@ -129,14 +129,14 @@
       "path": "_generated/governance_mapping.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 21606,
+      "size_bytes": 22115,
       "type": "spec"
     },
     {
       "path": "_generated/quality_tooling_inventory.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 249531,
+      "size_bytes": 250217,
       "type": "spec"
     },
     {
@@ -220,7 +220,7 @@
       "path": "adr/accepted/adr-008-backports-integration.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 24382,
+      "size_bytes": 25040,
       "type": "decision"
     },
     {
@@ -388,7 +388,7 @@
       "path": "adr/accepted/adr-032-compatibility-base-boundary.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 18035,
+      "size_bytes": 19073,
       "type": "decision"
     },
     {
@@ -1641,7 +1641,7 @@
       "path": "guides/reference/repo-governance-operating-model-appendices-core-surfaces.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 33212,
+      "size_bytes": 33336,
       "type": "guide"
     },
     {
@@ -1795,7 +1795,7 @@
       "path": "onboarding/contributing.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 16488,
+      "size_bytes": 16451,
       "type": "spec"
     },
     {

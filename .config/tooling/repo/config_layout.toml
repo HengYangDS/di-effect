@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-27"
+updated = "2026-04-01"
 
 [config_root]
 # Allowed first-level directories/files under `.config/`.
@@ -234,6 +234,10 @@ label = "compat imports policy"
 [[tooling_repo.required]]
 path = "compat_public_api.toml"
 label = "compat public api policy"
+
+[[tooling_repo.required]]
+path = "compat_capability_authority.toml"
+label = "compat capability authority policy"
 
 [[tooling_repo.required]]
 path = "markdown_lint.toml"

@@ -292,6 +292,11 @@ def _build_base_steps(context: dict) -> List[dict]:
             requires=['packages'],
         ),
         policy_shared._make_step(
+            'Check compat capability authority',
+            [sys.executable, 'scripts/checks/check_compat_capability_authority.py'],
+            requires=['packages', 'scripts', 'tools', 'examples'],
+        ),
+        policy_shared._make_step(
             'Check assembly dependency contracts',
             [sys.executable, 'scripts/checks/check_assembly_dependency_contracts.py'],
             requires=['packages'],
