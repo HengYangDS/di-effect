@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in_progress
-- Progress: 7/8 completed
+- State: archived
+- Progress: 8/8 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -56,4 +56,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after local-first validation passes and the branch is integrated into `dev`.
+- [x] 3.1 Archive the change after local-first validation passes and the branch is integrated into `dev`.
