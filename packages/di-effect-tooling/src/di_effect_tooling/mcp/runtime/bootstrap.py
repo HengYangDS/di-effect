@@ -11,8 +11,11 @@ Boundary: No external command execution; sys.path only.
 
 from pathlib import Path
 from typing import Optional
+from typing import Union
 
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.pythonpath import build_pythonpath as _build_pythonpath
+from di_effect_tooling.repo.root import resolve_repo_root as _resolve_repo_root
 
 # ============================================================================
 # Exports
@@ -20,6 +23,8 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 __all__ = [
     'apply_repo_pythonpath',
+    'build_pythonpath',
+    'resolve_repo_root',
 ]
 
 # ============================================================================
@@ -38,3 +43,28 @@ def apply_repo_pythonpath(script_path: Optional[Path] = None) -> Path:
     """
     target = script_path or Path(__file__)
     return bootstrap_script(target, include_packages=True)
+
+
+def build_pythonpath(root: Optional[Path] = None, include_root: bool = True) -> str:
+    """Return the repo PYTHONPATH for MCP entrypoints.
+
+    Args:
+        root (Optional[Path]): Repository root override.
+        include_root (bool): Whether to include the repo root itself.
+
+    Returns:
+        str: Resolved PYTHONPATH string.
+    """
+    return _build_pythonpath(root=root, include_root=include_root)
+
+
+def resolve_repo_root(start: Optional[Union[str, Path]] = None) -> Path:
+    """Resolve the repository root for MCP entrypoints.
+
+    Args:
+        start (Optional[Union[str, Path]]): Starting path override.
+
+    Returns:
+        Path: Resolved repository root.
+    """
+    return _resolve_repo_root(start)

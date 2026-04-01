@@ -19,8 +19,6 @@ from di_effect_tooling.cli.mcp_reporting import mcp_join_human_list
 from di_effect_tooling.cli.mcp_reporting import mcp_status_label
 from di_effect_tooling.cli.mcp_reporting import repo_local_ai_config_path
 from di_effect_tooling.cli.presentation import section_payload
-from di_effect_tooling.mcp.runtime.clients import default_ai_path
-from di_effect_tooling.mcp.runtime.clients import default_junie_path
 
 # ============================================================================
 # Exports
@@ -246,7 +244,13 @@ def mcp_assembly_report_sections(payload: Dict[str, object]) -> List[Dict[str, o
     return sections
 
 
-def mcp_paths_report_sections(*, root: Path, pycharm_root: str) -> List[Dict[str, object]]:
+def mcp_paths_report_sections(
+    *,
+    root: Path,
+    pycharm_root: str,
+    junie_config_path: str,
+    ai_config_path: str,
+) -> List[Dict[str, object]]:
     """Build structured MCP paths report sections."""
     return [
         section_payload(
@@ -254,8 +258,8 @@ def mcp_paths_report_sections(*, root: Path, pycharm_root: str) -> List[Dict[str
             rows=[
                 ('Repo root', str(root)),
                 ('PyCharm root', pycharm_root),
-                ('Junie config', default_junie_path()),
-                ('AI config', default_ai_path()),
+                ('Junie config', junie_config_path),
+                ('AI config', ai_config_path),
                 ('Repo-local AI config', repo_local_ai_config_path(root)),
             ],
         )

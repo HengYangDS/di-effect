@@ -16,8 +16,8 @@ from pathlib import Path
 from typing import Optional
 
 from di_effect_tooling.mcp.runtime.bootstrap import apply_repo_pythonpath
-from di_effect_tooling.repo.pythonpath import build_pythonpath
-from di_effect_tooling.repo.root import resolve_repo_root
+from di_effect_tooling.mcp.runtime.bootstrap import build_pythonpath
+from di_effect_tooling.mcp.runtime.bootstrap import resolve_repo_root
 
 # ============================================================================
 # Config

@@ -61,12 +61,24 @@ def test_defaults_are_loaded():
         in module.MODULE_DEPENDENCY_SCOPE_IDS_BY_ASSEMBLY['di-effect-tooling']
     )
     assert module.MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID[
+        'mod:di-effect-tooling.mcp.runtime'
+    ] == (
+        'mod:di-effect-tooling.config',
+        'mod:di-effect-tooling.process',
+        'mod:di-effect-tooling.repo.support',
+        'mod:di-effect-tooling.work_tracking',
+    )
+    assert module.MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID[
         'mod:di-effect-tooling.mcp.servers'
     ] == (
         'mod:di-effect-tooling.cli',
         'mod:di-effect-tooling.process',
         'mod:di-effect-tooling.repo.policy',
         'mod:di-effect-tooling.repo.support',
+    )
+    assert (
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/runbook_registry_inventory.py'
+        in module.MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID['mod:di-effect-tooling.repo.policy']
     )
 
 

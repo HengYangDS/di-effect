@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-26"
+updated = "2026-04-01"
 
 [contracts]
 module_asset_kind = "Module"
@@ -50,6 +50,7 @@ assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runbook_registry_inventory.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_compose_metadata.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py",
@@ -112,6 +113,7 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.config",
   "mod:di-effect-tooling.process",
   "mod:di-effect-tooling.repo.support",
+  "mod:di-effect-tooling.work_tracking",
 ]
 
 [[module_scope]]

@@ -1,0 +1,24 @@
+# Spec
+
+---
+
+## MODIFIED Requirements
+
+### Requirement: Assembly-Internal Dependency Policies Bind To Typed Module Identities
+
+The repository MUST bind assembly-internal dependency contract rows to RepoOS `Module` IDs plus
+owning `Assembly` IDs so intra-assembly structure stays typed when paths or package shapes change.
+
+#### Scenario: MCP entrypoints consume repo helpers through declared module scopes
+
+- GIVEN [`mcp/cli.py`](../../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py)
+  or [`mcp/__main__.py`](../../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py)
+  need repo-root, PYTHONPATH, or local work-provider runtime probe helpers
+- WHEN maintainers wire those helpers into MCP entrypoints
+- THEN the entrypoints MUST consume them through declared MCP runtime adapter modules instead of
+  undeclared direct imports from repo-support or work-tracking helpers
+- AND [`module_dependency_contracts.toml`](../../../../../.config/tooling/repo/module_dependency_contracts.toml)
+  MUST classify repo-owned inventory loaders such as
+  `di_effect_tooling.repo.runbook_registry_inventory` under a declared typed module scope
+- AND the module dependency contract check MUST pass without undefined same-assembly target scopes
+  for those MCP surfaces
