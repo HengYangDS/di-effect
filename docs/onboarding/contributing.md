@@ -62,6 +62,34 @@ Multiple developers do not publish personal `dev` branches. Each developer keeps
 checkout on the shared local `dev`, implements work inside linked `task/*` worktrees, proves the
 result via `integration/*`, and publishes only `submit/<task-id>` when remote review is needed.
 
+### Standard Operator Flows
+
+Use the same local execution model in both cases. The only difference is whether you publish the
+proven result as `submit/*` for remote review.
+
+Local/offline closure:
+
+1. Create or reuse `task/<task-id>`.
+1. Implement and commit only inside that task worktree.
+1. Run `python -m scripts.git.integrate_task_branch task/<task-id>` to replay the finished task
+   into `integration/dev` and fast-forward local `dev`.
+1. If you also close the release lane locally, promote `master` from `dev` with the guarded
+   release command or `integrate_task_branch --promote-master`.
+1. Retire the clean landed task worktree with
+   `python -m scripts.git.retire_task_worktree <task-id> [--delete]`.
+
+Remote/reviewed closure:
+
+1. Create or reuse `task/<task-id>`.
+1. Implement and commit only inside that task worktree.
+1. Run `python -m scripts.git.export_submit_branch task/<task-id> --push` to replay through local
+   proof and publish `submit/<task-id>`.
+1. Open the merge request `submit/<task-id> -> dev`.
+1. Let maintainers approve and merge into `dev`.
+1. Let maintainers approve and merge `dev -> master` when release promotion is required.
+1. Sync local `dev`, then retire the clean landed task worktree with
+   `python -m scripts.git.retire_task_worktree <task-id> [--delete]`.
+
 ### GitLab Admin Baseline
 
 - Protect `task/*` with no developer push and no merge. Those branches are local execution state,
@@ -75,6 +103,9 @@ result via `integration/*`, and publishes only `submit/<task-id>` when remote re
 - Keep `submit/*` as the only developer-publishable review branch surface. In GitLab this usually
   means leaving `submit/*` unprotected, or protecting it only when developers still retain push
   permission to create/update their review branches.
+- It is valid to require maintainer approval on both `submit/* -> dev` and `dev -> master`. That
+  does not change the branch model: developers still publish only `submit/*`, while maintainers
+  remain the only merge authority on shared integration and release branches.
 - Enable merge checks that are edition-agnostic: pipeline must pass, discussions must be resolved,
   and squash-on-merge should be required or strongly preferred.
 - Prefer deleting source branches after merge so remote `submit/*` branches do not accumulate after
