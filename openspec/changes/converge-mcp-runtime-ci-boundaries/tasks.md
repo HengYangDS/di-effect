@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 21/22 completed
+- Progress: 22/23 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -75,6 +75,11 @@
 - [x] 1.14 Restore Python 3.6 access to opportunity-default compatibility constants by exporting
   legacy history/markdown/weights aliases as real module globals instead of relying only on
   module-level `__getattr__`, which is unavailable on the declared support floor.
+- [x] 1.15 Keep hosted compat-lane YouTrack env fallback deterministic by deriving explicit
+  env-file `DI_EFFECT_YOUTRACK_*` fallback values only from `YOUTRACK_MCP_*` source keys instead
+  of runner-exported target vars, and load shared script-test support helpers through
+  file-location imports so Python 3.6 importlib collection does not depend on namespace-package
+  resolution.
 
 ---
 

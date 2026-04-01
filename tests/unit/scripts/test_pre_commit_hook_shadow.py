@@ -4,11 +4,28 @@
 # Imports
 # ============================================================================
 
+import importlib.util
 import subprocess
 from pathlib import Path
 
 from di_effect_compat.contextlib import nullcontext
-from tests.unit.scripts._pre_commit_hook_support import pre_commit_hook
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _load_pre_commit_hook():
+    support_path = Path(__file__).with_name('_pre_commit_hook_support.py')
+    spec = importlib.util.spec_from_file_location('_pre_commit_hook_support', support_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f'Unable to load pre-commit hook support at {support_path}')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.pre_commit_hook
+
+
+pre_commit_hook = _load_pre_commit_hook()
 
 # ============================================================================
 # Tests

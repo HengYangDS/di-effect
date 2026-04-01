@@ -4,11 +4,28 @@
 # Imports
 # ============================================================================
 
+import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_policy
-from tests.unit.scripts._run_policy_support import _FakeEvidence
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _load_fake_evidence():
+    support_path = Path(__file__).with_name('_run_policy_support.py')
+    spec = importlib.util.spec_from_file_location('_run_policy_support', support_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f'Unable to load run-policy support at {support_path}')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module._FakeEvidence
+
+
+_FakeEvidence = _load_fake_evidence()
 
 # ============================================================================
 # Tests

@@ -128,7 +128,7 @@ def test_run_writes_report_with_schema_sections(tmp_path, monkeypatch):
     assert isinstance(payload['next_actions'], list)
 
 
-def test_resolve_env_overlay_applies_youtrack_token_and_url_fallback(tmp_path):
+def test_resolve_env_overlay_applies_youtrack_token_and_url_fallback(tmp_path, monkeypatch):
     env_file = tmp_path / '.env.test'
     env_file.write_text(
         '\n'.join(
@@ -141,6 +141,7 @@ def test_resolve_env_overlay_applies_youtrack_token_and_url_fallback(tmp_path):
         + '\n',
         encoding='utf-8',
     )
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_URL', 'http://host.docker.internal:8081')
     args = SimpleNamespace(
         env_file='.env.test',
         no_env_file=False,

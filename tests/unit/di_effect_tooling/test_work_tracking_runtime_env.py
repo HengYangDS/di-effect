@@ -73,6 +73,39 @@ def test_load_work_tracking_env_merges_process_env_and_overlay(tmp_path):
     }
 
 
+def test_load_work_tracking_env_overlay_fallback_overrides_process_youtrack_url(tmp_path):
+    env_file = tmp_path / '.env.tools.local'
+    env_file.write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer token-from-header',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    env, metadata = load_work_tracking_env(
+        root=tmp_path,
+        env_file='.env.tools.local',
+        no_env_file=False,
+        use_mcp_auth_token_fallback=True,
+        source_env={
+            'DI_EFFECT_YOUTRACK_URL': 'http://host.docker.internal:8081',
+            'DI_EFFECT_YOUTRACK_TOKEN': '__SET_ME__',
+        },
+    )
+
+    assert env['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
+    assert env['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8081'
+    assert metadata == {
+        'token_fallback_applied': True,
+        'url_fallback_applied': True,
+    }
+
+
 def test_load_work_tracking_env_overlay_falls_back_to_tools_example_when_local_missing(tmp_path):
     tools_env_dir = tmp_path / '.config' / 'env' / 'tools'
     tools_env_dir.mkdir(parents=True, exist_ok=True)

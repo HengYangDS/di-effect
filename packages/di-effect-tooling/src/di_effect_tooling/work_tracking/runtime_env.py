@@ -22,6 +22,7 @@ from typing import Tuple
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_ENV
 from di_effect_tooling.work_tracking.env_contract import apply_youtrack_mcp_fallbacks
 
 # ============================================================================
@@ -74,7 +75,7 @@ def load_work_tracking_env_overlay(
     overlay = _load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file)
     metadata = apply_youtrack_mcp_fallbacks(
         overlay,
-        source_env=_string_env_map(source_env if source_env is not None else os.environ),
+        source_env=_fallback_source_env(source_env if source_env is not None else os.environ),
         use_token_fallback=bool(use_mcp_auth_token_fallback),
         use_url_fallback=bool(use_mcp_auth_token_fallback),
     )
@@ -102,7 +103,16 @@ def load_work_tracking_env(
         Tuple[Dict[str, str], Dict[str, bool]]: Merged env mapping and fallback metadata.
     """
     env = _string_env_map(source_env if source_env is not None else os.environ)
-    env.update(_load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file))
+    overlay = _load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file)
+    if overlay:
+        metadata = apply_youtrack_mcp_fallbacks(
+            overlay,
+            source_env=_fallback_source_env(env),
+            use_token_fallback=bool(use_mcp_auth_token_fallback),
+            use_url_fallback=bool(use_mcp_auth_token_fallback),
+        )
+        env.update(overlay)
+        return env, metadata
     metadata = apply_youtrack_mcp_fallbacks(
         env,
         use_token_fallback=bool(use_mcp_auth_token_fallback),
@@ -230,3 +240,9 @@ def _string_env_map(raw: Mapping[str, str]) -> Dict[str, str]:
     for key, value in raw.items():
         env[str(key)] = str(value)
     return env
+
+
+def _fallback_source_env(raw: Mapping[str, str]) -> Dict[str, str]:
+    """Return only MCP source keys used for YouTrack fallback derivation."""
+    env = _string_env_map(raw)
+    return {key: env[key] for key in YOUTRACK_MCP_ENV if key in env}
