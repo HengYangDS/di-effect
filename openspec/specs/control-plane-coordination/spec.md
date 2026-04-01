@@ -761,3 +761,16 @@ disabled by default.
 - WHEN the operator runs `python -m scripts.git.closeout_task_branch task/example-fix`
 - THEN the command MUST fail before cleanup begins
 - AND it MUST direct the operator to clean or preserve that worktree explicitly
+
+### Requirement: Task Closeout Command Rejects Review-Required Branches
+
+The explicit local-first task closeout command MUST fail before replay when audit evidence already
+shows that the target branch requires manual review.
+
+#### Scenario: closeout rejects stale review-required branch
+
+- GIVEN local `task/example-fix` is unlanded in `dev`
+- AND the shared task closeout classification marks that branch as review-required
+- WHEN the operator runs `python -m scripts.git.closeout_task_branch task/example-fix`
+- THEN the command MUST fail before integration begins
+- AND it MUST report the review reason codes and divergence context
