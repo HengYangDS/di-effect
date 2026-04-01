@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in progress
-- Progress: 8/9 completed
+- State: archived
+- Progress: 9/9 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -48,4 +48,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the active change after `integration/dev -> dev` closure is complete.
+- [x] 3.1 Archive the active change after `integration/dev -> dev` closure is complete.
