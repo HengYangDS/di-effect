@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 4/5 completed
+- State: archived
+- Progress: 5/5 completed
 - Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -34,4 +38,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Integrate the hardening into local `dev`.
+- [x] 3.1 Integrate the hardening into local `dev`.
