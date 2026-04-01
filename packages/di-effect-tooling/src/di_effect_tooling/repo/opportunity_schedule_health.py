@@ -18,6 +18,7 @@ from typing import Sequence
 from di_effect_tooling.repo.opportunity_learning_runtime import describe_opportunity_sync_snapshot
 from di_effect_tooling.repo.opportunity_learning_runtime import load_refactor_sync_summary
 from di_effect_tooling.repo.opportunity_learning_runtime import load_skill_discovery_health
+from di_effect_tooling.repo.opportunity_learning_runtime import load_skill_sync_summary
 from di_effect_tooling.workflow.telemetry import parse_int
 
 # ============================================================================
@@ -27,12 +28,12 @@ from di_effect_tooling.workflow.telemetry import parse_int
 __all__ = [
     'build_schedule_desired_jobs',
     'augment_schedule_job_metadata',
-    'build_schedule_artifact_summary',
     'build_schedule_run_summary',
     'build_schedule_summary',
     'format_skill_discovery_suffix',
     'load_schedule_artifact_health',
     'skill_discovery_doctor_issues',
+    'skill_sync_doctor_warnings',
 ]
 
 # ============================================================================
@@ -50,9 +51,11 @@ def load_schedule_artifact_health(root: Path) -> Dict[str, Dict[str, object]]:
         Dict[str, Dict[str, object]]: Artifact health snapshots.
     """
     skill_discovery = load_skill_discovery_health(root=root)
+    skill_sync = describe_opportunity_sync_snapshot(load_skill_sync_summary(root=root))
     refactor_sync = describe_opportunity_sync_snapshot(load_refactor_sync_summary(root=root))
     return {
         'skill_discovery': skill_discovery,
+        'skill_sync': skill_sync,
         'refactor_sync': refactor_sync,
     }
 
@@ -62,6 +65,7 @@ def augment_schedule_job_metadata(
     job_name: str,
     metadata: Dict[str, str],
     skill_discovery: Optional[Dict[str, object]],
+    skill_sync: Optional[Dict[str, object]] = None,
     refactor_sync: Optional[Dict[str, object]] = None,
 ) -> Dict[str, str]:
     """Attach current artifact health to UI-relevant schedule metadata.
@@ -70,6 +74,7 @@ def augment_schedule_job_metadata(
         job_name (str): Temporal job name.
         metadata (Dict[str, str]): Existing job metadata.
         skill_discovery (Optional[Dict[str, object]]): Discovery health snapshot.
+        skill_sync (Optional[Dict[str, object]]): Skill sync snapshot.
         refactor_sync (Optional[Dict[str, object]]): Refactor sync snapshot.
 
     Returns:
@@ -98,49 +103,17 @@ def augment_schedule_job_metadata(
     if advisory_inputs:
         metadata['skill_discovery_advisory_inputs'] = ','.join(advisory_inputs)
     if normalized_job_name == 'learning-tune':
-        _attach_refactor_sync_metadata(metadata=metadata, refactor_sync=refactor_sync)
+        _attach_opportunity_sync_metadata(
+            metadata=metadata,
+            sync_snapshot=skill_sync,
+            prefix='skill_sync',
+        )
+        _attach_opportunity_sync_metadata(
+            metadata=metadata,
+            sync_snapshot=refactor_sync,
+            prefix='refactor_sync',
+        )
     return metadata
-
-
-def build_schedule_artifact_summary(
-    *,
-    skill_discovery: Optional[Dict[str, object]],
-    refactor_sync: Optional[Dict[str, object]],
-    missing_count: int,
-    paused_count: int,
-    issues: Sequence[str],
-    errors: Sequence[str],
-) -> Dict[str, object]:
-    """Build summary fields describing artifact and schedule health.
-
-    Args:
-        skill_discovery (Optional[Dict[str, object]]): Discovery health snapshot.
-        refactor_sync (Optional[Dict[str, object]]): Refactor sync snapshot.
-        missing_count (int): Missing schedule count.
-        paused_count (int): Paused schedule count.
-        issues (Sequence[str]): Collected issues.
-        errors (Sequence[str]): Collected errors.
-
-    Returns:
-        Dict[str, object]: Summary fields to merge into payload output.
-    """
-    schedule_healthy = int(missing_count or 0) == 0 and int(paused_count or 0) == 0
-    overall_healthy = schedule_healthy and not issues and not errors
-    return {
-        'schedule_healthy': schedule_healthy,
-        'healthy': overall_healthy,
-        'skill_discovery_status': str((skill_discovery or {}).get('status') or 'unknown'),
-        'skill_discovery_inputs_status': str(
-            (skill_discovery or {}).get('inputs_status') or 'unknown'
-        ),
-        'refactor_sync_status': str((refactor_sync or {}).get('report_status') or 'unknown'),
-        'refactor_sync_age_minutes': str((refactor_sync or {}).get('age_minutes') or 'none'),
-        'refactor_sync_top_skip': str((refactor_sync or {}).get('top_skip') or 'none'),
-        'artifact_health': {
-            'skill_discovery': dict(skill_discovery or {}),
-            'refactor_sync': dict(refactor_sync or {}),
-        },
-    }
 
 
 def build_schedule_desired_jobs(
@@ -193,9 +166,9 @@ def build_schedule_run_summary(
         str: Rendered CLI summary line.
     """
     normalized = dict(summary or {}) if isinstance(summary, dict) else {}
-    return (
+    rendered = (
         'Temporal schedules action={0} exit_code={1} expected={2} present={3} active={4} '
-        'healthy={5} skill_discovery={6}/{7} refactor_sync={8}/{9}'
+        'healthy={5} skill_discovery={6}/{7} skill_sync={8}/{9} refactor_sync={10}/{11}'
     ).format(
         action,
         exit_code,
@@ -205,18 +178,28 @@ def build_schedule_run_summary(
         'yes' if bool(normalized.get('healthy')) else 'no',
         normalized.get('skill_discovery_status', 'unknown'),
         normalized.get('skill_discovery_inputs_status', 'unknown'),
+        normalized.get('skill_sync_status', 'unknown'),
+        normalized.get('skill_sync_open_skips', '0(none)'),
         normalized.get('refactor_sync_status', 'unknown'),
         normalized.get('refactor_sync_top_skip', 'none'),
     )
+    warning_ids = normalized.get('warning_ids')
+    if isinstance(warning_ids, list):
+        rendered_warning_ids = [str(item).strip() for item in warning_ids if str(item).strip()]
+        if rendered_warning_ids:
+            rendered += ' warnings={0}'.format(','.join(rendered_warning_ids))
+    return rendered
 
 
 def build_schedule_summary(
     *,
     records: Sequence[Dict[str, object]],
     extra_present: Sequence[str],
+    warnings: Sequence[str],
     issues: Sequence[str],
     errors: Sequence[str],
     skill_discovery: Optional[Dict[str, object]],
+    skill_sync: Optional[Dict[str, object]],
     refactor_sync: Optional[Dict[str, object]],
 ) -> Dict[str, object]:
     """Build the schedule status summary used by payloads and CLI reporting.
@@ -224,9 +207,11 @@ def build_schedule_summary(
     Args:
         records (Sequence[Dict[str, object]]): Schedule status rows.
         extra_present (Sequence[str]): Unexpected managed schedule ids.
+        warnings (Sequence[str]): Collected warning identifiers.
         issues (Sequence[str]): Collected issue identifiers.
         errors (Sequence[str]): Collected error messages.
         skill_discovery (Optional[Dict[str, object]]): Discovery health snapshot.
+        skill_sync (Optional[Dict[str, object]]): Skill sync snapshot.
         refactor_sync (Optional[Dict[str, object]]): Refactor sync snapshot.
 
     Returns:
@@ -246,11 +231,13 @@ def build_schedule_summary(
         'running': bool(present_rows),
     }
     summary.update(
-        build_schedule_artifact_summary(
+        _build_schedule_artifact_summary(
             skill_discovery=skill_discovery,
+            skill_sync=skill_sync,
             refactor_sync=refactor_sync,
             missing_count=len(missing),
             paused_count=len(paused),
+            warnings=warnings,
             issues=issues,
             errors=errors,
         )
@@ -271,6 +258,23 @@ def skill_discovery_doctor_issues(skill_discovery: Dict[str, object]) -> List[st
         return ['skill_discovery_report_missing']
     if str(skill_discovery.get('inputs_status') or '').strip().lower() == 'degraded':
         return ['skill_discovery_inputs_degraded']
+    return []
+
+
+def skill_sync_doctor_warnings(skill_sync: Dict[str, object]) -> List[str]:
+    """Return doctor warnings derived from skill sync artifact health.
+
+    Args:
+        skill_sync (Dict[str, object]): Skill sync snapshot.
+
+    Returns:
+        List[str]: Derived warning identifiers.
+    """
+    if str(skill_sync.get('report_status') or '').strip().lower() == 'missing':
+        return []
+    unknown_open_skip_count = parse_int(skill_sync.get('unknown_open_skip_count')) or 0
+    if unknown_open_skip_count > 0:
+        return ['skill_sync_unknown_open_skips_present']
     return []
 
 
@@ -295,41 +299,108 @@ def format_skill_discovery_suffix(raw: object) -> str:
 # ============================================================================
 
 
-def _attach_refactor_sync_metadata(
+def _build_schedule_artifact_summary(
+    *,
+    skill_discovery: Optional[Dict[str, object]],
+    skill_sync: Optional[Dict[str, object]],
+    refactor_sync: Optional[Dict[str, object]],
+    missing_count: int,
+    paused_count: int,
+    warnings: Sequence[str],
+    issues: Sequence[str],
+    errors: Sequence[str],
+) -> Dict[str, object]:
+    """Build summary fields describing artifact and schedule health.
+
+    Args:
+        skill_discovery (Optional[Dict[str, object]]): Discovery health snapshot.
+        skill_sync (Optional[Dict[str, object]]): Skill sync snapshot.
+        refactor_sync (Optional[Dict[str, object]]): Refactor sync snapshot.
+        missing_count (int): Missing schedule count.
+        paused_count (int): Paused schedule count.
+        warnings (Sequence[str]): Collected warnings.
+        issues (Sequence[str]): Collected issues.
+        errors (Sequence[str]): Collected errors.
+
+    Returns:
+        Dict[str, object]: Summary fields to merge into payload output.
+    """
+    schedule_healthy = int(missing_count or 0) == 0 and int(paused_count or 0) == 0
+    overall_healthy = schedule_healthy and not issues and not errors
+    warning_ids = [str(item).strip() for item in warnings if str(item).strip()]
+    return {
+        'schedule_healthy': schedule_healthy,
+        'healthy': overall_healthy,
+        'warning_count': len(warning_ids),
+        'warning_ids': warning_ids,
+        'skill_discovery_status': str((skill_discovery or {}).get('status') or 'unknown'),
+        'skill_discovery_inputs_status': str(
+            (skill_discovery or {}).get('inputs_status') or 'unknown'
+        ),
+        'skill_sync_status': str((skill_sync or {}).get('report_status') or 'unknown'),
+        'skill_sync_age_minutes': str((skill_sync or {}).get('age_minutes') or 'none'),
+        'skill_sync_open_skips': str((skill_sync or {}).get('open_skips') or '0(none)'),
+        'skill_sync_top_skip': str((skill_sync or {}).get('top_skip') or 'none'),
+        'refactor_sync_status': str((refactor_sync or {}).get('report_status') or 'unknown'),
+        'refactor_sync_age_minutes': str((refactor_sync or {}).get('age_minutes') or 'none'),
+        'refactor_sync_top_skip': str((refactor_sync or {}).get('top_skip') or 'none'),
+        'artifact_health': {
+            'skill_discovery': dict(skill_discovery or {}),
+            'skill_sync': dict(skill_sync or {}),
+            'refactor_sync': dict(refactor_sync or {}),
+        },
+    }
+
+
+def _skill_sync_doctor_issues(_skill_sync: Dict[str, object]) -> List[str]:
+    """Return blocking doctor issues derived from skill sync artifact health.
+
+    Args:
+        _skill_sync (Dict[str, object]): Skill sync snapshot.
+
+    Returns:
+        List[str]: Derived issue identifiers.
+    """
+    return []
+
+
+def _attach_opportunity_sync_metadata(
     *,
     metadata: Dict[str, str],
-    refactor_sync: Optional[Dict[str, object]],
+    sync_snapshot: Optional[Dict[str, object]],
+    prefix: str,
 ) -> None:
-    """Attach latest-known refactor sync snapshot to learning-tune metadata.
+    """Attach latest-known opportunity sync snapshot to learning-tune metadata.
 
     Args:
         metadata (Dict[str, str]): Mutable metadata payload.
-        refactor_sync (Optional[Dict[str, object]]): Refactor sync snapshot.
+        sync_snapshot (Optional[Dict[str, object]]): Opportunity sync snapshot.
+        prefix (str): Metadata field prefix.
     """
-    snapshot = dict(refactor_sync or {})
+    snapshot = dict(sync_snapshot or {})
     report_status = str(snapshot.get('report_status') or 'unknown').strip() or 'unknown'
-    metadata['refactor_sync_status'] = report_status
+    metadata['{0}_status'.format(prefix)] = report_status
     age_minutes = str(snapshot.get('age_minutes') or '').strip()
     if age_minutes and age_minutes.lower() != 'none':
-        metadata['refactor_sync_age_minutes'] = age_minutes
+        metadata['{0}_age_minutes'.format(prefix)] = age_minutes
     if report_status == 'missing':
         return
     provider = str(snapshot.get('provider') or '').strip()
     if provider and provider != 'unknown':
-        metadata['refactor_sync_provider'] = provider
+        metadata['{0}_provider'.format(prefix)] = provider
     execution_mode = str(snapshot.get('execution_mode') or '').strip() or 'unknown'
     apply_mode = str(snapshot.get('apply_mode') or '').strip() or 'unknown'
-    metadata['refactor_sync_mode'] = '{0}/{1}'.format(execution_mode, apply_mode)
-    metadata['refactor_sync_planned'] = str(snapshot.get('planned') or '0')
-    metadata['refactor_sync_refreshed'] = str(snapshot.get('refreshed') or '0')
-    metadata['refactor_sync_preview_actions'] = str(snapshot.get('preview_actions') or '0')
-    for key in ('capacity_skips', 'converged_skips', 'business_skips'):
+    metadata['{0}_mode'.format(prefix)] = '{0}/{1}'.format(execution_mode, apply_mode)
+    metadata['{0}_planned'.format(prefix)] = str(snapshot.get('planned') or '0')
+    metadata['{0}_refreshed'.format(prefix)] = str(snapshot.get('refreshed') or '0')
+    metadata['{0}_preview_actions'.format(prefix)] = str(snapshot.get('preview_actions') or '0')
+    for key in ('open_skips', 'capacity_skips', 'converged_skips', 'business_skips'):
         value = str(snapshot.get(key) or '').strip()
         if value and value != '0(none)':
-            metadata['refactor_sync_{0}'.format(key)] = value
+            metadata['{0}_{1}'.format(prefix, key)] = value
     top_skip = str(snapshot.get('top_skip') or '').strip()
     if top_skip and top_skip != 'none':
-        metadata['refactor_sync_top_skip'] = top_skip
+        metadata['{0}_top_skip'.format(prefix)] = top_skip
 
 
 def _string_list(raw: object) -> List[str]:

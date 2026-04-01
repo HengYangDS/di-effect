@@ -498,12 +498,12 @@ def _execute(args: SimpleNamespace) -> Dict[str, object]:
     root = repo_root()
     artifact_health = schedule_health.load_schedule_artifact_health(root)
     skill_discovery = dict(artifact_health.get('skill_discovery') or {})
+    skill_sync = dict(artifact_health.get('skill_sync') or {})
     refactor_sync = dict(artifact_health.get('refactor_sync') or {})
     specs, ignored_jobs = _resolve_schedule_specs(
-        args,
-        skill_discovery=skill_discovery,
-        refactor_sync=refactor_sync,
+        args, skill_discovery=skill_discovery, skill_sync=skill_sync, refactor_sync=refactor_sync
     )
+    warnings: List[str] = []
     issues: List[str] = []
     errors: List[str] = []
     records: List[Dict[str, object]] = []
@@ -513,6 +513,7 @@ def _execute(args: SimpleNamespace) -> Dict[str, object]:
         return _build_payload(
             action=action,
             args=args,
+            warnings=warnings,
             issues=issues,
             errors=errors,
             records=records,
@@ -520,12 +521,14 @@ def _execute(args: SimpleNamespace) -> Dict[str, object]:
             ignored_jobs=ignored_jobs,
             desired_specs=specs,
             skill_discovery=skill_discovery,
+            skill_sync=skill_sync,
             refactor_sync=refactor_sync,
             exit_code=exit_code,
         )
 
     if action == 'doctor':
         issues.extend(schedule_health.skill_discovery_doctor_issues(skill_discovery))
+        warnings.extend(schedule_health.skill_sync_doctor_warnings(skill_sync))
 
     if Client is None or Schedule is None:
         issues.append('temporalio_unavailable')
@@ -936,12 +939,10 @@ def _resolve_overlap_policy(raw: str):
 
 
 def _resolve_catchup_window_seconds(*, args: SimpleNamespace, every_minutes: int) -> int:
-    """Resolve catchup window seconds from explicit setting (0 disables backfill)."""
+    """Resolve catchup window seconds; map 0 to 1 because Temporal treats 0 as unset."""
     _ = every_minutes
     configured = int(getattr(args, 'catchup_window_seconds', 0))
     if configured <= 0:
-        # Temporal treats zero as unset and may expand to interval catchup.
-        # Use the smallest non-zero value to effectively disable backfill.
         return 1
     return configured
 
@@ -949,15 +950,13 @@ def _resolve_catchup_window_seconds(*, args: SimpleNamespace, every_minutes: int
 def _resolve_schedule_workflow_name(*, args: SimpleNamespace, job_name: str) -> str:
     """Resolve workflow name for one job with backward-compatible template handling."""
     template = str(getattr(args, 'workflow_name', '') or '').strip() or _DEFAULT_WORKFLOW_TEMPLATE
-    return temporal_domain.resolve_schedule_workflow_name(
-        template=template,
-        job_name=job_name,
-    )
+    return temporal_domain.resolve_schedule_workflow_name(template=template, job_name=job_name)
 
 
 def _job_metadata(
     job_name: str,
     skill_discovery: Optional[Dict[str, object]],
+    skill_sync: Optional[Dict[str, object]],
     refactor_sync: Optional[Dict[str, object]],
 ) -> Dict[str, str]:
     """Return UI metadata for one managed schedule job."""
@@ -965,6 +964,7 @@ def _job_metadata(
         job_name=job_name,
         metadata=dict(_JOB_METADATA.get(job_name) or {}),
         skill_discovery=skill_discovery,
+        skill_sync=skill_sync,
         refactor_sync=refactor_sync,
     )
 
@@ -973,6 +973,7 @@ def _resolve_schedule_specs(
     args: SimpleNamespace,
     *,
     skill_discovery: Optional[Dict[str, object]] = None,
+    skill_sync: Optional[Dict[str, object]] = None,
     refactor_sync: Optional[Dict[str, object]] = None,
 ) -> Tuple[List[Dict[str, object]], List[Dict[str, str]]]:
     """Resolve desired schedule specs from runtime settings."""
@@ -1013,7 +1014,9 @@ def _resolve_schedule_specs(
                 workflow_name=_resolve_schedule_workflow_name(
                     args=args, job_name='single-agent-cycle'
                 ),
-                metadata=_job_metadata('single-agent-cycle', skill_discovery, refactor_sync),
+                metadata=_job_metadata(
+                    'single-agent-cycle', skill_discovery, skill_sync, refactor_sync
+                ),
             )
         )
 
@@ -1027,7 +1030,9 @@ def _resolve_schedule_specs(
                 workflow_name=_resolve_schedule_workflow_name(
                     args=args, job_name='opportunity-discovery'
                 ),
-                metadata=_job_metadata('opportunity-discovery', skill_discovery, refactor_sync),
+                metadata=_job_metadata(
+                    'opportunity-discovery', skill_discovery, skill_sync, refactor_sync
+                ),
             )
         )
 
@@ -1042,7 +1047,9 @@ def _resolve_schedule_specs(
                     workflow_name=_resolve_schedule_workflow_name(
                         args=args, job_name='learning-tune'
                     ),
-                    metadata=_job_metadata('learning-tune', skill_discovery, refactor_sync),
+                    metadata=_job_metadata(
+                        'learning-tune', skill_discovery, skill_sync, refactor_sync
+                    ),
                 )
             )
         if 'learning-ingest' in selected_set:
@@ -1247,19 +1254,24 @@ def _build_payload(  # noqa: PLR0913
     extra_present: Sequence[str],
     ignored_jobs: Sequence[Dict[str, str]],
     exit_code: int,
+    warnings: Sequence[str] = (),
     desired_specs: Sequence[Dict[str, object]] = (),
     skill_discovery: Optional[Dict[str, object]] = None,
+    skill_sync: Optional[Dict[str, object]] = None,
     refactor_sync: Optional[Dict[str, object]] = None,
 ) -> Dict[str, object]:
     """Build normalized command payload."""
     rows = list(records)
     desired_jobs = schedule_health.build_schedule_desired_jobs(desired_specs)
+    warning_rows = _dedupe_items(warnings)
     summary = schedule_health.build_schedule_summary(
         records=rows,
         extra_present=extra_present,
+        warnings=warning_rows,
         issues=issues,
         errors=errors,
         skill_discovery=skill_discovery,
+        skill_sync=skill_sync,
         refactor_sync=refactor_sync,
     )
     return {
@@ -1271,6 +1283,7 @@ def _build_payload(  # noqa: PLR0913
         'workflow_name': str(args.workflow_name),
         'schedule_prefix': str(args.schedule_prefix),
         'exit_code': int(exit_code),
+        'warnings': warning_rows,
         'issues': _dedupe_items(issues),
         'errors': _dedupe_items(errors),
         'summary': summary,
@@ -1279,10 +1292,6 @@ def _build_payload(  # noqa: PLR0913
         'schedules': rows,
         'ignored_jobs': list(ignored_jobs),
     }
-
-
-_skill_discovery_doctor_issues = schedule_health.skill_discovery_doctor_issues
-_augment_job_metadata = schedule_health.augment_schedule_job_metadata
 
 
 def _is_not_found_error(exc: Exception) -> bool:
