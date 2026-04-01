@@ -361,70 +361,16 @@ linked worktrees observe one board, claim, and handoff surface.
 
 ### Requirement: Task Worktree Bootstrap Preserves Primary IDE Separation
 
-The repository MUST provide a task-worktree bootstrap workflow that keeps the primary checkout on the canonical integration branch while optionally preparing and opening the created task worktree in its own PyCharm session.
+Task-worktree bootstrap MUST prune stale `prunable` worktree metadata before deciding whether a
+canonical task worktree already exists or whether the target path is still reserved.
 
-#### Scenario: task bootstrap prepares one isolated PyCharm worktree
+#### Scenario: bootstrap prunes stale worktree residue before reusing a task branch
 
-- GIVEN an operator runs `python -m scripts.git.create_task_worktree <task-id> --ide-apply --open-pycharm` from the primary checkout
-- WHEN the bootstrap command creates the linked task worktree
-- THEN it MUST preserve or repair the primary checkout back to the expected integration branch
-- AND it MUST apply the tracked PyCharm `.idea` template only inside the created worktree when `--ide-apply` is set
-- AND it MUST launch PyCharm against the created worktree path instead of the primary checkout path
-
-#### Scenario: repeated bootstrap reuses the canonical task worktree
-
-- GIVEN the canonical linked worktree for one `task/*` branch already exists
-- WHEN another bootstrap request targets that same task branch
-- THEN the runtime MUST reuse the existing linked worktree path
-- AND it MUST NOT create a second linked checkout for the same task branch
-
-#### Scenario: bootstrap chooses the authoritative integration base ref
-
-- GIVEN both local `dev` and `origin/dev` refs exist
-- AND the local graph shows that one ref is newer or the other side is only patch-equivalent
-- WHEN the runtime creates a new linked `task/*` worktree without an explicit `--base-ref`
-- THEN it MUST choose the authoritative local git ref automatically
-- AND it MUST NOT prefer a stale local `dev` ref over a newer `origin/dev` tracking ref
-- AND primary-checkout branch repair MUST use that same authoritative resolver before reattaching `dev`
-
-#### Scenario: task bootstrap does not bind task branches to the integration upstream
-
-- GIVEN the runtime creates or reuses a linked `task/*` worktree
-- WHEN task-branch bootstrap resolves or repairs branch metadata
-- THEN the task branch MUST NOT keep `dev` or `origin/dev` as its upstream
-- AND status for that `task/*` branch MUST remain isolated from integration-branch ahead/behind noise
-
-#### Scenario: bootstrap fails closed on true integration-branch divergence
-
-- GIVEN both local `dev` and `origin/dev` refs exist
-- AND both refs contain unique non-equivalent commits
-- WHEN the runtime creates a new linked `task/*` worktree without an explicit `--base-ref`
-- THEN the bootstrap MUST fail before creating the worktree
-- AND the failure MUST direct the operator to reconcile the integration branch or pass an explicit base ref
-
-#### Scenario: dirty primary scope can be handed off into a linked task worktree
-
-- GIVEN the primary checkout is dirty
-- WHEN the operator runs `python -m scripts.git.handoff_primary_worktree`
-- THEN the runtime MUST create or reuse a clean linked `task/*` worktree
-- AND it MUST transfer the dirty tracked and untracked scope into that linked worktree without using stash
-- AND it MUST stream tracked patch payloads without text-mode newline translation so Windows handoffs preserve patch bytes
-- AND it MUST leave the primary checkout unchanged unless explicit source-drop flags are provided
-
-#### Scenario: dirty primary handoff can clean and repair the source checkout
-
-- GIVEN the primary checkout is dirty or drifted
-- WHEN the operator runs `python -m scripts.git.handoff_primary_worktree --drop-source --repair-primary`
-- THEN the runtime MUST remove the transferred dirty scope from the primary checkout only after the handoff succeeds
-- AND it MUST repair the primary checkout back to `dev` once the source checkout is clean
-
-#### Scenario: explicit PyCharm request fails closed when no launcher is available
-
-- GIVEN an operator runs the task-worktree bootstrap command with `--open-pycharm`
-- AND no explicit launcher, environment override, PATH entry, or supported local install path resolves to a runnable PyCharm launcher
-- WHEN launcher resolution completes
-- THEN the command MUST fail
-- AND the failure MUST direct the operator to pass `--pycharm-launcher` or set `DI_EFFECT_PYCHARM_LAUNCHER` / `PYCHARM_LAUNCHER`
+- GIVEN a prior linked `task/example-fix` worktree directory is already gone
+- AND `git worktree list --porcelain` still reports that branch as `prunable`
+- WHEN another bootstrap request targets `task/example-fix`
+- THEN the runtime MUST prune stale worktree metadata before active-branch binding checks
+- AND it MUST allow canonical task-worktree reuse or recreation without manual Git metadata repair
 
 ### Requirement: Primary Checkout Stays Coordination-Only For Tracked Commits
 
@@ -682,68 +628,32 @@ branch-promotion model even when ordinary development runs without remote access
 
 ### Requirement: Task Closeout Audit Classifies Local Task Closure Backlog
 
-The repository MUST provide one explicit local-first task-closeout audit surface that classifies
-active `task/*` worktrees and local task refs by closeout state and recommends the canonical next
-step.
+Task-closeout audit MUST treat stale `prunable` Git worktree metadata as ref-only residue instead
+of a live active task worktree.
 
-#### Scenario: audit marks landed clean task worktree as ready to retire
+#### Scenario: audit reports a landed prunable task worktree as ref-only residue
 
-- GIVEN `task/example-fix` is checked out in an active linked worktree
-- AND that worktree is clean
+- GIVEN local `task/example-fix` still exists as a local task ref
+- AND `git worktree list --porcelain` marks the former linked task checkout as `prunable`
 - AND local `dev` already contains every remaining task patch
 - WHEN `python -m scripts.git.audit_task_closeout` runs
-- THEN the report MUST classify that branch as ready for worktree retirement
-- AND it MUST recommend the canonical closeout command for that task branch
-
-#### Scenario: audit marks landed ref-only task branch as ready to archive
-
-- GIVEN local `task/example-fix` exists as a task ref without an active linked worktree
-- AND local `dev` already contains every remaining task patch
-- WHEN `python -m scripts.git.audit_task_closeout` runs
-- THEN the report MUST classify that branch as ready for ref-only archival
-- AND it MUST recommend the canonical closeout command for that task branch
-
-#### Scenario: audit keeps dirty task worktree in review
-
-- GIVEN `task/example-fix` is checked out in an active linked worktree
-- AND that worktree is dirty
-- WHEN `python -m scripts.git.audit_task_closeout` runs
-- THEN the report MUST classify that branch as review-required
-- AND it MUST NOT classify that branch as closeout-ready
+- THEN the report MUST classify that branch from ref state rather than active worktree state
+- AND it MUST keep the branch eligible for canonical local-first closeout
+- AND the reason codes MUST surface the stale `prunable` metadata for reviewability
 
 ### Requirement: Explicit Task Closeout Reuses Local Integration And Cleanup Helpers
 
-The repository MUST provide one explicit local-first task-closeout command that composes task
-integration with guarded worktree retirement or ref-only archival, while keeping remote writes
-disabled by default.
+Mutating local-first task closeout MUST prune stale worktree metadata before deciding whether a
+landed task branch still has an active worktree binding.
 
-#### Scenario: closeout integrates and retires one clean linked task worktree
+#### Scenario: closeout prunes stale worktree metadata before landed ref archival
 
-- GIVEN `task/example-fix` is checked out in an active linked worktree
-- AND that worktree is clean
-- AND the task branch still carries unlanded patch content
+- GIVEN local `task/example-fix` is already landed in `dev`
+- AND its former linked worktree directory is gone
+- AND `git worktree list --porcelain` still reports the branch as `prunable`
 - WHEN the operator runs `python -m scripts.git.closeout_task_branch task/example-fix --delete`
-- THEN the runtime MUST replay only pending task commits through the dedicated local integration
-  worktree
-- AND it MUST fast-forward local `dev`
-- AND it MUST retire the linked task worktree after landing succeeds
-- AND it MUST archive and delete the local task ref only after bundle verification succeeds
-
-#### Scenario: closeout archives landed ref-only task branch without requiring a worktree
-
-- GIVEN local `task/example-fix` exists as a task ref without an active linked worktree
-- AND local `dev` already contains every remaining task patch
-- WHEN the operator runs `python -m scripts.git.closeout_task_branch task/example-fix --delete`
-- THEN the runtime MUST skip worktree retirement
-- AND it MUST archive and delete the local task ref only after bundle verification succeeds
-
-#### Scenario: closeout fails closed for dirty target worktree
-
-- GIVEN `task/example-fix` is checked out in an active linked worktree
-- AND that worktree is dirty
-- WHEN the operator runs `python -m scripts.git.closeout_task_branch task/example-fix`
-- THEN the command MUST fail before cleanup begins
-- AND it MUST direct the operator to clean or preserve that worktree explicitly
+- THEN the runtime MUST prune stale worktree metadata before archive/delete decisions
+- AND it MUST archive and delete the landed local task ref without requiring manual metadata repair
 
 ### Requirement: Task Closeout Command Rejects Review-Required Branches
 
@@ -760,30 +670,14 @@ shows that the target branch requires manual review.
 
 ### Requirement: Dirty Task Worktrees Can Hand Off Local Scope Before Retirement
 
-The repository MUST provide one explicit local-first handoff path that preserves dirty task-worktree
-scope in a fresh task worktree before the landed source worktree is retired.
+Default dirty-task handoff branch naming MUST collapse prior terminal handoff stamps before
+appending the next generated `-handoff-<timestamp>` suffix.
 
-#### Scenario: handoff preserves dirty task-worktree scope into a new task worktree
+#### Scenario: repeated handoff reuses one stable task suffix
 
-- GIVEN `task/example-fix` is checked out in an active dirty task worktree
-- AND the operator runs `python -m scripts.git.handoff_task_worktree task/example-fix`
-- WHEN the handoff completes successfully
-- THEN the runtime MUST copy tracked and untracked dirty scope into a clean target task worktree
-- AND it MUST leave the source task worktree intact unless explicit source cleanup was requested
-
-#### Scenario: handoff can retire a landed dirty source task worktree after transfer
-
-- GIVEN `task/example-fix` is checked out in an active dirty task worktree
-- AND local `dev` already contains every remaining source-branch patch
-- AND the operator runs `python -m scripts.git.handoff_task_worktree task/example-fix --drop-source --retire-source --delete`
-- WHEN the handoff completes successfully
-- THEN the runtime MUST clear the transferred dirty scope from the source worktree
-- AND it MUST retire the source task worktree and archive/delete the landed source ref
-
-#### Scenario: handoff refuses source retirement for unlanded task branch
-
-- GIVEN `task/example-fix` is checked out in an active dirty task worktree
-- AND the source branch is not yet landed in local `dev`
-- WHEN the operator runs `python -m scripts.git.handoff_task_worktree task/example-fix --drop-source --retire-source`
-- THEN the runtime MUST fail before source cleanup begins
-- AND it MUST explain that retirement requires a landed source branch
+- GIVEN the dirty source branch is already named `task/example-fix-handoff-20260401-140000`
+- OR the source branch already carries multiple trailing handoff stamps from earlier recovery
+- WHEN `python -m scripts.git.handoff_task_worktree task/example-fix-handoff-20260401-140000` runs without an explicit `--branch`
+- THEN the generated target branch MUST keep the base `task/example-fix` identity
+- AND it MUST append exactly one new `-handoff-<timestamp>` suffix
+- AND it MUST NOT grow by recursively preserving earlier terminal handoff stamps in the new name

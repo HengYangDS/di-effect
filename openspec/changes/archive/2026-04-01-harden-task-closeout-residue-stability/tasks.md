@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in_progress
-- Progress: 6/7 completed
+- State: archived
+- Progress: 7/7 completed
 - Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -28,4 +32,4 @@
 ## Validation
 
 - [x] 2.1 Run targeted unit coverage for worktree parsing, closeout, archive, bootstrap, and dirty-task handoff flows.
-- [ ] 2.2 Archive the change after integration and live spec synchronization.
+- [x] 2.2 Archive the change after integration and live spec synchronization.
