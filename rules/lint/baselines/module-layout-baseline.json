@@ -54,7 +54,6 @@
     "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py: Module exceeds soft size threshold for library: 898 > 600 non-empty lines",
     "packages/di-effect-tooling/src/di_effect_tooling/process/commands.py: Module exceeds public function split trigger for library: 10 > 8",
     "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy_defaults.py: Module exceeds export split trigger for library: len(__all__)=34 > 12",
-    "packages/di-effect-tooling/src/di_effect_tooling/repo/compat_imports_policy.py: Module exceeds export split trigger for library: len(__all__)=17 > 12",
     "packages/di-effect-tooling/src/di_effect_tooling/repo/config_layout_policy.py: Module exceeds export split trigger for library: len(__all__)=14 > 12",
     "packages/di-effect-tooling/src/di_effect_tooling/repo/cross_platform_compat_policy.py: Module exceeds export split trigger for library: len(__all__)=22 > 12",
     "packages/di-effect-tooling/src/di_effect_tooling/repo/doc_format_policy.py: Module exceeds export split trigger for library: len(__all__)=14 > 12",

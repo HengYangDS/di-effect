@@ -40,7 +40,6 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - CLI framework policy: [`.config/tooling/repo/cli_framework.toml`](repo/cli_framework.toml).
 - Diff coverage policy: [`.config/tooling/repo/diff_coverage.toml`](repo/diff_coverage.toml).
 - Doc format policy: [`.config/tooling/repo/doc_format.toml`](repo/doc_format.toml).
-- Compat imports policy: [`.config/tooling/repo/compat_imports.toml`](repo/compat_imports.toml).
 - Compat capability authority policy:
   [`.config/tooling/repo/compat_capability_authority.toml`](repo/compat_capability_authority.toml).
 - Doc registry policy: [`.config/tooling/repo/doc_registry.toml`](repo/doc_registry.toml).
@@ -58,7 +57,8 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - Package metadata policy: [`.config/tooling/repo/package_metadata.toml`](repo/package_metadata.toml).
 - Noncanonical artifact paths policy: [`.config/tooling/repo/noncanonical_artifact_paths.toml`](repo/noncanonical_artifact_paths.toml).
 - Governance reporting policy: [`.config/tooling/repo/governance_reporting.toml`](repo/governance_reporting.toml).
-- Python 3.6 compatibility policy: [`.config/tooling/repo/py36_compat.toml`](repo/py36_compat.toml).
+- Python 3.6 compatibility policy (including typing-backport governance):
+  [`.config/tooling/repo/py36_compat.toml`](repo/py36_compat.toml).
 - Optional format exception registry: `.config/tooling/repo/format_exceptions.toml` (create only
   when [`.config/tooling/repo/format_selection.toml`](repo/format_selection.toml) adds explicit
   `txt` file exceptions).
@@ -87,7 +87,6 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - `DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH` overrides cli-framework policy path.
 - `DI_EFFECT_DIFF_COVERAGE_POLICY_PATH` overrides diff-coverage policy path.
 - `DI_EFFECT_DOC_FORMAT_POLICY_PATH` overrides doc-format policy path.
-- `DI_EFFECT_COMPAT_IMPORTS_POLICY_PATH` overrides compat-imports policy path.
 - `DI_EFFECT_COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH` overrides compat-capability-authority policy
   path.
 - `DI_EFFECT_DOC_REGISTRY_POLICY_PATH` overrides doc-registry policy path.

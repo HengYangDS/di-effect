@@ -228,10 +228,6 @@ path = "doc_format.toml"
 label = "doc format policy"
 
 [[tooling_repo.required]]
-path = "compat_imports.toml"
-label = "compat imports policy"
-
-[[tooling_repo.required]]
 path = "compat_public_api.toml"
 label = "compat public api policy"
 

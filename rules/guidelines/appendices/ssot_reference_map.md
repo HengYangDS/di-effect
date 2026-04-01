@@ -35,7 +35,7 @@ points to the domain map (or the parent document for split sections).
 #### Compatibility boundary specifics:
 
 - Compat boundary module: `di_effect_compat`.
-- Non-canonical compat path is banned: `di_effect_compat.patches`.
+- Compat import governance derives from `compat_capability_authority` and `py36_compat`.
 - Map backend selection: `di_effect_compat.map_backend`.
 - Project attrs wrapper: `di_effect_compat.attrs.frozen`.
 - Key compat entrypoints: `attrs`, `cache`, `contextlib`, `datetime`, `dispatch`, `metadata`,

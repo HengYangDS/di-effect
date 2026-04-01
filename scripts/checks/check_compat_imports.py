@@ -1,4 +1,4 @@
-"""Reject disallowed ``di_effect_compat`` import paths."""
+"""Check canonical compatibility import usage across governed Python sources."""
 
 # ============================================================================
 # Imports
@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Optional
 from typing import Set
 from typing import Tuple
 
@@ -21,22 +22,10 @@ from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.packaging.pyproject_io import load_project_table
-from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.compat_capability_authority_policy import COMPAT_CAPABILITY_AUTHORITIES
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_BACKPORTS
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_MODULES
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_RUNTIME_MODULES
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_STDLIB
-from di_effect_tooling.repo.compat_imports_policy import (
-    COMPAT_IMPORTS_DISALLOWED_STDLIB_MODULE_SYMBOLS,
-)
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_TYPING_SYMBOLS
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_EXTRA_PATHS
-from di_effect_tooling.repo.compat_imports_policy import (
-    COMPAT_IMPORTS_REQUIRED_TYPING_EXTENSIONS_DEPENDENCY,
-)
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_SCRIPT_TOML_MODULES
 from di_effect_tooling.repo.packages import package_src_paths
+from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_EXTRA_ROOTS
+from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_TYPING_BACKPORT_POLICY
 from di_effect_tooling.repo.python_ast_scan import iter_inline_python_commands
 from di_effect_tooling.repo.python_ast_scan import map_inline_script_lineno
 from di_effect_tooling.repo.root import repo_root
@@ -45,20 +34,118 @@ from di_effect_tooling.repo.root import repo_root
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = bootstrap_script(Path(__file__))
-
-DISALLOWED_MODULES = set(COMPAT_IMPORTS_DISALLOWED_MODULES)
-DISALLOWED_RUNTIME_MODULES = tuple(COMPAT_IMPORTS_DISALLOWED_RUNTIME_MODULES)
-DISALLOWED_STDLIB_MODULE_SYMBOLS = tuple(COMPAT_IMPORTS_DISALLOWED_STDLIB_MODULE_SYMBOLS)
-DISALLOWED_TYPING_SYMBOLS = set(COMPAT_IMPORTS_DISALLOWED_TYPING_SYMBOLS)
-DISALLOWED_BACKPORTS = tuple(COMPAT_IMPORTS_DISALLOWED_BACKPORTS)
-DISALLOWED_STDLIB = tuple(COMPAT_IMPORTS_DISALLOWED_STDLIB)
-REQUIRED_TYPING_EXTENSIONS_DEPENDENCY = str(
-    COMPAT_IMPORTS_REQUIRED_TYPING_EXTENSIONS_DEPENDENCY
-).strip()
-SCRIPT_TOML_MODULES = tuple(COMPAT_IMPORTS_SCRIPT_TOML_MODULES)
-EXTRA_PATHS = COMPAT_IMPORTS_EXTRA_PATHS
+_CHECK_TITLE = 'Compat import check'
 _REQUIREMENT_NAME_RE = re.compile(r'^\s*([A-Za-z0-9][A-Za-z0-9._-]*)')
+_TYPING_MODULE = 'typing'
+
+
+def _unique_strings(values: Iterable[str]) -> Tuple[str, ...]:
+    """Return unique non-empty strings in first-seen order."""
+    items = []
+    seen = set()
+    for raw in values:
+        value = str(raw).strip()
+        if not value or value in seen:
+            continue
+        items.append(value)
+        seen.add(value)
+    return tuple(items)
+
+
+def _unique_pairs(values: Iterable[Tuple[str, str]]) -> Tuple[Tuple[str, str], ...]:
+    """Return unique non-empty string pairs in first-seen order."""
+    items = []
+    seen = set()
+    for raw_module, raw_symbol in values:
+        module = str(raw_module).strip()
+        symbol = str(raw_symbol).strip()
+        pair = (module, symbol)
+        if not module or not symbol or pair in seen:
+            continue
+        items.append(pair)
+        seen.add(pair)
+    return tuple(items)
+
+
+def _compat_authorities() -> Tuple[object, ...]:
+    """Return authorities that own canonical compatibility wrappers."""
+    return tuple(
+        authority
+        for authority in COMPAT_CAPABILITY_AUTHORITIES
+        if authority.authority_kind == 'compat'
+    )
+
+
+def _stdlib_same_name_modules() -> Set[str]:
+    """Return compat module names that must not exist as same-name shims."""
+    return set(
+        _unique_strings(
+            authority.canonical_module
+            for authority in COMPAT_CAPABILITY_AUTHORITIES
+            if authority.authority_kind == 'stdlib_same_name'
+        )
+    )
+
+
+def _compat_runtime_modules() -> Tuple[str, ...]:
+    """Return raw runtime modules banned by compat authorities."""
+    return _unique_strings(
+        module
+        for authority in _compat_authorities()
+        for module in authority.import_policy.disallowed_runtime_modules
+    )
+
+
+def _compat_stdlib_modules() -> Tuple[str, ...]:
+    """Return raw stdlib modules banned by compat authorities."""
+    return _unique_strings(
+        module
+        for authority in _compat_authorities()
+        for module in authority.import_policy.disallowed_stdlib
+    )
+
+
+def _compat_backports() -> Tuple[str, ...]:
+    """Return raw backport modules banned by compat authorities."""
+    return _unique_strings(
+        module
+        for authority in _compat_authorities()
+        for module in authority.import_policy.disallowed_backports
+    )
+
+
+def _compat_stdlib_module_symbols() -> Tuple[Tuple[str, str], ...]:
+    """Return raw stdlib module-symbol bans from compat authorities."""
+    return _unique_pairs(
+        pair
+        for authority in _compat_authorities()
+        for pair in authority.import_policy.disallowed_stdlib_module_symbols
+    )
+
+
+def _script_toml_modules() -> Tuple[str, ...]:
+    """Return script-scope TOML parser modules banned by compat authorities."""
+    return _unique_strings(
+        module
+        for authority in _compat_authorities()
+        for module in authority.import_policy.script_toml_modules
+    )
+
+
+DISALLOWED_MODULES = _stdlib_same_name_modules()
+DISALLOWED_RUNTIME_MODULES = _compat_runtime_modules()
+DISALLOWED_STDLIB = _compat_stdlib_modules()
+DISALLOWED_BACKPORTS = _compat_backports()
+DISALLOWED_STDLIB_MODULE_SYMBOLS = _compat_stdlib_module_symbols()
+DISALLOWED_TYPING_SYMBOLS = set(
+    _unique_strings(PY36_COMPAT_TYPING_BACKPORT_POLICY.disallowed_stdlib_symbols)
+)
+TYPING_BACKPORT_CANONICAL_MODULE = str(PY36_COMPAT_TYPING_BACKPORT_POLICY.canonical_module).strip()
+REQUIRED_TYPING_BACKPORT_DEPENDENCY = str(
+    PY36_COMPAT_TYPING_BACKPORT_POLICY.required_dependency
+).strip()
+SCRIPT_TOML_MODULES = _script_toml_modules()
+EXTRA_PATHS = tuple(PY36_COMPAT_EXTRA_ROOTS)
 
 
 def _build_stdlib_symbol_map() -> Dict[str, Tuple[str, ...]]:
@@ -71,7 +158,9 @@ def _build_stdlib_symbol_map() -> Dict[str, Tuple[str, ...]]:
 
 def _build_text_scan_hints() -> Tuple[str, ...]:
     """Return source-text tokens that imply compat scanning may be needed."""
-    hints: Set[str] = {'-c', 'di_effect_compat', 'typing', 'typing_extensions'}
+    hints: Set[str] = {'-c', 'di_effect_compat', _TYPING_MODULE}
+    if TYPING_BACKPORT_CANONICAL_MODULE:
+        hints.add(TYPING_BACKPORT_CANONICAL_MODULE)
 
     for module in DISALLOWED_MODULES:
         hints.add(module)
@@ -110,6 +199,11 @@ def _module_matches(module: str, candidates: Tuple[str, ...]) -> bool:
     )
 
 
+def _uses_typing_backport_module(module: str) -> bool:
+    """Return whether one import targets the canonical typing backport module."""
+    return bool(TYPING_BACKPORT_CANONICAL_MODULE) and module == TYPING_BACKPORT_CANONICAL_MODULE
+
+
 def _is_disallowed_compat_path(module: str) -> bool:
     """Return whether module is a disallowed ``di_effect_compat`` dotted import path."""
     if not module.startswith('di_effect_compat.'):
@@ -144,7 +238,7 @@ def _read_source_text(path: Path) -> str:
 
 
 def _may_need_compat_scan(text: str) -> bool:
-    """Return whether file text contains any compat-policy signal."""
+    """Return whether file text contains any compat-governance signal."""
     return any(hint in text for hint in TEXT_SCAN_HINTS)
 
 
@@ -175,11 +269,6 @@ def _record_hit(
         return
     seen.add(key)
     hits.append(key)
-
-
-def _node_lineno(node: ast.AST) -> int:
-    """Return a stable 1-based line number for one AST node."""
-    return int(getattr(node, 'lineno', 1))
 
 
 def _scan_inline_python_commands(tree: ast.AST, *, is_script: bool) -> Tuple[int, ...]:
@@ -223,7 +312,7 @@ def _scan_ast(
     typing_aliases: Set[str] = set()
     stdlib_symbol_aliases: Dict[str, Tuple[str, ...]] = {}
     attribute_nodes: List[ast.Attribute] = []
-    uses_typing_extensions = False
+    uses_typing_backport_module = False
 
     for node in ast.walk(tree):
         lineno = int(getattr(node, 'lineno', 1))
@@ -235,10 +324,10 @@ def _scan_ast(
         if isinstance(node, ast.Import):
             for alias in node.names:
                 module = alias.name
-                if module == 'typing':
-                    typing_aliases.add(alias.asname or 'typing')
-                if module == 'typing_extensions':
-                    uses_typing_extensions = True
+                if module == _TYPING_MODULE:
+                    typing_aliases.add(alias.asname or _TYPING_MODULE)
+                if _uses_typing_backport_module(module):
+                    uses_typing_backport_module = True
                 disallowed_symbols = _module_disallowed_symbols(module)
                 if disallowed_symbols:
                     stdlib_symbol_aliases[alias.asname or module] = disallowed_symbols
@@ -266,9 +355,9 @@ def _scan_ast(
         if not module:
             continue
         combined_targets = _combined_import_targets(module, node)
-        if module == 'typing_extensions':
-            uses_typing_extensions = True
-        if module == 'typing':
+        if _uses_typing_backport_module(module):
+            uses_typing_backport_module = True
+        if module == _TYPING_MODULE:
             if any(
                 alias.name == '*' or alias.name in DISALLOWED_TYPING_SYMBOLS for alias in node.names
             ):
@@ -335,7 +424,7 @@ def _scan_ast(
         for lineno in _scan_inline_python_commands(tree, is_script=is_script):
             _record_hit(hits, seen, lineno=lineno, text=text)
 
-    return hits, uses_typing_extensions
+    return hits, uses_typing_backport_module
 
 
 def _normalize_requirement_name(requirement: str) -> str:
@@ -376,7 +465,9 @@ def _scan_file(path: Path, *, is_script: bool) -> Tuple[List[Tuple[int, str]], b
     try:
         tree = ast.parse(content, filename=str(path))
     except SyntaxError:
-        return hits, 'typing_extensions' in content
+        return hits, bool(
+            TYPING_BACKPORT_CANONICAL_MODULE and TYPING_BACKPORT_CANONICAL_MODULE in content
+        )
     return _scan_ast(tree, content, is_script=is_script)
 
 
@@ -388,7 +479,7 @@ def _find_disallowed_compat_modules(root: Path) -> List[Path]:
         compat_dir = src / 'di_effect_compat'
         if not compat_dir.is_dir():
             continue
-        for name in DISALLOWED_MODULES:
+        for name in sorted(DISALLOWED_MODULES):
             candidates = (
                 compat_dir / '{0}.py'.format(name),
                 compat_dir / name / '__init__.py',
@@ -425,11 +516,10 @@ def _render_module_bullets(root: Path, paths: Iterable[Path]) -> List[str]:
 def _render_dependency_bullets(root: Path, paths: Iterable[Path]) -> List[str]:
     """Render package dependency violations."""
     return [
-        (
-            '{0}: package imports typing_extensions but does not declare runtime dependency `{1}`'
-        ).format(
+        ('{0}: package imports {1} but does not declare runtime dependency `{2}`').format(
             format_path(path, root),
-            REQUIRED_TYPING_EXTENSIONS_DEPENDENCY,
+            TYPING_BACKPORT_CANONICAL_MODULE,
+            REQUIRED_TYPING_BACKPORT_DEPENDENCY,
         )
         for path in paths
     ]
@@ -441,24 +531,18 @@ def _render_failure_report(
     violations: List[Tuple[Path, int, str]],
     disallowed_compat_module_paths: List[Path],
     dependency_violations: List[Path],
-    policy_drift_issues: List[str],
 ) -> str:
     """Render one structured compat-import failure report."""
     total_issues = (
-        len(violations)
-        + len(disallowed_compat_module_paths)
-        + len(dependency_violations)
-        + len(policy_drift_issues)
+        len(violations) + len(disallowed_compat_module_paths) + len(dependency_violations)
     )
     summary_rows = [
         ('Status', 'failed'),
         ('Import violations', len(violations)),
         ('Disallowed compat modules', len(disallowed_compat_module_paths)),
         ('Missing runtime dependencies', len(dependency_violations)),
+        ('Issues', total_issues),
     ]
-    if policy_drift_issues:
-        summary_rows.append(('Policy drift issues', len(policy_drift_issues)))
-    summary_rows.append(('Issues', total_issues))
     sections = [render_section('Summary', rows=summary_rows)]
     if violations:
         sections.append(
@@ -481,126 +565,44 @@ def _render_failure_report(
                 bullets=_render_dependency_bullets(root, dependency_violations),
             )
         )
-    if policy_drift_issues:
-        sections.append(render_section('Policy drift', bullets=policy_drift_issues))
     guidance = [
         'use di_effect_compat.<capability> wrappers instead of direct stdlib or backport imports',
-        'use typing_extensions instead of typing backports from typing',
+        'use {0} instead of typing backports from typing'.format(TYPING_BACKPORT_CANONICAL_MODULE),
         'use di_effect_compat.attrs instead of attrs or dataclasses',
-        'declare runtime dependency `{0}` when importing typing_extensions'.format(
-            REQUIRED_TYPING_EXTENSIONS_DEPENDENCY
+        'declare runtime dependency `{0}` when importing {1}'.format(
+            REQUIRED_TYPING_BACKPORT_DEPENDENCY,
+            TYPING_BACKPORT_CANONICAL_MODULE,
         ),
         'scripts must use di_effect_stdlib.config.loaders.files.load_toml_file for TOML parsing',
     ]
-    if policy_drift_issues:
-        guidance.append(
-            'keep compat capability authority import coverage aligned with compat import policy'
-        )
-    sections.append(
-        render_section(
-            'Guidance',
-            bullets=guidance,
-        )
-    )
-    return render_report('Compat import check', sections)
+    sections.append(render_section('Guidance', bullets=guidance))
+    return render_report(_CHECK_TITLE, sections)
 
 
-def _append_policy_drift_issue(
-    issues: List[str],
-    seen: Set[str],
-    *,
-    authority_name: str,
-    field: str,
-    entry: str,
-) -> None:
-    """Append one unique authority/import-policy drift diagnostic."""
-    issue = 'compat_import_policy_drift:{0}: missing {1} entry {2}'.format(
-        authority_name,
-        field,
-        entry,
-    )
-    if issue in seen:
-        return
-    seen.add(issue)
-    issues.append(issue)
+def _scan_targets(root: Path) -> Tuple[List[Path], List[Tuple[Path, Path]]]:
+    """Return scan roots plus package source to package-dir ownership mapping."""
+    targets: List[Path] = []
+    package_targets: List[Tuple[Path, Path]] = []
+    for src in package_src_paths(root):
+        targets.append(src)
+        package_targets.append((src.resolve(), src.parent.resolve()))
+    for extra in EXTRA_PATHS:
+        extra_path = root / extra
+        if extra_path.exists():
+            targets.append(extra_path)
+    return targets, package_targets
 
 
-def _collect_policy_drift_issues() -> List[str]:
-    """Return authority/import-policy convergence issues."""
-    issues: List[str] = []
-    seen: Set[str] = set()
-    disallowed_modules = set(DISALLOWED_MODULES)
-    runtime_modules = set(DISALLOWED_RUNTIME_MODULES)
-    stdlib_modules = set(DISALLOWED_STDLIB)
-    stdlib_module_symbols = set(DISALLOWED_STDLIB_MODULE_SYMBOLS)
-    backports = set(DISALLOWED_BACKPORTS)
-    script_toml_modules = set(SCRIPT_TOML_MODULES)
-
-    for authority in COMPAT_CAPABILITY_AUTHORITIES:
-        if authority.authority_kind == 'compat':
-            import_policy = authority.import_policy
-            for module in import_policy.disallowed_runtime_modules:
-                if module not in runtime_modules:
-                    _append_policy_drift_issue(
-                        issues,
-                        seen,
-                        authority_name=authority.name,
-                        field='disallowed_runtime_modules',
-                        entry=module,
-                    )
-            for module, symbol in import_policy.disallowed_stdlib_module_symbols:
-                pair = '{0}:{1}'.format(module, symbol)
-                if (module, symbol) not in stdlib_module_symbols:
-                    _append_policy_drift_issue(
-                        issues,
-                        seen,
-                        authority_name=authority.name,
-                        field='disallowed_stdlib_module_symbols',
-                        entry=pair,
-                    )
-            for module in import_policy.disallowed_backports:
-                if module not in backports:
-                    _append_policy_drift_issue(
-                        issues,
-                        seen,
-                        authority_name=authority.name,
-                        field='disallowed_backports',
-                        entry=module,
-                    )
-            for module in import_policy.disallowed_stdlib:
-                if module not in stdlib_modules:
-                    _append_policy_drift_issue(
-                        issues,
-                        seen,
-                        authority_name=authority.name,
-                        field='disallowed_stdlib',
-                        entry=module,
-                    )
-            for module in import_policy.script_toml_modules:
-                if module not in script_toml_modules:
-                    _append_policy_drift_issue(
-                        issues,
-                        seen,
-                        authority_name=authority.name,
-                        field='script_toml_modules',
-                        entry=module,
-                    )
-            continue
-
-        if authority.authority_kind != 'stdlib_same_name':
-            continue
-        module = str(authority.canonical_module or '').strip()
-        if not module or module in disallowed_modules:
-            continue
-        _append_policy_drift_issue(
-            issues,
-            seen,
-            authority_name=authority.name,
-            field='disallowed_modules',
-            entry=module,
-        )
-
-    return issues
+def _package_dir_for_target(
+    base: Path,
+    package_targets: List[Tuple[Path, Path]],
+) -> Optional[Path]:
+    """Return owning package directory for one package source target."""
+    resolved_base = base.resolve()
+    for candidate_src, candidate_package_dir in package_targets:
+        if resolved_base == candidate_src:
+            return candidate_package_dir
+    return None
 
 
 # ============================================================================
@@ -611,56 +613,41 @@ def _collect_policy_drift_issues() -> List[str]:
 def main() -> int:
     """Run the compat import policy check."""
     root = repo_root()
-    targets: List[Path] = []
-    package_targets: List[Tuple[Path, Path]] = []
-    for src in package_src_paths(root):
-        targets.append(src)
-        package_targets.append((src.resolve(), src.parent.resolve()))
-    for extra in EXTRA_PATHS:
-        extra_path = root / extra
-        if extra_path.exists():
-            targets.append(extra_path)
+    targets, package_targets = _scan_targets(root)
 
     violations: List[Tuple[Path, int, str]] = []
-    packages_using_typing_extensions: Set[Path] = set()
+    packages_using_typing_backport_module: Set[Path] = set()
     for base in targets:
         is_script = base.name == 'scripts'
-        package_dir = None
-        resolved_base = base.resolve()
-        for candidate_src, candidate_package_dir in package_targets:
-            if resolved_base == candidate_src:
-                package_dir = candidate_package_dir
-                break
+        package_dir = _package_dir_for_target(base, package_targets)
         for path in _iter_python_files(base):
-            file_hits, uses_typing_extensions = _scan_file(path, is_script=is_script)
-            if uses_typing_extensions and package_dir is not None:
-                packages_using_typing_extensions.add(package_dir)
+            file_hits, uses_typing_backport_module = _scan_file(path, is_script=is_script)
+            if uses_typing_backport_module and package_dir:
+                packages_using_typing_backport_module.add(package_dir)
             for line_no, line in file_hits:
                 violations.append((path, line_no, line))
 
     disallowed_compat_module_paths = _find_disallowed_compat_modules(root)
     dependency_violations: List[Path] = []
-    policy_drift_issues = _collect_policy_drift_issues()
-    if REQUIRED_TYPING_EXTENSIONS_DEPENDENCY:
-        for package_dir in sorted(packages_using_typing_extensions):
-            if _package_declares_dependency(package_dir, REQUIRED_TYPING_EXTENSIONS_DEPENDENCY):
+    if REQUIRED_TYPING_BACKPORT_DEPENDENCY:
+        for package_dir in sorted(packages_using_typing_backport_module):
+            if _package_declares_dependency(package_dir, REQUIRED_TYPING_BACKPORT_DEPENDENCY):
                 continue
             dependency_violations.append(package_dir / 'pyproject.toml')
 
-    if violations or dependency_violations or disallowed_compat_module_paths or policy_drift_issues:
+    if violations or dependency_violations or disallowed_compat_module_paths:
         emit_report(
             _render_failure_report(
                 root,
                 violations=violations,
                 disallowed_compat_module_paths=disallowed_compat_module_paths,
                 dependency_violations=dependency_violations,
-                policy_drift_issues=policy_drift_issues,
             ),
             level='error',
         )
         return 1
 
-    emit_check_success('Compat import check')
+    emit_check_success(_CHECK_TITLE)
     return 0
 
 

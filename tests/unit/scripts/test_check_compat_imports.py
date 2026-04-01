@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -342,63 +341,17 @@ def test_package_declares_typing_extensions_dependency(tmp_path: Path) -> None:
     assert module._package_declares_dependency(package_dir, 'typing-extensions')  # noqa: SLF001
 
 
-def test_collect_policy_drift_issues_reports_missing_compat_import_coverage(monkeypatch) -> None:
-    monkeypatch.setattr(
-        module,
-        'COMPAT_CAPABILITY_AUTHORITIES',
-        [
-            SimpleNamespace(
-                name='compat.cache',
-                authority_kind='compat',
-                canonical_module='di_effect_compat.cache',
-                import_policy=SimpleNamespace(
-                    disallowed_runtime_modules=(),
-                    disallowed_stdlib_module_symbols=(('functools', 'cache'),),
-                    disallowed_backports=(),
-                    disallowed_stdlib=(),
-                    script_toml_modules=(),
-                ),
-            )
-        ],
-    )
-    monkeypatch.setattr(module, 'DISALLOWED_STDLIB_MODULE_SYMBOLS', ())
-
-    issues = module._collect_policy_drift_issues()  # noqa: SLF001
-
-    assert issues == [
-        'compat_import_policy_drift:compat.cache: missing '
-        'disallowed_stdlib_module_symbols entry functools:cache'
-    ]
+def test_derived_policy_includes_authority_owned_raw_import_bans() -> None:
+    assert 'attrs' in module.DISALLOWED_RUNTIME_MODULES
+    assert 'dataclasses' in module.DISALLOWED_STDLIB
+    assert ('functools', 'cache') in module.DISALLOWED_STDLIB_MODULE_SYMBOLS
+    assert 'graphlib' in module.DISALLOWED_MODULES
 
 
-def test_collect_policy_drift_issues_reports_missing_same_name_disallowed_module(
-    monkeypatch,
-) -> None:
-    monkeypatch.setattr(
-        module,
-        'COMPAT_CAPABILITY_AUTHORITIES',
-        [
-            SimpleNamespace(
-                name='stdlib.graphlib',
-                authority_kind='stdlib_same_name',
-                canonical_module='graphlib',
-                import_policy=SimpleNamespace(
-                    disallowed_runtime_modules=(),
-                    disallowed_stdlib_module_symbols=(),
-                    disallowed_backports=(),
-                    disallowed_stdlib=(),
-                    script_toml_modules=(),
-                ),
-            )
-        ],
-    )
-    monkeypatch.setattr(module, 'DISALLOWED_MODULES', set())
-
-    issues = module._collect_policy_drift_issues()  # noqa: SLF001
-
-    assert issues == [
-        'compat_import_policy_drift:stdlib.graphlib: missing disallowed_modules entry graphlib'
-    ]
+def test_derived_policy_uses_py36_typing_backport_authority() -> None:
+    assert module.TYPING_BACKPORT_CANONICAL_MODULE == 'typing_extensions'
+    assert module.REQUIRED_TYPING_BACKPORT_DEPENDENCY == 'typing-extensions'
+    assert 'Protocol' in module.DISALLOWED_TYPING_SYMBOLS
 
 
 def test_main_flags_missing_typing_extensions_dependency(

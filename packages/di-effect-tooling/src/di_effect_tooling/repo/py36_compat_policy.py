@@ -12,6 +12,7 @@ Boundary: Parse policy file with strict validation.
 from pathlib import Path
 from typing import Tuple
 
+from di_effect_compat.attrs import frozen
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
@@ -30,6 +31,7 @@ __all__ = [
     'PY36_COMPAT_POLICY_DEFAULT_PATH',
     'PY36_COMPAT_POLICY_ENV',
     'PY36_COMPAT_POLICY_PATH',
+    'PY36_COMPAT_TYPING_BACKPORT_POLICY',
 ]
 
 # ============================================================================
@@ -47,10 +49,27 @@ PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS: object
 PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS: object
 PY36_COMPAT_DISALLOWED_METHOD_CALLS: object
 PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS: object
+PY36_COMPAT_TYPING_BACKPORT_POLICY: object
+
+
+@frozen
+class _Py36CompatTypingBackportPolicy:
+    """Canonical typing-backport governance owned by python-version compatibility policy."""
+
+    canonical_module: str
+    disallowed_stdlib_symbols: Tuple[str, ...]
+    required_dependency: str
+
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _as_string(raw: object, *, field: str) -> str:
+    if not isinstance(raw, str):
+        raise TypeError(f'Expected {field} str, got {type(raw).__name__}')
+    return raw.strip()
 
 
 def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str, ...]:
@@ -90,6 +109,7 @@ def _apply_payload(payload: dict) -> None:
     global PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS  # noqa: PLW0603
     global PY36_COMPAT_DISALLOWED_METHOD_CALLS  # noqa: PLW0603
     global PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS  # noqa: PLW0603
+    global PY36_COMPAT_TYPING_BACKPORT_POLICY  # noqa: PLW0603
 
     scan = payload['scan']
     PY36_COMPAT_EXTRA_ROOTS = _as_string_tuple(
@@ -110,6 +130,23 @@ def _apply_payload(payload: dict) -> None:
     rules = payload['rules']
     PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS = _as_string_tuple(
         rules['disallowed_annotation_generics']
+    )
+
+    typing_backports = payload.get('typing_backports', {})
+    if not isinstance(typing_backports, dict):
+        raise TypeError(f'Expected typing_backports table, got {type(typing_backports).__name__}')
+    PY36_COMPAT_TYPING_BACKPORT_POLICY = _Py36CompatTypingBackportPolicy(
+        canonical_module=_as_string(
+            typing_backports.get('canonical_module', ''),
+            field='typing_backports.canonical_module',
+        ),
+        required_dependency=_as_string(
+            typing_backports.get('required_dependency', ''),
+            field='typing_backports.required_dependency',
+        ),
+        disallowed_stdlib_symbols=_as_string_tuple(
+            typing_backports.get('disallowed_stdlib_symbols', [])
+        ),
     )
 
     runtime = payload.get('runtime', {})

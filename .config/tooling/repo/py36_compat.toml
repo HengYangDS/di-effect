@@ -5,13 +5,14 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-26"
+updated = "2026-04-01"
 
 [scan]
 extra_roots = [
   ".githooks",
   "conftest.py",
   "examples",
+  "repo_path_bootstrap.py",
   "sitecustomize.py",
   "tests",
   "scripts",
@@ -36,6 +37,17 @@ disallowed_annotation_generics = [
   "re.Match",
   "re.Pattern",
   "subprocess.CompletedProcess",
+]
+
+[typing_backports]
+canonical_module = "typing_extensions"
+required_dependency = "typing-extensions"
+disallowed_stdlib_symbols = [
+  "Final",
+  "Literal",
+  "ParamSpec",
+  "Protocol",
+  "TypeAlias",
 ]
 
 [runtime.disallowed_function_keyword_calls]

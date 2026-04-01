@@ -19,7 +19,7 @@ Part 2 includes appendices H-K (tests, runtime policy modules, runbooks, rules).
 - [`tests/unit/di_effect_tooling/test_artifacts_policy.py`](../../../tests/unit/di_effect_tooling/test_artifacts_policy.py)
 - [`tests/unit/di_effect_tooling/test_cli_framework_policy.py`](../../../tests/unit/di_effect_tooling/test_cli_framework_policy.py)
 - [`tests/unit/di_effect_tooling/test_commit_message_policy.py`](../../../tests/unit/di_effect_tooling/test_commit_message_policy.py)
-- [`tests/unit/di_effect_tooling/test_compat_imports_policy.py`](../../../tests/unit/di_effect_tooling/test_compat_imports_policy.py)
+- [`tests/unit/di_effect_tooling/test_compat_capability_authority_policy.py`](../../../tests/unit/di_effect_tooling/test_compat_capability_authority_policy.py)
 - [`tests/unit/di_effect_tooling/test_config_layout_policy.py`](../../../tests/unit/di_effect_tooling/test_config_layout_policy.py)
 - [`tests/unit/di_effect_tooling/test_diff_coverage_policy.py`](../../../tests/unit/di_effect_tooling/test_diff_coverage_policy.py)
 - [`tests/unit/di_effect_tooling/test_doc_format_policy.py`](../../../tests/unit/di_effect_tooling/test_doc_format_policy.py)
@@ -49,7 +49,7 @@ Part 2 includes appendices H-K (tests, runtime policy modules, runbooks, rules).
 
 - [`packages/di-effect-tooling/src/di_effect_tooling/repo/cli_framework_policy.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/cli_framework_policy.py)
 - [`packages/di-effect-tooling/src/di_effect_tooling/repo/commit_message_policy.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commit_message_policy.py)
-- [`packages/di-effect-tooling/src/di_effect_tooling/repo/compat_imports_policy.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compat_imports_policy.py)
+- [`packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py)
 - [`packages/di-effect-tooling/src/di_effect_tooling/repo/config_layout_policy.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/config_layout_policy.py)
 - [`packages/di-effect-tooling/src/di_effect_tooling/repo/diff_coverage_policy.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/diff_coverage_policy.py)
 - [`packages/di-effect-tooling/src/di_effect_tooling/repo/doc_anchors_policy.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/doc_anchors_policy.py)

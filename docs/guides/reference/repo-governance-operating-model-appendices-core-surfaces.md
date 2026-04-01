@@ -10,12 +10,11 @@ Back: [Completeness Appendices Index](repo-governance-operating-model-appendices
 
 Part 1 includes appendices A-G (config, lint, CI, hooks, pre-commit ids, scripts, packages).
 
-### Appendix A: Policy Config Files (34 repo policy manifests)
+### Appendix A: Policy Config Files (33 repo policy manifests)
 
 - [`.config/tooling/repo/artifacts.toml`](../../../.config/tooling/repo/artifacts.toml)
 - [`.config/tooling/repo/cli_framework.toml`](../../../.config/tooling/repo/cli_framework.toml)
 - [`.config/tooling/repo/commit_message.toml`](../../../.config/tooling/repo/commit_message.toml)
-- [`.config/tooling/repo/compat_imports.toml`](../../../.config/tooling/repo/compat_imports.toml)
 - [`.config/tooling/repo/compat_capability_authority.toml`](../../../.config/tooling/repo/compat_capability_authority.toml)
 - [`.config/tooling/repo/config_layout.toml`](../../../.config/tooling/repo/config_layout.toml)
 - [`.config/tooling/repo/diff_coverage.toml`](../../../.config/tooling/repo/diff_coverage.toml)

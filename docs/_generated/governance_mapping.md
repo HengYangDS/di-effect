@@ -1,12 +1,12 @@
 # Governance Mapping
 
-- Total policies: 47
+- Total policies: 46
 - Mapping coverage: 100.0%
-- Policies with checks: 39
-- Policies with policy modules: 46
-- Policies with enforcement surfaces: 46
-- Policies with explicit refs: 47
-- Policies with structural refs: 36
+- Policies with checks: 38
+- Policies with policy modules: 45
+- Policies with enforcement surfaces: 45
+- Policies with explicit refs: 46
+- Policies with structural refs: 35
 - Module-only policies: 7
 
 ---
@@ -39,7 +39,6 @@
 | `cli_config.toml`                    | cli config policy                  |    2 | yes   | yes    | ok     |
 | `diff_coverage.toml`                 | diff coverage policy               |    3 | yes   | yes    | ok     |
 | `doc_format.toml`                    | doc format policy                  |    2 | yes   | yes    | ok     |
-| `compat_imports.toml`                | compat imports policy              |    2 | yes   | yes    | ok     |
 | `compat_public_api.toml`             | compat public api policy           |    2 | yes   | yes    | ok     |
 | `compat_capability_authority.toml`   | compat capability authority policy |    2 | yes   | yes    | ok     |
 | `markdown_lint.toml`                 | markdown lint policy               |    2 | yes   | yes    | ok     |
@@ -305,16 +304,6 @@
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_format_policy.py`
 - Structural refs:
 - `scripts/checks/check_doc_format.py`
-
-### `compat_imports.toml`
-
-- Combined refs:
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_imports_policy.py`
-- `scripts/checks/check_compat_imports.py`
-- Explicit refs:
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_imports_policy.py`
-- Structural refs:
-- `scripts/checks/check_compat_imports.py`
 
 ### `compat_public_api.toml`
 

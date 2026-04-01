@@ -17,9 +17,22 @@ def test_defaults_are_loaded():
     assert '.githooks' in py36_compat_policy.PY36_COMPAT_EXTRA_ROOTS
     assert 'conftest.py' in py36_compat_policy.PY36_COMPAT_EXTRA_ROOTS
     assert 'examples' in py36_compat_policy.PY36_COMPAT_EXTRA_ROOTS
+    assert 'repo_path_bootstrap.py' in py36_compat_policy.PY36_COMPAT_EXTRA_ROOTS
     assert 'sitecustomize.py' in py36_compat_policy.PY36_COMPAT_EXTRA_ROOTS
     assert 'tools' in py36_compat_policy.PY36_COMPAT_EXTRA_ROOTS
     assert py36_compat_policy.PY36_COMPAT_DEFAULT_BASE == ''
+    assert (
+        py36_compat_policy.PY36_COMPAT_TYPING_BACKPORT_POLICY.canonical_module
+        == 'typing_extensions'
+    )
+    assert (
+        py36_compat_policy.PY36_COMPAT_TYPING_BACKPORT_POLICY.required_dependency
+        == 'typing-extensions'
+    )
+    assert (
+        'Protocol'
+        in py36_compat_policy.PY36_COMPAT_TYPING_BACKPORT_POLICY.disallowed_stdlib_symbols
+    )
     assert (
         'subprocess.run:capture_output',
         'subprocess.run(capture_output=...) is unavailable on Python 3.6',
@@ -51,6 +64,11 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '[diff]',
                 'default_base = "origin/develop"',
                 '',
+                '[typing_backports]',
+                'canonical_module = "typing_extensions"',
+                'required_dependency = "typing-extensions"',
+                'disallowed_stdlib_symbols = ["Protocol", "Final"]',
+                '',
                 '[runtime.disallowed_method_calls]',
                 'fromisoformat = "date/datetime.fromisoformat() requires Python 3.7+"',
                 'is_relative_to = "Path.is_relative_to() requires Python 3.9+"',
@@ -71,6 +89,12 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.PY36_COMPAT_EXTRA_ROOTS == ('examples', 'scripts', 'tools')
         assert module.PY36_COMPAT_EXCLUDE_GLOBS == ('docs/**', 'var/**')
         assert module.PY36_COMPAT_DEFAULT_BASE == 'origin/develop'
+        assert module.PY36_COMPAT_TYPING_BACKPORT_POLICY.canonical_module == 'typing_extensions'
+        assert module.PY36_COMPAT_TYPING_BACKPORT_POLICY.required_dependency == 'typing-extensions'
+        assert module.PY36_COMPAT_TYPING_BACKPORT_POLICY.disallowed_stdlib_symbols == (
+            'Protocol',
+            'Final',
+        )
         assert (
             'subprocess.run:text',
             'subprocess.run(text=...) is unavailable on Python 3.6',
