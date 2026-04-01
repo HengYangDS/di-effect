@@ -578,7 +578,8 @@ def _store_cached_docker_python(
         return
     path = _docker_python_cache_path(root, cache_relative)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(candidate, encoding='utf-8', newline='\n')
+    with path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(candidate)
 
 
 def _resolve_docker_python(

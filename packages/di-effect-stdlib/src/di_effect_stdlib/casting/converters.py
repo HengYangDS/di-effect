@@ -25,6 +25,7 @@ from typing import cast
 
 from typing_extensions import Final
 
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_compat.datetime import parse_isoformat
 from di_effect_core.config.parsing import parse_json_safe
 from di_effect_core.config.parsing import parse_list_from_str
@@ -138,6 +139,20 @@ def _normalize_tz_suffix(value: str) -> str:
     return value
 
 
+def _compact_tz_suffix(value: str) -> str:
+    """Return timezone suffix in ``+HHMM`` form for ``strptime``.
+
+    Args:
+        value (str): Timezone suffix value.
+
+    Returns:
+        str: Compact timezone suffix.
+    """
+    if len(value) == TZ_SUFFIX_LEN and value[TZ_COLON_INDEX] == ':':
+        return value[:TZ_COLON_INDEX] + value[TZ_COLON_INDEX + 1 :]
+    return value
+
+
 def _parse_iso_with_format(base: str, tz_suffix: str, fmt: str) -> Optional[Any]:
     """Parse ISO value with a single format.
 
@@ -149,13 +164,16 @@ def _parse_iso_with_format(base: str, tz_suffix: str, fmt: str) -> Optional[Any]
     Returns:
         Optional[Any]: Return value.
     """
-    value = f'{base}{tz_suffix}'
+    if fmt == '%Y-%m-%d':
+        try:
+            return date_fromisoformat(base)
+        except ValueError:
+            return None
+    value = f'{base}{_compact_tz_suffix(tz_suffix)}'
     try:
         parsed = datetime.datetime.strptime(value, f'{fmt}%z')
     except ValueError:
         return None
-    if fmt == '%Y-%m-%d':
-        return parsed.date()
     return parsed
 
 

@@ -230,7 +230,7 @@ def test_to_log_dict_redacts_metadata():
 
 
 def test_outcomes_module_reload_and_variants():
-    import di_effect_core.result.outcomes as outcomes
+    outcomes = importlib.import_module('di_effect_core.result.outcomes')
 
     original_sealed = Result._sealed
     Result._sealed = False
@@ -325,7 +325,7 @@ def test_result_logging_wrappers():
 
 
 def test_resolve_outcomes_cache_refresh():
-    import di_effect_core.result.outcomes as outcomes
+    outcomes = importlib.import_module('di_effect_core.result.outcomes')
 
     original = base_module._cached_outcomes
     try:

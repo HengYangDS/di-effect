@@ -9,6 +9,7 @@ Boundary: No IO or effect execution.
 # Imports
 # ============================================================================
 
+import importlib
 from typing import Any
 from typing import Callable
 from typing import ClassVar
@@ -22,6 +23,8 @@ from typing import Tuple
 from typing import Type
 from typing import TypeVar
 from typing import cast
+
+from typing_extensions import Protocol
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.collections.pmap import PMap
@@ -406,6 +409,18 @@ class Result(Generic[E, T]):
 # ============================================================================
 
 
+class _OutcomesModule(Protocol):
+    """Protocol for the lazily imported outcomes module.
+
+    Attributes:
+        Success (Type['Result[Any, Any]']): Success result type.
+        Failure (Type['Result[Any, Any]']): Failure result type.
+    """
+
+    Success: Type['Result[Any, Any]']
+    Failure: Type['Result[Any, Any]']
+
+
 def _resolve_outcomes() -> Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any]']]:
     """Resolve Success and Failure types with first-call caching.
 
@@ -417,14 +432,16 @@ def _resolve_outcomes() -> Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any
     """
     global _cached_outcomes  # noqa: PLW0603 - deliberate hot-path cache
     cached = _cached_outcomes
-    import di_effect_core.result.outcomes as outcomes  # noqa: PLR0402
+    outcomes = cast(_OutcomesModule, importlib.import_module('di_effect_core.result.outcomes'))
+    success_type = outcomes.Success
+    failure_type = outcomes.Failure
 
     if cached is not None:
         cached_success, cached_failure = cached
-        if cached_success is outcomes.Success and cached_failure is outcomes.Failure:
+        if cached_success is success_type and cached_failure is failure_type:
             return cached
 
-    pair = (outcomes.Success, outcomes.Failure)
+    pair = (success_type, failure_type)
     _cached_outcomes = pair
     return pair
 

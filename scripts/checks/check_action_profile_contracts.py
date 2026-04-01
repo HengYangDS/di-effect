@@ -55,8 +55,14 @@ def _call_name(node: ast.AST) -> Optional[str]:
 
 def _extract_string(node: ast.AST) -> Optional[str]:
     """Return a stripped string literal value when present."""
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return str(node.value).strip()
+    if hasattr(ast, 'Constant') and isinstance(node, ast.Constant):
+        if isinstance(node.value, str):
+            return str(node.value).strip()
+        return None
+    if node.__class__.__name__ == 'Str':
+        value = getattr(node, 's', None)
+        if isinstance(value, str):
+            return value.strip()
     return None
 
 

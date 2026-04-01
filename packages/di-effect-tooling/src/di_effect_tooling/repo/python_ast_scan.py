@@ -326,6 +326,26 @@ def _line_map_for_text(text: str, lineno: int) -> Tuple[int, ...]:
     return tuple(lineno for _ in range(count))
 
 
+def _string_literal_value(node: ast.AST) -> Optional[str]:
+    """Return string literal value for ``ast.Constant`` and ``ast.Str`` nodes.
+
+    Args:
+        node (ast.AST): AST node to inspect.
+
+    Returns:
+        Optional[str]: String literal value when the node encodes one.
+    """
+    if hasattr(ast, 'Constant') and isinstance(node, ast.Constant):
+        if isinstance(node.value, str):
+            return str(node.value)
+        return None
+    if node.__class__.__name__ == 'Str':
+        value = getattr(node, 's', None)
+        if isinstance(value, str):
+            return value
+    return None
+
+
 def _resolve_static_string_binding(
     name: str,
     bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]],
@@ -407,8 +427,8 @@ def _resolve_static_string(
     Returns:
         Optional[Tuple[str, Tuple[int, ...]]]: Static string payload when resolution succeeds.
     """
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        value = str(node.value)
+    value = _string_literal_value(node)
+    if value is not None:
         return value, _line_map_for_text(value, _node_lineno(node))
     if isinstance(node, ast.Name):
         return _resolve_static_string_binding(node.id, bindings, before_line=_node_lineno(node))

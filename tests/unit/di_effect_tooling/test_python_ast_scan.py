@@ -9,12 +9,24 @@ import ast
 from di_effect_tooling.repo.python_ast_scan import has_future_annotations_import
 from di_effect_tooling.repo.python_ast_scan import iter_annotation_nodes
 from di_effect_tooling.repo.python_ast_scan import iter_import_targets
+from di_effect_tooling.repo.python_ast_scan import iter_inline_python_commands
 from di_effect_tooling.repo.python_ast_scan import iter_top_level_symbol_definitions
 from di_effect_tooling.repo.python_ast_scan import iter_typevar_definitions
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+class Str(ast.AST):
+    _fields = ('s',)
+
+    def __init__(self, value: str) -> None:
+        self.s = value
+
+
+def _legacy_str_node(value: str) -> ast.AST:
+    return Str(value)
 
 
 def test_iter_import_targets_includes_import_and_from_import():
@@ -126,3 +138,58 @@ def test_has_future_annotations_import_detects_import():
         )
     )
     assert has_future_annotations_import(tree)
+
+
+def test_iter_inline_python_commands_supports_ast_str_literals():
+    tree = ast.Module(
+        body=[
+            ast.Assign(
+                targets=[ast.Name(id='script', ctx=ast.Store())],
+                value=ast.Call(
+                    func=ast.Attribute(
+                        value=_legacy_str_node('\n'),
+                        attr='join',
+                        ctx=ast.Load(),
+                    ),
+                    args=[
+                        ast.List(
+                            elts=[
+                                _legacy_str_node('import importlib.metadata as metadata'),
+                                _legacy_str_node('print(metadata.version("pip"))'),
+                            ],
+                            ctx=ast.Load(),
+                        )
+                    ],
+                    keywords=[],
+                ),
+            ),
+            ast.Expr(
+                value=ast.Call(
+                    func=ast.Name(id='run', ctx=ast.Load()),
+                    args=[
+                        ast.List(
+                            elts=[
+                                _legacy_str_node('python'),
+                                _legacy_str_node('-c'),
+                                ast.Name(id='script', ctx=ast.Load()),
+                            ],
+                            ctx=ast.Load(),
+                        )
+                    ],
+                    keywords=[],
+                )
+            ),
+        ],
+        type_ignores=[],
+    )
+    tree = ast.fix_missing_locations(tree)
+
+    commands = list(iter_inline_python_commands(tree))
+
+    assert len(commands) == 1
+    assert commands[0].script_text == '\n'.join(
+        [
+            'import importlib.metadata as metadata',
+            'print(metadata.version("pip"))',
+        ]
+    )

@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import ast
 from pathlib import Path
 
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -36,6 +37,17 @@ def _row() -> ActionProfileContract:
 # ============================================================================
 
 
+class Str(ast.AST):
+    _fields = ('s',)
+
+    def __init__(self, value: str) -> None:
+        self.s = value
+
+
+def _legacy_str_node(value: str) -> ast.AST:
+    return Str(value)
+
+
 def test_collect_issues_flags_missing_import_and_forbidden_constant(monkeypatch, tmp_path):
     _write(
         tmp_path / 'scripts' / 'run' / 'demo.py',
@@ -65,6 +77,10 @@ def test_collect_issues_flags_missing_import_and_forbidden_constant(monkeypatch,
 
     assert any('missing direct import' in issue for issue in issues)
     assert any('DEFAULT_SOURCE_PROVIDER' in issue for issue in issues)
+
+
+def test_extract_string_supports_ast_str_literals():
+    assert module._extract_string(_legacy_str_node('demo')) == 'demo'  # noqa: SLF001
 
 
 def test_collect_issues_flags_missing_repo_profile(monkeypatch, tmp_path):

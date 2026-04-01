@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 22/23 completed
+- Progress: 24/25 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -80,6 +80,16 @@
   of runner-exported target vars, and load shared script-test support helpers through
   file-location imports so Python 3.6 importlib collection does not depend on namespace-package
   resolution.
+- [x] 1.16 Clear the next low-floor compat regressions by routing async tests through compatibility
+  loop helpers instead of direct `asyncio.get_running_loop()` / `asyncio.run()`, keeping manual ISO
+  parsing and Docker Python cache writes on helpers that remain callable across Python 3.6-3.9, and
+  widening AST string-literal extraction in action-profile and inline-script scanners so Python 3.7
+  still resolves governed script constants and static `python -c` payloads.
+- [x] 1.17 Clear the remaining low-floor compat follow-ons by resolving
+  `di_effect_core.result.outcomes` through explicit module imports instead of dotted package
+  attributes on Python 3.6, and declaring the `dataclasses` backport for Python 3.6 CLI/doctor
+  script loading so temporary Typer apps that use dataclass annotations stay importable on the
+  declared support floor.
 
 ---
 
@@ -112,15 +122,6 @@
   - Follow-up: materialize `tests.unit.scripts` as a real test package with an `__init__.py` so
     Python 3.6 importlib-mode fast tests can resolve shared support modules such as
     `_pre_commit_hook_support` and `_run_policy_support` without namespace-package drift.
-  - Follow-up: route low-floor async tests through `di_effect_core.concurrency.asyncio.get_event_loop_safe()`
-    instead of direct `asyncio.get_running_loop()` so Python 3.6 compat lanes can validate
-    `gather_with_limit()` future handling without tripping over a missing stdlib API.
-  - Follow-up: replace direct `asyncio.run()` usage in low-floor async scope-builder tests with
-    explicit event-loop setup so Python 3.6 compat lanes can exercise async wrapper behavior on
-    the declared support floor.
-  - Follow-up: keep stdlib ISO date fallback parsing working on Python 3.6 by parsing `%Y-%m-%d`
-    date-only inputs without forcing `%z` support on `datetime.strptime`, so low-floor compat lanes
-    do not drop plain-date casts to `None` when the manual ISO fallback path is exercised.
   - Follow-up: clear hosted-policy regressions exposed after the GitLab validator fallback change
     (`pydoclint` contract drift and CLI completion refresh).
   - Follow-up: scope the hosted GitLab docs proof lane to changed documentation paths so unrelated

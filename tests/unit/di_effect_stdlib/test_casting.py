@@ -175,6 +175,11 @@ def test_normalize_tz_suffix_compact():
     assert converters_module._normalize_tz_suffix('+01:30') == '+01:30'
 
 
+def test_compact_tz_suffix_for_strptime():
+    assert converters_module._compact_tz_suffix('+01:30') == '+0130'
+    assert converters_module._compact_tz_suffix('+0130') == '+0130'
+
+
 def test_parse_iso_with_format_date():
     parsed = converters_module._parse_iso_with_format('2020-01-01', '+00:00', '%Y-%m-%d')
     assert isinstance(parsed, datetime.date)
