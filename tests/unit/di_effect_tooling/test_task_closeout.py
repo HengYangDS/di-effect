@@ -93,6 +93,51 @@ def test_audit_task_closeout_marks_clean_unlanded_worktree_ready_to_close(tmp_pa
     assert 'unlanded_in_primary' in entry.reason_codes
 
 
+def test_audit_task_closeout_marks_multi_change_worktree_review(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path)
+    _create_task_branch(repo)
+    _run_git(repo, 'checkout', 'task/demo')
+    (repo / 'openspec' / 'changes' / 'change-a').mkdir(parents=True, exist_ok=True)
+    (repo / 'openspec' / 'changes' / 'change-b').mkdir(parents=True, exist_ok=True)
+    (repo / 'openspec' / 'changes' / 'change-a' / '.openspec.yaml').write_text(
+        'schema: change\ncreated: 2026-04-01\n',
+        encoding='utf-8',
+    )
+    (repo / 'openspec' / 'changes' / 'change-b' / '.openspec.yaml').write_text(
+        'schema: change\ncreated: 2026-04-01\n',
+        encoding='utf-8',
+    )
+    _run_git(repo, 'add', 'openspec')
+    _run_git(repo, 'commit', '-m', 'add multiple active changes')
+    _run_git(repo, 'checkout', 'dev')
+    _add_task_worktree(repo, tmp_path)
+
+    result = module.audit_task_closeout(repo)
+    entry = _entry(result, 'task/demo')
+
+    assert entry.classification == 'review'
+    assert 'multiple_active_changes' in entry.reason_codes
+    assert 'manual_scope_review_required' in entry.reason_codes
+
+
+def test_audit_task_closeout_marks_high_divergence_review(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    repo = _init_repo(tmp_path)
+    _create_task_branch(repo)
+    _add_task_worktree(repo, tmp_path)
+    monkeypatch.setattr(module, '_branch_divergence_counts', lambda *args, **kwargs: (16, 51))
+
+    result = module.audit_task_closeout(repo)
+    entry = _entry(result, 'task/demo')
+
+    assert entry.classification == 'review'
+    assert 'high_unique_commit_count' in entry.reason_codes
+    assert 'high_primary_drift' in entry.reason_codes
+    assert 'manual_rebase_review_required' in entry.reason_codes
+
+
 def test_audit_task_closeout_marks_landed_ref_only_branch_ready_to_archive(tmp_path: Path) -> None:
     repo = _init_repo(tmp_path)
     _create_task_branch(repo)
@@ -205,4 +250,20 @@ def test_closeout_task_branch_rejects_current_target_worktree(tmp_path: Path) ->
             repo,
             branch_name='demo',
             current_root=task_worktree,
+        )
+
+
+def test_closeout_task_branch_rejects_manual_review_candidate(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    repo = _init_repo(tmp_path)
+    _create_task_branch(repo)
+    _add_task_worktree(repo, tmp_path)
+    monkeypatch.setattr(module, '_branch_divergence_counts', lambda *args, **kwargs: (16, 51))
+
+    with pytest.raises(RuntimeError, match='requires manual review before closeout'):
+        module.closeout_task_branch(
+            repo,
+            branch_name='demo',
         )

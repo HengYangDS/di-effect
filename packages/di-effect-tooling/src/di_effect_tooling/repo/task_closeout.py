@@ -44,6 +44,11 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
+_MAX_AUTO_CLOSEOUT_UNLANDED_COMMITS = 15
+_MAX_AUTO_CLOSEOUT_PRIMARY_DRIFT = 50
+_MAX_AUTO_CLOSEOUT_PRIMARY_DRIFT_BRANCH_COMMITS = 5
+_MAX_AUTO_CLOSEOUT_ACTIVE_CHANGES = 1
+
 
 class TaskCloseoutAuditEntry(NamedTuple):
     """Structured task-closeout classification row for one task branch."""
@@ -140,6 +145,7 @@ def closeout_task_branch(
     _assert_closeout_ready(
         primary_root,
         branch_name=normalized_branch,
+        primary_branch=status.expected_branch,
         worktree_path=active_worktree,
     )
 
@@ -217,6 +223,7 @@ def _build_audit_entry(
     branch_exists = git_ref_exists(root, 'refs/heads/{0}'.format(branch_name))
     branch_head = _branch_head(root, branch_name=branch_name) if branch_exists else None
     has_active_worktree, worktree_dirty = _resolve_worktree_state(worktree_path)
+    active_change_count = _count_active_openspec_changes(worktree_path)
     landed_in_primary = bool(branch_exists) and _branch_is_landed_in_primary(
         root,
         branch_name=branch_name,
@@ -242,6 +249,9 @@ def _build_audit_entry(
         has_active_worktree=has_active_worktree,
         worktree_dirty=worktree_dirty,
         landed_in_primary=landed_in_primary,
+        branch_to_primary_unique_count=branch_to_primary_unique_count,
+        primary_to_branch_unique_count=primary_to_branch_unique_count,
+        active_change_count=active_change_count,
     )
     reason_codes.extend(extra_reason_codes)
     return TaskCloseoutAuditEntry(
@@ -264,6 +274,16 @@ def _resolve_worktree_state(worktree_path: Optional[Path]) -> Tuple[bool, Option
     if worktree_path is None:
         return False, None
     return True, git_is_dirty(worktree_path)
+
+
+def _count_active_openspec_changes(worktree_path: Optional[Path]) -> int:
+    """Count active OpenSpec change directories in one worktree."""
+    if worktree_path is None:
+        return 0
+    changes_root = worktree_path / 'openspec' / 'changes'
+    if not changes_root.is_dir():
+        return 0
+    return sum(1 for child in changes_root.iterdir() if child.is_dir() and child.name != 'archive')
 
 
 def _branch_divergence_counts(
@@ -317,6 +337,9 @@ def _classify_audit_entry(
     has_active_worktree: bool,
     worktree_dirty: Optional[bool],
     landed_in_primary: bool,
+    branch_to_primary_unique_count: int,
+    primary_to_branch_unique_count: int,
+    active_change_count: int,
 ) -> Tuple[str, Tuple[str, ...], Optional[str]]:
     """Return classification, extra reason codes, and recommended command."""
     if not branch_exists:
@@ -325,6 +348,14 @@ def _classify_audit_entry(
         return 'review', ('manual_cleanup_required',), None
     if has_active_worktree and worktree_dirty is None:
         return 'review', ('manual_review_required',), None
+    if not landed_in_primary:
+        manual_review_reason_codes = _manual_closeout_review_reason_codes(
+            branch_to_primary_unique_count=branch_to_primary_unique_count,
+            primary_to_branch_unique_count=primary_to_branch_unique_count,
+            active_change_count=active_change_count,
+        )
+        if manual_review_reason_codes:
+            return 'review', manual_review_reason_codes, None
     if landed_in_primary and has_active_worktree:
         return 'ready_to_retire', (), _recommended_closeout_command(branch_name)
     if landed_in_primary:
@@ -332,10 +363,31 @@ def _classify_audit_entry(
     return 'ready_to_close', (), _recommended_closeout_command(branch_name)
 
 
+def _manual_closeout_review_reason_codes(
+    *,
+    branch_to_primary_unique_count: int,
+    primary_to_branch_unique_count: int,
+    active_change_count: int,
+) -> Tuple[str, ...]:
+    """Return review reason codes for task branches that are too broad or stale."""
+    reason_codes = []
+    if active_change_count > _MAX_AUTO_CLOSEOUT_ACTIVE_CHANGES:
+        reason_codes.extend(('multiple_active_changes', 'manual_scope_review_required'))
+    if branch_to_primary_unique_count > _MAX_AUTO_CLOSEOUT_UNLANDED_COMMITS:
+        reason_codes.extend(('high_unique_commit_count', 'manual_scope_review_required'))
+    if (
+        primary_to_branch_unique_count > _MAX_AUTO_CLOSEOUT_PRIMARY_DRIFT
+        and branch_to_primary_unique_count > _MAX_AUTO_CLOSEOUT_PRIMARY_DRIFT_BRANCH_COMMITS
+    ):
+        reason_codes.extend(('high_primary_drift', 'manual_rebase_review_required'))
+    return tuple(dict.fromkeys(reason_codes))
+
+
 def _assert_closeout_ready(
     root: Path,
     *,
     branch_name: str,
+    primary_branch: str,
     worktree_path: Optional[Path],
 ) -> None:
     """Reject dirty or missing closeout targets before mutating git state."""
@@ -357,6 +409,24 @@ def _assert_closeout_ready(
         ).format(
             branch_name,
             worktree_path.as_posix(),
+        )
+        raise RuntimeError(message)
+    audit_entry = _build_audit_entry(
+        root,
+        branch_name=branch_name,
+        primary_branch=primary_branch,
+        worktree_path=worktree_path,
+    )
+    if audit_entry.classification == 'review':
+        message = (
+            'Task branch requires manual review before closeout: {0}. '
+            'reason_codes={1}; branch_to_primary_unique_count={2}; '
+            'primary_to_branch_unique_count={3}'
+        ).format(
+            branch_name,
+            ','.join(audit_entry.reason_codes),
+            audit_entry.branch_to_primary_unique_count,
+            audit_entry.primary_to_branch_unique_count,
         )
         raise RuntimeError(message)
 
