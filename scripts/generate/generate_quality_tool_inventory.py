@@ -1,3 +1,5 @@
+# ruff: noqa: E402, I001
+
 """Generate quality tooling inventory artifacts.
 
 Responsibility: Build a comprehensive quality-tool inventory from live repo entrypoints.
@@ -20,6 +22,12 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
+
+_SCRIPT_BOOTSTRAP_ROOT = Path(__file__).resolve().parents[2]
+_SCRIPT_BOOTSTRAP_ROOT_VALUE = str(_SCRIPT_BOOTSTRAP_ROOT)
+if _SCRIPT_BOOTSTRAP_ROOT_VALUE not in sys.path:
+    sys.path.insert(0, _SCRIPT_BOOTSTRAP_ROOT_VALUE)
+import scripts  # noqa: F401
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text

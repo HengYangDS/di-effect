@@ -85,6 +85,8 @@ by repository proof steps exist before policy, hook, or external-tool download s
 - THEN those requirements MUST resolve interpreter-compatible package versions for each supported
   lane
 - AND low-version helper imports MUST avoid Python 3.6 syntax or runtime traps during bootstrap
+- AND low-floor hook/shadow helpers that derive reusable temp roots or pycache prefixes MUST avoid
+  direct `time.time_ns()` runtime calls and use version-compatible timestamp helpers instead
 - AND typed collection helper modules MUST avoid evaluating `collections.abc` generic subscripts at
   import time on Python 3.6-3.8
 - AND context helper modules MUST avoid evaluating `contextvars.ContextVar` generic subscripts at
@@ -93,6 +95,8 @@ by repository proof steps exist before policy, hook, or external-tool download s
   `TypedDict` from `typing_extensions` while Python 3.7 remains in scope
 - AND scoped maintenance scripts MUST defer optional `pre_commit` imports until execution paths
   require them on compat lanes
+- AND governed CLI completion generators MUST keep framework-surface imports policy-compliant while
+  still resolving Click shell completion helpers on Python 3.6
 - AND compat-sensitive report or handoff writers that force LF newlines MUST use file IO helpers
   that remain callable on Python 3.7-3.9 instead of relying on newer `Path.write_text(...)`
   keyword support
@@ -105,6 +109,8 @@ by repository proof steps exist before policy, hook, or external-tool download s
 - AND CI-sensitive tests that exercise hosted validator selection or repo-root fallbacks MUST
   control hosted-CI environment variables and temp-root assumptions explicitly so proof lanes fail
   only on real runtime regressions
+- AND governed SSOT search helpers used by proof or smoke tooling MUST stay bounded enough that
+  low-floor proof lanes do not time out only because they scan repository markdown content
 
 #### Scenario: compat metadata remediations preserve canonical pyproject layout
 

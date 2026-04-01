@@ -20,6 +20,11 @@ Once those hosted-lane regressions were cleared, the compat matrix exposed a sec
 interpreter-incompatible tool versions, several runtime helpers tripped Python 3.6 syntax/runtime
 edges, and one governance output-contract test still targeted a retired CLI surface.
 
+The final low-floor pass exposed a third convergence gap inside the same runtime boundary: proof
+lanes still depended on unbounded SSOT markdown scans, direct `time.time_ns()` calls in reusable
+hook/shadow helpers, and a Py3.6-specific Click completion import shape that bypassed the governed
+CLI framework import surface.
+
 ---
 
 ## What Changes
@@ -77,6 +82,7 @@ None.
   - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/bootstrap.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/clients.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/provider_probe.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/ssot.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/env.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/worktree_catalog.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/worktree_runtime.py`
@@ -90,9 +96,16 @@ None.
   - `packages/di-effect-stdlib/src/di_effect_stdlib/config/env.py`
   - `packages/di-effect-stdlib/src/di_effect_stdlib/logging/core.py`
   - `packages/di-effect-tooling/pyproject.toml`
+  - `.githooks/_shadow_batch.py`
+  - `scripts/generate/generate_completions.py`
+  - `scripts/run/docker_shadow_exec_shared.py`
   - `scripts/run/run_policy.py`
   - `tests/unit/di_effect_tooling/test_mcp_smoke.py`
+  - `tests/unit/di_effect_tooling/test_mcp_servers_ssot.py`
   - `tests/unit/scripts/test_check_section_governance_outputs.py`
+  - `tests/unit/scripts/test_generate_completions.py`
+  - `tests/unit/scripts/test_pre_commit_hook_shadow.py`
+  - `tests/unit/scripts/test_run_docker_shadow_exec.py`
   - `tests/unit/di_effect_tooling/test_worktree_runtime.py`
 
 - Interfaces, migrations, or operational risks:
@@ -103,5 +116,7 @@ None.
   - Compat-matrix lanes now install interpreter-appropriate dev dependencies and avoid Python 3.6
     runtime traps while keeping MCP smoke coverage on Python 3.9+ where the runtime dependencies
     are supported.
+  - Low-floor proof helpers now keep shared shadow roots, pycache staging paths, SSOT search, and
+    CLI completion rendering inside version-compatible and governed runtime boundaries.
   - Module dependency contracts now describe the actual helper routing used by MCP/report/worktree
     code, reducing future policy regressions.

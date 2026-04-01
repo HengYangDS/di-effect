@@ -12,6 +12,7 @@ from datetime import timezone
 from types import SimpleNamespace
 
 from scripts.maintenance import maintain_autonomy_memory as memory_maintenance
+from tests import conftest as test_conftest
 
 # ============================================================================
 # Tests
@@ -67,6 +68,27 @@ def test_run_writes_report(monkeypatch, tmp_path):
     assert code == 0
     report_path = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'memory_maintenance_report.json'
     assert report_path.exists()
+
+
+def test_track_sqlite_connect_coerces_pathlike(monkeypatch, tmp_path):
+    captured = {}
+    sentinel = object()
+
+    def fake_connect(database, *args, **kwargs):
+        captured['database'] = database
+        captured['args'] = args
+        captured['kwargs'] = kwargs
+        return sentinel
+
+    monkeypatch.setattr(test_conftest, '_SQLITE_CONNECT', fake_connect)
+    monkeypatch.setattr(test_conftest, '_SQLITE_CONNECTIONS', [])
+
+    conn = test_conftest._track_sqlite_connect(tmp_path / 'tracked.sqlite')
+
+    assert conn is sentinel
+    assert isinstance(captured['database'], str)
+    assert captured['database'].endswith('tracked.sqlite')
+    assert [sentinel] == test_conftest._SQLITE_CONNECTIONS
 
 
 def test_maintain_db_supports_vacuum_true(tmp_path):

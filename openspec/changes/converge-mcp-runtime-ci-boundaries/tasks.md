@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 31/32 completed
+- Progress: 32/33 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -113,6 +113,11 @@
 - [x] 1.24 Keep the governed script-coverage inventory type-safe under hosted policy lanes by
   explicitly narrowing untyped payload dicts before keyed access, so `ty` no longer reports
   `Never`-key lookups for governance, policy, pre-commit, and justfile script-reference rows.
+- [x] 1.25 Close the final low-floor/runtime-governance follow-ons by bounding governed SSOT search
+  candidate reads for Python 3.6 full-suite execution, replacing direct `time.time_ns()` usage in
+  reusable hook/shadow helpers with version-compatible timestamp helpers, and resolving Click shell
+  completion through governed import indirection so CLI framework policy stays green without
+  regressing Python 3.6 completion generation.
 
 ---
 
