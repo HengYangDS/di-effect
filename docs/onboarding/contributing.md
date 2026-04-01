@@ -92,24 +92,25 @@ Remote/reviewed closure:
 
 ### GitLab Admin Baseline
 
-- Protect `task/*` with no developer push and no merge. Those branches are local execution state,
-  not remote collaboration surfaces.
-- Protect `integration/*` with no developer push and no merge. Those branches are local proof
-  state, not shared review branches.
-- Protect `dev` with no direct push. If your governance model requires maintainer approval for
-  `submit/* -> dev`, set merge authority to maintainers and require MR approval.
-- Protect `master` with no direct push and maintainer-only merge authority. Require MR approval for
-  `dev -> master`.
-- Keep `submit/*` as the only developer-publishable review branch surface. In GitLab this usually
-  means leaving `submit/*` unprotected, or protecting it only when developers still retain push
-  permission to create/update their review branches.
-- It is valid to require maintainer approval on both `submit/* -> dev` and `dev -> master`. That
-  does not change the branch model: developers still publish only `submit/*`, while maintainers
-  remain the only merge authority on shared integration and release branches.
+<!-- gitlab-branch-governance:begin -->
+
+- Canonical contract: `.config/tooling/repo/gitlab_branch_governance.toml`.
+- Validate locally: `python -m scripts.checks.check_gitlab_branch_governance_contract`.
+- Protect local-only execution branches `task/*` with no developer push and no merge. Those
+  branches are local execution state and stay off the canonical remote.
+- Protect local-only proof branches `integration/*` with no developer push and no merge. Those
+  branches are local proof state and stay off the canonical remote.
+- Keep `submit/*` as the only developer-publishable review branch surface. Developers may push it,
+  but merging `submit/*` into `dev` still requires `maintainer` authority and approval.
+- Protect integration branches `dev`, `develop` with no direct push. The canonical shared branch is
+  `dev`; allow merges only from `submit/*`, set merge authority to `maintainer`, and require
+  approval.
+- Protect release branches `master` with no direct push. Allow merges only from `dev`, `develop`,
+  set merge authority to `maintainer`, and require approval.
 - Enable merge checks that are edition-agnostic: pipeline must pass, discussions must be resolved,
-  and squash-on-merge should be required or strongly preferred.
-- Prefer deleting source branches after merge so remote `submit/*` branches do not accumulate after
-  acceptance.
+  squash-on-merge is `required_or_strongly_preferred`, and source-branch deletion is `preferred`.
+
+<!-- gitlab-branch-governance:end -->
 
 ---
 

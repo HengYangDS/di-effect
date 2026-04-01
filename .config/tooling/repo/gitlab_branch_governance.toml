@@ -1,0 +1,40 @@
+# ============================================================================
+# GitLab Branch Governance Contract
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-04-01"
+
+[local_only]
+task_prefixes = ["task/"]
+proof_prefixes = ["integration/"]
+remote_push_allowed = false
+remote_merge_allowed = false
+
+[review]
+prefixes = ["submit/"]
+developer_push_allowed = true
+approval_required_into_integration = true
+
+[integration]
+branches = ["dev", "develop"]
+canonical_branch = "dev"
+direct_push_allowed = false
+allowed_source_prefixes = ["submit/"]
+merge_authority = "maintainer"
+approval_required = true
+
+[release]
+branches = ["master"]
+direct_push_allowed = false
+allowed_source_branches = ["dev", "develop"]
+merge_authority = "maintainer"
+approval_required = true
+
+[merge_checks]
+pipeline_must_pass = true
+discussions_must_be_resolved = true
+squash_policy = "required_or_strongly_preferred"
+delete_source_branch_policy = "preferred"

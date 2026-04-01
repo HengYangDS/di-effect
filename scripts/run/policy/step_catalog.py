@@ -447,6 +447,10 @@ def _build_base_steps(context: dict) -> List[dict]:
             'Check branch promotion policy',
             [sys.executable, 'scripts/checks/check_branch_promotion_policy.py'],
         ),
+        policy_shared._make_step(
+            'Check GitLab branch governance contract',
+            [sys.executable, 'scripts/checks/check_gitlab_branch_governance_contract.py'],
+        ),
         *(
             [
                 policy_shared._make_step(
