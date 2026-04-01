@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: active
-- Progress: 5/6 completed
+- State: archived
+- Progress: 6/6 completed
 - Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -29,4 +33,4 @@
 ## Validation
 
 - [x] 2.1 Run `python -m pytest --no-cov tests/unit/scripts/test_pre_push_hook.py tests/unit/scripts/test_check_branch_promotion_policy.py`.
-- [ ] 2.2 Commit through the pre-commit gate and integrate the task worktree through `integration/dev`.
+- [x] 2.2 Commit through the pre-commit gate and integrate the task worktree through `integration/dev`.
