@@ -243,6 +243,13 @@ def _string_env_map(raw: Mapping[str, str]) -> Dict[str, str]:
 
 
 def _fallback_source_env(raw: Mapping[str, str]) -> Dict[str, str]:
-    """Return only MCP source keys used for YouTrack fallback derivation."""
+    """Return only MCP source keys used for YouTrack fallback derivation.
+
+    Args:
+        raw (Mapping[str, str]): Input env mapping to filter.
+
+    Returns:
+        Dict[str, str]: MCP source env subset used for fallback derivation.
+    """
     env = _string_env_map(raw)
     return {key: env[key] for key in YOUTRACK_MCP_ENV if key in env}

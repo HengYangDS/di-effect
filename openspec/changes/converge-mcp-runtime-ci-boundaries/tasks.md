@@ -112,6 +112,15 @@
   - Follow-up: materialize `tests.unit.scripts` as a real test package with an `__init__.py` so
     Python 3.6 importlib-mode fast tests can resolve shared support modules such as
     `_pre_commit_hook_support` and `_run_policy_support` without namespace-package drift.
+  - Follow-up: route low-floor async tests through `di_effect_core.concurrency.asyncio.get_event_loop_safe()`
+    instead of direct `asyncio.get_running_loop()` so Python 3.6 compat lanes can validate
+    `gather_with_limit()` future handling without tripping over a missing stdlib API.
+  - Follow-up: replace direct `asyncio.run()` usage in low-floor async scope-builder tests with
+    explicit event-loop setup so Python 3.6 compat lanes can exercise async wrapper behavior on
+    the declared support floor.
+  - Follow-up: keep stdlib ISO date fallback parsing working on Python 3.6 by parsing `%Y-%m-%d`
+    date-only inputs without forcing `%z` support on `datetime.strptime`, so low-floor compat lanes
+    do not drop plain-date casts to `None` when the manual ISO fallback path is exercised.
   - Follow-up: clear hosted-policy regressions exposed after the GitLab validator fallback change
     (`pydoclint` contract drift and CLI completion refresh).
   - Follow-up: scope the hosted GitLab docs proof lane to changed documentation paths so unrelated
