@@ -25,6 +25,7 @@ authority_kind = "compat"
 canonical_module = "di_effect_compat.attrs"
 canonical_symbols = ["define", "field", "frozen"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/attrs.py"]
+raw_external_dependencies = ["attrs"]
 allowed_wrapper_functions = []
 
 [[authority]]
@@ -33,6 +34,7 @@ authority_kind = "compat"
 canonical_module = "di_effect_compat.cache"
 canonical_symbols = ["cache", "cached_property"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/cache.py"]
+raw_external_dependencies = ["backports.cached_property"]
 allowed_wrapper_functions = []
 
 [[authority]]
@@ -41,6 +43,7 @@ authority_kind = "compat"
 canonical_module = "di_effect_compat.contextlib"
 canonical_symbols = ["asynccontextmanager", "nullcontext"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/contextlib.py"]
+raw_external_dependencies = ["async_generator"]
 allowed_wrapper_functions = []
 
 [[authority]]
@@ -49,6 +52,7 @@ authority_kind = "compat"
 canonical_module = "di_effect_compat.dispatch"
 canonical_symbols = ["singledispatchmethod"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/dispatch.py"]
+raw_external_dependencies = ["singledispatchmethod"]
 allowed_wrapper_functions = []
 
 [[authority]]
@@ -57,6 +61,7 @@ authority_kind = "compat"
 canonical_module = "di_effect_compat.metadata"
 canonical_symbols = ["entry_points"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/metadata.py"]
+raw_external_dependencies = ["importlib_metadata"]
 allowed_wrapper_functions = []
 
 [[authority]]
@@ -65,6 +70,7 @@ authority_kind = "compat"
 canonical_module = "di_effect_compat.resources"
 canonical_symbols = ["files"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/resources.py"]
+raw_external_dependencies = ["importlib_resources"]
 allowed_wrapper_functions = []
 
 [[authority]]
@@ -73,6 +79,7 @@ authority_kind = "compat"
 canonical_module = "di_effect_compat.toml"
 canonical_symbols = ["tomllib.load", "tomllib.loads"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/toml.py"]
+raw_external_dependencies = ["tomli"]
 allowed_wrapper_functions = []
 
 [[authority]]
@@ -81,6 +88,7 @@ authority_kind = "compat"
 canonical_module = "di_effect_compat.zoneinfo"
 canonical_symbols = ["ZoneInfo", "available_timezones"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/zoneinfo.py"]
+raw_external_dependencies = ["backports.zoneinfo"]
 allowed_wrapper_functions = []
 
 [[authority]]
@@ -96,6 +104,7 @@ canonical_symbols = [
   "set_map_backend_mode",
 ]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/map_backend.py"]
+raw_external_dependencies = []
 allowed_wrapper_functions = [
   { wrapper = "packages/di-effect-core/src/di_effect_core/collections/pmap.py:pmap", owner = "architecture-committee", reason = "Legacy public alias that preserves the stable pmap helper surface over compat.map_backend.", expires_on = "2027-04-01" },
   { wrapper = "packages/di-effect-core/src/di_effect_core/collections/pmap.py:to_pmap", owner = "architecture-committee", reason = "Legacy public alias retained while callers migrate to pmap.", expires_on = "2027-04-01" },
@@ -107,6 +116,7 @@ authority_kind = "stdlib_same_name"
 canonical_module = "contextvars"
 canonical_symbols = []
 owner_paths = []
+raw_external_dependencies = []
 allowed_wrapper_functions = []
 
 [[authority]]
@@ -115,6 +125,7 @@ authority_kind = "stdlib_same_name"
 canonical_module = "graphlib"
 canonical_symbols = []
 owner_paths = []
+raw_external_dependencies = []
 allowed_wrapper_functions = []
 
 [[authority]]
@@ -123,4 +134,5 @@ authority_kind = "local_shim"
 canonical_module = "di_effect_core.concurrency.asyncio"
 canonical_symbols = ["to_thread"]
 owner_paths = ["packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py"]
+raw_external_dependencies = []
 allowed_wrapper_functions = []

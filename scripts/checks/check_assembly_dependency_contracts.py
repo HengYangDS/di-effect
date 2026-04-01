@@ -20,11 +20,10 @@ from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.assembly_dependency_contracts_policy import (
     ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES,
 )
-from di_effect_tooling.repo.assembly_dependency_contracts_policy import (
-    ASSEMBLY_DEPENDENCY_CONTRACTS_CORE_FORBIDDEN_EXTERNAL_DEPS,
-)
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.layout import CORE_PACKAGE
+from di_effect_tooling.repo.compat_capability_authority_policy import (
+    COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP,
+)
 from di_effect_tooling.repo.packages import iter_package_pyprojects
 from di_effect_tooling.repo.root import repo_root
 
@@ -73,11 +72,43 @@ def _collect_internal_dependencies(project: Dict[str, object]) -> Set[str]:
     return {name for name in _collect_dependency_names(project) if name.startswith('di-effect-')}
 
 
-def _core_forbidden_dependencies(project: Dict[str, object]) -> List[str]:
-    """Return forbidden external dependencies used by di-effect-core."""
-    forbidden = set(ASSEMBLY_DEPENDENCY_CONTRACTS_CORE_FORBIDDEN_EXTERNAL_DEPS)
+def _raw_compat_provider_dependencies(
+    package_name: str,
+    project: Dict[str, object],
+) -> List[str]:
+    """Return raw compat-provider dependencies declared outside their owner package."""
     names = _collect_dependency_names(project)
-    return sorted(name for name in names if name in forbidden)
+    return sorted(
+        name
+        for name in names
+        if name in COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP
+        and COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP[name][0] != package_name
+    )
+
+
+def _render_raw_compat_provider_violation(package_name: str, dependencies: List[str]) -> str:
+    """Render one raw compat-provider dependency ownership violation."""
+    owner_packages = sorted(
+        {
+            COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP[name][0]
+            for name in dependencies
+        }
+    )
+    authorities = sorted(
+        {
+            COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP[name][1]
+            for name in dependencies
+        }
+    )
+    return (
+        '{0}: forbidden raw compat-provider deps {1} (owned by {2} via {3}; '
+        'use the canonical compat authority instead)'
+    ).format(
+        package_name,
+        dependencies,
+        owner_packages,
+        authorities,
+    )
 
 
 def _render_failure_report(
@@ -181,15 +212,11 @@ def _run() -> int:
             internal = _collect_internal_dependencies(project)
             internal.discard(package_name)
 
-            if package_name == CORE_PACKAGE:
-                forbidden = _core_forbidden_dependencies(project)
-                if forbidden:
-                    policy_violations.append(
-                        '{0}: forbidden dependency {1} (use di-effect-compat.attrs)'.format(
-                            package_name,
-                            forbidden,
-                        )
-                    )
+            forbidden = _raw_compat_provider_dependencies(package_name, project)
+            if forbidden:
+                policy_violations.append(
+                    _render_raw_compat_provider_violation(package_name, forbidden)
+                )
 
             allowed = allowed_map.get(package_name)
             if allowed is None:

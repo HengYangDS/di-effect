@@ -42,7 +42,9 @@ def test_run_emits_success_when_contracts_match(monkeypatch, tmp_path: Path) -> 
         '_collect_internal_dependencies',
         lambda project: set() if project['name'] == 'di-effect-core' else {'di-effect-core'},
     )
-    monkeypatch.setattr(module, '_core_forbidden_dependencies', lambda project: [])
+    monkeypatch.setattr(
+        module, '_raw_compat_provider_dependencies', lambda package_name, project: []
+    )
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
     exit_code = module._run()  # noqa: SLF001
@@ -96,8 +98,13 @@ def test_run_emits_failure_report_when_contract_issues_exist(monkeypatch, tmp_pa
     )
     monkeypatch.setattr(
         module,
-        '_core_forbidden_dependencies',
-        lambda project: ['attrs'] if project['name'] == 'di-effect-core' else [],
+        'COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP',
+        {'attrs': ('di-effect-compat', 'compat.attrs')},
+    )
+    monkeypatch.setattr(
+        module,
+        '_raw_compat_provider_dependencies',
+        lambda package_name, project: ['attrs'] if package_name == 'di-effect-core' else [],
     )
     monkeypatch.setattr(module, 'emit_report', _capture)
 
@@ -109,7 +116,10 @@ def test_run_emits_failure_report_when_contract_issues_exist(monkeypatch, tmp_pa
             module._render_failure_report(  # noqa: SLF001
                 package_count=3,
                 policy_violations=[
-                    "di-effect-core: forbidden dependency ['attrs'] (use di-effect-compat.attrs)"
+                    module._render_raw_compat_provider_violation(  # noqa: SLF001
+                        'di-effect-core',
+                        ['attrs'],
+                    )
                 ],
                 missing_contracts=['di-effect-cli'],
                 stale_contracts=['di-effect-extra'],
@@ -124,7 +134,10 @@ def test_run_emits_failure_report_when_contract_issues_exist(monkeypatch, tmp_pa
                 'report_sections': module._failure_report_sections(  # noqa: SLF001
                     package_count=3,
                     policy_violations=[
-                        "di-effect-core: forbidden dependency ['attrs'] (use di-effect-compat.attrs)"
+                        module._render_raw_compat_provider_violation(  # noqa: SLF001
+                            'di-effect-core',
+                            ['attrs'],
+                        )
                     ],
                     missing_contracts=['di-effect-cli'],
                     stale_contracts=['di-effect-extra'],

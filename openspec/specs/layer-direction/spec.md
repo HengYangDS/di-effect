@@ -79,6 +79,15 @@ surface directly instead of introducing second shared passthrough wrappers.
 - THEN it MUST call the canonical owner surface directly
 - AND it MUST NOT add a second shared passthrough wrapper that only forwards parameters unchanged
 
+#### Scenario: governed package metadata reuses the canonical owner package
+
+- GIVEN the tracked compatibility-authority policy assigns raw provider dependencies for one
+  governed compatibility capability to its canonical owner package
+- WHEN another governed package declares Python dependencies for that capability
+- THEN it MUST depend on the canonical owner package instead of the raw provider dependency directly
+- AND only the authority owner package MAY declare that raw provider dependency in governed package
+  metadata
+
 #### Scenario: same-module wrapper chains still resolve to the canonical authority
 
 - GIVEN one repo-local module defines a passthrough wrapper that calls another wrapper in the same

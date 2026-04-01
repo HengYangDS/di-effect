@@ -26,8 +26,14 @@ def test_defaults_are_loaded():
     assert 'compat.attrs' in by_name
     assert 'compat.metadata' in by_name
     assert by_name['core.asyncio.to_thread'].canonical_symbols == ('to_thread',)
+    assert by_name['compat.attrs'].raw_external_dependencies == ('attrs',)
+    assert by_name['compat.toml'].raw_external_dependencies == ('tomli',)
     assert policy_module.COMPAT_CAPABILITY_AUTHORITY_FAIL_ON_STALE_ALLOWLIST is True
     assert policy_module.COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS == 30
+    assert policy_module.COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP['attrs'] == (
+        'di-effect-compat',
+        'compat.attrs',
+    )
     assert 'packages' in policy_module.COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS
     assert 'tools' in policy_module.COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS
     assert (
@@ -65,7 +71,8 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 'authority_kind = "compat"',
                 'canonical_module = "di_effect_compat.sample"',
                 'canonical_symbols = ["load"]',
-                'owner_paths = ["packages/sample.py"]',
+                'owner_paths = ["packages/di-effect-sample/src/di_effect_sample.py"]',
+                'raw_external_dependencies = ["demo-backport"]',
                 (
                     'allowed_wrapper_functions = [{ wrapper = "scripts/demo.py:load", '
                     'owner = "architecture-committee", reason = "Legacy shared helper during '
@@ -82,6 +89,9 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS == ('alpha',)
         assert module.COMPAT_CAPABILITY_AUTHORITY_EXCLUDE_PATHS == ('alpha/generated.py',)
         assert module.COMPAT_CAPABILITY_AUTHORITY_FAIL_ON_STALE_ALLOWLIST is False
+        assert module.COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP == {
+            'demo-backport': ('di-effect-sample', 'compat.sample')
+        }
         assert module.COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS == (
             'scripts/demo.py:load',
         )
@@ -89,6 +99,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         authority = module.COMPAT_CAPABILITY_AUTHORITIES[0]
         assert authority.name == 'compat.sample'
         assert authority.canonical_symbols == ('load',)
+        assert authority.raw_external_dependencies == ('demo-backport',)
         assert (
             authority.allowed_wrapper_exceptions[0].reason
             == 'Legacy shared helper during migration.'
@@ -120,7 +131,8 @@ def test_policy_rejects_wrapper_exception_inside_review_window(monkeypatch, tmp_
                 'authority_kind = "compat"',
                 'canonical_module = "di_effect_compat.sample"',
                 'canonical_symbols = ["load"]',
-                'owner_paths = ["packages/sample.py"]',
+                'owner_paths = ["packages/di-effect-sample/src/di_effect_sample.py"]',
+                'raw_external_dependencies = []',
                 (
                     'allowed_wrapper_functions = [{ wrapper = "scripts/demo.py:load", '
                     'owner = "architecture-committee", reason = "Legacy shared helper during '
@@ -134,6 +146,53 @@ def test_policy_rejects_wrapper_exception_inside_review_window(monkeypatch, tmp_
     monkeypatch.setenv('DI_EFFECT_COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH', str(policy_path))
     try:
         with pytest.raises(ValueError, match='review window'):
+            importlib.reload(policy_module)
+    finally:
+        monkeypatch.delenv('DI_EFFECT_COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH', raising=False)
+        importlib.reload(policy_module)
+
+
+def test_policy_rejects_duplicate_raw_external_dependency(monkeypatch, tmp_path):
+    policy_path = tmp_path / 'compat_capability_authority.toml'
+    policy_path.write_text(
+        '\n'.join(
+            [
+                '[scan]',
+                'roots = ["alpha"]',
+                'suffixes = [".py"]',
+                'exclude_paths = []',
+                '',
+                '[governance]',
+                'review_window_days = 30',
+                '',
+                '[rules]',
+                'fail_on_stale_allowlist = false',
+                '',
+                '[[authority]]',
+                'name = "compat.first"',
+                'authority_kind = "compat"',
+                'canonical_module = "di_effect_compat.first"',
+                'canonical_symbols = ["load"]',
+                'owner_paths = ["packages/di-effect-compat/src/di_effect_compat/first.py"]',
+                'raw_external_dependencies = ["demo-backport"]',
+                'allowed_wrapper_functions = []',
+                '',
+                '[[authority]]',
+                'name = "compat.second"',
+                'authority_kind = "compat"',
+                'canonical_module = "di_effect_compat.second"',
+                'canonical_symbols = ["dump"]',
+                'owner_paths = ["packages/di-effect-compat/src/di_effect_compat/second.py"]',
+                'raw_external_dependencies = ["demo-backport"]',
+                'allowed_wrapper_functions = []',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH', str(policy_path))
+    try:
+        with pytest.raises(ValueError, match='duplicate raw external dependency'):
             importlib.reload(policy_module)
     finally:
         monkeypatch.delenv('DI_EFFECT_COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH', raising=False)

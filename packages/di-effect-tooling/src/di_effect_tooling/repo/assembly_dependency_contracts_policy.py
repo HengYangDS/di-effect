@@ -26,7 +26,6 @@ from di_effect_tooling.repo.repo_ontology import load_repo_ontology_strict
 
 __all__ = [
     'ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES',
-    'ASSEMBLY_DEPENDENCY_CONTRACTS_CORE_FORBIDDEN_EXTERNAL_DEPS',
     'ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_DEFAULT_PATH',
     'ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_ENV',
     'ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_PATH',
@@ -55,7 +54,6 @@ ASSEMBLY_DEPENDENCY_CONTRACTS_SOURCE_ASSET_KIND: object
 ASSEMBLY_DEPENDENCY_CONTRACTS_SOURCE_SURFACE_ROLE: object
 ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_ASSET_KIND: object
 ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_SURFACE_ROLE: object
-ASSEMBLY_DEPENDENCY_CONTRACTS_CORE_FORBIDDEN_EXTERNAL_DEPS: object
 ASSEMBLY_DEPENDENCY_CONTRACT_ROWS: object
 ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES: object
 
@@ -237,7 +235,6 @@ def _apply_payload(payload: Dict[str, object]) -> None:
     global ASSEMBLY_DEPENDENCY_CONTRACTS_SOURCE_SURFACE_ROLE  # noqa: PLW0603
     global ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_ASSET_KIND  # noqa: PLW0603
     global ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_SURFACE_ROLE  # noqa: PLW0603
-    global ASSEMBLY_DEPENDENCY_CONTRACTS_CORE_FORBIDDEN_EXTERNAL_DEPS  # noqa: PLW0603
     global ASSEMBLY_DEPENDENCY_CONTRACT_ROWS  # noqa: PLW0603
     global ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES  # noqa: PLW0603
 
@@ -278,11 +275,6 @@ def _apply_payload(payload: Dict[str, object]) -> None:
         role_field='contracts.target_surface_role',
     )
 
-    rules = cast(Dict[str, object], payload['rules'])
-    forbidden_deps = _as_string_tuple(
-        rules['core_forbidden_external_dependencies'],
-        field='rules.core_forbidden_external_dependencies',
-    )
     rows = _parse_contract_rows(
         payload['assembly'],
         source_prefix=source_prefix,
@@ -293,7 +285,6 @@ def _apply_payload(payload: Dict[str, object]) -> None:
     ASSEMBLY_DEPENDENCY_CONTRACTS_SOURCE_SURFACE_ROLE = source_surface_role
     ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_ASSET_KIND = target_asset_kind
     ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_SURFACE_ROLE = target_surface_role
-    ASSEMBLY_DEPENDENCY_CONTRACTS_CORE_FORBIDDEN_EXTERNAL_DEPS = forbidden_deps
     ASSEMBLY_DEPENDENCY_CONTRACT_ROWS = rows
     ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES = {
         row.assembly: tuple(

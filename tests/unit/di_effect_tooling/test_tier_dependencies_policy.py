@@ -28,9 +28,6 @@ def _policy_text() -> str:
                 'target_asset_kind = "Assembly"',
                 'target_surface_role = "assemblies"',
                 '',
-                '[rules]',
-                'core_forbidden_external_dependencies = ["attrs", "pyrsistent"]',
-                '',
                 '[[assembly]]',
                 'assembly_id = "pkg:di-effect-compat"',
                 'assembly = "di-effect-compat"',
@@ -68,10 +65,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     monkeypatch.setenv('DI_EFFECT_ASSEMBLY_DEPENDENCY_CONTRACTS_PATH', str(policy_path))
     reloaded = importlib.reload(module)
     try:
-        assert reloaded.ASSEMBLY_DEPENDENCY_CONTRACTS_CORE_FORBIDDEN_EXTERNAL_DEPS == (
-            'attrs',
-            'pyrsistent',
-        )
         assert reloaded.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES == {
             'di-effect-compat': (),
             'di-effect-core': ('di-effect-compat',),

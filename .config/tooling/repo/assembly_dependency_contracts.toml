@@ -13,9 +13,6 @@ source_surface_role = "assemblies"
 target_asset_kind = "Assembly"
 target_surface_role = "assemblies"
 
-[rules]
-core_forbidden_external_dependencies = ["attrs"]
-
 [[assembly]]
 assembly_id = "pkg:di-effect-ai"
 assembly = "di-effect-ai"

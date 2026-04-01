@@ -38,7 +38,7 @@ def _write_pyproject(path: Path, *, name: str, dependencies) -> None:
 # ============================================================================
 
 
-def test_core_forbidden_dependencies_detects_attrs():
+def test_raw_compat_provider_dependencies_detect_attrs_outside_owner():
     project = {
         'dependencies': [
             'attrs>=22.0',
@@ -47,7 +47,15 @@ def test_core_forbidden_dependencies_detects_attrs():
         'optional-dependencies': {},
     }
 
-    assert module._core_forbidden_dependencies(project) == ['attrs']
+    original = module.COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP
+    module.COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP = {
+        'attrs': ('di-effect-compat', 'compat.attrs')
+    }
+    try:
+        assert module._raw_compat_provider_dependencies('di-effect-core', project) == ['attrs']
+        assert module._raw_compat_provider_dependencies('di-effect-compat', project) == []
+    finally:
+        module.COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP = original
 
 
 def test_main_passes_for_matching_contracts(monkeypatch, tmp_path):
@@ -64,7 +72,7 @@ def test_main_passes_for_matching_contracts(monkeypatch, tmp_path):
         'ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES',
         {'di-effect-core': ('di-effect-compat',)},
     )
-    monkeypatch.setattr(module, 'ASSEMBLY_DEPENDENCY_CONTRACTS_CORE_FORBIDDEN_EXTERNAL_DEPS', ())
+    monkeypatch.setattr(module, 'COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP', {})
 
     assert module.main() == 0
 
@@ -79,6 +87,6 @@ def test_main_reports_missing_contract_row(monkeypatch, tmp_path):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_iter_pyproject_paths', lambda root: (pyproject,))
     monkeypatch.setattr(module, 'ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES', {})
-    monkeypatch.setattr(module, 'ASSEMBLY_DEPENDENCY_CONTRACTS_CORE_FORBIDDEN_EXTERNAL_DEPS', ())
+    monkeypatch.setattr(module, 'COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP', {})
 
     assert module.main() == 1

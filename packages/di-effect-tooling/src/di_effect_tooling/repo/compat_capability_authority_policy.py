@@ -29,6 +29,7 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 __all__ = [
     'COMPAT_CAPABILITY_AUTHORITIES',
+    'COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP',
     'COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_EXCEPTIONS',
     'COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS',
     'COMPAT_CAPABILITY_AUTHORITY_EXCLUDE_PATHS',
@@ -38,8 +39,6 @@ __all__ = [
     'COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH',
     'COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS',
     'COMPAT_CAPABILITY_AUTHORITY_SCAN_SUFFIXES',
-    'CompatCapabilityAuthority',
-    'CompatCapabilityAuthorityWrapperException',
 ]
 
 # ============================================================================
@@ -52,6 +51,7 @@ COMPAT_CAPABILITY_AUTHORITY_POLICY_DEFAULT_PATH = Path(
 )
 COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH = COMPAT_CAPABILITY_AUTHORITY_POLICY_DEFAULT_PATH.as_posix()
 _AUTHORITY_KINDS = frozenset({'compat', 'local_shim', 'stdlib_same_name'})
+_OWNER_PATH_MIN_PARTS = 3
 
 COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS: object
 COMPAT_CAPABILITY_AUTHORITY_SCAN_SUFFIXES: object
@@ -59,12 +59,13 @@ COMPAT_CAPABILITY_AUTHORITY_EXCLUDE_PATHS: object
 COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS = 30
 COMPAT_CAPABILITY_AUTHORITY_FAIL_ON_STALE_ALLOWLIST = True
 COMPAT_CAPABILITY_AUTHORITIES: object
+COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP: object
 COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_EXCEPTIONS: object
 COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS: object
 
 
 @frozen
-class CompatCapabilityAuthorityWrapperException:
+class _CompatCapabilityAuthorityWrapperException:
     """One explicit wrapper exception entry.
 
     Attributes:
@@ -81,7 +82,7 @@ class CompatCapabilityAuthorityWrapperException:
 
 
 @frozen
-class CompatCapabilityAuthority:
+class _CompatCapabilityAuthority:
     """Canonical authority contract for one compatibility capability.
 
     Attributes:
@@ -90,8 +91,10 @@ class CompatCapabilityAuthority:
         canonical_module (str): Canonical import module.
         canonical_symbols (Tuple[str, ...]): Redundant-wrapper targets for the authority.
         owner_paths (Tuple[str, ...]): Repo-relative canonical implementation owner files.
+        raw_external_dependencies (Tuple[str, ...]): Raw external dependencies owned by the
+            authority package for this compatibility capability.
         allowed_wrapper_exceptions
-            (Tuple[CompatCapabilityAuthorityWrapperException, ...]): Explicit structured wrapper
+            (Tuple[_CompatCapabilityAuthorityWrapperException, ...]): Explicit structured wrapper
             exceptions.
         allowed_wrapper_functions (Tuple[str, ...]): Flattened wrapper identifiers for checks.
     """
@@ -101,7 +104,8 @@ class CompatCapabilityAuthority:
     canonical_module: str
     canonical_symbols: Tuple[str, ...]
     owner_paths: Tuple[str, ...]
-    allowed_wrapper_exceptions: Tuple[CompatCapabilityAuthorityWrapperException, ...]
+    raw_external_dependencies: Tuple[str, ...]
+    allowed_wrapper_exceptions: Tuple[_CompatCapabilityAuthorityWrapperException, ...]
     allowed_wrapper_functions: Tuple[str, ...]
 
 
@@ -212,7 +216,7 @@ def _parse_wrapper_functions(
     raw: object,
     *,
     review_window_days: int,
-) -> Tuple[CompatCapabilityAuthorityWrapperException, ...]:
+) -> Tuple[_CompatCapabilityAuthorityWrapperException, ...]:
     if not isinstance(raw, list):
         raise TypeError(
             f'Expected authority.allowed_wrapper_functions list, got {type(raw).__name__}'
@@ -239,7 +243,7 @@ def _parse_wrapper_functions(
             review_window_days=review_window_days,
         )
         wrappers.append(
-            CompatCapabilityAuthorityWrapperException(
+            _CompatCapabilityAuthorityWrapperException(
                 wrapper=wrapper,
                 owner=_as_string(
                     row.get('owner'),
@@ -259,7 +263,7 @@ def _parse_authorities(
     raw: object,
     *,
     review_window_days: int,
-) -> Tuple[CompatCapabilityAuthority, ...]:
+) -> Tuple[_CompatCapabilityAuthority, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected authority list, got {type(raw).__name__}')
     authorities = []
@@ -272,7 +276,7 @@ def _parse_authorities(
             review_window_days=review_window_days,
         )
         authorities.append(
-            CompatCapabilityAuthority(
+            _CompatCapabilityAuthority(
                 name=_as_string(row['name'], field='authority.name'),
                 authority_kind=_as_authority_kind(row['authority_kind']),
                 canonical_module=_as_string(
@@ -288,6 +292,10 @@ def _parse_authorities(
                     field='authority.owner_paths',
                     normalize_paths=True,
                 ),
+                raw_external_dependencies=_as_string_tuple(
+                    row['raw_external_dependencies'],
+                    field='authority.raw_external_dependencies',
+                ),
                 allowed_wrapper_exceptions=allowed_wrapper_exceptions,
                 allowed_wrapper_functions=tuple(
                     exception.wrapper for exception in allowed_wrapper_exceptions
@@ -299,10 +307,11 @@ def _parse_authorities(
     return authority_tuple
 
 
-def _validate_unique_authorities(authorities: Tuple[CompatCapabilityAuthority, ...]) -> None:
+def _validate_unique_authorities(authorities: Tuple[_CompatCapabilityAuthority, ...]) -> None:
     seen_names: Set[str] = set()
     seen_targets: Set[str] = set()
     seen_wrappers: Set[str] = set()
+    seen_raw_dependencies: Set[str] = set()
     for authority in authorities:
         if authority.name in seen_names:
             raise ValueError(f'duplicate authority.name {authority.name!r}')
@@ -316,10 +325,39 @@ def _validate_unique_authorities(authorities: Tuple[CompatCapabilityAuthority, .
             if wrapper in seen_wrappers:
                 raise ValueError(f'duplicate allowed wrapper {wrapper!r}')
             seen_wrappers.add(wrapper)
+        if authority.raw_external_dependencies:
+            _authority_owner_package(authority)
+        for dependency in authority.raw_external_dependencies:
+            if dependency in seen_raw_dependencies:
+                raise ValueError(f'duplicate raw external dependency {dependency!r}')
+            seen_raw_dependencies.add(dependency)
+
+
+def _authority_owner_package(authority: _CompatCapabilityAuthority) -> str:
+    owner_paths = authority.owner_paths
+    if not owner_paths:
+        raise ValueError(
+            f'authority.raw_external_dependencies requires owner_paths for {authority.name!r}'
+        )
+    package_names = set()
+    for path in owner_paths:
+        parts = path.split('/')
+        if len(parts) < _OWNER_PATH_MIN_PARTS or parts[0] != 'packages':
+            raise ValueError(
+                'authority.owner_paths must live under packages/<package>/... for '
+                f'{authority.name!r}: {path!r}'
+            )
+        package_names.add(parts[1])
+    if len(package_names) != 1:
+        raise ValueError(
+            'authority.raw_external_dependencies must resolve to one owning package for '
+            f'{authority.name!r}'
+        )
+    return next(iter(package_names))
 
 
 def _flatten_allowed_wrapper_functions(
-    authorities: Tuple[CompatCapabilityAuthority, ...],
+    authorities: Tuple[_CompatCapabilityAuthority, ...],
 ) -> Tuple[str, ...]:
     wrappers = []
     seen = set()
@@ -333,8 +371,8 @@ def _flatten_allowed_wrapper_functions(
 
 
 def _flatten_allowed_wrapper_exceptions(
-    authorities: Tuple[CompatCapabilityAuthority, ...],
-) -> Tuple[CompatCapabilityAuthorityWrapperException, ...]:
+    authorities: Tuple[_CompatCapabilityAuthority, ...],
+) -> Tuple[_CompatCapabilityAuthorityWrapperException, ...]:
     wrappers = []
     seen = set()
     for authority in authorities:
@@ -346,6 +384,19 @@ def _flatten_allowed_wrapper_exceptions(
     return tuple(wrappers)
 
 
+def _flatten_external_dependency_ownership(
+    authorities: Tuple[_CompatCapabilityAuthority, ...],
+) -> Dict[str, Tuple[str, str]]:
+    ownership = {}
+    for authority in authorities:
+        if not authority.raw_external_dependencies:
+            continue
+        owner_package = _authority_owner_package(authority)
+        for dependency in authority.raw_external_dependencies:
+            ownership[dependency] = (owner_package, authority.name)
+    return ownership
+
+
 def _apply_payload(payload: Dict[str, object]) -> None:
     global COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS  # noqa: PLW0603
     global COMPAT_CAPABILITY_AUTHORITY_SCAN_SUFFIXES  # noqa: PLW0603
@@ -353,6 +404,7 @@ def _apply_payload(payload: Dict[str, object]) -> None:
     global COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS  # noqa: PLW0603
     global COMPAT_CAPABILITY_AUTHORITY_FAIL_ON_STALE_ALLOWLIST  # noqa: PLW0603
     global COMPAT_CAPABILITY_AUTHORITIES  # noqa: PLW0603
+    global COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP  # noqa: PLW0603
     global COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_EXCEPTIONS  # noqa: PLW0603
     global COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS  # noqa: PLW0603
 
@@ -385,6 +437,9 @@ def _apply_payload(payload: Dict[str, object]) -> None:
         review_window_days=COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS,
     )
     COMPAT_CAPABILITY_AUTHORITIES = authorities
+    COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP = (
+        _flatten_external_dependency_ownership(authorities)
+    )
     COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_EXCEPTIONS = _flatten_allowed_wrapper_exceptions(
         authorities
     )
