@@ -681,6 +681,22 @@ branch-promotion model even when ordinary development runs without remote access
 - THEN that published baseline block MUST match the tracked contract rendering
 - AND drift between policy and contributor guidance MUST fail closed
 
+#### Scenario: operator exports the admin checklist locally
+
+- GIVEN the tracked GitLab branch-governance contract is available locally
+- WHEN the operator runs the local export command with `--format markdown`
+- THEN the command MUST emit one operator-facing Markdown checklist derived from the tracked
+  contract only
+- AND that checklist MUST preserve the same branch-role invariants documented in contributor
+  guidance
+
+#### Scenario: operator exports machine-readable admin data locally
+
+- GIVEN the tracked GitLab branch-governance contract is available locally
+- WHEN the operator runs the local export command with `--format json`
+- THEN the command MUST emit machine-readable JSON derived from the same contract state
+- AND the JSON export MUST stay semantically aligned with the Markdown checklist export
+
 ### Requirement: Task Closeout Audit Classifies Local Task Closure Backlog
 
 The repository MUST provide one explicit local-first task-closeout audit surface that classifies
