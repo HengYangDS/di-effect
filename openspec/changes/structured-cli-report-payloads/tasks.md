@@ -5,8 +5,8 @@
 ## Status
 
 - State: in-progress
-- Progress: 7/8 completed
-- Last Updated: 2026-03-30
+- Progress: 8/9 completed
+- Last Updated: 2026-04-01
 
 ---
 
@@ -32,6 +32,7 @@
 
 - [x] 2.1 Run targeted regression tests for output, MCP CLI, resources, and usage/help reports.
 - [x] 2.2 Run the fast policy lane after the OpenSpec delta is in place.
+- [x] 2.3 Keep check-script failure report proof aligned with the structured payload contract.
 
 ---
 

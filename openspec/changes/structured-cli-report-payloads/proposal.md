@@ -25,8 +25,8 @@ stable structured report metadata from the same source sections.
   stream output
 - update governed check-reporting helpers, MCP CLI report surfaces, and resource resolution output
   to build text from structured section payloads instead of duplicating rendering logic
-- add regression coverage for output metadata, MCP report sections, resources output, and usage/help
-  reports
+- add regression coverage for output metadata, check failure and usage/help reports, MCP report
+  sections, and resources output
 
 Out of scope:
 
@@ -62,4 +62,5 @@ None.
 - `tests/unit/di_effect_tooling/test_output.py`
 - `tests/unit/di_effect_tooling/test_mcp_cli.py`
 - `tests/unit/di_effect_cli/test_resources_commands.py`
+- `tests/unit/scripts/test_check_module_dependency_contracts.py`
 - `tests/unit/scripts/test_check_usage_outputs.py`

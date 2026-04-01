@@ -192,15 +192,20 @@ def test_main_emits_failure_report_when_violations_are_found(monkeypatch, tmp_pa
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Module dependency contracts',
-                issues=violations,
-                hint='update module_dependency_contracts.toml [module_scope] or move imports to an allowed scope',
-            ),
-            {'level': 'error'},
-        )
+    assert len(reports) == 1
+    rendered, kwargs = reports[0]
+    assert rendered == rendering_module.render_check_failure_report(
+        'Module dependency contracts',
+        issues=violations,
+        hint='update module_dependency_contracts.toml [module_scope] or move imports to an allowed scope',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Module dependency contracts'
+    assert [section['title'] for section in kwargs['report_sections']] == [
+        'Summary',
+        'Issues',
+        'Hint',
     ]
 
 
