@@ -188,7 +188,7 @@ def test_handoff_primary_dirty_worktree_can_drop_source_and_repair(
     monkeypatch.setattr(module, '_apply_scope_to_worktree', lambda **_kwargs: None)
     monkeypatch.setattr(
         module,
-        '_drop_scope_from_primary',
+        '_drop_scope_from_checkout',
         lambda root, scope: calls.setdefault('drop', (root, scope)),
     )
     monkeypatch.setattr(
@@ -260,6 +260,150 @@ def test_handoff_primary_dirty_worktree_requires_drop_source_for_repair(tmp_path
         assert 'drop_source=True' in str(exc)
     else:
         raise AssertionError('Expected repair_primary to require drop_source.')
+
+
+def test_handoff_dirty_task_worktree_transfers_scope_and_can_retire_source(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    primary = tmp_path / 'repo'
+    source = tmp_path / 'repo-task-source'
+    target = tmp_path / 'repo-task-target'
+    status = _status(primary_root=primary, current_root=primary)
+    scope = module.DirtyWorktreeScope(
+        staged_patch='stage',
+        unstaged_patch='work',
+        tracked_paths=('packages/demo.py',),
+        untracked_paths=('notes.txt',),
+    )
+    retirement = object()
+    calls = {}
+    monkeypatch.setattr(
+        module,
+        'evaluate_primary_worktree_branch',
+        lambda *_args, **_kwargs: status,
+    )
+    monkeypatch.setattr(module, '_find_task_worktree', lambda *_args, **_kwargs: source.resolve())
+    monkeypatch.setattr(module, 'collect_dirty_worktree_scope', lambda _root: scope)
+    monkeypatch.setattr(
+        module,
+        'ensure_task_worktree',
+        lambda *args, **kwargs: _bootstrap(
+            task_branch='task/repair',
+            worktree_path=target,
+            primary_status=status,
+        ),
+    )
+    monkeypatch.setattr(module, 'git_is_dirty', lambda _root: False)
+    monkeypatch.setattr(
+        module,
+        '_apply_scope_to_worktree',
+        lambda **kwargs: calls.setdefault('apply', kwargs),
+    )
+    monkeypatch.setattr(
+        module,
+        '_drop_scope_from_checkout',
+        lambda root, scope: calls.setdefault('drop', (root, scope)),
+    )
+    monkeypatch.setattr(module, '_branch_is_landed_in_primary', lambda *_args, **_kwargs: True)
+    monkeypatch.setattr(module, 'retire_task_worktree', lambda *args, **kwargs: retirement)
+
+    result = module.handoff_dirty_task_worktree(
+        primary,
+        source_branch='source',
+        current_root=primary,
+        branch_name='repair',
+        drop_source=True,
+        retire_source=True,
+    )
+
+    assert result.source_branch == 'task/source'
+    assert result.source_worktree_path == source.resolve()
+    assert result.task_branch == 'task/repair'
+    assert result.worktree_path == target.resolve()
+    assert result.dropped_from_source is True
+    assert result.retirement_result is retirement
+    assert calls['apply']['source_root'] == source.resolve()
+    assert calls['apply']['target_root'] == target.resolve()
+    assert calls['apply']['scope'] == scope
+    assert calls['drop'] == (source.resolve(), scope)
+
+
+def test_handoff_dirty_task_worktree_requires_drop_source_for_retirement(
+    tmp_path: Path,
+) -> None:
+    try:
+        module.handoff_dirty_task_worktree(
+            tmp_path,
+            source_branch='source',
+            current_root=tmp_path,
+            retire_source=True,
+        )
+    except RuntimeError as exc:
+        assert 'retire_source requires drop_source=True' in str(exc)
+    else:
+        raise AssertionError('Expected retire_source to require drop_source.')
+
+
+def test_handoff_dirty_task_worktree_rejects_unlanded_retirement(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    primary = tmp_path / 'repo'
+    source = tmp_path / 'repo-task-source'
+    target = tmp_path / 'repo-task-target'
+    status = _status(primary_root=primary, current_root=primary)
+    scope = module.DirtyWorktreeScope(
+        staged_patch='stage',
+        unstaged_patch='',
+        tracked_paths=('packages/demo.py',),
+        untracked_paths=(),
+    )
+    calls = {}
+    monkeypatch.setattr(
+        module,
+        'evaluate_primary_worktree_branch',
+        lambda *_args, **_kwargs: status,
+    )
+    monkeypatch.setattr(module, '_find_task_worktree', lambda *_args, **_kwargs: source.resolve())
+    monkeypatch.setattr(module, 'collect_dirty_worktree_scope', lambda _root: scope)
+    monkeypatch.setattr(
+        module,
+        'ensure_task_worktree',
+        lambda *args, **kwargs: _bootstrap(
+            task_branch='task/repair',
+            worktree_path=target,
+            primary_status=status,
+        ),
+    )
+    monkeypatch.setattr(module, 'git_is_dirty', lambda _root: False)
+    monkeypatch.setattr(
+        module,
+        '_apply_scope_to_worktree',
+        lambda **kwargs: calls.setdefault('apply', kwargs),
+    )
+    monkeypatch.setattr(
+        module,
+        '_drop_scope_from_checkout',
+        lambda root, scope: calls.setdefault('drop', (root, scope)),
+    )
+    monkeypatch.setattr(module, '_branch_is_landed_in_primary', lambda *_args, **_kwargs: False)
+
+    try:
+        module.handoff_dirty_task_worktree(
+            primary,
+            source_branch='source',
+            current_root=primary,
+            branch_name='repair',
+            drop_source=True,
+            retire_source=True,
+        )
+    except RuntimeError as exc:
+        assert 'retirement requires a landed source branch' in str(exc)
+    else:
+        raise AssertionError('Expected unlanded source retirement to fail.')
+
+    assert 'drop' not in calls
 
 
 def test_git_apply_streams_patch_bytes(monkeypatch, tmp_path: Path) -> None:

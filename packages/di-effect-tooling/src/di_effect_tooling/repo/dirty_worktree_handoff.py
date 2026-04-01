@@ -1,8 +1,8 @@
-"""Dirty primary-worktree handoff helpers.
+"""Dirty worktree handoff helpers.
 
-Responsibility: Transfer dirty primary-checkout state into a linked task worktree safely.
-Usage: Import from recovery scripts that evacuate dirty primary checkouts.
-Boundary: Applies tracked diffs, copies untracked files, and optionally cleans the source checkout after transfer.
+Responsibility: Transfer dirty checkout state into a clean linked task worktree safely.
+Usage: Import from recovery scripts that evacuate dirty primary or task worktrees.
+Boundary: Applies tracked diffs, copies untracked files, and optionally cleans or retires the source checkout after transfer.
 """
 
 # ============================================================================
@@ -23,8 +23,11 @@ from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.task_worktree import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree import ensure_task_worktree
+from di_effect_tooling.repo.task_worktree_retirement import TaskWorktreeRetirementResult
+from di_effect_tooling.repo.task_worktree_retirement import retire_task_worktree
 from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
+from di_effect_tooling.repo.worktree_runtime import list_git_worktrees
 from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name
 from di_effect_tooling.repo.worktree_runtime import repair_primary_worktree_branch
 
@@ -36,6 +39,7 @@ __all__ = [
     'DirtyWorktreeHandoffResult',
     'DirtyWorktreeScope',
     'collect_dirty_worktree_scope',
+    'handoff_dirty_task_worktree',
     'handoff_primary_dirty_worktree',
 ]
 
@@ -151,7 +155,7 @@ def handoff_primary_dirty_worktree(
     dropped = False
     repaired = False
     if drop_source:
-        _drop_scope_from_primary(status.primary_worktree.path, scope=scope)
+        _drop_scope_from_checkout(status.primary_worktree.path, scope=scope)
         dropped = True
         if repair_primary:
             repaired_status = repair_primary_worktree_branch(
@@ -171,9 +175,244 @@ def handoff_primary_dirty_worktree(
     )
 
 
+def handoff_dirty_task_worktree(
+    root: Path,
+    *,
+    source_branch: object,
+    current_root: Optional[Path] = None,
+    branch_name: Optional[object] = None,
+    target_path: Optional[Path] = None,
+    base_ref: Optional[str] = None,
+    expected_primary_branch: Optional[str] = None,
+    drop_source: bool = False,
+    retire_source: bool = False,
+    delete: bool = False,
+) -> '_DirtyTaskWorktreeHandoffResult':
+    """Transfer dirty task-worktree state into a clean linked task worktree."""
+    _validate_dirty_task_handoff_request(
+        drop_source=drop_source,
+        retire_source=retire_source,
+    )
+    source = _resolve_dirty_task_handoff_source(
+        root,
+        source_branch=source_branch,
+        current_root=current_root,
+        expected_primary_branch=expected_primary_branch,
+    )
+    target = _prepare_dirty_task_handoff_target(
+        root,
+        source=source,
+        branch_name=branch_name,
+        target_path=target_path,
+        base_ref=base_ref,
+    )
+    _apply_scope_to_worktree(
+        source_root=source.source_worktree,
+        target_root=target.worktree_path,
+        scope=source.scope,
+    )
+    dropped, retirement_result = _finalize_dirty_task_handoff(
+        source=source,
+        drop_source=drop_source,
+        retire_source=retire_source,
+        delete=delete,
+    )
+    return _DirtyTaskWorktreeHandoffResult(
+        source_status=source.status,
+        source_branch=source.source_branch,
+        source_worktree_path=source.source_worktree,
+        task_branch=target.task_branch,
+        worktree_path=target.worktree_path,
+        bootstrap=target.bootstrap,
+        scope=source.scope,
+        dropped_from_source=dropped,
+        retirement_result=retirement_result,
+    )
+
+
+class _DirtyTaskWorktreeHandoffResult(NamedTuple):
+    """Structured result for one dirty task-worktree handoff."""
+
+    source_status: PrimaryWorktreeStatus
+    source_branch: str
+    source_worktree_path: Path
+    task_branch: str
+    worktree_path: Path
+    bootstrap: TaskWorktreeBootstrapResult
+    scope: DirtyWorktreeScope
+    dropped_from_source: bool
+    retirement_result: Optional[TaskWorktreeRetirementResult]
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+class _DirtyTaskHandoffSource(NamedTuple):
+    """Resolved source context for dirty task-worktree handoff."""
+
+    status: PrimaryWorktreeStatus
+    primary_root: Path
+    source_branch: str
+    source_worktree: Path
+    scope: DirtyWorktreeScope
+
+
+class _DirtyTaskHandoffTarget(NamedTuple):
+    """Prepared target context for dirty task-worktree handoff."""
+
+    task_branch: str
+    worktree_path: Path
+    bootstrap: TaskWorktreeBootstrapResult
+
+
+def _validate_dirty_task_handoff_request(*, drop_source: bool, retire_source: bool) -> None:
+    """Validate top-level dirty task-worktree handoff flags."""
+    if not retire_source or drop_source:
+        return
+    message = (
+        'retire_source requires drop_source=True so the source task worktree is clean before '
+        'retirement.'
+    )
+    raise RuntimeError(message)
+
+
+def _resolve_dirty_task_handoff_source(
+    root: Path,
+    *,
+    source_branch: object,
+    current_root: Optional[Path],
+    expected_primary_branch: Optional[str],
+) -> _DirtyTaskHandoffSource:
+    """Resolve and validate the source task worktree for one handoff."""
+    status = evaluate_primary_worktree_branch(
+        root,
+        current_root=current_root,
+        expected_branch=expected_primary_branch,
+    )
+    normalized_source_branch = normalize_task_branch_name(source_branch)
+    primary_root = status.primary_worktree.path.resolve()
+    source_worktree = _find_task_worktree(primary_root, branch_name=normalized_source_branch)
+    if source_worktree is None:
+        message = 'Task branch {0} is not checked out in an active worktree.'.format(
+            normalized_source_branch
+        )
+        raise RuntimeError(message)
+    if _same_path(status.current_root, source_worktree):
+        message = (
+            'Dirty task-worktree handoff for {0} must run from the primary checkout or another '
+            'linked worktree.'
+        ).format(normalized_source_branch)
+        raise RuntimeError(message)
+    scope = collect_dirty_worktree_scope(source_worktree)
+    if not scope.has_changes:
+        message = 'Task worktree is clean for {0}; there is no dirty scope to hand off.'.format(
+            normalized_source_branch
+        )
+        raise RuntimeError(message)
+    return _DirtyTaskHandoffSource(
+        status=status,
+        primary_root=primary_root,
+        source_branch=normalized_source_branch,
+        source_worktree=source_worktree,
+        scope=scope,
+    )
+
+
+def _prepare_dirty_task_handoff_target(
+    root: Path,
+    *,
+    source: _DirtyTaskHandoffSource,
+    branch_name: Optional[object],
+    target_path: Optional[Path],
+    base_ref: Optional[str],
+) -> _DirtyTaskHandoffTarget:
+    """Create or reuse the clean target task worktree for one handoff."""
+    task_branch = _resolve_task_worktree_handoff_branch(
+        source_branch=source.source_branch,
+        requested=branch_name,
+    )
+    bootstrap = ensure_task_worktree(
+        root,
+        branch_name=task_branch,
+        current_root=source.status.current_root,
+        target_path=target_path,
+        base_ref=base_ref,
+        expected_primary_branch=source.status.expected_branch,
+        repair_primary=False,
+    )
+    target_root = bootstrap.worktree_path.resolve()
+    if _same_path(target_root, source.source_worktree):
+        message = (
+            'Resolved handoff worktree path matches the source task worktree; choose a different '
+            'task branch.'
+        )
+        raise RuntimeError(message)
+    _require_clean_handoff_target(target_root)
+    return _DirtyTaskHandoffTarget(
+        task_branch=task_branch,
+        worktree_path=target_root,
+        bootstrap=bootstrap,
+    )
+
+
+def _require_clean_handoff_target(target_root: Path) -> None:
+    """Ensure the handoff target worktree is clean before applying scope."""
+    target_dirty = git_is_dirty(target_root)
+    if target_dirty is None:
+        message = 'Unable to determine whether the handoff worktree is dirty: {0}'.format(
+            target_root.as_posix()
+        )
+        raise RuntimeError(message)
+    if not target_dirty:
+        return
+    message = 'Refusing to hand off into a dirty task worktree: {0}'.format(target_root.as_posix())
+    raise RuntimeError(message)
+
+
+def _finalize_dirty_task_handoff(
+    *,
+    source: _DirtyTaskHandoffSource,
+    drop_source: bool,
+    retire_source: bool,
+    delete: bool,
+) -> Tuple[bool, Optional[TaskWorktreeRetirementResult]]:
+    """Optionally drop and retire the source task worktree after handoff."""
+    if not drop_source:
+        return False, None
+    if retire_source:
+        _require_landed_dirty_task_handoff_source(source)
+    _drop_scope_from_checkout(source.source_worktree, scope=source.scope)
+    if not retire_source:
+        return True, None
+    retirement_result = retire_task_worktree(
+        source.primary_root,
+        branch_name=source.source_branch,
+        current_root=source.status.current_root,
+        expected_primary_branch=source.status.expected_branch,
+        delete=delete,
+    )
+    return True, retirement_result
+
+
+def _require_landed_dirty_task_handoff_source(source: _DirtyTaskHandoffSource) -> None:
+    """Require the source task branch to be landed before retirement."""
+    landed = _branch_is_landed_in_primary(
+        source.primary_root,
+        branch_name=source.source_branch,
+        primary_branch=source.status.expected_branch,
+    )
+    if landed:
+        return
+    message = (
+        'Source task branch {0} is not yet landed in {1}; handoff can preserve changes, but '
+        'retirement requires a landed source branch.'
+    ).format(
+        source.source_branch,
+        source.status.expected_branch,
+    )
+    raise RuntimeError(message)
 
 
 def _resolve_handoff_task_branch(
@@ -193,6 +432,20 @@ def _resolve_handoff_task_branch(
     return normalize_task_branch_name('primary-preserve-{0}'.format(stamp))
 
 
+def _resolve_task_worktree_handoff_branch(
+    *,
+    source_branch: str,
+    requested: Optional[object],
+) -> str:
+    """Return the task branch used for dirty-task handoff."""
+    token = str(requested or '').strip()
+    if token:
+        return normalize_task_branch_name(token)
+    stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
+    suffix = _safe_branch_suffix(str(source_branch).removeprefix('task/'))
+    return normalize_task_branch_name('{0}-handoff-{1}'.format(suffix, stamp))
+
+
 def _safe_branch_suffix(branch_name: str) -> str:
     """Return a branch token safe for use inside one task suffix."""
     pieces = []
@@ -203,6 +456,58 @@ def _safe_branch_suffix(branch_name: str) -> str:
         pieces.append('-')
     token = ''.join(pieces).strip('-')
     return token or 'dirty-primary'
+
+
+def _find_task_worktree(root: Path, *, branch_name: str) -> Optional[Path]:
+    """Return the active worktree path for one task branch, if present."""
+    for worktree in list_git_worktrees(root):
+        if worktree.branch == branch_name:
+            return worktree.path.resolve()
+    return None
+
+
+def _branch_is_landed_in_primary(root: Path, *, branch_name: str, primary_branch: str) -> bool:
+    """Return whether one task branch is already landed in the primary branch."""
+    result = run_command(
+        ['git', 'merge-base', '--is-ancestor', branch_name, primary_branch],
+        cwd=root,
+        capture_output=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode == 0:
+        return True
+    if result.returncode != 1:
+        detail = str(result.stderr or result.stdout or '').strip()
+        message = 'Failed to verify merge status for {0}: {1}'.format(
+            branch_name,
+            detail or 'unknown error',
+        )
+        raise RuntimeError(message)
+    return not _branch_has_unlanded_commits(
+        root,
+        branch_name=branch_name,
+        primary_branch=primary_branch,
+    )
+
+
+def _branch_has_unlanded_commits(root: Path, *, branch_name: str, primary_branch: str) -> bool:
+    """Return whether the branch still carries patches absent from the primary branch."""
+    result = run_command(
+        ['git', 'cherry', primary_branch, branch_name],
+        cwd=root,
+        capture_output=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode != 0:
+        detail = str(result.stderr or result.stdout or '').strip()
+        message = 'Failed to inspect landed patch status for {0}: {1}'.format(
+            branch_name,
+            detail or 'unknown error',
+        )
+        raise RuntimeError(message)
+    return any(line.strip().startswith('+ ') for line in str(result.stdout or '').splitlines())
 
 
 def _apply_scope_to_worktree(
@@ -234,8 +539,8 @@ def _apply_scope_to_worktree(
         shutil.copy2(source_path, target_path)
 
 
-def _drop_scope_from_primary(root: Path, *, scope: DirtyWorktreeScope) -> None:
-    """Remove one transferred dirty scope from the primary checkout."""
+def _drop_scope_from_checkout(root: Path, *, scope: DirtyWorktreeScope) -> None:
+    """Remove one transferred dirty scope from the source checkout."""
     if scope.tracked_paths:
         _run_git(
             root,
