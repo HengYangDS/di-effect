@@ -10,7 +10,9 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Callable
 from typing import Dict
+from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
@@ -206,6 +208,64 @@ def _safe_int(raw: object) -> Optional[int]:
 def _utc_now() -> str:
     """Return current UTC timestamp."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str, object]:
+    """Build action record for one refactor sync action."""
+    return {
+        'status': status,
+        'exit_code': code,
+        'operation': item.get('operation', ''),
+        'task_id': item.get('task_id', ''),
+        'opportunity_id': item.get('opportunity_id', ''),
+        'domain': item.get('domain', ''),
+        'score': item.get('score', 0),
+        'priority': item.get('priority', 0),
+        'title': item.get('title', ''),
+        'summary': item.get('summary', ''),
+        'action': item.get('action', ''),
+        'trend': item.get('trend', ''),
+        'destructive_candidate': bool(item.get('destructive_candidate', False)),
+        'sync_destructive_candidate': bool(item.get('sync_destructive_candidate', False)),
+        'utility_score': item.get('utility_score', item.get('score', 0)),
+        'refresh_fields': list(item.get('refresh_fields') or []),
+        'selection_trace': item.get('selection_trace'),
+        'stability_runs': item.get('stability_runs', 1),
+        'promotion_ready': item.get('promotion_ready', True),
+    }
+
+
+def _plan_stale_closures(
+    *,
+    tasks: Dict[str, Dict],
+    active_task_ids: Iterable[str],
+    limit: int,
+    is_managed_open_task: Callable[[str, Dict], bool],
+) -> List[Dict[str, object]]:
+    """Plan deterministic close actions for managed open tasks no longer active."""
+    if limit <= 0:
+        return []
+    active_ids = {str(task_id).strip() for task_id in active_task_ids if str(task_id).strip()}
+    planned: List[Dict[str, object]] = []
+    for task_id in sorted(tasks):
+        task = tasks.get(task_id)
+        if not isinstance(task, dict):
+            continue
+        if task_id in active_ids or not is_managed_open_task(task_id, task):
+            continue
+        planned.append(
+            {
+                'operation': 'close',
+                'task_id': task_id,
+                'title': str(task.get('title') or ''),
+                'summary': str(task.get('summary') or 'refactor opportunity no longer selected'),
+                'priority': int(task.get('priority') or 0),
+                'scope': str(task.get('scope') or ''),
+            }
+        )
+        if len(planned) >= limit:
+            break
+    return planned
 
 
 def _resolve_opportunity_utility(*, item: Dict[str, object], score: int) -> Dict[str, object]:

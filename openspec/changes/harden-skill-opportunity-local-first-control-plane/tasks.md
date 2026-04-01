@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 11/12 completed
+- Progress: 12/13 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -23,6 +23,8 @@
   learning tune, and skill/refactor sync entrypoints on Windows.
 - Passed `python -m scripts.run.run_policy --mode fast --changed-only` after local-first helper
   extraction, compatibility restoration, and OpenSpec delta staging.
+- Repaired post-merge refactor sync support parity by restoring shared action/stale-close helpers
+  and realigning the work-tracking policy test with the tracked repo policy defaults.
 
 ---
 
@@ -54,6 +56,9 @@
 - [x] 2.2 Run `python -m scripts.checks.check_openspec_change_completeness`.
 - [x] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
 - [x] 2.4 Run `git diff --check`.
+- [x] 2.5 Repair post-merge refactor sync support parity and rerun the targeted
+  `test_work_tracking_policy` / `test_sync_refactor_opportunity_tasks` slices plus the full
+  skill-opportunity regression batch.
 
 ---
 
