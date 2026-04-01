@@ -467,10 +467,10 @@ def test_collect_push_branch_policy_violations_blocks_local_task_and_integration
 def test_collect_push_branch_policy_violations_blocks_remote_task_integration_and_protected_refs():
     payload = '\n'.join(
         [
-            'HEAD abc refs/heads/task/demo {0}'.format('0' * 40),
-            'HEAD abc refs/heads/integration/dev {0}'.format('0' * 40),
-            'HEAD abc refs/heads/dev {0}'.format('0' * 40),
-            'HEAD abc refs/heads/master {0}'.format('0' * 40),
+            'refs/heads/submit/demo abc refs/heads/task/demo {0}'.format('0' * 40),
+            'refs/heads/submit/demo abc refs/heads/integration/dev {0}'.format('0' * 40),
+            'refs/heads/submit/demo abc refs/heads/dev {0}'.format('0' * 40),
+            'refs/heads/submit/demo abc refs/heads/master {0}'.format('0' * 40),
         ]
     )
 
@@ -485,6 +485,53 @@ def test_collect_push_branch_policy_violations_blocks_remote_task_integration_an
     )
     assert any('Direct push to integration branch dev is blocked' in item for item in violations)
     assert any('Direct push to release branch master is blocked' in item for item in violations)
+
+
+def test_collect_push_branch_policy_violations_blocks_non_review_sources_for_review_publication():
+    payload = 'refs/heads/feature/demo abc refs/heads/submit/demo {0}'.format('0' * 40)
+
+    violations = pre_push_hook._collect_push_branch_policy_violations(payload)  # noqa: SLF001
+
+    assert any(
+        'Remote review branch publication is blocked for submit/demo' in item for item in violations
+    )
+
+
+def test_collect_push_branch_policy_violations_resolves_head_before_review_publication(
+    monkeypatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(
+        pre_push_hook, '_resolve_active_head_branch_name', lambda _root: 'task/demo'
+    )
+
+    payload = 'HEAD abc refs/heads/submit/demo {0}'.format('0' * 40)
+    violations = pre_push_hook._collect_push_branch_policy_violations(  # noqa: SLF001
+        payload,
+        root=tmp_path,
+    )
+
+    assert any(
+        'Local task branch task/demo must not be published directly' in item for item in violations
+    )
+
+
+def test_collect_push_branch_policy_violations_blocks_review_branch_retargeting():
+    payload = 'refs/heads/submit/demo abc refs/heads/feature/demo {0}'.format('0' * 40)
+
+    violations = pre_push_hook._collect_push_branch_policy_violations(payload)  # noqa: SLF001
+
+    assert any(
+        'Local review branch submit/demo must publish to remote submit/* branches only' in item
+        for item in violations
+    )
+
+
+def test_collect_push_branch_policy_violations_allows_submit_to_submit_publication():
+    payload = 'refs/heads/submit/demo abc refs/heads/submit/review-demo {0}'.format('0' * 40)
+
+    violations = pre_push_hook._collect_push_branch_policy_violations(payload)  # noqa: SLF001
+
+    assert violations == ()
 
 
 def test_run_push_branch_policy_allows_break_glass_override(monkeypatch, capsys) -> None:

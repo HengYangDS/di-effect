@@ -425,14 +425,37 @@ def _normalize_head_branch_name(ref: str) -> str:
     return token.strip()
 
 
+def _resolve_active_head_branch_name(root: Path) -> str:
+    """Resolve the current local branch name when a push payload uses ``HEAD``."""
+    code, stdout, _stderr = _run_capture(
+        [_git_executable(), 'symbolic-ref', '--quiet', '--short', 'HEAD'],
+        cwd=root,
+    )
+    if code != 0:
+        return ''
+    return _normalize_head_branch_name(stdout)
+
+
+def _resolve_push_source_branch(local_ref: str, *, root: Path) -> str:
+    """Return one normalized local source branch, resolving ``HEAD`` when needed."""
+    branch = _normalize_head_branch_name(local_ref)
+    if branch and branch != 'HEAD':
+        return branch
+    head_branch = _resolve_active_head_branch_name(root)
+    return head_branch or branch
+
+
 def _collect_push_branch_policy_violations(  # noqa: C901
     stdin_payload: str,
+    *,
+    root: Optional[Path] = None,
 ) -> Tuple[str, ...]:
     """Return branch publication violations for one push payload."""
     payload = str(stdin_payload or '').strip()
     if not payload:
         return ()
     policy = _load_branch_promotion_policy()
+    root_path = root if root is not None else _repo_root()
     local_only_prefixes = tuple(
         str(item).strip()
         for item in getattr(policy, 'BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES', ())
@@ -463,8 +486,10 @@ def _collect_push_branch_policy_violations(  # noqa: C901
         local_ref, local_sha, remote_ref, _remote_sha = parts[:PUSH_STDIN_REF_FIELD_COUNT]
         if local_sha == _ZERO_GIT_SHA:
             continue
-        local_branch = _normalize_head_branch_name(local_ref)
+        local_branch = _resolve_push_source_branch(local_ref, root=root_path)
         remote_branch = _normalize_head_branch_name(remote_ref)
+        local_is_review = bool(review_prefix) and bool(policy.is_review_branch(local_branch))
+        remote_is_review = bool(review_prefix) and bool(policy.is_review_branch(remote_branch))
         if local_branch.startswith(task_prefix):
             violations.append(
                 'Local task branch {0} must not be published directly; export {1}* first with '
@@ -494,6 +519,15 @@ def _collect_push_branch_policy_violations(  # noqa: C901
                 'local-only.'.format(remote_branch, proof_prefix)
             )
             continue
+        if remote_is_review and not local_is_review:
+            violations.append(
+                'Remote review branch publication is blocked for {0}; materialize one local '
+                '{1}* branch first and push that review branch instead.'.format(
+                    remote_branch,
+                    review_prefix,
+                )
+            )
+            continue
         if remote_branch in integration_branches:
             violations.append(
                 'Direct push to integration branch {0} is blocked; publish {1}* and merge via '
@@ -510,6 +544,16 @@ def _collect_push_branch_policy_violations(  # noqa: C901
                 'workflow, or set {1}=1 for break-glass automation.'.format(
                     remote_branch,
                     ALLOW_RESTRICTED_BRANCH_PUSH_ENV,
+                )
+            )
+            continue
+        if local_is_review and remote_branch and not remote_is_review:
+            violations.append(
+                'Local review branch {0} must publish to remote {1}* branches only; do not '
+                'repurpose it for {2}.'.format(
+                    local_branch,
+                    review_prefix,
+                    remote_branch,
                 )
             )
             continue

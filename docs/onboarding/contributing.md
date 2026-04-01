@@ -199,7 +199,8 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged
   files).
 - Repo `pre-push` hook runs collaboration hardening + fast local CI before push. It blocks
-  publishing `task/*`, `integration/*`, and direct `dev`/`master` updates by default so the remote
+  publishing `task/*`, `integration/*`, and direct `dev`/`master` updates by default, and it
+  requires remote `submit/*` publication to originate from local `submit/*` branches so the remote
   path stays `submit/* -> dev -> master`. Break-glass branch publication override:
   `DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH=1 git push`. Full emergency bypass:
   `DI_EFFECT_SKIP_PRE_PUSH=1 git push`.
