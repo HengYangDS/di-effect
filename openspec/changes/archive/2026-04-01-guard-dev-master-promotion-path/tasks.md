@@ -4,9 +4,9 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 8/9 completed
-- Last Updated: 2026-03-30
+- State: archived
+- Progress: 9/9 completed
+- Last Updated: 2026-04-01
 
 ---
 
@@ -42,4 +42,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the branch-promotion guard is validated and merged.
+- [x] 3.1 Archive the change after the branch-promotion guard is validated and merged.

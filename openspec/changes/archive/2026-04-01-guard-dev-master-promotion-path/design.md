@@ -17,16 +17,17 @@ documented, but the hosted proof lane still allowed a task branch to target `mas
 
 1. Branch-role truth lives in one policy file.
    Release targets and integration sources are declared once in
-   [`.config/tooling/repo/branch_promotion.toml`](../../../.config/tooling/repo/branch_promotion.toml).
+   [`.config/tooling/repo/branch_promotion.toml`](../../../../.config/tooling/repo/branch_promotion.toml).
 1. Hosted-provider detection stays in code, not in TOML.
    GitLab and GitHub env contracts are runtime concerns, so the check resolves provider context in
    Python while reusing the shared branch-role policy.
 1. Enforcement runs through `run_policy`.
    The branch-promotion guard becomes one normal policy step so hosted CI, local CI emulation, and
    direct operator validation all execute the same code path.
-1. Non-release targets stay out of scope.
-   Merge/pull requests that do not target protected release branches should skip cleanly instead of
-   inventing new restrictions on ordinary task-to-`dev` integration.
+1. Targets outside the managed release-promotion scope stay out of scope.
+   Merge/pull requests that do not target the tracked integration or release branches should skip
+   cleanly for this release-promotion guard, while later review-branch rules may still govern
+   `submit/* -> dev`.
 
 ---
 

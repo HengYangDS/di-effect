@@ -44,12 +44,12 @@ None.
 
 ## Impact
 
-- [`.config/tooling/repo/branch_promotion.toml`](../../../.config/tooling/repo/branch_promotion.toml)
-- [`packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion_policy.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion_policy.py)
-- [`scripts/checks/check_branch_promotion_policy.py`](../../../scripts/checks/check_branch_promotion_policy.py)
-- [`scripts/run/policy/step_catalog.py`](../../../scripts/run/policy/step_catalog.py)
-- [`tests/unit/scripts/test_check_branch_promotion_policy.py`](../../../tests/unit/scripts/test_check_branch_promotion_policy.py)
-- [`docs/onboarding/contributing.md`](../../../docs/onboarding/contributing.md)
-- [`rules/guidelines/quick_reference.md`](../../../rules/guidelines/quick_reference.md)
-- [`rules/guidelines/context_rationale.md`](../../../rules/guidelines/context_rationale.md)
-- [`docs/guides/reference/code-quality-report.md`](../../../docs/guides/reference/code-quality-report.md)
+- [`.config/tooling/repo/branch_promotion.toml`](../../../../.config/tooling/repo/branch_promotion.toml)
+- [`packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion_policy.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion_policy.py)
+- [`scripts/checks/check_branch_promotion_policy.py`](../../../../scripts/checks/check_branch_promotion_policy.py)
+- [`scripts/run/policy/step_catalog.py`](../../../../scripts/run/policy/step_catalog.py)
+- [`tests/unit/scripts/test_check_branch_promotion_policy.py`](../../../../tests/unit/scripts/test_check_branch_promotion_policy.py)
+- [`docs/onboarding/contributing.md`](../../../../docs/onboarding/contributing.md)
+- [`rules/guidelines/quick_reference.md`](../../../../rules/guidelines/quick_reference.md)
+- [`rules/guidelines/context_rationale.md`](../../../../rules/guidelines/context_rationale.md)
+- [`docs/guides/reference/code-quality-report.md`](../../../../docs/guides/reference/code-quality-report.md)
