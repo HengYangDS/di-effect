@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 7/8 completed
+- State: archived
+- Progress: 8/8 completed
 - Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -37,5 +41,5 @@
 
 ## Closeout
 
-- [ ] 3.1 Integrate the handoff path into local `dev` and use it to retire one landed dirty task
+- [x] 3.1 Integrate the handoff path into local `dev` and use it to retire one landed dirty task
   worktree.
