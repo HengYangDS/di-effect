@@ -45,8 +45,8 @@ None.
 
 ## Impact
 
-- [`.githooks/_primary_worktree_guards.py`](../../../.githooks/_primary_worktree_guards.py)
-- [`.githooks/pre-commit`](../../../.githooks/pre-commit)
-- [`.githooks/pre-push`](../../../.githooks/pre-push)
-- [`tests/unit/scripts/test_pre_commit_hook.py`](../../../tests/unit/scripts/test_pre_commit_hook.py)
-- [`tests/unit/scripts/test_pre_push_hook.py`](../../../tests/unit/scripts/test_pre_push_hook.py)
+- [`.githooks/_primary_worktree_guards.py`](../../../../.githooks/_primary_worktree_guards.py)
+- [`.githooks/pre-commit`](../../../../.githooks/pre-commit)
+- [`.githooks/pre-push`](../../../../.githooks/pre-push)
+- [`tests/unit/scripts/test_pre_commit_hook.py`](../../../../tests/unit/scripts/test_pre_commit_hook.py)
+- [`tests/unit/scripts/test_pre_push_hook.py`](../../../../tests/unit/scripts/test_pre_push_hook.py)
