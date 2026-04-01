@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 9/10 completed
-- Last Updated: 2026-03-30
+- State: archived
+- Progress: 10/10 completed
+- Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -36,4 +40,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after integration lands and the live proof-lane spec is ready for sync.
+- [x] 3.1 Archive the change after integration lands and the live proof-lane spec is ready for sync.

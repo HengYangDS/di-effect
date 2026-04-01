@@ -43,17 +43,17 @@ None.
 
 - Affected code/tests:
 
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/docker_exec.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/docker_exec.py)
-  - [`scripts/run/docker_shadow_materialization.py`](../../../scripts/run/docker_shadow_materialization.py)
-  - [`scripts/run/docker_shadow_state.py`](../../../scripts/run/docker_shadow_state.py)
-  - [`scripts/run/docker_shadow_transfer.py`](../../../scripts/run/docker_shadow_transfer.py)
-  - [`scripts/run/run_docker_shadow_exec.py`](../../../scripts/run/run_docker_shadow_exec.py)
-  - [`.githooks/_docker_gate.py`](../../../.githooks/_docker_gate.py)
-  - [`.githooks/_pre_commit_execution.py`](../../../.githooks/_pre_commit_execution.py)
-  - [`tests/unit/scripts/test_pre_commit_hook.py`](../../../tests/unit/scripts/test_pre_commit_hook.py)
-  - [`tests/unit/scripts/test_pre_push_hook.py`](../../../tests/unit/scripts/test_pre_push_hook.py)
-  - [`tests/unit/scripts/test_run_docker_shadow_exec.py`](../../../tests/unit/scripts/test_run_docker_shadow_exec.py)
-  - [`tests/unit/di_effect_tooling/repo/test_docker_exec.py`](../../../tests/unit/di_effect_tooling/repo/test_docker_exec.py)
+  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/docker_exec.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/docker_exec.py)
+  - [`scripts/run/docker_shadow_materialization.py`](../../../../scripts/run/docker_shadow_materialization.py)
+  - [`scripts/run/docker_shadow_state.py`](../../../../scripts/run/docker_shadow_state.py)
+  - [`scripts/run/docker_shadow_transfer.py`](../../../../scripts/run/docker_shadow_transfer.py)
+  - [`scripts/run/run_docker_shadow_exec.py`](../../../../scripts/run/run_docker_shadow_exec.py)
+  - [`.githooks/_docker_gate.py`](../../../../.githooks/_docker_gate.py)
+  - [`.githooks/_pre_commit_execution.py`](../../../../.githooks/_pre_commit_execution.py)
+  - [`tests/unit/scripts/test_pre_commit_hook.py`](../../../../tests/unit/scripts/test_pre_commit_hook.py)
+  - [`tests/unit/scripts/test_pre_push_hook.py`](../../../../tests/unit/scripts/test_pre_push_hook.py)
+  - [`tests/unit/scripts/test_run_docker_shadow_exec.py`](../../../../tests/unit/scripts/test_run_docker_shadow_exec.py)
+  - [`tests/unit/di_effect_tooling/repo/test_docker_exec.py`](../../../../tests/unit/di_effect_tooling/repo/test_docker_exec.py)
 
 - Interfaces, migrations, or operational risks:
 
