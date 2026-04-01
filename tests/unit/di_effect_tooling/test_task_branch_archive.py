@@ -5,6 +5,8 @@
 # ============================================================================
 
 import subprocess
+from datetime import datetime
+from datetime import timezone
 from pathlib import Path
 
 import pytest
@@ -91,3 +93,29 @@ def test_archive_task_branch_refs_rejects_worktree_bound_branch(tmp_path: Path) 
             branch_names=('demo',),
             delete=True,
         )
+
+
+def test_archive_task_branch_refs_uses_unique_default_root_for_same_second_runs(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    repo = _init_repo(tmp_path)
+    _create_task_branch(repo, branch_name='task/demo-one')
+    _create_task_branch(repo, branch_name='task/demo-two')
+    fixed_now = datetime(2026, 4, 1, 0, 0, 0, tzinfo=timezone.utc)
+
+    class _FrozenDateTime:
+        @staticmethod
+        def now(_tz=None):
+            return fixed_now
+
+    monkeypatch.setattr(module, 'datetime', _FrozenDateTime)
+
+    first = module.archive_task_branch_refs(repo, branch_names=('demo-one',), delete=False)
+    second = module.archive_task_branch_refs(repo, branch_names=('demo-two',), delete=False)
+
+    assert first.archive_root.name == 'branch-cleanup-20260401_000000'
+    assert second.archive_root.name == 'branch-cleanup-20260401_000000-01'
+    assert first.archive_root != second.archive_root
+    assert first.archived_refs[0].bundle_path.is_file()
+    assert second.archived_refs[0].bundle_path.is_file()

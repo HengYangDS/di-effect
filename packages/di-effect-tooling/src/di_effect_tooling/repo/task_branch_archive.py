@@ -41,6 +41,7 @@ __all__ = [
 # ============================================================================
 
 _ARCHIVE_STAMP_FORMAT = '%Y%m%d_%H%M%S'
+_ARCHIVE_SUFFIX_FORMAT = '{0:02d}'
 
 
 class ArchivedTaskBranchRef(NamedTuple):
@@ -191,7 +192,27 @@ def _resolve_archive_root(primary_root: Path, *, archive_root: Optional[Path]) -
         return Path(archive_root).resolve()
     preservation_root = primary_root.parent / 'preservation-{0}'.format(primary_root.name)
     stamp = datetime.now(timezone.utc).strftime(_ARCHIVE_STAMP_FORMAT)
-    return (preservation_root / 'branch-cleanup-{0}'.format(stamp)).resolve()
+    return _next_available_archive_root(preservation_root, stamp=stamp)
+
+
+def _next_available_archive_root(preservation_root: Path, *, stamp: str) -> Path:
+    """Return the next unused auto-generated archive root for one cleanup run."""
+    base_name = 'branch-cleanup-{0}'.format(stamp)
+    base_root = preservation_root / base_name
+    if not base_root.exists():
+        return base_root.resolve()
+    for index in range(1, 100):
+        candidate = preservation_root / '{0}-{1}'.format(
+            base_name,
+            _ARCHIVE_SUFFIX_FORMAT.format(index),
+        )
+        if not candidate.exists():
+            return candidate.resolve()
+    message = 'Unable to resolve unique archive root under {0} for stamp {1}'.format(
+        preservation_root.as_posix(),
+        stamp,
+    )
+    raise RuntimeError(message)
 
 
 def _prepare_archive_root(archive_root: Path) -> None:
