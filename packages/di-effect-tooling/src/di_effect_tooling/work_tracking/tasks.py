@@ -53,6 +53,8 @@ from di_effect_tooling.work_tracking.env_contract import (
     is_generic_placeholder_value as _is_generic_placeholder_value,
 )
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
+from di_effect_tooling.work_tracking.task_description import build_task_description_state_fields
+from di_effect_tooling.work_tracking.task_description import parse_task_description
 
 # ============================================================================
 # Exports
@@ -75,7 +77,7 @@ __all__ = [
 
 _TASK_OPERATION_PROVIDERS = ('control_plane', 'gitlab', 'youtrack')
 _TASK_STATE_PROVIDERS = ('control_plane', 'gitlab', 'youtrack')
-_TASK_PROVIDER_FALLBACK = 'gitlab'
+_TASK_PROVIDER_FALLBACK = resolve_work_provider_name()
 
 _GITLAB_PAGE_SIZE = 100
 _GITLAB_MAX_PAGES = 10
@@ -119,7 +121,7 @@ TaskState = Tuple[Dict[str, Dict], Dict[str, object]]
 
 
 def resolve_task_provider(provider: Optional[str] = None) -> str:
-    """Resolve task-adapter provider with control-plane fallback.
+    """Resolve task-adapter provider with policy-backed fallback.
 
     Args:
         provider (Optional[str]): Explicit provider override.
@@ -527,12 +529,21 @@ class _GitLabTaskClient:
             if not task_id:
                 continue
             labels = _normalize_labels(issue.get('labels'))
+            description = str(issue.get('description') or '')
+            description_fields = parse_task_description(description)
+            scope = _label_value(labels, _GITLAB_SCOPE_PREFIX) or str(
+                description_fields.get('scope') or ''
+            )
+            priority = _label_int_value(labels, _GITLAB_PRIORITY_PREFIX)
+            if priority <= 0:
+                priority = _safe_positive_int(description_fields.get('priority'), default=0)
             state[task_id] = {
                 'task_id': task_id,
                 'status': _status_from_issue(issue=issue, labels=labels),
                 'title': str(issue.get('title') or ''),
-                'scope': _label_value(labels, _GITLAB_SCOPE_PREFIX),
-                'priority': _label_int_value(labels, _GITLAB_PRIORITY_PREFIX),
+                'scope': scope,
+                'priority': priority,
+                **build_task_description_state_fields(description_fields),
                 'provider': 'gitlab',
                 'iid': _safe_positive_int(issue.get('iid'), default=0),
                 'state': str(issue.get('state') or ''),
@@ -884,21 +895,21 @@ class _YouTrackTaskClient:
             if not task_id:
                 continue
             description = str(issue.get('description') or '')
+            description_fields = parse_task_description(description)
             tags = _normalize_youtrack_tags(issue.get('tags'))
-            scope = _youtrack_tag_value(tags, _YOUTRACK_SCOPE_PREFIX) or _youtrack_metadata_value(
-                description, 'scope'
+            scope = _youtrack_tag_value(tags, _YOUTRACK_SCOPE_PREFIX) or str(
+                description_fields.get('scope') or ''
             )
             priority = _youtrack_tag_int_value(tags, _YOUTRACK_PRIORITY_PREFIX)
             if priority <= 0:
-                priority = _safe_positive_int(
-                    _youtrack_metadata_value(description, 'priority'), default=0
-                )
+                priority = _safe_positive_int(description_fields.get('priority'), default=0)
             state[task_id] = {
                 'task_id': task_id,
                 'status': _status_from_youtrack_issue(issue=issue, tags=tags),
                 'title': str(issue.get('summary') or ''),
                 'scope': scope,
                 'priority': priority,
+                **build_task_description_state_fields(description_fields),
                 'provider': 'youtrack',
                 'id': str(issue.get('id') or ''),
                 'id_readable': str(issue.get('idReadable') or ''),
@@ -1323,7 +1334,7 @@ def _status_from_youtrack_issue(*, issue: Mapping[str, object], tags: List[str])
     if resolved:
         return 'done'
     description = str(issue.get('description') or '')
-    status_from_metadata = _youtrack_metadata_value(description, 'status')
+    status_from_metadata = str(parse_task_description(description).get('status') or '')
     if status_from_metadata:
         return status_from_metadata
     return 'next'
@@ -1376,27 +1387,6 @@ def _is_managed_youtrack_issue(issue: Mapping[str, object]) -> bool:
     if _YOUTRACK_MANAGED_TAG in tags:
         return True
     return bool(_extract_youtrack_task_id(issue))
-
-
-def _youtrack_metadata_value(description: str, key: str) -> str:
-    """Extract one metadata value from generated YouTrack markdown description.
-
-    Args:
-        description (str): Input description.
-        key (str): Lookup key.
-
-    Returns:
-        str: Computed result.
-    """
-    raw = str(description or '')
-    target_key = re.escape(str(key or '').strip().lower())
-    if not target_key:
-        return ''
-    pattern = r'(?mi)^\s*-\s*{0}\s*:\s*`([^`]+)`\s*$'.format(target_key)
-    match = re.search(pattern, raw)
-    if not match:
-        return ''
-    return str(match.group(1)).strip().lower()
 
 
 def _youtrack_tag_value(tags: List[str], prefix: str) -> str:

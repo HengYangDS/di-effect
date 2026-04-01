@@ -1,19 +1,9 @@
-"""Sync ranked skill opportunities into control-plane work-item backlog.
-
-The command consumes the latest skill opportunity report and transforms
-top-ranked signals into actionable work items with dedupe/reactivation logic:
-1. Create new tasks for high-score opportunities with no existing task.
-2. Reopen done tasks when the same opportunity resurfaces.
-3. Emit a machine-readable sync report for unattended runs.
-"""
+"""Sync ranked skill opportunities into control-plane work-item backlog."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import hashlib
-import json
-import re
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -33,23 +23,34 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
-from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_MARKDOWN
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.work_tracking.opportunity_sync_execution import (
+    build_sync_provider_report_fields,
+)
+from di_effect_tooling.work_tracking.opportunity_sync_execution import prepare_sync_run_context
+from di_effect_tooling.work_tracking.opportunity_sync_provider import (
+    DEFAULT_AUTO_PROVIDER as WORK_PROVIDER_DEFAULT,
+)
+from di_effect_tooling.work_tracking.opportunity_sync_provider import (
+    resolve_work_provider as resolve_sync_work_provider,
+)
+from di_effect_tooling.work_tracking.opportunity_sync_provider import (
+    resolve_work_provider_status_for_args as resolve_sync_work_provider_status,
+)
+from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
+from di_effect_tooling.work_tracking.task_refresh import normalize_metric_goal_for_refresh
+from di_effect_tooling.work_tracking.task_refresh import open_task_refresh_fields
 from di_effect_tooling.work_tracking.tasks import create_work_item
 from di_effect_tooling.work_tracking.tasks import load_work_item_state
 from di_effect_tooling.work_tracking.tasks import provider_capabilities
 from di_effect_tooling.work_tracking.tasks import transition_work_item
 from di_effect_tooling.work_tracking.tasks import update_work_item
 from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
-from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
-from di_effect_tooling.workflow.opportunity_decision import (
-    resolve_utility_payload as resolve_utility_payload_shared,
-)
-from di_effect_tooling.workflow.telemetry import parse_float
-from di_effect_tooling.workflow.telemetry import parse_int
+from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
+from scripts.maintenance import skill_opportunity_sync_support as sync_support
 
 # ============================================================================
 # Config
@@ -71,6 +72,15 @@ APPLY_MODE_DEFAULT = 'full'
 CANARY_CREATE_LIMIT_DEFAULT = 1
 APPLY_MODES = {'full', 'canary'}
 SKIPPED_DECISIONS_MAX = 200
+OPEN_TASK_STALE_HOURS_DEFAULT = 72
+STALE_OPEN_REFRESH_STATUSES = {'next', 'blocked'}
+TASK_ACTIVITY_TIMESTAMP_FIELDS = (
+    'last_push_ts',
+    'last_commit_ts',
+    'updated',
+    'updated_at',
+    'created_at',
+)
 
 # ============================================================================
 # CLI
@@ -166,9 +176,12 @@ def run(  # noqa: PLR0913
         help='Agent id used for task operations.',
     ),
     work_provider: str = typer.Option(
-        'gitlab',
+        WORK_PROVIDER_DEFAULT,
         '--work-provider',
-        help='Work-tracking provider adapter used for task state and apply operations.',
+        help=(
+            'Work-tracking provider adapter used for task state and apply operations. '
+            'Use `auto` to prefer local control_plane backlog sync when available.'
+        ),
     ),
     commit_type: str = typer.Option(
         'docs',
@@ -247,29 +260,23 @@ def _run(args: SimpleNamespace) -> int:
     report_path = root / args.report_json
     policy_path = root / args.policy_json
 
-    opportunities = _load_opportunities(input_path)
-    policy_payload = _load_json(policy_path)
-    thresholds = _resolve_thresholds(args=args, policy_payload=policy_payload)
-    capabilities = provider_capabilities(args.work_provider)
-    provider_name = str(capabilities['provider'])
-    state_warning = ''
-    tasks: Dict[str, Dict] = {}
-    if bool(capabilities.get('state_supported')):
-        tasks, _ = load_work_item_state(provider=provider_name)
-    else:
-        state_warning = (
-            'state adapter unsupported for provider `{0}`; planning continues with empty task state.'
-        ).format(provider_name)
-        emit_line(state_warning)
-    apply_requested = bool(args.apply)
-    apply_effective = apply_requested
-    apply_downgrade_reason = ''
-    if apply_requested and not bool(capabilities.get('operation_supported')):
-        apply_effective = False
-        apply_downgrade_reason = (
-            'apply disabled because provider `{0}` has no operation adapter yet; forcing dry-run.'
-        ).format(provider_name)
-        emit_line(apply_downgrade_reason)
+    opportunities = sync_support._load_opportunities(input_path)
+    policy_payload = sync_support._load_json(policy_path)
+    thresholds = sync_support._resolve_thresholds(args=args, policy_payload=policy_payload)
+    provider_context = prepare_sync_run_context(
+        args,
+        resolve_status=resolve_work_provider_status,
+        provider_capabilities_loader=provider_capabilities,
+        load_state=lambda provider_name: load_work_item_state(provider=provider_name),
+        auto_provider=WORK_PROVIDER_DEFAULT,
+    )
+    for notice in provider_context.get('notices', []):
+        emit_line(str(notice))
+    provider_name = str(provider_context.get('provider_name') or '')
+    args.requested_work_provider = str(provider_context.get('requested_provider') or '')
+    args.resolved_work_provider = provider_name
+    tasks = dict(provider_context.get('tasks') or {})
+    apply_effective = bool(provider_context.get('apply_effective'))
     plan, planning = _build_plan_with_diagnostics(
         opportunities=opportunities,
         tasks=tasks,
@@ -281,11 +288,15 @@ def _run(args: SimpleNamespace) -> int:
         min_expected_roi=thresholds['min_expected_roi'],
         apply_mode=str(args.apply_mode),
         canary_create_limit=int(args.canary_create_limit),
+        scope=str(args.scope),
+        risk_budget=str(args.risk_budget),
+        owner=str(args.owner),
+        commit_type=str(args.commit_type),
     )
     actions = _apply_plan(plan, args) if apply_effective else _preview_actions(plan)
     failed = [item for item in actions if item.get('status') == 'failed']
     payload = {
-        'generated_at': _utc_now(),
+        'generated_at': sync_support._utc_now(),
         'apply': apply_effective,
         'inputs': {
             'opportunities_json': str(input_path),
@@ -302,18 +313,14 @@ def _run(args: SimpleNamespace) -> int:
             'min_expected_roi_source': thresholds['sources']['min_expected_roi'],
             'apply_mode': args.apply_mode,
             'canary_create_limit': args.canary_create_limit,
+            'open_task_stale_hours': OPEN_TASK_STALE_HOURS_DEFAULT,
             'status': args.status,
             'scope': args.scope,
             'risk_budget': args.risk_budget,
             'owner': args.owner,
             'agent': args.agent,
-            'work_provider': provider_name,
             'commit_type': args.commit_type,
-            'apply_requested': apply_requested,
-            'apply_effective': apply_effective,
-            'apply_downgrade_reason': apply_downgrade_reason,
-            'state_warning': state_warning,
-            'provider_capabilities': capabilities,
+            **build_sync_provider_report_fields(provider_context),
         },
         'metrics': {
             'opportunities_total': len(opportunities),
@@ -326,11 +333,12 @@ def _run(args: SimpleNamespace) -> int:
         'planning': planning,
         'actions': actions,
     }
-    _write_json(report_path, payload)
-    _write_history(report_path, payload)
+    sync_support._write_json(report_path, payload)
+    sync_support._write_history(report_path, payload)
     emit_line(
-        'Skill opportunity task sync: planned={0}, skipped={1}, failed={2}, mode={3}/{4}, provider={5}, report={6}'.format(
+        'Skill opportunity task sync: planned={0}, refreshed={1}, skipped={2}, failed={3}, mode={4}/{5}, provider={6}, report={7}'.format(
             len(plan),
+            int(planning.get('refresh_planned') or 0),
             planning['skipped_total'],
             len(failed),
             'apply' if apply_effective else 'dry-run',
@@ -352,6 +360,10 @@ def _build_plan(  # noqa: PLR0913
     min_priority_score: int,
     min_confidence: float,
     min_expected_roi: float,
+    scope: str = 'skills-evolution',
+    risk_budget: str = 'low',
+    owner: str = '',
+    commit_type: str = 'docs',
 ) -> List[Dict[str, object]]:
     """Compatibility wrapper returning only planned actions."""
     plan, _ = _build_plan_with_diagnostics(
@@ -365,6 +377,10 @@ def _build_plan(  # noqa: PLR0913
         min_expected_roi=min_expected_roi,
         apply_mode='full',
         canary_create_limit=max_actions,
+        scope=scope,
+        risk_budget=risk_budget,
+        owner=owner,
+        commit_type=commit_type,
     )
     return plan
 
@@ -381,6 +397,10 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
     min_expected_roi: float,
     apply_mode: str,
     canary_create_limit: int,
+    scope: str = 'skills-evolution',
+    risk_budget: str = 'low',
+    owner: str = '',
+    commit_type: str = 'docs',
 ) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
     """Plan create/reopen actions from ranked opportunities."""
     planned: List[Dict[str, object]] = []
@@ -388,6 +408,8 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
     skipped: List[Dict[str, object]] = []
     considered = 0
     create_planned = 0
+    refresh_planned = 0
+    stale_refresh_planned = 0
     for item in opportunities:
         if not isinstance(item, dict):
             _record_skip(skip_reasons, skipped, reason='invalid_payload', item={})
@@ -441,21 +463,49 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
             )
             continue
         task_id = _task_id_for_opportunity(item)
+        task_spec = _build_task_spec(
+            item,
+            task_id,
+            scope=scope,
+            risk_budget=risk_budget,
+            owner=owner,
+            commit_type=commit_type,
+        )
         current = tasks.get(task_id)
         operation = 'create'
+        refresh_fields: List[str] = []
+        stale_activity = _latest_task_activity(current)
         if current:
             status = str(current.get('status') or 'next')
             if status in OPEN_STATUSES:
-                _record_skip(
-                    skip_reasons,
-                    skipped,
-                    reason='already_open',
-                    item=item,
-                    details={'task_id': task_id, 'task_status': status},
+                refresh_fields = open_task_refresh_fields(
+                    current=current,
+                    task_spec=task_spec,
+                    goal_normalizer=normalize_metric_goal_for_refresh,
                 )
-                continue
+                if (
+                    not refresh_fields
+                    and status in STALE_OPEN_REFRESH_STATUSES
+                    and _is_stale_open_task(stale_activity)
+                ):
+                    refresh_fields = ['stale_open_task']
+                if refresh_fields:
+                    operation = 'refresh'
+                else:
+                    skip_details = {'task_id': task_id, 'task_status': status}
+                    skip_details.update(_task_activity_details(stale_activity))
+                    _record_skip(
+                        skip_reasons,
+                        skipped,
+                        reason='already_open',
+                        item=item,
+                        details=skip_details,
+                    )
+                    continue
             trend = str(item.get('trend') or '')
-            if status == 'done' and (
+            if operation == 'refresh':
+                pass
+            elif status == 'done' and (
                 priority_score >= reactivate_threshold or trend in {'new', 'up'}
             ):
                 operation = 'reopen'
@@ -492,7 +542,6 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
                 details={'canary_create_limit': canary_create_limit},
             )
             continue
-        task_spec = _build_task_spec(item, task_id)
         utility, utility_score = _resolve_utility_payload(
             item=item,
             score=score,
@@ -506,29 +555,43 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
         ]
         if operation == 'reopen':
             selection_reasons.append('reactivate_threshold_or_trend')
+        elif operation == 'refresh':
+            selection_reasons.append('open_task_refresh')
         else:
             selection_reasons.append('new_task')
         task_spec['utility_score'] = round(float(utility_score), 3)
+        if refresh_fields:
+            task_spec['refresh_fields'] = list(refresh_fields)
+        selection_details = {
+            'score_threshold': score_threshold,
+            'min_priority_score': min_priority_score,
+            'min_confidence': round(float(min_confidence), 2),
+            'min_expected_roi': round(float(min_expected_roi), 2),
+            'reactivate_threshold': reactivate_threshold,
+            'operation': operation,
+            'refresh_fields': list(refresh_fields),
+        }
+        if 'stale_open_task' in refresh_fields:
+            selection_details.update(_task_activity_details(stale_activity, prefix='stale_task_'))
         task_spec['selection_trace'] = build_selection_trace(
             selected_by=selection_reasons,
             utility=utility,
-            details={
-                'score_threshold': score_threshold,
-                'min_priority_score': min_priority_score,
-                'min_confidence': round(float(min_confidence), 2),
-                'min_expected_roi': round(float(min_expected_roi), 2),
-                'reactivate_threshold': reactivate_threshold,
-                'operation': operation,
-            },
+            details=selection_details,
         )
         planned.append({'operation': operation, **task_spec})
         if operation == 'create':
             create_planned += 1
+        if operation == 'refresh':
+            refresh_planned += 1
+            if 'stale_open_task' in refresh_fields:
+                stale_refresh_planned += 1
     skipped_total = sum(skip_reasons.values())
     return planned, {
         'apply_mode': apply_mode,
         'canary_create_limit': canary_create_limit if apply_mode == 'canary' else None,
         'canary_create_planned': create_planned,
+        'refresh_planned': refresh_planned,
+        'stale_refresh_planned': stale_refresh_planned,
         'considered': considered,
         'planned': len(planned),
         'skipped_total': skipped_total,
@@ -603,6 +666,10 @@ def _apply_plan(plan: List[Dict[str, object]], args: SimpleNamespace) -> List[Di
             status = 'reopened' if final_code == 0 else 'failed'
             actions.append(_action_record(item, status, final_code))
             continue
+        if operation == 'refresh':
+            code = _run_task_update(item, args)
+            actions.append(_action_record(item, 'refreshed' if code == 0 else 'failed', code))
+            continue
         actions.append(_action_record(item, 'skipped', 0))
     return actions
 
@@ -610,91 +677,6 @@ def _apply_plan(plan: List[Dict[str, object]], args: SimpleNamespace) -> List[Di
 def _preview_actions(plan: List[Dict[str, object]]) -> List[Dict[str, object]]:
     """Return planned actions in dry-run mode."""
     return [_action_record(item, 'planned', 0) for item in plan]
-
-
-def _resolve_thresholds(
-    *,
-    args: SimpleNamespace,
-    policy_payload: Dict[str, object],
-) -> Dict[str, object]:
-    """Resolve thresholds from CLI overrides, policy payload, then static defaults."""
-    policy_thresholds = _policy_thresholds(policy_payload)
-    min_priority_score, priority_source = _resolve_int_threshold(
-        cli_value=args.min_priority_score,
-        policy_value=policy_thresholds.get('min_priority_score'),
-        default=MIN_PRIORITY_SCORE_DEFAULT,
-        min_value=1,
-    )
-    min_confidence, confidence_source = _resolve_float_threshold(
-        cli_value=args.min_confidence,
-        policy_value=policy_thresholds.get('min_confidence'),
-        default=MIN_CONFIDENCE_DEFAULT,
-        min_value=0.0,
-        max_value=1.0,
-    )
-    min_expected_roi, roi_source = _resolve_float_threshold(
-        cli_value=args.min_expected_roi,
-        policy_value=policy_thresholds.get('min_expected_roi'),
-        default=MIN_EXPECTED_ROI_DEFAULT,
-        min_value=0.0,
-        max_value=1.0,
-    )
-    return {
-        'min_priority_score': min_priority_score,
-        'min_confidence': min_confidence,
-        'min_expected_roi': min_expected_roi,
-        'sources': {
-            'min_priority_score': priority_source,
-            'min_confidence': confidence_source,
-            'min_expected_roi': roi_source,
-        },
-    }
-
-
-def _policy_thresholds(policy_payload: Dict[str, object]) -> Dict[str, object]:
-    """Extract policy threshold mapping from policy JSON payload."""
-    thresholds = policy_payload.get('thresholds')
-    if isinstance(thresholds, dict):
-        return thresholds
-    return policy_payload if isinstance(policy_payload, dict) else {}
-
-
-def _resolve_int_threshold(
-    *,
-    cli_value: Optional[int],
-    policy_value: object,
-    default: int,
-    min_value: int,
-) -> Tuple[int, str]:
-    """Resolve integer threshold and its source."""
-    if cli_value is not None:
-        return int(cli_value), 'cli'
-    parsed = _safe_int(policy_value)
-    if parsed is not None and parsed >= min_value:
-        return parsed, 'policy'
-    return default, 'default'
-
-
-def _resolve_float_threshold(
-    *,
-    cli_value: Optional[float],
-    policy_value: object,
-    default: float,
-    min_value: float,
-    max_value: float,
-) -> Tuple[float, str]:
-    """Resolve floating threshold and its source."""
-    if cli_value is not None:
-        return float(cli_value), 'cli'
-    parsed = _safe_float(policy_value)
-    if parsed is not None and min_value <= parsed <= max_value:
-        return float(parsed), 'policy'
-    return default, 'default'
-
-
-# ============================================================================
-# Definitions
-# ============================================================================
 
 
 def _run_task_add(item: Dict[str, object], args: SimpleNamespace) -> int:
@@ -745,10 +727,87 @@ def _run_task_update(item: Dict[str, object], args: SimpleNamespace) -> int:
 
 def _resolve_work_provider(args: SimpleNamespace) -> str:
     """Resolve provider for task operations with a control-plane aligned default."""
-    return str(getattr(args, 'work_provider', 'gitlab'))
+    return resolve_sync_work_provider(
+        args,
+        resolve_status=resolve_work_provider_status,
+        auto_provider=WORK_PROVIDER_DEFAULT,
+    )
 
 
-def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, object]:
+def _resolve_work_provider_status(args: SimpleNamespace) -> Dict[str, object]:
+    """Resolve provider selection, keeping explicit overrides intact."""
+    return resolve_sync_work_provider_status(
+        args,
+        resolve_status=resolve_work_provider_status,
+        auto_provider=WORK_PROVIDER_DEFAULT,
+    )
+
+
+def _latest_task_activity(current: Optional[Dict[str, object]]) -> Dict[str, object]:
+    """Return latest known activity timestamp for one existing task."""
+    task = current if isinstance(current, dict) else {}
+    latest = None
+    latest_source = ''
+    for field in TASK_ACTIVITY_TIMESTAMP_FIELDS:
+        parsed = parse_utc_timestamp(str(task.get(field) or ''))
+        if parsed is None:
+            continue
+        if latest is None or parsed > latest:
+            latest = parsed
+            latest_source = field
+    if latest is None:
+        return {
+            'activity_at': '',
+            'activity_source': '',
+            'age_hours': None,
+        }
+    age_hours = max(
+        0.0,
+        (datetime.now(timezone.utc) - latest).total_seconds() / 3600.0,
+    )
+    return {
+        'activity_at': latest.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'activity_source': latest_source,
+        'age_hours': round(age_hours, 1),
+    }
+
+
+def _is_stale_open_task(activity: Dict[str, object]) -> bool:
+    """Return whether one open task has exceeded the stale activity threshold."""
+    age_hours = activity.get('age_hours')
+    if not isinstance(age_hours, (int, float)):
+        return False
+    return float(age_hours) >= float(OPEN_TASK_STALE_HOURS_DEFAULT)
+
+
+def _task_activity_details(
+    activity: Dict[str, object],
+    *,
+    prefix: str = '',
+) -> Dict[str, object]:
+    """Serialize task activity metadata for diagnostics/selection traces."""
+    payload: Dict[str, object] = {}
+    activity_at = str(activity.get('activity_at') or '').strip()
+    activity_source = str(activity.get('activity_source') or '').strip()
+    age_hours = activity.get('age_hours')
+    if activity_at:
+        payload['{0}activity_at'.format(prefix)] = activity_at
+    if activity_source:
+        payload['{0}activity_source'.format(prefix)] = activity_source
+    if isinstance(age_hours, (int, float)):
+        payload['{0}age_hours'.format(prefix)] = round(float(age_hours), 1)
+    return payload
+
+
+def _build_task_spec(
+    opportunity: Dict[str, object],
+    task_id: str,
+    *,
+    scope: str = '',
+    risk_budget: str = '',
+    owner: str = '',
+    commit_type: str = '',
+) -> Dict[str, object]:
     """Build task fields for a skill opportunity."""
     domain = str(opportunity.get('domain') or 'general')
     action = str(opportunity.get('action') or 'update')
@@ -812,140 +871,28 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         'acceptance': acceptance,
         'priority': _priority_from_score(priority_score),
         'files': _candidate_files(skill_name),
+        'scope': str(scope or ''),
+        'risk_budget': str(risk_budget or ''),
+        'responsible_agent_id': str(owner or ''),
+        'commit_type': str(commit_type or ''),
     }
 
 
-def _candidate_files(skill_name: str) -> List[str]:
-    """Return candidate file list for the generated task."""
-    files = [
-        SKILLS_OPPORTUNITIES_JSON,
-        SKILLS_OPPORTUNITIES_MARKDOWN,
-    ]
-    if skill_name and _is_skill_name(skill_name):
-        files.extend(
-            [
-                'skills/{0}/SKILL.md'.format(skill_name),
-                'skills/{0}/agents/interface.yaml'.format(skill_name),
-            ]
-        )
-    return files
-
-
-def _is_skill_name(value: str) -> bool:
-    """Return True when a value looks like a skill folder name."""
-    return bool(re.match(r'^[a-z0-9][a-z0-9-]{1,63}$', value))
-
-
-def _priority_from_score(score: int) -> int:
-    """Map opportunity score to task priority range [0,5]."""
-    if score >= 80:
-        return 5
-    if score >= 50:
-        return 4
-    if score >= 35:
-        return 3
-    if score >= 20:
-        return 2
-    return 1
-
-
-def _task_id_for_opportunity(opportunity: Dict[str, object]) -> str:
-    """Build deterministic task id from opportunity id/domain."""
-    opportunity_id = str(opportunity.get('id') or '')
-    domain = _slug(str(opportunity.get('domain') or 'skill'))
-    digest = hashlib.sha1(opportunity_id.encode('utf-8')).hexdigest()[:8]
-    return 'skill-opp-{0}-{1}'.format(domain[:16] or 'skill', digest)
-
-
-def _slug(value: str) -> str:
-    """Normalize a slug to lowercase letters/digits/hyphens."""
-    slug = re.sub(r'[^a-z0-9]+', '-', value.lower()).strip('-')
-    return slug or 'skill'
-
-
-def _resolve_utility_payload(
-    *,
-    item: Dict[str, object],
-    score: int,
-    priority_score: int,
-) -> Tuple[Dict[str, object], float]:
-    """Resolve normalized utility payload and utility score."""
-    resolved = resolve_utility_payload_shared(
-        utility=item.get('utility'),
-        utility_score=item.get('utility_score'),
-        fallback_positive_terms={'priority_score': float(priority_score)},
-        fallback_scale=1.0,
-        fallback_score=float(priority_score if priority_score > 0 else score),
-    )
-    utility = resolved['utility']
-    if isinstance(utility, dict):
-        return utility, float(resolved['utility_score'])
-    return build_linear_utility(
-        positive_terms={'priority_score': float(priority_score)}, scale=1.0
-    ), float(priority_score if priority_score > 0 else score)
-
-
-def _safe_float(raw: object) -> Optional[float]:
-    """Parse float safely."""
-    return parse_float(raw)
-
-
-def _safe_int(raw: object) -> Optional[int]:
-    """Parse int safely."""
-    return parse_int(raw)
-
-
-def _fallback_confidence_from_score(score: int) -> float:
-    """Fallback confidence when opportunity payload is missing confidence."""
-    return max(0.30, min(0.95, score / 100.0))
-
-
-def _fallback_expected_roi_from_score(score: int) -> float:
-    """Fallback expected ROI when opportunity payload is missing ROI."""
-    return max(0.20, min(0.90, score / 120.0))
-
-
-def _load_opportunities(path: Path) -> List[Dict[str, object]]:
-    """Load opportunity list from json report."""
-    payload = _load_json(path)
-    rows = payload.get('opportunities')
-    if not isinstance(rows, list):
-        return []
-    return [item for item in rows if isinstance(item, dict)]
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load JSON object from path safely."""
-    if not path.exists():
-        return {}
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON payload to path."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
-
-
-def _write_history(report_path: Path, payload: Dict[str, object]) -> None:
-    """Write timestamped history snapshot beside the latest report."""
-    history_dir = report_path.parent / 'history'
-    history_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-    history_path = history_dir / 'opportunity_tasks_{0}.json'.format(stamp)
-    history_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
+_resolve_thresholds = sync_support._resolve_thresholds
+_load_opportunities = sync_support._load_opportunities
+_load_json = sync_support._load_json
+_candidate_files = sync_support._candidate_files
+_fallback_confidence_from_score = sync_support._fallback_confidence_from_score
+_fallback_expected_roi_from_score = sync_support._fallback_expected_roi_from_score
+_is_skill_name = sync_support._is_skill_name
+_priority_from_score = sync_support._priority_from_score
+_resolve_utility_payload = sync_support._resolve_utility_payload
+_safe_float = sync_support._safe_float
+_safe_int = sync_support._safe_int
+_task_id_for_opportunity = sync_support._task_id_for_opportunity
+_write_json = sync_support._write_json
+_write_history = sync_support._write_history
+_utc_now = sync_support._utc_now
 
 
 def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str, object]:
@@ -968,13 +915,9 @@ def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str,
         'promotion_ready': item.get('promotion_ready', True),
         'priority': item.get('priority', 0),
         'title': item.get('title', ''),
+        'refresh_fields': list(item.get('refresh_fields') or []),
         'selection_trace': item.get('selection_trace'),
     }
-
-
-def _utc_now() -> str:
-    """Return current UTC timestamp."""
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 # ============================================================================

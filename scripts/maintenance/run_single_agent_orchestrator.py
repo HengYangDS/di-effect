@@ -18,6 +18,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+import di_effect_tooling.repo.opportunity_learning_runtime as learning_tune_bundle
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -40,6 +41,7 @@ from di_effect_tooling.repo.opportunity_defaults import (
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_GRAPH_INDEX_JSON
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
+from di_effect_tooling.repo.opportunity_schedule_health import format_skill_discovery_suffix
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
@@ -401,12 +403,9 @@ def _run_cycle(args: SimpleNamespace) -> int:
         record['duration_seconds'] = duration
         role_records.append(record)
         emit_line(
-            'Role {0}: status={1} exit_code={2} duration={3}s'.format(
-                role,
-                record.get('status', 'unknown'),
-                int(record.get('exit_code', 0)),
-                duration,
-            )
+            f'Role {role}: status={record.get("status", "unknown")} '
+            f'exit_code={int(record.get("exit_code", 0))} duration={duration}s'
+            f'{format_skill_discovery_suffix(record.get("skill_discovery"))}'
         )
         if int(record.get('exit_code', 0)) == 0:
             continue
@@ -419,8 +418,8 @@ def _run_cycle(args: SimpleNamespace) -> int:
     failed_roles = len([item for item in role_records if int(item.get('exit_code', 0)) != 0])
     failure_budget = int(context['failure_budget'])
     budget_failure = failed_roles > failure_budget
-    if budget_failure and exit_code == 0:
-        exit_code = 8
+    exit_code = 8 if budget_failure and exit_code == 0 else exit_code
+    skill_discovery = learning_tune_bundle.load_skill_discovery_health(root=root)
     report = {
         'cycle_id': cycle_id,
         'started_at': start_ts,
@@ -439,6 +438,7 @@ def _run_cycle(args: SimpleNamespace) -> int:
             'failure_budget_exceeded': budget_failure,
             'status': 'ok' if exit_code == 0 else 'failed',
             'exit_code': exit_code,
+            'skill_discovery': skill_discovery,
         },
     }
     _write_json(cycle_report_path, report)
@@ -446,7 +446,10 @@ def _run_cycle(args: SimpleNamespace) -> int:
     _record_memory_summary(
         memory_db_path=memory_db_path, memory_log_path=memory_log_path, report=report
     )
-    emit_line('Single-agent cycle report: {0}'.format(cycle_report_path))
+    emit_line(
+        f'Single-agent cycle report: {cycle_report_path}'
+        f'{format_skill_discovery_suffix(skill_discovery)}'
+    )
     return exit_code
 
 
@@ -470,6 +473,8 @@ def _resolve_roles(
 
 def _role_scout(context: Dict[str, object]) -> Dict[str, object]:
     """Discover opportunities and write scout artifact references."""
+    root = context['root']
+    skill_discovery = learning_tune_bundle.load_skill_discovery_health(root=root)
     artifacts = {
         'refactor_opportunities': REFACTOR_OPPORTUNITIES_JSON,
         'refactor_graph_index': REFACTOR_GRAPH_INDEX_JSON,
@@ -485,9 +490,9 @@ def _role_scout(context: Dict[str, object]) -> Dict[str, object]:
             'mode': 'artifacts_reuse',
             'commands': [],
             'artifacts': artifacts,
+            'skill_discovery': skill_discovery,
         }
 
-    root = context['root']
     commands = [
         [sys.executable, '-m', 'scripts.maintenance.discover_refactor_opportunities'],
         [sys.executable, '-m', 'scripts.maintenance.build_repo_graph_index'],
@@ -503,6 +508,7 @@ def _role_scout(context: Dict[str, object]) -> Dict[str, object]:
         'mode': 'discovery',
         'commands': results,
         'artifacts': artifacts,
+        'skill_discovery': skill_discovery,
     }
 
 
@@ -799,14 +805,7 @@ def _role_curator(context: Dict[str, object]) -> Dict[str, object]:
     """Run learning/tuning sync tasks and persist compact memory artifacts."""
     root = context['root']
     commands = [
-        [
-            sys.executable,
-            '-m',
-            'scripts.maintenance.tune_skill_opportunity_weights',
-            '--profile',
-            'unattended',
-        ],
-        [sys.executable, '-m', 'scripts.maintenance.sync_skill_evolution_tasks', '--apply'],
+        learning_tune_bundle.build_bundle_command(profile='unattended', fail_fast=False),
         [sys.executable, '-m', 'scripts.maintenance.maintain_autonomy_memory'],
     ]
     results = _run_commands(commands=commands, root=root, dry_run=bool(context['dry_run']))
@@ -816,6 +815,7 @@ def _role_curator(context: Dict[str, object]) -> Dict[str, object]:
         'status': 'ok' if exit_code == 0 else 'failed',
         'exit_code': exit_code,
         'commands': results,
+        'skill_discovery': learning_tune_bundle.load_skill_discovery_health(root=root),
     }
 
 

@@ -80,13 +80,43 @@ def test_build_payload_summary_counts():
         ],
         extra_present=['x'],
         ignored_jobs=[],
+        skill_discovery={
+            'report_present': True,
+            'status': 'no_recent_signals',
+            'inputs_status': 'degraded',
+            'degraded_inputs': ['events_log'],
+        },
+        skill_sync={
+            'report_status': 'fresh',
+            'age_minutes': 29,
+            'open_skips': '12(fresh_open:12)',
+            'top_skip': 'already_open:12',
+        },
+        refactor_sync={
+            'report_status': 'fresh',
+            'age_minutes': 174,
+            'top_skip': 'destructive_create_limited:15',
+        },
         exit_code=1,
     )
     summary = payload['summary']
     assert summary['expected_count'] == 3
     assert summary['present_count'] == 2
     assert summary['active_count'] == 1
+    assert summary['schedule_healthy'] is False
     assert summary['healthy'] is False
+    assert summary['skill_discovery_status'] == 'no_recent_signals'
+    assert summary['skill_discovery_inputs_status'] == 'degraded'
+    assert summary['skill_sync_status'] == 'fresh'
+    assert summary['skill_sync_age_minutes'] == '29'
+    assert summary['skill_sync_open_skips'] == '12(fresh_open:12)'
+    assert summary['skill_sync_top_skip'] == 'already_open:12'
+    assert summary['refactor_sync_status'] == 'fresh'
+    assert summary['refactor_sync_age_minutes'] == '174'
+    assert summary['refactor_sync_top_skip'] == 'destructive_create_limited:15'
+    assert payload['artifact_health']['skill_discovery']['degraded_inputs'] == ['events_log']
+    assert payload['artifact_health']['skill_sync']['report_status'] == 'fresh'
+    assert payload['artifact_health']['refactor_sync']['report_status'] == 'fresh'
 
 
 def test_resolve_default_address_uses_repo_env_fallback(monkeypatch):
@@ -100,12 +130,346 @@ def test_resolve_default_address_uses_repo_env_fallback(monkeypatch):
     assert module._resolve_default_address() == 'host.docker.internal:8233'  # noqa: SLF001
 
 
-def test_execute_returns_temporalio_unavailable(monkeypatch):
+def test_execute_returns_temporalio_unavailable(monkeypatch, tmp_path):
     monkeypatch.setattr(module, 'Client', None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module.learning_tune_bundle,
+        'load_skill_discovery_health',
+        lambda *, root: {
+            'report_present': False,
+            'status': 'missing',
+            'inputs_status': 'missing',
+            'degraded_inputs': [],
+        },
+    )
+    monkeypatch.setattr(
+        module.learning_tune_bundle,
+        'describe_opportunity_sync_snapshot',
+        lambda _summary: {
+            'report_status': 'missing',
+            'age_minutes': 'none',
+            'top_skip': 'none',
+        },
+    )
     args = _args(action='doctor')
     payload = module._execute(args)  # noqa: SLF001
     assert payload['exit_code'] == 2
     assert 'temporalio_unavailable' in payload['issues']
+    assert 'skill_discovery_report_missing' in payload['issues']
+
+
+def test_run_emits_skill_discovery_summary(monkeypatch, tmp_path):
+    emitted = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'resolve_repo_path', lambda root, raw: tmp_path / 'report.json')
+    monkeypatch.setattr(
+        module,
+        '_execute',
+        lambda _args: {
+            'action': 'doctor',
+            'exit_code': 1,
+            'summary': {
+                'expected_count': 5,
+                'present_count': 4,
+                'active_count': 4,
+                'healthy': False,
+                'skill_discovery_status': 'no_recent_signals',
+                'skill_discovery_inputs_status': 'degraded',
+                'skill_sync_status': 'fresh',
+                'skill_sync_open_skips': '12(fresh_open:12)',
+                'refactor_sync_status': 'fresh',
+                'refactor_sync_top_skip': 'destructive_create_limited:15',
+            },
+        },
+    )
+    monkeypatch.setattr(module, 'emit_line', emitted.append)
+
+    exit_code = module._run(SimpleNamespace(report_path='var/artifacts/autonomy/report.json'))  # noqa: SLF001
+
+    assert exit_code == 1
+    assert any(
+        'Temporal schedules action=doctor exit_code=1 expected=5 present=4 active=4 healthy=no skill_discovery=no_recent_signals/degraded skill_sync=fresh/12(fresh_open:12) refactor_sync=fresh/destructive_create_limited:15'
+        in line
+        for line in emitted
+    )
+
+
+def test_run_emits_warning_suffix_when_summary_contains_warnings(monkeypatch, tmp_path):
+    emitted = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'resolve_repo_path', lambda root, raw: tmp_path / 'report.json')
+    monkeypatch.setattr(
+        module,
+        '_execute',
+        lambda _args: {
+            'action': 'doctor',
+            'exit_code': 0,
+            'summary': {
+                'expected_count': 1,
+                'present_count': 1,
+                'active_count': 1,
+                'healthy': True,
+                'skill_discovery_status': 'opportunities_found',
+                'skill_discovery_inputs_status': 'healthy',
+                'skill_sync_status': 'fresh',
+                'skill_sync_open_skips': '4(fresh_open:1, stale_open:1, unknown:2)',
+                'refactor_sync_status': 'fresh',
+                'refactor_sync_top_skip': 'destructive_create_limited:15',
+                'warning_ids': ['skill_sync_unknown_open_skips_present'],
+            },
+        },
+    )
+    monkeypatch.setattr(module, 'emit_line', emitted.append)
+
+    exit_code = module._run(SimpleNamespace(report_path='var/artifacts/autonomy/report.json'))  # noqa: SLF001
+
+    assert exit_code == 0
+    assert any('warnings=skill_sync_unknown_open_skips_present' in line for line in emitted)
+
+
+def test_skill_discovery_doctor_issues_marks_degraded_inputs():
+    issues = module.schedule_health.skill_discovery_doctor_issues(
+        {
+            'report_present': True,
+            'status': 'no_recent_signals',
+            'inputs_status': 'degraded',
+            'degraded_inputs': ['events_log'],
+        }
+    )
+
+    assert issues == ['skill_discovery_inputs_degraded']
+
+
+def test_skill_discovery_doctor_issues_ignores_warning_only_inputs():
+    issues = module.schedule_health.skill_discovery_doctor_issues(
+        {
+            'report_present': True,
+            'status': 'no_recent_signals',
+            'inputs_status': 'warning',
+            'degraded_inputs': ['assumptions_root', 'coverage_xml', 'tests_summary'],
+            'warning_inputs': ['coverage_xml', 'tests_summary'],
+            'advisory_inputs': ['assumptions_root'],
+        }
+    )
+
+    assert issues == []
+
+
+def test_skill_sync_doctor_warnings_mark_unknown_open_skips():
+    warnings = module.schedule_health.skill_sync_doctor_warnings(
+        {
+            'report_status': 'fresh',
+            'unknown_open_skip_count': 2,
+            'open_skips': '4(fresh_open:1, stale_open:1, unknown:2)',
+        }
+    )
+
+    assert warnings == ['skill_sync_unknown_open_skips_present']
+    assert (
+        module.schedule_health._skill_sync_doctor_issues(
+            {
+                'report_status': 'fresh',
+                'unknown_open_skip_count': 2,
+                'open_skips': '4(fresh_open:1, stale_open:1, unknown:2)',
+            }
+        )
+        == []
+    )
+
+
+def test_skill_sync_doctor_warnings_ignore_fully_classified_open_skips():
+    warnings = module.schedule_health.skill_sync_doctor_warnings(
+        {
+            'report_status': 'fresh',
+            'unknown_open_skip_count': 0,
+            'open_skips': '12(fresh_open:12)',
+        }
+    )
+
+    assert warnings == []
+
+
+def test_augment_job_metadata_projects_warning_inputs_without_degraded_field():
+    metadata = module.schedule_health.augment_schedule_job_metadata(
+        job_name='learning-tune',
+        metadata={'lane': 'learning'},
+        skill_discovery={
+            'status': 'opportunities_found',
+            'inputs_status': 'warning',
+            'degraded_inputs': ['assumptions_root', 'coverage_xml', 'tests_summary'],
+            'warning_inputs': ['coverage_xml', 'tests_summary'],
+            'advisory_inputs': ['assumptions_root'],
+        },
+    )
+
+    assert metadata['skill_discovery_status'] == 'opportunities_found'
+    assert metadata['skill_discovery_inputs_status'] == 'warning'
+    assert metadata['skill_discovery_warning_inputs'] == 'coverage_xml,tests_summary'
+    assert metadata['skill_discovery_advisory_inputs'] == 'assumptions_root'
+    assert 'skill_discovery_degraded_inputs' not in metadata
+
+
+def test_augment_job_metadata_projects_refactor_sync_snapshot_for_learning_tune():
+    metadata = module.schedule_health.augment_schedule_job_metadata(
+        job_name='learning-tune',
+        metadata={'lane': 'learning'},
+        skill_discovery=None,
+        refactor_sync={
+            'report_status': 'fresh',
+            'age_minutes': 174,
+            'provider': 'control_plane',
+            'execution_mode': 'dry-run',
+            'apply_mode': 'full',
+            'planned': '2',
+            'refreshed': '0',
+            'preview_actions': '2',
+            'capacity_skips': '15(destructive_create_limited:15)',
+            'converged_skips': '1(already_open:1)',
+            'business_skips': '2(below_score_threshold:2)',
+            'top_skip': 'destructive_create_limited:15',
+        },
+    )
+
+    assert metadata['refactor_sync_status'] == 'fresh'
+    assert metadata['refactor_sync_age_minutes'] == '174'
+    assert metadata['refactor_sync_provider'] == 'control_plane'
+    assert metadata['refactor_sync_mode'] == 'dry-run/full'
+    assert metadata['refactor_sync_planned'] == '2'
+    assert metadata['refactor_sync_refreshed'] == '0'
+    assert metadata['refactor_sync_preview_actions'] == '2'
+    assert metadata['refactor_sync_capacity_skips'] == '15(destructive_create_limited:15)'
+    assert metadata['refactor_sync_converged_skips'] == '1(already_open:1)'
+    assert metadata['refactor_sync_business_skips'] == '2(below_score_threshold:2)'
+    assert metadata['refactor_sync_top_skip'] == 'destructive_create_limited:15'
+
+
+def test_augment_job_metadata_projects_skill_sync_snapshot_for_learning_tune():
+    metadata = module.schedule_health.augment_schedule_job_metadata(
+        job_name='learning-tune',
+        metadata={'lane': 'learning'},
+        skill_discovery=None,
+        skill_sync={
+            'report_status': 'fresh',
+            'age_minutes': 17,
+            'provider': 'control_plane',
+            'execution_mode': 'apply',
+            'apply_mode': 'canary',
+            'planned': '0',
+            'refreshed': '1',
+            'preview_actions': '0',
+            'open_skips': '12(fresh_open:12)',
+            'converged_skips': '12(already_open:12)',
+            'top_skip': 'already_open:12',
+        },
+    )
+
+    assert metadata['skill_sync_status'] == 'fresh'
+    assert metadata['skill_sync_age_minutes'] == '17'
+    assert metadata['skill_sync_provider'] == 'control_plane'
+    assert metadata['skill_sync_mode'] == 'apply/canary'
+    assert metadata['skill_sync_planned'] == '0'
+    assert metadata['skill_sync_refreshed'] == '1'
+    assert metadata['skill_sync_preview_actions'] == '0'
+    assert metadata['skill_sync_open_skips'] == '12(fresh_open:12)'
+    assert metadata['skill_sync_converged_skips'] == '12(already_open:12)'
+    assert metadata['skill_sync_top_skip'] == 'already_open:12'
+
+
+def test_build_payload_marks_overall_health_false_when_non_schedule_issues_exist():
+    args = _args()
+    payload = module._build_payload(  # noqa: SLF001
+        action='doctor',
+        args=args,
+        issues=['skill_discovery_inputs_degraded'],
+        errors=[],
+        records=[
+            {'schedule_id': 'a', 'present': True, 'paused': False},
+        ],
+        extra_present=[],
+        ignored_jobs=[],
+        skill_discovery={
+            'report_present': True,
+            'status': 'no_recent_signals',
+            'inputs_status': 'degraded',
+            'degraded_inputs': ['events_log'],
+        },
+        exit_code=1,
+    )
+
+    summary = payload['summary']
+    assert summary['schedule_healthy'] is True
+    assert summary['healthy'] is False
+
+
+def test_build_payload_keeps_health_true_when_only_warnings_exist():
+    args = _args()
+    payload = module._build_payload(  # noqa: SLF001
+        action='doctor',
+        args=args,
+        warnings=['skill_sync_unknown_open_skips_present'],
+        issues=[],
+        errors=[],
+        records=[{'schedule_id': 'a', 'present': True, 'paused': False}],
+        extra_present=[],
+        ignored_jobs=[],
+        skill_discovery={
+            'report_present': True,
+            'status': 'opportunities_found',
+            'inputs_status': 'healthy',
+            'degraded_inputs': [],
+        },
+        skill_sync={
+            'report_status': 'fresh',
+            'unknown_open_skip_count': 2,
+            'open_skips': '4(fresh_open:1, stale_open:1, unknown:2)',
+            'top_skip': 'already_open:4',
+        },
+        exit_code=0,
+    )
+
+    summary = payload['summary']
+    assert payload['warnings'] == ['skill_sync_unknown_open_skips_present']
+    assert summary['warning_count'] == 1
+    assert summary['warning_ids'] == ['skill_sync_unknown_open_skips_present']
+    assert summary['schedule_healthy'] is True
+    assert summary['healthy'] is True
+
+
+def test_execute_surfaces_skill_sync_unknown_open_skip_warning_when_temporal_unavailable(
+    monkeypatch, tmp_path
+):
+    monkeypatch.setattr(module, 'Client', None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module.schedule_health,
+        'load_schedule_artifact_health',
+        lambda _root: {
+            'skill_discovery': {
+                'report_present': True,
+                'status': 'opportunities_found',
+                'inputs_status': 'healthy',
+                'degraded_inputs': [],
+            },
+            'skill_sync': {
+                'report_status': 'fresh',
+                'unknown_open_skip_count': 2,
+                'open_skips': '4(fresh_open:1, stale_open:1, unknown:2)',
+            },
+            'refactor_sync': {
+                'report_status': 'fresh',
+                'age_minutes': 174,
+                'top_skip': 'destructive_create_limited:15',
+            },
+        },
+    )
+    args = _args(action='doctor')
+
+    payload = module._execute(args)  # noqa: SLF001
+
+    assert payload['exit_code'] == 2
+    assert 'temporalio_unavailable' in payload['issues']
+    assert payload['warnings'] == ['skill_sync_unknown_open_skips_present']
 
 
 def test_build_temporal_schedule_sets_workflow_id():
@@ -179,6 +543,120 @@ def test_resolve_schedule_specs_learning_lane_disables_inline_curator():
     cycle = specs[0]
     cycle_command = list(cycle.get('command') or [])
     assert '--disable-curator-role' in cycle_command
+
+
+def test_resolve_schedule_specs_learning_lane_routes_skill_sync_through_bundle():
+    args = _args(
+        temporal_jobs='single-agent-cycle,learning-tune,learning-memory-maintenance',
+        cycle_executor_mode='full',
+        enable_learning=True,
+    )
+    specs, _ignored = module._resolve_schedule_specs(args)  # noqa: SLF001
+
+    assert [str(spec.get('job_name')) for spec in specs] == [
+        'single-agent-cycle',
+        'learning-tune',
+        'learning-memory-maintenance',
+    ]
+
+    cycle_command = list(specs[0].get('command') or [])
+    learning_tune_command = list(specs[1].get('command') or [])
+    memory_command = list(specs[2].get('command') or [])
+
+    assert '--disable-curator-role' in cycle_command
+    assert learning_tune_command[:2] == [module.sys.executable, '-m']
+    assert 'scripts.maintenance.run_opportunity_learning_tune' in learning_tune_command
+    assert '--profile' in learning_tune_command
+    assert 'unattended' in learning_tune_command
+    assert memory_command[:2] == [module.sys.executable, '-m']
+    assert 'scripts.maintenance.maintain_autonomy_memory' in memory_command
+
+
+def test_resolve_schedule_specs_injects_skill_discovery_health_into_ui_metadata():
+    args = _args(
+        temporal_jobs='single-agent-cycle,opportunity-discovery,learning-tune,learning-memory-maintenance',
+        cycle_executor_mode='full',
+        enable_learning=True,
+    )
+    specs, _ignored = module._resolve_schedule_specs(  # noqa: SLF001
+        args,
+        skill_discovery={
+            'status': 'no_recent_signals',
+            'inputs_status': 'degraded',
+            'degraded_inputs': ['events_log', 'coverage_xml'],
+            'blocking_inputs': ['events_log'],
+            'warning_inputs': ['coverage_xml'],
+            'advisory_inputs': ['assumptions_root'],
+        },
+        skill_sync={
+            'report_status': 'fresh',
+            'age_minutes': 29,
+            'provider': 'control_plane',
+            'execution_mode': 'apply',
+            'apply_mode': 'canary',
+            'planned': '0',
+            'refreshed': '1',
+            'preview_actions': '0',
+            'open_skips': '12(fresh_open:12)',
+            'converged_skips': '12(already_open:12)',
+            'top_skip': 'already_open:12',
+        },
+        refactor_sync={
+            'report_status': 'fresh',
+            'age_minutes': 174,
+            'provider': 'control_plane',
+            'execution_mode': 'dry-run',
+            'apply_mode': 'full',
+            'planned': '2',
+            'refreshed': '0',
+            'preview_actions': '2',
+            'capacity_skips': '15(destructive_create_limited:15)',
+            'top_skip': 'destructive_create_limited:15',
+        },
+    )
+
+    spec_map = {str(spec.get('job_name')): spec for spec in specs}
+    for name in ('single-agent-cycle', 'opportunity-discovery', 'learning-tune'):
+        metadata = dict(spec_map[name].get('metadata') or {})
+        assert metadata['skill_discovery_status'] == 'no_recent_signals'
+        assert metadata['skill_discovery_inputs_status'] == 'degraded'
+        assert metadata['skill_discovery_degraded_inputs'] == 'events_log'
+        assert metadata['skill_discovery_warning_inputs'] == 'coverage_xml'
+        assert metadata['skill_discovery_advisory_inputs'] == 'assumptions_root'
+    learning_tune_metadata = dict(spec_map['learning-tune'].get('metadata') or {})
+    assert learning_tune_metadata['skill_sync_status'] == 'fresh'
+    assert learning_tune_metadata['skill_sync_age_minutes'] == '29'
+    assert learning_tune_metadata['skill_sync_provider'] == 'control_plane'
+    assert learning_tune_metadata['skill_sync_mode'] == 'apply/canary'
+    assert learning_tune_metadata['skill_sync_planned'] == '0'
+    assert learning_tune_metadata['skill_sync_refreshed'] == '1'
+    assert learning_tune_metadata['skill_sync_preview_actions'] == '0'
+    assert learning_tune_metadata['skill_sync_open_skips'] == '12(fresh_open:12)'
+    assert learning_tune_metadata['skill_sync_converged_skips'] == '12(already_open:12)'
+    assert learning_tune_metadata['skill_sync_top_skip'] == 'already_open:12'
+    assert learning_tune_metadata['refactor_sync_status'] == 'fresh'
+    assert learning_tune_metadata['refactor_sync_age_minutes'] == '174'
+    assert learning_tune_metadata['refactor_sync_provider'] == 'control_plane'
+    assert learning_tune_metadata['refactor_sync_mode'] == 'dry-run/full'
+    assert learning_tune_metadata['refactor_sync_planned'] == '2'
+    assert learning_tune_metadata['refactor_sync_refreshed'] == '0'
+    assert learning_tune_metadata['refactor_sync_preview_actions'] == '2'
+    assert (
+        learning_tune_metadata['refactor_sync_capacity_skips']
+        == '15(destructive_create_limited:15)'
+    )
+    assert learning_tune_metadata['refactor_sync_top_skip'] == 'destructive_create_limited:15'
+
+    memory_metadata = dict(spec_map['learning-memory-maintenance'].get('metadata') or {})
+    assert 'skill_discovery_status' not in memory_metadata
+    assert 'skill_sync_status' not in dict(spec_map['single-agent-cycle'].get('metadata') or {})
+    assert 'skill_sync_status' not in dict(spec_map['opportunity-discovery'].get('metadata') or {})
+    assert 'refactor_sync_status' not in dict(spec_map['single-agent-cycle'].get('metadata') or {})
+    assert 'refactor_sync_status' not in dict(
+        spec_map['opportunity-discovery'].get('metadata') or {}
+    )
+    assert 'skill_sync_status' not in memory_metadata
+    assert 'refactor_sync_status' not in memory_metadata
 
 
 def test_resolve_catchup_window_seconds_zero_disables_backfill():

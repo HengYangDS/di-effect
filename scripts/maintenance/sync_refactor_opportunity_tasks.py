@@ -26,12 +26,26 @@ from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_J
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.work_tracking.opportunity_sync_execution import (
+    build_sync_provider_report_fields,
+)
+from di_effect_tooling.work_tracking.opportunity_sync_execution import prepare_sync_run_context
+from di_effect_tooling.work_tracking.opportunity_sync_provider import (
+    DEFAULT_AUTO_PROVIDER as WORK_PROVIDER_DEFAULT,
+)
+from di_effect_tooling.work_tracking.opportunity_sync_provider import (
+    resolve_work_provider as resolve_sync_work_provider,
+)
+from di_effect_tooling.work_tracking.opportunity_sync_provider import (
+    resolve_work_provider_status_for_args as resolve_sync_work_provider_status,
+)
+from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
+from di_effect_tooling.work_tracking.task_refresh import open_task_refresh_fields
 from di_effect_tooling.work_tracking.tasks import create_work_item
 from di_effect_tooling.work_tracking.tasks import load_work_item_state
 from di_effect_tooling.work_tracking.tasks import provider_capabilities
 from di_effect_tooling.work_tracking.tasks import transition_work_item
 from di_effect_tooling.work_tracking.tasks import update_work_item
-from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
 from scripts.maintenance import refactor_opportunity_sync_support as sync_support
 
@@ -138,9 +152,12 @@ def run(  # noqa: PLR0913
         help='Agent id used for task operations.',
     ),
     work_provider: str = typer.Option(
-        'gitlab',
+        WORK_PROVIDER_DEFAULT,
         '--work-provider',
-        help='Work-tracking provider adapter used for task state and apply operations.',
+        help=(
+            'Work-tracking provider adapter used for task state and apply operations. '
+            'Use `auto` to prefer local control_plane backlog sync when available.'
+        ),
     ),
     commit_type: str = typer.Option(
         'refactor',
@@ -217,30 +234,25 @@ def _run(args: SimpleNamespace) -> int:
     report_path = root / args.report_json
     policy_path = root / str(getattr(args, 'policy_json', POLICY_JSON_DEFAULT))
     opportunities = sync_support._load_opportunities(input_path)
+    policy_payload = sync_support._load_json(policy_path)
     thresholds = sync_support._resolve_thresholds(
         args=args,
-        policy_payload=sync_support._load_json(policy_path),
+        policy_payload=policy_payload,
     )
-    capabilities = provider_capabilities(args.work_provider)
-    provider_name = str(capabilities['provider'])
-    state_warning = ''
-    tasks: Dict[str, Dict] = {}
-    if bool(capabilities.get('state_supported')):
-        tasks, _ = load_work_item_state(provider=provider_name)
-    else:
-        state_warning = (
-            'state adapter unsupported for provider `{0}`; planning continues with empty task state.'
-        ).format(provider_name)
-        emit_line(state_warning)
-    apply_requested = bool(args.apply)
-    apply_effective = apply_requested
-    apply_downgrade_reason = ''
-    if apply_requested and not bool(capabilities.get('operation_supported')):
-        apply_effective = False
-        apply_downgrade_reason = (
-            'apply disabled because provider `{0}` has no operation adapter yet; forcing dry-run.'
-        ).format(provider_name)
-        emit_line(apply_downgrade_reason)
+    provider_context = prepare_sync_run_context(
+        args,
+        resolve_status=resolve_work_provider_status,
+        provider_capabilities_loader=provider_capabilities,
+        load_state=lambda provider_name: load_work_item_state(provider=provider_name),
+        auto_provider=WORK_PROVIDER_DEFAULT,
+    )
+    for notice in provider_context.get('notices', []):
+        emit_line(str(notice))
+    provider_name = str(provider_context.get('provider_name') or '')
+    args.requested_work_provider = str(provider_context.get('requested_provider') or '')
+    args.resolved_work_provider = provider_name
+    tasks = dict(provider_context.get('tasks') or {})
+    apply_effective = bool(provider_context.get('apply_effective'))
     plan, planning = _build_plan_with_diagnostics(
         opportunities=opportunities,
         tasks=tasks,
@@ -253,6 +265,9 @@ def _run(args: SimpleNamespace) -> int:
         canary_create_limit=thresholds['canary_create_limit'],
         destructive_create_limit=thresholds['destructive_create_limit'],
         prune_stale=bool(getattr(args, 'prune_stale', False)),
+        scope=args.scope,
+        owner=args.owner,
+        commit_type=args.commit_type,
     )
     actions = _apply_plan(plan, args) if apply_effective else _preview_actions(plan)
     failed = [item for item in actions if item.get('status') == 'failed']
@@ -262,6 +277,7 @@ def _run(args: SimpleNamespace) -> int:
         'inputs': {
             'opportunities_json': str(input_path),
             'policy_json': str(policy_path),
+            'policy_loaded': bool(policy_payload),
             'score_threshold': thresholds['score_threshold'],
             'reactivate_threshold': thresholds['reactivate_threshold'],
             'max_actions': thresholds['max_actions'],
@@ -282,18 +298,14 @@ def _run(args: SimpleNamespace) -> int:
             'scope': args.scope,
             'owner': args.owner,
             'agent': args.agent,
-            'work_provider': provider_name,
             'commit_type': args.commit_type,
             'prune_stale': bool(getattr(args, 'prune_stale', False)),
-            'apply_requested': apply_requested,
-            'apply_effective': apply_effective,
-            'apply_downgrade_reason': apply_downgrade_reason,
-            'state_warning': state_warning,
-            'provider_capabilities': capabilities,
+            **build_sync_provider_report_fields(provider_context),
         },
         'metrics': {
             'opportunities_total': len(opportunities),
             'considered': int(planning.get('considered') or 0),
+            'skipped_opportunities': int(planning.get('skipped_total') or 0),
             'planned_actions': len(plan),
             'executed_actions': len(actions),
             'failed_actions': len(failed),
@@ -307,8 +319,10 @@ def _run(args: SimpleNamespace) -> int:
     )
     sync_support._write_history(report_path, payload)
     emit_line(
-        'Refactor opportunity task sync: planned={0}, failed={1}, mode={2}/{3}, provider={4}, report={5}'.format(
+        'Refactor opportunity task sync: planned={0}, refreshed={1}, skipped={2}, failed={3}, mode={4}/{5}, provider={6}, report={7}'.format(
             len(plan),
+            int(planning.get('refresh_planned') or 0),
+            int(planning.get('skipped_total') or 0),
             len(failed),
             'apply' if apply_effective else 'dry-run',
             thresholds['apply_mode'],
@@ -332,6 +346,9 @@ def _build_plan(  # noqa: PLR0913
     canary_create_limit: int = sync_support.CANARY_CREATE_LIMIT_DEFAULT,
     destructive_create_limit: int = sync_support.DESTRUCTIVE_CREATE_LIMIT_DEFAULT,
     prune_stale: bool = False,
+    scope: str = 'refactor-evolution',
+    owner: str = '',
+    commit_type: str = 'refactor',
 ) -> List[Dict[str, object]]:
     """Plan create/reopen actions from ranked opportunities."""
     plan, _ = _build_plan_with_diagnostics(
@@ -346,6 +363,9 @@ def _build_plan(  # noqa: PLR0913
         canary_create_limit=canary_create_limit,
         destructive_create_limit=destructive_create_limit,
         prune_stale=prune_stale,
+        scope=scope,
+        owner=owner,
+        commit_type=commit_type,
     )
     return plan
 
@@ -363,6 +383,9 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
     canary_create_limit: int = sync_support.CANARY_CREATE_LIMIT_DEFAULT,
     destructive_create_limit: int = sync_support.DESTRUCTIVE_CREATE_LIMIT_DEFAULT,
     prune_stale: bool = False,
+    scope: str = 'refactor-evolution',
+    owner: str = '',
+    commit_type: str = 'refactor',
 ) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
     """Plan create/reopen actions with deterministic diagnostics."""
     planned: List[Dict[str, object]] = []
@@ -371,6 +394,7 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
     considered = 0
     create_planned = 0
     destructive_create_planned = 0
+    refresh_planned = 0
     opportunity_rows = [item for item in opportunities if isinstance(item, dict)]
     active_task_ids = {_task_id_for_opportunity(item) for item in opportunity_rows}
     for item in opportunity_rows:
@@ -413,23 +437,37 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
             )
             continue
         task_id = _task_id_for_opportunity(item)
+        task_spec = _build_task_spec(
+            item,
+            task_id,
+            scope=scope,
+            owner=owner,
+            commit_type=commit_type,
+        )
         current = tasks.get(task_id)
         operation = 'create'
         status = ''
+        refresh_fields: List[str] = []
         if current:
             status = str(current.get('status') or 'next')
             if status in OPEN_STATUSES:
-                sync_support._append_skip(
-                    skipped=skipped,
-                    skip_reasons=skip_reasons,
-                    opportunity=item,
-                    reason='already_open',
-                    utility=utility,
-                    details={'status': status},
-                )
-                continue
+                refresh_fields = open_task_refresh_fields(current=current, task_spec=task_spec)
+                if refresh_fields:
+                    operation = 'refresh'
+                else:
+                    sync_support._append_skip(
+                        skipped=skipped,
+                        skip_reasons=skip_reasons,
+                        opportunity=item,
+                        reason='already_open',
+                        utility=utility,
+                        details={'task_id': task_id, 'task_status': status},
+                    )
+                    continue
             trend = str(item.get('trend') or '')
-            if status == 'done' and (score >= reactivate_threshold or trend in {'new', 'up'}):
+            if operation == 'refresh':
+                pass
+            elif status == 'done' and (score >= reactivate_threshold or trend in {'new', 'up'}):
                 operation = 'reopen'
             else:
                 sync_support._append_skip(
@@ -439,7 +477,8 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
                     reason='not_reopen_eligible',
                     utility=utility,
                     details={
-                        'status': status,
+                        'task_id': task_id,
+                        'task_status': status,
                         'trend': trend,
                         'reactivate_threshold': reactivate_threshold,
                     },
@@ -456,7 +495,7 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
                     details={'stability_runs': int(item.get('stability_runs') or 1)},
                 )
                 continue
-        destructive = bool(item.get('destructive_candidate', False))
+        destructive = _sync_destructive_candidate(item)
         if (
             apply_mode == 'canary'
             and operation == 'create'
@@ -488,13 +527,16 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
         selection_reasons = ['score_threshold']
         selection_reasons.append('priority_threshold')
         selection_reasons.append('utility_threshold')
-        if operation == 'reopen':
+        if operation == 'refresh':
+            selection_reasons.append('open_task_refresh')
+        elif operation == 'reopen':
             selection_reasons.append('reactivate_threshold_or_trend')
         else:
             selection_reasons.append('new_task')
-        spec = _build_task_spec(item, task_id)
-        spec['utility_score'] = round(float(utility_score), 3)
-        spec['selection_trace'] = build_selection_trace(
+        task_spec['utility_score'] = round(float(utility_score), 3)
+        if refresh_fields:
+            task_spec['refresh_fields'] = list(refresh_fields)
+        task_spec['selection_trace'] = build_selection_trace(
             selected_by=selection_reasons,
             utility=utility,
             details={
@@ -504,13 +546,19 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
                 'min_priority': min_priority,
                 'min_utility_score': round(float(min_utility_score), 3),
                 'apply_mode': apply_mode,
+                'operation': operation,
+                'destructive_candidate': bool(item.get('destructive_candidate', False)),
+                'sync_destructive_candidate': destructive,
+                'refresh_fields': list(refresh_fields),
             },
         )
-        planned.append({'operation': operation, **spec})
+        planned.append({'operation': operation, **task_spec})
         if operation == 'create':
             create_planned += 1
             if destructive:
                 destructive_create_planned += 1
+        if operation == 'refresh':
+            refresh_planned += 1
         if len(planned) >= max_actions:
             skip_reasons['max_actions_reached'] = (
                 int(skip_reasons.get('max_actions_reached') or 0) + 1
@@ -519,10 +567,11 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
     stale_candidates_total = 0
     stale_planned = 0
     if prune_stale and len(planned) < max_actions:
-        stale_candidates = _plan_stale_closures(
+        stale_candidates = sync_support._plan_stale_closures(
             tasks=tasks,
             active_task_ids=active_task_ids,
             limit=max_actions - len(planned),
+            is_managed_open_task=_is_managed_open_refactor_task,
         )
         stale_candidates_total = len(stale_candidates)
         stale_planned = len(stale_candidates)
@@ -533,6 +582,7 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
         'canary_create_planned': create_planned,
         'destructive_create_limit': destructive_create_limit,
         'destructive_create_planned': destructive_create_planned,
+        'refresh_planned': refresh_planned,
         'considered': considered,
         'planned': len(planned),
         'stale_candidates_total': stale_candidates_total,
@@ -545,36 +595,48 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
 
 
 def _apply_plan(plan: List[Dict[str, object]], args: SimpleNamespace) -> List[Dict[str, object]]:
-    """Apply task create/reopen actions."""
+    """Apply task create/reopen/refresh/close actions."""
     actions: List[Dict[str, object]] = []
     for item in plan:
         operation = str(item.get('operation') or '')
         task_id = str(item.get('task_id') or '')
         if operation == 'create':
             code = _run_task_add(item, args)
-            actions.append(_action_record(item, 'created' if code == 0 else 'failed', code))
+            actions.append(
+                sync_support._action_record(item, 'created' if code == 0 else 'failed', code)
+            )
             continue
         if operation == 'reopen':
             move_code = _run_task_move(task_id, args, item)
             update_code = _run_task_update(item, args) if move_code == 0 else move_code
             final_code = move_code if move_code != 0 else update_code
             actions.append(
-                _action_record(item, 'reopened' if final_code == 0 else 'failed', final_code)
+                sync_support._action_record(
+                    item, 'reopened' if final_code == 0 else 'failed', final_code
+                )
+            )
+            continue
+        if operation == 'refresh':
+            code = _run_task_update(item, args)
+            actions.append(
+                sync_support._action_record(item, 'refreshed' if code == 0 else 'failed', code)
             )
             continue
         if operation == 'close':
             close_code = _run_task_close(task_id, args, item)
             actions.append(
-                _action_record(item, 'closed' if close_code == 0 else 'failed', close_code)
+                sync_support._action_record(
+                    item, 'closed' if close_code == 0 else 'failed', close_code
+                )
             )
             continue
-        actions.append(_action_record(item, 'skipped', 0))
+        actions.append(sync_support._action_record(item, 'skipped', 0))
     return actions
 
 
 def _preview_actions(plan: List[Dict[str, object]]) -> List[Dict[str, object]]:
     """Return planned actions in dry-run mode."""
-    return [_action_record(item, 'planned', 0) for item in plan]
+    return [sync_support._action_record(item, 'planned', 0) for item in plan]
 
 
 # Task planning helpers
@@ -640,14 +702,35 @@ def _run_task_update(item: Dict[str, object], args: SimpleNamespace) -> int:
 
 def _resolve_work_provider(args: SimpleNamespace) -> str:
     """Resolve provider for task operations with a control-plane aligned default."""
-    return str(getattr(args, 'work_provider', 'gitlab'))
+    return resolve_sync_work_provider(
+        args,
+        resolve_status=resolve_work_provider_status,
+        auto_provider=WORK_PROVIDER_DEFAULT,
+    )
 
 
-def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, object]:
+def _resolve_work_provider_status(args: SimpleNamespace) -> Dict[str, object]:
+    """Resolve provider selection, keeping explicit overrides intact."""
+    return resolve_sync_work_provider_status(
+        args,
+        resolve_status=resolve_work_provider_status,
+        auto_provider=WORK_PROVIDER_DEFAULT,
+    )
+
+
+def _build_task_spec(
+    opportunity: Dict[str, object],
+    task_id: str,
+    *,
+    scope: str = '',
+    owner: str = '',
+    commit_type: str = '',
+) -> Dict[str, object]:
     """Build task fields for a refactor opportunity."""
     target = str(opportunity.get('path') or opportunity.get('domain') or 'repo-scope')
     score = int(opportunity.get('score') or 0)
     destructive = bool(opportunity.get('destructive_candidate', False))
+    sync_destructive = _sync_destructive_candidate(opportunity)
     action = str(opportunity.get('action') or 'refactor')
     summary = str(opportunity.get('summary') or '')
     acceptance = opportunity.get('acceptance')
@@ -683,8 +766,12 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
         'priority': max(0, min(5, priority)),
         'domain': str(opportunity.get('domain') or ''),
         'files': normalized_files,
+        'scope': str(scope or ''),
+        'responsible_agent_id': str(owner or ''),
+        'commit_type': str(commit_type or ''),
         'score': score,
         'destructive_candidate': destructive,
+        'sync_destructive_candidate': sync_destructive,
         'summary': summary,
         'action': action,
         'trend': str(opportunity.get('trend') or 'new'),
@@ -718,53 +805,25 @@ def _priority_from_score(score: int) -> int:
     return 1
 
 
-def _plan_stale_closures(
-    *,
-    tasks: Dict[str, Dict],
-    active_task_ids: Iterable[str],
-    limit: int,
-) -> List[Dict[str, object]]:
-    """Plan closure actions for stale open refactor-evolution tasks."""
-    if limit <= 0:
-        return []
-    active_ids = {str(task_id) for task_id in active_task_ids if str(task_id)}
-    planned: List[Dict[str, object]] = []
-    for task_id, task in sorted(tasks.items(), key=lambda item: str(item[0])):
-        if len(planned) >= limit:
-            break
-        task_name = str(task_id or '')
-        if not _is_managed_open_refactor_task(task_name, task):
-            continue
-        if task_name in active_ids:
-            continue
-        utility = build_linear_utility(positive_terms={'stale_prune': 1.0})
-        planned.append(
-            {
-                'operation': 'close',
-                'task_id': task_name,
-                'title': str(task.get('title') or task_name),
-                'goal': str(task.get('goal') or ''),
-                'acceptance': [],
-                'risk_budget': str(task.get('risk_budget') or 'low'),
-                'priority': int(task.get('priority') or 1),
-                'files': [],
-                'score': int(task.get('priority') or 0),
-                'destructive_candidate': False,
-                'summary': 'stale opportunity pruned from current discovery set',
-                'action': 'prune-stale-opportunity-task',
-                'trend': 'stale',
-                'utility_score': round(float(utility.get('utility_score') or 0.0), 3),
-                'selection_trace': build_selection_trace(
-                    selected_by=['stale_prune'],
-                    utility=utility,
-                    details={
-                        'task_status': str(task.get('status') or ''),
-                        'scope': str(task.get('scope') or ''),
-                    },
-                ),
-            }
-        )
-    return planned
+def _sync_destructive_candidate(opportunity: Dict[str, object]) -> bool:
+    """Resolve whether the selected action itself should count against destructive create limits."""
+    explicit = opportunity.get('sync_destructive_candidate')
+    if isinstance(explicit, bool):
+        return explicit
+    selected_action_destructive = opportunity.get('selected_action_destructive')
+    if isinstance(selected_action_destructive, bool):
+        return selected_action_destructive
+    action = str(opportunity.get('action') or '').strip()
+    signal_rows = opportunity.get('signal_rows')
+    if action and isinstance(signal_rows, list):
+        matching_flags = [
+            bool(row.get('destructive_candidate', False))
+            for row in signal_rows
+            if isinstance(row, dict) and str(row.get('action') or '').strip() == action
+        ]
+        if matching_flags:
+            return any(matching_flags)
+    return bool(opportunity.get('destructive_candidate', False))
 
 
 def _is_managed_open_refactor_task(task_id: str, task: Dict) -> bool:
@@ -776,30 +835,6 @@ def _is_managed_open_refactor_task(task_id: str, task: Dict) -> bool:
         return False
     scope = str(task.get('scope') or '')
     return scope == 'refactor-evolution'
-
-
-def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str, object]:
-    """Build action record payload."""
-    return {
-        'opportunity_id': item.get('opportunity_id'),
-        'task_id': item.get('task_id'),
-        'domain': item.get('domain'),
-        'title': item.get('title'),
-        'priority': item.get('priority'),
-        'score': item.get('score'),
-        'trend': item.get('trend'),
-        'destructive_candidate': bool(item.get('destructive_candidate', False)),
-        'utility_score': item.get('utility_score'),
-        'stability_runs': item.get('stability_runs', 1),
-        'promotion_ready': item.get('promotion_ready', True),
-        'signals': item.get('signals', []),
-        'operation': item.get('operation'),
-        'status': status,
-        'exit_code': code,
-        'action': item.get('action'),
-        'summary': item.get('summary'),
-        'selection_trace': item.get('selection_trace'),
-    }
 
 
 # ============================================================================

@@ -4,7 +4,8 @@
 # Imports
 # ============================================================================
 
-import json
+from datetime import datetime
+from datetime import timezone
 from types import SimpleNamespace
 
 from scripts.maintenance import sync_skill_evolution_tasks as sync
@@ -287,6 +288,338 @@ def test_build_plan_with_diagnostics_tracks_skip_reasons_and_canary_limit():
     assert all('utility_score' in row for row in skipped_rows)
 
 
+def test_build_plan_refreshes_open_task_when_material_fields_drift():
+    opportunity = {
+        'id': 'update:di-effect-quality-gate-triage:quality-gates',
+        'domain': 'quality-gates',
+        'action': 'update',
+        'target_skill': 'di-effect-quality-gate-triage',
+        'score': 60,
+        'priority_score': 70,
+        'confidence': 0.72,
+        'expected_roi': 0.55,
+        'trend': 'up',
+        'rationale': 'gate failures recurring',
+    }
+    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=[opportunity],
+        tasks={
+            task_id: {
+                'status': 'next',
+                'title': 'stale title',
+                'scope': 'skills-evolution',
+                'priority': 1,
+            }
+        },
+        score_threshold=20,
+        reactivate_threshold=35,
+        max_actions=3,
+        min_priority_score=20,
+        min_confidence=0.45,
+        min_expected_roi=0.25,
+        apply_mode='full',
+        canary_create_limit=3,
+        scope='skills-evolution',
+        risk_budget='low',
+        owner='skill-evolution-bot',
+        commit_type='docs',
+    )
+
+    assert len(plan) == 1
+    assert plan[0]['operation'] == 'refresh'
+    assert plan[0]['task_id'] == task_id
+    assert plan[0]['refresh_fields'] == ['title', 'priority']
+    assert diagnostics['refresh_planned'] == 1
+
+
+def test_build_plan_skips_open_task_when_material_fields_match():
+    opportunity = {
+        'id': 'update:di-effect-quality-gate-triage:quality-gates',
+        'domain': 'quality-gates',
+        'action': 'update',
+        'target_skill': 'di-effect-quality-gate-triage',
+        'score': 60,
+        'priority_score': 70,
+        'confidence': 0.72,
+        'expected_roi': 0.55,
+        'trend': 'up',
+        'rationale': 'gate failures recurring',
+    }
+    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    matching_spec = sync._build_task_spec(  # noqa: SLF001
+        opportunity,
+        task_id,
+        scope='skills-evolution',
+        risk_budget='low',
+        owner='skill-evolution-bot',
+        commit_type='docs',
+    )
+    tasks = {
+        task_id: {
+            'status': 'next',
+            'title': matching_spec['title'],
+            'goal': matching_spec['goal'],
+            'scope': matching_spec['scope'],
+            'priority': matching_spec['priority'],
+            'acceptance': matching_spec['acceptance'],
+            'risk_budget': matching_spec['risk_budget'],
+            'responsible_agent_id': matching_spec['responsible_agent_id'],
+            'commit_type': matching_spec['commit_type'],
+            'files': matching_spec['files'],
+        }
+    }
+
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=[opportunity],
+        tasks=tasks,
+        score_threshold=20,
+        reactivate_threshold=35,
+        max_actions=3,
+        min_priority_score=20,
+        min_confidence=0.45,
+        min_expected_roi=0.25,
+        apply_mode='full',
+        canary_create_limit=3,
+        scope='skills-evolution',
+        risk_budget='low',
+        owner='skill-evolution-bot',
+        commit_type='docs',
+    )
+
+    assert plan == []
+    assert diagnostics['skip_reasons']['already_open'] == 1
+    assert diagnostics['refresh_planned'] == 0
+
+
+def test_build_plan_refreshes_stale_open_task_when_material_fields_match():
+    opportunity = {
+        'id': 'update:di-effect-quality-gate-triage:quality-gates',
+        'domain': 'quality-gates',
+        'action': 'update',
+        'target_skill': 'di-effect-quality-gate-triage',
+        'score': 60,
+        'priority_score': 70,
+        'confidence': 0.72,
+        'expected_roi': 0.55,
+        'trend': 'up',
+        'rationale': 'gate failures recurring',
+    }
+    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    matching_spec = sync._build_task_spec(  # noqa: SLF001
+        opportunity,
+        task_id,
+        scope='skills-evolution',
+        risk_budget='low',
+        owner='skill-evolution-bot',
+        commit_type='docs',
+    )
+    tasks = {
+        task_id: {
+            'status': 'next',
+            'title': matching_spec['title'],
+            'goal': matching_spec['goal'],
+            'scope': matching_spec['scope'],
+            'priority': matching_spec['priority'],
+            'acceptance': matching_spec['acceptance'],
+            'risk_budget': matching_spec['risk_budget'],
+            'responsible_agent_id': matching_spec['responsible_agent_id'],
+            'commit_type': matching_spec['commit_type'],
+            'files': matching_spec['files'],
+            'updated': '2000-01-01T00:00:00Z',
+        }
+    }
+
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=[opportunity],
+        tasks=tasks,
+        score_threshold=20,
+        reactivate_threshold=35,
+        max_actions=3,
+        min_priority_score=20,
+        min_confidence=0.45,
+        min_expected_roi=0.25,
+        apply_mode='full',
+        canary_create_limit=3,
+        scope='skills-evolution',
+        risk_budget='low',
+        owner='skill-evolution-bot',
+        commit_type='docs',
+    )
+
+    assert len(plan) == 1
+    assert plan[0]['operation'] == 'refresh'
+    assert plan[0]['refresh_fields'] == ['stale_open_task']
+    assert diagnostics['refresh_planned'] == 1
+    assert diagnostics['stale_refresh_planned'] == 1
+    details = plan[0]['selection_trace']['details']
+    assert details['stale_task_activity_source'] == 'updated'
+    assert float(details['stale_task_age_hours']) >= float(sync.OPEN_TASK_STALE_HOURS_DEFAULT)
+
+
+def test_build_plan_does_not_refresh_recent_now_task_when_material_fields_match():
+    opportunity = {
+        'id': 'update:di-effect-quality-gate-triage:quality-gates',
+        'domain': 'quality-gates',
+        'action': 'update',
+        'target_skill': 'di-effect-quality-gate-triage',
+        'score': 60,
+        'priority_score': 70,
+        'confidence': 0.72,
+        'expected_roi': 0.55,
+        'trend': 'up',
+        'rationale': 'gate failures recurring',
+    }
+    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    matching_spec = sync._build_task_spec(  # noqa: SLF001
+        opportunity,
+        task_id,
+        scope='skills-evolution',
+        risk_budget='low',
+        owner='skill-evolution-bot',
+        commit_type='docs',
+    )
+    recent_updated = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    tasks = {
+        task_id: {
+            'status': 'now',
+            'title': matching_spec['title'],
+            'goal': matching_spec['goal'],
+            'scope': matching_spec['scope'],
+            'priority': matching_spec['priority'],
+            'acceptance': matching_spec['acceptance'],
+            'risk_budget': matching_spec['risk_budget'],
+            'responsible_agent_id': matching_spec['responsible_agent_id'],
+            'commit_type': matching_spec['commit_type'],
+            'files': matching_spec['files'],
+            'updated': recent_updated,
+        }
+    }
+
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=[opportunity],
+        tasks=tasks,
+        score_threshold=20,
+        reactivate_threshold=35,
+        max_actions=3,
+        min_priority_score=20,
+        min_confidence=0.45,
+        min_expected_roi=0.25,
+        apply_mode='full',
+        canary_create_limit=3,
+        scope='skills-evolution',
+        risk_budget='low',
+        owner='skill-evolution-bot',
+        commit_type='docs',
+    )
+
+    assert plan == []
+    assert diagnostics['skip_reasons']['already_open'] == 1
+    assert diagnostics['refresh_planned'] == 0
+    assert diagnostics['stale_refresh_planned'] == 0
+
+
+def test_build_plan_ignores_goal_metric_drift_for_open_tasks():
+    opportunity = {
+        'id': 'update:di-effect-quality-gate-triage:quality-gates',
+        'domain': 'quality-gates',
+        'action': 'update',
+        'target_skill': 'di-effect-quality-gate-triage',
+        'score': 90,
+        'priority_score': 95,
+        'confidence': 0.85,
+        'expected_roi': 0.60,
+        'trend': 'up',
+        'stability_runs': 9,
+        'rationale': 'gate failures recurring',
+    }
+    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    matching_spec = sync._build_task_spec(  # noqa: SLF001
+        opportunity,
+        task_id,
+        scope='skills-evolution',
+        risk_budget='low',
+        owner='skill-evolution-bot',
+        commit_type='docs',
+    )
+    older_goal = (
+        'Resolve opportunity update:di-effect-quality-gate-triage:quality-gates: '
+        'domain=quality-gates, action=update, score=61, priority=70, confidence=0.72, '
+        'roi=0.55, trend=flat, runs=3, ready=True. Rationale: '
+        'gate failures recurring, task_hits=12, conflict_penalty=4'
+    )
+    tasks = {
+        task_id: {
+            'status': 'next',
+            'title': matching_spec['title'],
+            'goal': older_goal,
+            'scope': matching_spec['scope'],
+            'priority': matching_spec['priority'],
+            'acceptance': matching_spec['acceptance'],
+            'risk_budget': matching_spec['risk_budget'],
+            'responsible_agent_id': matching_spec['responsible_agent_id'],
+            'commit_type': matching_spec['commit_type'],
+            'files': matching_spec['files'],
+        }
+    }
+
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=[opportunity],
+        tasks=tasks,
+        score_threshold=20,
+        reactivate_threshold=35,
+        max_actions=3,
+        min_priority_score=20,
+        min_confidence=0.45,
+        min_expected_roi=0.25,
+        apply_mode='full',
+        canary_create_limit=3,
+        scope='skills-evolution',
+        risk_budget='low',
+        owner='skill-evolution-bot',
+        commit_type='docs',
+    )
+
+    assert plan == []
+    assert diagnostics['skip_reasons']['already_open'] == 1
+    assert diagnostics['refresh_planned'] == 0
+
+
+def test_apply_plan_refreshes_open_tasks(monkeypatch):
+    calls = []
+
+    def _fake_update(item, args):  # noqa: ANN001
+        calls.append((item['task_id'], args.scope))
+        return 0
+
+    monkeypatch.setattr(sync, '_run_task_update', _fake_update)
+    plan = [
+        {
+            'operation': 'refresh',
+            'task_id': 'skill-opp-demo-12345678',
+            'opportunity_id': 'update:demo:test',
+            'domain': 'demo',
+            'score': 42,
+            'priority_score': 44,
+            'confidence': 0.7,
+            'expected_roi': 0.5,
+            'priority': 3,
+            'title': 'demo',
+            'refresh_fields': ['priority'],
+        }
+    ]
+
+    actions = sync._apply_plan(  # noqa: SLF001
+        plan,
+        SimpleNamespace(scope='skills-evolution'),
+    )
+
+    assert calls == [('skill-opp-demo-12345678', 'skills-evolution')]
+    assert actions[0]['status'] == 'refreshed'
+    assert actions[0]['refresh_fields'] == ['priority']
+
+
 def test_resolve_thresholds_prefers_cli_then_policy_then_default():
     policy_payload = {
         'thresholds': {
@@ -318,85 +651,3 @@ def test_resolve_thresholds_prefers_cli_then_policy_then_default():
     assert resolved_cli['min_confidence'] == 0.52
     assert resolved_cli['min_expected_roi'] == 0.33
     assert resolved_cli['sources']['min_confidence'] == 'cli'
-
-
-def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypatch, tmp_path):
-    input_path = tmp_path / 'opportunities.json'
-    policy_path = tmp_path / 'policy.json'
-    report_path = tmp_path / 'report.json'
-    input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
-    policy_path.write_text(json.dumps({}, ensure_ascii=True), encoding='utf-8')
-
-    monkeypatch.setattr(sync, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(
-        sync,
-        'provider_capabilities',
-        lambda _provider: {
-            'provider': 'gitlab',
-            'state_supported': False,
-            'operation_supported': False,
-            'supported_state_providers': ['control_plane'],
-            'supported_operation_providers': ['control_plane'],
-            'fallback_provider': 'control_plane',
-        },
-    )
-    monkeypatch.setattr(
-        sync,
-        '_build_plan_with_diagnostics',
-        lambda **_kwargs: (
-            [
-                {
-                    'operation': 'create',
-                    'task_id': 'skill-opp-demo-12345678',
-                    'opportunity_id': 'create:demo:test',
-                    'domain': 'demo',
-                    'score': 42,
-                    'priority_score': 44,
-                    'confidence': 0.7,
-                    'expected_roi': 0.5,
-                    'priority': 3,
-                    'title': 'demo',
-                }
-            ],
-            {'considered': 1, 'skipped_total': 0},
-        ),
-    )
-    monkeypatch.setattr(
-        sync, '_apply_plan', lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError)
-    )
-
-    args = SimpleNamespace(
-        opportunities_json='opportunities.json',
-        report_json='report.json',
-        score_threshold=20,
-        reactivate_threshold=35,
-        max_actions=1,
-        min_priority_score=None,
-        min_confidence=None,
-        min_expected_roi=None,
-        policy_json='policy.json',
-        apply_mode='full',
-        canary_create_limit=1,
-        status='next',
-        scope='skills-evolution',
-        risk_budget='low',
-        owner='owner',
-        agent='agent',
-        work_provider='gitlab',
-        commit_type='docs',
-        apply=True,
-    )
-    exit_code = sync._run(args)  # noqa: SLF001
-
-    assert exit_code == 0
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
-    assert payload['apply'] is False
-    assert payload['inputs']['apply_requested'] is True
-    assert payload['inputs']['apply_effective'] is False
-    assert payload['inputs']['work_provider'] == 'gitlab'
-    assert 'forcing dry-run' in str(payload['inputs']['apply_downgrade_reason'])
-
-
-def test_resolve_work_provider_defaults_to_gitlab():
-    assert sync._resolve_work_provider(SimpleNamespace()) == 'gitlab'  # noqa: SLF001
-    assert sync._resolve_work_provider(SimpleNamespace(work_provider='youtrack')) == 'youtrack'  # noqa: SLF001

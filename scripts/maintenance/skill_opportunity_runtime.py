@@ -17,6 +17,9 @@ from typing import Tuple
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_HISTORY_DIR
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
+from di_effect_tooling.repo.skill_discovery_diagnostics import (
+    render_skill_discovery_diagnostics_markdown,
+)
 from di_effect_tooling.workflow.jsonio import load_json_object
 from di_effect_tooling.workflow.jsonio import utc_now_timestamp
 from di_effect_tooling.workflow.opportunity_trends import build_previous_item_map
@@ -63,7 +66,7 @@ PATH_DOMAIN_RULES = [
         ),
         'docs-governance',
     ),
-    (('tools/mcp/',), 'mcp-profile'),
+    (('tools/mcp/', '.config/tooling/mcp/'), 'mcp-profile'),
     (('var/tools/agents/', '.config/tooling/agents/'), 'coordination'),
     (
         (
@@ -92,15 +95,8 @@ TEXT_DOMAIN_KEYWORDS = {
 
 DOMAIN_HINT_RE = re.compile(r'domain=([a-z0-9-]{3,48})')
 
-EVENT_TEXT_FIELDS = (
-    'title',
-    'goal',
-    'reason',
-    'summary',
-    'message',
-    'decision',
-    'context',
-)
+EVENT_TEXT_FIELDS = ('title', 'goal', 'reason', 'summary', 'message', 'decision', 'context')
+EVENT_FILE_FIELDS = ('files', 'changed_files', 'final_changed_files', 'baseline_changed_files')
 
 DYNAMIC_ROOT_BLACKLIST = {
     '',
@@ -127,14 +123,20 @@ DYNAMIC_ROOT_BLACKLIST = {
     'var',
 }
 
-SECOND_SEGMENT_DYNAMIC_ROOTS = {
-    'domains',
-    'pipelines',
-    'services',
-}
+SECOND_SEGMENT_DYNAMIC_ROOTS = {'domains', 'pipelines', 'services'}
 
-SYNC_POSITIVE_STATUSES = {'created', 'reopened', 'planned'}
+SYNC_POSITIVE_STATUSES = {'created', 'reopened'}
+SYNC_PREVIEW_STATUSES = {'planned'}
 SYNC_NEGATIVE_STATUSES = {'failed'}
+SYNC_FEEDBACK_BUCKET_KEYS = (
+    'positives',
+    'negatives',
+    'low_signal_skips',
+    'neutral_skips',
+    'converged_skips',
+    'preview_actions',
+)
+SYNC_CONVERGED_SKIP_REASONS = {'already_open'}
 SYNC_LOW_SIGNAL_SKIP_REASONS = {
     'below_score_threshold',
     'below_priority_threshold',
@@ -223,7 +225,7 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         lines.append(
             '| 1 | 0 | 0 | 0.00 | 0.00 | 1 | yes | flat | monitor | general | `-` | no actionable signals |'
         )
-    lines.append('')
+    lines.extend(render_skill_discovery_diagnostics_markdown(payload.get('diagnostics')))
     lines.append('## Automation Loop')
     lines.append('')
     lines.append(
@@ -241,15 +243,19 @@ def _render_markdown(payload: Dict[str, object]) -> str:
 
 def _extract_event_files(row: Dict[str, object]) -> List[str]:
     """Extract file list from event row and payload."""
-    files = row.get('files')
-    if isinstance(files, list):
-        return [str(item) for item in files if str(item).strip()]
-    payload = row.get('payload')
-    if isinstance(payload, dict):
-        nested = payload.get('files')
-        if isinstance(nested, list):
-            return [str(item) for item in nested if str(item).strip()]
-    return []
+    results: List[str] = []
+    seen = set()
+    for source in (row, row.get('payload')):
+        if not isinstance(source, dict):
+            continue
+        for field in EVENT_FILE_FIELDS:
+            for item in source.get(field) if isinstance(source.get(field), list) else ():
+                text = str(item).strip()
+                if not text or text in seen:
+                    continue
+                results.append(text)
+                seen.add(text)
+    return results
 
 
 def _extract_event_text(row: Dict[str, object]) -> str:
@@ -289,7 +295,7 @@ def _event_is_blocked(row: Dict[str, object]) -> bool:
 
 def _infer_emerging_domain_from_path(path: str) -> str:
     """Infer a candidate dynamic domain from an unmapped path."""
-    normalized = path.replace('\\', '/').strip().lower().lstrip('./')
+    normalized = _normalize_repo_path(path)
     if not normalized:
         return ''
     segments = [item for item in normalized.split('/') if item]
@@ -323,12 +329,20 @@ def _infer_emerging_domain_from_text(text: str) -> str:
 
 def _classify_path(path: str) -> str:
     """Classify file path into a domain."""
-    normalized = path.replace('\\', '/').strip().lower().lstrip('./')
+    normalized = _normalize_repo_path(path)
     for prefixes, domain in PATH_DOMAIN_RULES:
         for prefix in prefixes:
             if normalized.startswith(prefix):
                 return domain
     return 'general'
+
+
+def _normalize_repo_path(path: str) -> str:
+    """Normalize one repo-relative path while preserving dotted roots."""
+    normalized = path.replace('\\', '/').strip().lower()
+    while normalized.startswith('./'):
+        normalized = normalized[2:]
+    return normalized.lstrip('/')
 
 
 def _classify_text(text: str) -> str:
@@ -641,6 +655,8 @@ def _load_sync_feedback_weights(
         negatives = int(bucket.get('negatives') or 0)
         low_signal_skips = int(bucket.get('low_signal_skips') or 0)
         neutral_skips = int(bucket.get('neutral_skips') or 0)
+        converged_skips = int(bucket.get('converged_skips') or 0)
+        preview_actions = int(bucket.get('preview_actions') or 0)
         samples = positives + negatives + low_signal_skips + neutral_skips
         if samples < SYNC_FEEDBACK_MIN_SAMPLES:
             continue
@@ -656,6 +672,8 @@ def _load_sync_feedback_weights(
             'negatives': negatives,
             'low_signal_skips': low_signal_skips,
             'neutral_skips': neutral_skips,
+            'converged_skips': converged_skips,
+            'preview_actions': preview_actions,
             'quality': round(quality, 3),
             'stability': round(stability, 3),
             'weight': weight,
@@ -685,6 +703,8 @@ def _collect_sync_feedback_stats(
             status = str(row.get('status') or '').strip().lower()
             if status in SYNC_POSITIVE_STATUSES:
                 bucket['positives'] = int(bucket.get('positives') or 0) + 1
+            elif status in SYNC_PREVIEW_STATUSES:
+                bucket['preview_actions'] = int(bucket.get('preview_actions') or 0) + 1
             elif status in SYNC_NEGATIVE_STATUSES:
                 bucket['negatives'] = int(bucket.get('negatives') or 0) + 1
     planning = payload.get('planning')
@@ -699,7 +719,9 @@ def _collect_sync_feedback_stats(
                     continue
                 bucket = _ensure_feedback_bucket(stats, domain)
                 reason = str(row.get('reason') or '').strip()
-                if reason in SYNC_LOW_SIGNAL_SKIP_REASONS:
+                if reason in SYNC_CONVERGED_SKIP_REASONS:
+                    bucket['converged_skips'] = int(bucket.get('converged_skips') or 0) + 1
+                elif reason in SYNC_LOW_SIGNAL_SKIP_REASONS:
                     bucket['low_signal_skips'] = int(bucket.get('low_signal_skips') or 0) + 1
                 else:
                     bucket['neutral_skips'] = int(bucket.get('neutral_skips') or 0) + 1
@@ -713,7 +735,7 @@ def _ensure_feedback_bucket(
     bucket = stats.get(domain)
     if isinstance(bucket, dict):
         return bucket
-    bucket = {'positives': 0, 'negatives': 0, 'low_signal_skips': 0, 'neutral_skips': 0}
+    bucket = dict.fromkeys(SYNC_FEEDBACK_BUCKET_KEYS, 0)
     stats[domain] = bucket
     return bucket
 

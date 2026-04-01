@@ -46,7 +46,7 @@ def _required_env(provider):
 def _fake_status(provider, *, allow_adapter_mode, enforce_single_master, environ):
     _ = enforce_single_master
     _ = environ
-    if provider == 'gitlab':
+    if provider == 'control_plane':
         return {
             'authoritative_provider': True,
             'control_plane_locked': True,
@@ -54,7 +54,7 @@ def _fake_status(provider, *, allow_adapter_mode, enforce_single_master, environ
             'allowed_in_current_mode': True,
             'violations': [],
         }
-    if provider == 'youtrack':
+    if provider in ('youtrack', 'gitlab'):
         if allow_adapter_mode:
             return {
                 'authoritative_provider': False,
@@ -68,16 +68,8 @@ def _fake_status(provider, *, allow_adapter_mode, enforce_single_master, environ
             'control_plane_locked': False,
             'adapter_only': True,
             'allowed_in_current_mode': False,
-            'violations': ['provider=youtrack is adapter-only; enable adapter mode explicitly'],
-        }
-    if provider == 'control_plane':
-        return {
-            'authoritative_provider': False,
-            'control_plane_locked': False,
-            'adapter_only': False,
-            'allowed_in_current_mode': False,
             'violations': [
-                'provider must match single-master authority: expected=gitlab got=control_plane'
+                'provider={0} is adapter-only; enable adapter mode explicitly'.format(provider)
             ],
         }
     message = 'unexpected provider: {0}'.format(provider)
@@ -86,11 +78,11 @@ def _fake_status(provider, *, allow_adapter_mode, enforce_single_master, environ
 
 def _configure_contract_defaults(monkeypatch):
     monkeypatch.setattr(
-        module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('gitlab', 'youtrack', 'control_plane')
+        module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('control_plane', 'youtrack', 'gitlab')
     )
-    monkeypatch.setattr(module, 'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS', ('youtrack',))
-    monkeypatch.setattr(module, 'WORK_TRACKING_DEFAULT_PROVIDER', 'gitlab')
-    monkeypatch.setattr(module, 'single_master_provider', lambda: 'gitlab')
+    monkeypatch.setattr(module, 'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS', ('youtrack', 'gitlab'))
+    monkeypatch.setattr(module, 'WORK_TRACKING_DEFAULT_PROVIDER', 'control_plane')
+    monkeypatch.setattr(module, 'single_master_provider', lambda: 'control_plane')
     monkeypatch.setattr(module, 'required_env_for_provider', _required_env)
     monkeypatch.setattr(module, 'resolve_control_plane_lock_status', _fake_status)
 
@@ -126,7 +118,13 @@ def test_collect_issues_passes_when_contract_is_consistent(tmp_path, monkeypatch
     monkeypatch.setattr(
         module,
         'load_mcp_assembly',
-        lambda root: _FakeAssembly({'agentic-team-gitlab': 'gitlab', 'agentic-team': 'youtrack'}),
+        lambda root: _FakeAssembly(
+            {
+                'agentic-memory': 'none',
+                'agentic-team-gitlab': 'gitlab',
+                'agentic-team': 'youtrack',
+            }
+        ),
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert issues == []
@@ -153,7 +151,13 @@ def test_collect_issues_reports_missing_env_key(tmp_path, monkeypatch):
     monkeypatch.setattr(
         module,
         'load_mcp_assembly',
-        lambda root: _FakeAssembly({'agentic-team-gitlab': 'gitlab', 'agentic-team': 'youtrack'}),
+        lambda root: _FakeAssembly(
+            {
+                'agentic-memory': 'none',
+                'agentic-team-gitlab': 'gitlab',
+                'agentic-team': 'youtrack',
+            }
+        ),
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert any('DI_EFFECT_YOUTRACK_PROJECT' in issue for issue in issues)
@@ -162,11 +166,11 @@ def test_collect_issues_reports_missing_env_key(tmp_path, monkeypatch):
 def test_validate_policy_contract_rejects_orchestration_provider_tokens():
     issues = []
     module._validate_policy_contract(  # noqa: SLF001
-        allowed=('gitlab', 'youtrack', 'control_plane', 'taskmaster'),
-        adapter_only=('youtrack',),
-        master='gitlab',
-        expected_adapter='youtrack',
-        default_provider='gitlab',
+        allowed=('control_plane', 'youtrack', 'gitlab', 'taskmaster'),
+        adapter_only=('youtrack', 'gitlab'),
+        master='control_plane',
+        expected_adapters=('youtrack', 'gitlab'),
+        default_provider='control_plane',
         issues=issues,
     )
     assert any('orchestration-only token' in issue for issue in issues)
@@ -175,11 +179,11 @@ def test_validate_policy_contract_rejects_orchestration_provider_tokens():
 def test_validate_policy_contract_requires_only_primary_trackers():
     issues = []
     module._validate_policy_contract(  # noqa: SLF001
-        allowed=('gitlab', 'youtrack'),
-        adapter_only=('youtrack',),
-        master='gitlab',
-        expected_adapter='youtrack',
-        default_provider='gitlab',
+        allowed=('control_plane', 'gitlab', 'youtrack'),
+        adapter_only=('gitlab', 'youtrack'),
+        master='control_plane',
+        expected_adapters=('gitlab', 'youtrack'),
+        default_provider='control_plane',
         issues=issues,
     )
     assert not any('required provider missing from policy' in issue for issue in issues)
@@ -211,7 +215,13 @@ def test_collect_issues_reports_mcp_profile_provider_mismatch(tmp_path, monkeypa
     monkeypatch.setattr(
         module,
         'load_mcp_assembly',
-        lambda root: _FakeAssembly({'agentic-team-gitlab': 'gitlab', 'agentic-team': 'gitlab'}),
+        lambda root: _FakeAssembly(
+            {
+                'agentic-memory': 'none',
+                'agentic-team-gitlab': 'gitlab',
+                'agentic-team': 'gitlab',
+            }
+        ),
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert any('contract profile provider mismatch' in issue for issue in issues)
@@ -220,8 +230,11 @@ def test_collect_issues_reports_mcp_profile_provider_mismatch(tmp_path, monkeypa
 def test_main_emits_failure_report(monkeypatch, tmp_path: Path, capsys):
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('gitlab', 'youtrack'))
-    monkeypatch.setattr(module, 'single_master_provider', lambda: 'gitlab')
+    monkeypatch.setattr(
+        module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('control_plane', 'gitlab', 'youtrack')
+    )
+    monkeypatch.setattr(module, 'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS', ('gitlab', 'youtrack'))
+    monkeypatch.setattr(module, 'single_master_provider', lambda: 'control_plane')
     monkeypatch.setattr(
         module,
         '_collect_issues',
@@ -247,8 +260,11 @@ def test_main_emits_success_when_provider_contract_is_clean(monkeypatch, tmp_pat
     messages = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('gitlab', 'youtrack'))
-    monkeypatch.setattr(module, 'single_master_provider', lambda: 'gitlab')
+    monkeypatch.setattr(
+        module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('control_plane', 'gitlab', 'youtrack')
+    )
+    monkeypatch.setattr(module, 'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS', ('gitlab', 'youtrack'))
+    monkeypatch.setattr(module, 'single_master_provider', lambda: 'control_plane')
     monkeypatch.setattr(module, '_collect_issues', lambda root: [])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 

@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+from types import SimpleNamespace
 
 from scripts.maintenance import discover_skill_opportunities
 
@@ -20,38 +21,21 @@ def test_classify_path_maps_known_domains():
     )  # noqa: SLF001
     assert discover_skill_opportunities._classify_path('tools/mcp/config.json') == 'mcp-profile'  # noqa: SLF001
     assert (
+        discover_skill_opportunities._classify_path('.config/tooling/mcp/catalog.toml')
+        == 'mcp-profile'
+    )  # noqa: SLF001
+    assert (
+        discover_skill_opportunities._classify_path('./.config/tooling/mcp/catalog.toml')
+        == 'mcp-profile'
+    )  # noqa: SLF001
+    assert (
+        discover_skill_opportunities._classify_path('.config/tooling/agents/team/README.md')
+        == 'coordination'
+    )  # noqa: SLF001
+    assert (
         discover_skill_opportunities._classify_path('scripts/run/run_tests.py') == 'quality-gates'
     )  # noqa: SLF001
     assert discover_skill_opportunities._classify_path('skills/demo/SKILL.md') == 'skills-platform'  # noqa: SLF001
-
-
-def test_extract_coverage_hotspots_reads_missed_lines(tmp_path):
-    coverage_xml = tmp_path / 'coverage.xml'
-    coverage_xml.write_text(
-        '\n'.join(
-            [
-                '<coverage line-rate="0.80">',
-                '  <packages>',
-                '    <package name="pkg">',
-                '      <classes>',
-                '        <class filename="packages/a.py">',
-                '          <lines>',
-                '            <line number="1" hits="1"/>',
-                '            <line number="2" hits="0"/>',
-                '            <line number="3" hits="0"/>',
-                '          </lines>',
-                '        </class>',
-                '      </classes>',
-                '    </package>',
-                '  </packages>',
-                '</coverage>',
-            ]
-        ),
-        encoding='utf-8',
-    )
-    ratio, hotspots = discover_skill_opportunities._extract_coverage_hotspots(coverage_xml)  # noqa: SLF001
-    assert ratio == 0.8
-    assert hotspots == [{'file': 'packages/a.py', 'missed_lines': 2}]
 
 
 def test_build_report_emits_create_and_update_with_trends(tmp_path):
@@ -173,6 +157,301 @@ def test_build_report_emits_create_and_update_with_trends(tmp_path):
     )
     assert skill_item['trend'] == 'up'
     assert int(skill_item['delta']) >= 0
+    diagnostics = payload['diagnostics']
+    assert diagnostics['status'] == 'opportunities_found'
+    assert diagnostics['selected_domain_count'] == len(opportunities)
+    assert diagnostics['filtered_domain_count'] == 0
+    assert diagnostics['input_health']['events_log']['status'] == 'recent'
+    assert diagnostics['input_health']['assumptions_root']['status'] == 'recent'
+    assert diagnostics['input_health']['tests_summary']['status'] == 'recent'
+    assert diagnostics['input_health']['coverage_xml']['status'] == 'recent'
+
+
+def test_build_report_emits_no_recent_signal_diagnostics_when_empty(tmp_path):
+    root = tmp_path
+    payload = discover_skill_opportunities._build_report(  # noqa: SLF001
+        root=root,
+        skills_root=root / 'skills',
+        evidence_root=root / 'var' / 'evidence',
+        events_path=root / 'var' / 'tools' / 'agents' / 'events.log',
+        tests_summary_path=root / 'var' / 'reports' / 'tests' / 'summary.json',
+        coverage_xml_path=root / 'var' / 'reports' / 'tests' / 'coverage.xml',
+        previous_report_path=root / 'var' / 'artifacts' / 'skills' / 'opportunities.json',
+        window_days=14,
+        top=5,
+        target_coverage=0.95,
+    )
+
+    assert payload['opportunities'] == []
+    diagnostics = payload['diagnostics']
+    assert diagnostics['status'] == 'no_recent_signals'
+    assert diagnostics['selected_domain_count'] == 0
+    assert diagnostics['filtered_domain_count'] == 0
+    assert diagnostics['input_counts']['event_rows_in_window'] == 0
+    assert diagnostics['input_health']['events_log']['status'] == 'missing'
+    assert diagnostics['input_health']['assumptions_root']['status'] == 'missing'
+    assert diagnostics['input_health']['tests_summary']['status'] == 'missing'
+    assert diagnostics['input_health']['coverage_xml']['status'] == 'missing'
+    assert 'Some discovery inputs are missing, empty, or stale' in diagnostics['message']
+    markdown = discover_skill_opportunities._render_markdown(payload)  # noqa: SLF001
+    assert '## Diagnostics' in markdown
+    assert 'Input health' in markdown
+    assert 'no_recent_signals' in markdown
+
+
+def test_build_report_resolves_autonomy_events_when_control_plane_log_missing(tmp_path):
+    root = tmp_path
+    autonomy_events = root / 'var' / 'artifacts' / 'autonomy' / 'events.jsonl'
+    autonomy_events.parent.mkdir(parents=True, exist_ok=True)
+    autonomy_events.write_text(
+        json.dumps(
+            {
+                'finished_at': '2099-01-01T00:00:00Z',
+                'final_changed_files': ['scripts/run/run_tests.py', 'tests/unit/test_demo.py'],
+            }
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    payload = discover_skill_opportunities._build_report(  # noqa: SLF001
+        root=root,
+        skills_root=root / 'skills',
+        evidence_root=root / 'var' / 'evidence',
+        events_path=root / 'var' / 'tools' / 'agents' / 'events.log',
+        tests_summary_path=root / 'var' / 'reports' / 'tests' / 'summary.json',
+        coverage_xml_path=root / 'var' / 'reports' / 'tests' / 'coverage.xml',
+        previous_report_path=root / 'var' / 'artifacts' / 'skills' / 'opportunities.json',
+        window_days=36500,
+        top=5,
+        target_coverage=0.95,
+    )
+
+    diagnostics = payload['diagnostics']
+    assert diagnostics['input_health']['events_log']['status'] == 'recent'
+    assert diagnostics['input_health']['events_log']['resolution_source'] == 'autonomy_cycle'
+    assert diagnostics['input_health']['events_log']['fallback_used'] is True
+    assert diagnostics['input_counts']['event_rows_in_window'] == 1
+    ids = [item['id'] for item in payload['opportunities']]
+    assert 'create:di-effect-quality-gate-triage:quality-gates' in ids
+
+
+def test_build_report_resolves_test_artifacts_from_fallback_report_dir(tmp_path):
+    root = tmp_path
+    fallback_root = root / 'var' / 'tmp' / 'reports' / 'tests'
+    fallback_root.mkdir(parents=True, exist_ok=True)
+    (fallback_root / 'summary.json').write_text(
+        json.dumps(
+            {
+                'status': 'failed',
+                'exit_code': 1,
+                'outcomes': {'failed': 1, 'error': 0},
+            },
+            ensure_ascii=True,
+        ),
+        encoding='utf-8',
+    )
+    (fallback_root / 'coverage.xml').write_text(
+        '\n'.join(
+            [
+                '<coverage line-rate="0.80">',
+                '  <packages>',
+                '    <package name="pkg">',
+                '      <classes>',
+                '        <class filename="packages/a.py">',
+                '          <lines><line number="1" hits="0"/></lines>',
+                '        </class>',
+                '      </classes>',
+                '    </package>',
+                '  </packages>',
+                '</coverage>',
+            ]
+        ),
+        encoding='utf-8',
+    )
+
+    payload = discover_skill_opportunities._build_report(  # noqa: SLF001
+        root=root,
+        skills_root=root / 'skills',
+        evidence_root=root / 'var' / 'evidence',
+        events_path=root / 'var' / 'tools' / 'agents' / 'events.log',
+        tests_summary_path=root / 'var' / 'reports' / 'tests' / 'summary.json',
+        coverage_xml_path=root / 'var' / 'reports' / 'tests' / 'coverage.xml',
+        previous_report_path=root / 'var' / 'artifacts' / 'skills' / 'opportunities.json',
+        window_days=36500,
+        top=5,
+        target_coverage=0.95,
+    )
+
+    diagnostics = payload['diagnostics']
+    assert diagnostics['input_health']['tests_summary']['status'] == 'recent'
+    assert diagnostics['input_health']['tests_summary']['resolution_source'].startswith(
+        'fallback_report_root'
+    )
+    assert diagnostics['input_health']['coverage_xml']['status'] == 'recent'
+    assert diagnostics['input_health']['coverage_xml']['resolution_source'] == 'tests_summary_peer'
+    assert payload['quality']['status'] == 'failed'
+    assert payload['quality']['coverage_ratio'] == 0.8
+    assert payload['inputs']['resolved_inputs']['tests_summary']['resolved_path'] == str(
+        fallback_root / 'summary.json'
+    )
+
+
+def test_build_report_resolves_evidence_and_reports_from_primary_worktree(tmp_path, monkeypatch):
+    root = tmp_path / 'task'
+    root.mkdir(parents=True, exist_ok=True)
+    (root / '.git').write_text('gitdir: mock\n', encoding='utf-8')
+    primary_root = tmp_path / 'primary'
+    primary_root.mkdir(parents=True, exist_ok=True)
+
+    events_path = root / 'var' / 'tools' / 'agents' / 'events.log'
+    events_path.parent.mkdir(parents=True, exist_ok=True)
+    events_path.write_text(
+        json.dumps(
+            {
+                'type': 'task.add',
+                'ts': '2099-01-01T00:00:00Z',
+                'files': ['scripts/run/run_tests.py'],
+            }
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    assumptions_path = primary_root / 'var' / 'evidence' / 'run-1' / 'assumptions.json'
+    assumptions_path.parent.mkdir(parents=True, exist_ok=True)
+    assumptions_path.write_text(
+        json.dumps(
+            [
+                {
+                    'id': '2099-01-01T00:00:00Z-auto-1',
+                    'timestamp': '2099-01-01T00:00:00Z',
+                    'context': 'primary evidence fallback',
+                }
+            ],
+            ensure_ascii=True,
+        ),
+        encoding='utf-8',
+    )
+
+    reports_root = primary_root / 'var' / 'reports' / 'tests'
+    reports_root.mkdir(parents=True, exist_ok=True)
+    (reports_root / 'summary.json').write_text(
+        json.dumps(
+            {'status': 'failed', 'exit_code': 1, 'outcomes': {'failed': 1}},
+            ensure_ascii=True,
+        ),
+        encoding='utf-8',
+    )
+    (reports_root / 'coverage.xml').write_text(
+        '\n'.join(
+            [
+                '<coverage line-rate="0.80">',
+                '  <packages>',
+                '    <package name="pkg">',
+                '      <classes>',
+                '        <class filename="packages/a.py">',
+                '          <lines><line number="1" hits="0"/></lines>',
+                '        </class>',
+                '      </classes>',
+                '    </package>',
+                '  </packages>',
+                '</coverage>',
+            ]
+        ),
+        encoding='utf-8',
+    )
+    sync_report = root / 'var' / 'artifacts' / 'skills' / 'opportunity_tasks.json'
+    sync_report.parent.mkdir(parents=True, exist_ok=True)
+    sync_report.write_text(
+        json.dumps(
+            {
+                'generated_at': '2099-01-01T00:00:00Z',
+                'actions': [],
+            },
+            ensure_ascii=True,
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        discover_skill_opportunities,
+        'evaluate_primary_worktree_branch',
+        lambda *_args, **_kwargs: SimpleNamespace(
+            primary_worktree=SimpleNamespace(path=primary_root)
+        ),
+    )
+
+    payload = discover_skill_opportunities._build_report(  # noqa: SLF001
+        root=root,
+        skills_root=root / 'skills',
+        evidence_root=root / 'var' / 'evidence',
+        events_path=events_path,
+        tests_summary_path=root / 'var' / 'reports' / 'tests' / 'summary.json',
+        coverage_xml_path=root / 'var' / 'reports' / 'tests' / 'coverage.xml',
+        previous_report_path=root / 'var' / 'artifacts' / 'skills' / 'opportunities.json',
+        window_days=36500,
+        top=5,
+        target_coverage=0.95,
+    )
+
+    diagnostics = payload['diagnostics']
+    assert diagnostics['input_health']['events_log']['status'] == 'recent'
+    assert diagnostics['input_health']['assumptions_root']['status'] == 'recent'
+    assert diagnostics['input_health']['assumptions_root']['resolution_source'] == (
+        'primary_worktree_evidence'
+    )
+    assert diagnostics['input_health']['tests_summary']['status'] == 'recent'
+    assert diagnostics['input_health']['tests_summary']['resolution_source'].startswith(
+        'primary_report_root'
+    )
+    assert diagnostics['input_health']['coverage_xml']['status'] == 'recent'
+    assert diagnostics['input_health']['coverage_xml']['resolution_source'] == 'tests_summary_peer'
+    assert diagnostics['input_health_summary']['inputs_status'] == 'healthy'
+    assert payload['quality']['status'] == 'failed'
+    assert payload['quality']['coverage_ratio'] == 0.8
+
+
+def test_build_report_emits_filtered_diagnostics_for_pending_dynamic_domain(tmp_path):
+    root = tmp_path
+    events_path = root / 'var' / 'tools' / 'agents' / 'events.log'
+    events_path.parent.mkdir(parents=True, exist_ok=True)
+    events_path.write_text(
+        json.dumps(
+            {
+                'type': 'task.add',
+                'ts': '2099-01-01T00:00:00Z',
+                'files': ['pipelines/risk_engine/build.py'],
+            }
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    payload = discover_skill_opportunities._build_report(  # noqa: SLF001
+        root=root,
+        skills_root=root / 'skills',
+        evidence_root=root / 'var' / 'evidence',
+        events_path=events_path,
+        tests_summary_path=root / 'var' / 'reports' / 'tests' / 'summary.json',
+        coverage_xml_path=root / 'var' / 'reports' / 'tests' / 'coverage.xml',
+        previous_report_path=root / 'var' / 'artifacts' / 'skills' / 'opportunities.json',
+        window_days=36500,
+        top=5,
+        target_coverage=0.95,
+    )
+
+    assert payload['opportunities'] == []
+    diagnostics = payload['diagnostics']
+    assert diagnostics['status'] == 'signals_filtered'
+    assert diagnostics['primary_skip_reason'] == 'insufficient_dynamic_hits'
+    assert diagnostics['filtered_domain_count'] == 1
+    top_filtered = diagnostics['top_filtered_domains']
+    assert top_filtered[0]['domain'] == 'risk-engine'
+    assert top_filtered[0]['reason'] == 'insufficient_dynamic_hits'
+    markdown = discover_skill_opportunities._render_markdown(payload)  # noqa: SLF001
+    assert 'insufficient_dynamic_hits' in markdown
 
 
 def test_rank_opportunities_applies_learned_scoring_and_domain_multiplier():
@@ -361,6 +640,7 @@ def test_load_sync_feedback_weights_builds_adaptive_domain_multipliers(tmp_path)
                     'skipped': [
                         {'domain': 'quality-gates', 'reason': 'below_confidence'},
                         {'domain': 'quality-gates', 'reason': 'below_roi'},
+                        {'domain': 'docs-governance', 'reason': 'below_roi'},
                         {'domain': 'docs-governance', 'reason': 'already_open'},
                     ]
                 },
@@ -378,6 +658,9 @@ def test_load_sync_feedback_weights_builds_adaptive_domain_multipliers(tmp_path)
     weights = feedback['weights']
     assert float(weights['docs-governance']) >= 1.0
     assert float(weights['quality-gates']) <= 1.0
+    diagnostics = feedback['diagnostics']
+    assert diagnostics['docs-governance']['samples'] == 3
+    assert diagnostics['docs-governance']['converged_skips'] == 1
 
 
 def test_apply_stability_marks_create_as_ready_after_persistence():

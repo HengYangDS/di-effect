@@ -14,15 +14,18 @@ import di_effect_tooling.repo.work_tracking_policy as work_tracking_policy
 
 
 def test_defaults_are_loaded():
-    assert work_tracking_policy.WORK_TRACKING_DEFAULT_PROVIDER == 'youtrack'
+    assert work_tracking_policy.WORK_TRACKING_DEFAULT_PROVIDER == 'control_plane'
+    assert 'control_plane' in work_tracking_policy.WORK_TRACKING_ALLOWED_PROVIDERS
     assert 'gitlab' in work_tracking_policy.WORK_TRACKING_ALLOWED_PROVIDERS
     assert 'youtrack' in work_tracking_policy.WORK_TRACKING_ALLOWED_PROVIDERS
-    assert work_tracking_policy.WORK_TRACKING_SINGLE_MASTER_PROVIDER == 'youtrack'
+    assert work_tracking_policy.WORK_TRACKING_SINGLE_MASTER_PROVIDER == 'control_plane'
     assert 'gitlab' in work_tracking_policy.WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+    assert 'youtrack' in work_tracking_policy.WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
     assert 'DI_EFFECT_GITLAB_PROJECT_ID' in work_tracking_policy.required_env_for_provider('gitlab')
+    assert work_tracking_policy.mcp_profile_for_provider('control_plane') == 'agentic-memory'
     assert work_tracking_policy.mcp_profile_for_provider('youtrack') == 'agentic-team'
     assert work_tracking_policy.mcp_profile_for_provider('gitlab') == 'agentic-team-gitlab'
-    assert work_tracking_policy.mcp_profile_for_provider('unknown-provider') == 'agentic-team'
+    assert work_tracking_policy.mcp_profile_for_provider('unknown-provider') == 'agentic-memory'
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):

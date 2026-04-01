@@ -50,8 +50,9 @@ WORK_TRACKING_ALLOWED_PROVIDERS: Tuple[str, ...] = ()
 WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER: Dict[str, Tuple[str, ...]] = {}
 WORK_TRACKING_SINGLE_MASTER_PROVIDER: str = ''
 WORK_TRACKING_ADAPTER_ONLY_PROVIDERS: Tuple[str, ...] = ()
-WORK_TRACKING_DEFAULT_MCP_PROFILE = 'agentic-team'
+WORK_TRACKING_DEFAULT_MCP_PROFILE = 'agentic-memory'
 WORK_TRACKING_MCP_PROFILE_BY_PROVIDER: Dict[str, str] = {
+    'control_plane': 'agentic-memory',
     'youtrack': 'agentic-team',
     'gitlab': 'agentic-team-gitlab',
 }

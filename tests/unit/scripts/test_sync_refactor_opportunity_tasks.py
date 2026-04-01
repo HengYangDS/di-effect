@@ -32,6 +32,37 @@ def test_build_task_spec_uses_high_risk_for_destructive():
     assert spec['files'] == ['packages/demo.py']
 
 
+def test_build_task_spec_surfaces_sync_destructive_candidate_from_primary_action():
+    item = {
+        'id': 'mixed123',
+        'path': 'packages/mixed_demo.py',
+        'score': 48,
+        'priority': 4,
+        'destructive_candidate': True,
+        'action': 'split-module',
+        'summary': 'mixed demo',
+        'files': ['packages/mixed_demo.py'],
+        'signal_rows': [
+            {
+                'type': 'solid_srp_breach',
+                'score': 50,
+                'action': 'split-by-responsibility-destructive',
+                'destructive_candidate': True,
+            },
+            {
+                'type': 'module_size',
+                'score': 30,
+                'action': 'split-module',
+                'destructive_candidate': False,
+            },
+        ],
+    }
+    spec = sync._build_task_spec(item, 'refactor-mixed123')  # noqa: SLF001
+    assert spec['destructive_candidate'] is True
+    assert spec['sync_destructive_candidate'] is False
+    assert spec['risk_budget'] == 'high'
+
+
 def test_build_plan_creates_and_reopens_based_on_state():
     opportunities = [
         {
@@ -140,6 +171,195 @@ def test_build_plan_with_diagnostics_emits_filter_and_selection_traces():
     assert all('utility_score' in row for row in skipped)
 
 
+def test_build_plan_uses_selected_action_for_destructive_create_limit():
+    opportunities = [
+        {
+            'id': 'destructive-1',
+            'path': 'packages/destructive_one.py',
+            'score': 60,
+            'trend': 'new',
+            'destructive_candidate': True,
+            'action': 'split-module-destructive-candidate',
+            'summary': 'destructive one',
+            'files': ['packages/destructive_one.py'],
+            'signal_rows': [
+                {
+                    'type': 'module_size',
+                    'score': 60,
+                    'action': 'split-module-destructive-candidate',
+                    'destructive_candidate': True,
+                }
+            ],
+        },
+        {
+            'id': 'mixed-safe-primary',
+            'path': 'packages/mixed_safe.py',
+            'score': 55,
+            'trend': 'new',
+            'destructive_candidate': True,
+            'action': 'split-module',
+            'summary': 'mixed but safe primary',
+            'files': ['packages/mixed_safe.py'],
+            'signal_rows': [
+                {
+                    'type': 'solid_srp_breach',
+                    'score': 56,
+                    'action': 'split-by-responsibility-destructive',
+                    'destructive_candidate': True,
+                },
+                {
+                    'type': 'module_size',
+                    'score': 30,
+                    'action': 'split-module',
+                    'destructive_candidate': False,
+                },
+            ],
+        },
+        {
+            'id': 'destructive-2',
+            'path': 'packages/destructive_two.py',
+            'score': 50,
+            'trend': 'new',
+            'destructive_candidate': True,
+            'action': 'split-module-destructive-candidate',
+            'summary': 'destructive two',
+            'files': ['packages/destructive_two.py'],
+            'signal_rows': [
+                {
+                    'type': 'module_size',
+                    'score': 50,
+                    'action': 'split-module-destructive-candidate',
+                    'destructive_candidate': True,
+                }
+            ],
+        },
+    ]
+
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=opportunities,
+        tasks={},
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=4,
+        destructive_create_limit=1,
+    )
+
+    assert [item['task_id'] for item in plan] == [
+        'refactor-destructive-1',
+        'refactor-mixed-safe-primary',
+    ]
+    assert plan[0]['sync_destructive_candidate'] is True
+    assert plan[1]['sync_destructive_candidate'] is False
+    assert diagnostics['destructive_create_planned'] == 1
+    assert diagnostics['skip_reasons']['destructive_create_limited'] == 1
+
+
+def test_build_plan_refreshes_open_task_when_material_fields_drift():
+    opportunity = {
+        'id': 'refresh-id',
+        'key': 'k-refresh',
+        'path': 'packages/refresh.py',
+        'score': 46,
+        'trend': 'up',
+        'destructive_candidate': False,
+        'action': 'split-module',
+        'summary': 'refresh drift',
+        'goal': 'Improve maintainability and reuse for packages/refresh.py via split-module.',
+        'files': ['packages/refresh.py'],
+    }
+    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    matching_spec = sync._build_task_spec(  # noqa: SLF001
+        opportunity,
+        task_id,
+        scope='refactor-evolution',
+        owner='refactor-evolution-bot',
+        commit_type='refactor',
+    )
+    tasks = {
+        task_id: {
+            'status': 'next',
+            'title': 'stale title',
+            'goal': matching_spec['goal'],
+            'scope': matching_spec['scope'],
+            'priority': 1,
+            'acceptance': matching_spec['acceptance'],
+            'risk_budget': matching_spec['risk_budget'],
+            'responsible_agent_id': matching_spec['responsible_agent_id'],
+            'commit_type': matching_spec['commit_type'],
+            'files': matching_spec['files'],
+        }
+    }
+
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=[opportunity],
+        tasks=tasks,
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=4,
+        scope='refactor-evolution',
+        owner='refactor-evolution-bot',
+        commit_type='refactor',
+    )
+
+    assert len(plan) == 1
+    assert plan[0]['operation'] == 'refresh'
+    assert plan[0]['task_id'] == task_id
+    assert plan[0]['refresh_fields'] == ['title', 'priority']
+    assert diagnostics['refresh_planned'] == 1
+
+
+def test_build_plan_skips_open_task_when_material_fields_match():
+    opportunity = {
+        'id': 'open-match-id',
+        'key': 'k-open-match',
+        'path': 'packages/open_match.py',
+        'score': 44,
+        'trend': 'up',
+        'destructive_candidate': False,
+        'action': 'stabilize-boundary',
+        'summary': 'already open',
+        'goal': 'Improve maintainability and reuse for packages/open_match.py via stabilize-boundary.',
+        'files': ['packages/open_match.py'],
+    }
+    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    matching_spec = sync._build_task_spec(  # noqa: SLF001
+        opportunity,
+        task_id,
+        scope='refactor-evolution',
+        owner='refactor-evolution-bot',
+        commit_type='refactor',
+    )
+    tasks = {
+        task_id: {
+            'status': 'next',
+            'title': matching_spec['title'],
+            'goal': matching_spec['goal'],
+            'scope': matching_spec['scope'],
+            'priority': matching_spec['priority'],
+            'acceptance': matching_spec['acceptance'],
+            'risk_budget': matching_spec['risk_budget'],
+            'responsible_agent_id': matching_spec['responsible_agent_id'],
+            'commit_type': matching_spec['commit_type'],
+            'files': matching_spec['files'],
+        }
+    }
+
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=[opportunity],
+        tasks=tasks,
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=4,
+        scope='refactor-evolution',
+        owner='refactor-evolution-bot',
+        commit_type='refactor',
+    )
+
+    assert plan == []
+    assert diagnostics['skip_reasons']['already_open'] == 1
+    assert diagnostics['refresh_planned'] == 0
+
+
 def test_build_plan_with_diagnostics_prunes_stale_tasks_when_enabled():
     opportunities = [
         {
@@ -201,8 +421,10 @@ def test_build_plan_with_diagnostics_does_not_prune_stale_tasks_by_default():
 
 def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypatch, tmp_path):
     input_path = tmp_path / 'opportunities.json'
+    policy_path = tmp_path / 'policy.json'
     report_path = tmp_path / 'report.json'
     input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
+    policy_path.write_text(json.dumps({}, ensure_ascii=True), encoding='utf-8')
 
     monkeypatch.setattr(sync, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -247,6 +469,7 @@ def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypat
         score_threshold=24,
         reactivate_threshold=36,
         max_actions=1,
+        policy_json='policy.json',
         status='next',
         scope='refactor-evolution',
         owner='owner',
@@ -267,6 +490,302 @@ def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypat
     assert 'forcing dry-run' in str(payload['inputs']['apply_downgrade_reason'])
 
 
-def test_resolve_work_provider_defaults_to_gitlab():
-    assert sync._resolve_work_provider(SimpleNamespace()) == 'gitlab'  # noqa: SLF001
+def test_run_downgrades_apply_when_provider_state_bootstrap_fails(monkeypatch, tmp_path):
+    input_path = tmp_path / 'opportunities.json'
+    policy_path = tmp_path / 'policy.json'
+    report_path = tmp_path / 'report.json'
+    input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
+    policy_path.write_text(json.dumps({}, ensure_ascii=True), encoding='utf-8')
+
+    monkeypatch.setattr(sync, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        sync,
+        'provider_capabilities',
+        lambda _provider: {
+            'provider': 'gitlab',
+            'state_supported': True,
+            'operation_supported': True,
+            'supported_state_providers': ['gitlab'],
+            'supported_operation_providers': ['gitlab'],
+            'fallback_provider': 'gitlab',
+        },
+    )
+    monkeypatch.setattr(
+        sync,
+        'load_work_item_state',
+        lambda **_kwargs: (
+            {},
+            {
+                'state_error': 'Task adapter provider environment is missing',
+                'state_error_category': 'missing_env',
+            },
+        ),
+    )
+    monkeypatch.setattr(
+        sync,
+        '_build_plan_with_diagnostics',
+        lambda **_kwargs: (
+            [
+                {
+                    'operation': 'create',
+                    'task_id': 'refactor-demo',
+                    'title': 'Refactor: demo',
+                    'score': 30,
+                    'trend': 'new',
+                    'destructive_candidate': False,
+                    'action': 'split-module',
+                    'summary': 'demo',
+                    'utility_score': 30.0,
+                }
+            ],
+            {'considered': 1, 'skipped_total': 0},
+        ),
+    )
+    monkeypatch.setattr(
+        sync, '_apply_plan', lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError)
+    )
+
+    args = SimpleNamespace(
+        opportunities_json='opportunities.json',
+        report_json='report.json',
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=1,
+        policy_json='policy.json',
+        status='next',
+        scope='refactor-evolution',
+        owner='owner',
+        agent='agent',
+        work_provider='gitlab',
+        commit_type='refactor',
+        apply=True,
+        prune_stale=False,
+    )
+    exit_code = sync._run(args)  # noqa: SLF001
+
+    assert exit_code == 0
+    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    assert payload['apply'] is False
+    assert payload['inputs']['apply_requested'] is True
+    assert payload['inputs']['apply_effective'] is False
+    assert payload['inputs']['provider_state_metadata']['state_error_category'] == 'missing_env'
+    assert 'state bootstrap is unavailable' in str(payload['inputs']['apply_downgrade_reason'])
+
+
+def test_apply_plan_refreshes_open_tasks(monkeypatch):
+    calls = []
+
+    def _fake_update(item, args):  # noqa: ANN001
+        calls.append((item['task_id'], args.scope))
+        return 0
+
+    monkeypatch.setattr(sync, '_run_task_update', _fake_update)
+    plan = [
+        {
+            'operation': 'refresh',
+            'task_id': 'refactor-refresh-id',
+            'opportunity_id': 'refresh-id',
+            'domain': 'quality-gates',
+            'score': 46,
+            'priority': 4,
+            'title': 'Refactor: packages/refresh.py',
+            'refresh_fields': ['priority'],
+        }
+    ]
+
+    actions = sync._apply_plan(  # noqa: SLF001
+        plan,
+        SimpleNamespace(scope='refactor-evolution'),
+    )
+
+    assert calls == [('refactor-refresh-id', 'refactor-evolution')]
+    assert actions[0]['status'] == 'refreshed'
+    assert actions[0]['refresh_fields'] == ['priority']
+
+
+def test_resolve_work_provider_defaults_to_ready_control_plane(monkeypatch):
+    statuses = {
+        None: {
+            'provider': 'youtrack',
+            'default_provider': 'youtrack',
+            'single_master_provider': 'youtrack',
+            'allowed_providers': ['gitlab', 'youtrack', 'control_plane'],
+            'required_env': ['DI_EFFECT_YOUTRACK_TOKEN'],
+            'missing_env': ['DI_EFFECT_YOUTRACK_TOKEN'],
+            'adapter_only': False,
+            'ready': False,
+        },
+        'control_plane': {
+            'provider': 'control_plane',
+            'default_provider': 'youtrack',
+            'single_master_provider': 'youtrack',
+            'allowed_providers': ['gitlab', 'youtrack', 'control_plane'],
+            'required_env': [],
+            'missing_env': [],
+            'adapter_only': True,
+            'ready': True,
+        },
+        'gitlab': {
+            'provider': 'gitlab',
+            'default_provider': 'youtrack',
+            'single_master_provider': 'youtrack',
+            'allowed_providers': ['gitlab', 'youtrack', 'control_plane'],
+            'required_env': ['DI_EFFECT_GITLAB_TOKEN'],
+            'missing_env': ['DI_EFFECT_GITLAB_TOKEN'],
+            'adapter_only': True,
+            'ready': False,
+        },
+        'youtrack': {
+            'provider': 'youtrack',
+            'default_provider': 'youtrack',
+            'single_master_provider': 'youtrack',
+            'allowed_providers': ['gitlab', 'youtrack', 'control_plane'],
+            'required_env': ['DI_EFFECT_YOUTRACK_TOKEN'],
+            'missing_env': ['DI_EFFECT_YOUTRACK_TOKEN'],
+            'adapter_only': False,
+            'ready': False,
+        },
+    }
+
+    monkeypatch.setattr(
+        sync,
+        'resolve_work_provider_status',
+        lambda provider=None: dict(statuses[provider]),
+    )
+
+    payload = sync._resolve_work_provider_status(SimpleNamespace())  # noqa: SLF001
+    assert payload['provider'] == 'control_plane'
+    assert payload['requested_provider'] == 'auto'
+    assert payload['resolution'] == 'auto_ready'
+    assert payload['resolution_reason'] == 'local_first_control_plane'
+    assert sync._resolve_work_provider(SimpleNamespace()) == 'control_plane'  # noqa: SLF001
+
+
+def test_resolve_work_provider_preserves_explicit_provider(monkeypatch):
+    monkeypatch.setattr(
+        sync,
+        'resolve_work_provider_status',
+        lambda provider=None: {
+            'provider': provider or 'youtrack',
+            'default_provider': 'youtrack',
+            'single_master_provider': 'youtrack',
+            'allowed_providers': ['gitlab', 'youtrack', 'control_plane'],
+            'required_env': [],
+            'missing_env': [],
+            'adapter_only': provider == 'control_plane',
+            'ready': True,
+        },
+    )
+
+    payload = sync._resolve_work_provider_status(SimpleNamespace(work_provider='youtrack'))  # noqa: SLF001
+    assert payload['provider'] == 'youtrack'
+    assert payload['requested_provider'] == 'youtrack'
+    assert payload['resolution'] == 'explicit'
     assert sync._resolve_work_provider(SimpleNamespace(work_provider='youtrack')) == 'youtrack'  # noqa: SLF001
+
+
+def test_run_auto_selects_control_plane_and_records_resolution(monkeypatch, tmp_path):
+    input_path = tmp_path / 'opportunities.json'
+    policy_path = tmp_path / 'policy.json'
+    report_path = tmp_path / 'report.json'
+    input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
+    policy_path.write_text(json.dumps({}, ensure_ascii=True), encoding='utf-8')
+
+    statuses = {
+        None: {
+            'provider': 'youtrack',
+            'default_provider': 'youtrack',
+            'single_master_provider': 'youtrack',
+            'allowed_providers': ['gitlab', 'youtrack', 'control_plane'],
+            'required_env': ['DI_EFFECT_YOUTRACK_TOKEN'],
+            'missing_env': ['DI_EFFECT_YOUTRACK_TOKEN'],
+            'adapter_only': False,
+            'ready': False,
+        },
+        'control_plane': {
+            'provider': 'control_plane',
+            'default_provider': 'youtrack',
+            'single_master_provider': 'youtrack',
+            'allowed_providers': ['gitlab', 'youtrack', 'control_plane'],
+            'required_env': [],
+            'missing_env': [],
+            'adapter_only': True,
+            'ready': True,
+        },
+        'gitlab': {
+            'provider': 'gitlab',
+            'default_provider': 'youtrack',
+            'single_master_provider': 'youtrack',
+            'allowed_providers': ['gitlab', 'youtrack', 'control_plane'],
+            'required_env': ['DI_EFFECT_GITLAB_TOKEN'],
+            'missing_env': ['DI_EFFECT_GITLAB_TOKEN'],
+            'adapter_only': True,
+            'ready': False,
+        },
+        'youtrack': {
+            'provider': 'youtrack',
+            'default_provider': 'youtrack',
+            'single_master_provider': 'youtrack',
+            'allowed_providers': ['gitlab', 'youtrack', 'control_plane'],
+            'required_env': ['DI_EFFECT_YOUTRACK_TOKEN'],
+            'missing_env': ['DI_EFFECT_YOUTRACK_TOKEN'],
+            'adapter_only': False,
+            'ready': False,
+        },
+    }
+    seen = {}
+
+    monkeypatch.setattr(sync, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        sync,
+        'resolve_work_provider_status',
+        lambda provider=None: dict(statuses[provider]),
+    )
+    monkeypatch.setattr(
+        sync,
+        'provider_capabilities',
+        lambda provider: _provider_capabilities_for_test(seen, provider),
+    )
+    monkeypatch.setattr(sync, 'load_work_item_state', lambda **_kwargs: ({}, {}))
+    monkeypatch.setattr(
+        sync,
+        '_build_plan_with_diagnostics',
+        lambda **_kwargs: ([], {'considered': 0, 'skipped_total': 0}),
+    )
+
+    args = SimpleNamespace(
+        opportunities_json='opportunities.json',
+        report_json='report.json',
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=1,
+        policy_json='policy.json',
+        status='next',
+        scope='refactor-evolution',
+        owner='owner',
+        agent='agent',
+        work_provider='auto',
+        commit_type='refactor',
+        apply=False,
+        prune_stale=False,
+    )
+    exit_code = sync._run(args)  # noqa: SLF001
+
+    assert exit_code == 0
+    assert seen['provider'] == 'control_plane'
+    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    assert payload['inputs']['work_provider'] == 'control_plane'
+    assert payload['inputs']['work_provider_requested'] == 'auto'
+    assert payload['inputs']['work_provider_resolution'] == 'auto_ready'
+
+
+def _provider_capabilities_for_test(seen, provider):  # noqa: ANN001
+    seen['provider'] = provider
+    return {
+        'provider': provider,
+        'state_supported': True,
+        'operation_supported': True,
+        'supported_state_providers': ['control_plane', 'gitlab', 'youtrack'],
+        'supported_operation_providers': ['control_plane', 'gitlab', 'youtrack'],
+        'fallback_provider': 'youtrack',
+    }
