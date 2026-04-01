@@ -90,8 +90,8 @@ surface directly instead of introducing second shared passthrough wrappers.
 
 #### Scenario: explicit exception kinds remain tracked and single-valued
 
-- GIVEN a governed compatibility capability relies on a stdlib-same-name backport or one approved
-  local shim
-- WHEN maintainers register or review that capability
+- GIVEN a governed compatibility capability is classified as `stdlib_same_name` or `local_shim` in
+  the tracked policy
+- WHEN maintainers evaluate helper ownership for that capability
 - THEN the tracked authority policy MUST classify it as `stdlib_same_name` or `local_shim`
 - AND the capability MUST still resolve to exactly one canonical owner contract

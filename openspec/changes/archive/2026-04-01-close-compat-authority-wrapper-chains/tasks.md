@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 6/7 completed
+- State: archived
+- Progress: 7/7 completed
 - Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -36,4 +40,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the task branch lands in `dev`.
+- [x] 3.1 Archive the change after the task branch lands in `dev`.
