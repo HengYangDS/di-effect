@@ -388,6 +388,9 @@ def _string_literal(node: ast.AST) -> Optional[str]:
     value = getattr(node, 'value', None)
     if isinstance(value, str):
         return value
+    legacy_value = getattr(node, '__dict__', {}).get('s')
+    if isinstance(legacy_value, str):
+        return legacy_value
     return None
 
 

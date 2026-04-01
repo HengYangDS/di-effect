@@ -228,6 +228,22 @@ def test_iter_module_layout_target_files_includes_no_extension_hooks(tmp_path):
     assert targets == [hook_file.resolve(), docs_file.resolve(), package_file.resolve()]
 
 
+def test_glob_pattern_to_regex_accepts_py36_style_escaped_slashes(monkeypatch):
+    escape = module_layout_targets.re.escape
+
+    def _py36_escape(value: str) -> str:
+        if value == 'packages/**/*.py':
+            return r'packages\/\*\*\/\*\.py'
+        return escape(value)
+
+    monkeypatch.setattr(module_layout_targets.re, 'escape', _py36_escape)
+
+    assert module_layout_targets._matches_any_pattern(  # noqa: SLF001
+        'packages/demo.py',
+        ('packages/**/*.py',),
+    )
+
+
 def test_explicit_target_rules_override_generic_package_and_test_contexts(tmp_path):
     root = tmp_path
     cli_file = _write(

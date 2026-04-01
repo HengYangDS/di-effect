@@ -148,6 +148,38 @@ def test_module_surface_violations_harden_split_triggers():
     assert warnings == []
 
 
+def test_all_entries_uses_literal_eval_for_py36_style_string_nodes(monkeypatch):
+    class _SyntheticStr(ast.AST):
+        _fields = ('s',)
+
+        def __init__(self, value: str) -> None:
+            self.s = value
+
+    literal_eval = check_module_layout.ast.literal_eval
+
+    def _literal_eval(node):  # noqa: ANN001
+        if isinstance(node, _SyntheticStr):
+            return node.s
+        return literal_eval(node)
+
+    monkeypatch.setattr(check_module_layout.ast, 'literal_eval', _literal_eval)
+
+    tree = ast.Module(
+        body=[
+            ast.Assign(
+                targets=[ast.Name(id='__all__', ctx=ast.Store())],
+                value=ast.List(
+                    elts=[_SyntheticStr('alpha'), _SyntheticStr('beta')],
+                    ctx=ast.Load(),
+                ),
+            )
+        ],
+        type_ignores=[],
+    )
+
+    assert check_module_layout._all_entries(tree) == ['alpha', 'beta']  # noqa: SLF001
+
+
 def test_side_effect_violations_respect_schema_path_exceptions(tmp_path):
     schema = _schema()
     docs_file = _write(tmp_path / 'docs' / 'conf.py', "warnings.filterwarnings('ignore')\n")

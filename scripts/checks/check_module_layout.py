@@ -635,32 +635,34 @@ def _is_all_assign(node: ast.AST) -> bool:
 
 def _first_public_def_line(tree: ast.Module) -> Optional[int]:
     """Return first public def line."""
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not (
-            node.name.startswith('_')
-        ):
-            return node.lineno
-    return None
+    return next(
+        (
+            node.lineno
+            for node in tree.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and not node.name.startswith('_')
+        ),
+        None,
+    )
 
 
 def _public_defs(tree: ast.Module) -> List[str]:
     """Return public defs."""
-    names: List[str] = []
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not (
-            node.name.startswith('_')
-        ):
-            names.append(node.name)
-    return names
+    return [
+        node.name
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        and not node.name.startswith('_')
+    ]
 
 
 def _public_class_defs(tree: ast.Module) -> List[str]:
     """Return top-level public class definitions."""
-    names: List[str] = []
-    for node in tree.body:
-        if isinstance(node, ast.ClassDef) and not node.name.startswith('_'):
-            names.append(node.name)
-    return names
+    return [
+        node.name
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and not node.name.startswith('_')
+    ]
 
 
 def _public_function_defs(tree: ast.Module) -> List[str]:
@@ -684,9 +686,13 @@ def _all_entries(tree: ast.Module) -> Optional[List[str]]:
             return None
         entries: List[str] = []
         for elt in value.elts:
-            if not (isinstance(elt, ast.Constant) and isinstance(elt.value, str)):
+            try:
+                entry = ast.literal_eval(elt)
+            except (TypeError, ValueError, SyntaxError):
                 return None
-            entries.append(elt.value)
+            if not isinstance(entry, str):
+                return None
+            entries.append(entry)
         return entries
     return None
 

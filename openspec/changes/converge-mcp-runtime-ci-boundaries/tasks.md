@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 24/25 completed
+- Progress: 28/29 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -90,6 +90,18 @@
   attributes on Python 3.6, and declaring the `dataclasses` backport for Python 3.6 CLI/doctor
   script loading so temporary Typer apps that use dataclass annotations stay importable on the
   declared support floor.
+- [x] 1.18 Keep module-layout export-surface checks Python 3.6-safe by accepting `ast.Str`
+  literals for `__all__` entries even when the interpreter exposes `ast.Constant`, so low-floor
+  policy lanes keep reporting split-trigger findings instead of silently dropping export counts.
+- [x] 1.19 Normalize module-layout path-glob regex generation across Python versions by collapsing
+  Python 3.6-style escaped slashes before `**/` translation, so explicit package-directory target
+  scans still match direct children such as `packages/demo.py` on the declared support floor.
+- [x] 1.20 Keep semantic-identifier structured-key review Python 3.7-safe by reading legacy AST
+  string nodes from exact-key literals without depending on newer literal node shapes, so low-floor
+  policy lanes keep reporting unreviewed `owner`-style keys instead of silently dropping them.
+- [x] 1.21 Let markdown-formatting helpers degrade cleanly when `mdformat` is unavailable on Python
+  3.8 proof lanes, so taxonomy-overview and markdown-normalization scripts stay importable and fall
+  back to stable raw content instead of crashing on missing formatter dependencies.
 
 ---
 
