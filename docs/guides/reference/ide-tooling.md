@@ -202,10 +202,14 @@ For multi-worktree development:
   `python -m scripts.git.create_task_worktree <task-id> --ide-apply --open-pycharm`
 - Open each task worktree in its own PyCharm window. Treat that task-scoped window as the only
   place where branch-local implementation happens.
+- When multiple local task branches need cleanup, audit the backlog with
+  [`scripts/git/audit_task_closeout.py`](../../../scripts/git/audit_task_closeout.py). Recommended
+  command:
+  `python -m scripts.git.audit_task_closeout [--strict]`
 - When a task branch is ready for offline/local closure, run
-  [`scripts/git/integrate_task_branch.py`](../../../scripts/git/integrate_task_branch.py) instead
-  of switching the primary checkout away from `dev`. Recommended command:
-  `python -m scripts.git.integrate_task_branch task/<task-id> [--promote-master]`
+  [`scripts/git/closeout_task_branch.py`](../../../scripts/git/closeout_task_branch.py) instead of
+  switching the primary checkout away from `dev`. Recommended command:
+  `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`
 - When a task branch needs remote review, run
   [`scripts/git/export_submit_branch.py`](../../../scripts/git/export_submit_branch.py) to create
   the canonical review candidate from local proof. Recommended command:
@@ -214,13 +218,15 @@ For multi-worktree development:
   local-only; do not push `task/*` or `integration/*`.
 - Treat `integrate_task_branch --push` as guarded automation or break-glass publication only, not
   the normal developer review path.
-- After a task branch lands and its linked worktree is clean, retire the task worktree with
-  [`scripts/git/retire_task_worktree.py`](../../../scripts/git/retire_task_worktree.py). This
-  removes the linked task worktree and archives the local ref in one guarded step. Recommended
-  command: `python -m scripts.git.retire_task_worktree <task-id> [--delete]`
-- Use [`scripts/git/archive_task_branch_refs.py`](../../../scripts/git/archive_task_branch_refs.py)
-  only for ref-only cleanup after the worktree is already gone or when you need bundle preservation
-  without removing the local ref yet.
+- After remote-reviewed work lands in local `dev`, run
+  [`scripts/git/closeout_task_branch.py`](../../../scripts/git/closeout_task_branch.py) for the
+  same explicit cleanup path. When the task is already landed, the wrapper skips replay and only
+  retires or archives the remaining local task state.
+- Keep [`scripts/git/integrate_task_branch.py`](../../../scripts/git/integrate_task_branch.py),
+  [`scripts/git/retire_task_worktree.py`](../../../scripts/git/retire_task_worktree.py), and
+  [`scripts/git/archive_task_branch_refs.py`](../../../scripts/git/archive_task_branch_refs.py)
+  for partial flows when you intentionally want proof, worktree retirement, or ref-only archival as
+  separate expert-only steps.
 - `integrate_task_branch` materializes or reuses the canonical sibling integration worktree
   `../di-effect-integration-dev` on branch `integration/dev`.
 - `integration/dev` is not a human feature branch. It is the serialized local landing zone used to

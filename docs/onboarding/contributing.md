@@ -21,8 +21,8 @@ is the only remote review-candidate branch role for developers. Do not publish `
 For reviewed collaboration, export a candidate with
 `python -m scripts.git.export_submit_branch task/<task-id> --push`, open the merge request
 `submit/<task-id> -> dev`, and let approved maintainers merge `dev -> master`.
-For pure local closure with no remote review surface, land with
-`python -m scripts.git.integrate_task_branch task/<task-id> [--promote-master]`.
+For pure local closure with no remote review surface, finish with
+`python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.
 Hosted CI rejects merge or pull requests that target `dev` from any source branch other than
 `submit/*`, and rejects merge or pull requests that target `master` from any source branch other
 than `dev` (or another tracked integration alias).
@@ -40,10 +40,14 @@ you want the primary checkout cleaned and returned to `dev`.
 If PyCharm writes hidden shelf state under `.idea/shelf`, recover it with
 `python -m scripts.git.recover_ide_shelf`; add `--drop-source --repair-primary` only after the
 recovery archive succeeds and you want the source checkout cleaned.
-After a task branch has been integrated and its linked worktree is clean, retire it with
-`python -m scripts.git.retire_task_worktree <task-id>`; add `--delete` when you want the local ref
-removed after bundle verification. Use `archive_task_branch_refs` only when the worktree is
-already gone and you still need ref-only preservation or deletion.
+When local task backlog accumulates, audit it with
+`python -m scripts.git.audit_task_closeout [--strict]`.
+For ordinary local-first finish paths, use
+`python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.
+That wrapper integrates pending task work when needed, retires clean landed task worktrees, and
+archives landed ref-only task branches without adding remote writes.
+Keep `integrate_task_branch`, `retire_task_worktree`, and `archive_task_branch_refs` for partial
+or expert-only flows when you intentionally want those lower-level steps separately.
 
 ### Branch Role Matrix
 
@@ -71,12 +75,13 @@ Local/offline closure:
 
 1. Create or reuse `task/<task-id>`.
 1. Implement and commit only inside that task worktree.
-1. Run `python -m scripts.git.integrate_task_branch task/<task-id>` to replay the finished task
-   into `integration/dev` and fast-forward local `dev`.
-1. If you also close the release lane locally, promote `master` from `dev` with the guarded
-   release command or `integrate_task_branch --promote-master`.
-1. Retire the clean landed task worktree with
-   `python -m scripts.git.retire_task_worktree <task-id> [--delete]`.
+1. If multiple local task branches need cleanup, run
+   `python -m scripts.git.audit_task_closeout [--strict]` first to classify the backlog.
+1. Run `python -m scripts.git.closeout_task_branch task/<task-id> [--delete]` to replay pending
+   task work into `integration/dev`, fast-forward local `dev`, and retire or archive that task
+   branch explicitly.
+1. If you also close the release lane locally, add `--promote-master` to the closeout command or
+   run the guarded release promotion command after `dev` is updated.
 
 Remote/reviewed closure:
 
@@ -87,8 +92,10 @@ Remote/reviewed closure:
 1. Open the merge request `submit/<task-id> -> dev`.
 1. Let maintainers approve and merge into `dev`.
 1. Let maintainers approve and merge `dev -> master` when release promotion is required.
-1. Sync local `dev`, then retire the clean landed task worktree with
-   `python -m scripts.git.retire_task_worktree <task-id> [--delete]`.
+1. Sync local `dev`, then run
+   `python -m scripts.git.closeout_task_branch task/<task-id> [--delete]`.
+   The closeout wrapper will skip replay when the task is already landed and will only retire or
+   archive the local task state that remains.
 
 ### GitLab Admin Baseline
 

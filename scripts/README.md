@@ -143,6 +143,8 @@ Migration note (2026-03-17):
 ## Git
 
 - [`scripts/git/create_task_worktree.py`](git/create_task_worktree.py): create or reuse the canonical task worktree while preserving the primary checkout invariant.
+- [`scripts/git/audit_task_closeout.py`](git/audit_task_closeout.py): audit local `task/*` worktrees and refs by closeout state and recommend the canonical next command.
+- [`scripts/git/closeout_task_branch.py`](git/closeout_task_branch.py): explicitly close out one local task branch by composing integration with guarded retirement or ref-only archival.
 - [`scripts/git/integrate_task_branch.py`](git/integrate_task_branch.py): replay one finished task branch through the dedicated local integration worktree for offline/local closure and optionally promote `master`.
 - [`scripts/git/export_submit_branch.py`](git/export_submit_branch.py): replay one finished task branch through the local proof lane, materialize `submit/*`, and optionally push the remote review candidate.
 - [`scripts/git/archive_task_branch_refs.py`](git/archive_task_branch_refs.py): archive one or more finished local task refs into an off-repo preservation root and optionally delete the local refs after bundle verification.
