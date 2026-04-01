@@ -79,6 +79,15 @@ surface directly instead of introducing second shared passthrough wrappers.
 - THEN it MUST call the canonical owner surface directly
 - AND it MUST NOT add a second shared passthrough wrapper that only forwards parameters unchanged
 
+#### Scenario: same-module wrapper chains still resolve to the canonical authority
+
+- GIVEN one repo-local module defines a passthrough wrapper that calls another wrapper in the same
+  module
+- AND the chain ultimately resolves to a governed canonical compatibility authority
+- WHEN repository validation evaluates that module
+- THEN each wrapper in the chain MUST be treated as targeting the same canonical authority
+- AND any retained alias in that chain MUST remain explicit in the tracked exception allowlist
+
 #### Scenario: explicit exception kinds remain tracked and single-valued
 
 - GIVEN a governed compatibility capability relies on a stdlib-same-name backport or one approved
