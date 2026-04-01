@@ -19,6 +19,7 @@ from typing import Iterator
 from typing import List
 from typing import Optional
 from typing import Set
+from typing import cast
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.governance_kernel import load_governance_kernel_profile
@@ -146,12 +147,14 @@ def _iter_governance_section_commands(section: object) -> Iterator[str]:
     Yields:
         str: Non-empty command strings declared under the section.
     """
-    if not isinstance(section, dict):
+    section_dict = _object_dict(section)
+    if section_dict is None:
         return
-    for item in section.values():
-        if not isinstance(item, dict):
+    for item in section_dict.values():
+        item_dict = _object_dict(item)
+        if item_dict is None:
             continue
-        for command in string_list(item.get('commands')):
+        for command in string_list(item_dict.get('commands')):
             stripped = safe_string(command)
             if stripped:
                 yield stripped
@@ -515,9 +518,10 @@ def _collect_policy_script_refs(policy_inventory: Dict[str, object]) -> Set[str]
     """
     referenced: Set[str] = set()
     for step in _object_list(policy_inventory.get('steps')):
-        if not isinstance(step, dict):
+        step_dict = _object_dict(step)
+        if step_dict is None:
             continue
-        for script_path in string_list(step.get('script_paths')):
+        for script_path in string_list(step_dict.get('script_paths')):
             referenced.add(script_path)
     return referenced
 
@@ -533,9 +537,10 @@ def _collect_pre_commit_script_refs(pre_commit_inventory: Dict[str, object]) -> 
     """
     referenced: Set[str] = set()
     for hook in _object_list(pre_commit_inventory.get('hooks')):
-        if not isinstance(hook, dict):
+        hook_dict = _object_dict(hook)
+        if hook_dict is None:
             continue
-        token = normalize_script_token(safe_string(hook.get('tool')))
+        token = normalize_script_token(safe_string(hook_dict.get('tool')))
         if token.startswith('scripts/') and token.endswith('.py'):
             referenced.add(token)
     return referenced
@@ -552,18 +557,27 @@ def _collect_justfile_script_refs(justfile_inventory: Dict[str, object]) -> Set[
     """
     referenced: Set[str] = set()
     for recipe in _object_list(justfile_inventory.get('recipes')):
-        if not isinstance(recipe, dict):
+        recipe_dict = _object_dict(recipe)
+        if recipe_dict is None:
             continue
-        commands = recipe.get('commands')
+        commands = recipe_dict.get('commands')
         if not isinstance(commands, list):
             continue
         for command_item in commands:
-            if not isinstance(command_item, dict):
+            command_dict = _object_dict(command_item)
+            if command_dict is None:
                 continue
-            token = normalize_script_token(safe_string(command_item.get('tool')))
+            token = normalize_script_token(safe_string(command_dict.get('tool')))
             if token.startswith('scripts/') and token.endswith('.py'):
                 referenced.add(token)
     return referenced
+
+
+def _object_dict(value: object) -> Optional[Dict[str, object]]:
+    """Return a dict payload narrowed to string keys and object values."""
+    if not isinstance(value, dict):
+        return None
+    return cast(Dict[str, object], value)
 
 
 def _object_list(value: object) -> List[object]:

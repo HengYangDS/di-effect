@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 30/31 completed
+- Progress: 31/32 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -110,6 +110,9 @@
   pipe configuration, widening governed script-coverage literal extraction to legacy AST string
   nodes on Python 3.7, and tokenizing module docstring spans when `end_lineno` is unavailable so
   docstring-closing-quote policy stays stable across low-floor AST layouts.
+- [x] 1.24 Keep the governed script-coverage inventory type-safe under hosted policy lanes by
+  explicitly narrowing untyped payload dicts before keyed access, so `ty` no longer reports
+  `Never`-key lookups for governance, policy, pre-commit, and justfile script-reference rows.
 
 ---
 
