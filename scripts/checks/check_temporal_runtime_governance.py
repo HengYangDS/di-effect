@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import sys
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -89,12 +90,34 @@ def _should_skip_path(rel: str) -> bool:
 
 def _iter_scan_paths(root: Path) -> List[Path]:
     """Collect text-like repo files for governance token scanning."""
+    return _iter_requested_scan_paths(root, None)
+
+
+def _iter_requested_scan_paths(root: Path, requested_paths: Optional[Sequence[Path]]) -> List[Path]:
+    """Collect text-like repo files for governance token scanning."""
     found: Dict[str, Path] = {}
-    for path in iter_repo_paths_by_suffix(root, suffixes=tuple(_SCAN_SUFFIXES)):
-        rel = _normalize_rel(root, path)
-        if _should_skip_path(rel):
-            continue
-        found.setdefault(rel, path)
+    if not requested_paths:
+        for path in iter_repo_paths_by_suffix(root, suffixes=tuple(_SCAN_SUFFIXES)):
+            rel = _normalize_rel(root, path)
+            if _should_skip_path(rel):
+                continue
+            found.setdefault(rel, path)
+    else:
+        suffixes = tuple(_SCAN_SUFFIXES)
+        for raw in requested_paths:
+            candidate = raw if raw.is_absolute() else (root / raw)
+            if not candidate.exists():
+                continue
+            if candidate.is_file():
+                rel = _normalize_rel(root, candidate)
+                if candidate.suffix.lower() in suffixes and rel and not _should_skip_path(rel):
+                    found.setdefault(rel, candidate)
+                continue
+            for path in iter_repo_paths_by_suffix(root, paths=[candidate], suffixes=suffixes):
+                rel = _normalize_rel(root, path)
+                if _should_skip_path(rel):
+                    continue
+                found.setdefault(rel, path)
     for raw in _SCAN_PATHS_EXTRA:
         candidate = root / raw
         if candidate.exists() and candidate.is_file():
@@ -113,11 +136,11 @@ def _check_forbidden_files(root: Path) -> List[str]:
     return issues
 
 
-def _check_forbidden_tokens(root: Path) -> List[str]:
+def _check_forbidden_tokens(root: Path, paths: Optional[Sequence[Path]] = None) -> List[str]:
     """Ensure forbidden legacy tokens do not reappear outside allowed residue signatures."""
     issues: List[str] = []
     lowered_tokens = {token.lower(): token for token in _FORBIDDEN_TOKENS}
-    for path in _iter_scan_paths(root):
+    for path in _iter_requested_scan_paths(root, paths):
         rel = _normalize_rel(root, path)
         text = read_text(path, encoding='utf-8', errors='replace')
         lowered = text.lower()
@@ -163,11 +186,11 @@ def _check_dependencies(root: Path) -> List[str]:
     return issues
 
 
-def _collect_issues(root: Path) -> List[str]:
+def _collect_issues(root: Path, paths: Optional[Sequence[Path]] = None) -> List[str]:
     """Collect all Temporal-governance violations."""
     issues: List[str] = []
     issues.extend(_check_forbidden_files(root))
-    issues.extend(_check_forbidden_tokens(root))
+    issues.extend(_check_forbidden_tokens(root, paths))
     issues.extend(_check_autonomy_compose_healthcheck(root))
     issues.extend(_check_dependencies(root))
     return issues
@@ -180,9 +203,9 @@ def _collect_issues(root: Path) -> List[str]:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint."""
-    _ = argv
+    requested_paths = [Path(item) for item in list(argv or sys.argv[1:])]
     root = repo_root()
-    issues = _collect_issues(root)
+    issues = _collect_issues(root, requested_paths or None)
     if issues:
         emit_check_failure_report(
             'Temporal runtime governance',

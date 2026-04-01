@@ -212,8 +212,6 @@ def run(
                 'defaulting to --changed-only; set DI_EFFECT_MODULE_LAYOUT_FULL=1 for full scan'
             ),
         )
-    targets = _resolve_targets(root, schema)
-
     target_files = None
     explicit_target_files = _resolve_explicit_target_files(root, args.paths, schema)
     if explicit_target_files is not None:
@@ -239,6 +237,8 @@ def run(
             if cached.get('fingerprint') == fingerprint:
                 emit_check_skip('Module layout', reason='cache hit')
                 return 0
+
+    targets: List[Path] = _resolve_targets(root, schema) if target_files is None else []
 
     offenders, warnings = _collect_results(root, schema, target_files, targets)
     offender_items = _baseline_issue_items(root=root, items=offenders)

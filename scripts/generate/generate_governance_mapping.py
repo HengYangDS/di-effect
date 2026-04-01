@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,6 +16,7 @@ from typing import Tuple
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -25,13 +27,19 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.config_layout_policy import CONFIG_LAYOUT_POLICY_PATH
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_DIR
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_REQUIRED_FILES
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_MAPPING_OUTPUT_JSON_PATH
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_MAPPING_OUTPUT_MD_PATH
+from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_REPORTING_POLICY_PATH
 from di_effect_tooling.repo.paths.output import ensure_output_file
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.cache import load_cache_entries
+from di_effect_tooling.workflow.cache import resolve_cache_enabled
+from di_effect_tooling.workflow.cache import resolve_cache_path
+from di_effect_tooling.workflow.cache import save_cache_entries
 
 # ============================================================================
 # Config
@@ -42,6 +50,14 @@ _SCAN_ROOTS = (
     Path('scripts'),
     Path('packages/di-effect-tooling/src'),
 )
+_CACHE_INPUT_PATHS = (
+    Path(CONFIG_LAYOUT_POLICY_PATH),
+    Path(GOVERNANCE_REPORTING_POLICY_PATH),
+)
+CACHE_ENV = 'DI_EFFECT_GOVERNANCE_MAPPING_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_GOVERNANCE_MAPPING_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/governance/governance_mapping.json')
 
 # ============================================================================
 # CLI
@@ -120,42 +136,78 @@ def _scan_python_sources(root: Path) -> Dict[str, str]:
     return sources
 
 
-def _dedupe_paths(paths: List[str]) -> List[str]:
-    """Return non-empty paths without duplicates while preserving order."""
-    deduped: List[str] = []
-    seen = set()
-    for path in paths:
-        token = path.strip()
-        if not token or token in seen:
+def _abs_output_path(root: Path, path: Path) -> Path:
+    """Return one absolute artifact path without creating parent directories."""
+    return path if path.is_absolute() else (root / path)
+
+
+def _iter_cache_input_paths(root: Path) -> List[Path]:
+    """Return sorted input paths that affect governance mapping artifacts."""
+    paths: List[Path] = []
+    for rel_root in _SCAN_ROOTS:
+        scan_root = root / rel_root
+        if not scan_root.exists():
             continue
-        seen.add(token)
-        deduped.append(token)
-    return deduped
+        paths.extend(path for path in sorted(scan_root.rglob('*.py')) if path.is_file())
+    for rel_path in _CACHE_INPUT_PATHS:
+        path = root / rel_path
+        if path.is_file():
+            paths.append(path)
+    return paths
 
 
-def _is_policy_check_path(path: str) -> bool:
-    """Return True when path is a policy checker entrypoint."""
-    return path.startswith('scripts/checks/check_') and path.endswith('.py')
+def _cache_key(output_json: Path, output_md: Path, docs_output: Path) -> str:
+    """Return cache key for one output artifact set."""
+    return '{0}|{1}|{2}'.format(
+        output_json.as_posix(), output_md.as_posix(), docs_output.as_posix()
+    )
 
 
-def _is_policy_module_path(path: str) -> bool:
-    """Return True when path is a package policy module."""
-    if not path.startswith('packages/di-effect-tooling/src/'):
-        return False
-    return path.endswith(('_policy.py', '/policy.py'))
+def _compute_fingerprint(root: Path) -> Optional[str]:
+    """Compute a fingerprint for governance mapping inputs."""
+    tokens: List[str] = []
+    for path in _iter_cache_input_paths(root):
+        try:
+            resolved = path.resolve()
+            stat = resolved.stat()
+        except OSError:
+            return None
+        tokens.append('{0}:{1}:{2}'.format(resolved.as_posix(), stat.st_mtime_ns, stat.st_size))
+    if not tokens:
+        return None
+    return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
 
 
-def _merge_references(*groups: List[str]) -> List[str]:
-    """Merge reference groups into one stable de-duplicated list."""
-    merged: List[str] = []
-    seen = set()
-    for group in groups:
-        for path in group:
-            if path in seen:
-                continue
-            seen.add(path)
-            merged.append(path)
-    return merged
+def _compute_output_fingerprints(paths: List[Path]) -> Optional[Dict[str, str]]:
+    """Return content fingerprints for output artifacts."""
+    fingerprints: Dict[str, str] = {}
+    for path in paths:
+        if not path.is_file():
+            return None
+        try:
+            data = path.read_bytes()
+        except OSError:
+            return None
+        fingerprints[path.as_posix()] = hashlib.sha256(data).hexdigest()
+    return fingerprints
+
+
+def _update_cache(
+    cache_path: Path,
+    cache_entries: dict,
+    *,
+    output_json: Path,
+    output_md: Path,
+    docs_output: Path,
+    fingerprint: str,
+    output_fingerprints: Dict[str, str],
+) -> None:
+    """Persist one successful governance mapping cache entry."""
+    cache_entries[_cache_key(output_json, output_md, docs_output)] = {
+        'fingerprint': fingerprint,
+        'outputs': dict(output_fingerprints),
+    }
+    save_cache_entries(path=cache_path, entries=cache_entries, version=CACHE_VERSION)
 
 
 def _expected_paths_for_policy(policy_file: str) -> Tuple[str, ...]:
@@ -171,7 +223,29 @@ def _expected_paths_for_policy(policy_file: str) -> Tuple[str, ...]:
         candidates.append('packages/di-effect-tooling/src/di_effect_tooling/format/exceptions.py')
     if stem in {'section_governance', 'section_governance_exceptions'}:
         candidates.append('scripts/checks/check_section_governance.py')
-    return tuple(_dedupe_paths(candidates))
+    unique: List[str] = []
+    seen = set()
+    for candidate in candidates:
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        unique.append(candidate)
+    return tuple(unique)
+
+
+def _is_policy_check_path(path: str) -> bool:
+    """Return whether one reference path is a governance policy check surface."""
+    normalized = str(path).replace('\\', '/').strip()
+    return normalized.startswith('scripts/checks/check_')
+
+
+def _is_policy_module_path(path: str) -> bool:
+    """Return whether one reference path is a governance policy module surface."""
+    normalized = str(path).replace('\\', '/').strip()
+    return (
+        normalized.startswith('packages/di-effect-tooling/src/di_effect_tooling/repo/')
+        and normalized.endswith('_policy.py')
+    ) or normalized.startswith('packages/di-effect-tooling/src/di_effect_tooling/format/')
 
 
 def _collect_references(
@@ -201,26 +275,24 @@ def _build_payload(root: Path) -> Dict[str, object]:
             if (root / candidate).exists()
         ]
         structural_references = [path for path in expected_paths if path not in explicit_references]
-        references = _merge_references(explicit_references, structural_references)
+        references = sorted({*explicit_references, *structural_references})
         missing_expected_refs = [path for path in expected_paths if path not in references]
         has_check = any(_is_policy_check_path(path) for path in references)
         has_policy_module = any(_is_policy_module_path(path) for path in references)
-        status = 'ok' if has_check else 'module' if has_policy_module else 'review'
+        has_enforcement_surfaces = has_check and has_policy_module
+        status = 'ok' if has_enforcement_surfaces else 'review' if references else 'missing'
         policies.append(
             {
                 'policy_file': policy_file,
                 'label': label,
                 'references': references,
-                'reference_count': len(references),
                 'explicit_references': explicit_references,
-                'explicit_reference_count': len(explicit_references),
                 'structural_references': structural_references,
-                'structural_reference_count': len(structural_references),
+                'reference_count': len(references),
                 'expected_paths': expected_paths,
                 'missing_expected_refs': missing_expected_refs,
                 'has_check': has_check,
                 'has_policy_module': has_policy_module,
-                'has_enforcement_surface': has_check or has_policy_module,
                 'status': status,
                 'mapped': len(references) > 0,
             }
@@ -229,14 +301,18 @@ def _build_payload(root: Path) -> Dict[str, object]:
     mapped = sum(1 for item in policies if bool(item['mapped']))
     with_check = sum(1 for item in policies if bool(item['has_check']))
     with_policy_module = sum(1 for item in policies if bool(item['has_policy_module']))
-    with_structural_refs = sum(
-        1 for item in policies if int(item['structural_reference_count']) > 0
+    with_enforcement_surfaces = sum(
+        1 for item in policies if bool(item['has_check']) and bool(item['has_policy_module'])
     )
-    with_explicit_refs = sum(1 for item in policies if int(item['explicit_reference_count']) > 0)
-    with_enforcement_surface = sum(1 for item in policies if bool(item['has_enforcement_surface']))
-    module_only = sum(1 for item in policies if item['status'] == 'module')
+    with_explicit_refs = sum(1 for item in policies if bool(item['explicit_references']))
+    with_structural_refs = sum(1 for item in policies if bool(item['structural_references']))
+    module_only_policies = sum(
+        1 for item in policies if bool(item['has_policy_module']) and not bool(item['has_check'])
+    )
     total = len(policies)
-    coverage_pct = round((float(mapped) / float(total)) * 100.0, 2) if total else 0.0
+    coverage_pct = (
+        round((float(with_enforcement_surfaces) / float(total)) * 100.0, 2) if total else 0.0
+    )
     return {
         'generated_at_utc': utc_now(),
         'summary': {
@@ -244,10 +320,10 @@ def _build_payload(root: Path) -> Dict[str, object]:
             'mapped_policies': mapped,
             'policies_with_checks': with_check,
             'policies_with_policy_modules': with_policy_module,
-            'policies_with_enforcement_surfaces': with_enforcement_surface,
+            'policies_with_enforcement_surfaces': with_enforcement_surfaces,
             'policies_with_explicit_refs': with_explicit_refs,
             'policies_with_structural_refs': with_structural_refs,
-            'module_only_policies': module_only,
+            'module_only_policies': module_only_policies,
             'mapping_coverage_pct': coverage_pct,
         },
         'policies': policies,
@@ -287,7 +363,7 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         ref_count = int(item.get('reference_count', 0))
         has_check = bool(item.get('has_check'))
         has_policy_module = bool(item.get('has_policy_module'))
-        status = item.get('status', 'review')
+        status = str(item.get('status', 'review'))
         lines.append(
             '| `{0}` | {1} | {2} | {3} | {4} | {5} |'.format(
                 item.get('policy_file', ''),
@@ -309,23 +385,21 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     )
     for item in policies:
         lines.append('### `{0}`'.format(item.get('policy_file', '')))
+        lines.append('- Status: {0}'.format(item.get('status', 'review')))
         explicit_refs = list(item.get('explicit_references', []))
-        structural_refs = list(item.get('structural_references', []))
-        refs = list(item.get('references', []))
-        if refs:
-            lines.append('- Combined refs:')
-            for rel in refs:
-                lines.append('- `{0}`'.format(rel))
-        else:
-            lines.append('- No references found.')
+        lines.append('- Explicit refs:')
         if explicit_refs:
-            lines.append('- Explicit refs:')
             for rel in explicit_refs:
                 lines.append('- `{0}`'.format(rel))
+        else:
+            lines.append('- none')
+        structural_refs = list(item.get('structural_references', []))
+        lines.append('- Structural refs:')
         if structural_refs:
-            lines.append('- Structural refs:')
             for rel in structural_refs:
                 lines.append('- `{0}`'.format(rel))
+        else:
+            lines.append('- none')
         missing = list(item.get('missing_expected_refs', []))
         if missing:
             lines.append('- Missing expected refs:')
@@ -419,6 +493,8 @@ def _normalize_markdown_for_compare(content: str) -> str:
     """Normalize markdown artifact content for stable comparisons."""
     lines: List[str] = []
     for line in content.splitlines():
+        if line.startswith('- Generated at (UTC):'):
+            continue
         trimmed = line.rstrip()
         if _is_thematic_break_line(trimmed):
             trimmed = '---'
@@ -483,17 +559,67 @@ def _format_markdown_output(markdown: str, *, root: Path, output_md: Path) -> st
 def _run(args: SimpleNamespace) -> int:
     """Execute governance mapping generation/check workflow."""
     root = repo_root()
+    output_json = _abs_output_path(root, args.output)
+    output_md = _abs_output_path(root, args.output_md)
+    docs_output = _abs_output_path(root, args.docs_output)
+    cache_enabled = bool(args.check) and resolve_cache_enabled(
+        value=None,
+        env_name=CACHE_ENV,
+        default=False,
+    )
+    cache_path = (
+        resolve_cache_path(
+            root=root,
+            value=None,
+            env_name=CACHE_PATH_ENV,
+            default_path=DEFAULT_CACHE_PATH,
+        )
+        if cache_enabled
+        else None
+    )
+    cache_entries = (
+        load_cache_entries(cache_path, expected_version=CACHE_VERSION)
+        if cache_path is not None
+        else None
+    )
+    fingerprint = _compute_fingerprint(root) if cache_entries is not None else None
+    if fingerprint and cache_entries is not None:
+        cached = cache_entries.get(_cache_key(output_json, output_md, docs_output), {})
+        current_outputs = _compute_output_fingerprints([output_json, output_md, docs_output])
+        if (
+            isinstance(cached, dict)
+            and cached.get('fingerprint') == fingerprint
+            and isinstance(cached.get('outputs'), dict)
+            and current_outputs == cached.get('outputs')
+        ):
+            emit_check_skip('Governance mapping', reason='cache hit')
+            return 0
     payload = _build_payload(root)
     markdown = _render_markdown(payload)
     markdown = _format_markdown_output(markdown, root=root, output_md=args.output_md)
     if bool(args.check):
-        return _check_artifacts(
+        result = _check_artifacts(
             payload=payload,
             markdown=markdown,
             output_json=args.output,
             output_md=args.output_md,
             docs_output=args.docs_output,
         )
+        if result == 0 and cache_path is not None and cache_entries is not None and fingerprint:
+            output_fingerprints = _compute_output_fingerprints(
+                [output_json, output_md, docs_output]
+            )
+            if output_fingerprints is not None:
+                _update_cache(
+                    cache_path,
+                    cache_entries,
+                    output_json=output_json,
+                    output_md=output_md,
+                    docs_output=docs_output,
+                    fingerprint=fingerprint,
+                    output_fingerprints=output_fingerprints,
+                )
+        return result
     _write_artifacts(
         payload=payload,
         markdown=markdown,

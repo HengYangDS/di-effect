@@ -87,6 +87,18 @@ repos:
     language: system
     pass_filenames: false
     files: ^(justfile|\.githooks/|scripts/run/run_ci_pipeline\.py|\.config/tooling/agents/git\.unattended\.toml|docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION\.md)
+  - id: check-repo-root-layout
+    name: Check repo root layout
+    entry: python -m scripts.checks.check_repo_root_layout
+    language: system
+    pass_filenames: false
+    always_run: true
+  - id: check-agent-guide-contract
+    name: Check agent guide contract
+    entry: python -m scripts.checks.check_agent_guide_contract
+    language: system
+    pass_filenames: false
+    files: ^(AGENTS\.md|rules/README\.md|rules/agents/.*\.md|\.config/tooling/repo/agent_guide_contract\.toml|scripts/checks/check_agent_guide_contract\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/agent_guide_contract_policy\.py)$
   - id: check-ini-syntax
     name: Check INI syntax
     entry: python -m scripts.checks.check_ini_syntax

@@ -18,5 +18,5 @@ truth without making any vendor-specific wrapper root canonical.
 - Treat official OpenSpec CLI semantics as primary for change lifecycle operations.
 - Treat [skills/README.md](skills/README.md) and `skills/<skill>/agents/interface.yaml` as the tracked shared skill layer.
 - If a task requires tracked repo changes, create or reuse a linked `task/*` worktree first; keep the primary checkout on `dev` as the coordination and integration root.
-- Do not treat `.codex/` or any other host-specific root as repository truth; they are optional local consumers only.
+- Do not treat `.codex/`, `.claude/`, or any other host-specific root as repository truth; they are optional local consumers only.
 - Keep dynamic routing context in proposal facets rather than in vendor-specific bootstrap files.

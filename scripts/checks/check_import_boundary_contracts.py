@@ -5,15 +5,18 @@
 # ============================================================================
 
 import ast
+import hashlib
 import os
 from pathlib import Path
 from typing import Iterable
 from typing import List
+from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
@@ -40,6 +43,10 @@ from di_effect_tooling.repo.import_boundary_contracts_policy import (
 from di_effect_tooling.repo.python_ast_scan import iter_import_targets
 from di_effect_tooling.repo.python_ast_scan import iter_top_level_symbol_definitions
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.cache import load_cache_entries
+from di_effect_tooling.workflow.cache import resolve_cache_enabled as workflow_resolve_cache_enabled
+from di_effect_tooling.workflow.cache import resolve_cache_path as workflow_resolve_cache_path
+from di_effect_tooling.workflow.cache import save_cache_entries
 
 # ============================================================================
 # Config
@@ -48,6 +55,14 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
+CACHE_ENV = 'DI_EFFECT_IMPORT_BOUNDARY_CONTRACTS_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_IMPORT_BOUNDARY_CONTRACTS_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/repo/import_boundary_contracts.json')
+_SCAN_ROOTS = tuple(IMPORT_BOUNDARY_SCAN_ROOTS)
+_EXEMPT_PATH_PREFIXES = tuple(IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES)
+_FORBIDDEN_INTERNAL_PREFIXES = tuple(IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES)
+_FORBIDDEN_CORE_PRIMITIVES = set(IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES)
 _ORDERED_SOURCE_SCOPE_ROWS = sorted(
     IMPORT_BOUNDARY_SOURCE_SCOPE_ROWS,
     key=lambda row: len(row.path_prefix),
@@ -57,10 +72,92 @@ _ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX = {
     path_prefix: set(packages)
     for path_prefix, packages in IMPORT_BOUNDARY_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX.items()
 }
+_CACHE_INPUT_PATHS = (
+    Path('packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py'),
+    Path('packages/di-effect-stdlib/src/di_effect_stdlib/io/text.py'),
+    Path(
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/import_boundary_contracts_policy.py'
+    ),
+    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/python_ast_scan.py'),
+)
 
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _safe_resolve(path: Path) -> Path:
+    """Resolve a path and fall back to the raw value when resolution fails."""
+    try:
+        return path.resolve()
+    except OSError:
+        return path
+
+
+def _resolve_cache_enabled() -> bool:
+    """Return whether import-boundary cache is enabled."""
+    return workflow_resolve_cache_enabled(value=None, env_name=CACHE_ENV, default=False)
+
+
+def _resolve_cache_path(root: Path) -> Path:
+    """Return the import-boundary cache path."""
+    return workflow_resolve_cache_path(
+        root=root,
+        value=None,
+        env_name=CACHE_PATH_ENV,
+        default_path=DEFAULT_CACHE_PATH,
+    )
+
+
+def _cache_key(boundary_files: Iterable[Path]) -> str:
+    """Return a stable cache key for one import-boundary scan scope."""
+    normalized = sorted(_safe_resolve(path).as_posix() for path in boundary_files)
+    return hashlib.sha256('\n'.join(normalized).encode('utf-8')).hexdigest()
+
+
+def _iter_cache_input_paths(root: Path, boundary_files: Iterable[Path]) -> List[Path]:
+    """Return cache inputs for one import-boundary scan."""
+    inputs: List[Path] = []
+    seen = set()
+
+    def _add(path: Path) -> None:
+        resolved = _safe_resolve(path)
+        if not resolved.exists() or resolved in seen:
+            return
+        seen.add(resolved)
+        inputs.append(resolved)
+
+    for path in boundary_files:
+        _add(path)
+    for rel_path in _CACHE_INPUT_PATHS:
+        _add(root / rel_path)
+    _add(Path(__file__))
+    return sorted(inputs)
+
+
+def _compute_fingerprint(root: Path, boundary_files: Iterable[Path]) -> Optional[str]:
+    """Return a fingerprint for one import-boundary scan."""
+    tokens: List[str] = []
+    for path in _iter_cache_input_paths(root, boundary_files):
+        try:
+            stat = path.stat()
+        except OSError:
+            return None
+        tokens.append('{0}:{1}:{2}'.format(path.as_posix(), stat.st_mtime_ns, stat.st_size))
+    if not tokens:
+        return None
+    return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
+
+
+def _update_cache(
+    cache_path: Path,
+    cache_entries: dict,
+    boundary_files: Iterable[Path],
+    fingerprint: str,
+) -> None:
+    """Persist one successful import-boundary cache entry."""
+    cache_entries[_cache_key(boundary_files)] = {'fingerprint': fingerprint}
+    save_cache_entries(path=cache_path, entries=cache_entries, version=CACHE_VERSION)
 
 
 def _normalize_rel_paths(items: Iterable[str]) -> List[str]:
@@ -76,9 +173,34 @@ def _normalize_rel_paths(items: Iterable[str]) -> List[str]:
     return normalized
 
 
+def _load_manifest_changed_files(
+    root: Path,
+    env: Optional[Mapping[str, str]] = None,
+) -> Optional[List[str]]:
+    """Load changed-file scope from manifest env or git helper."""
+    env_mapping = os.environ if env is None else env
+    raw = str(env_mapping.get(_CHANGED_FILES_MANIFEST_ENV, '') or '').strip()
+    if not raw:
+        return None
+    candidate = Path(raw)
+    manifest = candidate if candidate.is_absolute() else (root / candidate)
+    if not manifest.is_file():
+        return None
+    if env is None:
+        changed = git_changed_files(root, base=None, head=None, include_untracked=False)
+        if changed is None:
+            return None
+        return _normalize_rel_paths(changed)
+    try:
+        content = manifest.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return None
+    return _normalize_rel_paths(content.splitlines())
+
+
 def _matches_scan_root(rel_path: str) -> bool:
     """Return whether a repo-relative path falls under import-boundary roots."""
-    for root in IMPORT_BOUNDARY_SCAN_ROOTS:
+    for root in _SCAN_ROOTS:
         prefix = str(root).replace('\\', '/').rstrip('/')
         if not prefix:
             continue
@@ -107,16 +229,12 @@ def _filter_boundary_paths(root: Path, rel_paths: Iterable[str]) -> List[Path]:
     return selected
 
 
-def _resolve_manifest_boundary_files(root: Path) -> Optional[List[Path]]:
+def _resolve_manifest_boundary_files(
+    root: Path,
+    env: Optional[Mapping[str, str]] = None,
+) -> Optional[List[Path]]:
     """Return changed-scope boundary files when a policy manifest is available."""
-    raw = str(os.environ.get(_CHANGED_FILES_MANIFEST_ENV, '') or '').strip()
-    if not raw:
-        return None
-    candidate = Path(raw)
-    manifest = candidate if candidate.is_absolute() else (root / candidate)
-    if not manifest.is_file():
-        return None
-    changed = git_changed_files(root, base=None, head=None, include_untracked=False)
+    changed = _load_manifest_changed_files(root, env=env)
     if changed is None:
         return None
     return _filter_boundary_paths(root, changed)
@@ -132,7 +250,7 @@ def _iter_full_boundary_files(root: Path):
     if _can_use_git_file_listing(root):
         git_paths = git_ls_files(
             root,
-            list(IMPORT_BOUNDARY_SCAN_ROOTS),
+            list(_SCAN_ROOTS),
             include_untracked=True,
             suffixes=('.py',),
         )
@@ -147,7 +265,7 @@ def _iter_full_boundary_files(root: Path):
                 seen.add(resolved)
                 yield path
             return
-    for rel in IMPORT_BOUNDARY_SCAN_ROOTS:
+    for rel in _SCAN_ROOTS:
         base = root / rel
         if not base.exists():
             continue
@@ -155,15 +273,23 @@ def _iter_full_boundary_files(root: Path):
             yield path
 
 
-def _iter_boundary_files(root: Path):
+def _iter_boundary_files(root: Path, env: Optional[Mapping[str, str]] = None):
     """Iterate repository files scanned by the import-boundary guard."""
-    manifest_paths = _resolve_manifest_boundary_files(root)
+    manifest_paths = _resolve_manifest_boundary_files(root, env=env)
     if manifest_paths is not None:
         for path in manifest_paths:
             yield path
         return
     for path in _iter_full_boundary_files(root):
         yield path
+
+
+def _resolve_boundary_files(
+    root: Path,
+    env: Optional[Mapping[str, str]] = None,
+) -> List[Path]:
+    """Return the concrete import-boundary scan scope for one run."""
+    return list(_iter_boundary_files(root, env=env))
 
 
 def _module_to_package(module: str) -> Optional[str]:
@@ -179,7 +305,7 @@ def _module_to_package(module: str) -> Optional[str]:
 
 def _module_internal_prefix(module: str) -> Optional[str]:
     """Return matched forbidden internal module prefix, if any."""
-    for prefix in IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES:
+    for prefix in _FORBIDDEN_INTERNAL_PREFIXES:
         if module == prefix or module.startswith(prefix + '.'):
             return prefix
     return None
@@ -191,9 +317,7 @@ def _is_exempt_path(path: Path, root: Path) -> bool:
         rel = path.relative_to(root).as_posix()
     except ValueError:
         return False
-    return any(
-        rel.startswith(prefix) for prefix in IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES
-    )
+    return any(rel.startswith(prefix) for prefix in _EXEMPT_PATH_PREFIXES)
 
 
 def _source_scope_for_relpath(rel_path: str):
@@ -204,11 +328,15 @@ def _source_scope_for_relpath(rel_path: str):
     return None
 
 
-def _collect_boundary_violations(root: Path) -> Tuple[List[str], List[str]]:
+def _collect_boundary_violations(
+    root: Path,
+    boundary_files: Optional[Iterable[Path]] = None,
+) -> Tuple[List[str], List[str]]:
     """Collect both core-internal and source-scope import-boundary violations."""
     internal_violations: List[str] = []
     source_scope_violations: List[str] = []
-    for path in _iter_boundary_files(root):
+    files = boundary_files if boundary_files is not None else _iter_boundary_files(root)
+    for path in files:
         rel = path.relative_to(root).as_posix()
         text = read_text(path, encoding='utf-8', errors='ignore')
         try:
@@ -269,7 +397,7 @@ def _collect_boundary_violations(root: Path) -> Tuple[List[str], List[str]]:
         if exempt_path:
             continue
         for symbol in iter_top_level_symbol_definitions(tree):
-            if symbol.name not in IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES:
+            if symbol.name not in _FORBIDDEN_CORE_PRIMITIVES:
                 continue
             internal_violations.append(
                 '{0}:{1}: {2} "{3}" shadows core primitive; reuse di_effect_core abstraction'.format(
@@ -351,9 +479,26 @@ def _failure_report_sections(
 def main() -> int:
     """CLI entrypoint."""
     root = repo_root()
-    internal_boundary_violations, source_scope_violations = _collect_boundary_violations(root)
+    boundary_files = _resolve_boundary_files(root)
+    cache_path: Optional[Path] = None
+    cache_entries = None
+    fingerprint: Optional[str] = None
+    if _resolve_cache_enabled():
+        cache_path = _resolve_cache_path(root)
+        cache_entries = load_cache_entries(cache_path, expected_version=CACHE_VERSION)
+        fingerprint = _compute_fingerprint(root, boundary_files)
+        cached = cache_entries.get(_cache_key(boundary_files), {}) if fingerprint else {}
+        if fingerprint and isinstance(cached, dict) and cached.get('fingerprint') == fingerprint:
+            emit_check_skip('Import boundary contracts', reason='cache hit')
+            return 0
+    internal_boundary_violations, source_scope_violations = _collect_boundary_violations(
+        root,
+        boundary_files,
+    )
 
     if not internal_boundary_violations and not source_scope_violations:
+        if cache_path is not None and cache_entries is not None and fingerprint:
+            _update_cache(cache_path, cache_entries, boundary_files, fingerprint)
         emit_check_success('Import boundary contracts')
         return 0
 

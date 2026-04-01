@@ -67,6 +67,24 @@ def test_collect_issues_reports_stale_allowlist_wrapper(tmp_path: Path, monkeypa
     assert 'stale_allowlist_wrapper:scripts/maintenance/sample.py:_resolve_path' in issues
 
 
+def test_collect_issues_skips_parse_without_resolver_hint(tmp_path: Path, monkeypatch):
+    _write(
+        tmp_path / 'scripts' / 'maintenance' / 'sample.py',
+        'def _resolve_path(root, value):\n    return value\n',
+    )
+    monkeypatch.setattr(module, 'ALLOWED_WRAPPERS', frozenset())
+    monkeypatch.setattr(module, 'FAIL_ON_STALE_ALLOWLIST', False)
+
+    def _fail_parse(*args, **kwargs):  # noqa: ANN001
+        raise AssertionError('ast.parse should not run without resolver-name hints')
+
+    monkeypatch.setattr(module.ast, 'parse', _fail_parse)  # noqa: SLF001
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == []
+
+
 def test_main_emits_failure_report_when_wrapper_issues_are_found(monkeypatch, tmp_path: Path):
     reports = []
     issues = ['redundant_path_wrapper:scripts/maintenance/sample.py:_resolve_path']
@@ -82,16 +100,39 @@ def test_main_emits_failure_report_when_wrapper_issues_are_found(monkeypatch, tm
     exit_code = module.main()
 
     assert exit_code == 1
-    assert len(reports) == 1
-    report, kwargs = reports[0]
-    assert report == rendering_module.render_check_failure_report(
-        'Path-resolution wrappers',
-        issues=issues,
-        hint='call canonical resolver helpers directly and prune stale allowlist wrappers',
-    )
-    assert kwargs['level'] == 'error'
-    assert kwargs['report_type'] == 'check_failure'
-    assert kwargs['report_title'] == 'Path-resolution wrappers'
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Path-resolution wrappers',
+                issues=issues,
+                hint='call canonical resolver helpers directly and prune stale allowlist wrappers',
+            ),
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Path-resolution wrappers',
+                'report_sections': [
+                    {
+                        'title': 'Summary',
+                        'rows': [
+                            {'label': 'Status', 'value': 'failed'},
+                            {'label': 'Issues', 'value': 1},
+                        ],
+                    },
+                    {
+                        'title': 'Issues',
+                        'bullets': issues,
+                    },
+                    {
+                        'title': 'Hint',
+                        'bullets': [
+                            'call canonical resolver helpers directly and prune stale allowlist wrappers'
+                        ],
+                    },
+                ],
+            },
+        )
+    ]
 
 
 def test_main_emits_success_when_wrapper_scan_is_clean(monkeypatch, tmp_path: Path):

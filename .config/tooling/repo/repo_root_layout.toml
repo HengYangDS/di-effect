@@ -1,0 +1,53 @@
+# ============================================================================
+# Repo Root Layout Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-31"
+
+[repo_root]
+allowed_dirs = [
+  ".aiassistant",
+  ".config",
+  ".githooks",
+  ".github",
+  ".gitlab",
+  ".gitlab-ci-local",
+  "docs",
+  "examples",
+  "openspec",
+  "packages",
+  "resources",
+  "rules",
+  "scripts",
+  "skills",
+  "system",
+  "tests",
+  "tools",
+  "var",
+]
+allowed_files = [
+  ".aiignore",
+  ".editorconfig",
+  ".gitattributes",
+  ".gitignore",
+  ".gitlab-ci.yml",
+  ".gitleaksignore",
+  ".node-version",
+  ".pre-commit-config.yaml",
+  ".pre-commit-fast.yaml",
+  ".readthedocs.yml",
+  "AGENTS.md",
+  "LICENSE",
+  "NOTICE",
+  "README.md",
+  "conftest.py",
+  "justfile",
+  "pyproject.toml",
+  "repo_path_bootstrap.py",
+  "repo_startup.py",
+  "sitecustomize.py",
+  "tox.ini",
+]

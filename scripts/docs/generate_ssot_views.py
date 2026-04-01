@@ -14,11 +14,14 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
+from typing import Set
 from typing import Tuple
 
+import di_effect_tooling.docs.registry_sync_cache as registry_sync_cache
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -33,6 +36,7 @@ from di_effect_tooling.docs.control_plane import utc_today
 from di_effect_tooling.docs.control_plane import utc_today_iso
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
+from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.output import ensure_output_file
@@ -43,6 +47,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+DOC_REGISTRY_SYNC_CACHE_ENV = registry_sync_cache.DOC_REGISTRY_SYNC_CACHE_ENV
 DEFAULT_SSOT_ROOT = 'docs'
 DEFAULT_TAXONOMY = 'docs/_meta/taxonomy.toml'
 DEFAULT_REGISTRY = 'docs/_meta/registry.toml'
@@ -59,10 +64,16 @@ app = typer.Typer(
     add_completion=False,
 )
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Markdown files or directories to sync incrementally.',
+)
+
 
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
+    paths: List[Path] = PATHS_ARGUMENT,
     ssot_root: str = typer.Option(DEFAULT_SSOT_ROOT, '--ssot-root', help='SSOT root.'),
     taxonomy: str = typer.Option(DEFAULT_TAXONOMY, '--taxonomy', help='Taxonomy TOML path.'),
     registry: str = typer.Option(DEFAULT_REGISTRY, '--registry', help='Registry TOML path.'),
@@ -97,6 +108,7 @@ def run(  # noqa: PLR0913
         source=source,
         prune=prune,
         check=check,
+        paths=paths,
     )
     apply_cli_options(
         ctx,
@@ -131,6 +143,61 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('taxonomy not found: {0}'.format(taxonomy_path), file=sys.stderr)
         return 2
 
+    scope = _resolve_scope(root, ssot_root, getattr(args, 'paths', None))
+    if scope is None:
+        current_paths = _collect_paths(ssot_root)
+        scope_rel_paths: List[str] = []
+        current_rel_paths = {path.relative_to(ssot_root).as_posix() for path in current_paths}
+    else:
+        current_paths, scope_rel_paths = scope
+        current_rel_paths = _collect_existing_scope_rel_paths(ssot_root, scope_rel_paths)
+
+    cache_path: Optional[Path] = None
+    cache_entries = None
+    fingerprint: Optional[str] = None
+    output_fingerprints: Optional[Dict[str, str]] = None
+    registry_md_input_path = registry_md_path if args.source == 'registry-md' else None
+    if args.check and registry_sync_cache.resolve_cache_enabled():
+        cache_path = registry_sync_cache.resolve_cache_path(root)
+        cache_entries = registry_sync_cache.load_entries(cache_path)
+        fingerprint = registry_sync_cache.compute_fingerprint(
+            root,
+            current_paths=current_paths,
+            scope_rel_paths=scope_rel_paths,
+            current_rel_paths=current_rel_paths,
+            taxonomy_path=taxonomy_path,
+            redirects_path=redirects_path,
+            registry_md_input_path=registry_md_input_path,
+            source=args.source,
+            prune=args.prune,
+        )
+        output_fingerprints = registry_sync_cache.compute_output_fingerprints(
+            [registry_path, registry_md_path]
+        )
+        cached = (
+            cache_entries.get(
+                registry_sync_cache.cache_key(
+                    registry_path=registry_path,
+                    registry_md_path=registry_md_path,
+                    source=args.source,
+                    prune=args.prune,
+                    scope_rel_paths=scope_rel_paths,
+                ),
+                {},
+            )
+            if fingerprint
+            else {}
+        )
+        if (
+            fingerprint
+            and output_fingerprints is not None
+            and isinstance(cached, dict)
+            and cached.get('fingerprint') == fingerprint
+            and cached.get('outputs') == output_fingerprints
+        ):
+            emit_check_skip('DocOS registry sync', reason='cache hit')
+            return 0
+
     taxonomy = tomllib.loads(read_text(taxonomy_path, encoding='utf-8'))
     domains = _load_domains(taxonomy)
     existing = _load_existing_registry(registry_path)
@@ -138,10 +205,24 @@ def _run(args: SimpleNamespace) -> int:
         existing.update(_load_registry_md(registry_md_path))
     redirects = load_redirect_entries(redirects_path) if redirects_path.is_file() else []
 
-    current_paths = _collect_paths(ssot_root)
-    documents = _sync_documents(
-        existing, current_paths, domains, prune=args.prune, redirects=redirects
-    )
+    if scope_rel_paths:
+        documents = _sync_documents(
+            existing,
+            current_paths,
+            domains,
+            prune=args.prune,
+            redirects=redirects,
+            scope_rel_paths=scope_rel_paths,
+            current_rel_paths=current_rel_paths,
+        )
+    else:
+        documents = _sync_documents(
+            existing,
+            current_paths,
+            domains,
+            prune=args.prune,
+            redirects=redirects,
+        )
     toml_output = _render_registry_toml(documents, domains)
     md_output = _render_registry_md(documents, domains)
     md_output = format_markdown(registry_md_path, md_output, config_dir=config_dir)
@@ -149,6 +230,24 @@ def _run(args: SimpleNamespace) -> int:
     registry_md_changed = _write_or_check(registry_md_path, md_output, check=args.check)
     if args.check and (registry_changed or registry_md_changed):
         return 1
+    if (
+        args.check
+        and cache_path is not None
+        and cache_entries is not None
+        and fingerprint
+        and output_fingerprints is not None
+    ):
+        registry_sync_cache.update_cache(
+            cache_path,
+            cache_entries,
+            registry_path=registry_path,
+            registry_md_path=registry_md_path,
+            source=args.source,
+            prune=args.prune,
+            scope_rel_paths=scope_rel_paths,
+            fingerprint=fingerprint,
+            output_fingerprints=output_fingerprints,
+        )
     emit_line('DocOS registry sync complete: {0} entries'.format(len(documents)))
     return 0
 
@@ -257,6 +356,105 @@ def _collect_paths(ssot_root: Path) -> List[Path]:
     return sorted(resolve_doc_paths(ssot_root, repo_root=repo_root()))
 
 
+def _collect_rel_paths(ssot_root: Path) -> Set[str]:
+    """Collect docs-root-relative markdown paths under SSOT root."""
+    return {path.relative_to(ssot_root).as_posix() for path in _collect_paths(ssot_root)}
+
+
+def _collect_existing_scope_rel_paths(ssot_root: Path, rel_paths: Sequence[str]) -> Set[str]:
+    """Collect existing docs-root-relative markdown paths for one scoped request set."""
+    existing: Set[str] = set()
+    for rel in rel_paths:
+        normalized = str(rel or '').strip().replace('\\', '/')
+        if not normalized:
+            continue
+        if (ssot_root / normalized).is_file():
+            existing.add(normalized)
+    return existing
+
+
+def _resolve_scope(
+    repo: Path,
+    ssot_root: Path,
+    paths: Optional[Sequence[Path]],
+) -> Optional[Tuple[List[Path], List[str]]]:
+    """Resolve scoped sync inputs to existing files plus explicit relative paths."""
+    requested = [Path(item) for item in (paths or [])]
+    if not requested:
+        return None
+    resolved = sorted(resolve_doc_paths(ssot_root, paths=requested, repo_root=repo))
+    rel_paths: List[str] = []
+    seen = set()
+    for item in requested:
+        rel_path = _normalize_scope_rel_path(repo, ssot_root, item)
+        if not rel_path or rel_path in seen:
+            continue
+        seen.add(rel_path)
+        rel_paths.append(rel_path)
+    for path in resolved:
+        rel_path = path.relative_to(ssot_root).as_posix()
+        if rel_path in seen:
+            continue
+        seen.add(rel_path)
+        rel_paths.append(rel_path)
+    return resolved, rel_paths
+
+
+def _normalize_scope_rel_path(repo: Path, ssot_root: Path, value: Path) -> Optional[str]:
+    """Normalize one repo-relative or docs-root-relative scope input to docs-root-relative."""
+    raw = str(value or '').strip().replace('\\', '/')
+    if not raw:
+        return None
+    repo_rel = raw.lstrip('./')
+    repo_prefix = ssot_root.relative_to(repo).as_posix().strip('/')
+    if Path(raw).is_absolute():
+        absolute = Path(raw).resolve()
+        try:
+            repo_rel = absolute.relative_to(repo.resolve()).as_posix()
+        except ValueError:
+            try:
+                return absolute.relative_to(ssot_root.resolve()).as_posix()
+            except ValueError:
+                return None
+    if repo_rel == repo_prefix:
+        return None
+    if repo_rel.startswith(repo_prefix + '/'):
+        repo_rel = repo_rel[len(repo_prefix) + 1 :]
+    if not repo_rel.lower().endswith('.md'):
+        return None
+    rel_path = Path(repo_rel)
+    if is_translation_backup(rel_path):
+        return None
+    return rel_path.as_posix()
+
+
+def _build_document_record(
+    rel: str,
+    path: Path,
+    current: Optional[dict],
+    domains: Sequence[dict],
+    max_ids: Dict[str, int],
+) -> dict:
+    """Build one synchronized registry record for a current markdown document."""
+    record = dict(current or {})
+    domain = _resolve_domain(rel, domains)
+    doc_id = str(record.get('doc_id', '')).strip()
+    if not _is_reusable_doc_id(doc_id, domain):
+        doc_id = _allocate_doc_id(domain, max_ids)
+    return {
+        'doc_id': doc_id,
+        'path': rel,
+        'title': _extract_title(path),
+        'type': str(record.get('type') or _infer_type(rel)).lower(),
+        'domain': domain,
+        'status': str(record.get('status') or 'active').lower(),
+        'owner': str(record.get('owner') or _infer_owner(domain)),
+        'review_after': str(record.get('review_after') or _default_review_date()),
+        'source_of_truth': bool(record.get('source_of_truth', True)),
+        'notes': str(record.get('notes', '')),
+    }
+
+
 def _sync_documents(
     existing: Dict[str, dict],
     current_paths: Sequence[Path],
@@ -264,37 +462,48 @@ def _sync_documents(
     *,
     prune: bool,
     redirects: Sequence[dict] = (),
+    scope_rel_paths: Optional[Sequence[str]] = None,
+    current_rel_paths: Optional[Set[str]] = None,
 ) -> List[dict]:
     """Build synchronized document records from current filesystem state."""
     root = resolve_repo_path(repo_root(), DEFAULT_SSOT_ROOT)
     max_ids = _max_ids(existing.values())
-    docs: Dict[str, dict] = {}
     redirected_existing = _redirected_existing_documents(existing, redirects)
+    if scope_rel_paths is None:
+        docs: Dict[str, dict] = {}
+        for path in current_paths:
+            rel = path.relative_to(root).as_posix()
+            docs[rel] = _build_document_record(
+                rel,
+                path,
+                existing.get(rel) or redirected_existing.get(rel),
+                domains,
+                max_ids,
+            )
+        if not prune:
+            for rel, value in existing.items():
+                if rel not in docs:
+                    docs[rel] = dict(value)
+        return [docs[key] for key in sorted(docs.keys())]
 
-    for path in current_paths:
-        rel = path.relative_to(root).as_posix()
-        current = dict(existing.get(rel) or redirected_existing.get(rel) or {})
-        domain = _resolve_domain(rel, domains)
-        doc_id = str(current.get('doc_id', '')).strip()
-        if not _is_reusable_doc_id(doc_id, domain):
-            doc_id = _allocate_doc_id(domain, max_ids)
-        docs[rel] = {
-            'doc_id': doc_id,
-            'path': rel,
-            'title': _extract_title(path),
-            'type': str(current.get('type') or _infer_type(rel)).lower(),
-            'domain': domain,
-            'status': str(current.get('status') or 'active').lower(),
-            'owner': str(current.get('owner') or _infer_owner(domain)),
-            'review_after': str(current.get('review_after') or _default_review_date()),
-            'source_of_truth': bool(current.get('source_of_truth', True)),
-            'notes': str(current.get('notes', '')),
-        }
-
-    if not prune:
-        for rel, value in existing.items():
-            if rel not in docs:
-                docs[rel] = dict(value)
+    docs = {rel: dict(value) for rel, value in existing.items()}
+    current_path_map = {path.relative_to(root).as_posix(): path for path in current_paths}
+    known_current_rel_paths = set(current_rel_paths or current_path_map.keys())
+    for rel in scope_rel_paths:
+        if rel in known_current_rel_paths:
+            path = current_path_map.get(rel)
+            if path is None:
+                path = root / rel
+            docs[rel] = _build_document_record(
+                rel,
+                path,
+                existing.get(rel) or redirected_existing.get(rel),
+                domains,
+                max_ids,
+            )
+            continue
+        if prune:
+            docs.pop(rel, None)
 
     return [docs[key] for key in sorted(docs.keys())]
 

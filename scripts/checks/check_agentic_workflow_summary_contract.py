@@ -11,15 +11,19 @@ Exit codes:
 # ============================================================================
 
 import json
+import posixpath
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
+from di_effect_tooling.repo.agent_guide_contract_policy import AGENT_GUIDE_REQUIRED_READING
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.policy_loader import normalize_rel_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -56,7 +60,68 @@ def _expect_nonempty_string(payload: Dict[str, object], key: str, issues: List[s
         issues.append(f'field "{key}" must be a non-empty string.')
 
 
-def _validate_summary_payload(payload: object) -> List[str]:
+def _expect_string_list(
+    payload: Dict[str, object],
+    key: str,
+    issues: List[str],
+    *,
+    allow_empty: bool,
+) -> List[str]:
+    """Return one validated non-empty string list field."""
+    value = payload.get(key)
+    if not isinstance(value, list):
+        issues.append(f'field "{key}" must be an array of non-empty strings.')
+        return []
+    items: List[str] = []
+    for item in value:
+        if not isinstance(item, str) or not item.strip():
+            issues.append(f'field "{key}" must be an array of non-empty strings.')
+            return []
+        items.append(item.strip())
+    if not allow_empty and not items:
+        issues.append(f'field "{key}" must not be empty.')
+    return items
+
+
+def _normalize_evidence_ref(ref: str) -> str:
+    """Return one normalized evidence-dir relative file reference."""
+    token = normalize_rel_path(ref)
+    if not token:
+        return ''
+    token = posixpath.normpath(token)
+    if token in {'.', SUMMARY_FILENAME} or token.startswith('../'):
+        return ''
+    return token
+
+
+def _validate_evidence_refs(
+    refs: List[str],
+    *,
+    summary_path: Optional[Path],
+    issues: List[str],
+) -> List[str]:
+    """Validate evidence references and return normalized paths."""
+    normalized_refs: List[str] = []
+    seen = set()
+    for ref in refs:
+        token = _normalize_evidence_ref(ref)
+        if not token:
+            issues.append('field "evidence_refs" must contain evidence-dir relative file paths.')
+            continue
+        if token in seen:
+            issues.append(f'field "evidence_refs" must not contain duplicates: {token}')
+            continue
+        seen.add(token)
+        normalized_refs.append(token)
+        if summary_path is None:
+            continue
+        candidate = summary_path.parent / token
+        if not candidate.is_file():
+            issues.append(f'field "evidence_refs" references missing file: {token}')
+    return normalized_refs
+
+
+def _validate_summary_payload(payload: object, *, summary_path: Optional[Path] = None) -> List[str]:
     """Validate one workflow summary payload."""
     issues: List[str] = []
     if not isinstance(payload, dict):
@@ -66,6 +131,37 @@ def _validate_summary_payload(payload: object) -> List[str]:
     _expect_bool(payload, 'work_provider_ready', issues)
     _expect_bool(payload, 'enforce_single_master_lock', issues)
     _expect_bool(payload, 'allow_adapter_work_provider', issues)
+    required_reading = _expect_string_list(
+        payload,
+        'required_reading',
+        issues,
+        allow_empty=False,
+    )
+    if required_reading and tuple(required_reading) != AGENT_GUIDE_REQUIRED_READING:
+        issues.append('field "required_reading" must match the tracked agent guide contract.')
+    evidence_refs = _expect_string_list(
+        payload,
+        'evidence_refs',
+        issues,
+        allow_empty=False,
+    )
+    normalized_evidence_refs = _validate_evidence_refs(
+        evidence_refs,
+        summary_path=summary_path,
+        issues=issues,
+    )
+    _expect_string_list(payload, 'next_steps', issues, allow_empty=False)
+
+    weekly_metrics = payload.get('weekly_metrics')
+    if weekly_metrics is not None:
+        if not isinstance(weekly_metrics, str) or not weekly_metrics.strip():
+            issues.append('field "weekly_metrics" must be null or a non-empty string.')
+        else:
+            weekly_metrics_ref = _normalize_evidence_ref(weekly_metrics)
+            if not weekly_metrics_ref:
+                issues.append('field "weekly_metrics" must be an evidence-dir relative file path.')
+            elif weekly_metrics_ref not in normalized_evidence_refs:
+                issues.append('field "weekly_metrics" must be listed in "evidence_refs".')
 
     steps = payload.get('steps')
     if not isinstance(steps, list):
@@ -109,7 +205,7 @@ def _collect_issues(
         except (OSError, json.JSONDecodeError) as exc:
             issues.append(f'{rel}: failed to parse JSON: {exc}')
             continue
-        for issue in _validate_summary_payload(payload):
+        for issue in _validate_summary_payload(payload, summary_path=path):
             issues.append(f'{rel}: {issue}')
     return issues, paths
 

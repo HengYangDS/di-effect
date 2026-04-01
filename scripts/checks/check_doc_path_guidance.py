@@ -5,7 +5,9 @@
 # ============================================================================
 
 import re
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 from typing import Match
 from typing import Optional
@@ -15,6 +17,12 @@ from typing import Tuple
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -121,6 +129,42 @@ ALLOWED_LEGACY_CONTEXT_TOKENS = (
 )
 
 # ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Validate navigation and path guidance in tracked markdown documents.',
+    add_completion=False,
+)
+
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Optional markdown files or directories to scan instead of the default guidance scope.',
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    paths: Optional[List[Path]] = PATHS_ARGUMENT,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run the doc path guidance check."""
+    args = SimpleNamespace(paths=paths)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
+
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -151,9 +195,15 @@ def _collect_issues(
 ) -> List[str]:
     """Collect broken navigation and stale path-guidance issues."""
     issues: List[str] = []
-    active_link_targets = tuple(targets or link_targets or LINK_TARGETS)
-    active_legacy_targets = tuple(targets or legacy_targets or LEGACY_PATH_TARGETS)
-    active_host_targets = tuple(targets or host_path_targets or HOST_PATH_TARGETS)
+    active_link_targets = (
+        tuple(targets) if targets is not None else tuple(link_targets or LINK_TARGETS)
+    )
+    active_legacy_targets = (
+        tuple(targets) if targets is not None else tuple(legacy_targets or LEGACY_PATH_TARGETS)
+    )
+    active_host_targets = (
+        tuple(targets) if targets is not None else tuple(host_path_targets or HOST_PATH_TARGETS)
+    )
 
     for path in _scan_targets(root, targets=active_link_targets):
         rel = path.relative_to(root).as_posix()
@@ -373,16 +423,61 @@ def _allows_legacy_context(line: str) -> bool:
     return any(token in lower_line for token in ALLOWED_LEGACY_CONTEXT_TOKENS)
 
 
-# ============================================================================
-# Main
-# ============================================================================
+def _resolve_cli_targets(root: Path, paths: Sequence[str]) -> List[str]:
+    """Resolve explicit CLI paths to existing repo-relative markdown files."""
+    root_resolved = root.resolve()
+    targets: List[str] = []
+    seen = set()
+    for raw_path in paths:
+        candidate = Path(raw_path)
+        candidate = candidate if candidate.is_absolute() else root / candidate
+        expanded = sorted(candidate.rglob('*.md')) if candidate.is_dir() else [candidate]
+        for item in expanded:
+            try:
+                resolved = item.resolve()
+                rel = resolved.relative_to(root_resolved).as_posix()
+            except OSError:
+                continue
+            except ValueError:
+                continue
+            if not resolved.is_file() or resolved.suffix.lower() != '.md':
+                continue
+            if rel in seen:
+                continue
+            seen.add(rel)
+            targets.append(rel)
+    return targets
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """CLI entrypoint."""
-    _ = argv
+def _collect_scoped_issues(root: Path, targets: Sequence[str]) -> List[str]:
+    """Collect issues for explicit paths while preserving default target coverage tiers."""
+    link_defaults = frozenset(LINK_TARGETS)
+    legacy_defaults = frozenset(LEGACY_PATH_TARGETS)
+    host_defaults = frozenset(HOST_PATH_TARGETS)
+    link_targets: List[str] = []
+    legacy_targets: List[str] = []
+    host_targets: List[str] = []
+    for target in targets:
+        if target in link_defaults:
+            link_targets.append(target)
+        if target in legacy_defaults:
+            legacy_targets.append(target)
+        if target in host_defaults:
+            host_targets.append(target)
+    return _collect_issues(
+        root,
+        link_targets=link_targets,
+        legacy_targets=legacy_targets,
+        host_path_targets=host_targets,
+    )
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute the doc path guidance check."""
     root = repo_root()
-    issues = _collect_issues(root)
+    raw_paths = [str(path) for path in args.paths] if args.paths else []
+    targets = _resolve_cli_targets(root, raw_paths)
+    issues = _collect_scoped_issues(root, targets) if raw_paths else _collect_issues(root)
     if issues:
         emit_check_failure_report(
             'Doc path guidance',
@@ -392,6 +487,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 1
     emit_check_success('Doc path guidance')
     return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """CLI entrypoint."""
+    if argv is not None:
+        sys.argv = [sys.argv[0], *list(argv)]
+    return run_app(app)
 
 
 if __name__ == '__main__':

@@ -145,6 +145,9 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     docs_root_value = DOC_NAMING_GOVERNED_ROOT
     docs_root_path = resolve_docs_root(docs_root_value, repo_root=root)
     doc_naming_targets = list(docs_targets)
+    doc_path_guidance_command = [sys.executable, 'scripts/checks/check_doc_path_guidance.py']
+    if markdown_targets_for_checks:
+        doc_path_guidance_command.extend(markdown_targets_for_checks)
     doc_registry_sync_command = [
         sys.executable,
         '-m',
@@ -175,14 +178,120 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         if cli_targets
         else [sys.executable, 'scripts/checks/check_cli_completions.py']
     )
+    compat_imports_command = [sys.executable, 'scripts/checks/check_compat_imports.py']
+    package_import_contracts_command: Optional[List[str]] = [
+        sys.executable,
+        'scripts/checks/check_package_import_contracts.py',
+    ]
+    module_dependency_contracts_command = [
+        sys.executable,
+        'scripts/checks/check_module_dependency_contracts.py',
+    ]
+    script_private_access_command = [
+        sys.executable,
+        'scripts/checks/check_script_private_access.py',
+    ]
+    resource_uris_command = [sys.executable, 'scripts/checks/check_resource_uris.py']
     bom_command = [sys.executable, 'scripts/checks/check_bom.py']
+    audit_process_lifecycle_command = [
+        sys.executable,
+        'scripts/maintenance/audit_process_lifecycle.py',
+        '--strict',
+    ]
+    guidelines_links_command = [sys.executable, 'scripts/checks/check_guidelines_links.py']
+    audit_process_lifecycle_enabled = True
+    guidelines_links_enabled = True
     if changed_only and changed_files is not None:
+        doc_registry_sync_targets = policy_targets._collect_doc_registry_sync_targets(changed_files)
+        if doc_registry_sync_targets and not policy_targets._requires_full_doc_registry_sync_scan(
+            changed_files
+        ):
+            if policy_targets._should_inline_targets(doc_registry_sync_targets):
+                doc_registry_sync_command.extend(doc_registry_sync_targets)
+            else:
+                emit_line('Doc registry sync targets too long for inline args; scanning full tree.')
+        compat_import_targets = policy_targets._collect_compat_import_targets(root, changed_files)
+        if compat_import_targets and not policy_targets._requires_full_compat_import_scan(
+            changed_files
+        ):
+            if policy_targets._should_inline_targets(compat_import_targets):
+                compat_imports_command.extend(compat_import_targets)
+            else:
+                emit_line('Compat import targets too long for inline args; scanning full tree.')
+        package_import_contract_targets = policy_targets._collect_package_import_contract_targets(
+            root,
+            changed_files,
+        )
+        package_import_contracts_full_scan = (
+            policy_targets._requires_full_package_import_contracts_scan(changed_files)
+        )
+        if package_import_contract_targets and not package_import_contracts_full_scan:
+            if policy_targets._should_inline_targets(package_import_contract_targets):
+                package_import_contracts_command.extend(package_import_contract_targets)
+            else:
+                emit_line(
+                    'Package import contract targets too long for inline args; scanning full tree.'
+                )
+        module_dependency_contract_targets = (
+            policy_targets._collect_module_dependency_contract_targets(root, changed_files)
+        )
+        if (
+            module_dependency_contract_targets
+            and not policy_targets._requires_full_module_dependency_contracts_scan(changed_files)
+        ):
+            if policy_targets._should_inline_targets(module_dependency_contract_targets):
+                module_dependency_contracts_command.extend(module_dependency_contract_targets)
+            else:
+                emit_line(
+                    'Module dependency contract targets too long for inline args; scanning full tree.'
+                )
+        script_private_access_targets = policy_targets._collect_script_private_access_targets(
+            root,
+            changed_files,
+        )
+        if (
+            script_private_access_targets
+            and not policy_targets._requires_full_script_private_access_scan(changed_files)
+        ):
+            if policy_targets._should_inline_targets(script_private_access_targets):
+                script_private_access_command.extend(script_private_access_targets)
+            else:
+                emit_line(
+                    'Script private-access targets too long for inline args; scanning full tree.'
+                )
+        resource_uri_targets = policy_targets._collect_resource_uri_targets(root, changed_files)
+        if resource_uri_targets and not policy_targets._requires_full_resource_uri_scan(
+            changed_files
+        ):
+            if policy_targets._should_inline_targets(resource_uri_targets):
+                resource_uris_command.extend(resource_uri_targets)
+            else:
+                emit_line('Resource URI targets too long for inline args; scanning full tree.')
         bom_targets = policy_targets._collect_bom_targets(root, changed_files)
         if bom_targets:
             if policy_targets._should_inline_targets(bom_targets):
                 bom_command.extend(bom_targets)
             else:
                 emit_line('BOM targets too long for inline args; scanning full tree.')
+        process_lifecycle_targets = policy_targets._collect_process_lifecycle_targets(
+            root,
+            changed_files,
+        )
+        if process_lifecycle_targets:
+            if policy_targets._should_inline_targets(process_lifecycle_targets):
+                audit_process_lifecycle_command.extend(process_lifecycle_targets)
+            else:
+                emit_line('Process lifecycle targets too long for inline args; scanning full tree.')
+        guidelines_link_targets = policy_targets._collect_guidelines_link_targets(
+            root,
+            target_files,
+        )
+        guidelines_links_enabled = bool(guidelines_link_targets)
+        if guidelines_link_targets:
+            if policy_targets._should_inline_targets(guidelines_link_targets):
+                guidelines_links_command.extend(guidelines_link_targets)
+            else:
+                emit_line('Guidelines link targets too long for inline args; scanning full tree.')
     section_governance_stage = policy_modes._resolve_section_governance_stage(policy_mode)
     section_governance_command = [
         sys.executable,
@@ -248,11 +357,8 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         'var/reports/compliance/cross-platform-compat.json',
     ]
     if changed_only:
-        _append_changed_scope(non_semantic_naming_command, base=base, head=head)
-        _append_changed_scope(semantic_identifier_review_command, base=base, head=head)
-        _append_changed_scope(doc_redirect_mapping_duplication_command, base=base, head=head)
-        _append_changed_scope(package_metadata_policy_command, base=base, head=head)
         _append_changed_scope(deptry_command, base=base, head=head)
+        _append_changed_scope(package_metadata_policy_command, base=base, head=head)
         _append_changed_scope(json_rendering_command, base=base, head=head)
         _append_changed_scope(script_literals_command, base=base, head=head)
         _append_changed_scope(tool_stack_drift_command, base=base, head=head)
@@ -260,18 +366,32 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         if changed_files:
             inline_targets = list(dict.fromkeys(changed_files))
             if policy_targets._should_inline_targets(inline_targets):
+                non_semantic_naming_command.extend(inline_targets)
+                semantic_identifier_review_command.extend(inline_targets)
+                doc_redirect_mapping_duplication_command.extend(inline_targets)
                 package_metadata_policy_command.extend(inline_targets)
                 json_rendering_command.extend(inline_targets)
                 script_literals_command.extend(inline_targets)
                 tool_stack_drift_command.extend(inline_targets)
                 cross_platform_compat_command.extend(inline_targets)
             else:
+                _append_changed_scope(non_semantic_naming_command, base=base, head=head)
+                _append_changed_scope(semantic_identifier_review_command, base=base, head=head)
+                _append_changed_scope(
+                    doc_redirect_mapping_duplication_command,
+                    base=base,
+                    head=head,
+                )
                 emit_line(
                     'Changed target list too long for inline scope args; '
-                    'json-rendering/script literals/tool-stack drift/cross-platform/'
-                    'package-metadata checks '
-                    'will resolve git scope.'
+                    'non-semantic naming/semantic identifier/doc-redirect checks '
+                    'will resolve git scope; package-metadata/json-rendering/script literals/'
+                    'tool-stack drift/cross-platform checks will keep diff-window scope only.'
                 )
+        else:
+            _append_changed_scope(non_semantic_naming_command, base=base, head=head)
+            _append_changed_scope(semantic_identifier_review_command, base=base, head=head)
+            _append_changed_scope(doc_redirect_mapping_duplication_command, base=base, head=head)
     if section_governance_stage == policy_constants.SECTION_GOVERNANCE_STAGE_WARN:
         section_governance_command.append('--warn-only')
     elif section_governance_stage == policy_constants.SECTION_GOVERNANCE_STAGE_CHANGED:

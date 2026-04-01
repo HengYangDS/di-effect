@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_temporal_runtime_governance as module
 
@@ -104,6 +105,24 @@ def test_collect_issues_passes_for_temporal_only_layout(tmp_path: Path):
     assert issues == []
 
 
+def test_check_forbidden_tokens_scopes_to_requested_paths(tmp_path: Path):
+    _write(
+        tmp_path / 'scripts' / 'maintenance' / 'bad.py',
+        'legacy = "run_local_scheduler"\n',
+    )
+    _write(
+        tmp_path / 'scripts' / 'maintenance' / 'safe.py',
+        'value = "clean"\n',
+    )
+
+    issues = module._check_forbidden_tokens(  # noqa: SLF001
+        tmp_path,
+        [Path('scripts/maintenance/safe.py')],
+    )
+
+    assert issues == []
+
+
 def test_main_emits_failure_report_when_runtime_governance_issues_are_found(
     monkeypatch, tmp_path: Path
 ):
@@ -111,35 +130,55 @@ def test_main_emits_failure_report_when_runtime_governance_issues_are_found(
     issues = ['forbidden_token:run_local_scheduler:scripts/maintenance/sample.py']
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, '_collect_issues', lambda root: issues)
+    monkeypatch.setattr(module, '_collect_issues', lambda root, paths=None: issues)
     monkeypatch.setattr(
-        module,
-        'emit_check_failure_report',
-        lambda title, **kwargs: reports.append((title, kwargs)),
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
     )
 
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            'Temporal runtime governance',
-            {
-                'issues': issues,
-                'hint': 'keep Temporal-only runtime surfaces and block legacy local-scheduler residue',
-            },
-        )
-    ]
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Temporal runtime governance',
+        issues=issues,
+        hint='keep Temporal-only runtime surfaces and block legacy local-scheduler residue',
+    )
+    assert kwargs['level'] == 'error'
 
 
 def test_main_emits_success_when_runtime_governance_is_clean(monkeypatch, tmp_path: Path):
     messages = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, '_collect_issues', lambda root: [])
+    monkeypatch.setattr(module, '_collect_issues', lambda root, paths=None: [])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
     exit_code = module.main()
 
     assert exit_code == 0
+    assert messages == ['Temporal runtime governance passed.']
+
+
+def test_main_passes_requested_paths_to_issue_collection(monkeypatch, tmp_path: Path):
+    captured = {}
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    def _fake_collect(root, paths=None):  # noqa: ANN001
+        captured['root'] = root
+        captured['paths'] = list(paths or [])
+        return []
+
+    monkeypatch.setattr(module, '_collect_issues', _fake_collect)
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main(['scripts/maintenance/safe.py'])
+
+    assert exit_code == 0
+    assert captured['root'] == tmp_path
+    assert captured['paths'] == [Path('scripts/maintenance/safe.py')]
     assert messages == ['Temporal runtime governance passed.']

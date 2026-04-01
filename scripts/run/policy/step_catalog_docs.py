@@ -7,26 +7,13 @@
 import sys
 from typing import List
 
+from scripts.run import doc_checks_markdown_lint
 from scripts.run.policy import constants as policy_constants
 from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _build_ssot_metadata_command(ssot_scan_targets: List[str]) -> List[str]:
-    """Build the SSOT metadata command with safe full-scan adoption semantics."""
-    if ssot_scan_targets and all(
-        not target.lower().endswith('.md') for target in ssot_scan_targets
-    ):
-        return [
-            sys.executable,
-            'scripts/checks/check_ssot_metadata.py',
-            '--all',
-            '--warn-only',
-        ]
-    return [sys.executable, 'scripts/checks/check_ssot_metadata.py', *ssot_scan_targets]
 
 
 def _docs_and_reporting_steps(
@@ -188,13 +175,7 @@ def _docs_and_reporting_steps(
         ),
         policy_shared._make_step(
             'Check markdown lint',
-            [
-                sys.executable,
-                'scripts/checks/check_markdown_lint.py',
-                *markdown_targets_for_checks,
-            ]
-            if markdown_targets_for_checks
-            else [sys.executable, 'scripts/checks/check_markdown_lint.py'],
+            doc_checks_markdown_lint._build_markdownlint_command(markdown_targets_for_checks),
             requires=['markdown', 'lint_config'],
         ),
         policy_shared._make_step(
@@ -210,7 +191,7 @@ def _docs_and_reporting_steps(
         ),
         policy_shared._make_step(
             'Check SSOT metadata',
-            _build_ssot_metadata_command(ssot_scan_targets),
+            [sys.executable, 'scripts/checks/check_ssot_metadata.py', *ssot_scan_targets],
             requires=['docs_ssot_md'],
         ),
         policy_shared._make_step(

@@ -25,13 +25,13 @@ from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.inventory import CliEntry
+from di_effect_tooling.cli.inventory import is_cli_script
 from di_effect_tooling.cli.inventory import iter_cli_scripts
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import click
 from di_effect_tooling.cli.runtime import get_typer_command
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.cli.target_paths import normalize_targets
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import resolve_windows_powershell_host
 from di_effect_tooling.process.commands import run_command
@@ -120,7 +120,13 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    return _run(args)
+    return _run_generation(
+        output_dir=args.output_dir,
+        shells=args.shells,
+        check=args.check,
+        jobs=args.jobs,
+        paths=args.paths,
+    )
 
 
 # ============================================================================
@@ -274,9 +280,51 @@ def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
     return min(requested, entry_count)
 
 
+def _run_generation(
+    *,
+    output_dir: str,
+    shells: Optional[List[str]] = None,
+    check: bool = False,
+    jobs: Optional[int] = None,
+    paths: Optional[List[Path]] = None,
+) -> int:
+    """Run completion generation/checking without CLI option parsing."""
+    return _run(
+        SimpleNamespace(
+            output_dir=output_dir,
+            shells=shells,
+            check=check,
+            jobs=jobs,
+            paths=list(paths or []),
+        )
+    )
+
+
+def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
+    """Normalize path targets for CLI-entry filtering."""
+    targets: List[Tuple[str, bool]] = []
+    include_cli_package = False
+    for raw in paths:
+        path = raw if raw.is_absolute() else (root / raw).resolve()
+        if not path.exists():
+            continue
+        try:
+            rel = path.relative_to(root).as_posix()
+        except ValueError:
+            continue
+        if rel.startswith('packages/di-effect-cli/'):
+            include_cli_package = True
+        if path.is_dir():
+            prefix = rel.rstrip('/') + '/'
+            targets.append((prefix, True))
+        else:
+            targets.append((rel, False))
+    return targets, include_cli_package
+
+
 def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
     """Filter entries."""
-    targets, include_cli_package = normalize_targets(root, paths)
+    targets, include_cli_package = _normalize_targets(root, paths)
     if not targets and not include_cli_package:
         return entries
     filtered = []
@@ -315,6 +363,76 @@ def _build_completion_entries(root: Path) -> List[CliEntry]:
     return entries
 
 
+def _build_completion_entries_for_paths(root: Path, paths: List[Path]) -> List[CliEntry]:
+    """Build completion entries only for explicitly targeted CLI paths."""
+    targets, include_cli_package = _normalize_targets(root, paths)
+    files: List[Path] = []
+    seen = set()
+    for target, is_dir in targets:
+        target_path = (root / target).resolve()
+        is_python_file = target.endswith('.py')
+        _add_target_paths(
+            files,
+            seen,
+            _iter_target_cli_script_paths(target_path, is_dir, is_python_file),
+        )
+
+    entries = []
+    for path in sorted(files, key=lambda item: item.as_posix()):
+        entry = _entry_from_script_path(root, path)
+        if entry is not None:
+            entries.append(entry)
+    if include_cli_package:
+        entries.extend(_doctor_entries(root))
+    entries.sort(key=lambda item: item.command)
+    return entries
+
+
+def _iter_target_cli_script_paths(
+    target_path: Path,
+    is_dir: bool,
+    is_python_file: bool,
+) -> List[Path]:
+    """Return targeted CLI script files for one explicit path selection."""
+    if is_dir:
+        return [
+            path for path in target_path.rglob('*.py') if path.is_file() and is_cli_script(path)
+        ]
+    if not is_python_file or not target_path.exists() or not target_path.is_file():
+        return []
+    return [target_path] if is_cli_script(target_path) else []
+
+
+def _add_target_paths(files: List[Path], seen: set, paths: List[Path]) -> None:
+    """Append targeted paths while preserving stable de-duplication."""
+    for path in paths:
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        files.append(resolved)
+
+
+def _entry_from_script_path(root: Path, path: Path) -> Optional[CliEntry]:
+    """Build one completion entry from a scripts/tools CLI file."""
+    if not path.exists() or not path.is_file() or not is_cli_script(path):
+        return None
+    rel = path.relative_to(root).as_posix()
+    module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
+    return CliEntry(command=f'python -m {module}', purpose='', source=rel)
+
+
+def _doctor_entries(root: Path) -> List[CliEntry]:
+    """Return package-backed doctor/init completion entries when available."""
+    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
+    if not doctor_path.exists():
+        return []
+    return [
+        CliEntry(command='di-effect doctor', purpose='', source='di_effect_cli.doctor'),
+        CliEntry(command='di-effect init', purpose='', source='di_effect_cli.doctor'),
+    ]
+
+
 def _collect_entry_pending(
     root: Path,
     entry: CliEntry,
@@ -337,6 +455,19 @@ def _collect_entry_pending(
         out_path = output_root / shell / f'{prog_name}.{suffix}'
         pending.append((out_path, content))
     return pending, errors
+
+
+_LEGACY_PATCH_SURFACES = {
+    'normalize_targets': _normalize_targets,
+}
+
+
+def __getattr__(name: str):
+    """Expose stable completion-helper patch surfaces without public helper defs."""
+    try:
+        return _LEGACY_PATCH_SURFACES[name]
+    except KeyError as exc:
+        raise AttributeError(name) from exc
 
 
 def _collect_completions(
@@ -430,12 +561,13 @@ def _run(args) -> int:
     if shell_code != 0 or shells is None:
         return shell_code
 
-    entries = _build_completion_entries(root)
     if args.paths:
-        entries = _filter_entries(entries, root, args.paths)
+        entries = _build_completion_entries_for_paths(root, args.paths)
         if not entries:
             emit_line('No CLI entries to generate completions for.')
             return 0
+    else:
+        entries = _build_completion_entries(root)
     output_root = Path(args.output_dir)
     jobs = _resolve_jobs(len(entries), args.jobs)
     pending, errors = _collect_completions(root, entries, shells, output_root, jobs)

@@ -15,6 +15,7 @@ from scripts.generate import generate_completions
 
 def _write_script(path: Path, content: str) -> None:
     """Write one temporary script."""
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding='utf-8')
 
 
@@ -95,3 +96,60 @@ def test_shell_available_powershell_returns_false_without_host(monkeypatch):
 
     assert generate_completions._shell_available('powershell') is False  # noqa: SLF001
     assert observed['required'] is False
+
+
+def test_run_generation_uses_targeted_entry_builder(monkeypatch):
+    def _fail_full_build(_root):
+        raise AssertionError('full completion inventory should not run for targeted paths')
+
+    monkeypatch.setattr(generate_completions, 'repo_root', Path.cwd)
+    monkeypatch.setattr(generate_completions, '_ensure_sys_path', lambda root: None)
+    monkeypatch.setattr(generate_completions, '_resolve_shells', lambda shells: (['powershell'], 0))
+    monkeypatch.setattr(generate_completions, '_build_completion_entries', _fail_full_build)
+    monkeypatch.setattr(
+        generate_completions,
+        '_build_completion_entries_for_paths',
+        lambda root, paths: [
+            generate_completions.CliEntry(
+                command='python -m scripts.checks.demo',
+                purpose='',
+                source='scripts/checks/demo.py',
+            )
+        ],
+    )
+    monkeypatch.setattr(generate_completions, '_resolve_jobs', lambda entry_count, jobs: 1)
+    monkeypatch.setattr(
+        generate_completions,
+        '_collect_completions',
+        lambda root, entries, shells, output_root, jobs: ([], []),
+    )
+    monkeypatch.setattr(generate_completions, '_check_pending', lambda pending: 0)
+
+    exit_code = generate_completions._run_generation(  # noqa: SLF001
+        output_dir='var/completions',
+        check=True,
+        paths=[Path('scripts/checks/demo.py')],
+    )
+
+    assert exit_code == 0
+
+
+def test_build_completion_entries_for_paths_includes_targeted_script_and_doctor(tmp_path):
+    script_path = tmp_path / 'scripts' / 'checks' / 'demo.py'
+    _write_script(script_path, 'import typer\napp = typer.Typer()\n')
+    doctor_path = tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor.py'
+    _write_script(doctor_path, 'VALUE = 1\n')
+
+    entries = generate_completions._build_completion_entries_for_paths(  # noqa: SLF001
+        tmp_path,
+        [
+            Path('scripts/checks/demo.py'),
+            Path('packages/di-effect-cli/src/di_effect_cli/doctor.py'),
+        ],
+    )
+
+    assert [(entry.command, entry.source) for entry in entries] == [
+        ('di-effect doctor', 'di_effect_cli.doctor'),
+        ('di-effect init', 'di_effect_cli.doctor'),
+        ('python -m scripts.checks.demo', 'scripts/checks/demo.py'),
+    ]

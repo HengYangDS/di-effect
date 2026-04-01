@@ -129,7 +129,7 @@
       "path": "_generated/governance_mapping.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 22115,
+      "size_bytes": 16494,
       "type": "spec"
     },
     {
@@ -388,7 +388,7 @@
       "path": "adr/accepted/adr-032-compatibility-base-boundary.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 19073,
+      "size_bytes": 19313,
       "type": "decision"
     },
     {
@@ -850,7 +850,7 @@
       "path": "architecture/implementation-reference/utility-implementations.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 6690,
+      "size_bytes": 6681,
       "type": "spec"
     },
     {
@@ -1634,14 +1634,14 @@
       "path": "guides/reference/repo-governance-operating-model-appendices-assurance-and-rules.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 13600,
+      "size_bytes": 13652,
       "type": "guide"
     },
     {
       "path": "guides/reference/repo-governance-operating-model-appendices-core-surfaces.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 33336,
+      "size_bytes": 33238,
       "type": "guide"
     },
     {
@@ -1662,7 +1662,7 @@
       "path": "guides/reference/repo-layout.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 22524,
+      "size_bytes": 31188,
       "type": "guide"
     },
     {
@@ -1690,7 +1690,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 203675,
+      "size_bytes": 204983,
       "type": "guide"
     },
     {

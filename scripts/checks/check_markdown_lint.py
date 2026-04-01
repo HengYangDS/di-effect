@@ -164,8 +164,12 @@ def run(
             if cached.get('fingerprint') == fingerprint:
                 emit_check_skip('Markdown lint', reason='cache hit')
                 return 0
-        scoped_config = _write_scoped_config(config_path, md_paths, root)
-        exit_code = _run_markdownlint(scoped_config, [], root)
+        exit_code = _run_markdownlint_command(
+            config_path,
+            md_paths,
+            root,
+            no_globs=True,
+        )
         if cache_enabled and cache_entries is not None and fingerprint:
             _update_cache(cache_path, cache_entries, config_path, fingerprint)
         return exit_code
@@ -414,16 +418,40 @@ def _run_markdownlint(config_path: Path, paths: List[Path], root: Path) -> int:
     Returns:
         int: Exit code.
     """
+    return _run_markdownlint_command(config_path, paths, root, no_globs=False)
+
+
+def _run_markdownlint_command(
+    config_path: Path,
+    paths: List[Path],
+    root: Path,
+    *,
+    no_globs: bool,
+) -> int:
+    """Run markdownlint-cli2 with optional explicit-path scope."""
     cmd = list(_select_command())
     cmd.extend(['--config', str(config_path)])
     if paths:
-        rel_paths = []
-        for path in paths:
-            normalized = path if path.is_absolute() else root / path
-            rel_paths.append(normalized.relative_to(root).as_posix())
-        cmd.extend(rel_paths)
+        if no_globs:
+            cmd.append('--no-globs')
+            cmd.extend(_to_markdownlint_literal_paths(paths, root))
+        else:
+            rel_paths = []
+            for path in paths:
+                normalized = path if path.is_absolute() else root / path
+                rel_paths.append(normalized.relative_to(root).as_posix())
+            cmd.extend(rel_paths)
     result = run_command(cmd, cwd=root)
     return result.returncode
+
+
+def _to_markdownlint_literal_paths(paths: List[Path], root: Path) -> List[str]:
+    """Return markdownlint literal-path arguments for one scoped file list."""
+    literals: List[str] = []
+    for path in paths:
+        normalized = path if path.is_absolute() else root / path
+        literals.append(':' + normalized.relative_to(root).as_posix())
+    return literals
 
 
 def _normalize_scoped_paths(paths: List[Path], root: Path) -> List[str]:

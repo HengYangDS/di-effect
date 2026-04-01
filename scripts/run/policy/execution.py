@@ -21,6 +21,7 @@ from typing import Optional
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_command
+from scripts.run.policy import preflight_cache as policy_preflight_cache
 from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
@@ -93,6 +94,11 @@ def _events_path(root: Path) -> Path:
     return root / path
 
 
+def _maybe_emit_preflight_cache_skip(*args, **kwargs):  # noqa: ANN202, ANN001
+    """Delegate preflight-cache skip emission through a stable patch surface."""
+    return policy_preflight_cache._maybe_emit_preflight_cache_skip(*args, **kwargs)
+
+
 def _append_jsonl(path: Path, payload: dict) -> None:
     """Append one JSON object as JSONL."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -155,6 +161,7 @@ def _record_timing_telemetry(
     policy_mode: str,
     changed_only: bool,
     timings: List[dict],
+    wall_seconds: Optional[float] = None,
     exit_code: int,
 ) -> int:
     """Persist structured timing telemetry and apply optional budget enforcement."""
@@ -162,8 +169,11 @@ def _record_timing_telemetry(
         return int(exit_code)
     rows = _normalized_timing_rows(timings)
     total_seconds = sum(float(item['seconds']) for item in rows)
+    effective_wall_seconds = (
+        float(wall_seconds) if wall_seconds is not None else float(total_seconds)
+    )
     budget_seconds = _resolve_total_budget_seconds(policy_mode)
-    budget_exceeded = budget_seconds > 0 and total_seconds > budget_seconds
+    budget_exceeded = budget_seconds > 0 and effective_wall_seconds > budget_seconds
     record = {
         'event': 'policy_timing',
         'timestamp_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
@@ -171,6 +181,7 @@ def _record_timing_telemetry(
         'changed_only': bool(changed_only),
         'step_count': len(rows),
         'total_seconds': round(total_seconds, 6),
+        'wall_seconds': round(effective_wall_seconds, 6),
         'budget_seconds': float(budget_seconds),
         'budget_exceeded': bool(budget_exceeded),
         'exit_code': int(exit_code),
@@ -183,7 +194,9 @@ def _record_timing_telemetry(
     if not budget_exceeded:
         return int(exit_code)
     evidence.emit(
-        'WARN: policy timing budget exceeded: total={0:.2f}s budget={1:.2f}s mode={2}'.format(
+        'WARN: policy timing budget exceeded: wall={0:.2f}s step_sum={1:.2f}s '
+        'budget={2:.2f}s mode={3}'.format(
+            effective_wall_seconds,
             total_seconds,
             budget_seconds,
             policy_mode,
@@ -271,6 +284,19 @@ def _run_parallel_batch(
             step=step,
         )
         started = time.monotonic()
+        if _maybe_emit_preflight_cache_skip(
+            label=label,
+            step=step,
+            step_env=step_env,
+            root=Path(root),
+            evidence=evidence,
+        ):
+            return {
+                'index': index,
+                'label': label,
+                'seconds': time.monotonic() - started,
+                'exit_code': 0,
+            }
         exit_code = run_labeled_command(
             label,
             step['command'],
@@ -383,15 +409,24 @@ def _run_steps(
                 step=step,
             )
             started = time.monotonic()
-            exit_code = run_labeled_command(
-                label,
-                step['command'],
-                cwd=root,
-                env=step_env,
-                emit=evidence.emit,
-                execute=execute,
-                emit_failure=False,
-            )
+            if _maybe_emit_preflight_cache_skip(
+                label=label,
+                step=step,
+                step_env=step_env,
+                root=Path(root),
+                evidence=evidence,
+            ):
+                exit_code = 0
+            else:
+                exit_code = run_labeled_command(
+                    label,
+                    step['command'],
+                    cwd=root,
+                    env=step_env,
+                    emit=evidence.emit,
+                    execute=execute,
+                    emit_failure=False,
+                )
             elapsed = time.monotonic() - started
             timings.append({'label': label, 'seconds': elapsed, 'exit_code': exit_code})
             index += 1
@@ -430,6 +465,7 @@ def _emit_timing_summary(
     evidence: EvidenceSession,
     timings: List[dict],
     *,
+    wall_seconds: Optional[float] = None,
     verbose: bool = False,
     top_n: int = 8,
 ) -> None:
@@ -437,7 +473,18 @@ def _emit_timing_summary(
     if not timings:
         return
     total = sum(entry['seconds'] for entry in timings)
-    evidence.emit('Policy timing total: {0:.2f}s across {1} step(s).'.format(total, len(timings)))
+    if wall_seconds is None:
+        evidence.emit(
+            'Policy timing total: {0:.2f}s across {1} step(s).'.format(total, len(timings))
+        )
+    else:
+        evidence.emit(
+            'Policy timing total: wall={0:.2f}s step_sum={1:.2f}s across {2} step(s).'.format(
+                float(wall_seconds),
+                total,
+                len(timings),
+            )
+        )
     ordered = sorted(timings, key=lambda entry: entry['seconds'], reverse=True)
     evidence.emit('Slowest policy steps:')
     for idx, entry in enumerate(ordered[:top_n], start=1):

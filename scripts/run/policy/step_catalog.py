@@ -35,21 +35,28 @@ def _build_base_steps(context: dict) -> List[dict]:
     include_cli_checks = context['include_cli_checks']
     cli_smoke_command = context['cli_smoke_command']
     cli_completions_command = context['cli_completions_command']
+    compat_imports_command = context['compat_imports_command']
+    package_import_contracts_command = context['package_import_contracts_command']
+    module_dependency_contracts_command = context['module_dependency_contracts_command']
+    script_private_access_command = context['script_private_access_command']
+    resource_uris_command = context['resource_uris_command']
     docs_root_value = context['docs_root_value']
     doc_naming_targets = context['doc_naming_targets']
+    doc_path_guidance_command = context['doc_path_guidance_command']
     ssot_scan_targets = context['ssot_scan_targets']
     adr_targets = context['adr_targets']
     markdown_targets_for_checks = context['markdown_targets_for_checks']
     mermaid_command = context['mermaid_command']
     bom_command = context['bom_command']
     doc_registry_sync_command = context['doc_registry_sync_command']
+    audit_process_lifecycle_command = context['audit_process_lifecycle_command']
+    audit_process_lifecycle_enabled = context['audit_process_lifecycle_enabled']
+    guidelines_links_command = context['guidelines_links_command']
+    guidelines_links_enabled = context['guidelines_links_enabled']
     work_tracking_control_plane_lock_command = context['work_tracking_control_plane_lock_command']
     work_tracking_reconcile_command = context['work_tracking_reconcile_command']
     work_tracking_stability_command = context['work_tracking_stability_command']
     work_tracking_master_switch_command = context['work_tracking_master_switch_command']
-    work_tracking_master_switch_snapshot_command = context[
-        'work_tracking_master_switch_snapshot_command'
-    ]
     work_tracking_ops_cycle_command = context['work_tracking_ops_cycle_command']
     non_semantic_naming_command = context['non_semantic_naming_command']
     semantic_identifier_review_command = context['semantic_identifier_review_command']
@@ -57,18 +64,9 @@ def _build_base_steps(context: dict) -> List[dict]:
     work_tracking_reconcile_enabled = context['work_tracking_reconcile_enabled']
     work_tracking_stability_window_enabled = context['work_tracking_stability_window_enabled']
     work_tracking_master_switch_enabled = context['work_tracking_master_switch_enabled']
-    work_tracking_master_switch_snapshot_enabled = context[
-        'work_tracking_master_switch_snapshot_enabled'
-    ]
     work_tracking_ops_cycle_enabled = context['work_tracking_ops_cycle_enabled']
     non_semantic_naming_enabled = context['non_semantic_naming_enabled']
     active_scope_legacy_terms_enabled = context['active_scope_legacy_terms_enabled']
-    planning_archive_candidate_queue_dry_run_enabled = context[
-        'planning_archive_candidate_queue_dry_run_enabled'
-    ]
-    planning_archive_candidate_queue_dry_run_command = context[
-        'planning_archive_candidate_queue_dry_run_command'
-    ]
     format_selection_changed_command = context['format_selection_changed_command']
     format_selection_full_command = context['format_selection_full_command']
     module_layout_command = context['module_layout_command']
@@ -273,7 +271,7 @@ def _build_base_steps(context: dict) -> List[dict]:
         ),
         policy_shared._make_step(
             'Check compat imports',
-            [sys.executable, 'scripts/checks/check_compat_imports.py'],
+            compat_imports_command,
             requires=['packages'],
         ),
         policy_shared._make_step(
@@ -301,14 +299,20 @@ def _build_base_steps(context: dict) -> List[dict]:
             [sys.executable, 'scripts/checks/check_assembly_dependency_contracts.py'],
             requires=['packages'],
         ),
-        policy_shared._make_step(
-            'Check package import contracts',
-            [sys.executable, 'scripts/checks/check_package_import_contracts.py'],
-            requires=['packages', 'config'],
+        *(
+            [
+                policy_shared._make_step(
+                    'Check package import contracts',
+                    package_import_contracts_command,
+                    requires=['packages', 'config'],
+                )
+            ]
+            if package_import_contracts_command
+            else []
         ),
         policy_shared._make_step(
             'Check module dependency contracts',
-            [sys.executable, 'scripts/checks/check_module_dependency_contracts.py'],
+            module_dependency_contracts_command,
             requires=['packages', 'config'],
         ),
         policy_shared._make_step(
@@ -370,7 +374,7 @@ def _build_base_steps(context: dict) -> List[dict]:
         ),
         policy_shared._make_step(
             'Check doc path guidance',
-            [sys.executable, 'scripts/checks/check_doc_path_guidance.py'],
+            doc_path_guidance_command,
             requires=['markdown'],
         ),
         policy_shared._make_step(
@@ -392,6 +396,10 @@ def _build_base_steps(context: dict) -> List[dict]:
             'Check root artifacts', [sys.executable, 'scripts/checks/check_root_artifacts.py']
         ),
         policy_shared._make_step(
+            'Check repo root layout',
+            [sys.executable, 'scripts/checks/check_repo_root_layout.py'],
+        ),
+        policy_shared._make_step(
             'Check OpenSpec artifact path contract',
             [sys.executable, 'scripts/checks/check_openspec_artifact_paths.py'],
             requires=['markdown', 'ci_templates'],
@@ -400,6 +408,11 @@ def _build_base_steps(context: dict) -> List[dict]:
             'Check agent backend contract',
             [sys.executable, 'scripts/checks/check_agent_backend_contract.py'],
             requires=['markdown'],
+        ),
+        policy_shared._make_step(
+            'Check agent guide contract',
+            [sys.executable, 'scripts/checks/check_agent_guide_contract.py'],
+            requires=['markdown', 'config'],
         ),
         policy_shared._make_step(
             'Check AI signature residue',
@@ -556,7 +569,7 @@ def _build_base_steps(context: dict) -> List[dict]:
         ),
         policy_shared._make_step(
             'Check script private-access',
-            [sys.executable, 'scripts/checks/check_script_private_access.py'],
+            script_private_access_command,
             requires=['scripts'],
         ),
         policy_shared._make_step(
@@ -591,10 +604,16 @@ def _build_base_steps(context: dict) -> List[dict]:
             [sys.executable, 'scripts/checks/check_temporal_domain_boundaries.py'],
             requires=['text'],
         ),
-        policy_shared._make_step(
-            'Audit process lifecycle governance',
-            [sys.executable, 'scripts/maintenance/audit_process_lifecycle.py', '--strict'],
-            requires=['text'],
+        *(
+            [
+                policy_shared._make_step(
+                    'Audit process lifecycle governance',
+                    audit_process_lifecycle_command,
+                    requires=['text'],
+                )
+            ]
+            if audit_process_lifecycle_enabled
+            else []
         ),
         policy_shared._make_step(
             'Check spec deltas',
@@ -603,6 +622,7 @@ def _build_base_steps(context: dict) -> List[dict]:
         policy_shared._make_step(
             'Check OpenSpec taxonomy overview',
             [sys.executable, 'scripts/checks/check_openspec_taxonomy_overview.py'],
+            requires=['openspec_taxonomy'],
         ),
         policy_shared._make_step(
             'Generate OpenSpec routing signals',
@@ -663,10 +683,10 @@ def _build_base_steps(context: dict) -> List[dict]:
             [
                 policy_shared._make_step(
                     'Run work-tracking master-switch snapshot',
-                    work_tracking_master_switch_snapshot_command,
+                    context['work_tracking_master_switch_snapshot_command'],
                 )
             ]
-            if work_tracking_master_switch_snapshot_enabled
+            if context['work_tracking_master_switch_snapshot_enabled']
             else []
         ),
         *(
@@ -714,10 +734,10 @@ def _build_base_steps(context: dict) -> List[dict]:
             [
                 policy_shared._make_step(
                     'Run planning/02 archive queue dry-run',
-                    planning_archive_candidate_queue_dry_run_command,
+                    context['planning_archive_candidate_queue_dry_run_command'],
                 )
             ]
-            if planning_archive_candidate_queue_dry_run_enabled
+            if context['planning_archive_candidate_queue_dry_run_enabled']
             else []
         ),
         policy_shared._make_step(
@@ -739,10 +759,16 @@ def _build_base_steps(context: dict) -> List[dict]:
             cross_platform_compat_command,
             requires=['text'],
         ),
-        policy_shared._make_step(
-            'Check guidelines links',
-            [sys.executable, 'scripts/checks/check_guidelines_links.py'],
-            requires=['markdown'],
+        *(
+            [
+                policy_shared._make_step(
+                    'Check guidelines links',
+                    guidelines_links_command,
+                    requires=['markdown'],
+                )
+            ]
+            if guidelines_links_enabled
+            else []
         ),
         policy_shared._make_step(
             'Check resource registry',
@@ -756,7 +782,7 @@ def _build_base_steps(context: dict) -> List[dict]:
         ),
         policy_shared._make_step(
             'Check resource URIs',
-            [sys.executable, 'scripts/checks/check_resource_uris.py'],
+            resource_uris_command,
             requires=['resources', 'text'],
         ),
         policy_shared._make_step(

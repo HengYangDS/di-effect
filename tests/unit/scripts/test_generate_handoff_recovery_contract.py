@@ -128,6 +128,7 @@ def test_batch_contract_builds_consistent_tier_counts(tmp_path: Path):
         handoff_root=tmp_path / 'var' / 'reports' / 'agent_session_handoffs',
         batch_dir=batch,
     )
+    assert payload['schema_version'] == 2
     assert payload['integrity']['all_required_files_present'] is True
     assert payload['integrity']['status_values_valid'] is True
     assert payload['integrity']['manifest_entries_resolve'] is True
@@ -135,6 +136,44 @@ def test_batch_contract_builds_consistent_tier_counts(tmp_path: Path):
     assert payload['integrity']['tier_counts_consistent'] is True
     assert payload['manifest']['session_count'] == 4
     assert payload['manifest']['tier_counts'] == {'A': 2, 'B': 1, 'C': 1, 'unknown': 0}
+    assert payload['evidence_refs'] == [
+        'CONTEXT_SYNTHESIS.md',
+        'SESSION_INTENT_ABSTRACTION.md',
+        'SESSION_INTENT_MATRIX.md',
+        'index.md',
+        'manifest.json',
+        'sessions/01__session.md',
+        'sessions/02__session.md',
+        'sessions/03__session.md',
+        'sessions/04__session.md',
+    ]
+    assert payload['next_steps'] == [
+        'Review evidence bundle and use the latest handoff batch for resume/recovery.'
+    ]
+
+
+def test_batch_contract_next_steps_capture_remediation_guidance(tmp_path: Path):
+    older = _seed_batch(tmp_path, batch_id='2026-03-06')
+    _seed_batch(tmp_path, batch_id='2026-03-07')
+    (older / 'CONTEXT_SYNTHESIS.md').write_text('# Context\n', encoding='utf-8')
+    manifest = json.loads((older / 'manifest.json').read_text(encoding='utf-8'))
+    manifest[0]['status'] = 'unexpected'
+    (older / 'manifest.json').write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+    )
+
+    payload = module._batch_contract(  # noqa: SLF001
+        root=tmp_path,
+        handoff_root=tmp_path / 'var' / 'reports' / 'agent_session_handoffs',
+        batch_dir=older,
+    )
+
+    assert any('Repair 1 invalid manifest entry' in step for step in payload['next_steps'])
+    assert any(
+        'Complete required context synthesis sections' in step for step in payload['next_steps']
+    )
+    assert any('latest handoff batch: 2026-03-07' in step for step in payload['next_steps'])
 
 
 def test_manifest_invalid_entries_reports_bad_status(tmp_path: Path):
@@ -163,6 +202,11 @@ def test_run_writes_empty_contract_when_no_batches_exist(tmp_path: Path, monkeyp
 
     payload = json.loads(output.read_text(encoding='utf-8'))
     assert exit_code == 0
+    assert payload['schema_version'] == 2
     assert payload['batch']['id'] == ''
     assert payload['required_files'] == []
     assert payload['manifest']['session_count'] == 0
+    assert payload['evidence_refs'] == []
+    assert payload['next_steps'] == [
+        'Generate a handoff batch under var/reports/agent_session_handoffs before relying on the recovery contract.'
+    ]

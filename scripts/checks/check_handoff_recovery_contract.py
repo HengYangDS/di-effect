@@ -11,6 +11,7 @@ Exit codes:
 # ============================================================================
 
 import json
+import posixpath
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -21,6 +22,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFF_RECOVERY_CONTRACT_JSON
 from di_effect_tooling.repo.collaboration_artifact_defaults import SESSION_HANDOFF_REPORTS_ROOT
+from di_effect_tooling.repo.policy_loader import normalize_rel_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -29,7 +31,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 CONTRACT_PATH = Path(HANDOFF_RECOVERY_CONTRACT_JSON)
-EXPECTED_SCHEMA_VERSION = 1
+EXPECTED_SCHEMA_VERSION = 2
 DEFAULT_HANDOFF_ROOT = Path(SESSION_HANDOFF_REPORTS_ROOT)
 
 # ============================================================================
@@ -48,6 +50,20 @@ def _load_contract(path: Path) -> Optional[Dict[str, object]]:
     return payload if isinstance(payload, dict) else None
 
 
+def _resolve_batch_dir(payload: Dict[str, object], *, root: Path) -> Optional[Path]:
+    """Return the resolved batch directory path when present."""
+    batch = payload.get('batch')
+    if not isinstance(batch, dict):
+        return None
+    path_raw = str(batch.get('path', '')).strip()
+    if not path_raw:
+        return None
+    path = Path(path_raw)
+    if not path.is_absolute():
+        path = root / path
+    return path
+
+
 def _latest_batch_id(*, root: Path, handoff_root_rel: Path) -> str:
     """Return latest batch id from handoff root directories."""
     handoff_root = handoff_root_rel if handoff_root_rel.is_absolute() else (root / handoff_root_rel)
@@ -55,6 +71,70 @@ def _latest_batch_id(*, root: Path, handoff_root_rel: Path) -> str:
         return ''
     batches = sorted(path.name for path in handoff_root.iterdir() if path.is_dir())
     return batches[-1] if batches else ''
+
+
+def _expect_string_list(
+    payload: Dict[str, object],
+    key: str,
+    issues: List[str],
+    *,
+    allow_empty: bool,
+) -> List[str]:
+    """Return one validated list of non-empty strings."""
+    value = payload.get(key)
+    if not isinstance(value, list):
+        issues.append(f'field "{key}" must be an array of non-empty strings.')
+        return []
+    items: List[str] = []
+    for item in value:
+        if not isinstance(item, str) or not item.strip():
+            issues.append(f'field "{key}" must be an array of non-empty strings.')
+            return []
+        items.append(item.strip())
+    if not allow_empty and not items:
+        issues.append(f'field "{key}" must not be empty.')
+    return items
+
+
+def _normalize_evidence_ref(ref: str) -> str:
+    """Return one normalized batch-relative evidence reference."""
+    token = normalize_rel_path(ref)
+    if not token:
+        return ''
+    token = posixpath.normpath(token)
+    if token == '.' or token.startswith('../'):
+        return ''
+    return token
+
+
+def _validate_evidence_refs(
+    refs: List[str],
+    *,
+    batch_dir: Optional[Path],
+    allow_empty: bool,
+    issues: List[str],
+) -> None:
+    """Validate batch-relative evidence file references."""
+    if allow_empty and batch_dir is None and not refs:
+        return
+    seen = set()
+    for ref in refs:
+        token = _normalize_evidence_ref(ref)
+        if not token:
+            issues.append('field "evidence_refs" must contain batch-relative file paths.')
+            continue
+        if token in seen:
+            issues.append(f'field "evidence_refs" must not contain duplicates: {token}')
+            continue
+        seen.add(token)
+        if batch_dir is None:
+            issues.append(
+                'field "batch.path" must resolve before "evidence_refs" can be validated.'
+            )
+            continue
+        candidate = batch_dir / token
+        if not candidate.is_file():
+            issues.append(f'field "evidence_refs" references missing file: {token}')
 
 
 def _validate_integrity_flags(payload: Dict[str, object], issues: List[str]) -> None:
@@ -74,6 +154,31 @@ def _validate_integrity_flags(payload: Dict[str, object], issues: List[str]) -> 
         value = integrity.get(key)
         if value is not True:
             issues.append('integrity flag must be true: {0}'.format(key))
+
+
+def _validate_batch_fields(
+    payload: Dict[str, object],
+    *,
+    root: Path,
+    issues: List[str],
+    allow_empty: bool,
+) -> None:
+    """Validate batch metadata and path existence."""
+    batch = payload.get('batch')
+    if not isinstance(batch, dict):
+        issues.append('field "batch" must be an object.')
+        return
+    handoff_root = str(batch.get('handoff_root', '')).strip()
+    if not handoff_root and not allow_empty:
+        issues.append('field "batch.handoff_root" must be non-empty.')
+    batch_path = str(batch.get('path', '')).strip()
+    if not batch_path:
+        if not allow_empty:
+            issues.append('field "batch.path" must be non-empty.')
+        return
+    resolved = _resolve_batch_dir(payload, root=root)
+    if resolved is None or not resolved.is_dir():
+        issues.append('field "batch.path" must reference an existing batch directory.')
 
 
 def _validate_required_files(
@@ -165,6 +270,29 @@ def _validate_document_signals(payload: Dict[str, object], issues: List[str]) ->
             issues.append('session_intent_matrix table header missing.')
 
 
+def _validate_actionability(
+    payload: Dict[str, object],
+    *,
+    root: Path,
+    issues: List[str],
+    allow_empty: bool,
+) -> None:
+    """Validate evidence references and next-step guidance."""
+    evidence_refs = _expect_string_list(
+        payload,
+        'evidence_refs',
+        issues,
+        allow_empty=allow_empty,
+    )
+    _validate_evidence_refs(
+        evidence_refs,
+        batch_dir=_resolve_batch_dir(payload, root=root),
+        allow_empty=allow_empty,
+        issues=issues,
+    )
+    _expect_string_list(payload, 'next_steps', issues, allow_empty=False)
+
+
 def _validate_latest_batch(
     payload: Dict[str, object],
     *,
@@ -209,10 +337,12 @@ def _collect_issues(payload: Dict[str, object], *, root: Path) -> List[str]:
     if not isinstance(generated_at, str) or not generated_at.strip():
         issues.append('field "generated_at_utc" must be a non-empty string.')
 
+    _validate_batch_fields(payload, root=root, issues=issues, allow_empty=allow_empty)
     _validate_required_files(payload, issues, allow_empty=allow_empty)
     _validate_manifest(payload, issues, allow_empty=allow_empty)
     _validate_document_signals(payload, issues)
     _validate_integrity_flags(payload, issues)
+    _validate_actionability(payload, root=root, issues=issues, allow_empty=allow_empty)
     _validate_latest_batch(payload, root=root, issues=issues, allow_empty=allow_empty)
     return issues
 

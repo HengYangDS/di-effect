@@ -13,6 +13,9 @@ from di_effect_tooling.cli.inventory import is_cli_script
 from di_effect_tooling.docs.paths import is_ssot_doc_path
 from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.collaboration_artifact_defaults import SESSION_HANDOFF_REPORTS_ROOT
+from di_effect_tooling.repo.compat_capability_authority_policy import (
+    COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH,
+)
 from di_effect_tooling.repo.layout import CLI_PACKAGE
 from di_effect_tooling.repo.layout import COMPAT_PACKAGE
 from di_effect_tooling.repo.layout import CORE_PACKAGE
@@ -22,6 +25,13 @@ from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
 from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
 from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
 from di_effect_tooling.repo.layout import TOOLS_DIRNAME
+from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_EXTRA_ROOTS
+from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_POLICY_PATH
+from di_effect_tooling.repo.resource_rules_policy import RESOURCE_RULES_POLICY_PATH
+from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_REGISTRY_PATH
+from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_SCAN_SUFFIXES
+from di_effect_tooling.repo.script_private_access_policy import SCRIPT_PRIVATE_ACCESS_POLICY_PATH
+from di_effect_tooling.repo.script_private_access_policy import SCRIPT_PRIVATE_ACCESS_SCAN_ROOTS
 from scripts.run.policy.constants import CLI_TOOLING_PATHS
 from scripts.run.policy.constants import TEXT_SUFFIXES
 
@@ -48,6 +58,119 @@ def _has_suffix(paths: List[str], suffixes: List[str]) -> bool:
 def _is_text_path(path: str) -> bool:
     """Return True when path belongs to configured text suffixes."""
     return any(path.endswith(suffix) for suffix in TEXT_SUFFIXES)
+
+
+_COMPAT_IMPORTS_EXTRA_TARGETS = tuple(Path(item).as_posix() for item in PY36_COMPAT_EXTRA_ROOTS)
+_COMPAT_IMPORTS_SCOPE_PATHS = {
+    COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH,
+    PY36_COMPAT_POLICY_PATH,
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/py36_compat_policy.py',
+    'scripts/checks/check_compat_imports.py',
+}
+_RESOURCE_SCOPE_PATHS = {
+    RESOURCE_RULES_POLICY_PATH,
+    RESOURCE_URI_REGISTRY_PATH.as_posix(),
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/resource_rules_policy.py',
+    'scripts/checks/check_resource_schema.py',
+    'scripts/checks/check_resource_script_locations.py',
+    'scripts/checks/check_resource_uris.py',
+    'scripts/generate/generate_resource_registry.py',
+}
+_RESOURCE_URI_SCAN_SUFFIXES = tuple(str(item).lower() for item in RESOURCE_URI_SCAN_SUFFIXES)
+_SCRIPT_PRIVATE_ACCESS_SCAN_ROOTS = tuple(
+    Path(item).as_posix() for item in SCRIPT_PRIVATE_ACCESS_SCAN_ROOTS
+)
+_SCRIPT_PRIVATE_ACCESS_SCOPE_PATHS = {
+    SCRIPT_PRIVATE_ACCESS_POLICY_PATH,
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/script_private_access_policy.py',
+    'scripts/checks/check_script_private_access.py',
+}
+_OPENSPEC_TAXONOMY_SCOPE_PATHS = {
+    '.config/tooling/repo/openspec_dynamic_facets.toml',
+    'openspec/specs/README.md',
+    'openspec/specs/families.toml',
+    'packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_capability_profiles.py',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_dynamic_facets.py',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec_validation.py',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_taxonomy.py',
+    'scripts/checks/check_openspec_taxonomy_overview.py',
+    'scripts/maintenance/update_openspec_taxonomy_overview.py',
+}
+_GOVERNANCE_REPORTING_SCOPE_PATHS = {
+    '.config/tooling/repo/config_layout.toml',
+    '.config/tooling/repo/governance_reporting.toml',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/config_layout_policy.py',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/governance_reporting_policy.py',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance_reporting.py',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py',
+    'scripts/checks/check_quality_tooling_inventory.py',
+    'scripts/checks/check_section_governance.py',
+    'scripts/checks/check_tool_stack_drift.py',
+    'scripts/generate/generate_governance_mapping.py',
+    'scripts/generate/generate_quality_tool_inventory.py',
+    'scripts/maintenance/generate_governance_scorecard.py',
+    'scripts/maintenance/generate_governance_weekly_report.py',
+}
+
+
+def _matches_path_target(path: str, target: str) -> bool:
+    """Return whether one changed path matches a file or directory target."""
+    return path == target or path.startswith(target + '/')
+
+
+def _is_compat_import_path(path: str) -> bool:
+    """Return whether one path should trigger compat-import policy execution."""
+    if path in _COMPAT_IMPORTS_SCOPE_PATHS:
+        return True
+    if path.startswith(f'{PACKAGES_DIRNAME}/') and path.endswith(('.py', 'pyproject.toml')):
+        return True
+    if not path.endswith('.py'):
+        return False
+    return any(_matches_path_target(path, target) for target in _COMPAT_IMPORTS_EXTRA_TARGETS)
+
+
+def _is_resource_uri_path(path: str) -> bool:
+    """Return whether one path can carry resource URI references."""
+    if path in _RESOURCE_SCOPE_PATHS:
+        return True
+    return path.lower().endswith(_RESOURCE_URI_SCAN_SUFFIXES)
+
+
+def _is_script_private_access_path(path: str) -> bool:
+    """Return whether one path should trigger script private-access policy execution."""
+    if path in _SCRIPT_PRIVATE_ACCESS_SCOPE_PATHS:
+        return True
+    if not path.endswith('.py'):
+        return False
+    return any(_matches_path_target(path, target) for target in _SCRIPT_PRIVATE_ACCESS_SCAN_ROOTS)
+
+
+def _is_openspec_taxonomy_path(path: str) -> bool:
+    """Return whether one path can affect the published OpenSpec taxonomy overview."""
+    if path in _OPENSPEC_TAXONOMY_SCOPE_PATHS:
+        return True
+    parts = Path(path).parts
+    if len(parts) != 4 or parts[:2] != ('openspec', 'specs'):
+        return False
+    return parts[3] in {'spec.md', 'capability.toml'}
+
+
+def _is_governance_reporting_path(path: str) -> bool:
+    """Return whether one path can affect governance reporting artifacts."""
+    if path in _GOVERNANCE_REPORTING_SCOPE_PATHS:
+        return True
+    return path.startswith(
+        (
+            'docs/architecture/',
+            'docs/guides/',
+            'docs/adr/',
+            'docs/dec/',
+            'docs/planning/',
+            'docs/_generated/governance_',
+        )
+    )
 
 
 def _is_handoff_report_path(path: str) -> bool:
@@ -98,7 +221,12 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         'python': _has_suffix(normalized, ['.py']),
         'text': any(_is_text_path(path) for path in normalized),
         'markdown': _has_suffix(normalized, ['.md']),
-        'resources': _has_prefix(normalized, ['resources/']),
+        'resources': _has_prefix(normalized, ['resources/'])
+        or any(path in _RESOURCE_SCOPE_PATHS for path in normalized),
+        'resource_uris': any(_is_resource_uri_path(path) for path in normalized),
+        'script_private_access': any(_is_script_private_access_path(path) for path in normalized),
+        'compat_imports': any(_is_compat_import_path(path) for path in normalized),
+        'openspec_taxonomy': any(_is_openspec_taxonomy_path(path) for path in normalized),
         'docs_ssot_md': any(
             is_ssot_doc_path(path, docs_dirname=DOCS_DIRNAME)
             and path.endswith('.md')
@@ -173,30 +301,10 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
             or path == 'scripts/checks/check_tool_stack_drift.py'
             for path in normalized
         ),
-        'governance_reporting': any(
-            path.startswith(
-                (
-                    'docs/architecture/',
-                    'docs/guides/',
-                    'docs/adr/',
-                    'docs/dec/',
-                    'docs/planning/',
-                    'scripts/checks/check_section_governance.py',
-                    'scripts/generate/generate_governance_mapping.py',
-                    'scripts/maintenance/generate_governance_scorecard.py',
-                    'scripts/generate/generate_quality_tool_inventory.py',
-                    'scripts/checks/check_quality_tooling_inventory.py',
-                    'docs/_generated/governance_',
-                )
-            )
-            or path == '.config/tooling/repo/lint_gates.toml'
-            or path == '.config/tooling/repo/tool_stack_registry.toml'
-            or path == '.config/tooling/repo/tool_stack_registry.toml.meta.toml'
-            or path
-            == 'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py'
-            or path == 'scripts/checks/check_tool_stack_drift.py'
-            for path in normalized
-        ),
+        'governance_reporting': any(_is_governance_reporting_path(path) for path in normalized)
+        or '.config/tooling/repo/lint_gates.toml' in normalized
+        or '.config/tooling/repo/tool_stack_registry.toml' in normalized
+        or '.config/tooling/repo/tool_stack_registry.toml.meta.toml' in normalized,
     }
     flags['policy'] = flags['data']
     return flags

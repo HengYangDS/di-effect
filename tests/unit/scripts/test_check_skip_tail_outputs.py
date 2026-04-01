@@ -70,6 +70,42 @@ def test_cli_completions_emits_cache_skip(monkeypatch, tmp_path: Path):
     assert messages == ['CLI completions skipped: cache hit.']
 
 
+def test_cli_completions_delegates_to_run_generation(monkeypatch, tmp_path: Path):
+    observed = {}
+    monkeypatch.setattr(check_cli_completions, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check_cli_completions, '_has_outputs', lambda path: True)
+    monkeypatch.setattr(check_cli_completions, '_resolve_cache_enabled', lambda value: False)
+
+    def _fake_run_generation(*, output_dir, shells, check, paths, jobs=None):
+        observed['output_dir'] = output_dir
+        observed['shells'] = shells
+        observed['check'] = check
+        observed['paths'] = paths
+        observed['jobs'] = jobs
+        return 0
+
+    monkeypatch.setattr(check_cli_completions, 'run_generation', _fake_run_generation)
+
+    exit_code = check_cli_completions._run(  # noqa: SLF001
+        SimpleNamespace(
+            output_dir='var/completions',
+            shells=['powershell'],
+            paths=[Path('scripts/checks/demo.py')],
+            cache=False,
+            cache_path=None,
+        )
+    )
+
+    assert exit_code == 0
+    assert observed == {
+        'output_dir': 'var/completions',
+        'shells': ['powershell'],
+        'check': True,
+        'paths': [Path('scripts/checks/demo.py')],
+        'jobs': None,
+    }
+
+
 def test_doc_modules_emits_skip_when_no_markdown_files(monkeypatch, tmp_path: Path):
     messages = []
     monkeypatch.setattr(check_doc_modules, 'apply_cli_options', lambda *args, **kwargs: None)

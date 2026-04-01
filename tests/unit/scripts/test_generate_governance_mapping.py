@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from scripts.generate import generate_governance_mapping as module
 
@@ -174,4 +175,111 @@ def test_format_markdown_output_uses_repo_profile(monkeypatch):
         'path': root / 'docs/_generated/governance_mapping.md',
         'content': 'raw\n',
         'config_dir': root / '.config/lint/markdown',
+    }
+
+
+def test_run_check_mode_skips_on_cache_hit(monkeypatch, tmp_path: Path):
+    output_json = tmp_path / 'docs' / '_generated' / 'governance_mapping.json'
+    output_md = tmp_path / 'var' / 'reports' / 'governance_mapping.md'
+    docs_output = tmp_path / 'docs' / '_generated' / 'governance_mapping.md'
+    for path in (output_json, output_md, docs_output):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('cached\n', encoding='utf-8')
+    messages = []
+    cache_key = module._cache_key(output_json, output_md, docs_output)  # noqa: SLF001
+
+    monkeypatch.setenv(module.CACHE_ENV, '1')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda _root: 'abc')
+    monkeypatch.setattr(
+        module,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            cache_key: {
+                'fingerprint': 'abc',
+                'outputs': module._compute_output_fingerprints(  # noqa: SLF001
+                    [output_json, output_md, docs_output]
+                ),
+            }
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        'emit_check_skip',
+        lambda label, *, reason: messages.append('{0} skipped: {1}.'.format(label, reason)),
+    )
+    monkeypatch.setattr(
+        module,
+        '_build_payload',
+        lambda _root: (_ for _ in ()).throw(AssertionError('_build_payload should not run')),
+    )
+
+    code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            output=output_json.relative_to(tmp_path),
+            output_md=output_md.relative_to(tmp_path),
+            docs_output=docs_output.relative_to(tmp_path),
+            check=True,
+        )
+    )
+
+    assert code == 0
+    assert messages == ['Governance mapping skipped: cache hit.']
+
+
+def test_run_check_mode_only_caches_success(monkeypatch, tmp_path: Path):
+    output_json = tmp_path / 'docs' / '_generated' / 'governance_mapping.json'
+    output_md = tmp_path / 'var' / 'reports' / 'governance_mapping.md'
+    docs_output = tmp_path / 'docs' / '_generated' / 'governance_mapping.md'
+    payload = {'generated_at_utc': '2026-04-01T00:00:00+00:00', 'summary': {}, 'policies': []}
+    saved = []
+
+    monkeypatch.setenv(module.CACHE_ENV, '1')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda _root: 'abc')
+    monkeypatch.setattr(module, '_build_payload', lambda _root: payload)
+    monkeypatch.setattr(module, '_render_markdown', lambda _payload: '# Governance Mapping\n')
+    monkeypatch.setattr(module, '_format_markdown_output', lambda markdown, **kwargs: markdown)
+    monkeypatch.setattr(module, 'load_cache_entries', lambda *args, **kwargs: {})
+    monkeypatch.setattr(module, 'save_cache_entries', lambda **kwargs: saved.append(kwargs))
+
+    def _fake_check(**kwargs):  # noqa: ANN001
+        output_json.parent.mkdir(parents=True, exist_ok=True)
+        output_json.write_text('{"summary":{}}\n', encoding='utf-8')
+        output_md.parent.mkdir(parents=True, exist_ok=True)
+        output_md.write_text('# Governance Mapping\n', encoding='utf-8')
+        docs_output.parent.mkdir(parents=True, exist_ok=True)
+        docs_output.write_text('# Governance Mapping\n', encoding='utf-8')
+        return 1
+
+    monkeypatch.setattr(module, '_check_artifacts', _fake_check)
+
+    code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            output=output_json.relative_to(tmp_path),
+            output_md=output_md.relative_to(tmp_path),
+            docs_output=docs_output.relative_to(tmp_path),
+            check=True,
+        )
+    )
+
+    assert code == 1
+    assert saved == []
+
+    monkeypatch.setattr(module, '_check_artifacts', lambda **kwargs: 0)
+
+    code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            output=output_json.relative_to(tmp_path),
+            output_md=output_md.relative_to(tmp_path),
+            docs_output=docs_output.relative_to(tmp_path),
+            check=True,
+        )
+    )
+
+    assert code == 0
+    assert len(saved) == 1
+    assert saved[0]['entries'][module._cache_key(output_json, output_md, docs_output)] == {  # noqa: SLF001
+        'fingerprint': 'abc',
+        'outputs': module._compute_output_fingerprints([output_json, output_md, docs_output]),  # noqa: SLF001
     }

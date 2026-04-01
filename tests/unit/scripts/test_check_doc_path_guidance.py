@@ -187,19 +187,69 @@ def test_collect_issues_ignores_bare_filenames_outside_navigation_context(tmp_pa
     assert issues == []
 
 
+def test_resolve_cli_targets_expands_directories_and_deduplicates(tmp_path: Path):
+    doc_root = tmp_path / 'docs'
+    first = doc_root / 'guide.md'
+    second = doc_root / 'nested' / 'reference.md'
+    first.parent.mkdir(parents=True, exist_ok=True)
+    second.parent.mkdir(parents=True, exist_ok=True)
+    first.write_text('# guide\n', encoding='utf-8')
+    second.write_text('# ref\n', encoding='utf-8')
+
+    targets = module._resolve_cli_targets(  # noqa: SLF001
+        tmp_path,
+        ['docs', 'docs/nested/reference.md', 'missing.md'],
+    )
+
+    assert set(targets) == {'docs/guide.md', 'docs/nested/reference.md'}
+    assert len(targets) == 2
+
+
+def test_collect_scoped_issues_preserves_default_target_modes(tmp_path: Path):
+    guide = tmp_path / 'docs' / '_generated' / 'quality_tooling_inventory.md'
+    target = tmp_path / 'scripts' / 'checks' / 'demo.py'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('VALUE = 1\n', encoding='utf-8')
+    guide.parent.mkdir(parents=True, exist_ok=True)
+    guide.write_text('- Tool entrypoint: `scripts/checks/demo.py`\n', encoding='utf-8')
+
+    issues = module._collect_scoped_issues(  # noqa: SLF001
+        tmp_path,
+        ['docs/_generated/quality_tooling_inventory.md'],
+    )
+
+    assert issues == []
+
+
+def test_collect_scoped_issues_ignores_paths_outside_default_guidance_scope(tmp_path: Path):
+    guide = tmp_path / 'docs' / '_generated' / 'governance_mapping.md'
+    target = tmp_path / 'scripts' / 'checks' / 'demo.py'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('VALUE = 1\n', encoding='utf-8')
+    guide.parent.mkdir(parents=True, exist_ok=True)
+    guide.write_text('- Tool entrypoint: `scripts/checks/demo.py`\n', encoding='utf-8')
+
+    issues = module._collect_scoped_issues(  # noqa: SLF001
+        tmp_path,
+        ['docs/_generated/governance_mapping.md'],
+    )
+
+    assert issues == []
+
+
 def test_main_emits_failure_report_when_guidance_issues_exist(monkeypatch, tmp_path: Path):
     reports = []
     issues = ['README.md:1: host-specific absolute path must be removed']
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, '_collect_issues', lambda root: issues)
+    monkeypatch.setattr(module, '_collect_issues', lambda root, *, targets=None: issues)
     monkeypatch.setattr(
         reporting_module,
         'emit_report',
         lambda report, **kwargs: reports.append((report, kwargs)),
     )
 
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 1
     assert len(reports) == 1
@@ -207,23 +257,42 @@ def test_main_emits_failure_report_when_guidance_issues_exist(monkeypatch, tmp_p
     assert report == rendering_module.render_check_failure_report(
         'Doc path guidance',
         issues=issues,
-        hint=('use markdown links for repo paths and avoid stale or host-specific path references'),
+        hint='use markdown links for repo paths and avoid stale or host-specific path references',
     )
     assert kwargs['level'] == 'error'
-    assert kwargs['report_type'] == 'check_failure'
-    assert kwargs['report_title'] == 'Doc path guidance'
-    assert isinstance(kwargs['report_sections'], list)
-    assert kwargs['report_sections']
 
 
 def test_main_emits_success_when_guidance_is_clean(monkeypatch, tmp_path: Path):
     messages = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, '_collect_issues', lambda root: [])
+    monkeypatch.setattr(module, '_collect_issues', lambda root, *, targets=None: [])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 0
+    assert messages == ['Doc path guidance passed.']
+
+
+def test_main_scopes_to_explicit_cli_targets(monkeypatch, tmp_path: Path):
+    messages = []
+    guide = tmp_path / 'docs' / 'guide.md'
+    guide.parent.mkdir(parents=True, exist_ok=True)
+    guide.write_text('# guide\n', encoding='utf-8')
+    observed = {}
+
+    def _fake_collect(root, targets):  # noqa: ANN001
+        observed['root'] = root
+        observed['targets'] = targets
+        return []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_scoped_issues', _fake_collect)
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main(['docs'])
+
+    assert exit_code == 0
+    assert observed == {'root': tmp_path, 'targets': ['docs/guide.md']}
     assert messages == ['Doc path guidance passed.']

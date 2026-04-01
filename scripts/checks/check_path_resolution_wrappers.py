@@ -81,6 +81,11 @@ def _iter_scan_paths(root: Path) -> List[Path]:
     return [found[key] for key in sorted(found)]
 
 
+def _may_need_wrapper_scan(text: str) -> bool:
+    """Return whether source text can contain one governed resolver call."""
+    return any(name in text for name in RESOLVER_NAMES)
+
+
 def _function_body_without_docstring(
     node: Union[ast.FunctionDef, ast.AsyncFunctionDef],
 ) -> List[ast.stmt]:
@@ -143,6 +148,8 @@ def _collect_wrappers(root: Path) -> Tuple[Set[str], List[str]]:
     for path in _iter_scan_paths(root):
         rel = _normalize_rel(root, path)
         text = read_text(path, encoding='utf-8', errors='ignore')
+        if not _may_need_wrapper_scan(text):
+            continue
         if text.startswith('\ufeff'):
             text = text.lstrip('\ufeff')
         try:

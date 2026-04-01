@@ -73,6 +73,19 @@ def test_build_change_flags_treat_tool_stack_registry_as_quality_and_governance_
     assert flags['governance_reporting'] is True
 
 
+def test_build_change_flags_detects_governance_reporting_direct_policy_inputs():
+    flags = run_policy._build_change_flags(  # noqa: SLF001
+        [
+            '.config/tooling/repo/governance_reporting.toml',
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/governance_reporting_policy.py',
+            '.config/tooling/repo/config_layout.toml',
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/config_layout_policy.py',
+        ]
+    )
+
+    assert flags['governance_reporting'] is True
+
+
 def test_build_change_flags_detects_handoff_contract_scope():
     flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
@@ -91,6 +104,52 @@ def test_build_change_flags_detects_doc_naming_policy_scope():
     )
     assert flags['docs_md'] is True
     assert flags['doc_naming_policy'] is True
+
+
+def test_build_change_flags_detects_compat_import_scope_for_scripts_and_policy_inputs():
+    flags = run_policy._build_change_flags(  # noqa: SLF001
+        [
+            'scripts/run/demo.py',
+            '.config/tooling/repo/compat_imports.toml',
+        ]
+    )
+
+    assert flags['compat_imports'] is True
+
+
+def test_build_change_flags_detects_resource_scopes_for_refs_and_policy_inputs():
+    flags = run_policy._build_change_flags(  # noqa: SLF001
+        [
+            'docs/guide.md',
+            'scripts/checks/check_resource_script_locations.py',
+        ]
+    )
+
+    assert flags['resource_uris'] is True
+    assert flags['resources'] is True
+
+
+def test_build_change_flags_detects_script_private_access_scope_for_scripts_and_policy_inputs():
+    flags = run_policy._build_change_flags(  # noqa: SLF001
+        [
+            'scripts/run/demo.py',
+            '.config/tooling/repo/script_private_access.toml',
+        ]
+    )
+
+    assert flags['script_private_access'] is True
+
+
+def test_build_change_flags_detects_openspec_taxonomy_scope():
+    flags = run_policy._build_change_flags(  # noqa: SLF001
+        [
+            'openspec/specs/README.md',
+            'openspec/specs/change-lifecycle/capability.toml',
+            '.config/tooling/repo/openspec_dynamic_facets.toml',
+        ]
+    )
+
+    assert flags['openspec_taxonomy'] is True
 
 
 def test_attach_step_groups_assigns_metadata_and_sorts_by_group_order():

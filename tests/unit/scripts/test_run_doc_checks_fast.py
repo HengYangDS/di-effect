@@ -102,6 +102,7 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
     assert calls['commands'][0]['command'] == run_doc_checks_fast.build_module_command(
         'scripts.docs.generate_ssot_views',
         '--check',
+        'docs/a.md',
     )
     assert calls['commands'][1]['command'] == run_doc_checks_fast.build_module_command(
         'scripts.docs.generate_docos_artifacts',
@@ -158,6 +159,7 @@ def test_run_with_deleted_docs_only_executes_registry_sync_check(monkeypatch, tm
             'command': run_doc_checks_fast.build_module_command(
                 'scripts.docs.generate_ssot_views',
                 '--check',
+                'docs/guides/reference/removed.md',
             ),
             'cwd': tmp_path,
             'env': {},

@@ -21,13 +21,13 @@ from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_FILE_ONL
 from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS
 from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LYCHEE_SCOPE
 from di_effect_tooling.lint.paths import CODESPELL_CONFIG
-from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
 from di_effect_tooling.lint.vale_runtime import has_vale as has_vale_runtime
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import require_executable
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_GOVERNED_ROOT
 from di_effect_tooling.repo.docs_artifact_defaults import DOCS_LINKCHECK_DIR
+from scripts.run import doc_checks_markdown_lint
 
 # ============================================================================
 # Config
@@ -64,6 +64,7 @@ MERMAID_RENDER = 'scripts.checks.check_mermaid_render'
 DOC_FORMAT = 'scripts.checks.check_doc_format'
 SSOT_METADATA = 'scripts.checks.check_ssot_metadata'
 DOC_NAMING = 'scripts.checks.check_doc_naming'
+DOC_PATH_GUIDANCE = 'scripts.checks.check_doc_path_guidance'
 DOC_REGISTRY = 'scripts.checks.check_doc_registry'
 DOC_DEPTH = 'scripts.checks.check_doc_depth'
 DOC_ORPHAN = 'scripts.checks.check_doc_orphan'
@@ -73,6 +74,8 @@ NO_CJK = 'scripts.checks.check_no_cjk'
 DOC_CONTRACTS = 'scripts.checks.check_doc_contracts'
 DOC_UNIQUENESS = 'scripts.checks.check_doc_uniqueness'
 ACTIVE_DOC_SPEC_LINKS = 'scripts.checks.check_active_doc_spec_links'
+AGENT_BACKEND_CONTRACT = 'scripts.checks.check_agent_backend_contract'
+AGENT_GUIDE_CONTRACT = 'scripts.checks.check_agent_guide_contract'
 
 DOCS_LINKCHECK = 'scripts.run.run_docs'
 
@@ -91,13 +94,34 @@ LYCHEE_EXCLUDED_PATH_PARTS = frozenset(
         'venv',
     }
 )
+DOC_PATH_GUIDANCE_EXACT_PATHS = frozenset({'AGENTS.md', 'README.md'})
+DOC_PATH_GUIDANCE_PREFIXES = (
+    'docs/',
+    'examples/',
+    'openspec/',
+    'rules/',
+    'skills/',
+    'tools/',
+)
+AGENT_BACKEND_CONTRACT_EXACT_PATHS = frozenset({'AGENTS.md', 'README.md'})
+AGENT_BACKEND_CONTRACT_PREFIXES = (
+    'docs/guides/',
+    'docs/dec/',
+    'openspec/changes/',
+    'openspec/specs/',
+    'rules/agents/',
+    'skills/',
+    'tools/mcp/',
+)
+AGENT_GUIDE_CONTRACT_EXACT_PATHS = frozenset({'AGENTS.md', 'rules/README.md'})
+AGENT_GUIDE_CONTRACT_PREFIXES = ('rules/agents/',)
 
 # ============================================================================
-# Public API
+# Helpers
 # ============================================================================
 
 
-def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
+def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     *,
     rel_all: Sequence[str],
     rel_docs: Sequence[str],
@@ -133,7 +157,7 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     Returns:
         List[Dict[str, List[str]]]: Ordered list of step descriptors.
     """
-    steps = _build_markdown_steps(rel_all, path_limited=path_limited)
+    steps = _build_markdown_steps(rel_all)
 
     if not path_limited or rel_docs or rel_all:
         steps.extend(
@@ -196,6 +220,40 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
                 ),
             )
         )
+    if _scope_touches_repo_guidance(
+        rel_all,
+        exact_paths=DOC_PATH_GUIDANCE_EXACT_PATHS,
+        prefixes=DOC_PATH_GUIDANCE_PREFIXES,
+    ):
+        steps.extend(
+            _build_chunked_steps(
+                'Check doc path guidance',
+                rel_all,
+                lambda chunk: build_module_command(DOC_PATH_GUIDANCE, *chunk),
+            )
+        )
+    if _scope_touches_repo_guidance(
+        rel_all,
+        exact_paths=AGENT_BACKEND_CONTRACT_EXACT_PATHS,
+        prefixes=AGENT_BACKEND_CONTRACT_PREFIXES,
+    ):
+        steps.append(
+            _make_step(
+                'Check agent backend contract',
+                build_module_command(AGENT_BACKEND_CONTRACT),
+            )
+        )
+    if _scope_touches_repo_guidance(
+        rel_all,
+        exact_paths=AGENT_GUIDE_CONTRACT_EXACT_PATHS,
+        prefixes=AGENT_GUIDE_CONTRACT_PREFIXES,
+    ):
+        steps.append(
+            _make_step(
+                'Check agent guide contract',
+                build_module_command(AGENT_GUIDE_CONTRACT),
+            )
+        )
 
     if include_ssot and (not path_limited or rel_ssot):
         if ssot_mode == 'fast':
@@ -234,9 +292,22 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     return steps
 
 
-# ============================================================================
-# Helpers
-# ============================================================================
+_LEGACY_PATCH_SURFACES = {
+    'build_doc_check_steps': _build_doc_check_steps,
+}
+
+
+def __getattr__(name: str):
+    """Expose stable doc-check patch surfaces without top-level alias shims."""
+    try:
+        return _LEGACY_PATCH_SURFACES[name]
+    except KeyError as exc:
+        raise AttributeError(name) from exc
+
+
+def _build_markdownlint_command(*args, **kwargs):  # noqa: ANN202, ANN001
+    """Return the markdownlint command through the stable private patch surface."""
+    return doc_checks_markdown_lint._build_markdownlint_command(*args, **kwargs)
 
 
 def _make_step(label: str, command: List[str]) -> Dict[str, List[str]]:
@@ -298,9 +369,29 @@ def _build_chunked_steps(
     ]
 
 
-def _build_markdown_steps(
-    rel_all: Sequence[str], *, path_limited: bool
-) -> List[Dict[str, List[str]]]:
+def _scope_touches_repo_guidance(
+    scope: Sequence[str],
+    *,
+    exact_paths: Sequence[str],
+    prefixes: Sequence[str],
+) -> bool:
+    """Return True when one markdown scope intersects a repo-wide guidance surface."""
+    exact = frozenset(str(path).replace('\\', '/').strip().lstrip('./') for path in exact_paths)
+    normalized_prefixes = tuple(
+        str(prefix).replace('\\', '/').strip().lstrip('./') for prefix in prefixes
+    )
+    for item in scope:
+        normalized = str(item or '').replace('\\', '/').strip().lstrip('./')
+        if not normalized:
+            continue
+        if normalized in exact:
+            return True
+        if any(normalized.startswith(prefix) for prefix in normalized_prefixes):
+            return True
+    return False
+
+
+def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
     """Build markdown-related check steps."""
     suffix = list(rel_all) if rel_all else []
     steps: List[Dict[str, List[str]]] = []
@@ -367,19 +458,18 @@ def _build_markdown_steps(
             lambda chunk: build_module_command(MARKDOWN_NATIVE, *chunk),
         )
     )
-    if not path_limited:
-        steps.append(
-            _make_step(
-                'Check doc auto blocks',
-                build_module_command(DOC_AUTO_BLOCKS, '--check'),
-            )
+    steps.append(
+        _make_step(
+            'Check doc auto blocks',
+            build_module_command(DOC_AUTO_BLOCKS, '--check'),
         )
-        steps.append(
-            _make_step(
-                'Check reference breaks',
-                build_module_command(DOC_REFERENCE_BREAKS, '--check'),
-            )
+    )
+    steps.append(
+        _make_step(
+            'Check reference breaks',
+            build_module_command(DOC_REFERENCE_BREAKS, '--check'),
         )
+    )
     steps.extend(
         _build_chunked_steps(
             'Check compact metric lines',
@@ -408,13 +498,12 @@ def _build_markdown_steps(
             lambda chunk: build_module_command(DOC_IMPORTS, *chunk),
         )
     )
-    if not path_limited:
-        steps.append(
-            _make_step(
-                'Check opaque stage markers',
-                build_module_command(OPAQUE_STAGE_MARKERS),
-            )
+    steps.append(
+        _make_step(
+            'Check opaque stage markers',
+            build_module_command(OPAQUE_STAGE_MARKERS),
         )
+    )
     steps.extend(
         _build_chunked_steps(
             'Check markdown lint',
@@ -434,14 +523,6 @@ def _build_mdformat_command(rel_all: Sequence[str]) -> List[str]:
         '--include-ssot',
         *list(rel_all),
     )
-
-
-def _build_markdownlint_command(rel_all: Sequence[str]) -> List[str]:
-    """Build the markdownlint command with fallbacks."""
-    exe = find_executable('markdownlint-cli2')
-    if exe and rel_all:
-        return [exe, '--config', str(MARKDOWNLINT_CONFIG), *rel_all]
-    return build_module_command(MARKDOWN_LINT, *list(rel_all))
 
 
 def _build_prose_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
@@ -682,10 +763,10 @@ def _build_ssot_steps(
         )
     )
     steps.extend(
-        _build_ssot_metadata_steps(
+        _build_chunked_steps(
+            'Check SSOT metadata',
             suffix,
-            include_full_scan_when_empty=True,
-            warn_only_full_scan=True,
+            lambda chunk: build_module_command(SSOT_METADATA, *chunk),
         )
     )
     steps.extend(
@@ -762,13 +843,6 @@ def _build_ssot_fast_steps(
         )
     )
     steps.extend(
-        _build_ssot_metadata_steps(
-            suffix,
-            include_full_scan_when_empty=False,
-            warn_only_full_scan=False,
-        )
-    )
-    steps.extend(
         _build_chunked_steps(
             'SSOT doc size (warn-only)',
             suffix,
@@ -776,30 +850,6 @@ def _build_ssot_fast_steps(
         )
     )
     return steps
-
-
-def _build_ssot_metadata_steps(
-    rel_ssot: Sequence[str],
-    *,
-    include_full_scan_when_empty: bool,
-    warn_only_full_scan: bool,
-) -> List[Dict[str, List[str]]]:
-    """Build SSOT metadata steps for changed-scope or full-scan modes."""
-    suffix = list(rel_ssot) if rel_ssot else []
-    if suffix:
-        return _build_chunked_steps(
-            'Check SSOT metadata',
-            suffix,
-            lambda chunk: build_module_command(SSOT_METADATA, *chunk),
-        )
-    if not include_full_scan_when_empty:
-        return []
-    command = build_module_command(SSOT_METADATA, '--all')
-    label = 'Check SSOT metadata'
-    if warn_only_full_scan:
-        command.append('--warn-only')
-        label = 'Check SSOT metadata (warn-only)'
-    return [_make_step(label, command)]
 
 
 def _build_linkcheck_command(output_dir: str) -> List[str]:

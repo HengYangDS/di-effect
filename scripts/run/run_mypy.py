@@ -4,11 +4,14 @@
 # Imports
 # ============================================================================
 
+import importlib.util
 import os
 import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Dict
+from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
@@ -16,6 +19,7 @@ from typing import Tuple
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -33,7 +37,12 @@ from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.target_batches import batch_python_targets_by_package
+from di_effect_tooling.workflow.cache import load_cache_entries
+from di_effect_tooling.workflow.cache import resolve_cache_enabled as workflow_resolve_cache_enabled
+from di_effect_tooling.workflow.cache import resolve_cache_path as workflow_resolve_cache_path
+from di_effect_tooling.workflow.cache import save_cache_entries
 from scripts.run import matrix_tests_env as conda_env_helpers
+from scripts.run import mypy_cache
 
 # ============================================================================
 # Config
@@ -61,6 +70,11 @@ DMYPY_FALLBACK_CODE = 2
 DMYPY_MIN_TARGETS_ENV = 'DI_EFFECT_MYPY_DAEMON_MIN_TARGETS'
 DMYPY_MIN_TARGETS_DEFAULT = 25
 _TYPED_AST_FALLBACK_TARGET = (3, 8)
+CACHE_ENV = 'DI_EFFECT_MYPY_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_MYPY_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/quality/mypy.json')
+CONFIG_PATH = Path('pyproject.toml')
 
 # ============================================================================
 # CLI
@@ -77,8 +91,6 @@ DAEMON_OPTION = typer.Option(
     '--daemon/--no-daemon',
     help='Use dmypy daemon for incremental speedups.',
 )
-
-# Helpers
 
 
 @app.command()
@@ -124,17 +136,29 @@ def run(
     else:
         selected = None
         selected_without_typed_ast = None
-        for candidate in _candidate_python_paths():
-            try:
-                _probe_mypy(candidate)
-            except SystemExit:
-                continue
-            if _requires_typed_ast(target) and not _has_typed_ast(candidate):
-                if selected_without_typed_ast is None:
-                    selected_without_typed_ast = candidate
-                continue
-            selected = candidate
-            break
+        try:
+            _probe_mypy(python_exe)
+        except SystemExit:
+            pass
+        else:
+            if _requires_typed_ast(target) and not _has_typed_ast(python_exe):
+                selected_without_typed_ast = python_exe
+            else:
+                selected = python_exe
+        if selected is None:
+            for candidate in _iter_candidate_python_paths():
+                if candidate == python_exe:
+                    continue
+                try:
+                    _probe_mypy(candidate)
+                except SystemExit:
+                    continue
+                if _requires_typed_ast(target) and not _has_typed_ast(candidate):
+                    if selected_without_typed_ast is None:
+                        selected_without_typed_ast = candidate
+                    continue
+                selected = candidate
+                break
         if selected is None:
             if (
                 _requires_typed_ast(target)
@@ -160,14 +184,64 @@ def run(
         _resolve_targets(root, explicit_paths) if explicit_paths else _resolve_default_targets(root)
     )
     use_daemon = _resolve_daemon(args.daemon, targets)
-    return _run_mypy_targets(
+    cache_path: Optional[Path] = None
+    cache_entries = None
+    batches = _mypy_target_batches(targets, use_daemon=use_daemon)
+    missing_batches = batches
+    batch_fingerprints: Dict[str, str] = {}
+    if (
+        workflow_resolve_cache_enabled(value=None, env_name=CACHE_ENV, default=False)
+        and _can_cache_targets(root, targets)
+        and _can_cache_context(
+            python_exe, target, effective_target, allow_typed_ast_fallback=allow_typed_ast_fallback
+        )
+    ):
+        cache_path = workflow_resolve_cache_path(
+            root=root,
+            value=None,
+            env_name=CACHE_PATH_ENV,
+            default_path=DEFAULT_CACHE_PATH,
+        )
+        cache_entries = load_cache_entries(cache_path, expected_version=CACHE_VERSION)
+        if _all_batches_cached(
+            root,
+            targets,
+            cache_entries,
+            python_exe=python_exe,
+            python_version=effective_target,
+            env=env,
+            use_daemon=use_daemon,
+        ):
+            emit_check_skip('Mypy', reason='cache hit')
+            return 0
+        missing_batches, batch_fingerprints = _resolve_missing_batches(
+            root,
+            batches,
+            cache_entries,
+            python_exe=python_exe,
+            python_version=effective_target,
+            env=env,
+        )
+    if cache_path is None or cache_entries is None:
+        return _run_mypy_targets(
+            root,
+            env,
+            python_exe,
+            targets,
+            use_daemon=use_daemon,
+            python_version=effective_target,
+        )
+    code = _run_mypy_batches(
         root,
         env,
         python_exe,
-        targets,
+        missing_batches,
         use_daemon=use_daemon,
         python_version=effective_target,
     )
+    if code == 0 and cache_path is not None and cache_entries is not None:
+        _update_batch_caches(cache_path, cache_entries, missing_batches, batch_fingerprints)
+    return code
 
 
 # ============================================================================
@@ -228,11 +302,25 @@ def _emit_typed_ast_fallback(
     )
 
 
+def _is_current_python(python_exe: Path) -> bool:
+    """Return whether a candidate interpreter is the active Python executable."""
+    current = Path(sys.executable)
+    try:
+        return python_exe.resolve() == current.resolve()
+    except OSError:
+        return python_exe == current
+
+
+def _current_process_has_module(name: str) -> bool:
+    """Return whether the active interpreter can resolve one module."""
+    return importlib.util.find_spec(name) is not None
+
+
 def _has_typed_ast(python_exe: Path) -> bool:
     """Return whether typed ast."""
-    result = run_timed_command(
-        [str(python_exe), '-c', 'import typed_ast'],
-    )
+    if _is_current_python(python_exe):
+        return _current_process_has_module('typed_ast')
+    result = run_timed_command([str(python_exe), '-c', 'import typed_ast'])
     return result.returncode == 0
 
 
@@ -303,8 +391,8 @@ def _candidate_windows_system_env_roots() -> Tuple[Path, ...]:
     return tuple(conda_env_helpers._build_windows_system_conda_env_dirs())
 
 
-def _candidate_env_roots() -> Tuple[Path, ...]:
-    """Return candidate conda env roots for mypy interpreter discovery."""
+def _primary_candidate_env_roots() -> Tuple[Path, ...]:
+    """Return non-command candidate env roots for mypy interpreter discovery."""
     roots = []
     raw = os.environ.get(MYPY_CONDA_ENVS_ENV, '').strip()
     if raw:
@@ -324,23 +412,43 @@ def _candidate_env_roots() -> Tuple[Path, ...]:
     if os.name == 'nt':
         for candidate in _candidate_windows_system_env_roots():
             _append_unique_root(roots, candidate)
+    return tuple(roots)
+
+
+def _candidate_env_roots() -> Tuple[Path, ...]:
+    """Return candidate conda env roots for mypy interpreter discovery."""
+    roots = list(_primary_candidate_env_roots())
 
     for candidate in _candidate_env_roots_from_cmd():
         _append_unique_root(roots, candidate)
     return tuple(roots)
 
 
-def _candidate_python_paths() -> Tuple[Path, ...]:
-    """Return candidate python paths."""
-    candidates = [Path(sys.executable)]
-    for env_root in _candidate_env_roots():
+def _yield_env_root_python_paths(env_roots: Tuple[Path, ...], seen: set) -> Iterable[Path]:
+    """Yield existing candidate Python executables from env roots in order."""
+    for env_root in env_roots:
         if not env_root.exists():
             continue
         for name in PREFERRED_ENV_NAMES:
             candidate = _python_env_executable(env_root, name)
-            if candidate.exists():
-                candidates.append(candidate)
-    return tuple(dict.fromkeys(candidates))
+            if not candidate.exists() or candidate in seen:
+                continue
+            seen.add(candidate)
+            yield candidate
+
+
+def _iter_candidate_python_paths() -> Iterable[Path]:
+    """Yield candidate python paths lazily to avoid unnecessary env discovery."""
+    current = Path(sys.executable)
+    seen = {current}
+    yield current
+    yield from _yield_env_root_python_paths(_primary_candidate_env_roots(), seen)
+    yield from _yield_env_root_python_paths(_candidate_env_roots_from_cmd(), seen)
+
+
+def _candidate_python_paths() -> Tuple[Path, ...]:
+    """Return candidate python paths."""
+    return tuple(_iter_candidate_python_paths())
 
 
 def _select_python_exe() -> Path:
@@ -366,9 +474,16 @@ def _select_python_exe() -> Path:
 
 def _probe_mypy(python_exe: Path) -> None:
     """Return probe mypy."""
-    result = run_timed_command(
-        [str(python_exe), '-m', 'mypy', '--version'],
-    )
+    if _is_current_python(python_exe):
+        if _current_process_has_module('mypy'):
+            return
+        emit_line(
+            'mypy is not available for the selected interpreter. '
+            f'Set {MYPY_ENV_OVERRIDE} to a python with mypy installed.',
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+    result = run_timed_command([str(python_exe), '-m', 'mypy', '--version'])
     if result.returncode != 0:
         combined = (result.stdout or '') + (result.stderr or '')
         if 'typed_ast' in combined:
@@ -402,8 +517,162 @@ def _ensure_mypy_path(env: dict) -> None:
         env['MYPYPATH'] = pythonpath
 
 
+def _can_cache_targets(root: Path, targets: List[str]) -> bool:
+    """Return whether the provided targets are cacheable Python files."""
+    return bool(targets) and all(
+        ((candidate if candidate.is_absolute() else root / candidate).is_file())
+        and ((candidate if candidate.is_absolute() else root / candidate).suffix in {'.py', '.pyi'})
+        for candidate in (Path(raw) for raw in targets)
+    )
+
+
+def _current_mypy_module_path(python_exe: Path) -> Optional[Path]:
+    """Return the resolved mypy module file for one interpreter."""
+    if _is_current_python(python_exe):
+        spec = importlib.util.find_spec('mypy')
+        origin = None if spec is None else spec.origin
+    else:
+        result = run_timed_command(
+            [
+                str(python_exe),
+                '-c',
+                "import importlib.util, pathlib, sys; spec = importlib.util.find_spec('mypy'); "
+                "origin = None if spec is None else spec.origin; sys.stdout.write('' if not origin "
+                'else str(pathlib.Path(origin).resolve()))',
+            ]
+        )
+        if result.returncode != 0:
+            return None
+        origin = str(result.stdout or '').strip()
+    if not origin:
+        return None
+    path = Path(origin)
+    return path if path.exists() else None
+
+
+def _can_cache_context(
+    python_exe: Path,
+    requested_target: Tuple[int, int],
+    effective_target: Tuple[int, int],
+    *,
+    allow_typed_ast_fallback: bool,
+) -> bool:
+    """Return whether the active mypy context is safe to cache."""
+    if _current_mypy_module_path(python_exe) is None:
+        return False
+    return requested_target == effective_target or (
+        allow_typed_ast_fallback
+        and _requires_typed_ast(requested_target)
+        and effective_target == _typed_ast_fallback_target(requested_target)
+        and not _has_typed_ast(python_exe)
+    )
+
+
+def _cache_key(targets: List[str]) -> str:
+    """Return a stable cache key for one mypy target batch."""
+    return mypy_cache._cache_key(targets)  # noqa: SLF001
+
+
+def _compute_fingerprint(
+    root: Path,
+    targets: List[str],
+    *,
+    python_exe: Path,
+    python_version: Tuple[int, int],
+    env: dict,
+) -> Optional[str]:
+    """Return the cache fingerprint for one mypy target batch."""
+    module_file = _current_mypy_module_path(python_exe)
+    if module_file is None:
+        return None
+    return mypy_cache._compute_fingerprint(  # noqa: SLF001
+        root,
+        targets,
+        config_path=CONFIG_PATH,
+        runner_path=Path(__file__),
+        module_file=module_file,
+        python_exe=python_exe,
+        python_version=python_version,
+        env=env,
+    )
+
+
+def _resolve_missing_batches(
+    root: Path,
+    batches: List[List[str]],
+    cache_entries: dict,
+    *,
+    python_exe: Path,
+    python_version: Tuple[int, int],
+    env: dict,
+) -> Tuple[List[List[str]], Dict[str, str]]:
+    """Return uncached mypy batches plus their computed fingerprints."""
+    module_file = _current_mypy_module_path(python_exe)
+    if module_file is None:
+        return list(batches), {}
+    return mypy_cache._resolve_missing_batches(  # noqa: SLF001
+        root,
+        batches,
+        cache_entries,
+        config_path=CONFIG_PATH,
+        runner_path=Path(__file__),
+        module_file=module_file,
+        python_exe=python_exe,
+        python_version=python_version,
+        env=env,
+    )
+
+
+def _all_batches_cached(
+    root: Path,
+    targets: List[str],
+    cache_entries: dict,
+    *,
+    python_exe: Path,
+    python_version: Tuple[int, int],
+    env: dict,
+    use_daemon: bool,
+) -> bool:
+    """Return whether every requested mypy batch is already cached."""
+    module_file = _current_mypy_module_path(python_exe)
+    if module_file is None:
+        return False
+    return mypy_cache._all_batches_cached(  # noqa: SLF001
+        root,
+        targets,
+        cache_entries,
+        config_path=CONFIG_PATH,
+        runner_path=Path(__file__),
+        module_file=module_file,
+        python_exe=python_exe,
+        python_version=python_version,
+        env=env,
+        use_daemon=use_daemon,
+        batch_builder=lambda items, daemon: _mypy_target_batches(items, use_daemon=daemon),
+    )
+
+
+def _update_batch_caches(
+    cache_path: Path,
+    cache_entries: dict,
+    batches: List[List[str]],
+    fingerprints: Dict[str, str],
+) -> None:
+    """Persist cache fingerprints for successfully executed mypy batches."""
+    updated = False
+    for batch in batches:
+        key = mypy_cache._cache_key(batch)  # noqa: SLF001
+        fingerprint = fingerprints.get(key)
+        if not fingerprint:
+            continue
+        cache_entries[key] = {'fingerprint': fingerprint}
+        updated = True
+    if updated:
+        save_cache_entries(path=cache_path, entries=cache_entries, version=CACHE_VERSION)
+
+
 def _resolve_default_targets(root: Path) -> List[str]:
-    """Resolve default targets from changed package Python files when available."""
+    """Return default mypy targets from changed package Python files."""
     changed = git_changed_files(root, base=None, head=None)
     if changed is None:
         return []
@@ -427,8 +696,28 @@ def _run_mypy_targets(
     use_daemon: bool,
     python_version: Tuple[int, int],
 ) -> int:
-    """Run mypy once or in stable package batches for changed-file mode."""
+    """Run mypy for the requested targets using computed batches."""
     batches = _mypy_target_batches(targets, use_daemon=use_daemon)
+    return _run_mypy_batches(
+        root,
+        env,
+        python_exe,
+        batches,
+        use_daemon=use_daemon,
+        python_version=python_version,
+    )
+
+
+def _run_mypy_batches(
+    root: Path,
+    env: dict,
+    python_exe: Path,
+    batches: List[List[str]],
+    *,
+    use_daemon: bool,
+    python_version: Tuple[int, int],
+) -> int:
+    """Run mypy for each target batch and return the first failure code."""
     exit_code = 0
     for batch in batches:
         code = _run_mypy(
@@ -445,7 +734,7 @@ def _run_mypy_targets(
 
 
 def _mypy_target_batches(targets: List[str], *, use_daemon: bool) -> List[List[str]]:
-    """Return mypy batches that avoid oversized multi-package changed-file runs."""
+    """Return mypy target batches for daemon or package-scoped execution."""
     if not targets:
         return [[]]
     if use_daemon:
@@ -552,6 +841,8 @@ def _resolve_dmypy_min_targets() -> int:
 
 def _probe_dmypy(python_exe: Path) -> bool:
     """Probe dmypy."""
+    if _is_current_python(python_exe):
+        return _current_process_has_module('mypy.dmypy')
     result = run_timed_command(
         [str(python_exe), '-m', 'mypy.dmypy', '--version'],
     )

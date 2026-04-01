@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.maintenance import audit_process_lifecycle as audit
@@ -67,6 +68,7 @@ def test_run_strict_fails_when_unmanaged_high(monkeypatch, tmp_path):
         ],
     )
     args = SimpleNamespace(
+        paths=None,
         output_json_path='var/artifacts/autonomy/process_lifecycle_audit.json',
         output_markdown_path='var/artifacts/autonomy/process_lifecycle_audit.md',
         include_tests=False,
@@ -78,3 +80,21 @@ def test_run_strict_fails_when_unmanaged_high(monkeypatch, tmp_path):
 
 def test_defaults_include_tests_for_full_framework_scope():
     assert audit._DEFAULTS.include_tests is True  # noqa: SLF001
+
+
+def test_scan_repo_respects_explicit_paths(tmp_path):
+    script_path = tmp_path / 'scripts' / 'demo_background.py'
+    package_path = tmp_path / 'packages' / 'demo.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    package_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text('flags = DETACHED_PROCESS\n', encoding='utf-8')
+    package_path.write_text('flags = DETACHED_PROCESS\n', encoding='utf-8')
+
+    findings = audit._scan_repo(  # noqa: SLF001
+        root=tmp_path,
+        include_tests=True,
+        paths=[Path('scripts/demo_background.py')],
+    )
+
+    assert findings
+    assert {row['path'] for row in findings} == {'scripts/demo_background.py'}

@@ -116,6 +116,69 @@ def test_package_import_contract_report_detects_missing_assembly_contract(
     assert missing_contract is True
 
 
+def test_collect_imports_from_text_skips_ast_without_import_statements(monkeypatch):
+    def _fail_parse(*args, **kwargs):  # noqa: ANN001
+        raise AssertionError('ast.parse should not run without import statements')
+
+    monkeypatch.setattr(module.ast, 'parse', _fail_parse)  # noqa: SLF001
+
+    imported = module._collect_imports_from_text(  # noqa: SLF001
+        "value = optional('di-effect-data')\n",
+        module._OPTIONAL_INTERNAL_DEP_PATTERN,  # noqa: SLF001
+    )
+
+    assert imported == {'di-effect-data'}
+
+
+def test_collect_internal_imports_skips_irrelevant_source_without_ast_parse(
+    tmp_path: Path,
+    monkeypatch,
+):
+    src_dir = tmp_path / 'src'
+    _write(src_dir / 'demo.py', 'from pathlib import Path\nVALUE = Path.cwd()\n')
+
+    def _fail_parse(*args, **kwargs):  # noqa: ANN001
+        raise AssertionError('ast.parse should not run for irrelevant source')
+
+    monkeypatch.setattr(module.ast, 'parse', _fail_parse)  # noqa: SLF001
+
+    imported = module._collect_internal_imports(src_dir)  # noqa: SLF001
+
+    assert imported == set()
+
+
+def test_resolve_package_dirs_maps_source_and_pyproject_paths_to_one_package(tmp_path: Path):
+    package_dir = _seed_package(tmp_path, 'di-effect-cli', 'import di_effect_tooling\n')
+
+    resolved = module._resolve_package_dirs(  # noqa: SLF001
+        tmp_path,
+        [
+            'packages/di-effect-cli/pyproject.toml',
+            'packages/di-effect-cli/src/di_effect_cli/__init__.py',
+        ],
+    )
+
+    assert resolved == [package_dir]
+
+
+def test_main_scopes_to_requested_package_paths(monkeypatch, tmp_path: Path):
+    package_dir = _seed_package(tmp_path, 'di-effect-cli', 'import di_effect_tooling\n')
+    _seed_package(tmp_path, 'di-effect-core', 'import di_effect_data\n')
+    calls = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_package_import_contract_report',
+        lambda candidate: (calls.append(candidate), ('di-effect-cli', [], [], [], False))[1],
+    )  # noqa: SLF001
+
+    exit_code = module.main(['packages/di-effect-cli/src/di_effect_cli/__init__.py'])
+
+    assert exit_code == 0
+    assert calls == [package_dir]
+
+
 def test_main_emits_failure_report_for_missing_contract_rows(monkeypatch, tmp_path: Path):
     reports = []
 
@@ -136,18 +199,20 @@ def test_main_emits_failure_report_for_missing_contract_rows(monkeypatch, tmp_pa
         lambda report, **kwargs: reports.append((report, kwargs)),
     )
 
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Package import contract',
-                issues=['missing assembly dependency contract row: di-effect-cli'],
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Package import contract',
+        issues=['missing assembly dependency contract row: di-effect-cli'],
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Package import contract'
+    assert kwargs['report_sections'][0]['title'] == 'Summary'
+    assert kwargs['report_sections'][1]['title'] == 'Issues'
 
 
 def test_main_emits_failure_report_for_import_contract_violations(monkeypatch, tmp_path: Path):
@@ -176,21 +241,23 @@ def test_main_emits_failure_report_for_import_contract_violations(monkeypatch, t
         lambda report, **kwargs: reports.append((report, kwargs)),
     )
 
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Package import contract',
-                issues=[
-                    'di-effect-core: missing declarations: di-effect-data',
-                    'di-effect-core: imported packages not allowed by assembly dependency contracts: di-effect-data',
-                ],
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Package import contract',
+        issues=[
+            'di-effect-core: missing declarations: di-effect-data',
+            'di-effect-core: imported packages not allowed by assembly dependency contracts: di-effect-data',
+        ],
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Package import contract'
+    assert kwargs['report_sections'][0]['title'] == 'Summary'
+    assert kwargs['report_sections'][1]['title'] == 'Issues'
 
 
 def test_main_emits_notice_and_success_for_unused_internal_deps(monkeypatch, tmp_path: Path):
@@ -209,10 +276,73 @@ def test_main_emits_notice_and_success_for_unused_internal_deps(monkeypatch, tmp
     )  # noqa: SLF001
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 0
     assert messages == [
         'Package import contract notice: unused declared internal dependencies: di-effect-cli -> di-effect-tooling.',
         'Package import contract passed.',
     ]
+
+
+def test_main_skips_on_cache_hit(monkeypatch, tmp_path: Path):
+    package_dir = _seed_package(tmp_path, 'di-effect-cli', 'print("ok")\n')
+    messages = []
+
+    monkeypatch.setenv(module.CACHE_ENV, '1')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            module._cache_key([package_dir]): {'fingerprint': 'abc'}  # noqa: SLF001
+        },
+    )
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda *args, **kwargs: 'abc')  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        'emit_check_skip',
+        lambda label, *, reason: messages.append('{0} skipped: {1}.'.format(label, reason)),
+    )
+    monkeypatch.setattr(
+        module,
+        '_package_import_contract_report',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('_package_import_contract_report should not run on cache hit')
+        ),
+    )  # noqa: SLF001
+
+    assert module.main([]) == 0
+    assert messages == ['Package import contract skipped: cache hit.']
+
+
+def test_main_only_caches_success(monkeypatch, tmp_path: Path):
+    package_dir = _seed_package(tmp_path, 'di-effect-cli', 'print("ok")\n')
+    saved = []
+
+    monkeypatch.setenv(module.CACHE_ENV, '1')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'load_cache_entries', lambda *args, **kwargs: {})  # noqa: SLF001
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda *args, **kwargs: 'abc')  # noqa: SLF001
+    monkeypatch.setattr(module, 'save_cache_entries', lambda **kwargs: saved.append(kwargs))  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_check_failure_report', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_check_success', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_check_notice', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_package_import_contract_report',
+        lambda _package_dir: ('di-effect-cli', ['di-effect-data'], [], [], False),
+    )  # noqa: SLF001
+
+    assert module.main([]) == 1
+    assert saved == []
+
+    monkeypatch.setattr(
+        module,
+        '_package_import_contract_report',
+        lambda _package_dir: ('di-effect-cli', [], [], [], False),
+    )  # noqa: SLF001
+
+    assert module.main([]) == 0
+    assert len(saved) == 1
+    assert saved[0]['entries'][module._cache_key([package_dir])] == {'fingerprint': 'abc'}  # noqa: SLF001

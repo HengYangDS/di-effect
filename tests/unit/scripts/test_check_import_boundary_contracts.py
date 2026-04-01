@@ -189,7 +189,9 @@ def test_main_emits_structured_failure_report(monkeypatch, tmp_path: Path):
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
-        module, '_collect_boundary_violations', lambda root: (internal, source_scope)
+        module,
+        '_collect_boundary_violations',
+        lambda root, boundary_files=None: (internal, source_scope),
     )
     monkeypatch.setattr(
         module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
@@ -218,10 +220,76 @@ def test_main_emits_success_when_boundary_checks_are_clean(monkeypatch, tmp_path
     messages = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, '_collect_boundary_violations', lambda root: ([], []))
+    monkeypatch.setattr(
+        module,
+        '_collect_boundary_violations',
+        lambda root, boundary_files=None: ([], []),
+    )
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
     exit_code = module.main()
 
     assert exit_code == 0
     assert messages == ['Import boundary contracts passed.']
+
+
+def test_main_skips_on_cache_hit(monkeypatch, tmp_path: Path):
+    boundary_file = tmp_path / 'scripts' / 'runner.py'
+    messages = []
+
+    _write(boundary_file, 'import di_effect_tooling\n')
+    monkeypatch.setenv(module.CACHE_ENV, '1')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_resolve_boundary_files', lambda root, env=None: [boundary_file])
+    monkeypatch.setattr(
+        module,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            module._cache_key([boundary_file]): {'fingerprint': 'abc'}  # noqa: SLF001
+        },
+    )
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda *args, **kwargs: 'abc')  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        'emit_check_skip',
+        lambda label, *, reason: messages.append('{0} skipped: {1}.'.format(label, reason)),
+    )
+    monkeypatch.setattr(
+        module,
+        '_collect_boundary_violations',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('_collect_boundary_violations should not run on cache hit')
+        ),
+    )
+
+    assert module.main() == 0
+    assert messages == ['Import boundary contracts skipped: cache hit.']
+
+
+def test_main_only_caches_success(monkeypatch, tmp_path: Path):
+    boundary_file = tmp_path / 'scripts' / 'runner.py'
+    saved = []
+
+    _write(boundary_file, 'import di_effect_tooling\n')
+    monkeypatch.setenv(module.CACHE_ENV, '1')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_resolve_boundary_files', lambda root, env=None: [boundary_file])
+    monkeypatch.setattr(module, 'load_cache_entries', lambda *args, **kwargs: {})  # noqa: SLF001
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda *args, **kwargs: 'abc')  # noqa: SLF001
+    monkeypatch.setattr(module, 'save_cache_entries', lambda **kwargs: saved.append(kwargs))  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_report', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_check_success', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_collect_boundary_violations',
+        lambda *_args, **_kwargs: (['scripts/runner.py:1: violation'], []),
+    )
+
+    assert module.main() == 1
+    assert saved == []
+
+    monkeypatch.setattr(module, '_collect_boundary_violations', lambda *_args, **_kwargs: ([], []))
+
+    assert module.main() == 0
+    assert len(saved) == 1
+    assert saved[0]['entries'][module._cache_key([boundary_file])] == {'fingerprint': 'abc'}  # noqa: SLF001

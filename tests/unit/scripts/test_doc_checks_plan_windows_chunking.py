@@ -51,6 +51,7 @@ def test_build_doc_check_steps_batches_windows_scope_without_expanding(monkeypat
     assert len(markdown_link_steps) == 2
     assert len(mermaid_steps) == 2
 
+    assert '--cache' in markdown_lint_steps[0]['command']
     assert paths[0] in markdown_lint_steps[0]['command']
     assert paths[-1] in markdown_lint_steps[-1]['command']
     assert paths[0] in markdown_link_steps[0]['command']

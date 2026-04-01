@@ -228,6 +228,7 @@ def test_policy_steps_include_script_private_access_check(tmp_path):
     assert target['command'] == [
         sys.executable,
         'scripts/checks/check_script_private_access.py',
+        'scripts/maintenance/manage_temporal_schedules.py',
     ]
 
 

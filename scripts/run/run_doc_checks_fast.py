@@ -170,10 +170,14 @@ def run(  # noqa: PLR0913 - CLI options surface
     env = apply_pythonpath(root=root)
     requires_registry_sync = _requires_doc_registry_sync_check(changed_markdown_rel_paths)
     if requires_registry_sync:
-        sync_exit = _run_doc_registry_sync_check(root, env=env)
+        sync_exit = _run_doc_registry_sync_check(
+            root,
+            env=env,
+            changed_markdown_rel_paths=changed_markdown_rel_paths,
+        )
         if sync_exit != 0:
             return sync_exit
-        docos_exit = _run_docos_artifact_check(root, env=env)
+        docos_exit = _run_docos_artifacts_check(root, env=env)
         if docos_exit != 0:
             return docos_exit
 
@@ -317,22 +321,34 @@ def _run_doc_registry_sync_check(
     root: Path,
     *,
     env: Mapping[str, str],
+    changed_markdown_rel_paths: Sequence[str],
 ) -> int:
     """Run the generated registry sync consistency check."""
     return run_labeled_command(
         DOC_REGISTRY_SYNC_LABEL,
-        build_module_command(DOC_REGISTRY_SYNC_MODULE, '--check'),
+        _build_doc_registry_sync_command(changed_markdown_rel_paths),
         cwd=root,
         env=env,
     )
 
 
-def _run_docos_artifact_check(
+def _build_doc_registry_sync_command(changed_markdown_rel_paths: Sequence[str]) -> List[str]:
+    """Build a scoped doc-registry sync command for changed docs markdown paths."""
+    command = build_module_command(DOC_REGISTRY_SYNC_MODULE, '--check')
+    command.extend(
+        path
+        for path in changed_markdown_rel_paths
+        if str(path).replace('\\', '/').strip().startswith('docs/')
+    )
+    return command
+
+
+def _run_docos_artifacts_check(
     root: Path,
     *,
     env: Mapping[str, str],
 ) -> int:
-    """Run the DocOS generated-artifact consistency check."""
+    """Run the DocOS artifacts consistency check."""
     return run_labeled_command(
         DOCOS_ARTIFACTS_LABEL,
         build_module_command(DOCOS_ARTIFACTS_MODULE, '--check'),

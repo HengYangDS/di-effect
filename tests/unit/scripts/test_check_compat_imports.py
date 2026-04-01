@@ -293,6 +293,62 @@ def test_scan_file_accepts_safe_inline_python_command(tmp_path: Path) -> None:
     assert hits == []
 
 
+def test_scan_file_skips_inline_python_scan_without_literal_dash_c(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    path = _write(
+        tmp_path / 'demo.py',
+        '\n'.join(
+            [
+                'HELP = "pass -c to a different tool"',
+                '',
+                'def demo() -> str:',
+                '    return HELP',
+                '',
+            ]
+        ),
+    )
+
+    def _fail_inline(*args, **kwargs):  # noqa: ANN001
+        raise AssertionError('inline python scan should not run without literal -c token')
+
+    monkeypatch.setattr(module, '_scan_inline_python_commands', _fail_inline)  # noqa: SLF001
+
+    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
+
+    assert uses_typing_extensions is False
+    assert hits == []
+
+
+def test_scan_file_skips_parse_for_dash_c_substring_without_literal_token(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    path = _write(
+        tmp_path / 'demo.py',
+        '\n'.join(
+            [
+                'HELP = "--check keeps formatting in verification mode"',
+                '',
+                'def describe() -> str:',
+                '    return HELP',
+                '',
+            ]
+        ),
+    )
+
+    def _fail_parse(*args, **kwargs):  # noqa: ANN001
+        raise AssertionError('ast.parse should not run for --check substring noise')
+
+    monkeypatch.setattr(module.ast, 'parse', _fail_parse)  # noqa: SLF001
+
+    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
+
+    assert uses_typing_extensions is False
+    assert hits == []
+
+
 def test_scan_file_skips_parse_for_irrelevant_source(tmp_path: Path, monkeypatch) -> None:
     path = _write(
         tmp_path / 'demo.py',
@@ -310,13 +366,65 @@ def test_scan_file_skips_parse_for_irrelevant_source(tmp_path: Path, monkeypatch
     assert hits == []
 
 
-def test_scan_file_uses_single_ast_walk_without_inline_scripts(
+def test_scan_file_skips_parse_for_symbol_only_hint_text(tmp_path: Path, monkeypatch) -> None:
+    path = _write(
+        tmp_path / 'demo.py',
+        '\n'.join(
+            [
+                'HELP = "typing_extensions Protocol attrs tomllib di_effect_compat"',
+                '',
+                'def describe() -> str:',
+                '    return HELP',
+                '',
+            ]
+        ),
+    )
+
+    def _fail_parse(*args, **kwargs):  # noqa: ANN001
+        raise AssertionError('ast.parse should not run for symbol-only hint text')
+
+    monkeypatch.setattr(module.ast, 'parse', _fail_parse)  # noqa: SLF001
+
+    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
+
+    assert uses_typing_extensions is False
+    assert hits == []
+
+
+def test_scan_file_skips_parse_for_safe_typing_imports_without_disallowed_symbols(
     tmp_path: Path,
     monkeypatch,
 ) -> None:
     path = _write(
         tmp_path / 'demo.py',
-        'import typing as t\n\nVALUE = t.Protocol\n',
+        '\n'.join(
+            [
+                'from typing import Dict, List, Optional',
+                '',
+                'Payload = Dict[str, List[Optional[str]]]',
+                '',
+            ]
+        ),
+    )
+
+    def _fail_parse(*args, **kwargs):  # noqa: ANN001
+        raise AssertionError('ast.parse should not run for safe typing imports')
+
+    monkeypatch.setattr(module.ast, 'parse', _fail_parse)  # noqa: SLF001
+
+    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
+
+    assert uses_typing_extensions is False
+    assert hits == []
+
+
+def test_scan_file_avoids_ast_walk_for_direct_import_checks(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    path = _write(
+        tmp_path / 'demo.py',
+        'import attrs\n',
     )
     original_walk = module.ast.walk
     calls = []
@@ -330,8 +438,8 @@ def test_scan_file_uses_single_ast_walk_without_inline_scripts(
     hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
 
     assert uses_typing_extensions is False
-    assert hits == [(3, 'VALUE = t.Protocol')]
-    assert len(calls) == 1
+    assert hits == [(1, 'import attrs')]
+    assert calls == []
 
 
 def test_package_declares_typing_extensions_dependency(tmp_path: Path) -> None:
@@ -372,7 +480,7 @@ def test_main_flags_missing_typing_extensions_dependency(
         module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
     )  # noqa: SLF001
 
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 1
     assert reports == [
@@ -430,7 +538,7 @@ def test_main_scans_githooks_extra_path(
         module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
     )  # noqa: SLF001
 
-    exit_code = module.main()
+    exit_code = module.main([])
     report, kwargs = reports[0]
 
     assert exit_code == 1
@@ -455,13 +563,37 @@ def test_main_scans_root_conftest_extra_path(
         module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
     )  # noqa: SLF001
 
-    exit_code = module.main()
+    exit_code = module.main([])
     report, kwargs = reports[0]
 
     assert exit_code == 1
     assert kwargs == {'level': 'error'}
     assert 'Import violations' in report
     assert 'conftest.py:1: import attrs' in report.replace('\\', '/')
+
+
+def test_main_scopes_to_requested_paths(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    _write(
+        tmp_path / 'scripts' / 'safe.py',
+        'from pathlib import Path\n\nVALUE = Path.cwd()\n',
+    )
+    _write(
+        tmp_path / 'scripts' / 'bad.py',
+        'import attrs\n',
+    )
+    emitted = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'package_src_paths', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
+
+    exit_code = module.main(['scripts/safe.py'])
+
+    assert exit_code == 0
+    assert emitted == ['Compat import check passed.']
 
 
 def test_main_accepts_declared_typing_extensions_dependency(
@@ -480,9 +612,313 @@ def test_main_accepts_declared_typing_extensions_dependency(
     monkeypatch.setattr(module, 'package_src_paths', lambda _root: [package_dir / 'src'])  # noqa: SLF001
     monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
 
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 0
+    assert emitted == ['Compat import check passed.']
+
+
+def test_main_scoped_package_file_still_checks_runtime_dependency(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    package_dir = tmp_path / 'packages' / 'pkg-demo'
+    _write_pyproject(package_dir, '')
+    _write(
+        package_dir / 'src' / 'pkg_demo' / 'protocols.py',
+        'from typing_extensions import Protocol\n\nclass Demo(Protocol):\n    pass\n',
+    )
+    reports = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'package_src_paths', lambda _root: [package_dir / 'src'])  # noqa: SLF001
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )  # noqa: SLF001
+
+    exit_code = module.main(['packages/pkg-demo/src/pkg_demo/protocols.py'])
+
+    assert exit_code == 1
+    report, kwargs = reports[0]
+    assert kwargs == {'level': 'error'}
+    assert 'packages/pkg-demo/pyproject.toml' in report.replace('\\', '/')
+    assert 'typing-extensions' in report
+
+
+def test_main_skips_package_lookup_for_files_without_typing_extensions(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    _write(
+        tmp_path / 'scripts' / 'safe.py',
+        'from pathlib import Path\n\nVALUE = Path.cwd()\n',
+    )
+    emitted = []
+    lookup_calls = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'package_src_paths', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(
+        module, '_package_dir_for_path', lambda *args, **kwargs: lookup_calls.append(args)
+    )  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
+
+    exit_code = module.main(['scripts/safe.py'])
+
+    assert exit_code == 0
+    assert emitted == ['Compat import check passed.']
+    assert lookup_calls == []
+
+
+def test_run_skips_on_cache_hit(tmp_path: Path, monkeypatch) -> None:
+    package_dir = tmp_path / 'packages' / 'pkg-demo'
+    target = _write(
+        package_dir / 'src' / 'pkg_demo' / 'protocols.py',
+        'from typing_extensions import Protocol\n',
+    )
+    _write_pyproject(package_dir, '  "typing-extensions>=4.0",')
+    messages = []
+
+    monkeypatch.setenv(module.CACHE_ENV, '1')
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'package_src_paths', lambda _root: [package_dir / 'src'])  # noqa: SLF001
+    monkeypatch.setattr(module, '_resolve_scan_targets', lambda _root, _paths: [target])  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_compute_repo_state',
+        lambda *args, **kwargs: {'head': 'abc', 'dirty': 'def'},
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            module._cache_key([target]): {
+                'fingerprint': 'stale',
+                'repo_state': {'head': 'abc', 'dirty': 'def'},
+            }
+        },  # noqa: SLF001
+    )
+    monkeypatch.setattr(
+        module,
+        'emit_check_skip',
+        lambda label, *, reason: messages.append('{0} skipped: {1}.'.format(label, reason)),
+    )
+    monkeypatch.setattr(
+        module,
+        '_scan_file',
+        lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError('_scan_file should not run')),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_find_disallowed_compat_modules',
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            AssertionError('_find_disallowed_compat_modules should not run')
+        ),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_compute_fingerprint',
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            AssertionError('_compute_fingerprint should not run on repo-state cache hit')
+        ),
+    )  # noqa: SLF001
+
+    exit_code = module.run(
+        ctx=None,
+        paths=[Path('packages/pkg-demo/src/pkg_demo/protocols.py')],
+        config_path='tooling.toml',
+        config_section='scripts.checks.check_compat_imports',
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert messages == ['Compat import check skipped: cache hit.']
+
+
+def test_run_backfills_repo_state_on_fingerprint_cache_hit(tmp_path: Path, monkeypatch) -> None:
+    package_dir = tmp_path / 'packages' / 'pkg-demo'
+    target = _write(
+        package_dir / 'src' / 'pkg_demo' / 'protocols.py',
+        'from typing_extensions import Protocol\n',
+    )
+    _write_pyproject(package_dir, '  "typing-extensions>=4.0",')
+    saved = []
+
+    monkeypatch.setenv(module.CACHE_ENV, '1')
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'package_src_paths', lambda _root: [package_dir / 'src'])  # noqa: SLF001
+    monkeypatch.setattr(module, '_resolve_scan_targets', lambda _root, _paths: [target])  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_compute_repo_state',
+        lambda *args, **kwargs: {'head': 'abc', 'dirty': 'def'},
+    )  # noqa: SLF001
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda *args, **kwargs: 'abc')  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        'load_cache_entries',
+        lambda *args, **kwargs: {module._cache_key([target]): {'fingerprint': 'abc'}},  # noqa: SLF001
+    )
+    monkeypatch.setattr(module, 'save_cache_entries', lambda **kwargs: saved.append(kwargs))  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_check_skip', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_scan_file',
+        lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError('_scan_file should not run')),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_find_disallowed_compat_modules',
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            AssertionError('_find_disallowed_compat_modules should not run')
+        ),
+    )  # noqa: SLF001
+
+    exit_code = module.run(
+        ctx=None,
+        paths=[Path('packages/pkg-demo/src/pkg_demo/protocols.py')],
+        config_path='tooling.toml',
+        config_section='scripts.checks.check_compat_imports',
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert len(saved) == 1
+    assert saved[0]['entries'][module._cache_key([target])] == {
+        'fingerprint': 'abc',
+        'repo_state': {'head': 'abc', 'dirty': 'def'},
+    }  # noqa: SLF001
+
+
+def test_run_only_saves_cache_after_success(tmp_path: Path, monkeypatch) -> None:
+    package_dir = tmp_path / 'packages' / 'pkg-demo'
+    target = _write(
+        package_dir / 'src' / 'pkg_demo' / 'protocols.py',
+        'from typing_extensions import Protocol\n',
+    )
+    _write_pyproject(package_dir, '  "typing-extensions>=4.0",')
+    saved = []
+
+    monkeypatch.setenv(module.CACHE_ENV, '1')
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'package_src_paths', lambda _root: [package_dir / 'src'])  # noqa: SLF001
+    monkeypatch.setattr(module, '_resolve_scan_targets', lambda _root, _paths: [target])  # noqa: SLF001
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda *args, **kwargs: 'abc')  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_compute_repo_state',
+        lambda *args, **kwargs: {'head': 'abc', 'dirty': 'def'},
+    )  # noqa: SLF001
+    monkeypatch.setattr(module, 'load_cache_entries', lambda *args, **kwargs: {})  # noqa: SLF001
+    monkeypatch.setattr(module, 'save_cache_entries', lambda **kwargs: saved.append(kwargs))  # noqa: SLF001
+    monkeypatch.setattr(module, '_find_disallowed_compat_modules', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_report', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(
+        module, '_scan_file', lambda *args, **kwargs: ([(1, 'import attrs')], False)
+    )  # noqa: SLF001
+
+    exit_code = module.run(
+        ctx=None,
+        paths=[Path('packages/pkg-demo/src/pkg_demo/protocols.py')],
+        config_path='tooling.toml',
+        config_section='scripts.checks.check_compat_imports',
+        log_json=False,
+    )
+
+    assert exit_code == 1
+    assert saved == []
+
+    monkeypatch.setattr(module, '_scan_file', lambda *args, **kwargs: ([], False))  # noqa: SLF001
+
+    exit_code = module.run(
+        ctx=None,
+        paths=[Path('packages/pkg-demo/src/pkg_demo/protocols.py')],
+        config_path='tooling.toml',
+        config_section='scripts.checks.check_compat_imports',
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert len(saved) == 1
+    assert saved[0]['entries'][module._cache_key([target])] == {
+        'fingerprint': 'abc',
+        'repo_state': {'head': 'abc', 'dirty': 'def'},
+    }  # noqa: SLF001
+
+
+def test_compute_fingerprint_tracks_package_pyproject(tmp_path: Path) -> None:
+    package_dir = tmp_path / 'packages' / 'pkg-demo'
+    target = _write(
+        package_dir / 'src' / 'pkg_demo' / 'protocols.py',
+        'from typing_extensions import Protocol\n',
+    )
+    _write_pyproject(package_dir, '  "typing-extensions>=4.0",')
+    package_targets = [((package_dir / 'src').resolve(), package_dir.resolve())]
+
+    first = module._compute_fingerprint(tmp_path, [target], package_targets)  # noqa: SLF001
+
+    _write_pyproject(package_dir, '')
+
+    second = module._compute_fingerprint(tmp_path, [target], package_targets)  # noqa: SLF001
+
+    assert first is not None
+    assert second is not None
+    assert first != second
+
+
+def test_run_reuses_directory_script_scope_for_all_child_files(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    script_dir = tmp_path / 'scripts'
+    script_files = [script_dir / 'alpha.py', script_dir / 'beta.py']
+    emitted = []
+    is_script_calls = []
+    scan_calls = []
+
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'package_src_paths', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_resolve_scan_targets',
+        lambda _root, _paths: [script_dir],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_iter_scan_targets',
+        lambda _target: iter(script_files),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_is_script_path',
+        lambda path, _root: is_script_calls.append(path) or True,
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_scan_file',
+        lambda path, *, is_script: scan_calls.append((path, is_script)) or ([], False),
+    )  # noqa: SLF001
+    monkeypatch.setattr(module, '_find_disallowed_compat_modules', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
+
+    exit_code = module.run(
+        ctx=None,
+        paths=None,
+        config_path='tooling.toml',
+        config_section='scripts.checks.check_compat_imports',
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert is_script_calls == [script_dir]
+    assert scan_calls == [
+        (script_files[0], True),
+        (script_files[1], True),
+    ]
     assert emitted == ['Compat import check passed.']
 
 

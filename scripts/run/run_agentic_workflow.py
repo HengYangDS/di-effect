@@ -30,6 +30,7 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
+from di_effect_tooling.repo.agent_guide_contract_policy import AGENT_GUIDE_REQUIRED_READING
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.opportunity_defaults import refactor_opportunity_tasks_runtime_json
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
@@ -1553,6 +1554,7 @@ def _write_summary(
     if not evidence.evidence_dir:
         return None
     path = evidence.evidence_dir / 'agentic-workflow-summary.json'
+    evidence_refs = _collect_summary_evidence_refs(evidence.evidence_dir, exclude=(path.name,))
     payload = {
         'started_at': started_at,
         'finished_at': finished_at,
@@ -1585,6 +1587,12 @@ def _write_summary(
         'enforce_single_master_lock': enforce_single_master_lock,
         'allow_adapter_work_provider': allow_adapter_work_provider,
         'evidence_tag': evidence_tag,
+        'required_reading': list(AGENT_GUIDE_REQUIRED_READING),
+        'evidence_refs': evidence_refs,
+        'next_steps': _build_summary_next_steps(
+            steps=steps,
+            evidence_dir=evidence.evidence_dir,
+        ),
         'weekly_metrics': _to_rel_path(evidence, weekly_metrics_path),
         'steps': steps,
     }
@@ -1748,6 +1756,66 @@ def _count_revisit_assumptions(path: Path) -> int:
         if isinstance(entry, dict) and bool(entry.get('revisit')):
             count += 1
     return count
+
+
+def _collect_summary_evidence_refs(
+    evidence_dir: Optional[Path],
+    *,
+    exclude: Tuple[str, ...] = (),
+) -> List[str]:
+    """Return deterministic evidence-dir file references for workflow summaries."""
+    if evidence_dir is None or not evidence_dir.exists():
+        return []
+    excluded = frozenset(str(name).strip() for name in exclude if str(name).strip())
+    refs: List[str] = []
+    for path in sorted(evidence_dir.rglob('*')):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(evidence_dir).as_posix()
+        if rel in excluded:
+            continue
+        refs.append(rel)
+    return refs
+
+
+def _build_summary_next_steps(
+    *,
+    steps: List[Dict[str, object]],
+    evidence_dir: Optional[Path],
+) -> List[str]:
+    """Return deterministic next-step guidance derived from workflow results."""
+    required_failures = [
+        str(step.get('label') or '').strip()
+        for step in steps
+        if bool(step.get('required', True)) and int(step.get('exit_code') or 0) != 0
+    ]
+    optional_failures = [
+        str(step.get('label') or '').strip()
+        for step in steps
+        if not bool(step.get('required', True)) and int(step.get('exit_code') or 0) != 0
+    ]
+    next_steps: List[str] = []
+    if required_failures:
+        next_steps.append(
+            'Fix and rerun required workflow steps: {0}.'.format(', '.join(required_failures))
+        )
+    if optional_failures:
+        next_steps.append(
+            'Review optional step failures and decide whether to remediate: {0}.'.format(
+                ', '.join(optional_failures)
+            )
+        )
+    if evidence_dir is not None:
+        revisit_count = _count_revisit_assumptions(evidence_dir / 'assumptions.json')
+        if revisit_count:
+            next_steps.append(
+                'Revisit {0} recorded assumptions before promoting the workflow output.'.format(
+                    revisit_count
+                )
+            )
+    if not next_steps:
+        next_steps.append('Review evidence bundle and complete integration or release handoff.')
+    return next_steps
 
 
 def _parse_ts(raw: str) -> Optional[datetime]:

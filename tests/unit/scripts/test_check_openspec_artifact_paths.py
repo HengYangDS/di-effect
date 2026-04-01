@@ -201,20 +201,22 @@ def test_main_emits_failure_report_for_legacy_artifact_markers(monkeypatch, tmp_
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'OpenSpec artifact path contract',
-                issues=[
-                    "docs/contract.md:3 contains legacy marker 'artifacts/spec_toolchain_probe.live.json'"
-                ],
-                hint='use {0}.<name>.json and canonical openspec change/spec/decision paths'.format(
-                    module.OPENSPEC_TOOLCHAIN_PROBE_REPORT_PREFIX
-                ),
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'OpenSpec artifact path contract',
+        issues=[
+            "docs/contract.md:3 contains legacy marker 'artifacts/spec_toolchain_probe.live.json'"
+        ],
+        hint='use {0}.<name>.json and canonical openspec change/spec/decision paths'.format(
+            module.OPENSPEC_TOOLCHAIN_PROBE_REPORT_PREFIX
+        ),
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'OpenSpec artifact path contract'
+    assert kwargs['report_sections'][0]['title'] == 'Summary'
+    assert kwargs['report_sections'][1]['title'] == 'Issues'
 
 
 def test_main_emits_success_for_canonical_artifact_paths(monkeypatch, tmp_path: Path):
@@ -229,3 +231,54 @@ def test_main_emits_success_for_canonical_artifact_paths(monkeypatch, tmp_path: 
 
     assert exit_code == 0
     assert messages == ['OpenSpec artifact path contract passed.']
+
+
+def test_main_skips_on_cache_hit(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setenv(module.CACHE_ENV, '1')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'load_cache_entries',
+        lambda *args, **kwargs: {module._CACHE_KEY: {'fingerprint': 'abc'}},  # noqa: SLF001
+    )
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda *_args, **_kwargs: 'abc')  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        'emit_check_skip',
+        lambda label, *, reason: messages.append('{0} skipped: {1}.'.format(label, reason)),
+    )
+    monkeypatch.setattr(
+        module,
+        '_collect_issues',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('_collect_issues should not run on cache hit')
+        ),
+    )  # noqa: SLF001
+
+    assert module.main() == 0
+    assert messages == ['OpenSpec artifact path contract skipped: cache hit.']
+
+
+def test_main_only_caches_success(monkeypatch, tmp_path: Path):
+    saved = []
+
+    monkeypatch.setenv(module.CACHE_ENV, '1')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'load_cache_entries', lambda *args, **kwargs: {})  # noqa: SLF001
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda *_args, **_kwargs: 'abc')  # noqa: SLF001
+    monkeypatch.setattr(module, 'save_cache_entries', lambda **kwargs: saved.append(kwargs))  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_check_failure_report', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_check_success', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, '_scan_paths', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(module, '_collect_issues', lambda _root, _paths: ['issue'])  # noqa: SLF001
+
+    assert module.main() == 1
+    assert saved == []
+
+    monkeypatch.setattr(module, '_collect_issues', lambda _root, _paths: [])  # noqa: SLF001
+
+    assert module.main() == 0
+    assert len(saved) == 1
+    assert saved[0]['entries'][module._CACHE_KEY] == {'fingerprint': 'abc'}  # noqa: SLF001

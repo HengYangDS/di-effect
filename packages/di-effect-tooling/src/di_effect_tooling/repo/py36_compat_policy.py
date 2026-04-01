@@ -42,19 +42,26 @@ PY36_COMPAT_POLICY_ENV = 'DI_EFFECT_PY36_COMPAT_POLICY_PATH'
 PY36_COMPAT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/py36_compat.toml')
 PY36_COMPAT_POLICY_PATH = PY36_COMPAT_POLICY_DEFAULT_PATH.as_posix()
 
-PY36_COMPAT_EXTRA_ROOTS: object
-PY36_COMPAT_EXCLUDE_GLOBS: object
-PY36_COMPAT_DEFAULT_BASE: object
-PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS: object
-PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS: object
-PY36_COMPAT_DISALLOWED_METHOD_CALLS: object
-PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS: object
-PY36_COMPAT_TYPING_BACKPORT_POLICY: object
+PY36_COMPAT_EXTRA_ROOTS: Tuple[str, ...]
+PY36_COMPAT_EXCLUDE_GLOBS: Tuple[str, ...]
+PY36_COMPAT_DEFAULT_BASE: str
+PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS: Tuple[str, ...]
+PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS: Tuple[Tuple[str, str], ...]
+PY36_COMPAT_DISALLOWED_METHOD_CALLS: Tuple[Tuple[str, str], ...]
+PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS: Tuple[Tuple[str, str], ...]
+PY36_COMPAT_TYPING_BACKPORT_POLICY: '_Py36CompatTypingBackportPolicy'
 
 
 @frozen
 class _Py36CompatTypingBackportPolicy:
-    """Canonical typing-backport governance owned by python-version compatibility policy."""
+    """Canonical typing-backport governance owned by python-version compatibility policy.
+
+    Attributes:
+        canonical_module (str): Canonical runtime module used for typing backports.
+        disallowed_stdlib_symbols (Tuple[str, ...]): Stdlib typing symbols that must route through
+            the canonical backport surface.
+        required_dependency (str): Runtime dependency that must be present for the backport module.
+    """
 
     canonical_module: str
     disallowed_stdlib_symbols: Tuple[str, ...]

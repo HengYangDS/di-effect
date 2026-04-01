@@ -5,10 +5,12 @@
 # ============================================================================
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run.policy import execution as policy_execution
 from scripts.run.policy import listing as policy_listing
+from scripts.run.policy import preflight_cache as policy_preflight_cache
 from tests.unit.scripts._run_policy_support import _FakeEvidence
 
 # ============================================================================
@@ -221,6 +223,468 @@ def test_policy_execution_parallel_readonly_classifier():
     )
 
 
+def test_policy_execution_preflight_skip_avoids_sequential_process_spawn(tmp_path, monkeypatch):
+    evidence = _FakeEvidence()
+    args = SimpleNamespace(changed_only=True, policy_mode='local', verbose_output=False)
+    step = {
+        'label': 'Check compat imports',
+        'command': ['python', 'scripts/checks/check_compat_imports.py'],
+        'requires': ['compat_imports'],
+        'group': 'Repo Structure',
+    }
+
+    monkeypatch.setattr(policy_execution, '_parallel_readonly_enabled', lambda _args: False)
+    monkeypatch.setattr(
+        policy_execution,
+        '_maybe_emit_preflight_cache_skip',
+        lambda **kwargs: True,
+    )
+    monkeypatch.setattr(
+        policy_execution,
+        'run_labeled_command',
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            AssertionError('run_labeled_command should not run on preflight cache hit')
+        ),
+    )
+
+    exit_code, ran_any, timings = policy_execution._run_steps(  # noqa: SLF001
+        [step],
+        args=args,
+        env={},
+        root=tmp_path,
+        evidence=evidence,
+        change_flags={'compat_imports': True},
+        changed_files=['scripts/checks/check_compat_imports.py'],
+    )
+
+    assert exit_code == 0
+    assert ran_any is True
+    assert len(timings) == 1
+    assert timings[0]['label'] == 'Check compat imports'
+    assert timings[0]['exit_code'] == 0
+
+
+def test_policy_execution_preflight_skip_avoids_parallel_process_spawn(tmp_path, monkeypatch):
+    evidence = _FakeEvidence()
+    args = SimpleNamespace(changed_only=True, policy_mode='local', verbose_output=False)
+    step = {
+        'label': 'Check module dependency contracts',
+        'command': ['python', 'scripts/checks/check_module_dependency_contracts.py'],
+        'requires': ['packages', 'config'],
+        'group': 'Repo Structure',
+    }
+
+    monkeypatch.setattr(
+        policy_execution,
+        '_maybe_emit_preflight_cache_skip',
+        lambda **kwargs: True,
+    )
+    monkeypatch.setattr(
+        policy_execution,
+        'run_labeled_command',
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            AssertionError('run_labeled_command should not run on preflight cache hit')
+        ),
+    )
+
+    exit_code, ran_any, timings = policy_execution._run_steps(  # noqa: SLF001
+        [step],
+        args=args,
+        env={},
+        root=tmp_path,
+        evidence=evidence,
+        change_flags={'packages': True, 'config': True},
+        changed_files=['packages/demo/src/demo.py'],
+    )
+
+    assert exit_code == 0
+    assert ran_any is True
+    assert len(timings) == 1
+    assert timings[0]['label'] == 'Check module dependency contracts'
+    assert timings[0]['exit_code'] == 0
+
+
+def test_import_boundary_contracts_preflight_cache_hit_uses_step_env_manifest(
+    tmp_path, monkeypatch
+):
+    from scripts.checks import check_import_boundary_contracts as import_boundary_contracts
+
+    manifest = tmp_path / 'changed-files.txt'
+    scoped_file = tmp_path / 'scripts' / 'runner.py'
+    ignored_file = tmp_path / 'tools' / 'ignored.py'
+    scoped_file.parent.mkdir(parents=True, exist_ok=True)
+    ignored_file.parent.mkdir(parents=True, exist_ok=True)
+    scoped_file.write_text('VALUE = 1\n', encoding='utf-8')
+    ignored_file.write_text('VALUE = 2\n', encoding='utf-8')
+    manifest.write_text('scripts/runner.py\n', encoding='utf-8')
+
+    monkeypatch.setattr(
+        import_boundary_contracts,
+        '_compute_fingerprint',
+        lambda *args, **kwargs: 'abc',
+    )
+    monkeypatch.setattr(
+        policy_preflight_cache,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            import_boundary_contracts._cache_key([scoped_file]): {'fingerprint': 'abc'}  # noqa: SLF001
+        },
+    )
+
+    step = {'command': ['python', 'scripts/checks/check_import_boundary_contracts.py']}
+    step_env = {
+        import_boundary_contracts.CACHE_ENV: '1',
+        'DI_EFFECT_CHANGED_FILES_MANIFEST': str(manifest),
+    }
+
+    assert (
+        policy_preflight_cache._import_boundary_contracts_preflight_cache_hit(  # noqa: SLF001
+            tmp_path,
+            step,
+            step_env,
+        )
+        is True
+    )
+
+
+def test_import_boundary_contracts_preflight_skip_emits_cache_hit(tmp_path, monkeypatch):
+    evidence = _FakeEvidence()
+
+    monkeypatch.setattr(
+        policy_preflight_cache,
+        '_import_boundary_contracts_preflight_cache_hit',
+        lambda *_args, **_kwargs: True,
+    )
+
+    assert (
+        policy_preflight_cache._maybe_emit_preflight_cache_skip(  # noqa: SLF001
+            label='Check import boundary contracts',
+            step={'command': ['python', 'scripts/checks/check_import_boundary_contracts.py']},
+            step_env={},
+            root=tmp_path,
+            evidence=evidence,
+        )
+        is True
+    )
+    assert 'Import boundary contracts skipped: cache hit.' in evidence.lines
+
+
+def test_compat_imports_preflight_cache_hit_prefers_repo_state(tmp_path, monkeypatch):
+    from scripts.checks import check_compat_imports as compat_imports
+
+    target = tmp_path / 'packages' / 'pkg-demo' / 'src' / 'pkg_demo' / 'protocols.py'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('from typing_extensions import Protocol\n', encoding='utf-8')
+
+    monkeypatch.setattr(
+        compat_imports,
+        '_compute_repo_state',
+        lambda *args, **kwargs: {'head': 'abc', 'dirty': 'def'},
+    )
+    monkeypatch.setattr(
+        compat_imports,
+        '_compute_fingerprint',
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            AssertionError('_compute_fingerprint should not run on repo-state cache hit')
+        ),
+    )
+    monkeypatch.setattr(
+        policy_preflight_cache,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            compat_imports._cache_key([target.resolve()]): {
+                'fingerprint': 'stale',
+                'repo_state': {'head': 'abc', 'dirty': 'def'},
+            }
+        },
+    )
+
+    step = {
+        'command': [
+            'python',
+            'scripts/checks/check_compat_imports.py',
+            'packages/pkg-demo/src/pkg_demo/protocols.py',
+        ],
+    }
+    step_env = {compat_imports.CACHE_ENV: '1'}
+
+    assert (
+        policy_preflight_cache._compat_imports_preflight_cache_hit(tmp_path, step, step_env) is True
+    )  # noqa: SLF001
+
+
+def test_pydoclint_preflight_cache_hit_uses_batch_entries(tmp_path, monkeypatch):
+    from scripts.run import run_pydoclint
+
+    package_target = 'packages/demo/src/di_effect_demo/api.py'
+    script_target = 'scripts/checks/check_demo.py'
+    package_file = tmp_path / Path(package_target)
+    script_file = tmp_path / Path(script_target)
+    package_file.parent.mkdir(parents=True, exist_ok=True)
+    script_file.parent.mkdir(parents=True, exist_ok=True)
+    package_file.write_text('VALUE = 1\n', encoding='utf-8')
+    script_file.write_text('VALUE = 2\n', encoding='utf-8')
+    (tmp_path / 'pyproject.toml').write_text(
+        '[tool.pydoclint]\nstyle = "google"\n', encoding='utf-8'
+    )
+
+    package_fingerprint = run_pydoclint._compute_fingerprint(tmp_path, [package_target])  # noqa: SLF001
+    script_fingerprint = run_pydoclint._compute_fingerprint(tmp_path, [script_target])  # noqa: SLF001
+    monkeypatch.setattr(
+        policy_preflight_cache,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            run_pydoclint._cache_key([package_target]): {'fingerprint': package_fingerprint},  # noqa: SLF001
+            run_pydoclint._cache_key([script_target]): {'fingerprint': script_fingerprint},  # noqa: SLF001
+        },
+    )
+
+    step = {
+        'command': ['python', 'scripts/run/run_pydoclint.py', package_target, script_target],
+    }
+    step_env = {run_pydoclint.CACHE_ENV: '1'}
+
+    assert policy_preflight_cache._pydoclint_preflight_cache_hit(tmp_path, step, step_env) is True  # noqa: SLF001
+
+
+def test_mypy_preflight_cache_hit_uses_batch_entries(tmp_path, monkeypatch):
+    from scripts.run import run_mypy
+
+    current_python = tmp_path / 'python.exe'
+    module_file = tmp_path / 'mypy' / '__init__.py'
+    target = 'packages/demo/src/di_effect_demo/api.py'
+    target_file = tmp_path / target
+    current_python.write_text('', encoding='utf-8')
+    module_file.parent.mkdir(parents=True, exist_ok=True)
+    module_file.write_text('__version__ = "1.0"\n', encoding='utf-8')
+    target_file.parent.mkdir(parents=True, exist_ok=True)
+    target_file.write_text('VALUE: int = 1\n', encoding='utf-8')
+    (tmp_path / 'pyproject.toml').write_text(
+        '[tool.mypy]\npython_version = "3.12"\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
+    monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
+    monkeypatch.setattr(run_mypy, '_current_mypy_module_path', lambda _python_exe: module_file)
+    monkeypatch.setattr(run_mypy, 'apply_pythonpath', dict)
+    monkeypatch.setattr(run_mypy, '_add_warning_filter', lambda _env, _filter_spec: None)
+    monkeypatch.setattr(run_mypy, '_ensure_mypy_path', lambda _env: None)
+
+    fingerprint = run_mypy._compute_fingerprint(  # noqa: SLF001
+        tmp_path,
+        [target],
+        python_exe=current_python,
+        python_version=(3, 12),
+        env={},
+    )
+    monkeypatch.setattr(
+        policy_preflight_cache,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            run_mypy._cache_key([target]): {'fingerprint': fingerprint}  # noqa: SLF001
+        },
+    )
+
+    step = {
+        'command': ['python', 'scripts/run/run_mypy.py', target],
+    }
+    step_env = {run_mypy.CACHE_ENV: '1'}
+
+    assert policy_preflight_cache._mypy_preflight_cache_hit(tmp_path, step, step_env) is True  # noqa: SLF001
+
+
+def test_mypy_preflight_cache_hit_uses_typed_ast_fallback_target(tmp_path, monkeypatch):
+    from scripts.run import run_mypy
+
+    current_python = tmp_path / 'python.exe'
+    module_file = tmp_path / 'mypy' / '__init__.py'
+    target = 'packages/demo/src/di_effect_demo/api.py'
+    target_file = tmp_path / target
+    current_python.write_text('', encoding='utf-8')
+    module_file.parent.mkdir(parents=True, exist_ok=True)
+    module_file.write_text('__version__ = "1.0"\\n', encoding='utf-8')
+    target_file.parent.mkdir(parents=True, exist_ok=True)
+    target_file.write_text('VALUE: int = 1\\n', encoding='utf-8')
+    (tmp_path / 'pyproject.toml').write_text(
+        '[tool.mypy]\\npython_version = "3.6"\\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.6')
+    monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
+    monkeypatch.setattr(run_mypy, '_has_typed_ast', lambda _python_exe: False)
+    monkeypatch.setattr(run_mypy, '_current_mypy_module_path', lambda _python_exe: module_file)
+    monkeypatch.setattr(run_mypy, 'apply_pythonpath', dict)
+    monkeypatch.setattr(run_mypy, '_add_warning_filter', lambda _env, _filter_spec: None)
+    monkeypatch.setattr(run_mypy, '_ensure_mypy_path', lambda _env: None)
+
+    fingerprint = run_mypy._compute_fingerprint(  # noqa: SLF001
+        tmp_path,
+        [target],
+        python_exe=current_python,
+        python_version=(3, 8),
+        env={},
+    )
+    monkeypatch.setattr(
+        policy_preflight_cache,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            run_mypy._cache_key([target]): {'fingerprint': fingerprint}  # noqa: SLF001
+        },
+    )
+
+    step = {
+        'command': ['python', 'scripts/run/run_mypy.py', target],
+    }
+    step_env = {
+        run_mypy.CACHE_ENV: '1',
+        run_mypy.MYPY_TYPED_AST_FALLBACK_ENV: '1',
+    }
+
+    assert policy_preflight_cache._mypy_preflight_cache_hit(tmp_path, step, step_env) is True  # noqa: SLF001
+
+
+def test_docstring_coverage_preflight_cache_hit_uses_scoped_key(tmp_path, monkeypatch):
+    from scripts.run import run_docstr_coverage
+
+    config_path = tmp_path / '.config' / 'lint' / 'python' / 'docstr-coverage-strict.yaml'
+    target = Path('packages/demo.py')
+    target_file = tmp_path / target
+    output_file = tmp_path / 'var' / 'reports' / 'quality' / 'docstr-coverage.txt'
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    target_file.parent.mkdir(parents=True, exist_ok=True)
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text('exclude: tests\n', encoding='utf-8')
+    target_file.write_text('VALUE = 1\n', encoding='utf-8')
+    output_file.write_text('cached\n', encoding='utf-8')
+
+    monkeypatch.setattr(run_docstr_coverage, 'SCRIPT_ROOT', tmp_path)
+    monkeypatch.setattr(run_docstr_coverage, 'DEFAULT_OUTPUT', output_file)
+    monkeypatch.setattr(run_docstr_coverage, 'ensure_output_file', lambda _path: output_file)
+    monkeypatch.setattr(
+        run_docstr_coverage,
+        'resolve_config_path',
+        lambda _config, root=None: config_path,
+    )
+    fingerprint = run_docstr_coverage._compute_fingerprint(config_path, [target], tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        policy_preflight_cache,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            run_docstr_coverage._cache_key(config_path, [target]): {'fingerprint': fingerprint}  # noqa: SLF001
+        },
+    )
+
+    step = {
+        'command': [
+            'python',
+            'scripts/run/run_docstr_coverage.py',
+            '--docstr-config',
+            '.config/lint/python/docstr-coverage-strict.yaml',
+            str(target),
+        ],
+    }
+    step_env = {run_docstr_coverage.DOCSTR_COVERAGE_CACHE_ENABLE_ENV: '1'}
+
+    assert (
+        policy_preflight_cache._docstring_coverage_preflight_cache_hit(tmp_path, step, step_env)  # noqa: SLF001
+        is True
+    )
+
+
+def test_package_import_contracts_preflight_cache_hit(tmp_path, monkeypatch):
+    from scripts.checks import check_package_import_contracts as package_import_contracts
+
+    package_dir = tmp_path / 'packages' / 'di-effect-cli'
+    src_file = package_dir / 'src' / 'di_effect_cli' / '__init__.py'
+    src_file.parent.mkdir(parents=True, exist_ok=True)
+    src_file.write_text('print("ok")\n', encoding='utf-8')
+    (package_dir / 'pyproject.toml').write_text(
+        '\n'.join(
+            [
+                '[project]',
+                'name = "di-effect-cli"',
+                'version = "0.1.0"',
+                'dependencies = []',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    fingerprint = package_import_contracts._compute_fingerprint(tmp_path, [package_dir])  # noqa: SLF001
+    monkeypatch.setattr(
+        policy_preflight_cache,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            package_import_contracts._cache_key([package_dir]): {'fingerprint': fingerprint}  # noqa: SLF001
+        },
+    )
+
+    step = {
+        'command': [
+            'python',
+            'scripts/checks/check_package_import_contracts.py',
+            'packages/di-effect-cli/src/di_effect_cli/__init__.py',
+        ],
+    }
+    step_env = {package_import_contracts.CACHE_ENV: '1'}
+
+    assert (
+        policy_preflight_cache._package_import_contracts_preflight_cache_hit(  # noqa: SLF001
+            tmp_path,
+            step,
+            step_env,
+        )
+        is True
+    )
+
+
+def test_openspec_artifact_paths_preflight_cache_hit(tmp_path, monkeypatch):
+    from scripts.checks import check_openspec_artifact_paths as openspec_artifact_paths
+
+    doc_path = tmp_path / 'docs' / 'contract.md'
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text('canonical path\n', encoding='utf-8')
+
+    fingerprint = openspec_artifact_paths._compute_fingerprint(tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        policy_preflight_cache,
+        'load_cache_entries',
+        lambda *args, **kwargs: {
+            openspec_artifact_paths._CACHE_KEY: {'fingerprint': fingerprint}  # noqa: SLF001
+        },
+    )
+
+    step = {'command': ['python', 'scripts/checks/check_openspec_artifact_paths.py']}
+    step_env = {openspec_artifact_paths.CACHE_ENV: '1'}
+
+    assert (
+        policy_preflight_cache._openspec_artifact_paths_preflight_cache_hit(  # noqa: SLF001
+            tmp_path,
+            step,
+            step_env,
+        )
+        is True
+    )
+
+
+def test_policy_timing_summary_reports_wall_and_step_sum():
+    evidence = _FakeEvidence()
+
+    policy_execution._emit_timing_summary(  # noqa: SLF001
+        evidence,
+        [
+            {'label': 'Check script literals', 'seconds': 0.5, 'exit_code': 0},
+            {'label': 'Check compat imports', 'seconds': 0.5, 'exit_code': 0},
+        ],
+        wall_seconds=0.55,
+    )
+
+    assert any('wall=0.55s step_sum=1.00s across 2 step(s).' in line for line in evidence.lines)
+
+
 def test_policy_timing_telemetry_writes_jsonl(tmp_path, monkeypatch):
     evidence = _FakeEvidence()
     events = tmp_path / 'policy-timing.jsonl'
@@ -242,6 +706,7 @@ def test_policy_timing_telemetry_writes_jsonl(tmp_path, monkeypatch):
     assert payload['changed_only'] is True
     assert payload['step_count'] == 1
     assert payload['total_seconds'] == 0.5
+    assert payload['wall_seconds'] == 0.5
     assert payload['budget_exceeded'] is False
 
 
@@ -261,3 +726,29 @@ def test_policy_timing_telemetry_can_enforce_budget(tmp_path, monkeypatch):
     )
     assert code == 2
     assert any('budget exceeded' in line.lower() for line in evidence.lines)
+
+
+def test_policy_timing_telemetry_uses_wall_time_for_budget(tmp_path, monkeypatch):
+    evidence = _FakeEvidence()
+    events = tmp_path / 'policy-timing.jsonl'
+    monkeypatch.setenv('DI_EFFECT_POLICY_TIMING_EVENTS', str(events))
+    monkeypatch.setenv('DI_EFFECT_POLICY_LOCAL_BUDGET_SECONDS', '0.6')
+    code = policy_execution._record_timing_telemetry(  # noqa: SLF001
+        evidence=evidence,
+        root=tmp_path,
+        policy_mode='local',
+        changed_only=False,
+        timings=[
+            {'label': 'Check script literals', 'seconds': 0.5, 'exit_code': 0},
+            {'label': 'Check compat imports', 'seconds': 0.5, 'exit_code': 0},
+        ],
+        wall_seconds=0.55,
+        exit_code=0,
+    )
+
+    assert code == 0
+    payload = json.loads(events.read_text(encoding='utf-8').splitlines()[0])
+    assert payload['total_seconds'] == 1.0
+    assert payload['wall_seconds'] == 0.55
+    assert payload['budget_exceeded'] is False
+    assert not any('budget exceeded' in line.lower() for line in evidence.lines)

@@ -21,9 +21,6 @@ from di_effect_tooling.cli.inventory import is_cli_script
 from di_effect_tooling.cli.inventory import iter_cli_scripts
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.cli.target_paths import normalize_targets
-from di_effect_tooling.process.commands import build_module_command
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.packages import package_module_path
@@ -33,6 +30,7 @@ from di_effect_tooling.workflow.cache import load_cache_entries
 from di_effect_tooling.workflow.cache import resolve_cache_enabled
 from di_effect_tooling.workflow.cache import resolve_cache_path
 from di_effect_tooling.workflow.cache import save_cache_entries
+from scripts.generate import generate_completions as generate_completions_module
 
 # ============================================================================
 # Config
@@ -43,6 +41,8 @@ CLI_COMPLETIONS_CACHE_ENV = 'DI_EFFECT_CLI_COMPLETIONS_CACHE'
 CLI_COMPLETIONS_CACHE_PATH_ENV = 'DI_EFFECT_CLI_COMPLETIONS_CACHE_PATH'
 CLI_COMPLETIONS_CACHE_VERSION = 1
 CLI_COMPLETIONS_CACHE_DEFAULT = Path('var/cache/cli_completions.json')
+normalize_targets = generate_completions_module.normalize_targets
+run_generation = generate_completions_module._run_generation
 
 # ============================================================================
 # CLI
@@ -121,19 +121,6 @@ def _run(args) -> int:
     root = repo_root()
     output_root = Path(args.output_dir)
     use_check = _has_outputs(output_root)
-    command = build_module_command(
-        'scripts.generate.generate_completions',
-        '--output-dir',
-        args.output_dir,
-    )
-    if use_check:
-        command.append('--check')
-    if args.shells:
-        for shell in args.shells:
-            command.extend(['--shell', shell])
-    if args.paths:
-        for path in args.paths:
-            command.append(str(path))
     cache_enabled = _resolve_cache_enabled(args.cache)
     cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
     cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
@@ -146,10 +133,15 @@ def _run(args) -> int:
                 emit_check_skip('CLI completions', reason='cache hit')
                 return 0
 
-    result = run_command(command, cwd=root)
-    if cache_enabled and cache_entries is not None and fingerprint and result.returncode == 0:
+    result = run_generation(
+        output_dir=args.output_dir,
+        shells=args.shells,
+        check=use_check,
+        paths=args.paths,
+    )
+    if cache_enabled and cache_entries is not None and fingerprint and result == 0:
         _update_cache(cache_path, cache_entries, fingerprint)
-    return result.returncode
+    return result
 
 
 def _has_outputs(path: Path) -> bool:

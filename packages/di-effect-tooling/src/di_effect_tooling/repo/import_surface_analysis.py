@@ -40,7 +40,10 @@ __all__ = [
 # ============================================================================
 
 _SOURCE_ROOTS_CACHE: Dict[str, Tuple[Path, ...]] = {}
+_RESOLVED_PATH_CACHE: Dict[str, Path] = {}
+_RESOLVED_SOURCE_ROOTS_CACHE: Dict[str, Tuple[Path, ...]] = {}
 _MODULE_FILE_CACHE: Dict[Tuple[str, str], Optional[Path]] = {}
+_MODULE_NAME_CACHE: Dict[Tuple[str, str], Optional[str]] = {}
 _MODULE_EXPORT_CACHE: Dict[str, Tuple[str, ...]] = {}
 
 # ============================================================================
@@ -57,7 +60,7 @@ def source_roots(root: Path) -> Tuple[Path, ...]:
     Returns:
         Tuple[Path, ...]: Computed result.
     """
-    key = root.resolve().as_posix()
+    key = _root_cache_key(root)
     cached = _SOURCE_ROOTS_CACHE.get(key)
     if cached is not None:
         return cached
@@ -76,7 +79,7 @@ def resolve_module_file(root: Path, module: str) -> Optional[Path]:
     Returns:
         Optional[Path]: Computed result.
     """
-    cache_key = (root.resolve().as_posix(), module)
+    cache_key = (_root_cache_key(root), module)
     if cache_key in _MODULE_FILE_CACHE:
         return _MODULE_FILE_CACHE[cache_key]
     rel_path = Path(*module.split('.'))
@@ -140,10 +143,15 @@ def module_name_for_path(root: Path, path: Path) -> Optional[str]:
     Returns:
         Optional[str]: Computed result.
     """
-    resolved_path = path.resolve()
-    for src_root in source_roots(root):
+    root_key = _root_cache_key(root)
+    cache_key = (root_key, path.as_posix())
+    cached = _MODULE_NAME_CACHE.get(cache_key)
+    if cached is not None or cache_key in _MODULE_NAME_CACHE:
+        return cached
+    resolved_path = _resolve_path(path)
+    for src_root in _resolved_source_roots(root):
         try:
-            rel = resolved_path.relative_to(src_root.resolve())
+            rel = resolved_path.relative_to(src_root)
         except ValueError:
             continue
         if rel.name == '__init__.py':
@@ -151,10 +159,15 @@ def module_name_for_path(root: Path, path: Path) -> Optional[str]:
         elif rel.suffix == '.py':
             parts = rel.with_suffix('').parts
         else:
+            _MODULE_NAME_CACHE[cache_key] = None
             return None
         if not parts:
+            _MODULE_NAME_CACHE[cache_key] = None
             return None
-        return '.'.join(parts)
+        result = '.'.join(parts)
+        _MODULE_NAME_CACHE[cache_key] = result
+        return result
+    _MODULE_NAME_CACHE[cache_key] = None
     return None
 
 
@@ -200,7 +213,7 @@ def module_exports(module_file: Path) -> Tuple[str, ...]:
     Returns:
         Tuple[str, ...]: Computed result.
     """
-    key = module_file.resolve().as_posix()
+    key = _resolve_path(module_file).as_posix()
     cached = _MODULE_EXPORT_CACHE.get(key)
     if cached is not None:
         return cached
@@ -273,6 +286,54 @@ def _bound_names(node: ast.AST) -> Tuple[str, ...]:
             node.body, node.orelse if hasattr(node, 'orelse') else ()
         )
     return names
+
+
+def _root_cache_key(root: Path) -> str:
+    """Return one stable cache key for the repository root.
+
+    Args:
+        root (Path): Input root.
+
+    Returns:
+        str: Computed result.
+    """
+    return _resolve_path(root).as_posix()
+
+
+def _resolve_path(path: Path) -> Path:
+    """Return one resolved path while avoiding repeated Windows final-path lookups.
+
+    Args:
+        path (Path): Input path.
+
+    Returns:
+        Path: Computed result.
+    """
+    key = path.as_posix()
+    cached = _RESOLVED_PATH_CACHE.get(key)
+    if cached is not None:
+        return cached
+    resolved = path.resolve()
+    _RESOLVED_PATH_CACHE[key] = resolved
+    return resolved
+
+
+def _resolved_source_roots(root: Path) -> Tuple[Path, ...]:
+    """Return resolved source roots for the repository root.
+
+    Args:
+        root (Path): Input root.
+
+    Returns:
+        Tuple[Path, ...]: Computed result.
+    """
+    key = _root_cache_key(root)
+    cached = _RESOLVED_SOURCE_ROOTS_CACHE.get(key)
+    if cached is not None:
+        return cached
+    roots = tuple(_resolve_path(src_root) for src_root in source_roots(root))
+    _RESOLVED_SOURCE_ROOTS_CACHE[key] = roots
+    return roots
 
 
 def _collect_nested_bound_names(*blocks: Iterable[ast.stmt]) -> Tuple[str, ...]:

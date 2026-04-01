@@ -18,6 +18,12 @@ def test_defaults_are_loaded():
     assert 'lint' in config_layout_policy.CONFIG_ALLOWED_DIRS
     assert config_layout_policy.LINT_BASELINE_PATTERN == '*-baseline.json'
     assert Path('.config/tooling/repo') == config_layout_policy.TOOLING_REPO_DIR
+    assert ('agent_guide_contract.toml', 'agent guide contract policy') in (
+        config_layout_policy.TOOLING_REPO_REQUIRED_FILES
+    )
+    assert ('repo_root_layout.toml', 'repo root layout policy') in (
+        config_layout_policy.TOOLING_REPO_REQUIRED_FILES
+    )
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):

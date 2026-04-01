@@ -23,6 +23,10 @@ def _valid_summary_payload() -> dict:
         'work_provider_ready': True,
         'enforce_single_master_lock': True,
         'allow_adapter_work_provider': False,
+        'required_reading': list(module.AGENT_GUIDE_REQUIRED_READING),
+        'evidence_refs': ['workflow.log'],
+        'next_steps': ['Review evidence bundle and complete integration or release handoff.'],
+        'weekly_metrics': None,
         'steps': [],
         'work_provider_control_plane': {
             'single_master_provider': 'gitlab',
@@ -35,6 +39,13 @@ def _valid_summary_payload() -> dict:
     }
 
 
+def _write_summary_payload(summary: Path, payload: dict) -> None:
+    """Write a summary payload with one minimal evidence file."""
+    summary.parent.mkdir(parents=True, exist_ok=True)
+    (summary.parent / 'workflow.log').write_text('ok\n', encoding='utf-8')
+    summary.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -42,8 +53,7 @@ def _valid_summary_payload() -> dict:
 
 def test_collect_issues_accepts_valid_summary_payload(tmp_path: Path):
     summary = tmp_path / 'var' / 'evidence' / 'wf-1' / module.SUMMARY_FILENAME
-    summary.parent.mkdir(parents=True, exist_ok=True)
-    summary.write_text(json.dumps(_valid_summary_payload(), ensure_ascii=True), encoding='utf-8')
+    _write_summary_payload(summary, _valid_summary_payload())
 
     issues, paths = module._collect_issues(tmp_path)  # noqa: SLF001
     assert issues == []
@@ -54,8 +64,7 @@ def test_collect_issues_reports_missing_control_plane_payload(tmp_path: Path):
     summary = tmp_path / 'var' / 'evidence' / 'wf-2' / module.SUMMARY_FILENAME
     payload = _valid_summary_payload()
     payload.pop('work_provider_control_plane')
-    summary.parent.mkdir(parents=True, exist_ok=True)
-    summary.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+    _write_summary_payload(summary, payload)
 
     issues, _paths = module._collect_issues(tmp_path)  # noqa: SLF001
     assert any('work_provider_control_plane' in issue for issue in issues)
@@ -65,11 +74,44 @@ def test_collect_issues_reports_non_string_violation_items(tmp_path: Path):
     summary = tmp_path / 'var' / 'evidence' / 'wf-3' / module.SUMMARY_FILENAME
     payload = _valid_summary_payload()
     payload['work_provider_control_plane']['violations'] = ['error', 123]
+    _write_summary_payload(summary, payload)
+
+    issues, _paths = module._collect_issues(tmp_path)  # noqa: SLF001
+    assert any('violations' in issue for issue in issues)
+
+
+def test_collect_issues_reports_required_reading_drift(tmp_path: Path):
+    summary = tmp_path / 'var' / 'evidence' / 'wf-4' / module.SUMMARY_FILENAME
+    payload = _valid_summary_payload()
+    payload['required_reading'] = ['rules/README.md']
+    _write_summary_payload(summary, payload)
+
+    issues, _paths = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert any('required_reading' in issue for issue in issues)
+
+
+def test_collect_issues_reports_missing_evidence_ref_target(tmp_path: Path):
+    summary = tmp_path / 'var' / 'evidence' / 'wf-5' / module.SUMMARY_FILENAME
+    payload = _valid_summary_payload()
+    payload['evidence_refs'] = ['missing.log']
     summary.parent.mkdir(parents=True, exist_ok=True)
     summary.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
 
     issues, _paths = module._collect_issues(tmp_path)  # noqa: SLF001
-    assert any('violations' in issue for issue in issues)
+
+    assert any('references missing file' in issue for issue in issues)
+
+
+def test_collect_issues_reports_empty_next_steps(tmp_path: Path):
+    summary = tmp_path / 'var' / 'evidence' / 'wf-6' / module.SUMMARY_FILENAME
+    payload = _valid_summary_payload()
+    payload['next_steps'] = []
+    _write_summary_payload(summary, payload)
+
+    issues, _paths = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert any('next_steps' in issue for issue in issues)
 
 
 def test_collect_issues_returns_empty_when_no_summary_artifacts(tmp_path: Path):

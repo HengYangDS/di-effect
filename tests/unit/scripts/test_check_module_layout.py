@@ -286,6 +286,48 @@ def test_run_skips_when_no_explicit_governed_code_files(monkeypatch, tmp_path):
     assert messages == ['Module layout skipped: no explicit governed code files.']
 
 
+def test_run_changed_only_skips_full_target_resolution(monkeypatch, tmp_path):
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
+    monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check_module_layout, '_load_schema', lambda path, root=None: {})
+    monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: True)
+    monkeypatch.setattr(
+        check_module_layout,
+        '_resolve_target_files',
+        lambda root, schema, base=None, head=None: [tmp_path / 'scripts' / 'demo.py'],
+    )
+
+    def _fail_resolve_targets(*_args, **_kwargs):
+        raise AssertionError('full target resolution should not run for changed-only scope')
+
+    monkeypatch.setattr(check_module_layout, '_resolve_targets', _fail_resolve_targets)
+    monkeypatch.setattr(
+        check_module_layout,
+        '_collect_results',
+        lambda root, schema, target_files, targets: ([], []),
+    )
+    monkeypatch.setattr(check_module_layout, '_resolve_baseline_items', lambda **kwargs: set())
+
+    exit_code = check_module_layout.run(  # type: ignore[misc]
+        None,
+        changed_only=True,
+        base=None,
+        head=None,
+        cache=False,
+        cache_path=None,
+        baseline_path=None,
+        refresh_baseline=False,
+        paths=[],
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+
+
 def test_run_emits_error_when_schema_is_not_a_json_object(monkeypatch, tmp_path):
     messages = []
     schema_path = _write(tmp_path / 'rules' / 'lint' / 'module_layout.schema.json', '[]\n')

@@ -5,6 +5,7 @@
 # ============================================================================
 
 import ast
+import sys
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -39,6 +40,7 @@ SCAN_SUFFIXES = SCRIPT_PRIVATE_ACCESS_SCAN_SUFFIXES
 EXCLUDE_PATHS = frozenset(SCRIPT_PRIVATE_ACCESS_EXCLUDE_PATHS)
 ALLOWED_PAIRS = frozenset(SCRIPT_PRIVATE_ACCESS_ALLOWED_PAIRS)
 FAIL_ON_STALE_ALLOWLIST = SCRIPT_PRIVATE_ACCESS_FAIL_ON_STALE_ALLOWLIST
+_SCRIPT_IMPORT_HINTS = ('scripts.', 'from scripts', 'import scripts')
 
 # ============================================================================
 # Helpers
@@ -54,9 +56,36 @@ def _normalize_rel(root: Path, path: Path) -> str:
     return rel.as_posix()
 
 
-def _iter_scan_paths(root: Path) -> List[Path]:
+def _matches_scan_root(rel: str) -> bool:
+    """Return whether one repo-relative path belongs to configured scan roots."""
+    return any(rel == scan_root or rel.startswith(scan_root + '/') for scan_root in SCAN_ROOTS)
+
+
+def _iter_scan_paths(root: Path, requested_paths: Optional[Sequence[Path]] = None) -> List[Path]:
     """Collect scan target files from configured script roots."""
     found: Dict[str, Path] = {}
+    if requested_paths:
+        for raw in requested_paths:
+            candidate = raw if raw.is_absolute() else (root / raw)
+            if not candidate.exists():
+                continue
+            if candidate.is_file():
+                rel = _normalize_rel(root, candidate)
+                if (
+                    not rel
+                    or rel in EXCLUDE_PATHS
+                    or not _matches_scan_root(rel)
+                    or candidate.suffix not in SCAN_SUFFIXES
+                ):
+                    continue
+                found.setdefault(rel, candidate)
+                continue
+            for path in iter_repo_paths_by_suffix(root, paths=[candidate], suffixes=SCAN_SUFFIXES):
+                rel = _normalize_rel(root, path)
+                if not rel or rel in EXCLUDE_PATHS or not _matches_scan_root(rel):
+                    continue
+                found.setdefault(rel, path)
+        return [found[key] for key in sorted(found)]
     for rel_root in SCAN_ROOTS:
         base = root / rel_root
         if not base.exists():
@@ -84,11 +113,40 @@ def _has_private_segment(module: str) -> bool:
     return any(part.startswith('_') and not part.startswith('__') for part in module.split('.'))
 
 
-def _collect_pairs(root: Path) -> Tuple[Set[str], List[str]]:
+def _requested_source_paths(
+    root: Path, requested_paths: Optional[Sequence[Path]]
+) -> Optional[Set[str]]:
+    """Return requested repo-relative script paths for scoped stale-allowlist checks."""
+    if not requested_paths:
+        return None
+    rels = {_normalize_rel(root, path) for path in _iter_scan_paths(root, requested_paths)}
+    for raw in requested_paths:
+        candidate = raw if raw.is_absolute() else (root / raw)
+        rel = _normalize_rel(root, candidate)
+        if (
+            not rel
+            or rel in EXCLUDE_PATHS
+            or not _matches_scan_root(rel)
+            or candidate.suffix not in SCAN_SUFFIXES
+        ):
+            continue
+        rels.add(rel)
+    return {rel for rel in rels if rel}
+
+
+def _may_need_private_access_scan(text: str) -> bool:
+    """Return whether one source text can contain script-private import access."""
+    return any(hint in text for hint in _SCRIPT_IMPORT_HINTS)
+
+
+def _collect_pairs(
+    root: Path,
+    requested_paths: Optional[Sequence[Path]] = None,
+) -> Tuple[Set[str], List[str]]:
     """Collect observed private-access pairs and parse errors."""
     pairs: Set[str] = set()
     issues: List[str] = []
-    for path in _iter_scan_paths(root):
+    for path in _iter_scan_paths(root, requested_paths):
         rel = _normalize_rel(root, path)
         source_module = _source_module_for_relpath(rel)
         if not source_module:
@@ -96,6 +154,8 @@ def _collect_pairs(root: Path) -> Tuple[Set[str], List[str]]:
         text = read_text(path, encoding='utf-8', errors='ignore')
         if text.startswith('\ufeff'):
             text = text.lstrip('\ufeff')
+        if not _may_need_private_access_scan(text):
+            continue
         try:
             tree = ast.parse(text)
         except SyntaxError as exc:
@@ -117,16 +177,19 @@ def _collect_pairs(root: Path) -> Tuple[Set[str], List[str]]:
     return pairs, issues
 
 
-def _collect_issues(root: Path) -> List[str]:
+def _collect_issues(root: Path, requested_paths: Optional[Sequence[Path]] = None) -> List[str]:
     """Collect policy violations from observed private-access pairs."""
-    pairs, issues = _collect_pairs(root)
+    pairs, issues = _collect_pairs(root, requested_paths)
     for pair in sorted(pairs):
         if pair in ALLOWED_PAIRS:
             continue
         issues.append('forbidden_private_access:{0}'.format(pair))
     if FAIL_ON_STALE_ALLOWLIST:
+        requested_sources = _requested_source_paths(root, requested_paths)
         for pair in sorted(ALLOWED_PAIRS):
             if pair in pairs:
+                continue
+            if requested_sources is not None and pair.split('|', 1)[0] not in requested_sources:
                 continue
             issues.append('stale_allowlist_pair:{0}'.format(pair))
     return issues
@@ -139,9 +202,9 @@ def _collect_issues(root: Path) -> List[str]:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint."""
-    _ = argv
+    requested_paths = [Path(item) for item in list(argv or sys.argv[1:])]
     root = repo_root()
-    issues = _collect_issues(root)
+    issues = _collect_issues(root, requested_paths or None)
     if issues:
         emit_check_failure_report('Script private access', issues=issues)
         return 1

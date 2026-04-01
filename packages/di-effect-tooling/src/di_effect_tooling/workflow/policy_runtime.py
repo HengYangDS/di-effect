@@ -47,6 +47,9 @@ DEFAULT_FAST_STEP_ENV_OVERRIDES: Dict[str, Dict[str, str]] = {
         'DI_EFFECT_CLI_COMPLETIONS_CACHE': '1',
         'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
     },
+    'Check compat imports': {
+        'DI_EFFECT_COMPAT_IMPORTS_CACHE': '1',
+    },
     'Check CLI inventory': {
         'DI_EFFECT_CLI_INVENTORY_CACHE': '1',
         'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
@@ -62,6 +65,9 @@ DEFAULT_FAST_STEP_ENV_OVERRIDES: Dict[str, Dict[str, str]] = {
     'Check markdown format': {
         'DI_EFFECT_MARKDOWN_FORMAT_CACHE': '1',
     },
+    'Check doc registry sync': {
+        'DI_EFFECT_DOC_REGISTRY_SYNC_CACHE': '1',
+    },
     'Check markdown format (mdformat)': {
         'DI_EFFECT_MDFORMAT_CACHE': '1',
     },
@@ -71,17 +77,41 @@ DEFAULT_FAST_STEP_ENV_OVERRIDES: Dict[str, Dict[str, str]] = {
     'Check markdown structure': {
         'DI_EFFECT_MARKDOWN_STRUCTURE_CACHE': '1',
     },
+    'Check module dependency contracts': {
+        'DI_EFFECT_MODULE_DEPENDENCY_CONTRACTS_CACHE': '1',
+    },
+    'Check import boundary contracts': {
+        'DI_EFFECT_IMPORT_BOUNDARY_CONTRACTS_CACHE': '1',
+    },
+    'Check OpenSpec artifact path contract': {
+        'DI_EFFECT_OPENSPEC_ARTIFACT_PATHS_CACHE': '1',
+    },
     'Check module layout': {
         'DI_EFFECT_MODULE_LAYOUT_CACHE': '0',
     },
     'Check BOM markers and line endings': {
         'DI_EFFECT_BOM_CACHE': '1',
     },
+    'Check docstring coverage': {
+        'DI_EFFECT_DOCSTR_COVERAGE_CACHE': '1',
+    },
+    'Check governance mapping': {
+        'DI_EFFECT_GOVERNANCE_MAPPING_CACHE': '1',
+    },
     'Check non-canonical artifact paths': {
         'DI_EFFECT_ARTIFACT_PATHS_CACHE': '1',
     },
     'Check plugin manifest schema': {
         'DI_EFFECT_PLUGIN_MANIFEST_CACHE': '1',
+    },
+    'Check package import contracts': {
+        'DI_EFFECT_PACKAGE_IMPORT_CONTRACTS_CACHE': '1',
+    },
+    'Check pydoclint': {
+        'DI_EFFECT_PYDOCLINT_CACHE': '1',
+    },
+    'Check mypy': {
+        'DI_EFFECT_MYPY_CACHE': '1',
     },
 }
 

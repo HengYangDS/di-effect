@@ -38,7 +38,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_HANDOFF_ROOT = Path(SESSION_HANDOFF_REPORTS_ROOT)
 DEFAULT_OUTPUT_JSON = Path(HANDOFF_RECOVERY_CONTRACT_JSON)
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 REQUIRED_FILES = (
     'CONTEXT_SYNTHESIS.md',
@@ -141,6 +141,14 @@ def _resolve_batch_dir(*, root: Path, handoff_root: Path, batch_id: str) -> Opti
     if not candidates:
         return None
     return candidates[-1]
+
+
+def _latest_batch_id(*, handoff_root: Path) -> str:
+    """Return the latest batch directory name under the handoff root."""
+    if not handoff_root.is_dir():
+        return ''
+    candidates = sorted(path.name for path in handoff_root.iterdir() if path.is_dir())
+    return candidates[-1] if candidates else ''
 
 
 def _path_under_root(*, root: Path, path: Path) -> str:
@@ -277,6 +285,94 @@ def _bool_all(values: Dict[str, bool]) -> bool:
     return all(bool(flag) for flag in values.values())
 
 
+def _collect_batch_evidence_refs(batch_dir: Path) -> List[str]:
+    """Return deterministic batch-relative evidence file references."""
+    refs: List[str] = []
+    if not batch_dir.is_dir():
+        return refs
+    files = sorted(
+        (path for path in batch_dir.rglob('*') if path.is_file()),
+        key=lambda path: path.relative_to(batch_dir).as_posix(),
+    )
+    for path in files:
+        if not path.is_file():
+            continue
+        refs.append(path.relative_to(batch_dir).as_posix())
+    return refs
+
+
+def _missing_required_file_names(required_file_records: List[Dict[str, object]]) -> List[str]:
+    """Return missing required file names from file records."""
+    names: List[str] = []
+    for record in required_file_records:
+        if bool(record.get('exists')):
+            continue
+        names.append(Path(str(record.get('path', ''))).name)
+    return names
+
+
+def _section_titles_missing(section_map: Dict[str, bool]) -> List[str]:
+    """Return missing context section titles."""
+    return [title for title, present in section_map.items() if not present]
+
+
+def _build_next_steps(
+    *,
+    batch_dir: Path,
+    handoff_root: Path,
+    required_file_records: List[Dict[str, object]],
+    manifest_issues: List[str],
+    manifest_matches_sessions: bool,
+    context_sections: Dict[str, bool],
+    abstraction_header_ok: bool,
+    matrix_header_ok: bool,
+    tier_consistent: bool,
+) -> List[str]:
+    """Return deterministic handoff remediation guidance."""
+    next_steps: List[str] = []
+    missing_required = _missing_required_file_names(required_file_records)
+    if missing_required:
+        next_steps.append(
+            'Restore missing handoff files and regenerate the contract: {0}.'.format(
+                ', '.join(missing_required)
+            )
+        )
+    if manifest_issues:
+        next_steps.append(
+            'Repair {0} invalid manifest entr{1} and rerun handoff generation.'.format(
+                len(manifest_issues),
+                'y' if len(manifest_issues) == 1 else 'ies',
+            )
+        )
+    if not manifest_matches_sessions:
+        next_steps.append('Reconcile manifest session count with files under sessions/.')
+    missing_sections = _section_titles_missing(context_sections)
+    if missing_sections:
+        next_steps.append(
+            'Complete required context synthesis sections: {0}.'.format(', '.join(missing_sections))
+        )
+    if not abstraction_header_ok:
+        next_steps.append('Restore the required session intent abstraction table header.')
+    if not matrix_header_ok:
+        next_steps.append('Restore the required session intent matrix table header.')
+    if not tier_consistent:
+        next_steps.append(
+            'Align recoverability tier counts across manifest, abstraction, and matrix.'
+        )
+    latest_batch = _latest_batch_id(handoff_root=handoff_root)
+    if latest_batch and batch_dir.name != latest_batch:
+        next_steps.append(
+            'Regenerate the recovery contract for the latest handoff batch: {0}.'.format(
+                latest_batch
+            )
+        )
+    if not next_steps:
+        next_steps.append(
+            'Review evidence bundle and use the latest handoff batch for resume/recovery.'
+        )
+    return next_steps
+
+
 def _batch_contract(
     *,
     root: Path,
@@ -320,6 +416,8 @@ def _batch_contract(
 
     abstraction_tier_counts = _tier_counts_from_markdown(abstraction_text)
     matrix_tier_counts = _tier_counts_from_markdown(matrix_text)
+    abstraction_header_ok = REQUIRED_ABSTRACTION_HEADER in abstraction_text
+    matrix_header_ok = REQUIRED_MATRIX_HEADER in matrix_text
 
     tier_consistent = (
         {key: manifest_tier_counts.get(key, 0) for key in ('A', 'B', 'C')}
@@ -329,6 +427,7 @@ def _batch_contract(
 
     manifest_entries_resolve = len(manifest_issues) == 0
     status_values_valid = all(status in _ALLOWED_STATUS for status in status_counts)
+    evidence_refs = _collect_batch_evidence_refs(batch_dir)
 
     return {
         'schema_version': SCHEMA_VERSION,
@@ -360,12 +459,12 @@ def _batch_contract(
             },
             'session_intent_abstraction': {
                 'path': _path_under_root(root=root, path=abstraction_path),
-                'has_table_header': REQUIRED_ABSTRACTION_HEADER in abstraction_text,
+                'has_table_header': abstraction_header_ok,
                 'tier_counts': abstraction_tier_counts,
             },
             'session_intent_matrix': {
                 'path': _path_under_root(root=root, path=matrix_path),
-                'has_table_header': REQUIRED_MATRIX_HEADER in matrix_text,
+                'has_table_header': matrix_header_ok,
                 'tier_counts': matrix_tier_counts,
             },
         },
@@ -376,6 +475,18 @@ def _batch_contract(
             'manifest_matches_session_file_count': manifest_matches_sessions,
             'tier_counts_consistent': tier_consistent,
         },
+        'evidence_refs': evidence_refs,
+        'next_steps': _build_next_steps(
+            batch_dir=batch_dir,
+            handoff_root=handoff_root,
+            required_file_records=required_file_records,
+            manifest_issues=manifest_issues,
+            manifest_matches_sessions=manifest_matches_sessions,
+            context_sections=context_sections,
+            abstraction_header_ok=abstraction_header_ok,
+            matrix_header_ok=matrix_header_ok,
+            tier_consistent=tier_consistent,
+        ),
     }
 
 
@@ -429,6 +540,12 @@ def _empty_contract(*, root: Path, handoff_root: Path) -> Dict[str, object]:
             'manifest_matches_session_file_count': True,
             'tier_counts_consistent': True,
         },
+        'evidence_refs': [],
+        'next_steps': [
+            'Generate a handoff batch under {0} before relying on the recovery contract.'.format(
+                handoff_root_rel
+            )
+        ],
     }
 
 

@@ -56,6 +56,51 @@ def test_write_scoped_config_uses_policy_output_path(tmp_path: Path, monkeypatch
     assert scoped.exists()
 
 
+def test_to_markdownlint_literal_paths_uses_repo_relative_literals(tmp_path: Path):
+    docs_path = tmp_path / 'docs' / 'a.md'
+    docs_path.parent.mkdir(parents=True, exist_ok=True)
+    docs_path.write_text('# title\n', encoding='utf-8')
+
+    literals = module._to_markdownlint_literal_paths(  # noqa: SLF001
+        [docs_path, Path('docs/a.md')],
+        tmp_path,
+    )
+
+    assert literals == [':docs/a.md', ':docs/a.md']
+
+
+def test_run_markdownlint_command_uses_no_globs_for_scoped_paths(monkeypatch, tmp_path: Path):
+    observed = {}
+
+    monkeypatch.setattr(module, '_select_command', lambda: ['npx', '--yes', 'markdownlint-cli2'])
+
+    def _fake_run_command(command, cwd=None):  # noqa: ANN001
+        observed['command'] = command
+        observed['cwd'] = cwd
+        return type('Result', (), {'returncode': 0})()
+
+    monkeypatch.setattr(module, 'run_command', _fake_run_command)
+
+    exit_code = module._run_markdownlint_command(  # noqa: SLF001
+        tmp_path / 'cfg.yaml',
+        [Path('docs/a.md')],
+        tmp_path,
+        no_globs=True,
+    )
+
+    assert exit_code == 0
+    assert observed['command'] == [
+        'npx',
+        '--yes',
+        'markdownlint-cli2',
+        '--config',
+        str(tmp_path / 'cfg.yaml'),
+        '--no-globs',
+        ':docs/a.md',
+    ]
+    assert observed['cwd'] == tmp_path
+
+
 def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
     messages = []
     config_path = tmp_path / module.MARKDOWNLINT_CONFIG
@@ -81,6 +126,55 @@ def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
 
     assert exit_code == 0
     assert messages == ['Markdown lint skipped: no markdown files to check.']
+
+
+def test_run_uses_no_globs_for_explicit_scoped_paths(monkeypatch, tmp_path: Path):
+    config_path = tmp_path / module.MARKDOWNLINT_CONFIG
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text('globs:\n  - "**/*.md"\n', encoding='utf-8')
+    markdown_path = tmp_path / 'docs' / 'guide.md'
+    markdown_path.parent.mkdir(parents=True, exist_ok=True)
+    markdown_path.write_text('# Guide\n', encoding='utf-8')
+    observed = {}
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [markdown_path])
+    monkeypatch.setattr(module, '_resolve_cache_enabled', lambda value: False)
+
+    def _fail_write_scoped_config(*args, **kwargs):  # noqa: ANN001
+        raise AssertionError('scoped config should not be written for explicit path linting')
+
+    monkeypatch.setattr(module, '_write_scoped_config', _fail_write_scoped_config)
+
+    def _fake_run_markdownlint_command(config, paths, root, *, no_globs):  # noqa: ANN001
+        observed['config'] = config
+        observed['paths'] = paths
+        observed['root'] = root
+        observed['no_globs'] = no_globs
+        return 0
+
+    monkeypatch.setattr(module, '_run_markdownlint_command', _fake_run_markdownlint_command)
+
+    exit_code = module.run(  # type: ignore[misc]
+        None,
+        config=str(module.MARKDOWNLINT_CONFIG),
+        cache=False,
+        cache_path=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+        paths=[Path('docs/guide.md')],
+    )
+
+    assert exit_code == 0
+    assert observed == {
+        'config': config_path,
+        'paths': [markdown_path],
+        'root': tmp_path,
+        'no_globs': True,
+    }
 
 
 def test_run_emits_cache_skip(monkeypatch, tmp_path: Path):

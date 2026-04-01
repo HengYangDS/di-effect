@@ -784,6 +784,7 @@ def test_build_docs_auto_optimize_command_for_full_mode():
 def test_write_summary_includes_control_plane_payload(tmp_path):
     evidence = SimpleNamespace(evidence_dir=tmp_path / 'var' / 'evidence' / 'wf-2')
     evidence.evidence_dir.mkdir(parents=True, exist_ok=True)
+    (evidence.evidence_dir / 'workflow.log').write_text('ok\n', encoding='utf-8')
     output = run_agentic_workflow._write_summary(  # noqa: SLF001
         evidence=evidence,
         started_at='2026-03-08T00:00:00Z',
@@ -829,9 +830,52 @@ def test_write_summary_includes_control_plane_payload(tmp_path):
     assert payload['require_work_provider_ready'] is True
     assert payload['enforce_single_master_lock'] is True
     assert payload['allow_adapter_work_provider'] is False
+    assert payload['required_reading'] == list(run_agentic_workflow.AGENT_GUIDE_REQUIRED_READING)
+    assert payload['evidence_refs'] == ['workflow.log']
+    assert payload['next_steps'] == [
+        'Review evidence bundle and complete integration or release handoff.'
+    ]
     assert payload['weekly_metrics'] is None
     assert payload['steps'] == []
     cp = payload['work_provider_control_plane']
     assert cp['single_master_provider'] == 'gitlab'
     assert cp['control_plane_locked'] is True
     assert cp['violations'] == []
+
+
+def test_collect_summary_evidence_refs_excludes_summary_file(tmp_path):
+    evidence_dir = tmp_path / 'var' / 'evidence' / 'wf-3'
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    (evidence_dir / 'workflow.log').write_text('ok\n', encoding='utf-8')
+    (evidence_dir / 'manifest.json').write_text('{}\n', encoding='utf-8')
+    (evidence_dir / 'agentic-workflow-summary.json').write_text('{}\n', encoding='utf-8')
+
+    refs = run_agentic_workflow._collect_summary_evidence_refs(  # noqa: SLF001
+        evidence_dir,
+        exclude=('agentic-workflow-summary.json',),
+    )
+
+    assert refs == ['manifest.json', 'workflow.log']
+
+
+def test_build_summary_next_steps_uses_failures_and_revisit_assumptions(tmp_path):
+    evidence_dir = tmp_path / 'var' / 'evidence' / 'wf-4'
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    (evidence_dir / 'assumptions.json').write_text(
+        json.dumps([{'revisit': True}, {'revisit': False}], ensure_ascii=True),
+        encoding='utf-8',
+    )
+
+    next_steps = run_agentic_workflow._build_summary_next_steps(  # noqa: SLF001
+        steps=[
+            {'label': 'required-fail', 'required': True, 'exit_code': 2},
+            {'label': 'optional-fail', 'required': False, 'exit_code': 3},
+        ],
+        evidence_dir=evidence_dir,
+    )
+
+    assert next_steps == [
+        'Fix and rerun required workflow steps: required-fail.',
+        'Review optional step failures and decide whether to remediate: optional-fail.',
+        'Revisit 1 recorded assumptions before promoting the workflow output.',
+    ]

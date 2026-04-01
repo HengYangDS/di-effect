@@ -11,6 +11,7 @@ from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
+from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
@@ -80,10 +81,16 @@ _SIGNALS: Sequence[Dict[str, object]] = (
 
 app = typer.Typer(help='Audit process lifecycle governance.', add_completion=False)
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Python files or directories to scan (defaults to governed repo roots).',
+)
+
 
 @app.command()
 def run(
     ctx: typer.Context,
+    paths: Optional[List[Path]] = PATHS_ARGUMENT,
     output_json_path: str = typer.Option(
         _DEFAULTS.output_json_path,
         '--output-json-path',
@@ -110,6 +117,7 @@ def run(
 ) -> int:
     """Run lifecycle audit and emit JSON/Markdown reports."""
     args = SimpleNamespace(
+        paths=paths,
         output_json_path=output_json_path,
         output_markdown_path=output_markdown_path,
         include_tests=include_tests,
@@ -134,7 +142,11 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Execute audit flow."""
     root = repo_root()
-    findings = _scan_repo(root=root, include_tests=bool(args.include_tests))
+    findings = _scan_repo(
+        root=root,
+        include_tests=bool(args.include_tests),
+        paths=list(args.paths or []),
+    )
     metrics = _summarize_findings(findings)
     payload = {
         'generated_at': _utc_now(),
@@ -164,18 +176,58 @@ def _run(args: SimpleNamespace) -> int:
     return 0
 
 
-def _scan_repo(*, root: Path, include_tests: bool) -> List[Dict[str, object]]:
-    """Scan repository paths for lifecycle governance signals."""
-    findings: List[Dict[str, object]] = []
+def _should_scan_rel_path(rel: str, *, include_tests: bool) -> bool:
+    """Return whether a relative path belongs to the audit scope."""
+    if not rel.startswith(tuple(_INCLUDE_PREFIXES)):
+        return False
+    if rel.startswith('var/'):
+        return False
+    return include_tests or not rel.startswith('tests/')
+
+
+def _iter_scan_paths(*, root: Path, include_tests: bool) -> Iterable[Path]:
+    """Iterate default audit scope paths."""
     for path in iter_repo_paths_by_suffix(root, suffixes=tuple(_SCAN_SUFFIXES)):
         rel = _to_rel(root, path)
+        if not rel or not _should_scan_rel_path(rel, include_tests=include_tests):
+            continue
+        yield path
+
+
+def _iter_explicit_paths(*, paths: List[Path], root: Path, include_tests: bool) -> Iterable[Path]:
+    """Iterate explicitly requested audit scope paths."""
+    seen = set()
+    for item in paths:
+        path = item if item.is_absolute() else (root / item)
+        candidates = path.rglob('*.py') if path.is_dir() else [path]
+        for candidate in candidates:
+            if candidate.suffix.lower() not in _SCAN_SUFFIXES:
+                continue
+            rel = _to_rel(root, candidate)
+            if not rel or not _should_scan_rel_path(rel, include_tests=include_tests):
+                continue
+            if rel in seen:
+                continue
+            seen.add(rel)
+            yield candidate
+
+
+def _scan_repo(
+    *,
+    root: Path,
+    include_tests: bool,
+    paths: Optional[List[Path]] = None,
+) -> List[Dict[str, object]]:
+    """Scan repository paths for lifecycle governance signals."""
+    findings: List[Dict[str, object]] = []
+    candidates = (
+        _iter_explicit_paths(paths=paths, root=root, include_tests=include_tests)
+        if paths
+        else _iter_scan_paths(root=root, include_tests=include_tests)
+    )
+    for path in candidates:
+        rel = _to_rel(root, path)
         if not rel:
-            continue
-        if not rel.startswith(tuple(_INCLUDE_PREFIXES)):
-            continue
-        if rel.startswith('var/'):
-            continue
-        if not include_tests and rel.startswith('tests/'):
             continue
         try:
             text = read_text(path, encoding='utf-8', errors='replace')

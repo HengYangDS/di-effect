@@ -33,6 +33,15 @@ def _write_module(root: Path, package: str, module_name: str, content: str) -> P
     return module_path
 
 
+def _clear_caches() -> None:
+    module._SOURCE_ROOTS_CACHE.clear()  # noqa: SLF001
+    module._RESOLVED_PATH_CACHE.clear()  # noqa: SLF001
+    module._RESOLVED_SOURCE_ROOTS_CACHE.clear()  # noqa: SLF001
+    module._MODULE_FILE_CACHE.clear()  # noqa: SLF001
+    module._MODULE_NAME_CACHE.clear()  # noqa: SLF001
+    module._MODULE_EXPORT_CACHE.clear()  # noqa: SLF001
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -68,6 +77,26 @@ def test_module_name_for_path_returns_package_and_module_names(tmp_path: Path) -
 
     assert module.module_name_for_path(tmp_path, module_file) == 'di_effect_demo.pkg.inner'
     assert module.module_name_for_path(tmp_path, package_init) == 'di_effect_demo'
+
+
+def test_module_name_for_path_reuses_cached_resolution(tmp_path: Path, monkeypatch) -> None:
+    module_file = _write_module(tmp_path, 'demo', 'di_effect_demo.pkg.inner', 'VALUE = 1\n')
+    _clear_caches()
+    resolve_calls = []
+    original_resolve = module.Path.resolve
+
+    def _tracking_resolve(path_obj):  # noqa: ANN001
+        resolve_calls.append(path_obj.as_posix())
+        return original_resolve(path_obj)
+
+    monkeypatch.setattr(module.Path, 'resolve', _tracking_resolve)
+
+    assert module.module_name_for_path(tmp_path, module_file) == 'di_effect_demo.pkg.inner'
+    first_call_count = len(resolve_calls)
+
+    assert first_call_count > 0
+    assert module.module_name_for_path(tmp_path, module_file) == 'di_effect_demo.pkg.inner'
+    assert len(resolve_calls) == first_call_count
 
 
 def test_package_name_for_module_maps_repo_packages() -> None:

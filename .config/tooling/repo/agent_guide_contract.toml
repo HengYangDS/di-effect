@@ -1,0 +1,86 @@
+# ============================================================================
+# Agent Guide Contract Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-31"
+
+[root_agents]
+sections = [
+  "Canonical Surfaces",
+  "Operating Rules",
+]
+canonical_surfaces = [
+  "rules/agents/agents.md",
+  "skills/README.md",
+  "docs/_meta/agent_manifest.json",
+  "openspec/changes/README.md",
+  "tools/mcp/README.md",
+]
+operating_rule_markers = [
+  "linked `task/*` worktree",
+  "Do not treat `.codex/`, `.claude/`, or any other host-specific root as repository truth",
+]
+
+[rules_root]
+sections = [
+  "First Principles",
+  "Authority Order",
+  "Placement Taxonomy",
+  "Entry Points",
+  "Coordination",
+  "Change Discipline",
+]
+authority_order = [
+  "docs/README.md",
+  "docs/adr/adr-index.md",
+  "rules/README.md",
+]
+entry_points = [
+  "rules/agents/agents.md",
+  "AGENTS.md",
+  "rules/guidelines.md",
+  "rules/lint/README.md",
+]
+
+[agent_guide]
+sections = [
+  "Scope",
+  "Authority Order",
+  "Required Reading (SSOT-first)",
+  "Execution Baselines",
+  "Autonomy and Reporting",
+  "Coordination (Control Plane)",
+  "Change Boundaries",
+  "Engineering Guidance",
+]
+authority_order = [
+  "docs/README.md",
+  "docs/adr/adr-index.md",
+  "rules/README.md",
+]
+required_reading = [
+  "rules/README.md",
+  "rules/agents/agents.md",
+  "rules/agents/autonomy.md",
+  "rules/agents/coordination.md",
+  "rules/guidelines.md",
+  "docs/README.md",
+  "docs/adr/adr-index.md",
+  "docs/guides/reference/repo-layout.md",
+  "docs/guides/reference/autonomous-execution.md",
+  "docs/guides/reference/runbook-registry.md",
+]
+baseline_markers = [
+  "linked `task/*` worktree",
+  "Evidence required: cite concrete files or sections for decisions and refactors.",
+  "Stop when evidence conflicts or is missing; do not improvise.",
+  "Do not add new top-level directories without SSOT approval.",
+  "Update SSOT/ADR before code when changing public APIs or architecture contracts.",
+]
+reporting_markers = [
+  "Store evidence under `var/evidence/<tag>/` when required.",
+  "Ensure each response includes a comprehensive Next Steps section",
+]
