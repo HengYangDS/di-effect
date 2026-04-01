@@ -15,6 +15,8 @@ from scripts.run import docker_shadow_exec_host as shadow_host
 from scripts.run import docker_shadow_exec_runtime as shadow_runtime
 from scripts.run import docker_shadow_exec_shared as shadow_shared
 from scripts.run import docker_shadow_materialization
+from scripts.run import docker_shadow_state
+from scripts.run import docker_shadow_transfer
 from scripts.run import run_docker_shadow_exec
 
 # ============================================================================
@@ -117,7 +119,7 @@ def test_write_git_alternates_file_local_creates_expected_payload(tmp_path: Path
 
 
 def test_shadow_state_round_trip_preserves_docker_cache_fields(tmp_path: Path):
-    docker_shadow_materialization._write_shadow_state(
+    docker_shadow_state._write_shadow_state(
         tmp_path,
         shadow_root='/tmp/shadow-root',
         head='abc123',
@@ -127,7 +129,7 @@ def test_shadow_state_round_trip_preserves_docker_cache_fields(tmp_path: Path):
         docker_alternates_target='/workspace/.git/objects',
     )
 
-    state = docker_shadow_materialization._load_shadow_state(
+    state = docker_shadow_state._load_shadow_state(
         tmp_path,
         shadow_root='/tmp/shadow-root',
     )
@@ -248,7 +250,7 @@ def test_materialize_shadow_local_reuses_source_git_objects(monkeypatch, tmp_pat
         _fake_snapshot_paths,
     )
     monkeypatch.setattr(
-        docker_shadow_materialization,
+        docker_shadow_transfer,
         '_copy_snapshot_paths_local',
         lambda source_root, shadow_root, rel_paths: captured.update(
             {
@@ -302,7 +304,7 @@ def test_materialize_shadow_local_falls_back_to_copying_git_objects(monkeypatch,
         ),
     )
     monkeypatch.setattr(
-        docker_shadow_materialization,
+        docker_shadow_transfer,
         '_copy_snapshot_paths_local',
         lambda _source_root, _shadow_root, rel_paths: captured.setdefault(
             'copy_paths', list(rel_paths)
@@ -580,7 +582,7 @@ def test_run_host_reuse_shadow_root_skips_materialize(monkeypatch, tmp_path: Pat
         lambda *_args, **_kwargs: captured.setdefault('state', True),
     )
     monkeypatch.setattr(
-        docker_shadow_materialization,
+        shadow_host.docker_shadow_state,
         '_load_shadow_state',
         lambda *_args, **_kwargs: {'docker_source_objects_dir': '/workspace/.git/objects'},
     )
@@ -710,7 +712,7 @@ def test_materialize_shadow_host_reuses_source_git_objects(monkeypatch, tmp_path
         _fake_snapshot_paths,
     )
     monkeypatch.setattr(
-        docker_shadow_materialization,
+        docker_shadow_transfer,
         '_copy_snapshot_paths_host',
         lambda source_root, *, extract_command, cwd, rel_paths: captured.update(
             {
@@ -762,7 +764,7 @@ def test_refresh_shadow_host_uses_cached_objects_dir_and_skips_alternates_rewrit
         lambda *_args, **_kwargs: (True, 'abc123', ['pkg/demo.py'], [], []),
     )
     monkeypatch.setattr(
-        docker_shadow_materialization,
+        docker_shadow_materialization.docker_shadow_state,
         '_load_shadow_state',
         lambda *_args, **_kwargs: {
             'docker_container_id': 'container-123',
@@ -788,7 +790,7 @@ def test_refresh_shadow_host_uses_cached_objects_dir_and_skips_alternates_rewrit
         lambda *_args, **_kwargs: [],
     )
     monkeypatch.setattr(
-        docker_shadow_materialization,
+        docker_shadow_transfer,
         '_copy_snapshot_paths_host',
         lambda _root, *, extract_command, cwd, rel_paths: captured.update(
             {
@@ -906,7 +908,7 @@ def test_ensure_shadow_host_ready_falls_back_when_refresh_errors(monkeypatch, tm
         lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError('broken refresh')),
     )
     monkeypatch.setattr(
-        docker_shadow_materialization,
+        shadow_host.docker_shadow_state,
         '_delete_shadow_state',
         lambda _root, *, shadow_root: captured.setdefault('deleted_state', shadow_root),
     )

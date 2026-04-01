@@ -39,7 +39,6 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-_STRICT_RENDER_VARS = MCP_TEMPLATE_STRICT_RENDER_KEYS
 
 # ============================================================================
 # Helpers
@@ -225,7 +224,7 @@ def _validate_payload(payload: Dict[str, object], root: Path) -> List[str]:
     issues: List[str] = []
     unresolved = _collect_unresolved_vars(payload)
     for value_path, name in unresolved:
-        if name not in _STRICT_RENDER_VARS:
+        if name not in MCP_TEMPLATE_STRICT_RENDER_KEYS:
             continue
         issues.append(f'Unresolved placeholder: {value_path} -> ${{{name}}}')
     issues.extend(_validate_memory_db_path(payload, root))

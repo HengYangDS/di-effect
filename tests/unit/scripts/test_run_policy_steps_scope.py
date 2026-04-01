@@ -4,7 +4,11 @@
 # Imports
 # ============================================================================
 
+import sys
+
 from scripts.run import run_policy
+from scripts.run.policy import change_flags as policy_change_flags
+from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
 # Tests
@@ -16,8 +20,8 @@ def test_policy_steps_local_mode_skips_full_blocking_format_selection(tmp_path):
     docs_file.parent.mkdir(parents=True, exist_ok=True)
     docs_file.write_text('# guide\n', encoding='utf-8')
     changed_files = ['docs/guide.md']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -39,7 +43,7 @@ def test_policy_steps_local_mode_skips_full_blocking_format_selection(tmp_path):
     changed_blocking = by_label['Check format selection (changed, blocking)']
 
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             full_blocking,
             changed_only=True,
             flags=flags,
@@ -49,7 +53,7 @@ def test_policy_steps_local_mode_skips_full_blocking_format_selection(tmp_path):
         is False
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             changed_blocking,
             changed_only=True,
             flags=flags,
@@ -65,8 +69,8 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     docs_file.parent.mkdir(parents=True, exist_ok=True)
     docs_file.write_text('# guide\n', encoding='utf-8')
     changed_files = ['docs/guide.md']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -164,8 +168,8 @@ def test_policy_steps_run_pydoclint_and_docstring_coverage_for_script_python_cha
     script_path.parent.mkdir(parents=True, exist_ok=True)
     script_path.write_text('def demo() -> None:\n    return None\n', encoding='utf-8')
     changed_files = ['scripts/run/demo.py']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -193,7 +197,7 @@ def test_policy_steps_run_pydoclint_and_docstring_coverage_for_script_python_cha
     assert 'scripts/run/demo.py' in public_import_step['command']
     assert 'scripts/run/demo.py' in docstr_step['command']
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             pydoclint_step,
             changed_only=True,
             flags=flags,
@@ -203,7 +207,7 @@ def test_policy_steps_run_pydoclint_and_docstring_coverage_for_script_python_cha
         is True
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             public_import_step,
             changed_only=True,
             flags=flags,
@@ -213,7 +217,7 @@ def test_policy_steps_run_pydoclint_and_docstring_coverage_for_script_python_cha
         is True
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             docstr_step,
             changed_only=True,
             flags=flags,
@@ -229,8 +233,8 @@ def test_policy_steps_run_public_import_contracts_for_doc_changes(tmp_path):
     doc_path.parent.mkdir(parents=True, exist_ok=True)
     doc_path.write_text('# Guide\n', encoding='utf-8')
     changed_files = ['docs/guide.md']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -251,14 +255,14 @@ def test_policy_steps_run_public_import_contracts_for_doc_changes(tmp_path):
     public_import_step = by_label['Check public import contracts']
 
     assert public_import_step['command'] == [
-        run_policy.sys.executable,
+        sys.executable,
         'scripts/checks/check_public_import_contracts.py',
         'docs/guide.md',
     ]
 
 
 def test_build_change_flags_omit_retired_ty_baseline_flag():
-    flags = run_policy._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         ['rules/lint/baselines/ty-baseline.json']
     )
 
@@ -270,8 +274,8 @@ def test_policy_steps_skip_quality_inventory_and_governance_without_relevant_cha
     script_path.parent.mkdir(parents=True, exist_ok=True)
     script_path.write_text('def demo() -> None:\n    return None\n', encoding='utf-8')
     changed_files = ['scripts/run/demo.py']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -295,7 +299,7 @@ def test_policy_steps_skip_quality_inventory_and_governance_without_relevant_cha
     governance_scorecard_step = by_label['Generate governance scorecard']
 
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             quality_inventory_step,
             changed_only=True,
             flags=flags,
@@ -305,7 +309,7 @@ def test_policy_steps_skip_quality_inventory_and_governance_without_relevant_cha
         is False
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             quality_inventory_coverage_step,
             changed_only=True,
             flags=flags,
@@ -315,7 +319,7 @@ def test_policy_steps_skip_quality_inventory_and_governance_without_relevant_cha
         is False
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             governance_mapping_step,
             changed_only=True,
             flags=flags,
@@ -325,7 +329,7 @@ def test_policy_steps_skip_quality_inventory_and_governance_without_relevant_cha
         is False
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             governance_scorecard_step,
             changed_only=True,
             flags=flags,
@@ -341,8 +345,8 @@ def test_policy_steps_run_hosted_ci_validation_when_relevant_inputs_change(tmp_p
     workflow_path.parent.mkdir(parents=True, exist_ok=True)
     workflow_path.write_text('name: ci\n', encoding='utf-8')
     changed_files = ['.github/workflows/ci.yml']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -363,14 +367,14 @@ def test_policy_steps_run_hosted_ci_validation_when_relevant_inputs_change(tmp_p
 
     assert flags['hosted_ci'] is True
     assert hosted_ci_step['command'] == [
-        run_policy.sys.executable,
+        sys.executable,
         '-m',
         'scripts.maintenance.hosted_ci_validation',
         '--gitlab-dry-run',
         '--gitlab-include-jobs',
     ]
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             hosted_ci_step,
             changed_only=True,
             flags=flags,
@@ -383,8 +387,8 @@ def test_policy_steps_run_hosted_ci_validation_when_relevant_inputs_change(tmp_p
 
 def test_policy_steps_can_disable_hosted_ci_validation_via_env(monkeypatch, tmp_path):
     changed_files = ['.github/workflows/ci.yml']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     monkeypatch.setenv(run_policy.policy_constants.POLICY_SKIP_HOSTED_CI_ENV, '1')
 
     steps = run_policy._policy_steps(  # noqa: SLF001
@@ -412,8 +416,8 @@ def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_
     lint_gate_path.parent.mkdir(parents=True, exist_ok=True)
     lint_gate_path.write_text('[meta]\nversion = 1\n', encoding='utf-8')
     changed_files = ['.config/tooling/repo/lint_gates.toml']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -441,7 +445,7 @@ def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_
     assert flags['quality_inventory'] is True
     assert flags['governance_reporting'] is True
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             repo_ontology_step,
             changed_only=True,
             flags=flags,
@@ -451,7 +455,7 @@ def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_
         is True
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             docos_artifacts_step,
             changed_only=True,
             flags=flags,
@@ -461,7 +465,7 @@ def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_
         is True
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             quality_inventory_step,
             changed_only=True,
             flags=flags,
@@ -471,7 +475,7 @@ def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_
         is True
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             quality_inventory_coverage_step,
             changed_only=True,
             flags=flags,
@@ -481,7 +485,7 @@ def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_
         is False
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             governance_mapping_step,
             changed_only=True,
             flags=flags,
@@ -491,7 +495,7 @@ def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_
         is True
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             governance_scorecard_step,
             changed_only=True,
             flags=flags,
@@ -507,8 +511,8 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
     ssot_doc.parent.mkdir(parents=True, exist_ok=True)
     ssot_doc.write_text('# guide\n', encoding='utf-8')
     changed_files = ['docs/guides/guide.md']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -532,7 +536,7 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
     format_migration_audit_step = by_label['Generate format migration audit']
 
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             governance_mapping_step,
             changed_only=True,
             flags=flags,
@@ -542,7 +546,7 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
         is True
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             governance_scorecard_step,
             changed_only=True,
             flags=flags,
@@ -552,7 +556,7 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
         is False
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             compliance_report_step,
             changed_only=True,
             flags=flags,
@@ -562,7 +566,7 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
         is False
     )
     assert (
-        run_policy._should_run_step(  # noqa: SLF001
+        policy_shared._should_run_step(  # noqa: SLF001
             format_migration_audit_step,
             changed_only=True,
             flags=flags,

@@ -429,12 +429,12 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
             )
             continue
         priority_score = int(item.get('priority_score') or score)
-        confidence = _safe_float(item.get('confidence'))
-        expected_roi = _safe_float(item.get('expected_roi'))
+        confidence = sync_support._safe_float(item.get('confidence'))
+        expected_roi = sync_support._safe_float(item.get('expected_roi'))
         if confidence is None:
-            confidence = _fallback_confidence_from_score(score)
+            confidence = sync_support._fallback_confidence_from_score(score)
         if expected_roi is None:
-            expected_roi = _fallback_expected_roi_from_score(score)
+            expected_roi = sync_support._fallback_expected_roi_from_score(score)
         if priority_score < min_priority_score:
             _record_skip(
                 skip_reasons,
@@ -462,7 +462,7 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
                 details={'threshold': min_expected_roi},
             )
             continue
-        task_id = _task_id_for_opportunity(item)
+        task_id = sync_support._task_id_for_opportunity(item)
         task_spec = _build_task_spec(
             item,
             task_id,
@@ -542,7 +542,7 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
                 details={'canary_create_limit': canary_create_limit},
             )
             continue
-        utility, utility_score = _resolve_utility_payload(
+        utility, utility_score = sync_support._resolve_utility_payload(
             item=item,
             score=score,
             priority_score=priority_score,
@@ -614,13 +614,13 @@ def _record_skip(
         return
     score = int(item.get('score') or 0)
     priority_score = int(item.get('priority_score') or score)
-    confidence = _safe_float(item.get('confidence'))
-    expected_roi = _safe_float(item.get('expected_roi'))
+    confidence = sync_support._safe_float(item.get('confidence'))
+    expected_roi = sync_support._safe_float(item.get('expected_roi'))
     if confidence is None:
-        confidence = _fallback_confidence_from_score(score)
+        confidence = sync_support._fallback_confidence_from_score(score)
     if expected_roi is None:
-        expected_roi = _fallback_expected_roi_from_score(score)
-    utility, utility_score = _resolve_utility_payload(
+        expected_roi = sync_support._fallback_expected_roi_from_score(score)
+    utility, utility_score = sync_support._resolve_utility_payload(
         item=item,
         score=score,
         priority_score=priority_score,
@@ -818,13 +818,13 @@ def _build_task_spec(
     )
     score = int(opportunity.get('score') or 0)
     priority_score = int(opportunity.get('priority_score') or score)
-    confidence = _safe_float(opportunity.get('confidence'))
-    expected_roi = _safe_float(opportunity.get('expected_roi'))
+    confidence = sync_support._safe_float(opportunity.get('confidence'))
+    expected_roi = sync_support._safe_float(opportunity.get('expected_roi'))
     if confidence is None:
-        confidence = _fallback_confidence_from_score(score)
+        confidence = sync_support._fallback_confidence_from_score(score)
     if expected_roi is None:
-        expected_roi = _fallback_expected_roi_from_score(score)
-    _, utility_score = _resolve_utility_payload(
+        expected_roi = sync_support._fallback_expected_roi_from_score(score)
+    _, utility_score = sync_support._resolve_utility_payload(
         item=opportunity,
         score=score,
         priority_score=priority_score,
@@ -869,30 +869,13 @@ def _build_task_spec(
         'title': title,
         'goal': goal,
         'acceptance': acceptance,
-        'priority': _priority_from_score(priority_score),
-        'files': _candidate_files(skill_name),
+        'priority': sync_support._priority_from_score(priority_score),
+        'files': sync_support._candidate_files(skill_name),
         'scope': str(scope or ''),
         'risk_budget': str(risk_budget or ''),
         'responsible_agent_id': str(owner or ''),
         'commit_type': str(commit_type or ''),
     }
-
-
-_resolve_thresholds = sync_support._resolve_thresholds
-_load_opportunities = sync_support._load_opportunities
-_load_json = sync_support._load_json
-_candidate_files = sync_support._candidate_files
-_fallback_confidence_from_score = sync_support._fallback_confidence_from_score
-_fallback_expected_roi_from_score = sync_support._fallback_expected_roi_from_score
-_is_skill_name = sync_support._is_skill_name
-_priority_from_score = sync_support._priority_from_score
-_resolve_utility_payload = sync_support._resolve_utility_payload
-_safe_float = sync_support._safe_float
-_safe_int = sync_support._safe_int
-_task_id_for_opportunity = sync_support._task_id_for_opportunity
-_write_json = sync_support._write_json
-_write_history = sync_support._write_history
-_utc_now = sync_support._utc_now
 
 
 def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str, object]:

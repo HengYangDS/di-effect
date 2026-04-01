@@ -9,15 +9,16 @@ Boundary: No resolution or execution.
 # Imports
 # ============================================================================
 
-import importlib
 import json
-from typing import Any
 from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
 from typing import cast
+
+from graphlib import CycleError
+from graphlib import TopologicalSorter
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.collections.pmap import PMap
@@ -41,10 +42,6 @@ from di_effect_core.keys.metadata import key_metadata
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 from di_effect_core.registry.registration import Registration
-
-_GRAPHLIB = cast(Any, importlib.import_module('graphlib'))
-CycleError = _GRAPHLIB.CycleError
-TopologicalSorter = _GRAPHLIB.TopologicalSorter
 
 # ============================================================================
 # Dependency Guard

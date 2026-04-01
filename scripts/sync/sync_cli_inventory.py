@@ -36,7 +36,7 @@ from di_effect_tooling.repo.runbook_registry_inventory import (
     RUNBOOK_CLI_INVENTORY_START_MARKER as START_MARKER,
 )
 from di_effect_tooling.repo.runbook_registry_inventory import (
-    resolve_runbook_registry as _resolve_shared_runbook_registry,
+    resolve_runbook_registry as resolve_shared_runbook_registry,
 )
 from di_effect_tooling.workflow.cache import load_cache_entries
 from di_effect_tooling.workflow.cache import resolve_cache_enabled
@@ -257,7 +257,7 @@ def _collect_cli_sources(root: Path) -> List[Path]:
 
 def _resolve_runbook_registry(root: Path) -> Path:
     """Resolve the current runbook registry path with backward-compatible fallbacks."""
-    return _resolve_shared_runbook_registry(root)
+    return resolve_shared_runbook_registry(root)
 
 
 def _compute_fingerprint(root: Path, runbook: Path, config_dir: Optional[Path]) -> Optional[str]:  # noqa: C901

@@ -162,7 +162,7 @@ def test_collect_shim_reexport_signals_flags_compat_layer(tmp_path: Path):
         encoding='utf-8',
     )
     profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
-    signals = discover._collect_shim_reexport_signals(profiles)  # noqa: SLF001
+    signals = discover.profile_signals._collect_shim_reexport_signals(profiles)
     keyed = {(str(item['path']), str(item['signal'])): item for item in signals}
     assert ('packages/compat_surface.py', 'reexport_shim_surface') in keyed
     assert keyed[('packages/compat_surface.py', 'reexport_shim_surface')]['action'] == (
@@ -187,7 +187,7 @@ def test_collect_shim_reexport_signals_flags_thin_export_surface(tmp_path: Path)
         encoding='utf-8',
     )
     profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
-    signals = discover._collect_shim_reexport_signals(profiles)  # noqa: SLF001
+    signals = discover.profile_signals._collect_shim_reexport_signals(profiles)
     item = next(
         row
         for row in signals
@@ -227,7 +227,7 @@ def test_collect_shim_reexport_signals_ignores_type_checking_outcome_module(tmp_
         encoding='utf-8',
     )
     profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
-    signals = discover._collect_shim_reexport_signals(profiles)  # noqa: SLF001
+    signals = discover.profile_signals._collect_shim_reexport_signals(profiles)
     assert not any(
         str(item.get('path')) == 'packages/result_surface.py'
         and str(item.get('signal')) == 'reexport_shim_surface'
@@ -255,7 +255,7 @@ def test_collect_shim_reexport_signals_ignores_try_wrapped_cache_module(tmp_path
         encoding='utf-8',
     )
     profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
-    signals = discover._collect_shim_reexport_signals(profiles)  # noqa: SLF001
+    signals = discover.profile_signals._collect_shim_reexport_signals(profiles)
     assert not any(
         str(item.get('path')) == 'packages/cache_surface.py'
         and str(item.get('signal')) == 'reexport_shim_surface'
@@ -281,7 +281,7 @@ def test_collect_shim_reexport_signals_ignores_value_surface_module(tmp_path: Pa
         encoding='utf-8',
     )
     profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
-    signals = discover._collect_shim_reexport_signals(profiles)  # noqa: SLF001
+    signals = discover.profile_signals._collect_shim_reexport_signals(profiles)
     assert not any(
         str(item.get('path')) == 'packages/types_surface.py'
         and str(item.get('signal')) == 'reexport_shim_surface'
@@ -324,7 +324,7 @@ def test_collect_dry_duplicate_signals_detects_shared_kernel(tmp_path: Path):
     )
 
     profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
-    signals = discover._collect_dry_duplicate_signals(profiles)  # noqa: SLF001
+    signals = discover.profile_signals._collect_dry_duplicate_signals(profiles)
     rows = [item for item in signals if str(item.get('signal')) == 'dry_duplicate_logic']
     assert any(str(item.get('path')) == 'packages/alpha.py' for item in rows)
     assert any(str(item.get('path')) == 'scripts/beta.py' for item in rows)
@@ -430,7 +430,7 @@ def test_collect_semantic_clone_signals_detects_cross_domain_cluster(tmp_path: P
         path.write_text('\n'.join(lines), encoding='utf-8')
 
     profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
-    signals = discover._collect_semantic_clone_signals(profiles)  # noqa: SLF001
+    signals = discover.profile_signals._collect_semantic_clone_signals(profiles)
     rows = [item for item in signals if str(item.get('signal')) == 'semantic_clone_cluster']
     assert any(str(item.get('path')) == 'packages/alpha.py' for item in rows)
     item = next(row for row in rows if str(row.get('path')) == 'packages/alpha.py')
@@ -457,7 +457,7 @@ def test_collect_solid_signals_flags_large_responsibility_surface(tmp_path: Path
     module.write_text('\n'.join(chunks) + '\n', encoding='utf-8')
 
     profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
-    signals = discover._collect_solid_signals(profiles)  # noqa: SLF001
+    signals = discover.profile_signals._collect_solid_signals(profiles)
     assert len(signals) == 1
     item = signals[0]
     assert item['signal'] == 'solid_srp_breach'

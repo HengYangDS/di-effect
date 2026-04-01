@@ -51,7 +51,7 @@ __all__ = [
 # ============================================================================
 
 _LOCAL_RUNTIME_PROVIDER = 'control_plane'
-_DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
+DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
 _DEFAULT_REPORT_SUFFIX = 'agents_project'
 
 # ============================================================================
@@ -86,7 +86,7 @@ def run_project(args: SimpleNamespace) -> int:
     root = repo_root()
     overlay, overlay_meta = load_work_tracking_env_overlay(
         root=root,
-        env_file=str(getattr(args, 'env_file', _DEFAULT_ENV_FILE) or _DEFAULT_ENV_FILE),
+        env_file=str(getattr(args, 'env_file', DEFAULT_ENV_FILE) or DEFAULT_ENV_FILE),
         no_env_file=bool(getattr(args, 'no_env_file', False)),
         use_mcp_auth_token_fallback=bool(getattr(args, 'use_mcp_auth_token_fallback', True)),
     )
@@ -143,7 +143,7 @@ def run_project(args: SimpleNamespace) -> int:
         'mirror_fields': list(STATE_MIRROR_FIELDS),
         'authority_status': dict(authority_status),
         'inputs': {
-            'env_file': str(getattr(args, 'env_file', _DEFAULT_ENV_FILE) or _DEFAULT_ENV_FILE),
+            'env_file': str(getattr(args, 'env_file', DEFAULT_ENV_FILE) or DEFAULT_ENV_FILE),
             'no_env_file': bool(getattr(args, 'no_env_file', False)),
             'use_mcp_auth_token_fallback': bool(getattr(args, 'use_mcp_auth_token_fallback', True)),
             'owner': str(

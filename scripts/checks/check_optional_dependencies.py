@@ -29,7 +29,7 @@ from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.optional_dependencies_policy import OPTIONAL_DEPENDENCIES_IGNORE_UNUSED
 from di_effect_tooling.repo.optional_dependencies_policy import OPTIONAL_DEPENDENCIES_USAGE_PATTERN
-from di_effect_tooling.repo.packages import iter_package_dirs as _iter_package_dirs
+from di_effect_tooling.repo.packages import iter_package_dirs
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -182,7 +182,7 @@ def _run(args) -> int:
     root = repo_root()
     mismatches: List[Tuple[str, Set[str], Set[str]]] = []
 
-    for package_dir in _iter_package_dirs(root):
+    for package_dir in iter_package_dirs(root):
         pyproject = package_dir / 'pyproject.toml'
         src_dir = package_dir / 'src'
         if not pyproject.exists() or not src_dir.exists():

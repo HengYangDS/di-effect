@@ -35,9 +35,7 @@ from di_effect_tooling.repo.collaboration_artifact_defaults import COMPLIANCE_AR
 from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.collaboration_artifact_defaults import MAINTENANCE_ARTIFACTS_ROOT
 from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
-from di_effect_tooling.repo.config_layout_format_style import (
-    check_format_style_consistency as _check_format_style_consistency,
-)
+from di_effect_tooling.repo.config_layout_format_style import check_format_style_consistency
 from di_effect_tooling.repo.config_layout_policy import AGENT_AUTOMATION_ALLOWED_SUFFIXES
 from di_effect_tooling.repo.config_layout_policy import CONFIG_ALLOWED_DIRS
 from di_effect_tooling.repo.config_layout_policy import CONFIG_ALLOWED_FILES
@@ -1707,7 +1705,7 @@ def _check_lint_layout(root: Path) -> list:
     issues.extend(_check_lint_root_entries(root, lint_root))
     issues.extend(_check_lint_required_files(root))
     issues.extend(_check_lint_forbidden_paths(root))
-    issues.extend(_check_format_style_consistency(root))
+    issues.extend(check_format_style_consistency(root))
     return issues
 
 

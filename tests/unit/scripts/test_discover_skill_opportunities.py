@@ -8,6 +8,7 @@ import json
 from types import SimpleNamespace
 
 from scripts.maintenance import discover_skill_opportunities
+from scripts.maintenance import skill_opportunity_runtime as opportunity_runtime
 
 # ============================================================================
 # Tests
@@ -15,27 +16,16 @@ from scripts.maintenance import discover_skill_opportunities
 
 
 def test_classify_path_maps_known_domains():
+    assert opportunity_runtime._classify_path('docs/architecture/README.md') == 'docs-governance'  # noqa: SLF001
+    assert opportunity_runtime._classify_path('tools/mcp/config.json') == 'mcp-profile'  # noqa: SLF001
+    assert opportunity_runtime._classify_path('.config/tooling/mcp/catalog.toml') == 'mcp-profile'  # noqa: SLF001
+    assert opportunity_runtime._classify_path('./.config/tooling/mcp/catalog.toml') == 'mcp-profile'  # noqa: SLF001
     assert (
-        discover_skill_opportunities._classify_path('docs/architecture/README.md')
-        == 'docs-governance'
-    )  # noqa: SLF001
-    assert discover_skill_opportunities._classify_path('tools/mcp/config.json') == 'mcp-profile'  # noqa: SLF001
-    assert (
-        discover_skill_opportunities._classify_path('.config/tooling/mcp/catalog.toml')
-        == 'mcp-profile'
-    )  # noqa: SLF001
-    assert (
-        discover_skill_opportunities._classify_path('./.config/tooling/mcp/catalog.toml')
-        == 'mcp-profile'
-    )  # noqa: SLF001
-    assert (
-        discover_skill_opportunities._classify_path('.config/tooling/agents/team/README.md')
+        opportunity_runtime._classify_path('.config/tooling/agents/team/README.md')
         == 'coordination'
     )  # noqa: SLF001
-    assert (
-        discover_skill_opportunities._classify_path('scripts/run/run_tests.py') == 'quality-gates'
-    )  # noqa: SLF001
-    assert discover_skill_opportunities._classify_path('skills/demo/SKILL.md') == 'skills-platform'  # noqa: SLF001
+    assert opportunity_runtime._classify_path('scripts/run/run_tests.py') == 'quality-gates'  # noqa: SLF001
+    assert opportunity_runtime._classify_path('skills/demo/SKILL.md') == 'skills-platform'  # noqa: SLF001
 
 
 def test_build_report_emits_create_and_update_with_trends(tmp_path):
@@ -499,7 +489,7 @@ def test_apply_event_signals_uses_text_and_blocked_state_without_files():
     discover_skill_opportunities._apply_event_signals(  # noqa: SLF001
         domain_signals,
         rows,
-        discover_skill_opportunities._parse_ts('2090-01-01T00:00:00Z'),  # noqa: SLF001
+        opportunity_runtime._parse_ts('2090-01-01T00:00:00Z'),  # noqa: SLF001
     )
     bucket = domain_signals['mcp-profile']
     assert int(bucket['task_hits']) == 1
@@ -520,7 +510,7 @@ def test_apply_event_signals_tracks_cross_domain_conflicts():
     discover_skill_opportunities._apply_event_signals(  # noqa: SLF001
         domain_signals,
         rows,
-        discover_skill_opportunities._parse_ts('2090-01-01T00:00:00Z'),  # noqa: SLF001
+        opportunity_runtime._parse_ts('2090-01-01T00:00:00Z'),  # noqa: SLF001
     )
     docs_bucket = domain_signals['docs-governance']
     mcp_bucket = domain_signals['mcp-profile']
@@ -545,7 +535,7 @@ def test_rank_opportunities_includes_dynamic_domain_with_enough_hits():
     discover_skill_opportunities._apply_event_signals(  # noqa: SLF001
         domain_signals,
         rows,
-        discover_skill_opportunities._parse_ts('2090-01-01T00:00:00Z'),  # noqa: SLF001
+        opportunity_runtime._parse_ts('2090-01-01T00:00:00Z'),  # noqa: SLF001
     )
     opportunities = discover_skill_opportunities._rank_opportunities(  # noqa: SLF001
         domain_signals=domain_signals,
@@ -649,7 +639,7 @@ def test_load_sync_feedback_weights_builds_adaptive_domain_multipliers(tmp_path)
         ),
         encoding='utf-8',
     )
-    feedback = discover_skill_opportunities._load_sync_feedback_weights(  # noqa: SLF001
+    feedback = opportunity_runtime._load_sync_feedback_weights(  # noqa: SLF001
         root=root,
         window_days=36500,
         latest_report_path=latest,

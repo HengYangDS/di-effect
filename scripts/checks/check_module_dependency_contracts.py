@@ -31,7 +31,6 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-_ORDERED_SCOPE_ROWS = MODULE_DEPENDENCY_SCOPE_ROWS
 _ALLOWED_TARGET_IDS_BY_SCOPE_ID = {
     scope_id: set(target_ids)
     for scope_id, target_ids in MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID.items()
@@ -44,13 +43,13 @@ _ALLOWED_TARGET_IDS_BY_SCOPE_ID = {
 
 def _scope_for_relpath(rel_path: str):
     """Return the best matching governed module scope for one repo-relative path."""
-    return best_module_scope_for_relpath(rel_path, _ORDERED_SCOPE_ROWS)
+    return best_module_scope_for_relpath(rel_path, MODULE_DEPENDENCY_SCOPE_ROWS)
 
 
 def _collect_module_scope_violations(root: Path) -> List[str]:
     """Collect same-assembly module dependency contract violations."""
     violations: Set[str] = set()
-    for path in iter_scope_python_files(root, _ORDERED_SCOPE_ROWS):
+    for path in iter_scope_python_files(root, MODULE_DEPENDENCY_SCOPE_ROWS):
         rel = path.relative_to(root).as_posix()
         source_scope = _scope_for_relpath(rel)
         if source_scope is None:

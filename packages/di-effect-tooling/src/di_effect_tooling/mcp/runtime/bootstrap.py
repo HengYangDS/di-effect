@@ -13,9 +13,9 @@ from pathlib import Path
 from typing import Optional
 from typing import Union
 
+import di_effect_tooling.repo.pythonpath as repo_pythonpath
+import di_effect_tooling.repo.root as repo_root_module
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.pythonpath import build_pythonpath as _build_pythonpath
-from di_effect_tooling.repo.root import resolve_repo_root as _resolve_repo_root
 
 # ============================================================================
 # Exports
@@ -55,7 +55,7 @@ def build_pythonpath(root: Optional[Path] = None, include_root: bool = True) -> 
     Returns:
         str: Resolved PYTHONPATH string.
     """
-    return _build_pythonpath(root=root, include_root=include_root)
+    return repo_pythonpath.build_pythonpath(root=root, include_root=include_root)
 
 
 def resolve_repo_root(start: Optional[Union[str, Path]] = None) -> Path:
@@ -67,4 +67,4 @@ def resolve_repo_root(start: Optional[Union[str, Path]] = None) -> Path:
     Returns:
         Path: Resolved repository root.
     """
-    return _resolve_repo_root(start)
+    return repo_root_module.resolve_repo_root(start)

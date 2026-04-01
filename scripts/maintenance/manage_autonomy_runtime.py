@@ -48,7 +48,6 @@ _PROFILE_PKGDATA_REL = ('pkgdata', 'profiles', 'automation', 'manage_autonomy_ru
 _CORE_ACTIONS = {'start', 'stop', 'restart', 'status', 'doctor', 'recover', 'reap-orphans'}
 VALID_ACTIONS = frozenset(_CORE_ACTIONS)
 VALID_RUNTIMES = frozenset({'auto', 'docker'})
-_DEFAULT_GATE_SERVICES = AUTONOMY_GATE_AUX_SERVICES
 
 _PROFILE = load_toml_pkgdata_profile_strict(
     package='di_effect_tooling',
@@ -66,7 +65,7 @@ def _optional_profile_text(value: object) -> Optional[str]:
 
 def _default_required_services_csv(primary_service: str) -> str:
     """Build default required-services CSV from the primary service SSOT."""
-    services = dedupe_preserve_order([primary_service, *_DEFAULT_GATE_SERVICES])
+    services = dedupe_preserve_order([primary_service, *AUTONOMY_GATE_AUX_SERVICES])
     return ','.join(str(item) for item in services if str(item).strip())
 
 

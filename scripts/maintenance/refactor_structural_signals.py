@@ -23,27 +23,11 @@ DOMAIN_RULES = [
 ]
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
-def _normalize_path(value: str) -> str:
-    """Normalize path separators and trim."""
-    return value.replace('\\', '/').lstrip('./').strip()
-
-
-def _classify_domain(path: str) -> str:
-    """Classify domain from path prefix rules."""
-    normalized = _normalize_path(path)
-    if not normalized:
-        return 'feature-delivery'
-    for prefixes, domain in DOMAIN_RULES:
-        if normalized.startswith(prefixes):
-            return domain
-    return 'feature-delivery'
-
-
-def _collect_dry_duplicate_signals(
+def collect_dry_duplicate_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect DRY duplicate-function-body signals."""
@@ -146,7 +130,7 @@ def _collect_dry_duplicate_signals(
     return signals
 
 
-def _collect_semantic_clone_signals(
+def collect_semantic_clone_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect cross-file semantic-clone clusters for abstraction/unification opportunities."""
@@ -270,7 +254,7 @@ def _collect_semantic_clone_signals(
     return signals
 
 
-def _collect_solid_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
+def collect_solid_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
     """Collect SOLID/SRP structural signals for oversized responsibility surfaces."""
     signals: List[Dict[str, object]] = []
     for profile in profiles:
@@ -324,7 +308,7 @@ def _collect_solid_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[s
     return signals
 
 
-def _collect_shim_reexport_signals(
+def collect_shim_reexport_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect no-deprecated/no-shim signals."""
@@ -398,7 +382,22 @@ def _collect_shim_reexport_signals(
     return signals
 
 
-collect_dry_duplicate_signals = _collect_dry_duplicate_signals
-collect_semantic_clone_signals = _collect_semantic_clone_signals
-collect_solid_signals = _collect_solid_signals
-collect_shim_reexport_signals = _collect_shim_reexport_signals
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _normalize_path(value: str) -> str:
+    """Normalize path separators and trim."""
+    return value.replace('\\', '/').lstrip('./').strip()
+
+
+def _classify_domain(path: str) -> str:
+    """Classify domain from path prefix rules."""
+    normalized = _normalize_path(path)
+    if not normalized:
+        return 'feature-delivery'
+    for prefixes, domain in DOMAIN_RULES:
+        if normalized.startswith(prefixes):
+            return domain
+    return 'feature-delivery'

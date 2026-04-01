@@ -41,8 +41,8 @@ from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_SCOPE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_SCOPE
-from di_effect_tooling.lint.ruff_strict_baseline import ruff_baseline_items as _ruff_baseline_items
-from di_effect_tooling.lint.ruff_strict_baseline import ruff_new_findings as _ruff_new_findings
+from di_effect_tooling.lint.ruff_strict_baseline import ruff_baseline_items
+from di_effect_tooling.lint.ruff_strict_baseline import ruff_new_findings
 from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -351,7 +351,7 @@ def _run_ruff_audit(args: SimpleNamespace, root: Path) -> int:
         _emit_process_output(stdout=stdout, stderr=stderr)
         emit_line(f'Strict Ruff output could not be parsed: {exc}')
         return 1
-    baseline_items = _ruff_baseline_items(diagnostics)
+    baseline_items = ruff_baseline_items(diagnostics)
     if bool(args.refresh_baselines):
         _write_baseline(
             baseline_path,
@@ -378,7 +378,7 @@ def _run_ruff_audit(args: SimpleNamespace, root: Path) -> int:
     )
     if baseline_keys is None:
         return 1
-    new_findings = _ruff_new_findings(diagnostics, baseline_keys)
+    new_findings = ruff_new_findings(diagnostics, baseline_keys)
     if not new_findings:
         emit_line('Strict Ruff diagnostics matched baseline; no new findings.')
         return 0

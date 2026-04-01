@@ -6,7 +6,7 @@ from typing import List
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
-from scripts.checks.check_doc_depth import _find_deep_directories as find_deep_directories
+from scripts.checks.check_doc_depth import _find_deep_directories
 from scripts.checks.check_doc_depth import _run
 from scripts.checks.check_doc_depth import main
 
@@ -21,17 +21,17 @@ def _make_tree(tmp_path: Path, dirs: List[str]) -> None:
 
 
 def test_empty_directory(tmp_path: Path) -> None:
-    assert find_deep_directories(tmp_path) == []
+    assert _find_deep_directories(tmp_path) == []
 
 
 def test_within_limit(tmp_path: Path) -> None:
     _make_tree(tmp_path, ['a/b/c'])  # depth 3 == limit
-    assert find_deep_directories(tmp_path, max_depth=3) == []
+    assert _find_deep_directories(tmp_path, max_depth=3) == []
 
 
 def test_exceeds_limit(tmp_path: Path) -> None:
     _make_tree(tmp_path, ['a/b/c/d'])  # depth 4
-    violations = find_deep_directories(tmp_path, max_depth=3)
+    violations = _find_deep_directories(tmp_path, max_depth=3)
     assert len(violations) == 1
     rel, depth = violations[0]
     assert depth == 4
@@ -40,16 +40,16 @@ def test_exceeds_limit(tmp_path: Path) -> None:
 
 def test_exempt_dirs_skipped(tmp_path: Path) -> None:
     _make_tree(tmp_path, ['_build/a/b/c/d/e'])
-    assert find_deep_directories(tmp_path, max_depth=1) == []
+    assert _find_deep_directories(tmp_path, max_depth=1) == []
 
 
 def test_custom_exempt(tmp_path: Path) -> None:
     _make_tree(tmp_path, ['vendor/a/b/c/d'])
-    assert find_deep_directories(tmp_path, max_depth=1, exempt=('vendor',)) == []
+    assert _find_deep_directories(tmp_path, max_depth=1, exempt=('vendor',)) == []
 
 
 def test_nonexistent_root(tmp_path: Path) -> None:
-    assert find_deep_directories(tmp_path / 'nope') == []
+    assert _find_deep_directories(tmp_path / 'nope') == []
 
 
 # ============================================================================
@@ -84,18 +84,18 @@ def test_run_emits_failure_report_for_deep_directories(monkeypatch, tmp_path: Pa
 
     assert exit_code == 1
     assert len(reports) == 1
-    report, kwargs = reports[0]
-    assert report == rendering_module.render_check_failure_report(
+    report_text, metadata = reports[0]
+    assert report_text == rendering_module.render_check_failure_report(
         'Doc depth',
         rows=[('Root', tmp_path.as_posix()), ('Max depth', 3)],
         issues=['depth=4 a/b/c/d'],
         hint='flatten deep documentation directories or adjust exempt roots deliberately',
     )
-    assert kwargs['level'] == 'error'
-    assert kwargs['report_type'] == 'check_failure'
-    assert kwargs['report_title'] == 'Doc depth'
-    assert isinstance(kwargs['report_sections'], list)
-    assert kwargs['report_sections']
+    assert metadata['level'] == 'error'
+    assert metadata['report_type'] == 'check_failure'
+    assert metadata['report_title'] == 'Doc depth'
+    assert isinstance(metadata['report_sections'], list)
+    assert metadata['report_sections']
 
 
 def test_run_emits_success_when_depth_is_within_limit(monkeypatch, tmp_path: Path) -> None:

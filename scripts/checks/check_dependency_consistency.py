@@ -20,7 +20,7 @@ from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.packages import iter_package_pyprojects as _iter_package_pyprojects
+from di_effect_tooling.repo.packages import iter_package_pyprojects
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -81,7 +81,7 @@ def _load_pyproject_or_raise(root: Path, pyproject: Path) -> Dict[str, object]:
 def _collect_internal_packages(root: Path) -> Set[str]:
     """Collect internal package names from pyprojects."""
     internal: Set[str] = set()
-    for pyproject in _iter_package_pyprojects(root):
+    for pyproject in iter_package_pyprojects(root):
         data = _load_pyproject_or_raise(root, pyproject)
         project = data.get('project')
         if not isinstance(project, dict):
@@ -195,7 +195,7 @@ def _collect_dependency_state(
     """Collect dependency state across package pyprojects."""
     state = _RequirementState(internal=_collect_internal_packages(root))
     package_count = 0
-    for pyproject in _iter_package_pyprojects(root):
+    for pyproject in iter_package_pyprojects(root):
         data = _load_pyproject_or_raise(root, pyproject)
         project = data.get('project')
         if not isinstance(project, dict):

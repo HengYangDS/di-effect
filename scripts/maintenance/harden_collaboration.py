@@ -47,10 +47,10 @@ from di_effect_tooling.repo.collaboration_hardening_opportunity_engine import (
     OPPORTUNITY_ENGINE_TARGETS,
 )
 from di_effect_tooling.repo.collaboration_hardening_opportunity_engine import (
-    ensure_opportunity_engine_contract as _ensure_opportunity_engine_contract_impl,
+    ensure_opportunity_engine_contract as ensure_opportunity_engine_contract_impl,
 )
 from di_effect_tooling.repo.collaboration_hardening_opportunity_engine import (
-    probe_opportunity_engine_rewrites as _probe_opportunity_engine_rewrites_impl,
+    probe_opportunity_engine_rewrites as probe_opportunity_engine_rewrites_impl,
 )
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
@@ -545,7 +545,7 @@ def _ensure_pre_push_hook(*, root: Path, apply: bool) -> Dict[str, object]:
 
 def _ensure_opportunity_engine_contract(*, root: Path, apply: bool) -> Dict[str, object]:
     """Ensure docs opportunity engine stays on the public contract surface."""
-    return _ensure_opportunity_engine_contract_impl(
+    return ensure_opportunity_engine_contract_impl(
         root=root,
         apply=apply,
         finding_factory=_finding,
@@ -554,7 +554,7 @@ def _ensure_opportunity_engine_contract(*, root: Path, apply: bool) -> Dict[str,
 
 def _probe_opportunity_engine_rewrites(*, root: Path, apply: bool) -> Dict[str, object]:
     """Probe suspected commands and report if they rewrite opportunity engine targets."""
-    return _probe_opportunity_engine_rewrites_impl(
+    return probe_opportunity_engine_rewrites_impl(
         root=root,
         apply=apply,
         finding_factory=_finding,

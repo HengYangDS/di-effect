@@ -167,6 +167,12 @@ repos:
     language: system
     pass_filenames: false
     types: [python]
+  - id: check-public-private-alias-shims
+    name: Check public/private alias shims
+    entry: python -m scripts.checks.check_public_private_alias_shims
+    language: system
+    pass_filenames: false
+    types: [python]
   - id: deptry
     name: deptry dependency hygiene
     entry: python -m scripts.run.run_deptry --changed-only

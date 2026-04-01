@@ -5,9 +5,12 @@ Usage: Import Proxy from here instead of importing lazy_object_proxy directly.
 Boundary: No lazy resolution policy or proxy customization.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from importlib import import_module
 from typing import Any
-from typing import cast
 
 # ============================================================================
 # Exports
@@ -20,25 +23,17 @@ __all__ = ['Proxy']
 # ============================================================================
 
 
-def _load_lazy_object_proxy() -> Any:
-    """Import lazy_object_proxy or raise an explicit ImportError.
-
-    Returns:
-        Any: Imported lazy_object_proxy module.
-
-    Raises:
-        ImportError: If lazy_object_proxy is not installed.
-    """
+def _load_proxy() -> Any:
+    """Return lazy_object_proxy.Proxy or raise one explicit ImportError."""
     try:
-        return cast(Any, import_module('lazy_object_proxy'))
+        module = import_module('lazy_object_proxy')
     except ImportError as exc:
         raise ImportError('lazy_object_proxy is required for lazy dependency support') from exc
+    return module.Proxy
 
 
 # ============================================================================
 # Module State
 # ============================================================================
 
-_lazy_object_proxy = _load_lazy_object_proxy()
-
-Proxy = _lazy_object_proxy.Proxy
+Proxy = _load_proxy()

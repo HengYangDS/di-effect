@@ -27,7 +27,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
-from di_effect_tooling.repo.packages import iter_package_dirs as _iter_package_dirs
+from di_effect_tooling.repo.packages import iter_package_dirs
 from di_effect_tooling.repo.packages import package_module_name
 from di_effect_tooling.repo.root import repo_root
 
@@ -95,7 +95,7 @@ def run(
 
 def _iter_packages(root: Path) -> Iterable[Tuple[str, str, str]]:
     """Yield package names, module names, and source paths."""
-    for entry in _iter_package_dirs(root):
+    for entry in iter_package_dirs(root):
         pyproject = entry / 'pyproject.toml'
         if not pyproject.exists():
             continue

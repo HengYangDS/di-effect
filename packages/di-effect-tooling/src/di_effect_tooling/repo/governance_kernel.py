@@ -22,11 +22,11 @@ from di_effect_tooling.repo.root import repo_root
 
 from .governance_kernel_coverage import _validate_principle_coverage
 from .governance_kernel_coverage import (
-    validate_governance_principle_coverage as _validate_governance_principle_coverage_impl,
+    validate_governance_principle_coverage as validate_governance_principle_coverage_impl,
 )
 from .governance_kernel_graph import _validate_compiled_graph
 from .governance_kernel_graph import _validate_graph_surface
-from .governance_kernel_graph import compile_governance_graph as _compile_governance_graph
+from .governance_kernel_graph import compile_governance_graph as compile_governance_graph_source
 from .governance_kernel_registry import GOVERNANCE_PRINCIPLES_PATH
 from .governance_kernel_registry import GOVERNANCE_VOCABULARY_PATH
 from .governance_kernel_registry import _principles_payload
@@ -36,7 +36,7 @@ from .governance_kernel_registry import _validate_principle_registry_structure
 from .governance_kernel_registry import load_governance_principles
 from .governance_kernel_registry import load_governance_vocabulary
 from .governance_kernel_registry import (
-    validate_governance_principle_registry as _validate_governance_principle_registry_impl,
+    validate_governance_principle_registry as validate_governance_principle_registry_impl,
 )
 from .governance_kernel_support import DEFAULT_STAGE_ORDER
 from .governance_kernel_support import GOVERNANCE_KERNEL_EXCEPTIONS_PATH
@@ -263,7 +263,7 @@ def compile_governance_graph(
     principles_payload: Optional[Dict[str, object]] = None,
 ) -> Dict[str, object]:
     """Compile the kernel graph payload from tracked profile data."""
-    return _compile_governance_graph(
+    return compile_governance_graph_source(
         profile,
         exceptions_payload,
         principles_payload=principles_payload,
@@ -318,7 +318,7 @@ def validate_governance_kernel_bootstrap(root: Optional[Path] = None) -> List[st
 
 def validate_governance_principle_registry(root: Optional[Path] = None) -> List[str]:
     """Validate principle and vocabulary registry structure."""
-    return _validate_governance_principle_registry_impl(
+    return validate_governance_principle_registry_impl(
         root,
         load_governance_kernel_profile_fn=load_governance_kernel_profile,
         load_governance_principles_fn=load_governance_principles,
@@ -328,7 +328,7 @@ def validate_governance_principle_registry(root: Optional[Path] = None) -> List[
 
 def validate_governance_principle_coverage(root: Optional[Path] = None) -> List[str]:
     """Validate principle coverage closure across claims, proofs, and exceptions."""
-    return _validate_governance_principle_coverage_impl(
+    return validate_governance_principle_coverage_impl(
         root,
         load_governance_kernel_profile_fn=load_governance_kernel_profile,
         load_governance_kernel_exceptions_fn=load_governance_kernel_exceptions,

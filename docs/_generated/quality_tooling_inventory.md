@@ -1,9 +1,9 @@
 # Quality Tooling Inventory
 
-- Policy steps: 154
-- Policy tools: 138
-- Pre-commit hooks: 58
-- Pre-commit tools: 56
+- Policy steps: 155
+- Policy tools: 139
+- Pre-commit hooks: 59
+- Pre-commit tools: 57
 - just recipes (quality): 101
 - just commands (quality): 211
 - lint config files: 23
@@ -24,8 +24,8 @@
 - curated-action stacks: 3
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced scripts: 234
-- transitively covered scripts: 329
+- direct-referenced scripts: 235
+- transitively covered scripts: 330
 - uncovered check scripts: 0
 - uncovered run scripts: 0
 - principles tracked: 11
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          139 |            126 |
-| full      |          139 |            132 |
-| scheduled |          140 |            139 |
+| local     |          140 |            127 |
+| full      |          140 |            133 |
+| scheduled |          141 |            140 |
 
 ---
 
@@ -170,6 +170,7 @@
 | Check private import boundaries            | `scripts/checks/check_visibility_paths.py`                  | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_visibility_paths.py`                                                                                                             |
 | Check private import boundaries            | `scripts/checks/check_visibility_paths.py`                  | `local`                | `packages`                                     | `python scripts/checks/check_visibility_paths.py --changed-only --base HEAD --head HEAD`                                                                      |
 | Check public import contracts              | `scripts/checks/check_public_import_contracts.py`           | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_public_import_contracts.py`                                                                                                      |
+| Check public/private alias shims           | `scripts/checks/check_public_private_alias_shims.py`        | `full,local,scheduled` | `python`                                       | `python scripts/checks/check_public_private_alias_shims.py`                                                                                                   |
 | Check pydoclint                            | `scripts/run/run_pydoclint.py`                              | `full,local,scheduled` | `python`                                       | `python scripts/run/run_pydoclint.py`                                                                                                                         |
 | Check pyproject layout                     | `scripts/checks/check_pyproject_layout.py`                  | `full,local,scheduled` | `packages,pyproject`                           | `python scripts/checks/check_pyproject_layout.py`                                                                                                             |
 | Check quality tooling inventory            | `scripts/generate/generate_quality_tool_inventory.py`       | `full,scheduled`       | `quality_inventory`                            | `python scripts/generate/generate_quality_tool_inventory.py --check`                                                                                          |
@@ -376,6 +377,7 @@ Launcher
 | local                                                               | `check-package-data-layout`          | `scripts.checks.check_package_data_layout`               | \`\`     | `python -m scripts.checks.check_package_data_layout`                             |
 | local                                                               | `check-principle-coverage`           | `scripts.checks.check_principle_coverage`                | \`\`     | `python -m scripts.checks.check_principle_coverage`                              |
 | local                                                               | `check-principle-registry`           | `scripts.checks.check_principle_registry`                | \`\`     | `python -m scripts.checks.check_principle_registry`                              |
+| local                                                               | `check-public-private-alias-shims`   | `scripts.checks.check_public_private_alias_shims`        | \`\`     | `python -m scripts.checks.check_public_private_alias_shims`                      |
 | local                                                               | `check-script-literals`              | `scripts.checks.check_script_literals`                   | \`\`     | `python -m scripts.checks.check_script_literals --changed-only`                  |
 | local                                                               | `check-section-governance`           | `scripts.checks.check_section_governance`                | \`\`     | `python -m scripts.checks.check_section_governance --check --changed-only`       |
 | local                                                               | `check-spec-deltas`                  | `scripts.checks.check_spec_deltas`                       | \`\`     | `python -m scripts.checks.check_spec_deltas`                                     |

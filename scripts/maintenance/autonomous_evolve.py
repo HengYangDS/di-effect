@@ -323,20 +323,11 @@ def _utc_stamp() -> str:
     return datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
 
 
-_safe_id = runtime_helpers._safe_id
-_git_status = runtime_helpers._git_status
-_should_step = runtime_helpers._should_step
-
-
 def _profile_defaults(profile: str) -> Dict[str, object]:
     """Return profile defaults."""
     if profile not in PROFILE_DEFAULTS:
         raise typer.BadParameter('profile must be daily, weekly, or full.')
     return PROFILE_DEFAULTS[profile]
-
-
-_build_policy_command = runtime_helpers._build_policy_command
-_build_test_command = runtime_helpers._build_test_command
 
 
 def _resolve_modes(
@@ -535,7 +526,7 @@ def _execute_steps(
         enabled=ctx.policy_mode != 'none',
         runner=lambda: _run_step(
             'policy_gates',
-            _build_policy_command(ctx.policy_mode),
+            runtime_helpers._build_policy_command(ctx.policy_mode),
             env=ctx.env,
             root=ctx.root,
             evidence=ctx.evidence,
@@ -547,7 +538,7 @@ def _execute_steps(
     if stop:
         return exit_code
 
-    test_command = _build_test_command(ctx.test_mode)
+    test_command = runtime_helpers._build_test_command(ctx.test_mode)
     exit_code, stop = _run_stage(
         enabled=test_command is not None,
         runner=lambda: _run_step(
@@ -686,32 +677,6 @@ def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[
     with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
     return summary_path
-
-
-_capture_skill_snapshot = causality_helpers._capture_skill_snapshot
-_load_json_object = causality_helpers._load_json_object
-_extract_scoring = causality_helpers._extract_scoring
-_extract_opportunity_rows = causality_helpers._extract_opportunity_rows
-_build_skill_causality_report = causality_helpers._build_skill_causality_report
-_weight_deltas = causality_helpers._weight_deltas
-_ranking_deltas = causality_helpers._ranking_deltas
-_infer_weight_rank_links = causality_helpers._infer_weight_rank_links
-_build_causality_divergence_alerts = causality_helpers._build_causality_divergence_alerts
-_build_auto_denoise_recommendations = causality_helpers._build_auto_denoise_recommendations
-_load_recent_causality_reports = causality_helpers._load_recent_causality_reports
-_collect_diverged_domains = causality_helpers._collect_diverged_domains
-_collect_shift_domains = causality_helpers._collect_shift_domains
-_leading_membership_streak = causality_helpers._leading_membership_streak
-_domain_mean_score = causality_helpers._domain_mean_score
-_step_status = causality_helpers._step_status
-_write_skill_causality_report = causality_helpers._write_skill_causality_report
-_safe_int = causality_helpers._safe_int
-_safe_float = causality_helpers._safe_float
-_parse_ts = causality_helpers._parse_ts
-_load_json = causality_helpers._load_json
-_capture_refactor_snapshot = refactor_causality_helpers._capture_refactor_snapshot
-_build_refactor_causality_report = refactor_causality_helpers._build_refactor_causality_report
-_write_refactor_causality_report = refactor_causality_helpers._write_refactor_causality_report
 
 
 def _sync_steps(
@@ -878,7 +843,7 @@ def _commit_changes(  # noqa: PLR0913
             f'({MANUAL_WINDOW_LOCK_RELATIVE.as_posix()}); skipping autonomous commit.'
         )
         return 0
-    status = _git_status()
+    status = runtime_helpers._git_status()
     if not status:
         evidence.emit('No changes detected; skipping commit.')
         return 0
@@ -1002,7 +967,7 @@ def _run_cycle(
         },
     )
 
-    run_id = _safe_id(args.evidence_tag or _utc_stamp())
+    run_id = runtime_helpers._safe_id(args.evidence_tag or _utc_stamp())
     if args.evidence_tag is None and evidence.evidence_dir:
         record_assumption(
             evidence.evidence_dir,
@@ -1032,9 +997,9 @@ def _run_cycle(
     steps: List[Dict[str, object]] = []
     started_at = _utc_now()
     exit_code = 0
-    git_before = _git_status()
-    before_skill_snapshot = _capture_skill_snapshot(root)
-    before_refactor_snapshot = _capture_refactor_snapshot(root)
+    git_before = runtime_helpers._git_status()
+    before_skill_snapshot = causality_helpers._capture_skill_snapshot(root)
+    before_refactor_snapshot = refactor_causality_helpers._capture_refactor_snapshot(root)
     change_budget = _ChangeBudgetResult(
         max_changed_files=max_changed_files,
         introduced_changed_files=0,
@@ -1059,28 +1024,30 @@ def _run_cycle(
         exit_code = _execute_steps(args, exec_ctx)
     finally:
         finished_at = _utc_now()
-        git_after = _git_status()
-        after_skill_snapshot = _capture_skill_snapshot(root)
-        after_refactor_snapshot = _capture_refactor_snapshot(root)
-        skill_causality_report = _build_skill_causality_report(
+        git_after = runtime_helpers._git_status()
+        after_skill_snapshot = causality_helpers._capture_skill_snapshot(root)
+        after_refactor_snapshot = refactor_causality_helpers._capture_refactor_snapshot(root)
+        skill_causality_report = causality_helpers._build_skill_causality_report(
             before_snapshot=before_skill_snapshot,
             after_snapshot=after_skill_snapshot,
             steps=steps,
             root=root,
         )
-        skill_causality_report_path = _write_skill_causality_report(
+        skill_causality_report_path = causality_helpers._write_skill_causality_report(
             evidence,
             skill_causality_report,
         )
-        refactor_causality_report = _build_refactor_causality_report(
+        refactor_causality_report = refactor_causality_helpers._build_refactor_causality_report(
             before_snapshot=before_refactor_snapshot,
             after_snapshot=after_refactor_snapshot,
             steps=steps,
             root=root,
         )
-        refactor_causality_report_path = _write_refactor_causality_report(
-            evidence,
-            refactor_causality_report,
+        refactor_causality_report_path = (
+            refactor_causality_helpers._write_refactor_causality_report(
+                evidence,
+                refactor_causality_report,
+            )
         )
         change_budget = _evaluate_change_budget(
             git_before=git_before,

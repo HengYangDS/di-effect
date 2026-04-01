@@ -23,7 +23,7 @@ def test_resolve_active_scope_legacy_terms_enabled_defaults_true_for_scheduled(m
 
     monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
     assert run_policy._resolve_active_scope_legacy_terms_enabled('scheduled') is True  # noqa: SLF001
-    assert captured['name'] == run_policy._POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV  # noqa: SLF001
+    assert captured['name'] == run_policy.policy_constants.POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV  # noqa: SLF001
     assert captured['default'] is True
 
 
@@ -37,7 +37,7 @@ def test_resolve_active_scope_legacy_terms_enabled_defaults_false_for_local(monk
 
     monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
     assert run_policy._resolve_active_scope_legacy_terms_enabled('local') is False  # noqa: SLF001
-    assert captured['name'] == run_policy._POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV  # noqa: SLF001
+    assert captured['name'] == run_policy.policy_constants.POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV  # noqa: SLF001
     assert captured['default'] is False
 
 
@@ -51,7 +51,7 @@ def test_resolve_non_semantic_naming_enabled_defaults_true(monkeypatch):
 
     monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
     assert run_policy._resolve_non_semantic_naming_enabled('local') is True  # noqa: SLF001
-    assert captured['name'] == run_policy._POLICY_NON_SEMANTIC_NAMING_ENV  # noqa: SLF001
+    assert captured['name'] == run_policy.policy_constants.POLICY_NON_SEMANTIC_NAMING_ENV  # noqa: SLF001
     assert captured['default'] is True
 
 

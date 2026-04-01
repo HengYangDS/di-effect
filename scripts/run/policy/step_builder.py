@@ -32,44 +32,12 @@ from scripts.run.policy import work_tracking_commands as policy_work_tracking_co
 # Helpers
 # ============================================================================
 
-_ruff_default_paths = policy_targets._ruff_default_paths
-_collect_ruff_targets = policy_targets._collect_ruff_targets
-_build_py36_step = policy_python_steps._build_py36_step
-_collect_markdown_targets = policy_targets._collect_markdown_targets
-_include_changes_md = policy_targets._include_changes_md
-_filter_markdown_targets = policy_targets._filter_markdown_targets
-_collect_cli_smoke_targets = policy_change_flags._collect_cli_smoke_targets
-_collect_bom_targets = policy_targets._collect_bom_targets
-_should_inline_bom_targets = policy_targets._should_inline_targets
-_should_inline_doc_targets = policy_targets._should_inline_targets
-_should_inline_ruff_targets = policy_targets._should_inline_targets
-_append_pydoclint_step = policy_python_steps._append_pydoclint_step
-_append_docstr_coverage_step = policy_python_steps._append_docstr_coverage_step
-_append_public_import_contracts_step = policy_python_steps._append_public_import_contracts_step
-_append_mypy_step = policy_python_steps._append_mypy_step
-_append_ty_step = policy_python_steps._append_ty_step
-_make_step = policy_shared._make_step
-_resolve_section_governance_stage = policy_modes._resolve_section_governance_stage
-_build_work_tracking_commands = policy_work_tracking_commands._build_work_tracking_commands
-_env_int = policy_work_tracking_commands._env_int
-_POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV = policy_constants.POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV
-_POLICY_NON_SEMANTIC_NAMING_ENV = policy_constants.POLICY_NON_SEMANTIC_NAMING_ENV
-_POLICY_SKIP_HOSTED_CI_ENV = policy_constants.POLICY_SKIP_HOSTED_CI_ENV
-_SECTION_GOVERNANCE_STAGE_WARN = policy_constants.SECTION_GOVERNANCE_STAGE_WARN
-_SECTION_GOVERNANCE_STAGE_CHANGED = policy_constants.SECTION_GOVERNANCE_STAGE_CHANGED
-_SECTION_GOVERNANCE_STAGE_FULL = policy_constants.SECTION_GOVERNANCE_STAGE_FULL
-_SECTION_GOVERNANCE_TREND_BASELINE = policy_constants.SECTION_GOVERNANCE_TREND_BASELINE
-_POLICY_MODE_FAST = policy_constants.POLICY_MODE_FAST
-_POLICY_MODE_LOCAL = policy_constants.POLICY_MODE_LOCAL
-_POLICY_MODE_FULL = policy_constants.POLICY_MODE_FULL
-_POLICY_MODE_SCHEDULED = policy_constants.POLICY_MODE_SCHEDULED
-
 
 def _resolve_active_scope_legacy_terms_enabled(policy_mode: str) -> bool:
     """Return whether active-scope legacy term gate should run."""
-    scheduled_default = policy_mode == _POLICY_MODE_SCHEDULED
+    scheduled_default = policy_mode == policy_constants.POLICY_MODE_SCHEDULED
     return get_env_bool(
-        _POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV,
+        policy_constants.POLICY_ACTIVE_SCOPE_LEGACY_TERMS_ENV,
         default=scheduled_default,
     )
 
@@ -78,7 +46,7 @@ def _resolve_non_semantic_naming_enabled(policy_mode: str) -> bool:
     """Return whether non-semantic naming gate should run."""
     _ = policy_mode
     return get_env_bool(
-        _POLICY_NON_SEMANTIC_NAMING_ENV,
+        policy_constants.POLICY_NON_SEMANTIC_NAMING_ENV,
         default=True,
     )
 
@@ -134,7 +102,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     ]
     visibility_command = [sys.executable, 'scripts/checks/check_visibility_paths.py']
     full_module_layout = get_env_bool('DI_EFFECT_MODULE_LAYOUT_FULL', default=False) or (
-        policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED)
+        policy_mode in (policy_constants.POLICY_MODE_FULL, policy_constants.POLICY_MODE_SCHEDULED)
     )
     module_layout_env = {'DI_EFFECT_MODULE_LAYOUT_FULL': '1'} if full_module_layout else None
     if changed_only or not full_module_layout:
@@ -142,7 +110,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     if changed_only:
         _append_changed_scope(package_init_boundaries_command, base=base, head=head)
     full_visibility = get_env_bool('DI_EFFECT_VISIBILITY_FULL', default=False) or (
-        policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED)
+        policy_mode in (policy_constants.POLICY_MODE_FULL, policy_constants.POLICY_MODE_SCHEDULED)
     )
     if changed_only or not full_visibility:
         _append_changed_scope(visibility_command, base=base, head=head)
@@ -159,12 +127,14 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     if mermaid_config is not None:
         mermaid_command.extend(['--mermaid-config', mermaid_config])
     target_files = docs_scoped_files if docs_scoped_files is not None else changed_files
-    markdown_targets = _collect_markdown_targets(root, target_files)
-    markdown_targets_for_checks = _filter_markdown_targets(
+    markdown_targets = policy_targets._collect_markdown_targets(root, target_files)
+    markdown_targets_for_checks = policy_targets._filter_markdown_targets(
         markdown_targets,
-        include_changes=_include_changes_md(policy_mode),
+        include_changes=policy_targets._include_changes_md(policy_mode),
     )
-    if markdown_targets_for_checks and not _should_inline_doc_targets(markdown_targets_for_checks):
+    if markdown_targets_for_checks and not policy_targets._should_inline_targets(
+        markdown_targets_for_checks
+    ):
         emit_line('Markdown targets too long for inline args; scanning full tree.')
         markdown_targets_for_checks = []
     docs_targets = [
@@ -186,7 +156,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         for path in markdown_targets_for_checks
         if is_ssot_doc_path(path, docs_dirname=DOCS_DIRNAME)
     ]
-    if ssot_targets and not _should_inline_doc_targets(ssot_targets):
+    if ssot_targets and not policy_targets._should_inline_targets(ssot_targets):
         emit_line('SSOT targets too long for inline args; scanning full tree.')
         ssot_targets = []
     ssot_scan_targets = list(ssot_targets)
@@ -194,7 +164,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ssot_roots = resolve_ssot_roots(repo_root=root, docs_root=docs_root_path)
         ssot_scan_targets = [path.relative_to(root).as_posix() for path in ssot_roots]
     adr_targets = [path for path in ssot_scan_targets if path.startswith(f'{DOCS_DIRNAME}/adr/')]
-    cli_targets = _collect_cli_smoke_targets(root, target_files)
+    cli_targets = policy_change_flags._collect_cli_smoke_targets(root, target_files)
     cli_smoke_command = (
         [sys.executable, 'scripts/checks/check_cli_smoke.py', *cli_targets]
         if cli_targets
@@ -207,13 +177,13 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     )
     bom_command = [sys.executable, 'scripts/checks/check_bom.py']
     if changed_only and changed_files is not None:
-        bom_targets = _collect_bom_targets(root, changed_files)
+        bom_targets = policy_targets._collect_bom_targets(root, changed_files)
         if bom_targets:
-            if _should_inline_bom_targets(bom_targets):
+            if policy_targets._should_inline_targets(bom_targets):
                 bom_command.extend(bom_targets)
             else:
                 emit_line('BOM targets too long for inline args; scanning full tree.')
-    section_governance_stage = _resolve_section_governance_stage(policy_mode)
+    section_governance_stage = policy_modes._resolve_section_governance_stage(policy_mode)
     section_governance_command = [
         sys.executable,
         '-m',
@@ -222,7 +192,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         '--atlas-out',
         'var/reports/compliance/section-governance.json',
     ]
-    work_tracking_commands = _build_work_tracking_commands(
+    work_tracking_commands = policy_work_tracking_commands._build_work_tracking_commands(
         work_tracking_lock_strict_readiness=work_tracking_lock_strict_readiness,
         env_get=env_get,
         env_get_bool_fn=env_get_bool_fn,
@@ -289,7 +259,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _append_changed_scope(cross_platform_compat_command, base=base, head=head)
         if changed_files:
             inline_targets = list(dict.fromkeys(changed_files))
-            if _should_inline_bom_targets(inline_targets):
+            if policy_targets._should_inline_targets(inline_targets):
                 package_metadata_policy_command.extend(inline_targets)
                 json_rendering_command.extend(inline_targets)
                 script_literals_command.extend(inline_targets)
@@ -302,18 +272,18 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                     'package-metadata checks '
                     'will resolve git scope.'
                 )
-    if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:
+    if section_governance_stage == policy_constants.SECTION_GOVERNANCE_STAGE_WARN:
         section_governance_command.append('--warn-only')
-    elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_CHANGED:
+    elif section_governance_stage == policy_constants.SECTION_GOVERNANCE_STAGE_CHANGED:
         _append_changed_scope(section_governance_command, base=base, head=head)
     elif (
-        section_governance_stage == _SECTION_GOVERNANCE_STAGE_FULL
-        and _SECTION_GOVERNANCE_TREND_BASELINE
+        section_governance_stage == policy_constants.SECTION_GOVERNANCE_STAGE_FULL
+        and policy_constants.SECTION_GOVERNANCE_TREND_BASELINE
     ):
         section_governance_command.extend(
             [
                 '--trend-baseline',
-                _SECTION_GOVERNANCE_TREND_BASELINE,
+                policy_constants.SECTION_GOVERNANCE_TREND_BASELINE,
                 '--fail-on-regression',
             ]
         )
@@ -332,8 +302,10 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         'scripts/checks/check_format_selection.py',
     ]
     include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
-    hosted_ci_validation_enabled = not env_get_bool(_POLICY_SKIP_HOSTED_CI_ENV, default=False)
-    py36_step = _build_py36_step(
+    hosted_ci_validation_enabled = not env_get_bool(
+        policy_constants.POLICY_SKIP_HOSTED_CI_ENV, default=False
+    )
+    py36_step = policy_python_steps._build_py36_step(
         root,
         changed_only=changed_only,
         changed_files=changed_files,
@@ -374,56 +346,60 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         for step in steps:
             if step['label'] in doc_labels:
                 step['disabled'] = True
-    ruff_targets = _collect_ruff_targets(root, changed_files, flags)
+    ruff_targets = policy_targets._collect_ruff_targets(root, changed_files, flags)
     if sys.version_info >= (3, 7) and ruff_targets:
-        if not _should_inline_ruff_targets(ruff_targets):
+        if not policy_targets._should_inline_targets(ruff_targets):
             emit_line('Ruff targets too long for inline args; using default Ruff scope.')
-            ruff_targets = _ruff_default_paths()
+            ruff_targets = policy_targets._ruff_default_paths()
         steps.extend(
             [
-                _make_step(
+                policy_shared._make_step(
                     'Check ruff format',
                     [sys.executable, '-m', 'ruff', 'format', '--check', *ruff_targets],
                     requires=['python', 'pyproject'],
                 ),
-                _make_step(
+                policy_shared._make_step(
                     'Check ruff lint',
                     [sys.executable, '-m', 'ruff', 'check', *ruff_targets],
                     requires=['python', 'pyproject'],
                 ),
             ]
         )
-    _append_pydoclint_step(
+    policy_python_steps._append_pydoclint_step(
         steps,
         root=root,
         changed_only=changed_only,
         changed_files=changed_files,
     )
-    _append_public_import_contracts_step(
+    policy_python_steps._append_public_import_contracts_step(
         steps,
         root=root,
         changed_only=changed_only,
         changed_files=changed_files,
     )
-    _append_docstr_coverage_step(
+    policy_python_steps._append_docstr_coverage_step(
         steps,
         root=root,
         changed_only=changed_only,
         changed_files=changed_files,
     )
-    _append_mypy_step(
+    policy_python_steps._append_mypy_step(
         steps,
         root=root,
         changed_files=changed_files,
         mypy_changed_only=mypy_changed_only,
     )
-    _append_ty_step(
+    policy_python_steps._append_ty_step(
         steps,
         root=root,
         changed_files=changed_files,
         ty_changed_only=True,
     )
-    if policy_mode == _POLICY_MODE_LOCAL and changed_only and changed_files is not None:
+    if (
+        policy_mode == policy_constants.POLICY_MODE_LOCAL
+        and changed_only
+        and changed_files is not None
+    ):
         _apply_local_overrides(steps)
     return steps
 

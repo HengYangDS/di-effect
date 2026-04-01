@@ -23,7 +23,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
-from di_effect_tooling.repo.packages import iter_package_pyprojects as _iter_package_pyprojects
+from di_effect_tooling.repo.packages import iter_package_pyprojects
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -125,7 +125,7 @@ def _extract_dependencies(pyproject: Dict[str, object], source: Path) -> List[st
 def _collect_packages(root: Path) -> List[Dict[str, object]]:
     """Collect packages."""
     packages: List[Dict[str, object]] = []
-    for pyproject_path in _iter_package_pyprojects(root):
+    for pyproject_path in iter_package_pyprojects(root):
         data = load_pyproject(pyproject_path)
         name = _extract_project_name(data, pyproject_path)
         packages.append(

@@ -29,9 +29,6 @@ from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_TAS
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
-from di_effect_tooling.repo.opportunity_learning_runtime import (
-    build_bundle_command as _build_bundle_command,
-)
 from di_effect_tooling.repo.opportunity_learning_runtime import describe_opportunity_sync_snapshot
 from di_effect_tooling.repo.opportunity_learning_runtime import load_refactor_sync_summary
 from di_effect_tooling.repo.opportunity_learning_runtime import load_skill_discovery_health
@@ -97,16 +94,14 @@ def run(
     return _run(args)
 
 
-# ============================================================================
-# Helpers
-# ============================================================================
-
-build_bundle_command = _build_bundle_command
-
-
 def _summarize_skip_reasons(raw: object) -> Dict[str, object]:
     """Expose the shared skip-summary helper for local compatibility tests."""
     return learning_tune_runtime._summarize_skip_reasons(raw)  # noqa: SLF001
+
+
+def _build_bundle_command(*, profile: str, fail_fast: bool) -> List[str]:
+    """Expose the shared bundle-command builder for local compatibility tests."""
+    return learning_tune_runtime.build_bundle_command(profile=profile, fail_fast=fail_fast)
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -304,6 +299,13 @@ def _run(args: SimpleNamespace) -> int:
         )
     )
     return 0 if not failures else 1
+
+
+def __getattr__(name: str) -> object:
+    """Expose bounded compatibility helpers without reintroducing public definitions."""
+    if name == 'build_bundle_command':
+        return _build_bundle_command
+    raise AttributeError(name)
 
 
 def _build_commands(*, profile: str) -> List[Dict[str, object]]:

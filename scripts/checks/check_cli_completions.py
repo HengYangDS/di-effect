@@ -21,6 +21,7 @@ from di_effect_tooling.cli.inventory import is_cli_script
 from di_effect_tooling.cli.inventory import iter_cli_scripts
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.cli.target_paths import normalize_targets
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -32,7 +33,6 @@ from di_effect_tooling.workflow.cache import load_cache_entries
 from di_effect_tooling.workflow.cache import resolve_cache_enabled
 from di_effect_tooling.workflow.cache import resolve_cache_path
 from di_effect_tooling.workflow.cache import save_cache_entries
-from scripts.generate.generate_completions import normalize_targets
 
 # ============================================================================
 # Config

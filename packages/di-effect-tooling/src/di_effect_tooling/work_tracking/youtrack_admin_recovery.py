@@ -33,12 +33,6 @@ from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBA
 from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env
 from di_effect_tooling.work_tracking.youtrack_hub_api import HubApi
 from di_effect_tooling.work_tracking.youtrack_hub_api import HubRequestError
-from di_effect_tooling.work_tracking.youtrack_hub_api import (
-    detail_identifier as _detail_identifier_source,
-)
-from di_effect_tooling.work_tracking.youtrack_hub_api import (
-    extract_profile_email as _extract_profile_email_source,
-)
 
 # ============================================================================
 # Exports
@@ -69,11 +63,9 @@ DEFAULT_TIMEOUT_SECONDS = 8
 DEFAULT_OUTPUT = WORK_TRACKING_ARTIFACTS_ROOT + '/youtrack_admin_recovery.json'
 REPORT_SCHEMA_VERSION = 1
 _SOURCE_NONE = 'none'
-_detail_identifier = _detail_identifier_source
-_extract_profile_email = _extract_profile_email_source
-_typer = cast(Any, import_module('typer'))
-BadParameter = _typer.BadParameter
-emit_line = _typer.echo
+typer_runtime = cast(Any, import_module('typer'))
+BadParameter = typer_runtime.BadParameter
+emit_line = typer_runtime.echo
 
 # ============================================================================
 # Public API
@@ -90,7 +82,7 @@ def run(args: SimpleNamespace) -> int:
         int: ``0`` when recovery is ready, applied, or noop; otherwise ``1``.
 
     Raises:
-        BadParameter: If a required CLI argument is empty or malformed.
+        typer.BadParameter: If a required CLI argument is empty or malformed.
     """
     timeout_seconds = int(getattr(args, 'timeout_seconds', DEFAULT_TIMEOUT_SECONDS))
     if timeout_seconds < 1:

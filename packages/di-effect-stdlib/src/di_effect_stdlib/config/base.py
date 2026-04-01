@@ -17,8 +17,8 @@ from typing import Optional
 from typing import Type
 from typing import TypeVar
 
-import di_effect_stdlib.config.sources.core as _sources
-from di_effect_core.exceptions.config import ConfigError as _ConfigError
+import di_effect_stdlib.config.sources.core as sources_module
+from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.policy.strategies import StrategyRegistry
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
@@ -94,7 +94,7 @@ class BaseConfig:
             error: Raised when the operation fails.
         """
         hints = get_type_hints_cached(self.__class__)
-        registry = _sources.build_config_sources() if sources is None else sources
+        registry = sources_module.build_config_sources() if sources is None else sources
 
         for name, hint in hints.items():
             if name.startswith('_') or _is_classvar(hint):
@@ -111,7 +111,7 @@ class BaseConfig:
 
             result = cast_result(candidate.value, hint)
             if isinstance(result, Failure):
-                error = _ConfigError(
+                error = ConfigError(
                     "Failed to cast configuration field '{0}' to {1}".format(name, hint),
                     field=name,
                     value=candidate.value,
@@ -133,7 +133,7 @@ class BaseConfig:
         Returns:
             C: Config instance built from the data (defaults applied, env excluded).
         """
-        sources = _sources.build_config_sources(
+        sources = sources_module.build_config_sources(
             include_env=False,
             include_defaults=True,
         )
@@ -146,7 +146,7 @@ class BaseConfig:
         Returns:
             C: Config instance resolved from environment sources.
         """
-        sources = _sources.build_config_sources(
+        sources = sources_module.build_config_sources(
             include_overrides=False,
             include_env=True,
             include_defaults=False,

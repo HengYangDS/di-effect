@@ -12,12 +12,7 @@ Boundary: Delegates probing behavior to `di_effect_tooling.work_tracking.runtime
 from typing import Mapping
 from typing import Optional
 
-from di_effect_tooling.work_tracking.runtime_probe import (
-    render_work_provider_runtime_probe_summary as _render_work_provider_runtime_probe_summary,
-)
-from di_effect_tooling.work_tracking.runtime_probe import (
-    resolve_work_provider_runtime_probe as _resolve_work_provider_runtime_probe,
-)
+from di_effect_tooling.work_tracking import runtime_probe
 
 # ============================================================================
 # Exports
@@ -40,7 +35,7 @@ def resolve_work_provider_runtime_probe(
     timeout_seconds: float = 1.0,
 ):
     """Return one work-provider runtime probe payload via the MCP runtime layer."""
-    return _resolve_work_provider_runtime_probe(
+    return runtime_probe.resolve_work_provider_runtime_probe(
         provider,
         environ=environ,
         timeout_seconds=timeout_seconds,
@@ -49,4 +44,4 @@ def resolve_work_provider_runtime_probe(
 
 def render_work_provider_runtime_probe_summary(payload: Mapping[str, object]) -> str:
     """Render one work-provider runtime probe summary via the MCP runtime layer."""
-    return _render_work_provider_runtime_probe_summary(payload)
+    return runtime_probe.render_work_provider_runtime_probe_summary(payload)

@@ -57,7 +57,6 @@ _FORBIDDEN_TOKENS: Sequence[str] = (
 
 _TOKEN_ALLOWLIST: Dict[str, Set[str]] = {}
 
-_AUTONOMY_COMPOSE_PATH = AUTONOMY_COMPOSE_REL
 _AUTONOMY_HEALTHCHECK_REQUIRED = 'scripts.maintenance.manage_temporal_schedules doctor'
 _AUTONOMY_HEALTHCHECK_FORBIDDEN = 'scripts.maintenance.manage_local_scheduler'
 
@@ -134,9 +133,9 @@ def _check_forbidden_tokens(root: Path) -> List[str]:
 
 def _check_autonomy_compose_healthcheck(root: Path) -> List[str]:
     """Validate runtime healthcheck points to Temporal schedules doctor."""
-    path = root / _AUTONOMY_COMPOSE_PATH
+    path = root / AUTONOMY_COMPOSE_REL
     if not path.exists():
-        return [f'missing_file: {_AUTONOMY_COMPOSE_PATH}']
+        return [f'missing_file: {AUTONOMY_COMPOSE_REL}']
     text = read_text(path, encoding='utf-8', errors='replace')
     issues: List[str] = []
     if _AUTONOMY_HEALTHCHECK_REQUIRED not in text:
