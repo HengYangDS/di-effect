@@ -490,7 +490,9 @@ Local branch integration and release promotion MUST run through one dedicated li
 worktree so the primary checkout stays on the canonical integration branch and remains a
 coordination-only root. Internal replay and fast-forward git plumbing for that promotion path MUST
 isolate repository hook execution so local hook side effects cannot mutate the worktree during
-integration itself.
+integration itself. Local branch-publication guards and reviewed promotion checks for the tracked
+`submit/* -> dev -> master` lifecycle MUST derive branch-role decisions from the same canonical
+evaluator so local-first and hosted collaboration cannot drift.
 
 #### Scenario: remote review publication requires a local review branch
 
@@ -509,6 +511,13 @@ integration itself.
   role checks
 - AND a local `task/*` or `integration/*` branch MUST still be rejected even when the push refspec
   uses `HEAD`
+
+#### Scenario: local and hosted branch-role enforcement stay single-sourced
+
+- GIVEN the repository enforces branch roles in both local push guards and hosted promotion checks
+- WHEN either surface classifies review, integration, release, or local-only branches
+- THEN both surfaces MUST derive those decisions from the same canonical evaluator
+- AND the tracked lifecycle MUST remain `task/* -> integration/* -> submit/* -> dev -> master`
 
 ### Requirement: Explicit Task Ref Archive Cleanup Preserves Recovery
 
