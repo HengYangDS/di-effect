@@ -50,7 +50,7 @@ def pmap(value: Optional[Mapping[KMap, VMap]] = None) -> PMap[KMap, VMap]:
 
 
 def to_pmap(value: Optional[Mapping[KMap, VMap]]) -> PMap[KMap, VMap]:
-    """Convert an optional mapping into a persistent map.
+    """Legacy alias for ``pmap``.
 
     Args:
         value (Optional[Mapping[KMap, VMap]]): Mapping to convert, or None for an empty map.

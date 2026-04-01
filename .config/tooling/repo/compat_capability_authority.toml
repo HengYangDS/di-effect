@@ -92,7 +92,10 @@ canonical_symbols = [
   "set_map_backend_mode",
 ]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/map_backend.py"]
-allowed_wrapper_functions = ["packages/di-effect-core/src/di_effect_core/collections/pmap.py:pmap"]
+allowed_wrapper_functions = [
+  "packages/di-effect-core/src/di_effect_core/collections/pmap.py:pmap",
+  "packages/di-effect-core/src/di_effect_core/collections/pmap.py:to_pmap",
+]
 
 [[authority]]
 name = "stdlib.contextvars"

@@ -24,7 +24,6 @@ from graphlib import TopologicalSorter
 import di_effect_data.pipeline.schedule as pipeline_schedule
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
-from di_effect_core.collections.pmap import to_pmap
 from di_effect_core.computation.core import Computation
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
@@ -86,7 +85,7 @@ def _to_tuple(value: Optional[Sequence[T]]) -> Tuple[T, ...]:
 
 
 def _to_metadata(value: Optional[Mapping[str, object]]) -> PMap[str, object]:
-    return to_pmap(value)
+    return pmap(value)
 
 
 def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
@@ -128,7 +127,7 @@ def _to_deps(value: Optional[Mapping[str, object]]) -> Optional[PMap[str, object
     """
     if value is None:
         return None
-    return to_pmap(value)
+    return pmap(value)
 
 
 def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:

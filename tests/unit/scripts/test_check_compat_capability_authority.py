@@ -104,6 +104,41 @@ def test_collect_issues_skips_non_passthrough_wrapper(tmp_path: Path, monkeypatc
     assert issues == []
 
 
+def test_collect_issues_flags_transitive_same_module_wrapper_chain(
+    tmp_path: Path,
+    monkeypatch,
+):
+    _write(
+        tmp_path / 'packages' / 'sample_pkg' / 'sample.py',
+        (
+            'from di_effect_compat.map_backend import map_backend\n\n'
+            'def pmap(value=None):\n'
+            '    return map_backend(value)\n\n'
+            'def to_pmap(value):\n'
+            '    return pmap(value)\n'
+        ),
+    )
+    monkeypatch.setattr(
+        module,
+        'CANONICAL_TARGETS',
+        {'di_effect_compat.map_backend.map_backend': 'compat.map_backend'},
+    )
+    monkeypatch.setattr(module, 'OWNER_PATHS', frozenset())
+    monkeypatch.setattr(
+        module,
+        'ALLOWED_WRAPPER_FUNCTIONS',
+        frozenset({'packages/sample_pkg/sample.py:pmap'}),
+    )
+    monkeypatch.setattr(module, 'FAIL_ON_STALE_ALLOWLIST', False)
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'redundant_capability_wrapper:packages/sample_pkg/sample.py:to_pmap'
+        '->di_effect_compat.map_backend.map_backend'
+    ]
+
+
 def test_collect_issues_reports_stale_allowlist_wrapper(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(module, 'CANONICAL_TARGETS', {})
     monkeypatch.setattr(module, 'OWNER_PATHS', frozenset())

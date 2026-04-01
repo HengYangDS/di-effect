@@ -22,7 +22,6 @@ from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
-from di_effect_core.collections.pmap import to_pmap
 from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
@@ -55,7 +54,7 @@ class Event:
     event_id: str
     event_type: str
     payload: Mapping[str, Any]
-    metadata: PMap[str, object] = field(factory=pmap, converter=to_pmap)
+    metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
     occurred_at: datetime.datetime = field(
         factory=lambda: datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
     )

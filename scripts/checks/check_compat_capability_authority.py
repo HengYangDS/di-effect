@@ -182,6 +182,16 @@ def _extract_call(stmt: ast.Return) -> Optional[ast.Call]:
     return None
 
 
+def _module_function_names(tree: ast.AST) -> Set[str]:
+    """Return module-level function names for one parsed module."""
+    names: Set[str] = set()
+    for node in getattr(tree, 'body', ()):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        names.add(node.name)
+    return names
+
+
 def _forward_signature(
     node: Union[ast.FunctionDef, ast.AsyncFunctionDef],
 ) -> Tuple[Tuple[str, ...], int, Tuple[str, ...], str, str]:
@@ -252,12 +262,13 @@ def _is_passthrough_call(
     return used == expected
 
 
-def _function_wrapper_target(
+def _function_passthrough_target(
     node: Union[ast.FunctionDef, ast.AsyncFunctionDef],
     *,
     module_aliases: Dict[str, str],
+    module_function_names: Set[str],
 ) -> str:
-    """Return canonical target for a redundant wrapper function, else empty string."""
+    """Return passthrough target for a redundant wrapper function, else empty string."""
     body = _function_body_without_docstring(node)
     if not body or not isinstance(body[-1], ast.Return):
         return ''
@@ -269,12 +280,32 @@ def _function_wrapper_target(
     call = _extract_call(body[-1])
     if call is None:
         return ''
-    target = _resolve_dotted_name(call.func, aliases)
-    if target not in CANONICAL_TARGETS:
-        return ''
     if not _is_passthrough_call(node, call):
         return ''
-    return target
+    if isinstance(call.func, ast.Name) and call.func.id in module_function_names:
+        return call.func.id
+    return _resolve_dotted_name(call.func, aliases)
+
+
+def _resolve_wrapper_target(
+    name: str,
+    passthrough_targets: Dict[str, str],
+    *,
+    resolving: Optional[Set[str]] = None,
+) -> str:
+    """Resolve a wrapper chain to its canonical target when possible."""
+    target = passthrough_targets.get(name, '')
+    if not target:
+        return ''
+    if target in CANONICAL_TARGETS:
+        return target
+    if target not in passthrough_targets:
+        return ''
+    active = set() if resolving is None else set(resolving)
+    if name in active:
+        return ''
+    active.add(name)
+    return _resolve_wrapper_target(target, passthrough_targets, resolving=active)
 
 
 def _collect_wrappers(root: Path) -> Tuple[Dict[str, str], List[str]]:
@@ -298,13 +329,23 @@ def _collect_wrappers(root: Path) -> Tuple[Dict[str, str], List[str]]:
             )
             continue
         aliases = _module_aliases(tree)
+        function_names = _module_function_names(tree)
+        passthrough_targets: Dict[str, str] = {}
         for node in tree.body:
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
-            target = _function_wrapper_target(node, module_aliases=aliases)
+            target = _function_passthrough_target(
+                node,
+                module_aliases=aliases,
+                module_function_names=function_names,
+            )
+            if target:
+                passthrough_targets[node.name] = target
+        for name in sorted(passthrough_targets):
+            target = _resolve_wrapper_target(name, passthrough_targets)
             if not target:
                 continue
-            wrappers['{0}:{1}'.format(rel, node.name)] = target
+            wrappers['{0}:{1}'.format(rel, name)] = target
     return wrappers, issues
 
 

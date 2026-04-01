@@ -177,10 +177,10 @@ path = normalize_path(["data", "raw"], field="path")
 > **Section Goal**: Provide a shared helper for optional mapping -> PMap conversion.
 
 ```python
-from di_effect_core.collections.pmap import to_pmap
+from di_effect_core.collections.pmap import pmap
 
-metadata = to_pmap({"owner": "data-platform"})
-empty = to_pmap(None)
+metadata = pmap({"owner": "data-platform"})
+empty = pmap(None)
 ```
 
 ---

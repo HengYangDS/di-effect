@@ -20,7 +20,6 @@ from typing import TypeVar
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
-from di_effect_core.collections.pmap import to_pmap
 from di_effect_core.keys.core import NameKey
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.scope.manager import ScopeManager
@@ -66,7 +65,7 @@ class ContextBuilder:
     """Build and bind context objects into request scope."""
 
     key: str
-    bindings: PMap[str, object] = attrs.field(factory=pmap, converter=to_pmap)
+    bindings: PMap[str, object] = attrs.field(factory=pmap, converter=pmap)
 
     def __attrs_post_init__(self) -> None:
         """Normalize the context key after initialization."""
