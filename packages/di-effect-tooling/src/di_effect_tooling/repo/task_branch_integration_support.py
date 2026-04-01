@@ -174,6 +174,7 @@ def _source_replay_commits(
     root: Path,
     *,
     base_ref: str,
+    primary_ref: str,
     head_ref: str,
     run_git_fn: _RunGit,
 ) -> Tuple[str, ...]:
@@ -181,7 +182,8 @@ def _source_replay_commits(
 
     Args:
         root (Path): Repository root.
-        base_ref (str): Merge-base or integration ref used as the replay boundary.
+        base_ref (str): Merge-base used as the replay boundary.
+        primary_ref (str): Authoritative integration ref used for patch-equivalence inspection.
         head_ref (str): Task branch head ref used as the replay source.
         run_git_fn (_RunGit): Git runner used to inspect branch history.
 
@@ -228,7 +230,15 @@ def _source_replay_commits(
         )
         raise RuntimeError(message)
     commits = [line.strip() for line in str(result.stdout or '').splitlines() if line.strip()]
-    return tuple(commits)
+    if not commits:
+        return ()
+    already_landed = _patch_equivalent_commits(
+        root,
+        primary_ref=primary_ref,
+        head_ref=head_ref,
+        run_git_fn=run_git_fn,
+    )
+    return tuple(commit for commit in commits if commit not in already_landed)
 
 
 def _cherry_pick_commits(
@@ -257,6 +267,38 @@ def _cherry_pick_commits(
         detail or 'unknown cherry-pick error',
     )
     raise RuntimeError(message)
+
+
+def _patch_equivalent_commits(
+    root: Path,
+    *,
+    primary_ref: str,
+    head_ref: str,
+    run_git_fn: _RunGit,
+) -> Tuple[str, ...]:
+    """Return branch commits whose patches already exist in the primary ref."""
+    result = run_git_fn(
+        root,
+        ['cherry', primary_ref, head_ref],
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        detail = str(result.stderr or result.stdout or '').strip()
+        message = 'Failed to inspect patch-equivalent commits for {0}: {1}'.format(
+            head_ref,
+            detail or 'unknown error',
+        )
+        raise RuntimeError(message)
+    commits = []
+    for raw_line in str(result.stdout or '').splitlines():
+        line = raw_line.strip()
+        if not line.startswith('- '):
+            continue
+        remainder = line[2:].strip()
+        commit, _, _ = remainder.partition(' ')
+        if commit:
+            commits.append(commit)
+    return tuple(commits)
 
 
 def _abort_cherry_pick(root: Path, *, run_git_fn: _RunGit) -> None:

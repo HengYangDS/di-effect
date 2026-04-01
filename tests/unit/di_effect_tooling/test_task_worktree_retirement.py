@@ -100,7 +100,7 @@ def test_retire_task_worktree_rejects_unmerged_branch(tmp_path: Path) -> None:
     _create_task_branch(repo)
     _add_task_worktree(repo, tmp_path)
 
-    with pytest.raises(RuntimeError, match='not merged into dev'):
+    with pytest.raises(RuntimeError, match='not yet landed in dev'):
         module.retire_task_worktree(repo, branch_name='demo')
 
 
@@ -118,3 +118,25 @@ def test_retire_task_worktree_rejects_current_checkout_equal_task_worktree(tmp_p
         )
 
     assert task_worktree.exists()
+
+
+def test_retire_task_worktree_accepts_patch_equivalent_landing(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path)
+    _create_task_branch(repo)
+    task_worktree = _add_task_worktree(repo, tmp_path)
+    task_head = _run_git(repo, 'rev-parse', 'task/demo').stdout.strip()
+    _run_git(repo, 'cherry-pick', task_head)
+    archive_root = tmp_path / 'archive'
+
+    result = module.retire_task_worktree(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        delete=True,
+    )
+
+    assert result.branch_name == 'task/demo'
+    assert result.worktree_path == task_worktree.resolve()
+    assert not task_worktree.exists()
+    deleted_ref = _run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert deleted_ref.returncode != 0

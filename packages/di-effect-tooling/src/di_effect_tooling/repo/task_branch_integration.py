@@ -366,6 +366,7 @@ def _prepare_task_branch_replay(
     replayed_commits = _source_replay_commits(
         primary_root,
         base_ref=merge_base,
+        primary_ref=authoritative_ref,
         head_ref=task_branch,
     )
     if replayed_commits:
@@ -447,12 +448,19 @@ def _merge_base(root: Path, *, authoritative_ref: str, source_branch: str) -> st
     )
 
 
-def _source_replay_commits(root: Path, *, base_ref: str, head_ref: str) -> Tuple[str, ...]:
+def _source_replay_commits(
+    root: Path,
+    *,
+    base_ref: str,
+    primary_ref: str,
+    head_ref: str,
+) -> Tuple[str, ...]:
     """Delegate replay-commit discovery to support helpers.
 
     Args:
         root (Path): Repository root.
-        base_ref (str): Merge-base or integration ref used as the replay boundary.
+        base_ref (str): Merge-base used as the replay boundary.
+        primary_ref (str): Authoritative integration ref used for patch-equivalence inspection.
         head_ref (str): Task branch head ref used as the replay source.
 
     Returns:
@@ -461,6 +469,7 @@ def _source_replay_commits(root: Path, *, base_ref: str, head_ref: str) -> Tuple
     return support._source_replay_commits(
         root,
         base_ref=base_ref,
+        primary_ref=primary_ref,
         head_ref=head_ref,
         run_git_fn=_run_git,
     )

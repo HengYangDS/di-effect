@@ -2,7 +2,7 @@
 
 Responsibility: Remove clean landed task worktrees and archive the backing local task refs.
 Usage: Import from repo-local git cleanup scripts once a task has landed.
-Boundary: Remove only active linked task worktrees that are clean and already merged into the expected primary integration branch.
+Boundary: Remove only active linked task worktrees that are clean and already landed in the expected primary integration branch.
 """
 
 # ============================================================================
@@ -73,7 +73,7 @@ def retire_task_worktree(
         TaskWorktreeRetirementResult: Structured retirement result.
 
     Raises:
-        RuntimeError: If the task worktree is missing, dirty, unmerged, or git cleanup fails.
+        RuntimeError: If the task worktree is missing, dirty, not yet landed, or git cleanup fails.
         ValueError: If the task branch token is invalid.
     """
     normalized_branch = normalize_task_branch_name(branch_name)
@@ -112,13 +112,13 @@ def retire_task_worktree(
             task_worktree.as_posix(),
         )
         raise RuntimeError(message)
-    if not _branch_is_merged_into_primary(
+    if not _branch_is_landed_in_primary(
         primary_root,
         branch_name=normalized_branch,
         primary_branch=status.expected_branch,
     ):
         message = (
-            'Task branch {0} is not merged into {1}. '
+            'Task branch {0} is not yet landed in {1}. '
             'Integrate/export it first, or use archive_task_branch_refs for preservation-only cleanup.'
         ).format(
             normalized_branch,
@@ -158,8 +158,8 @@ def _find_task_worktree(root: Path, *, branch_name: str) -> Optional[Path]:
     return None
 
 
-def _branch_is_merged_into_primary(root: Path, *, branch_name: str, primary_branch: str) -> bool:
-    """Return whether one task branch is already merged into the primary branch."""
+def _branch_is_landed_in_primary(root: Path, *, branch_name: str, primary_branch: str) -> bool:
+    """Return whether one task branch is already landed in the primary branch."""
     result = run_command(
         ['git', 'merge-base', '--is-ancestor', branch_name, primary_branch],
         cwd=root,
@@ -169,14 +169,41 @@ def _branch_is_merged_into_primary(root: Path, *, branch_name: str, primary_bran
     )
     if result.returncode == 0:
         return True
-    if result.returncode == 1:
-        return False
-    detail = str(result.stderr or result.stdout or '').strip()
-    message = 'Failed to verify merge status for {0}: {1}'.format(
-        branch_name,
-        detail or 'unknown error',
+    if result.returncode != 1:
+        detail = str(result.stderr or result.stdout or '').strip()
+        message = 'Failed to verify merge status for {0}: {1}'.format(
+            branch_name,
+            detail or 'unknown error',
+        )
+        raise RuntimeError(message)
+    return not _branch_has_unlanded_commits(
+        root,
+        branch_name=branch_name,
+        primary_branch=primary_branch,
     )
-    raise RuntimeError(message)
+
+
+def _branch_has_unlanded_commits(root: Path, *, branch_name: str, primary_branch: str) -> bool:
+    """Return whether the branch still carries commits whose patches are not in the primary branch."""
+    result = run_command(
+        ['git', 'cherry', primary_branch, branch_name],
+        cwd=root,
+        capture_output=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode != 0:
+        detail = str(result.stderr or result.stdout or '').strip()
+        message = 'Failed to inspect landed patch status for {0}: {1}'.format(
+            branch_name,
+            detail or 'unknown error',
+        )
+        raise RuntimeError(message)
+    for raw_line in str(result.stdout or '').splitlines():
+        line = raw_line.strip()
+        if line.startswith('+ '):
+            return True
+    return False
 
 
 def _run_git_checked(root: Path, args: Sequence[str], *, label: str) -> None:

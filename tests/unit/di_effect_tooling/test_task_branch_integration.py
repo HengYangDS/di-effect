@@ -100,6 +100,7 @@ def test_integrate_task_branch_replays_commits_promotes_release_and_pushes(
             _completed(stdout='base123\n'),
             _completed(stdout=''),
             _completed(stdout='c1\nc2\n'),
+            _completed(stdout=''),
             _completed(),
             _completed(),
             _completed(returncode=0),
@@ -149,27 +150,28 @@ def test_integrate_task_branch_replays_commits_promotes_release_and_pushes(
     assert result.promoted_release_branch == 'master'
     assert result.pushed_refs == ('dev', 'master')
     assert run_command.call_args_list[1].args[0] == ['git', 'reset', '--hard', 'origin/dev']
+    assert run_command.call_args_list[5].args[0] == ['git', 'cherry', 'origin/dev', 'task/demo']
     _assert_hook_isolated_command(
-        run_command.call_args_list[5].args[0],
+        run_command.call_args_list[6].args[0],
         'cherry-pick',
         'c1',
         'c2',
     )
     _assert_hook_isolated_command(
-        run_command.call_args_list[6].args[0],
+        run_command.call_args_list[7].args[0],
         'merge',
         '--ff-only',
         'integration/dev',
     )
-    assert run_command.call_args_list[7].args[0] == [
+    assert run_command.call_args_list[8].args[0] == [
         'git',
         'merge-base',
         '--is-ancestor',
         'master',
         'dev',
     ]
-    assert run_command.call_args_list[8].args[0] == ['git', 'branch', '-f', 'master', 'dev']
-    assert run_command.call_args_list[9].args[0] == ['git', 'push', 'origin', 'dev', 'master']
+    assert run_command.call_args_list[9].args[0] == ['git', 'branch', '-f', 'master', 'dev']
+    assert run_command.call_args_list[10].args[0] == ['git', 'push', 'origin', 'dev', 'master']
 
 
 def test_integrate_task_branch_rejects_dirty_integration_worktree(tmp_path: Path) -> None:
@@ -337,6 +339,54 @@ def test_source_replay_commits_raises_when_reverse_listing_fails(tmp_path: Path)
         module._source_replay_commits(  # noqa: SLF001
             tmp_path,
             base_ref='base123',
+            primary_ref='origin/dev',
+            head_ref='task/demo',
+        )
+
+
+def test_source_replay_commits_skips_patch_equivalent_commits(tmp_path: Path) -> None:
+    commands = iter(
+        [
+            _completed(stdout=''),
+            _completed(stdout='c1\nc2\n'),
+            _completed(stdout='- c1\n+ c2\n'),
+        ]
+    )
+
+    with patch.object(
+        module,
+        '_run_git',
+        side_effect=lambda *args, **kwargs: next(commands),
+    ) as run_git:
+        result = module._source_replay_commits(  # noqa: SLF001
+            tmp_path,
+            base_ref='base123',
+            primary_ref='origin/dev',
+            head_ref='task/demo',
+        )
+
+    assert result == ('c2',)
+    assert run_git.call_args_list[2].args[1] == ['cherry', 'origin/dev', 'task/demo']
+
+
+def test_source_replay_commits_raises_when_cherry_inspection_fails(tmp_path: Path) -> None:
+    commands = iter(
+        [
+            _completed(stdout=''),
+            _completed(stdout='c1\n'),
+            _completed(returncode=1, stderr='cherry failed'),
+        ]
+    )
+
+    with patch.object(
+        module,
+        '_run_git',
+        side_effect=lambda *args, **kwargs: next(commands),
+    ), pytest.raises(RuntimeError, match='Failed to inspect patch-equivalent commits'):
+        module._source_replay_commits(  # noqa: SLF001
+            tmp_path,
+            base_ref='base123',
+            primary_ref='origin/dev',
             head_ref='task/demo',
         )
 
@@ -450,6 +500,7 @@ def test_export_submit_branch_replays_commits_materializes_branch_and_pushes(
             _completed(stdout='base123\n'),
             _completed(stdout=''),
             _completed(stdout='c1\nc2\n'),
+            _completed(stdout=''),
             _completed(),
             _completed(),
             _completed(stdout='submitsha\n'),
@@ -498,10 +549,11 @@ def test_export_submit_branch_replays_commits_materializes_branch_and_pushes(
         ['git', 'rev-list', '--merges', 'base123..task/demo'],
         ['git', 'rev-list', '--reverse', 'base123..task/demo'],
     ]
-    _assert_hook_isolated_command(commands_seen[5], 'cherry-pick', 'c1', 'c2')
-    assert commands_seen[6] == ['git', 'branch', '-f', 'submit/demo', 'integration/dev']
-    assert commands_seen[7] == ['git', 'rev-parse', 'submit/demo']
-    assert commands_seen[8] == [
+    assert commands_seen[5] == ['git', 'cherry', 'origin/dev', 'task/demo']
+    _assert_hook_isolated_command(commands_seen[6], 'cherry-pick', 'c1', 'c2')
+    assert commands_seen[7] == ['git', 'branch', '-f', 'submit/demo', 'integration/dev']
+    assert commands_seen[8] == ['git', 'rev-parse', 'submit/demo']
+    assert commands_seen[9] == [
         'git',
         'push',
         '--force-with-lease',
