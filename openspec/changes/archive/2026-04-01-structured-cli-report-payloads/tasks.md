@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 8/9 completed
+- State: archived
+- Progress: 9/9 completed
 - Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -38,4 +42,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after it is merged and promoted.
+- [x] 3.1 Archive the change after it is merged and promoted.
