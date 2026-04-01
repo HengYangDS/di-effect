@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 6/8 completed
+- State: archived
+- Progress: 8/8 completed
 - Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -23,7 +27,7 @@
 
 - [x] 1.1 Remove the duplicate `pyyaml>=5.4` entry from
   `packages/di-effect-tooling/pyproject.toml`.
-- [ ] 1.2 Stage the pyproject fix together with the OpenSpec delta in the cleanup task worktree.
+- [x] 1.2 Stage the pyproject fix together with the OpenSpec delta in the cleanup task worktree.
 
 ---
 
@@ -31,5 +35,5 @@
 
 - [x] 2.1 Run `python -m scripts.checks.check_pyproject_layout --package di-effect-tooling`.
 - [x] 2.2 Run `python -m scripts.checks.check_module_dependency_contracts`.
-- [ ] 2.3 Commit through the pre-commit gate and integrate the task worktree through
+- [x] 2.3 Commit through the pre-commit gate and integrate the task worktree through
   `integration/dev`.
