@@ -12,6 +12,9 @@ roots = ["scripts"]
 suffixes = [".py"]
 exclude_paths = ["scripts/checks/check_path_resolution_wrappers.py"]
 
+[governance]
+review_window_days = 30
+
 [rules]
 resolver_function_names = ["resolve_repo_path", "resolve_optional_repo_path"]
 fail_on_stale_allowlist = true

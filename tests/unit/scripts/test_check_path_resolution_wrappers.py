@@ -82,16 +82,16 @@ def test_main_emits_failure_report_when_wrapper_issues_are_found(monkeypatch, tm
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Path-resolution wrappers',
-                issues=issues,
-                hint='call canonical resolver helpers directly and prune stale allowlist wrappers',
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Path-resolution wrappers',
+        issues=issues,
+        hint='call canonical resolver helpers directly and prune stale allowlist wrappers',
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Path-resolution wrappers'
 
 
 def test_main_emits_success_when_wrapper_scan_is_clean(monkeypatch, tmp_path: Path):
