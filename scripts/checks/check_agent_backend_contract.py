@@ -29,8 +29,11 @@ FORBIDDEN_MARKERS = (
         re.compile(r'(?<![A-Za-z0-9_.-])\.codex(?=[/\\` \t\r\n<>()\[\]{}:;,.!?-]|$)'),
     ),
     (
-        '.claude/',
-        re.compile(r'(?<![A-Za-z0-9_.-])\.claude(?=[/\\` \t\r\n<>()\[\]{}:;,.!?-]|$)'),
+        '.<backend>/',
+        re.compile(
+            r'(?<![A-Za-z0-9_.-])\.(?!codex/)[A-Za-z][A-Za-z0-9_-]*/'
+            r'(?:skills|commands|agents?|prompts)(?=[/\\` \t\r\n<>()\[\]{}:;,.!?-]|$)'
+        ),
     ),
     (
         'openspec init --tools <vendor>',
@@ -71,7 +74,9 @@ ROOT_DEPENDENCY_PHRASES = (
     ' lives at ',
 )
 
-ROOT_SUBPATH_RE = re.compile(r'\.(?:codex|claude)/(?:skills|commands|agents?|prompts)(?:[/\\` ]|$)')
+ROOT_SUBPATH_RE = re.compile(
+    r'\.[A-Za-z][A-Za-z0-9_-]*/(?:skills|commands|agents?|prompts)(?:[/\\` ]|$)'
+)
 BACKEND_SKILL_PATH_RE = re.compile(
     r'skills/[^/]+/agents/(?!interface\.ya?ml\b)[A-Za-z0-9_.-]+\.(?:yaml|yml)\b'
 )

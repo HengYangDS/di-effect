@@ -17,7 +17,7 @@ workflow skills that are independent of any vendor-specific root directory.
   `skills/openspec-*/`
 - AND those skills MUST operate through official `openspec` CLI status, instruction,
   validation, and archive surfaces
-- AND they MUST NOT require `.codex/`, `.claude/`, or another vendor-specific root as
+- AND they MUST NOT require `.codex/` or another vendor-specific root as
   repository truth
 
 #### Scenario: Repository guidance extends the shared workflow contract

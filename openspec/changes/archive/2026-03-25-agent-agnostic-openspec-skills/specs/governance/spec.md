@@ -22,10 +22,10 @@ artifact lifecycle or folder semantics.
 
 #### Scenario: Agent backend integration stays optional
 
-- GIVEN the repository is used from Codex, Claude, or another agent backend
+- GIVEN the repository is used from Codex, OpenAI, or another agent backend
 - WHEN maintainers inspect the tracked workflow contract
 - THEN canonical repository guidance MUST live under `openspec/` and `skills/`
-- AND no vendor-specific root directory such as `.codex/` or `.claude/` is required as
+- AND no vendor-specific root directory such as `.codex/` or another backend-named root is required as
   repository source of truth
 
 #### Scenario: Repo-local OpenSpec checks stay additive

@@ -80,15 +80,15 @@ def test_main_emits_failure_report_for_private_access_violations(monkeypatch, tm
     exit_code = module.main()
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Script private access',
-                issues=['forbidden_private_access:scripts/alpha/service.py|scripts.beta._internal'],
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert report == rendering_module.render_check_failure_report(
+        'Script private access',
+        issues=['forbidden_private_access:scripts/alpha/service.py|scripts.beta._internal'],
+    )
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == 'Script private access'
 
 
 def test_main_emits_success_when_no_private_access_violations_exist(monkeypatch, tmp_path: Path):

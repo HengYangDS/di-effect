@@ -47,7 +47,7 @@ In scope:
 Out of scope:
 
 - inventing a second tracked ownership registry outside live capability specs;
-- keeping vendor-specific roots such as `.codex/` or `.claude/` as tracked repository
+- keeping vendor-specific roots such as `.codex/` or another backend-named root as tracked repository
   truth;
 - introducing a remote or HTTP OpenSpec MCP transport when the repository only implements
   a local stdio bridge over the CLI;

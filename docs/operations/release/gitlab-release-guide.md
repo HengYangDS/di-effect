@@ -144,8 +144,6 @@ See [Migration Guide](../../guides/usage/migration-guide.md) for details.
 
 Architecture Committee, Development Team, CFI Data Foundation
 
-🤖 Generated with Claude Code Co-Authored-By: Claude <noreply@anthropic.com>
-
 ---
 
 ## Step 3: Upload Release Assets (Wheel Files)

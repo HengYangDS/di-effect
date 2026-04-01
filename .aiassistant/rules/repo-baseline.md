@@ -30,5 +30,5 @@ not as an additional source of truth.
   [`scripts/`](../../scripts/README.md), [`tests/`](../../tests/),
   [`docs/`](../../docs/README.md), and [`tools/`](../../tools/README.md).
 - When changing APIs or architecture contracts, update SSOT/ADR first.
-- Do not treat vendor-specific roots such as `.codex/`, `.claude/`, or `.aiassistant/` as
+- Do not treat vendor-specific roots such as `.codex/` or `.aiassistant/` as
   canonical repo truth.

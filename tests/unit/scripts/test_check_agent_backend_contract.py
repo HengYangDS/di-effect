@@ -8,12 +8,15 @@ from scripts.checks import check_agent_backend_contract as module
 
 def test_collect_issues_reports_vendor_root_marker(tmp_path: Path):
     readme = tmp_path / 'README.md'
-    readme.write_text('Canonical workflow lives under `.codex/skills/`.\n', encoding='utf-8')
+    readme.write_text(
+        'Canonical workflow lives under `.vendor-root/skills/`.\n',
+        encoding='utf-8',
+    )
 
     issues = module._collect_issues(tmp_path, [readme])  # noqa: SLF001
 
     assert len(issues) == 1
-    assert '.codex/' in issues[0]
+    assert '.<backend>/' in issues[0]
 
 
 def test_collect_issues_reports_vendor_init_command(tmp_path: Path):
@@ -44,7 +47,7 @@ def test_collect_issues_allows_negative_backend_constraints(tmp_path: Path):
     spec_path = tmp_path / 'openspec' / 'specs' / 'proof-baseline' / 'spec.md'
     spec_path.parent.mkdir(parents=True, exist_ok=True)
     spec_path.write_text(
-        'Tracked workflow MUST NOT require `.codex/`, `.claude/`, or another vendor root.\n',
+        'Tracked workflow MUST NOT require `.codex/`, another backend-named root, or any other vendor root.\n',
         encoding='utf-8',
     )
 
@@ -57,7 +60,7 @@ def test_collect_issues_allows_quality_scenario_examples(tmp_path: Path):
     spec_path = tmp_path / 'openspec' / 'specs' / 'proof-baseline' / 'spec.md'
     spec_path.parent.mkdir(parents=True, exist_ok=True)
     spec_path.write_text(
-        'WHEN a maintainer adds `.codex/`, `.claude/`, or another vendor root as a canonical workflow dependency.\n',
+        'WHEN a maintainer adds `.codex/`, another backend-named root, or any other vendor root as a canonical workflow dependency.\n',
         encoding='utf-8',
     )
 
@@ -69,7 +72,7 @@ def test_collect_issues_allows_quality_scenario_examples(tmp_path: Path):
 def test_main_ignores_archived_changes(monkeypatch, tmp_path: Path):
     archived = tmp_path / 'openspec' / 'changes' / 'archive' / '2026-03-25-demo' / 'proposal.md'
     archived.parent.mkdir(parents=True, exist_ok=True)
-    archived.write_text('Historical `.claude/commands/` reference.\n', encoding='utf-8')
+    archived.write_text('Historical `.vendor-root/commands/` reference.\n', encoding='utf-8')
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 

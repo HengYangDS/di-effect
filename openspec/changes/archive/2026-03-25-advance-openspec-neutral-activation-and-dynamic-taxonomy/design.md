@@ -73,7 +73,7 @@ The remaining failure is conceptual rather than mechanical.
 - Rejected parallel workflow:
 
   - keeping coarse grouped capabilities plus a second normative sub-capability tree
-  - re-centering `.codex/`, `.claude/`, or another host root as repository truth
+  - re-centering `.codex/` or another host root as repository truth
   - treating Dockerized execution as evidence that a remote MCP transport exists
 
 ---

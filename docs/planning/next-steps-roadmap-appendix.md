@@ -220,6 +220,6 @@ pytest --doctest-modules docs/
 **Approach**:
 
 - Index all documentation
-- Use LLM (GPT/Claude) for Q&A
+- Use LLMs for Q&A
 - Provide contextual help
 - Learn from user questions

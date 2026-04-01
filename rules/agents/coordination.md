@@ -206,9 +206,9 @@ Human (IDE) ──► Coordinator
 
 ## Agent identity
 
-- Use unique `AGENT_ID` values across tools/providers (example: `codex-alpha`, `claude-2`).
+- Use unique `AGENT_ID` values across tools/providers (example: `codex-alpha`, `agent-2`).
 - Keep the id stable for a session to make claims and logs traceable.
-- Recommended pattern: `<provider>-<session>` (example: `codex-a1`, `claude-b2`, `gptops-3`).
+- Recommended pattern: `<provider>-<session>` (example: `codex-a1`, `agent-b2`, `gptops-3`).
 - Optional metadata: set `AGENT_PROVIDER`, `AGENT_MODEL`, `AGENT_CAPABILITIES` to enrich heartbeat
   files for cross-provider visibility.
 
@@ -396,7 +396,7 @@ Design goals: safe multi-agent commits, minimal conflicts, predictable cadence.
   starts from the primary checkout, it materializes or reuses one linked task worktree before
   running autopilot or commit steps.
 - Multi-agent safety: `git.lock` serializes commit/push to avoid concurrent index/branch races; use
-  unique `AGENT_ID` values across providers (Codex/Claude/etc.) and prefer separate branches.
+  unique `AGENT_ID` values across providers and prefer separate branches.
 
 ---
 

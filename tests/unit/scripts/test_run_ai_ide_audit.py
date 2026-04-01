@@ -317,7 +317,7 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
         options_dir / 'junie.xml',
         """<application>
   <component name="JunieProject">
-    <option name="model" value="Claude Opus 4.6" />
+    <option name="model" value="Neutral Model 4.6" />
   </component>
 </application>
 """,
@@ -397,7 +397,7 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     assert by_name['AI Assistant home MCP config'] == 'YouTrack enabled (2 server(s))'
     assert by_name['Junie home MCP config'] == 'missing YouTrack (1 server(s))'
     assert by_name['PyCharm user config root'] == str(user_root)
-    assert by_name['Junie user model'] == 'Claude Opus 4.6'
+    assert by_name['Junie user model'] == 'Neutral Model 4.6'
     assert by_name['AI Assistant MCP auto-enable'] == 'enabled'
     assert (
         by_name['PyCharm enabled MCP commands']
@@ -634,7 +634,7 @@ def test_emit_report_prints_local_user_advisories(monkeypatch):
         [run_ai_ide_audit.AuditCheck('AI ignore baseline', True, 'ok')],
         manual=False,
         advisories=[
-            run_ai_ide_audit.AdvisoryItem('Junie user model', 'Claude Opus 4.6'),
+            run_ai_ide_audit.AdvisoryItem('Junie user model', 'Neutral Model 4.6'),
             run_ai_ide_audit.AdvisoryItem(
                 'PyCharm MCP server', 'server enabled, Brave mode enabled'
             ),
@@ -643,7 +643,7 @@ def test_emit_report_prints_local_user_advisories(monkeypatch):
 
     assert code == 0
     assert 'Detected local PyCharm AI settings:' in emitted
-    assert '- Junie user model: Claude Opus 4.6' in emitted
+    assert '- Junie user model: Neutral Model 4.6' in emitted
     assert '- PyCharm MCP server: server enabled, Brave mode enabled' in emitted
 
 

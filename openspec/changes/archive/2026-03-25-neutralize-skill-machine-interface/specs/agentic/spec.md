@@ -18,7 +18,7 @@ that any supported agent backend can consume.
 
 #### Scenario: Backend-specific wrappers stay optional
 
-- GIVEN Codex, Claude, OpenAI, or another backend needs a local wrapper
+- GIVEN Codex, OpenAI, or another backend needs a local wrapper
 - WHEN maintainers inspect repository truth
 - THEN backend-specific wrappers MUST remain optional consumers or derived artifacts
 - AND the tracked shared skill contract MUST continue to come from `skills/<skill>/agents/interface.yaml`

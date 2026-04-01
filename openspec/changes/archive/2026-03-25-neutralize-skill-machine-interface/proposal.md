@@ -12,7 +12,7 @@ toward one host even though the surrounding workflow is now meant to be agent-ag
 This matters because the path is not just cosmetic. Schema validation, sidecar checks,
 registry entries, generated manifests, and task-sync defaults still treat that backend-
 specific filename as repository truth. As long as that contract remains canonical, multi-
-backend reuse across Codex, Claude, OpenAI, or future hosts is incomplete.
+backend reuse across Codex, OpenAI, or future hosts is incomplete.
 
 ---
 

@@ -13,7 +13,7 @@ roots or vendor-specific initialization commands.
 
 - GIVEN a tracked live workflow surface under `skills/`, `openspec/`, `docs/guides/`, or
   `README.md`
-- WHEN a maintainer adds `.codex/`, `.claude/`, or another vendor root as a canonical
+- WHEN a maintainer adds `.codex/`, another backend-named root, or any other vendor root as a canonical
   workflow dependency
 - THEN the backend-neutrality check MUST fail
 - AND the violation MUST identify the file and marker

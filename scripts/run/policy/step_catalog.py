@@ -402,6 +402,11 @@ def _build_base_steps(context: dict) -> List[dict]:
             requires=['markdown'],
         ),
         policy_shared._make_step(
+            'Check AI signature residue',
+            [sys.executable, 'scripts/checks/check_no_ai_signature_residue.py'],
+            requires=['text'],
+        ),
+        policy_shared._make_step(
             'Check MCP render contract',
             [sys.executable, 'scripts/checks/check_mcp_render_contract.py'],
             requires=['mcp', 'config'],

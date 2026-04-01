@@ -1578,7 +1578,7 @@
       "path": "guides/reference/format-selection-guide.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 24813,
+      "size_bytes": 24842,
       "type": "guide"
     },
     {
@@ -1592,7 +1592,7 @@
       "path": "guides/reference/ide-tooling.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 29267,
+      "size_bytes": 29636,
       "type": "guide"
     },
     {
@@ -1690,7 +1690,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 202694,
+      "size_bytes": 203675,
       "type": "guide"
     },
     {
@@ -1795,7 +1795,7 @@
       "path": "onboarding/contributing.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 16451,
+      "size_bytes": 17037,
       "type": "spec"
     },
     {
@@ -2033,7 +2033,7 @@
       "path": "operations/deployment-checklist.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 9685,
+      "size_bytes": 9676,
       "type": "spec"
     },
     {
@@ -2068,14 +2068,14 @@
       "path": "operations/release/gitlab-release-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 8291,
+      "size_bytes": 8211,
       "type": "spec"
     },
     {
       "path": "operations/release/release-notes-v030.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 12486,
+      "size_bytes": 12406,
       "type": "spec"
     },
     {
@@ -2320,7 +2320,7 @@
       "path": "planning/ecosystem/ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1685,
+      "size_bytes": 1665,
       "type": "plan"
     },
     {
@@ -2446,7 +2446,7 @@
       "path": "planning/next-steps-roadmap-appendix.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4304,
+      "size_bytes": 4292,
       "type": "spec"
     },
     {

@@ -59,9 +59,9 @@ python -m di_effect_tooling.tools.stacks down youtrack
 When the local Hub admin login drifts into duplicate aliases or the password is unknown, use the
 cross-platform recovery entrypoint instead of editing runtime state by hand.
 
-1. Set `DI_EFFECT_YOUTRACK_ADMIN_PASSWORD` in
-   [`.config/env/tools/.env.tools.local`](../../.config/env/tools/.env.tools.local), or pass
-   `--password` directly.
+1. Set `DI_EFFECT_YOUTRACK_ADMIN_PASSWORD` in the local tools env override described in
+   [`.config/env/tools/README.md`](../../.config/env/tools/README.md) (realization file:
+   `.env.tools.local`), or pass `--password` directly.
 1. Inspect planned actions:
    `python -m scripts.run.run_youtrack_admin_recovery`
 1. Apply the canonical login repair:

@@ -89,8 +89,8 @@ None.
 - `docs/planning/ir/ir-execution-plan/stage-2-6-execution-breakdown.md`
 - `docs/planning/ir/ir-execution-plan/stage-plan-month-1.md`
 - `openspec/changes/stabilize-ssot-metadata-checks/`
-- `rules/guidelines/context_rationale.md`
-- `rules/guidelines/metadata.md`
+- [`rules/guidelines/context_rationale.md`](../../../../rules/guidelines/context_rationale.md)
+- [`rules/guidelines/metadata.md`](../../../../rules/guidelines/metadata.md)
 - `scripts/checks/check_ssot_metadata.py`
 - `scripts/generate/generate_governance_mapping.py`
 - `scripts/run/doc_checks_plan.py`

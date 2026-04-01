@@ -6,7 +6,7 @@
 
 The repository already enforces two important invariants correctly: live workflow truth is
 kept under `openspec/` plus tracked `skills/`, and vendor-specific roots such as `.codex/`
-or `.claude/` are not allowed back into current-truth guidance. The remaining leak is the
+or another backend-named root are not allowed back into current-truth guidance. The remaining leak is the
 tracked machine-readable skill contract itself: it still uses backend-named filenames such
 as `agents/openai.yaml` as the canonical path.
 
@@ -29,7 +29,7 @@ its shared skill contract even after removing vendor roots from the workflow lay
 
 **Non-Goals:**
 
-- add tracked Codex, Claude, or OpenAI-specific wrapper files as a second canonical layer;
+- add tracked Codex, OpenAI, or other vendor-specific wrapper files as a second canonical layer;
 - redesign the skill payload shape beyond its current display-name, summary, and default-prompt contract;
 - expand this change into unrelated DocOS registry cleanup.
 

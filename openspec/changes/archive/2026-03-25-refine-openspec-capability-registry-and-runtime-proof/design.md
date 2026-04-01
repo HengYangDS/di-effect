@@ -36,7 +36,7 @@ The remaining ambiguity has three roots:
 **Non-Goals:**
 
 - Replace official OpenSpec CLI lifecycle semantics.
-- Recreate vendor-specific wrapper roots such as `.codex/` or `.claude/` as tracked truth.
+- Recreate vendor-specific wrapper roots such as `.codex/` or another backend-named root as tracked truth.
 - Claim support for remote MCP transport when the repository only provides a local stdio bridge.
 
 ---

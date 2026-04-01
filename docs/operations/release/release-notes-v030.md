@@ -378,5 +378,3 @@ enterprise-grade dependency injection and effect systems in Python.
 ## 📝 Changelog
 
 Full changelog: [CHANGELOG.md](CHANGELOG.md)
-
-🤖 Generated with Claude Code Co-Authored-By: Claude <noreply@anthropic.com>

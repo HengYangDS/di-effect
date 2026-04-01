@@ -1,7 +1,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-30"
+updated = "2026-04-01"
 
 [scan]
 python_roots = ["packages", "scripts"]
@@ -32,6 +32,11 @@ path = "packages/di-effect-core/src/di_effect_core/scope/manager.py"
 decision = "retain"
 reason = "manager names the public scope lifecycle coordination surface anchored by ScopeManager."
 
+[[module_entries]]
+path = "tests/unit/di_effect_tooling/test_skill_discovery_helpers.py"
+decision = "retain"
+reason = "helpers distinguishes the test target group for skill-discovery support modules under di_effect_tooling.repo."
+
 [[structured_key_entries]]
 path = "packages/di-effect-data/src/di_effect_data/bi.py"
 key = "catalog_owner"
@@ -49,6 +54,12 @@ path = "packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py"
 key = "owner"
 decision = "retain"
 reason = "owner is read only to project pre-migration control-plane events into responsible_agent_id."
+
+[[structured_key_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/agents/commands/projection.py"
+key = "owner"
+decision = "retain"
+reason = "owner remains a compatibility projection key while mirror payloads converge on responsible_agent_id."
 
 [[structured_key_entries]]
 path = "scripts/docs/generate_stale_report.py"
@@ -79,12 +90,6 @@ path = "packages/di-effect-cli/src/di_effect_cli/agents/core/worktree.py"
 symbol = "current_checkout_metadata"
 decision = "retain"
 reason = "current distinguishes the live checkout snapshot from stored claim or presence metadata."
-
-[[symbol_entries]]
-path = "packages/di-effect-compat/src/di_effect_compat/pluggy.py"
-symbol = "PluginManager"
-decision = "retain"
-reason = "Manager is the host framework's canonical orchestration term for plugin registration."
 
 [[symbol_entries]]
 path = "packages/di-effect-core/src/di_effect_core/events/context.py"

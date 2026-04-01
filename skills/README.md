@@ -18,7 +18,7 @@ tracked workflow layer for this repository.
   `skills/<skill>/agents/interface.yaml`.
 - The neutral repo entrypoint is root [`AGENTS.md`](../AGENTS.md), which points hosts here plus the
   workflow docs and machine manifest.
-- Do not treat vendor wrapper roots such as `.codex/` or `.claude/` as repository truth; the
+- Do not treat vendor wrapper roots such as `.codex/` as repository truth; the
   canonical OpenSpec skill entries in [Available Skills](#available-skills) carry the full tracked
   OpenSpec workflow bodies.
 - Shared OpenSpec action skills stay anchored on official `openspec` CLI surfaces such as

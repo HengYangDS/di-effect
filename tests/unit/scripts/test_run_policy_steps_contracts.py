@@ -556,6 +556,11 @@ def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path
         sys.executable,
         'scripts/checks/check_agent_backend_contract.py',
     ]
+    signature_step = by_label['Check AI signature residue']
+    assert signature_step['command'] == [
+        sys.executable,
+        'scripts/checks/check_no_ai_signature_residue.py',
+    ]
     openspec_archive_step = by_label['Check OpenSpec archive layout']
     assert openspec_archive_step['command'] == [
         sys.executable,

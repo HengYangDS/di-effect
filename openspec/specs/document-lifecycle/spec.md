@@ -7,7 +7,9 @@
 Lifecycle, freshness, status, naming scope, and authored-content integrity for governed documents.
 
 ---
+
 ## Requirements
+
 ### Requirement: Document Lifecycle
 
 Every document under [`docs/`](../../../docs/README.md) MUST publish `Status`, `Reference map`,
@@ -34,8 +36,7 @@ freshness field with `Last Updated`, `Date`, or `Updated`.
 
 #### Scenario: ADR metadata accepts tracked freshness aliases
 
-- GIVEN an ADR record under `docs/adr/accepted/`, `docs/adr/archives/`, or legacy
-  `docs/ssot/adr/`
+- GIVEN an ADR record under `docs/adr/accepted/`, `docs/adr/archives/`, or the legacy `docs/ssot/adr/` path
 - WHEN the SSOT metadata proof validates the file
 - THEN `Last Updated`, `Date`, or `Updated` MAY satisfy the freshness requirement
 - AND `Reference map` MUST still remain required
@@ -88,6 +89,7 @@ paths.
 - WHEN maintainers normalize the document
 - THEN the path MUST be rendered as a literal code reference instead of a Markdown link
 - AND tracked repository targets MAY remain Markdown links
+
 ### Requirement: DocOS And RepoOS Stay Separate
 
 The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control

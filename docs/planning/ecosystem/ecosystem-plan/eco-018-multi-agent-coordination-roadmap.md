@@ -35,7 +35,7 @@ Phase 5 (Cross-Provider Compatibility):
 
 - Normalize file paths to forward slashes in task metadata.
 - Standardize JSONL output for automation integrations.
-- Keep `events.log` as SSOT across providers (Codex/Claude/etc.).
+- Keep `events.log` as SSOT across providers.
 
 Phase 6 (Testing + Hardening):
 

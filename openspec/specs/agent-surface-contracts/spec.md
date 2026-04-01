@@ -26,10 +26,10 @@ The repository OpenSpec workflow MUST publish one backend-neutral root activatio
 
 #### Scenario: Backend wrappers stay optional
 
-- GIVEN Codex, Claude, OpenAI, or another backend needs local wrapper files
+- GIVEN Codex, OpenAI, or another backend needs local wrapper files
 - WHEN maintainers inspect repository truth
 - THEN backend-specific wrapper roots MUST remain optional consumers or generated views
-- AND the repository MUST NOT require `.codex/`, `.claude/`, or another backend-named root as canonical truth
+- AND the repository MUST NOT require `.codex/` or another backend-named root as canonical truth
 
 ### Requirement: Neutral Skill Interface Contract
 

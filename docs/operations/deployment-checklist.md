@@ -52,7 +52,7 @@ Current state: infrastructure ready, local build validated, deployment ready.
   [app.readthedocs.org](https://app.readthedocs.org/accounts/login/). Login via GitHub OAuth.
 - [ ] Import project. URL:
   [app.readthedocs.org/dashboard/import](https://app.readthedocs.org/accounts/login/?next=/dashboard/import/).
-  Select repository `anthropics/di-effect` (or fork), project name `di-effect`.
+  Select the repository mirror or your fork, project name `di-effect`.
 
 ### Project Configuration
 

@@ -54,7 +54,7 @@ principle than it is in practice.
 
 - Rejected parallel workflow:
 
-  - any design that re-centers `.codex/`, `.claude/`, or another vendor root as repository
+  - any design that re-centers `.codex/` or another vendor root as repository
     truth, because it would duplicate lifecycle semantics already owned by official OpenSpec
     and destroy cross-agent reuse.
 
@@ -74,7 +74,7 @@ principle than it is in practice.
   Rationale: the spec layer must describe durable behavior, not one host's generated local
   implementation detail.
 - Add a live guidance validator that fails when tracked surfaces depend on `.codex/`,
-  `.claude/`, or vendor-specific OpenSpec init commands.
+  another backend-specific root, or vendor-specific OpenSpec init commands.
   Rationale: without an automated gate, backend bias will re-enter through docs and skills.
 - Rename runtime defaults from `codex-local` to `agent-local` and
   `codex_session_handoffs` to `agent_session_handoffs`.
