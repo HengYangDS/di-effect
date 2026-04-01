@@ -467,10 +467,12 @@ def test_collect_script_inventory_expands_transitive_script_references(tmp_path:
     (scripts_root / 'run' / 'helper_plan.py').write_text(
         '\n'.join(
             [
+                'from scripts.checks import check_leaf',
+                '',
                 'LEAF = "scripts.checks.check_leaf"',
                 '',
-                'def build_plan() -> list[str]:',
-                '    return [LEAF]',
+                'def build_plan():',
+                '    return [check_leaf, LEAF]',
             ]
         )
         + '\n',

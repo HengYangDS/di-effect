@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 28/29 completed
+- Progress: 30/31 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -102,6 +102,14 @@
 - [x] 1.21 Let markdown-formatting helpers degrade cleanly when `mdformat` is unavailable on Python
   3.8 proof lanes, so taxonomy-overview and markdown-normalization scripts stay importable and fall
   back to stable raw content instead of crashing on missing formatter dependencies.
+- [x] 1.22 Recover low-floor refactor-opportunity structural signals by deriving AST node end lines
+  from descendant line numbers when `end_lineno` is unavailable, so Python 3.6 proof lanes keep
+  detecting DRY duplicate kernels and semantic-clone candidates from real function spans.
+- [x] 1.23 Close the last compat-lane follow-ons by replacing Python 3.6-incompatible
+  `subprocess.run(capture_output=..., text=...)` usage in pipeline-spec import tests with explicit
+  pipe configuration, widening governed script-coverage literal extraction to legacy AST string
+  nodes on Python 3.7, and tokenizing module docstring spans when `end_lineno` is unavailable so
+  docstring-closing-quote policy stays stable across low-floor AST layouts.
 
 ---
 

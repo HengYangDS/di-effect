@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import ast
 import json
 from datetime import datetime
 from datetime import timedelta
@@ -11,6 +12,7 @@ from datetime import timezone
 from pathlib import Path
 
 from scripts.maintenance import discover_refactor_opportunities as discover
+from scripts.maintenance import refactor_profile_signals as profile_signals
 
 # ============================================================================
 # Tests
@@ -287,6 +289,48 @@ def test_collect_shim_reexport_signals_ignores_value_surface_module(tmp_path: Pa
         and str(item.get('signal')) == 'reexport_shim_surface'
         for item in signals
     )
+
+
+def test_function_payloads_handle_missing_end_lineno():
+    source = '\n'.join(
+        [
+            'def build_values(payload, seen):',
+            '    values = []',
+            '    for item in payload:',
+            '        normalized = str(item).strip().lower()',
+            '        normalized = normalized.replace("-", "_").replace(" ", "_")',
+            '        normalized = normalized.replace("__", "_")',
+            '        if not normalized:',
+            '            continue',
+            '        if normalized in seen:',
+            '            continue',
+            '        seen.add(normalized)',
+            '        values.append(normalized)',
+            '    if len(values) > 128:',
+            '        return values[:128]',
+            '    return values',
+            '',
+        ]
+    )
+    lines = source.splitlines()
+    func = ast.parse(source).body[0]
+    assert isinstance(func, ast.FunctionDef)
+    for child in ast.walk(func):
+        if hasattr(child, 'end_lineno'):
+            child.end_lineno = None
+        if hasattr(child, 'end_col_offset'):
+            child.end_col_offset = None
+
+    body_payload = profile_signals._function_body_payload(node=func, lines=lines)  # noqa: SLF001
+    semantic_payload = profile_signals._function_semantic_payload(  # noqa: SLF001
+        node=func,
+        lines=lines,
+    )
+
+    assert body_payload is not None
+    assert int(body_payload.get('body_lines') or 0) == 14
+    assert semantic_payload is not None
+    assert int(semantic_payload.get('line_count') or 0) == 15
 
 
 def test_collect_dry_duplicate_signals_detects_shared_kernel(tmp_path: Path):

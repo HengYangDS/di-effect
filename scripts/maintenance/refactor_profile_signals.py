@@ -473,10 +473,22 @@ def _node_end_lineno(node: ast.AST, *, fallback: int) -> int:
     end = getattr(node, 'end_lineno', None)
     if isinstance(end, int) and end >= 1:
         return end
+    fallback_limit = max(fallback, 1)
+    max_lineno = 0
+    for child in ast.walk(node):
+        child_end = getattr(child, 'end_lineno', None)
+        if isinstance(child_end, int) and child_end >= 1:
+            max_lineno = max(max_lineno, child_end)
+            continue
+        child_lineno = getattr(child, 'lineno', None)
+        if isinstance(child_lineno, int) and child_lineno >= 1:
+            max_lineno = max(max_lineno, child_lineno)
+    if max_lineno >= 1:
+        return min(max_lineno, fallback_limit)
     lineno = getattr(node, 'lineno', 1)
     if not isinstance(lineno, int) or lineno < 1:
         lineno = 1
-    return min(max(lineno, 1), max(fallback, 1))
+    return min(max(lineno, 1), fallback_limit)
 
 
 def _collect_dry_duplicate_signals(
