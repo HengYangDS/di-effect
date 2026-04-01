@@ -101,6 +101,12 @@
     relying only on module-level `__getattr__`, so Python 3.6 compat lanes can import the review
     constants from `scripts.checks.check_semantic_identifier_review` and downstream public-import
     contract checks.
+  - Follow-up: declare `PyYAML` as an explicit dev requirement and keep machine-doc schema checks
+    importable without it at module import time, so Python 3.6 compat lanes do not fail the fast
+    test slice before the YAML-backed machine-doc checker can run with its actual dependency set.
+  - Follow-up: materialize `tests.unit.scripts` as a real test package with an `__init__.py` so
+    Python 3.6 importlib-mode fast tests can resolve shared support modules such as
+    `_pre_commit_hook_support` and `_run_policy_support` without namespace-package drift.
   - Follow-up: clear hosted-policy regressions exposed after the GitLab validator fallback change
     (`pydoclint` contract drift and CLI completion refresh).
   - Follow-up: scope the hosted GitLab docs proof lane to changed documentation paths so unrelated

@@ -31,6 +31,7 @@ base = [
   "pytest-timeout>=1.4",
   "faker>=8.0.0,<15.0.0",
   "mypy-extensions<1.0",
+  "pyyaml>=6.0",
 ]
 
 [tool.di_effect.dev_requirements.markers]

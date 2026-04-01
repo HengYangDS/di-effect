@@ -14,6 +14,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import ANY
 
+import pytest
+
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_machine_doc_schema as module
@@ -162,6 +164,15 @@ def test_invalid_policy_toml_detected(tmp_path: Path):
     )
     assert len(violations) == 1
     assert 'meta' in violations[0]
+
+
+def test_load_doc_requires_pyyaml_for_yaml_payloads(monkeypatch, tmp_path: Path):
+    payload = tmp_path / 'interface.yaml'
+    payload.write_text('interface:\n  display_name: "Test Skill"\n', encoding='utf-8')
+    monkeypatch.setattr(module, 'yaml', None)
+
+    with pytest.raises(RuntimeError, match='PyYAML is required'):
+        module._load_doc(payload)  # noqa: SLF001
 
 
 def test_run_emits_failure_report_when_machine_doc_violations_exist(monkeypatch):

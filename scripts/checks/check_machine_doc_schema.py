@@ -22,8 +22,6 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-import yaml
-
 from di_effect_compat.toml import tomllib
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
@@ -36,6 +34,11 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+
+try:
+    import yaml  # type: ignore[import-untyped]
+except ImportError:  # pragma: no cover - exercised in dependency-minimal test envs
+    yaml = None
 
 try:
     import jsonschema
@@ -161,6 +164,8 @@ def _load_doc(path: Path) -> Optional[Dict[str, Any]]:
     suffix = path.suffix
     text = path.read_text('utf-8')
     if suffix in ('.yaml', '.yml'):
+        if yaml is None:
+            raise RuntimeError('PyYAML is required to parse YAML machine documents')
         return yaml.safe_load(text)
     if suffix == '.toml':
         return tomllib.loads(text)

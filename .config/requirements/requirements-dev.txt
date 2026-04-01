@@ -66,6 +66,7 @@ pytest-cov>=2.10
 pytest-env>=0.6
 pytest-timeout>=1.4
 pytest-xdist>=2.5
+pyyaml>=6.0
 ruff==0.15.1; python_version >= '3.7'
 rust-just==1.46.0; python_version >= '3.8'
 tox<4; python_version < '3.8'
