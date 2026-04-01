@@ -27,8 +27,11 @@ disallowed_modules = [
 ]
 disallowed_runtime_modules = ["attrs"]
 disallowed_stdlib_module_symbols = [
+  "contextlib:asynccontextmanager",
   "contextlib:nullcontext",
+  "functools:cache",
   "functools:cached_property",
+  "functools:singledispatchmethod",
 ]
 disallowed_typing_symbols = [
   "Final",

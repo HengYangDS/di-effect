@@ -28,6 +28,17 @@ def test_defaults_are_loaded():
     assert by_name['core.asyncio.to_thread'].canonical_symbols == ('to_thread',)
     assert by_name['compat.attrs'].raw_external_dependencies == ('attrs',)
     assert by_name['compat.toml'].raw_external_dependencies == ('tomli',)
+    assert by_name['compat.attrs'].import_policy.disallowed_runtime_modules == ('attrs',)
+    assert by_name['compat.attrs'].import_policy.disallowed_stdlib == ('dataclasses',)
+    assert by_name['compat.cache'].import_policy.disallowed_stdlib_module_symbols == (
+        ('functools', 'cache'),
+        ('functools', 'cached_property'),
+    )
+    assert by_name['compat.toml'].import_policy.script_toml_modules == (
+        'toml',
+        'tomli',
+        'tomllib',
+    )
     assert policy_module.COMPAT_CAPABILITY_AUTHORITY_FAIL_ON_STALE_ALLOWLIST is True
     assert policy_module.COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS == 30
     assert policy_module.COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP['attrs'] == (
@@ -74,6 +85,10 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 'owner_paths = ["packages/di-effect-sample/src/di_effect_sample.py"]',
                 'raw_external_dependencies = ["demo-backport"]',
                 (
+                    'import_policy = { disallowed_runtime_modules = ["attrs"], '
+                    'disallowed_stdlib = ["dataclasses"] }'
+                ),
+                (
                     'allowed_wrapper_functions = [{ wrapper = "scripts/demo.py:load", '
                     'owner = "architecture-committee", reason = "Legacy shared helper during '
                     'migration.", expires_on = "' + expires_on + '" }]'
@@ -100,6 +115,8 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert authority.name == 'compat.sample'
         assert authority.canonical_symbols == ('load',)
         assert authority.raw_external_dependencies == ('demo-backport',)
+        assert authority.import_policy.disallowed_runtime_modules == ('attrs',)
+        assert authority.import_policy.disallowed_stdlib == ('dataclasses',)
         assert (
             authority.allowed_wrapper_exceptions[0].reason
             == 'Legacy shared helper during migration.'

@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -161,6 +162,42 @@ def test_scan_file_flags_direct_cached_property_import(tmp_path: Path) -> None:
     assert hits == [(1, 'from functools import cached_property')]
 
 
+def test_scan_file_flags_direct_cache_import(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path / 'demo.py',
+        'from functools import cache\n',
+    )
+
+    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
+
+    assert uses_typing_extensions is False
+    assert hits == [(1, 'from functools import cache')]
+
+
+def test_scan_file_flags_direct_asynccontextmanager_import(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path / 'demo.py',
+        'from contextlib import asynccontextmanager\n',
+    )
+
+    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
+
+    assert uses_typing_extensions is False
+    assert hits == [(1, 'from contextlib import asynccontextmanager')]
+
+
+def test_scan_file_flags_direct_singledispatchmethod_import(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path / 'demo.py',
+        'from functools import singledispatchmethod\n',
+    )
+
+    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
+
+    assert uses_typing_extensions is False
+    assert hits == [(1, 'from functools import singledispatchmethod')]
+
+
 def test_scan_file_flags_parent_module_import_of_disallowed_stdlib_submodule(
     tmp_path: Path,
 ) -> None:
@@ -303,6 +340,65 @@ def test_package_declares_typing_extensions_dependency(tmp_path: Path) -> None:
     _write_pyproject(package_dir, '  "typing-extensions>=4.0",')
 
     assert module._package_declares_dependency(package_dir, 'typing-extensions')  # noqa: SLF001
+
+
+def test_collect_policy_drift_issues_reports_missing_compat_import_coverage(monkeypatch) -> None:
+    monkeypatch.setattr(
+        module,
+        'COMPAT_CAPABILITY_AUTHORITIES',
+        [
+            SimpleNamespace(
+                name='compat.cache',
+                authority_kind='compat',
+                canonical_module='di_effect_compat.cache',
+                import_policy=SimpleNamespace(
+                    disallowed_runtime_modules=(),
+                    disallowed_stdlib_module_symbols=(('functools', 'cache'),),
+                    disallowed_backports=(),
+                    disallowed_stdlib=(),
+                    script_toml_modules=(),
+                ),
+            )
+        ],
+    )
+    monkeypatch.setattr(module, 'DISALLOWED_STDLIB_MODULE_SYMBOLS', ())
+
+    issues = module._collect_policy_drift_issues()  # noqa: SLF001
+
+    assert issues == [
+        'compat_import_policy_drift:compat.cache: missing '
+        'disallowed_stdlib_module_symbols entry functools:cache'
+    ]
+
+
+def test_collect_policy_drift_issues_reports_missing_same_name_disallowed_module(
+    monkeypatch,
+) -> None:
+    monkeypatch.setattr(
+        module,
+        'COMPAT_CAPABILITY_AUTHORITIES',
+        [
+            SimpleNamespace(
+                name='stdlib.graphlib',
+                authority_kind='stdlib_same_name',
+                canonical_module='graphlib',
+                import_policy=SimpleNamespace(
+                    disallowed_runtime_modules=(),
+                    disallowed_stdlib_module_symbols=(),
+                    disallowed_backports=(),
+                    disallowed_stdlib=(),
+                    script_toml_modules=(),
+                ),
+            )
+        ],
+    )
+    monkeypatch.setattr(module, 'DISALLOWED_MODULES', set())
+
+    issues = module._collect_policy_drift_issues()  # noqa: SLF001
+
+    assert issues == [
+        'compat_import_policy_drift:stdlib.graphlib: missing disallowed_modules entry graphlib'
+    ]
 
 
 def test_main_flags_missing_typing_extensions_dependency(

@@ -22,6 +22,7 @@ from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.packaging.pyproject_io import load_project_table
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.compat_capability_authority_policy import COMPAT_CAPABILITY_AUTHORITIES
 from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_BACKPORTS
 from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_MODULES
 from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_RUNTIME_MODULES
@@ -440,23 +441,25 @@ def _render_failure_report(
     violations: List[Tuple[Path, int, str]],
     disallowed_compat_module_paths: List[Path],
     dependency_violations: List[Path],
+    policy_drift_issues: List[str],
 ) -> str:
     """Render one structured compat-import failure report."""
     total_issues = (
-        len(violations) + len(disallowed_compat_module_paths) + len(dependency_violations)
+        len(violations)
+        + len(disallowed_compat_module_paths)
+        + len(dependency_violations)
+        + len(policy_drift_issues)
     )
-    sections = [
-        render_section(
-            'Summary',
-            rows=[
-                ('Status', 'failed'),
-                ('Import violations', len(violations)),
-                ('Disallowed compat modules', len(disallowed_compat_module_paths)),
-                ('Missing runtime dependencies', len(dependency_violations)),
-                ('Issues', total_issues),
-            ],
-        )
+    summary_rows = [
+        ('Status', 'failed'),
+        ('Import violations', len(violations)),
+        ('Disallowed compat modules', len(disallowed_compat_module_paths)),
+        ('Missing runtime dependencies', len(dependency_violations)),
     ]
+    if policy_drift_issues:
+        summary_rows.append(('Policy drift issues', len(policy_drift_issues)))
+    summary_rows.append(('Issues', total_issues))
+    sections = [render_section('Summary', rows=summary_rows)]
     if violations:
         sections.append(
             render_section(
@@ -478,21 +481,126 @@ def _render_failure_report(
                 bullets=_render_dependency_bullets(root, dependency_violations),
             )
         )
+    if policy_drift_issues:
+        sections.append(render_section('Policy drift', bullets=policy_drift_issues))
+    guidance = [
+        'use di_effect_compat.<capability> wrappers instead of direct stdlib or backport imports',
+        'use typing_extensions instead of typing backports from typing',
+        'use di_effect_compat.attrs instead of attrs or dataclasses',
+        'declare runtime dependency `{0}` when importing typing_extensions'.format(
+            REQUIRED_TYPING_EXTENSIONS_DEPENDENCY
+        ),
+        'scripts must use di_effect_stdlib.config.loaders.files.load_toml_file for TOML parsing',
+    ]
+    if policy_drift_issues:
+        guidance.append(
+            'keep compat capability authority import coverage aligned with compat import policy'
+        )
     sections.append(
         render_section(
             'Guidance',
-            bullets=[
-                'use di_effect_compat.<capability> wrappers instead of direct stdlib or backport imports',
-                'use typing_extensions instead of typing backports from typing',
-                'use di_effect_compat.attrs instead of attrs or dataclasses',
-                'declare runtime dependency `{0}` when importing typing_extensions'.format(
-                    REQUIRED_TYPING_EXTENSIONS_DEPENDENCY
-                ),
-                'scripts must use di_effect_stdlib.config.loaders.files.load_toml_file for TOML parsing',
-            ],
+            bullets=guidance,
         )
     )
     return render_report('Compat import check', sections)
+
+
+def _append_policy_drift_issue(
+    issues: List[str],
+    seen: Set[str],
+    *,
+    authority_name: str,
+    field: str,
+    entry: str,
+) -> None:
+    """Append one unique authority/import-policy drift diagnostic."""
+    issue = 'compat_import_policy_drift:{0}: missing {1} entry {2}'.format(
+        authority_name,
+        field,
+        entry,
+    )
+    if issue in seen:
+        return
+    seen.add(issue)
+    issues.append(issue)
+
+
+def _collect_policy_drift_issues() -> List[str]:
+    """Return authority/import-policy convergence issues."""
+    issues: List[str] = []
+    seen: Set[str] = set()
+    disallowed_modules = set(DISALLOWED_MODULES)
+    runtime_modules = set(DISALLOWED_RUNTIME_MODULES)
+    stdlib_modules = set(DISALLOWED_STDLIB)
+    stdlib_module_symbols = set(DISALLOWED_STDLIB_MODULE_SYMBOLS)
+    backports = set(DISALLOWED_BACKPORTS)
+    script_toml_modules = set(SCRIPT_TOML_MODULES)
+
+    for authority in COMPAT_CAPABILITY_AUTHORITIES:
+        if authority.authority_kind == 'compat':
+            import_policy = authority.import_policy
+            for module in import_policy.disallowed_runtime_modules:
+                if module not in runtime_modules:
+                    _append_policy_drift_issue(
+                        issues,
+                        seen,
+                        authority_name=authority.name,
+                        field='disallowed_runtime_modules',
+                        entry=module,
+                    )
+            for module, symbol in import_policy.disallowed_stdlib_module_symbols:
+                pair = '{0}:{1}'.format(module, symbol)
+                if (module, symbol) not in stdlib_module_symbols:
+                    _append_policy_drift_issue(
+                        issues,
+                        seen,
+                        authority_name=authority.name,
+                        field='disallowed_stdlib_module_symbols',
+                        entry=pair,
+                    )
+            for module in import_policy.disallowed_backports:
+                if module not in backports:
+                    _append_policy_drift_issue(
+                        issues,
+                        seen,
+                        authority_name=authority.name,
+                        field='disallowed_backports',
+                        entry=module,
+                    )
+            for module in import_policy.disallowed_stdlib:
+                if module not in stdlib_modules:
+                    _append_policy_drift_issue(
+                        issues,
+                        seen,
+                        authority_name=authority.name,
+                        field='disallowed_stdlib',
+                        entry=module,
+                    )
+            for module in import_policy.script_toml_modules:
+                if module not in script_toml_modules:
+                    _append_policy_drift_issue(
+                        issues,
+                        seen,
+                        authority_name=authority.name,
+                        field='script_toml_modules',
+                        entry=module,
+                    )
+            continue
+
+        if authority.authority_kind != 'stdlib_same_name':
+            continue
+        module = str(authority.canonical_module or '').strip()
+        if not module or module in disallowed_modules:
+            continue
+        _append_policy_drift_issue(
+            issues,
+            seen,
+            authority_name=authority.name,
+            field='disallowed_modules',
+            entry=module,
+        )
+
+    return issues
 
 
 # ============================================================================
@@ -532,19 +640,21 @@ def main() -> int:
 
     disallowed_compat_module_paths = _find_disallowed_compat_modules(root)
     dependency_violations: List[Path] = []
+    policy_drift_issues = _collect_policy_drift_issues()
     if REQUIRED_TYPING_EXTENSIONS_DEPENDENCY:
         for package_dir in sorted(packages_using_typing_extensions):
             if _package_declares_dependency(package_dir, REQUIRED_TYPING_EXTENSIONS_DEPENDENCY):
                 continue
             dependency_violations.append(package_dir / 'pyproject.toml')
 
-    if violations or dependency_violations or disallowed_compat_module_paths:
+    if violations or dependency_violations or disallowed_compat_module_paths or policy_drift_issues:
         emit_report(
             _render_failure_report(
                 root,
                 violations=violations,
                 disallowed_compat_module_paths=disallowed_compat_module_paths,
                 dependency_violations=dependency_violations,
+                policy_drift_issues=policy_drift_issues,
             ),
             level='error',
         )

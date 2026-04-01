@@ -28,6 +28,10 @@ owner_paths = ["packages/di-effect-compat/src/di_effect_compat/attrs.py"]
 raw_external_dependencies = ["attrs"]
 allowed_wrapper_functions = []
 
+[authority.import_policy]
+disallowed_runtime_modules = ["attrs"]
+disallowed_stdlib = ["dataclasses"]
+
 [[authority]]
 name = "compat.cache"
 authority_kind = "compat"
@@ -36,6 +40,10 @@ canonical_symbols = ["cache", "cached_property"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/cache.py"]
 raw_external_dependencies = ["backports.cached_property"]
 allowed_wrapper_functions = []
+
+[authority.import_policy]
+disallowed_stdlib_module_symbols = ["functools:cache", "functools:cached_property"]
+disallowed_backports = ["backports.cached_property"]
 
 [[authority]]
 name = "compat.contextlib"
@@ -46,6 +54,13 @@ owner_paths = ["packages/di-effect-compat/src/di_effect_compat/contextlib.py"]
 raw_external_dependencies = ["async_generator"]
 allowed_wrapper_functions = []
 
+[authority.import_policy]
+disallowed_stdlib_module_symbols = [
+  "contextlib:asynccontextmanager",
+  "contextlib:nullcontext",
+]
+disallowed_backports = ["async_generator"]
+
 [[authority]]
 name = "compat.dispatch"
 authority_kind = "compat"
@@ -54,6 +69,10 @@ canonical_symbols = ["singledispatchmethod"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/dispatch.py"]
 raw_external_dependencies = ["singledispatchmethod"]
 allowed_wrapper_functions = []
+
+[authority.import_policy]
+disallowed_stdlib_module_symbols = ["functools:singledispatchmethod"]
+disallowed_backports = ["singledispatchmethod"]
 
 [[authority]]
 name = "compat.metadata"
@@ -64,6 +83,10 @@ owner_paths = ["packages/di-effect-compat/src/di_effect_compat/metadata.py"]
 raw_external_dependencies = ["importlib_metadata"]
 allowed_wrapper_functions = []
 
+[authority.import_policy]
+disallowed_stdlib = ["importlib.metadata"]
+disallowed_backports = ["importlib_metadata"]
+
 [[authority]]
 name = "compat.resources"
 authority_kind = "compat"
@@ -72,6 +95,10 @@ canonical_symbols = ["files"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/resources.py"]
 raw_external_dependencies = ["importlib_resources"]
 allowed_wrapper_functions = []
+
+[authority.import_policy]
+disallowed_stdlib = ["importlib.resources"]
+disallowed_backports = ["importlib_resources"]
 
 [[authority]]
 name = "compat.toml"
@@ -82,6 +109,11 @@ owner_paths = ["packages/di-effect-compat/src/di_effect_compat/toml.py"]
 raw_external_dependencies = ["tomli"]
 allowed_wrapper_functions = []
 
+[authority.import_policy]
+disallowed_stdlib = ["tomllib"]
+disallowed_backports = ["tomli"]
+script_toml_modules = ["toml", "tomli", "tomllib"]
+
 [[authority]]
 name = "compat.zoneinfo"
 authority_kind = "compat"
@@ -90,6 +122,10 @@ canonical_symbols = ["ZoneInfo", "available_timezones"]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/zoneinfo.py"]
 raw_external_dependencies = ["backports.zoneinfo"]
 allowed_wrapper_functions = []
+
+[authority.import_policy]
+disallowed_stdlib = ["zoneinfo"]
+disallowed_backports = ["backports.zoneinfo"]
 
 [[authority]]
 name = "compat.map_backend"

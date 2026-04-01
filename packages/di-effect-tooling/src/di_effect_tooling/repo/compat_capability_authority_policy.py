@@ -82,6 +82,27 @@ class _CompatCapabilityAuthorityWrapperException:
 
 
 @frozen
+class _CompatCapabilityAuthorityImportPolicy:
+    """Canonical import-governance coverage for one compatibility capability.
+
+    Attributes:
+        disallowed_runtime_modules (Tuple[str, ...]): Raw runtime modules that must stay banned.
+        disallowed_stdlib_module_symbols (Tuple[Tuple[str, str], ...]): Raw stdlib symbols that
+            must stay banned.
+        disallowed_backports (Tuple[str, ...]): Raw backport modules that must stay banned.
+        disallowed_stdlib (Tuple[str, ...]): Raw stdlib modules that must stay banned.
+        script_toml_modules (Tuple[str, ...]): Raw script TOML modules that must stay banned in
+            script scope.
+    """
+
+    disallowed_runtime_modules: Tuple[str, ...]
+    disallowed_stdlib_module_symbols: Tuple[Tuple[str, str], ...]
+    disallowed_backports: Tuple[str, ...]
+    disallowed_stdlib: Tuple[str, ...]
+    script_toml_modules: Tuple[str, ...]
+
+
+@frozen
 class _CompatCapabilityAuthority:
     """Canonical authority contract for one compatibility capability.
 
@@ -93,6 +114,8 @@ class _CompatCapabilityAuthority:
         owner_paths (Tuple[str, ...]): Repo-relative canonical implementation owner files.
         raw_external_dependencies (Tuple[str, ...]): Raw external dependencies owned by the
             authority package for this compatibility capability.
+        import_policy (_CompatCapabilityAuthorityImportPolicy): Raw-import governance coverage that
+            must stay aligned with compat import policy.
         allowed_wrapper_exceptions
             (Tuple[_CompatCapabilityAuthorityWrapperException, ...]): Explicit structured wrapper
             exceptions.
@@ -105,6 +128,7 @@ class _CompatCapabilityAuthority:
     canonical_symbols: Tuple[str, ...]
     owner_paths: Tuple[str, ...]
     raw_external_dependencies: Tuple[str, ...]
+    import_policy: _CompatCapabilityAuthorityImportPolicy
     allowed_wrapper_exceptions: Tuple[_CompatCapabilityAuthorityWrapperException, ...]
     allowed_wrapper_functions: Tuple[str, ...]
 
@@ -160,6 +184,21 @@ def _as_iso_date(raw: object, *, field: str) -> date:
         raise ValueError(f'{field} must use YYYY-MM-DD: {value!r}') from exc
 
 
+def _as_module_symbol_pairs(raw: object, *, field: str) -> Tuple[Tuple[str, str], ...]:
+    values = []
+    seen = set()
+    for item in _as_string_tuple(raw, field=field):
+        module, separator, symbol = item.partition(':')
+        if separator != ':' or not module or not symbol:
+            raise ValueError(f'{field} must use module:symbol entries: {item!r}')
+        pair = (module, symbol)
+        if pair in seen:
+            continue
+        values.append(pair)
+        seen.add(pair)
+    return tuple(values)
+
+
 def _as_authority_kind(raw: object) -> str:
     value = _as_string(raw, field='authority.authority_kind')
     if value not in _AUTHORITY_KINDS:
@@ -210,6 +249,37 @@ def _validate_wrapper_exception_expiry(
             )
         )
         raise ValueError(message)
+
+
+def _parse_import_policy(raw: object) -> _CompatCapabilityAuthorityImportPolicy:
+    if raw is None:
+        raw = {}
+    if not isinstance(raw, dict):
+        message = 'Expected authority.import_policy table, got {0}'.format(type(raw).__name__)
+        raise TypeError(message)
+    row = cast(Dict[str, object], raw)
+    return _CompatCapabilityAuthorityImportPolicy(
+        disallowed_runtime_modules=_as_string_tuple(
+            row.get('disallowed_runtime_modules', []),
+            field='authority.import_policy.disallowed_runtime_modules',
+        ),
+        disallowed_stdlib_module_symbols=_as_module_symbol_pairs(
+            row.get('disallowed_stdlib_module_symbols', []),
+            field='authority.import_policy.disallowed_stdlib_module_symbols',
+        ),
+        disallowed_backports=_as_string_tuple(
+            row.get('disallowed_backports', []),
+            field='authority.import_policy.disallowed_backports',
+        ),
+        disallowed_stdlib=_as_string_tuple(
+            row.get('disallowed_stdlib', []),
+            field='authority.import_policy.disallowed_stdlib',
+        ),
+        script_toml_modules=_as_string_tuple(
+            row.get('script_toml_modules', []),
+            field='authority.import_policy.script_toml_modules',
+        ),
+    )
 
 
 def _parse_wrapper_functions(
@@ -296,6 +366,7 @@ def _parse_authorities(
                     row['raw_external_dependencies'],
                     field='authority.raw_external_dependencies',
                 ),
+                import_policy=_parse_import_policy(row.get('import_policy')),
                 allowed_wrapper_exceptions=allowed_wrapper_exceptions,
                 allowed_wrapper_functions=tuple(
                     exception.wrapper for exception in allowed_wrapper_exceptions

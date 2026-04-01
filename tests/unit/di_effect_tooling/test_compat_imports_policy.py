@@ -20,7 +20,19 @@ def test_defaults_are_loaded():
     assert 'attrs' in compat_imports_policy.COMPAT_IMPORTS_DISALLOWED_RUNTIME_MODULES
     assert (
         'functools',
+        'cache',
+    ) in compat_imports_policy.COMPAT_IMPORTS_DISALLOWED_STDLIB_MODULE_SYMBOLS
+    assert (
+        'functools',
         'cached_property',
+    ) in compat_imports_policy.COMPAT_IMPORTS_DISALLOWED_STDLIB_MODULE_SYMBOLS
+    assert (
+        'contextlib',
+        'asynccontextmanager',
+    ) in compat_imports_policy.COMPAT_IMPORTS_DISALLOWED_STDLIB_MODULE_SYMBOLS
+    assert (
+        'functools',
+        'singledispatchmethod',
     ) in compat_imports_policy.COMPAT_IMPORTS_DISALLOWED_STDLIB_MODULE_SYMBOLS
     assert 'Protocol' in compat_imports_policy.COMPAT_IMPORTS_DISALLOWED_TYPING_SYMBOLS
     assert (
