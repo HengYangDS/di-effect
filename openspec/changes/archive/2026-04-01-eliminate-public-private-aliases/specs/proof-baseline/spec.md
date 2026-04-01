@@ -2,7 +2,7 @@
 
 ---
 
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: Proof Gates Reject Public/Private Alias Shims
 

@@ -4,9 +4,8 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 9/10 completed
-- Note: archive pending local integration
+- State: archived
+- Progress: 10/10 completed
 - Last Updated: 2026-04-01
 
 ---
@@ -61,4 +60,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after validation passes and the cleanup is integrated through the local-first workflow.
+- [x] 3.1 Archive the change after validation passes and the cleanup is integrated through the local-first workflow.
