@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: active
-- Progress: 7/8 completed
+- State: archived
+- Progress: 8/8 completed
 - Last Updated: 2026-04-01
+
+---
+
+## Completed Work
 
 ---
 
@@ -39,4 +43,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the new retire command lands and the live spec is synced.
+- [x] 3.1 Archive the change after the new retire command lands and the live spec is synced.
