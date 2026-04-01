@@ -40,9 +40,10 @@ you want the primary checkout cleaned and returned to `dev`.
 If PyCharm writes hidden shelf state under `.idea/shelf`, recover it with
 `python -m scripts.git.recover_ide_shelf`; add `--drop-source --repair-primary` only after the
 recovery archive succeeds and you want the source checkout cleaned.
-After a task branch has been integrated and no longer backs an active worktree, archive it with
-`python -m scripts.git.archive_task_branch_refs <task-id>`; add `--delete` only when you want the
-local ref removed after bundle verification.
+After a task branch has been integrated and its linked worktree is clean, retire it with
+`python -m scripts.git.retire_task_worktree <task-id>`; add `--delete` when you want the local ref
+removed after bundle verification. Use `archive_task_branch_refs` only when the worktree is
+already gone and you still need ref-only preservation or deletion.
 
 ### Branch Role Matrix
 

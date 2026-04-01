@@ -214,10 +214,13 @@ For multi-worktree development:
   local-only; do not push `task/*` or `integration/*`.
 - Treat `integrate_task_branch --push` as guarded automation or break-glass publication only, not
   the normal developer review path.
-- After a task branch lands and no longer backs an active worktree, archive the local ref with
-  [`scripts/git/archive_task_branch_refs.py`](../../../scripts/git/archive_task_branch_refs.py)
-  instead of deleting it ad hoc or leaving stale `task/*` refs behind. Recommended command:
-  `python -m scripts.git.archive_task_branch_refs <task-id> [--delete]`
+- After a task branch lands and its linked worktree is clean, retire the task worktree with
+  [`scripts/git/retire_task_worktree.py`](../../../scripts/git/retire_task_worktree.py). This
+  removes the linked task worktree and archives the local ref in one guarded step. Recommended
+  command: `python -m scripts.git.retire_task_worktree <task-id> [--delete]`
+- Use [`scripts/git/archive_task_branch_refs.py`](../../../scripts/git/archive_task_branch_refs.py)
+  only for ref-only cleanup after the worktree is already gone or when you need bundle preservation
+  without removing the local ref yet.
 - `integrate_task_branch` materializes or reuses the canonical sibling integration worktree
   `../di-effect-integration-dev` on branch `integration/dev`.
 - `integration/dev` is not a human feature branch. It is the serialized local landing zone used to

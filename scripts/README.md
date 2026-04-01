@@ -148,6 +148,7 @@ Migration note (2026-03-17):
 - [`scripts/git/archive_task_branch_refs.py`](git/archive_task_branch_refs.py): archive one or more finished local task refs into an off-repo preservation root and optionally delete the local refs after bundle verification.
 - [`scripts/git/handoff_primary_worktree.py`](git/handoff_primary_worktree.py): hand off dirty primary-checkout changes into a linked task worktree.
 - [`scripts/git/fast_forward_master.py`](git/fast_forward_master.py): fast-forward a target branch from an integration branch with guardrails.
+- [`scripts/git/retire_task_worktree.py`](git/retire_task_worktree.py): remove one landed clean linked task worktree and archive/delete the backing local task ref in one guarded cleanup step.
 - [`scripts/git/recover_ide_shelf.py`](git/recover_ide_shelf.py): archive/apply hidden JetBrains shelf state into an explicit task worktree; supports optional `--drop-source --repair-primary` once recovery succeeds.
 - [`scripts/git/setup.py`](git/setup.py): set repo git hooks and local prune defaults; pass `--global-prune` to set global prune defaults.
 
