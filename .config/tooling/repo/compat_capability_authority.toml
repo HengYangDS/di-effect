@@ -12,6 +12,10 @@ roots = ["packages", "scripts", "tools", "examples"]
 suffixes = [".py"]
 exclude_paths = ["scripts/checks/check_compat_capability_authority.py"]
 
+[governance]
+# Wrapper exceptions must stay explicit and reviewable.
+review_window_days = 30
+
 [rules]
 fail_on_stale_allowlist = true
 
@@ -93,8 +97,8 @@ canonical_symbols = [
 ]
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/map_backend.py"]
 allowed_wrapper_functions = [
-  "packages/di-effect-core/src/di_effect_core/collections/pmap.py:pmap",
-  "packages/di-effect-core/src/di_effect_core/collections/pmap.py:to_pmap",
+  { wrapper = "packages/di-effect-core/src/di_effect_core/collections/pmap.py:pmap", owner = "architecture-committee", reason = "Legacy public alias that preserves the stable pmap helper surface over compat.map_backend.", expires_on = "2027-04-01" },
+  { wrapper = "packages/di-effect-core/src/di_effect_core/collections/pmap.py:to_pmap", owner = "architecture-committee", reason = "Legacy public alias retained while callers migrate to pmap.", expires_on = "2027-04-01" },
 ]
 
 [[authority]]

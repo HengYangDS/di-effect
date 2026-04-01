@@ -16,8 +16,9 @@ indirection weakens grepability, duplicates compatibility ownership, and makes l
 review luck instead of a tracked repository contract.
 
 This change hardens the rule in a local-first way: record the canonical authority for governed
-compatibility capabilities, fail redundant wrappers in repo-local proof lanes, and move the touched
-runtime surface back to the canonical authority directly.
+compatibility capabilities, fail redundant wrappers in repo-local proof lanes, resolve same-module
+wrapper chains back to the canonical target, and move touched runtime consumers back to the
+canonical authority directly.
 
 ---
 
@@ -29,10 +30,13 @@ In scope:
   module, symbols, owner paths, and explicit wrapper exceptions for governed compatibility
   capabilities
 - add one repo-local checker that scans governed Python surfaces for exact passthrough wrappers
-  around those canonical authorities and fails stale wrapper allowlist entries
+  around those canonical authorities, resolves same-module wrapper chains to the canonical target,
+  and fails stale wrapper allowlist entries
 - wire the checker into policy execution and config-layout coverage
 - remove the redundant `_to_thread(...)` passthrough in
   `di_effect_core.injector.services.async_resolver` and call the canonical local shim directly
+- keep bounded legacy aliases such as `to_pmap(...)` explicit in policy allowlists while moving
+  touched governed consumers to the canonical owner (`pmap`)
 - update ADRs and repo appendices so the single-authority rule is explicit in tracked governance
   surfaces
 
@@ -74,6 +78,13 @@ None.
   - `scripts/checks/check_compat_capability_authority.py`
   - `scripts/run/policy/step_catalog.py`
   - `packages/di-effect-core/src/di_effect_core/injector/services/async_resolver.py`
+  - `packages/di-effect-core/src/di_effect_core/collections/pmap.py`
+  - `packages/di-effect-core/src/di_effect_core/scope/builder.py`
+  - `packages/di-effect-data/src/di_effect_data/pipeline/spec/normalization.py`
+  - `packages/di-effect-events/src/di_effect_events/events.py`
+  - `packages/di-effect-stream/src/di_effect_stream/scopes/core.py`
+  - `packages/di-effect-web/src/di_effect_web/scopes.py`
+  - `docs/architecture/implementation-reference/utility-implementations.md`
   - `tests/unit/di_effect_tooling/test_compat_capability_authority_policy.py`
   - `tests/unit/scripts/test_check_compat_capability_authority.py`
   - `tests/unit/di_effect_cli/test_run_policy.py`
@@ -81,10 +92,13 @@ None.
   - `tests/unit/scripts/test_run_policy_steps_scope.py`
   - `openspec/specs/layer-direction/spec.md`
   - `openspec/specs/proof-baseline/spec.md`
+  - `openspec/specs/proof-lane-execution/spec.md`
 
 - Interfaces, migrations, or operational risks:
 
   - governed compatibility capabilities now require explicit authority registration before adding a
     second shared implementation surface
   - stale allowlist entries become proof failures instead of dead exception residue
+  - bounded legacy aliases remain explicit through the authority policy instead of hiding as silent
+    wrapper chains
   - no remote workflow, MR, or hosted-provider semantics change

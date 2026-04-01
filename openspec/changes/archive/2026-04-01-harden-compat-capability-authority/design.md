@@ -16,8 +16,9 @@ tracked registry that told proof tooling which capability owned which symbol, an
 repo-local gate that rejected new shared wrappers when a canonical owner already existed.
 
 That gap allowed a redundant passthrough wrapper to appear in
-`di_effect_core.injector.services.async_resolver`, and the repository had no local-first proof that
-would fail the pattern before review or later cleanup.
+`di_effect_core.injector.services.async_resolver`, and it also let one local alias hop hide the same
+problem in `to_pmap -> pmap -> di_effect_compat.map_backend.map_backend`. The repository had no
+local-first proof that would fail either pattern before review or later cleanup.
 
 ---
 
@@ -52,20 +53,27 @@ would fail the pattern before review or later cleanup.
   Rationale: the proof gate should fail obvious duplicate shared wrappers without inventing a broad
   semantic analyzer that risks false positives on helpers that normalize inputs or add behavior.
 
-- Decision: fail stale allowlist entries.
-  Rationale: wrapper exceptions are temporary governance residue; dead allowlist entries should not
-  become a second hidden source of truth.
+- Decision: resolve same-module wrapper chains before classifying a redundant wrapper.
+  Rationale: a second wrapper can hide behind one local alias hop (for example `to_pmap -> pmap ->`
+  canonical compat target); the checker should still attribute that chain to the same canonical
+  owner.
 
-- Decision: move the touched `async_resolver` call site to the canonical local shim instead of
-  preserving the private wrapper.
-  Rationale: the runtime surface already has the correct owner module, so the safest fix is to call
-  it directly and let the new gate prevent regression.
+- Decision: fail stale allowlist entries while keeping bounded explicit legacy aliases allowlisted.
+  Rationale: wrapper exceptions are temporary governance residue, but a small number of legacy
+  aliases may remain intentionally while governed consumers migrate to the canonical owner.
+
+- Decision: move the touched `async_resolver` call site to the canonical local shim and move the
+  touched `to_pmap` consumers to `pmap` instead of preserving the wrappers.
+  Rationale: the runtime surfaces already have the correct owner modules, so the safest fix is to
+  call them directly and let the new gate prevent regression.
 
 ---
 
 ## Validation
 
 - `python -m pytest tests/unit/di_effect_tooling/test_compat_capability_authority_policy.py tests/unit/scripts/test_check_compat_capability_authority.py tests/unit/di_effect_cli/test_run_policy.py tests/unit/scripts/test_check_config_layout.py tests/unit/scripts/test_run_policy_steps_scope.py --no-cov`
+- `python -m pytest tests/unit/di_effect_core/test_pmap.py tests/unit/di_effect_core/test_scope_builder.py tests/unit/di_effect_core/test_events.py tests/unit/di_effect_events/test_event_adapters.py tests/unit/di_effect_stream/test_stream_scopes.py tests/unit/di_effect_web/test_web_scopes.py tests/unit/di_effect_data/test_pipeline.py --no-cov`
 - `python -m scripts.checks.check_compat_capability_authority`
 - `openspec validate --changes`
-- `python -m scripts.run.run_policy --mode fast --changed-only`
+- `openspec validate --specs`
+- `python -m scripts.run.run_policy --mode fast --changed-only` (fails only on pre-existing `check_script_private_access` debt already reproducible on `dev`)

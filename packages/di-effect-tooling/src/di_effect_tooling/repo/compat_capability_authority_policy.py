@@ -9,6 +9,10 @@ Boundary: Parse tracked policy only; no repository scanning here.
 # Imports
 # ============================================================================
 
+from datetime import date
+from datetime import datetime
+from datetime import timedelta
+from datetime import timezone
 from pathlib import Path
 from typing import Dict
 from typing import Set
@@ -25,7 +29,8 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 __all__ = [
     'COMPAT_CAPABILITY_AUTHORITIES',
-    'COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS',
+    'COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_EXCEPTIONS',
+    'COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS',
     'COMPAT_CAPABILITY_AUTHORITY_EXCLUDE_PATHS',
     'COMPAT_CAPABILITY_AUTHORITY_FAIL_ON_STALE_ALLOWLIST',
     'COMPAT_CAPABILITY_AUTHORITY_POLICY_DEFAULT_PATH',
@@ -34,6 +39,7 @@ __all__ = [
     'COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS',
     'COMPAT_CAPABILITY_AUTHORITY_SCAN_SUFFIXES',
     'CompatCapabilityAuthority',
+    'CompatCapabilityAuthorityWrapperException',
 ]
 
 # ============================================================================
@@ -50,9 +56,28 @@ _AUTHORITY_KINDS = frozenset({'compat', 'local_shim', 'stdlib_same_name'})
 COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS: object
 COMPAT_CAPABILITY_AUTHORITY_SCAN_SUFFIXES: object
 COMPAT_CAPABILITY_AUTHORITY_EXCLUDE_PATHS: object
+COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS = 30
 COMPAT_CAPABILITY_AUTHORITY_FAIL_ON_STALE_ALLOWLIST = True
 COMPAT_CAPABILITY_AUTHORITIES: object
+COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_EXCEPTIONS: object
 COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS: object
+
+
+@frozen
+class CompatCapabilityAuthorityWrapperException:
+    """One explicit wrapper exception entry.
+
+    Attributes:
+        wrapper (str): Allowed wrapper in ``path:function`` format.
+        owner (str): Owner accountable for retiring the wrapper.
+        reason (str): Human-readable reason for the exception.
+        expires_on (date): Review expiry date for the exception.
+    """
+
+    wrapper: str
+    owner: str
+    reason: str
+    expires_on: date
 
 
 @frozen
@@ -65,7 +90,10 @@ class CompatCapabilityAuthority:
         canonical_module (str): Canonical import module.
         canonical_symbols (Tuple[str, ...]): Redundant-wrapper targets for the authority.
         owner_paths (Tuple[str, ...]): Repo-relative canonical implementation owner files.
-        allowed_wrapper_functions (Tuple[str, ...]): Explicit path:function wrapper exceptions.
+        allowed_wrapper_exceptions
+            (Tuple[CompatCapabilityAuthorityWrapperException, ...]): Explicit structured wrapper
+            exceptions.
+        allowed_wrapper_functions (Tuple[str, ...]): Flattened wrapper identifiers for checks.
     """
 
     name: str
@@ -73,6 +101,7 @@ class CompatCapabilityAuthority:
     canonical_module: str
     canonical_symbols: Tuple[str, ...]
     owner_paths: Tuple[str, ...]
+    allowed_wrapper_exceptions: Tuple[CompatCapabilityAuthorityWrapperException, ...]
     allowed_wrapper_functions: Tuple[str, ...]
 
 
@@ -88,6 +117,14 @@ def _as_string(raw: object, *, field: str) -> str:
     if not value:
         raise ValueError(f'{field} must be non-empty')
     return value
+
+
+def _as_positive_int(raw: object, *, field: str) -> int:
+    if isinstance(raw, bool) or not isinstance(raw, int):
+        raise TypeError(f'Expected {field} int, got {type(raw).__name__}')
+    if raw <= 0:
+        raise ValueError(f'{field} must be positive')
+    return raw
 
 
 def _as_string_tuple(
@@ -111,6 +148,14 @@ def _as_string_tuple(
     return tuple(values)
 
 
+def _as_iso_date(raw: object, *, field: str) -> date:
+    value = _as_string(raw, field=field)
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(f'{field} must use YYYY-MM-DD: {value!r}') from exc
+
+
 def _as_authority_kind(raw: object) -> str:
     value = _as_string(raw, field='authority.authority_kind')
     if value not in _AUTHORITY_KINDS:
@@ -119,42 +164,102 @@ def _as_authority_kind(raw: object) -> str:
     return value
 
 
-def _parse_wrapper_functions(raw: object) -> Tuple[str, ...]:
+def _current_utc_date() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+def _parse_wrapper_token(raw: object, *, field: str) -> str:
+    token = _as_string(raw, field=field)
+    if ':' not in token:
+        raise ValueError(f'{field} entries must use path:function_name format')
+    raw_path, raw_name = token.split(':', 1)
+    path_token = normalize_rel_path(raw_path)
+    name_token = raw_name.strip()
+    if not path_token or not name_token:
+        raise ValueError(f'{field} entries require non-empty path and function name')
+    return '{0}:{1}'.format(path_token, name_token)
+
+
+def _validate_wrapper_exception_expiry(
+    *,
+    wrapper: str,
+    expires_on: date,
+    review_window_days: int,
+) -> None:
+    today = _current_utc_date()
+    if expires_on < today:
+        message = 'authority.allowed_wrapper_functions.{0}.expires_on expired on {1}'.format(
+            wrapper,
+            expires_on.isoformat(),
+        )
+        raise ValueError(message)
+    review_cutoff = today + timedelta(days=review_window_days)
+    if expires_on <= review_cutoff:
+        days_remaining = (expires_on - today).days
+        message = (
+            'authority.allowed_wrapper_functions.{0}.expires_on enters the {1}-day review '
+            'window on {2} ({3} day(s) remaining)'.format(
+                wrapper,
+                review_window_days,
+                expires_on.isoformat(),
+                days_remaining,
+            )
+        )
+        raise ValueError(message)
+
+
+def _parse_wrapper_functions(
+    raw: object,
+    *,
+    review_window_days: int,
+) -> Tuple[CompatCapabilityAuthorityWrapperException, ...]:
     if not isinstance(raw, list):
         raise TypeError(
             f'Expected authority.allowed_wrapper_functions list, got {type(raw).__name__}'
         )
     wrappers = []
-    seen = set()
     for item in raw:
-        if not isinstance(item, str):
+        if not isinstance(item, dict):
             raise TypeError(
-                f'Expected authority.allowed_wrapper_functions list[str], got {type(item).__name__}'
+                'Expected authority.allowed_wrapper_functions list[table], got '
+                f'{type(item).__name__}'
             )
-        token = item.strip()
-        if not token:
-            continue
-        if ':' not in token:
-            raise ValueError(
-                'authority.allowed_wrapper_functions entries must use path:function_name format'
+        row = cast(Dict[str, object], item)
+        wrapper = _parse_wrapper_token(
+            row.get('wrapper'),
+            field='authority.allowed_wrapper_functions.wrapper',
+        )
+        expires_on = _as_iso_date(
+            row.get('expires_on'),
+            field='authority.allowed_wrapper_functions.expires_on',
+        )
+        _validate_wrapper_exception_expiry(
+            wrapper=wrapper,
+            expires_on=expires_on,
+            review_window_days=review_window_days,
+        )
+        wrappers.append(
+            CompatCapabilityAuthorityWrapperException(
+                wrapper=wrapper,
+                owner=_as_string(
+                    row.get('owner'),
+                    field='authority.allowed_wrapper_functions.owner',
+                ),
+                reason=_as_string(
+                    row.get('reason'),
+                    field='authority.allowed_wrapper_functions.reason',
+                ),
+                expires_on=expires_on,
             )
-        raw_path, raw_name = token.split(':', 1)
-        path_token = normalize_rel_path(raw_path)
-        name_token = raw_name.strip()
-        if not path_token or not name_token:
-            raise ValueError(
-                'authority.allowed_wrapper_functions entries require non-empty path and '
-                'function name'
-            )
-        entry = '{0}:{1}'.format(path_token, name_token)
-        if entry in seen:
-            continue
-        wrappers.append(entry)
-        seen.add(entry)
+        )
     return tuple(wrappers)
 
 
-def _parse_authorities(raw: object) -> Tuple[CompatCapabilityAuthority, ...]:
+def _parse_authorities(
+    raw: object,
+    *,
+    review_window_days: int,
+) -> Tuple[CompatCapabilityAuthority, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected authority list, got {type(raw).__name__}')
     authorities = []
@@ -162,6 +267,10 @@ def _parse_authorities(raw: object) -> Tuple[CompatCapabilityAuthority, ...]:
         if not isinstance(item, dict):
             raise TypeError(f'Expected authority list[dict], got {type(item).__name__}')
         row = cast(Dict[str, object], item)
+        allowed_wrapper_exceptions = _parse_wrapper_functions(
+            row['allowed_wrapper_functions'],
+            review_window_days=review_window_days,
+        )
         authorities.append(
             CompatCapabilityAuthority(
                 name=_as_string(row['name'], field='authority.name'),
@@ -179,8 +288,9 @@ def _parse_authorities(raw: object) -> Tuple[CompatCapabilityAuthority, ...]:
                     field='authority.owner_paths',
                     normalize_paths=True,
                 ),
-                allowed_wrapper_functions=_parse_wrapper_functions(
-                    row['allowed_wrapper_functions']
+                allowed_wrapper_exceptions=allowed_wrapper_exceptions,
+                allowed_wrapper_functions=tuple(
+                    exception.wrapper for exception in allowed_wrapper_exceptions
                 ),
             )
         )
@@ -222,12 +332,28 @@ def _flatten_allowed_wrapper_functions(
     return tuple(wrappers)
 
 
+def _flatten_allowed_wrapper_exceptions(
+    authorities: Tuple[CompatCapabilityAuthority, ...],
+) -> Tuple[CompatCapabilityAuthorityWrapperException, ...]:
+    wrappers = []
+    seen = set()
+    for authority in authorities:
+        for wrapper in authority.allowed_wrapper_exceptions:
+            if wrapper.wrapper in seen:
+                continue
+            wrappers.append(wrapper)
+            seen.add(wrapper.wrapper)
+    return tuple(wrappers)
+
+
 def _apply_payload(payload: Dict[str, object]) -> None:
     global COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS  # noqa: PLW0603
     global COMPAT_CAPABILITY_AUTHORITY_SCAN_SUFFIXES  # noqa: PLW0603
     global COMPAT_CAPABILITY_AUTHORITY_EXCLUDE_PATHS  # noqa: PLW0603
+    global COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS  # noqa: PLW0603
     global COMPAT_CAPABILITY_AUTHORITY_FAIL_ON_STALE_ALLOWLIST  # noqa: PLW0603
     global COMPAT_CAPABILITY_AUTHORITIES  # noqa: PLW0603
+    global COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_EXCEPTIONS  # noqa: PLW0603
     global COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS  # noqa: PLW0603
 
     scan = cast(Dict[str, object], payload['scan'])
@@ -246,10 +372,22 @@ def _apply_payload(payload: Dict[str, object]) -> None:
         normalize_paths=True,
     )
 
+    governance = cast(Dict[str, object], payload.get('governance') or {})
+    COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS = _as_positive_int(
+        governance.get('review_window_days', 30),
+        field='governance.review_window_days',
+    )
+
     rules = cast(Dict[str, object], payload['rules'])
     COMPAT_CAPABILITY_AUTHORITY_FAIL_ON_STALE_ALLOWLIST = bool(rules['fail_on_stale_allowlist'])
-    authorities = _parse_authorities(payload['authority'])
+    authorities = _parse_authorities(
+        payload['authority'],
+        review_window_days=COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS,
+    )
     COMPAT_CAPABILITY_AUTHORITIES = authorities
+    COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_EXCEPTIONS = _flatten_allowed_wrapper_exceptions(
+        authorities
+    )
     COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS = _flatten_allowed_wrapper_functions(
         authorities
     )

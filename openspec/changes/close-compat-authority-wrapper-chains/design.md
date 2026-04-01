@@ -9,8 +9,9 @@ compatibility authorities, but it originally stopped at one function boundary. T
 false-negative case where a module could keep a second alias that forwards to an allowlisted
 wrapper rather than directly to the canonical authority.
 
-The remaining implementation work is local-first and small, but it crosses policy, proof logic,
-and several runtime call sites, so a lightweight design note keeps the intent explicit.
+The current authoritative work also upgrades wrapper exceptions from bare strings to governed
+records with owner, reason, and expiry metadata, so the proof baseline can reject anonymous or
+stale residue instead of letting it persist indefinitely.
 
 ---
 
@@ -20,6 +21,7 @@ and several runtime call sites, so a lightweight design note keeps the intent ex
 
 - Resolve same-module passthrough chains to their canonical compatibility authority.
 - Make each retained alias explicit in policy rather than implicitly protected by another wrapper.
+- Require wrapper exceptions to stay reviewable through owner/reason/expiry metadata.
 - Prefer `pmap` over `to_pmap` at touched call sites and docs.
 
 **Non-Goals:**
@@ -33,15 +35,18 @@ and several runtime call sites, so a lightweight design note keeps the intent ex
 
 - Official OpenSpec surfaces reused:
   - Active change artifacts under `openspec/changes/close-compat-authority-wrapper-chains/`
-  - Live capability spec under `openspec/specs/layer-direction/spec.md`
+  - Live capability specs under `openspec/specs/layer-direction/spec.md` and
+    `openspec/specs/proof-baseline/spec.md`
 
 - Repo-local extensions retained:
   - `.config/tooling/repo/compat_capability_authority.toml`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py`
   - `scripts/checks/check_compat_capability_authority.py`
 
 - Rejected parallel workflow:
-  - Leaving chain wrappers to reviewer judgment alone. That was rejected because the initial proof
-    contract would still permit silent second aliases through one allowlisted hop.
+  - Leaving chain wrappers and exception renewal to reviewer judgment alone. That was rejected
+    because the initial proof contract would still permit silent second aliases and unowned
+    allowlist residue.
 
 ---
 
@@ -51,6 +56,8 @@ and several runtime call sites, so a lightweight design note keeps the intent ex
   function through any local wrapper chain until it reaches a canonical authority or stops.
 - Keep `pmap` and `to_pmap` as explicit exceptions for the `map_backend` capability while preferring
   `pmap` in touched runtime code and documentation.
+- Treat wrapper exceptions as governed records rather than bare strings so proof can reject missing
+  ownership, missing reasons, and expiries that are already inside the renewal window.
 
 ---
 
@@ -64,8 +71,10 @@ and several runtime call sites, so a lightweight design note keeps the intent ex
 
 ## Migration Plan
 
-- Land the checker refinement, policy exception, and touched call-site cleanup together.
-- Validate through targeted tests and the direct compatibility-authority checker before commit.
+- Land the checker refinement, structured exception metadata, and touched call-site cleanup
+  together.
+- Validate through targeted tests, the direct compatibility-authority checker, and OpenSpec proof
+  deltas before commit.
 
 ---
 

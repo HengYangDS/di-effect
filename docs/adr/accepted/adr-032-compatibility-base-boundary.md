@@ -150,6 +150,8 @@ backports and backend selection; core depends on compat directly and does not re
 - Core modules import compat symbols directly from `di_effect_compat` to avoid indirection.
 - Governed implementation surfaces must not add second shared compatibility implementations;
   exceptions must be registered as `stdlib_same_name` or `local_shim` authorities.
+- Wrapper exceptions in the tracked compatibility-authority policy must carry an owner, reason, and
+  review expiry; anonymous permanent allowlists are not allowed.
 
 ---
 
@@ -190,7 +192,8 @@ backports and backend selection; core depends on compat directly and does not re
 - If a compatibility capability already has a canonical authority, call it directly instead of
   adding passthrough wrappers, duplicate fallback logic, or secondary shims.
 - Register any new canonical authority or exception in the tracked compatibility-authority policy
-  before adding implementation code.
+  before adding implementation code, and keep exception entries reviewable with owner/reason/expiry
+  metadata.
 - For `asyncio.run`/`create_task` on Python 3.6, use local shims per
   [ADR-008](adr-008-backports-integration.md); compat does not add wrapper modules.
 
