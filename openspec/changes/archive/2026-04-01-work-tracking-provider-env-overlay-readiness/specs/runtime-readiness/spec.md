@@ -6,6 +6,10 @@
 
 ### Requirement: YouTrack Runtime Manager Owns Doctor And Recovery Convergence
 
+The provider status CLI MUST load the tracked work-tracking env overlay by default so readiness,
+control-plane lock evaluation, and runtime probes observe one merged repository-local environment
+contract.
+
 #### Scenario: provider status CLI loads tracked env overlay by default
 
 - GIVEN an operator runs `python -m scripts.run.run_work_tracking_provider` from a repository checkout

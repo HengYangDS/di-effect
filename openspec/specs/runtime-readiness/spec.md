@@ -86,31 +86,14 @@ user-level MCP config still encodes another checkout root.
 
 ### Requirement: YouTrack Runtime Manager Owns Doctor And Recovery Convergence
 
-Local YouTrack doctor and recover actions MUST route through one runtime-manager path so readiness
-gating and canonical admin-login convergence share the same authoritative implementation.
+The provider status CLI MUST load the tracked work-tracking env overlay by default so readiness,
+control-plane lock evaluation, and runtime probes observe one merged repository-local environment
+contract.
 
-#### Scenario: tool-stack doctor resolves to the runtime-manager dry-run path
+#### Scenario: provider status CLI loads tracked env overlay by default
 
-- GIVEN an operator runs `python -m di_effect_tooling.tools.stacks run youtrack doctor`
-- WHEN the tool-stack command is resolved
-- THEN it MUST launch `scripts.maintenance.manage_youtrack_runtime doctor`
-- AND the runtime-manager MUST gate provider/runtime readiness before running the admin recovery
-  dry-run report
-
-#### Scenario: tool-stack recover stops when provider readiness fails
-
-- GIVEN an operator runs `python -m di_effect_tooling.tools.stacks run youtrack recover`
-- WHEN the provider/runtime readiness gate fails
-- THEN the runtime-manager MUST return the failing status
-- AND it MUST NOT run the admin recovery apply path
-
-#### Scenario: package recovery module avoids script-only CLI runtime coupling
-
-- GIVEN `di_effect_tooling.work_tracking.youtrack_admin_recovery` is imported by script or runtime
-  entry surfaces
-- WHEN repository policy or static quality gates validate that package module
-- THEN the package module MUST NOT require script-only CLI runtime helpers for import or execution
-- AND maintenance or script entrypoints that dispatch the recovery flow MUST reuse
-  `di_effect_tooling.work_tracking.youtrack_admin_recovery`
-- AND outer script surfaces MAY adapt CLI-specific output and argument handling around that package
-  implementation
+- GIVEN an operator runs `python -m scripts.run.run_work_tracking_provider` from a repository checkout
+- AND `.config/env/tools/.env.tools.local` MUST contain valid YouTrack runtime values
+- WHEN the provider status CLI evaluates readiness or runtime probes
+- THEN it MUST load the tracked work-tracking env overlay unless `--no-env-file` is set
+- AND control-plane lock evaluation, provider summaries, and runtime probes MUST use that merged environment consistently
