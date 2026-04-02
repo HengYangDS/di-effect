@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 22/23 completed
+- State: archived
+- Progress: 23/23 completed
 - Last Updated: 2026-04-02
+
+---
+
+## Completed Work
 
 ---
 
@@ -72,4 +76,4 @@
 
 ## Closeout
 
-- [ ] 4.1 Archive the change after integration and lifecycle closeout.
+- [x] 4.1 Archive the change after integration and lifecycle closeout.
