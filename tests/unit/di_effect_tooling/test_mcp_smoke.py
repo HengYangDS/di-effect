@@ -11,6 +11,7 @@ import anyio
 import pytest
 
 import di_effect_tooling.mcp.runtime.smoke as smoke_module
+import di_effect_tooling.mcp.runtime.smoke_diagnostics as smoke_diagnostics_module
 from di_effect_tooling.mcp.runtime.smoke import _expand_env_value
 from di_effect_tooling.mcp.runtime.smoke import _is_ignorable_stdio_shutdown_error
 from di_effect_tooling.mcp.runtime.smoke import _normalize_argv
@@ -43,9 +44,9 @@ def test_normalize_env_expands_placeholders(monkeypatch):
 
 
 def test_normalize_argv_expands_placeholders(monkeypatch):
-    monkeypatch.setenv('MCP_URL', 'http://localhost:8081/mcp')
+    monkeypatch.setenv('MCP_URL', 'http://localhost:8080/mcp')
     argv = _normalize_argv(['mcp-remote', '${MCP_URL}', '--header', 'X:${MISSING}'])
-    assert argv == ['mcp-remote', 'http://localhost:8081/mcp', '--header', 'X:${MISSING}']
+    assert argv == ['mcp-remote', 'http://localhost:8080/mcp', '--header', 'X:${MISSING}']
 
 
 def test_resolve_tool_calls_applies_runtime_override():
@@ -227,19 +228,19 @@ def test_smoke_failure_hint_reports_youtrack_protected_resource_mismatch(tmp_pat
     errlog = tmp_path / 'mcp_smoke_youtrack.log'
     errlog.write_text(
         (
-            'Connection error: Error: Protected resource http://localhost:8080/mcp '
-            'does not match expected http://localhost:8081/mcp (or origin)\n'
+            'Connection error: Error: Protected resource http://localhost:8081/mcp '
+            'does not match expected http://localhost:8080/mcp (or origin)\n'
         ),
         encoding='utf-8',
     )
 
-    message = smoke_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
+    message = smoke_diagnostics_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
         name='youtrack',
         errlog_path=errlog,
     )
 
-    assert 'http://localhost:8080/mcp' in message
     assert 'http://localhost:8081/mcp' in message
+    assert 'http://localhost:8080/mcp' in message
     assert 'var/tools/youtrack/{conf,data}' in message
 
 
@@ -247,18 +248,18 @@ def test_smoke_failure_hint_reports_youtrack_connection_refused(tmp_path: Path):
     errlog = tmp_path / 'mcp_smoke_youtrack.log'
     errlog.write_text(
         (
-            '[39080] Connecting to remote server: http://localhost:8081/mcp\n'
+            '[39080] Connecting to remote server: http://localhost:8080/mcp\n'
             "    code: 'ECONNREFUSED'\n"
         ),
         encoding='utf-8',
     )
 
-    message = smoke_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
+    message = smoke_diagnostics_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
         name='youtrack',
         errlog_path=errlog,
     )
 
-    assert 'http://localhost:8081/mcp' in message
+    assert 'http://localhost:8080/mcp' in message
     assert 'repo-local work-tracking runtime is not reachable' in message
 
 
@@ -267,7 +268,7 @@ def test_smoke_failure_hint_reports_youtrack_auth_server_connection_refused(tmp_
     errlog.write_text(
         (
             '[48832] Discovered authorization server: http://127.0.0.1:8080/hub\n'
-            '[48832] Connecting to remote server: http://localhost:8081/mcp\n'
+            '[48832] Connecting to remote server: http://localhost:8080/mcp\n'
             "    code: 'ECONNREFUSED'\n"
             "    address: '127.0.0.1'\n"
             '    port: 8080\n'
@@ -275,11 +276,31 @@ def test_smoke_failure_hint_reports_youtrack_auth_server_connection_refused(tmp_
         encoding='utf-8',
     )
 
-    message = smoke_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
+    message = smoke_diagnostics_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
         name='youtrack',
         errlog_path=errlog,
     )
 
     assert 'http://127.0.0.1:8080/hub' in message
-    assert 'http://localhost:8081/mcp' in message
+    assert 'http://localhost:8080/mcp' in message
     assert 'Hub auth URL' in message
+
+
+def test_smoke_failure_hint_reports_youtrack_non_local_http_requires_allow_http(tmp_path: Path):
+    errlog = tmp_path / 'mcp_smoke_youtrack.log'
+    errlog.write_text(
+        (
+            '[830] Error: Non-HTTPS URLs are only allowed for localhost or when --allow-http '
+            'flag is provided\n'
+        ),
+        encoding='utf-8',
+    )
+
+    message = smoke_diagnostics_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
+        name='youtrack',
+        errlog_path=errlog,
+    )
+
+    assert '--allow-http' in message
+    assert 'host.docker.internal' in message
+    assert 'YOUTRACK_MCP_URL' in message

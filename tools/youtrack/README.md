@@ -59,9 +59,8 @@ python -m di_effect_tooling.tools.stacks down youtrack
 When the local Hub admin login drifts into duplicate aliases or the password is unknown, use the
 cross-platform recovery entrypoint instead of editing runtime state by hand.
 
-1. Set `DI_EFFECT_YOUTRACK_ADMIN_PASSWORD` in the local tools env override described in
-   [`.config/env/tools/README.md`](../../.config/env/tools/README.md) (realization file:
-   `.env.tools.local`), or pass `--password` directly.
+1. Set `DI_EFFECT_YOUTRACK_ADMIN_PASSWORD` in the local tools env override file
+   `.config/env/tools/.env.tools.local`, or pass `--password` directly.
 1. Inspect planned actions:
    `python -m scripts.run.run_youtrack_admin_recovery`
 1. Apply the canonical login repair:
@@ -80,9 +79,12 @@ canonical login remains.
 ## Notes
 
 - Keep this stack local-first for personal development and virtual team simulation.
+- The generated YouTrack MCP bridge passes `--allow-http` so trusted local Docker hostnames such as
+  `host.docker.internal` can reach repo-local HTTP runtimes from containerized runners. Keep those
+  HTTP endpoints confined to trusted local networks.
 - For production collaboration, point `YOUTRACK_MCP_URL` to your managed YouTrack endpoint and keep
   token scope minimal.
-- The canonical local host binding is now a single `DI_EFFECT_YOUTRACK_PORT`. Historical local
-  state that was initialized with `localhost:8080` can keep emitting stale Hub base URLs. If MCP
-  auth still redirects to `8080` after you switch to `8081`, reset or migrate the persisted
+- The canonical local host binding is now a single `DI_EFFECT_YOUTRACK_PORT=8080`. Historical
+  local state that was initialized with `localhost:8081` can keep emitting stale Hub base URLs. If
+  MCP auth still redirects to `8081` after you switch to `8080`, reset or migrate the persisted
   runtime state under `var/tools/youtrack/{conf,data}` before re-running the stack.
