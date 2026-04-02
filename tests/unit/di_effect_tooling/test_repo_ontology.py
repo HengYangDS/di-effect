@@ -181,6 +181,29 @@ def _write_repo_meta_fixture(root: Path) -> None:
         )
         + '\n',
     )
+    _write(
+        root / module.REPO_AUTHORITY_CONTRACTS_PATH,
+        '\n'.join(
+            [
+                '[meta]',
+                'version = 1',
+                'owner = "architecture-committee"',
+                'updated = "2026-04-01"',
+                'status = "active"',
+                'description = "Authority contracts."',
+                '',
+                '[[authority]]',
+                'name = "repo_meta.principles"',
+                'owner = "architecture-committee"',
+                'owner_path = ".config/tooling/repo/meta/principles.toml"',
+                'realization_paths = []',
+                'derived_paths = ["docs/_generated/repo_ontology_summary.md"]',
+                'exception_policy = "central_registry_only"',
+                'notes = "Principles authority."',
+            ]
+        )
+        + '\n',
+    )
 
 
 # ============================================================================
@@ -204,6 +227,7 @@ def test_load_repo_ontology_reads_canonical_rows(tmp_path: Path) -> None:
     )
     assert ontology.surface_roles[1].path == '.config/tooling/repo/meta'
     assert ontology.projection_contracts[0].outputs == ('docs/_generated', 'var/artifacts')
+    assert ontology.authority_contracts[0].owner_path == '.config/tooling/repo/meta/principles.toml'
 
 
 def test_validate_repo_ontology_reports_cross_record_issues() -> None:
@@ -314,6 +338,26 @@ def test_validate_repo_ontology_reports_cross_record_issues() -> None:
                 rule='Derived only.',
             ),
         ),
+        authority_contracts=(
+            module.RepoAuthorityContract(
+                name='repo_meta.principles',
+                owner='architecture-committee',
+                owner_path='.config/tooling/repo/meta/principles.toml',
+                realization_paths=(),
+                derived_paths=('docs/_generated',),
+                exception_policy='central_registry_only',
+                notes='Principles.',
+            ),
+            module.RepoAuthorityContract(
+                name='repo_meta.shadow',
+                owner='architecture-committee',
+                owner_path='.config/tooling/repo/meta/principles.toml',
+                realization_paths=(),
+                derived_paths=(),
+                exception_policy='central_registry_only',
+                notes='Shadow.',
+            ),
+        ),
     )
 
     issues = module.validate_repo_ontology(ontology)
@@ -327,6 +371,7 @@ def test_validate_repo_ontology_reports_cross_record_issues() -> None:
         'projection `architecture_views` output `docs/_generated` resolves to non-derived plane `truth`'
         in issues
     )
+    assert 'duplicate authority owner path `.config/tooling/repo/meta/principles.toml`' in issues
     assert 'repo ontology is missing a surface for plane `realization`' not in issues
 
 
@@ -340,5 +385,7 @@ def test_compile_repo_ontology_view_resolves_projection_surfaces(tmp_path: Path)
     assert view['planes'][2]['name'] == 'realization'
     assert view['surface_roles'][3]['primary_asset_kind_prefix'] == 'view'
     projection = view['projection_contracts'][0]
+    authority = view['authority_contracts'][0]
     assert projection['canonical_inputs'][0]['surface_path'] == '.config/tooling/repo/meta'
     assert projection['outputs'][1]['surface_path'] == 'var'
+    assert authority['owner_path']['surface_path'] == '.config/tooling/repo/meta'

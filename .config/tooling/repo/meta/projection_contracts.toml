@@ -1,7 +1,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-26"
+updated = "2026-04-01"
 status = "active"
 description = "Projection contracts that derive views from canonical repo inputs."
 
@@ -59,3 +59,20 @@ outputs = [
 ]
 authority = "derived"
 rule = "Proof and governance reports summarize canonical inputs and emitted state without becoming truth themselves."
+
+[[projection]]
+name = "repo_ontology_views"
+owner = "architecture-committee"
+canonical_inputs = [
+  ".config/tooling/repo/meta/asset_kinds.toml",
+  ".config/tooling/repo/meta/relation_types.toml",
+  ".config/tooling/repo/meta/surface_roles.toml",
+  ".config/tooling/repo/meta/projection_contracts.toml",
+  ".config/tooling/repo/meta/authority_contracts.toml",
+]
+outputs = [
+  "docs/_generated/repo_ontology_summary.md",
+  "var/artifacts/repo/repo_ontology.json",
+]
+authority = "derived"
+rule = "RepoOS compiled views are rebuildable summaries over the tracked repo-meta control inputs."

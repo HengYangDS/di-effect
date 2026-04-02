@@ -1,0 +1,48 @@
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-04-01"
+status = "active"
+description = "Canonical single-authority contracts for governed repository subjects."
+
+[[authority]]
+name = "repo_meta.principles"
+owner = "architecture-committee"
+owner_path = ".config/tooling/repo/meta/principles.toml"
+realization_paths = []
+derived_paths = []
+exception_policy = "central_registry_only"
+notes = "Compiled governance principles live only in the repo-meta principle registry."
+
+[[authority]]
+name = "repo_meta.vocabulary"
+owner = "architecture-committee"
+owner_path = ".config/tooling/repo/meta/vocabulary.toml"
+realization_paths = []
+derived_paths = []
+exception_policy = "central_registry_only"
+notes = "Canonical governance terminology and translation anchors live only in the repo-meta vocabulary registry."
+
+[[authority]]
+name = "repo_meta.authority_contracts"
+owner = "architecture-committee"
+owner_path = ".config/tooling/repo/meta/authority_contracts.toml"
+realization_paths = []
+derived_paths = [
+  "docs/_generated/repo_ontology_summary.md",
+  "var/artifacts/repo/repo_ontology.json",
+]
+exception_policy = "central_registry_only"
+notes = "RepoOS compiled ontology views remain rebuildable summaries over the tracked authority contracts."
+
+[[authority]]
+name = "compat.capability_authority"
+owner = "architecture-committee"
+owner_path = ".config/tooling/repo/compat_capability_authority.toml"
+realization_paths = ["packages/di-effect-compat/src/di_effect_compat"]
+derived_paths = [
+  "scripts/checks/check_compat_imports.py",
+  "scripts/checks/check_compat_capability_authority.py",
+]
+exception_policy = "central_registry_only"
+notes = "Compatibility capabilities must derive policy and proof behavior from the tracked compat authority catalog rather than from second owner surfaces."

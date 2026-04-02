@@ -179,6 +179,29 @@ def _write_repo_meta_fixture(root: Path) -> None:
         )
         + '\n',
     )
+    _write(
+        root / repo_ontology.REPO_AUTHORITY_CONTRACTS_PATH,
+        '\n'.join(
+            [
+                '[meta]',
+                'version = 1',
+                'owner = "architecture-committee"',
+                'updated = "2026-04-01"',
+                'status = "active"',
+                'description = "Authority contracts."',
+                '',
+                '[[authority]]',
+                'name = "repo_meta.principles"',
+                'owner = "architecture-committee"',
+                'owner_path = ".config/tooling/repo/meta/principles.toml"',
+                'realization_paths = []',
+                'derived_paths = ["docs/_generated/repo_ontology_summary.md"]',
+                'exception_policy = "central_registry_only"',
+                'notes = "Principles authority."',
+            ]
+        )
+        + '\n',
+    )
 
 
 # ============================================================================
@@ -193,6 +216,7 @@ def test_build_payload_counts_repo_ontology_sections(tmp_path: Path) -> None:
 
     assert payload['summary']['surface_count'] == 6
     assert payload['summary']['projection_count'] == 1
+    assert payload['summary']['authority_count'] == 1
     assert payload['generator'] == 'scripts.generate.generate_repo_ontology_view'
 
 
@@ -205,6 +229,10 @@ def test_render_markdown_includes_projection_table(tmp_path: Path) -> None:
     assert '# Repo Ontology Summary' in markdown
     assert '- Generated at (UTC):' not in markdown
     assert '| `architecture_views` | `derived` |' in markdown
+    assert (
+        '| `repo_meta.principles` | `.config/tooling/repo/meta/principles.toml` (rule) |'
+        in markdown
+    )
     assert '| `defines` | Defines target. |' in markdown
 
 

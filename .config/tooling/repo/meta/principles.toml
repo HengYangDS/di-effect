@@ -1,7 +1,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-31"
+updated = "2026-04-01"
 status = "active"
 description = "Canonical principle registry for compiled repository governance."
 
@@ -89,7 +89,7 @@ governed_claims = [
   "repoos-governance",
   "work-control",
 ]
-invariant = "Each invariant has one canonical owner and one exception policy."
+invariant = "Each governed subject has exactly one canonical owner surface and one exception policy."
 earliest_stage = "edit"
 construction_sets = []
 blocking_proof_sets = [
@@ -97,7 +97,7 @@ blocking_proof_sets = [
   "work-tracking-static",
 ]
 full_proof_sets = ["policy-full"]
-telemetry_keys = ["multi_owner_claim_count", "exception_owner_mismatch_count"]
+telemetry_keys = ["multi_owner_surface_count", "exception_owner_mismatch_count"]
 exception_policy = "central_registry_only"
 implementation_mode = "custom"
 tool_backends = ["governance-kernel"]
@@ -116,7 +116,7 @@ governed_claims = [
   "mcp-assembly",
   "proof-fabric",
 ]
-invariant = "Derived views remain disposable and must never become owner truth."
+invariant = "Derived or subordinate surfaces remain disposable and must never become owner truth."
 earliest_stage = "commit"
 construction_sets = ["construct-doc-surface", "construct-mcp-profile"]
 blocking_proof_sets = [
