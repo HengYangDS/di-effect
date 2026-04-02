@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: active
-- Progress: 6/7 completed
+- State: archived
+- Progress: 7/7 completed
 - Last Updated: 2026-04-02
+
+---
+
+## Completed Work
 
 ---
 
@@ -38,4 +42,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the branch-role contract hardening is landed.
+- [x] 3.1 Archive the change after the branch-role contract hardening is landed.

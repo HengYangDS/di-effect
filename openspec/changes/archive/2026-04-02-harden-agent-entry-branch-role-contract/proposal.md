@@ -44,12 +44,12 @@ None.
 
 ## Impact
 
-- [`AGENTS.md`](../../../AGENTS.md)
-- [`rules/agents/agents.md`](../../../rules/agents/agents.md)
-- [`.aiassistant/rules/repo-baseline.md`](../../../.aiassistant/rules/repo-baseline.md)
-- [`.aiassistant/rules/self-review.md`](../../../.aiassistant/rules/self-review.md)
-- [`.config/tooling/repo/agent_guide_contract.toml`](../../../.config/tooling/repo/agent_guide_contract.toml)
-- [`scripts/checks/check_agent_guide_contract.py`](../../../scripts/checks/check_agent_guide_contract.py)
-- [`tests/unit/scripts/test_check_agent_guide_contract.py`](../../../tests/unit/scripts/test_check_agent_guide_contract.py)
-- [`docs/onboarding/contributing.md`](../../../docs/onboarding/contributing.md)
-- [`docs/guides/reference/ide-tooling.md`](../../../docs/guides/reference/ide-tooling.md)
+- [`AGENTS.md`](../../../../AGENTS.md)
+- [`rules/agents/agents.md`](../../../../rules/agents/agents.md)
+- [`.aiassistant/rules/repo-baseline.md`](../../../../.aiassistant/rules/repo-baseline.md)
+- [`.aiassistant/rules/self-review.md`](../../../../.aiassistant/rules/self-review.md)
+- [`.config/tooling/repo/agent_guide_contract.toml`](../../../../.config/tooling/repo/agent_guide_contract.toml)
+- [`scripts/checks/check_agent_guide_contract.py`](../../../../scripts/checks/check_agent_guide_contract.py)
+- [`tests/unit/scripts/test_check_agent_guide_contract.py`](../../../../tests/unit/scripts/test_check_agent_guide_contract.py)
+- [`docs/onboarding/contributing.md`](../../../../docs/onboarding/contributing.md)
+- [`docs/guides/reference/ide-tooling.md`](../../../../docs/guides/reference/ide-tooling.md)
