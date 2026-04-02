@@ -25,9 +25,9 @@ Docker-only runtime substrate for unattended autonomy scheduling.
 ## Compose Stack
 
 - Canonical compose path / project name defaults live in
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py).
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py).
 - Canonical autonomy gate image is derived from tracked compose assets via
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_compose_metadata.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_compose_metadata.py).
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/compose_metadata.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/compose_metadata.py).
 - `justfile` reads those values through
   `python -m di_effect_tooling.repo.print_tool_stack_default`, so operational commands do not need
   a second hard-coded copy.

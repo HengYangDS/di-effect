@@ -35,7 +35,7 @@ Migration note (2026-03-17):
   under `tools/**/scripts/*.sh`, and direct env consumers such as [`tools/dbt/dbt_project.yml`](dbt/dbt_project.yml) /
   [`tools/dbt/profiles.yml`](dbt/profiles.yml) should be declared there.
 - Compose paths, compose project names, and shared runtime image tags belong in
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py). `justfile`,
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`](../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py). `justfile`,
   hooks, and scripts should read them from there instead of repeating literals.
 - Do not inline defaults in governed tool configs (`${VAR:-default}` / `env_var('VAR', 'default')`).
   If a container needs a different runtime-only alias than the host default, inject that alias in

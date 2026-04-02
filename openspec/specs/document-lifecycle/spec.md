@@ -187,6 +187,22 @@ resolve those allowlists from the same tracked naming policy.
 - THEN the generated filename MUST follow semantic kebab-case naming as `health-report.md`
 - AND the legacy underscore path MUST not remain the default output target
 
+### Requirement: Governed Repo-Path Links Track Canonical Moved Modules
+
+Governed Markdown documents that link to tracked repository modules or package files MUST update
+those links when the canonical module path moves, and stale pre-move paths MUST NOT remain in the
+published document surface.
+
+#### Scenario: package module path moves under a canonical subpackage
+
+- GIVEN a governed Markdown document links to one tracked package module path
+- AND the canonical implementation moves under a reviewed subpackage such as
+  `di_effect_tooling.repo.tool_stack/`
+- WHEN maintainers refresh the document after that refactor
+- THEN the document link MUST point at the live canonical tracked path
+- AND the legacy pre-move module path MUST be removed from the document
+- AND repo-path guidance checks MUST treat the stale target as a broken link
+
 ### Requirement: Governed Names Must Encode Stable Object Identity
 
 Governed Markdown filenames and active OpenSpec change folder slugs MUST describe the stable
