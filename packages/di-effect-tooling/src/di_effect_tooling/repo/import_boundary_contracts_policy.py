@@ -17,9 +17,14 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
+from di_effect_tooling.repo._repo_contract_common import name_from_prefixed_id
+from di_effect_tooling.repo._repo_contract_common import repo_contract_binding_indexes
+from di_effect_tooling.repo._repo_contract_common import validate_prefixed_id
+from di_effect_tooling.repo._repo_contract_common import validate_repo_contract_binding
+from di_effect_tooling.repo.policy_loader import _require_string
+from di_effect_tooling.repo.policy_loader import _require_string_tuple
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
-from di_effect_tooling.repo.repo_ontology.api import load_repo_ontology_strict
 
 # ============================================================================
 # Exports
@@ -88,25 +93,11 @@ class ImportBoundarySourceScopeContract:
 
 
 def _as_string(raw: object, *, field: str) -> str:
-    if not isinstance(raw, str):
-        raise TypeError(f'Expected {field} str, got {type(raw).__name__}')
-    value = raw.strip()
-    if not value:
-        raise ValueError(f'{field} must be non-empty')
-    return value
+    return _require_string(raw, field=field)
 
 
 def _as_string_tuple(raw: object, *, field: str, normalize_paths: bool = False) -> Tuple[str, ...]:
-    if not isinstance(raw, list):
-        raise TypeError(f'Expected {field} list, got {type(raw).__name__}')
-    values = []
-    for item in raw:
-        if not isinstance(item, str):
-            raise TypeError(f'Expected {field} list[str], got {type(item).__name__}')
-        value = normalize_rel_path(item) if normalize_paths else item.strip()
-        if value:
-            values.append(value)
-    return tuple(values)
+    return _require_string_tuple(raw, field=field, normalize_paths=normalize_paths)
 
 
 def _normalize_path_prefix(value: str) -> str:
@@ -119,14 +110,7 @@ def _normalize_path_prefix(value: str) -> str:
 
 
 def _repo_ontology_indexes() -> Tuple[Dict[str, str], Dict[str, Set[str]]]:
-    ontology = load_repo_ontology_strict()
-    asset_kind_prefixes = {}
-    role_asset_kinds: Dict[str, Set[str]] = {}
-    for asset_kind in ontology.asset_kinds:
-        asset_kind_prefixes[asset_kind.name] = asset_kind.id_prefix
-    for surface in ontology.surface_roles:
-        role_asset_kinds.setdefault(surface.role, set()).add(surface.primary_asset_kind)
-    return asset_kind_prefixes, role_asset_kinds
+    return repo_contract_binding_indexes()
 
 
 def _validate_repo_contract_binding(
@@ -138,28 +122,22 @@ def _validate_repo_contract_binding(
     asset_field: str,
     role_field: str,
 ) -> str:
-    prefix = asset_kind_prefixes.get(asset_kind)
-    if prefix is None:
-        raise ValueError(f'{asset_field} uses unknown RepoOS asset kind {asset_kind!r}')
-    supported_asset_kinds = role_asset_kinds.get(surface_role, set())
-    if asset_kind not in supported_asset_kinds:
-        raise ValueError(
-            f'{role_field} must resolve to a RepoOS surface role for asset kind {asset_kind!r}'
-        )
-    return prefix
+    return validate_repo_contract_binding(
+        asset_kind=asset_kind,
+        surface_role=surface_role,
+        asset_kind_prefixes=asset_kind_prefixes,
+        role_asset_kinds=role_asset_kinds,
+        asset_field=asset_field,
+        role_field=role_field,
+    )
 
 
 def _validate_prefixed_id(raw: str, *, prefix: str, field: str) -> str:
-    value = _as_string(raw, field=field)
-    expected_prefix = prefix + ':'
-    if not value.startswith(expected_prefix):
-        raise ValueError(f'{field} must start with {expected_prefix!r}')
-    return value
+    return validate_prefixed_id(_as_string(raw, field=field), prefix=prefix, field=field)
 
 
 def _name_from_asset_id(asset_id: str, *, prefix: str, field: str) -> str:
-    token = _validate_prefixed_id(asset_id, prefix=prefix, field=field)
-    return token.split(':', 1)[1]
+    return name_from_prefixed_id(asset_id, prefix=prefix, field=field)
 
 
 def _parse_source_scope_rows(

@@ -9,7 +9,6 @@ Boundary: Delegates primary-worktree discovery/repair to worktree_runtime and mu
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import NamedTuple
 from typing import Optional
@@ -17,6 +16,9 @@ from typing import Tuple
 
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo._worktree_common import assert_worktree_target_available
+from di_effect_tooling.repo._worktree_common import clear_branch_upstream_if_matches
+from di_effect_tooling.repo._worktree_common import same_path
 from di_effect_tooling.repo.integration_branch import resolve_authoritative_integration_ref
 from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
 from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
@@ -85,7 +87,6 @@ def ensure_task_worktree(
 
     Raises:
         RuntimeError: If the primary checkout cannot be repaired or git worktree creation fails.
-        ValueError: If the task branch token is invalid.
     """
     task_branch = normalize_task_branch_name(branch_name)
     if repair_primary:
@@ -201,7 +202,18 @@ def _build_task_worktree_add_command(
     base_ref: Optional[str],
     expected_branch: str,
 ) -> list:
-    """Return one ``git worktree add`` command for a task branch."""
+    """Return one ``git worktree add`` command for a task branch.
+
+    Args:
+        root (Path): Repository root.
+        branch_name (str): Canonical ``task/*`` branch name.
+        target_path (Path): Filesystem path for the linked task worktree.
+        base_ref (Optional[str]): Explicit start ref override for new task branches.
+        expected_branch (str): Expected integration branch used when resolving the default base ref.
+
+    Returns:
+        list: Git command tokens for `git worktree add`.
+    """
     local_branch_ref = 'refs/heads/{0}'.format(branch_name)
     if git_ref_exists(root, local_branch_ref):
         return ['git', 'worktree', 'add', str(target_path), branch_name]
@@ -219,7 +231,19 @@ def _resolve_task_worktree_start_ref(
     expected_branch: str,
     requested: Optional[str],
 ) -> str:
-    """Return the start ref used for new task-worktree branches."""
+    """Return the start ref used for new task-worktree branches.
+
+    Args:
+        root (Path): Repository root.
+        expected_branch (str): Expected integration branch used for default base resolution.
+        requested (Optional[str]): Explicit base ref override.
+
+    Returns:
+        str: Existing Git ref used to seed the new task branch.
+
+    Raises:
+        RuntimeError: If the requested base ref is missing or the authoritative base ref cannot be resolved.
+    """
     candidate = str(requested or '').strip()
     if candidate:
         if git_ref_exists(root, candidate):
@@ -243,7 +267,15 @@ def _find_branch_worktree(
     worktrees: Tuple[WorktreeInfo, ...],
     branch_name: str,
 ) -> Optional[WorktreeInfo]:
-    """Return the active worktree row for one branch, if present."""
+    """Return the active worktree row for one branch, if present.
+
+    Args:
+        worktrees (Tuple[WorktreeInfo, ...]): Active git worktree rows.
+        branch_name (str): Branch name to locate.
+
+    Returns:
+        Optional[WorktreeInfo]: Matching worktree row when the branch is already checked out.
+    """
     for worktree in worktrees:
         if worktree.branch == branch_name and not worktree.is_prunable:
             return worktree
@@ -256,28 +288,36 @@ def _repair_task_branch_upstream(
     branch_name: str,
     expected_branch: str,
 ) -> None:
-    """Clear accidental integration-branch upstreams from task branches."""
-    upstream = _resolve_branch_upstream(root, branch_name=branch_name)
-    if not _upstream_targets_integration_branch(upstream, expected_branch=expected_branch):
-        return
-    result = run_command(
-        ['git', 'branch', '--unset-upstream', branch_name],
-        cwd=root,
-        capture_output=True,
-        encoding='utf-8',
-        errors='replace',
+    """Clear accidental integration-branch upstreams from task branches.
+
+    Args:
+        root (Path): Repository root.
+        branch_name (str): Local task branch name.
+        expected_branch (str): Canonical integration branch that must not remain as upstream.
+    """
+    clear_branch_upstream_if_matches(
+        root,
+        branch_name=branch_name,
+        expected_branch=expected_branch,
+        failure_label='task branch upstream',
+        resolve_upstream=_resolve_branch_upstream,
+        command_runner=run_command,
     )
-    if result.returncode != 0:
-        detail = str(result.stderr or result.stdout or '').strip()
-        message = 'Failed to clear task branch upstream for {0}: {1}'.format(
-            branch_name,
-            detail or 'unknown error',
-        )
-        raise RuntimeError(message)
 
 
 def _resolve_branch_upstream(root: Path, *, branch_name: str) -> str:
-    """Return the configured upstream for one branch, if present."""
+    """Return the configured upstream for one branch, if present.
+
+    Args:
+        root (Path): Repository root.
+        branch_name (str): Branch name whose upstream should be inspected.
+
+    Returns:
+        str: Upstream short ref, or an empty string when none is configured.
+
+    Raises:
+        RuntimeError: If Git cannot inspect the branch upstream.
+    """
     result = run_command(
         [
             'git',
@@ -300,37 +340,30 @@ def _resolve_branch_upstream(root: Path, *, branch_name: str) -> str:
     return str(result.stdout or '').strip()
 
 
-def _upstream_targets_integration_branch(upstream: str, *, expected_branch: str) -> bool:
-    """Return whether one upstream points at the integration branch."""
-    token = str(upstream or '').strip()
-    if not token:
-        return False
-    if token == expected_branch:
-        return True
-    return token.endswith('/{0}'.format(expected_branch))
-
-
 def _same_path(left: Path, right: Path) -> bool:
-    """Return whether two paths resolve to the same filesystem location."""
-    return os.path.normcase(str(left.resolve())) == os.path.normcase(str(right.resolve()))
+    """Return whether two paths resolve to the same filesystem location.
+
+    Args:
+        left (Path): First candidate path.
+        right (Path): Second candidate path.
+
+    Returns:
+        bool: True when both paths resolve to the same filesystem location.
+    """
+    return same_path(left, right)
 
 
 def _assert_task_worktree_target_available(
     worktrees: Tuple[WorktreeInfo, ...],
     target_path: Path,
 ) -> None:
-    """Reject conflicting task-worktree paths."""
-    for worktree in worktrees:
-        if worktree.is_prunable:
-            continue
-        if _same_path(worktree.path, target_path):
-            message = 'Target worktree path is already in use: {0}.'.format(target_path.as_posix())
-            raise RuntimeError(message)
-    if not target_path.exists():
-        return
-    if target_path.is_dir() and not any(target_path.iterdir()):
-        return
-    message = 'Target worktree path already exists and is not empty: {0}.'.format(
-        target_path.as_posix()
+    """Reject conflicting task-worktree paths.
+
+    Args:
+        worktrees (Tuple[WorktreeInfo, ...]): Active git worktree rows.
+        target_path (Path): Candidate filesystem path for the task worktree.
+    """
+    active_worktrees = tuple(
+        worktree for worktree in worktrees if not getattr(worktree, 'is_prunable', False)
     )
-    raise RuntimeError(message)
+    assert_worktree_target_available(active_worktrees, target_path)

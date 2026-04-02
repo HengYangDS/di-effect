@@ -136,14 +136,14 @@
       "path": "_generated/quality_tooling_inventory.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 250217,
+      "size_bytes": 251774,
       "type": "spec"
     },
     {
       "path": "_generated/repo_ontology_summary.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 8108,
+      "size_bytes": 10969,
       "type": "spec"
     },
     {
@@ -1592,7 +1592,7 @@
       "path": "guides/reference/ide-tooling.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 29636,
+      "size_bytes": 29712,
       "type": "guide"
     },
     {
@@ -1690,7 +1690,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 204983,
+      "size_bytes": 205310,
       "type": "guide"
     },
     {
@@ -1774,7 +1774,7 @@
       "path": "guides/usage/migration-guide.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 27876,
+      "size_bytes": 29186,
       "type": "guide"
     },
     {
@@ -1795,7 +1795,7 @@
       "path": "onboarding/contributing.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 17037,
+      "size_bytes": 17109,
       "type": "spec"
     },
     {
@@ -2054,7 +2054,7 @@
       "path": "operations/release/CHANGELOG.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 11447,
+      "size_bytes": 12019,
       "type": "spec"
     },
     {

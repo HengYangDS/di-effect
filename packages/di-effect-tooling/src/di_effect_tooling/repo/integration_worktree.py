@@ -9,7 +9,6 @@ Boundary: Delegates primary-worktree discovery/repair to worktree_runtime and mu
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import NamedTuple
 from typing import Optional
@@ -17,6 +16,9 @@ from typing import Tuple
 
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo._worktree_common import assert_worktree_target_available
+from di_effect_tooling.repo._worktree_common import clear_branch_upstream_if_matches
+from di_effect_tooling.repo._worktree_common import same_path
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_PROOF_BRANCH_PREFIX
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELEASE_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import is_integration_branch
@@ -346,27 +348,15 @@ def _repair_integration_branch_upstream(
         root (Path): Repository root.
         branch_name (str): Local-only integration worktree branch name.
         expected_branch (str): Canonical integration branch that must not remain as upstream.
-
-    Raises:
-        RuntimeError: If Git cannot clear a conflicting upstream configuration.
     """
-    upstream = _resolve_branch_upstream(root, branch_name=branch_name)
-    if not _upstream_targets_integration_branch(upstream, expected_branch=expected_branch):
-        return
-    result = run_command(
-        ['git', 'branch', '--unset-upstream', branch_name],
-        cwd=root,
-        capture_output=True,
-        encoding='utf-8',
-        errors='replace',
+    clear_branch_upstream_if_matches(
+        root,
+        branch_name=branch_name,
+        expected_branch=expected_branch,
+        failure_label='integration branch upstream',
+        resolve_upstream=_resolve_branch_upstream,
+        command_runner=run_command,
     )
-    if result.returncode != 0:
-        detail = str(result.stderr or result.stdout or '').strip()
-        message = 'Failed to clear integration branch upstream for {0}: {1}'.format(
-            branch_name,
-            detail or 'unknown error',
-        )
-        raise RuntimeError(message)
 
 
 def _resolve_branch_upstream(root: Path, *, branch_name: str) -> str:
@@ -404,24 +394,6 @@ def _resolve_branch_upstream(root: Path, *, branch_name: str) -> str:
     return str(result.stdout or '').strip()
 
 
-def _upstream_targets_integration_branch(upstream: str, *, expected_branch: str) -> bool:
-    """Return whether one upstream points at the integration branch.
-
-    Args:
-        upstream (str): Configured upstream short ref.
-        expected_branch (str): Canonical integration branch name.
-
-    Returns:
-        bool: True when the upstream resolves to the integration branch.
-    """
-    token = str(upstream or '').strip()
-    if not token:
-        return False
-    if token == expected_branch:
-        return True
-    return token.endswith('/{0}'.format(expected_branch))
-
-
 def _same_path(left: Path, right: Path) -> bool:
     """Return whether two paths resolve to the same filesystem location.
 
@@ -432,7 +404,7 @@ def _same_path(left: Path, right: Path) -> bool:
     Returns:
         bool: True when both paths resolve to the same filesystem location.
     """
-    return os.path.normcase(str(left.resolve())) == os.path.normcase(str(right.resolve()))
+    return same_path(left, right)
 
 
 def _assert_integration_worktree_target_available(
@@ -444,21 +416,8 @@ def _assert_integration_worktree_target_available(
     Args:
         worktrees (Tuple[WorktreeInfo, ...]): Active git worktree rows.
         target_path (Path): Candidate filesystem path for the integration worktree.
-
-    Raises:
-        RuntimeError: If the target path is already used or is a non-empty directory.
     """
-    for worktree in worktrees:
-        if worktree.is_prunable:
-            continue
-        if _same_path(worktree.path, target_path):
-            message = 'Target worktree path is already in use: {0}.'.format(target_path.as_posix())
-            raise RuntimeError(message)
-    if not target_path.exists():
-        return
-    if target_path.is_dir() and not any(target_path.iterdir()):
-        return
-    message = 'Target worktree path already exists and is not empty: {0}.'.format(
-        target_path.as_posix()
+    active_worktrees = tuple(
+        worktree for worktree in worktrees if not getattr(worktree, 'is_prunable', False)
     )
-    raise RuntimeError(message)
+    assert_worktree_target_available(active_worktrees, target_path)

@@ -254,6 +254,60 @@ def load_toml_pkgdata_profile_strict(
     return merged_payload
 
 
+def _require_string(raw: object, *, field: str, normalize_path: bool = False) -> str:
+    """Return one required non-empty string field.
+
+    Args:
+        raw (object): Raw field payload.
+        field (str): Field label for diagnostics.
+        normalize_path (bool): Whether to normalize the value as a repo-relative path.
+
+    Returns:
+        str: Normalized string value.
+
+    Raises:
+        TypeError: If the input is not a string.
+        ValueError: If the normalized value is empty.
+    """
+    if not isinstance(raw, str):
+        raise TypeError(f'Expected {field} str, got {type(raw).__name__}')
+    token = normalize_rel_path(raw) if normalize_path else raw.strip()
+    if not token:
+        raise ValueError(f'{field} must be non-empty')
+    return token
+
+
+def _require_string_tuple(
+    raw: object,
+    *,
+    field: str,
+    normalize_paths: bool = False,
+) -> Tuple[str, ...]:
+    """Return one normalized tuple of strings from a TOML list field.
+
+    Args:
+        raw (object): Raw field payload.
+        field (str): Field label for diagnostics.
+        normalize_paths (bool): Whether to normalize values as repo-relative paths.
+
+    Returns:
+        Tuple[str, ...]: Normalized tuple of non-empty string values.
+
+    Raises:
+        TypeError: If the payload is not a list[str].
+    """
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected {field} list, got {type(raw).__name__}')
+    values = []
+    for item in raw:
+        if not isinstance(item, str):
+            raise TypeError(f'Expected {field} list[str], got {type(item).__name__}')
+        token = normalize_rel_path(item) if normalize_paths else item.strip()
+        if token:
+            values.append(token)
+    return tuple(values)
+
+
 def _resolve_default_policy_path(*, default_rel: Path) -> Path:
     """Resolve a default policy path by walking up from current working directory.
 
