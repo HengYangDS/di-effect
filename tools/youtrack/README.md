@@ -85,7 +85,8 @@ canonical login remains.
   HTTP endpoints confined to trusted local networks.
 - For production collaboration, point `YOUTRACK_MCP_URL` to your managed YouTrack endpoint and keep
   token scope minimal.
-- The canonical local host binding is now a single `DI_EFFECT_YOUTRACK_PORT`. Historical local
-  state that was initialized with `localhost:8080` can keep emitting stale Hub base URLs. If MCP
-  auth still redirects to `8080` after you switch to `8081`, reset or migrate the persisted
-  runtime state under `var/tools/youtrack/{conf,data}` before re-running the stack.
+- The canonical local host binding is now a single `DI_EFFECT_YOUTRACK_PORT` and the tracked
+  local default is `8080`. Historical local state that was initialized against a different port can
+  keep emitting stale Hub base URLs (for example `127.0.0.1:8080/hub` after a prior `8081`
+  setup). If MCP auth resolves to the wrong Hub URL, reset or migrate the persisted runtime state
+  under `var/tools/youtrack/{conf,data}` before re-running the stack.

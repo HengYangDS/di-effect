@@ -28,8 +28,8 @@
   the YouTrack channel POC to the shared resolver.
 - [x] 1.3 Switch MCP template env rendering and local env sync to the shared resolver instead of
   string-concatenated alias derivation.
-- [x] 1.4 Converge tracked local defaults, examples, and packaged MCP payloads on the canonical
-  local `8080` YouTrack contract.
+- [x] 1.4 Converge tracked local defaults, examples, packaged MCP payloads, and operator docs on
+  the canonical local `8080` YouTrack contract.
 - [x] 1.5 Update unit coverage for local `8081 -> 8080` normalization and typed-config status
   reporting.
 
