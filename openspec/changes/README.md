@@ -98,6 +98,10 @@ Repository-local layers are additive only:
 - [`archive_openspec_change`](../../scripts/maintenance/archive_openspec_change.py)
   composes official `openspec archive` with the existing archive
   cleanup routines so repo-local archive closeout stays canonical.
+- [`cleanup_openspec_workspace_residue`](../../scripts/maintenance/cleanup_openspec_workspace_residue.py)
+  checks and optionally removes fileless active-change shell directories in the current checkout
+  when workspace residue makes official `openspec list` look active while Git still reports a
+  clean tree; it does not redefine official lifecycle semantics.
 
 Do not create a second workflow dialect around these local checks. They extend the official
 artifact graph; they do not replace it.

@@ -45,6 +45,14 @@ change state actually transitioned to canonical archive state.
 - THEN it MUST fail before repo-local cleanup runs
 - AND it MUST suggest `--skip-specs` only when live specs are already synchronized elsewhere
 
+#### Scenario: Fileless active change shells are residue, not active lifecycle state
+
+- GIVEN the current checkout contains `openspec/changes/<slug>/` directories with no files
+- WHEN maintainers inspect lifecycle state or run repo-local cleanup
+- THEN those directories MUST be treated as workspace residue rather than canonical active change state
+- AND repo-local cleanup MAY remove only the fileless shell directories
+- AND file-backed active changes MUST remain untouched
+
 ### Requirement: Archive Closeout Preserves Archived Markdown Link Validity
 
 Repo-local OpenSpec archive closeout MUST preserve valid repo-relative Markdown links after an

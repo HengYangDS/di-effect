@@ -257,3 +257,11 @@ semantics.
 - THEN the check MUST explain that official `openspec list` reflects post-archive state before
   commit
 - AND it MUST NOT fail solely because those lifecycle mutations are still pending in the workspace
+
+#### Scenario: Fileless active change shells are removable residue
+
+- GIVEN the current checkout contains `openspec/changes/<slug>/` directories with no files
+- WHEN repo-local workspace residue cleanup runs
+- THEN it MUST report each fileless change shell path
+- AND `--apply` MAY remove only the fileless shell directories from the current checkout
+- AND file-backed active changes MUST remain untouched
