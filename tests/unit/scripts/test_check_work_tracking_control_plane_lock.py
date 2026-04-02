@@ -144,7 +144,7 @@ def test_run_strict_readiness_uses_shared_env_loader(tmp_path, monkeypatch):
         return (
             {
                 'DI_EFFECT_YOUTRACK_TOKEN': 'token-from-header',
-                'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8081',
+                'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8080',
             },
             {'token_fallback_applied': True, 'url_fallback_applied': True},
         )
@@ -174,7 +174,7 @@ def test_run_strict_readiness_uses_shared_env_loader(tmp_path, monkeypatch):
     }
     assert captured['strict_readiness'] is True
     assert captured['environ']['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
-    assert captured['environ']['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8081'
+    assert captured['environ']['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8080'
 
 
 def test_run_emits_failure_report(monkeypatch, tmp_path, capsys):

@@ -23,6 +23,7 @@ from di_effect_tooling.repo.work_tracking_policy import is_adapter_only_provider
 from di_effect_tooling.repo.work_tracking_policy import required_env_for_provider
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from di_effect_tooling.work_tracking.env_contract import is_generic_placeholder_value
+from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
 
 # ============================================================================
 # Exports
@@ -82,10 +83,16 @@ def resolve_work_provider_status(
     provider_name = resolve_work_provider_name(provider)
     env_map = dict(environ or os.environ)
     required_env = required_env_for_provider(provider_name)
-    missing_env = _missing_env_names(required_env, env_map)
+    provider_config: Optional[Dict[str, object]] = None
+    if provider_name == 'youtrack':
+        youtrack_config = resolve_youtrack_env_config(env_map)
+        missing_env = youtrack_config.missing_required_env
+        provider_config = youtrack_config.to_status_payload()
+    else:
+        missing_env = _missing_env_names(required_env, env_map)
     single_master = single_master_provider()
     adapter_only = is_adapter_only_provider(provider_name)
-    return {
+    payload = {
         'provider': provider_name,
         'default_provider': WORK_TRACKING_DEFAULT_PROVIDER,
         'allowed_providers': list(WORK_TRACKING_ALLOWED_PROVIDERS),
@@ -99,6 +106,9 @@ def resolve_work_provider_status(
         'authoritative_provider': provider_name == single_master,
         'ready': not missing_env,
     }
+    if provider_config is not None:
+        payload['youtrack_env'] = provider_config
+    return payload
 
 
 def resolve_work_provider_summary(

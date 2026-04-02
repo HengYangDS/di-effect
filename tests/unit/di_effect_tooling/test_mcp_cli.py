@@ -825,7 +825,7 @@ def test_doctor_fails_when_selected_profile_requires_unreachable_youtrack_runtim
             'mcpServers': {
                 'youtrack': {
                     'command': _expected_npx_command(),
-                    'args': ['-y', 'mcp-remote@0.1.38', 'http://localhost:8081/mcp'],
+                    'args': ['-y', 'mcp-remote@0.1.38', 'http://localhost:8080/mcp'],
                 }
             }
         },
@@ -842,7 +842,7 @@ def test_doctor_fails_when_selected_profile_requires_unreachable_youtrack_runtim
             'runtime_ready': False,
             'runtime_check_required': True,
             'runtime_checked': True,
-            'runtime_endpoint': 'http://localhost:8081/mcp',
+            'runtime_endpoint': 'http://localhost:8080/mcp',
             'runtime_detail': 'local endpoint refused the connection',
         },
     )
@@ -1003,7 +1003,7 @@ def test_doctor_fails_when_selected_profile_client_config_is_missing_youtrack(
             'mcpServers': {
                 'youtrack': {
                     'command': _expected_npx_command(),
-                    'args': ['-y', 'mcp-remote@0.1.38', 'http://localhost:8081/mcp'],
+                    'args': ['-y', 'mcp-remote@0.1.38', 'http://localhost:8080/mcp'],
                 }
             }
         },
@@ -1020,7 +1020,7 @@ def test_doctor_fails_when_selected_profile_client_config_is_missing_youtrack(
             'runtime_ready': True,
             'runtime_check_required': True,
             'runtime_checked': True,
-            'runtime_endpoint': 'http://localhost:8081/mcp',
+            'runtime_endpoint': 'http://localhost:8080/mcp',
             'runtime_detail': 'local endpoint is reachable',
         },
     )

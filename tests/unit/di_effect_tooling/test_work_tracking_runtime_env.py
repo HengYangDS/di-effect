@@ -25,7 +25,7 @@ def test_load_work_tracking_env_overlay_applies_youtrack_fallbacks(tmp_path):
             (
                 'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__',
                 'YOUTRACK_MCP_AUTH_HEADER=Bearer token-from-header',
-                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'YOUTRACK_MCP_URL=http://localhost:8080/mcp',
             )
         )
         + '\n',
@@ -41,7 +41,34 @@ def test_load_work_tracking_env_overlay_applies_youtrack_fallbacks(tmp_path):
     )
 
     assert overlay['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
-    assert overlay['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8081'
+    assert overlay['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8080'
+    assert metadata == {
+        'token_fallback_applied': True,
+        'url_fallback_applied': True,
+    }
+
+
+def test_load_work_tracking_env_overlay_ignores_process_direct_youtrack_values_for_mcp_fallback(
+    tmp_path,
+):
+    env_file = tmp_path / '.env.tools.local'
+    env_file.write_text('DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__\n', encoding='utf-8')
+
+    overlay, metadata = load_work_tracking_env_overlay(
+        root=tmp_path,
+        env_file='.env.tools.local',
+        no_env_file=False,
+        use_mcp_auth_token_fallback=True,
+        source_env={
+            'DI_EFFECT_YOUTRACK_TOKEN': 'process-token',
+            'DI_EFFECT_YOUTRACK_URL': 'http://process-host:9999',
+            'YOUTRACK_MCP_AUTH_HEADER': 'Bearer token-from-header',
+            'YOUTRACK_MCP_URL': 'http://localhost:8080/mcp',
+        },
+    )
+
+    assert overlay['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
+    assert overlay['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8080'
     assert metadata == {
         'token_fallback_applied': True,
         'url_fallback_applied': True,
@@ -67,6 +94,72 @@ def test_load_work_tracking_env_merges_process_env_and_overlay(tmp_path):
     assert env['DI_EFFECT_GITLAB_URL'] == 'https://gitlab.internal'
     assert env['DI_EFFECT_GITLAB_TOKEN'] == 'overlay-token'
     assert env['DI_EFFECT_GITLAB_PROJECT_ID'] == '42'
+    assert metadata == {
+        'token_fallback_applied': False,
+        'url_fallback_applied': False,
+    }
+
+
+def test_load_work_tracking_env_overlay_fallback_overrides_process_youtrack_url(tmp_path):
+    env_file = tmp_path / '.env.tools.local'
+    env_file.write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer token-from-header',
+                'YOUTRACK_MCP_URL=http://localhost:8080/mcp',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    env, metadata = load_work_tracking_env(
+        root=tmp_path,
+        env_file='.env.tools.local',
+        no_env_file=False,
+        use_mcp_auth_token_fallback=True,
+        source_env={
+            'DI_EFFECT_YOUTRACK_URL': 'http://host.docker.internal:8081',
+            'DI_EFFECT_YOUTRACK_TOKEN': '__SET_ME__',
+        },
+    )
+
+    assert env['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
+    assert env['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8080'
+    assert metadata == {
+        'token_fallback_applied': True,
+        'url_fallback_applied': True,
+    }
+
+
+def test_load_work_tracking_env_overlay_canonicalizes_local_youtrack_port(tmp_path):
+    env_file = tmp_path / '.env.tools.local'
+    env_file.write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_YOUTRACK_PORT=8080',
+                'DI_EFFECT_YOUTRACK_URL=http://localhost:8081',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'DI_EFFECT_YOUTRACK_TOKEN=local-token',
+                'YOUTRACK_MCP_AUTH_HEADER=__SET_ME__',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    overlay, metadata = load_work_tracking_env_overlay(
+        root=tmp_path,
+        env_file='.env.tools.local',
+        no_env_file=False,
+        use_mcp_auth_token_fallback=True,
+        source_env={},
+    )
+
+    assert overlay['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8080'
+    assert overlay['YOUTRACK_MCP_URL'] == 'http://localhost:8080/mcp'
+    assert overlay['YOUTRACK_MCP_AUTH_HEADER'] == 'Bearer local-token'
     assert metadata == {
         'token_fallback_applied': False,
         'url_fallback_applied': False,

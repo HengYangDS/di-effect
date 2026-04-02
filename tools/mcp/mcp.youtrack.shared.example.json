@@ -6,14 +6,11 @@
       "args": [
         "-y",
         "mcp-remote@0.1.38",
-        "http://localhost:8081/mcp",
+        "http://localhost:8080/mcp",
+        "--allow-http",
         "--header",
         "Authorization:Bearer __SET_ME__"
       ],
-      "env": {
-        "YOUTRACK_MCP_URL": "http://localhost:8081/mcp",
-        "YOUTRACK_MCP_AUTH_HEADER": "Bearer __SET_ME__"
-      },
       "_meta": {
         "description": "YouTrack MCP integration for issues, projects, users, groups, and time tracking.",
         "priority": "P1"

@@ -28,14 +28,67 @@ def test_extract_bearer_token_requires_bearer_prefix():
     assert env_contract.extract_bearer_token('raw-token') == ''
 
 
-def test_derive_youtrack_base_url_from_mcp_url_returns_origin_only():
-    assert (
-        env_contract.derive_youtrack_base_url_from_mcp_url(
-            'https://youtrack.example.com:8089/api/mcp'
-        )
-        == 'https://youtrack.example.com:8089'
+def test_resolve_youtrack_env_config_derives_base_url_from_mcp_url():
+    config = env_contract.resolve_youtrack_env_config(
+        {
+            env_contract.YOUTRACK_MCP_URL_ENV: 'https://youtrack.internal:8089/api/mcp',
+        },
+        merge_source_env=False,
     )
-    assert env_contract.derive_youtrack_base_url_from_mcp_url('not-a-url') == ''
+
+    assert config.base_url == 'https://youtrack.internal:8089'
+
+
+def test_resolve_youtrack_env_config_derives_mcp_url_from_base_url():
+    config = env_contract.resolve_youtrack_env_config(
+        {
+            env_contract.YOUTRACK_URL_ENV: 'https://youtrack.internal:8089',
+        },
+        merge_source_env=False,
+    )
+
+    assert config.mcp_url == 'https://youtrack.internal:8089/mcp'
+
+
+def test_legacy_youtrack_public_helpers_are_removed():
+    assert not hasattr(env_contract, 'canonicalize_youtrack_env')
+    assert not hasattr(env_contract, 'derive_youtrack_base_url_from_mcp_url')
+    assert not hasattr(env_contract, 'derive_youtrack_mcp_url_from_base_url')
+
+
+def test_resolve_youtrack_env_config_returns_canonical_runtime_payload():
+    config = env_contract.resolve_youtrack_env_config(
+        {
+            env_contract.YOUTRACK_URL_ENV: 'http://localhost:8081',
+            env_contract.YOUTRACK_PORT_ENV: '8080',
+            env_contract.YOUTRACK_MCP_URL_ENV: 'http://localhost:8081/mcp',
+            env_contract.YOUTRACK_TOKEN_ENV: 'local-token',
+            env_contract.YOUTRACK_MCP_AUTH_ENV: '__SET_ME__',
+            env_contract.YOUTRACK_PROJECT_ENV: 'PRJ',
+        }
+    )
+
+    assert config.base_url == 'http://localhost:8080'
+    assert config.mcp_url == 'http://localhost:8080/mcp'
+    assert config.auth_header == 'Bearer local-token'
+    assert config.runtime_endpoint == 'http://localhost:8080/mcp'
+    assert config.runtime_host == 'localhost'
+    assert config.runtime_port == 8080
+    assert config.required_ready is True
+    assert config.mcp_ready is True
+
+
+def test_resolve_youtrack_env_config_treats_example_host_as_missing():
+    config = env_contract.resolve_youtrack_env_config(
+        {
+            env_contract.YOUTRACK_URL_ENV: 'https://youtrack.example.com',
+            env_contract.YOUTRACK_TOKEN_ENV: 'token',
+            env_contract.YOUTRACK_PROJECT_ENV: 'PRJ',
+        }
+    )
+
+    assert config.required_ready is False
+    assert config.missing_required_env == (env_contract.YOUTRACK_URL_ENV,)
 
 
 def test_work_tracking_env_groups_are_explicit():
