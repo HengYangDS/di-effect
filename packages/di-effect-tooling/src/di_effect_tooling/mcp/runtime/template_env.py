@@ -15,8 +15,8 @@ from pathlib import Path
 from typing import Dict
 from typing import Optional
 
-from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_DIRECT_ENV_KEYS
+from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
 
 # ============================================================================

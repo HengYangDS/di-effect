@@ -22,9 +22,6 @@ from typing import cast
 
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_stdlib.io.text import write_text
-from di_effect_tooling.mcp.runtime.paths import build_repo_pythonpath
-from di_effect_tooling.mcp.runtime.paths import normalize_pythonpath
-from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
 from di_effect_tooling.mcp.runtime.targets import LOCAL_CLIENT_TARGET
 from di_effect_tooling.mcp.runtime.targets import apply_mcp_target_payload
 from di_effect_tooling.mcp.runtime.template_env import build_repo_template_env_values
@@ -32,6 +29,9 @@ from di_effect_tooling.mcp.runtime.template_env import resolve_repo_relative_env
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import load_repo_env_values
+from di_effect_tooling.repo.paths.strings import normalize_pythonpath
+from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.repo.pythonpath import build_pythonpath
 
 if TYPE_CHECKING:
     from di_effect_tooling.mcp.runtime.spec import McpHostCommandPolicy
@@ -332,7 +332,7 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
     root = normalize_slash_path(repo_root)
     repo_env = load_repo_env_values(root_path)
     repo_template_env = load_repo_template_env_values(root_path)
-    pythonpath = build_repo_pythonpath(root_path)
+    pythonpath = build_pythonpath(root_path)
     pythonpath = normalize_pythonpath(pythonpath)
     skills_dir = resolve_repo_relative_env_path(
         'SKILLS_DIR',

@@ -5,7 +5,7 @@
 ## Status
 
 - State: implemented
-- Progress: 10/11 completed
+- Progress: 11/12 completed
 - Last Updated: 2026-04-02
 
 ---
@@ -32,6 +32,8 @@
   the canonical local `8080` YouTrack contract.
 - [x] 1.5 Update unit coverage for local `8081 -> 8080` normalization and typed-config status
   reporting.
+- [x] 1.6 Keep MCP template env path normalization compatible with the current `dev` helper layout
+  while retaining the public `di_effect_tooling.mcp.runtime.template_env` surface.
 
 ---
 
