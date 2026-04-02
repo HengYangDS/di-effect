@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: implemented
-- Progress: 11/12 completed
+- State: archived
+- Progress: 12/12 completed
 - Last Updated: 2026-04-02
+
+---
+
+## Completed Work
 
 ---
 
@@ -41,4 +45,4 @@
 
 - [x] 2.1 Run targeted lint/format fixes required by the touched Python modules.
 - [x] 2.2 Run the worktree regression suite for the touched tooling, script, and CLI surfaces.
-- [ ] 2.3 Archive the change after integration and live spec synchronization.
+- [x] 2.3 Archive the change after integration and live spec synchronization.
