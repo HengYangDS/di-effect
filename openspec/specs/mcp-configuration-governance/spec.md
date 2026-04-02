@@ -7,9 +7,7 @@
 Tracked governance for MCP configuration composition, target adaptation, and export selection.
 
 ---
-
 ## Requirements
-
 ### Requirement: MCP Configuration Surfaces Have Single Responsibility
 
 The repository MUST define MCP configuration truth in responsibility-specific tracked
@@ -75,27 +73,24 @@ on implicit overlay order.
 Tracked packaged MCP component overlays MUST be materialized from the catalog SSOT rather
 than hand-maintained as an independent truth surface.
 
-#### Scenario: Shared pkgdata overlays are derived from catalog ownership
+#### Scenario: generated YouTrack shared overlays keep one transport shape
 
-- GIVEN concrete MCP server identity and component export ownership are declared in
-  [`catalog.toml`](../../../.config/tooling/mcp/catalog.toml)
-- WHEN maintainers sync or validate packaged MCP component overlays
-- THEN each `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp*.shared.json`
-  payload MUST be materialized from the catalog declarations
-- AND `tools/mcp/*.example.json` MUST remain projection output rather than source truth
-- AND maintainers MUST NOT hand-edit generated packaged component overlays as if they were
-  an independent SSOT
+- GIVEN the tracked MCP catalog declares the shared YouTrack component overlay
+- WHEN maintainers sync packaged and example YouTrack shared MCP payloads
+- THEN the generated `mcp-remote` args MUST carry the canonical `YOUTRACK_MCP_URL`
+- AND the Authorization header MUST be passed through the explicit `--header` arg
+- AND the generated payload MUST NOT duplicate the same YouTrack transport values under an `env` block
 
 ### Requirement: Tracked Repo-Local MCP Projections Stay Portable
 
 The repo-local MCP sync flow MUST write `.ai/mcp/mcp.json` as a portable, secret-safe
 projection of the rendered local-client payload.
 
-#### Scenario: Portability normalization preserves tracked local-client adaptation
+#### Scenario: repo-local YouTrack template rendering prefers tracked local env values
 
-- GIVEN target adaptation has already preserved `desktop-commander` and replaced semantic
-  `memory` with the tracked local-client fallback
-- WHEN repo-local portability normalization runs
-- THEN it MUST preserve the adapted server set
-- AND it MUST NOT remove `desktop-commander`
-- AND it MUST NOT restore semantic-memory-only env overrides
+- GIVEN tracked repo-local tools env files define YouTrack runtime values
+- AND the ambient process environment still carries stale YouTrack aliases
+- WHEN MCP template rendering resolves the repo-local YouTrack transport mapping
+- THEN the rendered payload MUST prefer the tracked repo-local YouTrack values for YouTrack-specific keys
+- AND local sanitization MUST keep the explicit transport args
+- AND local sanitization MUST NOT restore a duplicated YouTrack `env` transport block

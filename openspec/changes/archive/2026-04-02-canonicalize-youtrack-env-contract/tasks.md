@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: active
-- Progress: 7/8 completed
+- State: archived
+- Progress: 8/8 completed
 - Last Updated: 2026-04-02
+
+---
+
+## Completed Work
 
 ---
 
@@ -34,5 +38,5 @@
 
 - [x] 2.1 Run targeted unit tests for MCP config rendering, work-tracking env canonicalization,
   runtime probes, and sync helpers.
-- [ ] 2.2 Close out the task branch through `integration/dev` and archive the OpenSpec change after
+- [x] 2.2 Close out the task branch through `integration/dev` and archive the OpenSpec change after
   local closure is complete.

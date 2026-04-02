@@ -97,3 +97,14 @@ contract.
 - WHEN the provider status CLI evaluates readiness or runtime probes
 - THEN it MUST load the tracked work-tracking env overlay unless `--no-env-file` is set
 - AND control-plane lock evaluation, provider summaries, and runtime probes MUST use that merged environment consistently
+
+#### Scenario: local YouTrack runtime values are canonicalized before readiness checks
+
+- GIVEN the tracked local env contains `DI_EFFECT_YOUTRACK_PORT=8080`
+- AND a stale local alias still points `YOUTRACK_MCP_URL` at `http://localhost:8081/mcp`
+- AND `YOUTRACK_MCP_AUTH_HEADER` is empty or placeholder-shaped while the token is present
+- WHEN repo-local work-tracking readiness helpers normalize the YouTrack env contract
+- THEN they MUST canonicalize `DI_EFFECT_YOUTRACK_URL` to `http://localhost:8080`
+- AND they MUST canonicalize `YOUTRACK_MCP_URL` to `http://localhost:8080/mcp`
+- AND they MUST derive `YOUTRACK_MCP_AUTH_HEADER` from the token when needed
+- AND provider status, runtime env overlays, and runtime probes MUST observe the same canonicalized values
