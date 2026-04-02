@@ -1,7 +1,7 @@
 # IDE Tooling Alignment (PyCharm + Ruff + Mypy)
 
 - **Status**: Active
-- **Last Updated**: 2026-04-01
+- **Last Updated**: 2026-04-02
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -214,8 +214,9 @@ For multi-worktree development:
   [`scripts/git/export_submit_branch.py`](../../../scripts/git/export_submit_branch.py) to create
   the canonical review candidate from local proof. Recommended command:
   `python -m scripts.git.export_submit_branch task/<task-id> --push`
-- Open the remote merge request from `submit/<task-id>` into `dev`. Keep `integration/dev`
-  local-only; do not push `task/*` or `integration/*`.
+- Branch role is not repurposed in place: `task/*` and `integration/*` stay local-only, and remote
+  publication exists only by materializing `submit/*`.
+- Open the remote merge request from `submit/<task-id>` into `dev`.
 - Treat `integrate_task_branch --push` as guarded automation or break-glass publication only, not
   the normal developer review path.
 - After remote-reviewed work lands in local `dev`, run

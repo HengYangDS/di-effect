@@ -16,6 +16,11 @@ not as an additional source of truth.
   and [`rules/README.md`](../../rules/README.md) as the authority order described there.
 - If this checkout is the primary `dev` checkout and the task needs tracked repo changes, stop and
   create or reuse a linked `task/*` worktree first (`python -m scripts.git.create_task_worktree <task-id> --ide-apply --open-pycharm`).
+- Treat branch roles as fixed contract, not convenience names: `task/*` and `integration/*` stay
+  local-only, and only `submit/*` may be published for review. Use
+  `python -m scripts.git.export_submit_branch task/<task-id> --push` for remote review and
+  `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]` for
+  local closure.
 - Keep package boundaries intact. Extension-only behavior belongs in extension packages unless SSOT
   says otherwise.
 - Prefer tracked runbooks and repo scripts over ad-hoc commands.

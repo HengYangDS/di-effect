@@ -23,6 +23,8 @@ Use this rule file for AI Assistant Self-Review only.
 - Check whether public API or architecture changes should update SSOT or ADR docs first.
 - Prefer repo-standard commands and gates over ad-hoc checks.
 - Flag local-only or generated artifacts that should not become the basis for shared behavior.
+- Flag any instruction, doc text, or automation that publishes `task/*` or `integration/*`; remote
+  review must materialize `submit/*` instead of repurposing local-only branches in place.
 
 ---
 

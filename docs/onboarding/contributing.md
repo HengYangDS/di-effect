@@ -1,6 +1,6 @@
 # Contributing
 
-- **Last Updated**: 2026-04-01
+- **Last Updated**: 2026-04-02
 - **Reference map**: [Docs Index](../README.md)
 
 Thanks for contributing to di-effect!
@@ -16,8 +16,9 @@ Use one branch lifecycle model in both offline and remote collaboration:
 - Remote/reviewed closure: `task/* -> integration/dev -> submit/* -> dev -> master`
 
 `task/*` is the local execution branch. `integration/dev` is the local-only proof lane. `submit/*`
-is the only remote review-candidate branch role for developers. Do not publish `task/*` or
-`integration/*` to the canonical remote.
+is the only remote review-candidate branch role for developers. Branch role is part of the repo
+contract: remote collaboration exports `submit/*`; it never publishes `task/*` or `integration/*`
+in place.
 For reviewed collaboration, export a candidate with
 `python -m scripts.git.export_submit_branch task/<task-id> --push`, open the merge request
 `submit/<task-id> -> dev`, and let approved maintainers merge `dev -> master`.

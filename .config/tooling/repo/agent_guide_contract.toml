@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-31"
+updated = "2026-04-02"
 
 [root_agents]
 sections = [
@@ -21,6 +21,8 @@ canonical_surfaces = [
 ]
 operating_rule_markers = [
   "linked `task/*` worktree",
+  "Branch roles are part of the repo contract: `task/*` and `integration/*` stay local-only, and `submit/*` is the only developer-publishable remote branch.",
+  "Do not suggest or perform remote publication of `task/*` or `integration/*`; for remote review use `python -m scripts.git.export_submit_branch task/<task-id> --push`, and for local closure use `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.",
   "Do not treat `.codex/`, `.claude/`, or any other host-specific root as repository truth",
 ]
 
@@ -75,6 +77,8 @@ required_reading = [
 ]
 baseline_markers = [
   "linked `task/*` worktree",
+  "Branch-role contract: `task/*` is local execution state, `integration/*` is local proof state, and `submit/*` is the only developer-publishable remote review branch.",
+  "Never suggest or perform remote publication of `task/*` or `integration/*`; for remote review, use `python -m scripts.git.export_submit_branch task/<task-id> --push`, and for local closure, use `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.",
   "Evidence required: cite concrete files or sections for decisions and refactors.",
   "Stop when evidence conflicts or is missing; do not improvise.",
   "Do not add new top-level directories without SSOT approval.",

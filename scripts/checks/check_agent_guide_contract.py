@@ -148,8 +148,10 @@ def _check_section_targets(
 def _check_markers(*, rel_path: str, text: str, markers: Sequence[str]) -> List[str]:
     """Return issues for missing required literal markers."""
     issues: List[str] = []
+    normalized_text = ' '.join(text.split())
     for marker in markers:
-        if marker not in text:
+        normalized_marker = ' '.join(str(marker).split())
+        if normalized_marker not in normalized_text:
             issues.append('{0} missing required marker {1!r}'.format(rel_path, marker))
     return issues
 

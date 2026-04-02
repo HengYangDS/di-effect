@@ -30,6 +30,8 @@ def _write_valid_contract_root(root):
                 '## Operating Rules',
                 '',
                 '- If a task requires tracked repo changes, create or reuse a linked `task/*` worktree first.',
+                '- Branch roles are part of the repo contract: `task/*` and `integration/*` stay local-only, and `submit/*` is the only developer-publishable remote branch.',
+                '- Do not suggest or perform remote publication of `task/*` or `integration/*`; for remote review use `python -m scripts.git.export_submit_branch task/<task-id> --push`, and for local closure use `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.',
                 '- Do not treat `.codex/`, `.claude/`, or any other host-specific root as repository truth.',
             ]
         )
@@ -82,6 +84,7 @@ def _write_valid_contract_root(root):
                 '## Scope',
                 '',
                 '- Repo root: current checkout root.',
+                '- Branch-role contract: `task/*` is local execution state, `integration/*` is local proof state, and `submit/*` is the only developer-publishable remote review branch.',
                 '',
                 '## Authority Order',
                 '',
@@ -105,6 +108,7 @@ def _write_valid_contract_root(root):
                 '## Execution Baselines',
                 '',
                 '- If the current checkout is the primary checkout and the task needs tracked repo changes, stop and bootstrap or reuse a linked `task/*` worktree first.',
+                '- Never suggest or perform remote publication of `task/*` or `integration/*`; for remote review, use `python -m scripts.git.export_submit_branch task/<task-id> --push`, and for local closure, use `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.',
                 '- Evidence required: cite concrete files or sections for decisions and refactors.',
                 '- Stop when evidence conflicts or is missing; do not improvise.',
                 '',
@@ -199,6 +203,56 @@ def test_collect_issues_reports_rules_root_authority_drift(tmp_path):
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
 
     assert any('rules/README.md#Authority Order targets drifted' in issue for issue in issues)
+
+
+def test_collect_issues_reports_root_operating_rule_marker_drift(tmp_path):
+    _write_valid_contract_root(tmp_path)
+    agents = tmp_path / 'AGENTS.md'
+    agents.write_text(
+        agents.read_text(encoding='utf-8').replace(
+            '- Branch roles are part of the repo contract: `task/*` and `integration/*` stay local-only, and `submit/*` is the only developer-publishable remote branch.\n',
+            '',
+        ),
+        encoding='utf-8',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert any('AGENTS.md missing required marker' in issue for issue in issues)
+
+
+def test_collect_issues_reports_agent_baseline_marker_drift(tmp_path):
+    _write_valid_contract_root(tmp_path)
+    agent_guide = tmp_path / 'rules' / 'agents' / 'agents.md'
+    agent_guide.write_text(
+        agent_guide.read_text(encoding='utf-8').replace(
+            '- Never suggest or perform remote publication of `task/*` or `integration/*`; for remote review, use `python -m scripts.git.export_submit_branch task/<task-id> --push`, and for local closure, use `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.\n',
+            '',
+        ),
+        encoding='utf-8',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert any('rules/agents/agents.md missing required marker' in issue for issue in issues)
+
+
+def test_collect_issues_accepts_wrapped_marker_text(tmp_path):
+    _write_valid_contract_root(tmp_path)
+    agent_guide = tmp_path / 'rules' / 'agents' / 'agents.md'
+    agent_guide.write_text(
+        agent_guide.read_text(encoding='utf-8').replace(
+            '- Never suggest or perform remote publication of `task/*` or `integration/*`; for remote review, use `python -m scripts.git.export_submit_branch task/<task-id> --push`, and for local closure, use `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.\n',
+            '- Never suggest or perform remote publication of `task/*` or `integration/*`; for remote review,\n'
+            '  use `python -m scripts.git.export_submit_branch task/<task-id> --push`, and for local closure,\n'
+            '  use `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.\n',
+        ),
+        encoding='utf-8',
+    )
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == []
 
 
 def test_collect_issues_reports_required_reading_drift(tmp_path):
