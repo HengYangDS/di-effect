@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: implemented
-- Progress: 9/10 completed
+- State: archived
+- Progress: 10/10 completed
 - Last Updated: 2026-04-02
+
+---
+
+## Completed Work
 
 ---
 
@@ -36,4 +40,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the change after the cleanup command lands on the integration branch.
+- [x] 3.1 Archive the change after the cleanup command lands on the integration branch.
