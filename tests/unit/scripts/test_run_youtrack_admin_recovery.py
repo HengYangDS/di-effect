@@ -165,7 +165,7 @@ def _patch_runtime(
     extra_env: Optional[Dict[str, str]] = None,
 ):
     env = {
-        'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8081',
+        'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8080',
         'DI_EFFECT_YOUTRACK_TOKEN': 'token',
     }
     if extra_env:

@@ -106,8 +106,8 @@ def test_collect_issues_passes_when_contract_is_consistent(tmp_path, monkeypatch
                 'DI_EFFECT_YOUTRACK_TOKEN=token',
                 'DI_EFFECT_YOUTRACK_PROJECT=PRJ',
                 'DI_EFFECT_YOUTRACK_TIMEOUT_SECONDS=20',
-                'DI_EFFECT_YOUTRACK_PORT=8081',
-                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'DI_EFFECT_YOUTRACK_PORT=8080',
+                'YOUTRACK_MCP_URL=http://localhost:8080/mcp',
                 'YOUTRACK_MCP_AUTH_HEADER=Bearer token',
             )
         )
@@ -203,8 +203,8 @@ def test_collect_issues_reports_mcp_profile_provider_mismatch(tmp_path, monkeypa
                 'DI_EFFECT_YOUTRACK_TOKEN=token',
                 'DI_EFFECT_YOUTRACK_PROJECT=PRJ',
                 'DI_EFFECT_YOUTRACK_TIMEOUT_SECONDS=20',
-                'DI_EFFECT_YOUTRACK_PORT=8081',
-                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'DI_EFFECT_YOUTRACK_PORT=8080',
+                'YOUTRACK_MCP_URL=http://localhost:8080/mcp',
                 'YOUTRACK_MCP_AUTH_HEADER=Bearer token',
             )
         )

@@ -54,6 +54,19 @@ def test_resolve_work_tracking_port_prefers_youtrack_mcp_url_port():
     )
 
 
+def test_resolve_work_tracking_port_prefers_canonical_local_youtrack_port():
+    assert (  # noqa: SLF001
+        module._resolve_work_tracking_port(
+            'youtrack',
+            {
+                'DI_EFFECT_YOUTRACK_PORT': '9090',
+                'YOUTRACK_MCP_URL': 'http://localhost:8081/mcp',
+            },
+        )
+        == 9090
+    )
+
+
 def test_resolve_work_tracking_port_uses_scheme_default_when_mcp_url_has_no_port():
     assert (  # noqa: SLF001
         module._resolve_work_tracking_port(
@@ -454,10 +467,10 @@ def test_run_uses_env_file_values_for_provider_status(monkeypatch, tmp_path: Pat
     env_file.parent.mkdir(parents=True, exist_ok=True)
     env_file.write_text(
         (
-            'DI_EFFECT_YOUTRACK_URL=http://localhost:8081\n'
+            'DI_EFFECT_YOUTRACK_URL=http://localhost:8080\n'
             'DI_EFFECT_YOUTRACK_TOKEN=token\n'
             'DI_EFFECT_YOUTRACK_PROJECT=PROJ\n'
-            'YOUTRACK_MCP_URL=http://localhost:8081/mcp\n'
+            'YOUTRACK_MCP_URL=http://localhost:8080/mcp\n'
         ),
         encoding='utf-8',
     )
@@ -477,7 +490,7 @@ def test_run_uses_env_file_values_for_provider_status(monkeypatch, tmp_path: Pat
         lambda *_args, **_kwargs: {
             'runtime_ready': True,
             'runtime_checked': True,
-            'runtime_endpoint': 'http://localhost:8081/mcp',
+            'runtime_endpoint': 'http://localhost:8080/mcp',
             'runtime_detail': 'local endpoint is reachable',
         },
     )
@@ -523,7 +536,7 @@ def test_run_uses_env_file_values_for_provider_status(monkeypatch, tmp_path: Pat
     assert exit_code == 0
     assert captured['provider'] == 'youtrack'
     assert captured['environ']['DI_EFFECT_YOUTRACK_TOKEN'] == 'token'
-    assert captured['environ']['YOUTRACK_MCP_URL'] == 'http://localhost:8081/mcp'
+    assert captured['environ']['YOUTRACK_MCP_URL'] == 'http://localhost:8080/mcp'
 
 
 def test_run_fails_when_runtime_requirement_is_unreachable(monkeypatch, tmp_path: Path):
@@ -540,7 +553,7 @@ def test_run_fails_when_runtime_requirement_is_unreachable(monkeypatch, tmp_path
         lambda *_args, **_kwargs: {
             'runtime_ready': False,
             'runtime_checked': True,
-            'runtime_endpoint': 'http://localhost:8081/mcp',
+            'runtime_endpoint': 'http://localhost:8080/mcp',
             'runtime_detail': 'local endpoint refused the connection',
         },
     )

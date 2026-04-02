@@ -14,7 +14,6 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
-from urllib.parse import urlparse
 
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.io.text import read_text
@@ -36,9 +35,7 @@ from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_REL_PATH
-from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_URL_ENV
-from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_DEFAULT
-from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_ENV
+from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 from di_effect_tooling.work_tracking.runtime_probe import render_work_provider_runtime_probe_summary
 from di_effect_tooling.work_tracking.runtime_probe import resolve_work_provider_runtime_probe
@@ -282,8 +279,10 @@ def run(  # noqa: PLR0913
     env_values = (
         load_env_file(env_file_path) if env_file_path is not None and env_file_path.exists() else {}
     )
+    _apply_resolved_youtrack_env(env_values, source_env=os.environ)
     provider_environ = dict(os.environ)
     provider_environ.update(env_values)
+    _apply_resolved_youtrack_env(provider_environ, source_env=provider_environ)
     resolved_mcp_profile = _resolve_mcp_profile(mcp_profile, root=root)
     provider_status = resolve_work_provider_status(work_provider, environ=provider_environ)
     resolved_work_provider = str(provider_status['provider'])
@@ -654,43 +653,34 @@ def _resolve_work_tracking_server(provider: str) -> str:
     return ''
 
 
+def _apply_resolved_youtrack_env(env_values: Dict[str, str], *, source_env: Dict[str, str]) -> None:
+    """Apply canonical YouTrack env values without introducing empty synthetic keys."""
+    resolved = resolve_youtrack_env_config(
+        env_values,
+        source_env=source_env,
+        merge_source_env=False,
+    ).to_env()
+    for key, value in resolved.items():
+        normalized_key = str(key)
+        normalized_value = str(value or '')
+        if normalized_value or normalized_key in env_values:
+            env_values[normalized_key] = normalized_value
+
+
 def _resolve_work_tracking_port(provider: str, env_values: Dict[str, str]) -> int:
     """Resolve work-tracking host port from env values with safe fallback."""
     if provider.strip().lower() != 'youtrack':
         return 0
-    parsed = _parse_work_tracking_mcp_url(env_values)
-    url_port = parsed.port
-    if url_port is not None and url_port > 0:
-        return url_port
-    if parsed.scheme == 'https':
-        return 443
-    if parsed.scheme == 'http':
-        return 80
-    raw = env_values.get(YOUTRACK_PORT_ENV, str(YOUTRACK_PORT_DEFAULT))
-    try:
-        value = int(raw)
-    except ValueError:
-        return YOUTRACK_PORT_DEFAULT
-    return value if value > 0 else YOUTRACK_PORT_DEFAULT
+    config = resolve_youtrack_env_config(env_values)
+    return int(config.runtime_port or 0)
 
 
 def _resolve_work_tracking_host(provider: str, env_values: Dict[str, str]) -> str:
     """Resolve work-tracking host from MCP URL when present."""
     if provider.strip().lower() != 'youtrack':
         return ''
-    parsed = _parse_work_tracking_mcp_url(env_values)
-    return parsed.hostname or DEFAULT_WORK_TRACKING_HOST
-
-
-def _parse_work_tracking_mcp_url(env_values: Dict[str, str]):
-    """Parse the configured YouTrack MCP URL, if any."""
-    raw = str(env_values.get(YOUTRACK_MCP_URL_ENV, '') or '').strip()
-    if not raw:
-        return urlparse('')
-    parsed = urlparse(raw)
-    if not parsed.scheme or not parsed.netloc:
-        return urlparse('')
-    return parsed
+    config = resolve_youtrack_env_config(env_values)
+    return str(config.runtime_host or DEFAULT_WORK_TRACKING_HOST)
 
 
 def _wait_for_port(host: str, port: int, timeout_seconds: int) -> bool:

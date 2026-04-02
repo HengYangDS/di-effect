@@ -22,16 +22,16 @@ from typing import cast
 
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_stdlib.io.text import write_text
-from di_effect_tooling.mcp.runtime._config_template_env import _build_repo_template_env_values
-from di_effect_tooling.mcp.runtime._config_template_env import _resolve_repo_relative_env_path
+from di_effect_tooling.mcp.runtime.paths import build_repo_pythonpath
+from di_effect_tooling.mcp.runtime.paths import normalize_pythonpath
+from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
 from di_effect_tooling.mcp.runtime.targets import LOCAL_CLIENT_TARGET
 from di_effect_tooling.mcp.runtime.targets import apply_mcp_target_payload
+from di_effect_tooling.mcp.runtime.template_env import build_repo_template_env_values
+from di_effect_tooling.mcp.runtime.template_env import resolve_repo_relative_env_path
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import load_repo_env_values
-from di_effect_tooling.repo.paths.strings import normalize_pythonpath
-from di_effect_tooling.repo.paths.strings import normalize_slash_path
-from di_effect_tooling.repo.pythonpath import build_pythonpath
 
 if TYPE_CHECKING:
     from di_effect_tooling.mcp.runtime.spec import McpHostCommandPolicy
@@ -278,7 +278,12 @@ def load_repo_template_env_values(root: Path) -> Dict[str, str]:
         Dict[str, str]: Template variables resolved from tracked/local repo env files.
     """
     repo_env = load_repo_env_values(root)
-    return _build_repo_template_env_values(root, repo_env, prefer_process_env=True)
+    return build_repo_template_env_values(
+        root,
+        repo_env,
+        prefer_process_env=False,
+        allow_process_env=True,
+    )
 
 
 def load_repo_example_template_env_values(root: Path) -> Dict[str, str]:
@@ -300,7 +305,12 @@ def load_repo_example_template_env_values(root: Path) -> Dict[str, str]:
         repo_env = load_env_file(example_path)
     except Exception:  # noqa: BLE001 - callers treat missing example values as optional
         return {}
-    return _build_repo_template_env_values(root, repo_env, prefer_process_env=False)
+    return build_repo_template_env_values(
+        root,
+        repo_env,
+        prefer_process_env=False,
+        allow_process_env=False,
+    )
 
 
 # ============================================================================
@@ -322,14 +332,14 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
     root = normalize_slash_path(repo_root)
     repo_env = load_repo_env_values(root_path)
     repo_template_env = load_repo_template_env_values(root_path)
-    pythonpath = build_pythonpath(root_path)
+    pythonpath = build_repo_pythonpath(root_path)
     pythonpath = normalize_pythonpath(pythonpath)
-    skills_dir = _resolve_repo_relative_env_path(
+    skills_dir = resolve_repo_relative_env_path(
         'SKILLS_DIR',
         root=root_path,
         fallback=repo_env,
     ) or str(root_path / 'skills')
-    memory_db_path = _resolve_repo_relative_env_path(
+    memory_db_path = resolve_repo_relative_env_path(
         'MEMORY_DB_PATH',
         root=root_path,
         fallback=repo_env,

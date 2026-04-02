@@ -123,6 +123,7 @@ def test_run_writes_report_with_schema_sections(tmp_path, monkeypatch):
     payload = json.loads(output.read_text(encoding='utf-8'))
     assert payload['schema_version'] == module.REPORT_SCHEMA_VERSION
     assert isinstance(payload['env_overlay'], dict)
+    assert isinstance(payload['env_status']['canonical_youtrack'], dict)
     assert isinstance(payload['summary'], dict)
     assert isinstance(payload['diagnostics'], dict)
     assert isinstance(payload['next_actions'], list)
@@ -135,7 +136,7 @@ def test_resolve_env_overlay_applies_youtrack_token_and_url_fallback(tmp_path):
             [
                 'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__',
                 'YOUTRACK_MCP_AUTH_HEADER=Bearer token-from-header',
-                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'YOUTRACK_MCP_URL=http://localhost:8080/mcp',
             ]
         )
         + '\n',
@@ -150,6 +151,44 @@ def test_resolve_env_overlay_applies_youtrack_token_and_url_fallback(tmp_path):
     env, overlay = module._resolve_env_overlay(root=tmp_path, args=args)  # noqa: SLF001
 
     assert env['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
-    assert env['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8081'
+    assert env['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8080'
     assert overlay['token_fallback_applied'] is True
     assert overlay['url_fallback_applied'] is True
+
+
+def test_run_live_probes_use_canonical_youtrack_config(monkeypatch):
+    calls = []
+
+    def _fake_probe_url(*, url, headers, timeout_seconds):  # noqa: ANN001
+        calls.append(
+            {
+                'url': url,
+                'headers': dict(headers),
+                'timeout_seconds': timeout_seconds,
+            }
+        )
+        return {'ok': True, 'status': 200}
+
+    monkeypatch.setattr(module, '_probe_url', _fake_probe_url)
+    config = module.resolve_youtrack_env_config(
+        {
+            'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8081',
+            'DI_EFFECT_YOUTRACK_PORT': '8080',
+            'DI_EFFECT_YOUTRACK_TOKEN': 'token',
+            'DI_EFFECT_YOUTRACK_PROJECT': 'PRJ',
+            'YOUTRACK_MCP_URL': 'http://localhost:8081/mcp',
+            'YOUTRACK_MCP_AUTH_HEADER': '__SET_ME__',
+        }
+    )
+
+    payload = module._run_live_probes(  # noqa: SLF001
+        youtrack_config=config,
+        timeout_seconds=3,
+        check_live=True,
+    )
+
+    assert payload['enabled'] is True
+    assert calls[0]['url'] == 'http://localhost:8080/mcp'
+    assert calls[0]['headers']['Authorization'] == 'Bearer token'
+    assert calls[1]['url'].startswith('http://localhost:8080/api/admin/projects')
+    assert calls[1]['headers']['Authorization'] == 'Bearer token'
