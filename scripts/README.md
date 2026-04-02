@@ -143,6 +143,7 @@ Migration note (2026-03-17):
 ## Git
 
 - [`scripts/git/create_task_worktree.py`](git/create_task_worktree.py): create or reuse the canonical task worktree while preserving the primary checkout invariant.
+- [`scripts/git/audit_forbidden_remote_branches.py`](git/audit_forbidden_remote_branches.py): audit local remote-tracking refs for published `task/*` and `integration/*` residue and recommend canonical delete commands.
 - [`scripts/git/audit_task_closeout.py`](git/audit_task_closeout.py): audit local `task/*` worktrees and refs by closeout state and recommend the canonical next command.
 - [`scripts/git/closeout_task_branch.py`](git/closeout_task_branch.py): explicitly close out one local task branch by composing integration with guarded retirement or ref-only archival.
 - [`scripts/git/integrate_task_branch.py`](git/integrate_task_branch.py): replay one finished task branch through the dedicated local integration worktree for offline/local closure and optionally promote `master`.
