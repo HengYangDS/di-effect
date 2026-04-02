@@ -332,6 +332,15 @@
   "baseline": {
     "path": "rules/lint/baselines/module-layout-baseline.json"
   },
+  "namespace_families": {
+    "contexts": [
+      "library"
+    ],
+    "min_prefix_tokens": 2,
+    "min_family_size": 4,
+    "level": "error",
+    "targeted_only": true
+  },
   "aliases": {
     "Types & Constants": "Types and Constants"
   },

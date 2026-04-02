@@ -33,7 +33,7 @@ from di_effect_tooling.repo.env import load_runtime_env
 from di_effect_tooling.repo.env import resolve_env_file_layers
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_defaults import INTEGRATION_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import INTEGRATION_COMPOSE_REL
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_command
 

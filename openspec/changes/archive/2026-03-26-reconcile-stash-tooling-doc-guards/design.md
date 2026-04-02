@@ -54,7 +54,7 @@ document the narrowed scope explicitly so the change can be archived cleanly.
     and `scripts/run/doc_checks_plan.py` as the repo-local doc-guard lane
   - `docs/guides/reference/runbook-registry.md` plus
     `scripts/sync/sync_cli_inventory.py` as the repo-neutral navigation surface
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/registry.py`
     and `scripts/generate/generate_quality_tool_inventory.py` for launcher-aware tool
     posture
   - `scripts/checks/check_py36_compat.py` using shared diff-base resolution for

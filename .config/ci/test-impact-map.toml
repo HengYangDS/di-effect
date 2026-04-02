@@ -5,7 +5,7 @@ match = ".githooks/pre-commit"
 tests = ["tests/unit/scripts/test_pre_commit_hook.py"]
 
 [[mappings]]
-match = ".githooks/_pre_commit*.py"
+match = ".githooks/_pre_commit/**"
 tests = ["tests/unit/scripts/test_pre_commit_hook.py"]
 
 [[mappings]]
@@ -13,11 +13,18 @@ match = ".githooks/pre-push"
 tests = ["tests/unit/scripts/test_pre_push_hook.py"]
 
 [[mappings]]
-match = ".githooks/_pre_push*.py"
+match = ".githooks/_pre_push/**"
 tests = ["tests/unit/scripts/test_pre_push_hook.py"]
 
 [[mappings]]
-match = ".githooks/_hook_steps.py"
+match = ".githooks/_hook/**"
+tests = [
+  "tests/unit/scripts/test_pre_commit_hook.py",
+  "tests/unit/scripts/test_pre_push_hook.py",
+]
+
+[[mappings]]
+match = ".githooks/_hook/steps.py"
 tests = ["tests/unit/scripts/test_hook_steps.py"]
 
 [[mappings]]

@@ -29,28 +29,30 @@ from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report
-from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.bootstrap import configure_pycache_prefix
-from di_effect_tooling.repo.module_layout_context import context_allowed_top_level_calls
-from di_effect_tooling.repo.module_layout_context import context_helpers_private_only
-from di_effect_tooling.repo.module_layout_context import context_size_levels
-from di_effect_tooling.repo.module_layout_context import context_size_limits
-from di_effect_tooling.repo.module_layout_context import context_split_trigger_level
-from di_effect_tooling.repo.module_layout_context import context_split_trigger_limits
-from di_effect_tooling.repo.module_layout_context import helper_section_for_context
-from di_effect_tooling.repo.module_layout_context import promote_context_for_main_guard
-from di_effect_tooling.repo.module_layout_docstrings import context_definition_docstrings
-from di_effect_tooling.repo.module_layout_targets import iter_module_layout_target_files
-from di_effect_tooling.repo.module_layout_targets import path_allowed_top_level_calls
-from di_effect_tooling.repo.module_layout_targets import resolve_module_layout_changed_files
-from di_effect_tooling.repo.module_layout_targets import resolve_module_layout_context
-from di_effect_tooling.repo.module_layout_targets import resolve_module_layout_explicit_target_files
+from di_effect_tooling.repo.module_layout.context import context_allowed_top_level_calls
+from di_effect_tooling.repo.module_layout.context import context_helpers_private_only
+from di_effect_tooling.repo.module_layout.context import context_size_levels
+from di_effect_tooling.repo.module_layout.context import context_size_limits
+from di_effect_tooling.repo.module_layout.context import context_split_trigger_level
+from di_effect_tooling.repo.module_layout.context import context_split_trigger_limits
+from di_effect_tooling.repo.module_layout.context import helper_section_for_context
+from di_effect_tooling.repo.module_layout.context import promote_context_for_main_guard
+from di_effect_tooling.repo.module_layout.docstrings import context_definition_docstrings
+from di_effect_tooling.repo.module_layout.namespace_families import (
+    expand_module_layout_namespace_family_targets,
+)
+from di_effect_tooling.repo.module_layout.results import collect_module_layout_results
+from di_effect_tooling.repo.module_layout.results import emit_module_layout_issue_report
+from di_effect_tooling.repo.module_layout.targets import iter_module_layout_target_files
+from di_effect_tooling.repo.module_layout.targets import path_allowed_top_level_calls
+from di_effect_tooling.repo.module_layout.targets import resolve_module_layout_changed_files
+from di_effect_tooling.repo.module_layout.targets import resolve_module_layout_context
+from di_effect_tooling.repo.module_layout.targets import resolve_module_layout_explicit_target_files
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.cache import load_cache_entries
 from di_effect_tooling.workflow.cache import resolve_cache_enabled
@@ -269,14 +271,14 @@ def run(
     )
     effective_offenders = _filtered_issue_items(root=root, items=offenders, allowed=new_issue_items)
 
-    _emit_issue_report(
+    emit_module_layout_issue_report(
         'Module Layout Warnings',
         status='warning',
         root=root,
         items=warnings,
     )
     if effective_offenders:
-        _emit_issue_report(
+        emit_module_layout_issue_report(
             'Module Layout',
             status='failed',
             root=root,
@@ -2143,7 +2145,10 @@ def _resolve_explicit_target_files(
     schema: dict,
 ) -> Optional[List[Path]]:
     """Resolve explicit file/directory arguments into target Python files."""
-    return resolve_module_layout_explicit_target_files(root, paths, schema)
+    target_files = resolve_module_layout_explicit_target_files(root, paths, schema)
+    if target_files is None:
+        return None
+    return expand_module_layout_namespace_family_targets(root, target_files, schema)
 
 
 def _resolve_target_files(
@@ -2161,7 +2166,7 @@ def _resolve_target_files(
     if not target_files:
         emit_check_skip('Module layout', reason='no changed governed code files')
         return []
-    return target_files
+    return expand_module_layout_namespace_family_targets(root, target_files, schema)
 
 
 def _collect_results(
@@ -2170,52 +2175,13 @@ def _collect_results(
     target_files: Optional[List[Path]],
     targets: List[Path],
 ) -> Tuple[List[Tuple[Path, List[str]]], List[Tuple[Path, List[str]]]]:
-    """Return collect results."""
-    offenders: List[Tuple[Path, List[str]]] = []
-    warnings: List[Tuple[Path, List[str]]] = []
-    paths = target_files if target_files is not None else targets
-    targeted = target_files is not None
-    for path in paths:
-        issues, warn = _check_file(root, path, schema, targeted=targeted)
-        if issues:
-            offenders.append((path, issues))
-        if warn:
-            warnings.append((path, warn))
-    return offenders, warnings
-
-
-def _emit_issue_report(
-    title: str,
-    *,
-    status: str,
-    root: Path,
-    items: List[Tuple[Path, List[str]]],
-    level: str = 'info',
-) -> None:
-    """Emit one human-facing module-layout issue report."""
-    if not items:
-        return
-    bullets = []
-    for path, messages in items:
-        rel = path.relative_to(root).as_posix()
-        for message in messages:
-            bullets.append(f'{rel}: {message}')
-    emit_report(
-        render_report(
-            title,
-            [
-                render_section(
-                    'Summary',
-                    rows=[
-                        ('Status', status),
-                        ('Files', len(items)),
-                        ('Issues', len(bullets)),
-                    ],
-                ),
-                render_section('Issues', bullets=bullets),
-            ],
-        ),
-        level=level,
+    """Return collected results for one effective target scope."""
+    return collect_module_layout_results(
+        root,
+        schema,
+        target_files,
+        targets,
+        check_file=_check_file,
     )
 
 

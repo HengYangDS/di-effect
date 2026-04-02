@@ -31,36 +31,36 @@ from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.governance_kernel import load_governance_kernel_exceptions
-from di_effect_tooling.repo.governance_kernel import load_governance_kernel_profile
-from di_effect_tooling.repo.governance_kernel import load_governance_principles
-from di_effect_tooling.repo.quality_tool_inventory_common import (
+from di_effect_tooling.repo.governance_kernel.registry import load_governance_principles
+from di_effect_tooling.repo.governance_kernel.support import load_governance_kernel_exceptions
+from di_effect_tooling.repo.governance_kernel.support import load_governance_kernel_profile
+from di_effect_tooling.repo.quality_tool_inventory.common import (
     normalize_command_tokens,  # noqa: F401
 )
-from di_effect_tooling.repo.quality_tool_inventory_common import (
+from di_effect_tooling.repo.quality_tool_inventory.common import (
     normalize_script_token,  # noqa: F401
 )
-from di_effect_tooling.repo.quality_tool_inventory_common import safe_string  # noqa: F401
-from di_effect_tooling.repo.quality_tool_inventory_common import string_list  # noqa: F401
-from di_effect_tooling.repo.quality_tool_inventory_lint_configs import collect_lint_config_inventory
-from di_effect_tooling.repo.quality_tool_inventory_markdown import (
+from di_effect_tooling.repo.quality_tool_inventory.common import safe_string  # noqa: F401
+from di_effect_tooling.repo.quality_tool_inventory.common import string_list  # noqa: F401
+from di_effect_tooling.repo.quality_tool_inventory.lint_configs import collect_lint_config_inventory
+from di_effect_tooling.repo.quality_tool_inventory.markdown import (
     render_quality_tool_inventory_markdown as render_markdown,
 )
-from di_effect_tooling.repo.quality_tool_inventory_principles import (
+from di_effect_tooling.repo.quality_tool_inventory.principles import (
     _collect_principle_backend_inventory as _collect_principle_backend_inventory_impl,
 )
-from di_effect_tooling.repo.quality_tool_inventory_script_coverage import collect_script_inventory
-from di_effect_tooling.repo.quality_tool_inventory_sources import (
+from di_effect_tooling.repo.quality_tool_inventory.script_coverage import collect_script_inventory
+from di_effect_tooling.repo.quality_tool_inventory.sources import (
     _collect_external_quality_tool_inventory,
 )
-from di_effect_tooling.repo.quality_tool_inventory_sources import _collect_justfile_inventory
-from di_effect_tooling.repo.quality_tool_inventory_sources import _collect_policy_inventory
-from di_effect_tooling.repo.quality_tool_inventory_sources import _collect_pre_commit_inventory
-from di_effect_tooling.repo.quality_tool_inventory_tool_stacks import collect_tool_stack_inventory
+from di_effect_tooling.repo.quality_tool_inventory.sources import _collect_justfile_inventory
+from di_effect_tooling.repo.quality_tool_inventory.sources import _collect_policy_inventory
+from di_effect_tooling.repo.quality_tool_inventory.sources import _collect_pre_commit_inventory
+from di_effect_tooling.repo.quality_tool_inventory.tool_stacks import collect_tool_stack_inventory
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
-from di_effect_tooling.repo.tool_stack_runtime_surface import TOOL_STACK_LAUNCHER_KINDS
-from di_effect_tooling.repo.tool_stack_runtime_surface import tool_stack_runtime_surface
+from di_effect_tooling.repo.tool_stack.registry import TOOL_STACK_REGISTRY
+from di_effect_tooling.repo.tool_stack.runtime_surface import TOOL_STACK_LAUNCHER_KINDS
+from di_effect_tooling.repo.tool_stack.runtime_surface import tool_stack_runtime_surface
 
 # ============================================================================
 # Config
@@ -151,6 +151,23 @@ def _collect_principle_backend_inventory(
     )
 
 
+def _collect_script_inventory(
+    root: Path,
+    *,
+    policy_inventory: Dict[str, object],
+    pre_commit_inventory: Dict[str, object],
+    justfile_inventory: Dict[str, object],
+) -> Dict[str, object]:
+    """Collect script coverage inventory via the canonical repo helper."""
+    return collect_script_inventory(
+        root,
+        policy_inventory=policy_inventory,
+        pre_commit_inventory=pre_commit_inventory,
+        justfile_inventory=justfile_inventory,
+        load_governance_kernel_profile_fn=load_governance_kernel_profile,
+    )
+
+
 def _build_payload(root: Path) -> Dict[str, object]:
     """Build quality tooling inventory payload."""
     policy_inventory = _collect_policy_inventory(root)
@@ -163,12 +180,11 @@ def _build_payload(root: Path) -> Dict[str, object]:
         launcher_kinds=TOOL_STACK_LAUNCHER_KINDS,
         runtime_surface_fn=tool_stack_runtime_surface,
     )
-    script_inventory = collect_script_inventory(
+    script_inventory = _collect_script_inventory(
         root,
         policy_inventory=policy_inventory,
         pre_commit_inventory=pre_commit_inventory,
         justfile_inventory=justfile_inventory,
-        load_governance_kernel_profile_fn=load_governance_kernel_profile,
     )
     principle_backend_inventory = _collect_principle_backend_inventory(
         root,

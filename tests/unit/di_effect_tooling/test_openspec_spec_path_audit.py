@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.repo.openspec_spec_path_audit."""
+"""Tests for di_effect_tooling.repo.openspec_spec.path_audit."""
 
 # ============================================================================
 # Imports
@@ -6,9 +6,9 @@
 
 from pathlib import Path
 
-import di_effect_tooling.repo.openspec_spec_path_audit as module
-from di_effect_tooling.repo.openspec_spec_findings import OPENSPEC_SPEC_FINDING_LAYOUT
-from di_effect_tooling.repo.openspec_spec_findings import OPENSPEC_SPEC_FINDING_LIVE_SPEC
+import di_effect_tooling.repo.openspec_spec.path_audit as module
+from di_effect_tooling.repo.openspec_spec.findings import OPENSPEC_SPEC_FINDING_LAYOUT
+from di_effect_tooling.repo.openspec_spec.findings import OPENSPEC_SPEC_FINDING_LIVE_SPEC
 
 # ============================================================================
 # Helpers

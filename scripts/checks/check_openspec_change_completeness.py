@@ -14,8 +14,8 @@ from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.openspec_change_aggregate import read_active_change_aggregates
-from di_effect_tooling.repo.openspec_change_contract import REQUIRED_ACTIVE_CHANGE_ARTIFACTS
+from di_effect_tooling.repo.openspec_change.aggregate import read_active_change_aggregates
+from di_effect_tooling.repo.openspec_change.contract import REQUIRED_ACTIVE_CHANGE_ARTIFACTS
 from di_effect_tooling.repo.openspec_workspace_consistency import (
     read_openspec_workspace_consistency,
 )

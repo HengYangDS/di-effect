@@ -8,7 +8,7 @@ from typing import Optional
 from typing import Tuple
 
 import di_effect_tooling.repo.openspec_routing_findings as module
-from di_effect_tooling.repo.openspec_change_routing import ChangeRoutingEntry
+from di_effect_tooling.repo.openspec_change.routing import ChangeRoutingEntry
 
 # ============================================================================
 # Helpers

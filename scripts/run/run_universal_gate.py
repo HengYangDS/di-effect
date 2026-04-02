@@ -26,9 +26,9 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.governance_kernel import compile_governance_plan
-from di_effect_tooling.repo.governance_kernel import load_governance_kernel_profile
-from di_effect_tooling.repo.governance_kernel import normalize_governance_path
+from di_effect_tooling.repo.governance_kernel.api import compile_governance_plan
+from di_effect_tooling.repo.governance_kernel.api import normalize_governance_path
+from di_effect_tooling.repo.governance_kernel.support import load_governance_kernel_profile
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

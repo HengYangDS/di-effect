@@ -1,4 +1,4 @@
-"""Tests for scripts.generate.generate_repo_ontology_view."""
+"""Tests for scripts.generate.generate_view."""
 
 # ============================================================================
 # Imports
@@ -7,7 +7,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-import di_effect_tooling.repo.repo_ontology as repo_ontology
+import di_effect_tooling.repo.repo_ontology.constants as repo_ontology_constants
 from scripts.generate import generate_repo_ontology_view as module
 
 # ============================================================================
@@ -22,7 +22,7 @@ def _write(path: Path, text: str) -> None:
 
 def _write_repo_meta_fixture(root: Path) -> None:
     _write(
-        root / repo_ontology.REPO_ASSET_KINDS_PATH,
+        root / repo_ontology_constants.REPO_ASSET_KINDS_PATH,
         '\n'.join(
             [
                 '[meta]',
@@ -84,7 +84,7 @@ def _write_repo_meta_fixture(root: Path) -> None:
         + '\n',
     )
     _write(
-        root / repo_ontology.REPO_RELATION_TYPES_PATH,
+        root / repo_ontology_constants.REPO_RELATION_TYPES_PATH,
         '\n'.join(
             [
                 '[meta]',
@@ -102,7 +102,7 @@ def _write_repo_meta_fixture(root: Path) -> None:
         + '\n',
     )
     _write(
-        root / repo_ontology.REPO_SURFACE_ROLES_PATH,
+        root / repo_ontology_constants.REPO_SURFACE_ROLES_PATH,
         '\n'.join(
             [
                 '[meta]',
@@ -158,7 +158,7 @@ def _write_repo_meta_fixture(root: Path) -> None:
         + '\n',
     )
     _write(
-        root / repo_ontology.REPO_PROJECTION_CONTRACTS_PATH,
+        root / repo_ontology_constants.REPO_PROJECTION_CONTRACTS_PATH,
         '\n'.join(
             [
                 '[meta]',
@@ -180,7 +180,7 @@ def _write_repo_meta_fixture(root: Path) -> None:
         + '\n',
     )
     _write(
-        root / repo_ontology.REPO_AUTHORITY_CONTRACTS_PATH,
+        root / repo_ontology_constants.REPO_AUTHORITY_CONTRACTS_PATH,
         '\n'.join(
             [
                 '[meta]',

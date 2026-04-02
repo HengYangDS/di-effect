@@ -12,7 +12,7 @@ Use this document when you need concrete commands and pass criteria.
 
 Primary commands below use `just` aliases. They resolve Docker gate compose/project defaults from
 [`justfile`](../../justfile) and
-[`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py).
+[`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py).
 Hosted template generation and drift checks use
 [`scripts/sync/sync_ci_templates.py`](../../scripts/sync/sync_ci_templates.py); the underlying
 local gate entrypoint is

@@ -1,14 +1,14 @@
-"""Tests for di_effect_tooling.repo.openspec_spec_validation."""
+"""Tests for di_effect_tooling.repo.openspec_spec.validation."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import di_effect_tooling.repo.openspec_spec_validation as module
-from di_effect_tooling.repo.openspec_spec_findings import OPENSPEC_SPEC_FINDING_DELTA_SPEC
-from di_effect_tooling.repo.openspec_spec_findings import OPENSPEC_SPEC_FINDING_LAYOUT
-from di_effect_tooling.repo.openspec_spec_findings import OPENSPEC_SPEC_FINDING_LIVE_SPEC
-from di_effect_tooling.repo.openspec_spec_findings import OPENSPEC_SPEC_FINDING_REQUIREMENT
+import di_effect_tooling.repo.openspec_spec.validation as module
+from di_effect_tooling.repo.openspec_spec.findings import OPENSPEC_SPEC_FINDING_DELTA_SPEC
+from di_effect_tooling.repo.openspec_spec.findings import OPENSPEC_SPEC_FINDING_LAYOUT
+from di_effect_tooling.repo.openspec_spec.findings import OPENSPEC_SPEC_FINDING_LIVE_SPEC
+from di_effect_tooling.repo.openspec_spec.findings import OPENSPEC_SPEC_FINDING_REQUIREMENT
 
 # ============================================================================
 # Tests

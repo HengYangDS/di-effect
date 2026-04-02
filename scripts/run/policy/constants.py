@@ -5,7 +5,7 @@
 # ============================================================================
 
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES as DEFAULT_TEXT_SUFFIXES
-from di_effect_tooling.repo.section_governance_policy import (
+from di_effect_tooling.repo.section_governance.policy import (
     SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH,
 )
 from di_effect_tooling.workflow.policy_runtime import DEFAULT_FAST_STEP_ENV_OVERRIDES

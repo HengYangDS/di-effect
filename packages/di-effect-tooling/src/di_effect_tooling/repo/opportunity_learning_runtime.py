@@ -24,7 +24,7 @@ from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSO
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.opportunity_sync_skip_summary import summarize_open_skip_breakdown
-from di_effect_tooling.repo.skill_discovery_health import summarize_input_health
+from di_effect_tooling.repo.skill_discovery.health import summarize_input_health
 from di_effect_tooling.workflow.telemetry import parse_int
 from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 

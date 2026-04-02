@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.repo.openspec_change_routing_surface."""
+"""Tests for di_effect_tooling.repo.openspec_change.routing_surface."""
 
 # ============================================================================
 # Imports
@@ -7,8 +7,8 @@
 from pathlib import Path
 from typing import Optional
 
-import di_effect_tooling.repo.openspec_change_routing_surface as module
-from di_effect_tooling.repo.openspec_change_routing import ChangeRoutingEntry
+import di_effect_tooling.repo.openspec_change.routing_surface as module
+from di_effect_tooling.repo.openspec_change.routing import ChangeRoutingEntry
 
 # ============================================================================
 # Helpers

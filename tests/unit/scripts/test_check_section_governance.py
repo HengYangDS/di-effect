@@ -14,18 +14,18 @@ from typing import Tuple
 
 from click.testing import CliRunner
 
-import di_effect_tooling.repo.section_governance_analysis as analysis
-import di_effect_tooling.repo.section_governance_exceptions as governance_exceptions
-import di_effect_tooling.repo.section_governance_policy as governance_policy
-import di_effect_tooling.repo.section_governance_reporting as governance_reporting
-import di_effect_tooling.repo.section_governance_targets as governance_targets
+import di_effect_tooling.repo.section_governance.analysis as analysis
+import di_effect_tooling.repo.section_governance.exceptions as governance_exceptions
+import di_effect_tooling.repo.section_governance.policy as governance_policy
+import di_effect_tooling.repo.section_governance.reporting as governance_reporting
+import di_effect_tooling.repo.section_governance.targets as governance_targets
 from di_effect_tooling.cli.runtime import get_typer_command
-from di_effect_tooling.repo.section_governance_registry_models import Policy
-from di_effect_tooling.repo.section_governance_registry_models import SectionException
-from di_effect_tooling.repo.section_governance_result_models import FileResult
-from di_effect_tooling.repo.section_governance_rule_models import Profile
-from di_effect_tooling.repo.section_governance_rule_models import RuleSet
-from di_effect_tooling.repo.section_governance_target_models import CandidateFile
+from di_effect_tooling.repo.section_governance.candidates import CandidateFile
+from di_effect_tooling.repo.section_governance.registry import Policy
+from di_effect_tooling.repo.section_governance.registry import SectionException
+from di_effect_tooling.repo.section_governance.results import FileResult
+from di_effect_tooling.repo.section_governance.rules import Profile
+from di_effect_tooling.repo.section_governance.rules import RuleSet
 from scripts.checks import check_section_governance as cli_module
 
 # ============================================================================

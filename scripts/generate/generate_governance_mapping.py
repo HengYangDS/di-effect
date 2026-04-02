@@ -216,6 +216,7 @@ def _expected_paths_for_policy(policy_file: str) -> Tuple[str, ...]:
     candidates = [
         'scripts/checks/check_{0}.py'.format(stem),
         'packages/di-effect-tooling/src/di_effect_tooling/repo/{0}_policy.py'.format(stem),
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/{0}/policy.py'.format(stem),
     ]
     if stem == 'format_selection':
         candidates.append('packages/di-effect-tooling/src/di_effect_tooling/format/policy.py')
@@ -244,7 +245,7 @@ def _is_policy_module_path(path: str) -> bool:
     normalized = str(path).replace('\\', '/').strip()
     return (
         normalized.startswith('packages/di-effect-tooling/src/di_effect_tooling/repo/')
-        and normalized.endswith('_policy.py')
+        and normalized.endswith(('_policy.py', '/policy.py'))
     ) or normalized.startswith('packages/di-effect-tooling/src/di_effect_tooling/format/')
 
 

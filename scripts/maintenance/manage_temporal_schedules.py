@@ -38,7 +38,7 @@ from di_effect_tooling.repo.env import load_repo_env_values
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.workflow.collections import normalize_and_dedupe_strings
 
 try:  # pragma: no cover - runtime dependency

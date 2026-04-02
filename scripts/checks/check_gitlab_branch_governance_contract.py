@@ -16,7 +16,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-import di_effect_tooling.repo.branch_promotion_policy as branch_promotion_policy
+import di_effect_tooling.repo.branch_promotion.policy as branch_promotion_policy
 import di_effect_tooling.repo.gitlab_branch_governance_policy as gitlab_branch_governance_policy
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success

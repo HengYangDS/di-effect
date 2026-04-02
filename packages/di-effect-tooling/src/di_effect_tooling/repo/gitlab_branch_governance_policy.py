@@ -12,7 +12,7 @@ Boundary: Parse policy TOML with strict validation and render Markdown only.
 from pathlib import Path
 from typing import Tuple
 
-from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
+from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================

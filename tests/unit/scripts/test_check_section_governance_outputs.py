@@ -9,11 +9,11 @@ from pathlib import Path
 import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
-from di_effect_tooling.repo.section_governance_registry_models import Policy
-from di_effect_tooling.repo.section_governance_result_models import FileResult
-from di_effect_tooling.repo.section_governance_rule_models import Profile
-from di_effect_tooling.repo.section_governance_rule_models import RuleSet
-from di_effect_tooling.repo.section_governance_target_models import CandidateFile
+from di_effect_tooling.repo.section_governance.candidates import CandidateFile
+from di_effect_tooling.repo.section_governance.registry import Policy
+from di_effect_tooling.repo.section_governance.results import FileResult
+from di_effect_tooling.repo.section_governance.rules import Profile
+from di_effect_tooling.repo.section_governance.rules import RuleSet
 from scripts.checks import check_section_governance as module
 
 # ============================================================================

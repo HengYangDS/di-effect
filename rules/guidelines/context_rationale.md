@@ -54,8 +54,11 @@ version handling.
 
 #### Imports and Public API
 
-- Import explicit submodules; do not use top-level package-root re-exports (`__all__` stays empty at
-  top-level roots). Subpackage facades are allowed when splitting.
+- Import explicit concrete submodules; do not use package-root re-exports (`__all__` stays empty at
+  package roots).
+- One concept owns one namespace: a single-file concept uses `<concept>.py`; a multi-file concept
+  uses `<concept>/` with boundary-only `__init__.py` and public imports from `<concept>.api` or
+  other concrete submodules.
 - `__all__` is an **exports** declaration (the surface), not the Public API implementation block.
 - `__all__` stays unannotated (no type hints or type comments); keep a plain list literal or empty
   list.
@@ -551,8 +554,9 @@ threshold: split in the same PR, no exception, and always fails.
 
 #### Module Split Strategy (Cohesion-First)
 
-**First principles:** maximize cohesion, minimize coupling, keep import graphs acyclic, and make the
-public surface explicit. Suffix variants are not used.
+**First principles:** maximize cohesion, minimize coupling, keep import graphs acyclic, make the
+public surface explicit, and let each concept own exactly one namespace. Suffix variants and
+sibling prefix families are not used.
 
 Split triggers (any true => split required in the same PR if you touch the file):
 
@@ -565,39 +569,24 @@ Hard trigger (same PR, no exception):
 
 - LOC exceeds the hard threshold.
 
-Placement rules (deterministic):
-
-- Use same-package modules when ALL are true:
-
-  - Split yields \<= 3 modules.
-  - All modules are public (module name does not start with `_` and each module defines a non-empty
-    `__all__`).
-  - No shared private helpers/types are needed (used by >= 2 modules and not listed in `__all__`).
-  - Import graph is acyclic with max depth 1 (no module imports another module that imports a
-    third).
-
-- Use a subpackage when ANY are true:
-
-  - Split yields 4+ modules.
-  - Any shared private helpers/types are needed (used by >= 2 modules and not listed in `__all__`).
-  - Any internal-only modules are needed (name starts with `_` or `__all__` is empty).
-  - Import graph would be bidirectional or cyclic.
-
 Execution rules:
 
-- Same-package split: delete the original file and create responsibility-named modules in the same
-  directory (no `<module>_<variant>`). Update imports and `__all__` to reflect the new public
-  surface.
-- Subpackage split: replace the file with `<module>/__init__.py` (minimal = package docstring +
-  imports + `__all__` listing submodules intended for external import, or `__all__ = []` when none;
-  no symbol re-exports unless SSOT-approved) and add responsibility-named modules inside.
+- Single-file concept: keep one `<concept>.py`.
+- Multi-file concept: replace `<concept>.py` or any `<concept>_*` sibling family with one
+  `<concept>/` subpackage.
+- `<concept>/__init__.py` is boundary-only: package docstring plus `__all__ = []`, with no
+  same-package imports, no public definitions, and no symbol re-exports.
+- Put stable public entry surfaces in `<concept>/api.py` when one facade is needed; otherwise import
+  concrete responsibility modules directly.
+- Use responsibility-named modules inside the owned namespace (`catalog.py`, `policy.py`,
+  `loading.py`, `validation.py`, `types.py`, `_shared.py`), not sibling prefix files.
 - Mirror tests under `tests/.../<module>/` with `test_<part>.py` files.
 - Keep shared types in `types.py`; keep shared helpers in `_shared.py`.
 
 Naming rules:
 
 - Use responsibility nouns (`registry.py`, `policy.py`, `io.py`, `models.py`, `types.py`,
-  `_shared.py`). No suffix variants.
+  `_shared.py`). No suffix variants and no `<concept>_<role>.py` families in steady state.
 
 #### Failure Path Coverage (P1-5)
 

@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.repo.openspec_change_audit."""
+"""Tests for di_effect_tooling.repo.openspec_change.audit."""
 
 # ============================================================================
 # Imports
@@ -6,12 +6,12 @@
 
 from pathlib import Path
 
-import di_effect_tooling.repo.openspec_change_audit as module
-from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_ADVISORY
-from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_PROPOSAL
-from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_REQUIRED
-from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_TASKS
-from di_effect_tooling.repo.openspec_change_findings import render_change_findings
+import di_effect_tooling.repo.openspec_change.audit as module
+from di_effect_tooling.repo.openspec_change.findings import OPENSPEC_CHANGE_FINDING_ADVISORY
+from di_effect_tooling.repo.openspec_change.findings import OPENSPEC_CHANGE_FINDING_PROPOSAL
+from di_effect_tooling.repo.openspec_change.findings import OPENSPEC_CHANGE_FINDING_REQUIRED
+from di_effect_tooling.repo.openspec_change.findings import OPENSPEC_CHANGE_FINDING_TASKS
+from di_effect_tooling.repo.openspec_change.findings import render_change_findings
 
 # ============================================================================
 # Helpers

@@ -53,11 +53,11 @@ None.
 ## Impact
 
 - Affected code/tests:
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion_evaluator.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/evaluator.py`
   - `.githooks/_hook_repo_loaders.py`
   - `.githooks/pre-push`
   - `scripts/checks/check_branch_promotion_policy.py`
-  - `tests/unit/di_effect_tooling/test_branch_promotion_evaluator.py`
+  - `tests/unit/di_effect_tooling/branch_promotion/test_evaluator.py`
   - `tests/unit/scripts/test_pre_push_hook.py`
   - `tests/unit/scripts/test_check_branch_promotion_policy.py`
 

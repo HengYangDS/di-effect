@@ -12,8 +12,8 @@ from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
 from di_effect_compat.contextlib import nullcontext
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
 
 # ============================================================================
 # Helpers
@@ -72,7 +72,7 @@ def test_pre_push_bootstraps_current_worktree_python_paths_before_imports(tmp_pa
     fake_src = tmp_path / 'shadow-src'
     _write_namespace_module(
         fake_src,
-        'di_effect_tooling/repo/branch_promotion_policy.py',
+        'di_effect_tooling/repo/branch_promotion/policy.py',
         '\n'.join(
             [
                 'BRANCH_PROMOTION_INTEGRATION_BRANCHES = ()',

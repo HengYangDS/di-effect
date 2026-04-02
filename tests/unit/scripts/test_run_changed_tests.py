@@ -409,7 +409,7 @@ def test_collect_tests_resolves_flattened_package_module_name(tmp_path: Path):
     assert selected == {exact}
 
 
-def test_collect_tests_maps_pre_push_hook_module_to_pre_push_tests(tmp_path: Path):
+def test_collect_tests_maps_pre_push_hook_namespace_module_to_pre_push_tests(tmp_path: Path):
     exact = _write_file(
         tmp_path / 'tests' / 'unit' / 'scripts' / 'test_pre_push_hook.py',
         'def test_pre_push():\n    assert True\n',
@@ -417,13 +417,55 @@ def test_collect_tests_maps_pre_push_hook_module_to_pre_push_tests(tmp_path: Pat
 
     selected = run_changed_tests._collect_tests(  # noqa: SLF001
         tmp_path,
-        ['.githooks/_pre_push_flow.py'],
+        ['.githooks/_pre_push/flow.py'],
         include_integration=False,
         include_e2e=False,
         impact_map=[],
     )
 
     assert selected == {exact}
+
+
+def test_collect_tests_maps_pre_commit_hook_namespace_module_to_pre_commit_tests(tmp_path: Path):
+    exact = _write_file(
+        tmp_path / 'tests' / 'unit' / 'scripts' / 'test_pre_commit_hook.py',
+        'def test_pre_commit():\n    assert True\n',
+    )
+
+    selected = run_changed_tests._collect_tests(  # noqa: SLF001
+        tmp_path,
+        ['.githooks/_pre_commit/flow.py'],
+        include_integration=False,
+        include_e2e=False,
+        impact_map=[],
+    )
+
+    assert selected == {exact}
+
+
+def test_collect_tests_maps_shared_hook_namespace_module_to_hook_tests(tmp_path: Path):
+    pre_commit = _write_file(
+        tmp_path / 'tests' / 'unit' / 'scripts' / 'test_pre_commit_hook.py',
+        'def test_pre_commit():\n    assert True\n',
+    )
+    pre_push = _write_file(
+        tmp_path / 'tests' / 'unit' / 'scripts' / 'test_pre_push_hook.py',
+        'def test_pre_push():\n    assert True\n',
+    )
+    shared_steps = _write_file(
+        tmp_path / 'tests' / 'unit' / 'scripts' / 'test_hook_steps.py',
+        'def test_hook_steps():\n    assert True\n',
+    )
+
+    selected = run_changed_tests._collect_tests(  # noqa: SLF001
+        tmp_path,
+        ['.githooks/_hook/steps.py'],
+        include_integration=False,
+        include_e2e=False,
+        impact_map=[],
+    )
+
+    assert selected == {pre_commit, pre_push, shared_steps}
 
 
 def test_collect_tests_uses_parent_directory_for_test_support_modules(tmp_path: Path):

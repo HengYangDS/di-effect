@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
-import di_effect_tooling.repo.section_governance_targets as section_governance_targets
+import di_effect_tooling.repo.section_governance.targets as section_governance_targets
 from scripts.checks import check_cross_platform_compat
 from scripts.checks import check_doc_freshness
 from scripts.checks import check_doc_redirect_mapping_duplication

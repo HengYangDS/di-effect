@@ -452,11 +452,22 @@ def _collect_hook_tests(root: Path, path: str) -> List[Path]:
         return []
     basename = Path(path).name
     selected: List[Path] = []
-    if basename == 'pre-commit' or basename.startswith('_pre_commit'):
+    if (
+        basename == 'pre-commit'
+        or basename.startswith('_pre_commit')
+        or path.startswith('.githooks/_pre_commit/')
+    ):
         selected.extend(root / relative for relative in _HOOK_PRE_COMMIT_TESTS)
-    if basename == 'pre-push' or basename.startswith('_pre_push'):
+    if (
+        basename == 'pre-push'
+        or basename.startswith('_pre_push')
+        or path.startswith('.githooks/_pre_push/')
+    ):
         selected.extend(root / relative for relative in _HOOK_PRE_PUSH_TESTS)
-    if basename == '_hook_steps.py':
+    if path.startswith('.githooks/_hook/') or basename.startswith('_hook_'):
+        selected.extend(root / relative for relative in _HOOK_PRE_COMMIT_TESTS)
+        selected.extend(root / relative for relative in _HOOK_PRE_PUSH_TESTS)
+    if basename == '_hook_steps.py' or path == '.githooks/_hook/steps.py':
         selected.append(root / 'tests' / 'unit' / 'scripts' / 'test_hook_steps.py')
     if basename == '_tool_stack_defaults.py':
         selected.append(

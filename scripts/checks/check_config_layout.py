@@ -67,14 +67,14 @@ from di_effect_tooling.repo.golden_path_artifact_defaults import GOLDEN_PATH_ART
 from di_effect_tooling.repo.learning_artifact_defaults import LEARNING_ARTIFACTS_ROOT
 from di_effect_tooling.repo.openspec_artifact_defaults import OPENSPEC_ARTIFACTS_ROOT
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_defaults import INTEGRATION_COMPOSE_REL_PATH
-from di_effect_tooling.repo.tool_stack_defaults import LINEAGE_COMPOSE_REL_PATH
-from di_effect_tooling.repo.tool_stack_defaults import LINEAGE_MARQUEZ_CONFIG_REL_PATH
-from di_effect_tooling.repo.tool_stack_defaults import LINEAGE_MARQUEZ_RUNTIME_SERVICE
-from di_effect_tooling.repo.tool_stack_defaults import TOOLS_COMPOSE_GLOBS
-from di_effect_tooling.repo.tool_stack_defaults import TOOLS_ENV_CONTRACT_DIRECT_REL_PATHS
-from di_effect_tooling.repo.tool_stack_defaults import TOOLS_ENV_INLINE_DEFAULT_DIRECT_REL_PATHS
-from di_effect_tooling.repo.tool_stack_defaults import TOOLS_ROOT_REL_PATH
+from di_effect_tooling.repo.tool_stack.defaults import INTEGRATION_COMPOSE_REL_PATH
+from di_effect_tooling.repo.tool_stack.defaults import LINEAGE_COMPOSE_REL_PATH
+from di_effect_tooling.repo.tool_stack.defaults import LINEAGE_MARQUEZ_CONFIG_REL_PATH
+from di_effect_tooling.repo.tool_stack.defaults import LINEAGE_MARQUEZ_RUNTIME_SERVICE
+from di_effect_tooling.repo.tool_stack.defaults import TOOLS_COMPOSE_GLOBS
+from di_effect_tooling.repo.tool_stack.defaults import TOOLS_ENV_CONTRACT_DIRECT_REL_PATHS
+from di_effect_tooling.repo.tool_stack.defaults import TOOLS_ENV_INLINE_DEFAULT_DIRECT_REL_PATHS
+from di_effect_tooling.repo.tool_stack.defaults import TOOLS_ROOT_REL_PATH
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_ARTIFACTS_ROOT
 
 # ============================================================================

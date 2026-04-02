@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.repo.openspec_change_contract."""
+"""Tests for di_effect_tooling.repo.openspec_change.contract."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-import di_effect_tooling.repo.openspec_change_contract as module
+import di_effect_tooling.repo.openspec_change.contract as module
 
 # ============================================================================
 # Helpers

@@ -53,6 +53,51 @@ def test_resolve_explicit_target_files_includes_repo_wide_special_cases(tmp_path
     assert result == [hook_file.resolve(), docs_file.resolve(), package_file.resolve()]
 
 
+def test_resolve_target_files_expands_namespace_family_targets(monkeypatch, tmp_path):
+    _write(tmp_path / 'packages' / 'demo' / 'governance_kernel.py', 'VALUE = 1\n')
+    coverage_file = _write(
+        tmp_path / 'packages' / 'demo' / 'governance_kernel_coverage.py',
+        'VALUE = 1\n',
+    )
+    graph_file = _write(
+        tmp_path / 'packages' / 'demo' / 'governance_kernel_graph.py',
+        'VALUE = 1\n',
+    )
+    registry_file = _write(
+        tmp_path / 'packages' / 'demo' / 'governance_kernel_registry.py',
+        'VALUE = 1\n',
+    )
+    schema = {
+        'targets': [{'paths': ['packages/**/*.py'], 'context': 'library'}],
+        'namespace_families': {
+            'contexts': ['library'],
+            'min_prefix_tokens': 2,
+            'min_family_size': 4,
+            'level': 'error',
+            'targeted_only': True,
+        },
+    }
+    monkeypatch.setattr(
+        check_module_layout,
+        'git_changed_files',
+        lambda root, base, head: ['packages/demo/governance_kernel_graph.py'],
+    )
+
+    result = check_module_layout._resolve_target_files(  # noqa: SLF001
+        tmp_path,
+        schema,
+        base=None,
+        head=None,
+    )
+
+    assert result == [
+        (tmp_path / 'packages' / 'demo' / 'governance_kernel.py').resolve(),
+        coverage_file.resolve(),
+        graph_file.resolve(),
+        registry_file.resolve(),
+    ]
+
+
 def test_section_order_normalizes_descriptive_test_sections():
     divider = check_module_layout.DIVIDER_LINE
     lines = [
@@ -326,6 +371,92 @@ def test_run_changed_only_skips_full_target_resolution(monkeypatch, tmp_path):
     )
 
     assert exit_code == 0
+
+
+def test_collect_results_reports_namespace_family_violation(monkeypatch, tmp_path):
+    common_file = _write(
+        tmp_path / 'packages' / 'demo' / 'quality_tool_inventory_common.py',
+        'VALUE = 1\n',
+    )
+    lint_file = _write(
+        tmp_path / 'packages' / 'demo' / 'quality_tool_inventory_lint_configs.py',
+        'VALUE = 1\n',
+    )
+    markdown_file = _write(
+        tmp_path / 'packages' / 'demo' / 'quality_tool_inventory_markdown.py',
+        'VALUE = 1\n',
+    )
+    sources_file = _write(
+        tmp_path / 'packages' / 'demo' / 'quality_tool_inventory_sources.py',
+        'VALUE = 1\n',
+    )
+    schema = {
+        'targets': [{'paths': ['packages/**/*.py'], 'context': 'library'}],
+        'namespace_families': {
+            'contexts': ['library'],
+            'min_prefix_tokens': 2,
+            'min_family_size': 4,
+            'level': 'error',
+            'targeted_only': True,
+        },
+    }
+    monkeypatch.setattr(check_module_layout, '_check_file', lambda *args, **kwargs: ([], []))
+
+    offenders, warnings = check_module_layout._collect_results(  # noqa: SLF001
+        tmp_path,
+        schema,
+        [
+            common_file.resolve(),
+            lint_file.resolve(),
+            markdown_file.resolve(),
+            sources_file.resolve(),
+        ],
+        [],
+    )
+
+    assert warnings == []
+    assert offenders == [
+        (
+            common_file.resolve(),
+            [
+                (
+                    'Concept "quality_tool_inventory" spans 4 sibling modules in packages/demo '
+                    '(quality_tool_inventory_common, quality_tool_inventory_lint_configs, '
+                    'quality_tool_inventory_markdown, quality_tool_inventory_sources); '
+                    'multi-file concepts must own subpackage namespace '
+                    '"quality_tool_inventory/" with boundary-only "__init__.py" and concrete '
+                    'responsibility modules instead of prefix-family siblings'
+                )
+            ],
+        )
+    ]
+
+
+def test_collect_results_ignores_short_namespace_family(monkeypatch, tmp_path):
+    alpha_file = _write(tmp_path / 'packages' / 'demo' / 'repo_slice_alpha.py', 'VALUE = 1\n')
+    beta_file = _write(tmp_path / 'packages' / 'demo' / 'repo_slice_beta.py', 'VALUE = 1\n')
+    gamma_file = _write(tmp_path / 'packages' / 'demo' / 'repo_slice_gamma.py', 'VALUE = 1\n')
+    schema = {
+        'targets': [{'paths': ['packages/**/*.py'], 'context': 'library'}],
+        'namespace_families': {
+            'contexts': ['library'],
+            'min_prefix_tokens': 2,
+            'min_family_size': 4,
+            'level': 'error',
+            'targeted_only': True,
+        },
+    }
+    monkeypatch.setattr(check_module_layout, '_check_file', lambda *args, **kwargs: ([], []))
+
+    offenders, warnings = check_module_layout._collect_results(  # noqa: SLF001
+        tmp_path,
+        schema,
+        [alpha_file.resolve(), beta_file.resolve(), gamma_file.resolve()],
+        [],
+    )
+
+    assert offenders == []
+    assert warnings == []
 
 
 def test_run_emits_error_when_schema_is_not_a_json_object(monkeypatch, tmp_path):

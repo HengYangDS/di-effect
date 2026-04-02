@@ -17,7 +17,7 @@ from typing import Tuple
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_HISTORY_DIR
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
-from di_effect_tooling.repo.skill_discovery_diagnostics import (
+from di_effect_tooling.repo.skill_discovery.diagnostics import (
     render_skill_discovery_diagnostics_markdown,
 )
 from di_effect_tooling.workflow.jsonio import load_json_object

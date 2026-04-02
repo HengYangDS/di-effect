@@ -18,7 +18,7 @@ from typing import cast
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
-from di_effect_tooling.repo.repo_ontology import load_repo_ontology_strict
+from di_effect_tooling.repo.repo_ontology.api import load_repo_ontology_strict
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

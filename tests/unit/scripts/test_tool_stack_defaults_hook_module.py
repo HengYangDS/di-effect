@@ -9,8 +9,8 @@ import sys
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
 
 # ============================================================================
 # Helpers

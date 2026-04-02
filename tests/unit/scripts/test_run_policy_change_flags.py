@@ -86,6 +86,16 @@ def test_build_change_flags_detects_governance_reporting_direct_policy_inputs():
     assert flags['governance_reporting'] is True
 
 
+def test_build_change_flags_detects_section_governance_subpackage_scope():
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+        [
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/policy.py',
+        ]
+    )
+
+    assert flags['governance_reporting'] is True
+
+
 def test_build_change_flags_detects_handoff_contract_scope():
     flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [

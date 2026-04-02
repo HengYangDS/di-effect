@@ -17,7 +17,20 @@ from scripts.generate import generate_governance_mapping as module
 def test_expected_paths_for_section_governance_include_checker():
     expected = module._expected_paths_for_policy('section_governance.toml')  # noqa: SLF001
     assert 'scripts/checks/check_section_governance.py' in expected
+    assert (
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/policy.py'
+        in expected
+    )
     assert expected.count('scripts/checks/check_section_governance.py') == 1
+
+
+def test_is_policy_module_path_accepts_subpackage_policy_module():
+    assert (
+        module._is_policy_module_path(  # noqa: SLF001
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/policy.py'
+        )
+        is True
+    )
 
 
 def test_collect_references_matches_file_and_rel_policy_tokens():

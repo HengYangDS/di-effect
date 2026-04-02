@@ -10,10 +10,10 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 
-from di_effect_tooling.repo.skill_discovery_catalog import parse_skill_frontmatter
-from di_effect_tooling.repo.skill_discovery_health import load_assumptions
-from di_effect_tooling.repo.skill_discovery_health import summarize_input_health
-from di_effect_tooling.repo.skill_discovery_quality import extract_coverage_hotspots
+from di_effect_tooling.repo.skill_discovery.catalog import parse_skill_frontmatter
+from di_effect_tooling.repo.skill_discovery.health import load_assumptions
+from di_effect_tooling.repo.skill_discovery.health import summarize_input_health
+from di_effect_tooling.repo.skill_discovery.quality import extract_coverage_hotspots
 
 # ============================================================================
 # Tests

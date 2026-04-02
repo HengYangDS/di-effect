@@ -39,9 +39,9 @@ from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_defaults import TEMPORAL_COMPOSE_PROJECT_NAME
-from di_effect_tooling.repo.tool_stack_defaults import TEMPORAL_COMPOSE_REL
-from di_effect_tooling.repo.tool_stack_defaults import TEMPORAL_REQUIRED_SERVICES
+from di_effect_tooling.repo.tool_stack.defaults import TEMPORAL_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack.defaults import TEMPORAL_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import TEMPORAL_REQUIRED_SERVICES
 from di_effect_tooling.workflow.collections import dedupe_preserve_order
 
 # ============================================================================

@@ -22,8 +22,8 @@ from typing import Tuple
 
 from di_effect_tooling.repo.env import resolve_tools_env_file
 from di_effect_tooling.repo.shadow_env import sanitize_shadow_env
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
 from scripts.run import docker_shadow_materialization
 from scripts.run import docker_shadow_state
 

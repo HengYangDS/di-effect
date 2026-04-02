@@ -22,25 +22,25 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.section_governance_analysis import analyze_file
-from di_effect_tooling.repo.section_governance_exceptions import apply_exceptions
-from di_effect_tooling.repo.section_governance_policy import SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
-from di_effect_tooling.repo.section_governance_policy import (
+from di_effect_tooling.repo.section_governance.analysis import analyze_file
+from di_effect_tooling.repo.section_governance.exceptions import apply_exceptions
+from di_effect_tooling.repo.section_governance.policy import SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
+from di_effect_tooling.repo.section_governance.policy import (
     SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH,
 )
-from di_effect_tooling.repo.section_governance_policy import load_exceptions
-from di_effect_tooling.repo.section_governance_policy import load_policy
-from di_effect_tooling.repo.section_governance_policy import resolve_env_policy_defaults
-from di_effect_tooling.repo.section_governance_reporting import build_atlas
-from di_effect_tooling.repo.section_governance_reporting import compare_baseline
-from di_effect_tooling.repo.section_governance_reporting import load_trend_baseline
-from di_effect_tooling.repo.section_governance_reporting import render_section_governance_report
-from di_effect_tooling.repo.section_governance_reporting import summarize_results
-from di_effect_tooling.repo.section_governance_reporting import write_atlas
-from di_effect_tooling.repo.section_governance_result_models import FileResult
-from di_effect_tooling.repo.section_governance_targets import filter_targets
-from di_effect_tooling.repo.section_governance_targets import resolve_candidates
-from di_effect_tooling.repo.section_governance_targets import resolve_profile
+from di_effect_tooling.repo.section_governance.policy import load_exceptions
+from di_effect_tooling.repo.section_governance.policy import load_policy
+from di_effect_tooling.repo.section_governance.policy import resolve_env_policy_defaults
+from di_effect_tooling.repo.section_governance.reporting import build_atlas
+from di_effect_tooling.repo.section_governance.reporting import compare_baseline
+from di_effect_tooling.repo.section_governance.reporting import load_trend_baseline
+from di_effect_tooling.repo.section_governance.reporting import render_section_governance_report
+from di_effect_tooling.repo.section_governance.reporting import summarize_results
+from di_effect_tooling.repo.section_governance.reporting import write_atlas
+from di_effect_tooling.repo.section_governance.results import FileResult
+from di_effect_tooling.repo.section_governance.targets import filter_targets
+from di_effect_tooling.repo.section_governance.targets import resolve_candidates
+from di_effect_tooling.repo.section_governance.targets import resolve_profile
 
 # ============================================================================
 # Types and Constants

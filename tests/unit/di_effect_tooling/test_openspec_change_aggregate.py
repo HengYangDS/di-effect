@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.repo.openspec_change_aggregate."""
+"""Tests for di_effect_tooling.repo.openspec_change.aggregate."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-import di_effect_tooling.repo.openspec_change_aggregate as module
+import di_effect_tooling.repo.openspec_change.aggregate as module
 
 # ============================================================================
 # Helpers

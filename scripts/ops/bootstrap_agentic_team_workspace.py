@@ -34,7 +34,7 @@ from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_REL_PATH
+from di_effect_tooling.repo.tool_stack.defaults import YOUTRACK_COMPOSE_REL_PATH
 from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 from di_effect_tooling.work_tracking.runtime_probe import render_work_provider_runtime_probe_summary

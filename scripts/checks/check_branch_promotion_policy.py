@@ -22,13 +22,13 @@ from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.branch_promotion_evaluator import ALLOWED_INTEGRATION_SOURCES_TEXT
-from di_effect_tooling.repo.branch_promotion_evaluator import INTEGRATION_TARGETS_TEXT
-from di_effect_tooling.repo.branch_promotion_evaluator import RELEASE_TARGETS_TEXT
-from di_effect_tooling.repo.branch_promotion_evaluator import REVIEW_SOURCES_TEXT
-from di_effect_tooling.repo.branch_promotion_evaluator import BranchPromotionEvaluation
-from di_effect_tooling.repo.branch_promotion_evaluator import evaluate_hosted_branch_promotion
-from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
+from di_effect_tooling.repo.branch_promotion.evaluator import ALLOWED_INTEGRATION_SOURCES_TEXT
+from di_effect_tooling.repo.branch_promotion.evaluator import INTEGRATION_TARGETS_TEXT
+from di_effect_tooling.repo.branch_promotion.evaluator import RELEASE_TARGETS_TEXT
+from di_effect_tooling.repo.branch_promotion.evaluator import REVIEW_SOURCES_TEXT
+from di_effect_tooling.repo.branch_promotion.evaluator import BranchPromotionEvaluation
+from di_effect_tooling.repo.branch_promotion.evaluator import evaluate_hosted_branch_promotion
+from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
 
 # ============================================================================
 # Exports

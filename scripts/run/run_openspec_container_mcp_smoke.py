@@ -28,7 +28,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import resolve_tools_env_file
 from di_effect_tooling.repo.openspec_artifact_defaults import openspec_mcp_smoke_named_report_json
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_defaults import AGENTIC_COMPOSE_REL_PATH
+from di_effect_tooling.repo.tool_stack.defaults import AGENTIC_COMPOSE_REL_PATH
 
 # ============================================================================
 # Config
