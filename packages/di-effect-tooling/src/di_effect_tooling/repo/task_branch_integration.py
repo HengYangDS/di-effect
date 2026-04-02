@@ -20,13 +20,13 @@ import di_effect_tooling.repo.task_branch_integration_support as support
 from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
-from di_effect_tooling.repo.branch_promotion_policy import (
+from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
+from di_effect_tooling.repo.branch_promotion.policy import (
     BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES,
 )
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
-from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
+from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELEASE_BRANCHES
+from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
+from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
 from di_effect_tooling.repo.integration_branch import resolve_authoritative_integration_ref
 from di_effect_tooling.repo.integration_worktree import ensure_integration_worktree
 from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus

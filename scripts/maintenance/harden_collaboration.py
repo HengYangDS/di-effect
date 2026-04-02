@@ -82,15 +82,15 @@ PRE_PUSH_HOOK_REQUIRED_MARKERS = (
     ),
     (
         'step planner delegation',
-        'from _pre_push_flow import _build_pre_push_steps as _build_pre_push_steps_impl',
+        'from _pre_push.flow import _build_pre_push_steps as _build_pre_push_steps_impl',
     ),
     (
         'serial step delegation',
-        'from _pre_push_execution import _run_named_step as _run_named_step_impl',
+        'from _pre_push.execution import _run_named_step as _run_named_step_impl',
     ),
     (
         'parallel step delegation',
-        'from _pre_push_execution import _run_parallel_named_steps as _run_parallel_named_steps_impl',
+        'from _pre_push.execution import _run_parallel_named_steps as _run_parallel_named_steps_impl',
     ),
     (
         'docker gate decision',

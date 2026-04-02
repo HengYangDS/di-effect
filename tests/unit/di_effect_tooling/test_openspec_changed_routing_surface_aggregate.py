@@ -1,12 +1,12 @@
-"""Tests for di_effect_tooling.repo.openspec_changed_routing_surface_aggregate."""
+"""Tests for di_effect_tooling.repo.openspec_changed.routing_surface_aggregate."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import di_effect_tooling.repo.openspec_changed_routing_surface_aggregate as module
-from di_effect_tooling.repo.openspec_change_routing import ChangeRoutingEntry
-from di_effect_tooling.repo.openspec_change_routing_surface import OpenSpecChangeRoutingSurface
+import di_effect_tooling.repo.openspec_changed.routing_surface_aggregate as module
+from di_effect_tooling.repo.openspec_change.routing import ChangeRoutingEntry
+from di_effect_tooling.repo.openspec_change.routing_surface import OpenSpecChangeRoutingSurface
 from di_effect_tooling.repo.openspec_routing_findings import OpenSpecRoutingFinding
 
 # ============================================================================

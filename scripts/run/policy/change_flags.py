@@ -93,18 +93,18 @@ _OPENSPEC_TAXONOMY_SCOPE_PATHS = {
     'packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py',
     'packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_capability_profiles.py',
     'packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_dynamic_facets.py',
-    'packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec_validation.py',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/validation.py',
     'packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_taxonomy.py',
     'scripts/checks/check_openspec_taxonomy_overview.py',
     'scripts/maintenance/update_openspec_taxonomy_overview.py',
 }
-_GOVERNANCE_REPORTING_SCOPE_PATHS = {
+_GOVERNANCE_REPORTING_SCOPE_TARGETS = {
     '.config/tooling/repo/config_layout.toml',
     '.config/tooling/repo/governance_reporting.toml',
     'packages/di-effect-tooling/src/di_effect_tooling/repo/config_layout_policy.py',
     'packages/di-effect-tooling/src/di_effect_tooling/repo/governance_reporting_policy.py',
-    'packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance_reporting.py',
-    'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance',
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/registry.py',
     'scripts/checks/check_quality_tooling_inventory.py',
     'scripts/checks/check_section_governance.py',
     'scripts/checks/check_tool_stack_drift.py',
@@ -159,7 +159,7 @@ def _is_openspec_taxonomy_path(path: str) -> bool:
 
 def _is_governance_reporting_path(path: str) -> bool:
     """Return whether one path can affect governance reporting artifacts."""
-    if path in _GOVERNANCE_REPORTING_SCOPE_PATHS:
+    if any(_matches_path_target(path, target) for target in _GOVERNANCE_REPORTING_SCOPE_TARGETS):
         return True
     return path.startswith(
         (
@@ -297,7 +297,7 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
             or path == '.config/tooling/repo/tool_stack_registry.toml'
             or path == '.config/tooling/repo/tool_stack_registry.toml.meta.toml'
             or path
-            == 'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py'
+            == 'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/registry.py'
             or path == 'scripts/checks/check_tool_stack_drift.py'
             for path in normalized
         ),

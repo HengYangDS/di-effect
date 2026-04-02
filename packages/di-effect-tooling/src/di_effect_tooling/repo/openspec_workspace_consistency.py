@@ -16,9 +16,9 @@ from typing import Tuple
 
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.git.commands import git_changed_files
-from di_effect_tooling.repo.openspec_change_surface import active_change_dirs
-from di_effect_tooling.repo.openspec_change_surface import archived_change_dirs
-from di_effect_tooling.repo.openspec_change_surface import normalize_changed_paths
+from di_effect_tooling.repo.openspec_change.surface import active_change_dirs
+from di_effect_tooling.repo.openspec_change.surface import archived_change_dirs
+from di_effect_tooling.repo.openspec_change.surface import normalize_changed_paths
 
 # ============================================================================
 # Exports

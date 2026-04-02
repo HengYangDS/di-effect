@@ -26,7 +26,7 @@ from di_effect_tooling.repo._autonomy_runtime_docker_common import _docker_servi
 from di_effect_tooling.repo._autonomy_runtime_docker_common import _parse_orphans
 from di_effect_tooling.repo._autonomy_runtime_docker_common import _required_services_ready
 from di_effect_tooling.repo._autonomy_runtime_docker_common import _safe_run_command
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_GATE_AUX_SERVICES
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_GATE_AUX_SERVICES
 
 # ============================================================================
 # Exports

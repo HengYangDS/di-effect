@@ -19,10 +19,10 @@ from di_effect_tooling.git.commands import git_head_branch
 from di_effect_tooling.git.commands import git_head_sha
 from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.process.commands import run_command
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_TASK_BRANCH_PREFIX
-from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
+from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
+from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELEASE_BRANCHES
+from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_TASK_BRANCH_PREFIX
+from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
 from di_effect_tooling.repo.integration_branch import build_integration_checkout_args
 
 # ============================================================================

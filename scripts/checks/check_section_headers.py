@@ -15,11 +15,11 @@ from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_usage
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.section_governance_policy import SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
-from di_effect_tooling.repo.section_governance_policy import (
+from di_effect_tooling.repo.section_governance.policy import SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
+from di_effect_tooling.repo.section_governance.policy import (
     SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE,
 )
-from di_effect_tooling.repo.section_governance_policy import resolve_env_policy_defaults
+from di_effect_tooling.repo.section_governance.policy import resolve_env_policy_defaults
 
 # ============================================================================
 # Config

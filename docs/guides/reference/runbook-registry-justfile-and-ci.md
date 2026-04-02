@@ -25,7 +25,7 @@ gate equivalents extracted from the registry entrypoint.
 default policy (`gate-dev` baseline, with lane-specific routing to `gate-ci`, `gate-docs`, and
 `gate-security`). [`justfile`](../../../justfile) is the preferred task-runner surface. Docker
 gate compose/project defaults are resolved by
-[`tool_stack_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py),
+[`tool_stack/defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py),
 so operator-facing docs should prefer `just` commands over raw
 `docker compose --project-name ... -f ...` copies.
 

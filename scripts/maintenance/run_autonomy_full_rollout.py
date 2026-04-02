@@ -30,9 +30,9 @@ from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_compose_metadata import autonomy_gate_image
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.compose_metadata import autonomy_gate_image
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
 
 # ============================================================================
 # Config

@@ -11,7 +11,7 @@ in two places:
 - `scripts/checks/check_branch_promotion_policy.py` evaluates hosted merge-request and pull-request
   promotion paths
 
-The shared policy constants already live in `di_effect_tooling.repo.branch_promotion_policy`, but
+The shared policy constants already live in `di_effect_tooling.repo.branch_promotion.policy`, but
 the decision logic is still duplicated at the call sites.
 
 ---

@@ -29,7 +29,7 @@ from di_effect_tooling.repo.openspec_capability_profiles import load_capability_
 from di_effect_tooling.repo.openspec_capability_profiles import load_openspec_capability_profiles
 from di_effect_tooling.repo.openspec_capability_profiles import validate_capability_profiles
 from di_effect_tooling.repo.openspec_dynamic_facets import load_dynamic_facet_catalog
-from di_effect_tooling.repo.openspec_spec_validation import extract_purpose_section_text
+from di_effect_tooling.repo.openspec_spec.validation import extract_purpose_section_text
 
 # ============================================================================
 # Exports

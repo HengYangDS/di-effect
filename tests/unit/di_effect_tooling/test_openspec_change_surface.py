@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.repo.openspec_change_surface."""
+"""Tests for di_effect_tooling.repo.openspec_change.surface."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-import di_effect_tooling.repo.openspec_change_surface as module
+import di_effect_tooling.repo.openspec_change.surface as module
 
 # ============================================================================
 # Helpers

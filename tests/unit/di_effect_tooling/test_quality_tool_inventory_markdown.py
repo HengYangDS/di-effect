@@ -1,10 +1,10 @@
-"""Tests for di_effect_tooling.repo.quality_tool_inventory_markdown."""
+"""Tests for di_effect_tooling.repo.quality_tool_inventory.markdown."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from di_effect_tooling.repo import quality_tool_inventory_markdown as module
+import di_effect_tooling.repo.quality_tool_inventory.markdown as module
 
 # ============================================================================
 # Tests

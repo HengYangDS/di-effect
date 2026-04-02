@@ -12,13 +12,13 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
-from di_effect_tooling.repo.tool_stack_compose_metadata import autonomy_gate_image
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_CI_GATE_SERVICE
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_RUNTIME_SERVICE
-from di_effect_tooling.repo.tool_stack_defaults import DATAHUB_COMPOSE_PROJECT_NAME
-from di_effect_tooling.repo.tool_stack_defaults import DATAHUB_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.compose_metadata import autonomy_gate_image
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_CI_GATE_SERVICE
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_RUNTIME_SERVICE
+from di_effect_tooling.repo.tool_stack.defaults import DATAHUB_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack.defaults import DATAHUB_COMPOSE_REL
 
 # ============================================================================
 # Config

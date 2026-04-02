@@ -35,7 +35,7 @@ from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_REL_PATH
+from di_effect_tooling.repo.tool_stack.defaults import YOUTRACK_COMPOSE_REL_PATH
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_URL_ENV
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_DEFAULT
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_ENV

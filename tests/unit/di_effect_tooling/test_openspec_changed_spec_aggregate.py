@@ -1,15 +1,15 @@
-"""Tests for di_effect_tooling.repo.openspec_changed_spec_aggregate."""
+"""Tests for di_effect_tooling.repo.openspec_changed.spec_aggregate."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import di_effect_tooling.repo.openspec_changed_spec_aggregate as module
-from di_effect_tooling.repo.openspec_spec_findings import OPENSPEC_SPEC_FINDING_DELTA_SPEC
-from di_effect_tooling.repo.openspec_spec_findings import OPENSPEC_SPEC_FINDING_ERROR
-from di_effect_tooling.repo.openspec_spec_findings import OPENSPEC_SPEC_FINDING_LAYOUT
-from di_effect_tooling.repo.openspec_spec_findings import OpenSpecSpecFinding
-from di_effect_tooling.repo.openspec_spec_path_audit import OpenSpecSpecPathAudit
+import di_effect_tooling.repo.openspec_changed.spec_aggregate as module
+from di_effect_tooling.repo.openspec_spec.findings import OPENSPEC_SPEC_FINDING_DELTA_SPEC
+from di_effect_tooling.repo.openspec_spec.findings import OPENSPEC_SPEC_FINDING_ERROR
+from di_effect_tooling.repo.openspec_spec.findings import OPENSPEC_SPEC_FINDING_LAYOUT
+from di_effect_tooling.repo.openspec_spec.findings import OpenSpecSpecFinding
+from di_effect_tooling.repo.openspec_spec.path_audit import OpenSpecSpecPathAudit
 
 # ============================================================================
 # Helpers

@@ -36,7 +36,7 @@ Execution steps and pass criteria are captured in [CI Execution Checklist](ci-ch
 
 - GitLab CI: `python -m scripts.run.run_gitlab_ci_local`
 - Docker gate compose/project defaults are resolved by [`justfile`](../../justfile) from
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py).
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py).
 
 Hosted template sync:
 

@@ -24,10 +24,10 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.module_layout_context import promote_context_for_main_guard
-from di_effect_tooling.repo.module_layout_targets import iter_module_layout_target_files
-from di_effect_tooling.repo.module_layout_targets import resolve_module_layout_changed_files
-from di_effect_tooling.repo.module_layout_targets import resolve_module_layout_context
+from di_effect_tooling.repo.module_layout.context import promote_context_for_main_guard
+from di_effect_tooling.repo.module_layout.targets import iter_module_layout_target_files
+from di_effect_tooling.repo.module_layout.targets import resolve_module_layout_changed_files
+from di_effect_tooling.repo.module_layout.targets import resolve_module_layout_context
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

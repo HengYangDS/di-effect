@@ -6,9 +6,9 @@
 
 from pathlib import Path
 
-import di_effect_tooling.repo.module_layout_context as module_layout_context
-import di_effect_tooling.repo.module_layout_docstrings as module_layout_docstrings
-import di_effect_tooling.repo.module_layout_targets as module_layout_targets
+import di_effect_tooling.repo.module_layout.context as module_layout_context
+import di_effect_tooling.repo.module_layout.docstrings as module_layout_docstrings
+import di_effect_tooling.repo.module_layout.targets as module_layout_targets
 
 # ============================================================================
 # Helpers

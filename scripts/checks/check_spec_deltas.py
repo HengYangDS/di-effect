@@ -14,15 +14,15 @@ from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.openspec_change_findings import render_change_findings
-from di_effect_tooling.repo.openspec_changed_surface_aggregate import (
+from di_effect_tooling.repo.openspec_change.findings import render_change_findings
+from di_effect_tooling.repo.openspec_changed.surface_aggregate import (
     OpenSpecChangedSurfaceAggregate,
 )
-from di_effect_tooling.repo.openspec_changed_surface_aggregate import (
+from di_effect_tooling.repo.openspec_changed.surface_aggregate import (
     read_openspec_changed_surface_aggregate,
 )
 from di_effect_tooling.repo.openspec_routing_findings import render_routing_findings
-from di_effect_tooling.repo.openspec_spec_findings import render_spec_findings
+from di_effect_tooling.repo.openspec_spec.findings import render_spec_findings
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

@@ -17,10 +17,10 @@ from typing import Tuple
 
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_PROOF_BRANCH_PREFIX
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
-from di_effect_tooling.repo.branch_promotion_policy import is_integration_branch
-from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
+from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_PROOF_BRANCH_PREFIX
+from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELEASE_BRANCHES
+from di_effect_tooling.repo.branch_promotion.policy import is_integration_branch
+from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
 from di_effect_tooling.repo.integration_branch import resolve_authoritative_integration_ref
 from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
 from di_effect_tooling.repo.worktree_runtime import WorktreeInfo

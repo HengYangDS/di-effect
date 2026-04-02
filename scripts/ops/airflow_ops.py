@@ -42,7 +42,7 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.e2e_artifact_defaults import E2E_AIRFLOW_ARTIFACTS_DIR
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_defaults import AIRFLOW_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import AIRFLOW_COMPOSE_REL
 
 # ============================================================================
 # Config

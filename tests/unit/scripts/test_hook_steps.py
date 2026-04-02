@@ -1,4 +1,4 @@
-"""Tests for .githooks/_hook_steps.py helpers."""
+"""Tests for .githooks/_hook/steps.py helpers."""
 
 # ============================================================================
 # Imports
@@ -14,7 +14,7 @@ from pathlib import Path
 
 def _load_hook_steps_module():
     root = Path(__file__).resolve().parents[3]
-    script_path = root / '.githooks' / '_hook_steps.py'
+    script_path = root / '.githooks' / '_hook' / 'steps.py'
     spec = importlib.util.spec_from_file_location('hook_steps', script_path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f'Unable to load hook steps module at {script_path}')

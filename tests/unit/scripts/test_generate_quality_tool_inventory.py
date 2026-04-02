@@ -8,7 +8,8 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from di_effect_tooling.repo import quality_tool_inventory_sources as inventory_sources
+import di_effect_tooling.repo.quality_tool_inventory.principles as inventory_principles
+import di_effect_tooling.repo.quality_tool_inventory.sources as inventory_sources
 from scripts.generate import generate_quality_tool_inventory as module
 
 # ============================================================================
@@ -254,9 +255,7 @@ def test_collect_principle_backend_inventory_distinguishes_active_adapted_and_mi
     (tmp_path / '.config' / 'lint' / 'prose').mkdir(parents=True, exist_ok=True)
     (tmp_path / '.config' / 'tooling' / 'repo').mkdir(parents=True, exist_ok=True)
     (tmp_path / 'scripts' / 'run').mkdir(parents=True, exist_ok=True)
-    (tmp_path / 'packages' / 'di-effect-tooling' / 'src' / 'di_effect_tooling' / 'repo').mkdir(
-        parents=True, exist_ok=True
-    )
+    (tmp_path / 'kernel').mkdir(parents=True, exist_ok=True)
 
     (tmp_path / '.config' / 'lint' / 'python' / 'import-linter.ini').write_text(
         '', encoding='utf-8'
@@ -267,15 +266,31 @@ def test_collect_principle_backend_inventory_distinguishes_active_adapted_and_mi
     (tmp_path / 'scripts' / 'run' / 'run_import_linter.py').write_text('', encoding='utf-8')
     (tmp_path / 'scripts' / 'run' / 'run_tests.py').write_text('', encoding='utf-8')
     (tmp_path / 'scripts' / 'run' / 'run_vale.py').write_text('', encoding='utf-8')
-    (
-        tmp_path
-        / 'packages'
-        / 'di-effect-tooling'
-        / 'src'
-        / 'di_effect_tooling'
-        / 'repo'
-        / 'governance_kernel.py'
-    ).write_text('', encoding='utf-8')
+    (tmp_path / 'kernel' / 'governance_kernel').mkdir(parents=True, exist_ok=True)
+    (tmp_path / 'kernel' / 'governance_kernel' / 'api.py').write_text('', encoding='utf-8')
+    monkeypatch.setattr(
+        inventory_principles,
+        '_PRINCIPLE_BACKEND_PATH_EVIDENCE',
+        {
+            'deptry': (
+                '.config/tooling/repo/deptry.toml',
+                'scripts/run/run_deptry.py',
+            ),
+            'governance-kernel': (
+                'kernel/governance_kernel/api.py',
+                'scripts/run/run_universal_gate.py',
+            ),
+            'import-linter': (
+                '.config/lint/python/import-linter.ini',
+                'scripts/run/run_import_linter.py',
+            ),
+            'pytest': ('scripts/run/run_tests.py',),
+            'vale': (
+                '.config/lint/prose/vale-strict.ini',
+                'scripts/run/run_vale.py',
+            ),
+        },
+    )
 
     monkeypatch.setattr(module, 'load_governance_kernel_profile', lambda _root: {'claims': {}})
     monkeypatch.setattr(

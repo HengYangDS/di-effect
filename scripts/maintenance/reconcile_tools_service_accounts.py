@@ -31,9 +31,9 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_defaults import DATAHUB_COMPOSE_REL
-from di_effect_tooling.repo.tool_stack_defaults import INTEGRATION_COMPOSE_REL
-from di_effect_tooling.repo.tool_stack_defaults import LINEAGE_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import DATAHUB_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import INTEGRATION_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import LINEAGE_COMPOSE_REL
 
 # ============================================================================
 # Config

@@ -16,8 +16,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.branch_promotion_policy import BRANCH_PROMOTION_RELEASE_BRANCHES
-from di_effect_tooling.repo.branch_promotion_policy import normalize_branch_name
+from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELEASE_BRANCHES
+from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
 
 # ============================================================================
 # Types and Constants

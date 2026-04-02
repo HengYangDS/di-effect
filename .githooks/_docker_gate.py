@@ -22,8 +22,8 @@ from typing import Sequence
 from typing import TextIO
 from typing import Tuple
 
-from _hook_repo_loaders import load_docker_exec_module
-from _hook_repo_loaders import load_shadow_env_module
+from _hook.repo_loaders import load_docker_exec_module
+from _hook.repo_loaders import load_shadow_env_module
 
 # ============================================================================
 # Exports

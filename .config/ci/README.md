@@ -42,7 +42,7 @@ artifacts and defaults to local CI execution (`just ci`, or
 - Local full gate (platform-agnostic): `python -m scripts.run.run_ci_pipeline --mode full`
 - Task-runner aliases (recommended): `just ci` (`just ci-fast`, `just ci-strict`)
 - Docker gate compose/project defaults are resolved by [`justfile`](../../justfile) from
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py);
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py);
   prefer `just` commands or `just docker-gate-exec ...` over raw
   `docker compose --project-name ... -f tools/...` command copies.
 - Local full gate with automatic cross-platform safe fixes:

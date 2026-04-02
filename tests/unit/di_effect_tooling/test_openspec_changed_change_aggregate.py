@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.repo.openspec_changed_change_aggregate."""
+"""Tests for di_effect_tooling.repo.openspec_changed.change_aggregate."""
 
 # ============================================================================
 # Imports
@@ -6,15 +6,15 @@
 
 from pathlib import Path
 
-import di_effect_tooling.repo.openspec_changed_change_aggregate as module
-from di_effect_tooling.repo.openspec_change_aggregate import OpenSpecChangeAggregate
-from di_effect_tooling.repo.openspec_change_contract import OpenSpecChangeContract
-from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_ADVISORY
-from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_PROPOSAL
-from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_REQUIRED
-from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_TASKS
-from di_effect_tooling.repo.openspec_change_findings import OpenSpecChangeFinding
-from di_effect_tooling.repo.openspec_change_surface_aggregate import OpenSpecChangeSurfaceAggregate
+import di_effect_tooling.repo.openspec_changed.change_aggregate as module
+from di_effect_tooling.repo.openspec_change.aggregate import OpenSpecChangeAggregate
+from di_effect_tooling.repo.openspec_change.contract import OpenSpecChangeContract
+from di_effect_tooling.repo.openspec_change.findings import OPENSPEC_CHANGE_FINDING_ADVISORY
+from di_effect_tooling.repo.openspec_change.findings import OPENSPEC_CHANGE_FINDING_PROPOSAL
+from di_effect_tooling.repo.openspec_change.findings import OPENSPEC_CHANGE_FINDING_REQUIRED
+from di_effect_tooling.repo.openspec_change.findings import OPENSPEC_CHANGE_FINDING_TASKS
+from di_effect_tooling.repo.openspec_change.findings import OpenSpecChangeFinding
+from di_effect_tooling.repo.openspec_change.surface_aggregate import OpenSpecChangeSurfaceAggregate
 from di_effect_tooling.repo.openspec_proposal_contract import ProposalCapabilityContract
 from di_effect_tooling.repo.openspec_proposal_contract import empty_proposal_capability_sections
 from di_effect_tooling.repo.openspec_proposal_metadata import MODIFIED_CAPABILITIES_SECTION

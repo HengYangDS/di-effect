@@ -1,5 +1,5 @@
 [defaults]
-# Tool stack identity; blank values fall back to tool_stack_defaults SSOT.
+# Tool stack identity; blank values fall back to tool_stack.defaults SSOT.
 compose_file = ""
 env_file = ""
 project_name = ""

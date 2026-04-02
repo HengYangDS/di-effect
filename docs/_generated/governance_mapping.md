@@ -72,7 +72,7 @@
 
 - Status: ok
 - Explicit refs:
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/policy.py`
 - `scripts/maintenance/generate_governance_weekly_report.py`
 - Structural refs:
 - `scripts/checks/check_section_governance.py`
@@ -238,7 +238,7 @@
 - Status: review
 - Explicit refs:
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/deptry_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_principles.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory/principles.py`
 - `scripts/run/run_deptry.py`
 - Structural refs:
 - none
@@ -280,7 +280,7 @@
 - Status: ok
 - Explicit refs:
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/diff_coverage_policy.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_principles.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory/principles.py`
 - Structural refs:
 - `scripts/checks/check_diff_coverage.py`
 

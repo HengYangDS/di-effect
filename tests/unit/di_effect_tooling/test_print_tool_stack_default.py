@@ -5,8 +5,8 @@
 # ============================================================================
 
 import di_effect_tooling.repo.print_tool_stack_default as module
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
-from di_effect_tooling.repo.tool_stack_defaults import DATAHUB_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import DATAHUB_COMPOSE_REL
 
 # ============================================================================
 # Tests

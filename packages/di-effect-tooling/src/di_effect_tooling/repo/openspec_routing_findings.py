@@ -13,9 +13,9 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
-from di_effect_tooling.repo.openspec_change_routing import ChangeRoutingEntry
-from di_effect_tooling.repo.openspec_change_surface import ACTIVE_CHANGE_STATE
-from di_effect_tooling.repo.openspec_change_surface import ARCHIVED_CHANGE_STATE
+from di_effect_tooling.repo.openspec_change.routing import ChangeRoutingEntry
+from di_effect_tooling.repo.openspec_change.surface import ACTIVE_CHANGE_STATE
+from di_effect_tooling.repo.openspec_change.surface import ARCHIVED_CHANGE_STATE
 from di_effect_tooling.repo.openspec_proposal_metadata import MODIFIED_CAPABILITIES_SECTION
 from di_effect_tooling.repo.openspec_proposal_metadata import NEW_CAPABILITIES_SECTION
 

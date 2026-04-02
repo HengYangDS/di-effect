@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.repo.openspec_change_routing."""
+"""Tests for di_effect_tooling.repo.openspec_change.routing."""
 
 # ============================================================================
 # Imports
@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import List
 from typing import Optional
 
-import di_effect_tooling.repo.openspec_change_routing as module
+import di_effect_tooling.repo.openspec_change.routing as module
 from di_effect_tooling.repo.openspec_proposal_metadata import MODIFIED_CAPABILITIES_SECTION
 from di_effect_tooling.repo.openspec_proposal_metadata import NEW_CAPABILITIES_SECTION
 

@@ -22,8 +22,8 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_artifact_defaults import OPENSPEC_ROUTING_SIGNALS_REPORT_JSON
 from di_effect_tooling.repo.openspec_artifact_defaults import OPENSPEC_ROUTING_SIGNALS_REPORT_MD
-from di_effect_tooling.repo.openspec_change_routing import build_routing_signal_snapshot
-from di_effect_tooling.repo.openspec_change_routing import render_routing_signal_markdown
+from di_effect_tooling.repo.openspec_change.routing import build_routing_signal_snapshot
+from di_effect_tooling.repo.openspec_change.routing import render_routing_signal_markdown
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

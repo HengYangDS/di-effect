@@ -26,9 +26,9 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.gitlab_ci_validation_runtime import available_gitlab_validators
 from di_effect_tooling.repo.gitlab_ci_validation_runtime import gitlab_ci_local_available
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_CI_GATE_SERVICE
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_CI_GATE_SERVICE
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
 from scripts.run import run_act
 from scripts.run import run_gitlab_ci_local
 

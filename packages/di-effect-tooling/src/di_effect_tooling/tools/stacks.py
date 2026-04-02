@@ -27,13 +27,13 @@ from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_compose_metadata import compose_project_name
-from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
-from di_effect_tooling.repo.tool_stack_registry_policy import ToolStackLauncherProfile
-from di_effect_tooling.repo.tool_stack_registry_policy import ToolStackRegistryEntry
-from di_effect_tooling.repo.tool_stack_runtime_surface import ToolStackRuntimeSurface
-from di_effect_tooling.repo.tool_stack_runtime_surface import tool_stack_compose_variant_name
-from di_effect_tooling.repo.tool_stack_runtime_surface import tool_stack_runtime_surface
+from di_effect_tooling.repo.tool_stack.compose_metadata import compose_project_name
+from di_effect_tooling.repo.tool_stack.registry import TOOL_STACK_REGISTRY
+from di_effect_tooling.repo.tool_stack.registry import ToolStackLauncherProfile
+from di_effect_tooling.repo.tool_stack.registry import ToolStackRegistryEntry
+from di_effect_tooling.repo.tool_stack.runtime_surface import ToolStackRuntimeSurface
+from di_effect_tooling.repo.tool_stack.runtime_surface import tool_stack_compose_variant_name
+from di_effect_tooling.repo.tool_stack.runtime_surface import tool_stack_runtime_surface
 
 # ============================================================================
 # Exports

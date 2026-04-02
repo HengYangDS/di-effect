@@ -107,11 +107,11 @@ def test_ensure_pre_push_hook_applies_template(tmp_path: Path):
     payload = (hooks_dir / 'pre-push').read_text(encoding='utf-8')
     assert finding['status'] == 'fixed'
     assert (
-        'from _pre_push_flow import _build_pre_push_steps as _build_pre_push_steps_impl' in payload
+        'from _pre_push.flow import _build_pre_push_steps as _build_pre_push_steps_impl' in payload
     )
-    assert 'from _pre_push_execution import _run_named_step as _run_named_step_impl' in payload
+    assert 'from _pre_push.execution import _run_named_step as _run_named_step_impl' in payload
     assert (
-        'from _pre_push_execution import _run_parallel_named_steps as _run_parallel_named_steps_impl'
+        'from _pre_push.execution import _run_parallel_named_steps as _run_parallel_named_steps_impl'
         in payload
     )
     assert "PRE_PUSH_STRICT_TEMPLATE_MARKER = '--check-hosted-templates'" in payload

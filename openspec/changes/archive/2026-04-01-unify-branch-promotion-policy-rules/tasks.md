@@ -34,6 +34,6 @@
 
 ## Validation
 
-- [x] 2.1 Run `python -m pytest --no-cov tests/unit/di_effect_tooling/test_branch_promotion_evaluator.py tests/unit/scripts/test_pre_push_hook.py tests/unit/scripts/test_check_branch_promotion_policy.py`.
-- [x] 2.2 Run `python -m ruff check .githooks/pre-push scripts/checks/check_branch_promotion_policy.py packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion_evaluator.py tests/unit/di_effect_tooling/test_branch_promotion_evaluator.py tests/unit/scripts/test_pre_push_hook.py tests/unit/scripts/test_check_branch_promotion_policy.py`, `openspec validate unify-branch-promotion-policy-rules --strict`, and `git diff --check`.
+- [x] 2.1 Run `python -m pytest --no-cov tests/unit/di_effect_tooling/branch_promotion/test_evaluator.py tests/unit/scripts/test_pre_push_hook.py tests/unit/scripts/test_check_branch_promotion_policy.py`.
+- [x] 2.2 Run `python -m ruff check .githooks/pre-push scripts/checks/check_branch_promotion_policy.py packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/evaluator.py tests/unit/di_effect_tooling/branch_promotion/test_evaluator.py tests/unit/scripts/test_pre_push_hook.py tests/unit/scripts/test_check_branch_promotion_policy.py`, `openspec validate unify-branch-promotion-policy-rules --strict`, and `git diff --check`.
 - [x] 2.3 Integrate through `integration/dev`, archive the OpenSpec change, and retire the task worktree.

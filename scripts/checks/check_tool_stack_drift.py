@@ -15,7 +15,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-import di_effect_tooling.repo.tool_stack_defaults as tool_stack_defaults
+import di_effect_tooling.repo.tool_stack.defaults as tool_stack_defaults
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
@@ -26,15 +26,15 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.tool_stack_compose_metadata import autonomy_gate_image
-from di_effect_tooling.repo.tool_stack_compose_metadata import compose_project_name
-from di_effect_tooling.repo.tool_stack_defaults import TOOLS_COMPOSE_GLOBS
-from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
-from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY_POLICY_PATH
-from di_effect_tooling.repo.tool_stack_registry_policy import ToolStackRegistryEntry
-from di_effect_tooling.repo.tool_stack_registry_policy import validate_tool_stack_registry
-from di_effect_tooling.repo.tool_stack_runtime_surface import tool_stack_compose_variant_name
-from di_effect_tooling.repo.tool_stack_runtime_surface import tool_stack_runtime_surface
+from di_effect_tooling.repo.tool_stack.compose_metadata import autonomy_gate_image
+from di_effect_tooling.repo.tool_stack.compose_metadata import compose_project_name
+from di_effect_tooling.repo.tool_stack.defaults import TOOLS_COMPOSE_GLOBS
+from di_effect_tooling.repo.tool_stack.registry import TOOL_STACK_REGISTRY
+from di_effect_tooling.repo.tool_stack.registry import TOOL_STACK_REGISTRY_POLICY_PATH
+from di_effect_tooling.repo.tool_stack.registry import ToolStackRegistryEntry
+from di_effect_tooling.repo.tool_stack.registry import validate_tool_stack_registry
+from di_effect_tooling.repo.tool_stack.runtime_surface import tool_stack_compose_variant_name
+from di_effect_tooling.repo.tool_stack.runtime_surface import tool_stack_runtime_surface
 
 # ============================================================================
 # Config
@@ -58,7 +58,7 @@ ALLOWED_PATHS = frozenset(
     {
         '.githooks/_tool_stack_defaults.py',
         'packages/di-effect-tooling/src/di_effect_tooling/repo/print_tool_stack_default.py',
-        'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py',
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py',
         'scripts/checks/check_config_layout.py',
         'scripts/checks/check_tool_stack_drift.py',
     }
@@ -358,7 +358,7 @@ def _default_compose_specs() -> Tuple[DefaultComposeSpec, ...]:
 
 def _collect_default_constant_issues(root: Path) -> List[str]:
     """Collect drift between defaults constants, registry, and compose assets."""
-    defaults_rel = 'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py'
+    defaults_rel = 'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py'
     registry_compose = {
         compose_rel
         for entry in TOOL_STACK_REGISTRY
@@ -518,7 +518,7 @@ def _run(args: SimpleNamespace, *, root: Path) -> int:
             'Tool-stack drift',
             issues=offenders,
             hint=(
-                'import tool-stack defaults from di_effect_tooling.repo.tool_stack_defaults or '
+                'import tool-stack defaults from di_effect_tooling.repo.tool_stack.defaults or '
                 'read them via di_effect_tooling.repo.print_tool_stack_default; keep '
                 '.config/tooling/repo/tool_stack_registry.toml aligned with tools/.'
             ),

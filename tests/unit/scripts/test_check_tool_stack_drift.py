@@ -10,8 +10,8 @@ from typing import Tuple
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
-from di_effect_tooling.repo.tool_stack_registry_policy import ToolStackLauncherProfile
-from di_effect_tooling.repo.tool_stack_registry_policy import ToolStackRegistryEntry
+from di_effect_tooling.repo.tool_stack.registry import ToolStackLauncherProfile
+from di_effect_tooling.repo.tool_stack.registry import ToolStackRegistryEntry
 from scripts.checks import check_tool_stack_drift
 
 # ============================================================================
@@ -173,7 +173,8 @@ def test_allowed_path_can_hold_canonical_literals(tmp_path: Path):
         / 'src'
         / 'di_effect_tooling'
         / 'repo'
-        / 'tool_stack_defaults.py'
+        / 'tool_stack'
+        / 'defaults.py'
     )
     allowed.parent.mkdir(parents=True, exist_ok=True)
     allowed.write_text(
@@ -375,7 +376,7 @@ def test_collect_default_constant_issues_flags_project_name_drift(tmp_path: Path
     issues = check_tool_stack_drift._collect_default_constant_issues(tmp_path)  # noqa: SLF001
 
     assert issues == [
-        'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py: '
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py: '
         "ALPHA_COMPOSE_PROJECT_NAME='di-effect-alpha-wrong' != compose declared "
         "'di-effect-alpha' for tools/alpha/docker-compose.alpha.yml"
     ]
@@ -405,7 +406,7 @@ def test_collect_default_constant_issues_flags_undeclared_compose_path(
     issues = check_tool_stack_drift._collect_default_constant_issues(tmp_path)  # noqa: SLF001
 
     assert issues == [
-        'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py: '
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py: '
         "ALPHA_COMPOSE_REL='tools/alpha/docker-compose.alpha.yml' is not declared in "
         '.config/tooling/repo/tool_stack_registry.toml'
     ]
@@ -429,20 +430,19 @@ def test_run_emits_failure_report_when_tool_stack_drift_is_detected(monkeypatch,
     exit_code = check_tool_stack_drift._run(args, root=tmp_path)  # noqa: SLF001
 
     assert exit_code == 1
-    assert reports == [
-        (
-            rendering_module.render_check_failure_report(
-                'Tool-stack drift',
-                issues=offenders,
-                hint=(
-                    'import tool-stack defaults from di_effect_tooling.repo.tool_stack_defaults or '
-                    'read them via di_effect_tooling.repo.print_tool_stack_default; keep '
-                    '.config/tooling/repo/tool_stack_registry.toml aligned with tools/.'
-                ),
-            ),
-            {'level': 'error'},
-        )
-    ]
+    assert len(reports) == 1
+    assert reports[0][0] == rendering_module.render_check_failure_report(
+        'Tool-stack drift',
+        issues=offenders,
+        hint=(
+            'import tool-stack defaults from di_effect_tooling.repo.tool_stack.defaults or '
+            'read them via di_effect_tooling.repo.print_tool_stack_default; keep '
+            '.config/tooling/repo/tool_stack_registry.toml aligned with tools/.'
+        ),
+    )
+    assert reports[0][1]['level'] == 'error'
+    assert reports[0][1]['report_type'] == 'check_failure'
+    assert reports[0][1]['report_title'] == 'Tool-stack drift'
 
 
 def test_run_emits_success_when_tool_stack_drift_is_clean(monkeypatch, tmp_path: Path):

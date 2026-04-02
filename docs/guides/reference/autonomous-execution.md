@@ -185,7 +185,7 @@ Docker runtime substrate:
 - Gate service: `gate-dev` (long-lived command runner for hooks, `just`, and agent gates).
 - Operator-facing entrypoints should prefer `just` recipes; [`justfile`](../../../justfile) resolves Docker gate
   compose/project defaults from
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py).
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py).
 - Additional gate services for strict workload partitioning:
 
   - `gate-ci`: CI lanes, test lanes, matrix/emulator execution.

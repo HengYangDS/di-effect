@@ -10,8 +10,8 @@ import sys
 from pathlib import Path
 
 from di_effect_compat.contextlib import nullcontext
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
 from tests.unit.scripts._pre_commit_hook_support import pre_commit_hook
 
 # ============================================================================

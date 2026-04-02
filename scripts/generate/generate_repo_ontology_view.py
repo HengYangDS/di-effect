@@ -24,11 +24,11 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.repo_ontology import REPO_ONTOLOGY_OUTPUT_JSON_PATH
-from di_effect_tooling.repo.repo_ontology import REPO_ONTOLOGY_SUMMARY_MD_PATH
-from di_effect_tooling.repo.repo_ontology import compile_repo_ontology_view
-from di_effect_tooling.repo.repo_ontology import load_repo_ontology_strict
-from di_effect_tooling.repo.repo_ontology import render_repo_ontology_summary
+from di_effect_tooling.repo.repo_ontology.api import compile_repo_ontology_view
+from di_effect_tooling.repo.repo_ontology.api import load_repo_ontology_strict
+from di_effect_tooling.repo.repo_ontology.api import render_repo_ontology_summary
+from di_effect_tooling.repo.repo_ontology.constants import REPO_ONTOLOGY_OUTPUT_JSON_PATH
+from di_effect_tooling.repo.repo_ontology.constants import REPO_ONTOLOGY_SUMMARY_MD_PATH
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

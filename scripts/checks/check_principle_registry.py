@@ -9,10 +9,10 @@ from pathlib import Path
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.governance_kernel import GOVERNANCE_KERNEL_PROFILE_PATH
-from di_effect_tooling.repo.governance_kernel import GOVERNANCE_PRINCIPLES_PATH
-from di_effect_tooling.repo.governance_kernel import GOVERNANCE_VOCABULARY_PATH
-from di_effect_tooling.repo.governance_kernel import validate_governance_principle_registry
+from di_effect_tooling.repo.governance_kernel.registry import GOVERNANCE_PRINCIPLES_PATH
+from di_effect_tooling.repo.governance_kernel.registry import GOVERNANCE_VOCABULARY_PATH
+from di_effect_tooling.repo.governance_kernel.registry import validate_governance_principle_registry
+from di_effect_tooling.repo.governance_kernel.support import GOVERNANCE_KERNEL_PROFILE_PATH
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
