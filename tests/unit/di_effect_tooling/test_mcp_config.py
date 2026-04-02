@@ -178,6 +178,44 @@ def test_build_template_vars_canonicalizes_local_youtrack_runtime_values(tmp_pat
     assert mapping['YOUTRACK_MCP_AUTH_HEADER'] == 'Bearer repo-local-token'
 
 
+def test_build_template_vars_falls_back_to_primary_tools_local_when_task_missing_local(
+    monkeypatch,
+    tmp_path: Path,
+):
+    primary_root = tmp_path / 'di-effect'
+    task_root = tmp_path / 'di-effect-task-demo'
+    primary_tools_env = primary_root / '.config' / 'env' / 'tools'
+    task_tools_env = task_root / '.config' / 'env' / 'tools'
+    primary_tools_env.mkdir(parents=True)
+    task_tools_env.mkdir(parents=True)
+    (primary_tools_env / '.env.tools.local').write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_YOUTRACK_PORT=8080',
+                'DI_EFFECT_YOUTRACK_TOKEN=repo-local-token',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'YOUTRACK_MCP_AUTH_HEADER=__SET_ME__',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    (task_tools_env / '.env.tools.example').write_text(
+        'YOUTRACK_MCP_URL=http://tracked-example:8081/mcp\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        'di_effect_tooling.repo.env._resolve_primary_worktree_root',
+        lambda _root: primary_root.resolve(),
+    )
+
+    mapping = _build_template_vars(str(task_root), 'python')
+
+    assert mapping['YOUTRACK_MCP_URL'] == 'http://localhost:8080/mcp'
+    assert mapping['YOUTRACK_MCP_AUTH_HEADER'] == 'Bearer repo-local-token'
+
+
 def test_normalize_mcp_payload_for_host_rewrites_windows_npx_wrappers():
     payload = {
         'mcpServers': {

@@ -82,6 +82,31 @@ def test_resolve_tools_env_file_falls_back_to_config_example(tmp_path):
     assert resolve_tools_env_file(root) == example_path
 
 
+def test_resolve_tools_env_file_falls_back_to_primary_worktree_local_when_task_missing_local(
+    monkeypatch,
+    tmp_path,
+):
+    primary_root = tmp_path / 'di-effect'
+    task_root = tmp_path / 'di-effect-task-demo'
+    primary_env_dir = primary_root / TOOLS_ENV_LOCAL_REL_PATH.parent
+    task_env_dir = task_root / TOOLS_ENV_EXAMPLE_REL_PATH.parent
+    primary_env_dir.mkdir(parents=True, exist_ok=True)
+    task_env_dir.mkdir(parents=True, exist_ok=True)
+    primary_local_path = primary_env_dir / TOOLS_ENV_LOCAL_REL_PATH.name
+    primary_local_path.write_text('A=primary-local\n', encoding='utf-8')
+    (task_env_dir / TOOLS_ENV_EXAMPLE_REL_PATH.name).write_text(
+        'A=task-example\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        'di_effect_tooling.repo.env._resolve_primary_worktree_root',
+        lambda _root: primary_root.resolve(),
+    )
+
+    assert resolve_tools_env_file(task_root) == primary_local_path.resolve()
+
+
 def test_resolve_tools_env_file_honors_explicit_override(tmp_path):
     root = tmp_path
     explicit = root / 'custom-tools.env'
@@ -296,6 +321,39 @@ def test_load_repo_env_values_ignores_integration_local_overrides(tmp_path):
     assert values == {
         'SHARED': 'integration-example',
         'INTEGRATION_ONLY': '1',
+    }
+
+
+def test_load_repo_env_values_falls_back_to_primary_tools_local_when_task_missing_local(
+    monkeypatch,
+    tmp_path,
+):
+    primary_root = tmp_path / 'di-effect'
+    task_root = tmp_path / 'di-effect-task-demo'
+    primary_env_dir = primary_root / TOOLS_ENV_LOCAL_REL_PATH.parent
+    task_env_dir = task_root / TOOLS_ENV_EXAMPLE_REL_PATH.parent
+    primary_env_dir.mkdir(parents=True, exist_ok=True)
+    task_env_dir.mkdir(parents=True, exist_ok=True)
+    (primary_env_dir / TOOLS_ENV_LOCAL_REL_PATH.name).write_text(
+        'SHARED=primary-local\nLOCAL_ONLY=1\n',
+        encoding='utf-8',
+    )
+    (task_env_dir / TOOLS_ENV_EXAMPLE_REL_PATH.name).write_text(
+        'SHARED=task-example\nTOOLS_ONLY=1\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        'di_effect_tooling.repo.env._resolve_primary_worktree_root',
+        lambda _root: primary_root.resolve(),
+    )
+
+    values = load_repo_env_values(task_root)
+
+    assert values == {
+        'SHARED': 'primary-local',
+        'LOCAL_ONLY': '1',
+        'TOOLS_ONLY': '1',
     }
 
 
