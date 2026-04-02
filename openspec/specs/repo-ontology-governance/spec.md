@@ -7,7 +7,9 @@
 Tracked governance for repo-wide asset identity, canonical plane mapping, and ontology ownership.
 
 ---
+
 ## Requirements
+
 ### Requirement: Repo Asset Identity Is Typed And Path-Independent
 
 The repository MUST assign canonical identity through typed asset IDs and declared asset kinds rather than through raw filesystem paths alone.
@@ -184,3 +186,23 @@ and one exception policy.
 - THEN each realization path MUST resolve to a declared RepoOS surface
 - AND realization paths MUST remain attached to the same governed subject instead of becoming a
   second owner contract by implication
+
+### Requirement: RepoOS Contract Policy Loaders Reuse Shared Typed-Binding Helpers
+
+RepoOS-aligned policy loaders MUST reuse one canonical helper layer for normalized string
+extraction, typed asset-kind binding validation, and prefixed-id parsing so contract semantics do
+not drift across policy surfaces.
+
+#### Scenario: RepoOS policy loaders share one binding helper layer
+
+- GIVEN action-profile, assembly-dependency, and import-boundary policy loaders
+- WHEN those loaders validate RepoOS asset kinds, surface roles, and typed IDs
+- THEN they MUST call the same shared helper layer for those invariants
+- AND the accepted typed bindings MUST remain semantically equivalent across those loaders
+
+#### Scenario: helper extraction preserves field-specific diagnostics
+
+- GIVEN a RepoOS-aligned policy row fails validation after helper extraction
+- WHEN the loader raises its diagnostic
+- THEN the error MUST still identify the offending field
+- AND strict validation semantics MUST NOT be weakened only to deduplicate helper logic
