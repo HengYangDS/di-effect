@@ -1,7 +1,7 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-04-02
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -11,6 +11,11 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 ### Breaking
 
+- Removed public YouTrack env helper APIs `canonicalize_youtrack_env`,
+  `apply_youtrack_mcp_fallbacks`, `derive_youtrack_base_url_from_mcp_url`, and
+  `derive_youtrack_mcp_url_from_base_url`; use
+  `di_effect_tooling.work_tracking.env_contract.resolve_youtrack_env_config()` as the only
+  supported public YouTrack env parser.
 - IR emission is mandatory; removed `DI_EFFECT_IR_MODE`, IR mode switching, and `ir.mode` envelope
   field. IR artifacts always attach to pipeline compile/export.
 - Removed session alias APIs: `tenant_scope`, `enter_session_scope`, and `enter_tenant_scope`
@@ -31,6 +36,12 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Default IR CAS root moved to `var/artifacts/ir-cas` (override with `DI_EFFECT_IR_CAS_ROOT`).
 - Removed compatibility import alias `di_effect_dataeng.csv_utils`; use `di_effect_dataeng.csv_io`.
 - Removed compatibility import alias `di_effect_perf.async_utils`; use `di_effect_perf.loop_resources`.
+
+### Changed
+
+- YouTrack runtime readiness, bootstrap env normalization, MCP template rendering, repo-local env
+  overlay loading, and tools env alias generation now share one typed config resolution path via
+  `resolve_youtrack_env_config()`.
 
 ---
 

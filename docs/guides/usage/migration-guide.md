@@ -4,7 +4,7 @@
 - **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
 - **Estimated reading time**: 15 minutes
 - **Status**: Active
-- **Last Updated**: 2026-03-27
+- **Last Updated**: 2026-04-02
 - **Reference map**: [Usage Guides Index](README.md)
 
 ## Section Index
@@ -85,11 +85,46 @@ and [Core Code Examples - Application Patterns](application-patterns.md).
 ## Compatibility removals (0.3+)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-27
+- **Last Updated**: 2026-04-02
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 - `di_effect_dataeng.csv_utils` has been removed. Use `di_effect_dataeng.csv_io`.
 - `di_effect_perf.async_utils` has been removed. Use `di_effect_perf.loop_resources`.
+- `di_effect_tooling.work_tracking.env_contract.canonicalize_youtrack_env` has been removed.
+- `di_effect_tooling.work_tracking.env_contract.apply_youtrack_mcp_fallbacks` has been removed.
+- `di_effect_tooling.work_tracking.env_contract.derive_youtrack_base_url_from_mcp_url` has been
+  removed.
+- `di_effect_tooling.work_tracking.env_contract.derive_youtrack_mcp_url_from_base_url` has been
+  removed.
 - Migration action: update imports only. No compatibility forwarding layer remains.
+
+### YouTrack env contract migration
+
+- Use `di_effect_tooling.work_tracking.env_contract.resolve_youtrack_env_config()` as the only
+  public YouTrack env parsing entrypoint.
+- Replace multi-step normalize/fallback code with one typed config resolution step.
+- Read resolved values from the returned config object:
+  `base_url`, `mcp_url`, `auth_header`, `runtime_host`, `runtime_port`, `required_ready`,
+  `missing_required_env`.
+
+```python
+from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
+
+config = resolve_youtrack_env_config(
+    env_map,
+    source_env=process_env,
+    fallback_source_env=mcp_source_env,
+    merge_source_env=False,
+    use_token_fallback=True,
+    use_url_fallback=True,
+)
+
+if not config.required_ready:
+    raise RuntimeError(config.missing_required_env)
+
+endpoint = config.mcp_url
+auth_header = config.auth_header
+port = config.runtime_port
+```
 
 ---
 
