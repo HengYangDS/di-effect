@@ -586,7 +586,7 @@ def test_execution_mode_uses_shared_work_tracking_env(monkeypatch, tmp_path):
         }
         return (
             {
-                'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8081',
+                'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8080',
                 'DI_EFFECT_YOUTRACK_TOKEN': 'token',
                 'DI_EFFECT_YOUTRACK_PROJECT': 'PROJ',
             },

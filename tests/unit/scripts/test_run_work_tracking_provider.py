@@ -93,7 +93,7 @@ def test_run_returns_one_when_runtime_required_and_unreachable(monkeypatch):
         lambda *_args, **_kwargs: {
             'runtime_ready': False,
             'runtime_checked': True,
-            'runtime_endpoint': 'http://localhost:8081/mcp',
+            'runtime_endpoint': 'http://localhost:8080/mcp',
             'runtime_detail': 'local endpoint refused the connection',
         },
     )
@@ -199,10 +199,10 @@ def test_run_uses_shared_work_tracking_env_for_status_summary_and_runtime(monkey
         }
         return (
             {
-                'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8081',
+                'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8080',
                 'DI_EFFECT_YOUTRACK_TOKEN': 'token',
                 'DI_EFFECT_YOUTRACK_PROJECT': 'PROJ',
-                'YOUTRACK_MCP_URL': 'http://localhost:8081/mcp',
+                'YOUTRACK_MCP_URL': 'http://localhost:8080/mcp',
             },
             {'token_fallback_applied': False, 'url_fallback_applied': False},
         )
@@ -230,7 +230,7 @@ def test_run_uses_shared_work_tracking_env_for_status_summary_and_runtime(monkey
         return {
             'runtime_ready': True,
             'runtime_checked': True,
-            'runtime_endpoint': 'http://localhost:8081/mcp',
+            'runtime_endpoint': 'http://localhost:8080/mcp',
             'runtime_detail': 'local endpoint is reachable',
         }
 
@@ -273,4 +273,4 @@ def test_run_uses_shared_work_tracking_env_for_status_summary_and_runtime(monkey
     assert captured['probe_provider'] == 'youtrack'
     assert captured['lock_environ']['DI_EFFECT_YOUTRACK_TOKEN'] == 'token'
     assert captured['summary_environ']['DI_EFFECT_YOUTRACK_PROJECT'] == 'PROJ'
-    assert captured['probe_environ']['YOUTRACK_MCP_URL'] == 'http://localhost:8081/mcp'
+    assert captured['probe_environ']['YOUTRACK_MCP_URL'] == 'http://localhost:8080/mcp'

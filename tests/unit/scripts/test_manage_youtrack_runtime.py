@@ -53,7 +53,7 @@ def test_run_start_uses_docker_compose_up_detached(monkeypatch, tmp_path: Path) 
     compose_file.write_text('services: {}\n', encoding='utf-8')
     env_file = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.local'
     env_file.parent.mkdir(parents=True, exist_ok=True)
-    env_file.write_text('DI_EFFECT_YOUTRACK_URL=http://localhost:8081\n', encoding='utf-8')
+    env_file.write_text('DI_EFFECT_YOUTRACK_URL=http://localhost:8080\n', encoding='utf-8')
     captured = {}
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)

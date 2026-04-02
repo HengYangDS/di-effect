@@ -89,6 +89,41 @@ def test_resolve_work_provider_status_treats_placeholder_values_as_missing():
     ]
 
 
+def test_resolve_work_provider_status_uses_canonical_youtrack_env_payload():
+    status = resolve_work_provider_status(
+        'youtrack',
+        environ={
+            'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8081',
+            'DI_EFFECT_YOUTRACK_PORT': '8080',
+            'DI_EFFECT_YOUTRACK_TOKEN': 'token',
+            'DI_EFFECT_YOUTRACK_PROJECT': 'PRJ',
+            'YOUTRACK_MCP_URL': 'http://localhost:8081/mcp',
+            'YOUTRACK_MCP_AUTH_HEADER': '__SET_ME__',
+        },
+    )
+
+    assert status['ready'] is True
+    assert status['missing_env'] == []
+    assert status['youtrack_env']['base_url'] == 'http://localhost:8080'
+    assert status['youtrack_env']['runtime_endpoint'] == 'http://localhost:8080/mcp'
+    assert status['youtrack_env']['runtime_port'] == 8080
+    assert status['youtrack_env']['has_auth_header'] is True
+
+
+def test_resolve_work_provider_status_treats_youtrack_example_host_as_missing():
+    status = resolve_work_provider_status(
+        'youtrack',
+        environ={
+            'DI_EFFECT_YOUTRACK_URL': 'https://youtrack.example.com',
+            'DI_EFFECT_YOUTRACK_TOKEN': 'token',
+            'DI_EFFECT_YOUTRACK_PROJECT': 'PRJ',
+        },
+    )
+
+    assert status['ready'] is False
+    assert status['missing_env'] == ['DI_EFFECT_YOUTRACK_URL']
+
+
 def test_resolve_work_provider_summary_ready():
     summary = resolve_work_provider_summary(
         'control_plane',

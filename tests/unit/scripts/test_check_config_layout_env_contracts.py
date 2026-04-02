@@ -311,7 +311,7 @@ def test_check_tools_env_mcp_template_contract_accepts_direct_and_derived_keys(t
                 'REDIS_URL=redis://127.0.0.1:6379/0',
                 'MEMORY_DB_PATH=var/tools/mcp/memory/memory.db',
                 'SKILLS_DIR=skills',
-                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'YOUTRACK_MCP_URL=http://localhost:8080/mcp',
                 'YOUTRACK_MCP_AUTH_HEADER=Bearer __SET_ME__',
                 'MOTHERDUCK_TOKEN=__SET_ME__',
                 'DI_EFFECT_IT_MYSQL_USER=user',
@@ -525,7 +525,7 @@ def test_check_tools_env_endpoint_port_alignment_accepts_canonical_values(tmp_pa
     airflow_url = _build_tools_env_url('AIRFLOW_API_BASE_URL', 8084)
     prefect_url = _build_tools_env_url('PREFECT_UI_URL', 4200)
     openlineage_url = _build_tools_env_url('DI_EFFECT_OPENLINEAGE_URL', 5000)
-    youtrack_url = _build_tools_env_url('YOUTRACK_MCP_URL', 8081)
+    youtrack_url = _build_tools_env_url('YOUTRACK_MCP_URL', 8080)
     env_path.write_text(
         '\n'.join(
             [
@@ -535,7 +535,7 @@ def test_check_tools_env_endpoint_port_alignment_accepts_canonical_values(tmp_pa
                 'PREFECT_SERVER_PORT=4200',
                 'MARQUEZ_API_HOST_PORT=5000',
                 'DI_EFFECT_OPENLINEAGE_URL={0}'.format(openlineage_url),
-                'DI_EFFECT_YOUTRACK_PORT=8081',
+                'DI_EFFECT_YOUTRACK_PORT=8080',
                 'YOUTRACK_MCP_URL={0}'.format(youtrack_url),
             ]
         )

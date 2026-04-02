@@ -11,10 +11,6 @@
         "--header",
         "Authorization:${YOUTRACK_MCP_AUTH_HEADER}"
       ],
-      "env": {
-        "YOUTRACK_MCP_URL": "${YOUTRACK_MCP_URL}",
-        "YOUTRACK_MCP_AUTH_HEADER": "${YOUTRACK_MCP_AUTH_HEADER}"
-      },
       "_meta": {
         "description": "YouTrack MCP integration for issues, projects, users, groups, and time tracking.",
         "priority": "P1"

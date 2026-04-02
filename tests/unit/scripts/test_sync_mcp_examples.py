@@ -69,7 +69,7 @@ def test_replace_placeholders_recursively():
     assert rendered['env']['UNKNOWN'] == '${UNMAPPED_PLACEHOLDER}'
     assert rendered['env']['YOUTRACK_MCP_AUTH_HEADER'] == 'Bearer replace_with_youtrack_token'
     assert rendered['args'][0] == 'mysql:3306/app_db'
-    assert rendered['args'][1] == 'http://localhost:8081/mcp'
+    assert rendered['args'][1] == 'http://localhost:8080/mcp'
 
 
 def test_example_edit_hint_distinguishes_generated_shared_sources():

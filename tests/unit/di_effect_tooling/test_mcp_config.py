@@ -156,6 +156,28 @@ def test_build_template_vars_prefers_tools_env_values_over_process_env(
     assert mapping['YOUTRACK_MCP_AUTH_HEADER'] == 'Bearer repo-local-secret'
 
 
+def test_build_template_vars_canonicalizes_local_youtrack_runtime_values(tmp_path: Path):
+    tools_env = tmp_path / '.config' / 'env' / 'tools'
+    tools_env.mkdir(parents=True)
+    (tools_env / '.env.tools.local').write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_YOUTRACK_PORT=8080',
+                'DI_EFFECT_YOUTRACK_TOKEN=repo-local-token',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'YOUTRACK_MCP_AUTH_HEADER=__SET_ME__',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    mapping = _build_template_vars(str(tmp_path), 'python')
+
+    assert mapping['YOUTRACK_MCP_URL'] == 'http://localhost:8080/mcp'
+    assert mapping['YOUTRACK_MCP_AUTH_HEADER'] == 'Bearer repo-local-token'
+
+
 def test_normalize_mcp_payload_for_host_rewrites_windows_npx_wrappers():
     payload = {
         'mcpServers': {

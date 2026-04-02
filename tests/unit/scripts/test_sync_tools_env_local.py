@@ -106,9 +106,9 @@ def test_build_local_text_backfills_masters_and_renders_authoritative_aliases():
         'DI_EFFECT_OPENLINEAGE_URL=http://example-host:5000/api/v1/lineage\n'
         '\n'
         '# YouTrack (Agentic Team Coordination)\n'
-        'DI_EFFECT_YOUTRACK_PORT=8081\n'
+        'DI_EFFECT_YOUTRACK_PORT=8080\n'
         'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__\n'
-        'YOUTRACK_MCP_URL=http://example-host:8081/mcp\n'
+        'YOUTRACK_MCP_URL=http://example-host:8080/mcp\n'
         'YOUTRACK_MCP_AUTH_HEADER=Bearer __SET_ME__\n'
     )
     local_text = (
@@ -149,9 +149,35 @@ def test_build_local_text_backfills_masters_and_renders_authoritative_aliases():
     assert 'DATAHUB_DB_ROOT_PASSWORD=ops-pass' in rendered
     assert 'MARQUEZ_DB_USER=legacy-svc' in rendered
     assert 'DI_EFFECT_OPENLINEAGE_URL=http://devbox:5000/api/v1/lineage' in rendered
-    assert 'YOUTRACK_MCP_URL=http://devbox:8081/mcp' in rendered
+    assert 'YOUTRACK_MCP_URL=http://devbox:8080/mcp' in rendered
     assert 'YOUTRACK_MCP_AUTH_HEADER=Bearer abc123' in rendered
     assert _metrics['credential_impacts'] == []
+
+
+def test_derive_youtrack_alias_values_use_canonical_typed_config():
+    derived = sync_env._derive_youtrack_alias_values(  # noqa: SLF001
+        default_host='host.docker.internal',
+        youtrack_port='8080',
+        youtrack_token='abc123',
+    )
+
+    assert derived == {
+        'YOUTRACK_MCP_URL': 'http://host.docker.internal:8080/mcp',
+        'YOUTRACK_MCP_AUTH_HEADER': 'Bearer abc123',
+    }
+
+
+def test_derive_youtrack_alias_values_preserve_placeholder_auth_header_shape():
+    derived = sync_env._derive_youtrack_alias_values(  # noqa: SLF001
+        default_host='devbox',
+        youtrack_port='8080',
+        youtrack_token='__SET_ME__',
+    )
+
+    assert derived == {
+        'YOUTRACK_MCP_URL': 'http://devbox:8080/mcp',
+        'YOUTRACK_MCP_AUTH_HEADER': 'Bearer __SET_ME__',
+    }
 
 
 def test_build_local_text_can_promote_shared_usernames_to_canonical_defaults():

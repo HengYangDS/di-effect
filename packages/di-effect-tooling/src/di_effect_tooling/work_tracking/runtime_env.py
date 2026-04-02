@@ -23,7 +23,10 @@ from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_ENV
-from di_effect_tooling.work_tracking.env_contract import apply_youtrack_mcp_fallbacks
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TOKEN_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_URL_ENV
+from di_effect_tooling.work_tracking.env_contract import is_placeholder_value
+from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
 
 # ============================================================================
 # Exports
@@ -73,11 +76,10 @@ def load_work_tracking_env_overlay(
         Tuple[Dict[str, str], Dict[str, bool]]: Overlay mapping and fallback metadata.
     """
     overlay = _load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file)
-    metadata = apply_youtrack_mcp_fallbacks(
+    metadata = _normalize_runtime_youtrack_env(
         overlay,
-        source_env=_fallback_source_env(source_env if source_env is not None else os.environ),
-        use_token_fallback=bool(use_mcp_auth_token_fallback),
-        use_url_fallback=bool(use_mcp_auth_token_fallback),
+        source_env=source_env if source_env is not None else os.environ,
+        use_mcp_auth_token_fallback=bool(use_mcp_auth_token_fallback),
     )
     return overlay, metadata
 
@@ -105,18 +107,17 @@ def load_work_tracking_env(
     env = _string_env_map(source_env if source_env is not None else os.environ)
     overlay = _load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file)
     if overlay:
-        metadata = apply_youtrack_mcp_fallbacks(
+        metadata = _normalize_runtime_youtrack_env(
             overlay,
-            source_env=_fallback_source_env(env),
-            use_token_fallback=bool(use_mcp_auth_token_fallback),
-            use_url_fallback=bool(use_mcp_auth_token_fallback),
+            source_env=env,
+            use_mcp_auth_token_fallback=bool(use_mcp_auth_token_fallback),
         )
         env.update(overlay)
         return env, metadata
-    metadata = apply_youtrack_mcp_fallbacks(
+    metadata = _normalize_runtime_youtrack_env(
         env,
-        use_token_fallback=bool(use_mcp_auth_token_fallback),
-        use_url_fallback=bool(use_mcp_auth_token_fallback),
+        source_env=env,
+        use_mcp_auth_token_fallback=bool(use_mcp_auth_token_fallback),
     )
     return env, metadata
 
@@ -253,3 +254,64 @@ def _fallback_source_env(raw: Mapping[str, str]) -> Dict[str, str]:
     """
     env = _string_env_map(raw)
     return {key: env[key] for key in YOUTRACK_MCP_ENV if key in env}
+
+
+def _normalize_runtime_youtrack_env(
+    env: Dict[str, str],
+    *,
+    source_env: Mapping[str, str],
+    use_mcp_auth_token_fallback: bool,
+) -> Dict[str, bool]:
+    """Normalize one runtime env mapping through the typed YouTrack config resolver."""
+    before = _string_env_map(env)
+    config = resolve_youtrack_env_config(
+        env,
+        source_env=source_env,
+        fallback_source_env=_fallback_source_env(source_env),
+        merge_source_env=False,
+        use_token_fallback=bool(use_mcp_auth_token_fallback),
+        use_url_fallback=bool(use_mcp_auth_token_fallback),
+    )
+    _apply_youtrack_env_values(env, config.to_env())
+    return {
+        'token_fallback_applied': _did_youtrack_fallback_apply(
+            before=before,
+            after=env,
+            env_name=YOUTRACK_TOKEN_ENV,
+            fallback_enabled=bool(use_mcp_auth_token_fallback),
+        ),
+        'url_fallback_applied': _did_youtrack_fallback_apply(
+            before=before,
+            after=env,
+            env_name=YOUTRACK_URL_ENV,
+            fallback_enabled=bool(use_mcp_auth_token_fallback),
+        ),
+    }
+
+
+def _apply_youtrack_env_values(target: Dict[str, str], resolved: Mapping[str, str]) -> None:
+    """Merge resolved YouTrack env values without introducing empty synthetic keys."""
+    for key, value in resolved.items():
+        normalized_key = str(key)
+        normalized_value = str(value or '')
+        if normalized_value or normalized_key in target:
+            target[normalized_key] = normalized_value
+
+
+def _did_youtrack_fallback_apply(
+    *,
+    before: Mapping[str, str],
+    after: Mapping[str, str],
+    env_name: str,
+    fallback_enabled: bool,
+) -> bool:
+    """Return whether one YouTrack fallback path materially changed a placeholder value."""
+    if not bool(fallback_enabled):
+        return False
+    before_value = str(before.get(env_name, '') or '')
+    after_value = str(after.get(env_name, '') or '')
+    return (
+        is_placeholder_value(before_value)
+        and not is_placeholder_value(after_value)
+        and after_value != before_value
+    )

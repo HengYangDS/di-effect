@@ -112,6 +112,8 @@ def test_sanitize_local_payload_normalizes_repo_paths_and_redacts_env(tmp_path: 
                 'DATABASE_URL=sqlite:///var/tools/mcp/memory/memory.db',
                 'CONTEXT7_API_KEY=__SET_ME__',
                 'GITHUB_PERSONAL_ACCESS_TOKEN=__SET_ME__',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer __SET_ME__',
             )
         )
         + '\n',
@@ -152,6 +154,16 @@ def test_sanitize_local_payload_normalizes_repo_paths_and_redacts_env(tmp_path: 
                 'command': 'npx',
                 'args': ['-y', 'local-skills-mcp@0.4.4'],
                 'env': {'SKILLS_DIR': f'{repo_root_str}/skills'},
+            },
+            'youtrack': {
+                'command': 'npx',
+                'args': [
+                    '-y',
+                    'mcp-remote@0.1.38',
+                    'http://localhost:8080/mcp',
+                    '--header',
+                    'Authorization:Bearer local-secret',
+                ],
             },
             'docs-mcp-server': {
                 'command': 'npx',
@@ -196,6 +208,7 @@ def test_sanitize_local_payload_normalizes_repo_paths_and_redacts_env(tmp_path: 
         'sqlite:///var/tools/mcp/memory/memory.db'
     )
     assert sanitized['mcpServers']['local-skills']['env']['SKILLS_DIR'] == 'skills'
+    assert 'env' not in sanitized['mcpServers']['youtrack']
     assert sanitized['mcpServers']['docs-mcp-server']['args'][-1] == 'var/tools/mcp/docs'
     assert (
         sanitized['mcpServers']['di-effect-ssot']['command'] == 'var/venvs/mcp/Scripts/python.exe'

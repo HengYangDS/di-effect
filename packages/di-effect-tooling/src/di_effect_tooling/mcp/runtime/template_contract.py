@@ -95,7 +95,7 @@ MCP_TEMPLATE_EXAMPLE_SAMPLE_VALUES = {
     'REDIS_URL': 'redis://localhost:6379/0',
     'CONTEXT7_API_KEY': 'replace_with_context7_api_key',
     'GITHUB_PERSONAL_ACCESS_TOKEN': 'replace_with_github_pat',
-    'YOUTRACK_MCP_URL': 'http://localhost:8081/mcp',
+    'YOUTRACK_MCP_URL': 'http://localhost:8080/mcp',
     'YOUTRACK_MCP_AUTH_HEADER': 'Bearer replace_with_youtrack_token',
     'DI_EFFECT_IT_MYSQL_CONNECTION_STRING': 'mysql:3306/app_db',
     'DI_EFFECT_IT_MYSQL_USER': 'user',

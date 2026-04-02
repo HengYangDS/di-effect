@@ -54,9 +54,9 @@ def test_normalize_env_expands_placeholders(monkeypatch):
 
 
 def test_normalize_argv_expands_placeholders(monkeypatch):
-    monkeypatch.setenv('MCP_URL', 'http://localhost:8081/mcp')
+    monkeypatch.setenv('MCP_URL', 'http://localhost:8080/mcp')
     argv = _normalize_argv(['mcp-remote', '${MCP_URL}', '--header', 'X:${MISSING}'])
-    assert argv == ['mcp-remote', 'http://localhost:8081/mcp', '--header', 'X:${MISSING}']
+    assert argv == ['mcp-remote', 'http://localhost:8080/mcp', '--header', 'X:${MISSING}']
 
 
 def test_resolve_tool_calls_applies_runtime_override():
@@ -377,7 +377,7 @@ def test_smoke_failure_hint_reports_youtrack_connection_refused(tmp_path: Path):
     errlog = tmp_path / 'mcp_smoke_youtrack.log'
     errlog.write_text(
         (
-            '[39080] Connecting to remote server: http://localhost:8081/mcp\n'
+            '[39080] Connecting to remote server: http://localhost:8080/mcp\n'
             "    code: 'ECONNREFUSED'\n"
         ),
         encoding='utf-8',
@@ -388,7 +388,7 @@ def test_smoke_failure_hint_reports_youtrack_connection_refused(tmp_path: Path):
         errlog_path=errlog,
     )
 
-    assert 'http://localhost:8081/mcp' in message
+    assert 'http://localhost:8080/mcp' in message
     assert 'repo-local work-tracking runtime is not reachable' in message
 
 

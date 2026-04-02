@@ -17,6 +17,7 @@ from typing import Optional
 
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_DIRECT_ENV_KEYS
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
 
 # ============================================================================
 # Exports
@@ -100,6 +101,7 @@ def _build_repo_template_env_values(
     )
     if duckdb_path is not None:
         values['DI_EFFECT_IT_DUCKDB_PATH'] = duckdb_path
+    _apply_youtrack_template_env_values(values, repo_env=repo_env)
     return values
 
 
@@ -185,6 +187,22 @@ def _is_absolute_env_path(value: str) -> bool:
     if token.startswith(('\\\\', '//')):
         return True
     return Path(token).is_absolute() or WINDOWS_ABSOLUTE_PATH_RE.match(token) is not None
+
+
+def _apply_youtrack_template_env_values(
+    values: Dict[str, str], *, repo_env: Dict[str, str]
+) -> None:
+    """Apply canonical YouTrack template vars without introducing empty synthetic keys."""
+    resolved = resolve_youtrack_env_config(
+        values,
+        source_env=repo_env,
+        merge_source_env=False,
+    ).to_env()
+    for key, value in resolved.items():
+        normalized_key = str(key)
+        normalized_value = str(value or '')
+        if normalized_value or normalized_key in values:
+            values[normalized_key] = normalized_value
 
 
 def _build_mysql_template_env_values(

@@ -42,9 +42,9 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_YOUTRACK_CHANNEL_POC_JSON
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_ENV
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_REQUIRED_ENV
-from di_effect_tooling.work_tracking.env_contract import derive_youtrack_base_url_from_mcp_url
-from di_effect_tooling.work_tracking.env_contract import extract_bearer_token
+from di_effect_tooling.work_tracking.env_contract import YouTrackEnvConfig
 from di_effect_tooling.work_tracking.env_contract import is_placeholder_value
+from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
 from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env
@@ -170,9 +170,12 @@ def _run(args: SimpleNamespace) -> int:
         provider=str(args.provider),
         env=env,
     )
-    env_status = _build_env_status(env)
+    youtrack_config = resolve_youtrack_env_config(env)
+    env_status = _build_env_status(youtrack_config)
     live = _run_live_probes(
-        env=env, timeout_seconds=int(args.timeout_seconds), check_live=bool(args.check_live)
+        youtrack_config=youtrack_config,
+        timeout_seconds=int(args.timeout_seconds),
+        check_live=bool(args.check_live),
     )
     verdict = _build_verdict(
         provider_modes=provider_modes,
@@ -268,8 +271,9 @@ def _resolve_env_overlay(
     )
 
 
-def _build_env_status(env: Mapping[str, str]) -> Dict[str, object]:
+def _build_env_status(config: YouTrackEnvConfig) -> Dict[str, object]:
     """Build redacted environment readiness status for YouTrack channels."""
+    env = config.to_env()
     required = {}
     for key in YOUTRACK_REQUIRED_ENV + YOUTRACK_MCP_ENV:
         raw = str(env.get(key, '') or '')
@@ -283,8 +287,9 @@ def _build_env_status(env: Mapping[str, str]) -> Dict[str, object]:
     ready_mcp = all(bool(required[key]['valid']) for key in YOUTRACK_MCP_ENV)
     return {
         'required_env': required,
-        'youtrack_required_ready': ready_required,
-        'youtrack_mcp_ready': ready_mcp,
+        'youtrack_required_ready': ready_required and bool(config.required_ready),
+        'youtrack_mcp_ready': ready_mcp and bool(config.mcp_ready),
+        'canonical_youtrack': config.to_status_payload(),
     }
 
 
@@ -334,7 +339,7 @@ def _normalize_provider_payload(payload: Mapping[str, object]) -> Dict[str, obje
 
 def _run_live_probes(
     *,
-    env: Mapping[str, str],
+    youtrack_config: YouTrackEnvConfig,
     timeout_seconds: int,
     check_live: bool,
 ) -> Dict[str, object]:
@@ -347,15 +352,23 @@ def _run_live_probes(
         }
     return {
         'enabled': True,
-        'mcp_probe': _probe_mcp_endpoint(env=env, timeout_seconds=timeout_seconds),
-        'rest_probe': _probe_rest_projects(env=env, timeout_seconds=timeout_seconds),
+        'mcp_probe': _probe_mcp_endpoint(
+            youtrack_config=youtrack_config,
+            timeout_seconds=timeout_seconds,
+        ),
+        'rest_probe': _probe_rest_projects(
+            youtrack_config=youtrack_config,
+            timeout_seconds=timeout_seconds,
+        ),
     }
 
 
-def _probe_mcp_endpoint(*, env: Mapping[str, str], timeout_seconds: int) -> Dict[str, object]:
+def _probe_mcp_endpoint(
+    *, youtrack_config: YouTrackEnvConfig, timeout_seconds: int
+) -> Dict[str, object]:
     """Probe YOUTRACK_MCP_URL reachability."""
-    url = str(env.get('YOUTRACK_MCP_URL') or '').strip()
-    auth_header = str(env.get('YOUTRACK_MCP_AUTH_HEADER') or '').strip()
+    url = str(youtrack_config.mcp_url or '').strip()
+    auth_header = str(youtrack_config.auth_header or '').strip()
     if not url:
         return {'ok': False, 'skipped': True, 'reason': 'YOUTRACK_MCP_URL missing'}
     headers: Dict[str, str] = {}
@@ -364,10 +377,12 @@ def _probe_mcp_endpoint(*, env: Mapping[str, str], timeout_seconds: int) -> Dict
     return _probe_url(url=url, headers=headers, timeout_seconds=timeout_seconds)
 
 
-def _probe_rest_projects(*, env: Mapping[str, str], timeout_seconds: int) -> Dict[str, object]:
+def _probe_rest_projects(
+    *, youtrack_config: YouTrackEnvConfig, timeout_seconds: int
+) -> Dict[str, object]:
     """Probe YouTrack REST API projects endpoint."""
-    base = str(env.get('DI_EFFECT_YOUTRACK_URL') or '').strip()
-    token = str(env.get('DI_EFFECT_YOUTRACK_TOKEN') or '').strip()
+    base = str(youtrack_config.base_url or '').strip()
+    token = str(youtrack_config.token or '').strip()
     if not base:
         return {'ok': False, 'skipped': True, 'reason': 'DI_EFFECT_YOUTRACK_URL missing'}
     endpoint = base.rstrip('/') + '/api/admin/projects?fields=id,name,shortName'
@@ -622,16 +637,6 @@ def _build_next_actions(
 def _is_placeholder(value: str) -> bool:
     """Return True when value appears to be a placeholder token."""
     return is_placeholder_value(value)
-
-
-def _extract_bearer_token(value: str) -> str:
-    """Extract bearer token value from one auth header string."""
-    return extract_bearer_token(value)
-
-
-def _derive_youtrack_base_url_from_mcp_url(mcp_url: str) -> str:
-    """Derive DI_EFFECT_YOUTRACK_URL from YOUTRACK_MCP_URL when possible."""
-    return derive_youtrack_base_url_from_mcp_url(mcp_url)
 
 
 def _safe_host(url: str) -> str:

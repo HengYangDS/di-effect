@@ -25,6 +25,12 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_AUTH_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_DEFAULT
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TOKEN_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_URL_ENV
+from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
 
 # ============================================================================
 # Config
@@ -586,7 +592,7 @@ def _derive_alias_values(
     youtrack_port = str(
         values.get('DI_EFFECT_YOUTRACK_PORT')
         or example_values.get('DI_EFFECT_YOUTRACK_PORT')
-        or '8081'
+        or str(YOUTRACK_PORT_DEFAULT)
     ).strip()
     kafka_port = str(
         values.get('DI_EFFECT_IT_KAFKA_PORT')
@@ -660,9 +666,36 @@ def _derive_alias_values(
     derived['DI_EFFECT_OPENLINEAGE_URL'] = (
         f'http://{default_host}:{marquez_host_port}/api/v1/lineage'
     )
-    derived['YOUTRACK_MCP_URL'] = f'http://{default_host}:{youtrack_port}/mcp'
-    derived['YOUTRACK_MCP_AUTH_HEADER'] = f'Bearer {youtrack_token}'
+    derived.update(
+        _derive_youtrack_alias_values(
+            default_host=default_host,
+            youtrack_port=youtrack_port,
+            youtrack_token=youtrack_token,
+        )
+    )
     return derived
+
+
+def _derive_youtrack_alias_values(
+    *,
+    default_host: str,
+    youtrack_port: str,
+    youtrack_token: str,
+) -> Dict[str, str]:
+    """Resolve canonical YouTrack alias values through the shared typed env config."""
+    config = resolve_youtrack_env_config(
+        {
+            YOUTRACK_URL_ENV: f'http://{default_host}:{youtrack_port}',
+            YOUTRACK_PORT_ENV: str(youtrack_port),
+            YOUTRACK_TOKEN_ENV: str(youtrack_token),
+            YOUTRACK_MCP_AUTH_ENV: f'Bearer {youtrack_token}',
+        },
+        merge_source_env=False,
+    )
+    return {
+        'YOUTRACK_MCP_URL': str(config.mcp_url or ''),
+        'YOUTRACK_MCP_AUTH_HEADER': str(config.auth_header or ''),
+    }
 
 
 def _describe_credential_impacts(

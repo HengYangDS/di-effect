@@ -9,10 +9,12 @@ Boundary: Pure helpers only; no filesystem or network access.
 # Imports
 # ============================================================================
 
+from dataclasses import dataclass
 from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 from urllib.parse import urlparse
 
 # ============================================================================
@@ -20,6 +22,7 @@ from urllib.parse import urlparse
 # ============================================================================
 
 __all__ = [
+    'YouTrackEnvConfig',
     'DEFAULT_WORK_TRACKING_TIMEOUT_SECONDS',
     'GENERIC_PLACEHOLDER_MARKERS',
     'GITLAB_PROJECT_ID_ENV',
@@ -40,11 +43,10 @@ __all__ = [
     'YOUTRACK_TIMEOUT_ENV',
     'YOUTRACK_TOKEN_ENV',
     'YOUTRACK_URL_ENV',
-    'apply_youtrack_mcp_fallbacks',
-    'derive_youtrack_base_url_from_mcp_url',
     'extract_bearer_token',
     'is_generic_placeholder_value',
     'is_placeholder_value',
+    'resolve_youtrack_env_config',
 ]
 
 # ============================================================================
@@ -70,7 +72,7 @@ YOUTRACK_PROJECT_ENV = 'DI_EFFECT_YOUTRACK_PROJECT'
 YOUTRACK_TIMEOUT_ENV = 'DI_EFFECT_YOUTRACK_TIMEOUT_SECONDS'
 YOUTRACK_TIMEOUT_DEFAULT = DEFAULT_WORK_TRACKING_TIMEOUT_SECONDS
 YOUTRACK_PORT_ENV = 'DI_EFFECT_YOUTRACK_PORT'
-YOUTRACK_PORT_DEFAULT = 8081
+YOUTRACK_PORT_DEFAULT = 8080
 YOUTRACK_REQUIRED_ENV = (
     YOUTRACK_URL_ENV,
     YOUTRACK_TOKEN_ENV,
@@ -81,6 +83,14 @@ YOUTRACK_MCP_URL_ENV = 'YOUTRACK_MCP_URL'
 YOUTRACK_MCP_ENV = (
     YOUTRACK_MCP_URL_ENV,
     YOUTRACK_MCP_AUTH_ENV,
+)
+YOUTRACK_LOCAL_HOSTS = frozenset(
+    (
+        'localhost',
+        '127.0.0.1',
+        '::1',
+        'host.docker.internal',
+    )
 )
 GENERIC_PLACEHOLDER_MARKERS = (
     '__set_me__',
@@ -96,6 +106,58 @@ YOUTRACK_PLACEHOLDER_MARKERS = (
     'replace',
     'example.com',
 )
+_MAX_PORT = 65535
+
+
+@dataclass(frozen=True)
+class YouTrackEnvConfig(object):
+    """Normalized YouTrack env contract payload."""
+
+    normalized_env: Mapping[str, str]
+    base_url: str
+    mcp_url: str
+    token: str
+    auth_header: str
+    project: str
+    runtime_endpoint: str
+    runtime_scheme: str
+    runtime_host: str
+    runtime_port: int
+    is_local_runtime: bool
+    missing_required_env: Tuple[str, ...]
+    missing_mcp_env: Tuple[str, ...]
+    required_ready: bool
+    mcp_ready: bool
+    has_token: bool
+    has_auth_header: bool
+
+    def env_value(self, name: str) -> str:
+        """Return one normalized YouTrack env value."""
+        return str(self.normalized_env.get(str(name), '') or '')
+
+    def to_env(self) -> Dict[str, str]:
+        """Return one mutable copy of normalized YouTrack env values."""
+        return {str(key): str(value) for key, value in self.normalized_env.items()}
+
+    def to_status_payload(self) -> Dict[str, object]:
+        """Return one redacted status payload safe for diagnostics."""
+        return {
+            'base_url': self.base_url,
+            'mcp_url': self.mcp_url,
+            'project': self.project,
+            'runtime_endpoint': self.runtime_endpoint,
+            'runtime_scheme': self.runtime_scheme,
+            'runtime_host': self.runtime_host,
+            'runtime_port': self.runtime_port,
+            'is_local_runtime': self.is_local_runtime,
+            'required_ready': self.required_ready,
+            'mcp_ready': self.mcp_ready,
+            'missing_required_env': list(self.missing_required_env),
+            'missing_mcp_env': list(self.missing_mcp_env),
+            'has_token': self.has_token,
+            'has_auth_header': self.has_auth_header,
+        }
+
 
 # ============================================================================
 # Public API
@@ -143,7 +205,83 @@ def extract_bearer_token(raw: str) -> str:
     return ''
 
 
-def derive_youtrack_base_url_from_mcp_url(raw: str) -> str:
+def resolve_youtrack_env_config(
+    env: Mapping[str, str],
+    *,
+    source_env: Optional[Mapping[str, str]] = None,
+    fallback_source_env: Optional[Mapping[str, str]] = None,
+    merge_source_env: bool = True,
+    use_token_fallback: bool = False,
+    use_url_fallback: bool = False,
+) -> YouTrackEnvConfig:
+    """Return one normalized typed YouTrack env config payload.
+
+    Args:
+        env (Mapping[str, str]): Environment mapping to normalize.
+        source_env (Optional[Mapping[str, str]]): Optional fallback mapping.
+        fallback_source_env (Optional[Mapping[str, str]]): Optional env mapping used only for
+            token/URL fallback derivation before canonicalization.
+        merge_source_env (bool): Whether ``source_env`` should also participate as base input
+            values before fallback/canonicalization.
+        use_token_fallback (bool): Whether to derive token from MCP auth header.
+        use_url_fallback (bool): Whether to derive base URL from MCP endpoint URL.
+
+    Returns:
+        YouTrackEnvConfig: Normalized YouTrack env config payload.
+    """
+    normalized = _merge_env_maps(
+        env,
+        source_env=source_env if bool(merge_source_env) else None,
+    )
+    if bool(use_token_fallback) or bool(use_url_fallback):
+        _apply_youtrack_mcp_fallbacks(
+            normalized,
+            source_env=(fallback_source_env if fallback_source_env is not None else source_env),
+            use_token_fallback=bool(use_token_fallback),
+            use_url_fallback=bool(use_url_fallback),
+        )
+    _canonicalize_youtrack_env(normalized, source_env=source_env)
+
+    youtrack_env = _extract_youtrack_env_subset(normalized)
+    base_url = str(youtrack_env.get(YOUTRACK_URL_ENV, '') or '').strip()
+    mcp_url = str(youtrack_env.get(YOUTRACK_MCP_URL_ENV, '') or '').strip()
+    token = str(youtrack_env.get(YOUTRACK_TOKEN_ENV, '') or '').strip()
+    auth_header = str(youtrack_env.get(YOUTRACK_MCP_AUTH_ENV, '') or '').strip()
+    project = str(youtrack_env.get(YOUTRACK_PROJECT_ENV, '') or '').strip()
+    runtime_endpoint, runtime_scheme, runtime_host, runtime_port, is_local_runtime = (
+        _resolve_youtrack_runtime_details(youtrack_env)
+    )
+    missing_required_env = _missing_youtrack_env_names(YOUTRACK_REQUIRED_ENV, youtrack_env)
+    missing_mcp_env = _missing_youtrack_env_names(YOUTRACK_MCP_ENV, youtrack_env)
+    has_token = YOUTRACK_TOKEN_ENV not in missing_required_env
+    has_auth_header = YOUTRACK_MCP_AUTH_ENV not in missing_mcp_env
+    return YouTrackEnvConfig(
+        normalized_env=youtrack_env,
+        base_url=base_url,
+        mcp_url=mcp_url,
+        token=token,
+        auth_header=auth_header,
+        project=project,
+        runtime_endpoint=runtime_endpoint,
+        runtime_scheme=runtime_scheme,
+        runtime_host=runtime_host,
+        runtime_port=runtime_port,
+        is_local_runtime=is_local_runtime,
+        missing_required_env=missing_required_env,
+        missing_mcp_env=missing_mcp_env,
+        required_ready=not missing_required_env,
+        mcp_ready=not missing_mcp_env,
+        has_token=has_token,
+        has_auth_header=has_auth_header,
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _derive_youtrack_base_url_from_mcp_url(raw: str) -> str:
     """Derive REST base URL from one MCP endpoint URL.
 
     Args:
@@ -161,7 +299,67 @@ def derive_youtrack_base_url_from_mcp_url(raw: str) -> str:
     return '{0}://{1}'.format(parsed.scheme, parsed.netloc)
 
 
-def apply_youtrack_mcp_fallbacks(
+def _derive_youtrack_mcp_url_from_base_url(raw: str) -> str:
+    """Derive MCP endpoint URL from one YouTrack base URL.
+
+    Args:
+        raw (str): Base URL to normalize.
+
+    Returns:
+        str: MCP endpoint URL rooted at the same origin.
+    """
+    text = str(raw or '').strip()
+    if not text:
+        return ''
+    parsed = urlparse(text)
+    if not parsed.scheme or not parsed.netloc:
+        return ''
+    path = str(parsed.path or '').rstrip('/')
+    mcp_path = path if path.endswith('/mcp') else '{0}/mcp'.format(path) if path else '/mcp'
+    return parsed._replace(path=mcp_path, params='', query='', fragment='').geturl()
+
+
+def _canonicalize_youtrack_env(
+    env: Dict[str, str],
+    *,
+    source_env: Optional[Mapping[str, str]] = None,
+) -> None:
+    """Canonicalize YouTrack env aliases in place.
+
+    Args:
+        env (Dict[str, str]): Environment mapping mutated in place.
+        source_env (Optional[Mapping[str, str]]): Optional fallback mapping.
+    """
+    merged: Dict[str, str] = {}
+    if source_env is not None:
+        for key, value in source_env.items():
+            merged[str(key)] = str(value)
+    for key, value in env.items():
+        merged[str(key)] = str(value)
+
+    auth_header = str(merged.get(YOUTRACK_MCP_AUTH_ENV, '') or '').strip()
+    token = str(merged.get(YOUTRACK_TOKEN_ENV, '') or '').strip()
+    if is_placeholder_value(auth_header) and not is_placeholder_value(token):
+        canonical_auth = 'Bearer {0}'.format(token)
+        env[YOUTRACK_MCP_AUTH_ENV] = canonical_auth
+        merged[YOUTRACK_MCP_AUTH_ENV] = canonical_auth
+
+    canonical_mcp_url = _resolve_canonical_youtrack_mcp_url(merged)
+    if canonical_mcp_url:
+        current_mcp_url = str(merged.get(YOUTRACK_MCP_URL_ENV, '') or '').strip()
+        if canonical_mcp_url != current_mcp_url:
+            env[YOUTRACK_MCP_URL_ENV] = canonical_mcp_url
+            merged[YOUTRACK_MCP_URL_ENV] = canonical_mcp_url
+
+    canonical_base_url = _resolve_canonical_youtrack_base_url(merged)
+    if canonical_base_url:
+        current_base_url = str(merged.get(YOUTRACK_URL_ENV, '') or '').strip()
+        if canonical_base_url != current_base_url:
+            env[YOUTRACK_URL_ENV] = canonical_base_url
+            merged[YOUTRACK_URL_ENV] = canonical_base_url
+
+
+def _apply_youtrack_mcp_fallbacks(
     env: Dict[str, str],
     *,
     source_env: Optional[Mapping[str, str]] = None,
@@ -204,7 +402,7 @@ def apply_youtrack_mcp_fallbacks(
     if use_url_fallback:
         url_raw = str(merged.get(YOUTRACK_URL_ENV, '') or '')
         if is_placeholder_value(url_raw):
-            derived = derive_youtrack_base_url_from_mcp_url(
+            derived = _derive_youtrack_base_url_from_mcp_url(
                 str(merged.get(YOUTRACK_MCP_URL_ENV, '') or '')
             )
             if derived:
@@ -216,11 +414,6 @@ def apply_youtrack_mcp_fallbacks(
         'token_fallback_applied': token_fallback_applied,
         'url_fallback_applied': url_fallback_applied,
     }
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def _matches_placeholder_markers(raw: str, markers: Sequence[str]) -> bool:
@@ -237,3 +430,178 @@ def _matches_placeholder_markers(raw: str, markers: Sequence[str]) -> bool:
     if not token:
         return True
     return any(str(marker).strip().lower() in token for marker in markers)
+
+
+def _merge_env_maps(
+    env: Mapping[str, str],
+    *,
+    source_env: Optional[Mapping[str, str]] = None,
+) -> Dict[str, str]:
+    """Merge one optional source env plus one primary env into string values."""
+    merged: Dict[str, str] = {}
+    if source_env is not None:
+        for key, value in source_env.items():
+            merged[str(key)] = str(value)
+    for key, value in env.items():
+        merged[str(key)] = str(value)
+    return merged
+
+
+def _extract_youtrack_env_subset(env: Mapping[str, str]) -> Dict[str, str]:
+    """Return one compact YouTrack-only env subset."""
+    keys = (
+        YOUTRACK_URL_ENV,
+        YOUTRACK_TOKEN_ENV,
+        YOUTRACK_PROJECT_ENV,
+        YOUTRACK_PORT_ENV,
+        YOUTRACK_MCP_URL_ENV,
+        YOUTRACK_MCP_AUTH_ENV,
+    )
+    return {key: str(env.get(key, '') or '').strip() for key in keys}
+
+
+def _missing_youtrack_env_names(
+    required_env: Sequence[str],
+    environ: Mapping[str, str],
+) -> Tuple[str, ...]:
+    """Return missing YouTrack env names in stable order."""
+    missing = []
+    for name in required_env:
+        raw = str(environ.get(name, '') or '')
+        if is_placeholder_value(raw):
+            missing.append(str(name))
+    return tuple(missing)
+
+
+def _resolve_youtrack_runtime_details(env: Mapping[str, str]) -> Tuple[str, str, str, int, bool]:
+    """Resolve effective YouTrack runtime endpoint details from normalized env."""
+    raw_mcp_url = str(env.get(YOUTRACK_MCP_URL_ENV, '') or '').strip()
+    env_port = _parse_port(str(env.get(YOUTRACK_PORT_ENV, '') or ''))
+    if raw_mcp_url:
+        parsed = urlparse(raw_mcp_url)
+        scheme = str(parsed.scheme or 'http').strip() or 'http'
+        host = str(parsed.hostname or 'localhost').strip() or 'localhost'
+        port = (
+            parsed.port or _scheme_default_port(parsed.scheme) or env_port or YOUTRACK_PORT_DEFAULT
+        )
+        return raw_mcp_url, scheme, host, port, _is_local_youtrack_host(host)
+    port = env_port or YOUTRACK_PORT_DEFAULT
+    endpoint = _build_youtrack_url(
+        scheme='http',
+        host='localhost',
+        port=port,
+        path='/mcp',
+    )
+    return endpoint, 'http', 'localhost', port, True
+
+
+def _resolve_canonical_youtrack_mcp_url(env: Mapping[str, str]) -> str:
+    """Return one canonical MCP URL when YouTrack env implies a stronger local contract."""
+    raw_mcp_url = str(env.get(YOUTRACK_MCP_URL_ENV, '') or '').strip()
+    raw_base_url = str(env.get(YOUTRACK_URL_ENV, '') or '').strip()
+    parsed_mcp_url = _parse_url(raw_mcp_url)
+    parsed_base_url = _parse_url(raw_base_url)
+    env_port = _parse_port(str(env.get(YOUTRACK_PORT_ENV, '') or ''))
+
+    if parsed_mcp_url is not None and _is_local_youtrack_host(parsed_mcp_url.hostname):
+        port = env_port or parsed_mcp_url.port or _scheme_default_port(parsed_mcp_url.scheme)
+        return _build_youtrack_url(
+            scheme=parsed_mcp_url.scheme or 'http',
+            host=parsed_mcp_url.hostname or 'localhost',
+            port=port or YOUTRACK_PORT_DEFAULT,
+            path='/mcp',
+        )
+
+    if raw_mcp_url and not is_placeholder_value(raw_mcp_url):
+        return ''
+
+    if parsed_base_url is not None:
+        if _is_local_youtrack_host(parsed_base_url.hostname):
+            port = env_port or parsed_base_url.port or _scheme_default_port(parsed_base_url.scheme)
+            return _build_youtrack_url(
+                scheme=parsed_base_url.scheme or 'http',
+                host=parsed_base_url.hostname or 'localhost',
+                port=port or YOUTRACK_PORT_DEFAULT,
+                path='/mcp',
+            )
+        if not is_placeholder_value(raw_base_url):
+            return _derive_youtrack_mcp_url_from_base_url(raw_base_url)
+
+    if env_port is None or not is_placeholder_value(raw_base_url):
+        return ''
+    return _build_youtrack_url(
+        scheme='http',
+        host='localhost',
+        port=env_port,
+        path='/mcp',
+    )
+
+
+def _resolve_canonical_youtrack_base_url(env: Mapping[str, str]) -> str:
+    """Return one canonical YouTrack base URL when local or placeholder values need alignment."""
+    raw_base_url = str(env.get(YOUTRACK_URL_ENV, '') or '').strip()
+    parsed_base_url = _parse_url(raw_base_url)
+    env_port = _parse_port(str(env.get(YOUTRACK_PORT_ENV, '') or ''))
+    if parsed_base_url is not None and _is_local_youtrack_host(parsed_base_url.hostname):
+        port = env_port or parsed_base_url.port or _scheme_default_port(parsed_base_url.scheme)
+        return _build_youtrack_url(
+            scheme=parsed_base_url.scheme or 'http',
+            host=parsed_base_url.hostname or 'localhost',
+            port=port or YOUTRACK_PORT_DEFAULT,
+        )
+    if not is_placeholder_value(raw_base_url):
+        return ''
+    return _derive_youtrack_base_url_from_mcp_url(
+        str(env.get(YOUTRACK_MCP_URL_ENV, '') or '').strip()
+    )
+
+
+def _build_youtrack_url(*, scheme: str, host: str, port: int, path: str = '') -> str:
+    """Render one normalized YouTrack URL."""
+    normalized_path = str(path or '').strip()
+    if normalized_path and not normalized_path.startswith('/'):
+        normalized_path = '/' + normalized_path
+    return '{0}://{1}:{2}{3}'.format(
+        str(scheme or 'http').strip() or 'http',
+        str(host or 'localhost').strip() or 'localhost',
+        int(port),
+        normalized_path,
+    )
+
+
+def _is_local_youtrack_host(raw: Optional[str]) -> bool:
+    """Return whether one host token refers to the local workstation/runtime."""
+    token = str(raw or '').strip().lower()
+    return token in YOUTRACK_LOCAL_HOSTS
+
+
+def _parse_port(raw: str) -> Optional[int]:
+    """Return one validated TCP port number."""
+    token = str(raw or '').strip()
+    if not token:
+        return None
+    try:
+        value = int(token)
+    except ValueError:
+        return None
+    if value <= 0 or value > _MAX_PORT:
+        return None
+    return value
+
+
+def _parse_url(raw: str):
+    """Return one parsed URL only when both scheme and netloc are present."""
+    parsed = urlparse(str(raw or '').strip())
+    if not parsed.scheme or not parsed.netloc:
+        return None
+    return parsed
+
+
+def _scheme_default_port(raw: str) -> Optional[int]:
+    """Return the conventional TCP port for one URL scheme."""
+    scheme = str(raw or '').strip().lower()
+    if scheme == 'https':
+        return 443
+    if scheme == 'http':
+        return 80
+    return None

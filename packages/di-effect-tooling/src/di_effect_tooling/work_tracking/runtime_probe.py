@@ -21,12 +21,11 @@ from urllib import request as urllib_request
 from urllib.parse import urlparse
 
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_AUTH_ENV
-from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_URL_ENV
-from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_DEFAULT
-from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_ENV
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TOKEN_ENV
+from di_effect_tooling.work_tracking.env_contract import YouTrackEnvConfig
 from di_effect_tooling.work_tracking.env_contract import extract_bearer_token
 from di_effect_tooling.work_tracking.env_contract import is_placeholder_value
+from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 
 # ============================================================================
@@ -88,7 +87,8 @@ def resolve_work_provider_runtime_probe(
             runtime_auth_payload=None,
         )
 
-    endpoint, host, port, is_local = _resolve_youtrack_runtime_endpoint(env_map)
+    youtrack_config = resolve_youtrack_env_config(env_map)
+    endpoint, host, port, is_local = _resolve_youtrack_runtime_endpoint(youtrack_config)
     if not is_local:
         return _build_runtime_probe_payload(
             provider=provider_name,
@@ -218,29 +218,21 @@ def _build_runtime_probe_payload(
     }
 
 
-def _resolve_youtrack_runtime_endpoint(environ: Mapping[str, str]) -> Tuple[str, str, int, bool]:
+def _resolve_youtrack_runtime_endpoint(config: YouTrackEnvConfig) -> Tuple[str, str, int, bool]:
     """Resolve the effective local YouTrack MCP endpoint from env.
 
     Args:
-        environ (Mapping[str, str]): Environment mapping to inspect.
+        config (YouTrackEnvConfig): Normalized YouTrack env config payload.
 
     Returns:
         Tuple[str, str, int, bool]: Endpoint URL, host, port, and local-endpoint flag.
     """
-    raw_url = str(environ.get(YOUTRACK_MCP_URL_ENV, '') or '').strip()
-    env_port = _parse_port(str(environ.get(YOUTRACK_PORT_ENV, '') or ''))
-    if raw_url:
-        parsed = urlparse(raw_url)
-        host = parsed.hostname or 'localhost'
-        port = (
-            parsed.port or _scheme_default_port(parsed.scheme) or env_port or YOUTRACK_PORT_DEFAULT
-        )
-        endpoint = raw_url
-        return endpoint, host, port, _is_local_host(host)
-    host = 'localhost'
-    port = env_port or YOUTRACK_PORT_DEFAULT
-    endpoint = 'http://{0}:{1}/mcp'.format(host, port)
-    return endpoint, host, port, True
+    return (
+        str(config.runtime_endpoint or ''),
+        str(config.runtime_host or ''),
+        int(config.runtime_port or 0),
+        bool(config.is_local_runtime),
+    )
 
 
 def _resolve_youtrack_auth_runtime_probe(
