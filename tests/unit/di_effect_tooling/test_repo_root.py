@@ -38,6 +38,7 @@ def _make_root_module_file(root: Path) -> Path:
 
 
 def test_repo_root_prefers_current_checkout_root(monkeypatch):
+    original_cwd = Path.cwd()
     with TemporaryDirectory() as temp_dir:
         temp_root = Path(temp_dir)
         canonical_root = _make_repo_checkout(temp_root / 'canonical')
@@ -46,11 +47,14 @@ def test_repo_root_prefers_current_checkout_root(monkeypatch):
         nested.mkdir(parents=True, exist_ok=True)
         monkeypatch.chdir(nested)
         monkeypatch.setattr(root_mod, '__file__', str(_make_root_module_file(canonical_root)))
-
-        assert root_mod.repo_root() == checkout_root
+        try:
+            assert root_mod.repo_root().samefile(checkout_root)
+        finally:
+            monkeypatch.chdir(original_cwd)
 
 
 def test_repo_root_falls_back_to_package_checkout_outside_repo(monkeypatch):
+    original_cwd = Path.cwd()
     with TemporaryDirectory() as temp_dir:
         temp_root = Path(temp_dir)
         canonical_root = _make_repo_checkout(temp_root / 'canonical')
@@ -58,5 +62,7 @@ def test_repo_root_falls_back_to_package_checkout_outside_repo(monkeypatch):
         outside.mkdir(parents=True, exist_ok=True)
         monkeypatch.chdir(outside)
         monkeypatch.setattr(root_mod, '__file__', str(_make_root_module_file(canonical_root)))
-
-        assert root_mod.repo_root() == canonical_root
+        try:
+            assert root_mod.repo_root().samefile(canonical_root)
+        finally:
+            monkeypatch.chdir(original_cwd)

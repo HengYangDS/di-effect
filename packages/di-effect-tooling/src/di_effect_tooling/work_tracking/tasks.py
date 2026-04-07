@@ -1322,10 +1322,37 @@ def _status_from_youtrack_issue(*, issue: Mapping[str, object], tags: List[str])
     if resolved:
         return 'done'
     description = str(issue.get('description') or '')
-    status_from_metadata = str(parse_task_description(description).get('status') or '')
+    status_from_metadata = _youtrack_metadata_value(description, 'status').lower()
     if status_from_metadata:
         return status_from_metadata
     return 'next'
+
+
+def _youtrack_metadata_value(description: str, key: str) -> str:
+    """Resolve one YouTrack metadata value from canonical or legacy markdown.
+
+    Args:
+        description (str): Input issue description.
+        key (str): Metadata key to extract.
+
+    Returns:
+        str: Parsed metadata value, or an empty string.
+    """
+    target = str(key or '').strip().lower()
+    if not target:
+        return ''
+    description_fields = parse_task_description(description)
+    parsed_value = str(description_fields.get(target) or '').strip()
+    if parsed_value:
+        return parsed_value
+    match = re.search(
+        r'^\s*-\s*{0}\s*:\s*`?(.+?)`?\s*$'.format(re.escape(target)),
+        str(description or ''),
+        flags=re.IGNORECASE | re.MULTILINE,
+    )
+    if not match:
+        return ''
+    return str(match.group(1) or '').strip()
 
 
 def _build_youtrack_issue_query(*, project: str, include_managed_tag: bool, text: str) -> str:

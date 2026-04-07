@@ -58,6 +58,7 @@ CLAIM_TO_PIVOT_ID = {
     'proof-fabric': 'repo.proof',
     'capability-landscape': 'repo.capability',
 }
+_ORDERED_STAGES = ('scaffold', 'edit', 'commit', 'push', 'ci_fast', 'ci_full', 'scheduled')
 
 # ============================================================================
 # CLI
