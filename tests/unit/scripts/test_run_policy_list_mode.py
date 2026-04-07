@@ -41,7 +41,7 @@ def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch,
     )
     monkeypatch.setattr(run_policy, 'apply_pythonpath', _fail_if_called('apply_pythonpath'))
     monkeypatch.setattr(policy_shared, 'attach_step_groups', lambda steps: steps)
-    monkeypatch.setattr(policy_modes, '_resolve_section_governance_stage', lambda _mode: 'validate')
+    monkeypatch.setattr(policy_modes, 'resolve_section_governance_stage', lambda _mode: 'validate')
     monkeypatch.setattr(
         run_policy,
         '_resolve_active_scope_legacy_terms_enabled',

@@ -246,7 +246,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         log_json=log_json,
         script_path=Path(__file__),
     )
-    policy_modes._apply_policy_mode(args)
+    policy_modes.apply_policy_mode(args)
     if args.docs_changed_only is None:
         default_docs_changed = args.policy_mode in {
             policy_constants.POLICY_MODE_FAST,
@@ -272,7 +272,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         args.cli_changed_only = get_env_bool(
             policy_constants.POLICY_CLI_CHANGED_ENV, default=default_cli_changed
         )
-    policy_modes._validate_list_mode(args)
+    policy_modes.validate_list_mode(args)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     if args.fast:
         args.changed_only = True
@@ -286,7 +286,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     else:
         changed_files, change_flags = policy_changes._resolve_changed(root, args)
         docs_scoped_files = policy_changes._resolve_docs_scoped_files(root, args, changed_files)
-    section_governance_stage = policy_modes._resolve_section_governance_stage(args.policy_mode)
+    section_governance_stage = policy_modes.resolve_section_governance_stage(args.policy_mode)
     work_tracking_lock_strict_readiness = get_env_bool(
         policy_constants.POLICY_WORK_TRACKING_STRICT_READINESS_ENV,
         default=False,

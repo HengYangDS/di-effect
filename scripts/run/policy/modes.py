@@ -20,6 +20,16 @@ from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_FULL
 from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_WARN
 
 # ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'apply_policy_mode',
+    'resolve_section_governance_stage',
+    'validate_list_mode',
+]
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -95,3 +105,9 @@ def _resolve_section_governance_stage(policy_mode: str) -> str:
     if policy_mode in {POLICY_MODE_FAST, POLICY_MODE_LOCAL}:
         return SECTION_GOVERNANCE_STAGE_CHANGED
     return SECTION_GOVERNANCE_STAGE_FULL
+
+
+# Public aliases for cross-module callers.
+validate_list_mode = _validate_list_mode
+apply_policy_mode = _apply_policy_mode
+resolve_section_governance_stage = _resolve_section_governance_stage

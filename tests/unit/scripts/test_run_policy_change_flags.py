@@ -307,7 +307,7 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
     )
     monkeypatch.setattr(policy_execution, '_emit_timing_summary', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(policy_execution, '_record_timing_telemetry', lambda **_kwargs: 0)
-    monkeypatch.setattr(policy_modes, '_resolve_section_governance_stage', lambda _mode: 'changed')
+    monkeypatch.setattr(policy_modes, 'resolve_section_governance_stage', lambda _mode: 'changed')
     monkeypatch.setattr(
         run_policy,
         '_resolve_active_scope_legacy_terms_enabled',
@@ -398,7 +398,7 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
     )
     monkeypatch.setattr(policy_execution, '_emit_timing_summary', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(policy_execution, '_record_timing_telemetry', lambda **_kwargs: 0)
-    monkeypatch.setattr(policy_modes, '_resolve_section_governance_stage', lambda _mode: 'full')
+    monkeypatch.setattr(policy_modes, 'resolve_section_governance_stage', lambda _mode: 'full')
     monkeypatch.setattr(
         run_policy,
         '_resolve_active_scope_legacy_terms_enabled',

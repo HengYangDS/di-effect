@@ -292,7 +292,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 guidelines_links_command.extend(guidelines_link_targets)
             else:
                 emit_line('Guidelines link targets too long for inline args; scanning full tree.')
-    section_governance_stage = policy_modes._resolve_section_governance_stage(policy_mode)
+    section_governance_stage = policy_modes.resolve_section_governance_stage(policy_mode)
     section_governance_command = [
         sys.executable,
         '-m',
