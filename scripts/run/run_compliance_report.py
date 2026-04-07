@@ -217,11 +217,6 @@ def _collect_resource_registry(root: Path) -> Dict[str, object]:
     }
 
 
-def _collect_format_template_schema(root: Path) -> Dict[str, object]:
-    """Collect the format template schema report."""
-    return check_format_template_schema._build_report(root)
-
-
 def _collect_ir_status(root: Path) -> Dict[str, object]:
     """Collect IR runtime/query status details."""
     runtime_path = (
@@ -251,7 +246,7 @@ def _build_report(root: Path) -> Dict[str, object]:
     return {
         'generated_at': utc_now(),
         'format_selection': _collect_format_selection(root),
-        'format_template_schema': _collect_format_template_schema(root),
+        'format_template_schema': check_format_template_schema._build_report(root),
         'script_literals': _collect_script_literals(root),
         'resource_registry': _collect_resource_registry(root),
         'ir_runtime': _collect_ir_status(root),
