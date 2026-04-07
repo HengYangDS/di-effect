@@ -6,9 +6,11 @@
 
 import ast
 import hashlib
+import io
 import json
 import os
 import re
+import tokenize
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -900,9 +902,12 @@ def _is_docstring(node: ast.AST) -> bool:
     if not isinstance(node, ast.Expr):
         return False
     value = node.value
-    if hasattr(ast, 'Constant'):
-        return isinstance(value, ast.Constant) and isinstance(value.value, str)
-    return isinstance(value, ast.Str)
+    if type(value).__name__ == 'Str' and isinstance(getattr(value, 's', None), str):
+        return True
+    constant_type = getattr(ast, 'Constant', None)
+    if constant_type is None:
+        return False
+    return isinstance(value, constant_type) and isinstance(value.value, str)
 
 
 def _docstring_present(tree: ast.Module) -> bool:
@@ -974,16 +979,39 @@ def _docstring_quote_violations(
     node = _module_docstring_node(tree)
     if node is None:
         return []
-    start = getattr(node, 'lineno', None)
-    end = getattr(node, 'end_lineno', None)
-    if start is None or end is None:
+    span = _module_docstring_token_span('\n'.join(lines))
+    if span is None:
         return []
-    if end <= start:
+    start, end = span
+    if end is None or end <= start:
         return []
     closing_line = lines[end - 1].strip()
     if closing_line not in DOCSTRING_CLOSING_QUOTES:
         return ['Module docstring closing quotes must be on their own line']
     return []
+
+
+def _module_docstring_token_span(source: str) -> Optional[Tuple[int, int]]:
+    """Return the start and end line numbers for the module docstring token."""
+    ignored = {
+        tokenize.COMMENT,
+        tokenize.DEDENT,
+        tokenize.INDENT,
+        tokenize.NL,
+        tokenize.NEWLINE,
+    }
+    try:
+        for token_info in tokenize.generate_tokens(io.StringIO(source).readline):
+            if token_info.type == tokenize.STRING:
+                return token_info.start[0], token_info.end[0]
+            if token_info.type == tokenize.ENDMARKER:
+                return None
+            if token_info.type in ignored:
+                continue
+            return None
+    except (IndentationError, tokenize.TokenError):
+        return None
+    return None
 
 
 def _docstring_format_violations(tree: ast.Module, context: str) -> List[str]:
