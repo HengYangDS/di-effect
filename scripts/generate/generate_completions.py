@@ -32,6 +32,7 @@ from di_effect_tooling.cli.runtime import click
 from di_effect_tooling.cli.runtime import get_typer_command
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.cli.target_paths import normalize_targets
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import resolve_windows_powershell_host
 from di_effect_tooling.process.commands import run_command
@@ -300,31 +301,9 @@ def _run_generation(
     )
 
 
-def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
-    """Normalize path targets for CLI-entry filtering."""
-    targets: List[Tuple[str, bool]] = []
-    include_cli_package = False
-    for raw in paths:
-        path = raw if raw.is_absolute() else (root / raw).resolve()
-        if not path.exists():
-            continue
-        try:
-            rel = path.relative_to(root).as_posix()
-        except ValueError:
-            continue
-        if rel.startswith('packages/di-effect-cli/'):
-            include_cli_package = True
-        if path.is_dir():
-            prefix = rel.rstrip('/') + '/'
-            targets.append((prefix, True))
-        else:
-            targets.append((rel, False))
-    return targets, include_cli_package
-
-
 def _filter_entries(entries, root: Path, paths: List[Path]) -> List:
     """Filter entries."""
-    targets, include_cli_package = _normalize_targets(root, paths)
+    targets, include_cli_package = normalize_targets(root, paths)
     if not targets and not include_cli_package:
         return entries
     filtered = []
@@ -365,7 +344,7 @@ def _build_completion_entries(root: Path) -> List[CliEntry]:
 
 def _build_completion_entries_for_paths(root: Path, paths: List[Path]) -> List[CliEntry]:
     """Build completion entries only for explicitly targeted CLI paths."""
-    targets, include_cli_package = _normalize_targets(root, paths)
+    targets, include_cli_package = normalize_targets(root, paths)
     files: List[Path] = []
     seen = set()
     for target, is_dir in targets:
@@ -458,7 +437,7 @@ def _collect_entry_pending(
 
 
 _LEGACY_PATCH_SURFACES = {
-    'normalize_targets': _normalize_targets,
+    'normalize_targets': normalize_targets,
 }
 
 
