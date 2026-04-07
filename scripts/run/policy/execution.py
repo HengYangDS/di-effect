@@ -92,13 +92,6 @@ def _events_path(root: Path) -> Path:
     if path.is_absolute():
         return path
     return root / path
-
-
-def _maybe_emit_preflight_cache_skip(*args, **kwargs):  # noqa: ANN202, ANN001
-    """Delegate preflight-cache skip emission through a stable patch surface."""
-    return policy_preflight_cache._maybe_emit_preflight_cache_skip(*args, **kwargs)
-
-
 def _append_jsonl(path: Path, payload: dict) -> None:
     """Append one JSON object as JSONL."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -284,7 +277,7 @@ def _run_parallel_batch(
             step=step,
         )
         started = time.monotonic()
-        if _maybe_emit_preflight_cache_skip(
+        if policy_preflight_cache._maybe_emit_preflight_cache_skip(
             label=label,
             step=step,
             step_env=step_env,
@@ -409,7 +402,7 @@ def _run_steps(
                 step=step,
             )
             started = time.monotonic()
-            if _maybe_emit_preflight_cache_skip(
+            if policy_preflight_cache._maybe_emit_preflight_cache_skip(
                 label=label,
                 step=step,
                 step_env=step_env,

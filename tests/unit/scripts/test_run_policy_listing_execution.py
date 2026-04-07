@@ -235,7 +235,7 @@ def test_policy_execution_preflight_skip_avoids_sequential_process_spawn(tmp_pat
 
     monkeypatch.setattr(policy_execution, '_parallel_readonly_enabled', lambda _args: False)
     monkeypatch.setattr(
-        policy_execution,
+        policy_preflight_cache,
         '_maybe_emit_preflight_cache_skip',
         lambda **kwargs: True,
     )
@@ -275,7 +275,7 @@ def test_policy_execution_preflight_skip_avoids_parallel_process_spawn(tmp_path,
     }
 
     monkeypatch.setattr(
-        policy_execution,
+        policy_preflight_cache,
         '_maybe_emit_preflight_cache_skip',
         lambda **kwargs: True,
     )
