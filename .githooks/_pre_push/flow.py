@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 from typing import Callable
 from typing import Dict
+from typing import FrozenSet
 from typing import List
 from typing import Optional
 from typing import Set
@@ -39,7 +40,7 @@ _MCP_EVENT_LOG_RELATIVE = 'var/tools/mcp/events.jsonl'
 # ============================================================================
 
 
-def _pre_push_host_safe_step_ids() -> frozenset[str]:
+def _pre_push_host_safe_step_ids() -> FrozenSet[str]:
     """Return the current-worktree set of host-safe pre-push step ids."""
     module = load_execution_boundary_policy()
     raw = getattr(module, 'PRE_PUSH_HOST_SAFE_STEPS', ())

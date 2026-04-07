@@ -9,10 +9,10 @@ import importlib.util
 
 import pytest
 
+import di_effect_stdlib.logging._shared as _shared
 import di_effect_stdlib.logging.core as logging_core
 import di_effect_stdlib.logging.processors as logging_processors
 from di_effect_stdlib.context import scoped_context
-from di_effect_stdlib.logging import _shared
 
 # ============================================================================
 # Tests

@@ -76,9 +76,20 @@ def test_defaults_are_loaded():
         'mod:di-effect-tooling.repo.policy',
         'mod:di-effect-tooling.repo.support',
     )
+    assert module.MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID[
+        'mod:di-effect-tooling.repo.worktree'
+    ] == (
+        'mod:di-effect-tooling.git',
+        'mod:di-effect-tooling.process',
+        'mod:di-effect-tooling.repo.support',
+    )
     assert (
         'packages/di-effect-tooling/src/di_effect_tooling/repo/runbook_registry_inventory.py'
         in module.MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID['mod:di-effect-tooling.repo.policy']
+    )
+    assert (
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/worktree_runtime.py'
+        in module.MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID['mod:di-effect-tooling.repo.worktree']
     )
 
 
