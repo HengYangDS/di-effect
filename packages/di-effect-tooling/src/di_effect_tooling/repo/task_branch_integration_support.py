@@ -33,11 +33,36 @@ _IsAncestor = Callable[..., bool]
 _RevParse = Callable[..., Optional[str]]
 
 # ============================================================================
-# Private Helpers
+# Exports
+# ============================================================================
+
+__all__ = [
+    'abort_cherry_pick',
+    'assert_clean_checkout',
+    'assert_push_remote_exists',
+    'assert_source_branch_exists',
+    'cherry_pick_commits',
+    'disabled_hooks_path',
+    'fast_forward_primary',
+    'is_ancestor',
+    'materialize_branch_from_ref',
+    'merge_base',
+    'promote_release_branch',
+    'push_branch_ref',
+    'push_updated_refs',
+    'reset_integration_worktree',
+    'resolve_git_dir',
+    'rev_parse',
+    'run_git',
+    'source_replay_commits',
+]
+
+# ============================================================================
+# Helper API
 # ============================================================================
 
 
-def _assert_push_remote_exists(root: Path, *, remote_name: str, run_git_fn: _RunGit) -> None:
+def assert_push_remote_exists(root: Path, *, remote_name: str, run_git_fn: _RunGit) -> None:
     """Fail early when push was requested but the target remote is unavailable.
 
     Args:
@@ -62,7 +87,7 @@ def _assert_push_remote_exists(root: Path, *, remote_name: str, run_git_fn: _Run
         raise RuntimeError(message)
 
 
-def _assert_source_branch_exists(
+def assert_source_branch_exists(
     root: Path,
     branch_name: str,
     *,
@@ -84,7 +109,7 @@ def _assert_source_branch_exists(
     raise RuntimeError(message)
 
 
-def _assert_clean_checkout(root: Path, *, label: str, git_is_dirty_fn: _GitIsDirty) -> None:
+def assert_clean_checkout(root: Path, *, label: str, git_is_dirty_fn: _GitIsDirty) -> None:
     """Fail when a checkout is dirty or its dirty state cannot be determined.
 
     Args:
@@ -104,7 +129,12 @@ def _assert_clean_checkout(root: Path, *, label: str, git_is_dirty_fn: _GitIsDir
         raise RuntimeError(message)
 
 
-def _reset_integration_worktree(root: Path, *, authoritative_ref: str, run_git_fn: _RunGit) -> None:
+def reset_integration_worktree(
+    root: Path,
+    *,
+    authoritative_ref: str,
+    run_git_fn: _RunGit,
+) -> None:
     """Reset the dedicated integration branch to the authoritative integration ref.
 
     Args:
@@ -129,7 +159,7 @@ def _reset_integration_worktree(root: Path, *, authoritative_ref: str, run_git_f
         raise RuntimeError(message)
 
 
-def _merge_base(
+def merge_base(
     root: Path,
     *,
     authoritative_ref: str,
@@ -170,7 +200,7 @@ def _merge_base(
     return merge_base
 
 
-def _source_replay_commits(
+def source_replay_commits(
     root: Path,
     *,
     base_ref: str,
@@ -241,7 +271,7 @@ def _source_replay_commits(
     return tuple(commit for commit in commits if commit not in already_landed)
 
 
-def _cherry_pick_commits(
+def cherry_pick_commits(
     root: Path,
     commits: Sequence[str],
     *,
@@ -261,7 +291,7 @@ def _cherry_pick_commits(
     result = run_git_fn(root, command, capture_output=True, disable_hooks=True)
     if result.returncode == 0:
         return
-    _abort_cherry_pick(root, run_git_fn=run_git_fn)
+    abort_cherry_pick(root, run_git_fn=run_git_fn)
     detail = str(result.stderr or result.stdout or '').strip()
     message = 'Failed to replay task commits in the dedicated integration worktree: {0}'.format(
         detail or 'unknown cherry-pick error',
@@ -301,7 +331,7 @@ def _patch_equivalent_commits(
     return tuple(commits)
 
 
-def _abort_cherry_pick(root: Path, *, run_git_fn: _RunGit) -> None:
+def abort_cherry_pick(root: Path, *, run_git_fn: _RunGit) -> None:
     """Best-effort cleanup for failed cherry-pick attempts.
 
     Args:
@@ -311,7 +341,7 @@ def _abort_cherry_pick(root: Path, *, run_git_fn: _RunGit) -> None:
     run_git_fn(root, ['cherry-pick', '--abort'], capture_output=True, disable_hooks=True)
 
 
-def _fast_forward_primary(
+def fast_forward_primary(
     root: Path,
     *,
     integration_worktree_branch: str,
@@ -342,7 +372,7 @@ def _fast_forward_primary(
         raise RuntimeError(message)
 
 
-def _promote_release_branch(
+def promote_release_branch(
     root: Path,
     *,
     integration_branch: str,
@@ -392,7 +422,7 @@ def _promote_release_branch(
     return release_branch
 
 
-def _materialize_branch_from_ref(
+def materialize_branch_from_ref(
     root: Path,
     *,
     branch_name: str,
@@ -456,7 +486,7 @@ def _release_branch_name(*, release_branches: Optional[Sequence[str]] = None) ->
     return token
 
 
-def _push_branch_ref(
+def push_branch_ref(
     root: Path,
     *,
     remote_name: str,
@@ -493,7 +523,7 @@ def _push_branch_ref(
         raise RuntimeError(message)
 
 
-def _push_updated_refs(
+def push_updated_refs(
     root: Path,
     *,
     remote_name: str,
@@ -542,7 +572,7 @@ def _unique_refs(refs: Sequence[str]) -> list:
     return ordered
 
 
-def _rev_parse(root: Path, ref: str, *, run_git_fn: _RunGit) -> Optional[str]:
+def rev_parse(root: Path, ref: str, *, run_git_fn: _RunGit) -> Optional[str]:
     """Resolve one ref to its SHA when available.
 
     Args:
@@ -564,7 +594,7 @@ def _rev_parse(root: Path, ref: str, *, run_git_fn: _RunGit) -> Optional[str]:
     return token or None
 
 
-def _is_ancestor(root: Path, *, older: str, newer: str, run_git_fn: _RunGit) -> bool:
+def is_ancestor(root: Path, *, older: str, newer: str, run_git_fn: _RunGit) -> bool:
     """Return whether one ref is an ancestor of another.
 
     Args:
@@ -597,7 +627,7 @@ def _is_ancestor(root: Path, *, older: str, newer: str, run_git_fn: _RunGit) -> 
     raise RuntimeError(message)
 
 
-def _resolve_git_dir(root: Path) -> Path:
+def resolve_git_dir(root: Path) -> Path:
     """Resolve the concrete git directory for a checkout or linked worktree.
 
     Args:
@@ -629,7 +659,7 @@ def _resolve_git_dir(root: Path) -> Path:
     raise RuntimeError(message)
 
 
-def _disabled_hooks_path(root: Path) -> Path:
+def disabled_hooks_path(root: Path) -> Path:
     """Return the empty hooks directory used to isolate integration plumbing.
 
     Args:
@@ -638,12 +668,12 @@ def _disabled_hooks_path(root: Path) -> Path:
     Returns:
         Path: Empty hooks directory used for integration plumbing commands.
     """
-    hooks_path = (_resolve_git_dir(root) / _DISABLED_HOOKS_DIRNAME).resolve()
+    hooks_path = (resolve_git_dir(root) / _DISABLED_HOOKS_DIRNAME).resolve()
     hooks_path.mkdir(parents=True, exist_ok=True)
     return hooks_path
 
 
-def _run_git(
+def run_git(
     root: Path,
     args: Sequence[str],
     *,
@@ -665,7 +695,7 @@ def _run_git(
     """
     command = ['git']
     if disable_hooks:
-        command.extend(['-c', 'core.hooksPath={0}'.format(_disabled_hooks_path(root).as_posix())])
+        command.extend(['-c', 'core.hooksPath={0}'.format(disabled_hooks_path(root).as_posix())])
     command.extend(list(args))
     return run_command_fn(
         command,
