@@ -667,7 +667,7 @@ def test_ensure_temporal_namespace_updates_existing_namespace(monkeypatch) -> No
 
 
 def test_evaluate_namespace_policy_detects_violation() -> None:
-    payload = module._evaluate_namespace_policy(  # noqa: SLF001
+    payload = module.temporal_governance.evaluate_namespace_policy(
         temporal_namespace='default',
         allow_noncanonical=False,
     )
@@ -676,7 +676,7 @@ def test_evaluate_namespace_policy_detects_violation() -> None:
 
 
 def test_parse_open_workflow_ids_json() -> None:
-    workflow_ids = module._parse_open_workflow_ids_json(  # noqa: SLF001
+    workflow_ids = module.temporal_governance.parse_open_workflow_ids_json(
         '[{"execution":{"workflowId":"wf-1"}},{"execution":{"workflowId":"wf-2"}}]'
     )
     assert workflow_ids == ['wf-1', 'wf-2']

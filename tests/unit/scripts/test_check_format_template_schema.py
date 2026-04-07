@@ -76,6 +76,7 @@ def test_build_report_missing_required_keys(tmp_path, monkeypatch):
 def test_run_emits_failure_report_when_template_report_has_validation_issues(tmp_path, monkeypatch):
     reports = []
     output = tmp_path / 'var' / 'reports' / 'format-template-schema.json'
+    output_label = 'var/reports/format-template-schema.json'
     report = {
         'generated_at': '2026-03-30T00:00:00Z',
         'schema_path': 'resources/schema/format-config.schema.json',
@@ -92,6 +93,29 @@ def test_run_emits_failure_report_when_template_report_has_validation_issues(tmp
         'missing_templates': 0,
         'error_count': 1,
     }
+    report_sections = [
+        {
+            'title': 'Summary',
+            'rows': [
+                {'label': 'Status', 'value': 'failed'},
+                {'label': 'Schema', 'value': 'resources/schema/format-config.schema.json'},
+                {'label': 'Templates', 'value': 1},
+                {'label': 'Invalid templates', 'value': 1},
+                {'label': 'Missing templates', 'value': 0},
+                {'label': 'Report', 'value': output_label},
+                {'label': 'Report status', 'value': 'written'},
+                {'label': 'Issues', 'value': 1},
+            ],
+        },
+        {
+            'title': 'Issues',
+            'bullets': ['templates/config.example.toml: missing required key "name"'],
+        },
+        {
+            'title': 'Hint',
+            'bullets': ['fix template/schema violations and regenerate the report'],
+        },
+    ]
 
     monkeypatch.setattr(schema_check, '_build_report', lambda root: report)
     monkeypatch.setattr(schema_check, '_write_report', lambda report, output, check: 'written')
@@ -111,13 +135,18 @@ def test_run_emits_failure_report_when_template_report_has_validation_issues(tmp
                     ('Templates', 1),
                     ('Invalid templates', 1),
                     ('Missing templates', 0),
-                    ('Report', 'var/reports/format-template-schema.json'),
+                    ('Report', output_label),
                     ('Report status', 'written'),
                 ],
                 issues=['templates/config.example.toml: missing required key "name"'],
                 hint='fix template/schema violations and regenerate the report',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Format template schema',
+                'report_sections': report_sections,
+            },
         )
     ]
 
@@ -125,6 +154,7 @@ def test_run_emits_failure_report_when_template_report_has_validation_issues(tmp
 def test_run_emits_failure_report_when_report_file_is_out_of_date(tmp_path, monkeypatch):
     reports = []
     output = tmp_path / 'var' / 'reports' / 'format-template-schema.json'
+    output_label = 'var/reports/format-template-schema.json'
     report = {
         'generated_at': '2026-03-30T00:00:00Z',
         'schema_path': 'resources/schema/format-config.schema.json',
@@ -135,6 +165,29 @@ def test_run_emits_failure_report_when_report_file_is_out_of_date(tmp_path, monk
         'missing_templates': 0,
         'error_count': 0,
     }
+    report_sections = [
+        {
+            'title': 'Summary',
+            'rows': [
+                {'label': 'Status', 'value': 'failed'},
+                {'label': 'Schema', 'value': 'resources/schema/format-config.schema.json'},
+                {'label': 'Templates', 'value': 0},
+                {'label': 'Invalid templates', 'value': 0},
+                {'label': 'Missing templates', 'value': 0},
+                {'label': 'Report', 'value': output_label},
+                {'label': 'Report status', 'value': 'out of date'},
+                {'label': 'Issues', 'value': 1},
+            ],
+        },
+        {
+            'title': 'Issues',
+            'bullets': ['Report out of date: var/reports/format-template-schema.json'],
+        },
+        {
+            'title': 'Hint',
+            'bullets': ['fix template/schema violations and regenerate the report'],
+        },
+    ]
 
     monkeypatch.setattr(schema_check, '_build_report', lambda root: report)
     monkeypatch.setattr(schema_check, '_write_report', lambda report, output, check: 'out_of_date')
@@ -154,13 +207,18 @@ def test_run_emits_failure_report_when_report_file_is_out_of_date(tmp_path, monk
                     ('Templates', 0),
                     ('Invalid templates', 0),
                     ('Missing templates', 0),
-                    ('Report', 'var/reports/format-template-schema.json'),
+                    ('Report', output_label),
                     ('Report status', 'out of date'),
                 ],
-                issues=['Report out of date: var/reports/format-template-schema.json'],
+                issues=['Report out of date: {0}'.format(output_label)],
                 hint='fix template/schema violations and regenerate the report',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Format template schema',
+                'report_sections': report_sections,
+            },
         )
     ]
 

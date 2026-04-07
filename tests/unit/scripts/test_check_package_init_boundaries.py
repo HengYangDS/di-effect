@@ -124,6 +124,17 @@ def test_main_reports_violations(tmp_path: Path, monkeypatch) -> None:
         _package_src(tmp_path) / 'pkg_demo' / '__init__.py',
         'def main():\n    return 0\n',
     )
+    issues = [
+        '{0}:1: {1}'.format(
+            path.relative_to(tmp_path).as_posix(),
+            module.PUBLIC_DEFINITION_MESSAGE,
+        )
+    ]
+    hint = 'use concrete module imports; keep package __init__.py files boundary-only'
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        issues=issues,
+        hint=hint,
+    )
     _patch_repo(monkeypatch, tmp_path)
     reports = []
     monkeypatch.setattr(
@@ -139,15 +150,15 @@ def test_main_reports_violations(tmp_path: Path, monkeypatch) -> None:
         (
             rendering_module.render_check_failure_report(
                 'Package init boundary',
-                issues=[
-                    '{0}:1: {1}'.format(
-                        path.relative_to(tmp_path).as_posix(),
-                        module.PUBLIC_DEFINITION_MESSAGE,
-                    )
-                ],
-                hint='use concrete module imports; keep package __init__.py files boundary-only',
+                issues=issues,
+                hint=hint,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Package init boundary',
+                'report_sections': report_sections,
+            },
         )
     ]
 

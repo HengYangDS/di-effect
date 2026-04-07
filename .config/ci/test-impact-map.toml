@@ -104,7 +104,6 @@ tests = ["tests/unit/scripts/test_harden_collaboration.py"]
 match = "packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py"
 tests = [
   "tests/unit/scripts/test_check_internal_imports.py",
-  "tests/unit/scripts/test_sync_internal_imports_policy.py",
 ]
 
 [[mappings]]

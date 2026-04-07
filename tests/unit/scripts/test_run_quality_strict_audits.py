@@ -8,11 +8,18 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+from di_effect_tooling.lint.ruff_strict_baseline import ruff_baseline_items
+from di_effect_tooling.lint.ruff_strict_baseline import ruff_new_findings
 from scripts.run import run_quality_strict_audits as module
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_wrapper_exports_are_static_aliases():
+    assert module._ruff_new_findings is ruff_new_findings
+    assert module._ruff_baseline_items is ruff_baseline_items
 
 
 def test_parse_ruff_diagnostics_relativizes_absolute_paths(tmp_path: Path):

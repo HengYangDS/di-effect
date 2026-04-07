@@ -21,6 +21,20 @@ def test_run_emits_failure_report_for_optional_extra_drift(monkeypatch, tmp_path
     pyproject = tmp_path / 'packages' / 'pkg-demo' / 'pyproject.toml'
     pyproject.parent.mkdir(parents=True, exist_ok=True)
     pyproject.write_text('', encoding='utf-8')
+    issues = [
+        'packages/pkg-demo/pyproject.toml: optional group "all" missing extras: [\'gpu\']',
+        'packages/pkg-demo/pyproject.toml: optional group "all" has unknown extras: [\'cpu\']',
+    ]
+    hint = (
+        'keep optional-dependencies groups mutually exclusive and keep the all extra aligned '
+        'with declared extras'
+    )
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        rows=[('Projects', 1)],
+        issues=issues,
+        hint=hint,
+        issue_title='Validation errors',
+    )
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, '_iter_pyprojects', lambda _root: [pyproject])  # noqa: SLF001
@@ -49,19 +63,16 @@ def test_run_emits_failure_report_for_optional_extra_drift(monkeypatch, tmp_path
             rendering_module.render_check_failure_report(
                 'Optional extras',
                 rows=[('Projects', 1)],
-                issues=[
-                    'packages/pkg-demo/pyproject.toml: optional group "all" missing extras: '
-                    "['gpu']",
-                    'packages/pkg-demo/pyproject.toml: optional group "all" has unknown extras: '
-                    "['cpu']",
-                ],
-                hint=(
-                    'keep optional-dependencies groups mutually exclusive and keep the all extra '
-                    'aligned with declared extras'
-                ),
+                issues=issues,
+                hint=hint,
                 issue_title='Validation errors',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Optional extras',
+                'report_sections': report_sections,
+            },
         )
     ]
 

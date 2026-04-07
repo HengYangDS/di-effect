@@ -4,29 +4,15 @@ Prefer imports from ``scripts.maintenance.refactor_ssot_signals``.
 """
 
 # ============================================================================
-# Imports
+# Exports
 # ============================================================================
 
-from scripts.maintenance import refactor_ssot_signals
+from scripts.maintenance.refactor_ssot_signals import collect_ssot_shadow_signals
+from scripts.maintenance.refactor_ssot_signals import markdown_primary_heading_key
+from scripts.maintenance.refactor_ssot_signals import slugify_shadow_key
 
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_LEGACY_NAME_MAP = {
-    '_collect_ssot_shadow_signals': 'collect_ssot_shadow_signals',
-    '_markdown_primary_heading_key': 'markdown_primary_heading_key',
-    '_slugify_shadow_key': 'slugify_shadow_key',
-}
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def __getattr__(name: str):
-    """Delegate unknown attributes to the public module."""
-    legacy = _LEGACY_NAME_MAP.get(name)
-    if legacy is not None:
-        return getattr(refactor_ssot_signals, legacy)
-    return getattr(refactor_ssot_signals, name)
+__all__ = [
+    'collect_ssot_shadow_signals',
+    'markdown_primary_heading_key',
+    'slugify_shadow_key',
+]

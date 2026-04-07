@@ -21,7 +21,7 @@ from typing import Optional
 from typing import Tuple
 from typing import cast
 
-from di_effect_tooling.mcp.runtime import smoke_diagnostics
+import di_effect_tooling.mcp.runtime.smoke_diagnostics as smoke_diagnostics  # noqa: PLR0402
 from di_effect_tooling.mcp.runtime.config import read_json
 from di_effect_tooling.mcp.runtime.config import render_template_text
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
@@ -242,17 +242,19 @@ def _infer_repo_root_from_config(config: Dict[str, object]) -> Optional[str]:
     servers = config.get('mcpServers')
     if not isinstance(servers, dict):
         return None
-    for server in servers.values():
+    server_payloads = cast(Dict[str, object], servers)
+    for server in server_payloads.values():
         if not isinstance(server, dict):
             continue
-        args = server.get('args')
+        server_mapping = cast(Dict[str, object], server)
+        args = server_mapping.get('args')
         if isinstance(args, list):
             for idx, arg in enumerate(args):
                 if arg == '--root' and idx + 1 < len(args):
                     candidate = args[idx + 1]
                     if isinstance(candidate, str) and candidate:
                         return candidate
-        cwd = server.get('cwd')
+        cwd = server_mapping.get('cwd')
         if isinstance(cwd, str) and cwd:
             return cwd
     return None
@@ -455,7 +457,7 @@ def _require_list_str_field(mapping: Dict[str, object], key: str) -> List[str]:
     value = _require_mapping_key(mapping, key)
     if not isinstance(value, list) or not value or not all(isinstance(item, str) for item in value):
         raise SystemExit('MCP server config missing or invalid: %s' % key)
-    return value
+    return cast(List[str], value)
 
 
 def _require_mapping_key(mapping: Dict[str, object], key: str) -> object:
@@ -576,7 +578,7 @@ async def _run_smoke(  # noqa: C901
             raise SystemExit('MCP config server names must be non-empty strings.')
         if not isinstance(payload, dict):
             raise SystemExit('MCP config server payloads must be objects.')
-        mcp_servers[name] = payload
+        mcp_servers[name] = cast(Dict[str, object], payload)
     if server_names:
         missing_names = [name for name in server_names if name not in mcp_servers]
         if missing_names:

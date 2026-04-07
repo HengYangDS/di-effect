@@ -103,7 +103,7 @@ def test_build_plan_creates_and_reopens_based_on_state():
         'refactor-reopen-id': {'status': 'done'},
         'refactor-skip-open-id': {'status': 'now'},
     }
-    plan = sync._build_plan(  # noqa: SLF001
+    plan, _ = sync._build_plan_with_diagnostics(  # noqa: SLF001
         opportunities=opportunities,
         tasks=tasks,
         score_threshold=24,

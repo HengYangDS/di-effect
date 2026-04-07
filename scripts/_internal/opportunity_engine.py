@@ -4,16 +4,11 @@ Prefer imports from ``scripts.maintenance.opportunity_engine``.
 """
 
 # ============================================================================
-# Imports
+# Exports
 # ============================================================================
 
-from scripts.maintenance import opportunity_engine
+from scripts.maintenance.opportunity_engine import CommandSpec
+from scripts.maintenance.opportunity_engine import execute_opportunity_cycle
+from scripts.maintenance.opportunity_engine import run_command_specs
 
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def __getattr__(name: str):
-    """Delegate unknown attributes to the public module."""
-    return getattr(opportunity_engine, name)
+__all__ = ['CommandSpec', 'execute_opportunity_cycle', 'run_command_specs']

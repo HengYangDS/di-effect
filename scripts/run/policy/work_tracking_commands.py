@@ -76,6 +76,10 @@ def _build_work_tracking_commands(
         sys.executable,
         'scripts/checks/check_work_tracking_control_plane_lock.py',
     ]
+    work_tracking_provider_contract_command = [
+        sys.executable,
+        'scripts/checks/check_work_tracking_provider_contract.py',
+    ]
     if work_tracking_lock_strict_readiness:
         work_tracking_control_plane_lock_command.append('--strict-readiness')
     work_tracking_default_source = default_master_provider()
@@ -514,6 +518,7 @@ def _build_work_tracking_commands(
         work_tracking_ops_cycle_command.append('--fail-fast')
     return {
         'work_tracking_control_plane_lock_command': work_tracking_control_plane_lock_command,
+        'work_tracking_provider_contract_command': work_tracking_provider_contract_command,
         'work_tracking_reconcile_command': work_tracking_reconcile_command,
         'work_tracking_stability_command': work_tracking_stability_command,
         'work_tracking_master_switch_command': work_tracking_master_switch_command,

@@ -74,7 +74,7 @@ def test_build_change_flags_treat_tool_stack_registry_as_quality_and_governance_
 
 
 def test_build_change_flags_detects_governance_reporting_direct_policy_inputs():
-    flags = run_policy._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             '.config/tooling/repo/governance_reporting.toml',
             'packages/di-effect-tooling/src/di_effect_tooling/repo/governance_reporting_policy.py',
@@ -117,7 +117,7 @@ def test_build_change_flags_detects_doc_naming_policy_scope():
 
 
 def test_build_change_flags_detects_compat_import_scope_for_scripts_and_policy_inputs():
-    flags = run_policy._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'scripts/run/demo.py',
             '.config/tooling/repo/compat_imports.toml',
@@ -128,7 +128,7 @@ def test_build_change_flags_detects_compat_import_scope_for_scripts_and_policy_i
 
 
 def test_build_change_flags_detects_resource_scopes_for_refs_and_policy_inputs():
-    flags = run_policy._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'docs/guide.md',
             'scripts/checks/check_resource_script_locations.py',
@@ -140,7 +140,7 @@ def test_build_change_flags_detects_resource_scopes_for_refs_and_policy_inputs()
 
 
 def test_build_change_flags_detects_script_private_access_scope_for_scripts_and_policy_inputs():
-    flags = run_policy._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'scripts/run/demo.py',
             '.config/tooling/repo/script_private_access.toml',
@@ -151,7 +151,7 @@ def test_build_change_flags_detects_script_private_access_scope_for_scripts_and_
 
 
 def test_build_change_flags_detects_openspec_taxonomy_scope():
-    flags = run_policy._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'openspec/specs/README.md',
             'openspec/specs/change-lifecycle/capability.toml',

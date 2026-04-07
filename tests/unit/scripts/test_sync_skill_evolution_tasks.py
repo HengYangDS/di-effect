@@ -8,11 +8,17 @@ from datetime import datetime
 from datetime import timezone
 from types import SimpleNamespace
 
+from scripts.maintenance import skill_opportunity_sync_support as sync_support
 from scripts.maintenance import sync_skill_evolution_tasks as sync
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_wrapper_exports_are_static_aliases():
+    assert sync._task_id_for_opportunity is sync_support._task_id_for_opportunity
+    assert sync._resolve_thresholds is sync_support._resolve_thresholds
 
 
 def test_task_id_for_opportunity_is_stable_and_valid():
@@ -72,7 +78,7 @@ def test_build_plan_creates_and_reopens_with_dedupe_and_limit():
         open_task_id: {'status': 'next'},
     }
 
-    plan = sync._build_plan(  # noqa: SLF001
+    plan, _ = sync._build_plan_with_diagnostics(  # noqa: SLF001
         opportunities=opportunities,
         tasks=tasks,
         score_threshold=20,
@@ -81,6 +87,8 @@ def test_build_plan_creates_and_reopens_with_dedupe_and_limit():
         min_priority_score=20,
         min_confidence=0.45,
         min_expected_roi=0.25,
+        apply_mode='full',
+        canary_create_limit=2,
     )
 
     assert len(plan) == 2
@@ -180,7 +188,7 @@ def test_build_plan_applies_confidence_and_roi_thresholds():
             'rationale': 'valid',
         },
     ]
-    plan = sync._build_plan(  # noqa: SLF001
+    plan, _ = sync._build_plan_with_diagnostics(  # noqa: SLF001
         opportunities=opportunities,
         tasks={},
         score_threshold=20,
@@ -189,6 +197,8 @@ def test_build_plan_applies_confidence_and_roi_thresholds():
         min_priority_score=20,
         min_confidence=0.45,
         min_expected_roi=0.25,
+        apply_mode='full',
+        canary_create_limit=3,
     )
     assert len(plan) == 1
     assert plan[0]['opportunity_id'] == 'create:di-effect-ok:skills-platform'
@@ -211,7 +221,7 @@ def test_build_plan_skips_create_when_promotion_not_ready():
             'rationale': 'first run dynamic signal',
         }
     ]
-    plan = sync._build_plan(  # noqa: SLF001
+    plan, _ = sync._build_plan_with_diagnostics(  # noqa: SLF001
         opportunities=opportunities,
         tasks={},
         score_threshold=20,
@@ -220,6 +230,8 @@ def test_build_plan_skips_create_when_promotion_not_ready():
         min_priority_score=20,
         min_confidence=0.45,
         min_expected_roi=0.25,
+        apply_mode='full',
+        canary_create_limit=3,
     )
     assert plan == []
 

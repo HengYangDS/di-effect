@@ -135,7 +135,7 @@ changes or separately classified change units before implementation.
   - `tests/unit/scripts/test_hook_steps.py`
   - `tests/unit/scripts/test_run_policy_change_flags.py`
   - `tests/unit/scripts/test_run_changed_tests.py`
-  - `rules/guidelines/context_rationale.md`
+  - [rules/guidelines/context_rationale.md](../../../../rules/guidelines/context_rationale.md)
   - `openspec/specs/package-isolation/spec.md`
   - `openspec/specs/proof-baseline/spec.md`
 

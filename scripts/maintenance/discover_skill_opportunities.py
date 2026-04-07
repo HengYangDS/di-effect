@@ -1139,7 +1139,7 @@ def _write_report(
         json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
         encoding='utf-8',
     )
-    output_markdown_path.write_text(_render_markdown(payload), encoding='utf-8')
+    output_markdown_path.write_text(opportunity_runtime._render_markdown(payload), encoding='utf-8')
     history_dir = output_json_path.parent / 'history'
     history_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
@@ -1148,11 +1148,6 @@ def _write_report(
         json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
         encoding='utf-8',
     )
-
-
-def _render_markdown(payload: Dict[str, object]) -> str:
-    """Render report markdown via the shared opportunity runtime helper."""
-    return opportunity_runtime._render_markdown(payload)
 
 
 # ============================================================================

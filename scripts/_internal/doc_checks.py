@@ -4,16 +4,9 @@ Prefer imports from ``scripts.run.doc_checks_plan``.
 """
 
 # ============================================================================
-# Imports
+# Exports
 # ============================================================================
 
-from scripts.run import doc_checks_plan
+from scripts.run.doc_checks_plan import build_doc_check_steps
 
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def __getattr__(name: str):
-    """Delegate unknown attributes to the public module."""
-    return getattr(doc_checks_plan, name)
+__all__ = ['build_doc_check_steps']

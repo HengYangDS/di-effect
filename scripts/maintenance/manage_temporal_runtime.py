@@ -522,7 +522,7 @@ def _run(args: SimpleNamespace) -> int:
     issues: List[str] = []
     details: Dict[str, object] = {}
     exit_code = 0
-    namespace_policy = _evaluate_namespace_policy(
+    namespace_policy = temporal_governance.evaluate_namespace_policy(
         temporal_namespace=temporal_namespace,
         allow_noncanonical=allow_noncanonical_namespace,
     )
@@ -1161,16 +1161,6 @@ def _looks_like_namespace_not_found(text: str) -> bool:
     return any(token in raw for token in needles)
 
 
-def _evaluate_namespace_policy(
-    *, temporal_namespace: str, allow_noncanonical: bool
-) -> Dict[str, object]:
-    """Evaluate namespace governance policy for runtime actions."""
-    return temporal_governance.evaluate_namespace_policy(
-        temporal_namespace=temporal_namespace,
-        allow_noncanonical=allow_noncanonical,
-    )
-
-
 def _probe_default_namespace_isolation(  # noqa: PLR0913
     *,
     compose_file: Path,
@@ -1224,8 +1214,14 @@ def _probe_default_namespace_isolation(  # noqa: PLR0913
     workflow_stderr = str(workflow_result.get('stderr') or '').strip()
     schedule_code = int(schedule_result.get('returncode', 1))
     workflow_code = int(workflow_result.get('returncode', 1))
-    schedule_ids = _parse_schedule_list_ids(schedule_stdout) if schedule_code == 0 else []
-    open_workflow_ids = _parse_open_workflow_ids_json(workflow_stdout) if workflow_code == 0 else []
+    schedule_ids = (
+        temporal_governance.parse_schedule_list_ids(schedule_stdout) if schedule_code == 0 else []
+    )
+    open_workflow_ids = (
+        temporal_governance.parse_open_workflow_ids_json(workflow_stdout)
+        if workflow_code == 0
+        else []
+    )
     checked = schedule_code == 0 and workflow_code == 0
     healthy = checked and not schedule_ids and not open_workflow_ids
     return {
@@ -1246,16 +1242,6 @@ def _probe_default_namespace_isolation(  # noqa: PLR0913
         'workflow_stdout': workflow_stdout,
         'workflow_stderr': workflow_stderr,
     }
-
-
-def _parse_schedule_list_ids(raw_stdout: str) -> List[str]:
-    """Parse schedule IDs from tctl schedule list output."""
-    return temporal_governance.parse_schedule_list_ids(raw_stdout)
-
-
-def _parse_open_workflow_ids_json(raw_stdout: str) -> List[str]:
-    """Parse workflow IDs from tctl wf listall --print_json output."""
-    return temporal_governance.parse_open_workflow_ids_json(raw_stdout)
 
 
 def _collect_status(

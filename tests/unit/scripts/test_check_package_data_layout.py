@@ -179,6 +179,18 @@ def test_resolve_manifest_package_dirs_uses_changed_scope(monkeypatch, tmp_path:
 
 def test_main_emits_failure_report_for_package_data_layout_issues(monkeypatch, tmp_path: Path):
     reports = []
+    issues = [
+        'Static package payload must live under "pkgdata": '
+        'packages/pkg-a/src/di_effect_pkg_a/resources/mcp.json'
+    ]
+    hint = (
+        'use packages/*/src/di_effect_*/pkgdata for packaged static files and '
+        'keep business logic outside pkgdata'
+    )
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        issues=issues,
+        hint=hint,
+    )
 
     monkeypatch.setattr(check, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(check, '_resolve_manifest_package_dirs', lambda _root: None)  # noqa: SLF001
@@ -202,16 +214,15 @@ def test_main_emits_failure_report_for_package_data_layout_issues(monkeypatch, t
         (
             rendering_module.render_check_failure_report(
                 'Package data layout',
-                issues=[
-                    'Static package payload must live under "pkgdata": '
-                    'packages/pkg-a/src/di_effect_pkg_a/resources/mcp.json'
-                ],
-                hint=(
-                    'use packages/*/src/di_effect_*/pkgdata for packaged static files and '
-                    'keep business logic outside pkgdata'
-                ),
+                issues=issues,
+                hint=hint,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Package data layout',
+                'report_sections': report_sections,
+            },
         )
     ]
 

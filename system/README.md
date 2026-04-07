@@ -27,10 +27,14 @@ gates to compiled governance.
 ## Layout
 
 - [`charter.md`](charter.md): concise constitutional text for humans.
+- [`tao.md`](tao.md): human operating law for the Tao -> Pivot -> Inscription -> Deep chain;
+  Chronicle is the only truth anchor.
+- [`inscription_ledger.toml`](inscription_ledger.toml): chronicle-derived inscription anchor for
+  reflection surfaces; it does not override Chronicle.
 - [`kernel.schema.json`](./kernel.schema.json):
   allowed kernel graph node and edge kinds for machines.
-- [`profile.toml`](profile.toml): claim bindings, proof closures, projection closures, stage
-  policy.
+- [`profile.toml`](profile.toml): bootstrap-era claim bindings and compatibility routing residue;
+  not the truth center.
 - [`exceptions.toml`](exceptions.toml): central exception registry policy and empty-state baseline.
   Active entries may waive principle-linked `tool_backend_ids`, but only through the same central,
   expiring exception path.

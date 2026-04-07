@@ -145,6 +145,9 @@ Migration note (2026-03-17):
 - [`scripts/git/create_task_worktree.py`](git/create_task_worktree.py): create or reuse the canonical task worktree while preserving the primary checkout invariant.
 - [`scripts/git/audit_forbidden_remote_branches.py`](git/audit_forbidden_remote_branches.py): audit local remote-tracking refs for published `task/*` and `integration/*` residue and recommend canonical delete commands.
 - [`scripts/git/audit_task_closeout.py`](git/audit_task_closeout.py): audit local `task/*` worktrees and refs by closeout state and recommend the canonical next command.
+- [`scripts/git/reconcile_task_executions.py`](git/reconcile_task_executions.py): materialize missing task-execution authority for one or more local task branches.
+- [`scripts/git/retire_landed_task_worktrees.py`](git/retire_landed_task_worktrees.py): retire one or more landed active task worktrees through one canonical local-only surface; clean worktrees retire directly, dirty worktrees hand off local state before source retirement.
+- [`scripts/git/promote_preserved_task_worktree.py`](git/promote_preserved_task_worktree.py): restore preserved dirty task state into a productive task branch while retiring the preserved source branch.
 - [`scripts/git/closeout_task_branch.py`](git/closeout_task_branch.py): explicitly close out one local task branch by composing integration with guarded retirement or ref-only archival.
 - [`scripts/git/integrate_task_branch.py`](git/integrate_task_branch.py): replay one finished task branch through the dedicated local integration worktree for offline/local closure and optionally promote `master`.
 - [`scripts/git/export_submit_branch.py`](git/export_submit_branch.py): replay one finished task branch through the local proof lane, materialize `submit/*`, and optionally push the remote review candidate.

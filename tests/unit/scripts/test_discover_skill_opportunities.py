@@ -183,7 +183,7 @@ def test_build_report_emits_no_recent_signal_diagnostics_when_empty(tmp_path):
     assert diagnostics['input_health']['tests_summary']['status'] == 'missing'
     assert diagnostics['input_health']['coverage_xml']['status'] == 'missing'
     assert 'Some discovery inputs are missing, empty, or stale' in diagnostics['message']
-    markdown = discover_skill_opportunities._render_markdown(payload)  # noqa: SLF001
+    markdown = discover_skill_opportunities.opportunity_runtime._render_markdown(payload)
     assert '## Diagnostics' in markdown
     assert 'Input health' in markdown
     assert 'no_recent_signals' in markdown
@@ -440,7 +440,7 @@ def test_build_report_emits_filtered_diagnostics_for_pending_dynamic_domain(tmp_
     top_filtered = diagnostics['top_filtered_domains']
     assert top_filtered[0]['domain'] == 'risk-engine'
     assert top_filtered[0]['reason'] == 'insufficient_dynamic_hits'
-    markdown = discover_skill_opportunities._render_markdown(payload)  # noqa: SLF001
+    markdown = discover_skill_opportunities.opportunity_runtime._render_markdown(payload)
     assert 'insufficient_dynamic_hits' in markdown
 
 

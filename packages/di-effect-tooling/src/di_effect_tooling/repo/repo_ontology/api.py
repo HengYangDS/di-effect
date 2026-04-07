@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Dict
 from typing import Mapping
 from typing import Optional
+from typing import Tuple
 
 import di_effect_tooling.repo.repo_ontology.loading as loading_module
 import di_effect_tooling.repo.repo_ontology.validation as validation_module
@@ -64,7 +65,7 @@ def validate_repo_ontology(
     ontology: Optional[RepoOntology] = None,
     *,
     root: Optional[Path] = None,
-) -> tuple[str, ...]:
+) -> Tuple[str, ...]:
     """Return semantic RepoOS validation issues.
 
     Args:
@@ -72,7 +73,7 @@ def validate_repo_ontology(
         root (Optional[Path]): Repository root override used when ontology is not supplied.
 
     Returns:
-        tuple[str, ...]: Semantic RepoOS issues.
+        Tuple[str, ...]: Semantic RepoOS issues.
     """
     return validation_module.validate_repo_ontology(ontology, root=root)
 

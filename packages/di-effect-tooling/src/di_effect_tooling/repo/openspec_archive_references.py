@@ -13,6 +13,8 @@ import re
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Match
+from typing import Tuple
 
 from di_effect_tooling.repo._openspec_archive_common import LEGACY_ACTIVE_CHANGE_RE
 from di_effect_tooling.repo._openspec_archive_common import LEGACY_ACTIVE_CHANGE_ROOT_RE
@@ -107,7 +109,7 @@ def _rewrite_archived_repo_relative_links(text: str, *, root: Path, source_path:
         str: Markdown text with archived repo-root relative links rewritten.
     """
 
-    def _rewrite(match: re.Match[str]) -> str:
+    def _rewrite(match: Match[str]) -> str:
         target = str(match.group('target'))
         target_path, target_suffix = _split_link_target(target)
         current_target = _resolve_link_target(source_path=source_path, target=target_path)
@@ -127,8 +129,15 @@ def _rewrite_archived_repo_relative_links(text: str, *, root: Path, source_path:
     return _ARCHIVED_REPO_RELATIVE_LINK_RE.sub(_rewrite, str(text or ''))
 
 
-def _split_link_target(target: str) -> tuple[str, str]:
-    """Split a markdown link target into path and optional query/fragment suffix."""
+def _split_link_target(target: str) -> Tuple[str, str]:
+    """Split a markdown link target into path and optional query/fragment suffix.
+
+    Args:
+        target (str): Markdown link target that may include a fragment or query string.
+
+    Returns:
+        Tuple[str, str]: Path-only target plus any trailing fragment or query suffix.
+    """
     path = str(target or '')
     suffix = ''
     for marker in ('#', '?'):
@@ -142,12 +151,28 @@ def _split_link_target(target: str) -> tuple[str, str]:
 
 
 def _resolve_link_target(*, source_path: Path, target: str) -> Path:
-    """Resolve a markdown target relative to the archived markdown file."""
+    """Resolve a markdown target relative to one archived markdown file.
+
+    Args:
+        source_path (Path): Archived markdown file whose parent anchors relative resolution.
+        target (str): Relative markdown link target to resolve.
+
+    Returns:
+        Path: Absolute candidate path for the resolved target.
+    """
     return (source_path.parent / Path(target)).resolve(strict=False)
 
 
 def _path_exists_within_root(path: Path, *, root: Path) -> bool:
-    """Return whether a resolved path exists within the current repository root."""
+    """Return whether one resolved path exists within the current repository root.
+
+    Args:
+        path (Path): Resolved candidate path to validate.
+        root (Path): Repository root that bounds valid archived link targets.
+
+    Returns:
+        bool: True when the path stays within the root and exists on disk.
+    """
     try:
         path.relative_to(root.resolve())
     except ValueError:

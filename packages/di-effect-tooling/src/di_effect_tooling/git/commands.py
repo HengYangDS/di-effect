@@ -211,27 +211,43 @@ def git_ref_exists(root: Path, ref: str) -> bool:
     return result.returncode == 0
 
 
-def resolve_upstream(root: Path) -> Optional[str]:
-    """Resolve git upstream ref.
+def resolve_upstream(root: Path, *, branch_name: Optional[str] = None) -> str:
+    """Resolve git upstream ref for HEAD or one explicit branch.
 
     Args:
         root (Path): Repository root.
+        branch_name (Optional[str]): Optional local branch name to inspect.
 
     Returns:
-        Optional[str]: Upstream ref when configured.
+        str: Upstream ref when configured, or an empty string.
     """
-    result = run_command(
-        ['git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'],
-        cwd=root,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        encoding='utf-8',
-        errors='replace',
-    )
+    if branch_name:
+        result = run_command(
+            [
+                'git',
+                'for-each-ref',
+                '--format=%(upstream:short)',
+                'refs/heads/{0}'.format(branch_name),
+            ],
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding='utf-8',
+            errors='replace',
+        )
+    else:
+        result = run_command(
+            ['git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'],
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding='utf-8',
+            errors='replace',
+        )
     if result.returncode != 0:
-        return None
+        return ''
     upstream = result.stdout.strip()
-    return upstream or None
+    return upstream or ''
 
 
 def resolve_remote_default_branch(root: Path, remote: str = 'origin') -> Optional[str]:

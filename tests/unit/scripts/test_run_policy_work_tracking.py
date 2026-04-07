@@ -43,6 +43,11 @@ def test_policy_steps_enable_strict_work_tracking_readiness_flag(tmp_path):
         'scripts/checks/check_work_tracking_control_plane_lock.py',
         '--strict-readiness',
     ]
+    provider_contract_step = by_label['Check work-tracking provider contract']
+    assert provider_contract_step['command'] == [
+        sys.executable,
+        'scripts/checks/check_work_tracking_provider_contract.py',
+    ]
 
 
 def test_policy_steps_enable_dual_track_reconcile_step(tmp_path, monkeypatch):

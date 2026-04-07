@@ -190,5 +190,7 @@ def test_run_live_probes_use_canonical_youtrack_config(monkeypatch):
     assert payload['enabled'] is True
     assert calls[0]['url'] == 'http://localhost:8080/mcp'
     assert calls[0]['headers']['Authorization'] == 'Bearer token'
-    assert calls[1]['url'].startswith('http://localhost:8080/api/admin/projects')
+    assert calls[1]['url'] == (
+        str(config.base_url) + '/api/admin/projects?fields=id,name,shortName'
+    )
     assert calls[1]['headers']['Authorization'] == 'Bearer token'

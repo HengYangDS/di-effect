@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_ssot_metadata as module
@@ -15,13 +16,13 @@ from scripts.checks import check_ssot_metadata as module
 # ============================================================================
 
 
-def _write_doc(path: Path, title: str, metadata: list[str]) -> None:
+def _write_doc(path: Path, title: str, metadata: List[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [f'# {title}', '', *metadata, '', '## Scope', '', 'Body.']
     path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
-def _standard_metadata() -> list[str]:
+def _standard_metadata() -> List[str]:
     return [
         '- **Status**: Draft',
         '- **Last Updated**: 2026-03-31',
