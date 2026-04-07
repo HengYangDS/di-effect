@@ -807,7 +807,7 @@ def _build_base_steps(context: dict) -> List[dict]:
         ),
     ]
     steps.extend(
-        policy_step_catalog_docs._docs_and_reporting_steps(
+        policy_step_catalog_docs.docs_and_reporting_steps(
             docs_root_value=docs_root_value,
             ssot_scan_targets=ssot_scan_targets,
             adr_targets=adr_targets,

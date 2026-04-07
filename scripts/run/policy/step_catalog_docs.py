@@ -12,6 +12,14 @@ from scripts.run.policy import constants as policy_constants
 from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'docs_and_reporting_steps',
+]
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -233,3 +241,7 @@ def _docs_and_reporting_steps(
             modes=[policy_constants.POLICY_MODE_FULL, policy_constants.POLICY_MODE_SCHEDULED],
         ),
     ]
+
+
+# Public alias for cross-module callers.
+docs_and_reporting_steps = _docs_and_reporting_steps
