@@ -29,6 +29,14 @@ from scripts.run.policy import targets as policy_targets
 from scripts.run.policy import work_tracking_commands as policy_work_tracking_commands
 
 # ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'build_policy_steps',
+]
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -538,3 +546,7 @@ def _apply_local_overrides(steps: List[dict]) -> None:
         if not requires:
             continue
         step['requires'] = requires
+
+
+# Public alias for cross-module callers.
+build_policy_steps = _policy_steps

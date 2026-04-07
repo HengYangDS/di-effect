@@ -24,7 +24,7 @@ def test_policy_steps_scope_resource_uris_even_when_checker_changes(tmp_path):
     changed_files = ['docs/guide.md', 'scripts/checks/check_resource_uris.py']
     flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder.build_policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -56,7 +56,7 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_resource_uri_changes(
     changed_files = ['.config/tooling/repo/resource_rules.toml', 'docs/guide.md']
     flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder.build_policy_steps(  # noqa: SLF001
         True,
         None,
         None,

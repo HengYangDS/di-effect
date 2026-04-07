@@ -318,7 +318,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         default=False,
     )
     build_policy_steps = partial(
-        policy_step_builder._policy_steps,
+        policy_step_builder.build_policy_steps,
         env_get=get_env,
         env_get_bool_fn=get_env_bool,
     )
@@ -349,7 +349,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     )
     steps = policy_shared.attach_step_groups(steps)
     if args.list_gates:
-        policy_listing._emit_gate_list(
+        policy_listing.emit_gate_list(
             steps,
             changed_only=args.changed_only,
             change_flags=change_flags,

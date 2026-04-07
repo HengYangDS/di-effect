@@ -35,7 +35,7 @@ def test_policy_list_compact_output_shows_summary_and_runnable_steps_only(monkey
             'group': 'Repo Structure',
         },
     ]
-    policy_listing._print_steps(  # noqa: SLF001
+    policy_listing.print_steps(  # noqa: SLF001
         steps,
         changed_only=True,
         flags={'scripts': True, 'docs_ssot_md': False},
@@ -67,7 +67,7 @@ def test_policy_list_verbose_output_includes_skipped_steps_and_commands(monkeypa
             'group': 'Repo Structure',
         },
     ]
-    policy_listing._print_steps(  # noqa: SLF001
+    policy_listing.print_steps(  # noqa: SLF001
         steps,
         changed_only=True,
         flags={'scripts': True, 'docs_ssot_md': False},
@@ -102,7 +102,7 @@ def test_policy_list_payload_contains_summary_totals():
             'sequence': 11,
         },
     ]
-    payload = policy_listing._list_steps_payload(  # noqa: SLF001
+    payload = policy_listing.list_steps_payload(  # noqa: SLF001
         steps,
         changed_only=True,
         flags={'scripts': True, 'docs_ssot_md': False},

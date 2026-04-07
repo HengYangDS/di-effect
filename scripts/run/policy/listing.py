@@ -15,6 +15,16 @@ from di_effect_tooling.cli.output import emit_line
 from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'emit_gate_list',
+    'list_steps_payload',
+    'print_steps',
+]
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -211,3 +221,9 @@ def _emit_gate_list(
         policy_mode=policy_mode,
         list_verbose=list_verbose,
     )
+
+
+# Public aliases for cross-module callers.
+print_steps = _print_steps
+list_steps_payload = _list_steps_payload
+emit_gate_list = _emit_gate_list

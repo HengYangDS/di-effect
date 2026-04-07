@@ -85,8 +85,8 @@ def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch,
             **kwargs,
         }
 
-    monkeypatch.setattr(run_policy.policy_step_builder, '_policy_steps', fake_policy_steps)
-    monkeypatch.setattr(policy_listing, '_emit_gate_list', fake_emit_gate_list)
+    monkeypatch.setattr(run_policy.policy_step_builder, 'build_policy_steps', fake_policy_steps)
+    monkeypatch.setattr(policy_listing, 'emit_gate_list', fake_emit_gate_list)
 
     exit_code = run_policy.run(
         None,

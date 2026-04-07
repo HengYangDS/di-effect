@@ -18,7 +18,7 @@ from scripts.run.policy import change_flags as policy_change_flags
 def _policy_steps(*args, **kwargs):  # noqa: ANN202, ANN001
     kwargs.setdefault('env_get', run_policy.get_env)
     kwargs.setdefault('env_get_bool_fn', run_policy.get_env_bool)
-    return run_policy.policy_step_builder._policy_steps(*args, **kwargs)
+    return run_policy.policy_step_builder.build_policy_steps(*args, **kwargs)
 
 
 # ============================================================================
