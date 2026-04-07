@@ -428,7 +428,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     hosted_ci_validation_enabled = not env_get_bool(
         policy_constants.POLICY_SKIP_HOSTED_CI_ENV, default=False
     )
-    py36_step = policy_python_steps._build_py36_step(
+    py36_step = policy_python_steps.build_py36_step(
         root,
         changed_only=changed_only,
         changed_files=changed_files,
@@ -488,31 +488,31 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 ),
             ]
         )
-    policy_python_steps._append_pydoclint_step(
+    policy_python_steps.append_pydoclint_step(
         steps,
         root=root,
         changed_only=changed_only,
         changed_files=changed_files,
     )
-    policy_python_steps._append_public_import_contracts_step(
+    policy_python_steps.append_public_import_contracts_step(
         steps,
         root=root,
         changed_only=changed_only,
         changed_files=changed_files,
     )
-    policy_python_steps._append_docstr_coverage_step(
+    policy_python_steps.append_docstr_coverage_step(
         steps,
         root=root,
         changed_only=changed_only,
         changed_files=changed_files,
     )
-    policy_python_steps._append_mypy_step(
+    policy_python_steps.append_mypy_step(
         steps,
         root=root,
         changed_files=changed_files,
         mypy_changed_only=mypy_changed_only,
     )
-    policy_python_steps._append_ty_step(
+    policy_python_steps.append_ty_step(
         steps,
         root=root,
         changed_files=changed_files,

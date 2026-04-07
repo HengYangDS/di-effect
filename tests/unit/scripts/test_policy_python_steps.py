@@ -31,7 +31,7 @@ def test_build_py36_step_falls_back_to_changed_scope_when_targets_are_too_long(
     )
     monkeypatch.setattr(policy_targets, 'should_inline_targets', lambda _targets: False)
 
-    step = policy_python_steps._build_py36_step(  # noqa: SLF001
+    step = policy_python_steps.build_py36_step(  # noqa: SLF001
         tmp_path,
         changed_only=True,
         changed_files=['scripts/demo.py'],
@@ -66,7 +66,7 @@ def test_append_mypy_step_falls_back_to_full_scope_when_targets_are_too_long(
     )
     monkeypatch.setattr(policy_targets, 'should_inline_targets', lambda _targets: False)
 
-    policy_python_steps._append_mypy_step(  # noqa: SLF001
+    policy_python_steps.append_mypy_step(  # noqa: SLF001
         steps,
         root=tmp_path,
         changed_files=['packages/demo/src/demo.py'],

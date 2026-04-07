@@ -16,6 +16,19 @@ from scripts.run.policy import shared as policy_shared
 from scripts.run.policy import targets as policy_targets
 
 # ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'append_docstr_coverage_step',
+    'append_mypy_step',
+    'append_public_import_contracts_step',
+    'append_pydoclint_step',
+    'append_ty_step',
+    'build_py36_step',
+]
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -192,3 +205,12 @@ def _build_py36_step(
         command,
         requires=['python'],
     )
+
+
+# Public aliases for cross-module callers.
+append_pydoclint_step = _append_pydoclint_step
+append_public_import_contracts_step = _append_public_import_contracts_step
+append_docstr_coverage_step = _append_docstr_coverage_step
+append_mypy_step = _append_mypy_step
+append_ty_step = _append_ty_step
+build_py36_step = _build_py36_step
