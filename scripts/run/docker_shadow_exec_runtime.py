@@ -14,9 +14,7 @@ import os
 import shutil
 from pathlib import Path
 from typing import Dict
-from typing import List
 from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.repo.pythonpath import build_pythonpath
 from di_effect_tooling.repo.root import repo_root
@@ -60,18 +58,6 @@ def _materialize_shadow_local(source_root: Path, shadow_root: Path, env: Dict[st
     )
 
 
-def _shadow_command_env_local(
-    base_env: Dict[str, str],
-    shadow_root: Path,
-) -> Dict[str, str]:
-    """Build the environment for one container-local shadow command."""
-    return shadow_shared._shadow_command_env(
-        base_env,
-        str(shadow_root),
-        pythonpath=build_pythonpath(shadow_root),
-    )
-
-
 def _run_shadow_command_local(
     *,
     shadow_root: Path,
@@ -80,7 +66,13 @@ def _run_shadow_command_local(
 ) -> int:
     """Run one shadowed repo command from inside the gate container."""
     command_env = dict(os.environ)
-    command_env.update(_shadow_command_env_local(env, shadow_root))
+    command_env.update(
+        shadow_shared._shadow_command_env(
+            env,
+            str(shadow_root),
+            pythonpath=build_pythonpath(shadow_root),
+        )
+    )
     result = shadow_shared._run_process(
         list(command),
         cwd=shadow_root,
@@ -89,20 +81,15 @@ def _run_shadow_command_local(
     return int(result.returncode)
 
 
-def _collect_shadow_worktree_delta_local(
-    shadow_root: Path,
-) -> Tuple[List[str], List[str], List[str]]:
-    """Return modified, deleted, and untracked shadow paths."""
+def _sync_back_worktree_local(source_root: Path, shadow_root: Path) -> None:
+    """Copy shadow worktree edits back to the container-local source repo."""
     payload = shadow_shared._run_git_capture_bytes(
         shadow_root,
         ['status', '--porcelain=v1', '-z', '--untracked-files=all'],
     )
-    return docker_shadow_materialization._parse_shadow_worktree_delta_status(payload)
-
-
-def _sync_back_worktree_local(source_root: Path, shadow_root: Path) -> None:
-    """Copy shadow worktree edits back to the container-local source repo."""
-    modified, deleted, untracked = _collect_shadow_worktree_delta_local(shadow_root)
+    modified, deleted, untracked = docker_shadow_materialization._parse_shadow_worktree_delta_status(
+        payload
+    )
     deleted_set = set(deleted)
     copy_paths = [path for path in [*modified, *untracked] if path not in deleted_set]
     docker_shadow_transfer._copy_shadow_paths_back_local(

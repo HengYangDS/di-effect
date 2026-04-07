@@ -209,8 +209,12 @@ def test_collect_shadow_worktree_delta_local_uses_single_status_probe(monkeypatc
 
     monkeypatch.setattr(shadow_shared, '_run_git_capture_bytes', _fake_git_capture_bytes)
 
-    modified, deleted, untracked = shadow_runtime._collect_shadow_worktree_delta_local(  # noqa: SLF001
-        tmp_path
+    payload = shadow_shared._run_git_capture_bytes(
+        tmp_path,
+        ['status', '--porcelain=v1', '-z', '--untracked-files=all'],
+    )
+    modified, deleted, untracked = shadow_runtime.docker_shadow_materialization._parse_shadow_worktree_delta_status(  # noqa: SLF001
+        payload
     )
 
     assert captured['root'] == tmp_path
@@ -410,9 +414,10 @@ def test_shadow_command_env_local_uses_shadow_root_pythonpath(tmp_path: Path):
     shadow_root = tmp_path / 'shadow'
     (shadow_root / 'packages' / 'demo' / 'src').mkdir(parents=True)
 
-    env = shadow_runtime._shadow_command_env_local(  # noqa: SLF001
+    env = shadow_runtime.shadow_shared._shadow_command_env(
         {},
-        shadow_root,
+        str(shadow_root),
+        pythonpath=shadow_runtime.build_pythonpath(shadow_root),  # noqa: SLF001
     )
 
     assert env['AUTONOMY_REPO_ROOT'] == str(shadow_root)
