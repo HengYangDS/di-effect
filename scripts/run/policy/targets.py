@@ -104,7 +104,7 @@ def _requires_full_compat_import_scan(changed_files: Optional[List[str]]) -> boo
     """Return whether compat-import changes require a full-repo scan."""
     if not changed_files:
         return False
-    normalized = set(policy_change_flags._normalize_changed(changed_files))
+    normalized = set(policy_change_flags.normalize_changed(changed_files))
     return any(path in normalized for path in _COMPAT_IMPORTS_FULL_SCAN_PATHS)
 
 
@@ -112,7 +112,7 @@ def _requires_full_resource_uri_scan(changed_files: Optional[List[str]]) -> bool
     """Return whether resource-URI changes require a full-repo scan."""
     if not changed_files:
         return False
-    normalized = set(policy_change_flags._normalize_changed(changed_files))
+    normalized = set(policy_change_flags.normalize_changed(changed_files))
     return any(path in normalized for path in _RESOURCE_URI_FULL_SCAN_PATHS)
 
 
@@ -120,7 +120,7 @@ def _requires_full_package_import_contracts_scan(changed_files: Optional[List[st
     """Return whether package-import contract changes require a full-repo scan."""
     if not changed_files:
         return False
-    normalized = set(policy_change_flags._normalize_changed(changed_files))
+    normalized = set(policy_change_flags.normalize_changed(changed_files))
     return any(path in normalized for path in _PACKAGE_IMPORT_CONTRACTS_FULL_SCAN_PATHS)
 
 
@@ -128,7 +128,7 @@ def _requires_full_script_private_access_scan(changed_files: Optional[List[str]]
     """Return whether script private-access changes require a full-repo scan."""
     if not changed_files:
         return False
-    normalized = set(policy_change_flags._normalize_changed(changed_files))
+    normalized = set(policy_change_flags.normalize_changed(changed_files))
     return any(path in normalized for path in _SCRIPT_PRIVATE_ACCESS_FULL_SCAN_PATHS)
 
 
@@ -136,7 +136,7 @@ def _requires_full_module_dependency_contracts_scan(changed_files: Optional[List
     """Return whether module-dependency changes require a full-repo scan."""
     if not changed_files:
         return False
-    normalized = set(policy_change_flags._normalize_changed(changed_files))
+    normalized = set(policy_change_flags.normalize_changed(changed_files))
     return any(path in normalized for path in _MODULE_DEPENDENCY_CONTRACTS_FULL_SCAN_PATHS)
 
 
@@ -144,7 +144,7 @@ def _requires_full_doc_registry_sync_scan(changed_files: Optional[List[str]]) ->
     """Return whether doc-registry sync changes require a full-repo scan."""
     if not changed_files:
         return False
-    normalized = set(policy_change_flags._normalize_changed(changed_files))
+    normalized = set(policy_change_flags.normalize_changed(changed_files))
     return any(path in normalized for path in _DOC_REGISTRY_SYNC_FULL_SCAN_PATHS)
 
 
@@ -152,7 +152,7 @@ def _collect_compat_import_targets(root: Path, changed_files: Optional[List[str]
     """Return changed-only compat-import targets."""
     if not changed_files:
         return []
-    normalized = policy_change_flags._normalize_changed(changed_files)
+    normalized = policy_change_flags.normalize_changed(changed_files)
     package_sources = {
         src.parent.resolve(): src.relative_to(root).as_posix() for src in package_src_paths(root)
     }
@@ -186,7 +186,7 @@ def _collect_resource_uri_targets(root: Path, changed_files: Optional[List[str]]
     """Return changed-only resource-URI scan targets."""
     if not changed_files:
         return []
-    normalized = policy_change_flags._normalize_changed(changed_files)
+    normalized = policy_change_flags.normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     for path in normalized:
@@ -209,7 +209,7 @@ def _collect_package_import_contract_targets(
     """Return changed package dirs relevant to package-import contracts."""
     if not changed_files:
         return []
-    normalized = policy_change_flags._normalize_changed(changed_files)
+    normalized = policy_change_flags.normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     for path in normalized:
@@ -239,7 +239,7 @@ def _collect_script_private_access_targets(
     """Return changed script Python targets for script private-access checks."""
     if not changed_files:
         return []
-    normalized = policy_change_flags._normalize_changed(changed_files)
+    normalized = policy_change_flags.normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     for path in normalized:
@@ -263,7 +263,7 @@ def _collect_doc_registry_sync_targets(changed_files: Optional[List[str]]) -> Li
     """Return changed docs markdown targets for scoped doc-registry sync."""
     if not changed_files:
         return []
-    normalized = policy_change_flags._normalize_changed(changed_files)
+    normalized = policy_change_flags.normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     for path in normalized:
@@ -297,7 +297,7 @@ def _collect_ruff_targets(
     """Collect ruff targets for changed-only mode."""
     if not changed_files:
         return _ruff_default_paths()
-    normalized = policy_change_flags._normalize_changed(changed_files)
+    normalized = policy_change_flags.normalize_changed(changed_files)
     targets: List[str] = []
     for path in normalized:
         if not path.endswith(('.py', '.pyi')):
@@ -354,7 +354,7 @@ def _collect_py36_targets(root: Path, changed_files: Optional[List[str]]) -> Lis
     allowed_roots = _py36_allowed_roots(root)
     if not allowed_roots:
         return []
-    normalized = policy_change_flags._normalize_changed(changed_files)
+    normalized = policy_change_flags.normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     for path in normalized:
@@ -408,7 +408,7 @@ def _collect_changed_python_targets(
     """Return changed Python targets under provided roots."""
     if not changed_files:
         return []
-    normalized = policy_change_flags._normalize_changed(changed_files)
+    normalized = policy_change_flags.normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     prefixes = tuple(f'{root_name}/' for root_name in roots)
@@ -431,7 +431,7 @@ def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) ->
     """Return changed markdown files that still exist."""
     if not changed_files:
         return []
-    normalized = policy_change_flags._normalize_changed(changed_files)
+    normalized = policy_change_flags.normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     for path in normalized:
@@ -474,11 +474,11 @@ def _collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List
     """Return text files for BOM checks."""
     if not changed_files:
         return []
-    normalized = policy_change_flags._normalize_changed(changed_files)
+    normalized = policy_change_flags.normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     for path in normalized:
-        if not policy_change_flags._is_text_path(path):
+        if not policy_change_flags.is_text_path(path):
             continue
         try:
             full_path = (root / Path(path)).resolve()

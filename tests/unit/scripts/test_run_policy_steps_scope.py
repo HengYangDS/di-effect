@@ -21,8 +21,8 @@ def test_policy_steps_local_mode_skips_full_blocking_format_selection(tmp_path):
     docs_file.parent.mkdir(parents=True, exist_ok=True)
     docs_file.write_text('# guide\n', encoding='utf-8')
     changed_files = ['docs/guide.md']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -70,8 +70,8 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     docs_file.parent.mkdir(parents=True, exist_ok=True)
     docs_file.write_text('# guide\n', encoding='utf-8')
     changed_files = ['docs/guide.md']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -175,8 +175,8 @@ def test_policy_steps_run_pydoclint_and_docstring_coverage_for_script_python_cha
     script_path.parent.mkdir(parents=True, exist_ok=True)
     script_path.write_text('def demo() -> None:\n    return None\n', encoding='utf-8')
     changed_files = ['scripts/run/demo.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -242,8 +242,8 @@ def test_policy_steps_skip_pydoclint_in_full_mode_when_diff_has_no_python_target
     doc_path.parent.mkdir(parents=True, exist_ok=True)
     doc_path.write_text('# Guide\n', encoding='utf-8')
     changed_files = ['docs/guide.md']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
 
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         False,
@@ -270,8 +270,8 @@ def test_policy_steps_run_public_import_contracts_for_doc_changes(tmp_path):
     doc_path.parent.mkdir(parents=True, exist_ok=True)
     doc_path.write_text('# Guide\n', encoding='utf-8')
     changed_files = ['docs/guide.md']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -299,7 +299,7 @@ def test_policy_steps_run_public_import_contracts_for_doc_changes(tmp_path):
 
 
 def test_build_change_flags_omit_retired_ty_baseline_flag():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         ['rules/lint/baselines/ty-baseline.json']
     )
 
@@ -311,8 +311,8 @@ def test_policy_steps_skip_quality_inventory_and_governance_without_relevant_cha
     script_path.parent.mkdir(parents=True, exist_ok=True)
     script_path.write_text('def demo() -> None:\n    return None\n', encoding='utf-8')
     changed_files = ['scripts/run/demo.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -382,8 +382,8 @@ def test_policy_steps_run_hosted_ci_validation_when_relevant_inputs_change(tmp_p
     workflow_path.parent.mkdir(parents=True, exist_ok=True)
     workflow_path.write_text('name: ci\n', encoding='utf-8')
     changed_files = ['.github/workflows/ci.yml']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -424,8 +424,8 @@ def test_policy_steps_run_hosted_ci_validation_when_relevant_inputs_change(tmp_p
 
 def test_policy_steps_can_disable_hosted_ci_validation_via_env(monkeypatch, tmp_path):
     changed_files = ['.github/workflows/ci.yml']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     monkeypatch.setenv(run_policy.policy_constants.POLICY_SKIP_HOSTED_CI_ENV, '1')
 
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
@@ -453,8 +453,8 @@ def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_
     lint_gate_path.parent.mkdir(parents=True, exist_ok=True)
     lint_gate_path.write_text('[meta]\nversion = 1\n', encoding='utf-8')
     changed_files = ['.config/tooling/repo/lint_gates.toml']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -548,8 +548,8 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
     ssot_doc.parent.mkdir(parents=True, exist_ok=True)
     ssot_doc.write_text('# guide\n', encoding='utf-8')
     changed_files = ['docs/guides/guide.md']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,

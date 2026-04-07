@@ -167,7 +167,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ssot_roots = resolve_ssot_roots(repo_root=root, docs_root=docs_root_path)
         ssot_scan_targets = [path.relative_to(root).as_posix() for path in ssot_roots]
     adr_targets = [path for path in ssot_scan_targets if path.startswith(f'{DOCS_DIRNAME}/adr/')]
-    cli_targets = policy_change_flags._collect_cli_smoke_targets(root, target_files)
+    cli_targets = policy_change_flags.collect_cli_smoke_targets(root, target_files)
     cli_smoke_command = (
         [sys.executable, 'scripts/checks/check_cli_smoke.py', *cli_targets]
         if cli_targets

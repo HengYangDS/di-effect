@@ -21,7 +21,7 @@ from tests.unit.scripts._run_policy_support import _FakeEvidence
 
 
 def test_build_change_flags_includes_ci_templates_and_mcp_flags():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             '.github/workflows/ci.yml',
             'tools/mcp/mcp.shared.json',
@@ -43,7 +43,7 @@ def test_build_change_flags_includes_ci_templates_and_mcp_flags():
 
 
 def test_build_change_flags_detects_hosted_ci_validator_scope():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             'scripts/maintenance/hosted_ci_validation.py',
             'scripts/maintenance/gitlab_ci_validation.py',
@@ -54,7 +54,7 @@ def test_build_change_flags_detects_hosted_ci_validator_scope():
 
 
 def test_build_change_flags_keep_quality_and_governance_false_for_unrelated_markdown():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             'docs/studies/guide.md',
         ]
@@ -64,7 +64,7 @@ def test_build_change_flags_keep_quality_and_governance_false_for_unrelated_mark
 
 
 def test_build_change_flags_treat_tool_stack_registry_as_quality_and_governance_input():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             '.config/tooling/repo/tool_stack_registry.toml',
         ]
@@ -74,7 +74,7 @@ def test_build_change_flags_treat_tool_stack_registry_as_quality_and_governance_
 
 
 def test_build_change_flags_detects_governance_reporting_direct_policy_inputs():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             '.config/tooling/repo/governance_reporting.toml',
             'packages/di-effect-tooling/src/di_effect_tooling/repo/governance_reporting_policy.py',
@@ -87,7 +87,7 @@ def test_build_change_flags_detects_governance_reporting_direct_policy_inputs():
 
 
 def test_build_change_flags_detects_section_governance_subpackage_scope():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             'packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/policy.py',
         ]
@@ -97,7 +97,7 @@ def test_build_change_flags_detects_section_governance_subpackage_scope():
 
 
 def test_build_change_flags_detects_handoff_contract_scope():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             'var/reports/agent_session_handoffs/2026-03-07/index.md',
         ]
@@ -106,7 +106,7 @@ def test_build_change_flags_detects_handoff_contract_scope():
 
 
 def test_build_change_flags_detects_doc_naming_policy_scope():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             'docs/operations/release/CHANGELOG.md',
             '.config/tooling/repo/doc_naming.toml',
@@ -117,7 +117,7 @@ def test_build_change_flags_detects_doc_naming_policy_scope():
 
 
 def test_build_change_flags_detects_compat_import_scope_for_scripts_and_policy_inputs():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             'scripts/run/demo.py',
             '.config/tooling/repo/compat_imports.toml',
@@ -128,7 +128,7 @@ def test_build_change_flags_detects_compat_import_scope_for_scripts_and_policy_i
 
 
 def test_build_change_flags_detects_resource_scopes_for_refs_and_policy_inputs():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             'docs/guide.md',
             'scripts/checks/check_resource_script_locations.py',
@@ -140,7 +140,7 @@ def test_build_change_flags_detects_resource_scopes_for_refs_and_policy_inputs()
 
 
 def test_build_change_flags_detects_script_private_access_scope_for_scripts_and_policy_inputs():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             'scripts/run/demo.py',
             '.config/tooling/repo/script_private_access.toml',
@@ -151,7 +151,7 @@ def test_build_change_flags_detects_script_private_access_scope_for_scripts_and_
 
 
 def test_build_change_flags_detects_openspec_taxonomy_scope():
-    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
         [
             'openspec/specs/README.md',
             'openspec/specs/change-lifecycle/capability.toml',
@@ -189,8 +189,8 @@ def test_attach_step_groups_assigns_metadata_and_sorts_by_group_order():
 
 def test_policy_steps_group_order_is_monotonic(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -214,8 +214,8 @@ def test_policy_steps_group_order_is_monotonic(tmp_path):
 
 def test_policy_steps_enable_full_module_layout_env_in_full_mode(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         False,
         None,

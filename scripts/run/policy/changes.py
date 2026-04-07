@@ -90,8 +90,8 @@ def _resolve_changed(root, args: SimpleNamespace) -> tuple:
     if args.changed_only or args.docs_changed_only or args.mypy_changed_only:
         changed_files = git_changed_files(root, args.base, args.head)
         if changed_files is not None:
-            change_flags = policy_change_flags._build_change_flags(changed_files)
-            change_flags.update(policy_change_flags._resolve_cli_change_flags(root, changed_files))
+            change_flags = policy_change_flags.build_change_flags(changed_files)
+            change_flags.update(policy_change_flags.resolve_cli_change_flags(root, changed_files))
     return changed_files, change_flags
 
 

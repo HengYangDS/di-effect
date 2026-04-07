@@ -20,8 +20,8 @@ def test_policy_steps_scope_script_private_access_to_changed_python(tmp_path):
     script_path.parent.mkdir(parents=True, exist_ok=True)
     script_path.write_text('from scripts.shared._internal import value\n', encoding='utf-8')
     changed_files = ['scripts/run/demo.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -68,8 +68,8 @@ def test_policy_steps_scope_script_private_access_when_checker_changes(tmp_path)
         'scripts/checks/check_script_private_access.py',
         'scripts/run/demo.py',
     ]
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,

@@ -36,11 +36,23 @@ from scripts.run.policy.constants import CLI_TOOLING_PATHS
 from scripts.run.policy.constants import TEXT_SUFFIXES
 
 # ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'build_change_flags',
+    'collect_cli_smoke_targets',
+    'is_text_path',
+    'normalize_changed',
+    'resolve_cli_change_flags',
+]
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
 
-def _normalize_changed(paths: List[str]) -> List[str]:
+def normalize_changed(paths: List[str]) -> List[str]:
     """Normalize changed file paths to slash-separated form."""
     return [Path(path).as_posix() for path in paths]
 
@@ -55,7 +67,7 @@ def _has_suffix(paths: List[str], suffixes: List[str]) -> bool:
     return any(path.endswith(suffix) for path in paths for suffix in suffixes)
 
 
-def _is_text_path(path: str) -> bool:
+def is_text_path(path: str) -> bool:
     """Return True when path belongs to configured text suffixes."""
     return any(path.endswith(suffix) for suffix in TEXT_SUFFIXES)
 
@@ -180,9 +192,9 @@ def _is_handoff_report_path(path: str) -> bool:
     )
 
 
-def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
+def build_change_flags(paths: List[str]) -> Dict[str, bool]:
     """Build policy flags from changed paths."""
-    normalized = _normalize_changed(paths)
+    normalized = normalize_changed(paths)
     flags: Dict[str, bool] = {
         'packages': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/']),
         'scripts': _has_prefix(normalized, [f'{SCRIPTS_DIRNAME}/']),
@@ -219,7 +231,7 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         or _has_suffix(normalized, ['.lock']),
         'pyproject': _has_suffix(normalized, ['pyproject.toml']),
         'python': _has_suffix(normalized, ['.py']),
-        'text': any(_is_text_path(path) for path in normalized),
+        'text': any(is_text_path(path) for path in normalized),
         'markdown': _has_suffix(normalized, ['.md']),
         'resources': _has_prefix(normalized, ['resources/'])
         or any(path in _RESOURCE_SCOPE_PATHS for path in normalized),
@@ -320,11 +332,11 @@ def _is_cli_script_file(path: Path) -> bool:
     return path.exists() and path.is_file()
 
 
-def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
     """Return changed CLI targets for smoke/completions checks."""
     if not changed_files:
         return []
-    normalized = _normalize_changed(changed_files)
+    normalized = normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     cli_prefix = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}/'
@@ -358,7 +370,7 @@ def _has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
     return False
 
 
-def _resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> Dict[str, bool]:
+def resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> Dict[str, bool]:
     """Derive CLI-specific flags for changed-only policy runs."""
     flags: Dict[str, bool] = {
         'cli_apps': False,
@@ -368,9 +380,9 @@ def _resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) ->
     }
     if not changed_files:
         return flags
-    normalized = _normalize_changed(changed_files)
+    normalized = normalize_changed(changed_files)
     cli_tooling_changed = any(path in CLI_TOOLING_PATHS for path in normalized)
-    cli_targets = _collect_cli_smoke_targets(root, changed_files)
+    cli_targets = collect_cli_smoke_targets(root, changed_files)
     missing_cli_scripts = _has_missing_cli_scripts(root, normalized)
     cli_apps = bool(cli_targets) or missing_cli_scripts
     flags['cli_apps'] = cli_apps
@@ -378,3 +390,11 @@ def _resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) ->
     flags['cli_completions'] = cli_apps or cli_tooling_changed
     flags['cli_smoke'] = bool(cli_targets)
     return flags
+
+
+# Backward-compatible aliases for local legacy callers and patch points.
+_normalize_changed = normalize_changed
+_is_text_path = is_text_path
+_build_change_flags = build_change_flags
+_collect_cli_smoke_targets = collect_cli_smoke_targets
+_resolve_cli_change_flags = resolve_cli_change_flags

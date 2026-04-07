@@ -1,4 +1,4 @@
-﻿"""Work-tracking focused tests for scripts.run.run_policy helpers."""
+"""Work-tracking focused tests for scripts.run.run_policy helpers."""
 
 # ============================================================================
 # Imports
@@ -28,8 +28,8 @@ def _policy_steps(*args, **kwargs):  # noqa: ANN202, ANN001
 
 def test_policy_steps_enable_strict_work_tracking_readiness_flag(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = _policy_steps(  # noqa: SLF001
         True,
         None,
@@ -63,8 +63,8 @@ def test_policy_steps_enable_strict_work_tracking_readiness_flag(tmp_path):
 
 def test_policy_steps_enable_dual_track_reconcile_step(tmp_path, monkeypatch):
     changed_files = ['scripts/run/run_policy.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
@@ -113,8 +113,8 @@ def test_policy_steps_enable_dual_track_reconcile_step(tmp_path, monkeypatch):
 
 def test_policy_steps_enable_work_tracking_stability_window_step(tmp_path, monkeypatch):
     changed_files = ['scripts/run/run_policy.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
@@ -191,8 +191,8 @@ def test_policy_steps_enable_work_tracking_stability_window_step(tmp_path, monke
 
 def test_policy_steps_enable_work_tracking_master_switch_drill_step(tmp_path, monkeypatch):
     changed_files = ['scripts/run/run_policy.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
@@ -268,8 +268,8 @@ def test_policy_steps_enable_work_tracking_master_switch_drill_step(tmp_path, mo
 
 def test_policy_steps_enable_work_tracking_master_switch_snapshot_step(tmp_path, monkeypatch):
     changed_files = ['scripts/run/run_policy.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
@@ -370,8 +370,8 @@ def test_policy_steps_enable_work_tracking_master_switch_snapshot_step(tmp_path,
 
 def test_policy_steps_enable_work_tracking_ops_cycle_step(tmp_path, monkeypatch):
     changed_files = ['scripts/run/run_policy.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
@@ -479,8 +479,8 @@ def test_policy_steps_normalize_blank_work_tracking_env_file_to_canonical_defaul
     tmp_path, monkeypatch
 ):
     changed_files = ['scripts/run/run_policy.py']
-    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
 
     def _fake_get_env(name, default=None):  # noqa: ANN001
         mapping = {
