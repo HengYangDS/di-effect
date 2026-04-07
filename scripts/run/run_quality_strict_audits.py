@@ -338,6 +338,16 @@ def _ruff_display(diagnostic: Dict[str, Any]) -> str:
     return '{path}:{line}:{column} {code}: {message}'.format(**diagnostic)
 
 
+def _ruff_new_findings(diagnostics: Sequence[Dict[str, Any]], baseline: Set[str]) -> List[str]:
+    """Backward-compatible wrapper for strict Ruff baseline diffing."""
+    return ruff_new_findings(diagnostics, baseline)
+
+
+def _ruff_baseline_items(diagnostics: Sequence[Dict[str, Any]]) -> Set[str]:
+    """Backward-compatible wrapper for strict Ruff baseline aggregation."""
+    return ruff_baseline_items(diagnostics)
+
+
 def _run_ruff_audit(args: SimpleNamespace, root: Path) -> int:
     """Run strict Ruff and diff against the tracked baseline."""
     emit_line('Strict profile: ruff...')
@@ -351,7 +361,7 @@ def _run_ruff_audit(args: SimpleNamespace, root: Path) -> int:
         _emit_process_output(stdout=stdout, stderr=stderr)
         emit_line(f'Strict Ruff output could not be parsed: {exc}')
         return 1
-    baseline_items = ruff_baseline_items(diagnostics)
+    baseline_items = _ruff_baseline_items(diagnostics)
     if bool(args.refresh_baselines):
         _write_baseline(
             baseline_path,
@@ -378,7 +388,7 @@ def _run_ruff_audit(args: SimpleNamespace, root: Path) -> int:
     )
     if baseline_keys is None:
         return 1
-    new_findings = ruff_new_findings(diagnostics, baseline_keys)
+    new_findings = _ruff_new_findings(diagnostics, baseline_keys)
     if not new_findings:
         emit_line('Strict Ruff diagnostics matched baseline; no new findings.')
         return 0

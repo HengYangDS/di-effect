@@ -67,6 +67,13 @@ def test_missing_stable_paths_file(tmp_path: Path):
 
 def test_run_emits_failure_report_for_missing_stable_paths(monkeypatch, tmp_path: Path):
     reports = []
+    issues = ['stable_paths file not found: docs/_meta/stable_paths.toml']
+    hint = 'restore missing stable paths or update the stable path registry only through approved governance'
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        rows=[('Stable paths file', 'docs/_meta/stable_paths.toml')],
+        issues=issues,
+        hint=hint,
+    )
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
         reporting_module,
@@ -82,10 +89,15 @@ def test_run_emits_failure_report_for_missing_stable_paths(monkeypatch, tmp_path
             rendering_module.render_check_failure_report(
                 'Stable path integrity',
                 rows=[('Stable paths file', 'docs/_meta/stable_paths.toml')],
-                issues=['stable_paths file not found: docs/_meta/stable_paths.toml'],
-                hint='restore missing stable paths or update the stable path registry only through approved governance',
+                issues=issues,
+                hint=hint,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Stable path integrity',
+                'report_sections': report_sections,
+            },
         )
     ]
 

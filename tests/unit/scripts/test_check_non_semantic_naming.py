@@ -287,6 +287,11 @@ def test_validate_exception_inventory_flags_missing_change_slug_target(monkeypat
 
 def test_main_emits_failure_report_for_semantic_naming_violations(monkeypatch, tmp_path: Path):
     reports = []
+    issues = [
+        'policy exception drift',
+        'scripts/planning02-helper.py: forbidden unstable token "planning02" in file name',
+    ]
+    report_sections = reporting_module._check_failure_sections(issues=issues)  # noqa: SLF001
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(
@@ -319,12 +324,14 @@ def test_main_emits_failure_report_for_semantic_naming_violations(monkeypatch, t
         (
             rendering_module.render_check_failure_report(
                 'Semantic naming',
-                issues=[
-                    'policy exception drift',
-                    'scripts/planning02-helper.py: forbidden unstable token "planning02" in file name',
-                ],
+                issues=issues,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Semantic naming',
+                'report_sections': report_sections,
+            },
         )
     ]
 

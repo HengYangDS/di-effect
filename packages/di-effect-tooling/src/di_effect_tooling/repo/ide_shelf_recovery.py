@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
+from contextlib import suppress
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -64,7 +65,16 @@ _WINDOWS_LONG_PATH_THRESHOLD = 248
 
 
 class IdeShelfEntry(NamedTuple):
-    """Structured metadata for one shelf patch payload."""
+    """Structured metadata for one shelf patch payload.
+
+    Attributes:
+        patch_path (Path): Absolute path to the shelf patch file.
+        patch_relative_path (str): Patch path relative to the recovered shelf root.
+        metadata_path (Optional[Path]): Absolute path to the JetBrains shelf metadata file.
+        metadata_relative_path (Optional[str]): Metadata path relative to the recovered shelf root.
+        description (str): Human-facing description for the shelf entry.
+        changed_paths (Tuple[str, ...]): Repository-relative paths changed by the patch.
+    """
 
     patch_path: Path
     patch_relative_path: str
@@ -75,7 +85,22 @@ class IdeShelfEntry(NamedTuple):
 
 
 class IdeShelfRecoveryResult(NamedTuple):
-    """Structured result for one IDE shelf recovery run."""
+    """Structured result for one IDE shelf recovery run.
+
+    Attributes:
+        source_status (PrimaryWorktreeStatus): Source checkout status before recovery.
+        source_shelf_root (Path): Source `.idea/shelf` directory that was recovered.
+        target_root (Path): Target checkout or task worktree that received the patch payloads.
+        target_branch (str): Target branch name used for the recovery.
+        archive_root (Path): Archive directory that stores the copied source shelf state.
+        bootstrap (Optional[TaskWorktreeBootstrapResult]): Bootstrap result when a new task
+            worktree was created.
+        entries (Tuple[IdeShelfEntry, ...]): Shelf entries discovered in the source shelf root.
+        applied_paths (Tuple[str, ...]): Deduplicated repository-relative paths applied to the
+            target worktree.
+        dropped_source (bool): Whether the source shelf root was removed after recovery.
+        primary_repaired (bool): Whether the primary worktree branch was repaired after recovery.
+    """
 
     source_status: PrimaryWorktreeStatus
     source_shelf_root: Path
@@ -90,7 +115,14 @@ class IdeShelfRecoveryResult(NamedTuple):
 
 
 def collect_ide_shelf_entries(root: Path) -> Tuple[IdeShelfEntry, ...]:
-    """Collect patch-bearing shelf entries from one checkout root."""
+    """Collect patch-bearing shelf entries from one checkout root.
+
+    Args:
+        root (Path): Checkout root that contains the `.idea/shelf` tree.
+
+    Returns:
+        Tuple[IdeShelfEntry, ...]: Parsed shelf entries that contain patch payloads.
+    """
     return _collect_ide_shelf_entries_from_root(Path(root).resolve())
 
 
@@ -105,7 +137,25 @@ def recover_ide_shelf(
     drop_source: bool = False,
     repair_primary: bool = False,
 ) -> IdeShelfRecoveryResult:
-    """Recover one hidden `.idea/shelf` tree into explicit task-worktree state."""
+    """Recover one hidden `.idea/shelf` tree into explicit task-worktree state.
+
+    Args:
+        root (Path): Repository root used to evaluate primary-worktree state.
+        current_root (Optional[Path]): Current checkout root that contains the shelf tree.
+        branch_name (Optional[object]): Optional task branch override for the recovery target.
+        target_path (Optional[Path]): Optional explicit target worktree path override.
+        base_ref (Optional[str]): Optional base ref used when bootstrapping a new target worktree.
+        expected_primary_branch (Optional[str]): Optional expected primary branch override.
+        drop_source (bool): Remove the source `.idea/shelf` tree after a successful recovery.
+        repair_primary (bool): Repair the primary worktree branch after dropping the source shelf.
+
+    Returns:
+        IdeShelfRecoveryResult: Structured recovery result for the completed operation.
+
+    Raises:
+        RuntimeError: If the requested recovery mode is invalid, the source shelf tree is missing,
+            the target worktree is dirty, or no patch payloads are found.
+    """
     if repair_primary and not drop_source:
         raise RuntimeError(
             'repair_primary requires drop_source=True so the primary checkout is clean before repair.'
@@ -138,11 +188,8 @@ def recover_ide_shelf(
     recovery_id = _build_recovery_id(status, entries=entries)
     archive_root = (target_root / _IDE_SHELF_RECOVERY_ARTIFACTS_ROOT / recovery_id).resolve()
     archived_shelf_root = archive_root / _ARCHIVED_SOURCE_DIRNAME
-    _normalize_long_path(archived_shelf_root.parent).mkdir(parents=True, exist_ok=True)
-    shutil.copytree(
-        _normalize_long_path(source_shelf_root),
-        _normalize_long_path(archived_shelf_root),
-    )
+    _mkdir_long_path(archived_shelf_root.parent, parents=True, exist_ok=True)
+    _copytree_long_path(source_shelf_root, archived_shelf_root)
     if not entries:
         message = (
             'Recovered hidden shelf tree to {0}, but no patch payloads were found. '
@@ -186,7 +233,6 @@ def recover_ide_shelf(
 
 
 def _collect_ide_shelf_entries_from_root(root: Path) -> Tuple[IdeShelfEntry, ...]:
-    """Collect patch-bearing shelf entries from one checkout root."""
     shelf_root = root / _SHELF_DIR
     if not _normalize_long_path(shelf_root).is_dir():
         return ()
@@ -218,7 +264,6 @@ def _load_metadata_by_patch(
     project_root: Path,
     shelf_root: Path,
 ) -> Dict[Path, Tuple[Optional[Path], str]]:
-    """Map resolved patch paths to optional XML metadata and descriptions."""
     payload: Dict[Path, Tuple[Optional[Path], str]] = {}
     for metadata_path in sorted(shelf_root.rglob('*.xml'), key=lambda path: path.as_posix()):
         patch_path, description = _parse_shelf_metadata(metadata_path, project_root)
@@ -232,7 +277,6 @@ def _parse_shelf_metadata(
     metadata_path: Path,
     project_root: Path,
 ) -> Tuple[Optional[Path], str]:
-    """Parse one JetBrains shelf metadata XML file."""
     try:
         root = ET.parse(str(_normalize_long_path(metadata_path))).getroot()  # noqa: S314
     except (ET.ParseError, OSError):
@@ -254,7 +298,6 @@ def _parse_shelf_metadata(
 
 
 def _resolve_project_path(project_root: Path, raw_path: str) -> Optional[Path]:
-    """Resolve one JetBrains `$PROJECT_DIR$` path token."""
     token = str(raw_path or '').strip()
     if not token:
         return None
@@ -267,14 +310,12 @@ def _resolve_project_path(project_root: Path, raw_path: str) -> Optional[Path]:
 
 
 def _default_entry_description(patch_path: Path) -> str:
-    """Return a stable fallback description for one shelf patch."""
     if patch_path.name == 'shelved.patch':
         return patch_path.parent.name
     return patch_path.stem
 
 
 def _extract_patch_paths(patch_text: str) -> Tuple[str, ...]:
-    """Extract stable changed-path hints from one patch payload."""
     paths: List[str] = []
     seen = set()
     for raw_line in patch_text.splitlines():
@@ -288,7 +329,6 @@ def _extract_patch_paths(patch_text: str) -> Tuple[str, ...]:
 
 
 def _patch_line_candidate(line: str) -> str:
-    """Return one changed-path candidate from a patch line."""
     if line.startswith('diff --git '):
         parts = line.split()
         if len(parts) >= _PATCH_DIFF_MIN_PARTS:
@@ -311,7 +351,6 @@ def _resolve_recovery_target(
     target_path: Optional[Path],
     base_ref: Optional[str],
 ) -> Tuple[str, Path, Optional[TaskWorktreeBootstrapResult]]:
-    """Resolve the explicit worktree used for shelf recovery."""
     current_root = status.current_worktree.path.resolve()
     current_branch = str(status.current_worktree.branch or '').strip()
     resolved_target_path = Path(target_path).resolve() if target_path is not None else None
@@ -340,7 +379,6 @@ def _resolve_recovery_task_branch(
     *,
     requested: Optional[object],
 ) -> str:
-    """Return the task branch used for automatic shelf recovery."""
     token = str(requested or '').strip()
     if token:
         return normalize_task_branch_name(token)
@@ -353,7 +391,6 @@ def _resolve_recovery_task_branch(
 
 
 def _safe_branch_suffix(branch_name: str) -> str:
-    """Return a branch token safe for use inside one task suffix."""
     pieces = []
     for char in str(branch_name or ''):
         if char.isalnum() or char in ('-', '_'):
@@ -369,7 +406,6 @@ def _build_recovery_id(
     *,
     entries: Tuple[IdeShelfEntry, ...],
 ) -> str:
-    """Return the archive directory token for one shelf recovery run."""
     stamp = datetime.now(timezone.utc).strftime(_RECOVERY_STAMP_FORMAT)
     seed = _build_recovery_seed(status, entries=entries)
     digest = hashlib.blake2s(
@@ -384,7 +420,6 @@ def _build_recovery_seed(
     *,
     entries: Tuple[IdeShelfEntry, ...],
 ) -> str:
-    """Return the stable recovery seed used for archive naming."""
     current_branch = str(status.current_worktree.branch or '').strip()
     if current_branch and current_branch != status.expected_branch:
         return current_branch
@@ -394,7 +429,6 @@ def _build_recovery_seed(
 
 
 def _worktree_has_non_shelf_changes(root: Path) -> bool:
-    """Return whether a worktree has changes outside `.idea/shelf`."""
     status_lines = _git_lines(root, ['status', '--porcelain', '--untracked-files=all'])
     for line in status_lines:
         if _status_line_targets_only_shelf(line):
@@ -404,7 +438,6 @@ def _worktree_has_non_shelf_changes(root: Path) -> bool:
 
 
 def _status_line_targets_only_shelf(line: str) -> bool:
-    """Return True when a porcelain status line only refers to `.idea/shelf`."""
     payload = str(
         line[_PORCELAIN_STATUS_PATH_OFFSET:] if len(line) > _PORCELAIN_STATUS_PATH_OFFSET else ''
     ).strip()
@@ -421,7 +454,6 @@ def _status_line_targets_only_shelf(line: str) -> bool:
 
 
 def _git_apply_bytes(root: Path, patch_bytes: bytes) -> None:
-    """Apply one textual git patch payload inside the target worktree."""
     if not patch_bytes:
         return
     git_executable = shutil.which('git')
@@ -444,7 +476,6 @@ def _git_apply_bytes(root: Path, patch_bytes: bytes) -> None:
 
 
 def _git_lines(root: Path, args: List[str]) -> Tuple[str, ...]:
-    """Return one git line payload or raise on failure."""
     result = run_command(
         ['git', *args],
         cwd=root,
@@ -462,7 +493,6 @@ def _git_lines(root: Path, args: List[str]) -> Tuple[str, ...]:
 
 
 def _combine_paths(*groups: Tuple[str, ...]) -> List[str]:
-    """Return stable deduplicated path sequences."""
     combined: List[str] = []
     seen = set()
     for group in groups:
@@ -476,12 +506,42 @@ def _combine_paths(*groups: Tuple[str, ...]) -> List[str]:
 
 
 def _same_path(left: Path, right: Path) -> bool:
-    """Return whether two paths resolve to the same filesystem location."""
     return os.path.normcase(str(left.resolve())) == os.path.normcase(str(right.resolve()))
 
 
+def _copytree_long_path(source: Path, destination: Path) -> None:
+    normalized_source = _normalize_long_path(source)
+    if not normalized_source.is_dir():
+        message = 'Source tree not found: {0}'.format(source.as_posix())
+        raise FileNotFoundError(message)
+    _mkdir_long_path(destination, parents=True, exist_ok=False)
+    for entry in normalized_source.iterdir():
+        source_entry = source / entry.name
+        destination_entry = destination / entry.name
+        if _normalize_long_path(source_entry).is_dir():
+            _copytree_long_path(source_entry, destination_entry)
+            continue
+        _copy_file_long_path(source_entry, destination_entry)
+    with suppress(OSError):
+        shutil.copystat(
+            str(normalized_source),
+            str(_normalize_long_path(destination)),
+        )
+
+
+def _copy_file_long_path(source: Path, destination: Path) -> None:
+    _mkdir_long_path(destination.parent, parents=True, exist_ok=True)
+    shutil.copy2(
+        str(_normalize_long_path(source)),
+        str(_normalize_long_path(destination)),
+    )
+
+
+def _mkdir_long_path(path: Path, *, parents: bool, exist_ok: bool) -> None:
+    _normalize_long_path(path).mkdir(parents=parents, exist_ok=exist_ok)
+
+
 def _normalize_long_path(path: Path) -> Path:
-    """Return the filesystem-safe path for long Windows paths."""
     if os.name != 'nt':
         return path
     path_str = str(path)
@@ -504,10 +564,8 @@ def _normalize_long_path(path: Path) -> Path:
 
 
 def _read_bytes(path: Path) -> bytes:
-    """Read bytes from path with Windows long-path normalization."""
     return _normalize_long_path(path).read_bytes()
 
 
 def _read_text(path: Path) -> str:
-    """Read text from path with Windows long-path normalization."""
     return _normalize_long_path(path).read_text(encoding='utf-8', errors='replace')

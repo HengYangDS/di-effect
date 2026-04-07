@@ -17,6 +17,17 @@ from scripts.checks import check_openspec_capability_profiles as module
 
 def test_main_emits_failure_report_for_profile_alignment_issues(monkeypatch, tmp_path: Path):
     reports = []
+    issues = ['openspec/specs/alpha/capability.toml: missing family metadata']
+    hint = (
+        'update capability.toml files and family metadata so tracked profiles align '
+        'with the live capability catalog'
+    )
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        rows=[('Profiles', 1), ('Live capabilities', 1)],
+        issues=issues,
+        hint=hint,
+        issue_title='Alignment issues',
+    )
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(
@@ -42,14 +53,16 @@ def test_main_emits_failure_report_for_profile_alignment_issues(monkeypatch, tmp
             rendering_module.render_check_failure_report(
                 'OpenSpec capability profiles',
                 rows=[('Profiles', 1), ('Live capabilities', 1)],
-                issues=['openspec/specs/alpha/capability.toml: missing family metadata'],
-                hint=(
-                    'update capability.toml files and family metadata so tracked profiles align '
-                    'with the live capability catalog'
-                ),
+                issues=issues,
+                hint=hint,
                 issue_title='Alignment issues',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'OpenSpec capability profiles',
+                'report_sections': report_sections,
+            },
         )
     ]
 

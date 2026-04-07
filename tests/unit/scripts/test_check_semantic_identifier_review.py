@@ -632,6 +632,10 @@ def test_run_skips_when_no_relevant_files_changed(monkeypatch):
 
 def test_run_emits_failure_report_when_review_issues_are_found(monkeypatch, tmp_path):
     reports = []
+    issues = [
+        'packages/pkg/runtime.py:1:current_subject: unreviewed symbol review token(s): current'
+    ]
+    report_sections = reporting_module._check_failure_sections(issues=issues)  # noqa: SLF001
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(
@@ -666,12 +670,14 @@ def test_run_emits_failure_report_when_review_issues_are_found(monkeypatch, tmp_
         (
             rendering_module.render_check_failure_report(
                 'Semantic identifier review',
-                issues=[
-                    'packages/pkg/runtime.py:1:current_subject: '
-                    'unreviewed symbol review token(s): current'
-                ],
+                issues=issues,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Semantic identifier review',
+                'report_sections': report_sections,
+            },
         )
     ]
 

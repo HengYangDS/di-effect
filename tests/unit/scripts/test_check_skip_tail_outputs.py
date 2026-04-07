@@ -41,7 +41,6 @@ def test_adr_metadata_emits_skip_when_no_adr_files(monkeypatch, tmp_path: Path):
 def test_cli_completions_emits_cache_skip(monkeypatch, tmp_path: Path):
     messages = []
     monkeypatch.setattr(check_cli_completions, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(check_cli_completions, 'build_module_command', lambda *args: ['python'])
     monkeypatch.setattr(check_cli_completions, '_resolve_cache_enabled', lambda value: True)
     monkeypatch.setattr(
         check_cli_completions,

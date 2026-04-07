@@ -166,6 +166,25 @@ def test_invalid_policy_toml_detected(tmp_path: Path):
 def test_run_emits_failure_report_when_machine_doc_violations_exist(monkeypatch):
     reports = []
     violations = ['skills/test/agents/interface.yaml: "interface" is a required property']
+    report_sections = [
+        {
+            'title': 'Summary',
+            'rows': [
+                {'label': 'Status', 'value': 'failed'},
+                {'label': 'Issues', 'value': 1},
+            ],
+        },
+        {
+            'title': 'Issues',
+            'bullets': violations,
+        },
+        {
+            'title': 'Hint',
+            'bullets': [
+                'fix machine document payloads or align them with the referenced JSON Schemas'
+            ],
+        },
+    ]
 
     monkeypatch.setattr(module, 'repo_root', lambda: Path('/repo'))
     monkeypatch.setattr(module, '_check_machine_doc_schemas', lambda **kwargs: violations)
@@ -190,7 +209,12 @@ def test_run_emits_failure_report_when_machine_doc_violations_exist(monkeypatch)
                 issues=violations,
                 hint='fix machine document payloads or align them with the referenced JSON Schemas',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Machine doc schema',
+                'report_sections': report_sections,
+            },
         )
     ]
 

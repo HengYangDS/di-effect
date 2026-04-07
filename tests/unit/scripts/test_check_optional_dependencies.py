@@ -34,6 +34,19 @@ def test_run_emits_failure_report_for_optional_dependency_drift(monkeypatch, tmp
     package_dir = tmp_path / 'packages' / 'pkg-demo'
     (package_dir / 'src').mkdir(parents=True, exist_ok=True)
     (package_dir / 'pyproject.toml').write_text('', encoding='utf-8')
+    issues = [
+        'pkg-demo: missing in optional-dependencies: pandas; unused optional-dependencies: pytest'
+    ]
+    hint = (
+        'align optional() usage with project.optional-dependencies and remove stale '
+        'dependency declarations or update the ignore policy'
+    )
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        rows=[('Packages', 1)],
+        issues=issues,
+        hint=hint,
+        issue_title='Package mismatches',
+    )
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, '_iter_package_dirs', lambda _root: [package_dir])  # noqa: SLF001
@@ -59,17 +72,16 @@ def test_run_emits_failure_report_for_optional_dependency_drift(monkeypatch, tmp
             rendering_module.render_check_failure_report(
                 'Optional dependency usage',
                 rows=[('Packages', 1)],
-                issues=[
-                    'pkg-demo: missing in optional-dependencies: pandas; '
-                    'unused optional-dependencies: pytest'
-                ],
-                hint=(
-                    'align optional() usage with project.optional-dependencies and remove stale '
-                    'dependency declarations or update the ignore policy'
-                ),
+                issues=issues,
+                hint=hint,
                 issue_title='Package mismatches',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Optional dependency usage',
+                'report_sections': report_sections,
+            },
         )
     ]
 

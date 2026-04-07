@@ -215,6 +215,20 @@ def test_require_executable_emits_report_when_missing(monkeypatch):
     assert 'Install Node first.' in report
 
 
+def test_find_executable_falls_back_to_interpreter_sibling(monkeypatch, tmp_path):
+    scripts_dir = tmp_path / 'Scripts'
+    scripts_dir.mkdir()
+    python_executable = scripts_dir / 'python.exe'
+    python_executable.write_text('', encoding='utf-8')
+    ty_executable = scripts_dir / 'ty.exe'
+    ty_executable.write_text('', encoding='utf-8')
+
+    monkeypatch.setattr(module.shutil, 'which', lambda _name: None)
+    monkeypatch.setattr(module.sys, 'executable', str(python_executable))
+
+    assert module.find_executable('ty') == str(ty_executable)
+
+
 def test_resolve_npx_command_emits_report_when_required_and_missing(monkeypatch):
     emitted = []
     monkeypatch.setattr(module.shutil, 'which', lambda _name: None)

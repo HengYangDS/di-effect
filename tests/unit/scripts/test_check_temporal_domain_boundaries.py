@@ -90,6 +90,14 @@ def test_main_emits_failure_report_when_temporal_domain_issues_are_found(
 ):
     reports = []
     issues = ['forbidden_path_present:packages/di-effect-tooling/src/di_effect_tooling/autonomy']
+    hint = (
+        'bind Temporal scripts to orchestration/governance domain modules and remove '
+        'compatibility residue'
+    )
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        issues=issues,
+        hint=hint,
+    )
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_collect_issues', lambda root: issues)
@@ -107,9 +115,14 @@ def test_main_emits_failure_report_when_temporal_domain_issues_are_found(
             rendering_module.render_check_failure_report(
                 'Temporal domain boundaries',
                 issues=issues,
-                hint='bind Temporal scripts to orchestration/governance domain modules and remove compatibility residue',
+                hint=hint,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Temporal domain boundaries',
+                'report_sections': report_sections,
+            },
         )
     ]
 
