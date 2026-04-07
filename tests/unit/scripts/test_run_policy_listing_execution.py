@@ -236,7 +236,7 @@ def test_policy_execution_preflight_skip_avoids_sequential_process_spawn(tmp_pat
     monkeypatch.setattr(policy_execution, 'parallel_readonly_enabled', lambda _args: False)
     monkeypatch.setattr(
         policy_preflight_cache,
-        '_maybe_emit_preflight_cache_skip',
+        'maybe_emit_preflight_cache_skip',
         lambda **kwargs: True,
     )
     monkeypatch.setattr(
@@ -276,7 +276,7 @@ def test_policy_execution_preflight_skip_avoids_parallel_process_spawn(tmp_path,
 
     monkeypatch.setattr(
         policy_preflight_cache,
-        '_maybe_emit_preflight_cache_skip',
+        'maybe_emit_preflight_cache_skip',
         lambda **kwargs: True,
     )
     monkeypatch.setattr(
@@ -357,7 +357,7 @@ def test_import_boundary_contracts_preflight_skip_emits_cache_hit(tmp_path, monk
     )
 
     assert (
-        policy_preflight_cache._maybe_emit_preflight_cache_skip(  # noqa: SLF001
+        policy_preflight_cache.maybe_emit_preflight_cache_skip(  # noqa: SLF001
             label='Check import boundary contracts',
             step={'command': ['python', 'scripts/checks/check_import_boundary_contracts.py']},
             step_env={},

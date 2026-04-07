@@ -289,7 +289,7 @@ def _run_parallel_batch(
             step=step,
         )
         started = time.monotonic()
-        if policy_preflight_cache._maybe_emit_preflight_cache_skip(
+        if policy_preflight_cache.maybe_emit_preflight_cache_skip(
             label=label,
             step=step,
             step_env=step_env,
@@ -414,7 +414,7 @@ def _run_steps(
                 step=step,
             )
             started = time.monotonic()
-            if policy_preflight_cache._maybe_emit_preflight_cache_skip(
+            if policy_preflight_cache.maybe_emit_preflight_cache_skip(
                 label=label,
                 step=step,
                 step_env=step_env,

@@ -12,6 +12,14 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.workflow.cache import load_cache_entries
 
 # ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'maybe_emit_preflight_cache_skip',
+]
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -533,3 +541,7 @@ def _maybe_emit_preflight_cache_skip(
         evidence.emit('DocOS registry sync skipped: cache hit.')
         return True
     return False
+
+
+# Public alias for cross-module callers.
+maybe_emit_preflight_cache_skip = _maybe_emit_preflight_cache_skip
