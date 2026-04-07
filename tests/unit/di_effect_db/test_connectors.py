@@ -6,6 +6,7 @@
 
 import pytest
 
+import di_effect_db.sqlalchemy._shared as _shared
 from di_effect_db.duckdb import create_duckdb_connection
 from di_effect_db.mssql import create_mssql_connection
 from di_effect_db.mssql import create_mssql_pool
@@ -15,7 +16,6 @@ from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.postgres import create_postgres_pool
 from di_effect_db.redis import create_redis_client
 from di_effect_db.sql_builder import build_select_literal_sql
-from di_effect_db.sqlalchemy import _shared
 from di_effect_db.sqlalchemy.config import SqlAlchemyEngineConfig
 from di_effect_db.sqlalchemy.config import SqlAlchemySessionConfig
 from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine

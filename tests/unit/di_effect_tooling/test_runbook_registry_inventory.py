@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from di_effect_tooling.repo import runbook_registry_inventory as module
+import di_effect_tooling.repo.runbook_registry_inventory as module
 
 # ============================================================================
 # Tests

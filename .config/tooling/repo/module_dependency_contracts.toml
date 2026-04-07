@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-01"
+updated = "2026-04-07"
 
 [contracts]
 module_asset_kind = "Module"
@@ -41,6 +41,23 @@ owned_paths = [
 ]
 allowed_dependency_ids = [
   "mod:di-effect-tooling.config",
+  "mod:di-effect-tooling.repo.worktree",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.worktree"
+module_scope = "di-effect-tooling.repo.worktree"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/policy.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/integration_branch.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/worktree_runtime.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.support",
 ]
 
 [[module_scope]]

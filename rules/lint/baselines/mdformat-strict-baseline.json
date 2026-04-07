@@ -1,6 +1,9 @@
 {
   "format": "keys-v1",
-  "items": [],
+  "items": [
+    "docs/adr/accepted/adr-032-compatibility-base-boundary.md",
+    "docs/operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md"
+  ],
   "tool": "mdformat-strict",
   "version": 1
 }

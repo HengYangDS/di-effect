@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
+import di_effect_tooling.packaging._pyproject_layout_support as _pyproject_layout_support
 import di_effect_tooling.packaging.pyproject_layout as mod
-from di_effect_tooling.packaging import _pyproject_layout_support
 
 # ============================================================================
 # _is_table_separator

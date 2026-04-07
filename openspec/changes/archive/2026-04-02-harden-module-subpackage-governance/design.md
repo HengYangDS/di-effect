@@ -48,7 +48,8 @@ because the namespace model was never made singular.
 
   - `check_module_layout` as the proof-lane enforcement surface
   - `check_package_init_boundaries` as the boundary-only package-root enforcement surface
-  - `rules/guidelines/context_rationale.md` as the human-facing repository rationale surface
+  - [rules/guidelines/context_rationale.md](../../../../rules/guidelines/context_rationale.md)
+    as the human-facing repository rationale surface
 
 - Rejected parallel workflow:
 
@@ -64,17 +65,14 @@ because the namespace model was never made singular.
   Rationale: a single-file concept maps to `<concept>.py`; a multi-file concept maps to
   `<concept>/`. This is the smallest rule that covers file naming, import shape, package roots, and
   test mirroring without extra exception branches.
-
 - Decision: package roots stay boundary-only.
   Rationale: `__init__.py` becomes a namespace marker instead of an alternate API layer. Public
   imports come from `api.py` when one stable facade is needed, or from concrete submodules when no
   facade is justified.
-
 - Decision: namespace-family enforcement is a targeted ratchet for governed library code.
   Rationale: existing historical debt is large enough that immediate repo-wide full-scan failure
   would force baseline churn or a large unrelated migration wave. Targeted enforcement keeps the
   rule hard for touched families without introducing new waiver shells.
-
 - Decision: the change ships multiple reference migrations, not one-off exceptions.
   Rationale: `repo_ontology/`, `section_governance/`, `quality_tool_inventory/`,
   `skill_discovery/`, `openspec_changed/`, `openspec_spec/`, `openspec_change/`, and
@@ -90,12 +88,10 @@ because the namespace model was never made singular.
 - Risk: targeted-only enforcement leaves untouched historical families in place for now.
   Mitigation: the rule is singular and hard for any touched family, and the repository can migrate
   the remaining families incrementally without inventing new exception files.
-
 - Risk: the current detection uses stable static evidence (`library` context plus family-size
   threshold) rather than trying to infer every possible conceptual split.
   Mitigation: that keeps false positives low while still catching the large structural families that
   motivated the change.
-
 - Risk: import paths for migrated concepts change.
   Mitigation: this change updates the tracked call sites directly and intentionally avoids
   compatibility re-export shims so the repository converges to one import model.
