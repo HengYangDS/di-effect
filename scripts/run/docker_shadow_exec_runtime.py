@@ -48,7 +48,7 @@ def _remove_shadow_root_local(path: Path) -> None:
 
 def _materialize_shadow_local(source_root: Path, shadow_root: Path, env: Dict[str, str]) -> None:
     """Materialize the selected repo snapshot into one local shadow root."""
-    docker_shadow_materialization._materialize_shadow_local(
+    docker_shadow_materialization.materialize_shadow_local(
         source_root,
         shadow_root,
         env,
@@ -87,17 +87,17 @@ def _sync_back_worktree_local(source_root: Path, shadow_root: Path) -> None:
         shadow_root,
         ['status', '--porcelain=v1', '-z', '--untracked-files=all'],
     )
-    modified, deleted, untracked = docker_shadow_materialization._parse_shadow_worktree_delta_status(
+    modified, deleted, untracked = docker_shadow_materialization.parse_shadow_worktree_delta_status(
         payload
     )
     deleted_set = set(deleted)
     copy_paths = [path for path in [*modified, *untracked] if path not in deleted_set]
-    docker_shadow_transfer._copy_shadow_paths_back_local(
+    docker_shadow_transfer.copy_shadow_paths_back_local(
         source_root,
         shadow_root,
         copy_paths,
     )
-    docker_shadow_transfer._delete_host_paths(source_root, deleted)
+    docker_shadow_transfer.delete_host_paths(source_root, deleted)
 
 
 def _ensure_shadow_local_ready(
@@ -113,7 +113,7 @@ def _ensure_shadow_local_ready(
         return
     if refresh_shadow_root:
         try:
-            if docker_shadow_materialization._refresh_shadow_local(
+            if docker_shadow_materialization.refresh_shadow_local(
                 source_root,
                 shadow_root,
                 env,

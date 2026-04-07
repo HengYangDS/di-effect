@@ -177,7 +177,7 @@ def _try_copy_snapshot_paths_via_native_tar(
             Path(file_list_path).unlink()
 
 
-def _copy_snapshot_paths_local(
+def copy_snapshot_paths_local(
     source_root: Path,
     shadow_root: Path,
     rel_paths: Sequence[str],
@@ -219,7 +219,7 @@ def _copy_snapshot_paths_local(
         raise RuntimeError(message)
 
 
-def _copy_snapshot_paths_host(
+def copy_snapshot_paths_host(
     source_root: Path,
     *,
     extract_command: Sequence[str],
@@ -265,7 +265,7 @@ def _copy_snapshot_paths_host(
         raise RuntimeError(message)
 
 
-def _copy_shadow_paths_back_local(
+def copy_shadow_paths_back_local(
     source_root: Path,
     shadow_root: Path,
     paths: Sequence[str],
@@ -286,7 +286,7 @@ def _copy_shadow_paths_back_local(
     _extract_tar_stream(payload, source_root)
 
 
-def _copy_shadow_paths_back_host(
+def copy_shadow_paths_back_host(
     target_root: Path,
     *,
     archive_command: Sequence[str],
@@ -364,7 +364,7 @@ def _extract_tar_stream(stream, target_root: Path) -> None:
                     continue
 
 
-def _delete_host_paths(root: Path, paths: Sequence[str]) -> None:
+def delete_host_paths(root: Path, paths: Sequence[str]) -> None:
     """Delete one repo-relative path set from the host worktree.
 
     Args:
