@@ -42,7 +42,6 @@ CLI_COMPLETIONS_CACHE_PATH_ENV = 'DI_EFFECT_CLI_COMPLETIONS_CACHE_PATH'
 CLI_COMPLETIONS_CACHE_VERSION = 1
 CLI_COMPLETIONS_CACHE_DEFAULT = Path('var/cache/cli_completions.json')
 normalize_targets = generate_completions_module.normalize_targets
-run_generation = generate_completions_module._run_generation
 
 # ============================================================================
 # CLI
@@ -133,7 +132,7 @@ def _run(args) -> int:
                 emit_check_skip('CLI completions', reason='cache hit')
                 return 0
 
-    result = run_generation(
+    result = generate_completions_module._run_generation(
         output_dir=args.output_dir,
         shells=args.shells,
         check=use_check,

@@ -276,16 +276,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         script_path=Path(__file__),
     )
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
-    return _run(args, remainder)
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-_run = runner_helpers._run_matrix
-_append_log_message = runner_helpers._append_log_message
-_run_timed_probe = runner_helpers._run_timed_probe
+    return runner_helpers._run_matrix(args, remainder)
 
 
 # ============================================================================

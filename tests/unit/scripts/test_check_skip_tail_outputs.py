@@ -83,7 +83,11 @@ def test_cli_completions_delegates_to_run_generation(monkeypatch, tmp_path: Path
         observed['jobs'] = jobs
         return 0
 
-    monkeypatch.setattr(check_cli_completions, 'run_generation', _fake_run_generation)
+    monkeypatch.setattr(
+        check_cli_completions.generate_completions_module,
+        '_run_generation',
+        _fake_run_generation,
+    )
 
     exit_code = check_cli_completions._run(  # noqa: SLF001
         SimpleNamespace(
