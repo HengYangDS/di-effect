@@ -394,6 +394,7 @@ def _glob_pattern_to_regex(pattern: str) -> str:
         str: Anchored regex string matching the glob.
     """
     escaped = re.escape(pattern)
+    escaped = escaped.replace(r'\/', '/')
     escaped = escaped.replace(r'\*\*/', r'(?:[^/]+/)*')
     escaped = escaped.replace(r'\*\*', r'.*')
     escaped = escaped.replace(r'\*', r'[^/]*')

@@ -87,7 +87,7 @@
     "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/env_contract.py: Module exceeds export split trigger for library: len(__all__)=25 > 12",
     "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py: Module exceeds hard size threshold for library: 1697 > 900 non-empty lines",
     "scripts/checks/check_config_layout.py: Module exceeds hard size threshold for script: 2394 > 1200 non-empty lines",
-    "scripts/checks/check_module_layout.py: Module exceeds soft size threshold for checker_engine: 1923 > 1800 non-empty lines",
+    "scripts/checks/check_module_layout.py: Module exceeds soft size threshold for checker_engine: 1929 > 1800 non-empty lines",
     "scripts/checks/check_openspec_change_completeness.py: Main section must only contain main()",
     "scripts/checks/check_section_governance.py: Module exceeds soft size threshold for script: 1005 > 800 non-empty lines",
     "scripts/checks/check_semantic_identifier_review.py: Module exceeds public class split trigger for script: 3 > 2",

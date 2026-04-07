@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import ast
 from datetime import date
 from types import SimpleNamespace
 
@@ -454,6 +455,52 @@ def test_collect_issues_flags_unreviewed_structured_key_exact_candidate(tmp_path
     path = tmp_path / 'packages' / 'pkg' / 'runtime.py'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("payload = {'owner': 'agent-1'}\n", encoding='utf-8')
+    _patch_review_scope(
+        monkeypatch,
+        structured_key_exact_keys=('owner',),
+        structured_key_exact_scan_roots=('packages',),
+    )
+
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('packages/pkg/runtime.py',),
+        full_scan=False,
+    )
+
+    assert issues == [
+        'packages/pkg/runtime.py:1:owner: unreviewed structured key exact key(s): owner'
+    ]
+
+
+def test_collect_issues_flags_unreviewed_structured_key_exact_candidate_with_ast_str(
+    tmp_path, monkeypatch
+):
+    class _SyntheticStr(ast.AST):
+        _fields = ('s',)
+
+        def __init__(self, value: str, *, lineno: int = 1) -> None:
+            self.s = value
+            self.lineno = lineno
+
+    path = tmp_path / 'packages' / 'pkg' / 'runtime.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("payload = {'owner': 'agent-1'}\n", encoding='utf-8')
+    monkeypatch.setattr(
+        module.ast,
+        'parse',
+        lambda _source: ast.Module(
+            body=[
+                ast.Assign(
+                    targets=[ast.Name(id='payload', ctx=ast.Store())],
+                    value=ast.Dict(
+                        keys=[_SyntheticStr('owner')],
+                        values=[_SyntheticStr('agent-1')],
+                    ),
+                )
+            ],
+            type_ignores=[],
+        ),
+    )
     _patch_review_scope(
         monkeypatch,
         structured_key_exact_keys=('owner',),
