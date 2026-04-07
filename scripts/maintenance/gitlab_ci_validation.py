@@ -1,3 +1,5 @@
+# ruff: noqa: E402, I001
+
 """Validate GitLab CI definitions with shared runtime helpers."""
 
 # ============================================================================
@@ -5,11 +7,18 @@
 # ============================================================================
 
 import os
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Sequence
+
+_SCRIPT_BOOTSTRAP_ROOT = Path(__file__).resolve().parents[2]
+_SCRIPT_BOOTSTRAP_ROOT_VALUE = str(_SCRIPT_BOOTSTRAP_ROOT)
+if _SCRIPT_BOOTSTRAP_ROOT_VALUE not in sys.path:
+    sys.path.insert(0, _SCRIPT_BOOTSTRAP_ROOT_VALUE)
+import scripts  # noqa: F401
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION

@@ -42,7 +42,7 @@ def test_render_completion_executes_shell_complete_under_lock(monkeypatch):
     monkeypatch.setattr(generate_completions, 'COMPLETION_RENDER_LOCK', lock)
     monkeypatch.setattr(generate_completions, 'get_command', lambda app: 'cmd')
     monkeypatch.setattr(
-        generate_completions.click.shell_completion,
+        generate_completions.click_shell_completion,
         'shell_complete',
         _fake_shell_complete,
     )

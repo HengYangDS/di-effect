@@ -75,8 +75,16 @@ def _resolve_shadow_root(raw: str) -> Tuple[str, bool]:
     token = str(raw or '').strip() or _DEFAULT_SHADOW_ROOT
     if token != _DEFAULT_SHADOW_ROOT:
         return token, False
-    suffix = '{0}-{1}'.format(os.getpid(), time.time_ns())
+    suffix = '{0}-{1}'.format(os.getpid(), _time_ns())
     return '{0}-{1}'.format(token.rstrip('/'), suffix), True
+
+
+def _time_ns() -> int:
+    """Return a nanosecond timestamp across supported Python versions."""
+    time_ns = getattr(time, 'time_ns', None)
+    if time_ns is not None:
+        return int(time_ns())
+    return int(time.time() * 1000000000)
 
 
 def _validate_parsed_modes(parsed) -> None:
@@ -254,7 +262,7 @@ def _shadow_command_env(
 
 def _shadow_pycache_prefix(shadow_root: str) -> str:
     """Return one per-invocation pycache path rooted under the shadow repo."""
-    suffix = '{0}-{1}'.format(os.getpid(), time.time_ns())
+    suffix = '{0}-{1}'.format(os.getpid(), _time_ns())
     return '{0}/var/cache/pycache/{1}'.format(str(shadow_root).rstrip('/'), suffix)
 
 

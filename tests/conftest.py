@@ -37,10 +37,11 @@ from tests._allure import dynamic_story
 from tests._allure import dynamic_sub_suite
 from tests._allure import dynamic_suite
 from tests._allure import dynamic_tag
-from tests._factories import adapter_context_factory as adapter_context_factory_source
-from tests._factories import pipeline_spec_factory as pipeline_spec_factory_source
-from tests._factories import run_context_factory as run_context_factory_source
-from tests._factories import step_spec_factory as step_spec_factory_source
+from tests._factories import adapter_context_factory as _adapter_context_factory
+from tests._factories import pipeline_spec_factory as _pipeline_spec_factory
+from tests._factories import run_context_factory as _run_context_factory
+from tests._factories import step_spec_factory as _step_spec_factory
+from tests._reporting import render_report_markdown as _render_report_markdown
 from tests._snapshots import Snapshot
 
 # ============================================================================
@@ -88,12 +89,18 @@ for path in PACKAGE_DIRS:
     sys.path.insert(0, str(path))
 
 _SQLITE_CONNECTIONS: List[sqlite3.Connection] = []
-sqlite_connect_source = sqlite3.connect
+_SQLITE_CONNECT = sqlite3.connect
 
 
 def _track_sqlite_connect(*args, **kwargs):
     """Return track SQLite connect."""
-    conn = sqlite_connect_source(*args, **kwargs)
+    if args and hasattr(args[0], '__fspath__'):
+        args = (os.fspath(args[0]), *tuple(args[1:]))
+    database = kwargs.get('database')
+    if hasattr(database, '__fspath__'):
+        kwargs = dict(kwargs)
+        kwargs['database'] = os.fspath(database)
+    conn = _SQLITE_CONNECT(*args, **kwargs)
     _SQLITE_CONNECTIONS.append(conn)
     return conn
 
@@ -513,158 +520,6 @@ def _finalize_report(state: Dict[str, object], exitstatus: int) -> Dict[str, obj
     return {key: value for key, value in state.items() if not key.startswith('_')}
 
 
-def _append_summary(lines: List[str], payload: Dict[str, object]) -> None:
-    """Return append summary."""
-    run = payload.get('run', {})
-    collection = payload.get('collection', {})
-    warnings_summary = payload.get('warnings', {})
-    summary_items = [
-        ('Status', payload.get('status')),
-        ('Exit code', payload.get('exit_code')),
-        ('Start', run.get('start')),
-        ('End', run.get('end')),
-        ('Duration (s)', run.get('duration_s')),
-        ('Python', run.get('python')),
-        ('Platform', run.get('platform')),
-        ('Host', run.get('host')),
-        ('CWD', run.get('cwd')),
-        ('Selected', collection.get('selected')),
-        ('Deselected', collection.get('deselected')),
-        ('Total', collection.get('total')),
-        ('Warnings', warnings_summary.get('count')),
-    ]
-    for label, value in summary_items:
-        lines.append(f'- {label}: {value}')
-
-    git = run.get('git')
-    if git:
-        git_items = [
-            ('Git branch', git.get('branch')),
-            ('Git commit', git.get('commit')),
-            ('Git dirty', git.get('dirty')),
-        ]
-        for label, value in git_items:
-            lines.append(f'- {label}: {value}')
-
-
-def _append_artifacts(lines: List[str], artifacts: Dict[str, object]) -> None:
-    """Return append artifacts."""
-    if not artifacts:
-        return
-    lines.append('')
-    lines.append('## Artifacts')
-    artifact_items = [
-        ('Allure results', artifacts.get('allure_results_dir')),
-        ('Allure report', artifacts.get('allure_report_dir')),
-        ('JUnit XML', artifacts.get('junit_xml')),
-        ('Coverage XML', artifacts.get('coverage_xml')),
-        ('Coverage JSON', artifacts.get('coverage_json')),
-    ]
-    for label, value in artifact_items:
-        if value:
-            lines.append(f'- {label}: {value}')
-
-
-def _append_outcomes(lines: List[str], outcomes: Dict[str, int]) -> None:
-    """Return append outcomes."""
-    lines.append('')
-    lines.append('## Outcomes')
-    for key in _REPORT_OUTCOMES:
-        lines.append(f'- {key}: {outcomes.get(key, 0)}')
-
-
-def _append_group_table(
-    lines: List[str],
-    title: str,
-    groups: Dict[str, Dict[str, int]],
-    limit: int,
-) -> None:
-    """Return append group table."""
-    if not groups:
-        return
-    sorted_items = sorted(
-        groups.items(),
-        key=lambda item: (-(sum(item[1].values())), item[0]),
-    )
-    trimmed = sorted_items[:limit]
-    lines.append('')
-    lines.append(f'## {title}')
-    lines.append('| group | total | passed | failed | error | skipped | xfailed | xpassed |')
-    lines.append('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |')
-    for name, counts in trimmed:
-        total = sum(counts.values())
-        lines.append(
-            f'| `{name}` | {total} | {counts.get("passed", 0)} | {counts.get("failed", 0)} | '
-            f'{counts.get("error", 0)} | {counts.get("skipped", 0)} | {counts.get("xfailed", 0)} | '
-            f'{counts.get("xpassed", 0)} |'
-        )
-    if len(sorted_items) > limit:
-        lines.append(f'- Note: showing top {limit} groups by total tests.')
-
-
-def _append_label_audit(lines: List[str], label_audit: Dict[str, object]) -> None:
-    """Return append label audit."""
-    if not label_audit:
-        return
-    lines.append('')
-    lines.append('## Classification Audit')
-    lines.append('| issue | count | samples |')
-    lines.append('| --- | ---: | --- |')
-
-    def _samples_for(key: str) -> str:
-        samples = label_audit.get(key, [])
-        if not samples:
-            return '-'
-        formatted = []
-        for sample in samples:
-            escaped = str(sample).replace('|', '\\|')
-            formatted.append(f'`{escaped}`')
-        return ', '.join(formatted)
-
-    lines.append(f'| total tests | {label_audit.get("total", 0)} | - |')
-    lines.append(
-        f'| missing layer | {label_audit.get("missing_layer", 0)} | '
-        f'{_samples_for("missing_layer_samples")} |'
-    )
-    lines.append(
-        f'| missing component (unit/property) | {label_audit.get("missing_component", 0)} | '
-        f'{_samples_for("missing_component_samples")} |'
-    )
-    lines.append(
-        f'| missing module | {label_audit.get("missing_module", 0)} | '
-        f'{_samples_for("missing_module_samples")} |'
-    )
-
-
-def _append_slow_tests(lines: List[str], slow_tests: List[Dict[str, object]]) -> None:
-    """Return append slow tests."""
-    if not slow_tests:
-        return
-    lines.append('')
-    lines.append('## Slow Tests (Top 10)')
-    lines.append('| rank | duration_s | nodeid |')
-    lines.append('| ---: | ---: | --- |')
-    for idx, item in enumerate(slow_tests, 1):
-        nodeid = str(item.get('nodeid') or '').replace('|', '\\|')
-        duration = item.get('duration_s')
-        lines.append(f'| {idx} | {duration} | `{nodeid}` |')
-
-
-def _render_report_markdown(payload: Dict[str, object]) -> str:
-    """Render report markdown."""
-    lines = ['# Test Summary', '']
-    _append_summary(lines, payload)
-    _append_artifacts(lines, payload.get('artifacts', {}))
-    _append_outcomes(lines, payload.get('outcomes', {}))
-    _append_group_table(lines, 'By Layer', payload.get('by_layer', {}), 20)
-    _append_group_table(lines, 'By Component', payload.get('by_component', {}), 25)
-    _append_group_table(lines, 'By Module', payload.get('by_module', {}), 30)
-    _append_label_audit(lines, payload.get('label_audit', {}))
-    _append_slow_tests(lines, payload.get('slow_tests', []))
-    lines.append('')
-    return '\n'.join(lines)
-
-
 def _marker_values(marker, kw_key: str) -> List[str]:
     """Return marker values."""
     if not marker:
@@ -999,22 +854,22 @@ def temp_path(tmp_path):
 
 @pytest.fixture
 def run_context_factory():
-    return run_context_factory_source
+    return _run_context_factory
 
 
 @pytest.fixture
 def adapter_context_factory():
-    return adapter_context_factory_source
+    return _adapter_context_factory
 
 
 @pytest.fixture
 def step_spec_factory():
-    return step_spec_factory_source
+    return _step_spec_factory
 
 
 @pytest.fixture
 def pipeline_spec_factory():
-    return pipeline_spec_factory_source
+    return _pipeline_spec_factory
 
 
 @pytest.fixture

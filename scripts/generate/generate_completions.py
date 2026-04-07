@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 import importlib.util
 import io
 import os
@@ -28,7 +29,6 @@ from di_effect_tooling.cli.inventory import CliEntry
 from di_effect_tooling.cli.inventory import is_cli_script
 from di_effect_tooling.cli.inventory import iter_cli_scripts
 from di_effect_tooling.cli.output import emit_line
-from di_effect_tooling.cli.runtime import click
 from di_effect_tooling.cli.runtime import get_typer_command
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -60,6 +60,8 @@ SHELL_SUFFIXES = {
 # click.shell_completion.shell_complete writes to process-global sys.stdout.
 # Guard rendering so parallel workers cannot interleave captured output.
 COMPLETION_RENDER_LOCK = threading.Lock()
+# Click 8.0 on Python 3.6 does not expose shell_completion on the top-level module.
+click_shell_completion = importlib.import_module('click.shell_completion')
 # Backward-compatible alias used by tests and legacy monkeypatch points.
 get_command = get_typer_command
 
@@ -227,7 +229,7 @@ def _render_completion(app: object, shell: str, prog_name: str) -> str:
     with COMPLETION_RENDER_LOCK:
         buf = io.StringIO()
         with redirect_stdout(buf):
-            click.shell_completion.shell_complete(
+            click_shell_completion.shell_complete(
                 command,
                 {},
                 prog_name,

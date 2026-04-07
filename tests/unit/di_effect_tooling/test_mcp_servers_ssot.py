@@ -101,3 +101,31 @@ def test_ssot_read_nonexistent():
 def test_ssot_search_returns_results():
     result = mod.ssot_search('architecture', limit=3, include_rules=False)
     assert 'results' in result or 'snippets' in result or isinstance(result, dict)
+
+
+def test_ssot_search_prefers_path_matches_before_full_scan(tmp_path: Path, monkeypatch):
+    docs_root = tmp_path / 'docs'
+    docs_root.mkdir()
+    path_hit = docs_root / 'architecture-guide.md'
+    body_hit = docs_root / 'notes.md'
+    other = docs_root / 'misc.md'
+    path_hit.write_text('# Architecture Guide\narchitecture appears here\n', encoding='utf-8')
+    body_hit.write_text('# Notes\narchitecture appears here too\n', encoding='utf-8')
+    other.write_text('# Misc\nno match here\n', encoding='utf-8')
+
+    reads = []
+    original_read_text = mod.read_text
+
+    monkeypatch.setattr(mod, 'REPO_PATHS', mod.build_repo_paths(tmp_path))
+    monkeypatch.setattr(mod, '_iter_targets', lambda include_rules: [path_hit, body_hit, other])
+
+    def tracking_read(path: Path) -> str:
+        reads.append(path.name)
+        return original_read_text(path)
+
+    monkeypatch.setattr(mod, 'read_text', tracking_read)
+
+    result = mod.ssot_search('architecture', limit=1, include_rules=False)
+
+    assert result['results'][0]['path'] == 'docs/architecture-guide.md'
+    assert reads == ['architecture-guide.md']
