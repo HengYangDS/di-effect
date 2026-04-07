@@ -711,9 +711,6 @@ _COMPATIBILITY_SCRIPT_ALIASES = {
     'scripts/checks/check_layered_defaults.py': (
         'scripts/checks/check_action_profile_contracts.py',
     ),
-    'scripts/checks/check_openspec_capability_registry.py': (
-        'scripts/checks/check_openspec_capability_profiles.py',
-    ),
     'scripts/checks/check_tier_dependencies.py': (
         'scripts/checks/check_assembly_dependency_contracts.py',
     ),

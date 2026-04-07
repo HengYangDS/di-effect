@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import runpy
+import sys
 from pathlib import Path
 
 import di_effect_tooling.cli.check_rendering as rendering_module
@@ -105,3 +107,31 @@ def test_main_emits_error_when_catalog_cannot_be_loaded(monkeypatch, tmp_path: P
         'OpenSpec capability profiles error: '
         'openspec/specs/alpha/spec.md: missing required ## Purpose section text.'
     ]
+
+
+def test_direct_script_loading_bootstraps_repo_root(monkeypatch) -> None:
+    repo_root = Path(__file__).resolve().parents[3]
+    script_path = repo_root / 'scripts' / 'checks' / 'check_openspec_capability_profiles.py'
+    original_sys_path = list(sys.path)
+    filtered_sys_path = [str(script_path.parent)]
+    for entry in original_sys_path:
+        if not entry:
+            continue
+        try:
+            if Path(entry).resolve() == repo_root:
+                continue
+        except OSError:
+            pass
+        filtered_sys_path.append(entry)
+    monkeypatch.setattr(sys, 'path', filtered_sys_path)
+
+    for module_name in (
+        'scripts',
+        'scripts.checks',
+        'scripts.checks.check_openspec_capability_profiles',
+    ):
+        monkeypatch.delitem(sys.modules, module_name, raising=False)
+
+    namespace = runpy.run_path(str(script_path), run_name='__not_main__')
+
+    assert callable(namespace['main'])

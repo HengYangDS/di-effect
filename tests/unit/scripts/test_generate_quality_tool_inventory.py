@@ -547,7 +547,6 @@ def test_collect_script_inventory_marks_compatibility_wrappers_as_covered(tmp_pa
     for rel_path in (
         'scripts/checks/check_internal_imports.py',
         'scripts/checks/check_layered_defaults.py',
-        'scripts/checks/check_openspec_capability_registry.py',
         'scripts/checks/check_tier_dependencies.py',
         'scripts/checks/check_package_import_contracts.py',
         'scripts/checks/check_module_dependency_contracts.py',

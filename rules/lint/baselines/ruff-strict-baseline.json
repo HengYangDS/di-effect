@@ -2735,7 +2735,6 @@
     "COUNT\ttests/unit/scripts/test_check_openspec_capability_profiles.py\tANN003\t1",
     "COUNT\ttests/unit/scripts/test_check_openspec_capability_profiles.py\tANN201\t3",
     "COUNT\ttests/unit/scripts/test_check_openspec_capability_profiles.py\tANN202\t1",
-    "COUNT\ttests/unit/scripts/test_check_openspec_capability_registry.py\tANN001\t3",
     "COUNT\ttests/unit/scripts/test_check_openspec_change_completeness.py\tANN001\t17",
     "COUNT\ttests/unit/scripts/test_check_openspec_change_completeness.py\tANN003\t1",
     "COUNT\ttests/unit/scripts/test_check_openspec_change_completeness.py\tANN202\t4",
