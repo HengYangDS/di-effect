@@ -99,8 +99,8 @@ def _summarize_skip_reasons(raw: object) -> Dict[str, object]:
     return learning_tune_runtime._summarize_skip_reasons(raw)  # noqa: SLF001
 
 
-def _build_bundle_command(*, profile: str, fail_fast: bool) -> List[str]:
-    """Expose the shared bundle-command builder for local compatibility tests."""
+def build_bundle_command(*, profile: str, fail_fast: bool) -> List[str]:
+    """Expose the shared bundle-command builder as a real public helper."""
     return learning_tune_runtime.build_bundle_command(profile=profile, fail_fast=fail_fast)
 
 
@@ -299,13 +299,6 @@ def _run(args: SimpleNamespace) -> int:
         )
     )
     return 0 if not failures else 1
-
-
-def __getattr__(name: str) -> object:
-    """Expose bounded compatibility helpers without reintroducing public definitions."""
-    if name == 'build_bundle_command':
-        return _build_bundle_command
-    raise AttributeError(name)
 
 
 def _build_commands(*, profile: str) -> List[Dict[str, object]]:

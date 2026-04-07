@@ -4,7 +4,10 @@
 # Imports
 # ============================================================================
 
+import sys
+
 from scripts.run import run_policy
+from scripts.run.policy import change_flags as policy_change_flags
 
 # ============================================================================
 # Tests
@@ -19,8 +22,8 @@ def test_policy_steps_scope_resource_uris_even_when_checker_changes(tmp_path):
     doc_path.write_text('# Guide\n', encoding='utf-8')
     checker_path.write_text('print("ok")\n', encoding='utf-8')
     changed_files = ['docs/guide.md', 'scripts/checks/check_resource_uris.py']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -39,7 +42,7 @@ def test_policy_steps_scope_resource_uris_even_when_checker_changes(tmp_path):
     )
 
     assert {step['label']: step for step in steps}['Check resource URIs']['command'] == [
-        run_policy.sys.executable,
+        sys.executable,
         'scripts/checks/check_resource_uris.py',
         'docs/guide.md',
         'scripts/checks/check_resource_uris.py',
@@ -51,8 +54,8 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_resource_uri_changes(
     doc_path.parent.mkdir(parents=True, exist_ok=True)
     doc_path.write_text('# Guide\n', encoding='utf-8')
     changed_files = ['.config/tooling/repo/resource_rules.toml', 'docs/guide.md']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001
         True,
         None,
@@ -71,6 +74,6 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_resource_uri_changes(
     )
 
     assert {step['label']: step for step in steps}['Check resource URIs']['command'] == [
-        run_policy.sys.executable,
+        sys.executable,
         'scripts/checks/check_resource_uris.py',
     ]

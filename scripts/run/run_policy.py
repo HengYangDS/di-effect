@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -28,16 +27,13 @@ from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
-from scripts.run.policy import change_flags as policy_change_flags
 from scripts.run.policy import changes as policy_changes
 from scripts.run.policy import constants as policy_constants
 from scripts.run.policy import execution as policy_execution
 from scripts.run.policy import listing as policy_listing
 from scripts.run.policy import modes as policy_modes
-from scripts.run.policy import python_steps as policy_python_steps
 from scripts.run.policy import shared as policy_shared
 from scripts.run.policy import step_builder as policy_step_builder
-from scripts.run.policy import targets as policy_targets
 
 # ============================================================================
 # Config
@@ -458,46 +454,6 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
 # ============================================================================
 # Helpers
 # ============================================================================
-
-_LEGACY_PATCH_SURFACES = {
-    'sys': sys,
-    '_is_text_path': policy_change_flags._is_text_path,
-    '_build_change_flags': policy_change_flags._build_change_flags,
-    '_ruff_default_paths': policy_targets._ruff_default_paths,
-    '_collect_ruff_targets': policy_targets._collect_ruff_targets,
-    '_collect_changed_python_targets': policy_targets._collect_changed_python_targets,
-    '_append_pydoclint_step': policy_python_steps._append_pydoclint_step,
-    '_append_docstr_coverage_step': policy_python_steps._append_docstr_coverage_step,
-    '_append_public_import_contracts_step': policy_python_steps._append_public_import_contracts_step,
-    '_append_mypy_step': policy_python_steps._append_mypy_step,
-    '_append_ty_step': policy_python_steps._append_ty_step,
-    '_build_py36_step': policy_python_steps._build_py36_step,
-    '_collect_markdown_targets': policy_targets._collect_markdown_targets,
-    '_include_changes_md': policy_targets._include_changes_md,
-    '_filter_markdown_targets': policy_targets._filter_markdown_targets,
-    '_is_cli_script_path': policy_change_flags._is_cli_script_path,
-    '_is_cli_script_file': policy_change_flags._is_cli_script_file,
-    '_collect_cli_smoke_targets': policy_change_flags._collect_cli_smoke_targets,
-    '_collect_bom_targets': policy_targets._collect_bom_targets,
-    '_should_inline_bom_targets': policy_targets._should_inline_targets,
-    '_should_inline_doc_targets': policy_targets._should_inline_targets,
-    '_should_inline_ruff_targets': policy_targets._should_inline_targets,
-    '_has_missing_cli_scripts': policy_change_flags._has_missing_cli_scripts,
-    '_resolve_cli_change_flags': policy_change_flags._resolve_cli_change_flags,
-    '_make_step': policy_shared._make_step,
-    '_should_run_step': policy_shared._should_run_step,
-    '_append_changed_scope': policy_step_builder._append_changed_scope,
-    '_append_diff_window': policy_step_builder._append_diff_window,
-    '_apply_local_overrides': policy_step_builder._apply_local_overrides,
-}
-
-
-def __getattr__(name: str):
-    """Expose stable test patch surfaces without top-level alias shims."""
-    try:
-        return _LEGACY_PATCH_SURFACES[name]
-    except KeyError as exc:
-        raise AttributeError(name) from exc
 
 
 def _policy_steps(*args, **kwargs):  # noqa: ANN202, ANN001
