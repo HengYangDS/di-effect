@@ -77,8 +77,8 @@ None.
   - [`scripts/checks/check_public_private_alias_shims.py`](../../../../scripts/checks/check_public_private_alias_shims.py)
   - [`scripts/checks/check_package_init_boundaries.py`](../../../../scripts/checks/check_package_init_boundaries.py)
   - [`scripts/generate/generate_completions.py`](../../../../scripts/generate/generate_completions.py)
-  - [`scripts/maintenance/_refactor_ssot_signals.py`](../../../../scripts/maintenance/_refactor_ssot_signals.py)
-  - [`scripts/maintenance/_refactor_structural_signals.py`](../../../../scripts/maintenance/_refactor_structural_signals.py)
+  - [`scripts/maintenance/refactor_ssot_signals.py`](../../../../scripts/maintenance/refactor_ssot_signals.py)
+  - [`scripts/maintenance/refactor_structural_signals.py`](../../../../scripts/maintenance/refactor_structural_signals.py)
   - [`scripts/maintenance/autonomous_evolve.py`](../../../../scripts/maintenance/autonomous_evolve.py)
   - [`scripts/maintenance/discover_refactor_opportunities.py`](../../../../scripts/maintenance/discover_refactor_opportunities.py)
   - [`scripts/maintenance/manage_temporal_runtime.py`](../../../../scripts/maintenance/manage_temporal_runtime.py)
@@ -115,7 +115,7 @@ None.
   - [`tests/unit/scripts/test_run_policy_steps_contracts.py`](../../../../tests/unit/scripts/test_run_policy_steps_contracts.py)
   - [`tests/unit/scripts/test_run_policy_steps_scope.py`](../../../../tests/unit/scripts/test_run_policy_steps_scope.py)
   - [`tests/unit/scripts/test_run_policy_work_tracking.py`](../../../../tests/unit/scripts/test_run_policy_work_tracking.py)
-  - [`openspec/specs/proof-baseline/spec.md`](../../specs/proof-baseline/spec.md)
+  - [`openspec/specs/proof-baseline/spec.md`](../../../specs/proof-baseline/spec.md)
 
 - Interfaces, migrations, or operational risks:
 

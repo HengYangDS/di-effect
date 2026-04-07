@@ -988,8 +988,6 @@
     "COUNT\tscripts/git/retire_task_worktree.py\tUP030\t7",
     "COUNT\tscripts/git/retire_task_worktree.py\tUP032\t6",
     "COUNT\tscripts/lint/check_doc_links.py\tANN204\t1",
-    "COUNT\tscripts/maintenance/_refactor_ssot_signals.py\tANN202\t1",
-    "COUNT\tscripts/maintenance/_refactor_structural_signals.py\tANN202\t1",
     "COUNT\tscripts/maintenance/archive_openspec_change.py\tUP030\t4",
     "COUNT\tscripts/maintenance/archive_openspec_change.py\tUP032\t3",
     "COUNT\tscripts/maintenance/assess_temporal_migration.py\tUP030\t1",

@@ -71,8 +71,6 @@ ssot_refs: []
 - [scripts/maintenance/opportunity_engine.py](../../../../scripts/maintenance/opportunity_engine.py)
 - [scripts/maintenance/refactor_ssot_signals.py](../../../../scripts/maintenance/refactor_ssot_signals.py)
 - [scripts/maintenance/refactor_structural_signals.py](../../../../scripts/maintenance/refactor_structural_signals.py)
-- [scripts/maintenance/\_refactor_ssot_signals.py](../../../../scripts/maintenance/_refactor_ssot_signals.py)
-- [scripts/maintenance/\_refactor_structural_signals.py](../../../../scripts/maintenance/_refactor_structural_signals.py)
 - `scripts/maintenance/manage_local_scheduler.py`
 - [scripts/maintenance/manage_temporal_runtime.py](../../../../scripts/maintenance/manage_temporal_runtime.py)
 - [scripts/maintenance/manage_temporal_runtime.py](../../../../scripts/maintenance/manage_temporal_runtime.py)

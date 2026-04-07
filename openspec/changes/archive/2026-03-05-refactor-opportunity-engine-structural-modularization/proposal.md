@@ -32,8 +32,8 @@ ssot_refs: []
 ## Impacted Modules
 
 - [scripts/maintenance/discover_refactor_opportunities.py](../../../../scripts/maintenance/discover_refactor_opportunities.py)
-- [scripts/maintenance/\_refactor_structural_signals.py](../../../../scripts/maintenance/_refactor_structural_signals.py)
-- [scripts/maintenance/\_refactor_ssot_signals.py](../../../../scripts/maintenance/_refactor_ssot_signals.py)
+- [scripts/maintenance/refactor_structural_signals.py](../../../../scripts/maintenance/refactor_structural_signals.py)
+- [scripts/maintenance/refactor_ssot_signals.py](../../../../scripts/maintenance/refactor_ssot_signals.py)
 
 ---
 
@@ -42,8 +42,8 @@ ssot_refs: []
 - Refactor opportunity discovery now has a modular internal architecture:
 
   - Structural signals (`DRY`, semantic clone, `SOLID`, shim/deprecated surfaces)
-    are isolated in `_refactor_structural_signals.py`.
-  - SSOT shadow document overlap detection is isolated in `_refactor_ssot_signals.py`.
+    are isolated in `refactor_structural_signals.py`.
+  - SSOT shadow document overlap detection is isolated in `refactor_ssot_signals.py`.
 
 - The primary entry script remains the SSOT execution surface, but implementation detail is
   decomposed for safer iterative evolution and future extractor-level testing.
@@ -61,8 +61,8 @@ ssot_refs: []
 ## Validation
 
 - `python -m ruff check scripts/maintenance/discover_refactor_opportunities.py`
-- `python -m ruff check scripts/maintenance/_refactor_structural_signals.py`
-- `python -m ruff check scripts/maintenance/_refactor_ssot_signals.py`
+- `python -m ruff check scripts/maintenance/refactor_structural_signals.py`
+- `python -m ruff check scripts/maintenance/refactor_ssot_signals.py`
 - `python -m pytest tests/unit/scripts/test_discover_refactor_opportunities.py -q --no-cov`
 - `python -m scripts.maintenance.discover_refactor_opportunities`
 - `python -m scripts.run.run_policy`
