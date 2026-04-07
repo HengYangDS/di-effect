@@ -82,6 +82,63 @@ def test_run_writes_plan_and_telemetry(tmp_path: Path, monkeypatch) -> None:
     assert captured[0] == 'Universal gate observe plan compiled.'
 
 
+def test_run_accepts_chronicle_jsonl_alias_on_args_namespace(tmp_path: Path, monkeypatch) -> None:
+    plan_path = tmp_path / 'plan.json'
+    chronicle_path = tmp_path / 'chronicle.jsonl'
+    args = SimpleNamespace(
+        paths=[Path('packages/demo.py')],
+        stage='commit',
+        base=None,
+        head=None,
+        all_paths=False,
+        plan_json=str(plan_path),
+        chronicle_jsonl=str(chronicle_path),
+        source='hook_pre_commit',
+        execute=False,
+    )
+    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+
+    code = module._run(args)  # noqa: SLF001
+
+    assert code == 0
+    assert chronicle_path.is_file()
+    entries = [json.loads(line) for line in chronicle_path.read_text(encoding='utf-8').splitlines()]
+    assert entries[0]['type'] == 'universal_gate.plan'
+    assert entries[1]['type'] == 'universal_gate.run'
+
+
+def test_run_uses_profile_chronicle_path_when_telemetry_path_is_unset(
+    tmp_path: Path, monkeypatch
+) -> None:
+    plan_path = tmp_path / 'plan.json'
+    chronicle_path = tmp_path / 'profile-chronicle.jsonl'
+    profile = json.loads(json.dumps(module.load_governance_kernel_profile(module.repo_root())))
+    profile['compiler']['plan_json'] = str(plan_path)
+    profile['compiler'].pop('telemetry_jsonl', None)
+    profile['compiler']['chronicle_jsonl'] = str(chronicle_path)
+    args = SimpleNamespace(
+        paths=[Path('packages/demo.py')],
+        stage='commit',
+        base=None,
+        head=None,
+        all_paths=False,
+        plan_json=None,
+        source='hook_pre_commit',
+        execute=False,
+    )
+    monkeypatch.setattr(module, 'load_governance_kernel_profile', lambda _root: profile)
+    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+
+    code = module._run(args)  # noqa: SLF001
+
+    assert code == 0
+    assert plan_path.is_file()
+    assert chronicle_path.is_file()
+    entries = [json.loads(line) for line in chronicle_path.read_text(encoding='utf-8').splitlines()]
+    assert entries[0]['type'] == 'universal_gate.plan'
+    assert entries[1]['type'] == 'universal_gate.run'
+
+
 def test_run_uses_git_changed_files_when_no_paths(tmp_path: Path, monkeypatch) -> None:
     plan_path = tmp_path / 'plan.json'
     telemetry_path = tmp_path / 'telemetry.jsonl'

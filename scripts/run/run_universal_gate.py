@@ -85,7 +85,8 @@ PLAN_JSON_OPTION = typer.Option(
 TELEMETRY_JSONL_OPTION = typer.Option(
     None,
     '--telemetry-jsonl',
-    help='Telemetry JSONL output path override.',
+    '--chronicle-jsonl',
+    help='Telemetry JSONL output path override. `--chronicle-jsonl` remains as a compatibility alias.',
 )
 
 SOURCE_OPTION = typer.Option(
@@ -153,8 +154,10 @@ def _run(args: SimpleNamespace) -> int:
     plan_json_path = _resolve_output_path(root, args.plan_json, compiler.get('plan_json'))
     telemetry_path = _resolve_output_path(
         root,
-        args.telemetry_jsonl,
-        compiler.get('telemetry_jsonl') or DEFAULT_TELEMETRY_JSONL,
+        _resolve_telemetry_output_override(args),
+        compiler.get('telemetry_jsonl')
+        or compiler.get('chronicle_jsonl')
+        or DEFAULT_TELEMETRY_JSONL,
     )
     source = _resolve_source(getattr(args, 'source', None))
     try:
@@ -471,6 +474,17 @@ def _resolve_source(value: object) -> str:
     """Normalize one caller source token for telemetry."""
     token = str(value or '').strip().replace(' ', '_')
     return token or 'manual_cli'
+
+
+def _resolve_telemetry_output_override(args: SimpleNamespace) -> Optional[str]:
+    """Return the explicit telemetry output override from modern or legacy args."""
+    telemetry_jsonl = getattr(args, 'telemetry_jsonl', None)
+    if telemetry_jsonl:
+        return str(telemetry_jsonl)
+    chronicle_jsonl = getattr(args, 'chronicle_jsonl', None)
+    if chronicle_jsonl:
+        return str(chronicle_jsonl)
+    return None
 
 
 def _utc_now() -> str:
