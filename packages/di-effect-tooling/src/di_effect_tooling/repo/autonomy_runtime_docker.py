@@ -293,45 +293,6 @@ def _resolve_docker_action_handler(action: str) -> Optional[DockerActionHandler]
     }.get(action)
 
 
-def _collect_status(*, context: SimpleNamespace) -> Dict[str, object]:
-    """Collect Docker runtime status for the current context.
-
-    Args:
-        context (SimpleNamespace): Normalized runtime action context.
-
-    Returns:
-        Dict[str, object]: Current Docker runtime status payload.
-    """
-    return docker_runtime_services.collect_docker_runtime_status(
-        service_name=context.service_name,
-        required_services=context.required_services,
-        compose_file=context.compose_file,
-        env_file=context.env_file,
-        project_name=context.project_name,
-        timeout_seconds=context.timeout_seconds,
-    )
-
-
-def _run_docker_up(*, context: SimpleNamespace) -> Dict[str, object]:
-    """Start required Docker services for the current context.
-
-    Args:
-        context (SimpleNamespace): Normalized runtime action context.
-
-    Returns:
-        Dict[str, object]: Docker startup payload.
-    """
-    return docker_runtime_services.docker_up_runtime(
-        root=context.root,
-        compose_file=context.compose_file,
-        env_file=context.env_file,
-        project_name=context.project_name,
-        service_names=context.required_services,
-        build=context.build,
-        timeout_seconds=context.timeout_seconds,
-    )
-
-
 def _run_docker_down(*, context: SimpleNamespace) -> Dict[str, object]:
     """Stop the Docker compose project for the current context.
 
@@ -343,44 +304,6 @@ def _run_docker_down(*, context: SimpleNamespace) -> Dict[str, object]:
     """
     return _docker_down(
         root=context.root,
-        compose_file=context.compose_file,
-        env_file=context.env_file,
-        project_name=context.project_name,
-        timeout_seconds=context.timeout_seconds,
-    )
-
-
-def _wait_for_required_services(*, context: SimpleNamespace) -> Dict[str, object]:
-    """Wait for required Docker services to become healthy.
-
-    Args:
-        context (SimpleNamespace): Normalized runtime action context.
-
-    Returns:
-        Dict[str, object]: Required-service readiness payload.
-    """
-    return docker_runtime_services.wait_for_required_services_ready(
-        service_name=context.service_name,
-        required_services=context.required_services,
-        compose_file=context.compose_file,
-        env_file=context.env_file,
-        project_name=context.project_name,
-        timeout_seconds=context.timeout_seconds,
-        require_healthy=True,
-    )
-
-
-def _wait_for_runtime_exec(*, context: SimpleNamespace) -> Dict[str, object]:
-    """Wait for the primary Docker runtime service to accept exec.
-
-    Args:
-        context (SimpleNamespace): Normalized runtime action context.
-
-    Returns:
-        Dict[str, object]: Runtime exec readiness payload.
-    """
-    return docker_runtime_services.wait_for_runtime_exec_ready(
-        service_name=context.service_name,
         compose_file=context.compose_file,
         env_file=context.env_file,
         project_name=context.project_name,
@@ -419,10 +342,26 @@ def _handle_start_action(context: SimpleNamespace) -> Dict[str, object]:
     Returns:
         Dict[str, object]: Start-action payload.
     """
-    up = _run_docker_up(context=context)
+    up = docker_runtime_services.docker_up_runtime(
+        root=context.root,
+        compose_file=context.compose_file,
+        env_file=context.env_file,
+        project_name=context.project_name,
+        service_names=context.required_services,
+        build=context.build,
+        timeout_seconds=context.timeout_seconds,
+    )
     if _coerce_int(up.get('exit_code', 1), default=1) != 0:
         return up
-    ready = _wait_for_required_services(context=context)
+    ready = docker_runtime_services.wait_for_required_services_ready(
+        service_name=context.service_name,
+        required_services=context.required_services,
+        compose_file=context.compose_file,
+        env_file=context.env_file,
+        project_name=context.project_name,
+        timeout_seconds=context.timeout_seconds,
+        require_healthy=True,
+    )
     if bool(ready.get('ready')):
         return {'exit_code': 0, 'issues': [], 'details': {'up': up, 'ready': ready}}
     return {
@@ -460,10 +399,26 @@ def _handle_restart_action(context: SimpleNamespace) -> Dict[str, object]:
             'issues': ['docker_down_failed_during_restart'],
             'details': {'down': down},
         }
-    up = _run_docker_up(context=context)
+    up = docker_runtime_services.docker_up_runtime(
+        root=context.root,
+        compose_file=context.compose_file,
+        env_file=context.env_file,
+        project_name=context.project_name,
+        service_names=context.required_services,
+        build=context.build,
+        timeout_seconds=context.timeout_seconds,
+    )
     if _coerce_int(up.get('exit_code', 1), default=1) != 0:
         return up
-    ready = _wait_for_required_services(context=context)
+    ready = docker_runtime_services.wait_for_required_services_ready(
+        service_name=context.service_name,
+        required_services=context.required_services,
+        compose_file=context.compose_file,
+        env_file=context.env_file,
+        project_name=context.project_name,
+        timeout_seconds=context.timeout_seconds,
+        require_healthy=True,
+    )
     if bool(ready.get('ready')):
         return {'exit_code': 0, 'issues': [], 'details': {'down': down, 'up': up, 'ready': ready}}
     return {
@@ -500,7 +455,14 @@ def _handle_status_action(context: SimpleNamespace) -> Dict[str, object]:
     Returns:
         Dict[str, object]: Status-action payload.
     """
-    status = _collect_status(context=context)
+    status = docker_runtime_services.collect_docker_runtime_status(
+        service_name=context.service_name,
+        required_services=context.required_services,
+        compose_file=context.compose_file,
+        env_file=context.env_file,
+        project_name=context.project_name,
+        timeout_seconds=context.timeout_seconds,
+    )
     code = _status_exit_code(status=status, args=context.args)
     return {
         'exit_code': code,
@@ -518,7 +480,14 @@ def _handle_reap_orphans_action(context: SimpleNamespace) -> Dict[str, object]:
     Returns:
         Dict[str, object]: Orphan-reaping payload.
     """
-    status = _collect_status(context=context)
+    status = docker_runtime_services.collect_docker_runtime_status(
+        service_name=context.service_name,
+        required_services=context.required_services,
+        compose_file=context.compose_file,
+        env_file=context.env_file,
+        project_name=context.project_name,
+        timeout_seconds=context.timeout_seconds,
+    )
     if not _docker_service_running(status, context.service_name):
         return {'exit_code': 0, 'issues': [], 'details': {'message': 'container_not_running'}}
     result = _run_inner_runtime_action(context=context, action='reap-orphans')
@@ -561,7 +530,14 @@ def _handle_doctor_action(context: SimpleNamespace) -> Dict[str, object]:
     Returns:
         Dict[str, object]: Doctor-action payload.
     """
-    status = _collect_status(context=context)
+    status = docker_runtime_services.collect_docker_runtime_status(
+        service_name=context.service_name,
+        required_services=context.required_services,
+        compose_file=context.compose_file,
+        env_file=context.env_file,
+        project_name=context.project_name,
+        timeout_seconds=context.timeout_seconds,
+    )
     issues = _collect_doctor_issues(status=status, args=context.args)
     inner = {'exit_code': 0, 'stdout': '', 'stderr': ''}
     if _docker_service_running(status, context.service_name):
@@ -590,17 +566,39 @@ def _handle_recover_action(context: SimpleNamespace) -> Dict[str, object]:
     down = _run_docker_down(context=context)
     if _coerce_int(down.get('exit_code', 1), default=1) != 0:
         return {'exit_code': 1, 'issues': ['docker_recover_down_failed'], 'details': {'down': down}}
-    up = _run_docker_up(context=context)
+    up = docker_runtime_services.docker_up_runtime(
+        root=context.root,
+        compose_file=context.compose_file,
+        env_file=context.env_file,
+        project_name=context.project_name,
+        service_names=context.required_services,
+        build=context.build,
+        timeout_seconds=context.timeout_seconds,
+    )
     if _coerce_int(up.get('exit_code', 1), default=1) != 0:
         return {'exit_code': 1, 'issues': ['docker_recover_up_failed'], 'details': {'up': up}}
-    required_ready = _wait_for_required_services(context=context)
+    required_ready = docker_runtime_services.wait_for_required_services_ready(
+        service_name=context.service_name,
+        required_services=context.required_services,
+        compose_file=context.compose_file,
+        env_file=context.env_file,
+        project_name=context.project_name,
+        timeout_seconds=context.timeout_seconds,
+        require_healthy=True,
+    )
     if not bool(required_ready.get('ready')):
         return {
             'exit_code': 1,
             'issues': ['docker_recover_required_services_not_ready'],
             'details': {'down': down, 'up': up, 'required_ready': required_ready},
         }
-    ready = _wait_for_runtime_exec(context=context)
+    ready = docker_runtime_services.wait_for_runtime_exec_ready(
+        service_name=context.service_name,
+        compose_file=context.compose_file,
+        env_file=context.env_file,
+        project_name=context.project_name,
+        timeout_seconds=context.timeout_seconds,
+    )
     if not bool(ready.get('ready')):
         return {
             'exit_code': 1,
