@@ -348,12 +348,6 @@ def _run(args: SimpleNamespace) -> int:
         )
     )
     return 1 if failed else 0
-
-
-_task_id_for_opportunity = sync_support._task_id_for_opportunity
-_resolve_thresholds = sync_support._resolve_thresholds
-
-
 def _build_plan_with_diagnostics(  # noqa: PLR0913
     *,
     opportunities: Iterable[Dict[str, object]],

@@ -1,4 +1,4 @@
-"""Tests for scripts.maintenance.sync_skill_evolution_tasks."""
+﻿"""Tests for scripts.maintenance.sync_skill_evolution_tasks."""
 
 # ============================================================================
 # Imports
@@ -16,18 +16,13 @@ from scripts.maintenance import sync_skill_evolution_tasks as sync
 # ============================================================================
 
 
-def test_wrapper_exports_are_static_aliases():
-    assert sync._task_id_for_opportunity is sync_support._task_id_for_opportunity
-    assert sync._resolve_thresholds is sync_support._resolve_thresholds
-
-
 def test_task_id_for_opportunity_is_stable_and_valid():
     opportunity = {
         'id': 'update:di-effect-quality-gate-triage:quality-gates',
         'domain': 'quality-gates',
     }
-    first = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
-    second = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    first = sync_support._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    second = sync_support._task_id_for_opportunity(opportunity)  # noqa: SLF001
     assert first == second
     assert first.startswith('skill-opp-quality-gates-')
 
@@ -71,8 +66,8 @@ def test_build_plan_creates_and_reopens_with_dedupe_and_limit():
             'rationale': 'low signal',
         },
     ]
-    done_task_id = sync._task_id_for_opportunity(opportunities[0])  # noqa: SLF001
-    open_task_id = sync._task_id_for_opportunity(opportunities[2])  # noqa: SLF001
+    done_task_id = sync_support._task_id_for_opportunity(opportunities[0])  # noqa: SLF001
+    open_task_id = sync_support._task_id_for_opportunity(opportunities[2])  # noqa: SLF001
     tasks = {
         done_task_id: {'status': 'done'},
         open_task_id: {'status': 'next'},
@@ -95,7 +90,7 @@ def test_build_plan_creates_and_reopens_with_dedupe_and_limit():
     assert plan[0]['operation'] == 'reopen'
     assert plan[0]['task_id'] == done_task_id
     assert plan[1]['operation'] == 'create'
-    assert plan[1]['task_id'] == sync._task_id_for_opportunity(opportunities[1])  # noqa: SLF001
+    assert plan[1]['task_id'] == sync_support._task_id_for_opportunity(opportunities[1])  # noqa: SLF001
     assert isinstance(plan[0].get('selection_trace'), dict)
     assert isinstance(plan[1].get('selection_trace'), dict)
     assert float(plan[0].get('utility_score', 0.0)) > 0.0
@@ -115,7 +110,7 @@ def test_build_task_spec_sets_priority_and_candidate_files():
         'trend': 'new',
         'rationale': 'persistent skill platform friction',
     }
-    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    task_id = sync_support._task_id_for_opportunity(opportunity)  # noqa: SLF001
     spec = sync._build_task_spec(opportunity, task_id)  # noqa: SLF001
 
     assert spec['priority'] == 5
@@ -313,7 +308,7 @@ def test_build_plan_refreshes_open_task_when_material_fields_drift():
         'trend': 'up',
         'rationale': 'gate failures recurring',
     }
-    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    task_id = sync_support._task_id_for_opportunity(opportunity)  # noqa: SLF001
 
     plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
         opportunities=[opportunity],
@@ -359,7 +354,7 @@ def test_build_plan_skips_open_task_when_material_fields_match():
         'trend': 'up',
         'rationale': 'gate failures recurring',
     }
-    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    task_id = sync_support._task_id_for_opportunity(opportunity)  # noqa: SLF001
     matching_spec = sync._build_task_spec(  # noqa: SLF001
         opportunity,
         task_id,
@@ -418,7 +413,7 @@ def test_build_plan_refreshes_stale_open_task_when_material_fields_match():
         'trend': 'up',
         'rationale': 'gate failures recurring',
     }
-    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    task_id = sync_support._task_id_for_opportunity(opportunity)  # noqa: SLF001
     matching_spec = sync._build_task_spec(  # noqa: SLF001
         opportunity,
         task_id,
@@ -483,7 +478,7 @@ def test_build_plan_does_not_refresh_recent_now_task_when_material_fields_match(
         'trend': 'up',
         'rationale': 'gate failures recurring',
     }
-    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    task_id = sync_support._task_id_for_opportunity(opportunity)  # noqa: SLF001
     matching_spec = sync._build_task_spec(  # noqa: SLF001
         opportunity,
         task_id,
@@ -546,7 +541,7 @@ def test_build_plan_ignores_goal_metric_drift_for_open_tasks():
         'stability_runs': 9,
         'rationale': 'gate failures recurring',
     }
-    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+    task_id = sync_support._task_id_for_opportunity(opportunity)  # noqa: SLF001
     matching_spec = sync._build_task_spec(  # noqa: SLF001
         opportunity,
         task_id,
@@ -649,7 +644,7 @@ def test_resolve_thresholds_prefers_cli_then_policy_then_default():
             'min_expected_roi': None,
         },
     )()
-    resolved = sync._resolve_thresholds(args=args, policy_payload=policy_payload)  # noqa: SLF001
+    resolved = sync_support._resolve_thresholds(args=args, policy_payload=policy_payload)  # noqa: SLF001
     assert resolved['min_priority_score'] == 31
     assert resolved['min_confidence'] == 0.61
     assert resolved['min_expected_roi'] == 0.44
@@ -658,8 +653,9 @@ def test_resolve_thresholds_prefers_cli_then_policy_then_default():
     args.min_priority_score = 27
     args.min_confidence = 0.52
     args.min_expected_roi = 0.33
-    resolved_cli = sync._resolve_thresholds(args=args, policy_payload=policy_payload)  # noqa: SLF001
+    resolved_cli = sync_support._resolve_thresholds(args=args, policy_payload=policy_payload)  # noqa: SLF001
     assert resolved_cli['min_priority_score'] == 27
     assert resolved_cli['min_confidence'] == 0.52
     assert resolved_cli['min_expected_roi'] == 0.33
     assert resolved_cli['sources']['min_confidence'] == 'cli'
+
