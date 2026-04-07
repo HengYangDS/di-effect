@@ -395,15 +395,16 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     if args.cli_changed_only and changed_files is None:
         evidence.emit('cli_changed_only requested but diff unavailable; running full CLI checks.')
 
-    changed_files, change_flags, docs_scoped_files, steps = _handle_changed_only(
-        args,
-        changed_files,
-        change_flags,
-        docs_scoped_files,
-        root,
-        steps,
-        evidence,
-        _policy_steps,
+    changed_files, change_flags, docs_scoped_files, steps = policy_changes._handle_changed_only(
+        args=args,
+        changed_files=changed_files,
+        change_flags=change_flags,
+        docs_scoped_files=docs_scoped_files,
+        root=root,
+        steps=steps,
+        evidence=evidence,
+        build_steps=_policy_steps,
+        assumption_recorder=record_assumption,
     )
     manifest_path = policy_changes._configure_changed_scope_env(
         env,
@@ -479,33 +480,6 @@ def _resolve_non_semantic_naming_enabled(policy_mode: str) -> bool:
         policy_constants.POLICY_NON_SEMANTIC_NAMING_ENV,
         default=True,
     )
-
-
-def _handle_changed_only(
-    args: SimpleNamespace,
-    changed_files: Optional[List[str]],
-    change_flags: dict,
-    docs_scoped_files: Optional[List[str]],
-    root: Path,
-    steps: List[dict],
-    evidence: EvidenceSession,
-    build_steps=None,
-) -> tuple:
-    """Fallback wrapper that keeps legacy patch points for tests and callers."""
-    step_builder = _policy_steps if build_steps is None else build_steps
-    return policy_changes._handle_changed_only(
-        args=args,
-        changed_files=changed_files,
-        change_flags=change_flags,
-        docs_scoped_files=docs_scoped_files,
-        root=root,
-        steps=steps,
-        evidence=evidence,
-        build_steps=step_builder,
-        assumption_recorder=record_assumption,
-    )
-
-
 # ============================================================================
 # Main
 # ============================================================================

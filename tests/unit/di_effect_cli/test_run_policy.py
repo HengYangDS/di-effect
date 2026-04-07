@@ -12,6 +12,7 @@ import pytest
 
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from scripts.run import run_policy as run_policy_module
+from scripts.run.policy import changes as policy_changes
 
 # ============================================================================
 # Tests
@@ -393,8 +394,6 @@ def test_handle_changed_only_fallback_passes_cli_changed_only(monkeypatch, tmp_p
         captured['args'] = args
         return [{'label': 'fallback', 'command': ['python']}]
 
-    monkeypatch.setattr(run_policy_module, '_policy_steps', _fake_policy_steps)
-    monkeypatch.setattr(run_policy_module, 'record_assumption', lambda *_args, **_kwargs: None)
     args = run_policy_module.SimpleNamespace(
         changed_only=True,
         base=None,
@@ -411,7 +410,7 @@ def test_handle_changed_only_fallback_passes_cli_changed_only(monkeypatch, tmp_p
         evidence_dir=tmp_path / 'var' / 'evidence',
         emit=lambda _m: None,
     )
-    changed, flags, docs_scoped, steps = run_policy_module._handle_changed_only(  # noqa: SLF001
+    changed, flags, docs_scoped, steps = policy_changes._handle_changed_only(  # noqa: SLF001
         args=args,
         changed_files=None,
         change_flags={'python': True},
@@ -419,6 +418,8 @@ def test_handle_changed_only_fallback_passes_cli_changed_only(monkeypatch, tmp_p
         root=tmp_path,
         steps=[],
         evidence=evidence,
+        build_steps=_fake_policy_steps,
+        assumption_recorder=lambda *_args, **_kwargs: None,
     )
     assert changed is None
     assert flags == {}

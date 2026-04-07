@@ -289,9 +289,14 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
         ],
     )
     monkeypatch.setattr(
-        run_policy,
+        policy_changes,
         '_handle_changed_only',
-        lambda *args, **_kwargs: (args[1], args[2], args[3], args[5]),
+        lambda **kwargs: (
+            kwargs['changed_files'],
+            kwargs['change_flags'],
+            kwargs['docs_scoped_files'],
+            kwargs['steps'],
+        ),
     )
     monkeypatch.setattr(policy_shared, '_attach_step_groups', lambda steps: steps)
     monkeypatch.setattr(run_policy, 'apply_pythonpath', dict)
@@ -371,9 +376,14 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
         ],
     )
     monkeypatch.setattr(
-        run_policy,
+        policy_changes,
         '_handle_changed_only',
-        lambda *args, **_kwargs: (args[1], args[2], args[3], args[5]),
+        lambda **kwargs: (
+            kwargs['changed_files'],
+            kwargs['change_flags'],
+            kwargs['docs_scoped_files'],
+            kwargs['steps'],
+        ),
     )
     monkeypatch.setattr(policy_shared, '_attach_step_groups', lambda steps: steps)
     monkeypatch.setattr(
