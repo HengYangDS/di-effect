@@ -112,8 +112,10 @@ def test_run_accepts_chronicle_jsonl_alias_on_args_namespace(tmp_path: Path, mon
     assert code == 0
     assert chronicle_path.is_file()
     entries = [json.loads(line) for line in chronicle_path.read_text(encoding='utf-8').splitlines()]
-    assert entries[0]['type'] == 'universal_gate.plan'
-    assert entries[1]['type'] == 'universal_gate.run'
+    assert entries[0]['type'] == 'kernel.chronicle'
+    assert entries[0]['entry_kind'] == 'plan'
+    assert entries[1]['type'] == 'kernel.chronicle'
+    assert entries[1]['entry_kind'] == 'run'
 
 
 def test_run_uses_profile_chronicle_path_when_telemetry_path_is_unset(
@@ -144,8 +146,10 @@ def test_run_uses_profile_chronicle_path_when_telemetry_path_is_unset(
     assert plan_path.is_file()
     assert chronicle_path.is_file()
     entries = [json.loads(line) for line in chronicle_path.read_text(encoding='utf-8').splitlines()]
-    assert entries[0]['type'] == 'universal_gate.plan'
-    assert entries[1]['type'] == 'universal_gate.run'
+    assert entries[0]['type'] == 'kernel.chronicle'
+    assert entries[0]['entry_kind'] == 'plan'
+    assert entries[1]['type'] == 'kernel.chronicle'
+    assert entries[1]['entry_kind'] == 'run'
 
 
 def test_run_uses_git_changed_files_when_no_paths(tmp_path: Path, monkeypatch) -> None:

@@ -9,7 +9,6 @@ import sys
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
-
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -34,7 +33,6 @@ def _load_prepare_commit_msg_module():
 
 prepare_commit_msg_hook = _load_prepare_commit_msg_module()
 
-
 # ============================================================================
 # Tests
 # ============================================================================
@@ -49,7 +47,7 @@ def test_main_runs_branch_guard_before_mutation_guard(monkeypatch):
     )
     monkeypatch.setattr(
         prepare_commit_msg_hook,
-        '_shared_run_primary_worktr*kee_mutation_guard',
+        '_shared_run_primary_worktree_mutation_guard',
         lambda **_kwargs: calls.append('mutation') or 0,
     )
 
