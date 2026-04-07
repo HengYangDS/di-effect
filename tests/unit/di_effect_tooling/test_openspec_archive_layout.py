@@ -6,15 +6,25 @@
 
 from pathlib import Path
 
+import di_effect_tooling.repo.openspec_archive_layout as module
+from di_effect_tooling.repo._openspec_archive_common import LEGACY_ARCHIVE_CONTROL_NAMES
+from di_effect_tooling.repo._openspec_archive_common import OPENSPEC_ARCHIVE_ROOT
 from di_effect_tooling.repo.openspec_archive_cleanup import apply_archive_cleanup
+from di_effect_tooling.repo.openspec_archive_inventory import collect_archive_bucket_dirs
+from di_effect_tooling.repo.openspec_archive_inventory import collect_archive_change_dirs
 from di_effect_tooling.repo.openspec_archive_inventory import collect_archive_snapshot
+from di_effect_tooling.repo.openspec_archive_inventory import collect_canonical_archive_dirs
 from di_effect_tooling.repo.openspec_archive_inventory import collect_legacy_archive_redirect_files
 from di_effect_tooling.repo.openspec_archive_inventory import collect_legacy_flat_archive_files
 from di_effect_tooling.repo.openspec_archive_inventory import collect_noncanonical_archive_dirs
 from di_effect_tooling.repo.openspec_archive_migration import apply_legacy_archive_normalization
 from di_effect_tooling.repo.openspec_archive_migration import plan_legacy_archive_normalization
+from di_effect_tooling.repo.openspec_archive_migration import render_legacy_archive_redirect
 from di_effect_tooling.repo.openspec_archive_references import plan_archive_reference_sync
+from di_effect_tooling.repo.openspec_archive_renames import apply_noncanonical_archive_renames
+from di_effect_tooling.repo.openspec_archive_renames import plan_noncanonical_archive_renames
 from di_effect_tooling.repo.openspec_archive_tasks import plan_legacy_archive_tasks_sync
+from di_effect_tooling.repo.openspec_archive_tasks import render_legacy_archive_tasks
 
 # ============================================================================
 # Helpers
@@ -33,6 +43,27 @@ def _snapshot(archive_root: Path):
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_compatibility_exports_are_static_reexports():
+    assert module.__dir__() == module.__all__
+    assert module.LEGACY_ARCHIVE_CONTROL_NAMES is LEGACY_ARCHIVE_CONTROL_NAMES
+    assert module.OPENSPEC_ARCHIVE_ROOT == OPENSPEC_ARCHIVE_ROOT
+    assert module.apply_archive_cleanup is apply_archive_cleanup
+    assert module.apply_legacy_archive_normalization is apply_legacy_archive_normalization
+    assert module.apply_noncanonical_archive_renames is apply_noncanonical_archive_renames
+    assert module.collect_archive_bucket_dirs is collect_archive_bucket_dirs
+    assert module.collect_archive_change_dirs is collect_archive_change_dirs
+    assert module.collect_canonical_archive_dirs is collect_canonical_archive_dirs
+    assert module.collect_legacy_archive_redirect_files is collect_legacy_archive_redirect_files
+    assert module.collect_legacy_flat_archive_files is collect_legacy_flat_archive_files
+    assert module.collect_noncanonical_archive_dirs is collect_noncanonical_archive_dirs
+    assert module.plan_archive_reference_sync is plan_archive_reference_sync
+    assert module.plan_legacy_archive_normalization is plan_legacy_archive_normalization
+    assert module.plan_legacy_archive_tasks_sync is plan_legacy_archive_tasks_sync
+    assert module.plan_noncanonical_archive_renames is plan_noncanonical_archive_renames
+    assert module.render_legacy_archive_redirect is render_legacy_archive_redirect
+    assert module.render_legacy_archive_tasks is render_legacy_archive_tasks
 
 
 def test_collect_legacy_flat_archive_files_only_returns_bucket_flat_markdown(tmp_path: Path):
