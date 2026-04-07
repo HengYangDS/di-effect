@@ -305,8 +305,8 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
         'EvidenceSession',
         SimpleNamespace(from_args=lambda **_kwargs: fake_evidence),
     )
-    monkeypatch.setattr(policy_execution, '_emit_timing_summary', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(policy_execution, '_record_timing_telemetry', lambda **_kwargs: 0)
+    monkeypatch.setattr(policy_execution, 'emit_timing_summary', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(policy_execution, 'record_timing_telemetry', lambda **_kwargs: 0)
     monkeypatch.setattr(policy_modes, 'resolve_section_governance_stage', lambda _mode: 'changed')
     monkeypatch.setattr(
         run_policy,
@@ -324,7 +324,7 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
         )
         return 0, True, []
 
-    monkeypatch.setattr(policy_execution, '_run_steps', _capture_run_steps)
+    monkeypatch.setattr(policy_execution, 'run_steps', _capture_run_steps)
 
     exit_code = run_policy.run(
         None,
@@ -396,8 +396,8 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
         'EvidenceSession',
         SimpleNamespace(from_args=lambda **_kwargs: fake_evidence),
     )
-    monkeypatch.setattr(policy_execution, '_emit_timing_summary', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(policy_execution, '_record_timing_telemetry', lambda **_kwargs: 0)
+    monkeypatch.setattr(policy_execution, 'emit_timing_summary', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(policy_execution, 'record_timing_telemetry', lambda **_kwargs: 0)
     monkeypatch.setattr(policy_modes, 'resolve_section_governance_stage', lambda _mode: 'full')
     monkeypatch.setattr(
         run_policy,
@@ -411,7 +411,7 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
         captured['env'] = dict(env)
         return 0, True, []
 
-    monkeypatch.setattr(policy_execution, '_run_steps', _capture_run_steps)
+    monkeypatch.setattr(policy_execution, 'run_steps', _capture_run_steps)
 
     exit_code = run_policy.run(
         None,

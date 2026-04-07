@@ -139,7 +139,7 @@ def test_policy_execution_suppresses_skip_lines_without_verbose(tmp_path):
             'group': 'Repo Structure',
         },
     ]
-    exit_code, ran_any, _timings = policy_execution._run_steps(  # noqa: SLF001
+    exit_code, ran_any, _timings = policy_execution.run_steps(  # noqa: SLF001
         steps,
         args=args,
         env={},
@@ -171,7 +171,7 @@ def test_policy_execution_emits_skip_lines_when_verbose(tmp_path):
             'group': 'Repo Structure',
         },
     ]
-    exit_code, ran_any, _timings = policy_execution._run_steps(  # noqa: SLF001
+    exit_code, ran_any, _timings = policy_execution.run_steps(  # noqa: SLF001
         steps,
         args=args,
         env={},
@@ -188,18 +188,18 @@ def test_policy_execution_emits_skip_lines_when_verbose(tmp_path):
 def test_policy_execution_parallel_readonly_enabled_by_default(monkeypatch):
     args = SimpleNamespace(changed_only=True, policy_mode='local', verbose_output=False)
     monkeypatch.delenv('DI_EFFECT_POLICY_PARALLEL_READONLY', raising=False)
-    assert policy_execution._parallel_readonly_enabled(args) is True  # noqa: SLF001
+    assert policy_execution.parallel_readonly_enabled(args) is True  # noqa: SLF001
 
 
 def test_policy_execution_parallel_readonly_enabled_in_full_mode(monkeypatch):
     args = SimpleNamespace(changed_only=False, policy_mode='full', verbose_output=False)
     monkeypatch.delenv('DI_EFFECT_POLICY_PARALLEL_READONLY', raising=False)
-    assert policy_execution._parallel_readonly_enabled(args) is True  # noqa: SLF001
+    assert policy_execution.parallel_readonly_enabled(args) is True  # noqa: SLF001
 
 
 def test_policy_execution_parallel_readonly_classifier():
     assert (
-        policy_execution._is_read_only_parallel_step(  # noqa: SLF001
+        policy_execution.is_read_only_parallel_step(  # noqa: SLF001
             {
                 'label': 'Check script literals',
                 'command': [
@@ -213,7 +213,7 @@ def test_policy_execution_parallel_readonly_classifier():
         is True
     )
     assert (
-        policy_execution._is_read_only_parallel_step(  # noqa: SLF001
+        policy_execution.is_read_only_parallel_step(  # noqa: SLF001
             {
                 'label': 'Sync templates',
                 'command': ['python', '-m', 'scripts.sync.sync_ci_templates'],
@@ -233,7 +233,7 @@ def test_policy_execution_preflight_skip_avoids_sequential_process_spawn(tmp_pat
         'group': 'Repo Structure',
     }
 
-    monkeypatch.setattr(policy_execution, '_parallel_readonly_enabled', lambda _args: False)
+    monkeypatch.setattr(policy_execution, 'parallel_readonly_enabled', lambda _args: False)
     monkeypatch.setattr(
         policy_preflight_cache,
         '_maybe_emit_preflight_cache_skip',
@@ -247,7 +247,7 @@ def test_policy_execution_preflight_skip_avoids_sequential_process_spawn(tmp_pat
         ),
     )
 
-    exit_code, ran_any, timings = policy_execution._run_steps(  # noqa: SLF001
+    exit_code, ran_any, timings = policy_execution.run_steps(  # noqa: SLF001
         [step],
         args=args,
         env={},
@@ -287,7 +287,7 @@ def test_policy_execution_preflight_skip_avoids_parallel_process_spawn(tmp_path,
         ),
     )
 
-    exit_code, ran_any, timings = policy_execution._run_steps(  # noqa: SLF001
+    exit_code, ran_any, timings = policy_execution.run_steps(  # noqa: SLF001
         [step],
         args=args,
         env={},
@@ -673,7 +673,7 @@ def test_openspec_artifact_paths_preflight_cache_hit(tmp_path, monkeypatch):
 def test_policy_timing_summary_reports_wall_and_step_sum():
     evidence = _FakeEvidence()
 
-    policy_execution._emit_timing_summary(  # noqa: SLF001
+    policy_execution.emit_timing_summary(  # noqa: SLF001
         evidence,
         [
             {'label': 'Check script literals', 'seconds': 0.5, 'exit_code': 0},
@@ -689,7 +689,7 @@ def test_policy_timing_telemetry_writes_jsonl(tmp_path, monkeypatch):
     evidence = _FakeEvidence()
     events = tmp_path / 'policy-timing.jsonl'
     monkeypatch.setenv('DI_EFFECT_POLICY_TIMING_EVENTS', str(events))
-    code = policy_execution._record_timing_telemetry(  # noqa: SLF001
+    code = policy_execution.record_timing_telemetry(  # noqa: SLF001
         evidence=evidence,
         root=tmp_path,
         policy_mode='local',
@@ -716,7 +716,7 @@ def test_policy_timing_telemetry_can_enforce_budget(tmp_path, monkeypatch):
     monkeypatch.setenv('DI_EFFECT_POLICY_TIMING_EVENTS', str(events))
     monkeypatch.setenv('DI_EFFECT_POLICY_PERF_ENFORCE', '1')
     monkeypatch.setenv('DI_EFFECT_POLICY_LOCAL_BUDGET_SECONDS', '0.2')
-    code = policy_execution._record_timing_telemetry(  # noqa: SLF001
+    code = policy_execution.record_timing_telemetry(  # noqa: SLF001
         evidence=evidence,
         root=tmp_path,
         policy_mode='local',
@@ -733,7 +733,7 @@ def test_policy_timing_telemetry_uses_wall_time_for_budget(tmp_path, monkeypatch
     events = tmp_path / 'policy-timing.jsonl'
     monkeypatch.setenv('DI_EFFECT_POLICY_TIMING_EVENTS', str(events))
     monkeypatch.setenv('DI_EFFECT_POLICY_LOCAL_BUDGET_SECONDS', '0.6')
-    code = policy_execution._record_timing_telemetry(  # noqa: SLF001
+    code = policy_execution.record_timing_telemetry(  # noqa: SLF001
         evidence=evidence,
         root=tmp_path,
         policy_mode='local',

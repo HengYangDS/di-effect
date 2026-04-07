@@ -25,6 +25,18 @@ from scripts.run.policy import preflight_cache as policy_preflight_cache
 from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'emit_timing_summary',
+    'is_read_only_parallel_step',
+    'parallel_readonly_enabled',
+    'record_timing_telemetry',
+    'run_steps',
+]
+
+# ============================================================================
 # Config
 # ============================================================================
 
@@ -489,3 +501,11 @@ def _emit_timing_summary(
         evidence.emit('All policy step timings:')
         for idx, entry in enumerate(ordered, start=1):
             evidence.emit('{0}. {1} - {2:.2f}s'.format(idx, entry['label'], entry['seconds']))
+
+
+# Public aliases for cross-module callers.
+record_timing_telemetry = _record_timing_telemetry
+parallel_readonly_enabled = _parallel_readonly_enabled
+is_read_only_parallel_step = _is_read_only_parallel_step
+run_steps = _run_steps
+emit_timing_summary = _emit_timing_summary

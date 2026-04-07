@@ -423,7 +423,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
 
     exit_code = 0
     try:
-        exit_code, ran_any, timings = policy_execution._run_steps(
+        exit_code, ran_any, timings = policy_execution.run_steps(
             steps,
             args=args,
             env=env,
@@ -432,8 +432,8 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             change_flags=change_flags,
             changed_files=changed_files,
         )
-        policy_execution._emit_timing_summary(evidence, timings, verbose=args.verbose_output)
-        exit_code = policy_execution._record_timing_telemetry(
+        policy_execution.emit_timing_summary(evidence, timings, verbose=args.verbose_output)
+        exit_code = policy_execution.record_timing_telemetry(
             evidence=evidence,
             root=root,
             policy_mode=args.policy_mode,
