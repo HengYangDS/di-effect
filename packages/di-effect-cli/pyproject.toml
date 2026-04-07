@@ -36,6 +36,7 @@ dependencies = [
   "click>=8.0; python_version >= '3.7'",
   "typer>=0.9.0,<0.11.0; python_version < '3.7'",
   "typer>=0.9.0; python_version >= '3.7'",
+  "typing-extensions>=4.0",
 ]
 
 # ==============================================================================

@@ -21,8 +21,12 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
-from pre_commit.commands import run as pre_commit_run
-from pre_commit.store import Store
+try:
+    from pre_commit.commands import run as pre_commit_run
+    from pre_commit.store import Store
+except ImportError:
+    pre_commit_run = None
+    Store = None
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -228,16 +232,17 @@ def _build_scope_snapshot(root: Path, scope_files: Sequence[str]) -> bytes:
 @contextlib.contextmanager
 def _patch_scope_diff(root: Path, scope_files: Sequence[str]) -> Iterator[None]:
     """Patch pre-commit diff probes to use a scope-local snapshot."""
-    original = pre_commit_run._get_diff
+    pre_commit_runtime, _ = _require_pre_commit_runtime()
+    original = pre_commit_runtime._get_diff
 
     def _scoped_diff() -> bytes:
         return _build_scope_snapshot(root, scope_files)
 
-    pre_commit_run._get_diff = _scoped_diff
+    pre_commit_runtime._get_diff = _scoped_diff
     try:
         yield
     finally:
-        pre_commit_run._get_diff = original
+        pre_commit_runtime._get_diff = original
 
 
 def _build_run_args(parsed: SimpleNamespace, scope_files: Sequence[str]) -> SimpleNamespace:
@@ -276,8 +281,18 @@ def _run_scoped_pre_commit(
     scope_files: Sequence[str],
 ) -> int:
     """Run pre-commit with scope-local diff detection."""
+    pre_commit_runtime, store_factory = _require_pre_commit_runtime()
     with _patch_scope_diff(root, scope_files):
-        return int(pre_commit_run.run(config_file, Store(), run_args, environ=os.environ))
+        return int(
+            pre_commit_runtime.run(config_file, store_factory(), run_args, environ=os.environ)
+        )
+
+
+def _require_pre_commit_runtime():
+    """Return pre-commit runtime objects or raise an explicit ImportError."""
+    if pre_commit_run is None or Store is None:
+        raise ImportError('pre-commit is required to run scoped pre-commit hooks')
+    return pre_commit_run, Store
 
 
 def _run(parsed: SimpleNamespace) -> int:
@@ -293,12 +308,16 @@ def _run(parsed: SimpleNamespace) -> int:
         return 0
     config_file = _resolve_config_path(root, parsed.config)
     run_args = _build_run_args(parsed, scope_files)
-    return _run_scoped_pre_commit(
-        root=root,
-        config_file=config_file,
-        run_args=run_args,
-        scope_files=scope_files,
-    )
+    try:
+        return _run_scoped_pre_commit(
+            root=root,
+            config_file=config_file,
+            run_args=run_args,
+            scope_files=scope_files,
+        )
+    except ImportError as exc:
+        emit_line('Scoped pre-commit failed: {0}.'.format(exc))
+        return 2
 
 
 # ============================================================================

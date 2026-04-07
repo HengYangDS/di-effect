@@ -50,6 +50,7 @@ disallowed_annotation_generics = [
   "collections.abc.MutableSet",
   "collections.abc.Sequence",
   "collections.abc.Set",
+  "contextvars.ContextVar",
   "re.Match",
   "re.Pattern",
   "subprocess.CompletedProcess",
@@ -63,6 +64,7 @@ disallowed_stdlib_symbols = [
   "Literal",
   "ParamSpec",
   "Protocol",
+  "TypedDict",
   "TypeAlias",
 ]
 
