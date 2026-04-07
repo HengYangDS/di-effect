@@ -488,7 +488,7 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
         _build_chunked_steps(
             'Check markdown lint',
             suffix,
-            doc_checks_markdown_lint._build_markdownlint_command,
+            doc_checks_markdown_lint.build_markdownlint_command,
         )
     )
     steps.extend(_build_prose_steps(suffix))

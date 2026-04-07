@@ -85,7 +85,7 @@ def test_cli_completions_delegates_to_run_generation(monkeypatch, tmp_path: Path
 
     monkeypatch.setattr(
         check_cli_completions.generate_completions_module,
-        '_run_generation',
+        'run_generation',
         _fake_run_generation,
     )
 

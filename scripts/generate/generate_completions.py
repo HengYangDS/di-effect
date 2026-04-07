@@ -121,7 +121,7 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    return _run_generation(
+    return run_generation(
         output_dir=args.output_dir,
         shells=args.shells,
         check=args.check,
@@ -281,7 +281,7 @@ def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
     return min(requested, entry_count)
 
 
-def _run_generation(
+def run_generation(
     *,
     output_dir: str,
     shells: Optional[List[str]] = None,

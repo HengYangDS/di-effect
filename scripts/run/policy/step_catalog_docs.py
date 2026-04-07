@@ -192,7 +192,7 @@ def _docs_and_reporting_steps(
         ),
         policy_shared._make_step(
             'Check markdown lint',
-            doc_checks_markdown_lint._build_markdownlint_command(markdown_targets_for_checks),
+            doc_checks_markdown_lint.build_markdownlint_command(markdown_targets_for_checks),
             requires=['markdown', 'lint_config'],
         ),
         policy_shared._make_step(

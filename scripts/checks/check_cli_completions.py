@@ -131,7 +131,7 @@ def _run(args) -> int:
                 emit_check_skip('CLI completions', reason='cache hit')
                 return 0
 
-    result = generate_completions_module._run_generation(
+    result = generate_completions_module.run_generation(
         output_dir=args.output_dir,
         shells=args.shells,
         check=use_check,

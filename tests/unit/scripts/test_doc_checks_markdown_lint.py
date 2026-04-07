@@ -46,7 +46,7 @@ def test_main_emits_cache_hit_skip(monkeypatch, tmp_path: Path):
 
 
 def test_build_markdownlint_command_uses_no_globs_literal_paths_when_tool_available():
-    command = module._build_markdownlint_command(  # noqa: SLF001
+    command = module.build_markdownlint_command(
         ['docs/guides/reference/spec-workflow.md']
     )
 
@@ -60,7 +60,7 @@ def test_build_markdownlint_command_uses_no_globs_literal_paths_when_tool_availa
 
 
 def test_build_markdownlint_command_filters_ignored_generated_targets():
-    command = module._build_markdownlint_command(  # noqa: SLF001
+    command = module.build_markdownlint_command(
         [
             'docs/_generated/governance_mapping.md',
             'docs/guides/reference/spec-workflow.md',

@@ -46,7 +46,7 @@ _WINDOWS_LONG_PATH_THRESHOLD = 248
 # ============================================================================
 
 
-def _build_markdownlint_command(rel_all: Sequence[str]) -> List[str]:
+def build_markdownlint_command(rel_all: Sequence[str]) -> List[str]:
     """Build the markdownlint command with fast explicit-path execution."""
     if rel_all:
         return build_module_command(

@@ -125,7 +125,7 @@ def test_run_generation_uses_targeted_entry_builder(monkeypatch):
     )
     monkeypatch.setattr(generate_completions, '_check_pending', lambda pending: 0)
 
-    exit_code = generate_completions._run_generation(  # noqa: SLF001
+    exit_code = generate_completions.run_generation(
         output_dir='var/completions',
         check=True,
         paths=[Path('scripts/checks/demo.py')],
