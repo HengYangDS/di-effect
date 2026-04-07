@@ -662,7 +662,7 @@ def test_collect_ssot_shadow_signals_flags_duplicate_authority(tmp_path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('# heading\n', encoding='utf-8')
 
-    signals = discover._collect_ssot_shadow_signals(tmp_path)  # noqa: SLF001
+    signals = discover.ssot_signals.collect_ssot_shadow_signals(tmp_path)
     matched = [
         row
         for row in signals
@@ -685,7 +685,7 @@ def test_collect_ssot_shadow_signals_flags_heading_overlap_without_name_overlap(
     )
     other.write_text('# Unified Runtime Contract\n', encoding='utf-8')
 
-    signals = discover._collect_ssot_shadow_signals(tmp_path)  # noqa: SLF001
+    signals = discover.ssot_signals.collect_ssot_shadow_signals(tmp_path)
     matched = [
         row
         for row in signals

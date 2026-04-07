@@ -280,7 +280,7 @@ def _build_report(  # noqa: PLR0913
     coverage_signals = _collect_coverage_signals(coverage_xml_path, target=target_coverage)
     quality_signal = _collect_quality_signal(quality_trends_path, cutoff=cutoff)
     cross_platform_signals = _collect_cross_platform_signals(cross_platform_report_path)
-    ssot_shadow_signals = _collect_ssot_shadow_signals(root)
+    ssot_shadow_signals = ssot_signals.collect_ssot_shadow_signals(root)
     ssot_churn_overlap_signals = _collect_ssot_churn_overlap_signals(events_path, cutoff=cutoff)
     dry_signals = profile_signals._collect_dry_duplicate_signals(python_profiles)
     semantic_clone_signals = profile_signals._collect_semantic_clone_signals(python_profiles)
@@ -599,11 +599,6 @@ def _collect_style_drift_signals(profiles: Sequence[Dict[str, object]]) -> List[
     return _collect_profile_signals_with_domain(
         profile_signals._collect_style_drift_signals, profiles
     )
-
-
-def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
-    """Collect SSOT shadow-surface signals for docs naming overlaps."""
-    return ssot_signals.collect_ssot_shadow_signals(root)
 
 
 def _collect_ssot_churn_overlap_signals(
@@ -1203,16 +1198,6 @@ def _to_repo_relative(root: Path, path: Path) -> str:
 def _normalize_path(value: str) -> str:
     """Normalize path separators and trim."""
     return value.replace('\\', '/').lstrip('./').strip()
-
-
-def _markdown_primary_heading_key(path: Path) -> Optional[str]:
-    """Return normalized first markdown H1 heading, excluding front matter."""
-    return ssot_signals.markdown_primary_heading_key(path)
-
-
-def _slugify_shadow_key(value: str) -> str:
-    """Build stable slug token for SSOT shadow keys."""
-    return ssot_signals.slugify_shadow_key(value)
 
 
 def _extract_issue_path(issue: str) -> Optional[str]:
