@@ -398,7 +398,7 @@ def _doc_registry_sync_preflight_cache_hit(
 
     if not _env_mapping_enabled(
         step_env,
-        generate_ssot_views.DOC_REGISTRY_SYNC_CACHE_ENV,
+        registry_sync_cache.DOC_REGISTRY_SYNC_CACHE_ENV,
         default=False,
     ):
         return False

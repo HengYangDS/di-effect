@@ -399,7 +399,7 @@ def test_run_check_skips_on_cache_hit(monkeypatch, tmp_path: Path):
         scope_rel_paths=[],
     )
 
-    monkeypatch.setenv(generate_ssot_views.DOC_REGISTRY_SYNC_CACHE_ENV, '1')
+    monkeypatch.setenv(generate_ssot_views.registry_sync_cache.DOC_REGISTRY_SYNC_CACHE_ENV, '1')
     monkeypatch.setattr(generate_ssot_views, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(generate_ssot_views, 'resolve_mdformat_config_dir', lambda _root: None)
     monkeypatch.setattr(generate_ssot_views, '_collect_paths', lambda _root: [guide])
@@ -468,7 +468,7 @@ def test_run_check_only_saves_cache_after_success(monkeypatch, tmp_path: Path):
     )
     saved = []
 
-    monkeypatch.setenv(generate_ssot_views.DOC_REGISTRY_SYNC_CACHE_ENV, '1')
+    monkeypatch.setenv(generate_ssot_views.registry_sync_cache.DOC_REGISTRY_SYNC_CACHE_ENV, '1')
     monkeypatch.setattr(generate_ssot_views, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(generate_ssot_views, 'resolve_mdformat_config_dir', lambda _root: None)
     monkeypatch.setattr(generate_ssot_views, '_collect_paths', lambda _root: [guide])
