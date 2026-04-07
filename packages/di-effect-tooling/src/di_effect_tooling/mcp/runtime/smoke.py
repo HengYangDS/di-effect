@@ -50,7 +50,6 @@ DEFAULT_TOOL_CALLS: Dict[str, Tuple[str, Optional[Dict[str, object]]]] = {
 _ENV_VAR_PATTERN = re.compile(
     r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)|%([A-Za-z_][A-Za-z0-9_]*)%'
 )
-diagnose_smoke_failure = smoke_diagnostics.diagnose_smoke_failure
 
 # ============================================================================
 # Exports
@@ -552,7 +551,11 @@ async def _check_server(
     except BaseException as exc:
         if payload is not None and _is_ignorable_stdio_shutdown_error(exc):
             return payload
-        diagnostic = diagnose_smoke_failure(name=name, exc=exc, errlog_path=errlog_path)
+        diagnostic = smoke_diagnostics.diagnose_smoke_failure(
+            name=name,
+            exc=exc,
+            errlog_path=errlog_path,
+        )
         raise RuntimeError(diagnostic) from exc
     if payload is None:
         raise RuntimeError('MCP smoke completed without returning a payload.')

@@ -41,7 +41,6 @@ CLI_COMPLETIONS_CACHE_ENV = 'DI_EFFECT_CLI_COMPLETIONS_CACHE'
 CLI_COMPLETIONS_CACHE_PATH_ENV = 'DI_EFFECT_CLI_COMPLETIONS_CACHE_PATH'
 CLI_COMPLETIONS_CACHE_VERSION = 1
 CLI_COMPLETIONS_CACHE_DEFAULT = Path('var/cache/cli_completions.json')
-normalize_targets = generate_completions_module.normalize_targets
 
 # ============================================================================
 # CLI
@@ -207,7 +206,10 @@ def _collect_cli_files_from_inventory(root: Path) -> List[Path]:
 def _collect_cli_files_for_paths(root: Path, paths: List[Path]) -> List[Path]:
     """Collect CLI scripts within provided paths."""
     resolved_paths = [normalize_path(Path(raw), root) for raw in paths]
-    targets, include_cli_package = normalize_targets(root, resolved_paths)
+    targets, include_cli_package = generate_completions_module.normalize_targets(
+        root,
+        resolved_paths,
+    )
     files: List[Path] = []
     seen = set()
     cli_package_root = package_module_path('di-effect-cli', root)

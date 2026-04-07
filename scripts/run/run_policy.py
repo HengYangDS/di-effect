@@ -10,7 +10,6 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-import di_effect_tooling.lint.gate_policy as lint_gate_policy
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -45,7 +44,6 @@ _WORK_TRACKING_PROVIDER_HELPERS = (default_master_provider, default_adapter_prov
 _PROFILE_ENV = 'DI_EFFECT_RUN_POLICY_PROFILE_PATH'
 _PROFILE_DEFAULT_REL = Path('.config/tooling/automation/run_policy.toml')
 _PROFILE_PKGDATA_REL = ('pkgdata', 'profiles', 'automation', 'run_policy.toml')
-QUALITY_INVENTORY_POLICY_MODES = lint_gate_policy.QUALITY_INVENTORY_POLICY_MODES
 
 # ============================================================================
 # CLI

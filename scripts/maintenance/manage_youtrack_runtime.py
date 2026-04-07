@@ -38,7 +38,6 @@ DEFAULT_COMPOSE_FILE = YOUTRACK_COMPOSE_REL
 DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
 DEFAULT_PROJECT_NAME = YOUTRACK_COMPOSE_PROJECT_NAME
 DEFAULT_RUNTIME_TIMEOUT = 1.0
-DEFAULT_RECOVERY_OUTPUT_JSON = youtrack_admin_recovery.DEFAULT_OUTPUT
 
 # ============================================================================
 # CLI
@@ -129,7 +128,7 @@ def run(  # noqa: PLR0913
         help='Skip dotenv overlay and use process env only.',
     ),
     recovery_output_json: str = typer.Option(
-        DEFAULT_RECOVERY_OUTPUT_JSON,
+        youtrack_admin_recovery.DEFAULT_OUTPUT,
         '--recovery-output-json',
         help='Output JSON report path for the admin recovery dry-run/apply step.',
     ),
@@ -260,8 +259,8 @@ def _recovery_args(args: SimpleNamespace, *, apply: bool) -> SimpleNamespace:
         env_file=str(getattr(args, 'env_file', DEFAULT_ENV_FILE) or DEFAULT_ENV_FILE),
         no_env_file=bool(getattr(args, 'no_env_file', False)),
         output_json=str(
-            getattr(args, 'recovery_output_json', DEFAULT_RECOVERY_OUTPUT_JSON)
-            or DEFAULT_RECOVERY_OUTPUT_JSON
+            getattr(args, 'recovery_output_json', youtrack_admin_recovery.DEFAULT_OUTPUT)
+            or youtrack_admin_recovery.DEFAULT_OUTPUT
         ),
         use_mcp_auth_token_fallback=bool(getattr(args, 'use_mcp_auth_token_fallback', True)),
     )
