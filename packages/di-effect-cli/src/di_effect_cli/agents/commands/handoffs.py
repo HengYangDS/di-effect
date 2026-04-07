@@ -31,6 +31,7 @@ from di_effect_cli.agents.state.executions import current_execution_for_task
 from di_effect_cli.agents.state.executions import load_executions
 from di_effect_cli.agents.state.executions import record_task_handoff
 from di_effect_cli.agents.state.tasks import build_state
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
 
 # ============================================================================
@@ -194,8 +195,9 @@ def _write_handoff_capsule(task_id: str, payload: Dict[str, object]) -> tuple:
     paths = get_paths()
     markdown_path = paths.handoffs_dir / '{0}.md'.format(task_id)
     json_path = paths.handoffs_dir / '{0}.json'.format(task_id)
-    markdown_path.write_text(_render_handoff_markdown(payload), encoding='utf-8', newline='\n')
-    json_path.write_text(
+    write_text(markdown_path, _render_handoff_markdown(payload), encoding='utf-8', newline='\n')
+    write_text(
+        json_path,
         json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
         encoding='utf-8',
         newline='\n',
@@ -294,11 +296,9 @@ def _handoff_execution_convergence_error(
 
 
 def _render_handoff_markdown(payload: Dict[str, object]) -> str:
-    blockers = payload.get('blockers') if isinstance(payload.get('blockers'), list) else []
-    evidence_refs = (
-        payload.get('evidence_refs') if isinstance(payload.get('evidence_refs'), list) else []
-    )
-    spec_refs = payload.get('spec_refs') if isinstance(payload.get('spec_refs'), list) else []
+    blockers = _normalize_list(payload.get('blockers'))
+    evidence_refs = _normalize_list(payload.get('evidence_refs'))
+    spec_refs = _normalize_list(payload.get('spec_refs'))
     lines = [
         '# Task Handoff: {0}'.format(payload.get('task_id', 'unknown')),
         '',

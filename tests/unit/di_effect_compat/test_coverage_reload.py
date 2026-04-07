@@ -41,7 +41,10 @@ def test_compat_init_reload():
 
 
 def test_metadata_backport_missing_raises(monkeypatch):
-    import importlib.metadata as std_metadata
+    try:
+        import importlib.metadata as std_metadata
+    except ImportError:
+        pytest.skip('stdlib importlib.metadata unavailable')
 
     import di_effect_compat.metadata as metadata_mod
 

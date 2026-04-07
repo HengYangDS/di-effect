@@ -23,6 +23,7 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -230,7 +231,7 @@ def _generate_health_report(
         )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
+    write_text(output_path, '\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
     return output_path
 
 

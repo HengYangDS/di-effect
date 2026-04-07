@@ -37,7 +37,14 @@ def test_auto_backend_requires_available_validator(tmp_path: Path):
     assert exc.value.code == 127
 
 
-def test_auto_backend_falls_back_to_gitlab_ci_local_when_glab_auth_unusable(tmp_path: Path):
+def test_auto_backend_falls_back_to_gitlab_ci_local_when_glab_auth_unusable(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.delenv('CI', raising=False)
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
+    monkeypatch.delenv('GITLAB_CI', raising=False)
+
     command = module.build_gitlab_validation_command(
         root=tmp_path,
         validator='auto',

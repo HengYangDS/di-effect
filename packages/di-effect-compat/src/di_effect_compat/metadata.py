@@ -33,7 +33,7 @@ def _load_metadata_symbols() -> Tuple[Any, Type[BaseException], Callable[..., An
         ImportError: If neither stdlib nor backport metadata APIs are available.
     """
     try:
-        from importlib import metadata as stdlib_metadata
+        stdlib_metadata = cast(Any, __import__('importlib', fromlist=['metadata'])).metadata
 
         package_not_found_error = cast(
             Type[BaseException],

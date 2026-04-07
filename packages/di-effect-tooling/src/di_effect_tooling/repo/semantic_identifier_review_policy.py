@@ -9,7 +9,6 @@ Boundary: Parse policy only; enforcement belongs to calling checks.
 # Imports
 # ============================================================================
 
-from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Mapping
@@ -17,6 +16,7 @@ from typing import NamedTuple
 from typing import Tuple
 from typing import cast
 
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
@@ -292,7 +292,7 @@ def _as_decision(raw: object, *, label: str) -> str:
 
 def _as_iso_date(raw: object, *, label: str) -> str:
     token = _as_string(raw, label=label)
-    date.fromisoformat(token)
+    date_fromisoformat(token)
     return token
 
 
@@ -300,7 +300,7 @@ def _as_optional_iso_date(raw: object, *, label: str) -> str:
     token = _as_optional_string(raw, label=label)
     if not token:
         return ''
-    date.fromisoformat(token)
+    date_fromisoformat(token)
     return token
 
 

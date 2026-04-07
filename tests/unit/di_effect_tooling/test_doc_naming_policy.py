@@ -203,6 +203,10 @@ def test_exception_tuple_rejects_entry_inside_review_window(monkeypatch):
         )
 
 
+def test_as_iso_date_parses_valid_date() -> None:
+    assert doc_naming_policy._as_iso_date('2027-03-27', label='expires_on') == date(2027, 3, 27)
+
+
 def test_repo_filename_normalization_allows_non_markdown_basename() -> None:
     assert (
         doc_naming_policy._normalize_repo_filename(

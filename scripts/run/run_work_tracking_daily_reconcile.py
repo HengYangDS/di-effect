@@ -18,6 +18,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -211,7 +212,7 @@ def _run(args: SimpleNamespace) -> int:
     latest_path = root / str(args.latest_output_json)
     latest_path.parent.mkdir(parents=True, exist_ok=True)
     report_text = archive_path.read_text(encoding='utf-8')
-    latest_path.write_text(report_text, encoding='utf-8', newline='\n')
+    write_text(latest_path, report_text, encoding='utf-8', newline='\n')
 
     payload = json.loads(report_text)
     summary = payload.get('summary') if isinstance(payload, dict) else {}

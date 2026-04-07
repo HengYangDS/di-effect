@@ -20,6 +20,7 @@ from typing import NamedTuple
 from typing import Tuple
 from typing import cast
 
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================
@@ -119,7 +120,7 @@ def _as_pattern(raw: object, *, label: str) -> str:
 def _as_iso_date(raw: object, *, label: str) -> date:
     token = _as_string(raw, label=label)
     try:
-        return date.fromisoformat(token)
+        return date_fromisoformat(token)
     except ValueError as exc:
         raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
 
