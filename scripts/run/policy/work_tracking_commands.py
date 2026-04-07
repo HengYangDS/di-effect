@@ -39,6 +39,14 @@ from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_
 from scripts.run.policy import constants as policy_constants
 
 # ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'build_work_tracking_commands',
+]
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -525,3 +533,7 @@ def _build_work_tracking_commands(
         'work_tracking_master_switch_snapshot_command': work_tracking_master_switch_snapshot_command,
         'work_tracking_ops_cycle_command': work_tracking_ops_cycle_command,
     }
+
+
+# Public alias for cross-module callers.
+build_work_tracking_commands = _build_work_tracking_commands

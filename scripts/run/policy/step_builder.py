@@ -301,7 +301,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         '--atlas-out',
         'var/reports/compliance/section-governance.json',
     ]
-    work_tracking_commands = policy_work_tracking_commands._build_work_tracking_commands(
+    work_tracking_commands = policy_work_tracking_commands.build_work_tracking_commands(
         work_tracking_lock_strict_readiness=work_tracking_lock_strict_readiness,
         env_get=env_get,
         env_get_bool_fn=env_get_bool_fn,
@@ -438,7 +438,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     doc_checks_enabled = not (
         docs_changed_only and docs_scoped_files is not None and not markdown_targets_for_checks
     )
-    steps = policy_step_catalog._build_base_steps(locals())
+    steps = policy_step_catalog.build_base_steps(locals())
     if not doc_checks_enabled:
         doc_labels = {
             'Check doc naming',

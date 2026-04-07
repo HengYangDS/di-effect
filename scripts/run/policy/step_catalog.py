@@ -17,6 +17,18 @@ from scripts.run.policy import constants as policy_constants
 from scripts.run.policy import shared as policy_shared
 from scripts.run.policy import step_catalog_docs as policy_step_catalog_docs
 
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'build_base_steps',
+]
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
 
 def _build_base_steps(context: dict) -> List[dict]:
     """Build the base policy step catalog from prepared local context."""
@@ -804,3 +816,7 @@ def _build_base_steps(context: dict) -> List[dict]:
         )
     )
     return steps
+
+
+# Public alias for cross-module callers.
+build_base_steps = _build_base_steps
