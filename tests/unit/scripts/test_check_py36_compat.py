@@ -96,6 +96,17 @@ def test_check_syntax_py36_flags_re_pattern_annotations(tmp_path: Path):
     assert 're.Pattern[...] is unavailable on Python 3.6 runtime annotations' in issue
 
 
+def test_check_syntax_py36_flags_bare_re_pattern_annotations(tmp_path: Path):
+    path = _write(
+        tmp_path,
+        're_pattern_bare.py',
+        'import re\n\ndef f(pattern: re.Pattern) -> None:\n    return None\n',
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 're.Pattern is unavailable on Python 3.6 runtime annotations' in issue
+
+
 def test_check_syntax_py36_flags_collections_abc_runtime_generics(tmp_path: Path):
     path = _write(
         tmp_path,

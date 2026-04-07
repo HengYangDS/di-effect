@@ -52,6 +52,7 @@ _PEP585_BUILTIN_GENERICS = {
     'type',
 }
 _DISALLOWED_ANNOTATION_GENERIC_TARGETS = set(PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS)
+_DISALLOWED_BARE_ANNOTATION_TARGETS = {'re.Match', 're.Pattern'}
 _POLICY_DIFF_BASE_FALLBACK = (PY36_COMPAT_DEFAULT_BASE,) if PY36_COMPAT_DEFAULT_BASE else None
 
 # ============================================================================
@@ -184,25 +185,37 @@ def _annotation_compat_issue(tree: ast.AST) -> Optional[str]:
     if not _DISALLOWED_ANNOTATION_GENERIC_TARGETS and not _PEP585_BUILTIN_GENERICS:
         return None
     for annotation in iter_annotation_nodes(tree):
+        subscript_targets = {
+            id(token.value) for token in ast.walk(annotation) if isinstance(token, ast.Subscript)
+        }
         for token in ast.walk(annotation):
             if isinstance(token, ast.BinOp) and isinstance(token.op, ast.BitOr):
                 line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
                 return f'PEP 604 union annotations (X | Y) require Python 3.10+ (line {line})'
-            if not isinstance(token, ast.Subscript):
-                continue
-            line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
-            if isinstance(token.value, ast.Name) and token.value.id in _PEP585_BUILTIN_GENERICS:
-                return (
-                    f'PEP 585 built-in generic annotation {token.value.id}[...] '
-                    f'requires Python 3.9+ (line {line})'
-                )
-            target = _qualified_annotation_target(token.value, module_aliases, imported_names)
-            if target in _DISALLOWED_ANNOTATION_GENERIC_TARGETS:
-                return (
-                    '{0}[...] is unavailable on Python 3.6 runtime annotations (line {1})'.format(
+            if isinstance(token, ast.Subscript):
+                line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
+                if isinstance(token.value, ast.Name) and token.value.id in _PEP585_BUILTIN_GENERICS:
+                    return (
+                        f'PEP 585 built-in generic annotation {token.value.id}[...] '
+                        f'requires Python 3.9+ (line {line})'
+                    )
+                target = _qualified_annotation_target(token.value, module_aliases, imported_names)
+                if target in _DISALLOWED_ANNOTATION_GENERIC_TARGETS:
+                    return '{0}[...] is unavailable on Python 3.6 runtime annotations (line {1})'.format(
                         target, line
                     )
-                )
+                continue
+            if not isinstance(token, (ast.Name, ast.Attribute)):
+                continue
+            if id(token) in subscript_targets:
+                continue
+            target = _qualified_annotation_target(token, module_aliases, imported_names)
+            if target not in _DISALLOWED_BARE_ANNOTATION_TARGETS:
+                continue
+            line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
+            return '{0} is unavailable on Python 3.6 runtime annotations (line {1})'.format(
+                target, line
+            )
     return None
 
 

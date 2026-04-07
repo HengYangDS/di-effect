@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
 from typing import List
+from typing import Match
 from typing import Optional
 from typing import Tuple
 
@@ -198,12 +199,12 @@ def _strip_list_prefix(line: str) -> str:
     return stripped
 
 
-def _reference_matches(text: str) -> List[re.Match]:
+def _reference_matches(text: str) -> List[Match[str]]:
     """Return regex matches for reference sentences."""
     return list(REFERENCE_SENTENCE_RE.finditer(text))
 
 
-def _split_reference_paragraph(text: str, matches: List[re.Match]) -> List[str]:
+def _split_reference_paragraph(text: str, matches: List[Match[str]]) -> List[str]:
     """Split a reference paragraph into individual segments."""
     if not matches or matches[0].start() != 0:
         return []

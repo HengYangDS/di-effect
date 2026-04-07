@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
+from typing import Match
 from typing import Optional
 from typing import Tuple
 
@@ -204,7 +205,7 @@ def _rewrite_compact_metric_line(line: str, *, min_labels: int) -> Optional[List
     return [f'{indent}- {segment}' for segment in segments]
 
 
-def _split_metric_segments(stripped: str, matches: List[re.Match]) -> List[str]:
+def _split_metric_segments(stripped: str, matches: List[Match[str]]) -> List[str]:
     """Split one compact line into metric segments."""
     segments: List[str] = []
     for idx, match in enumerate(matches):
