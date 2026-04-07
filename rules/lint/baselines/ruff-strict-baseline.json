@@ -664,8 +664,6 @@
     "COUNT\tpackages/di-effect-validators/src/di_effect_validators/decorators.py\tANN401\t4",
     "COUNT\tpackages/di-effect-web/src/di_effect_web/adapters.py\tANN401\t2",
     "COUNT\tpackages/di-effect-web/src/di_effect_web/scopes.py\tANN401\t5",
-    "COUNT\tscripts/_internal/doc_checks.py\tANN202\t1",
-    "COUNT\tscripts/_internal/opportunity_engine.py\tANN202\t1",
     "COUNT\tscripts/benchmarks/baseline.py\tPTH123\t2",
     "COUNT\tscripts/benchmarks/compare.py\tPTH123\t1",
     "COUNT\tscripts/checks/check_active_doc_spec_links.py\tUP030\t4",

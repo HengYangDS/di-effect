@@ -170,8 +170,8 @@ Full script file list:
 
 - [`scripts/__init__.py`](../../../scripts/__init__.py)
 - [`scripts/_internal/__init__.py`](../../../scripts/_internal/__init__.py)
-- [`scripts/_internal/doc_checks.py`](../../../scripts/_internal/doc_checks.py)
-- [`scripts/_internal/opportunity_engine.py`](../../../scripts/_internal/opportunity_engine.py)
+- [`scripts/run/doc_checks_plan.py`](../../../scripts/run/doc_checks_plan.py)
+- [`scripts/maintenance/opportunity_engine.py`](../../../scripts/maintenance/opportunity_engine.py)
 - [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py)
 - [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py)
 - [`scripts/checks/check_adr_code_links.py`](../../../scripts/checks/check_adr_code_links.py)

@@ -34,7 +34,7 @@ ssot_refs: []
 - [docs/studies/README.md](../../../../docs/studies/README.md)
 - [examples/index.md](../../../../examples/index.md)
 - [examples/data_fusion/README.md](../../../../examples/data_fusion/README.md)
-- [scripts/\_internal/doc_checks.py](../../../../scripts/_internal/doc_checks.py)
+- [scripts/run/doc_checks_plan.py](../../../../scripts/run/doc_checks_plan.py)
 - [scripts/checks/check_section_governance.py](../../../../scripts/checks/check_section_governance.py)
 
 ---

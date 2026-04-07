@@ -31,7 +31,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- [scripts/\_internal/opportunity_engine.py](../../../../scripts/_internal/opportunity_engine.py)
+- [scripts/maintenance/opportunity_engine.py](../../../../scripts/maintenance/opportunity_engine.py)
 - [scripts/maintenance/auto_optimize_docs.py](../../../../scripts/maintenance/auto_optimize_docs.py)
 - [scripts/maintenance/discover_skill_opportunities.py](../../../../scripts/maintenance/discover_skill_opportunities.py)
 - [scripts/maintenance/style_opportunity_autopilot.py](../../../../scripts/maintenance/style_opportunity_autopilot.py)

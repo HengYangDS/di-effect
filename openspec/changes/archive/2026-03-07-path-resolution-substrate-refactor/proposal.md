@@ -92,8 +92,6 @@ ssot_refs: []
 - [scripts/run/run_tox_docker_matrix.py](../../../../scripts/run/run_tox_docker_matrix.py)
 - [scripts/checks/check_path_resolution_wrappers.py](../../../../scripts/checks/check_path_resolution_wrappers.py)
 - [scripts/checks/check_script_private_access.py](../../../../scripts/checks/check_script_private_access.py)
-- [scripts/\_internal/doc_checks.py](../../../../scripts/_internal/doc_checks.py)
-- [scripts/\_internal/opportunity_engine.py](../../../../scripts/_internal/opportunity_engine.py)
 - [.config/tooling/repo/path_resolution_wrappers.toml](../../../../.config/tooling/repo/path_resolution_wrappers.toml)
 - [.config/tooling/repo/script_private_access.toml](../../../../.config/tooling/repo/script_private_access.toml)
 - [.config/tooling/repo/config_layout.toml](../../../../.config/tooling/repo/config_layout.toml)

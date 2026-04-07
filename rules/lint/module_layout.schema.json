@@ -372,7 +372,6 @@
     },
     {
       "paths": [
-        "scripts/_internal/opportunity_engine.py",
         "scripts/maintenance/autonomy_service_registry.py",
         "scripts/maintenance/opportunity_engine.py",
         "scripts/maintenance/refactor_ssot_signals.py",
