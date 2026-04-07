@@ -145,9 +145,7 @@ def _materialize_landed_task_entry(
         None,
     )
     if blocked is not None:
-        message = (
-            'Execution authority could not be materialized for {0}; current classification={1}'
-        )
+        message = 'Execution authority could not be materialized for {0}; current classification={1}'
         raise RuntimeError(message.format(normalized_branch, blocked.classification))
     audit_result = audit_task_closeout(
         root,
@@ -175,9 +173,7 @@ def _resolve_landed_task_entry(
             return entry
         if entry.classification == 'active_local_state' and entry.landed_in_primary:
             return entry
-        message = (
-            'Task branch {0} is not eligible for landed retirement; current classification={1}'
-        )
+        message = 'Task branch {0} is not eligible for landed retirement; current classification={1}'
         raise RuntimeError(message.format(branch_name, entry.classification))
     message = 'Task branch is not present in the local task-closeout audit: {0}'
     raise RuntimeError(message.format(branch_name))

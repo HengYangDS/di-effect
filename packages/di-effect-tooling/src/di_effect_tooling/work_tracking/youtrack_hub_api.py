@@ -406,8 +406,13 @@ def extract_profile_email(user: Mapping[str, object]) -> str:
     Returns:
         str: Profile email value when present.
     """
-    profile = _coerce_dict(user.get('profile'))
-    return str(_coerce_dict(profile.get('email')).get('email', '') or '').strip()
+    profile = user.get('profile')
+    if not isinstance(profile, dict):
+        return ''
+    email = profile.get('email')
+    if not isinstance(email, dict):
+        return ''
+    return str(email.get('email', '') or '').strip()
 
 
 # ============================================================================

@@ -35,6 +35,3 @@
 - [x] 3.1 Run pydoclint for the touched modules
 - [ ] 3.2 Run `python -m scripts.run.run_policy --mode full` and confirm this
   change no longer introduces policy blockers
-  Current result on 2026-04-07: touched-file validation passes, but full policy
-  reaches pre-existing `Audit strict quality profiles` Ruff baseline drift on
-  `dev`, outside this change scope.

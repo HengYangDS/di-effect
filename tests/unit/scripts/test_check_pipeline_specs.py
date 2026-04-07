@@ -114,13 +114,12 @@ def test_module_loads_from_file_path_without_repo_pythonpath(tmp_path: Path) -> 
                 'print(module.__name__)'
             ),
         ],
+        capture_output=True,
         check=False,
         cwd=tmp_path,
         env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        text=True,
         timeout=20,
-        universal_newlines=True,
     )
 
     assert completed.returncode == 0, completed.stderr

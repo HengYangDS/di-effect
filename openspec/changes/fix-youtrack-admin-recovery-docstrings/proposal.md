@@ -21,8 +21,6 @@ In scope:
 - Align helper docstrings in the local YouTrack admin-recovery verification and
   Hub API modules with the active pydoclint contract.
 - Keep signatures, request behavior, and recovery logic unchanged.
-- Normalize the local YouTrack README path reference that blocks doc path
-  guidance during the same policy-closure lane.
 - Re-run the repository-generated metadata surfaces that drift after adding the
   tracked change artifacts.
 
@@ -31,7 +29,6 @@ Out of scope:
 - Changing local YouTrack admin-recovery behavior.
 - Changing Hub request payloads, environment resolution, or MCP wiring.
 - Broadening the cleanup into unrelated docstring or typing work.
-- Rewriting the local YouTrack runbook beyond the one policy-blocking path link.
 
 ---
 
@@ -55,7 +52,6 @@ None.
 
   - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/youtrack_admin_recovery_verification.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/youtrack_hub_api.py`
-  - `tools/youtrack/README.md`
   - `docs/_meta/catalog.json`
 
 - Interfaces, migrations, or operational risks:

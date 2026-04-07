@@ -629,22 +629,6 @@ def _record_integrated_execution_transition(
     )
 
 
-def _dedupe_reason_codes(*groups: Tuple[str, ...]) -> Tuple[str, ...]:
-    """Return ordered unique reason codes across one or more groups."""
-    items = []
-    for group in groups:
-        for raw in group:
-            token = str(raw or '').strip()
-            if token and token not in items:
-                items.append(token)
-    return tuple(items)
-
-
-def _recommended_closeout_command(branch_name: str) -> str:
-    """Return the canonical closeout command for one branch."""
-    return 'python -m scripts.git.closeout_task_branch {0} [--delete]'.format(branch_name)
-
-
 def _same_path(left: Path, right: Path) -> bool:
     """Return whether two paths resolve to the same filesystem location."""
     return os.path.normcase(str(left.resolve())) == os.path.normcase(str(right.resolve()))

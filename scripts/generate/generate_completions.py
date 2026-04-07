@@ -436,6 +436,19 @@ def _collect_entry_pending(
     return pending, errors
 
 
+_LEGACY_PATCH_SURFACES = {
+    'normalize_targets': normalize_targets,
+}
+
+
+def __getattr__(name: str):
+    """Expose stable completion-helper patch surfaces without public helper defs."""
+    try:
+        return _LEGACY_PATCH_SURFACES[name]
+    except KeyError as exc:
+        raise AttributeError(name) from exc
+
+
 def _collect_completions(
     root: Path,
     entries,

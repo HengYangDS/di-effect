@@ -19,8 +19,6 @@ documentation shape and generated metadata refreshes.
 - Bring the targeted helper docstrings into compliance with the current
   pydoclint contract.
 - Keep the change documentation-only with no runtime behavior changes.
-- Normalize the one local YouTrack README path reference that still blocks the
-  doc path guidance gate.
 - Regenerate the required derived metadata after adding the tracked change.
 
 **Non-Goals:**
@@ -28,15 +26,12 @@ documentation shape and generated metadata refreshes.
 - Change recovery flow semantics or Hub API behavior.
 - Redesign local work-tracking readiness or provider boundaries.
 - Sweep unrelated docstring debt in other packages.
-- Rewrite unrelated local YouTrack runbook content.
 
 ---
 
 ## Decisions
 
 - Limit source edits to the two reported work-tracking modules.
-- Limit documentation edits to the single README path reference reported by the
-  policy lane.
 - Preserve all signatures and request payload logic; only docstring structure is
   adjusted.
 - Use the existing repository generators to refresh derived metadata instead of
@@ -57,6 +52,5 @@ documentation shape and generated metadata refreshes.
 ## Migration Plan
 
 1. Keep the helper docstring edits local to the reported work-tracking modules.
-1. Normalize the single README path reference reported by doc path guidance.
 1. Add one minimal OpenSpec change that documents the maintenance scope.
 1. Rebuild derived metadata and rerun full policy.

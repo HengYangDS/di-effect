@@ -27,10 +27,8 @@ gates to compiled governance.
 ## Layout
 
 - [`charter.md`](charter.md): concise constitutional text for humans.
-- [`tao.md`](tao.md): human operating law for the Tao -> Pivot -> Inscription -> Deep chain;
-  Chronicle is the only truth anchor.
-- [`inscription_ledger.toml`](inscription_ledger.toml): chronicle-derived inscription anchor for
-  reflection surfaces; it does not override Chronicle.
+- [`tao.md`](tao.md): human operating vocabulary for the Tao-Pivot kernel, stage law, and
+  chronicle semantics.
 - [`kernel.schema.json`](./kernel.schema.json):
   allowed kernel graph node and edge kinds for machines.
 - [`profile.toml`](profile.toml): bootstrap-era claim bindings and compatibility routing residue;

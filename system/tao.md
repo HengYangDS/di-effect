@@ -1,149 +1,112 @@
-# Tao -> Pivot -> Inscription -> Deep
+# Tao-Pivot Kernel
 
 ## Purpose
 
-This document is the human operating law for the kernel.
+`system/tao.md` is the human intent layer for the governance kernel.
 
-It is not the truth store.
+It does not introduce a second source of truth. Active runtime truth compiles from
+[`pivots.toml`](pivots.toml), [`profile.toml`](profile.toml), and
+[`scripts/run/run_universal_gate.py`](../scripts/run/run_universal_gate.py).
 
-The current repository still carries bootstrap and routing surfaces such as
-[`pivots.toml`](pivots.toml) and [`profile.toml`](profile.toml), but Chronicle is the only truth
-anchor. Tao explains how to read and judge that truth; it does not replace it.
-
----
-
-## Truth Order
-
-1. **Tao**: the law that constrains interpretation.
-1. **Pivot**: the routing grammar that binds scope to governed action.
-1. **Inscription**: the marked refs emitted, selected, or proposed from governed execution.
-1. **Deep**: the unmanaged depth outside the governed path; escape is measured against it.
-1. **Chronicle**: the only truth stream. Everything else is law, routing, residue, or reflection.
+This document explains the shared vocabulary and operating law that those machine-readable surfaces
+encode.
 
 ---
 
-## What Each Layer Does
+## Core Commitments
 
-- **Tao** states the operating law: entropy should not increase, required context should not
-  increase, and repeated late failures should move earlier.
-- **Pivot** determines which governed closure applies to a path or scope.
-- **Inscription** names the concrete marks attached to that governed movement, including
-  inscription refs carried in chronicle events and proposed-inscription reflection outputs.
-- **Deep** names the condition where execution falls out of governed closure into manual or
-  recovery depth. In the current kernel this is observed through `returned_to_deep` and
-  `escape_distance`.
-- **Chronicle** records what actually happened: plan, proof, run, judgment, pivot ids, principle
-  ids, proof ids, inscription refs, and escape signals.
+1. Keep kernel entropy non-increasing.
+1. Keep required safe-action context non-increasing.
+1. Keep late-detection distance non-increasing.
+1. Resolve governed scope before executing proof.
+1. Keep exceptions explicit, bounded, owned, justified, and expiring.
+1. Record plan, run, and proof outcomes in one chronicle that can reconstruct governance intent
+   after failures.
 
 ---
 
-## Chronicle Is The Only Truth
+## Kernel Vocabulary
 
-Chronicle is the only truth because it is the only layer that records governed execution as it
-actually occurred.
-
-The current repo already exposes this through `run_universal_gate`, which emits `kernel.chronicle`
-rows carrying:
-
-- `tao_ref`
-- `pivot_ids`
-- `principle_ids`
-- `proof_set_ids`
-- `inscription_refs`
-- `returned_to_deep`
-- `escape_distance`
-
-That event stream is the authoritative record of whether a governed action stayed inside the kernel
-or escaped toward Deep.
+- **pivot**: one semantic routing node that owns a governed scope and the attached proof,
+  projection, and construction closure.
+- **principle**: one normative rule applied across pivots and stages.
+- **proof set**: one executable validation closure selected for a routed scope.
+- **projection set**: one disposable derived view regenerated from canonical sources.
+- **construction set**: one sanctioned scaffold used to create a valid owner-truth change.
+- **chronicle**: one append-only governance event stream for plan, run, and proof events.
+- **escape distance**: how far a defect was detected from the earliest stage that should have owned
+  it.
+- **returned to deep**: signal that execution escaped the governed path and fell back to manual or
+  recovery behavior.
 
 ---
 
-## What Is Not Truth
+## Resolution Law
 
-- [`profile.toml`](profile.toml) is not truth. It is bootstrap-era claim binding and compatibility
-  residue still used by current routing code.
-- [`pivots.toml`](pivots.toml) is not truth. It is the routing registry for Pivot semantics.
-- [`inscription_ledger.toml`](inscription_ledger.toml) is not truth. It is a chronicle-derived
-  reflection anchor.
-- Generated reports, projections, and scorecards are not truth. They are disposable views.
+1. Start from changed paths, not from guessed narratives.
+1. Resolve each governed path through the ordered pivot registry in [`pivots.toml`](pivots.toml).
+1. Fail closed when a path resolves to zero or multiple pivots.
+1. Expand the routed pivot into `prove`, `derive`, and `construct` closures.
+1. Keep only the closures allowed by the current stage.
+1. Emit the plan before execution.
 
-When any of those surfaces disagree with Chronicle, Chronicle wins.
-
----
-
-## Pivot Law
-
-Pivot is the governed hinge, not the truth source.
-
-Its job is:
-
-1. bind scope to one routed semantic owner;
-1. expose the relevant proof, derive, and construct closure;
-1. keep routing reviewable; and
-1. avoid ad hoc operator judgment where one tracked route should exist.
-
-The active repository registry for this is [`pivots.toml`](pivots.toml).
+This keeps routing deterministic, reviewable, and reconstructable after the fact.
 
 ---
 
-## Inscription Law
+## Stage Law
 
-Inscription is the marked form of governed movement.
+The preferred failure order is:
 
-In the current repo, inscriptions appear in two places:
+`scaffold -> edit -> commit -> push -> ci_fast -> ci_full -> scheduled`
 
-1. directly in chronicle events as `inscription_refs`; and
-1. indirectly in reflection surfaces such as the proposed-inscription report and the inscription
-   ledger anchor.
+Interpretation:
 
-An inscription is not free narrative. It is the named mark that lets Chronicle be searched,
-replayed, and reflected without pretending that reflection itself is the truth source.
+1. If a defect can be prevented by construction, do not defer it to a check.
+1. If a defect can be detected statically on changed scope, do not defer it to repo-wide proof.
+1. If a defect requires runtime, environment, or time-series context, keep it in later lanes.
 
----
-
-## Deep Law
-
-Deep is where governed closure gives way to manual or recovery descent.
-
-The kernel does not pretend Deep never happens. It measures it:
-
-- `returned_to_deep = true` means the governed path did not hold.
-- `escape_distance` measures how far detection slipped from the earliest stage that should have
-  owned the failure.
-
-Deep therefore is not a feature lane. It is the cost surface of escaped governance.
+The stage model is not a convenience ladder. It is the compression rule for moving repeated late
+failures earlier.
 
 ---
 
-## Current Boundary
+## Chronicle Law
 
-Read the current system surfaces with this boundary in mind:
+The chronicle exists so a later reader can answer five questions without replaying the entire repo
+history:
 
-1. [`charter.md`](charter.md) states constitutional rules.
-1. [`pivots.toml`](pivots.toml) expresses Pivot routing and reflection scopes.
-1. [`profile.toml`](profile.toml) remains bootstrap compatibility residue while the kernel still
-   carries older claim-centric routing.
-1. [`inscription_ledger.toml`](inscription_ledger.toml) is a reflection anchor for inscriptions,
-   not a replacement for Chronicle.
-1. Chronicle remains the only truth anchor, currently referenced by the kernel through the
-   chronicle JSONL path and the `kernel.chronicle` event model.
+1. What semantic scope was routed?
+1. Which principles applied?
+1. Which proof, projection, and construction sets were selected?
+1. Whether execution stayed inside the governed path.
+1. How far any failure escaped before it was detected.
 
-Current execution is not fully converged to this law yet. In the present code path,
-`system/tao.md` and `system/inscription_ledger.toml` still resolve through bootstrap
-`kernel-governance` routing because `profile.toml` remains in the execution path. That residue is a
-compatibility fact, not a truth claim.
+In the current kernel, `run_universal_gate` emits chronicle events with a stable `tao_ref` pointing
+to this document so the event stream always carries a human-readable interpretive anchor alongside
+machine-readable routing data.
 
 ---
 
-## Practical Reading Rule
+## Boundary Rules
 
-When reconstructing intent:
+- Tao is not owner truth. Owner truth stays in local domain surfaces.
+- Tao is not a generated report. Derived views remain disposable.
+- Tao does not replace OpenSpec, DocOS, RepoOS, MCP, or work-tracking truth.
+- Tao states the operating law behind the kernel; machine authority still compiles from tracked
+  registries and executable proof surfaces.
 
-1. read Tao for law;
-1. read Pivot for routing;
-1. read Inscription for marked surfaces;
-1. read Deep through escape signals; and
-1. trust Chronicle over every other layer.
+---
 
-If a bootstrap surface such as `profile.toml` disagrees with Chronicle, treat the bootstrap surface
-as residue that still needs convergence rather than as the truth center.
+## Practical Use
+
+Use this document when you need to interpret why the kernel routes or judges work the way it does:
+
+1. Read [`charter.md`](charter.md) for the constitutional rules.
+1. Read [`pivots.toml`](pivots.toml) for the active routing and proof registry.
+1. Read [`profile.toml`](profile.toml) when auditing bootstrap-era claim bindings.
+1. Read [`universal_gate_mvp.md`](universal_gate_mvp.md) for the rollout path of the compiled
+   universal gate.
+
+When the machine surfaces and this document appear to diverge, the tracked machine surfaces are the
+active authority and Tao should be updated to match.

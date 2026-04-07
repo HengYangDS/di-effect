@@ -277,13 +277,19 @@ def _handoff_execution_convergence_error(
             task_id
         )
     if str(execution.get('handoff_ref') or '').strip() != handoff_ref:
-        return 'Handoff convergence failed for {0}: execution handoff ref mismatch.'.format(task_id)
-    if str(execution.get('handoff_json_ref') or '').strip() != handoff_json_ref:
-        return 'Handoff convergence failed for {0}: execution handoff json ref mismatch.'.format(
+        return 'Handoff convergence failed for {0}: execution handoff ref mismatch.'.format(
             task_id
         )
+    if str(execution.get('handoff_json_ref') or '').strip() != handoff_json_ref:
+        return (
+            'Handoff convergence failed for {0}: execution handoff json ref mismatch.'.format(
+                task_id
+            )
+        )
     if str(execution.get('handoff_next_action') or '').strip() != next_action:
-        return 'Handoff convergence failed for {0}: execution next action mismatch.'.format(task_id)
+        return 'Handoff convergence failed for {0}: execution next action mismatch.'.format(
+            task_id
+        )
     return ''
 
 
