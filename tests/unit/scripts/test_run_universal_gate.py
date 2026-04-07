@@ -43,6 +43,10 @@ def _run_plan_for(*, tmp_path: Path, monkeypatch, paths: List[Path]) -> Dict[str
 # ============================================================================
 
 
+def test_chronicle_tao_ref_points_to_tracked_system_doc() -> None:
+    assert (module.repo_root() / module.CHRONICLE_TAO_REF).is_file()
+
+
 def test_run_writes_plan_and_chronicle(tmp_path: Path, monkeypatch) -> None:
     captured = []
     plan_path = tmp_path / 'plan.json'

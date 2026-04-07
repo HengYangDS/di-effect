@@ -27,6 +27,8 @@ gates to compiled governance.
 ## Layout
 
 - [`charter.md`](charter.md): concise constitutional text for humans.
+- [`tao.md`](tao.md): human operating vocabulary for the Tao-Pivot kernel, stage law, and
+  chronicle semantics.
 - [`kernel.schema.json`](./kernel.schema.json):
   allowed kernel graph node and edge kinds for machines.
 - [`profile.toml`](profile.toml): claim bindings, proof closures, projection closures, stage
