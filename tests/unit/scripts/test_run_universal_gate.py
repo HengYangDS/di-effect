@@ -125,6 +125,22 @@ def test_run_excludes_handoff_proof_for_generic_proof_fabric_script(
     assert 'handoff-recovery-contract' not in [item['id'] for item in payload['proofSets']]
 
 
+def test_run_includes_provider_contract_proof_for_work_tracking_policy(
+    tmp_path: Path, monkeypatch
+) -> None:
+    payload = _run_plan_for(
+        tmp_path=tmp_path,
+        monkeypatch=monkeypatch,
+        paths=[Path('.config/tooling/repo/work_tracking.toml')],
+    )
+
+    assert [item['id'] for item in payload['claims']] == ['work-control']
+    assert [item['id'] for item in payload['proofSets']] == [
+        'work-tracking-provider-contract',
+        'work-tracking-static',
+    ]
+
+
 def test_run_includes_execution_boundary_for_interactive_profile(
     tmp_path: Path, monkeypatch
 ) -> None:
