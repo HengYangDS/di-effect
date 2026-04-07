@@ -28,10 +28,13 @@ class _EvidenceSpy:
 
 
 def test_sync_steps_exclude_doc_mutation_when_docs_disabled():
-    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+    steps = autonomous_evolve.runtime_helpers._sync_steps(
         include_docs=False,
         skill_tune_profile='unattended',
         mcp_profile='agentic-memory',
+        sync_doc_step_names=autonomous_evolve.SYNC_DOC_STEP_NAMES,
+        skills_policy_json=autonomous_evolve.SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
+        refactor_policy_json=autonomous_evolve.REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
     )
     names = {str(step.get('name', '')) for step in steps}
 
@@ -42,10 +45,13 @@ def test_sync_steps_exclude_doc_mutation_when_docs_disabled():
 
 
 def test_sync_steps_keep_doc_mutation_when_docs_enabled():
-    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+    steps = autonomous_evolve.runtime_helpers._sync_steps(
         include_docs=True,
         skill_tune_profile='unattended',
         mcp_profile='agentic-memory',
+        sync_doc_step_names=autonomous_evolve.SYNC_DOC_STEP_NAMES,
+        skills_policy_json=autonomous_evolve.SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
+        refactor_policy_json=autonomous_evolve.REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
     )
     names = {str(step.get('name', '')) for step in steps}
 
@@ -56,10 +62,13 @@ def test_sync_steps_keep_doc_mutation_when_docs_enabled():
 
 
 def test_sync_steps_pass_tune_profile_into_command():
-    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+    steps = autonomous_evolve.runtime_helpers._sync_steps(
         include_docs=False,
         skill_tune_profile='supervised',
         mcp_profile='agentic-memory',
+        sync_doc_step_names=autonomous_evolve.SYNC_DOC_STEP_NAMES,
+        skills_policy_json=autonomous_evolve.SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
+        refactor_policy_json=autonomous_evolve.REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
     )
     tune_step = next(
         step for step in steps if str(step.get('name', '')) == 'tune_skill_opportunity_weights'
@@ -71,20 +80,26 @@ def test_sync_steps_pass_tune_profile_into_command():
 
 
 def test_sync_steps_include_sync_policy_tuning_step():
-    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+    steps = autonomous_evolve.runtime_helpers._sync_steps(
         include_docs=False,
         skill_tune_profile='unattended',
         mcp_profile='agentic-memory',
+        sync_doc_step_names=autonomous_evolve.SYNC_DOC_STEP_NAMES,
+        skills_policy_json=autonomous_evolve.SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
+        refactor_policy_json=autonomous_evolve.REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
     )
     names = [str(step.get('name', '')) for step in steps]
     assert 'tune_skill_sync_policy' in names
 
 
 def test_sync_steps_include_refactor_learning_steps():
-    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+    steps = autonomous_evolve.runtime_helpers._sync_steps(
         include_docs=False,
         skill_tune_profile='unattended',
         mcp_profile='agentic-memory',
+        sync_doc_step_names=autonomous_evolve.SYNC_DOC_STEP_NAMES,
+        skills_policy_json=autonomous_evolve.SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
+        refactor_policy_json=autonomous_evolve.REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
     )
     names = [str(step.get('name', '')) for step in steps]
     assert 'tune_refactor_opportunity_weights' in names
@@ -92,10 +107,13 @@ def test_sync_steps_include_refactor_learning_steps():
 
 
 def test_sync_steps_unattended_uses_canary_policy_sync_mode():
-    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+    steps = autonomous_evolve.runtime_helpers._sync_steps(
         include_docs=False,
         skill_tune_profile='unattended',
         mcp_profile='agentic-memory',
+        sync_doc_step_names=autonomous_evolve.SYNC_DOC_STEP_NAMES,
+        skills_policy_json=autonomous_evolve.SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
+        refactor_policy_json=autonomous_evolve.REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
     )
     sync_step = next(
         step for step in steps if str(step.get('name', '')) == 'sync_skill_evolution_tasks'
@@ -111,10 +129,13 @@ def test_sync_steps_unattended_uses_canary_policy_sync_mode():
 
 
 def test_sync_steps_refactor_sync_uses_policy_canary_mode():
-    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+    steps = autonomous_evolve.runtime_helpers._sync_steps(
         include_docs=False,
         skill_tune_profile='unattended',
         mcp_profile='agentic-memory',
+        sync_doc_step_names=autonomous_evolve.SYNC_DOC_STEP_NAMES,
+        skills_policy_json=autonomous_evolve.SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
+        refactor_policy_json=autonomous_evolve.REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
     )
     sync_step = next(
         step for step in steps if str(step.get('name', '')) == 'sync_refactor_opportunity_tasks'
@@ -131,10 +152,13 @@ def test_sync_steps_refactor_sync_uses_policy_canary_mode():
 
 
 def test_sync_steps_interactive_uses_full_sync_mode():
-    steps = autonomous_evolve._sync_steps(  # noqa: SLF001
+    steps = autonomous_evolve.runtime_helpers._sync_steps(
         include_docs=False,
         skill_tune_profile='interactive',
         mcp_profile='agentic-memory',
+        sync_doc_step_names=autonomous_evolve.SYNC_DOC_STEP_NAMES,
+        skills_policy_json=autonomous_evolve.SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
+        refactor_policy_json=autonomous_evolve.REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
     )
     sync_step = next(
         step for step in steps if str(step.get('name', '')) == 'sync_skill_evolution_tasks'

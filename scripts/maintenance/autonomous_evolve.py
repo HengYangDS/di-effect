@@ -489,10 +489,13 @@ def _execute_steps(
     exit_code, stop = _run_stage(
         enabled=ctx.sync_enabled,
         runner=lambda: _run_step_list(
-            _sync_steps(
+            runtime_helpers._sync_steps(
                 include_docs=ctx.docs_enabled,
                 skill_tune_profile=ctx.skill_tune_profile,
                 mcp_profile=ctx.mcp_profile,
+                sync_doc_step_names=SYNC_DOC_STEP_NAMES,
+                skills_policy_json=SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
+                refactor_policy_json=REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
             ),
             env=ctx.env,
             root=ctx.root,
@@ -677,23 +680,6 @@ def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[
     with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
         handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
     return summary_path
-
-
-def _sync_steps(
-    *,
-    include_docs: bool,
-    skill_tune_profile: str,
-    mcp_profile: str,
-) -> List[Dict[str, object]]:
-    """Return sync steps."""
-    return runtime_helpers._sync_steps(
-        include_docs=include_docs,
-        skill_tune_profile=skill_tune_profile,
-        mcp_profile=mcp_profile,
-        sync_doc_step_names=SYNC_DOC_STEP_NAMES,
-        skills_policy_json=SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
-        refactor_policy_json=REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON,
-    )
 
 
 def _maintenance_steps(
