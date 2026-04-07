@@ -20,6 +20,17 @@ from di_effect_tooling.git.commands import resolve_diff_base
 from scripts.run.policy import change_flags as policy_change_flags
 
 # ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'configure_changed_scope_env',
+    'handle_changed_only',
+    'resolve_changed',
+    'resolve_docs_scoped_files',
+]
+
+# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -150,3 +161,10 @@ def _handle_changed_only(
         return None, change_flags, docs_scoped_files, steps
     evidence.emit(f'changed_files={len(changed_files)}')
     return changed_files, change_flags, docs_scoped_files, steps
+
+
+# Public aliases for cross-module callers.
+configure_changed_scope_env = _configure_changed_scope_env
+resolve_changed = _resolve_changed
+resolve_docs_scoped_files = _resolve_docs_scoped_files
+handle_changed_only = _handle_changed_only

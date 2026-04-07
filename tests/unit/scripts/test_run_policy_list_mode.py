@@ -33,11 +33,11 @@ def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch,
     monkeypatch.setattr(run_policy, 'apply_cli_options', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_policy, 'validate_evidence_options', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_policy, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(policy_changes, '_resolve_changed', _fail_if_called('_resolve_changed'))
+    monkeypatch.setattr(policy_changes, 'resolve_changed', _fail_if_called('resolve_changed'))
     monkeypatch.setattr(
         policy_changes,
-        '_resolve_docs_scoped_files',
-        _fail_if_called('_resolve_docs_scoped_files'),
+        'resolve_docs_scoped_files',
+        _fail_if_called('resolve_docs_scoped_files'),
     )
     monkeypatch.setattr(run_policy, 'apply_pythonpath', _fail_if_called('apply_pythonpath'))
     monkeypatch.setattr(policy_shared, 'attach_step_groups', lambda steps: steps)

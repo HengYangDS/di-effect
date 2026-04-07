@@ -271,13 +271,13 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
     monkeypatch.setattr(run_policy, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         policy_changes,
-        '_resolve_changed',
+        'resolve_changed',
         lambda _root, _args: (
             ['.config/tooling/repo/config_layout_policy.toml', 'scripts/demo.py'],
             {'config': True, 'scripts': True},
         ),
     )
-    monkeypatch.setattr(policy_changes, '_resolve_docs_scoped_files', lambda *_args: [])
+    monkeypatch.setattr(policy_changes, 'resolve_docs_scoped_files', lambda *_args: [])
     monkeypatch.setattr(
         run_policy.policy_step_builder,
         '_policy_steps',
@@ -290,7 +290,7 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
     )
     monkeypatch.setattr(
         policy_changes,
-        '_handle_changed_only',
+        'handle_changed_only',
         lambda **kwargs: (
             kwargs['changed_files'],
             kwargs['change_flags'],
@@ -363,8 +363,8 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
     monkeypatch.setattr(run_policy, 'apply_cli_options', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_policy, 'validate_evidence_options', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_policy, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(policy_changes, '_resolve_changed', lambda _root, _args: (None, {}))
-    monkeypatch.setattr(policy_changes, '_resolve_docs_scoped_files', lambda *_args: None)
+    monkeypatch.setattr(policy_changes, 'resolve_changed', lambda _root, _args: (None, {}))
+    monkeypatch.setattr(policy_changes, 'resolve_docs_scoped_files', lambda *_args: None)
     monkeypatch.setattr(
         run_policy.policy_step_builder,
         '_policy_steps',
@@ -377,7 +377,7 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
     )
     monkeypatch.setattr(
         policy_changes,
-        '_handle_changed_only',
+        'handle_changed_only',
         lambda **kwargs: (
             kwargs['changed_files'],
             kwargs['change_flags'],

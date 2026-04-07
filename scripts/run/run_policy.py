@@ -284,8 +284,8 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         change_flags = {}
         docs_scoped_files = None
     else:
-        changed_files, change_flags = policy_changes._resolve_changed(root, args)
-        docs_scoped_files = policy_changes._resolve_docs_scoped_files(root, args, changed_files)
+        changed_files, change_flags = policy_changes.resolve_changed(root, args)
+        docs_scoped_files = policy_changes.resolve_docs_scoped_files(root, args, changed_files)
     section_governance_stage = policy_modes.resolve_section_governance_stage(args.policy_mode)
     work_tracking_lock_strict_readiness = get_env_bool(
         policy_constants.POLICY_WORK_TRACKING_STRICT_READINESS_ENV,
@@ -399,7 +399,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     if args.cli_changed_only and changed_files is None:
         evidence.emit('cli_changed_only requested but diff unavailable; running full CLI checks.')
 
-    changed_files, change_flags, docs_scoped_files, steps = policy_changes._handle_changed_only(
+    changed_files, change_flags, docs_scoped_files, steps = policy_changes.handle_changed_only(
         args=args,
         changed_files=changed_files,
         change_flags=change_flags,
@@ -410,7 +410,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         build_steps=build_policy_steps,
         assumption_recorder=record_assumption,
     )
-    manifest_path = policy_changes._configure_changed_scope_env(
+    manifest_path = policy_changes.configure_changed_scope_env(
         env,
         root=root,
         changed_only=bool(args.changed_only),
