@@ -197,7 +197,7 @@ def lock(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    return registry_tool._run(args)
+    return registry_tool.run_registry(args)
 
 
 @app.command()
@@ -241,7 +241,7 @@ def check(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    return registry_tool._run(args)
+    return registry_tool.run_registry(args)
 
 
 @app.command()
@@ -589,7 +589,10 @@ def health(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    return _run_health()
+    return resource_tool_health.run_health_checks(
+        python_executable=sys.executable,
+        emit=emit_line,
+    )
 
 
 # ============================================================================
@@ -870,7 +873,7 @@ def _run_add(args: SimpleNamespace) -> int:
         release=args.release,
         check=False,
     )
-    return registry_tool._run(lock_args)
+    return registry_tool.run_registry(lock_args)
 
 
 def _run_init_pack(args: SimpleNamespace) -> int:
@@ -1164,15 +1167,6 @@ def _run_audit(args: SimpleNamespace) -> int:
     for key, count in counter.most_common(args.top):
         emit_line(f'- {key}: {count}')
     return 0
-
-
-def _run_health() -> int:
-    """Execute resource health checks."""
-    return resource_tool_health._run_health_checks(  # noqa: SLF001 - script-internal helper
-        python_executable=sys.executable,
-        emit=emit_line,
-    )
-
 
 # ============================================================================
 # Main

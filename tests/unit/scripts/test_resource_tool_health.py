@@ -22,7 +22,7 @@ def test_run_health_checks_runs_all_commands_on_success(monkeypatch):
         return SimpleNamespace(returncode=0)
 
     monkeypatch.setattr(module, 'run_command', _fake_run)
-    code = module._run_health_checks(  # noqa: SLF001
+    code = module.run_health_checks(
         python_executable='python',
         emit=lines.append,
     )
@@ -42,7 +42,7 @@ def test_run_health_checks_stops_on_first_failure(monkeypatch):
         return SimpleNamespace(returncode=return_codes[len(calls) - 1])
 
     monkeypatch.setattr(module, 'run_command', _fake_run)
-    code = module._run_health_checks(  # noqa: SLF001
+    code = module.run_health_checks(
         python_executable='python',
         emit=lines.append,
     )

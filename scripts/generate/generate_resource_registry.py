@@ -128,7 +128,7 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
-    return _run(args)
+    return run_registry(args)
 
 
 # ============================================================================
@@ -793,8 +793,8 @@ def _collect_registry_data(
     return entries, pack_versions, errors
 
 
-def _run(args: SimpleNamespace) -> int:
-    """Execute the registry generation workflow."""
+def run_registry(args: SimpleNamespace) -> int:
+    """Execute the registry generation workflow from prepared args."""
     root = repo_root()
     packs_root = resolve_repo_path(root, args.packs_root)
     registry_path = resolve_repo_path(root, args.registry)
