@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from functools import partial
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
@@ -318,7 +319,12 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         policy_constants.POLICY_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_ENV,
         default=False,
     )
-    steps = _policy_steps(
+    build_policy_steps = partial(
+        policy_step_builder._policy_steps,
+        env_get=get_env,
+        env_get_bool_fn=get_env_bool,
+    )
+    steps = build_policy_steps(
         args.changed_only,
         args.base,
         args.head,
@@ -403,7 +409,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         root=root,
         steps=steps,
         evidence=evidence,
-        build_steps=_policy_steps,
+        build_steps=build_policy_steps,
         assumption_recorder=record_assumption,
     )
     manifest_path = policy_changes._configure_changed_scope_env(
@@ -455,15 +461,6 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _policy_steps(*args, **kwargs):  # noqa: ANN202, ANN001
-    """Delegate policy-step construction through the run_policy patch surface."""
-    kwargs.setdefault('env_get', get_env)
-    kwargs.setdefault('env_get_bool_fn', get_env_bool)
-    return policy_step_builder._policy_steps(*args, **kwargs)
-
-
 def _resolve_active_scope_legacy_terms_enabled(policy_mode: str) -> bool:
     """Return whether active-scope legacy term gate should run."""
     scheduled_default = policy_mode == policy_constants.POLICY_MODE_SCHEDULED

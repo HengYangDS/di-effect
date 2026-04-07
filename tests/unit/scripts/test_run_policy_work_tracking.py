@@ -1,4 +1,4 @@
-"""Work-tracking focused tests for scripts.run.run_policy helpers."""
+﻿"""Work-tracking focused tests for scripts.run.run_policy helpers."""
 
 # ============================================================================
 # Imports
@@ -11,6 +11,17 @@ from scripts.run import run_policy
 from scripts.run.policy import change_flags as policy_change_flags
 
 # ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _policy_steps(*args, **kwargs):  # noqa: ANN202, ANN001
+    kwargs.setdefault('env_get', run_policy.get_env)
+    kwargs.setdefault('env_get_bool_fn', run_policy.get_env_bool)
+    return run_policy.policy_step_builder._policy_steps(*args, **kwargs)
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
@@ -19,7 +30,7 @@ def test_policy_steps_enable_strict_work_tracking_readiness_flag(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = _policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -66,7 +77,7 @@ def test_policy_steps_enable_dual_track_reconcile_step(tmp_path, monkeypatch):
 
     monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
 
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = _policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -135,7 +146,7 @@ def test_policy_steps_enable_work_tracking_stability_window_step(tmp_path, monke
     monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
     monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
 
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = _policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -214,7 +225,7 @@ def test_policy_steps_enable_work_tracking_master_switch_drill_step(tmp_path, mo
     monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
     monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
 
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = _policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -307,7 +318,7 @@ def test_policy_steps_enable_work_tracking_master_switch_snapshot_step(tmp_path,
     monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
     monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
 
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = _policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -407,7 +418,7 @@ def test_policy_steps_enable_work_tracking_ops_cycle_step(tmp_path, monkeypatch)
     monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
     monkeypatch.setattr(run_policy, 'get_env_bool', _fake_get_env_bool)
 
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = _policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -481,7 +492,7 @@ def test_policy_steps_normalize_blank_work_tracking_env_file_to_canonical_defaul
 
     monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
 
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = _policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -514,3 +525,5 @@ def test_policy_steps_normalize_blank_work_tracking_env_file_to_canonical_defaul
         '--env-file',
         TOOLS_ENV_LOCAL_REL,
     ]
+
+

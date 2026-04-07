@@ -1,4 +1,4 @@
-"""Tests for run_policy package-import contract scoping."""
+﻿"""Tests for run_policy package-import contract scoping."""
 
 # ============================================================================
 # Imports
@@ -29,7 +29,7 @@ def test_policy_steps_scope_package_import_contracts_to_changed_package_python(t
     changed_files = ['packages/di-effect-tooling/src/di_effect_tooling/repo/demo.py']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -71,7 +71,7 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_package_import_change
     ]
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -92,3 +92,4 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_package_import_change
         sys.executable,
         'scripts/checks/check_package_import_contracts.py',
     ]
+

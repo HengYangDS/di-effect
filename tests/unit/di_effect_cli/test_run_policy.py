@@ -1,4 +1,4 @@
-"""Tests for run_policy CLI listing."""
+﻿"""Tests for run_policy CLI listing."""
 
 # ============================================================================
 # Imports
@@ -31,7 +31,7 @@ def test_run_policy_list_json():
 
 
 def test_policy_steps_include_no_shims_check(tmp_path):
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -56,7 +56,7 @@ def test_policy_steps_include_no_shims_check(tmp_path):
 
 
 def test_policy_steps_include_process_lifecycle_audit(tmp_path):
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -81,7 +81,7 @@ def test_policy_steps_include_process_lifecycle_audit(tmp_path):
 
 
 def test_policy_steps_include_temporal_runtime_governance_check(tmp_path):
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -108,7 +108,7 @@ def test_policy_steps_include_temporal_runtime_governance_check(tmp_path):
 
 
 def test_policy_steps_include_temporal_domain_boundaries_check(tmp_path):
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -133,7 +133,7 @@ def test_policy_steps_include_temporal_domain_boundaries_check(tmp_path):
 
 
 def test_policy_steps_include_path_resolution_wrapper_check(tmp_path):
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -157,7 +157,7 @@ def test_policy_steps_include_path_resolution_wrapper_check(tmp_path):
 
 
 def test_policy_steps_include_compat_capability_authority_check(tmp_path):
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -185,7 +185,7 @@ def test_policy_steps_include_compat_capability_authority_check(tmp_path):
 
 
 def test_policy_steps_include_artifact_path_defaults_check(tmp_path):
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -209,7 +209,7 @@ def test_policy_steps_include_artifact_path_defaults_check(tmp_path):
 
 
 def test_policy_steps_include_script_private_access_check(tmp_path):
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -234,7 +234,7 @@ def test_policy_steps_include_script_private_access_check(tmp_path):
 
 
 def test_policy_steps_include_public_private_alias_shim_check(tmp_path):
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -258,7 +258,7 @@ def test_policy_steps_include_public_private_alias_shim_check(tmp_path):
 
 
 def test_policy_steps_include_quality_inventory_check(tmp_path):
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=False,
         base=None,
         head=None,
@@ -284,7 +284,7 @@ def test_policy_steps_include_quality_inventory_check(tmp_path):
 
 
 def test_policy_steps_include_repo_ontology_and_docos_artifact_checks(tmp_path):
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=False,
         base=None,
         head=None,
@@ -317,7 +317,7 @@ def test_policy_steps_include_repo_ontology_and_docos_artifact_checks(tmp_path):
 
 def test_policy_steps_section_governance_warn_stage(monkeypatch, tmp_path):
     monkeypatch.setenv('DI_EFFECT_SECTION_GOVERNANCE_STAGE', 'warn')
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -340,7 +340,7 @@ def test_policy_steps_section_governance_warn_stage(monkeypatch, tmp_path):
 
 def test_policy_steps_section_governance_full_stage(monkeypatch, tmp_path):
     monkeypatch.setenv('DI_EFFECT_SECTION_GOVERNANCE_STAGE', 'full')
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -367,7 +367,7 @@ def test_policy_steps_include_ty_gate_when_supported(tmp_path):
     target = tmp_path / 'packages' / 'demo' / 'src' / 'demo.py'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('x = 1\n', encoding='utf-8')
-    steps = run_policy_module._policy_steps(  # noqa: SLF001
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
@@ -427,3 +427,4 @@ def test_handle_changed_only_fallback_passes_cli_changed_only(monkeypatch, tmp_p
     assert steps == [{'label': 'fallback', 'command': ['python']}]
     assert args.changed_only is False
     assert captured['args'][8] is True
+

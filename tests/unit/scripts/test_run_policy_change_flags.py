@@ -1,4 +1,4 @@
-"""Tests for run_policy change flags and runner wiring."""
+﻿"""Tests for run_policy change flags and runner wiring."""
 
 # ============================================================================
 # Imports
@@ -191,7 +191,7 @@ def test_policy_steps_group_order_is_monotonic(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -216,7 +216,7 @@ def test_policy_steps_enable_full_module_layout_env_in_full_mode(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         False,
         None,
         None,
@@ -279,7 +279,7 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
     )
     monkeypatch.setattr(policy_changes, '_resolve_docs_scoped_files', lambda *_args: [])
     monkeypatch.setattr(
-        run_policy,
+        run_policy.policy_step_builder,
         '_policy_steps',
         lambda *_args, **_kwargs: [
             {
@@ -366,7 +366,7 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
     monkeypatch.setattr(policy_changes, '_resolve_changed', lambda _root, _args: (None, {}))
     monkeypatch.setattr(policy_changes, '_resolve_docs_scoped_files', lambda *_args: None)
     monkeypatch.setattr(
-        run_policy,
+        run_policy.policy_step_builder,
         '_policy_steps',
         lambda *_args, **_kwargs: [
             {
@@ -433,3 +433,5 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
 
     assert exit_code == 0
     assert 'DI_EFFECT_CHANGED_FILES_MANIFEST' not in captured['env']
+
+

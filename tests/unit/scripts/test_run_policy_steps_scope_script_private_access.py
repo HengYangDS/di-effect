@@ -1,4 +1,4 @@
-"""Tests for scoped script private-access policy wiring in run_policy."""
+﻿"""Tests for scoped script private-access policy wiring in run_policy."""
 
 # ============================================================================
 # Imports
@@ -22,7 +22,7 @@ def test_policy_steps_scope_script_private_access_to_changed_python(tmp_path):
     changed_files = ['scripts/run/demo.py']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -70,7 +70,7 @@ def test_policy_steps_scope_script_private_access_when_checker_changes(tmp_path)
     ]
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -94,3 +94,4 @@ def test_policy_steps_scope_script_private_access_when_checker_changes(tmp_path)
         'scripts/checks/check_script_private_access.py',
         'scripts/run/demo.py',
     ]
+

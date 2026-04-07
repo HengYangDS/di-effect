@@ -1,4 +1,4 @@
-"""Tests for run_policy step contracts and optional gates."""
+﻿"""Tests for run_policy step contracts and optional gates."""
 
 # ============================================================================
 # Imports
@@ -28,7 +28,7 @@ def test_policy_steps_scope_doc_checks_to_changed_ssot_paths(tmp_path):
     ]
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -93,7 +93,7 @@ def test_policy_steps_run_doc_registry_sync_for_docs_meta_and_generator_changes(
     docs_changed_files = ['docs/_meta/registry.toml']
     docs_flags = policy_change_flags._build_change_flags(docs_changed_files)  # noqa: SLF001
     docs_flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, docs_changed_files))  # noqa: SLF001
-    docs_steps = run_policy._policy_steps(  # noqa: SLF001
+    docs_steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -133,7 +133,7 @@ def test_policy_steps_run_doc_registry_sync_for_docs_meta_and_generator_changes(
     generator_flags.update(  # noqa: SLF001
         policy_change_flags._resolve_cli_change_flags(tmp_path, generator_changed_files)
     )
-    generator_steps = run_policy._policy_steps(  # noqa: SLF001
+    generator_steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -175,7 +175,7 @@ def test_policy_steps_run_doc_filename_casing_for_root_markdown_changes(tmp_path
     changed_files = ['AGENTS.md']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -219,7 +219,7 @@ def test_policy_steps_run_doc_naming_for_non_ssot_docs_changes(tmp_path):
     changed_files = ['docs/operations/release/CHANGELOG.md']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -264,7 +264,7 @@ def test_policy_steps_run_doc_path_guidance_for_root_markdown_changes(tmp_path):
     changed_files = ['AGENTS.md']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -309,7 +309,7 @@ def test_policy_steps_use_no_globs_markdown_lint_for_changed_markdown(tmp_path):
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
 
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -340,7 +340,7 @@ def test_policy_steps_do_not_include_retired_ty_baseline_steps(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -366,7 +366,7 @@ def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path
     changed_files = ['scripts/run/run_policy.py']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -462,7 +462,7 @@ def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         'origin/main',
         'HEAD',
@@ -564,7 +564,7 @@ def test_policy_steps_enable_active_scope_legacy_terms_gate(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -600,7 +600,7 @@ def test_policy_steps_enable_planning_archive_candidate_queue_dry_run_gate(tmp_p
     changed_files = ['scripts/run/run_policy.py']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -634,3 +634,4 @@ def test_policy_steps_enable_planning_archive_candidate_queue_dry_run_gate(tmp_p
         '--report-json',
         'var/artifacts/docs/planning_archive_candidate_queue_dry_run.policy.json',
     ]
+

@@ -1,4 +1,4 @@
-"""Tests for list-mode short-circuit behavior in scripts.run.run_policy."""
+﻿"""Tests for list-mode short-circuit behavior in scripts.run.run_policy."""
 
 # ============================================================================
 # Imports
@@ -62,6 +62,7 @@ def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch,
         change_flags,
         policy_mode,
         *_rest,
+        **_kwargs,
     ):
         captured['policy_steps'] = {
             'changed_only': changed_only,
@@ -84,7 +85,7 @@ def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch,
             **kwargs,
         }
 
-    monkeypatch.setattr(run_policy, '_policy_steps', fake_policy_steps)
+    monkeypatch.setattr(run_policy.policy_step_builder, '_policy_steps', fake_policy_steps)
     monkeypatch.setattr(policy_listing, '_emit_gate_list', fake_emit_gate_list)
 
     exit_code = run_policy.run(
@@ -128,3 +129,5 @@ def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch,
         'policy_mode': 'full',
         'list_verbose': False,
     }
+
+
