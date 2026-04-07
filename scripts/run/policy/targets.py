@@ -499,8 +499,3 @@ def _should_inline_targets(targets: List[str]) -> bool:
         return True
     total_len = sum(len(path) for path in targets) + len(targets) * 2
     return not (len(targets) > MAX_INLINE_TARGETS or total_len > MAX_INLINE_TARGETS_LEN)
-
-
-def _collect_cli_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Compatibility wrapper around CLI target selection."""
-    return policy_change_flags._collect_cli_smoke_targets(root, changed_files)

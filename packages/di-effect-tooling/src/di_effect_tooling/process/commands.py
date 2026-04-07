@@ -9,6 +9,7 @@ Boundary: Executes local commands only.
 # Imports
 # ============================================================================
 
+import os
 import shutil
 import subprocess
 import sys
@@ -85,7 +86,7 @@ def require_executable(name: str, *, install_hint: str) -> Optional[str]:
     Returns:
         Optional[str]: Executable path when found.
     """
-    exe = shutil.which(name)
+    exe = find_executable(name)
     if exe:
         return exe
     _emit_process_issue_report(
@@ -105,7 +106,10 @@ def find_executable(name: str) -> Optional[str]:
     Returns:
         Optional[str]: Executable path when found.
     """
-    return shutil.which(name)
+    resolved = shutil.which(name)
+    if resolved:
+        return resolved
+    return _find_interpreter_sibling_executable(name)
 
 
 def resolve_windows_powershell_host(*, required: bool = True) -> Optional[str]:
@@ -425,3 +429,27 @@ def _coerce_text(value: object) -> str:
     if isinstance(value, str):
         return value
     return str(value)
+
+
+def _find_interpreter_sibling_executable(name: str) -> Optional[str]:
+    executable_name = str(name or '').strip()
+    if not executable_name:
+        return None
+    executable_dir = Path(sys.executable).resolve().parent
+    for candidate_name in _interpreter_sibling_candidate_names(executable_name):
+        candidate = executable_dir / candidate_name
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
+def _interpreter_sibling_candidate_names(name: str) -> Tuple[str, ...]:
+    candidates = [name]
+    lowered = name.lower()
+    if os.name == 'nt' and not lowered.endswith(('.exe', '.cmd', '.bat', '.com')):
+        candidates.extend([name + '.exe', name + '.cmd'])
+    ordered: List[str] = []
+    for candidate in candidates:
+        if candidate not in ordered:
+            ordered.append(candidate)
+    return tuple(ordered)

@@ -6,6 +6,7 @@
 
 import hashlib
 import os
+import sys
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -23,6 +24,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
+from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import require_executable
 from di_effect_tooling.process.commands import resolve_config_path
 from di_effect_tooling.process.commands import run_command
@@ -145,10 +147,7 @@ def run(
             emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
         return 0
 
-    command = require_executable(
-        'docstr-coverage',
-        install_hint='Install docstr-coverage first.',
-    )
+    command = _resolve_docstr_coverage_command()
     if not command:
         return 1
 
@@ -229,6 +228,22 @@ def _strip_top_level_paths_block(raw: str) -> str:
 def _run_with_stdout(command: List[str], *, env: dict, cwd: Path, handle) -> int:
     """Run a command and direct stdout to an open file handle."""
     return run_command(command, cwd=cwd, env=env, stdout=handle).returncode
+
+
+def _resolve_docstr_coverage_command() -> Optional[str]:
+    """Resolve one usable docstr-coverage executable for the active interpreter context."""
+    resolved = find_executable('docstr-coverage')
+    if resolved:
+        return resolved
+    executable_dir = Path(sys.executable).resolve().parent
+    for candidate_name in ('docstr-coverage.exe', 'docstr-coverage', 'docstr-coverage.cmd'):
+        candidate = executable_dir / candidate_name
+        if candidate.is_file():
+            return str(candidate)
+    return require_executable(
+        'docstr-coverage',
+        install_hint='Install docstr-coverage first.',
+    )
 
 
 def _cache_key(config_file: Path, paths: Optional[List[Path]] = None) -> str:

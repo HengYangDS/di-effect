@@ -59,6 +59,12 @@ def test_main_emits_failure_report_for_script_literals(monkeypatch, tmp_path: Pa
     path = tmp_path / 'scripts' / 'checks' / 'demo.py'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("print('ok')\n", encoding='utf-8')
+    issues = ["scripts/checks/demo.py:1 contains hard-coded 'resource path'"]
+    hint = 'use resource.uri (res://) and resource pack entries instead of literal paths'
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        issues=issues,
+        hint=hint,
+    )
 
     monkeypatch.setattr(
         check_script_literals,
@@ -94,10 +100,15 @@ def test_main_emits_failure_report_for_script_literals(monkeypatch, tmp_path: Pa
         (
             rendering_module.render_check_failure_report(
                 'Script literals',
-                issues=["scripts/checks/demo.py:1 contains hard-coded 'resource path'"],
-                hint='use resource.uri (res://) and resource pack entries instead of literal paths',
+                issues=issues,
+                hint=hint,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Script literals',
+                'report_sections': report_sections,
+            },
         )
     ]
 

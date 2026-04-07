@@ -74,6 +74,8 @@ def test_main_emits_failure_report_for_build_target_mismatches(monkeypatch, tmp_
     pyproject = tmp_path / 'packages' / 'pkg-a' / 'pyproject.toml'
     pyproject.parent.mkdir(parents=True, exist_ok=True)
     pyproject.write_text('', encoding='utf-8')
+    issues = ['packages/pkg-a/pyproject.toml: missing [tool.hatch.build.targets.wheel] table']
+    report_sections = reporting_module._check_failure_sections(issues=issues)  # noqa: SLF001
 
     monkeypatch.setattr(check, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(
@@ -102,11 +104,14 @@ def test_main_emits_failure_report_for_build_target_mismatches(monkeypatch, tmp_
         (
             rendering_module.render_check_failure_report(
                 'Package build targets',
-                issues=[
-                    'packages/pkg-a/pyproject.toml: missing [tool.hatch.build.targets.wheel] table'
-                ],
+                issues=issues,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Package build targets',
+                'report_sections': report_sections,
+            },
         )
     ]
 

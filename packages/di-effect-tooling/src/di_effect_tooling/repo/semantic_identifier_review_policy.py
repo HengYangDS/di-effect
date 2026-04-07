@@ -65,29 +65,6 @@ SEMANTIC_IDENTIFIER_REVIEW_ALLOWED_DECISIONS = (
     'rename_planned',
     'compatibility_surface',
 )
-_DYNAMIC_POLICY_EXPORTS = {
-    'SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS': (
-        'compatibility_surface_max_sunset_days'
-    ),
-    'SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS': 'scan_python_roots',
-    'SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS': 'module_scan_python_roots',
-    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS': (
-        'structured_key_exact_scan_python_roots'
-    ),
-    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS': (
-        'structured_key_scan_python_roots'
-    ),
-    'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS': 'symbol_scan_python_roots',
-    'SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES': 'skip_prefixes',
-    'SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS': 'skip_segments',
-    'SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS': 'module_tokens',
-    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS': 'structured_key_exact_keys',
-    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES': 'structured_key_suffixes',
-    'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS': 'symbol_tokens',
-    'SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES': 'module_entries',
-    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES': 'structured_key_entries',
-    'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES': 'symbol_entries',
-}
 
 
 class SemanticIdentifierModuleReview(NamedTuple):
@@ -580,40 +557,28 @@ def _apply_payload(payload: dict) -> SemanticIdentifierReviewPolicy:
     )
 
 
-def __getattr__(name: str) -> object:
-    """Resolve dynamic policy exports lazily.
+_LOADED_POLICY = load_semantic_identifier_review_policy()
 
-    Args:
-        name (str): Module attribute name to resolve.
+SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS = (
+    _LOADED_POLICY.compatibility_surface_max_sunset_days
+)
+SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS = _LOADED_POLICY.scan_python_roots
+SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS = _LOADED_POLICY.module_scan_python_roots
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS = (
+    _LOADED_POLICY.structured_key_exact_scan_python_roots
+)
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS = (
+    _LOADED_POLICY.structured_key_scan_python_roots
+)
+SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS = _LOADED_POLICY.symbol_scan_python_roots
+SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES = _LOADED_POLICY.skip_prefixes
+SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS = _LOADED_POLICY.skip_segments
+SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS = _LOADED_POLICY.module_tokens
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS = _LOADED_POLICY.structured_key_exact_keys
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES = _LOADED_POLICY.structured_key_suffixes
+SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS = _LOADED_POLICY.symbol_tokens
+SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES = _LOADED_POLICY.module_entries
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES = _LOADED_POLICY.structured_key_entries
+SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES = _LOADED_POLICY.symbol_entries
 
-    Returns:
-        object: The requested lazily-loaded policy export value.
-
-    Raises:
-        AttributeError: If the requested attribute is not a supported dynamic export.
-    """
-    field = _DYNAMIC_POLICY_EXPORTS.get(name)
-    if field is None:
-        raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
-    return getattr(load_semantic_identifier_review_policy(), field)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS: int
-SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS: Tuple[str, ...]
-SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS: Tuple[str, ...]
-SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS: Tuple[str, ...]
-SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS: Tuple[str, ...]
-SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS: Tuple[str, ...]
-SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES: Tuple[str, ...]
-SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS: Tuple[str, ...]
-SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS: Tuple[str, ...]
-SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS: Tuple[str, ...]
-SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES: Tuple[str, ...]
-SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS: Tuple[str, ...]
-SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES: Tuple[SemanticIdentifierModuleReview, ...]
-SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES: Tuple[SemanticIdentifierStructuredKeyReview, ...]
-SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES: Tuple[SemanticIdentifierSymbolReview, ...]
+del _LOADED_POLICY

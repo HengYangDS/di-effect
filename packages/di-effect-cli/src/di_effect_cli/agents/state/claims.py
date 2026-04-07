@@ -24,6 +24,8 @@ from di_effect_cli.agents.core.worktree import current_checkout_metadata
 from di_effect_cli.agents.io.json import read_json
 from di_effect_cli.agents.io.json import write_json
 from di_effect_cli.agents.io.paths import get_paths
+from di_effect_cli.agents.state.executions import current_execution_for_task
+from di_effect_cli.agents.state.executions import load_executions
 
 # ============================================================================
 # Exports
@@ -50,6 +52,7 @@ def load_claims() -> Dict[str, Dict]:
     claims_dir = get_paths().claims_dir
     if not claims_dir.exists():
         return claims
+    executions = load_executions()
     for path in sorted(claims_dir.glob('*.lock')):
         data = read_json(path) or {}
         task_id = data.get('task_id') or path.stem
@@ -60,6 +63,7 @@ def load_claims() -> Dict[str, Dict]:
         except OSError:
             age = 0
         stale = age > ttl * 60
+        execution = current_execution_for_task(task_id, executions=executions) or {}
         claims[task_id] = {
             'task_id': task_id,
             'agent': agent,
@@ -67,6 +71,12 @@ def load_claims() -> Dict[str, Dict]:
             'age_seconds': age,
             'stale': stale,
             'path': path,
+            'execution_id': str(
+                data.get('execution_id') or execution.get('execution_id') or ''
+            ).strip(),
+            'execution_disposition': str(
+                data.get('execution_disposition') or execution.get('disposition') or ''
+            ).strip(),
             'task_branch': str(data.get('task_branch') or '').strip(),
             'checkout_root': str(
                 data.get('checkout_root') or data.get('worktree_root') or ''

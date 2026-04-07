@@ -374,9 +374,28 @@ def _refs_from_ast_node(node: ast.AST, known_paths: Set[str]) -> Set[str]:
         return _refs_from_import(node, known_paths)
     if isinstance(node, ast.ImportFrom):
         return _refs_from_import_from(node, known_paths)
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return _extract_script_string_refs(node.value, known_paths)
+    string_value = _string_literal_value(node)
+    if string_value is not None:
+        return _extract_script_string_refs(string_value, known_paths)
     return set()
+
+
+def _string_literal_value(node: ast.AST) -> Optional[str]:
+    """Return one string literal value across old and new AST node shapes.
+
+    Args:
+        node (ast.AST): AST node to inspect.
+
+    Returns:
+        Optional[str]: String literal content when the node encodes a string.
+    """
+    value = getattr(node, 'value', None)
+    if isinstance(value, str):
+        return value
+    legacy_value = getattr(node, '__dict__', {}).get('s')
+    if isinstance(legacy_value, str):
+        return legacy_value
+    return None
 
 
 def _extract_script_refs_from_python(

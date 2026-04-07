@@ -7,7 +7,9 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
+
 ## Requirements
+
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -241,7 +243,6 @@ sibling prefix-family layouts instead of letting partial edits continue one file
 - WHEN the proof lane runs in targeted scope
 - THEN the gate MUST not fail unrelated untouched families
 - AND the ratchet MUST activate as soon as any file from that family enters the targeted scope
-
 - GIVEN a `scripts/run/` entrypoint is mentioned only in prose outside tracked CI template sources
   and the runbook CLI inventory block
 - WHEN quality inventory generation resolves direct script coverage
@@ -477,3 +478,29 @@ paths.
 - WHEN the RepoOS compiled-view proof runs
 - THEN the proof MUST fail
 - AND maintainers MUST converge the path back to either owner or derived status before merge
+
+### Requirement: Strict Ruff Baseline Refresh Uses The Canonical Audit Surface
+
+The repository MUST converge tracked strict Ruff baseline drift through the
+canonical strict-audit refresh surface and MUST keep the strict audit lane green
+after the refreshed baseline is written.
+
+#### Scenario: strict Ruff refresh updates only the live baseline payload
+
+- GIVEN the strict audit lane reports drift for
+  `rules/lint/baselines/ruff-strict-baseline.json`
+- WHEN a maintainer runs
+  `python -m scripts.run.run_quality_strict_audits --refresh-baselines`
+- THEN the tracked strict Ruff baseline MUST be rewritten from the live strict
+  audit result
+- AND unrelated strict baseline artifacts MUST remain unchanged when their live
+  payloads do not change
+
+#### Scenario: refreshed strict audit lane verifies cleanly
+
+- GIVEN the strict Ruff baseline has been refreshed through the canonical audit
+  command
+- WHEN `python -m scripts.run.run_quality_strict_audits` reruns
+- THEN the strict audit lane MUST pass
+- AND maintainers MUST NOT need unrelated repository-wide style cleanup just to
+  close the baseline refresh

@@ -97,6 +97,17 @@ def test_run_emits_failure_report_when_violations_exist(monkeypatch, tmp_path: P
         name='T',
         message="Canonical TypeVar 'T' should be imported from types.py",
     )
+    issues = [
+        "{0}:7: Canonical TypeVar 'T' should be imported from types.py".format(
+            module._display_path(service_path)  # noqa: SLF001
+        )
+    ]
+    hint = 'define canonical TypeVars in types.py and import them instead of redefining them'
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        rows=[('Files', 1)],
+        issues=issues,
+        hint=hint,
+    )
 
     def _capture(report, **kwargs):
         reports.append((report, kwargs))
@@ -112,14 +123,15 @@ def test_run_emits_failure_report_when_violations_exist(monkeypatch, tmp_path: P
             rendering_module.render_check_failure_report(
                 'TypeVar imports',
                 rows=[('Files', 1)],
-                issues=[
-                    "{0}:7: Canonical TypeVar 'T' should be imported from types.py".format(
-                        module._display_path(service_path)  # noqa: SLF001
-                    )
-                ],
-                hint='define canonical TypeVars in types.py and import them instead of redefining them',
+                issues=issues,
+                hint=hint,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'TypeVar imports',
+                'report_sections': report_sections,
+            },
         )
     ]
 

@@ -6,7 +6,6 @@
 
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Dict
 from typing import List
 from typing import Optional
 
@@ -17,7 +16,6 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import validate_evidence_options
-from di_effect_tooling.process.commands import TimedCommandResult
 from scripts.run import matrix_tests_env as env_helpers
 from scripts.run import matrix_tests_runner as runner_helpers
 
@@ -285,42 +283,9 @@ def run(  # noqa: PLR0913 - CLI options surface
 # Helpers
 # ============================================================================
 
-
-def _run(args: SimpleNamespace, remainder: List[str]) -> int:
-    """Run matrix execution flow."""
-    return runner_helpers._run_matrix(args, remainder)
-
-
-def _append_log_message(
-    log_path: Path,
-    message: str,
-    *,
-    mode: str = 'a',
-    evidence: Optional[object] = None,
-) -> None:
-    """Compatibility wrapper for log appends."""
-    runner_helpers._append_log_message(log_path, message, mode=mode, evidence=evidence)
-
-
-def _run_timed_probe(
-    command: List[str],
-    *,
-    env: Dict[str, str],
-    cwd: Path,
-    log_path: Path,
-    error_prefix: str,
-    evidence: Optional[object] = None,
-) -> Optional[TimedCommandResult]:
-    """Compatibility wrapper for timed probe."""
-    return runner_helpers._run_timed_probe(
-        command,
-        env=env,
-        cwd=cwd,
-        log_path=log_path,
-        error_prefix=error_prefix,
-        evidence=evidence,
-        command_runner=runner_helpers.run_timed_command,
-    )
+_run = runner_helpers._run_matrix
+_append_log_message = runner_helpers._append_log_message
+_run_timed_probe = runner_helpers._run_timed_probe
 
 
 # ============================================================================

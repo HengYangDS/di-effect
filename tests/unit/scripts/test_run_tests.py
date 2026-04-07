@@ -1,6 +1,7 @@
-"""Tests for portable Allure CLI resolution."""
+"""Tests for run_tests helpers."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from scripts.run import run_tests
 
@@ -27,3 +28,37 @@ def test_resolve_allure_command_resolves_env_command_name(tmp_path: Path, monkey
     command = run_tests._resolve_allure_command(tmp_path)  # noqa: SLF001
 
     assert command == [str((tmp_path / 'allure-custom').resolve())]
+
+
+def test_apply_basetemp_uses_report_root_when_not_windows(monkeypatch, tmp_path: Path):
+    args = SimpleNamespace(basetemp=None)
+    report_root = tmp_path / 'reports'
+    monkeypatch.setattr(run_tests.platform, 'system', lambda: 'Linux')
+    monkeypatch.setattr(run_tests.os, 'getpid', lambda: 321)
+
+    resolved = run_tests._apply_basetemp(args, report_root, ['tests/unit'])  # noqa: SLF001
+
+    assert resolved == ['--basetemp', str(report_root / 'pytest-temp' / '321'), 'tests/unit']
+    assert (report_root / 'pytest-temp').is_dir()
+
+
+def test_apply_basetemp_defers_to_pytest_default_on_windows(monkeypatch, tmp_path: Path):
+    args = SimpleNamespace(basetemp=None)
+    report_root = tmp_path / 'reports'
+    monkeypatch.setattr(run_tests.platform, 'system', lambda: 'Windows')
+
+    resolved = run_tests._apply_basetemp(args, report_root, ['tests/unit'])  # noqa: SLF001
+
+    assert resolved == ['tests/unit']
+    assert not report_root.exists()
+
+
+def test_apply_basetemp_keeps_explicit_override_on_windows(monkeypatch, tmp_path: Path):
+    basetemp = tmp_path / 'manual' / 'pytest-base'
+    args = SimpleNamespace(basetemp=str(basetemp))
+    monkeypatch.setattr(run_tests.platform, 'system', lambda: 'Windows')
+
+    resolved = run_tests._apply_basetemp(args, tmp_path / 'reports', ['tests/unit'])  # noqa: SLF001
+
+    assert resolved == ['--basetemp', str(basetemp), 'tests/unit']
+    assert basetemp.parent.is_dir()

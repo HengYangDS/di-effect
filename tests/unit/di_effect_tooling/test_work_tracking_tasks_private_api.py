@@ -185,24 +185,6 @@ def test_status_from_youtrack_issue_defaults_to_next():
 
 
 # ============================================================================
-# _youtrack_metadata_value
-# ============================================================================
-
-
-def test_youtrack_metadata_value_found():
-    desc = '- status: `done`\n- task_id: `t1`'
-    assert mod._youtrack_metadata_value(desc, 'status') == 'done'  # noqa: SLF001
-
-
-def test_youtrack_metadata_value_not_found():
-    assert mod._youtrack_metadata_value('no match', 'status') == ''  # noqa: SLF001
-
-
-def test_youtrack_metadata_value_empty_key():
-    assert mod._youtrack_metadata_value('anything', '') == ''  # noqa: SLF001
-
-
-# ============================================================================
 # _label_token
 # ============================================================================
 

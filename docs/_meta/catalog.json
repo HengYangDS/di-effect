@@ -136,7 +136,7 @@
       "path": "_generated/quality_tooling_inventory.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 251774,
+      "size_bytes": 252952,
       "type": "spec"
     },
     {
@@ -1690,7 +1690,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 205310,
+      "size_bytes": 206618,
       "type": "guide"
     },
     {

@@ -333,43 +333,6 @@ def _run(args: SimpleNamespace) -> int:
     return 1 if failed else 0
 
 
-def _build_plan(  # noqa: PLR0913
-    *,
-    opportunities: Iterable[Dict[str, object]],
-    tasks: Dict[str, Dict],
-    score_threshold: int,
-    reactivate_threshold: int,
-    max_actions: int,
-    min_priority: int = sync_support.MIN_PRIORITY_DEFAULT,
-    min_utility_score: float = sync_support.MIN_UTILITY_SCORE_DEFAULT,
-    apply_mode: str = sync_support.APPLY_MODE_DEFAULT,
-    canary_create_limit: int = sync_support.CANARY_CREATE_LIMIT_DEFAULT,
-    destructive_create_limit: int = sync_support.DESTRUCTIVE_CREATE_LIMIT_DEFAULT,
-    prune_stale: bool = False,
-    scope: str = 'refactor-evolution',
-    owner: str = '',
-    commit_type: str = 'refactor',
-) -> List[Dict[str, object]]:
-    """Plan create/reopen actions from ranked opportunities."""
-    plan, _ = _build_plan_with_diagnostics(
-        opportunities=opportunities,
-        tasks=tasks,
-        score_threshold=score_threshold,
-        reactivate_threshold=reactivate_threshold,
-        max_actions=max_actions,
-        min_priority=min_priority,
-        min_utility_score=min_utility_score,
-        apply_mode=apply_mode,
-        canary_create_limit=canary_create_limit,
-        destructive_create_limit=destructive_create_limit,
-        prune_stale=prune_stale,
-        scope=scope,
-        owner=owner,
-        commit_type=commit_type,
-    )
-    return plan
-
-
 def _build_plan_with_diagnostics(  # noqa: PLR0913
     *,
     opportunities: Iterable[Dict[str, object]],

@@ -34,6 +34,31 @@ def test_resolve_command_config_keeps_original_when_paths_missing(tmp_path: Path
         assert resolved == config_file
 
 
+def test_resolve_docstr_coverage_command_prefers_active_python_scripts_dir(
+    monkeypatch, tmp_path: Path
+):
+    script_dir = tmp_path / 'Scripts'
+    script_dir.mkdir()
+    command = script_dir / 'docstr-coverage.exe'
+    command.write_text('', encoding='utf-8')
+    python_executable = script_dir / 'python.exe'
+    python_executable.write_text('', encoding='utf-8')
+
+    monkeypatch.setattr(run_docstr_coverage, 'find_executable', lambda *_args: None)
+    monkeypatch.setattr(run_docstr_coverage.sys, 'executable', str(python_executable))
+    monkeypatch.setattr(
+        run_docstr_coverage,
+        'require_executable',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('require_executable should not run when the sibling executable exists')
+        ),
+    )
+
+    resolved = run_docstr_coverage._resolve_docstr_coverage_command()  # noqa: SLF001
+
+    assert resolved == str(command)
+
+
 def test_run_docstr_coverage_strips_config_paths_when_targets_supplied(monkeypatch, tmp_path: Path):
     config_file = tmp_path / 'docstr-coverage.yaml'
     config_file.write_text('paths:\n- packages\nexclude: tests\n', encoding='utf-8')
@@ -46,7 +71,7 @@ def test_run_docstr_coverage_strips_config_paths_when_targets_supplied(monkeypat
     )
     monkeypatch.setattr(
         run_docstr_coverage,
-        'require_executable',
+        '_resolve_docstr_coverage_command',
         lambda *_args, **_kwargs: 'docstr-coverage',
     )
     monkeypatch.setattr(run_docstr_coverage, 'ensure_output_file', Path)
@@ -128,9 +153,9 @@ def test_run_docstr_coverage_emits_cache_hit(monkeypatch, tmp_path: Path):
     )
     monkeypatch.setattr(
         run_docstr_coverage,
-        'require_executable',
+        '_resolve_docstr_coverage_command',
         lambda *_args, **_kwargs: (_ for _ in ()).throw(
-            AssertionError('require_executable should not run on cache hit')
+            AssertionError('command resolution should not run on cache hit')
         ),
     )
 
@@ -164,7 +189,7 @@ def test_run_docstr_coverage_only_caches_success(monkeypatch, tmp_path: Path):
     )
     monkeypatch.setattr(
         run_docstr_coverage,
-        'require_executable',
+        '_resolve_docstr_coverage_command',
         lambda *_args, **_kwargs: 'docstr-coverage',
     )
     monkeypatch.setattr(run_docstr_coverage, 'ensure_output_file', _as_path)

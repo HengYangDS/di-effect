@@ -122,6 +122,16 @@ def test_main_fails_when_overview_drifts(tmp_path, monkeypatch):
     _write_live_capability(tmp_path, 'change-lifecycle')
     _write_readme(tmp_path, '| Capability | stale |\n')
     reports = []
+    issues = [
+        '{0} generated taxonomy overview is out of sync with live capability specs.'.format(
+            module.OPENSPEC_TAXONOMY_README_PATH.as_posix()
+        )
+    ]
+    hint = 'run {0}'.format(module.SYNC_HINT)
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        issues=issues,
+        hint=hint,
+    )
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         reporting_module,
@@ -139,13 +149,14 @@ def test_main_fails_when_overview_drifts(tmp_path, monkeypatch):
         (
             rendering_module.render_check_failure_report(
                 'OpenSpec taxonomy overview',
-                issues=[
-                    '{0} generated taxonomy overview is out of sync with live capability specs.'.format(
-                        module.OPENSPEC_TAXONOMY_README_PATH.as_posix()
-                    )
-                ],
-                hint='run {0}'.format(module.SYNC_HINT),
+                issues=issues,
+                hint=hint,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'OpenSpec taxonomy overview',
+                'report_sections': report_sections,
+            },
         )
     ]

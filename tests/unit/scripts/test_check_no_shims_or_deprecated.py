@@ -74,6 +74,10 @@ def test_run_changed_only_fails_on_detected_markers(monkeypatch, tmp_path):
             'alias marker',
         )
     )
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        issues=[issue_message],
+        hint=hint,
+    )
     args = SimpleNamespace(changed_only=True, base='origin/main', head='HEAD', include_tests=False)
     assert check_no_shims._run(args) == 1  # noqa: SLF001
     assert reports == [
@@ -83,7 +87,12 @@ def test_run_changed_only_fails_on_detected_markers(monkeypatch, tmp_path):
                 issues=[issue_message],
                 hint=hint,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': title,
+                'report_sections': report_sections,
+            },
         )
     ]
 

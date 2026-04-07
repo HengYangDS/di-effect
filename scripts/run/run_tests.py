@@ -532,6 +532,8 @@ def _apply_basetemp(
     pytest_args: List[str],
 ) -> List[str]:
     """Apply basetemp."""
+    if args.basetemp is None and platform.system() == 'Windows':
+        return pytest_args
     basetemp = (
         Path(args.basetemp) if args.basetemp else report_root / 'pytest-temp' / str(os.getpid())
     )
@@ -568,8 +570,7 @@ def _apply_junit_xml(
 ) -> None:
     """Apply junit xml."""
     junit_xml = args.junit_xml
-    if junit_xml is None:
-        junit_xml = str(report_root / 'junit.xml')
+    junit_xml = str(report_root / 'junit.xml') if junit_xml is None else junit_xml
     if junit_xml:
         pytest_args.extend(['--junitxml', str(junit_xml)])
         artifacts['junit_xml'] = str(junit_xml)
@@ -588,8 +589,7 @@ def _apply_coverage_reports(
         pytest_args.extend(['--cov-report', f'json:{args.coverage_json}'])
         artifacts['coverage_json'] = str(args.coverage_json)
     coverage_xml = args.coverage_xml
-    if coverage_xml is None:
-        coverage_xml = str(report_root / 'coverage.xml')
+    coverage_xml = str(report_root / 'coverage.xml') if coverage_xml is None else coverage_xml
     if coverage_xml:
         pytest_args.extend(['--cov-report', f'xml:{coverage_xml}'])
         artifacts['coverage_xml'] = str(coverage_xml)

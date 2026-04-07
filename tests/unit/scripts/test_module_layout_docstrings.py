@@ -72,9 +72,31 @@ def test_docstring_template_requires_closing_quotes_on_new_line():
     assert any('closing quotes' in issue for issue in issues)
 
 
+def test_docstring_template_detects_quotes_when_ast_reports_closing_line():
+    code = '"""Module summary.\n\nResponsibility: Own X.\nUsage: Use for Y.\nBoundary: No Z."""\n\nVALUE = 1'
+    tree = ast.parse(code)
+    node = tree.body[0]
+    node.lineno = 5
+    node.end_lineno = None
+    node.value.lineno = 5
+    node.value.end_lineno = None
+
+    issues = check_module_layout._docstring_quote_violations(code.splitlines(), tree, 'library')
+
+    assert any('closing quotes' in issue for issue in issues)
+
+
 def test_docstring_template_allows_closing_quotes_on_new_line():
     doc = '"""Module summary.\n\nResponsibility: Own X.\nUsage: Use for Y.\nBoundary: No Z.\n"""'
     assert _quote_issues(doc) == []
+
+
+def test_is_docstring_accepts_legacy_ast_str_nodes():
+    class Str:
+        def __init__(self, s: str) -> None:
+            self.s = s
+
+    assert check_module_layout._is_docstring(ast.Expr(value=Str('legacy docstring'))) is True
 
 
 def test_private_multiline_docstring_allows_standard_sections():

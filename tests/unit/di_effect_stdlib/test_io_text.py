@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
+import di_effect_stdlib.io._windows_long_path as _windows_long_path
 import di_effect_stdlib.io.text as text_io
-from di_effect_stdlib.io import _windows_long_path
 
 # ============================================================================
 # Tests

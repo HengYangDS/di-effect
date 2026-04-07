@@ -246,6 +246,12 @@ def test_run_emits_failure_report_for_incompatible_python_files(monkeypatch, tmp
     bad_file = tmp_path / 'scripts' / 'pep604.py'
     bad_file.parent.mkdir(parents=True, exist_ok=True)
     bad_file.write_text('', encoding='utf-8')
+    issues = ['scripts/pep604.py: PEP 604 union annotations (X | Y) require Python 3.10+ (line 3)']
+    hint = 'use Python 3.6-compatible syntax and typing-based annotations in governed paths'
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        issues=issues,
+        hint=hint,
+    )
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, '_iter_python_files', lambda *args, **kwargs: [bad_file])  # noqa: SLF001
@@ -269,12 +275,15 @@ def test_run_emits_failure_report_for_incompatible_python_files(monkeypatch, tmp
         (
             rendering_module.render_check_failure_report(
                 'Python 3.6 compatibility',
-                issues=[
-                    'scripts/pep604.py: PEP 604 union annotations (X | Y) require Python 3.10+ (line 3)'
-                ],
-                hint='use Python 3.6-compatible syntax and typing-based annotations in governed paths',
+                issues=issues,
+                hint=hint,
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Python 3.6 compatibility',
+                'report_sections': report_sections,
+            },
         )
     ]
 

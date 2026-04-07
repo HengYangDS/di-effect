@@ -134,6 +134,26 @@ def test_run_generation_uses_targeted_entry_builder(monkeypatch):
     assert exit_code == 0
 
 
+def test_build_completion_entries_for_paths_uses_shared_target_normalizer(monkeypatch, tmp_path):
+    script_path = tmp_path / 'scripts' / 'checks' / 'demo.py'
+    _write_script(script_path, 'import typer\napp = typer.Typer()\n')
+
+    monkeypatch.setattr(
+        generate_completions,
+        'normalize_targets',
+        lambda root, paths: ([('scripts/checks/', True)], False),
+    )
+
+    entries = generate_completions._build_completion_entries_for_paths(  # noqa: SLF001
+        tmp_path,
+        [Path('ignored')],
+    )
+
+    assert [(entry.command, entry.source) for entry in entries] == [
+        ('python -m scripts.checks.demo', 'scripts/checks/demo.py'),
+    ]
+
+
 def test_build_completion_entries_for_paths_includes_targeted_script_and_doctor(tmp_path):
     script_path = tmp_path / 'scripts' / 'checks' / 'demo.py'
     _write_script(script_path, 'import typer\napp = typer.Typer()\n')

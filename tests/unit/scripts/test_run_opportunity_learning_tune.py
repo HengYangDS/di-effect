@@ -431,7 +431,7 @@ def test_load_refactor_sync_summary_marks_missing_report(tmp_path):
 
 
 def test_summarize_skip_reasons_splits_capacity_business_and_other():
-    summary = module._summarize_skip_reasons(  # noqa: SLF001
+    summary = module.learning_tune_runtime._summarize_skip_reasons(  # noqa: SLF001
         {
             'destructive_create_limited': 15,
             'max_actions_reached': 3,

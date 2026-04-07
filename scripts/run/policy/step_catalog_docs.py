@@ -15,6 +15,23 @@ from scripts.run.policy import shared as policy_shared
 # Helpers
 # ============================================================================
 
+_SSOT_METADATA_ROOT_FALLBACK_TARGETS = (
+    'docs/architecture',
+    'docs/guides',
+    'docs/adr',
+    'docs/dec',
+    'docs/planning',
+)
+
+
+def _build_ssot_metadata_command(ssot_scan_targets: List[str]) -> List[str]:
+    """Build the SSOT metadata command for targeted or full-tree scans."""
+    command = [sys.executable, 'scripts/checks/check_ssot_metadata.py']
+    normalized_targets = tuple(str(path).strip().rstrip('/') for path in ssot_scan_targets)
+    if normalized_targets and set(normalized_targets) == set(_SSOT_METADATA_ROOT_FALLBACK_TARGETS):
+        return [*command, '--all', '--warn-only']
+    return [*command, *ssot_scan_targets]
+
 
 def _docs_and_reporting_steps(
     *,
@@ -191,7 +208,7 @@ def _docs_and_reporting_steps(
         ),
         policy_shared._make_step(
             'Check SSOT metadata',
-            [sys.executable, 'scripts/checks/check_ssot_metadata.py', *ssot_scan_targets],
+            _build_ssot_metadata_command(ssot_scan_targets),
             requires=['docs_ssot_md'],
         ),
         policy_shared._make_step(

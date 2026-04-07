@@ -16,6 +16,7 @@ import sys
 from importlib import util
 from pathlib import Path
 from typing import Dict
+from typing import FrozenSet
 from typing import List
 from typing import Optional
 from typing import Sequence
@@ -40,7 +41,7 @@ _TRUE_TOKENS = {'1', 'true', 'yes', 'on'}
 # ============================================================================
 
 
-def _pre_commit_host_safe_step_ids() -> frozenset[str]:
+def _pre_commit_host_safe_step_ids() -> FrozenSet[str]:
     """Return the current-worktree set of host-safe pre-commit step ids."""
     module = load_execution_boundary_policy()
     raw = getattr(module, 'PRE_COMMIT_HOST_SAFE_STEPS', ())

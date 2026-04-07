@@ -4,30 +4,17 @@ Prefer imports from ``scripts.maintenance.refactor_structural_signals``.
 """
 
 # ============================================================================
-# Imports
+# Exports
 # ============================================================================
 
-from scripts.maintenance import refactor_structural_signals
+from scripts.maintenance.refactor_structural_signals import collect_dry_duplicate_signals
+from scripts.maintenance.refactor_structural_signals import collect_semantic_clone_signals
+from scripts.maintenance.refactor_structural_signals import collect_shim_reexport_signals
+from scripts.maintenance.refactor_structural_signals import collect_solid_signals
 
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_LEGACY_NAME_MAP = {
-    '_collect_dry_duplicate_signals': 'collect_dry_duplicate_signals',
-    '_collect_semantic_clone_signals': 'collect_semantic_clone_signals',
-    '_collect_solid_signals': 'collect_solid_signals',
-    '_collect_shim_reexport_signals': 'collect_shim_reexport_signals',
-}
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def __getattr__(name: str):
-    """Delegate unknown attributes to the public module."""
-    legacy = _LEGACY_NAME_MAP.get(name)
-    if legacy is not None:
-        return getattr(refactor_structural_signals, legacy)
-    return getattr(refactor_structural_signals, name)
+__all__ = [
+    'collect_dry_duplicate_signals',
+    'collect_semantic_clone_signals',
+    'collect_shim_reexport_signals',
+    'collect_solid_signals',
+]

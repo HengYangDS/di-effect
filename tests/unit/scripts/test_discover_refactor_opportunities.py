@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import ast
 import json
 from datetime import datetime
 from datetime import timedelta
@@ -144,6 +145,32 @@ def test_collect_cross_platform_signals_returns_empty_for_ok_report(tmp_path: Pa
         json.dumps({'ok': True, 'issues': []}, ensure_ascii=True) + '\n', encoding='utf-8'
     )
     assert discover._collect_cross_platform_signals(report) == []  # noqa: SLF001
+
+
+def test_function_payloads_handle_missing_end_lineno():
+    code = '\n'.join(
+        [
+            'def sample(value, extra, flag):',
+            '    total = value + extra',
+            '    if total > 10:',
+            '        total = total + len(str(extra))',
+            '    if flag and total % 2 == 0:',
+            '        return total + value + extra',
+            '    return total + value + extra + len(str(flag))',
+        ]
+    )
+    tree = ast.parse(code)
+    node = tree.body[0]
+    node.end_lineno = None
+    lines = code.splitlines()
+
+    body_payload = discover.profile_signals._function_body_payload(node=node, lines=lines)
+    semantic_payload = discover.profile_signals._function_semantic_payload(node=node, lines=lines)
+
+    assert body_payload is not None
+    assert semantic_payload is not None
+    assert int(body_payload['body_lines']) >= 5
+    assert int(semantic_payload['line_count']) >= 6
 
 
 def test_collect_shim_reexport_signals_flags_compat_layer(tmp_path: Path):
@@ -477,7 +504,7 @@ def test_collect_mece_fragmentation_signals_detects_shared_stem(tmp_path: Path):
         path.write_text('def run():\n    return 1\n', encoding='utf-8')
 
     profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
-    signals = discover._collect_mece_fragmentation_signals(profiles)  # noqa: SLF001
+    signals = discover.profile_signals._collect_mece_fragmentation_signals(profiles)
     assert len(signals) == 1
     item = signals[0]
     assert item['signal'] == 'mece_fragmentation'
@@ -635,7 +662,7 @@ def test_collect_ssot_shadow_signals_flags_duplicate_authority(tmp_path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('# heading\n', encoding='utf-8')
 
-    signals = discover._collect_ssot_shadow_signals(tmp_path)  # noqa: SLF001
+    signals = discover.ssot_signals.collect_ssot_shadow_signals(tmp_path)
     matched = [
         row
         for row in signals
@@ -658,7 +685,7 @@ def test_collect_ssot_shadow_signals_flags_heading_overlap_without_name_overlap(
     )
     other.write_text('# Unified Runtime Contract\n', encoding='utf-8')
 
-    signals = discover._collect_ssot_shadow_signals(tmp_path)  # noqa: SLF001
+    signals = discover.ssot_signals.collect_ssot_shadow_signals(tmp_path)
     matched = [
         row
         for row in signals

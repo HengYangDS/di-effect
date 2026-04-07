@@ -975,7 +975,7 @@ def _resolve_schedule_specs(
     refactor_sync: Optional[Dict[str, object]] = None,
 ) -> Tuple[List[Dict[str, object]], List[Dict[str, str]]]:
     """Resolve desired schedule specs from runtime settings."""
-    selected_jobs = _normalize_job_names(_parse_csv(str(args.temporal_jobs)))
+    selected_jobs = temporal_domain.normalize_job_names(_parse_csv(str(args.temporal_jobs)))
     if not selected_jobs:
         selected_jobs = list(KNOWN_JOB_NAMES)
     selected_set = {name for name in selected_jobs if name}
@@ -1041,7 +1041,10 @@ def _resolve_schedule_specs(
                     args=args,
                     job_name='learning-tune',
                     every_minutes=int(args.learning_minutes),
-                    command=_build_learning_tune_command(),
+                    command=learning_tune_bundle.build_bundle_command(
+                        profile='unattended',
+                        fail_fast=False,
+                    ),
                     workflow_name=_resolve_schedule_workflow_name(
                         args=args, job_name='learning-tune'
                     ),
@@ -1135,7 +1138,7 @@ def _all_managed_schedule_ids(args: SimpleNamespace) -> List[str]:
 def _schedule_id(args: SimpleNamespace, job_name: str) -> str:
     """Build deterministic schedule id."""
     prefix = str(args.schedule_prefix).strip().strip('-')
-    normalized_job = _normalize_job_name(job_name)
+    normalized_job = temporal_domain.normalize_job_name(job_name)
     if not prefix:
         return normalized_job
     return '{0}-{1}'.format(prefix, normalized_job)
@@ -1195,11 +1198,6 @@ def _build_opportunity_discovery_command(args: SimpleNamespace) -> List[str]:
     if bool(args.cycle_dry_run):
         command.append('--dry-run')
     return command
-
-
-def _build_learning_tune_command() -> List[str]:
-    """Build learning tune command."""
-    return learning_tune_bundle.build_bundle_command(profile='unattended', fail_fast=False)
 
 
 def _resolve_cycle_executor_mode(raw: str) -> str:
@@ -1316,16 +1314,6 @@ def _parse_csv(raw: str) -> List[str]:
         if item and item not in values:
             values.append(item)
     return values
-
-
-def _normalize_job_name(raw: str) -> str:
-    """Normalize one temporal job token to canonical kebab-case."""
-    return temporal_domain.normalize_job_name(raw)
-
-
-def _normalize_job_names(values: Sequence[str]) -> List[str]:
-    """Normalize and dedupe job tokens in a stable order."""
-    return temporal_domain.normalize_job_names(values)
 
 
 def _run_async(coro):  # type: ignore[no-untyped-def]

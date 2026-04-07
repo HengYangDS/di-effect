@@ -11,11 +11,11 @@ import pytest
 from graphlib import CycleError
 
 import di_effect_compat.attrs as attrs
+import di_effect_core.graph._shared as _shared
 import di_effect_core.graph.core as graph_module
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.collections.pset import pset
 from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.graph import _shared
 from di_effect_core.graph._shared import _cycle_from_exception
 from di_effect_core.graph._shared import _normalize_cycles
 from di_effect_core.graph.core import DependencyGraph

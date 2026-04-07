@@ -528,7 +528,10 @@ def test_build_cycle_command_can_disable_curator_role():
 
 
 def test_build_learning_tune_command_uses_bundle_runner():
-    command = module._build_learning_tune_command()  # noqa: SLF001
+    command = module.learning_tune_bundle.build_bundle_command(
+        profile='unattended',
+        fail_fast=False,
+    )
     assert command[:2] == [module.sys.executable, '-m']
     assert 'scripts.maintenance.run_opportunity_learning_tune' in command
 

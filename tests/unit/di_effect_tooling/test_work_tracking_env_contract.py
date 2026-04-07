@@ -31,12 +31,12 @@ def test_extract_bearer_token_requires_bearer_prefix():
 def test_resolve_youtrack_env_config_derives_base_url_from_mcp_url():
     config = env_contract.resolve_youtrack_env_config(
         {
-            env_contract.YOUTRACK_MCP_URL_ENV: 'https://youtrack.internal:8089/api/mcp',
+            env_contract.YOUTRACK_MCP_URL_ENV: 'https://youtrack.dev:8089/api/mcp',
         },
         merge_source_env=False,
     )
 
-    assert config.base_url == 'https://youtrack.internal:8089'
+    assert config.base_url == 'https://youtrack.dev:8089'
 
 
 def test_resolve_youtrack_env_config_derives_mcp_url_from_base_url():

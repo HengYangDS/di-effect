@@ -9,6 +9,7 @@ Boundary: Write archive payloads outside the repo and delete refs only after ver
 # Imports
 # ============================================================================
 
+import os
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -43,10 +44,24 @@ __all__ = [
 
 _ARCHIVE_STAMP_FORMAT = '%Y%m%d_%H%M%S'
 _ARCHIVE_SUFFIX_FORMAT = '{0:02d}'
+_WINDOWS_LONG_PATH_THRESHOLD = 248
 
 
 class ArchivedTaskBranchRef(NamedTuple):
-    """Structured archive payload for one local task-branch ref."""
+    """Structured archive payload for one local task-branch ref.
+
+    Attributes:
+        branch_name (str): Archived local task branch name.
+        branch_head (str): Commit hash at the branch head when archived.
+        archive_dir (Path): Directory that stores the archived branch payload.
+        bundle_path (Path): Git bundle written for the archived branch.
+        remote_refs_at_head (Tuple[str, ...]): Remote refs that already point at the branch head.
+        branch_to_primary_unique_count (int): Commits unique to the branch versus the primary
+            branch.
+        primary_to_branch_unique_count (int): Commits unique to the primary branch versus the task
+            branch.
+        deleted (bool): Whether the local branch ref was deleted after archiving.
+    """
 
     branch_name: str
     branch_head: str
@@ -59,7 +74,13 @@ class ArchivedTaskBranchRef(NamedTuple):
 
 
 class TaskBranchRefArchiveBatchResult(NamedTuple):
-    """Structured result for one batch task-branch archive run."""
+    """Structured result for one batch task-branch archive run.
+
+    Attributes:
+        primary_status (PrimaryWorktreeStatus): Primary-worktree status used for the archive run.
+        archive_root (Path): Archive batch root that stores the generated payload.
+        archived_refs (Tuple[ArchivedTaskBranchRef, ...]): Archived branch results for the batch.
+    """
 
     primary_status: PrimaryWorktreeStatus
     archive_root: Path
@@ -93,9 +114,6 @@ def archive_task_branch_refs(
     Returns:
         TaskBranchRefArchiveBatchResult: Structured archive result for the batch.
 
-    Raises:
-        RuntimeError: If a branch is missing, worktree-bound, or git archive operations fail.
-        ValueError: If no task branches were requested.
     """
     normalized_branches = _normalize_requested_branch_names(branch_names)
     status = evaluate_primary_worktree_branch(
@@ -149,7 +167,6 @@ def archive_task_branch_refs(
 
 
 def _normalize_requested_branch_names(branch_names: Sequence[object]) -> Tuple[str, ...]:
-    """Return stable, deduplicated task-branch names."""
     normalized: List[str] = []
     seen = set()
     for raw_name in branch_names:
@@ -169,7 +186,6 @@ def _assert_branches_archivable(
     worktrees: Tuple[WorktreeInfo, ...],
     branch_names: Sequence[str],
 ) -> None:
-    """Reject missing refs and worktree-bound task branches."""
     active_bindings = {
         str(worktree.branch or '').strip(): worktree.path.resolve()
         for worktree in worktrees
@@ -189,7 +205,6 @@ def _assert_branches_archivable(
 
 
 def _resolve_archive_root(primary_root: Path, *, archive_root: Optional[Path]) -> Path:
-    """Return the batch archive root used for this cleanup run."""
     if archive_root is not None:
         return Path(archive_root).resolve()
     preservation_root = primary_root.parent / 'preservation-{0}'.format(primary_root.name)
@@ -198,17 +213,16 @@ def _resolve_archive_root(primary_root: Path, *, archive_root: Optional[Path]) -
 
 
 def _next_available_archive_root(preservation_root: Path, *, stamp: str) -> Path:
-    """Return the next unused auto-generated archive root for one cleanup run."""
     base_name = 'branch-cleanup-{0}'.format(stamp)
     base_root = preservation_root / base_name
-    if not base_root.exists():
+    if not _path_exists(base_root):
         return base_root.resolve()
     for index in range(1, 100):
         candidate = preservation_root / '{0}-{1}'.format(
             base_name,
             _ARCHIVE_SUFFIX_FORMAT.format(index),
         )
-        if not candidate.exists():
+        if not _path_exists(candidate):
             return candidate.resolve()
     message = 'Unable to resolve unique archive root under {0} for stamp {1}'.format(
         preservation_root.as_posix(),
@@ -218,17 +232,16 @@ def _next_available_archive_root(preservation_root: Path, *, stamp: str) -> Path
 
 
 def _prepare_archive_root(archive_root: Path) -> None:
-    """Create one empty archive root."""
-    if archive_root.exists():
-        if not archive_root.is_dir():
+    if _path_exists(archive_root):
+        if not _path_is_dir(archive_root):
             message = 'Archive root is not a directory: {0}'.format(archive_root)
             raise RuntimeError(message)
-        existing = next(archive_root.iterdir(), None)
+        existing = next(_normalize_long_path(archive_root).iterdir(), None)
         if existing is not None:
             message = 'Archive root must be empty before use: {0}'.format(archive_root.as_posix())
             raise RuntimeError(message)
         return
-    archive_root.mkdir(parents=True, exist_ok=False)
+    _mkdir_long_path(archive_root, parents=True, exist_ok=False)
 
 
 def _archive_one_branch(
@@ -239,14 +252,13 @@ def _archive_one_branch(
     primary_branch: str,
     primary_head: str,
 ) -> ArchivedTaskBranchRef:
-    """Archive one local task-branch ref into a bundle directory."""
     branch_head = _git_output_required(
         root,
         ['rev-parse', branch_name],
         label='resolve branch HEAD for {0}'.format(branch_name),
     )
     branch_dir = archive_root / _branch_archive_dirname(branch_name)
-    branch_dir.mkdir(parents=True, exist_ok=False)
+    _mkdir_long_path(branch_dir, parents=True, exist_ok=False)
     branch_to_primary_unique_count = _git_int_required(
         root,
         ['rev-list', '--count', '{0}..{1}'.format(primary_branch, branch_name)],
@@ -338,7 +350,6 @@ def _delete_archived_branch_refs(
     root: Path,
     archived_refs: Sequence[ArchivedTaskBranchRef],
 ) -> List[ArchivedTaskBranchRef]:
-    """Delete archived local refs after archive verification succeeds."""
     deleted_refs: List[ArchivedTaskBranchRef] = []
     for item in archived_refs:
         _run_git_checked(
@@ -367,7 +378,6 @@ def _write_archive_readme(
     primary_branch: str,
     archived_refs: Sequence[ArchivedTaskBranchRef],
 ) -> None:
-    """Write one batch README for the archive payload."""
     archived_names = ['- {0}'.format(item.branch_name) for item in archived_refs]
     deleted_names = ['- {0}'.format(item.branch_name) for item in archived_refs if item.deleted]
     readme_lines = [
@@ -403,12 +413,10 @@ def _write_archive_readme(
 
 
 def _branch_archive_dirname(branch_name: str) -> str:
-    """Return one filesystem-safe directory token for a task branch."""
     return branch_name.replace('/', '-')
 
 
 def _git_int_required(root: Path, args: Sequence[str], *, label: str) -> int:
-    """Return one integer-valued git command result."""
     raw_value = _git_output_required(root, list(args), label=label)
     try:
         return int(raw_value.strip() or '0')
@@ -418,7 +426,6 @@ def _git_int_required(root: Path, args: Sequence[str], *, label: str) -> int:
 
 
 def _git_lines(root: Path, args: Sequence[str], *, label: str) -> List[str]:
-    """Return one git command as stripped non-empty lines."""
     output = _git_output_required(root, list(args), label=label, allow_empty=True)
     return [line.strip() for line in output.splitlines() if line.strip()]
 
@@ -430,7 +437,6 @@ def _git_output_required(
     label: str,
     allow_empty: bool = False,
 ) -> str:
-    """Return stdout for one git command and fail loudly on errors."""
     completed = _run_git(root, list(args))
     if completed.returncode != 0:
         detail = str(completed.stderr or completed.stdout or '').strip()
@@ -448,7 +454,6 @@ def _git_output_required(
 
 
 def _run_git_checked(root: Path, args: Sequence[str], *, label: str) -> None:
-    """Run one git command and raise on non-zero exit."""
     completed = _run_git(root, list(args))
     if completed.returncode == 0:
         return
@@ -458,7 +463,6 @@ def _run_git_checked(root: Path, args: Sequence[str], *, label: str) -> None:
 
 
 def _run_git(root: Path, args: Sequence[str]):
-    """Run one git command from the repository root."""
     return run_command(
         ['git', *list(args)],
         cwd=root,
@@ -469,6 +473,39 @@ def _run_git(root: Path, args: Sequence[str]):
 
 
 def _write_text(path: Path, content: str) -> None:
-    """Write UTF-8 text with parent directories ensured."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding='utf-8')
+    _mkdir_long_path(path.parent, parents=True, exist_ok=True)
+    _normalize_long_path(path).write_text(content, encoding='utf-8')
+
+
+def _path_exists(path: Path) -> bool:
+    return _normalize_long_path(path).exists()
+
+
+def _path_is_dir(path: Path) -> bool:
+    return _normalize_long_path(path).is_dir()
+
+
+def _mkdir_long_path(path: Path, *, parents: bool, exist_ok: bool) -> None:
+    _normalize_long_path(path).mkdir(parents=parents, exist_ok=exist_ok)
+
+
+def _normalize_long_path(path: Path) -> Path:
+    if os.name != 'nt':
+        return path
+    path_str = str(path)
+    if path_str.startswith('\\\\?\\'):
+        return path
+    if path.is_absolute() and len(path_str) < _WINDOWS_LONG_PATH_THRESHOLD:
+        return path
+    try:
+        resolved = path.resolve()
+    except OSError:
+        resolved = path
+    resolved_str = str(resolved)
+    if resolved_str.startswith('\\\\?\\'):
+        return resolved
+    if len(resolved_str) < _WINDOWS_LONG_PATH_THRESHOLD:
+        return resolved
+    if resolved_str.startswith('\\\\'):
+        return Path('\\\\?\\UNC\\' + resolved_str.lstrip('\\'))
+    return Path('\\\\?\\' + resolved_str)

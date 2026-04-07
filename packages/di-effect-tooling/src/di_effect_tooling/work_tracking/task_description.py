@@ -99,10 +99,14 @@ def _description_metadata_value(description: str, key: str) -> str:
         r'^\s*-\s*{0}\s*:\s*`?(.+?)`?\s*$'.format(re.escape(target)),
         re.IGNORECASE,
     )
-    for line in _description_section_lines(description, 'Metadata'):
-        match = pattern.match(line)
-        if match:
-            return str(match.group(1)).strip()
+    for lines in (
+        _description_section_lines(description, 'Metadata'),
+        str(description or '').splitlines(),
+    ):
+        for line in lines:
+            match = pattern.match(line)
+            if match:
+                return str(match.group(1)).strip()
     return ''
 
 

@@ -57,9 +57,10 @@ def _append_pydoclint_step(
     changed_only: bool,
     changed_files: Optional[List[str]],
 ) -> None:
-    """Append pydoclint step when scoped targets exist."""
+    """Append pydoclint step when scoped targets exist or full-scope fallback is required."""
+    _ = changed_only
     pydoclint_targets: Optional[List[str]] = None
-    if changed_only and changed_files is not None:
+    if changed_files is not None:
         pydoclint_targets = policy_targets._collect_pydoclint_targets(root, changed_files)
         if not pydoclint_targets:
             return

@@ -27,7 +27,9 @@ from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ALLOWED_PROVIDERS
+from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_MCP_PROFILE
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_PROVIDER
+from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_MCP_PROFILE_BY_PROVIDER
 from di_effect_tooling.repo.work_tracking_policy import required_env_for_provider
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_ENV
@@ -65,6 +67,11 @@ EXPECTED_ENV_EXAMPLE_SUPPLEMENTS = {
         *YOUTRACK_MCP_ENV,
     ),
 }
+MCP_PROVIDER_SELECTION_BY_WORK_TRACKING_PROVIDER = {
+    'control_plane': 'none',
+    'gitlab': 'gitlab',
+    'youtrack': 'youtrack',
+}
 
 # ============================================================================
 # Helpers
@@ -97,7 +104,12 @@ def _collect_issues(root: Path) -> List[str]:
         issues=issues,
     )
     _validate_env_example_keys(root=root, allowed=allowed, issues=issues)
-    _validate_mcp_profile_contract(root=root, allowed=allowed, issues=issues)
+    _validate_mcp_profile_contract(
+        root=root,
+        allowed=allowed,
+        default_provider=default_provider,
+        issues=issues,
+    )
     return issues
 
 
@@ -272,6 +284,7 @@ def _validate_mcp_profile_contract(
     *,
     root: Path,
     allowed: Tuple[str, ...],
+    default_provider: str,
     issues: List[str],
 ) -> None:
     """Validate MCP contract-profile to work-tracking provider mapping."""
@@ -312,6 +325,108 @@ def _validate_mcp_profile_contract(
                     selected,
                 )
             )
+
+    _validate_default_mcp_profile_mapping(
+        default_provider=default_provider,
+        selected_by_profile=selected_by_profile,
+        issues=issues,
+    )
+    _validate_provider_profile_mapping(
+        allowed=allowed,
+        selected_by_profile=selected_by_profile,
+        issues=issues,
+    )
+
+
+def _validate_default_mcp_profile_mapping(
+    *,
+    default_provider: str,
+    selected_by_profile: Dict[str, str],
+    issues: List[str],
+) -> None:
+    """Validate default provider to default MCP profile alignment."""
+    mapped_default_profile = WORK_TRACKING_MCP_PROFILE_BY_PROVIDER.get(default_provider)
+    default_profile = str(WORK_TRACKING_DEFAULT_MCP_PROFILE)
+    if mapped_default_profile != default_profile:
+        issues.append(
+            'default work-tracking MCP profile must match default provider mapping: '
+            'provider={0} mapped={1} default_profile={2}'.format(
+                default_provider,
+                mapped_default_profile or '<missing>',
+                default_profile,
+            )
+        )
+    _expect_profile_selection_for_provider(
+        provider=default_provider,
+        profile=default_profile,
+        selected_by_profile=selected_by_profile,
+        issues=issues,
+        context='default work-tracking MCP profile',
+    )
+
+
+def _validate_provider_profile_mapping(
+    *,
+    allowed: Tuple[str, ...],
+    selected_by_profile: Dict[str, str],
+    issues: List[str],
+) -> None:
+    """Validate tracked provider-to-profile mappings against MCP contract profiles."""
+    for provider, profile in WORK_TRACKING_MCP_PROFILE_BY_PROVIDER.items():
+        if provider not in allowed:
+            issues.append(
+                'work-tracking MCP profile mapping references unknown policy provider: '
+                'provider={0} profile={1}'.format(provider, profile)
+            )
+            continue
+        _expect_profile_selection_for_provider(
+            provider=provider,
+            profile=str(profile),
+            selected_by_profile=selected_by_profile,
+            issues=issues,
+            context='mapped work-tracking MCP profile',
+        )
+
+
+def _expect_profile_selection_for_provider(
+    *,
+    provider: str,
+    profile: str,
+    selected_by_profile: Dict[str, str],
+    issues: List[str],
+    context: str,
+) -> None:
+    """Validate one mapped MCP profile against the expected work-tracking selection."""
+    expected_selection = MCP_PROVIDER_SELECTION_BY_WORK_TRACKING_PROVIDER.get(provider)
+    if expected_selection is None:
+        issues.append(
+            '{0} lacks MCP provider selection contract: provider={1} profile={2}'.format(
+                context,
+                provider,
+                profile,
+            )
+        )
+        return
+    if profile not in selected_by_profile:
+        issues.append(
+            '{0} missing from contract profiles: provider={1} profile={2}'.format(
+                context,
+                provider,
+                profile,
+            )
+        )
+        return
+    selected = selected_by_profile[profile]
+    if selected != expected_selection:
+        issues.append(
+            '{0} selects wrong provider: provider={1} profile={2} expected={3} got={4}'.format(
+                context,
+                provider,
+                profile,
+                expected_selection,
+                selected,
+            )
+        )
 
 
 def _expected_adapter_providers(*, master: str, allowed: Tuple[str, ...]) -> Tuple[str, ...]:

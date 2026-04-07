@@ -121,7 +121,7 @@ AGENT_GUIDE_CONTRACT_PREFIXES = ('rules/agents/',)
 # ============================================================================
 
 
-def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
+def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     *,
     rel_all: Sequence[str],
     rel_docs: Sequence[str],
@@ -290,19 +290,6 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
         )
 
     return steps
-
-
-_LEGACY_PATCH_SURFACES = {
-    'build_doc_check_steps': _build_doc_check_steps,
-}
-
-
-def __getattr__(name: str):
-    """Expose stable doc-check patch surfaces without top-level alias shims."""
-    try:
-        return _LEGACY_PATCH_SURFACES[name]
-    except KeyError as exc:
-        raise AttributeError(name) from exc
 
 
 def _build_markdownlint_command(*args, **kwargs):  # noqa: ANN202, ANN001

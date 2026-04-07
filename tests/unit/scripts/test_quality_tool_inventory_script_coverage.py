@@ -4,8 +4,10 @@
 # Imports
 # ============================================================================
 
+import ast
 from pathlib import Path
 
+import di_effect_tooling.repo.quality_tool_inventory.script_coverage as script_coverage
 from scripts.generate import generate_quality_tool_inventory as module
 
 # ============================================================================
@@ -93,3 +95,18 @@ def test_collect_script_inventory_marks_runbook_cli_inventory_scripts_as_covered
     assert inventory['direct_referenced_script_count'] == 1
     assert inventory['covered_script_count'] == 1
     assert inventory['uncovered_run_scripts'] == ['scripts/run/run_lonely.py']
+
+
+def test_refs_from_ast_node_accepts_legacy_ast_string_nodes():
+    class Str(ast.AST):
+        _fields = ('s',)
+
+        def __init__(self, s: str) -> None:
+            self.s = s
+
+    refs = script_coverage._refs_from_ast_node(
+        Str('scripts.checks.check_leaf'),
+        {'scripts/checks/check_leaf.py'},
+    )
+
+    assert refs == {'scripts/checks/check_leaf.py'}

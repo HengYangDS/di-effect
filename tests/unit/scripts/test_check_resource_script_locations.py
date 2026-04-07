@@ -100,6 +100,21 @@ def test_main_emits_failure_report_for_script_placement_violations(
     tmp_path: Path,
 ):
     reports = []
+    issues = [
+        'resources/outside.sql outside resources/packs (move into a resource pack)',
+        'resources/packs/examples/{0} not registered in resources/registry/resources.json'.format(
+            _orders_script_path('orders_missing')
+        ),
+    ]
+    hint = (
+        'move scripts into resources/packs/<pack>/... and register them in '
+        'resources/registry/resources.json'
+    )
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        issues=issues,
+        hint=hint,
+        issue_title='Placement issues',
+    )
     _write_registry(tmp_path)
     _write(
         tmp_path
@@ -141,16 +156,16 @@ def test_main_emits_failure_report_for_script_placement_violations(
         (
             rendering_module.render_check_failure_report(
                 'Resource script location',
-                issues=[
-                    'resources/outside.sql outside resources/packs (move into a resource pack)',
-                    'resources/packs/examples/{0} not registered in resources/registry/resources.json'.format(
-                        _orders_script_path('orders_missing')
-                    ),
-                ],
-                hint='move scripts into resources/packs/<pack>/... and register them in resources/registry/resources.json',
+                issues=issues,
+                hint=hint,
                 issue_title='Placement issues',
             ),
-            {'level': 'error'},
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Resource script location',
+                'report_sections': report_sections,
+            },
         )
     ]
 
