@@ -336,16 +336,8 @@ def _parse_ruff_diagnostics(output: str, root: Path) -> List[Dict[str, Any]]:
 def _ruff_display(diagnostic: Dict[str, Any]) -> str:
     """Render one Ruff diagnostic for CLI output."""
     return '{path}:{line}:{column} {code}: {message}'.format(**diagnostic)
-
-
-def _ruff_new_findings(diagnostics: Sequence[Dict[str, Any]], baseline: Set[str]) -> List[str]:
-    """Backward-compatible wrapper for strict Ruff baseline diffing."""
-    return ruff_new_findings(diagnostics, baseline)
-
-
-def _ruff_baseline_items(diagnostics: Sequence[Dict[str, Any]]) -> Set[str]:
-    """Backward-compatible wrapper for strict Ruff baseline aggregation."""
-    return ruff_baseline_items(diagnostics)
+_ruff_new_findings = ruff_new_findings
+_ruff_baseline_items = ruff_baseline_items
 
 
 def _run_ruff_audit(args: SimpleNamespace, root: Path) -> int:

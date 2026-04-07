@@ -383,16 +383,8 @@ def _build_plan(  # noqa: PLR0913
         commit_type=commit_type,
     )
     return plan
-
-
-def _task_id_for_opportunity(opportunity: Dict[str, object]) -> str:
-    """Backward-compatible wrapper for deterministic task ids."""
-    return sync_support._task_id_for_opportunity(opportunity)
-
-
-def _resolve_thresholds(*, args, policy_payload: Dict[str, object]) -> Dict[str, object]:  # noqa: ANN001
-    """Backward-compatible wrapper for threshold resolution."""
-    return sync_support._resolve_thresholds(args=args, policy_payload=policy_payload)
+_task_id_for_opportunity = sync_support._task_id_for_opportunity
+_resolve_thresholds = sync_support._resolve_thresholds
 
 
 def _build_plan_with_diagnostics(  # noqa: PLR0913

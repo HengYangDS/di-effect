@@ -8,11 +8,17 @@ from datetime import datetime
 from datetime import timezone
 from types import SimpleNamespace
 
+from scripts.maintenance import skill_opportunity_sync_support as sync_support
 from scripts.maintenance import sync_skill_evolution_tasks as sync
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_wrapper_exports_are_static_aliases():
+    assert sync._task_id_for_opportunity is sync_support._task_id_for_opportunity
+    assert sync._resolve_thresholds is sync_support._resolve_thresholds
 
 
 def test_task_id_for_opportunity_is_stable_and_valid():
