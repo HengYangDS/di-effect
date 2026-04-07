@@ -123,8 +123,8 @@ def _resolve_path(root: Path, path_value: Path) -> Path:
 
 def _build_summary_payload(rows: List[Dict[str, object]]) -> Dict[str, object]:
     """Aggregate universal-gate telemetry rows into one summary payload."""
-    run_rows = [row for row in rows if str(row.get('type') or '') == 'universal_gate.run']
-    plan_rows = [row for row in rows if str(row.get('type') or '') == 'universal_gate.plan']
+    run_rows = [row for row in rows if _row_kind(row) == 'run']
+    plan_rows = [row for row in rows if _row_kind(row) == 'plan']
     claims = _build_frequency_rows(plan_rows, key='claimIds')
     principles = _build_frequency_rows(plan_rows, key='principleIds')
     proof_sets = _build_frequency_rows(plan_rows, key='proofSetIds')
@@ -148,6 +148,20 @@ def _build_summary_payload(rows: List[Dict[str, object]]) -> Dict[str, object]:
         'construction_sets': construction_sets,
         'tightening_cues': _build_tightening_cues(plan_rows),
     }
+
+
+def _row_kind(row: Dict[str, object]) -> str:
+    """Normalize one telemetry/chronicle row into its logical event kind."""
+    row_type = str(row.get('type') or '').strip()
+    if row_type == 'kernel.chronicle':
+        return str(row.get('entry_kind') or '').strip()
+    if row_type == 'universal_gate.plan':
+        return 'plan'
+    if row_type == 'universal_gate.run':
+        return 'run'
+    if row_type == 'universal_gate.proof':
+        return 'proof'
+    return ''
 
 
 def _build_run_summary(

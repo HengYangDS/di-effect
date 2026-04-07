@@ -26,6 +26,10 @@ from di_effect_cli.agents.state.board import sync_board
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
+from di_effect_cli.agents.state.executions import bind_task_execution
+from di_effect_cli.agents.state.executions import current_execution_for_task
+from di_effect_cli.agents.state.executions import load_executions
+from di_effect_cli.agents.state.executions import record_task_handoff
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_tooling.cli.output import emit_line
 
@@ -77,22 +81,72 @@ def run_task_handoff(args: SimpleNamespace) -> int:
                 claim.get('agent') or 'unknown',
             )
         )
-    payload = _build_handoff_payload(args, agent_id=agent_id, task=task, claim=claim or {})
+    execution = bind_task_execution(
+        args.task_id,
+        agent_id=agent_id,
+        disposition='handoff',
+        task_branch=str(task.get('task_branch') or (claim or {}).get('task_branch') or '').strip(),
+        checkout_root=str((claim or {}).get('checkout_root') or '').strip(),
+        checkout_branch=str((claim or {}).get('checkout_branch') or '').strip(),
+        checkout_kind=str((claim or {}).get('checkout_kind') or '').strip(),
+        primary_root=str((claim or {}).get('primary_root') or '').strip(),
+        primary_expected_branch=str((claim or {}).get('primary_expected_branch') or '').strip(),
+        expected_checkout_root=str((claim or {}).get('expected_checkout_root') or '').strip(),
+        explicit_execution_id=str((claim or {}).get('execution_id') or '').strip(),
+    )
+    payload = _build_handoff_payload(
+        args,
+        agent_id=agent_id,
+        task=task,
+        claim=claim or {},
+        execution=execution,
+    )
     markdown_path, json_path = _write_handoff_capsule(args.task_id, payload)
+    handoff_ref = _relative_to_repo(markdown_path)
+    handoff_json_ref = _relative_to_repo(json_path)
+    execution = record_task_handoff(
+        args.task_id,
+        agent_id=agent_id,
+        handoff_ref=handoff_ref,
+        handoff_json_ref=handoff_json_ref,
+        handoff_next_action=payload['next_action'],
+        handoff_updated=str(payload['updated']),
+        task_branch=str(payload.get('task_branch') or ''),
+        checkout_root=str(payload.get('checkout_root') or ''),
+        checkout_branch=str(payload.get('checkout_branch') or ''),
+        checkout_kind=str(payload.get('checkout_kind') or ''),
+        primary_root=str(payload.get('primary_root') or ''),
+        primary_expected_branch=str(payload.get('primary_expected_branch') or ''),
+        expected_checkout_root=str(payload.get('expected_checkout_root') or ''),
+        explicit_execution_id=str(execution.get('execution_id') or ''),
+    )
+    convergence_error = _handoff_convergence_error(
+        task_id=args.task_id,
+        markdown_path=markdown_path,
+        json_path=json_path,
+        handoff_ref=handoff_ref,
+        handoff_json_ref=handoff_json_ref,
+        next_action=str(payload.get('next_action') or ''),
+        execution_id=str(execution.get('execution_id') or ''),
+    )
+    if convergence_error:
+        return fail(convergence_error)
     event = {
         'type': 'task.handoff',
         'agent': agent_id,
         'task_id': args.task_id,
-        'handoff_ref': _relative_to_repo(markdown_path),
-        'handoff_json_ref': _relative_to_repo(json_path),
+        'handoff_ref': handoff_ref,
+        'handoff_json_ref': handoff_json_ref,
         'handoff_next_action': payload['next_action'],
         'handoff_updated': payload['updated'],
+        'execution_id': execution['execution_id'],
+        'execution_disposition': execution['disposition'],
     }
     append_event(event)
     sync_board()
     if not getattr(args, 'quiet', False):
-        emit_line('Wrote handoff: {0}'.format(_relative_to_repo(markdown_path)))
-        emit_line('Wrote handoff JSON: {0}'.format(_relative_to_repo(json_path)))
+        emit_line('Wrote handoff: {0}'.format(handoff_ref))
+        emit_line('Wrote handoff JSON: {0}'.format(handoff_json_ref))
     return 0
 
 
@@ -107,6 +161,7 @@ def _build_handoff_payload(
     agent_id: str,
     task: Dict,
     claim: Dict,
+    execution: Dict,
 ) -> Dict[str, object]:
     updated = now_ts()
     return {
@@ -115,11 +170,15 @@ def _build_handoff_payload(
         'status': str(task.get('status') or ''),
         'scope': str(task.get('scope') or ''),
         'task_branch': str(task.get('task_branch') or claim.get('task_branch') or ''),
+        'execution_id': str(execution.get('execution_id') or ''),
+        'execution_disposition': str(execution.get('disposition') or ''),
         'agent_id': agent_id,
         'updated': updated,
         'checkout_root': str(claim.get('checkout_root') or ''),
         'checkout_branch': str(claim.get('checkout_branch') or ''),
         'checkout_kind': str(claim.get('checkout_kind') or ''),
+        'primary_root': str(claim.get('primary_root') or ''),
+        'primary_expected_branch': str(claim.get('primary_expected_branch') or ''),
         'expected_checkout_root': str(claim.get('expected_checkout_root') or ''),
         'last_step': str(getattr(args, 'last_step', '') or '').strip(),
         'next_action': str(getattr(args, 'next_action', '') or '').strip(),
@@ -144,6 +203,90 @@ def _write_handoff_capsule(task_id: str, payload: Dict[str, object]) -> tuple:
     return markdown_path, json_path
 
 
+def _handoff_convergence_error(
+    *,
+    task_id: str,
+    markdown_path: Path,
+    json_path: Path,
+    handoff_ref: str,
+    handoff_json_ref: str,
+    next_action: str,
+    execution_id: str,
+) -> str:
+    """Return one post-write convergence error for handoff projection state."""
+    normalized_execution_id = str(execution_id or '').strip()
+    normalized_next_action = str(next_action or '').strip()
+    payload_error = _handoff_payload_convergence_error(
+        task_id=task_id,
+        markdown_path=markdown_path,
+        json_path=json_path,
+        execution_id=normalized_execution_id,
+        next_action=normalized_next_action,
+    )
+    if payload_error:
+        return payload_error
+    execution = current_execution_for_task(task_id, executions=load_executions()) or {}
+    return _handoff_execution_convergence_error(
+        task_id=task_id,
+        execution=execution,
+        execution_id=normalized_execution_id,
+        handoff_ref=handoff_ref,
+        handoff_json_ref=handoff_json_ref,
+        next_action=normalized_next_action,
+    )
+
+
+def _handoff_payload_convergence_error(
+    *,
+    task_id: str,
+    markdown_path: Path,
+    json_path: Path,
+    execution_id: str,
+    next_action: str,
+) -> str:
+    """Return one handoff payload projection error, if present."""
+    if not markdown_path.is_file():
+        return 'Handoff convergence failed for {0}: markdown missing.'.format(task_id)
+    if not json_path.is_file():
+        return 'Handoff convergence failed for {0}: json missing.'.format(task_id)
+    try:
+        payload = json.loads(json_path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return 'Handoff convergence failed for {0}: json unreadable.'.format(task_id)
+    if str(payload.get('execution_id') or '').strip() != execution_id:
+        return 'Handoff convergence failed for {0}: json execution mismatch.'.format(task_id)
+    if str(payload.get('next_action') or '').strip() != next_action:
+        return 'Handoff convergence failed for {0}: json next action mismatch.'.format(task_id)
+    return ''
+
+
+def _handoff_execution_convergence_error(
+    *,
+    task_id: str,
+    execution: Dict,
+    execution_id: str,
+    handoff_ref: str,
+    handoff_json_ref: str,
+    next_action: str,
+) -> str:
+    """Return one execution-registry convergence error for the written handoff."""
+    if str(execution.get('execution_id') or '').strip() != execution_id:
+        return 'Handoff convergence failed for {0}: execution registry mismatch.'.format(task_id)
+    if str(execution.get('disposition') or '').strip() != 'handoff':
+        return 'Handoff convergence failed for {0}: execution registry is not handoff.'.format(
+            task_id
+        )
+    if str(execution.get('handoff_ref') or '').strip() != handoff_ref:
+        return 'Handoff convergence failed for {0}: execution handoff ref mismatch.'.format(task_id)
+    if str(execution.get('handoff_json_ref') or '').strip() != handoff_json_ref:
+        return 'Handoff convergence failed for {0}: execution handoff json ref mismatch.'.format(
+            task_id
+        )
+    if str(execution.get('handoff_next_action') or '').strip() != next_action:
+        return 'Handoff convergence failed for {0}: execution next action mismatch.'.format(task_id)
+    return ''
+
+
 def _render_handoff_markdown(payload: Dict[str, object]) -> str:
     blockers = payload.get('blockers') if isinstance(payload.get('blockers'), list) else []
     evidence_refs = (
@@ -155,9 +298,13 @@ def _render_handoff_markdown(payload: Dict[str, object]) -> str:
         '',
         '- **Updated**: {0}'.format(payload.get('updated', '')),
         '- **Agent**: {0}'.format(payload.get('agent_id', '')),
+        '- **Execution**: {0}'.format(payload.get('execution_id', '')),
+        '- **Execution Disposition**: {0}'.format(payload.get('execution_disposition', '')),
         '- **Task Branch**: {0}'.format(payload.get('task_branch', '')),
         '- **Checkout**: {0}'.format(payload.get('checkout_root', '')),
         '- **Checkout Branch**: {0}'.format(payload.get('checkout_branch', '')),
+        '- **Primary Root**: {0}'.format(payload.get('primary_root', '')),
+        '- **Primary Branch**: {0}'.format(payload.get('primary_expected_branch', '')),
         '- **Status**: {0}'.format(payload.get('status', '')),
         '',
         '---',

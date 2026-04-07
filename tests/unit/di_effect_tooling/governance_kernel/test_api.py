@@ -72,6 +72,22 @@ def test_compile_plan_includes_handoff_proof_for_handoff_report_path() -> None:
     assert 'handoff-recovery-contract' in [item['id'] for item in plan['proofSets']]
 
 
+def test_compile_plan_includes_provider_contract_proof_for_work_tracking_policy() -> None:
+    profile = module.load_governance_kernel_profile(repo_root())
+
+    plan = module.compile_governance_plan(
+        profile,
+        ['.config/tooling/repo/work_tracking.toml'],
+        stage='commit',
+    )
+
+    assert [item['id'] for item in plan['claims']] == ['work-control']
+    assert [item['id'] for item in plan['proofSets']] == [
+        'work-tracking-provider-contract',
+        'work-tracking-static',
+    ]
+
+
 def test_compile_plan_includes_agent_backend_contract_for_skill_interface_path() -> None:
     profile = module.load_governance_kernel_profile(repo_root())
 

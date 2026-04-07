@@ -147,7 +147,10 @@ owner_globs = [
   "tools/youtrack/**",
   "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/**",
 ]
-proof_sets = ["work-tracking-static"]
+proof_sets = [
+  "work-tracking-provider-contract",
+  "work-tracking-static",
+]
 projection_sets = []
 construction_sets = []
 earliest_stage = "commit"
@@ -339,6 +342,19 @@ supports_changed_only = false
 runtime_requirement = "filesystem"
 commands = ["python -m scripts.checks.check_work_tracking_control_plane_lock"]
 path_scopes = [".config/tooling/repo/work_tracking*", "tools/youtrack/**"]
+
+[proof_sets."work-tracking-provider-contract"]
+description = "Validate work-tracking provider policy, env-example keys, and MCP contract-profile alignment."
+earliest_stage = "commit"
+supports_changed_only = false
+runtime_requirement = "filesystem"
+commands = ["python -m scripts.checks.check_work_tracking_provider_contract"]
+path_scopes = [
+  ".config/tooling/repo/work_tracking*",
+  ".config/tooling/mcp/assembly.toml",
+  ".config/env/tools/.env.tools.example",
+  "scripts/checks/check_work_tracking_provider_contract.py",
+]
 
 [proof_sets."execution-boundary"]
 description = "Validate Docker-first execution boundary and canonical service mapping."
