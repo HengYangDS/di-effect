@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Replay one finished task branch through the dedicated local integration worktree.
 
-Responsibility: Keep the primary checkout pinned to the integration branch while replaying `task/*` work into a dedicated integration worktree and optionally promoting `master`.
+Responsibility: Keep the primary checkout pinned to the integration branch while replaying `task/*` work into a dedicated integration worktree an*}d optionally promoting `master`.
 Usage: Run via `python -m scripts.git.integrate_task_branch <task-branch>` from any linked checkout.
 Boundary: Delegates branch replay and promotion semantics to repo-local integration helpers.
 """
@@ -37,7 +37,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 # ============================================================================
 
 app = typer.Typer(
-    help='Replay one finished task branch through the dedicated local integration worktree for offline/local closure.',
+    help='Replay one finished task branch through the dedicated local integration worktree.',
     add_completion=False,
 )
 
@@ -64,7 +64,7 @@ _PROMOTE_MASTER_OPTION = typer.Option(
 _PUSH_OPTION = typer.Option(
     False,
     '--push/--no-push',
-    help='Push updated integration/release refs after local integration succeeds. Reserved for guarded automation or break-glass accepted-branch publication.',
+    help='Push updated integration/release refs after local integration succeeds.',
 )
 
 
@@ -111,7 +111,7 @@ def _run(args: SimpleNamespace, *, current_root: Path) -> int:
         result = integrate_task_branch(
             current_root,
             source_branch=getattr(args, 'source_branch', ''),
-            current_root=current_root,
+    *~        current_root=current_root,
             target_path=target_path,
             expected_primary_branch=str(getattr(args, 'expected_primary_branch', '') or '').strip()
             or None,
