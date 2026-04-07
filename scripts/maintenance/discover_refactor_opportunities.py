@@ -86,14 +86,6 @@ DOMAIN_RULES = [
     (('examples/',), 'feature-delivery'),
 ]
 
-PYTHON_PROFILE_PREFIXES = profile_signals.PYTHON_PROFILE_PREFIXES
-NON_SNAKE_RE = profile_signals.NON_SNAKE_RE
-DEPRECATED_MARKER_RE = profile_signals.DEPRECATED_MARKER_RE
-GENERIC_FRAGMENTATION_STEMS = profile_signals.GENERIC_FRAGMENTATION_STEMS
-DRY_MIN_BODY_LINES = profile_signals.DRY_MIN_BODY_LINES
-DRY_MIN_BODY_CHARS = profile_signals.DRY_MIN_BODY_CHARS
-SEMANTIC_MIN_FUNCTION_LINES = profile_signals.SEMANTIC_MIN_FUNCTION_LINES
-
 SIGNAL_PRINCIPLES = {
     'module_size': ['SOLID'],
     'event_churn': ['Reliability'],
@@ -122,9 +114,6 @@ CORE_PRINCIPLES: Tuple[str, ...] = (
     'No-Shim',
     'No-Deprecated',
 )
-GENERIC_SYMBOL_NAMES = profile_signals.GENERIC_SYMBOL_NAMES
-IR_STEM_HINTS = profile_signals.IR_STEM_HINTS
-
 # ============================================================================
 # CLI
 # ============================================================================

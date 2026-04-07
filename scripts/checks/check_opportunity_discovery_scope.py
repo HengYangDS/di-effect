@@ -24,8 +24,8 @@ from di_effect_tooling.cli.presentation import section_payload
 from scripts.checks import check_no_shims_or_deprecated as check_no_shims
 from scripts.maintenance import audit_process_lifecycle as audit_process
 from scripts.maintenance import build_repo_graph_index as graph_index
-from scripts.maintenance import discover_refactor_opportunities as discover_refactor
-from scripts.maintenance import discover_skill_opportunities as discover_skill
+from scripts.maintenance import refactor_profile_signals
+from scripts.maintenance import skill_opportunity_runtime
 
 # ============================================================================
 # Config
@@ -94,24 +94,24 @@ def _collect_issues(
     refactor_scope = _normalize_prefixes(
         refactor_prefixes
         if refactor_prefixes is not None
-        else discover_refactor.PYTHON_PROFILE_PREFIXES
+        else refactor_profile_signals.PYTHON_PROFILE_PREFIXES
     )
     skill_scope = _normalize_prefixes(
         skill_rule_prefixes
         if skill_rule_prefixes is not None
-        else _extract_skill_rule_prefixes(discover_skill.PATH_DOMAIN_RULES)
+        else _extract_skill_rule_prefixes(skill_opportunity_runtime.PATH_DOMAIN_RULES)
     )
     issues: List[str] = []
     for required in REQUIRED_SURFACES:
         if not _covers_required_surface(prefixes=refactor_scope, required=required):
             issues.append(
-                'discover_refactor_opportunities.PYTHON_PROFILE_PREFIXES missing `{0}`'.format(
+                'refactor_profile_signals.PYTHON_PROFILE_PREFIXES missing `{0}`'.format(
                     required
                 )
             )
         if not _covers_required_surface(prefixes=skill_scope, required=required):
             issues.append(
-                'discover_skill_opportunities.PATH_DOMAIN_RULES missing `{0}`'.format(required)
+                'skill_opportunity_runtime.PATH_DOMAIN_RULES missing `{0}`'.format(required)
             )
     include_tests_defaults = (
         (
@@ -138,8 +138,12 @@ def _collect_issues(
 def _format_scope_snapshot() -> Dict[str, object]:
     """Return normalized current scope snapshots for diagnostics output."""
     return {
-        'refactor_prefixes': list(_normalize_prefixes(discover_refactor.PYTHON_PROFILE_PREFIXES)),
-        'skill_rule_prefixes': list(_extract_skill_rule_prefixes(discover_skill.PATH_DOMAIN_RULES)),
+        'refactor_prefixes': list(
+            _normalize_prefixes(refactor_profile_signals.PYTHON_PROFILE_PREFIXES)
+        ),
+        'skill_rule_prefixes': list(
+            _extract_skill_rule_prefixes(skill_opportunity_runtime.PATH_DOMAIN_RULES)
+        ),
         'include_tests_defaults': {
             'build_repo_graph_index': bool(getattr(graph_index._DEFAULTS, 'include_tests', False)),  # noqa: SLF001
             'audit_process_lifecycle': bool(

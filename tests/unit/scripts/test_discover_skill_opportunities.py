@@ -540,7 +540,7 @@ def test_rank_opportunities_includes_dynamic_domain_with_enough_hits():
     opportunities = discover_skill_opportunities._rank_opportunities(  # noqa: SLF001
         domain_signals=domain_signals,
         existing_skills={},
-        scoring=discover_skill_opportunities.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
+        scoring=discover_skill_opportunities.opportunity_runtime.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
         outcome_stats={'overall': {'completion_rate': 0.7, 'reopen_rate': 0.1}, 'domains': {}},
         top=10,
     )
@@ -565,7 +565,7 @@ def test_rank_opportunities_adds_confidence_roi_and_priority_score():
     opportunities = discover_skill_opportunities._rank_opportunities(  # noqa: SLF001
         domain_signals=domain_signals,
         existing_skills={},
-        scoring=discover_skill_opportunities.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
+        scoring=discover_skill_opportunities.opportunity_runtime.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
         outcome_stats=outcome_stats,
         top=5,
     )
@@ -602,7 +602,7 @@ def test_rank_opportunities_applies_novelty_decay_for_persistent_flat_items():
     opportunities = discover_skill_opportunities._rank_opportunities(  # noqa: SLF001
         domain_signals=domain_signals,
         existing_skills={},
-        scoring=discover_skill_opportunities.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
+        scoring=discover_skill_opportunities.opportunity_runtime.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
         outcome_stats={'overall': {'completion_rate': 0.7, 'reopen_rate': 0.1}, 'domains': {}},
         top=5,
         previous_payload=previous_payload,
@@ -765,7 +765,7 @@ def test_rank_opportunities_includes_sync_and_causality_signals():
     opportunities = discover_skill_opportunities._rank_opportunities(  # noqa: SLF001
         domain_signals=domain_signals,
         existing_skills={},
-        scoring=discover_skill_opportunities.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
+        scoring=discover_skill_opportunities.opportunity_runtime.DEFAULT_SCORING_WEIGHTS,  # noqa: SLF001
         outcome_stats={'overall': {'completion_rate': 0.7, 'reopen_rate': 0.1}, 'domains': {}},
         top=5,
     )

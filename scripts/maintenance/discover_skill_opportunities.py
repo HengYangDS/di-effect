@@ -58,18 +58,6 @@ SCORING_WEIGHTS_PATH_DEFAULT = SKILLS_OPPORTUNITY_WEIGHTS_JSON
 DYNAMIC_DOMAIN_MIN_HITS = 2
 SYNC_TASK_REPORT_PATH_DEFAULT = SKILLS_OPPORTUNITY_TASKS_JSON
 SYNC_TASK_HISTORY_GLOB_DEFAULT = SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB
-SYNC_FEEDBACK_MIN_SAMPLES = opportunity_runtime.SYNC_FEEDBACK_MIN_SAMPLES
-DEFAULT_SCORING_WEIGHTS = opportunity_runtime.DEFAULT_SCORING_WEIGHTS
-DOMAIN_SKILL_MAP = opportunity_runtime.DOMAIN_SKILL_MAP
-PATH_DOMAIN_RULES = opportunity_runtime.PATH_DOMAIN_RULES
-TEXT_DOMAIN_KEYWORDS = opportunity_runtime.TEXT_DOMAIN_KEYWORDS
-DOMAIN_HINT_RE = opportunity_runtime.DOMAIN_HINT_RE
-EVENT_TEXT_FIELDS = opportunity_runtime.EVENT_TEXT_FIELDS
-DYNAMIC_ROOT_BLACKLIST = opportunity_runtime.DYNAMIC_ROOT_BLACKLIST
-SECOND_SEGMENT_DYNAMIC_ROOTS = opportunity_runtime.SECOND_SEGMENT_DYNAMIC_ROOTS
-SYNC_POSITIVE_STATUSES = opportunity_runtime.SYNC_POSITIVE_STATUSES
-SYNC_NEGATIVE_STATUSES = opportunity_runtime.SYNC_NEGATIVE_STATUSES
-SYNC_LOW_SIGNAL_SKIP_REASONS = opportunity_runtime.SYNC_LOW_SIGNAL_SKIP_REASONS
 SYNC_PRESSURE_SKIP_REASONS = {
     'not_promotion_ready',
     'not_reopen_eligible',
@@ -363,7 +351,7 @@ def _load_jsonl(path: Path) -> List[Dict[str, object]]:
 
 def _init_domain_signals() -> Dict[str, Dict[str, object]]:
     """Initialize per-domain signal buckets."""
-    domains = set(DOMAIN_SKILL_MAP.keys()) | {'general'}
+    domains = set(opportunity_runtime.DOMAIN_SKILL_MAP.keys()) | {'general'}
     result: Dict[str, Dict[str, object]] = {}
     for domain in sorted(domains):
         _ensure_domain_bucket(result, domain)
@@ -393,7 +381,9 @@ def _ensure_domain_bucket(
         'causality_shift_hits': 0,
         'gate_failures': 0,
         'coverage_gap': 0.0,
-        'dynamic_domain': domain not in DOMAIN_SKILL_MAP and domain != 'general',
+        'dynamic_domain': (
+            domain not in opportunity_runtime.DOMAIN_SKILL_MAP and domain != 'general'
+        ),
         'samples': [],
     }
     domain_signals[domain] = bucket
@@ -420,7 +410,7 @@ def _apply_event_signals(
                     domain = inferred
             bucket = _ensure_domain_bucket(domain_signals, domain)
             event_domains.add(domain)
-            if domain not in DOMAIN_SKILL_MAP and domain != 'general':
+            if domain not in opportunity_runtime.DOMAIN_SKILL_MAP and domain != 'general':
                 bucket['dynamic_hits'] = int(bucket.get('dynamic_hits') or 0) + 1
             opportunity_runtime._add_sample(bucket, file_path)
 
@@ -434,7 +424,7 @@ def _apply_event_signals(
             text_bucket = _ensure_domain_bucket(domain_signals, text_domain)
             text_bucket['text_hits'] = int(text_bucket.get('text_hits') or 0) + 1
             event_domains.add(text_domain)
-            if text_domain not in DOMAIN_SKILL_MAP:
+            if text_domain not in opportunity_runtime.DOMAIN_SKILL_MAP:
                 text_bucket['dynamic_hits'] = int(text_bucket.get('dynamic_hits') or 0) + 1
             opportunity_runtime._add_sample(text_bucket, 'event-text: {0}'.format(event_text[:140]))
 
@@ -641,9 +631,9 @@ def _collect_sync_pressure_stats(
                 continue
             bucket = _ensure_sync_pressure_bucket(stats, domain)
             status = str(row.get('status') or '').strip().lower()
-            if status in SYNC_NEGATIVE_STATUSES:
+            if status in opportunity_runtime.SYNC_NEGATIVE_STATUSES:
                 bucket['failed_hits'] += 1
-            elif status in SYNC_POSITIVE_STATUSES:
+            elif status in opportunity_runtime.SYNC_POSITIVE_STATUSES:
                 bucket['success_hits'] += 1
     planning = payload.get('planning')
     if isinstance(planning, dict):
@@ -659,7 +649,7 @@ def _collect_sync_pressure_stats(
                 reason = str(row.get('reason') or '').strip()
                 if reason in SYNC_PRESSURE_SKIP_REASONS:
                     bucket['pressure_hits'] += 1
-                elif reason in SYNC_LOW_SIGNAL_SKIP_REASONS:
+                elif reason in opportunity_runtime.SYNC_LOW_SIGNAL_SKIP_REASONS:
                     bucket['noise_hits'] += 1
 
 
@@ -814,7 +804,7 @@ def _rank_opportunities(
         revisit_hits = int(signals['revisit_hits'])
         gate_failures = int(signals['gate_failures'])
         coverage_gap = float(signals['coverage_gap'])
-        target_skill = DOMAIN_SKILL_MAP.get(domain, '')
+        target_skill = opportunity_runtime.DOMAIN_SKILL_MAP.get(domain, '')
         has_skill = bool(target_skill and target_skill in existing_skills)
         action = 'update' if has_skill else 'create'
         suggested = target_skill or opportunity_runtime._suggest_skill_name(domain)
@@ -1101,7 +1091,7 @@ def _apply_stability(
         promotion_ready = True
         if action == 'create':
             promotion_ready = stability_runs >= 2 or confidence >= 0.80
-            if dynamic_hits > 0 and domain not in DOMAIN_SKILL_MAP:
+            if dynamic_hits > 0 and domain not in opportunity_runtime.DOMAIN_SKILL_MAP:
                 promotion_ready = promotion_ready and stability_runs >= 2
         item['stability_runs'] = stability_runs
         item['promotion_ready'] = promotion_ready

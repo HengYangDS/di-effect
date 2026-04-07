@@ -24,19 +24,19 @@ def test_collect_issues_detects_missing_required_surfaces():
         skill_rule_prefixes=('packages/', 'tools/'),
     )
     assert any(
-        'discover_refactor_opportunities.PYTHON_PROFILE_PREFIXES missing `examples/`' in issue
+        'refactor_profile_signals.PYTHON_PROFILE_PREFIXES missing `examples/`' in issue
         for issue in issues
     )
     assert any(
-        'discover_refactor_opportunities.PYTHON_PROFILE_PREFIXES missing `tests/`' in issue
+        'refactor_profile_signals.PYTHON_PROFILE_PREFIXES missing `tests/`' in issue
         for issue in issues
     )
     assert any(
-        'discover_skill_opportunities.PATH_DOMAIN_RULES missing `scripts/`' in issue
+        'skill_opportunity_runtime.PATH_DOMAIN_RULES missing `scripts/`' in issue
         for issue in issues
     )
     assert any(
-        'discover_skill_opportunities.PATH_DOMAIN_RULES missing `examples/`' in issue
+        'skill_opportunity_runtime.PATH_DOMAIN_RULES missing `examples/`' in issue
         for issue in issues
     )
 
@@ -55,7 +55,7 @@ def test_main_emits_failure_report(monkeypatch, capsys):
     monkeypatch.setattr(
         check_scope,
         '_collect_issues',
-        lambda: ['discover_refactor_opportunities.PYTHON_PROFILE_PREFIXES missing `tests/`'],
+        lambda: ['refactor_profile_signals.PYTHON_PROFILE_PREFIXES missing `tests/`'],
     )
     monkeypatch.setattr(
         check_scope,
