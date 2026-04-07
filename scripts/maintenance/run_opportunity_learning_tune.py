@@ -94,11 +94,6 @@ def run(
     return _run(args)
 
 
-def _summarize_skip_reasons(raw: object) -> Dict[str, object]:
-    """Expose the shared skip-summary helper for local compatibility tests."""
-    return learning_tune_runtime._summarize_skip_reasons(raw)  # noqa: SLF001
-
-
 def build_bundle_command(*, profile: str, fail_fast: bool) -> List[str]:
     """Expose the shared bundle-command builder as a real public helper."""
     return learning_tune_runtime.build_bundle_command(profile=profile, fail_fast=fail_fast)

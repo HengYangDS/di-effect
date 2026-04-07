@@ -504,7 +504,7 @@ def test_collect_mece_fragmentation_signals_detects_shared_stem(tmp_path: Path):
         path.write_text('def run():\n    return 1\n', encoding='utf-8')
 
     profiles = discover._collect_python_profiles(tmp_path)  # noqa: SLF001
-    signals = discover._collect_mece_fragmentation_signals(profiles)  # noqa: SLF001
+    signals = discover.profile_signals._collect_mece_fragmentation_signals(profiles)
     assert len(signals) == 1
     item = signals[0]
     assert item['signal'] == 'mece_fragmentation'

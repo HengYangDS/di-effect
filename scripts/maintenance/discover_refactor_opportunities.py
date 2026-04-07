@@ -286,7 +286,7 @@ def _build_report(  # noqa: PLR0913
     semantic_clone_signals = profile_signals._collect_semantic_clone_signals(python_profiles)
     solid_signals = profile_signals._collect_solid_signals(python_profiles)
     shim_signals = profile_signals._collect_shim_reexport_signals(python_profiles)
-    mece_signals = _collect_mece_fragmentation_signals(python_profiles)
+    mece_signals = profile_signals._collect_mece_fragmentation_signals(python_profiles)
     interface_signals = _collect_interface_fragmentation_signals(python_profiles)
     ir_signals = _collect_ir_substrate_signals(python_profiles)
     rust_signals = _collect_rust_offload_signals(python_profiles)
@@ -549,13 +549,6 @@ def _collect_python_profiles(root: Path) -> List[Dict[str, object]]:
         classify_domain=_classify_domain,
         to_repo_relative=_to_repo_relative,
     )
-
-
-def _collect_mece_fragmentation_signals(
-    profiles: Sequence[Dict[str, object]],
-) -> List[Dict[str, object]]:
-    """Collect MECE fragmentation signals for convergent substrate candidates."""
-    return profile_signals._collect_mece_fragmentation_signals(profiles)
 
 
 def _collect_interface_fragmentation_signals(
