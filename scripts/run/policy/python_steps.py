@@ -43,7 +43,7 @@ def _extend_scoped_targets(
     """Extend a command with inline targets when still under the shared budget."""
     if not targets:
         return False
-    if policy_targets._should_inline_targets(targets):
+    if policy_targets.should_inline_targets(targets):
         command.extend(targets)
         return True
     emit_line('{0} targets too long for inline args; using full-scope fallback.'.format(label))
@@ -61,7 +61,7 @@ def _append_pydoclint_step(
     _ = changed_only
     pydoclint_targets: Optional[List[str]] = None
     if changed_files is not None:
-        pydoclint_targets = policy_targets._collect_pydoclint_targets(root, changed_files)
+        pydoclint_targets = policy_targets.collect_pydoclint_targets(root, changed_files)
         if not pydoclint_targets:
             return
     command = [sys.executable, 'scripts/run/run_pydoclint.py']
@@ -79,7 +79,7 @@ def _append_docstr_coverage_step(
     """Append docstring-coverage step when scoped targets exist."""
     docstr_targets: Optional[List[str]] = None
     if changed_only and changed_files is not None:
-        docstr_targets = policy_targets._collect_docstr_targets(root, changed_files)
+        docstr_targets = policy_targets.collect_docstr_targets(root, changed_files)
         if not docstr_targets:
             return
     config_path = DOCSTR_COVERAGE_STRICT_CONFIG if changed_only else DOCSTR_COVERAGE_CONFIG
@@ -136,7 +136,7 @@ def _append_mypy_step(
     """Append mypy step for changed package targets."""
     mypy_targets: Optional[List[str]] = None
     if mypy_changed_only and changed_files is not None:
-        mypy_targets = policy_targets._collect_changed_package_python_targets(root, changed_files)
+        mypy_targets = policy_targets.collect_changed_package_python_targets(root, changed_files)
         if not mypy_targets:
             return
     command = [sys.executable, 'scripts/run/run_mypy.py']
@@ -158,7 +158,7 @@ def _append_ty_step(
         return
     ty_targets: Optional[List[str]] = None
     if ty_changed_only and changed_files is not None:
-        ty_targets = policy_targets._collect_changed_package_python_targets(root, changed_files)
+        ty_targets = policy_targets.collect_changed_package_python_targets(root, changed_files)
         if not ty_targets:
             return
     command = [sys.executable, 'scripts/run/run_ty.py']
@@ -177,7 +177,7 @@ def _build_py36_step(
     """Build py36 compatibility step when applicable."""
     py36_targets: Optional[List[str]] = None
     if changed_only and changed_files is not None:
-        py36_targets = policy_targets._collect_py36_targets(root, changed_files)
+        py36_targets = policy_targets.collect_py36_targets(root, changed_files)
         if not py36_targets:
             return None
     command = [sys.executable, 'scripts/checks/check_py36_compat.py']

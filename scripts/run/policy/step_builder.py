@@ -127,12 +127,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     if mermaid_config is not None:
         mermaid_command.extend(['--mermaid-config', mermaid_config])
     target_files = docs_scoped_files if docs_scoped_files is not None else changed_files
-    markdown_targets = policy_targets._collect_markdown_targets(root, target_files)
-    markdown_targets_for_checks = policy_targets._filter_markdown_targets(
+    markdown_targets = policy_targets.collect_markdown_targets(root, target_files)
+    markdown_targets_for_checks = policy_targets.filter_markdown_targets(
         markdown_targets,
-        include_changes=policy_targets._include_changes_md(policy_mode),
+        include_changes=policy_targets.include_changes_md(policy_mode),
     )
-    if markdown_targets_for_checks and not policy_targets._should_inline_targets(
+    if markdown_targets_for_checks and not policy_targets.should_inline_targets(
         markdown_targets_for_checks
     ):
         emit_line('Markdown targets too long for inline args; scanning full tree.')
@@ -159,7 +159,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         for path in markdown_targets_for_checks
         if is_ssot_doc_path(path, docs_dirname=DOCS_DIRNAME)
     ]
-    if ssot_targets and not policy_targets._should_inline_targets(ssot_targets):
+    if ssot_targets and not policy_targets.should_inline_targets(ssot_targets):
         emit_line('SSOT targets too long for inline args; scanning full tree.')
         ssot_targets = []
     ssot_scan_targets = list(ssot_targets)
@@ -202,93 +202,93 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     audit_process_lifecycle_enabled = True
     guidelines_links_enabled = True
     if changed_only and changed_files is not None:
-        doc_registry_sync_targets = policy_targets._collect_doc_registry_sync_targets(changed_files)
-        if doc_registry_sync_targets and not policy_targets._requires_full_doc_registry_sync_scan(
+        doc_registry_sync_targets = policy_targets.collect_doc_registry_sync_targets(changed_files)
+        if doc_registry_sync_targets and not policy_targets.requires_full_doc_registry_sync_scan(
             changed_files
         ):
-            if policy_targets._should_inline_targets(doc_registry_sync_targets):
+            if policy_targets.should_inline_targets(doc_registry_sync_targets):
                 doc_registry_sync_command.extend(doc_registry_sync_targets)
             else:
                 emit_line('Doc registry sync targets too long for inline args; scanning full tree.')
-        compat_import_targets = policy_targets._collect_compat_import_targets(root, changed_files)
-        if compat_import_targets and not policy_targets._requires_full_compat_import_scan(
+        compat_import_targets = policy_targets.collect_compat_import_targets(root, changed_files)
+        if compat_import_targets and not policy_targets.requires_full_compat_import_scan(
             changed_files
         ):
-            if policy_targets._should_inline_targets(compat_import_targets):
+            if policy_targets.should_inline_targets(compat_import_targets):
                 compat_imports_command.extend(compat_import_targets)
             else:
                 emit_line('Compat import targets too long for inline args; scanning full tree.')
-        package_import_contract_targets = policy_targets._collect_package_import_contract_targets(
+        package_import_contract_targets = policy_targets.collect_package_import_contract_targets(
             root,
             changed_files,
         )
         package_import_contracts_full_scan = (
-            policy_targets._requires_full_package_import_contracts_scan(changed_files)
+            policy_targets.requires_full_package_import_contracts_scan(changed_files)
         )
         if package_import_contract_targets and not package_import_contracts_full_scan:
-            if policy_targets._should_inline_targets(package_import_contract_targets):
+            if policy_targets.should_inline_targets(package_import_contract_targets):
                 package_import_contracts_command.extend(package_import_contract_targets)
             else:
                 emit_line(
                     'Package import contract targets too long for inline args; scanning full tree.'
                 )
         module_dependency_contract_targets = (
-            policy_targets._collect_module_dependency_contract_targets(root, changed_files)
+            policy_targets.collect_module_dependency_contract_targets(root, changed_files)
         )
         if (
             module_dependency_contract_targets
-            and not policy_targets._requires_full_module_dependency_contracts_scan(changed_files)
+            and not policy_targets.requires_full_module_dependency_contracts_scan(changed_files)
         ):
-            if policy_targets._should_inline_targets(module_dependency_contract_targets):
+            if policy_targets.should_inline_targets(module_dependency_contract_targets):
                 module_dependency_contracts_command.extend(module_dependency_contract_targets)
             else:
                 emit_line(
                     'Module dependency contract targets too long for inline args; scanning full tree.'
                 )
-        script_private_access_targets = policy_targets._collect_script_private_access_targets(
+        script_private_access_targets = policy_targets.collect_script_private_access_targets(
             root,
             changed_files,
         )
         if (
             script_private_access_targets
-            and not policy_targets._requires_full_script_private_access_scan(changed_files)
+            and not policy_targets.requires_full_script_private_access_scan(changed_files)
         ):
-            if policy_targets._should_inline_targets(script_private_access_targets):
+            if policy_targets.should_inline_targets(script_private_access_targets):
                 script_private_access_command.extend(script_private_access_targets)
             else:
                 emit_line(
                     'Script private-access targets too long for inline args; scanning full tree.'
                 )
-        resource_uri_targets = policy_targets._collect_resource_uri_targets(root, changed_files)
-        if resource_uri_targets and not policy_targets._requires_full_resource_uri_scan(
+        resource_uri_targets = policy_targets.collect_resource_uri_targets(root, changed_files)
+        if resource_uri_targets and not policy_targets.requires_full_resource_uri_scan(
             changed_files
         ):
-            if policy_targets._should_inline_targets(resource_uri_targets):
+            if policy_targets.should_inline_targets(resource_uri_targets):
                 resource_uris_command.extend(resource_uri_targets)
             else:
                 emit_line('Resource URI targets too long for inline args; scanning full tree.')
-        bom_targets = policy_targets._collect_bom_targets(root, changed_files)
+        bom_targets = policy_targets.collect_bom_targets(root, changed_files)
         if bom_targets:
-            if policy_targets._should_inline_targets(bom_targets):
+            if policy_targets.should_inline_targets(bom_targets):
                 bom_command.extend(bom_targets)
             else:
                 emit_line('BOM targets too long for inline args; scanning full tree.')
-        process_lifecycle_targets = policy_targets._collect_process_lifecycle_targets(
+        process_lifecycle_targets = policy_targets.collect_process_lifecycle_targets(
             root,
             changed_files,
         )
         if process_lifecycle_targets:
-            if policy_targets._should_inline_targets(process_lifecycle_targets):
+            if policy_targets.should_inline_targets(process_lifecycle_targets):
                 audit_process_lifecycle_command.extend(process_lifecycle_targets)
             else:
                 emit_line('Process lifecycle targets too long for inline args; scanning full tree.')
-        guidelines_link_targets = policy_targets._collect_guidelines_link_targets(
+        guidelines_link_targets = policy_targets.collect_guidelines_link_targets(
             root,
             target_files,
         )
         guidelines_links_enabled = bool(guidelines_link_targets)
         if guidelines_link_targets:
-            if policy_targets._should_inline_targets(guidelines_link_targets):
+            if policy_targets.should_inline_targets(guidelines_link_targets):
                 guidelines_links_command.extend(guidelines_link_targets)
             else:
                 emit_line('Guidelines link targets too long for inline args; scanning full tree.')
@@ -368,7 +368,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _append_changed_scope(cross_platform_compat_command, base=base, head=head)
         if changed_files:
             inline_targets = list(dict.fromkeys(changed_files))
-            if policy_targets._should_inline_targets(inline_targets):
+            if policy_targets.should_inline_targets(inline_targets):
                 non_semantic_naming_command.extend(inline_targets)
                 semantic_identifier_review_command.extend(inline_targets)
                 doc_redirect_mapping_duplication_command.extend(inline_targets)
@@ -469,11 +469,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         for step in steps:
             if step['label'] in doc_labels:
                 step['disabled'] = True
-    ruff_targets = policy_targets._collect_ruff_targets(root, changed_files, flags)
+    ruff_targets = policy_targets.collect_ruff_targets(root, changed_files, flags)
     if sys.version_info >= (3, 7) and ruff_targets:
-        if not policy_targets._should_inline_targets(ruff_targets):
+        if not policy_targets.should_inline_targets(ruff_targets):
             emit_line('Ruff targets too long for inline args; using default Ruff scope.')
-            ruff_targets = policy_targets._ruff_default_paths()
+            ruff_targets = policy_targets.ruff_default_paths()
         steps.extend(
             [
                 policy_shared.make_step(

@@ -15,7 +15,7 @@ from scripts.run.policy import targets as policy_targets
 def test_should_inline_targets_rejects_large_argument_vectors() -> None:
     targets = ['packages/' + ('x' * 1000) + '.py' for _ in range(7)]
 
-    assert policy_targets._should_inline_targets(targets) is False  # noqa: SLF001
+    assert policy_targets.should_inline_targets(targets) is False  # noqa: SLF001
 
 
 def test_build_py36_step_falls_back_to_changed_scope_when_targets_are_too_long(
@@ -26,10 +26,10 @@ def test_build_py36_step_falls_back_to_changed_scope_when_targets_are_too_long(
     monkeypatch.setattr(policy_python_steps, 'emit_line', emitted.append)
     monkeypatch.setattr(
         policy_targets,
-        '_collect_py36_targets',
+        'collect_py36_targets',
         lambda _root, _changed_files: ['scripts/demo.py'] * 250,
     )
-    monkeypatch.setattr(policy_targets, '_should_inline_targets', lambda _targets: False)
+    monkeypatch.setattr(policy_targets, 'should_inline_targets', lambda _targets: False)
 
     step = policy_python_steps._build_py36_step(  # noqa: SLF001
         tmp_path,
@@ -61,10 +61,10 @@ def test_append_mypy_step_falls_back_to_full_scope_when_targets_are_too_long(
     monkeypatch.setattr(policy_python_steps, 'emit_line', emitted.append)
     monkeypatch.setattr(
         policy_targets,
-        '_collect_changed_package_python_targets',
+        'collect_changed_package_python_targets',
         lambda _root, _changed_files: ['packages/demo/src/demo.py'] * 250,
     )
-    monkeypatch.setattr(policy_targets, '_should_inline_targets', lambda _targets: False)
+    monkeypatch.setattr(policy_targets, 'should_inline_targets', lambda _targets: False)
 
     policy_python_steps._append_mypy_step(  # noqa: SLF001
         steps,
