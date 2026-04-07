@@ -54,6 +54,7 @@ def _build_base_steps(context: dict) -> List[dict]:
     guidelines_links_command = context['guidelines_links_command']
     guidelines_links_enabled = context['guidelines_links_enabled']
     work_tracking_control_plane_lock_command = context['work_tracking_control_plane_lock_command']
+    work_tracking_provider_contract_command = context['work_tracking_provider_contract_command']
     work_tracking_reconcile_command = context['work_tracking_reconcile_command']
     work_tracking_stability_command = context['work_tracking_stability_command']
     work_tracking_master_switch_command = context['work_tracking_master_switch_command']
@@ -644,6 +645,10 @@ def _build_base_steps(context: dict) -> List[dict]:
         policy_shared._make_step(
             'Check work-tracking control-plane lock',
             work_tracking_control_plane_lock_command,
+        ),
+        policy_shared._make_step(
+            'Check work-tracking provider contract',
+            work_tracking_provider_contract_command,
         ),
         policy_shared._make_step(
             'Check primary worktree branch',

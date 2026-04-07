@@ -309,6 +309,9 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_control_plane_lock_command = work_tracking_commands[
         'work_tracking_control_plane_lock_command'
     ]
+    work_tracking_provider_contract_command = work_tracking_commands[
+        'work_tracking_provider_contract_command'
+    ]
     work_tracking_reconcile_command = work_tracking_commands['work_tracking_reconcile_command']
     work_tracking_stability_command = work_tracking_commands['work_tracking_stability_command']
     work_tracking_master_switch_command = work_tracking_commands[
