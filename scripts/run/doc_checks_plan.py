@@ -290,13 +290,6 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
         )
 
     return steps
-
-
-def _build_markdownlint_command(*args, **kwargs):  # noqa: ANN202, ANN001
-    """Return the markdownlint command through the stable private patch surface."""
-    return doc_checks_markdown_lint._build_markdownlint_command(*args, **kwargs)
-
-
 def _make_step(label: str, command: List[str]) -> Dict[str, List[str]]:
     """Return a standardized step mapping."""
     return {'label': label, 'command': command}
@@ -495,7 +488,7 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
         _build_chunked_steps(
             'Check markdown lint',
             suffix,
-            _build_markdownlint_command,
+            doc_checks_markdown_lint._build_markdownlint_command,
         )
     )
     steps.extend(_build_prose_steps(suffix))

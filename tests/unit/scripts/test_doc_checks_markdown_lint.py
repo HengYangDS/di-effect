@@ -45,6 +45,32 @@ def test_main_emits_cache_hit_skip(monkeypatch, tmp_path: Path):
     assert messages == ['Markdown lint skipped: cache hit.']
 
 
+def test_build_markdownlint_command_uses_no_globs_literal_paths_when_tool_available():
+    command = module._build_markdownlint_command(  # noqa: SLF001
+        ['docs/guides/reference/spec-workflow.md']
+    )
+
+    assert command == [
+        module.sys.executable,
+        '-m',
+        'scripts.run.doc_checks_markdown_lint',
+        '--cache',
+        'docs/guides/reference/spec-workflow.md',
+    ]
+
+
+def test_build_markdownlint_command_filters_ignored_generated_targets():
+    command = module._build_markdownlint_command(  # noqa: SLF001
+        [
+            'docs/_generated/governance_mapping.md',
+            'docs/guides/reference/spec-workflow.md',
+        ]
+    )
+
+    assert 'docs/_generated/governance_mapping.md' not in command
+    assert 'docs/guides/reference/spec-workflow.md' in command
+
+
 def test_run_scoped_markdownlint_only_persists_successful_results(monkeypatch, tmp_path: Path):
     saved = []
     config_key = module._cache_key(Path(module.MARKDOWNLINT_CONFIG))  # noqa: SLF001

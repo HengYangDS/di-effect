@@ -168,29 +168,3 @@ def test_build_doc_check_steps_omits_repo_guidance_gates_for_package_markdown_sc
     assert 'Check doc path guidance' not in by_label
     assert 'Check agent backend contract' not in by_label
     assert 'Check agent guide contract' not in by_label
-
-
-def test_build_markdownlint_command_uses_no_globs_literal_paths_when_tool_available():
-    command = doc_checks_plan._build_markdownlint_command(
-        ['docs/guides/reference/spec-workflow.md']
-    )  # noqa: SLF001
-
-    assert command == [
-        doc_checks_plan.doc_checks_markdown_lint.sys.executable,
-        '-m',
-        'scripts.run.doc_checks_markdown_lint',
-        '--cache',
-        'docs/guides/reference/spec-workflow.md',
-    ]
-
-
-def test_build_markdownlint_command_filters_ignored_generated_targets():
-    command = doc_checks_plan._build_markdownlint_command(  # noqa: SLF001
-        [
-            'docs/_generated/governance_mapping.md',
-            'docs/guides/reference/spec-workflow.md',
-        ]
-    )
-
-    assert 'docs/_generated/governance_mapping.md' not in command
-    assert 'docs/guides/reference/spec-workflow.md' in command
