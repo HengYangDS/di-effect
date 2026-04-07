@@ -19,7 +19,7 @@ from scripts.run import run_universal_gate as module
 
 def _run_plan_for(*, tmp_path: Path, monkeypatch, paths: List[Path]) -> Dict[str, object]:
     plan_path = tmp_path / 'plan.json'
-    telemetry_path = tmp_path / 'telemetry.jsonl'
+    chronicle_path = tmp_path / 'chronicle.jsonl'
     args = SimpleNamespace(
         paths=paths,
         stage='commit',
@@ -27,7 +27,7 @@ def _run_plan_for(*, tmp_path: Path, monkeypatch, paths: List[Path]) -> Dict[str
         head=None,
         all_paths=False,
         plan_json=str(plan_path),
-        telemetry_jsonl=str(telemetry_path),
+        chronicle_jsonl=str(chronicle_path),
         execute=False,
     )
     monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
@@ -43,10 +43,10 @@ def _run_plan_for(*, tmp_path: Path, monkeypatch, paths: List[Path]) -> Dict[str
 # ============================================================================
 
 
-def test_run_writes_plan_and_telemetry(tmp_path: Path, monkeypatch) -> None:
+def test_run_writes_plan_and_chronicle(tmp_path: Path, monkeypatch) -> None:
     captured = []
     plan_path = tmp_path / 'plan.json'
-    telemetry_path = tmp_path / 'telemetry.jsonl'
+    chronicle_path = tmp_path / 'chronicle.jsonl'
     args = SimpleNamespace(
         paths=[Path('packages/demo.py')],
         stage='commit',
@@ -54,7 +54,7 @@ def test_run_writes_plan_and_telemetry(tmp_path: Path, monkeypatch) -> None:
         head=None,
         all_paths=False,
         plan_json=str(plan_path),
-        telemetry_jsonl=str(telemetry_path),
+        chronicle_jsonl=str(chronicle_path),
         source='hook_pre_commit',
         execute=False,
     )
@@ -64,27 +64,36 @@ def test_run_writes_plan_and_telemetry(tmp_path: Path, monkeypatch) -> None:
 
     assert code == 0
     payload = json.loads(plan_path.read_text(encoding='utf-8'))
-    telemetry = [
-        json.loads(line) for line in telemetry_path.read_text(encoding='utf-8').splitlines()
+    chronicle_entries = [
+        json.loads(line) for line in chronicle_path.read_text(encoding='utf-8').splitlines()
     ]
     assert payload['stage'] == 'commit'
     assert 'function-preservation' in [item['id'] for item in payload['principles']]
-    assert [item['id'] for item in payload['proofSets']] == ['spec-deltas']
-    assert telemetry[0]['type'] == 'universal_gate.plan'
-    assert 'function-preservation' in telemetry[0]['principleIds']
-    assert telemetry[0]['proofSetIds'] == ['spec-deltas']
-    assert telemetry[0]['source'] == 'hook_pre_commit'
-    assert telemetry[1]['type'] == 'universal_gate.run'
-    assert telemetry[1]['mode'] == 'observe'
-    assert telemetry[1]['status'] == 'success'
-    assert telemetry[1]['principleCount'] >= 1
-    assert telemetry[1]['source'] == 'hook_pre_commit'
+    assert [item['id'] for item in payload['proof_sets']] == ['spec-deltas']
+    assert len(chronicle_entries) == 2
+    assert chronicle_entries[0]['type'] == 'kernel.chronicle'
+    assert chronicle_entries[0]['entry_kind'] == 'plan'
+    assert chronicle_entries[0]['pivot_ids'] == ['repo.capability']
+    assert chronicle_entries[0]['measure_ids'] == ['spec-deltas']
+    assert chronicle_entries[0]['proof_set_ids'] == ['spec-deltas']
+    assert chronicle_entries[0]['projection_ids'] == []
+    assert chronicle_entries[0]['construction_set_ids'] == []
+    assert chronicle_entries[0]['source'] == 'hook_pre_commit'
+    assert chronicle_entries[0]['tao_ref'] == 'system/tao.md'
+    assert chronicle_entries[0]['escape_distance'] == 0
+    assert chronicle_entries[1]['entry_kind'] == 'run'
+    assert chronicle_entries[1]['judgment'] == 'success'
+    assert 'function-preservation' in chronicle_entries[1]['principle_ids']
+    assert chronicle_entries[1]['proof_set_ids'] == ['spec-deltas']
+    assert chronicle_entries[1]['inscription_refs'] == ['packages/demo.py']
+    assert chronicle_entries[1]['returned_to_deep'] is False
+    assert chronicle_entries[1]['escape_distance'] == 0
     assert captured[0] == 'Universal gate observe plan compiled.'
 
 
 def test_run_uses_git_changed_files_when_no_paths(tmp_path: Path, monkeypatch) -> None:
     plan_path = tmp_path / 'plan.json'
-    telemetry_path = tmp_path / 'telemetry.jsonl'
+    chronicle_path = tmp_path / 'chronicle.jsonl'
     args = SimpleNamespace(
         paths=[],
         stage='commit',
@@ -92,12 +101,12 @@ def test_run_uses_git_changed_files_when_no_paths(tmp_path: Path, monkeypatch) -
         head=None,
         all_paths=False,
         plan_json=str(plan_path),
-        telemetry_jsonl=str(telemetry_path),
+        chronicle_jsonl=str(chronicle_path),
         source='hook_pre_commit',
         execute=False,
     )
     monkeypatch.setattr(
-        module, 'git_changed_files', lambda *_args, **_kwargs: ['system/profile.toml']
+        module, 'git_changed_files', lambda *_args, **_kwargs: ['system/pivots.toml']
     )
     monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
 
@@ -105,7 +114,7 @@ def test_run_uses_git_changed_files_when_no_paths(tmp_path: Path, monkeypatch) -
 
     assert code == 0
     payload = json.loads(plan_path.read_text(encoding='utf-8'))
-    assert [item['id'] for item in payload['proofSets']] == [
+    assert [item['id'] for item in payload['proof_sets']] == [
         'kernel-bootstrap-validate',
         'principle-coverage-validate',
         'principle-registry-validate',
@@ -121,8 +130,24 @@ def test_run_excludes_handoff_proof_for_generic_proof_fabric_script(
         paths=[Path('scripts/checks/check_work_tracking_control_plane_lock.py')],
     )
 
-    assert [item['id'] for item in payload['claims']] == ['proof-fabric']
-    assert 'handoff-recovery-contract' not in [item['id'] for item in payload['proofSets']]
+    assert [item['id'] for item in payload['pivots']] == ['repo.proof']
+    assert 'handoff-recovery-contract' not in [item['id'] for item in payload['proof_sets']]
+
+
+def test_run_includes_work_tracking_provider_contract_for_policy_config(
+    tmp_path: Path, monkeypatch
+) -> None:
+    payload = _run_plan_for(
+        tmp_path=tmp_path,
+        monkeypatch=monkeypatch,
+        paths=[Path('.config/tooling/repo/work_tracking.toml')],
+    )
+
+    assert [item['id'] for item in payload['pivots']] == ['repo.work']
+    assert [item['id'] for item in payload['proof_sets']] == [
+        'work-tracking-provider-contract',
+        'work-tracking-static',
+    ]
 
 
 def test_run_includes_execution_boundary_for_interactive_profile(
@@ -134,9 +159,9 @@ def test_run_includes_execution_boundary_for_interactive_profile(
         paths=[Path('.config/tooling/agents/profiles/interactive.toml')],
     )
 
-    assert [item['id'] for item in payload['claims']] == ['collaboration-runtime']
-    assert 'execution-boundary' in [item['id'] for item in payload['proofSets']]
-    assert 'handoff-recovery-contract' not in [item['id'] for item in payload['proofSets']]
+    assert [item['id'] for item in payload['pivots']] == ['repo.collaboration']
+    assert 'execution-boundary' in [item['id'] for item in payload['proof_sets']]
+    assert 'handoff-recovery-contract' not in [item['id'] for item in payload['proof_sets']]
 
 
 def test_run_includes_agent_backend_contract_for_skill_interface(
@@ -148,8 +173,8 @@ def test_run_includes_agent_backend_contract_for_skill_interface(
         paths=[Path('skills/openspec-propose/agents/interface.yaml')],
     )
 
-    assert [item['id'] for item in payload['claims']] == ['collaboration-runtime']
-    assert [item['id'] for item in payload['proofSets']] == ['agent-backend-contract']
+    assert [item['id'] for item in payload['pivots']] == ['repo.collaboration']
+    assert [item['id'] for item in payload['proof_sets']] == ['agent-backend-contract']
 
 
 def test_run_includes_agent_backend_contract_for_skill_readme(tmp_path: Path, monkeypatch) -> None:
@@ -159,8 +184,8 @@ def test_run_includes_agent_backend_contract_for_skill_readme(tmp_path: Path, mo
         paths=[Path('skills/README.md')],
     )
 
-    assert [item['id'] for item in payload['claims']] == ['collaboration-runtime']
-    assert [item['id'] for item in payload['proofSets']] == ['agent-backend-contract']
+    assert [item['id'] for item in payload['pivots']] == ['repo.collaboration']
+    assert [item['id'] for item in payload['proof_sets']] == ['agent-backend-contract']
 
 
 def test_run_includes_agent_backend_contract_for_agents_root(tmp_path: Path, monkeypatch) -> None:
@@ -170,8 +195,8 @@ def test_run_includes_agent_backend_contract_for_agents_root(tmp_path: Path, mon
         paths=[Path('AGENTS.md')],
     )
 
-    assert [item['id'] for item in payload['claims']] == ['collaboration-runtime']
-    assert [item['id'] for item in payload['proofSets']] == ['agent-backend-contract']
+    assert [item['id'] for item in payload['pivots']] == ['repo.collaboration']
+    assert [item['id'] for item in payload['proof_sets']] == ['agent-backend-contract']
 
 
 def test_run_includes_backend_and_doc_proofs_for_coordination_rule(
@@ -183,8 +208,8 @@ def test_run_includes_backend_and_doc_proofs_for_coordination_rule(
         paths=[Path('rules/agents/coordination.md')],
     )
 
-    assert [item['id'] for item in payload['claims']] == ['collaboration-runtime']
-    assert [item['id'] for item in payload['proofSets']] == [
+    assert [item['id'] for item in payload['pivots']] == ['repo.collaboration']
+    assert [item['id'] for item in payload['proof_sets']] == [
         'agent-backend-contract',
         'doc-fast',
     ]
@@ -197,15 +222,15 @@ def test_run_includes_handoff_proof_for_handoff_checker(tmp_path: Path, monkeypa
         paths=[Path('scripts/checks/check_handoff_recovery_contract.py')],
     )
 
-    assert [item['id'] for item in payload['claims']] == ['proof-fabric']
-    assert 'handoff-recovery-contract' in [item['id'] for item in payload['proofSets']]
+    assert [item['id'] for item in payload['pivots']] == ['repo.proof']
+    assert 'handoff-recovery-contract' in [item['id'] for item in payload['proof_sets']]
 
 
-def test_run_writes_failure_telemetry_when_changed_paths_unavailable(
+def test_run_writes_failure_chronicle_when_changed_paths_unavailable(
     tmp_path: Path, monkeypatch
 ) -> None:
     plan_path = tmp_path / 'plan.json'
-    telemetry_path = tmp_path / 'telemetry.jsonl'
+    chronicle_path = tmp_path / 'chronicle.jsonl'
     args = SimpleNamespace(
         paths=[],
         stage='commit',
@@ -213,7 +238,7 @@ def test_run_writes_failure_telemetry_when_changed_paths_unavailable(
         head=None,
         all_paths=False,
         plan_json=str(plan_path),
-        telemetry_jsonl=str(telemetry_path),
+        chronicle_jsonl=str(chronicle_path),
         source='ci_pipeline',
         execute=False,
     )
@@ -222,31 +247,33 @@ def test_run_writes_failure_telemetry_when_changed_paths_unavailable(
 
     code = module._run(args)  # noqa: SLF001
 
-    telemetry = [
-        json.loads(line) for line in telemetry_path.read_text(encoding='utf-8').splitlines()
+    chronicle_entries = [
+        json.loads(line) for line in chronicle_path.read_text(encoding='utf-8').splitlines()
     ]
 
     assert code == 1
-    assert len(telemetry) == 1
-    assert telemetry[0]['type'] == 'universal_gate.run'
-    assert telemetry[0]['mode'] == 'observe'
-    assert telemetry[0]['status'] == 'failed'
-    assert telemetry[0]['reason'] == 'changed_path_resolution_failed'
-    assert telemetry[0]['source'] == 'ci_pipeline'
+    assert len(chronicle_entries) == 1
+    assert chronicle_entries[0]['entry_kind'] == 'run'
+    assert chronicle_entries[0]['judgment'] == 'failed'
+    assert chronicle_entries[0]['source'] == 'ci_pipeline'
+    assert chronicle_entries[0]['inscription_refs'] == []
+    assert chronicle_entries[0]['returned_to_deep'] is True
+    assert chronicle_entries[0]['escape_distance'] == 3
+    assert chronicle_entries[0]['notes'] == 'reason=changed_path_resolution_failed'
 
 
 def test_run_execute_invokes_selected_proof_commands(tmp_path: Path, monkeypatch) -> None:
     captured = []
     plan_path = tmp_path / 'plan.json'
-    telemetry_path = tmp_path / 'telemetry.jsonl'
+    chronicle_path = tmp_path / 'chronicle.jsonl'
     args = SimpleNamespace(
-        paths=[Path('system/profile.toml')],
+        paths=[Path('system/pivots.toml')],
         stage='commit',
         base=None,
         head=None,
         all_paths=False,
         plan_json=str(plan_path),
-        telemetry_jsonl=str(telemetry_path),
+        chronicle_jsonl=str(chronicle_path),
         source='manual_cli',
         execute=True,
     )
@@ -267,8 +294,8 @@ def test_run_execute_invokes_selected_proof_commands(tmp_path: Path, monkeypatch
 
     assert code == 0
     payload = json.loads(plan_path.read_text(encoding='utf-8'))
-    telemetry = [
-        json.loads(line) for line in telemetry_path.read_text(encoding='utf-8').splitlines()
+    chronicle_entries = [
+        json.loads(line) for line in chronicle_path.read_text(encoding='utf-8').splitlines()
     ]
     assert payload['mode'] == 'execute'
     assert calls == [
@@ -285,20 +312,31 @@ def test_run_execute_invokes_selected_proof_commands(tmp_path: Path, monkeypatch
             module.repo_root(),
         ),
     ]
-    assert telemetry[0]['type'] == 'universal_gate.plan'
-    assert telemetry[0]['mode'] == 'execute'
-    assert telemetry[1]['type'] == 'universal_gate.proof'
-    assert telemetry[1]['proofSetId'] == 'kernel-bootstrap-validate'
-    assert telemetry[1]['status'] == 'success'
-    assert telemetry[2]['type'] == 'universal_gate.proof'
-    assert telemetry[2]['proofSetId'] == 'principle-coverage-validate'
-    assert telemetry[2]['status'] == 'success'
-    assert telemetry[3]['type'] == 'universal_gate.proof'
-    assert telemetry[3]['proofSetId'] == 'principle-registry-validate'
-    assert telemetry[3]['status'] == 'success'
-    assert telemetry[4]['type'] == 'universal_gate.run'
-    assert telemetry[4]['mode'] == 'execute'
-    assert telemetry[4]['status'] == 'success'
+    assert [item['entry_kind'] for item in chronicle_entries] == [
+        'plan',
+        'proof',
+        'proof',
+        'proof',
+        'run',
+    ]
+    assert chronicle_entries[0]['proof_set_ids'] == [
+        'kernel-bootstrap-validate',
+        'principle-coverage-validate',
+        'principle-registry-validate',
+    ]
+    assert chronicle_entries[1]['measure_ids'] == ['kernel-bootstrap-validate']
+    assert chronicle_entries[1]['inscription_refs'] == [
+        'python -m scripts.checks.check_governance_kernel_bootstrap'
+    ]
+    assert chronicle_entries[1]['escape_distance'] == 0
+    assert chronicle_entries[4]['judgment'] == 'success'
+    assert chronicle_entries[4]['proof_set_ids'] == [
+        'kernel-bootstrap-validate',
+        'principle-coverage-validate',
+        'principle-registry-validate',
+    ]
+    assert chronicle_entries[4]['inscription_refs'] == ['system/pivots.toml']
+    assert chronicle_entries[4]['escape_distance'] == 0
     assert (
         captured[0]
         == 'Executing proof set kernel-bootstrap-validate: python -m scripts.checks.check_governance_kernel_bootstrap'
@@ -317,15 +355,15 @@ def test_run_execute_invokes_selected_proof_commands(tmp_path: Path, monkeypatch
 def test_run_execute_fails_fast_on_first_proof_error(tmp_path: Path, monkeypatch) -> None:
     captured = []
     plan_path = tmp_path / 'plan.json'
-    telemetry_path = tmp_path / 'telemetry.jsonl'
+    chronicle_path = tmp_path / 'chronicle.jsonl'
     args = SimpleNamespace(
-        paths=[Path('system/profile.toml')],
+        paths=[Path('system/pivots.toml')],
         stage='commit',
         base=None,
         head=None,
         all_paths=False,
         plan_json=str(plan_path),
-        telemetry_jsonl=str(telemetry_path),
+        chronicle_jsonl=str(chronicle_path),
         source='manual_cli',
         execute=True,
     )
@@ -343,18 +381,20 @@ def test_run_execute_fails_fast_on_first_proof_error(tmp_path: Path, monkeypatch
 
     code = module._run(args)  # noqa: SLF001
 
-    telemetry = [
-        json.loads(line) for line in telemetry_path.read_text(encoding='utf-8').splitlines()
+    chronicle_entries = [
+        json.loads(line) for line in chronicle_path.read_text(encoding='utf-8').splitlines()
     ]
 
     assert code == 7
-    assert telemetry[1]['type'] == 'universal_gate.proof'
-    assert telemetry[1]['status'] == 'failed'
-    assert telemetry[1]['returnCode'] == 7
-    assert telemetry[2]['type'] == 'universal_gate.run'
-    assert telemetry[2]['status'] == 'failed'
-    assert telemetry[2]['reason'] == 'proof_command_failed'
-    assert 'proof_set=kernel-bootstrap-validate' in telemetry[2]['detail']
+    assert [item['entry_kind'] for item in chronicle_entries] == ['plan', 'proof', 'run']
+    assert chronicle_entries[1]['judgment'] == 'failed'
+    assert chronicle_entries[1]['measure_ids'] == ['kernel-bootstrap-validate']
+    assert chronicle_entries[1]['escape_distance'] == 3
+    assert chronicle_entries[2]['judgment'] == 'failed'
+    assert chronicle_entries[2]['returned_to_deep'] is True
+    assert chronicle_entries[2]['escape_distance'] == 3
+    assert 'reason=proof_command_failed' in chronicle_entries[2]['notes']
+    assert 'proof_set=kernel-bootstrap-validate' in chronicle_entries[2]['notes']
     assert captured[-1].startswith(
         'Universal gate proof execution failed: proof_set=kernel-bootstrap-validate'
     )

@@ -5,10 +5,10 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-08"
+updated = "2026-04-06"
 
 [defaults]
-provider = "youtrack"
+provider = "control_plane"
 
 [providers]
 allowed = [
@@ -31,8 +31,9 @@ youtrack = [
 control_plane = []
 
 [control_plane]
-# YouTrack is the single authoritative lifecycle source after local-first cutover lock.
-single_master = "youtrack"
-# Adapter-only providers may participate in sync/view orchestration but must not
-# become lifecycle authority in locked workflows.
-adapter_only = ["gitlab", "control_plane"]
+# Ordinary local execution defaults to the repo-local control plane.
+single_master = "control_plane"
+# Hosted providers may participate in explicit sync/view/projection orchestration
+# but must not become lifecycle authority unless policy is deliberately switched.
+adapter_only = ["gitlab", "youtrack"]
+

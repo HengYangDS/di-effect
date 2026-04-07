@@ -1,9 +1,5 @@
 """Static policy step catalog for run_policy."""
 
-# ============================================================================
-# Imports
-# ============================================================================
-
 import sys
 from typing import List
 
@@ -20,10 +16,6 @@ from di_effect_tooling.repo.packages import package_module_path
 from scripts.run.policy import constants as policy_constants
 from scripts.run.policy import shared as policy_shared
 from scripts.run.policy import step_catalog_docs as policy_step_catalog_docs
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 def _build_base_steps(context: dict) -> List[dict]:
@@ -54,6 +46,7 @@ def _build_base_steps(context: dict) -> List[dict]:
     guidelines_links_command = context['guidelines_links_command']
     guidelines_links_enabled = context['guidelines_links_enabled']
     work_tracking_control_plane_lock_command = context['work_tracking_control_plane_lock_command']
+    work_tracking_provider_contract_command = context['work_tracking_provider_contract_command']
     work_tracking_reconcile_command = context['work_tracking_reconcile_command']
     work_tracking_stability_command = context['work_tracking_stability_command']
     work_tracking_master_switch_command = context['work_tracking_master_switch_command']
@@ -456,6 +449,12 @@ def _build_base_steps(context: dict) -> List[dict]:
             requires=['governance_reporting'],
         ),
         policy_shared._make_step(
+            'Generate governance reflection report',
+            [sys.executable, 'scripts/maintenance/generate_governance_reflection_report.py'],
+            requires=['governance_reporting'],
+            modes=[policy_constants.POLICY_MODE_FULL, policy_constants.POLICY_MODE_SCHEDULED],
+        ),
+        policy_shared._make_step(
             'Generate governance scorecard',
             [sys.executable, 'scripts/maintenance/generate_governance_scorecard.py'],
             requires=['governance_reporting'],
@@ -644,6 +643,10 @@ def _build_base_steps(context: dict) -> List[dict]:
         policy_shared._make_step(
             'Check work-tracking control-plane lock',
             work_tracking_control_plane_lock_command,
+        ),
+        policy_shared._make_step(
+            'Check work-tracking provider contract',
+            work_tracking_provider_contract_command,
         ),
         policy_shared._make_step(
             'Check primary worktree branch',

@@ -82,6 +82,16 @@ def _configure_contract_defaults(monkeypatch):
     )
     monkeypatch.setattr(module, 'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS', ('youtrack', 'gitlab'))
     monkeypatch.setattr(module, 'WORK_TRACKING_DEFAULT_PROVIDER', 'control_plane')
+    monkeypatch.setattr(module, 'WORK_TRACKING_DEFAULT_MCP_PROFILE', 'agentic-memory')
+    monkeypatch.setattr(
+        module,
+        'WORK_TRACKING_MCP_PROFILE_BY_PROVIDER',
+        {
+            'control_plane': 'agentic-memory',
+            'youtrack': 'agentic-team',
+            'gitlab': 'agentic-team-gitlab',
+        },
+    )
     monkeypatch.setattr(module, 'single_master_provider', lambda: 'control_plane')
     monkeypatch.setattr(module, 'required_env_for_provider', _required_env)
     monkeypatch.setattr(module, 'resolve_control_plane_lock_status', _fake_status)
@@ -225,6 +235,98 @@ def test_collect_issues_reports_mcp_profile_provider_mismatch(tmp_path, monkeypa
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert any('contract profile provider mismatch' in issue for issue in issues)
+
+
+def test_collect_issues_reports_default_mcp_profile_mapping_drift(tmp_path, monkeypatch):
+    _configure_contract_defaults(monkeypatch)
+    env_path = tmp_path / '.env.tools.example'
+    env_path.write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_GITLAB_URL=https://gitlab.example.com',
+                'DI_EFFECT_GITLAB_TOKEN=token',
+                'DI_EFFECT_GITLAB_PROJECT_ID=1',
+                'DI_EFFECT_GITLAB_TIMEOUT_SECONDS=20',
+                'DI_EFFECT_YOUTRACK_URL=https://youtrack.example.com',
+                'DI_EFFECT_YOUTRACK_TOKEN=token',
+                'DI_EFFECT_YOUTRACK_PROJECT=PRJ',
+                'DI_EFFECT_YOUTRACK_TIMEOUT_SECONDS=20',
+                'DI_EFFECT_YOUTRACK_PORT=8080',
+                'YOUTRACK_MCP_URL=http://localhost:8080/mcp',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer token',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(module, 'ENV_TOOLS_EXAMPLE_REL', Path('.env.tools.example'))
+    monkeypatch.setattr(module, 'WORK_TRACKING_DEFAULT_MCP_PROFILE', 'agentic-team')
+    monkeypatch.setattr(
+        module,
+        'load_mcp_assembly',
+        lambda root: _FakeAssembly(
+            {
+                'agentic-memory': 'none',
+                'agentic-team-gitlab': 'gitlab',
+                'agentic-team': 'youtrack',
+            }
+        ),
+    )
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+    assert any(
+        'default work-tracking MCP profile must match default provider mapping' in issue
+        for issue in issues
+    )
+
+
+def test_collect_issues_reports_missing_mapped_contract_profile(tmp_path, monkeypatch):
+    _configure_contract_defaults(monkeypatch)
+    env_path = tmp_path / '.env.tools.example'
+    env_path.write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_GITLAB_URL=https://gitlab.example.com',
+                'DI_EFFECT_GITLAB_TOKEN=token',
+                'DI_EFFECT_GITLAB_PROJECT_ID=1',
+                'DI_EFFECT_GITLAB_TIMEOUT_SECONDS=20',
+                'DI_EFFECT_YOUTRACK_URL=https://youtrack.example.com',
+                'DI_EFFECT_YOUTRACK_TOKEN=token',
+                'DI_EFFECT_YOUTRACK_PROJECT=PRJ',
+                'DI_EFFECT_YOUTRACK_TIMEOUT_SECONDS=20',
+                'DI_EFFECT_YOUTRACK_PORT=8080',
+                'YOUTRACK_MCP_URL=http://localhost:8080/mcp',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer token',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(module, 'ENV_TOOLS_EXAMPLE_REL', Path('.env.tools.example'))
+    monkeypatch.setattr(
+        module,
+        'WORK_TRACKING_MCP_PROFILE_BY_PROVIDER',
+        {
+            'control_plane': 'agentic-memory',
+            'youtrack': 'missing-profile',
+            'gitlab': 'agentic-team-gitlab',
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        'load_mcp_assembly',
+        lambda root: _FakeAssembly(
+            {
+                'agentic-memory': 'none',
+                'agentic-team-gitlab': 'gitlab',
+                'agentic-team': 'youtrack',
+            }
+        ),
+    )
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+    assert any(
+        'mapped work-tracking MCP profile missing from contract profiles' in issue
+        for issue in issues
+    )
 
 
 def test_main_emits_failure_report(monkeypatch, tmp_path: Path, capsys):
