@@ -350,39 +350,6 @@ def _run(args: SimpleNamespace) -> int:
     return 1 if failed else 0
 
 
-def _build_plan(  # noqa: PLR0913
-    *,
-    opportunities: Iterable[Dict[str, object]],
-    tasks: Dict[str, Dict],
-    score_threshold: int,
-    reactivate_threshold: int,
-    max_actions: int,
-    min_priority_score: int,
-    min_confidence: float,
-    min_expected_roi: float,
-    scope: str = 'skills-evolution',
-    risk_budget: str = 'low',
-    owner: str = '',
-    commit_type: str = 'docs',
-) -> List[Dict[str, object]]:
-    """Compatibility wrapper returning only planned actions."""
-    plan, _ = _build_plan_with_diagnostics(
-        opportunities=opportunities,
-        tasks=tasks,
-        score_threshold=score_threshold,
-        reactivate_threshold=reactivate_threshold,
-        max_actions=max_actions,
-        min_priority_score=min_priority_score,
-        min_confidence=min_confidence,
-        min_expected_roi=min_expected_roi,
-        apply_mode='full',
-        canary_create_limit=max_actions,
-        scope=scope,
-        risk_budget=risk_budget,
-        owner=owner,
-        commit_type=commit_type,
-    )
-    return plan
 _task_id_for_opportunity = sync_support._task_id_for_opportunity
 _resolve_thresholds = sync_support._resolve_thresholds
 
