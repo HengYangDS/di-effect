@@ -102,8 +102,8 @@ def apply(
         Merges tracing and audit metadata across inputs.
     """
     if isinstance(func_result, Failure):
-        return cast(Result[E, U], func_result)
-    func_success = cast(Success[E, Callable[[T], U]], func_result)
+        return cast(Result, func_result)
+    func_success = cast(Success, func_result)
     if isinstance(value_result, Failure):
         tracing, audit = _merge_meta(
             func_success.tracing_context,
@@ -115,7 +115,7 @@ def apply(
             Result[E, U],
             Result.failure(value_result.error, tracing=tracing, audit=audit),
         )
-    value_success = cast(Success[E, T], value_result)
+    value_success = cast(Success, value_result)
     tracing, audit = _merge_meta(
         func_success.tracing_context,
         func_success.audit_metadata,
@@ -146,8 +146,8 @@ def zip(left: Result[E, T], right: Result[E, U]) -> Result[E, Tuple[T, U]]:  # n
         Merges tracing and audit metadata across inputs.
     """
     if isinstance(left, Failure):
-        return cast(Result[E, Tuple[T, U]], left)
-    left_success = cast(Success[E, T], left)
+        return cast(Result, left)
+    left_success = cast(Success, left)
     if isinstance(right, Failure):
         tracing, audit = _merge_meta(
             left_success.tracing_context,
@@ -159,7 +159,7 @@ def zip(left: Result[E, T], right: Result[E, U]) -> Result[E, Tuple[T, U]]:  # n
             Result[E, Tuple[T, U]],
             Result.failure(right.error, tracing=tracing, audit=audit),
         )
-    right_success = cast(Success[E, U], right)
+    right_success = cast(Success, right)
     tracing, audit = _merge_meta(
         left_success.tracing_context,
         left_success.audit_metadata,
@@ -193,8 +193,8 @@ def zip_with(
     """
     zipped = zip(left, right)
     if isinstance(zipped, Failure):
-        return cast(Result[E, V], zipped)
-    zipped_success = cast(Success[E, Tuple[T, U]], zipped)
+        return cast(Result, zipped)
+    zipped_success = cast(Success, zipped)
     left_value, right_value = zipped_success.value
     return cast(
         Result[E, V],
@@ -227,7 +227,7 @@ def swap(result: Result[E, F]) -> Result[F, E]:
                 audit=_as_metadata(result.audit_metadata),
             ),
         )
-    failure = cast(Failure[E, F], result)
+    failure = cast(Failure, result)
     return cast(
         Result[F, E],
         Result.success(
@@ -254,10 +254,10 @@ def ensure(
         Result[F, T]: Success when predicate passes, otherwise Failure.
     """
     if isinstance(result, Failure):
-        return cast(Result[F, T], result)
-    success = cast(Success[E, T], result)
+        return cast(Result, result)
+    success = cast(Success, result)
     if predicate(success.value):
-        return cast(Result[F, T], success)
+        return cast(Result, success)
     return cast(
         Result[F, T],
         Result.failure(

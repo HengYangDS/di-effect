@@ -46,6 +46,13 @@ asdict = attrs.asdict
 has = attrs.has
 
 _ClassT = typing.TypeVar('_ClassT', bound=type)
+try:
+    _DATACLASS_TRANSFORM = cast(
+        Callable[[Any], Any],
+        dataclass_transform(field_specifiers=(field,)),
+    )
+except TypeError:
+    _DATACLASS_TRANSFORM = cast(Callable[[Any], Any], dataclass_transform())
 
 
 @overload
@@ -73,7 +80,7 @@ def define(**kwargs: Any) -> Callable[[_ClassT], _ClassT]:
     """
 
 
-@dataclass_transform(field_specifiers=(field,))
+@_DATACLASS_TRANSFORM
 def define(*args: Any, **kwargs: Any) -> Any:
     """Create an attrs class with a slots policy safe for generics.
 
@@ -117,7 +124,7 @@ def frozen(**kwargs: Any) -> Callable[[_ClassT], _ClassT]:
     """
 
 
-@dataclass_transform(field_specifiers=(field,))
+@_DATACLASS_TRANSFORM
 def frozen(*args: Any, **kwargs: Any) -> Any:
     """Create an immutable attrs class with a slots policy safe for generics.
 
@@ -161,7 +168,7 @@ def mutable(**kwargs: Any) -> Callable[[_ClassT], _ClassT]:
     """
 
 
-@dataclass_transform(field_specifiers=(field,))
+@_DATACLASS_TRANSFORM
 def mutable(*args: Any, **kwargs: Any) -> Any:
     """Create a mutable attrs class with a slots policy safe for generics.
 

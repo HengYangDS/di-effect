@@ -393,17 +393,17 @@ def _apply_payload(payload: dict) -> None:
 # Module State
 # ============================================================================
 
-SEMANTIC_NAMING_SCAN_MARKDOWN_ROOTS: Tuple[str, ...] = ()
-SEMANTIC_NAMING_SCAN_CODE_ROOTS: Tuple[str, ...] = ()
-SEMANTIC_NAMING_SCAN_CHANGE_ROOTS: Tuple[str, ...] = ()
-SEMANTIC_NAMING_SKIP_PREFIXES: Tuple[str, ...] = ()
-SEMANTIC_NAMING_SKIP_SEGMENTS: Tuple[str, ...] = ()
+SEMANTIC_NAMING_SCAN_MARKDOWN_ROOTS = ()  # type: Tuple[str, ...]
+SEMANTIC_NAMING_SCAN_CODE_ROOTS = ()  # type: Tuple[str, ...]
+SEMANTIC_NAMING_SCAN_CHANGE_ROOTS = ()  # type: Tuple[str, ...]
+SEMANTIC_NAMING_SKIP_PREFIXES = ()  # type: Tuple[str, ...]
+SEMANTIC_NAMING_SKIP_SEGMENTS = ()  # type: Tuple[str, ...]
 SEMANTIC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS = 30
-SEMANTIC_NAMING_FORBIDDEN_TOKENS: Tuple[str, ...] = ()
-SEMANTIC_NAMING_FORBIDDEN_PATTERNS: Tuple[SemanticNamingPattern, ...] = ()
+SEMANTIC_NAMING_FORBIDDEN_TOKENS = ()  # type: Tuple[str, ...]
+SEMANTIC_NAMING_FORBIDDEN_PATTERNS = ()  # type: Tuple[SemanticNamingPattern, ...]
 SEMANTIC_NAMING_SERIES_PREFIX_PATTERN = ''
-SEMANTIC_NAMING_REGISTERED_SERIES_PREFIXES: Tuple[SemanticNamingSeriesPrefix, ...] = ()
-SEMANTIC_NAMING_EXCEPTIONS: Tuple[SemanticNamingException, ...] = ()
+SEMANTIC_NAMING_REGISTERED_SERIES_PREFIXES = ()  # type: Tuple[SemanticNamingSeriesPrefix, ...]
+SEMANTIC_NAMING_EXCEPTIONS = ()  # type: Tuple[SemanticNamingException, ...]
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=SEMANTIC_NAMING_POLICY_ENV,

@@ -466,4 +466,4 @@ def _next_error(error: Exception) -> Optional[Exception]:
 # Module State
 # ============================================================================
 
-_cached_outcomes: Optional[Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any]']]] = None
+_cached_outcomes = None  # type: Optional[Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any]']]]

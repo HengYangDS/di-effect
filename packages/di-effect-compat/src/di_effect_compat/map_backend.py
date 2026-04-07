@@ -419,7 +419,7 @@ def _empty_pyrsistent_map() -> MapData:
 
 
 @attrs.frozen
-class _MapBackend(MappingABC[KMap, V]):
+class _MapBackend(MappingABC, Generic[KMap, V]):
     """Persistent map wrapper to keep backend selection out of call sites."""
 
     _data: MapData = attrs.field(factory=_empty_pyrsistent_map)

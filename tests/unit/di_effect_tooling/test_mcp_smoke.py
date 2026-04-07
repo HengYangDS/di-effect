@@ -4,10 +4,11 @@
 # Imports
 # ============================================================================
 
+import importlib
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-import anyio
 import pytest
 
 import di_effect_tooling.mcp.runtime.smoke as smoke_module
@@ -18,6 +19,14 @@ from di_effect_tooling.mcp.runtime.smoke import _normalize_argv
 from di_effect_tooling.mcp.runtime.smoke import _normalize_env
 from di_effect_tooling.mcp.runtime.smoke import _resolve_tool_calls
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
+
+if sys.version_info < (3, 9):
+    pytest.skip(
+        'MCP smoke tests require Python 3.9+ runtime dependencies.',
+        allow_module_level=True,
+    )
+
+anyio = importlib.import_module('anyio')
 
 
 class _FakeExceptionGroup(Exception):
