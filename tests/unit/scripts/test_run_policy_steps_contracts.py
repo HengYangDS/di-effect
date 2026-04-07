@@ -1,4 +1,4 @@
-﻿"""Tests for run_policy step contracts and optional gates."""
+"""Tests for run_policy step contracts and optional gates."""
 
 # ============================================================================
 # Imports
@@ -118,7 +118,7 @@ def test_policy_steps_run_doc_registry_sync_for_docs_meta_and_generator_changes(
     ]
 
     assert (
-        policy_shared._should_run_step(  # noqa: SLF001
+        policy_shared.should_run_step(  # noqa: SLF001
             docs_step,
             changed_only=True,
             flags=docs_flags,
@@ -158,7 +158,7 @@ def test_policy_steps_run_doc_registry_sync_for_docs_meta_and_generator_changes(
     ]
 
     assert (
-        policy_shared._should_run_step(  # noqa: SLF001
+        policy_shared.should_run_step(  # noqa: SLF001
             generator_step,
             changed_only=True,
             flags=generator_flags,
@@ -201,7 +201,7 @@ def test_policy_steps_run_doc_filename_casing_for_root_markdown_changes(tmp_path
         'AGENTS.md',
     ]
     assert (
-        policy_shared._should_run_step(  # noqa: SLF001
+        policy_shared.should_run_step(  # noqa: SLF001
             casing_step,
             changed_only=True,
             flags=flags,
@@ -247,7 +247,7 @@ def test_policy_steps_run_doc_naming_for_non_ssot_docs_changes(tmp_path):
         'docs/operations/release/CHANGELOG.md',
     ]
     assert (
-        policy_shared._should_run_step(  # noqa: SLF001
+        policy_shared.should_run_step(  # noqa: SLF001
             naming_step,
             changed_only=True,
             flags=flags,
@@ -290,7 +290,7 @@ def test_policy_steps_run_doc_path_guidance_for_root_markdown_changes(tmp_path):
         'AGENTS.md',
     ]
     assert (
-        policy_shared._should_run_step(  # noqa: SLF001
+        policy_shared.should_run_step(  # noqa: SLF001
             guidance_step,
             changed_only=True,
             flags=flags,

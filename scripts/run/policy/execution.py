@@ -270,7 +270,7 @@ def _run_parallel_batch(
 
     def _worker(index: int, step: dict) -> dict:
         label = str(step.get('label', 'policy-step'))
-        step_env = policy_shared._build_step_env(
+        step_env = policy_shared.build_step_env(
             label,
             env,
             policy_mode=args.policy_mode,
@@ -395,7 +395,7 @@ def _run_steps(
 
             label = step['label']
             ran_any = True
-            step_env = policy_shared._build_step_env(
+            step_env = policy_shared.build_step_env(
                 label,
                 env,
                 policy_mode=args.policy_mode,
@@ -443,7 +443,7 @@ def _group_steps_with_decisions(
     for step in steps:
         group = str(step.get('group', 'Misc'))
         decorated = dict(step)
-        decorated['will_run'] = policy_shared._should_run_step(
+        decorated['will_run'] = policy_shared.should_run_step(
             step,
             changed_only=changed_only,
             flags=flags,

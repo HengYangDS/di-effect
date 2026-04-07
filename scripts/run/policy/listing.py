@@ -108,7 +108,7 @@ def _group_steps_with_decisions(
     grouped: 'OrderedDict[str, List[dict]]' = OrderedDict()
     for step in steps:
         group = str(step.get('group', 'Misc'))
-        will_run = policy_shared._should_run_step(
+        will_run = policy_shared.should_run_step(
             step,
             changed_only=changed_only,
             flags=flags,

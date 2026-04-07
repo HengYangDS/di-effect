@@ -347,7 +347,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         planning_archive_candidate_queue_dry_run_enabled,
         non_semantic_naming_enabled,
     )
-    steps = policy_shared._attach_step_groups(steps)
+    steps = policy_shared.attach_step_groups(steps)
     if args.list_gates:
         policy_listing._emit_gate_list(
             steps,
@@ -419,7 +419,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     )
     if manifest_path is not None and args.verbose_output:
         evidence.emit('changed_scope_manifest={0}'.format(manifest_path))
-    steps = policy_shared._attach_step_groups(steps)
+    steps = policy_shared.attach_step_groups(steps)
 
     exit_code = 0
     try:

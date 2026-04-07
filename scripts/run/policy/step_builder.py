@@ -476,12 +476,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             ruff_targets = policy_targets._ruff_default_paths()
         steps.extend(
             [
-                policy_shared._make_step(
+                policy_shared.make_step(
                     'Check ruff format',
                     [sys.executable, '-m', 'ruff', 'format', '--check', *ruff_targets],
                     requires=['python', 'pyproject'],
                 ),
-                policy_shared._make_step(
+                policy_shared.make_step(
                     'Check ruff lint',
                     [sys.executable, '-m', 'ruff', 'check', *ruff_targets],
                     requires=['python', 'pyproject'],

@@ -1,4 +1,4 @@
-﻿"""Tests for run_policy change flags and runner wiring."""
+"""Tests for run_policy change flags and runner wiring."""
 
 # ============================================================================
 # Imports
@@ -175,7 +175,7 @@ def test_attach_step_groups_assigns_metadata_and_sorts_by_group_order():
         {'label': 'Check ruff lint', 'command': ['python', '-m', 'ruff', 'check']},
     ]
 
-    grouped = policy_shared._attach_step_groups(steps)  # noqa: SLF001
+    grouped = policy_shared.attach_step_groups(steps)  # noqa: SLF001
 
     assert [step['label'] for step in grouped] == [
         'Check dependency consistency',
@@ -207,7 +207,7 @@ def test_policy_steps_group_order_is_monotonic(tmp_path):
         None,
         None,
     )
-    grouped = policy_shared._attach_step_groups(steps)  # noqa: SLF001
+    grouped = policy_shared.attach_step_groups(steps)  # noqa: SLF001
     group_orders = [int(step['group_order']) for step in grouped]
     assert group_orders == sorted(group_orders)
 
@@ -239,7 +239,7 @@ def test_policy_steps_enable_full_module_layout_env_in_full_mode(tmp_path):
 
 
 def test_step_env_applies_step_specific_overrides():
-    step_env = policy_shared._build_step_env(  # noqa: SLF001
+    step_env = policy_shared.build_step_env(  # noqa: SLF001
         'Check module layout',
         {'PYTHONPATH': 'repo-root'},
         policy_mode='full',
@@ -251,7 +251,7 @@ def test_step_env_applies_step_specific_overrides():
 
 
 def test_step_env_applies_safe_cache_overrides_in_full_mode():
-    step_env = policy_shared._build_step_env(  # noqa: SLF001
+    step_env = policy_shared.build_step_env(  # noqa: SLF001
         'Check markdown lint',
         {},
         policy_mode='full',
@@ -298,7 +298,7 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
             kwargs['steps'],
         ),
     )
-    monkeypatch.setattr(policy_shared, '_attach_step_groups', lambda steps: steps)
+    monkeypatch.setattr(policy_shared, 'attach_step_groups', lambda steps: steps)
     monkeypatch.setattr(run_policy, 'apply_pythonpath', dict)
     monkeypatch.setattr(
         run_policy,
@@ -385,7 +385,7 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
             kwargs['steps'],
         ),
     )
-    monkeypatch.setattr(policy_shared, '_attach_step_groups', lambda steps: steps)
+    monkeypatch.setattr(policy_shared, 'attach_step_groups', lambda steps: steps)
     monkeypatch.setattr(
         run_policy,
         'apply_pythonpath',

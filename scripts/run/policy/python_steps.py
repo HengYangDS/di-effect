@@ -66,7 +66,7 @@ def _append_pydoclint_step(
             return
     command = [sys.executable, 'scripts/run/run_pydoclint.py']
     _extend_scoped_targets(command, pydoclint_targets, label='pydoclint')
-    steps.append(policy_shared._make_step('Check pydoclint', command, requires=['python']))
+    steps.append(policy_shared.make_step('Check pydoclint', command, requires=['python']))
 
 
 def _append_docstr_coverage_step(
@@ -90,7 +90,7 @@ def _append_docstr_coverage_step(
         str(config_path),
     ]
     _extend_scoped_targets(command, docstr_targets, label='docstring coverage')
-    steps.append(policy_shared._make_step('Check docstring coverage', command, requires=['python']))
+    steps.append(policy_shared.make_step('Check docstring coverage', command, requires=['python']))
 
 
 def _append_public_import_contracts_step(
@@ -123,7 +123,7 @@ def _append_public_import_contracts_step(
             return
     command = [sys.executable, 'scripts/checks/check_public_import_contracts.py']
     _extend_scoped_targets(command, targets, label='public import contracts')
-    steps.append(policy_shared._make_step('Check public import contracts', command))
+    steps.append(policy_shared.make_step('Check public import contracts', command))
 
 
 def _append_mypy_step(
@@ -141,7 +141,7 @@ def _append_mypy_step(
             return
     command = [sys.executable, 'scripts/run/run_mypy.py']
     _extend_scoped_targets(command, mypy_targets, label='mypy')
-    steps.append(policy_shared._make_step('Check mypy', command, requires=['python', 'pyproject']))
+    steps.append(policy_shared.make_step('Check mypy', command, requires=['python', 'pyproject']))
 
 
 def _append_ty_step(
@@ -163,7 +163,7 @@ def _append_ty_step(
             return
     command = [sys.executable, 'scripts/run/run_ty.py']
     _extend_scoped_targets(command, ty_targets, label='ty')
-    steps.append(policy_shared._make_step('Check ty', command, requires=['python', 'pyproject']))
+    steps.append(policy_shared.make_step('Check ty', command, requires=['python', 'pyproject']))
 
 
 def _build_py36_step(
@@ -187,7 +187,7 @@ def _build_py36_step(
         label='Python 3.6 compatibility',
     ):
         _append_changed_scope(command, base=base, head=head)
-    return policy_shared._make_step(
+    return policy_shared.make_step(
         'Check Python 3.6 compatibility',
         command,
         requires=['python'],

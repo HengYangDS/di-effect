@@ -1,4 +1,4 @@
-﻿"""Tests for run_policy module-dependency contract scoping."""
+"""Tests for run_policy module-dependency contract scoping."""
 
 # ============================================================================
 # Imports
@@ -56,7 +56,7 @@ def test_policy_steps_scope_module_dependency_contracts_to_changed_package_pytho
         'packages/di-effect-tooling/src/di_effect_tooling/repo/demo.py',
     ]
     assert (
-        policy_shared._should_run_step(  # noqa: SLF001
+        policy_shared.should_run_step(  # noqa: SLF001
             module_dependency_step,
             changed_only=True,
             flags=flags,

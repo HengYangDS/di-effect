@@ -1,4 +1,4 @@
-﻿"""Tests for scoped OpenSpec taxonomy overview policy wiring in run_policy."""
+"""Tests for scoped OpenSpec taxonomy overview policy wiring in run_policy."""
 
 # ============================================================================
 # Imports
@@ -39,7 +39,7 @@ def test_policy_steps_skip_openspec_taxonomy_overview_without_relevant_changes(t
     taxonomy_step = {step['label']: step for step in steps}['Check OpenSpec taxonomy overview']
 
     assert (
-        policy_shared._should_run_step(  # noqa: SLF001
+        policy_shared.should_run_step(  # noqa: SLF001
             taxonomy_step,
             changed_only=True,
             flags=flags,
