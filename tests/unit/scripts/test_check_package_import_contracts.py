@@ -185,7 +185,7 @@ def test_main_emits_failure_report_for_missing_contract_rows(monkeypatch, tmp_pa
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(
         module,
-        '_iter_package_dirs',
+        'iter_package_dirs',
         lambda _root: [tmp_path / 'packages' / 'di-effect-cli'],
     )  # noqa: SLF001
     monkeypatch.setattr(
@@ -221,7 +221,7 @@ def test_main_emits_failure_report_for_import_contract_violations(monkeypatch, t
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(
         module,
-        '_iter_package_dirs',
+        'iter_package_dirs',
         lambda _root: [tmp_path / 'packages' / 'di-effect-core'],
     )  # noqa: SLF001
     monkeypatch.setattr(
@@ -266,7 +266,7 @@ def test_main_emits_notice_and_success_for_unused_internal_deps(monkeypatch, tmp
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(
         module,
-        '_iter_package_dirs',
+        'iter_package_dirs',
         lambda _root: [tmp_path / 'packages' / 'di-effect-cli'],
     )  # noqa: SLF001
     monkeypatch.setattr(

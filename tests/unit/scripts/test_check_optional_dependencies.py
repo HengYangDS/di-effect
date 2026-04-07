@@ -49,7 +49,7 @@ def test_run_emits_failure_report_for_optional_dependency_drift(monkeypatch, tmp
     )
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
-    monkeypatch.setattr(module, '_iter_package_dirs', lambda _root: [package_dir])  # noqa: SLF001
+    monkeypatch.setattr(module, 'iter_package_dirs', lambda _root: [package_dir])  # noqa: SLF001
     monkeypatch.setattr(module, 'IGNORE_UNUSED', {})  # noqa: SLF001
     monkeypatch.setattr(module, 'load_pyproject', lambda _path: {})  # noqa: SLF001
     monkeypatch.setattr(
@@ -90,7 +90,7 @@ def test_run_emits_success_when_optional_dependency_usage_matches(monkeypatch, t
     messages = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
-    monkeypatch.setattr(module, '_iter_package_dirs', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(module, 'iter_package_dirs', lambda _root: [])  # noqa: SLF001
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
     exit_code = module._run(SimpleNamespace(verbose=False))  # noqa: SLF001
@@ -111,7 +111,7 @@ def test_run_emits_error_when_pyproject_is_invalid(monkeypatch, tmp_path: Path):
         messages.append(message)
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
-    monkeypatch.setattr(module, '_iter_package_dirs', lambda _root: [package_dir])  # noqa: SLF001
+    monkeypatch.setattr(module, 'iter_package_dirs', lambda _root: [package_dir])  # noqa: SLF001
     monkeypatch.setattr(
         module,
         'load_pyproject',

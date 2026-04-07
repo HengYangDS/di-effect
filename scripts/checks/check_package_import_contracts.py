@@ -84,13 +84,6 @@ def _safe_resolve(path: Path) -> Path:
         return path.resolve()
     except OSError:
         return path
-
-
-def _iter_package_dirs(root: Path):  # noqa: ANN202
-    """Return package directories through a stable private patch surface."""
-    return iter_package_dirs(root)
-
-
 def _resolve_cache_enabled() -> bool:
     """Return whether package-import cache is enabled."""
     return workflow_resolve_cache_enabled(value=None, env_name=CACHE_ENV, default=False)
@@ -335,7 +328,7 @@ def _resolve_requested_package_dir(path: Path, package_dirs: Sequence[Path]) -> 
 
 def _resolve_package_dirs(root: Path, requested_paths: Optional[Sequence[str]]) -> List[Path]:
     """Resolve package dirs for full or scoped contract checks."""
-    package_dirs = list(_iter_package_dirs(root))
+    package_dirs = list(iter_package_dirs(root))
     if not requested_paths:
         return package_dirs
     resolved_dirs: List[Path] = []

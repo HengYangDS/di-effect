@@ -148,13 +148,6 @@ def _scan_optional_usage(src_dir: Path) -> Set[str]:
         text = read_text(path, encoding='utf-8')
         names.update(match.lower() for match in OPTIONAL_PATTERN.findall(text))
     return names
-
-
-def _iter_package_dirs(root: Path):  # noqa: ANN202
-    """Yield package directories under the repository root."""
-    return iter_package_dirs(root)
-
-
 def _format_pyproject_error(rel_path: str, exc: ValueError) -> str:
     """Return one stable repo-relative pyproject error message."""
     message = str(exc).strip()
@@ -187,7 +180,7 @@ def _run(args) -> int:
     root = repo_root()
     mismatches: List[Tuple[str, Set[str], Set[str]]] = []
 
-    for package_dir in _iter_package_dirs(root):
+    for package_dir in iter_package_dirs(root):
         pyproject = package_dir / 'pyproject.toml'
         src_dir = package_dir / 'src'
         if not pyproject.exists() or not src_dir.exists():
