@@ -3390,7 +3390,6 @@
     "COUNT\ttests/unit/scripts/test_sync_format_selection_guide_metadata.py\tANN201\t2",
     "COUNT\ttests/unit/scripts/test_sync_ide_settings.py\tANN001\t4",
     "COUNT\ttests/unit/scripts/test_sync_ide_settings.py\tANN201\t11",
-    "COUNT\ttests/unit/scripts/test_sync_internal_imports_policy.py\tANN201\t1",
     "COUNT\ttests/unit/scripts/test_sync_local_mcp_config.py\tANN001\t3",
     "COUNT\ttests/unit/scripts/test_sync_local_mcp_config.py\tANN201\t6",
     "COUNT\ttests/unit/scripts/test_sync_mcp_examples.py\tANN001\t1",
