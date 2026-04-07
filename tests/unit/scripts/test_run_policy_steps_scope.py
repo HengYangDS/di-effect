@@ -5,6 +5,7 @@
 # ============================================================================
 
 import sys
+from pathlib import Path
 
 from scripts.run import run_policy
 from scripts.run.policy import change_flags as policy_change_flags
@@ -232,6 +233,36 @@ def test_policy_steps_run_pydoclint_and_docstring_coverage_for_script_python_cha
         )
         is True
     )
+
+
+def test_policy_steps_skip_pydoclint_in_full_mode_when_diff_has_no_python_targets(
+    tmp_path: Path,
+) -> None:
+    doc_path = tmp_path / 'docs' / 'guide.md'
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text('# Guide\n', encoding='utf-8')
+    changed_files = ['docs/guide.md']
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        False,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        None,
+        False,
+        True,
+        True,
+        flags,
+        'full',
+        None,
+        None,
+        None,
+    )
+
+    assert 'Check pydoclint' not in {step['label'] for step in steps}
 
 
 def test_policy_steps_run_public_import_contracts_for_doc_changes(tmp_path):

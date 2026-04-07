@@ -60,7 +60,9 @@ When the local Hub admin login drifts into duplicate aliases or the password is 
 cross-platform recovery entrypoint instead of editing runtime state by hand.
 
 1. Set `DI_EFFECT_YOUTRACK_ADMIN_PASSWORD` in the local tools env override file
-   [`.config/env/tools/.env.tools.local`](../../.config/env/tools/.env.tools.local), or pass `--password` directly.
+   `.config/env/tools/.env.tools.local` (create it next to
+   [`.config/env/tools/.env.tools.example`](../../.config/env/tools/.env.tools.example)),
+   or pass `--password` directly.
 1. Inspect planned actions:
    `python -m scripts.run.run_youtrack_admin_recovery`
 1. Apply the canonical login repair:

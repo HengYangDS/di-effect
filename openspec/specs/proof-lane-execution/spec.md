@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged
@@ -1106,6 +1108,7 @@ drift, skipping unchanged open tasks, and downgrading unsafe mutation requests t
 - THEN it MUST downgrade the run to dry-run
 - AND the report MUST preserve the downgrade reason instead of mutating through an unsafe provider
   state
+
 ### Requirement: Fast Governance Artifacts Stay Actionable
 
 The repository MUST require generated workflow and handoff proof artifacts to carry actionable
@@ -1162,3 +1165,27 @@ MUST fail fast when generated governance surfaces drift from their canonical sou
 - WHEN the proof materializes temporary local fixtures for those allowed modules
 - THEN the fixture strategy MUST avoid path-length false failures
 - AND the proof MUST preserve the same allowlist contract instead of weakening policy coverage
+
+### Requirement: Full Policy Pydoclint Reuses Available Diff Scope
+
+`run_policy` MUST reuse available changed-file scope for the `pydoclint` policy
+step and MUST NOT fall back to repo-wide docstring lint when the current
+worktree diff is known and contains no eligible Python targets.
+
+#### Scenario: full policy with docs-only diff skips pydoclint
+
+- GIVEN `python -m scripts.run.run_policy --mode full` resolves changed files
+  for the current worktree
+- AND the resolved diff contains only non-Python changes such as docs or config
+  files
+- WHEN the policy step graph is assembled
+- THEN `Check pydoclint` MUST NOT be emitted
+- AND the proof lane MUST NOT widen to repo-wide `pydoclint` solely because no
+  eligible Python targets were touched
+
+#### Scenario: unavailable diff keeps full-scope fallback available
+
+- GIVEN the policy lane cannot resolve changed files for the current worktree
+- WHEN the `pydoclint` step is assembled
+- THEN the lane MAY keep the standalone full-scope fallback path
+- AND proof closure MUST still prefer running the gate over silently skipping it
