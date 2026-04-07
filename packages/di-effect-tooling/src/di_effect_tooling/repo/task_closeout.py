@@ -1,8 +1,8 @@
 """Task closeout audit and orchestration helpers.
 
-Responsibility: Classify local task-closeout backlog and compose explicit local-first task branch closeout using the existing integration, retirement, and ref-archive helpers.
+Responsibility: Audit task-closeout backlog and compose explicit local-first task branch closeout.
 Usage: Import from task-closeout scripts or focused unit tests.
-Boundary: Reads git branch/worktree state and delegates all git mutations to the existing tracked integration and cleanup helpers.
+Boundary: Reads git branch and worktree state while delegating git mutations to tracked helpers.
 """
 
 # ============================================================================
@@ -11,6 +11,8 @@ Boundary: Reads git branch/worktree state and delegates all git mutations to the
 
 import os
 from pathlib import Path
+from typing import Any
+from typing import Dict
 from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
@@ -18,10 +20,20 @@ from typing import Tuple
 from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.branch_replay_probe import probe_task_branch_replay
+from di_effect_tooling.repo.task_closeout_classification import audit_reason_codes
+from di_effect_tooling.repo.task_closeout_classification import classify_audit_entry
+from di_effect_tooling.repo.task_closeout_classification import integrated_replay_status
 from di_effect_tooling.repo.task_branch_archive import TaskBranchRefArchiveBatchResult
 from di_effect_tooling.repo.task_branch_archive import archive_task_branch_refs
 from di_effect_tooling.repo.task_branch_integration import TaskBranchIntegrationResult
 from di_effect_tooling.repo.task_branch_integration import integrate_task_branch
+from di_effect_tooling.repo.task_execution import current_execution_for_task
+from di_effect_tooling.repo.task_execution import execution_registry_lock_path
+from di_effect_tooling.repo.task_execution import execution_registry_path
+from di_effect_tooling.repo.task_execution import load_executions
+from di_effect_tooling.repo.task_execution import record_task_closeout
+from di_effect_tooling.repo.task_identity import task_id_from_task_branch
 from di_effect_tooling.repo.task_worktree_retirement import TaskWorktreeRetirementResult
 from di_effect_tooling.repo.task_worktree_retirement import retire_task_worktree
 from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
@@ -65,6 +77,13 @@ class TaskCloseoutAuditEntry(NamedTuple):
     primary_to_branch_unique_count: int
     reason_codes: Tuple[str, ...]
     recommended_command: Optional[str]
+    task_id: str = ''
+    execution_id: str = ''
+    execution_task_branch: str = ''
+    execution_disposition: str = ''
+    replay_status: str = ''
+    replay_conflict_paths: Tuple[str, ...] = ()
+    replay_failure_detail: Optional[str] = None
 
 
 class TaskBranchCloseoutResult(NamedTuple):
@@ -95,6 +114,7 @@ def audit_task_closeout(
         expected_branch=expected_primary_branch,
     )
     primary_root = status.primary_worktree.path.resolve()
+    executions = load_executions(registry_path=execution_registry_path(primary_root))
     worktrees = list_git_worktrees(primary_root)
     active_task_worktrees = {
         worktree.branch: worktree.path.resolve()
@@ -115,6 +135,8 @@ def audit_task_closeout(
             primary_branch=status.expected_branch,
             worktree_path=active_task_worktrees.get(branch_name),
             worktree_prunable=branch_name in prunable_task_worktrees,
+            current_root=status.current_root,
+            executions=executions,
         )
         for branch_name in branch_names
     )
@@ -151,19 +173,16 @@ def closeout_task_branch(
             active_worktree.as_posix(),
         )
         raise RuntimeError(message)
-    _assert_closeout_ready(
+    audit_entry = _assert_closeout_ready(
         primary_root,
         branch_name=normalized_branch,
         primary_branch=status.expected_branch,
         worktree_path=active_worktree,
+        current_root=status.current_root,
     )
 
     integration_result = None
-    landed_in_primary = _branch_is_landed_in_primary(
-        primary_root,
-        branch_name=normalized_branch,
-        primary_branch=status.expected_branch,
-    )
+    landed_in_primary = audit_entry.landed_in_primary
     if not landed_in_primary:
         integration_result = integrate_task_branch(
             primary_root,
@@ -200,6 +219,11 @@ def closeout_task_branch(
             delete=delete,
         )
         final_status = archive_result.primary_status
+    _record_integrated_execution_transition(
+        primary_root,
+        audit_entry=audit_entry,
+        primary_branch=final_status.expected_branch,
+    )
     return TaskBranchCloseoutResult(
         branch_name=normalized_branch,
         integration_result=integration_result,
@@ -228,6 +252,8 @@ def _build_audit_entry(
     primary_branch: str,
     worktree_path: Optional[Path],
     worktree_prunable: bool = False,
+    current_root: Optional[Path] = None,
+    executions: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> TaskCloseoutAuditEntry:
     """Build one task-closeout audit row."""
     branch_exists = git_ref_exists(root, 'refs/heads/{0}'.format(branch_name))
@@ -245,26 +271,69 @@ def _build_audit_entry(
         branch_name=branch_name,
         primary_branch=primary_branch,
     )
+    task_id = task_id_from_task_branch(branch_name, strict=False)
+    execution = (
+        current_execution_for_task(task_id, executions=executions or {}, root=root)
+        if task_id
+        else None
+    )
+    execution_id = str((execution or {}).get('execution_id') or '').strip()
+    execution_task_branch = str((execution or {}).get('task_branch') or '').strip()
+    execution_disposition = str((execution or {}).get('disposition') or '').strip()
+    replay_status, replay_conflict_paths, replay_failure_detail = _resolve_replay_probe(
+        root,
+        branch_exists=branch_exists,
+        branch_name=branch_name,
+        primary_branch=primary_branch,
+        landed_in_primary=landed_in_primary,
+        worktree_dirty=worktree_dirty,
+        current_root=current_root,
+    )
     reason_codes = list(
-        _audit_reason_codes(
+        audit_reason_codes(
             branch_exists=branch_exists,
             has_active_worktree=has_active_worktree,
             worktree_dirty=worktree_dirty,
             landed_in_primary=landed_in_primary,
             worktree_prunable=worktree_prunable,
+            task_id=task_id,
+            execution_id=execution_id,
+            execution_disposition=execution_disposition,
+            execution_task_branch=execution_task_branch,
+            branch_name=branch_name,
+            replay_status=replay_status,
+            replay_conflict_paths=replay_conflict_paths,
+            replay_failure_detail=replay_failure_detail,
         )
     )
-    classification, extra_reason_codes, recommended_command = _classify_audit_entry(
+    classification, extra_reason_codes, recommended_command = classify_audit_entry(
         branch_name=branch_name,
         branch_exists=branch_exists,
         has_active_worktree=has_active_worktree,
         worktree_dirty=worktree_dirty,
         landed_in_primary=landed_in_primary,
-        branch_to_primary_unique_count=branch_to_primary_unique_count,
-        primary_to_branch_unique_count=primary_to_branch_unique_count,
-        active_change_count=active_change_count,
+        execution_disposition=execution_disposition,
+        execution_task_branch=execution_task_branch,
+        replay_status=replay_status,
     )
-    reason_codes.extend(extra_reason_codes)
+    if classification in ('ready_to_close', 'ready_to_retire', 'ready_to_archive_ref'):
+        recommended_command = _recommended_closeout_command(branch_name)
+    manual_reason_codes = ()
+    if worktree_dirty is True:
+        manual_reason_codes = ('manual_cleanup_required',)
+    closeout_review_reason_codes = ()
+    if not landed_in_primary and worktree_dirty is False:
+        closeout_review_reason_codes = _manual_closeout_review_reason_codes(
+            branch_to_primary_unique_count=branch_to_primary_unique_count,
+            primary_to_branch_unique_count=primary_to_branch_unique_count,
+            active_change_count=active_change_count,
+        )
+        if closeout_review_reason_codes:
+            classification = 'review'
+            recommended_command = None
+    reason_codes.extend(
+        _dedupe_reason_codes(extra_reason_codes, manual_reason_codes, closeout_review_reason_codes)
+    )
     return TaskCloseoutAuditEntry(
         branch_name=branch_name,
         branch_head=branch_head,
@@ -277,6 +346,13 @@ def _build_audit_entry(
         primary_to_branch_unique_count=primary_to_branch_unique_count,
         reason_codes=tuple(reason_codes),
         recommended_command=recommended_command,
+        task_id=task_id,
+        execution_id=execution_id,
+        execution_task_branch=execution_task_branch,
+        execution_disposition=execution_disposition,
+        replay_status=replay_status,
+        replay_conflict_paths=replay_conflict_paths,
+        replay_failure_detail=replay_failure_detail,
     )
 
 
@@ -313,77 +389,13 @@ def _branch_divergence_counts(
     )
 
 
-def _audit_reason_codes(
-    *,
-    branch_exists: bool,
-    has_active_worktree: bool,
-    worktree_dirty: Optional[bool],
-    landed_in_primary: bool,
-    worktree_prunable: bool,
-) -> Tuple[str, ...]:
-    """Return baseline reason codes for one audit row."""
-    reason_codes = list(_worktree_reason_codes(has_active_worktree, worktree_dirty))
-    if worktree_prunable:
-        reason_codes.append('prunable_worktree_metadata')
-    reason_codes.append('local_ref_exists' if branch_exists else 'missing_local_ref')
-    reason_codes.append('landed_in_primary' if landed_in_primary else 'unlanded_in_primary')
-    return tuple(reason_codes)
-
-
-def _worktree_reason_codes(
-    has_active_worktree: bool,
-    worktree_dirty: Optional[bool],
-) -> Tuple[str, ...]:
-    """Return worktree-state reason codes for one audit row."""
-    if not has_active_worktree:
-        return ('ref_only',)
-    if worktree_dirty is True:
-        return ('active_worktree', 'dirty_worktree')
-    if worktree_dirty is False:
-        return ('active_worktree', 'clean_worktree')
-    return ('active_worktree', 'worktree_dirty_state_unknown')
-
-
-def _classify_audit_entry(
-    *,
-    branch_name: str,
-    branch_exists: bool,
-    has_active_worktree: bool,
-    worktree_dirty: Optional[bool],
-    landed_in_primary: bool,
-    branch_to_primary_unique_count: int,
-    primary_to_branch_unique_count: int,
-    active_change_count: int,
-) -> Tuple[str, Tuple[str, ...], Optional[str]]:
-    """Return classification, extra reason codes, and recommended command."""
-    if not branch_exists:
-        return 'review', ('manual_repair_required',), None
-    if has_active_worktree and worktree_dirty is True:
-        return 'review', ('manual_cleanup_required',), None
-    if has_active_worktree and worktree_dirty is None:
-        return 'review', ('manual_review_required',), None
-    if not landed_in_primary:
-        manual_review_reason_codes = _manual_closeout_review_reason_codes(
-            branch_to_primary_unique_count=branch_to_primary_unique_count,
-            primary_to_branch_unique_count=primary_to_branch_unique_count,
-            active_change_count=active_change_count,
-        )
-        if manual_review_reason_codes:
-            return 'review', manual_review_reason_codes, None
-    if landed_in_primary and has_active_worktree:
-        return 'ready_to_retire', (), _recommended_closeout_command(branch_name)
-    if landed_in_primary:
-        return 'ready_to_archive_ref', (), _recommended_closeout_command(branch_name)
-    return 'ready_to_close', (), _recommended_closeout_command(branch_name)
-
-
 def _manual_closeout_review_reason_codes(
     *,
     branch_to_primary_unique_count: int,
     primary_to_branch_unique_count: int,
     active_change_count: int,
 ) -> Tuple[str, ...]:
-    """Return review reason codes for task branches that are too broad or stale."""
+    """Return manual-review reason codes for broad or stale unlanded branches."""
     reason_codes = []
     if active_change_count > _MAX_AUTO_CLOSEOUT_ACTIVE_CHANGES:
         reason_codes.extend(('multiple_active_changes', 'manual_scope_review_required'))
@@ -403,33 +415,36 @@ def _assert_closeout_ready(
     branch_name: str,
     primary_branch: str,
     worktree_path: Optional[Path],
-) -> None:
+    current_root: Optional[Path] = None,
+) -> TaskCloseoutAuditEntry:
     """Reject dirty or missing closeout targets before mutating git state."""
     if not git_ref_exists(root, 'refs/heads/{0}'.format(branch_name)):
         message = 'Task branch does not exist locally: {0}'.format(branch_name)
         raise RuntimeError(message)
     if worktree_path is None:
-        return
-    dirty = git_is_dirty(worktree_path)
-    if dirty is None:
-        message = 'Unable to determine whether task worktree is dirty: {0}'.format(
-            worktree_path.as_posix()
-        )
-        raise RuntimeError(message)
-    if dirty:
-        message = (
-            'Task worktree is dirty for {0}: {1}. '
-            'Commit, hand off, or preserve the changes before closeout.'
-        ).format(
-            branch_name,
-            worktree_path.as_posix(),
-        )
-        raise RuntimeError(message)
+        pass
+    else:
+        dirty = git_is_dirty(worktree_path)
+        if dirty is None:
+            message = 'Unable to determine whether task worktree is dirty: {0}'.format(
+                worktree_path.as_posix()
+            )
+            raise RuntimeError(message)
+        if dirty:
+            message = (
+                'Task worktree is dirty for {0}: {1}. '
+                'Commit, hand off, or preserve the changes before closeout.'
+            ).format(
+                branch_name,
+                worktree_path.as_posix(),
+            )
+            raise RuntimeError(message)
     audit_entry = _build_audit_entry(
         root,
         branch_name=branch_name,
         primary_branch=primary_branch,
         worktree_path=worktree_path,
+        current_root=current_root,
     )
     if audit_entry.classification == 'review':
         message = (
@@ -443,6 +458,7 @@ def _assert_closeout_ready(
             audit_entry.primary_to_branch_unique_count,
         )
         raise RuntimeError(message)
+    return audit_entry
 
 
 def _list_local_task_refs(root: Path) -> Tuple[str, ...]:
@@ -554,6 +570,74 @@ def _rev_list_count(root: Path, *, older: str, newer: str) -> int:
         )
         raise RuntimeError(message)
     return int(str(result.stdout or '0').strip() or '0')
+
+
+def _resolve_replay_probe(
+    root: Path,
+    *,
+    branch_exists: bool,
+    branch_name: str,
+    primary_branch: str,
+    landed_in_primary: bool,
+    worktree_dirty: Optional[bool],
+    current_root: Optional[Path] = None,
+) -> Tuple[str, Tuple[str, ...], Optional[str]]:
+    """Return replay-probe diagnostics for one task-closeout audit row."""
+    if not branch_exists or worktree_dirty is True or landed_in_primary:
+        return '', (), None
+    try:
+        result = probe_task_branch_replay(
+            root,
+            source_branch=branch_name,
+            current_root=current_root,
+            expected_primary_branch=primary_branch,
+        )
+    except RuntimeError as exc:
+        return 'error', (), str(exc)
+    return (
+        str(result.status or '').strip(),
+        tuple(result.conflict_paths),
+        result.failure_detail,
+    )
+
+
+def _record_integrated_execution_transition(
+    root: Path,
+    *,
+    audit_entry: TaskCloseoutAuditEntry,
+    primary_branch: str,
+) -> None:
+    """Persist one successful closeout transition back into execution authority."""
+    if not audit_entry.task_id:
+        return
+    record_task_closeout(
+        audit_entry.task_id,
+        disposition='integrated',
+        task_branch=audit_entry.branch_name,
+        primary_root=str(root),
+        primary_expected_branch=primary_branch,
+        replay_status=integrated_replay_status(
+            audit_entry.replay_status,
+            landed_in_primary=audit_entry.landed_in_primary,
+        ),
+        replay_conflict_paths=audit_entry.replay_conflict_paths,
+        replay_failure_detail=str(audit_entry.replay_failure_detail or ''),
+        explicit_execution_id=audit_entry.execution_id,
+        registry_path=execution_registry_path(root),
+        lock_path=execution_registry_lock_path(root),
+        create_missing=True,
+    )
+
+
+def _dedupe_reason_codes(*groups: Tuple[str, ...]) -> Tuple[str, ...]:
+    """Return ordered unique reason codes across one or more groups."""
+    items = []
+    for group in groups:
+        for raw in group:
+            token = str(raw or '').strip()
+            if token and token not in items:
+                items.append(token)
+    return tuple(items)
 
 
 def _recommended_closeout_command(branch_name: str) -> str:
