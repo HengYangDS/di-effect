@@ -113,11 +113,11 @@ create a dedicated inspection profile:
   `python -m scripts.run.run_mypy --no-daemon`,
   `python -m scripts.run.run_tests --fast`,
   `python -m scripts.run.run_changed_tests --working-tree-scope`,
-  `python -m di_effect_tooling.mcp install --clients ai --profile agentic-team --skip-pycharm`,
+  `python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm`,
   `python -m di_effect_tooling.mcp smoke --use-ai-config`,
-  `python -m di_effect_tooling.mcp install --clients junie --profile agentic-team --skip-pycharm`,
+  `python -m di_effect_tooling.mcp install --clients junie --profile agentic-memory --skip-pycharm`,
   `python -m di_effect_tooling.mcp smoke --use-junie-config`,
-  `python -m di_effect_tooling.mcp doctor`,
+  `python -m di_effect_tooling.mcp doctor --profile agentic-memory`,
   `python -m scripts.run.run_ty`,
   `python -m ruff check ...`, and `python -m ruff format --check ...`.
 - Concrete entrypoints behind these shared configs include
@@ -131,7 +131,9 @@ create a dedicated inspection profile:
   [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/).
 - The shared MCP install defaults intentionally follow the work-tracking policy in
   [`.config/tooling/repo/work_tracking.toml`](../../../.config/tooling/repo/work_tracking.toml).
-  Today that resolves to `agentic-team`, which extends `agentic-memory` with `YouTrack`.
+  Today that resolves to `agentic-memory`: the authoritative provider is the repo-local
+  `control_plane`, so the default shared IDE profile does not require an external work-tracking
+  overlay unless you opt into one explicitly.
 - When these files are written by an external sync step, PyCharm may not show them immediately until
   it reloads external changes for the project.
 
@@ -270,10 +272,11 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   settings it can read safely from repo-local `.ai/mcp/mcp.json`, the home AI / Junie MCP configs,
   `options/junie.xml`, `options/llm.mcpServers.xml`, `options/mcpServer.xml`, and
   `options/AIAssistantPromptLibraryStorage.xml`.
-- The audit now reports whether `YouTrack` is actually enabled or missing in each readable MCP
-  surface (repo-local project config, home AI config, home Junie config, and PyCharm enabled MCP
-  commands), so local AI Chat drift is visible without opening multiple JSON/XML files manually.
-- `--with-mcp` extends the audit with `python -m di_effect_tooling.mcp doctor --profile agentic-team`,
+- The audit now reports whether the current IDE baseline expects no external work-tracking overlay
+  or still sees an unexpected adapter overlay in each readable MCP surface (repo-local project
+  config, home AI config, home Junie config, and PyCharm enabled MCP commands), so local AI Chat
+  drift is visible without opening multiple JSON/XML files manually.
+- `--with-mcp` extends the audit with `python -m di_effect_tooling.mcp doctor --profile agentic-memory`,
   `python -m di_effect_tooling.mcp smoke --use-ai-config`, and
   `python -m di_effect_tooling.mcp smoke --use-junie-config`, so one command can validate both the
   IDE baseline and home MCP runtime health. See also [MCP runtime guidance](../../../tools/mcp/README.md).
@@ -313,9 +316,9 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   implementation, docs governance, OpenSpec work, and MCP tooling paths.
 - Shared run configurations now include AI Assistant / Junie MCP install + smoke flows and MCP
   doctor, so the IDE can refresh agent tooling without remembering `just` targets.
-- The repo-default MCP refresh profile for PyCharm AI Chat and Junie is `agentic-team`, not
-  `agentic-memory`, because the single-master work-tracking provider is `YouTrack` and the local
-  project/runtime baseline is expected to surface it explicitly.
+- The repo-default MCP refresh profile for PyCharm AI Chat and Junie is `agentic-memory`.
+  The single-master authority is the repo-local `control_plane`, so external work-tracking overlays
+  remain optional unless you intentionally switch to a provider-specific profile.
 - [`scripts/run/run_ai_ide_audit.py`](../../../scripts/run/run_ai_ide_audit.py) is the repo
   entrypoint for checking the AI-specific
   shared baseline, verifying that the same AI/MCP run configurations are present in local
@@ -388,14 +391,14 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   `YouTrack` runtime/auth drift that a non-bootstrapped call can miss.
 - If [`scripts/run/run_ai_ide_audit.py`](../../../scripts/run/run_ai_ide_audit.py) with `--with-mcp` or
   the repo-local MCP doctor/probe reports stale MCP configs, refresh in this order:
-- `just ai-ide-refresh profile=agentic-team`
+- `just ai-ide-refresh`
 - If the all-in-one refresh still fails or you need a narrower repair path, run the granular steps:
-  `python -m di_effect_tooling.mcp install --clients ai --profile agentic-team --skip-pycharm`
-  `python -m di_effect_tooling.mcp install --clients junie --profile agentic-team --skip-pycharm`
+  `python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm`
+  `python -m di_effect_tooling.mcp install --clients junie --profile agentic-memory --skip-pycharm`
   [`scripts/sync/sync_local_mcp_config.py`](../../../scripts/sync/sync_local_mcp_config.py)
-  with `--profile agentic-team`
-  then re-run `just _mcp args="doctor --profile agentic-team --json"`
-  and `python -m scripts.run.run_work_tracking_provider --provider youtrack --require-runtime --json-output`.
+  with `--profile agentic-memory`
+  then re-run `just _mcp args="doctor --profile agentic-memory --json"`
+  and `python -m scripts.run.run_work_tracking_provider --provider control_plane --require-runtime --json-output`.
 
 ### One-time Junie project settings
 

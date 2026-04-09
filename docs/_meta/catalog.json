@@ -801,7 +801,7 @@
       "path": "architecture/framework-overview.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 17942,
+      "size_bytes": 17958,
       "type": "spec"
     },
     {
@@ -1592,7 +1592,7 @@
       "path": "guides/reference/ide-tooling.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 29712,
+      "size_bytes": 29965,
       "type": "guide"
     },
     {
@@ -1641,7 +1641,7 @@
       "path": "guides/reference/repo-governance-operating-model-appendices-core-surfaces.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 33238,
+      "size_bytes": 33236,
       "type": "guide"
     },
     {
@@ -1690,7 +1690,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 206618,
+      "size_bytes": 206291,
       "type": "guide"
     },
     {

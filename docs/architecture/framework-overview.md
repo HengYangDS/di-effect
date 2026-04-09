@@ -221,6 +221,7 @@ tests/
   _allure.py
   _connector_test_support.py
   _factories.py
+  _reporting.py
   _snapshots.py
   allure_categories.json
   conftest.py

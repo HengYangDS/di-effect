@@ -5,6 +5,7 @@ set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 python_default := `python -m di_effect_tooling.python.print_default`
+work_tracking_mcp_profile := `python -c "from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider, single_master_provider; print(mcp_profile_for_provider(single_master_provider()))"`
 python_dataeng_lock := env_var_or_default('PYTHON_DATAENG_LOCK', python_default)
 dag_id := env_var_or_default('DAG_ID', '')
 run_id := env_var_or_default('RUN_ID', '')
@@ -206,11 +207,11 @@ destructive-refactor-lane evidence_tag='' execute_commit='':
 # ==============================================================================
 # IDE Sync
 # ==============================================================================
-mcp-local-check profile='agentic-team':
-    @python -c "import subprocess, sys; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.sync.sync_local_mcp_config', '--profile', profile, '--check']))"
+mcp-local-check profile='':
+    @python -c "import subprocess, sys; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; profile='{{ work_tracking_mcp_profile }}' if not profile else profile; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.sync.sync_local_mcp_config', '--profile', profile, '--check']))"
 
-mcp-local-sync profile='agentic-team':
-    @python -c "import subprocess, sys; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.sync.sync_local_mcp_config', '--profile', profile]))"
+mcp-local-sync profile='':
+    @python -c "import subprocess, sys; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; profile='{{ work_tracking_mcp_profile }}' if not profile else profile; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.sync.sync_local_mcp_config', '--profile', profile]))"
 
 _mcp args='':
     @python -c "import shlex, subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; extra='{{ args }}'.strip(); extra=extra[5:] if extra.startswith('args=') else extra; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp']; cmd += shlex.split(extra) if extra else []; raise SystemExit(subprocess.call(cmd, env=env))"
@@ -221,35 +222,35 @@ _mcp_smoke config_flag='' servers='':
 mcp-local-smoke servers='':
     just _mcp_smoke --use-repo-local-ai-config "{{ servers }}"
 
-mcp-local-refresh profile='agentic-team':
+mcp-local-refresh profile='':
     just mcp-local-sync "{{ profile }}"
     just mcp-local-smoke
 
 mcp-local-team-refresh:
     just mcp-local-refresh agentic-team
 
-mcp-ai-install profile='agentic-team':
-    @python -c "import subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp', 'install', '--clients', 'ai', '--profile', profile, '--skip-pycharm']; raise SystemExit(subprocess.call(cmd, env=env))"
+mcp-ai-install profile='':
+    @python -c "import subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; profile='{{ work_tracking_mcp_profile }}' if not profile else profile; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp', 'install', '--clients', 'ai', '--profile', profile, '--skip-pycharm']; raise SystemExit(subprocess.call(cmd, env=env))"
 
 mcp-ai-smoke servers='':
     just _mcp_smoke --use-ai-config "{{ servers }}"
 
-mcp-ai-refresh profile='agentic-team':
+mcp-ai-refresh profile='':
     just mcp-ai-install "{{ profile }}"
     just mcp-ai-smoke
 
-mcp-junie-install profile='agentic-team':
-    @python -c "import subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp', 'install', '--clients', 'junie', '--profile', profile, '--skip-pycharm']; raise SystemExit(subprocess.call(cmd, env=env))"
+mcp-junie-install profile='':
+    @python -c "import subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; profile='{{ work_tracking_mcp_profile }}' if not profile else profile; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp', 'install', '--clients', 'junie', '--profile', profile, '--skip-pycharm']; raise SystemExit(subprocess.call(cmd, env=env))"
 
 mcp-junie-smoke servers='':
     just _mcp_smoke --use-junie-config "{{ servers }}"
 
-mcp-junie-refresh profile='agentic-team':
+mcp-junie-refresh profile='':
     just mcp-junie-install "{{ profile }}"
     just mcp-junie-smoke
 
-ai-ide-refresh profile='agentic-team':
-    @python -c "import subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp', 'install', '--profile', profile]; raise SystemExit(subprocess.call(cmd, env=env))"
+ai-ide-refresh profile='':
+    @python -c "import subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; profile='{{ work_tracking_mcp_profile }}' if not profile else profile; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp', 'install', '--profile', profile]; raise SystemExit(subprocess.call(cmd, env=env))"
     just mcp-local-sync "{{ profile }}"
     just ide-apply
     python -m scripts.run.run_ai_ide_audit --with-mcp --no-manual

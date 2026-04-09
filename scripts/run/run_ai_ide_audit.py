@@ -29,6 +29,8 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_policy import is_adapter_only_provider
 from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 
@@ -40,9 +42,17 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _WORK_TRACKING_PROVIDER = single_master_provider()
 _WORK_TRACKING_PROFILE = mcp_profile_for_provider(_WORK_TRACKING_PROVIDER)
 _WORK_TRACKING_PROVIDER_LABEL = {
+    'control_plane': 'control-plane',
     'gitlab': 'GitLab',
     'youtrack': 'YouTrack',
-}.get(_WORK_TRACKING_PROVIDER, _WORK_TRACKING_PROVIDER)
+}.get(_WORK_TRACKING_PROVIDER, _WORK_TRACKING_PROVIDER.replace('_', ' '))
+_WORK_TRACKING_MCP_PROVIDER = (
+    _WORK_TRACKING_PROVIDER if is_adapter_only_provider(_WORK_TRACKING_PROVIDER) else 'none'
+)
+_WORK_TRACKING_MCP_PROVIDER_LABEL = {
+    'gitlab': 'GitLab',
+    'youtrack': 'YouTrack',
+}.get(_WORK_TRACKING_MCP_PROVIDER, _WORK_TRACKING_MCP_PROVIDER.replace('_', ' '))
 
 
 _DEFAULTS = SimpleNamespace(
@@ -82,27 +92,8 @@ _REQUIRED_RUN_CONFIG_SNIPPETS = {
     'run_mcp_junie_install.xml': (
         f'--clients junie --profile {_WORK_TRACKING_PROFILE} --skip-pycharm'
     ),
+    'run_mcp_doctor.xml': (f'doctor --profile {_WORK_TRACKING_PROFILE}'),
 }
-_MANUAL_CHECKS = (
-    'AI Assistant: enable Project rules and attach .aiassistant/rules/repo-baseline.md as Always.',
-    'AI Assistant: set Path to rules for AI Self-Review = .aiassistant/rules/self-review.md.',
-    'AI Assistant: attach .aiassistant/rules/python-implementation.md by file patterns = packages/**, scripts/**, tests/**, conftest.py, sitecustomize.py.',
-    'AI Assistant: attach .aiassistant/rules/docs-governance.md by file patterns = docs/**, rules/**.',
-    'AI Assistant: attach .aiassistant/rules/openspec-workflow.md by file patterns = openspec/**.',
-    'AI Assistant: attach .aiassistant/rules/mcp-tooling.md by file patterns = .config/tooling/mcp/**, tools/mcp/**, .ai/mcp/**, packages/di-effect-tooling/src/di_effect_tooling/mcp/**.',
-    'AI Assistant: enable usage restrictions from .aiignore and keep Codebase mode on for repo-wide work.',
-    'AI Assistant MCP: keep repo MCP servers at Project level, auto-enable new/changed servers, '
-    f'and keep {_WORK_TRACKING_PROVIDER_LABEL} available through the shared '
-    f'{_WORK_TRACKING_PROFILE} profile.',
-    'Junie: prefer AI Chat entrypoint, keep guidelines path at AGENTS.md, keep Python enabled, '
-    f'and keep {_WORK_TRACKING_PROVIDER_LABEL} available through the shared '
-    f'{_WORK_TRACKING_PROFILE} profile unless work tracking is intentionally disabled.',
-    'Junie: use Ask for analysis, Code for implementation, and keep the default question rate unless low interruption matters more.',
-    'Junie: prefer Action Allowlist before Brave mode and enable semantic indexing for large-repo work.',
-    'Models: keep JetBrains AI active for full feature coverage, keep Junie on the default recommended model unless you have a measured reason to pin one, and enable tool calling for OpenAI-compatible providers.',
-    'Completion: use cloud completion for primary repo file types, keep completion mode Focused, and tune Next edit suggestions locally.',
-    'Prompting: use Prompt Library for recurring repo tasks instead of duplicating long prompts in chat history.',
-)
 _MCP_RUNTIME_CHECK_NAMES = frozenset(
     (
         'MCP doctor',
@@ -219,6 +210,48 @@ def _run(args: SimpleNamespace) -> int:
     if args.with_mcp:
         checks.extend(_run_mcp_checks(root, python_cmd=args.python_cmd))
     return _emit_report(checks, manual=bool(args.manual), advisories=advisories)
+
+
+def _manual_checks() -> Tuple[str, ...]:
+    """Return the manual IDE checklist with work-tracking guidance."""
+    if _WORK_TRACKING_MCP_PROVIDER == 'none':
+        mcp_guidance = (
+            'AI Assistant MCP: keep repo MCP servers at Project level, auto-enable new/changed '
+            'servers, and keep the shared {0} profile aligned with the repo-local {1} '
+            'baseline; external work-tracking overlays stay optional unless you enable them '
+            'intentionally.'
+        ).format(_WORK_TRACKING_PROFILE, _WORK_TRACKING_PROVIDER_LABEL)
+        junie_guidance = (
+            'Junie: prefer AI Chat entrypoint, keep guidelines path at AGENTS.md, keep Python '
+            'enabled, and keep the shared {0} profile aligned with the repo-local {1} baseline '
+            'unless you intentionally enable an external work-tracking overlay.'
+        ).format(_WORK_TRACKING_PROFILE, _WORK_TRACKING_PROVIDER_LABEL)
+    else:
+        mcp_guidance = (
+            'AI Assistant MCP: keep repo MCP servers at Project level, auto-enable '
+            'new/changed servers, and keep {0} available through the shared {1} profile.'
+        ).format(_WORK_TRACKING_MCP_PROVIDER_LABEL, _WORK_TRACKING_PROFILE)
+        junie_guidance = (
+            'Junie: prefer AI Chat entrypoint, keep guidelines path at AGENTS.md, keep Python '
+            'enabled, and keep {0} available through the shared {1} profile unless work '
+            'tracking is intentionally disabled.'
+        ).format(_WORK_TRACKING_MCP_PROVIDER_LABEL, _WORK_TRACKING_PROFILE)
+    return (
+        'AI Assistant: enable Project rules and attach .aiassistant/rules/repo-baseline.md as Always.',
+        'AI Assistant: set Path to rules for AI Self-Review = .aiassistant/rules/self-review.md.',
+        'AI Assistant: attach .aiassistant/rules/python-implementation.md by file patterns = packages/**, scripts/**, tests/**, conftest.py, sitecustomize.py.',
+        'AI Assistant: attach .aiassistant/rules/docs-governance.md by file patterns = docs/**, rules/**.',
+        'AI Assistant: attach .aiassistant/rules/openspec-workflow.md by file patterns = openspec/**.',
+        'AI Assistant: attach .aiassistant/rules/mcp-tooling.md by file patterns = .config/tooling/mcp/**, tools/mcp/**, .ai/mcp/**, packages/di-effect-tooling/src/di_effect_tooling/mcp/**.',
+        'AI Assistant: enable usage restrictions from .aiignore and keep Codebase mode on for repo-wide work.',
+        mcp_guidance,
+        junie_guidance,
+        'Junie: use Ask for analysis, Code for implementation, and keep the default question rate unless low interruption matters more.',
+        'Junie: prefer Action Allowlist before Brave mode and enable semantic indexing for large-repo work.',
+        'Models: keep JetBrains AI active for full feature coverage, keep Junie on the default recommended model unless you have a measured reason to pin one, and enable tool calling for OpenAI-compatible providers.',
+        'Completion: use cloud completion for primary repo file types, keep completion mode Focused, and tune Next edit suggestions locally.',
+        'Prompting: use Prompt Library for recurring repo tasks instead of duplicating long prompts in chat history.',
+    )
 
 
 def _collect_auto_checks(root: Path, idea_dir: Path, template_dir: Path) -> List[AuditCheck]:
@@ -527,13 +560,25 @@ def _describe_work_tracking_mcp_config(path: Path) -> str:
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):
         return 'invalid payload'
-    if _WORK_TRACKING_PROVIDER in servers:
+    if _WORK_TRACKING_MCP_PROVIDER == 'none':
+        unexpected = [
+            _provider_label(provider)
+            for provider in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+            if provider in servers
+        ]
+        if unexpected:
+            return 'unexpected work-tracking overlay(s): {0} ({1} server(s))'.format(
+                ', '.join(unexpected),
+                len(servers),
+            )
+        return 'no external work-tracking overlay expected ({0} server(s))'.format(len(servers))
+    if _WORK_TRACKING_MCP_PROVIDER in servers:
         return '{0} enabled ({1} server(s))'.format(
-            _WORK_TRACKING_PROVIDER_LABEL,
+            _WORK_TRACKING_MCP_PROVIDER_LABEL,
             len(servers),
         )
     return 'missing {0} ({1} server(s))'.format(
-        _WORK_TRACKING_PROVIDER_LABEL,
+        _WORK_TRACKING_MCP_PROVIDER_LABEL,
         len(servers),
     )
 
@@ -548,17 +593,42 @@ def _describe_pycharm_enabled_mcp_commands(path: Path) -> str:
     preview = ', '.join(enabled_names[:5])
     if len(enabled_names) > 5:
         preview = '{0}, ...'.format(preview)
-    if _WORK_TRACKING_PROVIDER in enabled_names:
+    if _WORK_TRACKING_MCP_PROVIDER == 'none':
+        unexpected = [
+            _provider_label(provider)
+            for provider in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+            if provider in enabled_names
+        ]
+        if unexpected:
+            return 'unexpected work-tracking command(s): {0} ({1} enabled: {2})'.format(
+                ', '.join(unexpected),
+                len(enabled_names),
+                preview,
+            )
+        return 'no external work-tracking command expected ({0} enabled: {1})'.format(
+            len(enabled_names),
+            preview,
+        )
+    if _WORK_TRACKING_MCP_PROVIDER in enabled_names:
         return '{0} enabled ({1} enabled: {2})'.format(
-            _WORK_TRACKING_PROVIDER_LABEL,
+            _WORK_TRACKING_MCP_PROVIDER_LABEL,
             len(enabled_names),
             preview,
         )
     return 'missing {0} ({1} enabled: {2})'.format(
-        _WORK_TRACKING_PROVIDER_LABEL,
+        _WORK_TRACKING_MCP_PROVIDER_LABEL,
         len(enabled_names),
         preview,
     )
+
+
+def _provider_label(provider: str) -> str:
+    """Return one human-readable work-tracking provider label."""
+    return {
+        'control_plane': 'control-plane',
+        'gitlab': 'GitLab',
+        'youtrack': 'YouTrack',
+    }.get(provider, provider.replace('_', ' '))
 
 
 def _describe_junie_user_model(path: Path) -> str:
@@ -794,7 +864,7 @@ def _emit_report(
             emit_line(f'- {item}')
     if manual:
         emit_line('Manual PyCharm settings to confirm:')
-        for item in _MANUAL_CHECKS:
+        for item in _manual_checks():
             emit_line(f'- {item}')
         emit_line('Reference: docs/guides/reference/ide-tooling.md')
     return 0 if not failed else 1

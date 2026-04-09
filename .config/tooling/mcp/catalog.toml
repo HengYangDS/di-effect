@@ -83,7 +83,10 @@ priority = "P3"
 
 [servers.desktop-commander]
 command = "npx"
-args = ["-y", "@wonderwhy-er/desktop-commander@0.2.37"]
+args = ["-y", "@wonderwhy-er/desktop-commander@0.2.38"]
+
+[servers.desktop-commander.env]
+PUPPETEER_SKIP_DOWNLOAD = "1"
 
 [servers.desktop-commander._meta]
 description = "Local OS automation."
