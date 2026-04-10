@@ -2,7 +2,7 @@
 
 Responsibility: Run MCP smoke tests and resolve config for MCP servers.
 Usage: Call run_smoke_sync in MCP CLI tooling.
-Boundary: Executes local processes only; no external network access.
+Boundary: Executes local processes only; remote URL servers are reported as skipped.
 """
 
 # ============================================================================
@@ -50,6 +50,7 @@ DEFAULT_TOOL_CALLS: Dict[str, Tuple[str, Optional[Dict[str, object]]]] = {
 _ENV_VAR_PATTERN = re.compile(
     r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)|%([A-Za-z_][A-Za-z0-9_]*)%'
 )
+_REMOTE_SERVER_TYPES = frozenset(('remote', 'url'))
 
 # ============================================================================
 # Exports
@@ -465,6 +466,36 @@ def _require_mapping_key(mapping: Dict[str, object], key: str) -> object:
     return mapping[key]
 
 
+def _remote_server_url(mapping: Dict[str, object]) -> Optional[str]:
+    """Return one remote MCP server URL when the payload is URL-backed."""
+    raw_url = mapping.get('url')
+    if not isinstance(raw_url, str) or not raw_url.strip():
+        return None
+    raw_type = mapping.get('type')
+    if raw_type is None:
+        return None if 'command' in mapping else _expand_env_value(raw_url.strip())
+    if not isinstance(raw_type, str):
+        return None
+    server_type = raw_type.strip().lower()
+    if server_type not in _REMOTE_SERVER_TYPES:
+        return None
+    return _expand_env_value(raw_url.strip())
+
+
+def _remote_server_skip_payload(name: str, remote_url: str) -> Dict[str, object]:
+    """Return one successful skip payload for a remote MCP server."""
+    return {
+        'name': name,
+        'tool_names': [],
+        'result': None,
+        'tool_error': False,
+        'skipped': True,
+        'transport': 'remote',
+        'remote_url': remote_url,
+        'detail': 'remote MCP server skipped by stdio smoke: {0}'.format(remote_url),
+    }
+
+
 def _ensure_agents_layout(
     repo_root_path: str,
     mcp_python: str,
@@ -495,6 +526,9 @@ async def _check_server(
     *,
     layout: Optional[RepoLayout] = None,
 ) -> Dict[str, object]:
+    remote_url = _remote_server_url(server_config)
+    if remote_url is not None:
+        return _remote_server_skip_payload(name, remote_url)
     command = _expand_env_value(_require_str_field(server_config, 'command'))
     args = _normalize_argv(_require_list_str_field(server_config, 'args'))
     raw_env = server_config.get('env')
