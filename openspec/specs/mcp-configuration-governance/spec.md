@@ -7,7 +7,9 @@
 Tracked governance for MCP configuration composition, target adaptation, and export selection.
 
 ---
+
 ## Requirements
+
 ### Requirement: MCP Configuration Surfaces Have Single Responsibility
 
 The repository MUST define MCP configuration truth in responsibility-specific tracked
@@ -44,12 +46,14 @@ of hardcoded client-specific Python branches.
 
 #### Scenario: Local clients apply tracked compatibility rules
 
-- GIVEN a rendered MCP payload contains an incompatible semantic `memory` server and a
-  `desktop-commander` server
+- GIVEN a rendered MCP payload contains an incompatible semantic `memory` server, a
+  fallback `memory-lite` server, and a `desktop-commander` server
+- AND the concrete `memory` or `memory-lite` payloads may carry server-level `_meta`
 - WHEN the payload is adapted for an AI, Junie, or equivalent local-client target
 - THEN the adaptation flow MUST read the tracked target rules
 - AND it MUST preserve `desktop-commander`
 - AND it MUST replace semantic `memory` with the declared fallback server payload
+- AND it MUST drop concrete server `_meta` keys from the adapted local-client payload
 - AND the resulting mutation MUST be explainable from tracked config rather than hidden in
   Python-only branches
 
@@ -86,14 +90,14 @@ than hand-maintained as an independent truth surface.
 The repo-local MCP sync flow MUST write `.ai/mcp/mcp.json` as a portable, secret-safe
 projection of the rendered local-client payload.
 
-#### Scenario: repo-local YouTrack template rendering prefers tracked local env values
+#### Scenario: Portability normalization preserves tracked local-client adaptation
 
-- GIVEN tracked repo-local tools env files define YouTrack runtime values
-- AND the ambient process environment still carries stale YouTrack aliases
-- WHEN MCP template rendering resolves the repo-local YouTrack transport mapping
-- THEN the rendered payload MUST prefer the tracked repo-local YouTrack values for YouTrack-specific keys
-- AND local sanitization MUST keep the explicit transport args
-- AND local sanitization MUST NOT restore a duplicated YouTrack `env` transport block
+- GIVEN target adaptation has already preserved `desktop-commander`, replaced semantic
+  `memory` with the tracked local-client fallback, and removed concrete server `_meta`
+- WHEN repo-local portability normalization runs
+- THEN it MUST preserve the adapted server set
+- AND it MUST NOT reintroduce stripped server `_meta`
+- AND it MUST NOT restore semantic-memory-only env overrides
 
 ### Requirement: YouTrack MCP Projections Reuse The Canonical Env Contract
 

@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 6/7 completed
+- State: archived
+- Progress: 7/7 completed
 - Last Updated: 2026-04-11
+
+---
+
+## Completed Work
 
 ---
 
@@ -31,5 +35,5 @@
 
 - [x] 2.1 Run targeted MCP regression tests:
   `python -m pytest tests/unit/di_effect_tooling/test_mcp_targets.py tests/unit/scripts/test_check_mcp_render_contract.py tests/unit/di_effect_tooling/test_mcp_config.py tests/unit/scripts/test_sync_local_mcp_config.py --no-cov`
-- [ ] 2.2 Re-run commit hooks in the repo venv, leave the change active, and
-  close out `task/mcp-local-client-meta-strip` into `dev`.
+- [x] 2.2 Re-run commit hooks in the repo venv and close out
+  `task/mcp-local-client-meta-strip` into `dev`.
