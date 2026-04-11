@@ -36,4 +36,3 @@ single_master = "control_plane"
 # Hosted providers may participate in explicit sync/view/projection orchestration
 # but must not become lifecycle authority unless policy is deliberately switched.
 adapter_only = ["gitlab", "youtrack"]
-

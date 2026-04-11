@@ -634,4 +634,3 @@ def test_policy_steps_enable_planning_archive_candidate_queue_dry_run_gate(tmp_p
         '--report-json',
         'var/artifacts/docs/planning_archive_candidate_queue_dry_run.policy.json',
     ]
-

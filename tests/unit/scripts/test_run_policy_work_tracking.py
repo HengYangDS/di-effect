@@ -525,5 +525,3 @@ def test_policy_steps_normalize_blank_work_tracking_env_file_to_canonical_defaul
         '--env-file',
         TOOLS_ENV_LOCAL_REL,
     ]
-
-

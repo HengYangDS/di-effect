@@ -92,4 +92,3 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_package_import_change
         sys.executable,
         'scripts/checks/check_package_import_contracts.py',
     ]
-

@@ -48,4 +48,3 @@ def test_policy_steps_skip_openspec_taxonomy_overview_without_relevant_changes(t
         )
         is False
     )
-

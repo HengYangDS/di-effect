@@ -612,4 +612,3 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
         )
         is False
     )
-

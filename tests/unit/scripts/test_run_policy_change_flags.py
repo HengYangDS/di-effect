@@ -433,5 +433,3 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
 
     assert exit_code == 0
     assert 'DI_EFFECT_CHANGED_FILES_MANIFEST' not in captured['env']
-
-

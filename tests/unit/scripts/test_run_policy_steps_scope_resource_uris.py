@@ -77,4 +77,3 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_resource_uri_changes(
         sys.executable,
         'scripts/checks/check_resource_uris.py',
     ]
-

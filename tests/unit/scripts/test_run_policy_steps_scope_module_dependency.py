@@ -108,4 +108,3 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_module_dependency_cha
         sys.executable,
         'scripts/checks/check_module_dependency_contracts.py',
     ]
-

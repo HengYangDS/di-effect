@@ -1,4 +1,4 @@
-﻿"""Tests for run_policy CLI listing."""
+"""Tests for run_policy CLI listing."""
 
 # ============================================================================
 # Imports
@@ -427,4 +427,3 @@ def test_handle_changed_only_fallback_passes_cli_changed_only(monkeypatch, tmp_p
     assert steps == [{'label': 'fallback', 'command': ['python']}]
     assert args.changed_only is False
     assert captured['args'][8] is True
-

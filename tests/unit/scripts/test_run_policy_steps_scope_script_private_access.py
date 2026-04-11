@@ -94,4 +94,3 @@ def test_policy_steps_scope_script_private_access_when_checker_changes(tmp_path)
         'scripts/checks/check_script_private_access.py',
         'scripts/run/demo.py',
     ]
-

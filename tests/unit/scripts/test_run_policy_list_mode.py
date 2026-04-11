@@ -129,5 +129,3 @@ def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch,
         'policy_mode': 'full',
         'list_verbose': False,
     }
-
-
