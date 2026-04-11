@@ -457,11 +457,9 @@ def test_sanitize_local_client_mcp_payload_replaces_semantic_memory_and_preserve
         '-y',
         '@modelcontextprotocol/server-memory@2026.1.26',
     ]
-    assert sanitized['mcpServers']['memory']['_meta'] == {
-        'description': 'Local-client fallback memory endpoint replacing semantic memory.',
-        'priority': 'P1',
-    }
     assert 'env' not in sanitized['mcpServers']['memory']
+    assert '_meta' not in sanitized['mcpServers']['memory']
+    assert '_meta' not in sanitized['mcpServers']['memory-lite']
     assert (
         sanitized['mcpServers']['desktop-commander'] == payload['mcpServers']['desktop-commander']
     )
