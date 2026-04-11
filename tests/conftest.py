@@ -37,11 +37,11 @@ from tests._allure import dynamic_story
 from tests._allure import dynamic_sub_suite
 from tests._allure import dynamic_suite
 from tests._allure import dynamic_tag
-from tests._factories import adapter_context_factory as _adapter_context_factory
-from tests._factories import pipeline_spec_factory as _pipeline_spec_factory
-from tests._factories import run_context_factory as _run_context_factory
-from tests._factories import step_spec_factory as _step_spec_factory
-from tests._reporting import render_report_markdown as _render_report_markdown
+from tests._factories import adapter_context_factory as adapter_context_factory_impl
+from tests._factories import pipeline_spec_factory as pipeline_spec_factory_impl
+from tests._factories import run_context_factory as run_context_factory_impl
+from tests._factories import step_spec_factory as step_spec_factory_impl
+from tests._reporting import render_report_markdown as render_report_markdown_impl
 from tests._snapshots import Snapshot
 
 # ============================================================================
@@ -89,7 +89,7 @@ for path in PACKAGE_DIRS:
     sys.path.insert(0, str(path))
 
 _SQLITE_CONNECTIONS: List[sqlite3.Connection] = []
-_SQLITE_CONNECT = sqlite3.connect
+sqlite_connect = sqlite3.connect
 
 
 def _track_sqlite_connect(*args, **kwargs):
@@ -100,7 +100,7 @@ def _track_sqlite_connect(*args, **kwargs):
     if hasattr(database, '__fspath__'):
         kwargs = dict(kwargs)
         kwargs['database'] = os.fspath(database)
-    conn = _SQLITE_CONNECT(*args, **kwargs)
+    conn = sqlite_connect(*args, **kwargs)
     _SQLITE_CONNECTIONS.append(conn)
     return conn
 
@@ -815,7 +815,7 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         json_path = Path(str(report_base) + '.json')
         md_path = Path(str(report_base) + '.md')
         json_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
-        md_path.write_text(_render_report_markdown(payload), encoding='utf-8')
+        md_path.write_text(render_report_markdown_impl(payload), encoding='utf-8')
     state['_written'] = True
 
 
@@ -833,7 +833,7 @@ def pytest_sessionfinish(session, exitstatus):
         json_path = Path(str(report_base) + '.json')
         md_path = Path(str(report_base) + '.md')
         json_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
-        md_path.write_text(_render_report_markdown(payload), encoding='utf-8')
+        md_path.write_text(render_report_markdown_impl(payload), encoding='utf-8')
     state['_written'] = True
 
 
@@ -854,22 +854,22 @@ def temp_path(tmp_path):
 
 @pytest.fixture
 def run_context_factory():
-    return _run_context_factory
+    return run_context_factory_impl
 
 
 @pytest.fixture
 def adapter_context_factory():
-    return _adapter_context_factory
+    return adapter_context_factory_impl
 
 
 @pytest.fixture
 def step_spec_factory():
-    return _step_spec_factory
+    return step_spec_factory_impl
 
 
 @pytest.fixture
 def pipeline_spec_factory():
-    return _pipeline_spec_factory
+    return pipeline_spec_factory_impl
 
 
 @pytest.fixture

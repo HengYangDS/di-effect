@@ -16,6 +16,7 @@ from typing import Dict
 from typing import Generic
 from typing import Iterator
 from typing import Optional
+from typing import cast
 
 from di_effect_core.types import T
 
@@ -29,6 +30,12 @@ __all__ = [
     'scoped_context',
     'set_context_value',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_ContextValues = Dict[str, Any]
 
 # ============================================================================
 # Public API
@@ -45,7 +52,7 @@ def get_context_value(key: str, default: Any = None) -> Any:
     Returns:
         Any: Stored value or the provided default.
     """
-    ctx = _GLOBAL_CONTEXT.get()
+    ctx = cast(Optional[_ContextValues], _GLOBAL_CONTEXT.get())
     return ctx.get(key, default) if ctx is not None else default
 
 
@@ -56,8 +63,8 @@ def set_context_value(key: str, value: Any) -> None:
         key (str): Context key to set.
         value (Any): Value to store under the key.
     """
-    ctx = _GLOBAL_CONTEXT.get()
-    ctx_copy = ctx.copy() if ctx is not None else {}
+    ctx = cast(Optional[_ContextValues], _GLOBAL_CONTEXT.get())
+    ctx_copy: _ContextValues = ctx.copy() if ctx is not None else {}
     ctx_copy[key] = value
     _GLOBAL_CONTEXT.set(ctx_copy)
 
@@ -77,8 +84,8 @@ def scoped_context(**kwargs: Any) -> Iterator[None]:
         ...     _ = get_context_value('precision')  # 4
         >>> _ = get_context_value('precision')  # None
     """
-    ctx = _GLOBAL_CONTEXT.get()
-    new_ctx = {**(ctx if ctx is not None else {}), **kwargs}
+    ctx = cast(Optional[_ContextValues], _GLOBAL_CONTEXT.get())
+    new_ctx: _ContextValues = {**(ctx if ctx is not None else {}), **kwargs}
     token = _GLOBAL_CONTEXT.set(new_ctx)
     try:
         yield
@@ -102,7 +109,7 @@ class ScopedContextVar(Generic[T]):
             name (str): Context variable name.
             default (Optional[T]): Default value when unset.
         """
-        self._var: ContextVar[Optional[T]] = ContextVar(name, default=default)
+        self._var = cast(Any, ContextVar(name, default=default))
 
     def get(self) -> Optional[T]:
         """Return the current value.
@@ -110,7 +117,7 @@ class ScopedContextVar(Generic[T]):
         Returns:
             Optional[T]: Computed result.
         """
-        return self._var.get()
+        return cast(Optional[T], self._var.get())
 
     @contextmanager
     def set(self, value: T) -> Iterator[None]:
@@ -135,7 +142,10 @@ class ScopedContextVar(Generic[T]):
 
 # Single contextvar holding a dictionary of scoped settings.
 # Use None as default to avoid mutable default issues (B039).
-_GLOBAL_CONTEXT: ContextVar[Optional[Dict[str, Any]]] = ContextVar[Optional[Dict[str, Any]]](
-    'global_context',
-    default=None,
+_GLOBAL_CONTEXT = cast(
+    Any,
+    ContextVar(
+        'global_context',
+        default=None,
+    ),
 )

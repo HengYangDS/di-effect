@@ -17,18 +17,17 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
-from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
-from di_effect_cli.agents.core.identity import get_agent_id
-from di_effect_cli.agents.core.identity import normalize_context_refs
-from di_effect_cli.agents.core.identity import normalize_task_ids
-from di_effect_cli.agents.core.identity import validate_task_id
-from di_effect_cli.agents.core.time import now_ts
 from di_effect_cli.agents.commands.claim_guardrails import claim_binding_error
 from di_effect_cli.agents.commands.claim_guardrails import claim_convergence_error
 from di_effect_cli.agents.commands.claim_guardrails import claim_coordination_error
 from di_effect_cli.agents.commands.claim_guardrails import claim_dependency_error
 from di_effect_cli.agents.commands.claim_guardrails import claim_takeover_error
+from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
+from di_effect_cli.agents.core.identity import get_agent_id
+from di_effect_cli.agents.core.identity import normalize_context_refs
+from di_effect_cli.agents.core.identity import normalize_task_ids
+from di_effect_cli.agents.core.identity import validate_task_id
+from di_effect_cli.agents.core.time import now_ts
 from di_effect_cli.agents.git.status import git_status_files
 from di_effect_cli.agents.io.json import read_json
 from di_effect_cli.agents.io.json import write_json
@@ -365,6 +364,64 @@ def run_touch(args: SimpleNamespace) -> int:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _maybe_bootstrap_claim(
+    *,
+    args: SimpleNamespace,
+    agent_id: str,
+    task: Optional[Dict],
+) -> Optional[int]:
+    """Re-run one claim from the linked task worktree when requested.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI arguments for the current claim command.
+        agent_id (str): Resolved agent identifier to propagate into the child command.
+        task (Optional[Dict]): Current task payload used to resolve the canonical task branch.
+
+    Returns:
+        Optional[int]: Child command exit code when the claim is re-run from a linked worktree,
+            otherwise ``None`` when no bootstrap is needed.
+    """
+    if not bool(getattr(args, 'bootstrap_worktree', False)):
+        return None
+    if str(os.environ.get(_CLAIM_WORKTREE_BOOTSTRAP_ENV) or '').strip():
+        return None
+    task_branch = str((task or {}).get('task_branch') or args.task_id).strip() or args.task_id
+    try:
+        binding = describe_task_worktree_binding(
+            get_paths().root,
+            branch_name=task_branch,
+            current_root=get_paths().root,
+        )
+    except RuntimeError as exc:
+        return fail(str(exc))
+    if str(getattr(binding, 'current_checkout_kind', '') or '').strip() != 'primary':
+        return None
+    try:
+        bootstrap = ensure_task_worktree(
+            get_paths().root,
+            branch_name=task_branch,
+            current_root=get_paths().root,
+        )
+    except RuntimeError as exc:
+        return fail(str(exc))
+    env = dict(os.environ)
+    env[_CLAIM_WORKTREE_BOOTSTRAP_ENV] = '1'
+    env['AGENT_ID'] = agent_id
+    command = [
+        sys.executable,
+        '-m',
+        'di_effect_cli.agents.cli',
+        'claim',
+        str(args.task_id),
+        '--ttl-min',
+        str(args.ttl_minutes),
+    ]
+    if bool(getattr(args, 'force', False)):
+        command.append('--force')
+    result = run_command(command, cwd=bootstrap.worktree_path, env=env)
+    return int(result.returncode)
 
 
 def _emit_claim_report(

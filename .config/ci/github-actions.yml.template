@@ -63,7 +63,7 @@ jobs:
     - &install-dev-deps-lock
       name: Install deps (lock)
       run: |
-        python -m pip install -r .config/requirements/requirements-dev.lock
+        python -m scripts.env.install_requirements --group dev --require-lock
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
@@ -71,9 +71,9 @@ jobs:
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
         # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
     - &install-dev-deps
-      name: Install deps (txt)
+      name: Install deps (resolved)
       run: |
-        python -m pip install -r .config/requirements/requirements-dev.txt
+        python -m scripts.env.install_requirements --group dev
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
@@ -173,7 +173,7 @@ jobs:
         mkdir -p .bin
         curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
           | tar -xz -C .bin gitleaks
-        echo "$(pwd)/.bin" >> $GITHUB_PATH
+        echo "$(pwd)/.bin" >> "$GITHUB_PATH"
     - name: Run gitleaks (all files)
       run: |
         mkdir -p var/reports/gitleaks

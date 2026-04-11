@@ -64,11 +64,7 @@ _DEFAULTS = SimpleNamespace(
     python_cmd=sys.executable,
 )
 
-_REQUIRED_AIIGNORE_PATTERNS = (
-    '.idea/',
-    'var/',
-    '.ai/mcp/mcp.json',
-)
+_REQUIRED_AIIGNORE_PATTERNS = ('.idea/', 'var/', '.ai/mcp/mcp.json')
 _REQUIRED_SCOPED_RULE_FILES = (
     'README.md',
     'python-implementation.md',
@@ -95,11 +91,7 @@ _REQUIRED_RUN_CONFIG_SNIPPETS = {
     'run_mcp_doctor.xml': (f'doctor --profile {_WORK_TRACKING_PROFILE}'),
 }
 _MCP_RUNTIME_CHECK_NAMES = frozenset(
-    (
-        'MCP doctor',
-        'AI Assistant home MCP smoke',
-        'Junie home MCP smoke',
-    )
+    ('MCP doctor', 'AI Assistant home MCP smoke', 'Junie home MCP smoke')
 )
 _MCP_REFRESH_COMMANDS = (
     f'just ai-ide-refresh profile={_WORK_TRACKING_PROFILE}',
@@ -309,13 +301,27 @@ def _run_mcp_checks(root: Path, *, python_cmd: str) -> List[AuditCheck]:
         ),
         _run_subprocess_check(
             'AI Assistant home MCP smoke',
-            [python_cmd, '-m', 'di_effect_tooling.mcp', 'smoke', '--use-ai-config'],
+            [
+                python_cmd,
+                '-m',
+                'di_effect_tooling.mcp',
+                'smoke',
+                '--ensure-venv',
+                '--use-ai-config',
+            ],
             cwd=root,
             env=env,
         ),
         _run_subprocess_check(
             'Junie home MCP smoke',
-            [python_cmd, '-m', 'di_effect_tooling.mcp', 'smoke', '--use-junie-config'],
+            [
+                python_cmd,
+                '-m',
+                'di_effect_tooling.mcp',
+                'smoke',
+                '--ensure-venv',
+                '--use-junie-config',
+            ],
             cwd=root,
             env=env,
         ),

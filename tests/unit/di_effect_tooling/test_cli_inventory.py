@@ -224,6 +224,16 @@ def test_resolve_cli_script_cache_enabled():
     assert isinstance(result, bool)
 
 
+def test_resolve_doctor_entry_path_prefers_package_main(tmp_path):
+    doctor_main = (
+        tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor' / '__main__.py'
+    )
+    doctor_main.parent.mkdir(parents=True, exist_ok=True)
+    doctor_main.write_text('"""Doctor entrypoint."""\n', encoding='utf-8')
+
+    assert mod.resolve_doctor_entry_path(tmp_path) == doctor_main
+
+
 # ============================================================================
 # build_cli_inventory (integration)
 # ============================================================================

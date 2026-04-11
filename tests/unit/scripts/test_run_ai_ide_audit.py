@@ -7,6 +7,7 @@
 from pathlib import Path
 from subprocess import CompletedProcess
 from types import SimpleNamespace
+from typing import Optional
 
 from scripts.run import run_ai_ide_audit
 
@@ -23,7 +24,7 @@ def _work_tracking_provider() -> str:
     return run_ai_ide_audit._WORK_TRACKING_PROVIDER  # noqa: SLF001
 
 
-def _mcp_install_run_config(client: str, profile: str | None = None) -> str:
+def _mcp_install_run_config(client: str, profile: Optional[str] = None) -> str:
     resolved_profile = profile or _work_tracking_profile()
     return """<component name="ProjectRunConfigurationManager">
   <configuration name="python -m di_effect_tooling.mcp install --clients {client} --profile {profile} --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
@@ -33,7 +34,7 @@ def _mcp_install_run_config(client: str, profile: str | None = None) -> str:
 """.format(client=client, profile=resolved_profile)
 
 
-def _mcp_doctor_run_config(profile: str | None = None) -> str:
+def _mcp_doctor_run_config(profile: Optional[str] = None) -> str:
     resolved_profile = profile or _work_tracking_profile()
     return """<component name="ProjectRunConfigurationManager">
   <configuration name="python -m di_effect_tooling.mcp doctor --profile {profile}" type="PythonConfigurationType" factoryName="Python">
@@ -516,13 +517,27 @@ def test_run_mcp_checks_executes_doctor_and_smoke(monkeypatch, tmp_path: Path):
             commands[0][3],
         ),
         (
-            ['/usr/bin/python', '-m', 'di_effect_tooling.mcp', 'smoke', '--use-ai-config'],
+            [
+                '/usr/bin/python',
+                '-m',
+                'di_effect_tooling.mcp',
+                'smoke',
+                '--ensure-venv',
+                '--use-ai-config',
+            ],
             tmp_path,
             True,
             commands[1][3],
         ),
         (
-            ['/usr/bin/python', '-m', 'di_effect_tooling.mcp', 'smoke', '--use-junie-config'],
+            [
+                '/usr/bin/python',
+                '-m',
+                'di_effect_tooling.mcp',
+                'smoke',
+                '--ensure-venv',
+                '--use-junie-config',
+            ],
             tmp_path,
             True,
             commands[2][3],

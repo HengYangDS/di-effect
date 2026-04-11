@@ -136,7 +136,7 @@
       "path": "_generated/quality_tooling_inventory.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 252952,
+      "size_bytes": 253910,
       "type": "spec"
     },
     {
@@ -1592,7 +1592,7 @@
       "path": "guides/reference/ide-tooling.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 29965,
+      "size_bytes": 29949,
       "type": "guide"
     },
     {
@@ -1690,7 +1690,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 206291,
+      "size_bytes": 212488,
       "type": "guide"
     },
     {
@@ -1795,7 +1795,7 @@
       "path": "onboarding/contributing.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 17109,
+      "size_bytes": 18534,
       "type": "spec"
     },
     {
@@ -1809,7 +1809,7 @@
       "path": "onboarding/getting-started.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 4202,
+      "size_bytes": 3790,
       "type": "spec"
     },
     {

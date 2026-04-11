@@ -110,6 +110,7 @@ def test_paths_and_files(monkeypatch, tmp_path):
     assert paths.claims_dir.exists()
     assert paths.handoffs_dir.exists()
     assert paths.events_file.exists()
+    assert paths.executions_file.exists()
 
     assert files_mod.normalize_files('a.py, b.py') == ['a.py', 'b.py']
     assert files_mod.normalize_files(['a.py', 'b.py']) == ['a.py', 'b.py']
@@ -164,6 +165,63 @@ def test_get_paths_shares_state_root_with_primary_checkout(monkeypatch, tmp_path
     assert paths.root == linked_root
     assert paths.state_root == primary_root
     assert paths.base_dir == primary_root / 'var' / 'tools' / 'agents'
+    paths_mod.get_paths.cache_clear()
+
+
+def test_get_paths_recomputes_when_runtime_context_changes(monkeypatch, tmp_path):
+    first_root = (tmp_path / 'first').resolve()
+    second_root = (tmp_path / 'second').resolve()
+    first_root.mkdir(parents=True, exist_ok=True)
+    second_root.mkdir(parents=True, exist_ok=True)
+    roots = iter((first_root, second_root))
+
+    monkeypatch.setattr(paths_mod, '_resolve_control_plane_root', lambda: next(roots))
+    monkeypatch.setattr(
+        paths_mod, '_resolve_control_plane_state_root', lambda checkout_root: checkout_root
+    )
+    monkeypatch.delenv('AGENTS_DIR', raising=False)
+    paths_mod.get_paths.cache_clear()
+
+    first = paths_mod.get_paths()
+    second = paths_mod.get_paths()
+
+    assert first.root == first_root
+    assert first.state_root == first_root
+    assert second.root == second_root
+    assert second.state_root == second_root
+    assert second.base_dir == second_root / 'var' / 'tools' / 'agents'
+    paths_mod.get_paths.cache_clear()
+
+
+def test_get_paths_resolves_relative_agents_dir_from_shared_state_root(monkeypatch, tmp_path):
+    primary_root = tmp_path / 'primary'
+    primary_root.mkdir(parents=True, exist_ok=True)
+    (primary_root / '.git').mkdir(parents=True, exist_ok=True)
+    (primary_root / 'pyproject.toml').write_text(
+        '[project]\nname = "di-effect"\n', encoding='utf-8'
+    )
+    (primary_root / 'packages').mkdir(parents=True, exist_ok=True)
+    (primary_root / '.config' / 'tooling' / 'agents').mkdir(parents=True, exist_ok=True)
+
+    linked_root = tmp_path / 'linked'
+    linked_root.mkdir(parents=True, exist_ok=True)
+    linked_gitdir = primary_root / '.git' / 'worktrees' / 'linked'
+    linked_gitdir.mkdir(parents=True, exist_ok=True)
+    (linked_root / '.git').write_text(f'gitdir: {linked_gitdir.as_posix()}\n', encoding='utf-8')
+    (linked_root / 'pyproject.toml').write_text('[project]\nname = "di-effect"\n', encoding='utf-8')
+    (linked_root / 'packages').mkdir(parents=True, exist_ok=True)
+    (linked_root / '.config' / 'tooling' / 'agents').mkdir(parents=True, exist_ok=True)
+
+    monkeypatch.chdir(linked_root)
+    monkeypatch.setenv('AGENTS_DIR', 'runtime/agents')
+    monkeypatch.setattr(paths_mod, 'repo_root', lambda: primary_root)
+    paths_mod.get_paths.cache_clear()
+
+    paths = paths_mod.get_paths()
+
+    assert paths.root == linked_root
+    assert paths.state_root == primary_root
+    assert paths.base_dir == (primary_root / 'runtime' / 'agents').resolve()
     paths_mod.get_paths.cache_clear()
 
 

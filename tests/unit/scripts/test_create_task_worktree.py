@@ -146,6 +146,8 @@ def test_run_executes_optional_ide_bootstrap_actions(monkeypatch, tmp_path: Path
     primary.mkdir(parents=True, exist_ok=True)
     calls = {
         'apply': [],
+        'reconcile': [],
+        'doctor': [],
         'launcher': [],
         'launch': [],
     }
@@ -166,6 +168,16 @@ def test_run_executes_optional_ide_bootstrap_actions(monkeypatch, tmp_path: Path
     )
     monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(module, '_apply_ide_template', _record_apply)
+
+    def _record_reconcile(path: Path, *, task_branch: str) -> None:
+        calls['reconcile'].append((path, task_branch))
+
+    monkeypatch.setattr(module, '_reconcile_task_execution', _record_reconcile)
+
+    def _record_doctor(path: Path) -> None:
+        calls['doctor'].append(path)
+
+    monkeypatch.setattr(module, '_doctor_workspace', _record_doctor)
     monkeypatch.setattr(
         module,
         '_resolve_pycharm_launcher',
@@ -185,14 +197,57 @@ def test_run_executes_optional_ide_bootstrap_actions(monkeypatch, tmp_path: Path
             ide_apply=True,
             open_pycharm=True,
             pycharm_launcher='custom-pycharm',
+            execution_reconcile=True,
         ),
         current_root=primary,
     )
 
     assert code == 0
     assert calls['apply'] == [created.resolve()]
+    assert calls['reconcile'] == [(created.resolve(), 'task/demo')]
+    assert calls['doctor'] == [created.resolve()]
     assert calls['launcher'] == ['custom-pycharm']
     assert calls['launch'] == [('pycharm64.exe', created.resolve())]
+
+
+def test_run_post_create_actions_can_skip_execution_reconcile(monkeypatch, tmp_path: Path) -> None:
+    calls = []
+
+    def _record_reconcile(path: Path, *, task_branch: str) -> None:
+        calls.append((path, task_branch))
+
+    monkeypatch.setattr(module, '_reconcile_task_execution', _record_reconcile)
+
+    module._run_post_create_actions(  # noqa: SLF001
+        SimpleNamespace(
+            ide_apply=False,
+            execution_reconcile=False,
+            workspace_doctor=False,
+            open_pycharm=False,
+        ),
+        worktree_root=tmp_path,
+        task_branch='task/demo',
+    )
+
+    assert calls == []
+
+
+def test_run_post_create_actions_allows_skipping_workspace_doctor(
+    monkeypatch, tmp_path: Path
+) -> None:
+    calls = []
+
+    def _record_doctor(path: Path) -> None:
+        calls.append(path)
+
+    monkeypatch.setattr(module, '_doctor_workspace', _record_doctor)
+
+    module._run_post_create_actions(  # noqa: SLF001
+        SimpleNamespace(ide_apply=False, workspace_doctor=False, open_pycharm=False),
+        worktree_root=tmp_path,
+    )
+
+    assert calls == []
 
 
 def test_resolve_pycharm_launcher_prefers_explicit_option(monkeypatch) -> None:
@@ -233,6 +288,8 @@ def test_run_returns_error_when_explicit_launcher_cannot_be_resolved(
         ),
     )
     monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(module, '_reconcile_task_execution', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(module, '_doctor_workspace', lambda _path: None)
     monkeypatch.setattr(
         module,
         '_resolve_pycharm_launcher',
@@ -249,6 +306,7 @@ def test_run_returns_error_when_explicit_launcher_cannot_be_resolved(
             ide_apply=False,
             open_pycharm=True,
             pycharm_launcher='missing',
+            execution_reconcile=True,
         ),
         current_root=primary,
     )

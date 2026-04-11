@@ -38,6 +38,7 @@ def test_build_docker_command_without_pull(tmp_path: Path):
     assert 'python:3.10' in command
     assert any(str(token).endswith(':/root/.cache/pip') for token in command)
     assert '--skip-missing-interpreters false' in command[-1]
+    assert 'scripts.env.install_requirements --group dev --require-lock' in command[-1]
 
 
 def test_build_docker_pull_command_uses_plain_argv():

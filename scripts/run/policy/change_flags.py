@@ -5,6 +5,8 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
+from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -36,6 +38,17 @@ from scripts.run.policy.constants import CLI_TOOLING_PATHS
 from scripts.run.policy.constants import TEXT_SUFFIXES
 
 # ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    normalize_changed: Callable[[List[str]], List[str]]
+    is_text_path: Callable[[str], bool]
+    build_change_flags: Callable[[List[str]], Dict[str, bool]]
+    collect_cli_smoke_targets: Callable[[Path, Optional[List[str]]], List[str]]
+    resolve_cli_change_flags: Callable[[Path, Optional[List[str]]], Dict[str, bool]]
+
+# ============================================================================
 # Exports
 # ============================================================================
 
@@ -52,7 +65,7 @@ __all__ = [
 # ============================================================================
 
 
-def normalize_changed(paths: List[str]) -> List[str]:
+def _normalize_changed(paths: List[str]) -> List[str]:
     """Normalize changed file paths to slash-separated form."""
     return [Path(path).as_posix() for path in paths]
 
@@ -67,7 +80,7 @@ def _has_suffix(paths: List[str], suffixes: List[str]) -> bool:
     return any(path.endswith(suffix) for path in paths for suffix in suffixes)
 
 
-def is_text_path(path: str) -> bool:
+def _is_text_path(path: str) -> bool:
     """Return True when path belongs to configured text suffixes."""
     return any(path.endswith(suffix) for suffix in TEXT_SUFFIXES)
 
@@ -192,9 +205,9 @@ def _is_handoff_report_path(path: str) -> bool:
     )
 
 
-def build_change_flags(paths: List[str]) -> Dict[str, bool]:
+def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
     """Build policy flags from changed paths."""
-    normalized = normalize_changed(paths)
+    normalized = _normalize_changed(paths)
     flags: Dict[str, bool] = {
         'packages': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/']),
         'scripts': _has_prefix(normalized, [f'{SCRIPTS_DIRNAME}/']),
@@ -231,7 +244,7 @@ def build_change_flags(paths: List[str]) -> Dict[str, bool]:
         or _has_suffix(normalized, ['.lock']),
         'pyproject': _has_suffix(normalized, ['pyproject.toml']),
         'python': _has_suffix(normalized, ['.py']),
-        'text': any(is_text_path(path) for path in normalized),
+        'text': any(_is_text_path(path) for path in normalized),
         'markdown': _has_suffix(normalized, ['.md']),
         'resources': _has_prefix(normalized, ['resources/'])
         or any(path in _RESOURCE_SCOPE_PATHS for path in normalized),
@@ -332,19 +345,26 @@ def _is_cli_script_file(path: Path) -> bool:
     return path.exists() and path.is_file()
 
 
-def collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
     """Return changed CLI targets for smoke/completions checks."""
     if not changed_files:
         return []
-    normalized = normalize_changed(changed_files)
+    normalized = _normalize_changed(changed_files)
     targets: List[str] = []
     seen = set()
     cli_prefix = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}/'
-    if any(path.startswith(cli_prefix) for path in normalized):
-        package_target = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}'
-        seen.add(package_target)
-        targets.append(package_target)
+    cli_package_target_added = False
     for path in normalized:
+        if path.startswith(cli_prefix):
+            full_path = (root / Path(path)).resolve()
+            if not full_path.exists():
+                continue
+            cli_package_target_added = True
+            if path in seen:
+                continue
+            seen.add(path)
+            targets.append(path)
+            continue
         if not _is_cli_script_path(path):
             continue
         full_path = (root / Path(path)).resolve()
@@ -356,6 +376,11 @@ def collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) ->
             continue
         seen.add(path)
         targets.append(path)
+    if any(path.startswith(cli_prefix) for path in normalized) and not cli_package_target_added:
+        package_target = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}'
+        if package_target not in seen and (root / package_target).exists():
+            seen.add(package_target)
+            targets.append(package_target)
     return targets
 
 
@@ -370,7 +395,7 @@ def _has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
     return False
 
 
-def resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> Dict[str, bool]:
+def _resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> Dict[str, bool]:
     """Derive CLI-specific flags for changed-only policy runs."""
     flags: Dict[str, bool] = {
         'cli_apps': False,
@@ -380,9 +405,9 @@ def resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> 
     }
     if not changed_files:
         return flags
-    normalized = normalize_changed(changed_files)
+    normalized = _normalize_changed(changed_files)
     cli_tooling_changed = any(path in CLI_TOOLING_PATHS for path in normalized)
-    cli_targets = collect_cli_smoke_targets(root, changed_files)
+    cli_targets = _collect_cli_smoke_targets(root, changed_files)
     missing_cli_scripts = _has_missing_cli_scripts(root, normalized)
     cli_apps = bool(cli_targets) or missing_cli_scripts
     flags['cli_apps'] = cli_apps
@@ -392,9 +417,16 @@ def resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> 
     return flags
 
 
-# Backward-compatible aliases for local legacy callers and patch points.
-_normalize_changed = normalize_changed
-_is_text_path = is_text_path
-_build_change_flags = build_change_flags
-_collect_cli_smoke_targets = collect_cli_smoke_targets
-_resolve_cli_change_flags = resolve_cli_change_flags
+def __getattr__(name: str):
+    """Expose stable change-flag helper names without public script helper defs."""
+    if name == 'normalize_changed':
+        return _normalize_changed
+    if name == 'is_text_path':
+        return _is_text_path
+    if name == 'build_change_flags':
+        return _build_change_flags
+    if name == 'collect_cli_smoke_targets':
+        return _collect_cli_smoke_targets
+    if name == 'resolve_cli_change_flags':
+        return _resolve_cli_change_flags
+    raise AttributeError(name)

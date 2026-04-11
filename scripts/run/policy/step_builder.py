@@ -6,6 +6,7 @@
 
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import List
 from typing import Optional
 
@@ -27,6 +28,15 @@ from scripts.run.policy import shared as policy_shared
 from scripts.run.policy import step_catalog as policy_step_catalog
 from scripts.run.policy import targets as policy_targets
 from scripts.run.policy import work_tracking_commands as policy_work_tracking_commands
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    build_policy_steps: Any
 
 # ============================================================================
 # Exports
@@ -548,5 +558,8 @@ def _apply_local_overrides(steps: List[dict]) -> None:
         step['requires'] = requires
 
 
-# Public alias for cross-module callers.
-build_policy_steps = _policy_steps
+def __getattr__(name: str):
+    """Expose stable step-builder helpers without public alias shims."""
+    if name == 'build_policy_steps':
+        return _policy_steps
+    raise AttributeError(name)

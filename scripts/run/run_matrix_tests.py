@@ -52,7 +52,7 @@ _DEFAULTS = SimpleNamespace(
     env_file=None,
     no_env_file=False,
     bootstrap=True,
-    _bootstrap_requirements='.config/requirements/requirements-dev.txt',
+    _bootstrap_requirements='.config/requirements/requirements-dev.lock',
     evidence_dir=None,
     evidence_tag=None,
 )

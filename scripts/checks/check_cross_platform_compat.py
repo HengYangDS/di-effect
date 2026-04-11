@@ -17,6 +17,7 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Pattern
 from typing import Sequence
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
@@ -94,7 +95,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_REPORT_PATH = Path(CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH)
 
 
-def _compile_regex(pattern: str, *, label: str) -> re.Pattern:
+def _compile_regex(pattern: str, *, label: str) -> Pattern[str]:
     """Compile one regex pattern with contextual errors."""
     try:
         return re.compile(pattern, re.IGNORECASE)
@@ -102,7 +103,7 @@ def _compile_regex(pattern: str, *, label: str) -> re.Pattern:
         raise SystemExit(f'Invalid regex for {label}: {pattern!r} ({exc})') from exc
 
 
-def _compile_doc_regex(pattern: str, *, label: str) -> re.Pattern:
+def _compile_doc_regex(pattern: str, *, label: str) -> Pattern[str]:
     """Compile one doc-fix regex pattern with contextual errors."""
     try:
         return re.compile(pattern)

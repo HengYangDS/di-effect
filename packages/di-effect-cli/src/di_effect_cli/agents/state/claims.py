@@ -24,7 +24,7 @@ from di_effect_cli.agents.core.worktree import current_checkout_metadata
 from di_effect_cli.agents.io.json import read_json
 from di_effect_cli.agents.io.json import write_json
 from di_effect_cli.agents.io.paths import get_paths
-from di_effect_cli.agents.state.executions import current_execution_for_task
+from di_effect_cli.agents.state.executions import active_execution_for_task
 from di_effect_cli.agents.state.executions import load_executions
 
 # ============================================================================
@@ -63,7 +63,7 @@ def load_claims() -> Dict[str, Dict]:
         except OSError:
             age = 0
         stale = age > ttl * 60
-        execution = current_execution_for_task(task_id, executions=executions) or {}
+        execution = active_execution_for_task(task_id, executions=executions) or {}
         claims[task_id] = {
             'task_id': task_id,
             'agent': agent,

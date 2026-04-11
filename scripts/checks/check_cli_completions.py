@@ -19,6 +19,7 @@ from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.inventory import is_cli_script
 from di_effect_tooling.cli.inventory import iter_cli_scripts
+from di_effect_tooling.cli.inventory import resolve_doctor_entry_path
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -197,8 +198,8 @@ def _collect_cli_files_from_inventory(root: Path) -> List[Path]:
             continue
         seen.add(resolved)
         files.append(path)
-    doctor_path = cli_package_root / 'doctor.py'
-    if doctor_path.exists():
+    doctor_path = resolve_doctor_entry_path(root)
+    if doctor_path is not None:
         _add_paths(files, seen, _iter_cli_package_files(cli_package_root))
     return files
 

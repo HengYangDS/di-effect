@@ -9,7 +9,6 @@ Boundary: No CLI execution; reads source files only.
 # Imports
 # ============================================================================
 
-import ast
 import hashlib
 import json
 import os
@@ -24,8 +23,12 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+import di_effect_tooling.cli.inventory_docstrings as inventory_docstrings_module
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.inventory_docstrings import finalize_docstring_cache
+from di_effect_tooling.cli.inventory_docstrings import module_docstring
+from di_effect_tooling.cli.inventory_docstrings import resolve_docstring_cache
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.layout import CLI_PACKAGE
 from di_effect_tooling.repo.packages import package_module_path
@@ -44,6 +47,7 @@ __all__ = [
     'is_cli_script',
     'iter_cli_module_paths',
     'iter_cli_scripts',
+    'resolve_doctor_entry_path',
 ]
 
 # ============================================================================
@@ -55,10 +59,6 @@ CLI_SCRIPT_CACHE_ENV = 'DI_EFFECT_CLI_SCRIPT_CACHE'
 CLI_SCRIPT_CACHE_PATH_ENV = 'DI_EFFECT_CLI_SCRIPT_CACHE_PATH'
 CLI_SCRIPT_CACHE_VERSION = 1
 DEFAULT_CLI_SCRIPT_CACHE_PATH = cache_file_path('cli_scripts.json')
-CLI_DOCSTRING_CACHE_ENV = 'DI_EFFECT_CLI_DOCSTRING_CACHE'
-CLI_DOCSTRING_CACHE_PATH_ENV = 'DI_EFFECT_CLI_DOCSTRING_CACHE_PATH'
-CLI_DOCSTRING_CACHE_VERSION = 1
-DEFAULT_CLI_DOCSTRING_CACHE_PATH = cache_file_path('cli_docstrings.json')
 
 EXTRA_CLI_MODULES = [
     {
@@ -148,6 +148,26 @@ def iter_cli_module_paths(root: Path) -> Iterable[Path]:
             yield path
 
 
+def resolve_doctor_entry_path(root: Path) -> Optional[Path]:
+    """Resolve the doctor CLI entrypoint path.
+
+    Args:
+        root (Path): Repo root.
+
+    Returns:
+        Optional[Path]: Doctor entrypoint path when available.
+    """
+    cli_package_root = package_module_path(CLI_PACKAGE, root)
+    candidates = (
+        cli_package_root / 'doctor' / '__main__.py',
+        cli_package_root / 'doctor.py',
+    )
+    for path in candidates:
+        if path.exists():
+            return path
+    return None
+
+
 def is_cli_script(path: Path) -> bool:
     """Return whether a path contains a CLI app definition.
 
@@ -170,11 +190,11 @@ def build_cli_inventory(root: Path) -> List[CliEntry]:
         List[CliEntry]: CLI inventory entries.
     """
     cli_paths = list(iter_cli_scripts(root))
-    cache_ctx = _resolve_docstring_cache(root)
+    cache_ctx = resolve_docstring_cache(root)
     entries = _collect_cli_entries(root, cli_paths, cache_ctx)
     _append_extra_entries(entries, root, cache_ctx)
     _append_doctor_entries(entries, root, cache_ctx)
-    _finalize_docstring_cache(cache_ctx)
+    finalize_docstring_cache(cache_ctx)
     entries.sort(key=lambda item: item.command)
     return entries
 
@@ -188,17 +208,17 @@ def collect_cli_docstring_fingerprints(root: Path) -> Optional[List[str]]:
     Returns:
         Optional[List[str]]: Fingerprint tokens or None when cache disabled.
     """
-    cache_ctx = _resolve_docstring_cache(root)
+    cache_ctx = resolve_docstring_cache(root)
     if cache_ctx is None:
         return None
     tokens: List[str] = []
     for path in iter_cli_scripts(root):
-        doc = _module_docstring(path, cache_ctx=cache_ctx)
+        doc = module_docstring(path, cache_ctx=cache_ctx)
         digest = hashlib.sha256(doc.encode('utf-8')).hexdigest()
         tokens.append('{0}:{1}'.format(path.as_posix(), digest))
-    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
-    if doctor_path.exists():
-        doc = _module_docstring(doctor_path, cache_ctx=cache_ctx)
+    doctor_path = resolve_doctor_entry_path(root)
+    if doctor_path is not None:
+        doc = module_docstring(doctor_path, cache_ctx=cache_ctx)
         digest = hashlib.sha256(doc.encode('utf-8')).hexdigest()
         tokens.append('{0}:{1}'.format(doctor_path.as_posix(), digest))
     for spec in EXTRA_CLI_MODULES:
@@ -208,10 +228,10 @@ def collect_cli_docstring_fingerprints(root: Path) -> Optional[List[str]]:
         doc_path = _resolve_module_path(root, doc_module)
         if doc_path is None:
             continue
-        doc = _module_docstring(doc_path, cache_ctx=cache_ctx)
+        doc = module_docstring(doc_path, cache_ctx=cache_ctx)
         digest = hashlib.sha256(doc.encode('utf-8')).hexdigest()
         tokens.append('{0}:{1}'.format(doc_path.as_posix(), digest))
-    _finalize_docstring_cache(cache_ctx)
+    finalize_docstring_cache(cache_ctx)
     return tokens
 
 
@@ -279,28 +299,6 @@ def _iter_cli_scripts_cached(root: Path, candidates: Iterable[Path]) -> Iterable
         _save_cli_script_cache(cache_path, cache_entries)
 
 
-def _resolve_docstring_cache(root: Path) -> Optional[dict]:
-    """Resolve the CLI docstring cache context.
-
-    Args:
-        root (Path): Repo root.
-
-    Returns:
-        Optional[dict]: Cache context or None when disabled.
-    """
-    if not _resolve_cli_docstring_cache_enabled():
-        return None
-    cache_path = _resolve_cli_docstring_cache_path(root)
-    cache_entries = _load_cli_docstring_cache(cache_path)
-    return {
-        'root': root,
-        'path': cache_path,
-        'entries': cache_entries,
-        'state': {'dirty': False},
-        'keys': set(),
-    }
-
-
 def _collect_cli_entries(
     root: Path,
     cli_paths: List[Path],
@@ -354,10 +352,10 @@ def _append_doctor_entries(entries: List[CliEntry], root: Path, cache_ctx: Optio
         root (Path): Repo root.
         cache_ctx (Optional[dict]): Docstring cache context.
     """
-    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
-    if not doctor_path.exists():
+    doctor_path = resolve_doctor_entry_path(root)
+    if doctor_path is None:
         return
-    purpose = _module_docstring(doctor_path, cache_ctx=cache_ctx)
+    purpose = module_docstring(doctor_path, cache_ctx=cache_ctx)
     entries.append(
         CliEntry(command='di-effect doctor', purpose=purpose, source='di_effect_cli.doctor')
     )
@@ -385,184 +383,6 @@ def _append_extra_entries(entries: List[CliEntry], root: Path, cache_ctx: Option
             continue
         entries.append(entry)
         existing.add(entry.command)
-
-
-def _finalize_docstring_cache(cache_ctx: Optional[dict]) -> None:
-    """Finalize the docstring cache by pruning and persisting.
-
-    Args:
-        cache_ctx (Optional[dict]): Docstring cache context.
-    """
-    if not cache_ctx:
-        return
-    entries = cache_ctx['entries']
-    keys = cache_ctx['keys']
-    if _prune_cli_docstring_cache(entries, keys):
-        cache_ctx['state']['dirty'] = True
-    if cache_ctx['state']['dirty']:
-        _save_cli_docstring_cache(cache_ctx['path'], entries)
-
-
-def _resolve_cli_docstring_cache_enabled() -> bool:
-    """Return whether docstring caching is enabled.
-
-    Returns:
-        bool: True when caching is enabled.
-    """
-    raw = os.environ.get(CLI_DOCSTRING_CACHE_ENV)
-    if raw is None:
-        return False
-    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
-
-
-def _resolve_cli_docstring_cache_path(root: Path) -> Path:
-    """Resolve the docstring cache path.
-
-    Args:
-        root (Path): Repo root.
-
-    Returns:
-        Path: Cache file path.
-    """
-    raw = os.environ.get(CLI_DOCSTRING_CACHE_PATH_ENV)
-    if raw:
-        return Path(raw).expanduser().resolve()
-    return (root / DEFAULT_CLI_DOCSTRING_CACHE_PATH).resolve()
-
-
-def _load_cli_docstring_cache(path: Optional[Path]) -> Dict[str, dict]:
-    """Load the docstring cache file.
-
-    Args:
-        path (Optional[Path]): Cache file path.
-
-    Returns:
-        Dict[str, dict]: Cache entries.
-    """
-    if path is None:
-        return {}
-    try:
-        content = read_text(path, encoding='utf-8')
-    except OSError:
-        return {}
-    try:
-        payload = json.loads(content)
-    except json.JSONDecodeError:
-        return {}
-    if payload.get('version') != CLI_DOCSTRING_CACHE_VERSION:
-        return {}
-    entries = payload.get('entries', {})
-    return entries if isinstance(entries, dict) else {}
-
-
-def _save_cli_docstring_cache(path: Optional[Path], entries: Dict[str, dict]) -> None:
-    """Persist the docstring cache file.
-
-    Args:
-        path (Optional[Path]): Cache file path.
-        entries (Dict[str, dict]): Cache entries to write.
-    """
-    if path is None:
-        return
-    payload = {'version': CLI_DOCSTRING_CACHE_VERSION, 'entries': entries}
-    write_text(
-        path,
-        json.dumps(payload, indent=2, sort_keys=True) + '\n',
-        encoding='utf-8',
-        newline='\n',
-        ensure_parent=True,
-    )
-
-
-def _docstring_cache_get(path: Path, cache_ctx: Optional[dict]) -> Optional[str]:
-    """Retrieve a cached docstring when available.
-
-    Args:
-        path (Path): Script path.
-        cache_ctx (Optional[dict]): Cache context.
-
-    Returns:
-        Optional[str]: Cached docstring or None when unavailable.
-    """
-    if not cache_ctx:
-        return None
-    root = cache_ctx['root']
-    entries = cache_ctx['entries']
-    cache_key = format_path(path, root)
-    cache_ctx['keys'].add(cache_key)
-    token = _stat_token(path)
-    if token is None:
-        if cache_key in entries:
-            entries.pop(cache_key, None)
-            cache_ctx['state']['dirty'] = True
-        return ''
-    cached = entries.get(cache_key)
-    if cached and cached.get('token') == token:
-        return cached.get('docstring', '') or ''
-    return None
-
-
-def _docstring_cache_set(path: Path, docstring: str, cache_ctx: Optional[dict]) -> None:
-    """Store a docstring in the cache.
-
-    Args:
-        path (Path): Script path.
-        docstring (str): Docstring to store.
-        cache_ctx (Optional[dict]): Cache context.
-    """
-    if not cache_ctx:
-        return
-    root = cache_ctx['root']
-    entries = cache_ctx['entries']
-    cache_key = format_path(path, root)
-    cache_ctx['keys'].add(cache_key)
-    token = _stat_token(path)
-    if token is None:
-        if cache_key in entries:
-            entries.pop(cache_key, None)
-            cache_ctx['state']['dirty'] = True
-        return
-    entries[cache_key] = {'token': token, 'docstring': docstring}
-    cache_ctx['state']['dirty'] = True
-
-
-def _read_module_docstring(path: Path) -> str:
-    """Return module docstring without cache.
-
-    Args:
-        path (Path): Module file path.
-
-    Returns:
-        str: First sentence of the module docstring.
-    """
-    try:
-        text = read_text(path, encoding='utf-8-sig')
-    except OSError:
-        return ''
-    try:
-        tree = ast.parse(text)
-    except SyntaxError:
-        return ''
-    doc = ast.get_docstring(tree) or ''
-    return _first_sentence(doc)
-
-
-def _prune_cli_docstring_cache(entries: Dict[str, dict], keep_keys: set) -> bool:
-    """Prune docstring cache entries not in the keep set.
-
-    Args:
-        entries (Dict[str, dict]): Cache entries to prune.
-        keep_keys (set): Keys to retain.
-
-    Returns:
-        bool: True when entries were removed.
-    """
-    removed = False
-    for key in list(entries):
-        if key not in keep_keys:
-            entries.pop(key, None)
-            removed = True
-    return removed
 
 
 def _resolve_cli_script_cache_enabled() -> bool:
@@ -686,80 +506,6 @@ def _is_cli_script(path: Path) -> bool:
     return CLI_APP_RE.search(text) is not None
 
 
-def _first_sentence(text: str) -> str:
-    """Return the first sentence from text.
-
-    Args:
-        text (str): Text to scan.
-
-    Returns:
-        str: First sentence or full text when not found.
-    """
-    text = text.strip()
-    if not text:
-        return ''
-    length = len(text)
-    for idx, ch in enumerate(text):
-        if ch not in {'.', '!', '?'}:
-            continue
-        if (
-            ch == '.'
-            and 0 < idx < length - 1
-            and text[idx - 1].isdigit()
-            and text[idx + 1].isdigit()
-        ):
-            continue
-        if not _is_sentence_boundary(text, idx, length):
-            continue
-        return text[: idx + 1]
-    return text
-
-
-def _is_sentence_boundary(text: str, idx: int, length: int) -> bool:
-    """Return whether punctuation at ``idx`` ends a sentence.
-
-    Args:
-        text (str): Source text.
-        idx (int): Punctuation index in ``text``.
-        length (int): Cached ``len(text)`` for boundary checks.
-
-    Returns:
-        bool: True when the punctuation should terminate the first sentence.
-    """
-    if idx >= length - 1:
-        return True
-    next_char = text[idx + 1]
-    if next_char.isspace():
-        return True
-    if next_char in {'"', "'", ')', ']', '}'}:
-        if idx + 2 >= length:
-            return True
-        return text[idx + 2].isspace()
-    return False
-
-
-def _module_docstring(
-    path: Path,
-    *,
-    cache_ctx: Optional[dict] = None,
-) -> str:
-    """Return the module docstring with optional caching.
-
-    Args:
-        path (Path): Module file path.
-        cache_ctx (Optional[dict]): Cache context.
-
-    Returns:
-        str: First sentence of the module docstring.
-    """
-    cached = _docstring_cache_get(path, cache_ctx)
-    if cached is not None:
-        return cached
-    doc = _read_module_docstring(path)
-    _docstring_cache_set(path, doc, cache_ctx)
-    return doc
-
-
 def _entry_from_path(
     root: Path,
     path: Path,
@@ -776,7 +522,7 @@ def _entry_from_path(
         Optional[CliEntry]: CLI entry or None on error.
     """
     rel = path.relative_to(root).as_posix()
-    purpose = _module_docstring(path, cache_ctx=cache_ctx)
+    purpose = module_docstring(path, cache_ctx=cache_ctx)
     module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
     command = f'python -m {module}'
     return CliEntry(command=command, purpose=purpose, source=rel)
@@ -804,7 +550,7 @@ def _entry_from_module(
     doc_path = _resolve_module_path(root, doc_module)
     if doc_path is None:
         return None
-    purpose = _module_docstring(doc_path, cache_ctx=cache_ctx)
+    purpose = module_docstring(doc_path, cache_ctx=cache_ctx)
     source = format_path(doc_path, root)
     return CliEntry(command='python -m {0}'.format(module), purpose=purpose, source=source)
 
@@ -851,3 +597,35 @@ def _resolve_jobs(entry_count: int) -> int:
         requested = min(cpu_count, 4)
     requested = max(requested, 1)
     return min(requested, entry_count)
+
+
+def __getattr__(name: str) -> object:
+    """Expose extracted docstring helpers for compatibility.
+
+    Args:
+        name (str): Requested module attribute name.
+
+    Returns:
+        object: Delegated helper from ``inventory_docstrings``.
+
+    Raises:
+        AttributeError: Raised when ``name`` is not a delegated helper.
+    """
+    if name in {
+        '_docstring_cache_get',
+        '_docstring_cache_set',
+        '_finalize_docstring_cache',
+        '_first_sentence',
+        '_is_sentence_boundary',
+        '_load_cli_docstring_cache',
+        '_module_docstring',
+        '_prune_cli_docstring_cache',
+        '_read_module_docstring',
+        '_resolve_cli_docstring_cache_enabled',
+        '_resolve_cli_docstring_cache_path',
+        '_resolve_docstring_cache',
+        '_save_cli_docstring_cache',
+    }:
+        return getattr(inventory_docstrings_module, name)
+    message = 'module {0!r} has no attribute {1!r}'.format(__name__, name)
+    raise AttributeError(message)

@@ -116,6 +116,18 @@ decision = "retain"
 reason = "current identifies the active runtime scope selector."
 
 [[symbol_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/agents/state/executions.py"
+symbol = "current_execution_for_task"
+decision = "retain"
+reason = "current identifies the active execution selected for one task while the legacy helper name remains a compatibility surface."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution.py"
+symbol = "current_execution_for_task"
+decision = "retain"
+reason = "current identifies the active execution selected for one task while the legacy helper name remains a compatibility surface."
+
+[[symbol_entries]]
 path = "packages/di-effect-data/src/di_effect_data/fusion.py"
 symbol = "merge_latest_rows"
 decision = "retain"

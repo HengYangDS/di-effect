@@ -14,6 +14,7 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -23,6 +24,19 @@ from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_command
 from scripts.run.policy import preflight_cache as policy_preflight_cache
 from scripts.run.policy import shared as policy_shared
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    emit_timing_summary: Any
+    is_read_only_parallel_step: Any
+    parallel_readonly_enabled: Any
+    record_timing_telemetry: Any
+    run_steps: Any
 
 # ============================================================================
 # Exports
@@ -104,6 +118,8 @@ def _events_path(root: Path) -> Path:
     if path.is_absolute():
         return path
     return root / path
+
+
 def _append_jsonl(path: Path, payload: dict) -> None:
     """Append one JSON object as JSONL."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -503,9 +519,14 @@ def _emit_timing_summary(
             evidence.emit('{0}. {1} - {2:.2f}s'.format(idx, entry['label'], entry['seconds']))
 
 
-# Public aliases for cross-module callers.
-record_timing_telemetry = _record_timing_telemetry
-parallel_readonly_enabled = _parallel_readonly_enabled
-is_read_only_parallel_step = _is_read_only_parallel_step
-run_steps = _run_steps
-emit_timing_summary = _emit_timing_summary
+def __getattr__(name: str):
+    """Expose stable execution helpers without public alias shims."""
+    if name in {
+        'emit_timing_summary',
+        'is_read_only_parallel_step',
+        'parallel_readonly_enabled',
+        'record_timing_telemetry',
+        'run_steps',
+    }:
+        return globals()['_' + name]
+    raise AttributeError(name)

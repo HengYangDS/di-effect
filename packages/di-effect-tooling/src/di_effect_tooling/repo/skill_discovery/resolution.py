@@ -22,7 +22,7 @@ from xml.etree import ElementTree as ET
 
 from di_effect_tooling.evidence.session import resolve_evidence_dir as resolve_runtime_evidence_dir
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_EVENTS_JSONL
-from di_effect_tooling.repo.paths.tools_state import resolve_tools_state_subdir
+from di_effect_tooling.repo.control_plane_runtime import resolve_agents_runtime_dir
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 
 # ============================================================================
@@ -281,17 +281,8 @@ def _resolve_shared_control_plane_events_path(
     Returns:
         Path: Shared events log path.
     """
-    raw_agents_dir = str(os.environ.get('AGENTS_DIR') or '').strip()
-    if raw_agents_dir:
-        agents_dir = Path(raw_agents_dir)
-        if not agents_dir.is_absolute():
-            agents_dir = (root / agents_dir).resolve()
-        return agents_dir / 'events.log'
-    git_marker = root / '.git'
-    if not git_marker.exists():
-        return resolve_tools_state_subdir(root, 'agents') / 'events.log'
     state_root = primary_root or root
-    return resolve_tools_state_subdir(state_root, 'agents') / 'events.log'
+    return resolve_agents_runtime_dir(state_root, current_root=root) / 'events.log'
 
 
 def _candidate_test_report_roots(

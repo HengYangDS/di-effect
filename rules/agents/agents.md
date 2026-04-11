@@ -51,9 +51,17 @@ If conflicts exist, obey the highest authority.
 ## Execution Baselines
 
 - Baseline first: read relevant SSOT/ADR and existing code before changing design.
+- Before repo-dependent Python commands on a fresh or drifted machine, converge the checkout with
+  `python -m scripts.ops.bootstrap_local_workspace apply` or validate it with
+  `python -m scripts.ops.bootstrap_local_workspace doctor`.
+  Add `--ide pycharm` only when the current checkout is a PyCharm interaction plane or already has
+  local `.idea` state.
+  Resolve the canonical interpreter with `python -m scripts.env.manage_host_env python --ensure`
+  when shell activation is uncertain.
 - If the current checkout is the primary checkout and the task needs tracked repo changes, stop and
   bootstrap or reuse a linked task worktree first. Canonical bootstrap:
-  `python -m scripts.git.create_task_worktree <task-id> --ide-apply --open-pycharm`
+  `python -m scripts.git.create_task_worktree <task-id>`
+  Add `--ide-apply --open-pycharm` only for PyCharm worktrees.
 - Never suggest or perform remote publication of `task/*` or `integration/*`; for remote review,
   use `python -m scripts.git.export_submit_branch task/<task-id> --push`, and for local closure,
   use `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.

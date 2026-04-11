@@ -301,7 +301,7 @@ def _build_docker_command(
         [
             'set -euo pipefail',
             pip_upgrade,
-            'python -m pip install -r .config/requirements/requirements-dev.txt',
+            'python -m scripts.env.install_requirements --group dev --require-lock',
             'python -m tox -e {0} --skip-missing-interpreters false {1}'.format(
                 tox_env, tox_args
             ).strip(),

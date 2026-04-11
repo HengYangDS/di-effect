@@ -11,6 +11,7 @@ Boundary: Local file reads and pure string parsing only.
 
 import re
 from pathlib import Path
+from typing import Match
 from typing import Optional
 
 from di_effect_compat.attrs import frozen
@@ -37,7 +38,7 @@ _STATE_RE = re.compile(r'(?m)^- State: (?P<state>[^\r\n]+)\s*$')
 _LAST_UPDATED_RE = re.compile(r'(?m)^- Last Updated: (?P<date>\d{4}-\d{2}-\d{2})\s*$')
 
 
-@frozen
+@frozen(init=False)
 class OpenSpecTasksStatus:
     """Normalized tasks.md status and checklist counts.
 
@@ -60,6 +61,38 @@ class OpenSpecTasksStatus:
     state: Optional[str] = None
     progress_done: Optional[int] = None
     progress_total: Optional[int] = None
+
+    def __init__(
+        self,
+        exists: bool,
+        has_status_section: bool = False,
+        has_last_updated: bool = False,
+        checked_count: int = 0,
+        total_count: int = 0,
+        state: Optional[str] = None,
+        progress_done: Optional[int] = None,
+        progress_total: Optional[int] = None,
+    ) -> None:
+        """Initialize the immutable tasks status payload.
+
+        Args:
+            exists (bool): Whether the target tasks file exists.
+            has_status_section (bool): Whether `## Status` exists in the markdown text.
+            has_last_updated (bool): Whether a `- Last Updated:` status line exists.
+            checked_count (int): Number of checked checklist items.
+            total_count (int): Number of total checklist items.
+            state (Optional[str]): Raw `- State:` value when present.
+            progress_done (Optional[int]): Parsed progress numerator when present.
+            progress_total (Optional[int]): Parsed progress denominator when present.
+        """
+        object.__setattr__(self, 'exists', exists)
+        object.__setattr__(self, 'has_status_section', has_status_section)
+        object.__setattr__(self, 'has_last_updated', has_last_updated)
+        object.__setattr__(self, 'checked_count', checked_count)
+        object.__setattr__(self, 'total_count', total_count)
+        object.__setattr__(self, 'state', state)
+        object.__setattr__(self, 'progress_done', progress_done)
+        object.__setattr__(self, 'progress_total', progress_total)
 
     @property
     def state_normalized(self) -> Optional[str]:
@@ -183,11 +216,11 @@ def read_openspec_tasks_status(tasks_path: Path) -> OpenSpecTasksStatus:
 # ============================================================================
 
 
-def _optional_group(match: Optional[re.Match], group: str) -> Optional[str]:
+def _optional_group(match: Optional[Match[str]], group: str) -> Optional[str]:
     """Return one stripped regex group when present.
 
     Args:
-        match (Optional[re.Match]): Value for `match`.
+        match (Optional[Match[str]]): Value for `match`.
         group (str): Value for `group`.
 
     Returns:
@@ -199,11 +232,11 @@ def _optional_group(match: Optional[re.Match], group: str) -> Optional[str]:
     return text or None
 
 
-def _optional_int(match: Optional[re.Match], group: str) -> Optional[int]:
+def _optional_int(match: Optional[Match[str]], group: str) -> Optional[int]:
     """Return one integer regex group when present.
 
     Args:
-        match (Optional[re.Match]): Value for `match`.
+        match (Optional[Match[str]]): Value for `match`.
         group (str): Value for `group`.
 
     Returns:

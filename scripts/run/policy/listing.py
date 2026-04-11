@@ -7,12 +7,24 @@
 import json
 import sys
 from collections import OrderedDict
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import List
 from typing import Optional
 
 from di_effect_tooling.cli.output import emit_line
 from scripts.run.policy import shared as policy_shared
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    emit_gate_list: Any
+    list_steps_payload: Any
+    print_steps: Any
 
 # ============================================================================
 # Exports
@@ -223,7 +235,8 @@ def _emit_gate_list(
     )
 
 
-# Public aliases for cross-module callers.
-print_steps = _print_steps
-list_steps_payload = _list_steps_payload
-emit_gate_list = _emit_gate_list
+def __getattr__(name: str):
+    """Expose stable listing helpers without public alias shims."""
+    if name in {'emit_gate_list', 'list_steps_payload', 'print_steps'}:
+        return globals()['_' + name]
+    raise AttributeError(name)

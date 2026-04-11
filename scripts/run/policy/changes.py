@@ -8,6 +8,7 @@ import os
 import time
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Dict
 from typing import List
@@ -18,6 +19,18 @@ from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
 from scripts.run.policy import change_flags as policy_change_flags
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    configure_changed_scope_env: Any
+    handle_changed_only: Any
+    resolve_changed: Any
+    resolve_docs_scoped_files: Any
 
 # ============================================================================
 # Exports
@@ -163,8 +176,13 @@ def _handle_changed_only(
     return changed_files, change_flags, docs_scoped_files, steps
 
 
-# Public aliases for cross-module callers.
-configure_changed_scope_env = _configure_changed_scope_env
-resolve_changed = _resolve_changed
-resolve_docs_scoped_files = _resolve_docs_scoped_files
-handle_changed_only = _handle_changed_only
+def __getattr__(name: str):
+    """Expose stable change-scope helpers without public alias shims."""
+    if name in {
+        'configure_changed_scope_env',
+        'handle_changed_only',
+        'resolve_changed',
+        'resolve_docs_scoped_files',
+    }:
+        return globals()['_' + name]
+    raise AttributeError(name)

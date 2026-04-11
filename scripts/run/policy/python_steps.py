@@ -6,6 +6,7 @@
 
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import List
 from typing import Optional
 
@@ -14,6 +15,20 @@ from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_STRICT_CONFIG
 from scripts.run.policy import shared as policy_shared
 from scripts.run.policy import targets as policy_targets
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    append_docstr_coverage_step: Any
+    append_mypy_step: Any
+    append_public_import_contracts_step: Any
+    append_pydoclint_step: Any
+    append_ty_step: Any
+    build_py36_step: Any
 
 # ============================================================================
 # Exports
@@ -207,10 +222,15 @@ def _build_py36_step(
     )
 
 
-# Public aliases for cross-module callers.
-append_pydoclint_step = _append_pydoclint_step
-append_public_import_contracts_step = _append_public_import_contracts_step
-append_docstr_coverage_step = _append_docstr_coverage_step
-append_mypy_step = _append_mypy_step
-append_ty_step = _append_ty_step
-build_py36_step = _build_py36_step
+def __getattr__(name: str):
+    """Expose stable Python-step helpers without public alias shims."""
+    if name in {
+        'append_docstr_coverage_step',
+        'append_mypy_step',
+        'append_public_import_contracts_step',
+        'append_pydoclint_step',
+        'append_ty_step',
+        'build_py36_step',
+    }:
+        return globals()['_' + name]
+    raise AttributeError(name)

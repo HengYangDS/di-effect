@@ -371,7 +371,7 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
     and `packages/di-effect-tooling/src/di_effect_tooling/mcp/**` rooted at
     [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/)
 
-- If you add more rule files later, prefer **By file patterns** for language- or subtree-specific
+- If you add more rule files, prefer **By file patterns** for language- or subtree-specific
   guidance and use **By model decision** only for narrowly scoped conditional rules.
 - Point **Path to rules for AI Self-Review** at [`.aiassistant/rules/self-review.md`](../../../.aiassistant/rules/self-review.md).
 - Enable **Usage restrictions from [`.aiignore`](../../../.aiignore)** so AI Chat and related features skip noisy local
@@ -432,7 +432,7 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   documents that **Code completion** and **Next edit suggestions** depend on proprietary JetBrains
   models and are unavailable in pure BYOK mode.
 - Treat local models as a second tradeoff: they can be assigned to AI Assistant features, but local
-  models currently do not support invoking configured MCP tools.
+  models do not support invoking configured MCP tools.
 - If you add Junie MCP servers, keep the config sanitized and project-portable; do not copy
   machine-local secrets or absolute-path-only configs into tracked project files.
 

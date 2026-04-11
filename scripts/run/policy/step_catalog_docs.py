@@ -5,11 +5,21 @@
 # ============================================================================
 
 import sys
+from typing import TYPE_CHECKING
 from typing import List
 
 from scripts.run import doc_checks_markdown_lint
 from scripts.run.policy import constants as policy_constants
 from scripts.run.policy import shared as policy_shared
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    docs_and_reporting_steps: Any
 
 # ============================================================================
 # Exports
@@ -243,5 +253,8 @@ def _docs_and_reporting_steps(
     ]
 
 
-# Public alias for cross-module callers.
-docs_and_reporting_steps = _docs_and_reporting_steps
+def __getattr__(name: str):
+    """Expose stable doc-step helpers without public alias shims."""
+    if name == 'docs_and_reporting_steps':
+        return _docs_and_reporting_steps
+    raise AttributeError(name)

@@ -5,6 +5,7 @@
 # ============================================================================
 
 import sys
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import List
 
@@ -37,6 +38,15 @@ from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provid
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_cli_args
 from scripts.run.policy import constants as policy_constants
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    build_work_tracking_commands: Any
 
 # ============================================================================
 # Exports
@@ -535,5 +545,8 @@ def _build_work_tracking_commands(
     }
 
 
-# Public alias for cross-module callers.
-build_work_tracking_commands = _build_work_tracking_commands
+def __getattr__(name: str):
+    """Expose stable work-tracking command helpers without public alias shims."""
+    if name == 'build_work_tracking_commands':
+        return _build_work_tracking_commands
+    raise AttributeError(name)

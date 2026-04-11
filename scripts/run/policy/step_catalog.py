@@ -1,6 +1,7 @@
 """Static policy step catalog for run_policy."""
 
 import sys
+from typing import TYPE_CHECKING
 from typing import List
 
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_BANDIT_MODES
@@ -16,6 +17,16 @@ from di_effect_tooling.repo.packages import package_module_path
 from scripts.run.policy import constants as policy_constants
 from scripts.run.policy import shared as policy_shared
 from scripts.run.policy import step_catalog_docs as policy_step_catalog_docs
+from scripts.run.policy import step_catalog_work_tracking as policy_step_catalog_work_tracking
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    build_base_steps: Any
 
 # ============================================================================
 # Exports
@@ -57,19 +68,9 @@ def _build_base_steps(context: dict) -> List[dict]:
     audit_process_lifecycle_enabled = context['audit_process_lifecycle_enabled']
     guidelines_links_command = context['guidelines_links_command']
     guidelines_links_enabled = context['guidelines_links_enabled']
-    work_tracking_control_plane_lock_command = context['work_tracking_control_plane_lock_command']
-    work_tracking_provider_contract_command = context['work_tracking_provider_contract_command']
-    work_tracking_reconcile_command = context['work_tracking_reconcile_command']
-    work_tracking_stability_command = context['work_tracking_stability_command']
-    work_tracking_master_switch_command = context['work_tracking_master_switch_command']
-    work_tracking_ops_cycle_command = context['work_tracking_ops_cycle_command']
     non_semantic_naming_command = context['non_semantic_naming_command']
     semantic_identifier_review_command = context['semantic_identifier_review_command']
     doc_redirect_mapping_duplication_command = context['doc_redirect_mapping_duplication_command']
-    work_tracking_reconcile_enabled = context['work_tracking_reconcile_enabled']
-    work_tracking_stability_window_enabled = context['work_tracking_stability_window_enabled']
-    work_tracking_master_switch_enabled = context['work_tracking_master_switch_enabled']
-    work_tracking_ops_cycle_enabled = context['work_tracking_ops_cycle_enabled']
     non_semantic_naming_enabled = context['non_semantic_naming_enabled']
     active_scope_legacy_terms_enabled = context['active_scope_legacy_terms_enabled']
     format_selection_changed_command = context['format_selection_changed_command']
@@ -461,8 +462,8 @@ def _build_base_steps(context: dict) -> List[dict]:
             requires=['governance_reporting'],
         ),
         policy_shared.make_step(
-            'Generate governance reflection report',
-            [sys.executable, 'scripts/maintenance/generate_governance_reflection_report.py'],
+            'Generate governance weekly report',
+            [sys.executable, 'scripts/maintenance/generate_governance_weekly_report.py'],
             requires=['governance_reporting'],
             modes=[policy_constants.POLICY_MODE_FULL, policy_constants.POLICY_MODE_SCHEDULED],
         ),
@@ -652,67 +653,10 @@ def _build_base_steps(context: dict) -> List[dict]:
                 '--check',
             ],
         ),
-        policy_shared.make_step(
-            'Check work-tracking control-plane lock',
-            work_tracking_control_plane_lock_command,
-        ),
-        policy_shared.make_step(
-            'Check work-tracking provider contract',
-            work_tracking_provider_contract_command,
-        ),
+        *policy_step_catalog_work_tracking._work_tracking_steps(context),
         policy_shared.make_step(
             'Check primary worktree branch',
             [sys.executable, 'scripts/checks/check_primary_worktree_branch.py'],
-        ),
-        *(
-            [
-                policy_shared.make_step(
-                    'Reconcile work-tracking dual-track state',
-                    work_tracking_reconcile_command,
-                )
-            ]
-            if work_tracking_reconcile_enabled
-            else []
-        ),
-        *(
-            [
-                policy_shared.make_step(
-                    'Check work-tracking stability window',
-                    work_tracking_stability_command,
-                )
-            ]
-            if work_tracking_stability_window_enabled
-            else []
-        ),
-        *(
-            [
-                policy_shared.make_step(
-                    'Run work-tracking master-switch drill',
-                    work_tracking_master_switch_command,
-                )
-            ]
-            if work_tracking_master_switch_enabled
-            else []
-        ),
-        *(
-            [
-                policy_shared.make_step(
-                    'Run work-tracking master-switch snapshot',
-                    context['work_tracking_master_switch_snapshot_command'],
-                )
-            ]
-            if context['work_tracking_master_switch_snapshot_enabled']
-            else []
-        ),
-        *(
-            [
-                policy_shared.make_step(
-                    'Run work-tracking ops cycle',
-                    work_tracking_ops_cycle_command,
-                )
-            ]
-            if work_tracking_ops_cycle_enabled
-            else []
         ),
         *(
             [
@@ -818,5 +762,8 @@ def _build_base_steps(context: dict) -> List[dict]:
     return steps
 
 
-# Public alias for cross-module callers.
-build_base_steps = _build_base_steps
+def __getattr__(name: str):
+    """Expose stable step-catalog helpers without public alias shims."""
+    if name == 'build_base_steps':
+        return _build_base_steps
+    raise AttributeError(name)

@@ -22,6 +22,7 @@ from typing import Optional
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.control_plane_runtime import resolve_agents_runtime_dir
 from di_effect_tooling.repo.task_worktree import ensure_task_worktree
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name
@@ -317,13 +318,7 @@ def _control_plane_events_file(*, root: Path, env: Dict[str, str]) -> Path:
     Returns:
         Path: Resolved path to the shared ``events.log`` file.
     """
-    raw_agents_dir = str(env.get('AGENTS_DIR') or '').strip()
-    if not raw_agents_dir:
-        return root / 'var' / 'tools' / 'agents' / 'events.log'
-    agents_dir = Path(raw_agents_dir)
-    if not agents_dir.is_absolute():
-        agents_dir = (root / agents_dir).resolve()
-    return agents_dir / 'events.log'
+    return resolve_agents_runtime_dir(root, current_root=root, env=env) / 'events.log'
 
 
 def _event_task_id(event: Dict[str, object]) -> str:
@@ -335,8 +330,7 @@ def _event_task_id(event: Dict[str, object]) -> str:
     Returns:
         str: Extracted task id, or an empty string when none is present.
     """
-    payload = event.get('payload')
-    payload_dict = payload if isinstance(payload, dict) else {}
+    payload_dict = _payload_object_dict(event.get('payload'))
     return str(event.get('task_id') or payload_dict.get('task_id') or '').strip()
 
 
@@ -349,9 +343,26 @@ def _event_task_branch(event: Dict[str, object]) -> str:
     Returns:
         str: Extracted task-branch token, or an empty string when none is present.
     """
-    payload = event.get('payload')
-    payload_dict = payload if isinstance(payload, dict) else {}
+    payload_dict = _payload_object_dict(event.get('payload'))
     return str(payload_dict.get('task_branch') or event.get('task_branch') or '').strip()
+
+
+def _payload_object_dict(payload: object) -> Dict[str, object]:
+    """Return one string-keyed event payload dictionary.
+
+    Args:
+        payload (object): Candidate event payload.
+
+    Returns:
+        Dict[str, object]: Dictionary with string keys when the payload is a mapping, otherwise
+            an empty dictionary.
+    """
+    if not isinstance(payload, dict):
+        return {}
+    normalized: Dict[str, object] = {}
+    for key, value in payload.items():
+        normalized[str(key)] = value
+    return normalized
 
 
 def _has_any_tasks(*, root: Path, env: Dict[str, str], runtime_provider: str) -> bool:

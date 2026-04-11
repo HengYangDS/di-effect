@@ -20,14 +20,13 @@ from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.inventory import resolve_doctor_entry_path
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.layout import CLI_PACKAGE
-from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.runbook_registry_inventory import (
     RUNBOOK_CLI_INVENTORY_END_MARKER as END_MARKER,
@@ -247,8 +246,8 @@ def _collect_cli_sources(root: Path) -> List[Path]:
             continue
         seen.add(resolved)
         entries.append(resolved)
-    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
-    if doctor_path.exists():
+    doctor_path = resolve_doctor_entry_path(root)
+    if doctor_path is not None:
         resolved = doctor_path.resolve()
         if resolved not in seen:
             entries.append(resolved)

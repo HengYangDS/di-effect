@@ -5,6 +5,7 @@
 # ============================================================================
 
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 from typing import Optional
 
 from di_effect_stdlib.config.env import get_env
@@ -18,6 +19,17 @@ from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_CHANGED
 from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_ENV
 from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_FULL
 from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_WARN
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    apply_policy_mode: Any
+    resolve_section_governance_stage: Any
+    validate_list_mode: Any
 
 # ============================================================================
 # Exports
@@ -107,7 +119,12 @@ def _resolve_section_governance_stage(policy_mode: str) -> str:
     return SECTION_GOVERNANCE_STAGE_FULL
 
 
-# Public aliases for cross-module callers.
-validate_list_mode = _validate_list_mode
-apply_policy_mode = _apply_policy_mode
-resolve_section_governance_stage = _resolve_section_governance_stage
+def __getattr__(name: str):
+    """Expose stable mode helpers without public alias shims."""
+    if name in {
+        'apply_policy_mode',
+        'resolve_section_governance_stage',
+        'validate_list_mode',
+    }:
+        return globals()['_' + name]
+    raise AttributeError(name)

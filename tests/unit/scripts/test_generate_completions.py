@@ -157,14 +157,16 @@ def test_build_completion_entries_for_paths_uses_shared_target_normalizer(monkey
 def test_build_completion_entries_for_paths_includes_targeted_script_and_doctor(tmp_path):
     script_path = tmp_path / 'scripts' / 'checks' / 'demo.py'
     _write_script(script_path, 'import typer\napp = typer.Typer()\n')
-    doctor_path = tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor.py'
+    doctor_path = (
+        tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor' / '__main__.py'
+    )
     _write_script(doctor_path, 'VALUE = 1\n')
 
     entries = generate_completions._build_completion_entries_for_paths(  # noqa: SLF001
         tmp_path,
         [
             Path('scripts/checks/demo.py'),
-            Path('packages/di-effect-cli/src/di_effect_cli/doctor.py'),
+            Path('packages/di-effect-cli/src/di_effect_cli/doctor/__main__.py'),
         ],
     )
 
@@ -173,3 +175,31 @@ def test_build_completion_entries_for_paths_includes_targeted_script_and_doctor(
         ('di-effect init', 'di_effect_cli.doctor'),
         ('python -m scripts.checks.demo', 'scripts/checks/demo.py'),
     ]
+
+
+def test_build_completion_entries_for_paths_ignores_cli_package_helpers(tmp_path):
+    doctor_main = (
+        tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor' / '__main__.py'
+    )
+    helper_path = (
+        tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor' / 'plugins.py'
+    )
+    _write_script(doctor_main, 'VALUE = 1\n')
+    _write_script(helper_path, 'import typer\nhelper = typer.Typer()\n')
+
+    entries = generate_completions._build_completion_entries_for_paths(  # noqa: SLF001
+        tmp_path,
+        [Path('packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py')],
+    )
+
+    assert [(entry.command, entry.source) for entry in entries] == [
+        ('di-effect doctor', 'di_effect_cli.doctor'),
+        ('di-effect init', 'di_effect_cli.doctor'),
+    ]
+
+
+def test_resolve_jobs_is_forced_to_one(monkeypatch):
+    monkeypatch.setenv('DI_EFFECT_COMPLETIONS_JOBS', '8')
+
+    assert generate_completions._resolve_jobs(10, None) == 1  # noqa: SLF001
+    assert generate_completions._resolve_jobs(10, 4) == 1  # noqa: SLF001

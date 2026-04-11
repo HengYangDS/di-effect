@@ -94,6 +94,16 @@ _PYCHARM_LAUNCHER_OPTION = typer.Option(
     '--pycharm-launcher',
     help='Explicit PyCharm launcher path or command name.',
 )
+_WORKSPACE_DOCTOR_OPTION = typer.Option(
+    True,
+    '--workspace-doctor/--skip-workspace-doctor',
+    help='Run workspace bootstrap doctor --dry-run inside the created worktree.',
+)
+_EXECUTION_RECONCILE_OPTION = typer.Option(
+    True,
+    '--execution-reconcile/--skip-execution-reconcile',
+    help='Materialize or refresh shared task execution authority for the created worktree.',
+)
 
 
 @app.command()
@@ -105,6 +115,8 @@ def run(
     ide_apply: bool = _IDE_APPLY_OPTION,
     open_pycharm: bool = _OPEN_PYCHARM_OPTION,
     pycharm_launcher: Optional[str] = _PYCHARM_LAUNCHER_OPTION,
+    workspace_doctor: bool = _WORKSPACE_DOCTOR_OPTION,
+    execution_reconcile: bool = _EXECUTION_RECONCILE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -117,6 +129,8 @@ def run(
         ide_apply=ide_apply,
         open_pycharm=open_pycharm,
         pycharm_launcher=pycharm_launcher,
+        workspace_doctor=workspace_doctor,
+        execution_reconcile=execution_reconcile,
     )
     apply_cli_options(
         ctx,
@@ -159,7 +173,11 @@ def _run(args: SimpleNamespace, *, current_root: Path) -> int:
         )
     )
     try:
-        _run_post_create_actions(args, worktree_root=result.worktree_path)
+        _run_post_create_actions(
+            args,
+            worktree_root=result.worktree_path,
+            task_branch=result.task_branch,
+        )
     except RuntimeError as exc:
         emit_line(str(exc), file=sys.stderr)
         return 1
@@ -177,18 +195,28 @@ def _resolve_target_path(raw_path: Optional[str]) -> Optional[Path]:
     return candidate.resolve()
 
 
-def _run_post_create_actions(args: SimpleNamespace, *, worktree_root: Path) -> None:
+def _run_post_create_actions(
+    args: SimpleNamespace,
+    *,
+    worktree_root: Path,
+    task_branch: Optional[str] = None,
+) -> None:
     """Run optional post-create actions for the new worktree.
 
     Args:
         args (SimpleNamespace): Parsed CLI arguments.
         worktree_root (Path): Created worktree root.
+        task_branch (Optional[str]): Task branch bound to the created worktree.
 
     Raises:
         RuntimeError: If one explicit post-create action fails.
     """
     if bool(getattr(args, 'ide_apply', False)):
         _apply_ide_template(worktree_root)
+    if bool(getattr(args, 'execution_reconcile', False)) and task_branch:
+        _reconcile_task_execution(worktree_root, task_branch=task_branch)
+    if bool(getattr(args, 'workspace_doctor', True)):
+        _doctor_workspace(worktree_root)
     if not bool(getattr(args, 'open_pycharm', False)):
         return
     launcher = _resolve_pycharm_launcher(getattr(args, 'pycharm_launcher', None))
@@ -220,6 +248,62 @@ def _apply_ide_template(worktree_root: Path) -> None:
         )
         raise RuntimeError(message)
     emit_line('Applied PyCharm template in {0}'.format((worktree_root / '.idea').as_posix()))
+
+
+def _doctor_workspace(worktree_root: Path) -> None:
+    """Run the workspace bootstrap doctor preview inside one worktree."""
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.ops.bootstrap_local_workspace',
+        'doctor',
+        '--dry-run',
+    ]
+    result = run_command(
+        command,
+        cwd=worktree_root,
+        capture_output=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode != 0:
+        detail = str(result.stderr or result.stdout or '').strip()
+        message = 'Workspace bootstrap doctor failed in {0}: {1}'.format(
+            worktree_root.as_posix(),
+            detail or 'unknown error',
+        )
+        raise RuntimeError(message)
+    emit_line('Validated workspace bootstrap doctor in {0}'.format(worktree_root.as_posix()))
+
+
+def _reconcile_task_execution(worktree_root: Path, *, task_branch: str) -> None:
+    """Materialize or refresh task execution authority for one task worktree."""
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.git.reconcile_task_executions',
+        task_branch,
+    ]
+    result = run_command(
+        command,
+        cwd=worktree_root,
+        capture_output=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode != 0:
+        detail = str(result.stderr or result.stdout or '').strip()
+        message = 'Task execution reconcile failed in {0}: {1}'.format(
+            worktree_root.as_posix(),
+            detail or 'unknown error',
+        )
+        raise RuntimeError(message)
+    emit_line(
+        'Reconciled task execution authority for {0} in {1}'.format(
+            task_branch,
+            worktree_root.as_posix(),
+        )
+    )
 
 
 def _resolve_pycharm_launcher(raw_launcher: Optional[str]) -> str:

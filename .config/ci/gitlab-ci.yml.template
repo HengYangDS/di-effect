@@ -92,23 +92,13 @@ before_script:
     python -m pip install --upgrade pip
   fi
 - |
-  if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
-    python -m pip install -r .config/requirements/requirements-dev.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
-  else
-    python -m pip install -r .config/requirements/requirements-dev.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
-  fi
+  python -m scripts.env.install_requirements --group dev --require-lock
+  # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
+  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
+  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
+  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
+  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
+  # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
 
 .install_node_24: &install_node_24 |
   set -e
@@ -218,12 +208,7 @@ precommit:
   script:
   - *install_node_24
   - python -m pip install --upgrade pip
-  - |
-    if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
-      python -m pip install -r .config/requirements/requirements-dev.lock
-    else
-      python -m pip install -r .config/requirements/requirements-dev.txt
-    fi
+  - python -m scripts.env.install_requirements --group dev --require-lock
   - *install_pre_commit
   - |
     base=""

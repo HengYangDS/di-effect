@@ -5,11 +5,21 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import List
 
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.workflow.cache import load_cache_entries
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    maybe_emit_preflight_cache_skip: Any
 
 # ============================================================================
 # Exports
@@ -543,5 +553,8 @@ def _maybe_emit_preflight_cache_skip(
     return False
 
 
-# Public alias for cross-module callers.
-maybe_emit_preflight_cache_skip = _maybe_emit_preflight_cache_skip
+def __getattr__(name: str):
+    """Expose stable preflight helpers without public alias shims."""
+    if name == 'maybe_emit_preflight_cache_skip':
+        return _maybe_emit_preflight_cache_skip
+    raise AttributeError(name)

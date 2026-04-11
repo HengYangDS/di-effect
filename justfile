@@ -400,28 +400,47 @@ markdown-compact-metrics-fix:
 # ==============================================================================
 dev-install:
     python -c "import subprocess, sys; spec='pip<24' if sys.version_info < (3, 8) else 'pip'; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--upgrade', '--disable-pip-version-check', spec])"
-    python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-dev.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-dev.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+    # resolves .config/requirements/requirements-dev.lock (fallback: .config/requirements/requirements-dev.txt)
+    python -m scripts.env.install_requirements --group dev
 
 optional-install-pydantic1:
-    python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic1.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic1.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+    python -m scripts.env.install_requirements --group optional-pydantic1
 
 optional-install-pydantic2:
-    python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+    python -m scripts.env.install_requirements --group optional-pydantic2
 
 optional-install-pydantic2-orchestration:
-    python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-orchestration.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-orchestration.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+    python -m scripts.env.install_requirements --group optional-pydantic2-orchestration
 
 optional-install-pydantic2-governance:
-    python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-governance.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-governance.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+    python -m scripts.env.install_requirements --group optional-pydantic2-governance
 
 optional-install-pydantic2-db:
-    python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-db.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-db.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+    python -m scripts.env.install_requirements --group optional-pydantic2-db
 
 optional-install-pydantic2-dataeng:
-    python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-dataeng.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-dataeng.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"
+    python -m scripts.env.install_requirements --group optional-pydantic2-dataeng
+
+host-env-doctor:
+    python -m scripts.env.manage_host_env doctor
+
+host-env-apply:
+    python -m scripts.env.manage_host_env apply
+
+host-python:
+    python -m scripts.env.manage_host_env python --ensure
+
+workspace-doctor provider='' profile='':
+    python -m scripts.ops.bootstrap_local_workspace doctor --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"
+
+workspace-bootstrap provider='' profile='':
+    python -m scripts.ops.bootstrap_local_workspace apply --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"
 
 env-help:
-    python -m scripts.env.bootstrap_env
+    python -m scripts.env.bootstrap_env --tool host
+
+env-legacy-help:
+    python -m scripts.env.bootstrap_env --tool legacy
 
 env-uv:
     python -m scripts.env.bootstrap_env --tool uv

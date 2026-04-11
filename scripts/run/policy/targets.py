@@ -38,36 +38,8 @@ from scripts.run.policy.constants import MAX_INLINE_TARGETS_LEN
 from scripts.run.policy.constants import POLICY_CHANGES_MD_ENV
 
 # ============================================================================
-# Exports
+# Types and Constants
 # ============================================================================
-
-__all__ = [
-    'collect_bom_targets',
-    'collect_changed_package_python_targets',
-    'collect_compat_import_targets',
-    'collect_doc_registry_sync_targets',
-    'collect_docstr_targets',
-    'collect_guidelines_link_targets',
-    'collect_markdown_targets',
-    'collect_module_dependency_contract_targets',
-    'collect_package_import_contract_targets',
-    'collect_process_lifecycle_targets',
-    'collect_pydoclint_targets',
-    'collect_py36_targets',
-    'collect_resource_uri_targets',
-    'collect_ruff_targets',
-    'collect_script_private_access_targets',
-    'filter_markdown_targets',
-    'include_changes_md',
-    'requires_full_compat_import_scan',
-    'requires_full_doc_registry_sync_scan',
-    'requires_full_module_dependency_contracts_scan',
-    'requires_full_package_import_contracts_scan',
-    'requires_full_resource_uri_scan',
-    'requires_full_script_private_access_scan',
-    'ruff_default_paths',
-    'should_inline_targets',
-]
 
 # Changed-only scope for compat/resource checks
 _COMPAT_IMPORTS_EXTRA_TARGETS = tuple(Path(item).as_posix() for item in PY36_COMPAT_EXTRA_ROOTS)
@@ -533,29 +505,34 @@ def _should_inline_targets(targets: List[str]) -> bool:
     return not (len(targets) > MAX_INLINE_TARGETS or total_len > MAX_INLINE_TARGETS_LEN)
 
 
-# Public aliases for cross-module callers.
-requires_full_compat_import_scan = _requires_full_compat_import_scan
-requires_full_resource_uri_scan = _requires_full_resource_uri_scan
-requires_full_package_import_contracts_scan = _requires_full_package_import_contracts_scan
-requires_full_script_private_access_scan = _requires_full_script_private_access_scan
-requires_full_module_dependency_contracts_scan = _requires_full_module_dependency_contracts_scan
-requires_full_doc_registry_sync_scan = _requires_full_doc_registry_sync_scan
-collect_compat_import_targets = _collect_compat_import_targets
-collect_resource_uri_targets = _collect_resource_uri_targets
-collect_package_import_contract_targets = _collect_package_import_contract_targets
-collect_script_private_access_targets = _collect_script_private_access_targets
-collect_doc_registry_sync_targets = _collect_doc_registry_sync_targets
-ruff_default_paths = _ruff_default_paths
-collect_ruff_targets = _collect_ruff_targets
-collect_pydoclint_targets = _collect_pydoclint_targets
-collect_docstr_targets = _collect_docstr_targets
-collect_py36_targets = _collect_py36_targets
-collect_changed_package_python_targets = _collect_changed_package_python_targets
-collect_process_lifecycle_targets = _collect_process_lifecycle_targets
-collect_module_dependency_contract_targets = _collect_module_dependency_contract_targets
-collect_markdown_targets = _collect_markdown_targets
-collect_guidelines_link_targets = _collect_guidelines_link_targets
-include_changes_md = _include_changes_md
-filter_markdown_targets = _filter_markdown_targets
-collect_bom_targets = _collect_bom_targets
-should_inline_targets = _should_inline_targets
+def __getattr__(name: str):
+    """Expose stable target helpers without public alias shims."""
+    if name in {
+        'collect_bom_targets',
+        'collect_changed_package_python_targets',
+        'collect_compat_import_targets',
+        'collect_doc_registry_sync_targets',
+        'collect_docstr_targets',
+        'collect_guidelines_link_targets',
+        'collect_markdown_targets',
+        'collect_module_dependency_contract_targets',
+        'collect_package_import_contract_targets',
+        'collect_process_lifecycle_targets',
+        'collect_pydoclint_targets',
+        'collect_py36_targets',
+        'collect_resource_uri_targets',
+        'collect_ruff_targets',
+        'collect_script_private_access_targets',
+        'filter_markdown_targets',
+        'include_changes_md',
+        'requires_full_compat_import_scan',
+        'requires_full_doc_registry_sync_scan',
+        'requires_full_module_dependency_contracts_scan',
+        'requires_full_package_import_contracts_scan',
+        'requires_full_resource_uri_scan',
+        'requires_full_script_private_access_scan',
+        'ruff_default_paths',
+        'should_inline_targets',
+    }:
+        return globals()['_' + name]
+    raise AttributeError(name)

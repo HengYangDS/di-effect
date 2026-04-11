@@ -162,6 +162,35 @@ def test_build_change_flags_detects_openspec_taxonomy_scope():
     assert flags['openspec_taxonomy'] is True
 
 
+def test_collect_cli_smoke_targets_scopes_cli_package_to_changed_files(tmp_path: Path):
+    package_file = (
+        tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor' / 'plugins.py'
+    )
+    package_file.parent.mkdir(parents=True, exist_ok=True)
+    package_file.write_text('helper = 1\n', encoding='utf-8')
+
+    targets = policy_change_flags.collect_cli_smoke_targets(
+        tmp_path,
+        ['packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py'],
+    )
+
+    assert targets == ['packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py']
+
+
+def test_collect_cli_smoke_targets_falls_back_to_cli_package_when_only_deleted_file_changed(
+    tmp_path: Path,
+):
+    package_dir = tmp_path / 'packages' / 'di-effect-cli'
+    package_dir.mkdir(parents=True, exist_ok=True)
+
+    targets = policy_change_flags.collect_cli_smoke_targets(
+        tmp_path,
+        ['packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py'],
+    )
+
+    assert targets == ['packages/di-effect-cli']
+
+
 def test_attach_step_groups_assigns_metadata_and_sorts_by_group_order():
     steps = [
         {
