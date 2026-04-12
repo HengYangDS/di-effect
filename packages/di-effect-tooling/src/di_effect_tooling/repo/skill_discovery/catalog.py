@@ -14,6 +14,8 @@ from typing import Dict
 
 import yaml  # type: ignore[import]
 
+from di_effect_stdlib.io.text import read_lines
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -63,9 +65,8 @@ def parse_skill_frontmatter(path: Path) -> Dict[str, str]:
     Returns:
         Dict[str, str]: Parsed frontmatter fields.
     """
-    text = path.read_text(encoding='utf-8')
-    lines = text.splitlines()
-    if len(lines) < _SKILL_FRONTMATTER_MIN_LINES or lines[0].lstrip('\ufeff').strip() != '---':
+    lines = read_lines(path, encoding='utf-8')
+    if len(lines) < _SKILL_FRONTMATTER_MIN_LINES or lines[0].strip() != '---':
         return {}
     closing_index = None
     for index, line in enumerate(lines[1:], start=1):

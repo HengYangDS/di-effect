@@ -8,6 +8,7 @@ import importlib
 from pathlib import Path
 
 import di_effect_tooling.repo.config_layout_policy as config_layout_policy
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 
 # ============================================================================
 # Tests
@@ -28,36 +29,36 @@ def test_defaults_are_loaded():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'config_layout.toml'
-    policy_path.write_text(
-        '\n'.join(
-            [
-                '[config_root]',
-                'allowed_dirs = ["cfg"]',
-                'allowed_files = ["README.md", "OWNERS"]',
-                '',
-                '[lint]',
-                'baseline_pattern = "*-baseline.custom.json"',
-                'allowed_files = ["README.md", "manifest.toml"]',
-                'allowed_dirs = ["python"]',
-                'required_files = ["cfg/lint/a.toml"]',
-                'forbidden_paths = ["cfg/lint/legacy.toml"]',
-                '',
-                '[lint.subdirs.python]',
-                'allowed_files = ["README.md", "flake8.ini"]',
-                '',
-                '[agent_automation]',
-                'allowed_suffixes = [".toml", ".json"]',
-                '',
-                '[tooling_repo]',
-                'directory = "./config/repo"',
-                '',
-                '[[tooling_repo.required]]',
-                'path = "a.toml"',
-                'label = "policy a"',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        policy_path,
+        {
+            'config_root': {
+                'allowed_dirs': ['cfg'],
+                'allowed_files': ['README.md', 'OWNERS'],
+            },
+            'lint': {
+                'baseline_pattern': '*-baseline.custom.json',
+                'allowed_files': ['README.md', 'manifest.toml'],
+                'allowed_dirs': ['python'],
+                'required_files': ['cfg/lint/a.toml'],
+                'forbidden_paths': ['cfg/lint/legacy.toml'],
+                'subdirs': {
+                    'python': {
+                        'allowed_files': ['README.md', 'flake8.ini'],
+                    }
+                },
+            },
+            'agent_automation': {'allowed_suffixes': ['.toml', '.json']},
+            'tooling_repo': {
+                'directory': './config/repo',
+                'required': [
+                    {
+                        'path': 'a.toml',
+                        'label': 'policy a',
+                    }
+                ],
+            },
+        },
     )
 
     monkeypatch.setenv('DI_EFFECT_CONFIG_LAYOUT_POLICY_PATH', str(policy_path))

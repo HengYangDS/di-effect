@@ -21,6 +21,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.git.commands import git_is_dirty
+from di_effect_tooling.process.commands import decode_external_text
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.task_worktree import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree import ensure_task_worktree
@@ -483,7 +484,6 @@ def _branch_is_landed_in_primary(root: Path, *, branch_name: str, primary_branch
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode == 0:
         return True
@@ -508,7 +508,6 @@ def _branch_has_unlanded_commits(root: Path, *, branch_name: str, primary_branch
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -583,7 +582,7 @@ def _git_apply(root: Path, patch_text: str) -> None:
     )
     if result.returncode == 0:
         return
-    detail = (result.stderr or result.stdout or b'').decode('utf-8', 'replace').strip()
+    detail = decode_external_text(result.stderr or result.stdout or b'').strip()
     message = 'Failed to apply dirty-worktree handoff patch: {0}'.format(detail or 'unknown')
     raise RuntimeError(message)
 
@@ -595,7 +594,6 @@ def _git_text(root: Path, args: list) -> str:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode == 0:
         return str(result.stdout or '')
@@ -630,7 +628,6 @@ def _run_git(root: Path, args: list, *, failure_prefix: str) -> None:
         env=dict(os.environ),
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode == 0:
         return

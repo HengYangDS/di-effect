@@ -15,6 +15,7 @@ from typing import Optional
 
 from di_effect_compat.attrs import frozen
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import reject_utf8_bom
 
 # ============================================================================
 # Exports
@@ -30,8 +31,8 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_CHECKBOX_DONE_RE = re.compile(r'(?m)^- \[x\] ')
-_CHECKBOX_TOTAL_RE = re.compile(r'(?m)^- \[[ x]\] ')
+_CHECKBOX_DONE_RE = re.compile(r'(?m)^- \[x\]\s*')
+_CHECKBOX_TOTAL_RE = re.compile(r'(?m)^- \[[ x]\]\s*')
 _PROGRESS_RE = re.compile(r'(?m)^- Progress: (?P<done>\d+)/(?P<total>\d+) completed\s*$')
 _STATE_RE = re.compile(r'(?m)^- State: (?P<state>[^\r\n]+)\s*$')
 _LAST_UPDATED_RE = re.compile(r'(?m)^- Last Updated: (?P<date>\d{4}-\d{2}-\d{2})\s*$')
@@ -146,7 +147,7 @@ def parse_openspec_tasks_status(text: str) -> OpenSpecTasksStatus:
     Returns:
         OpenSpecTasksStatus: Computed result.
     """
-    content = str(text or '')
+    content = reject_utf8_bom(str(text or ''), source='OpenSpec tasks status text')
     state_match = _STATE_RE.search(content)
     progress_match = _PROGRESS_RE.search(content)
     last_updated_match = _LAST_UPDATED_RE.search(content)
@@ -173,9 +174,7 @@ def read_openspec_tasks_status(tasks_path: Path) -> OpenSpecTasksStatus:
     """
     if not tasks_path.is_file():
         return OpenSpecTasksStatus(exists=False)
-    return parse_openspec_tasks_status(
-        read_text(tasks_path, encoding='utf-8-sig', errors='replace')
-    )
+    return parse_openspec_tasks_status(read_text(tasks_path, encoding='utf-8'))
 
 
 # ============================================================================

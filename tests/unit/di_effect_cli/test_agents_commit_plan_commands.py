@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import di_effect_cli.agents.commands.commit.command as commit_cmd
 import di_effect_cli.agents.commands.commit.plan as commit_plan
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Helpers
@@ -23,7 +23,7 @@ def _make_paths(root: Path) -> SimpleNamespace:
         checkout_root=root,
         state_root=root,
         base_dir=base_dir,
-        events_file=base_dir / 'events.log',
+        chronicle_file=root / 'var' / 'system' / 'chronicle.jsonl',
         board_file=base_dir / 'board.md',
         claims_dir=base_dir / 'claims',
         handoffs_dir=base_dir / 'handoffs',
@@ -160,7 +160,7 @@ def test_commit_command_plan(monkeypatch, tmp_path, capsys):
         require_enabled=False,
     )
     assert commit_cmd.run_commit(args) == 0
-    payload = json.loads(capsys.readouterr().out)
+    payload = parse_json_mapping_text(capsys.readouterr().out)
     assert payload['ok'] is True
     assert payload['plan'] is True
     assert payload.get('skipped') is not True

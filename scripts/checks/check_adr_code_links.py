@@ -13,6 +13,7 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
@@ -258,7 +259,7 @@ def _validate_registry(root: Path, registry: Path, adr_root: Path) -> List[str]:
             'ADR code link registry not found: {0}'.format(registry.relative_to(root).as_posix())
         ]
 
-    text = registry.read_text(encoding='utf-8')
+    text = read_text(registry, encoding='utf-8')
     adr_to_code, code_to_adr, errors = _parse_registry(
         text,
         doc_rel=registry.relative_to(root),
@@ -333,7 +334,7 @@ def _mapped_code_paths(root: Path, registry: Path) -> Set[str]:
     """Return mapped code paths from registry for scope relevance checks."""
     if not registry.exists():
         return set()
-    text = registry.read_text(encoding='utf-8')
+    text = read_text(registry, encoding='utf-8')
     adr_to_code, code_to_adr, errors = _parse_registry(
         text,
         doc_rel=registry.relative_to(root),

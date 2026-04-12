@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import sys
 from datetime import datetime
@@ -20,10 +19,12 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.loaders.files import load_json_document
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -32,6 +33,12 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.repo.agent_guide_contract_policy import AGENT_GUIDE_REQUIRED_READING
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.chronicle_runtime import event_status as chronicle_event_status
+from di_effect_tooling.repo.chronicle_runtime import event_task_id as chronicle_event_task_id
+from di_effect_tooling.repo.chronicle_runtime import event_timestamp as chronicle_event_timestamp
+from di_effect_tooling.repo.chronicle_runtime import event_type as chronicle_event_type
+from di_effect_tooling.repo.chronicle_runtime import load_transition_chronicle_rows
+from di_effect_tooling.repo.chronicle_runtime import resolve_shared_chronicle_file
 from di_effect_tooling.repo.opportunity_defaults import refactor_opportunity_tasks_runtime_json
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
@@ -40,6 +47,7 @@ from di_effect_tooling.repo.work_tracking_defaults import default_master_provide
 from di_effect_tooling.repo.work_tracking_defaults import work_tracking_state_mirror_runtime_json
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
+from di_effect_tooling.workflow.coercion import parse_utc_timestamp
 from di_effect_tooling.workflow.control_plane_task_worktree import _build_agents_command
 from di_effect_tooling.workflow.control_plane_task_worktree import _git_has_changes  # noqa: F401
 from di_effect_tooling.workflow.control_plane_task_worktree import _has_any_tasks  # noqa: F401
@@ -61,7 +69,6 @@ from di_effect_tooling.workflow.runtime_provider import (
     resolve_runtime_provider as resolve_runtime_provider_shared,
 )
 from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -312,7 +319,12 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         profile=profile,
         policy_mode=policy_mode,
         test_mode=test_mode,
@@ -345,14 +357,11 @@ def run(  # noqa: PLR0913
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute the agentic workflow."""
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
 
     policy_mode, test_mode, docs_mode = _resolve_modes(args)
@@ -1596,8 +1605,7 @@ def _write_summary(
         'weekly_metrics': _to_rel_path(evidence, weekly_metrics_path),
         'steps': steps,
     }
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
+    write_json_mapping(path, payload, ensure_parent=True, sort_keys=True)
     return path
 
 
@@ -1615,14 +1623,15 @@ def _write_weekly_metrics(
     runtime_provider: str,
 ) -> Optional[Path]:
     """Write lightweight weekly workflow metrics."""
+    _ = env
     if not evidence.evidence_dir:
         return None
     runtime_caps = _runtime_capabilities(runtime_provider)
-    events_file: Optional[Path] = None
-    events: List[Dict[str, object]] = []
+    chronicle_file: Optional[Path] = None
+    chronicle_rows: List[Dict[str, object]] = []
     if bool(runtime_caps.get('events_supported')):
-        events_file = _resolve_events_file(root=root, env=env)
-        events = _load_events_jsonl(events_file)
+        chronicle_file = resolve_shared_chronicle_file(root)
+        chronicle_rows = load_transition_chronicle_rows(chronicle_file)
     now = datetime.now(timezone.utc)
     week_start = (now - timedelta(days=now.weekday())).replace(
         hour=0,
@@ -1634,11 +1643,11 @@ def _write_weekly_metrics(
     lead_times: List[float] = []
     tasks_added = 0
     tasks_done = 0
-    for event in events:
-        event_type = str(event.get('type') or _payload_field(event, 'type') or '')
-        task_id = str(event.get('task_id') or _payload_field(event, 'task_id') or '')
-        status = str(event.get('status') or _payload_field(event, 'status') or '')
-        when = _parse_ts(str(event.get('ts') or ''))
+    for event in chronicle_rows:
+        event_type = chronicle_event_type(event)
+        task_id = chronicle_event_task_id(event)
+        status = chronicle_event_status(event)
+        when = chronicle_event_timestamp(event)
         if when and when < week_start:
             continue
         if event_type == 'task.add':
@@ -1695,50 +1704,12 @@ def _write_weekly_metrics(
             'revisit_assumptions': revisit_count,
         },
         'sources': {
-            'events_log': _to_rel_path(root, events_file) if events_file else None,
+            'chronicle': _to_rel_path(root, chronicle_file) if chronicle_file else None,
         },
     }
     path = evidence.evidence_dir / 'weekly-metrics.json'
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
+    write_json_mapping(path, payload, ensure_parent=True, sort_keys=True)
     return path
-
-
-def _resolve_events_file(*, root: Path, env: Dict[str, str]) -> Path:
-    """Resolve runtime events file path (control_plane layout)."""
-    configured = str(env.get('AGENTS_DIR') or os.environ.get('AGENTS_DIR') or '').strip()
-    if configured:
-        path = Path(configured)
-        if not path.is_absolute():
-            path = root / path
-        return path / 'events.log'
-    return root / 'var' / 'tools' / 'agents' / 'events.log'
-
-
-def _load_events_jsonl(path: Path) -> List[Dict[str, object]]:
-    """Load JSONL events from disk."""
-    if not path.exists():
-        return []
-    rows: List[Dict[str, object]] = []
-    for raw_line in path.read_text(encoding='utf-8').splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        try:
-            payload = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(payload, dict):
-            rows.append(payload)
-    return rows
-
-
-def _payload_field(event: Dict[str, object], key: str) -> object:
-    """Return a payload field from an event, defaulting to an empty string."""
-    payload = event.get('payload')
-    if not isinstance(payload, dict):
-        return ''
-    return payload.get(key, '')
 
 
 def _count_revisit_assumptions(path: Path) -> int:
@@ -1746,8 +1717,8 @@ def _count_revisit_assumptions(path: Path) -> int:
     if not path.exists():
         return 0
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
+        payload = load_json_document(path)
+    except (OSError, UnicodeDecodeError, ValueError):
         return 0
     if not isinstance(payload, list):
         return 0

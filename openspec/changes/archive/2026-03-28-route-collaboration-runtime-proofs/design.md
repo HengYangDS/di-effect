@@ -48,20 +48,20 @@ commit routing.
 
 - Repo-local extensions retained:
 
-  - `system/profile.toml` as the governance-kernel routing profile
+  - `system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml` as the governance-kernel routing snapshot
   - `check_agent_backend_contract.py` as the backend-neutral workflow proof leaf
   - `check_execution_boundary.py` as the runtime/git guardrail proof leaf
 
 - Rejected parallel workflow:
 
   - creating a new one-off collaboration proof runner instead of extending the existing leaves and
-    routing them through the kernel profile
+    routing them through the kernel registry snapshot
 
 ---
 
 ## Decisions
 
-- Add a dedicated `agent-backend-contract` proof set to the kernel profile and attach it to
+- Add a dedicated `agent-backend-contract` proof set to the kernel registry snapshot and attach it to
   backend-neutral workflow entrypoints under `AGENTS.md`, `rules/agents/**`, and `skills/**`.
 - Reuse `execution-boundary` for collaboration git profiles because those profiles now embed
   universal-gate pre-commit routing and shared-worktree safety keys.
@@ -88,7 +88,7 @@ commit routing.
 
 - Add a scoped OpenSpec change.
 - Extend `check_execution_boundary.py` with collaboration-profile contract assertions.
-- Add `agent-backend-contract` and collaboration-profile routing to `system/profile.toml`.
+- Add `agent-backend-contract` and collaboration-profile routing to `system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml`.
 - Add regression tests for the static check and governance routing.
 
 ---

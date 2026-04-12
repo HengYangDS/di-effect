@@ -72,7 +72,7 @@ separate changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - [system/profile.toml](../../../../system/profile.toml)
+  - [system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml](../../../../system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml)
   - [scripts/checks/check_execution_boundary.py](../../../../scripts/checks/check_execution_boundary.py)
   - [tests/unit/scripts/test_check_execution_boundary.py](../../../../tests/unit/scripts/test_check_execution_boundary.py)
   - [tests/unit/di_effect_tooling/test_governance_kernel.py](../../../../tests/unit/di_effect_tooling/test_governance_kernel.py)

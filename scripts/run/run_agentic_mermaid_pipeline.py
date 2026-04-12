@@ -15,12 +15,14 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -162,7 +164,12 @@ def run(
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run agentic Mermaid optimization pipeline."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         compare_root=compare_root,
         manifest_path=manifest_path,
         workflow_report_path=workflow_report_path,
@@ -177,14 +184,6 @@ def run(
         max_workflow_seconds=max_workflow_seconds,
         compare_cache=compare_cache,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -327,7 +326,7 @@ def _run(args: SimpleNamespace) -> int:
         apply_result=apply_result,
     )
     payload['summary']['quality_gate'] = quality_summary
-    _write_json(path=pipeline_report_path, payload=payload)
+    write_json_mapping(path=pipeline_report_path, payload=payload, ensure_parent=True)
 
     emit_line('Agentic Mermaid pipeline complete.')
     emit_line('Mode: {0}'.format(payload['summary']['mode']))
@@ -408,21 +407,9 @@ def _build_line_break_check_command(*, rel_paths: List[str]) -> List[str]:
 def _read_json(path: Path) -> Dict[str, object]:
     """Read a JSON object."""
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except (json.JSONDecodeError, OSError):
+        return load_optional_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return {}
-    if not isinstance(payload, dict):
-        return {}
-    return payload
-
-
-def _write_json(*, path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON object."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
 
 
 def _round_seconds(value: float) -> float:
@@ -657,8 +644,7 @@ def _apply_file_overrides(
     global_renderer: str,
 ) -> Dict[str, object]:
     """Apply block overrides to a markdown file."""
-    text = read_text(path, encoding='utf-8-sig', errors='replace')
-    lines = text.splitlines()
+    lines = read_lines(path, encoding='utf-8')
     blocks = _extract_mermaid_blocks(lines)
     warnings: List[str] = []
     updated = list(lines)

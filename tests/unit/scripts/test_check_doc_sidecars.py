@@ -16,6 +16,7 @@ from typing import List
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.checks import check_doc_sidecars as module
 
 # ============================================================================
@@ -28,13 +29,7 @@ def _registry(tmp_path: Path, entries: List[Dict[str, str]]) -> Path:
     root = tmp_path
     meta = root / 'docs' / '_meta'
     meta.mkdir(parents=True)
-    lines = []
-    for e in entries:
-        lines.append('[[documents]]')
-        for k, v in e.items():
-            lines.append(f'{k} = "{v}"')
-        lines.append('')
-    (meta / 'registry.toml').write_text('\n'.join(lines), encoding='utf-8')
+    write_toml_mapping(meta / 'registry.toml', {'documents': entries})
     return root
 
 
@@ -50,9 +45,13 @@ def test_valid_sidecar_passes(tmp_path: Path):
         'interface:\n  display_name: test\n',
         encoding='utf-8',
     )
-    (skill_dir / 'interface.yaml.meta.toml').write_text(
-        'owner = "team-a"\ndescription = "Test skill."\ndoc_type = "machine-config"\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        skill_dir / 'interface.yaml.meta.toml',
+        {
+            'owner': 'team-a',
+            'description': 'Test skill.',
+            'doc_type': 'machine-config',
+        },
     )
     root = _registry(
         tmp_path,
@@ -67,10 +66,7 @@ def test_valid_sidecar_passes(tmp_path: Path):
 def test_missing_sidecar_reports_violation(tmp_path: Path):
     cfg_dir = tmp_path / '.config' / 'tooling' / 'repo'
     cfg_dir.mkdir(parents=True)
-    (cfg_dir / 'bom.toml').write_text(
-        '[meta]\nversion = 1\nowner = "x"\n',
-        encoding='utf-8',
-    )
+    write_toml_mapping(cfg_dir / 'bom.toml', {'meta': {'version': 1, 'owner': 'x'}})
     root = _registry(
         tmp_path,
         [
@@ -85,15 +81,9 @@ def test_missing_sidecar_reports_violation(tmp_path: Path):
 def test_sidecar_missing_field_reports_violation(tmp_path: Path):
     cfg_dir = tmp_path / '.config' / 'tooling' / 'repo'
     cfg_dir.mkdir(parents=True)
-    (cfg_dir / 'bom.toml').write_text(
-        '[meta]\nversion = 1\nowner = "x"\n',
-        encoding='utf-8',
-    )
+    write_toml_mapping(cfg_dir / 'bom.toml', {'meta': {'version': 1, 'owner': 'x'}})
     # Sidecar missing description and doc_type
-    (cfg_dir / 'bom.toml.meta.toml').write_text(
-        'owner = "team-a"\n',
-        encoding='utf-8',
-    )
+    write_toml_mapping(cfg_dir / 'bom.toml.meta.toml', {'owner': 'team-a'})
     root = _registry(
         tmp_path,
         [

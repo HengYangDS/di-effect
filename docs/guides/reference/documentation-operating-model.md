@@ -230,15 +230,15 @@ Portable rule set:
 
 This lets a general DocOS consume spec artifacts without reimplementing spec lifecycle logic.
 
-When a repository also uses an external control plane such as YouTrack or GitLab, a complete
+When a repository also uses a local-first coordination runtime plus GitLab projection, a complete
 operating model should separate concerns as follows:
 
 1. **OpenSpec** remains the source of truth for intent, delta specs, design, tasks, verification,
    and archive evidence for engineering change.
 1. **DocOS** remains the source of truth for documentation classification, discoverability,
    canonical paths, and reusable documentation governance contracts.
-1. **YouTrack/GitLab** remain the source of truth for operational work tracking, review flow,
-   ownership transitions, and execution status.
+1. **Local worktree coordination + GitLab** remain the source of truth for operational work
+   slicing, review flow, ownership transitions, and execution status.
 1. **Docker/CI/runtime surfaces** remain the source of truth for executable validation and runtime
    realization.
 

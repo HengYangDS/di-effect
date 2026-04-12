@@ -16,7 +16,9 @@ from typing import Tuple
 
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo._branch_naming_common import resolve_branch_role_suffix
 from di_effect_tooling.repo._worktree_common import assert_worktree_target_available
+from di_effect_tooling.repo._worktree_common import build_default_worktree_path
 from di_effect_tooling.repo._worktree_common import clear_branch_upstream_if_matches
 from di_effect_tooling.repo._worktree_common import same_path
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_PROOF_BRANCH_PREFIX
@@ -80,25 +82,24 @@ def normalize_integration_worktree_branch_name(branch_name: object) -> str:
     Raises:
         ValueError: If the branch targets a protected release branch or violates naming rules.
     """
-    token = normalize_branch_name(branch_name).strip()
     proof_prefix = BRANCH_PROMOTION_PROOF_BRANCH_PREFIX
-    if not token:
-        token = primary_integration_branch()
-    token = token.strip('/')
+    token = normalize_branch_name(branch_name).strip().strip('/')
     if token in BRANCH_PROMOTION_RELEASE_BRANCHES:
         raise ValueError('Integration worktree must not target a protected release branch.')
-    if token.startswith(proof_prefix):
-        suffix = token[len(proof_prefix) :].strip('/')
-        if not suffix:
-            message = f'Integration worktree branch must include a suffix after {proof_prefix}.'
-            raise ValueError(message)
-        token = suffix
-    if '/' in token:
-        message = f'Integration worktree branches must use {proof_prefix}* naming.'
-        raise ValueError(message)
-    if not is_integration_branch(token):
+    suffix = resolve_branch_role_suffix(
+        branch_name,
+        prefix=proof_prefix,
+        default_value=primary_integration_branch(),
+        empty_message='Integration worktree branch must be non-empty.',
+        missing_suffix_message=(
+            f'Integration worktree branch must include a suffix after {proof_prefix}.'
+        ),
+        invalid_pattern_message=f'Integration worktree branches must use {proof_prefix}* naming.',
+        allow_nested_suffix=False,
+    )
+    if not is_integration_branch(suffix):
         raise ValueError('Integration worktree must target a configured integration branch.')
-    return '{0}{1}'.format(proof_prefix, token)
+    return '{0}{1}'.format(proof_prefix, suffix)
 
 
 def build_default_integration_worktree_path(primary_root: Path, branch_name: object = None) -> Path:
@@ -112,8 +113,7 @@ def build_default_integration_worktree_path(primary_root: Path, branch_name: obj
         Path: Canonical sibling path for the linked integration worktree.
     """
     normalized_branch = normalize_integration_worktree_branch_name(branch_name)
-    suffix = normalized_branch.replace('/', '-')
-    return primary_root.parent / '{0}-{1}'.format(primary_root.name, suffix)
+    return build_default_worktree_path(primary_root, normalized_branch)
 
 
 def ensure_integration_worktree(
@@ -203,7 +203,6 @@ def ensure_integration_worktree(
         cwd=primary_root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -382,7 +381,6 @@ def _resolve_branch_upstream(root: Path, *, branch_name: str) -> str:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()

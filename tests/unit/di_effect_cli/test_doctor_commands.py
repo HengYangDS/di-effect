@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import re
 
@@ -14,6 +13,8 @@ import di_effect_cli.doctor.app as doctor_app
 import di_effect_cli.doctor.commands.graph as graph_command
 import di_effect_cli.doctor.scaffold as scaffold
 import di_effect_cli.doctor.scripts as scripts
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
+from tests._json import parse_json_mapping_text
 
 ANSI_ESCAPE_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
 
@@ -368,7 +369,7 @@ def test_init_existing_config_rejected(tmp_path, monkeypatch):
     script_path = tmp_path / 'dummy.py'
     script_path.write_text('app = None', encoding='utf-8')
     config_path = tmp_path / 'config.toml'
-    config_path.write_text('alpha = "x"\n', encoding='utf-8')
+    write_toml_mapping(config_path, {'alpha': 'x'})
     monkeypatch.setattr(scripts, 'load_script_app', lambda _path: app)
 
     cli = doctor_app.build_app()
@@ -398,7 +399,7 @@ def test_init_existing_config_dry_run(tmp_path, monkeypatch):
     script_path = tmp_path / 'dummy.py'
     script_path.write_text('app = None', encoding='utf-8')
     config_path = tmp_path / 'config.toml'
-    config_path.write_text('alpha = "x"\n', encoding='utf-8')
+    write_toml_mapping(config_path, {'alpha': 'x'})
     monkeypatch.setattr(scripts, 'load_script_app', lambda _path: app)
 
     cli = doctor_app.build_app()
@@ -624,7 +625,7 @@ def test_format_command_allowlisted_json(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(_plain(result.output))
+    payload = parse_json_mapping_text(_plain(result.output))
     assert payload['path'] == 'resources/locks/format-compliance.baseline.json'
     assert payload['recommended_format'] == 'json'
     assert payload['policy_status'] == 'ok'
@@ -645,7 +646,7 @@ def test_format_command_strict_json_violation(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json', '--strict'],
     )
     assert result.exit_code == 1
-    payload = json.loads(_plain(result.output))
+    payload = parse_json_mapping_text(_plain(result.output))
     assert payload['policy_status'] == 'violation'
     assert payload['recommended_format'] == 'toml'
     assert 'JSON allowlist violation' in payload['violations'][0]
@@ -665,7 +666,7 @@ def test_format_command_yaml_violation(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(_plain(result.output))
+    payload = parse_json_mapping_text(_plain(result.output))
     assert payload['policy_status'] == 'violation'
     assert payload['recommended_format'] == 'yaml'
     assert any('only allowed under' in item for item in payload['violations'])
@@ -686,7 +687,7 @@ def test_format_command_disallowed_json(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(_plain(result.output))
+    payload = parse_json_mapping_text(_plain(result.output))
     assert payload['policy_status'] == 'violation'
     assert payload['recommended_format'] == 'toml'
     assert payload['violations'] == ['Use .config/ci/test-impact-map.toml instead.']
@@ -707,7 +708,7 @@ def test_format_command_schema_json_allowed(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(_plain(result.output))
+    payload = parse_json_mapping_text(_plain(result.output))
     assert payload['policy_status'] == 'ok'
     assert payload['recommended_format'] == 'json'
     assert 'schema' in payload['rationale']
@@ -727,7 +728,7 @@ def test_format_command_lock_path_recommends_json(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(_plain(result.output))
+    payload = parse_json_mapping_text(_plain(result.output))
     assert payload['policy_status'] == 'violation'
     assert payload['recommended_format'] == 'json'
     assert payload['next_steps'][0].startswith('Migrate to TOML or move under an allowlisted')
@@ -747,7 +748,7 @@ def test_format_command_test_path_recommends_json(tmp_path, monkeypatch):
         ['doctor', 'format', '--path', str(target), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(_plain(result.output))
+    payload = parse_json_mapping_text(_plain(result.output))
     assert payload['policy_status'] == 'violation'
     assert payload['recommended_format'] == 'json'
 
@@ -764,7 +765,7 @@ def test_format_command_no_repo_root_defaults(monkeypatch, tmp_path):
         ['doctor', 'format', '--path', str(target.name), '--json'],
     )
     assert result.exit_code == 0
-    payload = json.loads(_plain(result.output))
+    payload = parse_json_mapping_text(_plain(result.output))
     assert payload['extension'] == ''
     assert payload['policy_status'] == 'ok'
     assert payload['recommended_format'] == 'toml'

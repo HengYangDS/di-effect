@@ -20,6 +20,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.process.commands import decode_external_text
 from di_effect_tooling.repo.env import resolve_tools_env_file
 from di_effect_tooling.repo.shadow_env import sanitize_shadow_env
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
@@ -207,7 +208,7 @@ def _run_git_capture_bytes(root: Path, args: Sequence[str]) -> bytes:
     if code != 0:
         message = 'git command failed ({0}): {1}'.format(
             code,
-            stderr.decode('utf-8', errors='replace').strip(),
+            decode_external_text(stderr).strip(),
         )
         raise RuntimeError(message)
     return stdout

@@ -9,10 +9,11 @@ Boundary: Uses temporary files only; no network, subprocess, or repo writes.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from di_effect_tooling.docs.catalog import generate_catalog
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -24,18 +25,29 @@ def _setup(tmp_path: Path) -> Path:
     meta.mkdir(parents=True)
     (tmp_path / 'docs' / 'guide.md').write_text('# Guide\n', encoding='utf-8')
     reg = meta / 'registry.toml'
-    reg.write_text(
-        '[meta]\nversion = 1\n\n'
-        '[[documents]]\npath = "docs/guide.md"\ndomain = "GUIDE"\n\n'
-        '[[documents]]\npath = "docs/missing.md"\ndomain = "GUIDE"\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        reg,
+        {
+            'meta': {'version': 1},
+            'documents': [
+                {'path': 'docs/guide.md', 'domain': 'GUIDE'},
+                {'path': 'docs/missing.md', 'domain': 'GUIDE'},
+            ],
+        },
     )
     col = meta / 'collections.toml'
-    col.write_text(
-        '[metadata]\nversion = 1\n\n'
-        '[[collection]]\nid = "start"\nlabel = "Start"\n'
-        'entries = ["docs/guide.md"]\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        col,
+        {
+            'metadata': {'version': 1},
+            'collection': [
+                {
+                    'id': 'start',
+                    'label': 'Start',
+                    'entries': ['docs/guide.md'],
+                }
+            ],
+        },
     )
     return tmp_path
 
@@ -49,7 +61,7 @@ def test_generate_catalog_creates_file(tmp_path: Path):
     root = _setup(tmp_path)
     out = generate_catalog(root)
     assert out.is_file()
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     assert data['generated'] is True
     assert data['entry_count'] == 2
 
@@ -57,7 +69,7 @@ def test_generate_catalog_creates_file(tmp_path: Path):
 def test_catalog_entries_have_exists_flag(tmp_path: Path):
     root = _setup(tmp_path)
     out = generate_catalog(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     by_path = {e['path']: e for e in data['entries']}
     assert by_path['docs/guide.md']['exists'] is True
     assert by_path['docs/missing.md']['exists'] is False
@@ -66,7 +78,7 @@ def test_catalog_entries_have_exists_flag(tmp_path: Path):
 def test_catalog_includes_collections(tmp_path: Path):
     root = _setup(tmp_path)
     out = generate_catalog(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     assert len(data['collections']) == 1
     assert data['collections'][0]['id'] == 'start'
 
@@ -75,7 +87,7 @@ def test_catalog_without_collections_file(tmp_path: Path):
     root = _setup(tmp_path)
     (root / 'docs' / '_meta' / 'collections.toml').unlink()
     out = generate_catalog(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     assert data['collections'] == []
 
 
@@ -85,14 +97,18 @@ def test_catalog_docs_relative_paths(tmp_path: Path):
     meta = root / 'docs' / '_meta'
     meta.mkdir(parents=True)
     (root / 'docs' / 'guide.md').write_text('# Guide\n', encoding='utf-8')
-    (meta / 'registry.toml').write_text(
-        '[meta]\nversion = 1\n\n'
-        '[[documents]]\npath = "guide.md"\ndomain = "GUIDE"\n\n'
-        '[[documents]]\npath = "missing.md"\ndomain = "GUIDE"\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        meta / 'registry.toml',
+        {
+            'meta': {'version': 1},
+            'documents': [
+                {'path': 'guide.md', 'domain': 'GUIDE'},
+                {'path': 'missing.md', 'domain': 'GUIDE'},
+            ],
+        },
     )
     out = generate_catalog(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     by_path = {e['path']: e for e in data['entries']}
     assert by_path['guide.md']['exists'] is True
     assert by_path['guide.md']['size_bytes'] > 0
@@ -105,12 +121,15 @@ def test_catalog_legacy_entries_key(tmp_path: Path):
     meta = root / 'docs' / '_meta'
     meta.mkdir(parents=True)
     (root / 'docs' / 'guide.md').write_text('# Guide\n', encoding='utf-8')
-    (meta / 'registry.toml').write_text(
-        '[meta]\nversion = 1\n\n[[entries]]\npath = "docs/guide.md"\nzone = "docs"\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        meta / 'registry.toml',
+        {
+            'meta': {'version': 1},
+            'entries': [{'path': 'docs/guide.md', 'zone': 'docs'}],
+        },
     )
     out = generate_catalog(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     assert data['entry_count'] == 1
     assert data['entries'][0]['zone'] == 'docs'
 
@@ -130,18 +149,25 @@ def test_catalog_propagates_extended_fields(tmp_path: Path):
     meta = root / 'docs' / '_meta'
     meta.mkdir(parents=True)
     (root / 'docs' / 'arch.md').write_text('# Arch\n', encoding='utf-8')
-    (meta / 'registry.toml').write_text(
-        '[meta]\nversion = 1\n\n'
-        '[[documents]]\npath = "arch.md"\ndomain = "ARCH"\n'
-        'type = "spec"\n'
-        'knowledge_class = "reference"\n'
-        'authority = "canonical"\n'
-        'render = "sphinx"\n'
-        'portal = true\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        meta / 'registry.toml',
+        {
+            'meta': {'version': 1},
+            'documents': [
+                {
+                    'path': 'arch.md',
+                    'domain': 'ARCH',
+                    'type': 'spec',
+                    'knowledge_class': 'reference',
+                    'authority': 'canonical',
+                    'render': 'sphinx',
+                    'portal': True,
+                }
+            ],
+        },
     )
     out = generate_catalog(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     entry = data['entries'][0]
     assert entry['knowledge_class'] == 'reference'
     assert entry['authority'] == 'canonical'
@@ -156,15 +182,25 @@ def test_catalog_uses_repo_canonical_json_escaping(tmp_path: Path):
     meta = root / 'docs' / '_meta'
     meta.mkdir(parents=True)
     (root / 'docs' / 'guide.md').write_text('# Guide\n', encoding='utf-8')
-    (meta / 'registry.toml').write_text(
-        '[meta]\nversion = 1\n\n[[documents]]\npath = "docs/guide.md"\ndomain = "GUIDE"\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        meta / 'registry.toml',
+        {
+            'meta': {'version': 1},
+            'documents': [{'path': 'docs/guide.md', 'domain': 'GUIDE'}],
+        },
     )
-    (meta / 'collections.toml').write_text(
-        '[metadata]\nversion = 1\n\n'
-        '[[collection]]\nid = "start"\nlabel = "Start — Core"\n'
-        'entries = ["docs/guide.md"]\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        meta / 'collections.toml',
+        {
+            'metadata': {'version': 1},
+            'collection': [
+                {
+                    'id': 'start',
+                    'label': 'Start — Core',
+                    'entries': ['docs/guide.md'],
+                }
+            ],
+        },
     )
 
     out = generate_catalog(root)

@@ -9,7 +9,6 @@ Boundary: Calls local Hub APIs, resolves env overlays, and writes one JSON repor
 # Imports
 # ============================================================================
 
-import json
 from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
@@ -22,6 +21,7 @@ from typing import cast
 
 import di_effect_tooling.work_tracking.youtrack_admin_recovery_state as state_helpers
 import di_effect_tooling.work_tracking.youtrack_admin_recovery_verification as verification_helpers
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_ARTIFACTS_ROOT
@@ -257,8 +257,11 @@ def run(args: SimpleNamespace) -> int:
 
     output_path = root / str(getattr(args, 'output_json', DEFAULT_OUTPUT) or DEFAULT_OUTPUT)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=True) + '\n',
+    write_json_document(
+        output_path,
+        payload,
+        indent=2,
+        ensure_ascii=True,
         encoding='utf-8',
     )
 

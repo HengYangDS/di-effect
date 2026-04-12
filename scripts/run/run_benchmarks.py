@@ -6,14 +6,13 @@
 
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -78,22 +77,30 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
-        output=output,
-        pytest_args=pytest_args,
-        benchmark_only=benchmark_only,
-        print_only=print_only,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        output=output,
+        pytest_args=pytest_args,
+        benchmark_only=benchmark_only,
+        print_only=print_only,
+        remainder=_normalize_remainder(list(getattr(ctx, 'args', []))),
     )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run(args) -> int:
+    """Execute the prepared command."""
     output_path = _resolve_output_path(args.output)
-    command = _build_command(args, output_path, _normalize_remainder(list(ctx.args)))
+    command = _build_command(args, output_path, args.remainder)
     if args.print_only:
         emit_line(' '.join(command))
         return 0
@@ -101,11 +108,6 @@ def run(
     exit_code = run_labeled_command('Running pytest benchmarks', command, cwd=SCRIPT_ROOT, env=env)
     emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
     return exit_code
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 def _normalize_remainder(raw_args: List[str]) -> List[str]:

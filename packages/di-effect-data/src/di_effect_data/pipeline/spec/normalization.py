@@ -19,12 +19,13 @@ from typing import Tuple
 from typing import Union
 from typing import cast
 
-from graphlib import TopologicalSorter
-
 import di_effect_data.pipeline.schedule as pipeline_schedule
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.computation.core import Computation
+from di_effect_core.graph.kernel import GraphEdge
+from di_effect_core.graph.kernel import GraphKernel
+from di_effect_core.graph.kernel import GraphNode
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
 from di_effect_core.result.base import Result
@@ -184,13 +185,18 @@ def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tupl
     Returns:
         Tuple[str, ...]: Computed result.
     """
-    sorter = TopologicalSorter()
-    names = sorted(set(step_names))
-    for name in names:
-        sorter.add(name)
+    node_names = set(step_names)
+    edge_rows = []
     for upstream, downstream in sorted(edges):
-        sorter.add(downstream, upstream)
-    return tuple(sorter.static_order())
+        node_names.add(upstream)
+        node_names.add(downstream)
+        edge_rows.append(GraphEdge(source=upstream, relation_type='precedes', target=downstream))
+    kernel = (
+        GraphKernel()
+        .with_nodes(GraphNode(node_id=name, kind='pipeline_step') for name in sorted(node_names))
+        .with_edges(edge_rows)
+    )
+    return kernel.topological_sort()
 
 
 def _infer_schedule_granularity(schedule: str) -> Optional[str]:

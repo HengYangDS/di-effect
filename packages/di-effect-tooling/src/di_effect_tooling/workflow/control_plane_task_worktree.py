@@ -19,9 +19,14 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_contracts.repo.event_rows import event_task_id
+from di_effect_contracts.repo.event_rows import event_text
+
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.chronicle_runtime import load_transition_chronicle_rows
+from di_effect_tooling.repo.chronicle_runtime import resolve_shared_chronicle_file
 from di_effect_tooling.repo.task_worktree import ensure_task_worktree
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name
@@ -272,86 +277,27 @@ def _find_task_branch(
     """
     latest = ''
     for event in _load_control_plane_events(root=root, env=env):
-        if _event_task_id(event) != task_id:
+        if event_task_id(event) != task_id:
             continue
-        token = _event_task_branch(event)
+        token = event_text(event, 'task_branch').strip()
         if token:
             latest = token
     return latest
 
 
 def _load_control_plane_events(*, root: Path, env: Dict[str, str]) -> List[Dict[str, object]]:
-    """Load control-plane events from the shared runtime log.
+    """Load projected control-plane events from the shared chronicle stream.
 
     Args:
         root (Path): Checkout root used to resolve shared runtime state.
-        env (Dict[str, str]): Process environment carrying optional ``AGENTS_DIR``.
+        env (Dict[str, str]): Process environment for signature compatibility.
 
     Returns:
-        List[Dict[str, object]]: Parsed JSON event payloads from the shared log.
+        List[Dict[str, object]]: Parsed JSON event payloads from the shared chronicle.
     """
-    events_file = _control_plane_events_file(root=root, env=env)
-    if not events_file.exists():
-        return []
-    events: List[Dict[str, object]] = []
-    for raw in events_file.read_text(encoding='utf-8', errors='ignore').splitlines():
-        line = raw.strip()
-        if not line:
-            continue
-        try:
-            payload = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(payload, dict):
-            events.append(payload)
-    return events
-
-
-def _control_plane_events_file(*, root: Path, env: Dict[str, str]) -> Path:
-    """Return the shared control-plane events log path.
-
-    Args:
-        root (Path): Checkout root used to resolve the default agents directory.
-        env (Dict[str, str]): Process environment carrying optional ``AGENTS_DIR``.
-
-    Returns:
-        Path: Resolved path to the shared ``events.log`` file.
-    """
-    raw_agents_dir = str(env.get('AGENTS_DIR') or '').strip()
-    if not raw_agents_dir:
-        return root / 'var' / 'tools' / 'agents' / 'events.log'
-    agents_dir = Path(raw_agents_dir)
-    if not agents_dir.is_absolute():
-        agents_dir = (root / agents_dir).resolve()
-    return agents_dir / 'events.log'
-
-
-def _event_task_id(event: Dict[str, object]) -> str:
-    """Return the task id carried by one event, if any.
-
-    Args:
-        event (Dict[str, object]): Event payload from the shared runtime log.
-
-    Returns:
-        str: Extracted task id, or an empty string when none is present.
-    """
-    payload = event.get('payload')
-    payload_dict = payload if isinstance(payload, dict) else {}
-    return str(event.get('task_id') or payload_dict.get('task_id') or '').strip()
-
-
-def _event_task_branch(event: Dict[str, object]) -> str:
-    """Return the task branch carried by one event, if any.
-
-    Args:
-        event (Dict[str, object]): Event payload from the shared runtime log.
-
-    Returns:
-        str: Extracted task-branch token, or an empty string when none is present.
-    """
-    payload = event.get('payload')
-    payload_dict = payload if isinstance(payload, dict) else {}
-    return str(payload_dict.get('task_branch') or event.get('task_branch') or '').strip()
+    _ = env
+    chronicle_file = resolve_shared_chronicle_file(root)
+    return load_transition_chronicle_rows(chronicle_file)
 
 
 def _has_any_tasks(*, root: Path, env: Dict[str, str], runtime_provider: str) -> bool:

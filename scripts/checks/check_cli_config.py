@@ -6,7 +6,6 @@
 
 import hashlib
 from pathlib import Path
-from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Tuple
@@ -18,7 +17,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.inventory import iter_cli_scripts
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -28,6 +27,7 @@ from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_CACHE_PATH_ENV
 from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_CACHE_VERSION
 from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_DEFAULT_CACHE_PATH
 from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_DOC_PATH
+from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_ENTRYPOINT_TOKENS
 from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_REQUIRED_TOKENS
 from di_effect_tooling.repo.cli_config_policy import CLI_CONFIG_SCRIPT_PATH_TOKEN
 from di_effect_tooling.repo.root import repo_root
@@ -44,6 +44,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 REQUIRED_TOKENS = CLI_CONFIG_REQUIRED_TOKENS
+ENTRYPOINT_TOKENS = CLI_CONFIG_ENTRYPOINT_TOKENS
 SCRIPT_PATH_TOKEN = CLI_CONFIG_SCRIPT_PATH_TOKEN
 DOC_PATH = Path(CLI_CONFIG_DOC_PATH)
 CACHE_ENV = CLI_CONFIG_CACHE_ENABLE_ENV
@@ -66,10 +67,8 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the CLI config wiring check."""
-    args = SimpleNamespace()
-    apply_cli_options(
+    prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -86,6 +85,8 @@ def run(
 def _missing_tokens(text: str) -> List[str]:
     """Return missing tokens."""
     missing = [token for token in REQUIRED_TOKENS if token not in text]
+    if not any(token in text for token in ENTRYPOINT_TOKENS):
+        missing.append('one of: {0}'.format(', '.join(ENTRYPOINT_TOKENS)))
     if SCRIPT_PATH_TOKEN not in text:
         missing.append(SCRIPT_PATH_TOKEN)
     return missing
@@ -179,7 +180,7 @@ def _collect_failures(root: Path) -> List[str]:
         failures.append('Missing CLI config doc: {0}'.format(DOC_PATH.as_posix()))
     for path in iter_cli_scripts(root):
         try:
-            text = read_text(path, encoding='utf-8-sig')
+            text = read_text(path, encoding='utf-8')
         except OSError:
             continue
         missing = _missing_tokens(text)
@@ -206,7 +207,7 @@ def _run() -> int:
             issues=failures,
             hint=(
                 'wire CONFIG_OPTION, CONFIG_SECTION_OPTION, LOG_JSON_OPTION, and '
-                'apply_cli_options(..., script_path=Path(__file__)) in governed CLI scripts'
+                'prepare_cli_args(..., script_path=Path(__file__)) in governed CLI scripts'
             ),
         )
         return 1

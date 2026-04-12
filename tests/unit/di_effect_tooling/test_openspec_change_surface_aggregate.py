@@ -53,7 +53,7 @@ def _write_proposal(path: Path) -> None:
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `openspec-validation`: primary invariant=demo proof behavior; change=demo requirement update',
+                '- `openspec-validation`: subject=demo-proof-runtime; reuse=extend; change=demo requirement update',
                 '',
                 '## Impact',
                 '',
@@ -141,3 +141,55 @@ def test_read_change_surface_aggregate_exposes_delta_spec_findings(tmp_path: Pat
     assert any(
         'must contain MUST or SHALL' in issue for issue in aggregate.delta_spec_audits[0].issues
     )
+
+
+def test_read_change_surface_aggregate_requires_design_for_extract_transition(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md', '# Live Spec\n')
+    folder = _change_folder(tmp_path)
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write(
+        folder / 'proposal.md',
+        '\n'.join(
+            [
+                '# Proposal: Demo Change',
+                '',
+                '## Why',
+                '',
+                'Need a governed change.',
+                '',
+                '## What Changes',
+                '',
+                '- Extract one stable owner boundary.',
+                '',
+                '## Capabilities',
+                '',
+                '### New Capabilities',
+                'None.',
+                '',
+                '### Modified Capabilities',
+                '- `openspec-validation`: subject=demo-proof-runtime; reuse=extract; change=extract validation owner',
+                '',
+                '## Impact',
+                '',
+                '- Docs and checks.',
+                '',
+            ]
+        )
+        + '\n',
+    )
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder)
+
+    aggregate = module.read_change_surface_aggregate(folder)
+
+    assert any(
+        finding.code == 'missing_design_for_extract_transition'
+        for finding in aggregate.proposal_findings
+    )
+    assert any(
+        'design.md is required when proposal declares `reuse=extract`' in error
+        for error in aggregate.errors
+    )
+    assert aggregate.warnings == ()

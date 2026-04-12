@@ -34,3 +34,9 @@ package = "di-effect-tooling"
 rule = "DEP001"
 modules = ["duckdb"]
 reason = "Repo env bootstrap treats duckdb as an optional backend with graceful fallback."
+
+[[package_rule_ignore]]
+package = "di-effect-tooling"
+rule = "DEP003"
+modules = ["scripts"]
+reason = "Legacy script imports are being migrated to di-effect-tooling; temporary waiver during transition."

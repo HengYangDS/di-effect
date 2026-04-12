@@ -10,7 +10,6 @@ Exit codes:
 # Imports
 # ============================================================================
 
-import json
 import os
 from datetime import datetime
 from datetime import timedelta
@@ -24,6 +23,8 @@ from typing import Sequence
 from typing import Set
 
 from di_effect_compat.datetime import datetime_fromisoformat
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import load_optional_jsonl_mappings
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
@@ -159,20 +160,9 @@ def _resolve_event_log_path(root: Path) -> Path:
 
 def _load_recent_events(path: Path, *, max_age_hours: int) -> List[Dict[str, object]]:
     """Load and filter recent MCP event records."""
-    if not path.exists():
-        return []
     cutoff = datetime.now(timezone.utc) - timedelta(hours=max_age_hours)
     events: List[Dict[str, object]] = []
-    for raw in path.read_text(encoding='utf-8').splitlines():
-        text = raw.strip()
-        if not text:
-            continue
-        try:
-            payload = json.loads(text)
-        except json.JSONDecodeError:
-            continue
-        if not isinstance(payload, dict):
-            continue
+    for payload in load_optional_jsonl_mappings(path, skip_invalid=True):
         timestamp = _parse_timestamp(payload.get('timestamp_utc'))
         if timestamp is None or timestamp < cutoff:
             continue
@@ -269,13 +259,6 @@ def _missing_service_issues(
     ]
 
 
-def _append_event(path: Path, payload: Dict[str, object]) -> None:
-    """Append one machine-readable event payload to JSONL log."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('a', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(payload, ensure_ascii=True, sort_keys=True) + '\n')
-
-
 def _emit_bypass_audit_event(
     *,
     events_path: Path,
@@ -294,7 +277,7 @@ def _emit_bypass_audit_event(
         'missing_services': list(missing_services),
         'changed_paths': list(changed_paths),
     }
-    _append_event(events_path, payload)
+    append_jsonl_mapping(events_path, payload, ensure_parent=True)
 
 
 # ============================================================================

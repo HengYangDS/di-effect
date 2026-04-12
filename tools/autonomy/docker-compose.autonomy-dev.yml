@@ -48,7 +48,9 @@ x-autonomy-gate-healthcheck-default: &autonomy-gate-healthcheck-default
   test:
   - CMD-SHELL
   - >-
-    /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
+    /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -m
+    scripts.checks.check_dev_toolchain_runtime >/dev/null 2>&1
+    && /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
     "import shutil,sys; tools=['python','just']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
     || exit 1
   interval: 120s
@@ -60,7 +62,9 @@ x-autonomy-gate-healthcheck-ci: &autonomy-gate-healthcheck-ci
   test:
   - CMD-SHELL
   - >-
-    /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
+    /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -m
+    scripts.checks.check_dev_toolchain_runtime >/dev/null 2>&1
+    && /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
     "import shutil,sys; tools=['python','just','act','gitlab-ci-local','rsync','mypy','ty']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
     || exit 1
   interval: 120s

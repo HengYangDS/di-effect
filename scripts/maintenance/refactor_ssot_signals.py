@@ -12,7 +12,7 @@ from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.docs.paths import is_ssot_doc_path
 
 # ============================================================================
@@ -30,7 +30,7 @@ MARKDOWN_H1_RE = re.compile(r'^\s*#\s+(.+?)\s*$')
 def markdown_primary_heading_key(path: Path) -> Optional[str]:
     """Return normalized first markdown H1 heading, excluding front matter."""
     try:
-        lines = read_text(path, encoding='utf-8', errors='replace').splitlines()
+        lines = read_lines(path, encoding='utf-8')
     except OSError:
         return None
     index = 0

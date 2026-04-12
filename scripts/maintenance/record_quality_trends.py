@@ -10,7 +10,6 @@ Boundary: Records metrics under var/reports without mutating source files.
 # Imports
 # ============================================================================
 
-import json
 import os
 import sys
 import time
@@ -20,11 +19,13 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -99,10 +100,9 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record quality trend metrics."""
-    args = SimpleNamespace(output=output)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        output=output,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -147,11 +147,9 @@ def _overall_ok(results: Dict[str, Dict[str, object]]) -> bool:
 def _collect_doc_metrics(root: Path) -> Dict[str, object]:
     """Collect documentation metrics from the metrics artifact."""
     path = root / DOC_METRICS_PATH
-    if not path.exists():
-        return {}
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
+        payload = load_optional_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return {}
     file_counts = payload.get('file_counts', {})
     quality = payload.get('quality_indicators', {})
@@ -200,8 +198,7 @@ def _build_entry(
 def _append_entry(output: Path, entry: Dict[str, object]) -> None:
     """Append a quality trend entry to the JSONL file."""
     output_path = ensure_output_file(output)
-    with output_path.open('a', encoding='utf-8') as handle:
-        handle.write(json.dumps(entry, sort_keys=True) + '\n')
+    append_jsonl_mapping(output_path, entry, ensure_parent=True, sort_keys=True)
 
 
 def _run(args: SimpleNamespace, *, root: Path) -> int:

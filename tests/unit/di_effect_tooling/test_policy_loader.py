@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.policy_loader as policy_loader
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -21,9 +22,13 @@ def test_normalize_rel_path():
     )
 
 
+def test_normalize_rel_path_preserves_parent_prefix() -> None:
+    assert policy_loader.normalize_rel_path('../docs/README.md') == '../docs/README.md'
+
+
 def test_load_toml_policy_with_env_override(monkeypatch, tmp_path):
     policy_path = tmp_path / 'policy.toml'
-    policy_path.write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    write_toml_mapping_text_file(policy_path, '[meta]\nversion = 1\n')
     monkeypatch.setenv('TEST_POLICY_PATH', str(policy_path))
     payload = policy_loader.load_toml_policy(
         env_key='TEST_POLICY_PATH',
@@ -38,7 +43,7 @@ def test_load_toml_policy_default_walks_from_cwd(monkeypatch, tmp_path):
     nested.mkdir(parents=True)
     policy_path = repo / '.config' / 'tooling' / 'repo' / 'sample.toml'
     policy_path.parent.mkdir(parents=True)
-    policy_path.write_text('[meta]\nversion = 2\n', encoding='utf-8')
+    write_toml_mapping_text_file(policy_path, '[meta]\nversion = 2\n')
     monkeypatch.chdir(nested)
     payload = policy_loader.load_toml_policy_default(
         default_rel=Path('.config/tooling/repo/sample.toml')
@@ -56,7 +61,7 @@ def test_load_toml_policy_override_supports_relative_path(monkeypatch, tmp_path)
     repo = tmp_path / 'repo'
     repo.mkdir()
     policy_path = repo / 'override.toml'
-    policy_path.write_text('[meta]\nversion = 3\n', encoding='utf-8')
+    write_toml_mapping_text_file(policy_path, '[meta]\nversion = 3\n')
     monkeypatch.chdir(repo)
     monkeypatch.setenv('TEST_POLICY_PATH', 'override.toml')
     payload = policy_loader.load_toml_policy_override(env_key='TEST_POLICY_PATH')
@@ -69,7 +74,7 @@ def test_load_toml_policy_strict_uses_default_payload(monkeypatch, tmp_path):
     nested.mkdir(parents=True)
     default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
     default_path.parent.mkdir(parents=True)
-    default_path.write_text('[limits]\nmax = 10\n', encoding='utf-8')
+    write_toml_mapping_text_file(default_path, '[limits]\nmax = 10\n')
     monkeypatch.chdir(nested)
     monkeypatch.delenv('TEST_POLICY_PATH', raising=False)
     payload = policy_loader.load_toml_policy_strict(
@@ -85,12 +90,12 @@ def test_load_toml_policy_strict_merges_partial_override(monkeypatch, tmp_path):
     nested.mkdir(parents=True)
     default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
     default_path.parent.mkdir(parents=True)
-    default_path.write_text(
+    write_toml_mapping_text_file(
+        default_path,
         '[limits]\nmax = 10\nmin = 2\n\n[paths]\nout = "var/reports/default.json"\n',
-        encoding='utf-8',
     )
     override_path = repo / 'override.toml'
-    override_path.write_text('[limits]\nmax = 20\n', encoding='utf-8')
+    write_toml_mapping_text_file(override_path, '[limits]\nmax = 20\n')
     monkeypatch.chdir(nested)
     monkeypatch.setenv('TEST_POLICY_PATH', str(override_path))
     payload = policy_loader.load_toml_policy_strict(
@@ -109,9 +114,9 @@ def test_load_toml_policy_strict_rejects_unknown_key(monkeypatch, tmp_path):
     nested.mkdir(parents=True)
     default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
     default_path.parent.mkdir(parents=True)
-    default_path.write_text('[limits]\nmax = 10\n', encoding='utf-8')
+    write_toml_mapping_text_file(default_path, '[limits]\nmax = 10\n')
     override_path = repo / 'override.toml'
-    override_path.write_text('[limits]\nmax = 20\nother = 1\n', encoding='utf-8')
+    write_toml_mapping_text_file(override_path, '[limits]\nmax = 20\nother = 1\n')
     monkeypatch.chdir(nested)
     monkeypatch.setenv('TEST_POLICY_PATH', str(override_path))
     with pytest.raises(ValueError, match='unknown key'):
@@ -127,9 +132,9 @@ def test_load_toml_policy_strict_rejects_type_mismatch(monkeypatch, tmp_path):
     nested.mkdir(parents=True)
     default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
     default_path.parent.mkdir(parents=True)
-    default_path.write_text('[limits]\nmax = 10\n', encoding='utf-8')
+    write_toml_mapping_text_file(default_path, '[limits]\nmax = 10\n')
     override_path = repo / 'override.toml'
-    override_path.write_text('[limits]\nmax = "twenty"\n', encoding='utf-8')
+    write_toml_mapping_text_file(override_path, '[limits]\nmax = "twenty"\n')
     monkeypatch.chdir(nested)
     monkeypatch.setenv('TEST_POLICY_PATH', str(override_path))
     with pytest.raises(ValueError, match='invalid type'):
@@ -148,7 +153,8 @@ def test_load_toml_policy_strict_accepts_list_item_matching_later_template(
     nested.mkdir(parents=True)
     default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
     default_path.parent.mkdir(parents=True)
-    default_path.write_text(
+    write_toml_mapping_text_file(
+        default_path,
         '\n'.join(
             [
                 '[[items]]',
@@ -162,10 +168,10 @@ def test_load_toml_policy_strict_accepts_list_item_matching_later_template(
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     override_path = repo / 'override.toml'
-    override_path.write_text(
+    write_toml_mapping_text_file(
+        override_path,
         '\n'.join(
             [
                 '[[items]]',
@@ -175,7 +181,6 @@ def test_load_toml_policy_strict_accepts_list_item_matching_later_template(
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.chdir(nested)
     monkeypatch.setenv('TEST_POLICY_PATH', str(override_path))
@@ -219,9 +224,9 @@ def test_load_toml_pkgdata_profile_strict_merges_repo_override(monkeypatch, tmp_
     override_path = repo / '.config' / 'tooling' / 'automation' / 'daily_snapshots.toml'
     nested.mkdir(parents=True)
     override_path.parent.mkdir(parents=True)
-    override_path.write_text(
+    write_toml_mapping_text_file(
+        override_path,
         '[defaults]\ninclude_examples = true\nartifacts_dir = "var/artifacts/custom"\n',
-        encoding='utf-8',
     )
     monkeypatch.chdir(nested)
 

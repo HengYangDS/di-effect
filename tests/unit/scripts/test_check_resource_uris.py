@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_resource_uris as module
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -53,23 +53,22 @@ def _orders_script_path(name: str) -> str:
 def _write_registry(root: Path) -> Path:
     registry_path = root / module.RESOURCE_URI_REGISTRY_PATH
     registry_path.parent.mkdir(parents=True, exist_ok=True)
-    registry_path.write_text(
-        json.dumps(
-            {
-                'resources': [
-                    {
-                        'uri': _orders_uri('orders_extract', '@v1'),
-                        'cid': 'sha256:orders-extract',
-                        'type': 'sql',
-                        'pack': 'examples',
-                        'path': _orders_script_path('orders_extract'),
-                        'version': 'v1',
-                        'dialect': 'common',
-                    }
-                ]
-            }
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        registry_path,
+        {
+            'resources': [
+                {
+                    'uri': _orders_uri('orders_extract', '@v1'),
+                    'cid': 'sha256:orders-extract',
+                    'type': 'sql',
+                    'pack': 'examples',
+                    'path': _orders_script_path('orders_extract'),
+                    'version': 'v1',
+                    'dialect': 'common',
+                }
+            ]
+        },
+        indent=None,
     )
     return registry_path
 
@@ -218,5 +217,5 @@ def test_read_text_if_resource_uri_candidate_decodes_hint_file(tmp_path: Path):
     assert module._read_text_if_resource_uri_candidate(path).replace(
         '\r\n', '\n'
     ) == path.read_text(  # noqa: SLF001
-        encoding='utf-8-sig'
+        encoding='utf-8'
     )

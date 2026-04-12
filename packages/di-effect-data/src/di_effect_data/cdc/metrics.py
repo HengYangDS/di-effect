@@ -14,7 +14,7 @@ from typing import Iterable
 from typing import List
 from typing import Mapping
 
-from di_effect_data.cdc._shared import _coerce_int
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc._shared import _require_source_ts
 from di_effect_data.cdc.events import normalize_cdc_events
 from di_effect_data.cdc.events import parse_ts
@@ -64,7 +64,7 @@ def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> Dict[str, obj
         source_ts = _require_source_ts(event)
         ingest_ts = str(event.get('ingest_ts') or source_ts)
         lags.append(int((parse_ts(ingest_ts) - parse_ts(source_ts)).total_seconds()))
-        seq_values.append(_coerce_int(event.get('source_seq', 0)))
+        seq_values.append(normalize_int(event.get('source_seq', 0)))
         log_pos = event.get('log_pos')
         if isinstance(log_pos, int):
             log_positions.append(log_pos)
