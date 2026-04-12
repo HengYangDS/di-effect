@@ -47,7 +47,7 @@ def apply_archive_cleanup(archive_root: Path) -> List[str]:
     for plan in plan_legacy_archive_tasks_sync(snapshot):
         tasks_path = Path(plan['tasks_path'])
         if plan.get('mode') == 'sync-status' and tasks_path.is_file():
-            tasks_text = read_text(tasks_path, encoding='utf-8-sig', errors='replace')
+            tasks_text = read_text(tasks_path, encoding='utf-8')
             write_text(
                 tasks_path,
                 sync_archive_tasks_status(tasks_text),

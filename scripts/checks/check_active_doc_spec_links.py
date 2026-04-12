@@ -282,7 +282,7 @@ def _collect_issues(root: Path, paths: Optional[Sequence[str]] = None) -> List[s
     issues: List[str] = []
     for path in _iter_targets(root, paths):
         rel = path.relative_to(root).as_posix()
-        text = read_text(path, encoding='utf-8-sig', errors='replace')
+        text = read_text(path, encoding='utf-8')
         for line_no, spec_path in _extract_spec_links(text):
             issue = _validate_spec_link(root, rel, line_no, spec_path)
             if issue is not None:

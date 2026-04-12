@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from scripts.run.policy import python_steps as policy_python_steps
-from scripts.run.policy import targets as policy_targets
+import di_effect_tooling.repo.policy.python_steps as policy_python_steps
+import di_effect_tooling.repo.policy.targets as policy_targets
 
 # ============================================================================
 # Tests

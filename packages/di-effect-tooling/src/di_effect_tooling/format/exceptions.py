@@ -19,9 +19,9 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_compat.datetime import date_fromisoformat
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_tooling.format.policy import TXT_ALLOWED_FILES
+from di_effect_tooling.repo.paths.strings import normalize_rel_path as normalize_rel_path_source
 
 # ============================================================================
 # Exports
@@ -84,8 +84,8 @@ def build_format_exception_report(  # noqa: C901, PLR0912, PLR0915
         }
 
     try:
-        payload = tomllib.loads(read_text(registry_path, encoding='utf-8', errors='replace'))
-    except (OSError, tomllib.TOMLDecodeError) as exc:  # pragma: no cover - defensive guard
+        payload = load_toml_mapping(registry_path, encoding='utf-8')
+    except (OSError, TypeError, UnicodeDecodeError, ValueError) as exc:  # pragma: no cover
         issues.append(
             'Failed to parse format exception registry {0}: {1}'.format(
                 FORMAT_EXCEPTION_REGISTRY_PATH.as_posix(),
@@ -137,7 +137,7 @@ def build_format_exception_report(  # noqa: C901, PLR0912, PLR0915
             issues.append(f'Exception entry #{idx} must use string field values.')
             continue
 
-        path = _normalize_rel_path(raw_path)
+        path = normalize_rel_path_source(raw_path)
         fmt = raw_format.strip().lstrip('.').lower()
         owner = raw_owner.strip()
         reason = raw_reason.strip()
@@ -205,20 +205,6 @@ def build_format_exception_report(  # noqa: C901, PLR0912, PLR0915
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _normalize_rel_path(value: str) -> str:
-    """Normalize a relative path to POSIX form.
-
-    Args:
-        value (str): Raw path token.
-
-    Returns:
-        str: Normalized repository-relative POSIX path.
-    """
-    return value.replace('\\', '/').lstrip('./').strip()
-
-
 def _parse_date(value: str) -> date:
     """Parse an ISO date string.
 

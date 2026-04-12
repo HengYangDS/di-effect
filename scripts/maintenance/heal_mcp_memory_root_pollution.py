@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import shutil
 from datetime import datetime
 from datetime import timezone
@@ -13,6 +12,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -94,9 +94,7 @@ def _append_heal_event(
         'skipped': skipped,
         'failures': failures,
     }
-    with event_path.open('a', encoding='utf-8') as handle:
-        handle.write(json.dumps(payload, ensure_ascii=True))
-        handle.write('\n')
+    append_jsonl_mapping(event_path, payload, ensure_parent=True)
 
 
 def _is_lock_failure_reason(reason: str) -> bool:

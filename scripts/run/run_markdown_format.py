@@ -15,7 +15,7 @@ from typing import Optional
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -123,7 +123,12 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run mdformat over selected markdown files."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         check=check,
         include_ssot=include_ssot,
         mdformat_config=mdformat_config,
@@ -134,14 +139,11 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         evidence_tag=evidence_tag,
         paths=paths,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute Markdown formatting workflow."""
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     config_dir = resolve_mdformat_config_dir(root)

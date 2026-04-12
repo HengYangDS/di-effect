@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_modules as module
@@ -12,6 +13,10 @@ from scripts.checks import check_doc_modules as module
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(paths=kwargs['paths'])
 
 
 def test_run_emits_failure_report_when_local_module_reference_is_missing(
@@ -22,7 +27,7 @@ def test_run_emits_failure_report_when_local_module_reference_is_missing(
     missing = [('scripts.demo', doc_path, 4, 'python -m scripts.demo --help')]
 
     doc_path.parent.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path])
     monkeypatch.setattr(module, '_check_modules', lambda md_paths, root: missing)
@@ -63,7 +68,7 @@ def test_run_emits_success_when_local_module_references_are_valid(monkeypatch, t
     doc_path = tmp_path / 'docs' / 'guide.md'
 
     doc_path.parent.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path])
     monkeypatch.setattr(module, '_check_modules', lambda md_paths, root: [])

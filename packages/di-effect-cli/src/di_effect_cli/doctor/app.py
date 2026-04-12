@@ -13,6 +13,7 @@ from typing import Any
 
 import di_effect_cli.doctor.plugins as plugins
 from di_effect_cli.console import require_typer
+from di_effect_cli.doctor.commands.bootstrap_commands import register_bootstrap_commands
 from di_effect_cli.doctor.commands.config_command import register_config_command
 from di_effect_cli.doctor.commands.format import register_format_command
 from di_effect_cli.doctor.commands.graph import register_graph_command
@@ -44,6 +45,7 @@ def build_app() -> Any:
     app = typer.Typer(help='di-effect diagnostics')
     doctor = typer.Typer(help='Diagnostics commands')
 
+    register_bootstrap_commands(app, typer)
     register_graph_command(doctor, typer)
     register_plan_command(doctor, typer)
     register_plugins_command(doctor, typer)

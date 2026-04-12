@@ -5,13 +5,13 @@
 # ============================================================================
 
 import importlib
-import json
 import logging
 from types import SimpleNamespace
 
 import di_effect_stdlib.logging.core as logging_core
 import di_effect_stdlib.logging.formatting as logging_formatting
 import di_effect_stdlib.logging.output as logging_output
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Tests
@@ -40,7 +40,9 @@ def test_format_message_and_fields():
 
 
 def test_format_json_message_payload():
-    payload = json.loads(logging_formatting.format_json_message('hello', 'info', {'count': 2}))
+    payload = parse_json_mapping_text(
+        logging_formatting.format_json_message('hello', 'info', {'count': 2})
+    )
     assert payload['level'] == 'info'
     assert payload['message'] == 'hello'
     assert payload['count'] == 2
@@ -221,7 +223,7 @@ def test_console_output_log_json_and_format():
     output._is_structlog = False
 
     output.log('info', 'hello', count=1)
-    payload = json.loads(logger.calls[-1][1])
+    payload = parse_json_mapping_text(logger.calls[-1][1])
     assert payload['message'] == 'hello'
     assert payload['count'] == 1
 

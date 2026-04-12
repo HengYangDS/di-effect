@@ -10,7 +10,6 @@ Exit codes:
 # Imports
 # ============================================================================
 
-import json
 import posixpath
 from pathlib import Path
 from typing import Dict
@@ -18,6 +17,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
@@ -201,8 +201,8 @@ def _collect_issues(
     for path in paths:
         rel = _relative_path(path=path, root=root)
         try:
-            payload = json.loads(path.read_text(encoding='utf-8'))
-        except (OSError, json.JSONDecodeError) as exc:
+            payload = load_json_mapping(path)
+        except (OSError, TypeError, UnicodeDecodeError, ValueError) as exc:
             issues.append(f'{rel}: failed to parse JSON: {exc}')
             continue
         for issue in _validate_summary_payload(payload, summary_path=path):

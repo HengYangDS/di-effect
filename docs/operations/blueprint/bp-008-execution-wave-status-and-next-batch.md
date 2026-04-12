@@ -1,7 +1,7 @@
 # Execution Wave Status and Next Batch (A+B+C+D+E+F+G)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-04-10
 
 ## 当前执行结论
 
@@ -19,6 +19,10 @@
 
 1. E（ready 队列收敛与机会池执行策略）：已完成。
 1. G（最终验收与冻结）：已完成。
+
+回归 `Tao + Subject + Transition + Chronicle` 主线前，又补完成一轮前置清障：
+
+1. H（command kernel convergence and residue erasure pre-work）：已完成。
 
 ---
 
@@ -45,25 +49,31 @@
 ### D：DocOS deep governance（完成）
 
 1. `repo-governance-operating-model.md` 拆分为主体+appendices 索引。
+
 1. appendices 再拆分为语义化两卷，消除 soft-size 超限告警：
 
    1. `...APPENDICES_CORE_SURFACES.md`（A-G）
    1. `...APPENDICES_ASSURANCE_AND_RULES.md`（H-K）
 
 1. SSOT registry / doc audit / docs toctree 已联动刷新并通过 gate。
+
 1. 提交并推送：`dce18c54`、`4e130ef8`。
 
 ### F：handoff recoverability productization（完成）
 
 1. 新增生成脚本：`python -m scripts.maintenance.generate_handoff_recovery_contract`。
+
 1. 新增校验脚本：`python -m scripts.checks.check_handoff_recovery_contract`。
+
 1. 产物路径固定：`var/artifacts/handoffs/recovery_contract.json`。
+
 1. `run_policy` 已接入两道门：
 
    1. `Generate handoff recovery contract`
    1. `Check handoff recovery contract`
 
 1. changed-only 引入 `handoff` 变更标志，避免非相关变更触发。
+
 1. 相关单测已补齐并通过。
 
 ### E：ready queue convergence（完成）
@@ -78,6 +88,20 @@
    1. `skill-opp-docs-governance-a9914424`：补齐 `update_doc_auto_blocks` 漂移修复路径（提交：`3f4b5db6`）。
 
 1. 控制面投影已收敛到：`ready=0`、`merged=47`。
+
+### H：command kernel convergence and residue erasure pre-work（完成）
+
+1. active source 命令入口已统一收敛到 `prepare_cli_args(...)`，底层配置注入统一下沉为
+   `apply_config(...)`。
+1. `scripts/maintenance/**`、`packages/di-effect-tooling/**`、`packages/di-effect-cli/**` 与若干
+   小表面积脚本入口已完成 sweep，不再依赖退役 wrapper。
+1. `.config/tooling/repo/cli_config.toml` 已收敛为仅允许 `prepare_cli_args` 作为 governed
+   entrypoint token。
+1. active repo 已清除退役词法残余；残余回归由
+   `tests/unit/scripts/test_*command_kernel_residual.py` 与
+   `tests/unit/di_effect_tooling/test_command_kernel_residual.py` 兜底。
+1. 验证已通过：多批 `ruff check`、多批 `pytest --no-cov`，以及
+   `git -c core.fsmonitor=false diff --check`。
 
 ---
 
@@ -141,7 +165,7 @@
 统一证据路径：
 
 1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
-1. `var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson`
+1. `var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`
 
 ---
 

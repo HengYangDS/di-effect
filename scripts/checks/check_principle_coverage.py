@@ -10,9 +10,9 @@ from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.governance_kernel.api import validate_governance_principle_coverage
+from di_effect_tooling.repo.governance_kernel.pivots import GOVERNANCE_KERNEL_PIVOTS_PATH
 from di_effect_tooling.repo.governance_kernel.registry import GOVERNANCE_PRINCIPLES_PATH
 from di_effect_tooling.repo.governance_kernel.support import GOVERNANCE_KERNEL_EXCEPTIONS_PATH
-from di_effect_tooling.repo.governance_kernel.support import GOVERNANCE_KERNEL_PROFILE_PATH
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -34,12 +34,12 @@ def main() -> int:
         emit_check_failure_report(
             'Governance Principle Coverage',
             rows=[
-                ('Profile', GOVERNANCE_KERNEL_PROFILE_PATH.as_posix()),
+                ('Pivots', GOVERNANCE_KERNEL_PIVOTS_PATH.as_posix()),
                 ('Principles', GOVERNANCE_PRINCIPLES_PATH.as_posix()),
                 ('Exceptions', GOVERNANCE_KERNEL_EXCEPTIONS_PATH.as_posix()),
             ],
             issues=issues,
-            hint='Run: python -m scripts.run.run_universal_gate --stage commit system/profile.toml',
+            hint='Run: python -m scripts.run.run_universal_gate --stage commit system/pivots.toml',
         )
         return 1
     emit_check_success('Governance principle coverage')

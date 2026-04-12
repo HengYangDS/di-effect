@@ -4,25 +4,25 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -148,16 +148,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run collaboration hardening discovery and optional fixes."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         apply=apply,
         refresh_cli_metadata=refresh_cli_metadata,
         fail_on_open=fail_on_open,
         output_json=output_json,
         output_markdown=output_markdown,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -318,9 +315,12 @@ def _write_reports(*, payload: Dict[str, object], json_path: Path, markdown_path
     """Write JSON and markdown reports."""
     json_path.parent.mkdir(parents=True, exist_ok=True)
     markdown_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(
+    write_json_document(
         json_path,
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        payload,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
         encoding='utf-8',
         newline='\n',
     )
@@ -406,7 +406,7 @@ def _check_text_contains(
             fixable=False,
             details=f'missing path: {path}',
         )
-    text = read_text(path, encoding='utf-8-sig')
+    text = read_text(path, encoding='utf-8')
     missing = [item for item in required if item not in text]
     if not missing:
         return _finding(
@@ -432,8 +432,7 @@ def _ensure_hosted_ci_ignores(*, root: Path, apply: bool) -> Dict[str, object]:
             fixable=True,
             details='missing .gitignore',
         )
-    text = read_text(gitignore, encoding='utf-8-sig')
-    present = {line.strip() for line in text.splitlines()}
+    present = {line.strip() for line in read_lines(gitignore, encoding='utf-8')}
     missing = [line for line in HOSTED_CI_IGNORE_LINES if line not in present]
     if not missing:
         return _finding(
@@ -469,7 +468,7 @@ def _load_canonical_pre_push_hook_payload(*, target_hook_path: Path) -> Tuple[st
     """Load the canonical pre-push hook payload from working tree or VCS."""
     source_path = SCRIPT_ROOT / PRE_PUSH_HOOK_RELATIVE
     if source_path.is_file() and source_path != target_hook_path:
-        payload = read_text(source_path, encoding='utf-8-sig')
+        payload = read_text(source_path, encoding='utf-8')
         return payload, str(source_path)
     code, stdout, stderr = _run_repo_command(
         root=SCRIPT_ROOT,
@@ -488,7 +487,7 @@ def _ensure_pre_push_hook(*, root: Path, apply: bool) -> Dict[str, object]:
     """Ensure local pre-push hook exists for proactive hardening."""
     hook_path = root / PRE_PUSH_HOOK_RELATIVE
     if hook_path.exists():
-        text = read_text(hook_path, encoding='utf-8-sig')
+        text = read_text(hook_path, encoding='utf-8')
         missing = _missing_pre_push_contract_markers(text)
         if not missing:
             return _finding(
@@ -568,8 +567,7 @@ def _probe_opportunity_engine_rewrites(*, root: Path, apply: bool) -> Dict[str, 
 
 def _append_gitignore_entries(*, path: Path, missing_entries: Sequence[str]) -> None:
     """Append ignore entries in a deterministic block."""
-    text = read_text(path, encoding='utf-8-sig')
-    lines = text.splitlines()
+    lines = read_lines(path, encoding='utf-8')
     out = list(lines)
     if out and out[-1].strip():
         out.append('')

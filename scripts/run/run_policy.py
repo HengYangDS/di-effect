@@ -4,18 +4,24 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
 from functools import partial
+from pathlib import Path
 from types import SimpleNamespace
-from typing import List
 from typing import Optional
 
+import di_effect_tooling.repo.policy.changes as policy_changes
+import di_effect_tooling.repo.policy.constants as policy_constants
+import di_effect_tooling.repo.policy.execution as policy_execution
+import di_effect_tooling.repo.policy.listing as policy_listing
+import di_effect_tooling.repo.policy.modes as policy_modes
+import di_effect_tooling.repo.policy.shared as policy_shared
+import di_effect_tooling.repo.policy.step_builder as policy_step_builder
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -27,13 +33,6 @@ from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
-from scripts.run.policy import changes as policy_changes
-from scripts.run.policy import constants as policy_constants
-from scripts.run.policy import execution as policy_execution
-from scripts.run.policy import listing as policy_listing
-from scripts.run.policy import modes as policy_modes
-from scripts.run.policy import shared as policy_shared
-from scripts.run.policy import step_builder as policy_step_builder
 
 # ============================================================================
 # Config
@@ -219,7 +218,12 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run policy gates based on configured mode and changes."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         verbose_output=verbose_output,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
@@ -238,14 +242,11 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         mermaid_cache=mermaid_cache,
         mermaid_config=mermaid_config,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute policy gates based on configured mode and changes."""
     policy_modes._apply_policy_mode(args)
     if args.docs_changed_only is None:
         default_docs_changed = args.policy_mode in {
@@ -475,6 +476,8 @@ def _resolve_non_semantic_naming_enabled(policy_mode: str) -> bool:
         policy_constants.POLICY_NON_SEMANTIC_NAMING_ENV,
         default=True,
     )
+
+
 # ============================================================================
 # Main
 # ============================================================================

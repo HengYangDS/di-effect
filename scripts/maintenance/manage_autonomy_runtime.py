@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -16,10 +15,11 @@ from typing import Tuple
 
 import di_effect_tooling.repo.autonomy_runtime_docker as docker_runtime
 import di_effect_tooling.repo.autonomy_runtime_docker_services as docker_runtime_services
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -183,7 +183,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run unified autonomy runtime action."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         action=action,
         runtime=runtime,
         compose_file=compose_file,
@@ -208,10 +209,6 @@ def run(  # noqa: PLR0913
         scheduler_args=scheduler_args,
         python_executable=python_executable,
         platform=platform,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -353,8 +350,8 @@ def _run(args: SimpleNamespace) -> int:
         'host_windows_scheduler_tasks': host_windows_scheduler_tasks,
         'docker_only_policy_enforced': True,
     }
-    _write_json(report_path, payload)
-    _write_json(
+    write_json_mapping(report_path, payload, ensure_parent=True)
+    write_json_mapping(
         state_path,
         {
             'updated_at': _utc_now(),
@@ -366,6 +363,7 @@ def _run(args: SimpleNamespace) -> int:
             'local_running': bool(local_status.get('running')),
             'docker_running': bool(docker_status.get('running')),
         },
+        ensure_parent=True,
     )
     emit_line(
         'Autonomy runtime action={0} runtime={1} exit_code={2} local_running={3} docker_running={4}'.format(
@@ -437,12 +435,6 @@ def _collect_local_status(*, max_heartbeat_age_seconds: int) -> Dict[str, object
         )
     except Exception as exc:  # pragma: no cover - defensive
         return {'running': False, 'healthy': False, 'status_error': str(exc)}
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON payload."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
 
 
 def _utc_now() -> str:

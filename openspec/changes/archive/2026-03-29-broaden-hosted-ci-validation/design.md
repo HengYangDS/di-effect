@@ -88,7 +88,7 @@ backward compatible where existing callers depend on GitLab-focused helpers.
   - Rationale: compatibility matters for operators and scripts that already use the old
     option.
 
-- Decision: align `gitlab_ci_validation` with `apply_cli_options`.
+- Decision: align `gitlab_ci_validation` with the shared CLI wrapper used at that time.
 
   - Rationale: repo CLI entrypoints should follow one Typer/config contract rather than
     leaving one validator surface as a CLI outlier.

@@ -45,14 +45,14 @@ resolver itself is behaving as designed.
 
 - Repo-local extensions retained:
 
-  - `system/profile.toml` as the tracked governance-kernel profile
+  - `system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml` as the tracked governance-kernel snapshot
   - `scripts/run/run_universal_gate.py` as the observe-mode compiler entrypoint
   - targeted repo-local regression tests for routing behavior
 
 - Rejected parallel workflow:
 
   - special-casing handoff proof selection inside `governance_kernel.py` instead of correcting the
-    tracked profile data
+    tracked registry snapshot data
 
 ---
 
@@ -61,7 +61,7 @@ resolver itself is behaving as designed.
 - Keep cross-claim proof selection and fix the proof scope data instead.
 - Treat `var/reports/agent_session_handoffs/**` and `var/artifacts/handoffs/**` as the canonical
   handoff state surfaces for universal-gate routing.
-- Remove stale `var/tools/agents/**` handoff scope from the kernel profile.
+- Remove stale `var/tools/agents/**` handoff scope from the kernel registry snapshot.
 - Stop using handoff proof as a proxy commit-stage proof for generic collaboration-runtime config
   files.
 - Keep handoff-specific script wiring in scope so generator/checker and related policy wiring still
@@ -83,7 +83,7 @@ resolver itself is behaving as designed.
 ## Migration Plan
 
 - Add a scoped OpenSpec change for the routing correction.
-- Narrow `handoff-recovery-contract` path scopes in `system/profile.toml`.
+- Narrow `handoff-recovery-contract` path scopes in `system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml`.
 - Add governance-kernel and universal-gate regression tests for positive and negative routing
   cases.
 - Validate the targeted routing and bootstrap checks before leaving the change active.

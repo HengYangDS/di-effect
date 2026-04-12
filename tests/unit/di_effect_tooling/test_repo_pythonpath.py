@@ -68,9 +68,7 @@ class TestBuildMappedPythonpath:
         result = build_mapped_pythonpath(tmp_path, '/shadow/repo', pathsep=':')
 
         assert result == (
-            '/shadow/repo'
-            ':/shadow/repo/packages/demo-a/src'
-            ':/shadow/repo/packages/demo-b/src'
+            '/shadow/repo:/shadow/repo/packages/demo-a/src:/shadow/repo/packages/demo-b/src'
         )
 
     def test_can_exclude_projected_root(self, tmp_path: Path) -> None:

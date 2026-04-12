@@ -8,6 +8,7 @@
 from pathlib import Path
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_taxonomy import OPENSPEC_TAXONOMY_README_PATH
@@ -38,7 +39,7 @@ def main() -> int:
         )
         return 1
 
-    current_text = read_text(readme_path, encoding='utf-8-sig', errors='replace')
+    current_text = read_text(readme_path, encoding='utf-8')
     try:
         updated_text = replace_generated_taxonomy_overview(
             current_text,
@@ -55,7 +56,7 @@ def main() -> int:
         emit_line('OpenSpec taxonomy overview is already up to date.')
         return 0
 
-    readme_path.write_text(updated_text, encoding='utf-8')
+    write_text(readme_path, updated_text, encoding='utf-8')
     emit_line(
         'Updated OpenSpec taxonomy overview: {0}'.format(OPENSPEC_TAXONOMY_README_PATH.as_posix())
     )

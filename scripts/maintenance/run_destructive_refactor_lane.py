@@ -1,10 +1,9 @@
-"""Run a controlled destructive-refactor lane with charter and hard gates."""
+"""Run a controlled destructive-refactor lane with a brief and hard gates."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import json
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -15,10 +14,11 @@ from typing import List
 from typing import Optional
 
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -41,7 +41,7 @@ DEFAULT_GIT_CONFIG = '.config/tooling/agents/profiles/unattended.toml'
 # ============================================================================
 
 app = typer.Typer(
-    help='Run destructive refactor lane with explicit charter and stage gates.',
+    help='Run destructive refactor lane with an explicit brief and stage gates.',
     add_completion=False,
 )
 
@@ -54,10 +54,10 @@ def run(  # noqa: PLR0913
         '--evidence-tag',
         help='Evidence tag (required).',
     ),
-    charter_path: Optional[str] = typer.Option(
+    brief_path: Optional[str] = typer.Option(
         None,
-        '--charter-path',
-        help='Path to creative charter (default: <evidence>/creative_charter.md).',
+        '--brief-path',
+        help='Path to creative brief (default: <evidence>/creative_brief.md).',
     ),
     profile: str = typer.Option(
         'hardening',
@@ -104,9 +104,10 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run destructive-refactor lane."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         evidence_tag=evidence_tag,
-        charter_path=charter_path,
+        brief_path=brief_path,
         profile=profile,
         mcp_profile=mcp_profile,
         git_config=git_config,
@@ -115,10 +116,6 @@ def run(  # noqa: PLR0913
         continue_on_failure=continue_on_failure,
         verbose_output=verbose_output,
         evidence_dir=evidence_dir,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -154,13 +151,13 @@ def _run(args: SimpleNamespace) -> int:
     )
     exit_code = 0
     steps: List[Dict[str, object]] = []
-    charter = _resolve_charter(args, evidence=evidence)
-    if charter is None:
+    brief = _resolve_brief(args, evidence=evidence)
+    if brief is None:
         evidence.close(status='failed', exit_code=1)
         return 1
     if args.verbose_output:
         evidence.emit(f'evidence_tag={args.evidence_tag}')
-        evidence.emit(f'charter_path={charter}')
+        evidence.emit(f'brief_path={brief}')
         evidence.emit(f'mcp_profile={args.mcp_profile}')
         evidence.emit(f'git_config={args.git_config}')
 
@@ -198,7 +195,7 @@ def _run(args: SimpleNamespace) -> int:
                 break
     finally:
         _write_summary(
-            evidence=evidence, args=args, charter_path=charter, steps=steps, exit_code=exit_code
+            evidence=evidence, args=args, brief_path=brief, steps=steps, exit_code=exit_code
         )
         status = 'success' if exit_code == 0 else 'failed'
         evidence.record_latest(
@@ -208,35 +205,35 @@ def _run(args: SimpleNamespace) -> int:
                 'exit_code': exit_code,
                 'profile': args.profile,
                 'mcp_profile': args.mcp_profile,
-                'charter_path': str(charter) if charter else None,
+                'brief_path': str(brief) if brief else None,
             },
         )
         evidence.close(status=status, exit_code=exit_code)
     return exit_code
 
 
-def _resolve_charter(args: SimpleNamespace, *, evidence: EvidenceSession) -> Optional[Path]:
-    """Resolve and validate creative charter path."""
-    if args.charter_path:
-        charter = (repo_root() / args.charter_path).resolve()
+def _resolve_brief(args: SimpleNamespace, *, evidence: EvidenceSession) -> Optional[Path]:
+    """Resolve and validate creative brief path."""
+    if args.brief_path:
+        brief = (repo_root() / args.brief_path).resolve()
     elif evidence.evidence_dir:
-        charter = (evidence.evidence_dir / 'creative_charter.md').resolve()
+        brief = (evidence.evidence_dir / 'creative_brief.md').resolve()
         record_assumption(
             evidence.evidence_dir,
-            context='charter path not provided',
-            decision='use default evidence-local creative_charter.md',
-            alternatives=['--charter-path <path>'],
-            reason='destructive lane requires explicit charter evidence before execution',
+            context='brief path not provided',
+            decision='use default evidence-local creative_brief.md',
+            alternatives=['--brief-path <path>'],
+            reason='destructive lane requires explicit brief evidence before execution',
             revisit=False,
         )
     else:
-        evidence.emit('Cannot resolve charter path without --charter-path or evidence directory.')
+        evidence.emit('Cannot resolve brief path without --brief-path or evidence directory.')
         return None
-    if not charter.exists():
-        evidence.emit('Creative charter not found: {0}'.format(charter))
-        evidence.emit('Create charter first: var/evidence/<tag>/creative_charter.md')
+    if not brief.exists():
+        evidence.emit('Creative brief not found: {0}'.format(brief))
+        evidence.emit('Create brief first: var/evidence/<tag>/creative_brief.md')
         return None
-    return charter
+    return brief
 
 
 def _resolve_mcp_profile(raw_profile: Optional[str]) -> str:
@@ -318,7 +315,7 @@ def _write_summary(
     *,
     evidence: EvidenceSession,
     args: SimpleNamespace,
-    charter_path: Optional[Path],
+    brief_path: Optional[Path],
     steps: List[Dict[str, object]],
     exit_code: int,
 ) -> None:
@@ -331,15 +328,20 @@ def _write_summary(
         'mcp_profile': args.mcp_profile,
         'git_config': args.git_config,
         'evidence_tag': args.evidence_tag,
-        'charter_path': str(charter_path) if charter_path else None,
+        'brief_path': str(brief_path) if brief_path else None,
         'execute_commit': bool(args.execute_commit),
         'commit_push': bool(args.commit_push),
         'exit_code': exit_code,
         'steps': steps,
     }
     summary_path = evidence.evidence_dir / 'destructive-refactor-lane-summary.json'
-    summary_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n', encoding='utf-8'
+    write_json_document(
+        summary_path,
+        payload,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
+        encoding='utf-8',
     )
 
 

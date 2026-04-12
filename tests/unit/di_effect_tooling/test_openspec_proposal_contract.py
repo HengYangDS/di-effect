@@ -87,7 +87,7 @@ def test_read_proposal_capability_contract_collects_metadata_and_facet_issues(
         proposal_path,
         _proposal_text(
             modified_lines=[
-                '- `quality`: primary invariant=repo proof behavior; facet:unknown-axis=demo'
+                '- `quality`: subject=proof-runtime; reuse=extend; facet:unknown-axis=demo'
             ]
         ),
     )
@@ -133,7 +133,7 @@ def test_read_proposal_capability_contract_reports_missing_sections_and_parse_er
     assert 'proposal.md missing {0} section'.format(NEW_CAPABILITIES_SECTION) in contract.issues
 
 
-def test_read_proposal_capability_contract_allows_legacy_via_when_opted_in(
+def test_read_proposal_capability_contract_reports_legacy_via_without_escape_hatch(
     tmp_path: Path,
 ) -> None:
     proposal_path = tmp_path / 'proposal.md'
@@ -141,20 +141,36 @@ def test_read_proposal_capability_contract_allows_legacy_via_when_opted_in(
         proposal_path,
         _proposal_text(
             modified_lines=[
-                '- `quality`: primary invariant=repo proof behavior; '
-                'via=proof-baseline; change=demo update'
+                '- `quality`: subject=proof-runtime; reuse=extend; via=proof-baseline; '
+                'change=demo update'
             ]
         ),
     )
 
-    active_contract = module.read_proposal_capability_contract(proposal_path)
-    archived_contract = module.read_proposal_capability_contract(
+    contract = module.read_proposal_capability_contract(proposal_path)
+
+    assert any('uses legacy `via=` metadata' in issue for issue in contract.issues)
+
+
+def test_read_proposal_capability_contract_merges_wrapped_metadata_lines(
+    tmp_path: Path,
+) -> None:
+    proposal_path = tmp_path / 'proposal.md'
+    _write(
         proposal_path,
-        allow_legacy_via=True,
+        _proposal_text(
+            modified_lines=[
+                '- `runtime-readiness`: subject=youtrack-admin-recovery-docstrings; reuse=reuse;',
+                '  change=keep local YouTrack admin-recovery helper documentation aligned with',
+                '  the live pydoclint contract',
+            ]
+        ),
     )
 
-    assert any('uses legacy `via=` metadata' in issue for issue in active_contract.issues)
-    assert not any('uses legacy `via=` metadata' in issue for issue in archived_contract.issues)
+    contract = module.read_proposal_capability_contract(proposal_path)
+
+    assert contract.section_capabilities[MODIFIED_CAPABILITIES_SECTION] == ('runtime-readiness',)
+    assert contract.issues == ()
 
 
 def test_read_proposal_capability_contract_keeps_parsed_sections_when_facet_policy_is_invalid(
@@ -163,7 +179,7 @@ def test_read_proposal_capability_contract_keeps_parsed_sections_when_facet_poli
     proposal_path = tmp_path / 'proposal.md'
     _write(
         proposal_path,
-        _proposal_text(modified_lines=['- `quality`: primary invariant=repo proof behavior']),
+        _proposal_text(modified_lines=['- `quality`: subject=proof-runtime; reuse=extend']),
     )
 
     with patch.object(module, 'load_dynamic_facet_axes', side_effect=ValueError('boom')):

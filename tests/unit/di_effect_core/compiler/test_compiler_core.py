@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
-
 import pytest
 
 from di_effect_compat.map_backend import map_backend
@@ -20,6 +18,7 @@ from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.lazy import Lazy
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Helpers
@@ -299,5 +298,5 @@ def test_execution_plan_serialization_includes_plan_id():
     payload = plan.to_dict()
     assert payload['plan_id'] == plan.plan_id
     assert payload['schema_version'] == 1
-    encoded = json.loads(plan.to_json())
+    encoded = parse_json_mapping_text(plan.to_json())
     assert encoded['plan_id'] == plan.plan_id

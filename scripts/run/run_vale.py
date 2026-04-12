@@ -6,7 +6,6 @@
 
 import json
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 from typing import Dict
 from typing import Iterable
@@ -14,11 +13,13 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -116,7 +117,12 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run Vale with optional baseline comparison."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         paths=paths or [],
         config=config,
         baseline=baseline,
@@ -126,14 +132,11 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         base=base,
         head=head,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
+
+
+def _run(args) -> int:
+    """Execute the prepared command."""
     root = repo_root()
     vale_bin = resolve_vale_bin()
     if vale_bin is None:
@@ -347,7 +350,10 @@ def _load_baseline(path: Path) -> List[Dict[str, object]]:
     """Load the Vale baseline alerts."""
     if not path.exists():
         return []
-    data = json.loads(path.read_text(encoding='utf-8'))
+    try:
+        data = load_optional_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
+        return []
     alerts = data.get('alerts')
     if isinstance(alerts, list):
         return alerts
@@ -356,10 +362,8 @@ def _load_baseline(path: Path) -> List[Dict[str, object]]:
 
 def _write_baseline(path: Path, alerts: List[Dict[str, object]]) -> None:
     """Write a Vale baseline file."""
-    path.parent.mkdir(parents=True, exist_ok=True)
     payload = {'version': 1, 'alerts': alerts}
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(payload, indent=2, sort_keys=True) + '\n')
+    write_json_mapping(path, payload, ensure_parent=True, ensure_ascii=True, sort_keys=True)
 
 
 def _diff_alerts(

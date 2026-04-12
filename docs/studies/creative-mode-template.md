@@ -20,7 +20,7 @@ This template records creative exploration while keeping convergence requirement
 
 ---
 
-## Creative Charter (Template)
+## Creative Brief (Template)
 
 ```text
 Objective:
@@ -64,6 +64,6 @@ Rollback:
 
 ## Convergence Metrics (Default)
 
-- Export surface does not grow unless a chartered gain is stated.
+- Export surface does not grow unless a briefed gain is stated.
 - Module size remains within soft thresholds for its category.
 - Dependency depth \<= 4 and first-party dependencies \<= 3 per module.

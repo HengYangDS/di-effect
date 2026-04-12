@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 import pytest
 
 import di_effect_tooling.mcp.__main__ as main_module
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 
 # ============================================================================
 # Tests
@@ -21,7 +22,7 @@ def test_looks_like_checkout_root_accepts_repo_shape(tmp_path: Path):
     (tmp_path / '.git').mkdir()
     (tmp_path / 'packages').mkdir()
     (tmp_path / '.config' / 'tooling').mkdir(parents=True)
-    (tmp_path / 'pyproject.toml').write_text('[project]\nname = "di-effect"\n', encoding='utf-8')
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'project': {'name': 'di-effect'}})
 
     assert main_module._looks_like_checkout_root(tmp_path) is True  # noqa: SLF001
 
@@ -85,9 +86,7 @@ def test_current_module_repo_root_resolves_from_module_file(monkeypatch, request
     (checkout_root / '.git').mkdir()
     (checkout_root / 'packages').mkdir(exist_ok=True)
     (checkout_root / '.config' / 'tooling').mkdir(parents=True)
-    (checkout_root / 'pyproject.toml').write_text(
-        '[project]\nname = "di-effect"\n', encoding='utf-8'
-    )
+    write_toml_mapping(checkout_root / 'pyproject.toml', {'project': {'name': 'di-effect'}})
     monkeypatch.setattr(main_module, '__file__', str(module_file))
 
     assert main_module._current_module_repo_root() == checkout_root.resolve()  # noqa: SLF001

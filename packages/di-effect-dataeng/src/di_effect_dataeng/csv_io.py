@@ -21,6 +21,8 @@ from typing import cast
 
 from di_effect_data.csv_options import resolve_csv_reader_options
 from di_effect_data.csv_options import resolve_csv_writer_options
+from di_effect_stdlib.io.text import open_text
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Exports
@@ -59,7 +61,7 @@ def read_csv_rows(
     rows = []
     options = resolve_csv_reader_options(params)
     options_any = cast(Dict[str, Any], options)
-    with path.open('r', encoding=encoding, newline='') as handle:
+    with open_text(path, encoding=encoding, newline='') as handle:
         reader = csv.DictReader(handle, **options_any)
         for row in reader:
             if infer_types:
@@ -87,11 +89,11 @@ def write_csv_rows(
     row_list = list(rows)
     options, fieldnames = resolve_csv_writer_options(params)
     if not row_list and not fieldnames:
-        path.write_text('', encoding=encoding)
+        write_text(path, '', encoding=encoding)
         return
     if fieldnames is None:
         fieldnames = list(row_list[0].keys()) if row_list else []
-    with path.open('w', encoding=encoding, newline='') as handle:
+    with open_text(path, mode='w', encoding=encoding, newline='') as handle:
         options_any = cast(Dict[str, Any], options)
         writer = csv.DictWriter(handle, fieldnames=fieldnames, **options_any)
         writer.writeheader()

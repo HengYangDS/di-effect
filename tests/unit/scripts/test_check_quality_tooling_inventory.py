@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_quality_tooling_inventory as module
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Tests
@@ -42,20 +42,18 @@ def test_run_accepts_group_based_allowlist(monkeypatch, tmp_path):
         messages.append(message)
 
     inventory = tmp_path / 'quality_inventory.json'
-    inventory.write_text(
-        json.dumps(
-            {
-                'script_coverage': {
-                    'uncovered_check_scripts': ['scripts/checks/check_section_headers.py'],
-                    'uncovered_run_scripts': [
-                        'scripts/run/run_pyan.py',
-                        'scripts/run/run_mcp_inspector.py',
-                    ],
-                }
+    write_json_document_file(
+        inventory,
+        {
+            'script_coverage': {
+                'uncovered_check_scripts': ['scripts/checks/check_section_headers.py'],
+                'uncovered_run_scripts': [
+                    'scripts/run/run_pyan.py',
+                    'scripts/run/run_mcp_inspector.py',
+                ],
             }
-        )
-        + '\n',
-        encoding='utf-8',
+        },
+        indent=None,
     )
 
     original_allowed_checks = module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS
@@ -100,17 +98,15 @@ def test_run_accepts_group_based_allowlist(monkeypatch, tmp_path):
 def test_run_emits_failure_report_for_unknown_and_over_limit(monkeypatch, tmp_path):
     reports = []
     inventory = tmp_path / 'quality_inventory.json'
-    inventory.write_text(
-        json.dumps(
-            {
-                'script_coverage': {
-                    'uncovered_check_scripts': ['scripts/checks/check_unknown_policy.py'],
-                    'uncovered_run_scripts': ['scripts/run/run_unknown_tool.py'],
-                }
+    write_json_document_file(
+        inventory,
+        {
+            'script_coverage': {
+                'uncovered_check_scripts': ['scripts/checks/check_unknown_policy.py'],
+                'uncovered_run_scripts': ['scripts/run/run_unknown_tool.py'],
             }
-        )
-        + '\n',
-        encoding='utf-8',
+        },
+        indent=None,
     )
 
     monkeypatch.setattr(
@@ -165,7 +161,7 @@ def test_run_emits_error_when_script_coverage_is_missing(monkeypatch, tmp_path):
         messages.append(message)
 
     inventory = tmp_path / 'quality_inventory.json'
-    inventory.write_text(json.dumps({'checks': []}) + '\n', encoding='utf-8')
+    write_json_document_file(inventory, {'checks': []}, indent=None)
 
     monkeypatch.setattr(reporting_module, 'emit_line', _capture)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
@@ -188,23 +184,21 @@ def test_run_emits_error_when_script_coverage_is_missing(monkeypatch, tmp_path):
 def test_run_fails_for_missing_unexcepted_principle_backend(monkeypatch, tmp_path):
     reports = []
     inventory = tmp_path / 'quality_inventory.json'
-    inventory.write_text(
-        json.dumps(
-            {
-                'script_coverage': {
-                    'uncovered_check_scripts': [],
-                    'uncovered_run_scripts': [],
-                },
-                'principle_tool_backends': {
-                    'summary': {
-                        'missing_backend_ids': ['semgrep'],
-                        'excepted_backend_ids': [],
-                    }
-                },
-            }
-        )
-        + '\n',
-        encoding='utf-8',
+    write_json_document_file(
+        inventory,
+        {
+            'script_coverage': {
+                'uncovered_check_scripts': [],
+                'uncovered_run_scripts': [],
+            },
+            'principle_tool_backends': {
+                'summary': {
+                    'missing_backend_ids': ['semgrep'],
+                    'excepted_backend_ids': [],
+                }
+            },
+        },
+        indent=None,
     )
 
     monkeypatch.setattr(
@@ -234,23 +228,21 @@ def test_run_reports_excepted_principle_backends_without_failing(monkeypatch, tm
         messages.append(message)
 
     inventory = tmp_path / 'quality_inventory.json'
-    inventory.write_text(
-        json.dumps(
-            {
-                'script_coverage': {
-                    'uncovered_check_scripts': [],
-                    'uncovered_run_scripts': [],
-                },
-                'principle_tool_backends': {
-                    'summary': {
-                        'missing_backend_ids': [],
-                        'excepted_backend_ids': ['jscpd', 'semgrep'],
-                    }
-                },
-            }
-        )
-        + '\n',
-        encoding='utf-8',
+    write_json_document_file(
+        inventory,
+        {
+            'script_coverage': {
+                'uncovered_check_scripts': [],
+                'uncovered_run_scripts': [],
+            },
+            'principle_tool_backends': {
+                'summary': {
+                    'missing_backend_ids': [],
+                    'excepted_backend_ids': ['jscpd', 'semgrep'],
+                }
+            },
+        },
+        indent=None,
     )
 
     monkeypatch.setattr(reporting_module, 'emit_line', _capture)

@@ -9,12 +9,16 @@ Boundary: No validation of payload semantics.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Any
 from typing import Dict
 from typing import Mapping
 from typing import Optional
+
+from di_effect_stdlib.config.loaders.files import dump_json_mapping
+from di_effect_stdlib.config.loaders.files import jsonl_mapping_line
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 
 # ============================================================================
 # Exports
@@ -48,11 +52,12 @@ def dump_json(
     Returns:
         str: JSON string.
     """
-    if compact:
-        return json.dumps(payload, ensure_ascii=True, separators=(',', ':'))
-    if indent is not None:
-        return json.dumps(payload, ensure_ascii=True, indent=indent)
-    return json.dumps(payload, ensure_ascii=True)
+    return dump_json_mapping(
+        payload,
+        indent=None if compact else indent,
+        ensure_ascii=True,
+        sort_keys=False,
+    )
 
 
 def json_line(payload: Mapping[str, Any]) -> str:
@@ -64,7 +69,7 @@ def json_line(payload: Mapping[str, Any]) -> str:
     Returns:
         str: JSON-encoded line.
     """
-    return dump_json(payload, compact=True) + '\n'
+    return jsonl_mapping_line(payload, ensure_ascii=True, sort_keys=False)
 
 
 def write_json(
@@ -82,9 +87,14 @@ def write_json(
         indent (int): Indentation level for the JSON output.
         mode (str): File mode (use 'x' for exclusive creation).
     """
-    payload_text = dump_json(payload, indent=indent) + '\n'
-    with path.open(mode, encoding='utf-8', newline='\n') as handle:
-        handle.write(payload_text)
+    write_json_mapping(
+        path,
+        payload,
+        indent=indent,
+        ensure_ascii=True,
+        sort_keys=False,
+        mode=mode,
+    )
 
 
 def read_json(path: Path) -> Optional[Dict[str, Any]]:
@@ -97,9 +107,6 @@ def read_json(path: Path) -> Optional[Dict[str, Any]]:
         Optional[Dict[str, Any]]: Parsed JSON mapping or None on failure.
     """
     try:
-        data = json.loads(path.read_text(encoding='utf-8'))
-        if isinstance(data, dict):
-            return data
-        return None
-    except (OSError, json.JSONDecodeError):
+        return load_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return None

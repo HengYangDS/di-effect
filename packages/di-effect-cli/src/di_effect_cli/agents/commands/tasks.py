@@ -14,6 +14,8 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_patch
+
 from di_effect_cli.agents.commands.task_contracts import args_responsible_agent_id
 from di_effect_cli.agents.commands.task_contracts import dependency_reference_error
 from di_effect_cli.agents.commands.task_contracts import normalize_acceptance
@@ -49,14 +51,7 @@ from di_effect_tooling.cli.runtime import typer
 # Exports
 # ============================================================================
 
-__all__ = [
-    'run_files',
-    'run_init',
-    'run_move',
-    'run_sync',
-    'run_task_add',
-    'run_task_update',
-]
+__all__ = ['run_files', 'run_init', 'run_move', 'run_sync', 'run_task_add', 'run_task_update']
 
 # ============================================================================
 # Public API
@@ -105,6 +100,7 @@ def run_task_add(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR0912
     shared_file_owner_task_id = str(getattr(args, 'shared_file_owner_task_id', '') or '').strip()
     commit_cadence_minutes = int(getattr(args, 'commit_cadence_minutes', 0) or 0)
     commit_type = str(getattr(args, 'commit_type', '') or '')
+    kernel_metadata = _task_kernel_metadata(args)
     try:
         task_branch = normalize_task_branch_value(args.task_id, getattr(args, 'task_branch', None))
     except ValueError as exc:
@@ -173,6 +169,7 @@ def run_task_add(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR0912
         event['shared_file_owner_task_id'] = shared_file_owner_task_id
     if commit_cadence_minutes:
         event['commit_cadence_minutes'] = commit_cadence_minutes
+    event.update(kernel_metadata)
     append_event(event)
     sync_board()
     return 0
@@ -211,6 +208,8 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
         getattr(args, 'shared_file_owner_task_id', None) is not None
     )
     commit_cadence_minutes_provided = getattr(args, 'commit_cadence_minutes', None) is not None
+    kernel_metadata = _task_kernel_metadata(args)
+    kernel_metadata_provided = bool(kernel_metadata)
     goal = str(getattr(args, 'goal', '') or '').strip() if goal_provided else ''
     acceptance = (
         normalize_acceptance(getattr(args, 'acceptance', None)) if acceptance_provided else []
@@ -283,6 +282,7 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
         or files_changed
         or args.priority is not None
         or commit_type_provided
+        or kernel_metadata_provided
     ):
         return fail(
             'No updates provided. Use --title, --scope, --task-branch, --goal, --acceptance, '
@@ -370,6 +370,7 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
         event['commit_type'] = str(args.commit_type or '')
     if files_changed:
         event['files'] = files
+    event.update(kernel_metadata)
     append_event(event)
     sync_board()
     return 0
@@ -476,6 +477,11 @@ def run_files(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911
             bullets=sorted(target_task_ids),
         )
     return 0
+
+
+def _task_kernel_metadata(args: SimpleNamespace) -> dict:
+    """Collect optional kernel-compaction task metadata from args."""
+    return normalize_task_kernel_metadata_patch(args)
 
 
 def run_sync(_args: SimpleNamespace) -> int:

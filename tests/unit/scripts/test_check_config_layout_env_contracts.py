@@ -6,6 +6,7 @@
 
 import di_effect_tooling.repo.env as repo_env
 from scripts.checks import check_config_layout
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -287,9 +288,10 @@ def test_check_tools_env_mcp_template_contract_reports_missing_direct_key(tmp_pa
         / 'mcp'
     )
     mcp_dir.mkdir(parents=True, exist_ok=True)
-    (mcp_dir / 'mcp.docs.shared.json').write_text(
-        '{"mcpServers":{"context7":{"env":{"CONTEXT7_API_KEY":"${CONTEXT7_API_KEY}"}}}}\n',
-        encoding='utf-8',
+    write_json_mapping_file(
+        mcp_dir / 'mcp.docs.shared.json',
+        {'mcpServers': {'context7': {'env': {'CONTEXT7_API_KEY': '${CONTEXT7_API_KEY}'}}}},
+        indent=None,
     )
 
     issues = check_config_layout._check_tools_env_mcp_template_contract(tmp_path)  # noqa: SLF001
@@ -333,25 +335,43 @@ def test_check_tools_env_mcp_template_contract_accepts_direct_and_derived_keys(t
         / 'mcp'
     )
     mcp_dir.mkdir(parents=True, exist_ok=True)
-    (mcp_dir / 'mcp.contract.json').write_text(
-        '\n'.join(
-            (
-                '{',
-                '  "mcpServers": {',
-                '    "docs": {"env": {"CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"}},',
-                '    "memory": {"env": {"DATABASE_URL": "${DATABASE_URL}", "REDIS_URL": "${REDIS_URL}", "MEMORY_DB_PATH": "${MEMORY_DB_PATH}"}},',
-                '    "skills": {"env": {"SKILLS_DIR": "${SKILLS_DIR}"}},',
-                '    "github": {"env": {"GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"}},',
-                '    "youtrack": {"env": {"YOUTRACK_MCP_URL": "${YOUTRACK_MCP_URL}", "YOUTRACK_MCP_AUTH_HEADER": "${YOUTRACK_MCP_AUTH_HEADER}"}},',
-                '    "duckdb": {"args": ["${DI_EFFECT_IT_DUCKDB_PATH}"], "env": {"MOTHERDUCK_TOKEN": "${MOTHERDUCK_TOKEN}"}},',
-                '    "mysql": {"args": ["${DI_EFFECT_IT_MYSQL_CONNECTION_STRING}"], "env": {"MYSQL_USER": "${DI_EFFECT_IT_MYSQL_USER}", "MYSQL_PASSWORD": "${DI_EFFECT_IT_MYSQL_PASSWORD}"}},',
-                '    "mssql": {"env": {"SERVER_NAME": "${DI_EFFECT_IT_MSSQL_SERVER_NAME}"}}',
-                '  }',
-                '}',
-            )
-        )
-        + '\n',
-        encoding='utf-8',
+    write_json_mapping_file(
+        mcp_dir / 'mcp.contract.json',
+        {
+            'mcpServers': {
+                'docs': {'env': {'CONTEXT7_API_KEY': '${CONTEXT7_API_KEY}'}},
+                'memory': {
+                    'env': {
+                        'DATABASE_URL': '${DATABASE_URL}',
+                        'REDIS_URL': '${REDIS_URL}',
+                        'MEMORY_DB_PATH': '${MEMORY_DB_PATH}',
+                    }
+                },
+                'skills': {'env': {'SKILLS_DIR': '${SKILLS_DIR}'}},
+                'github': {
+                    'env': {'GITHUB_PERSONAL_ACCESS_TOKEN': '${GITHUB_PERSONAL_ACCESS_TOKEN}'}
+                },
+                'youtrack': {
+                    'env': {
+                        'YOUTRACK_MCP_URL': '${YOUTRACK_MCP_URL}',
+                        'YOUTRACK_MCP_AUTH_HEADER': '${YOUTRACK_MCP_AUTH_HEADER}',
+                    }
+                },
+                'duckdb': {
+                    'args': ['${DI_EFFECT_IT_DUCKDB_PATH}'],
+                    'env': {'MOTHERDUCK_TOKEN': '${MOTHERDUCK_TOKEN}'},
+                },
+                'mysql': {
+                    'args': ['${DI_EFFECT_IT_MYSQL_CONNECTION_STRING}'],
+                    'env': {
+                        'MYSQL_USER': '${DI_EFFECT_IT_MYSQL_USER}',
+                        'MYSQL_PASSWORD': '${DI_EFFECT_IT_MYSQL_PASSWORD}',
+                    },
+                },
+                'mssql': {'env': {'SERVER_NAME': '${DI_EFFECT_IT_MSSQL_SERVER_NAME}'}},
+            }
+        },
+        sort_keys=False,
     )
 
     issues = check_config_layout._check_tools_env_mcp_template_contract(tmp_path)  # noqa: SLF001
