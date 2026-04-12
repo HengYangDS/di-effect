@@ -315,7 +315,15 @@ def _lineage_kernel(
         normalized_ids.add(target)
         edge_pairs.add((source, target))
     return build_lineage_kernel(
+<<<<<<< HEAD
+        (
+            LineageEdge(upstream=source, downstream=target)
+            for source, target in sorted(edge_pairs)
+        ),
+||||||| cdf0a5b61
+=======
         (LineageEdge(upstream=source, downstream=target) for source, target in sorted(edge_pairs)),
+>>>>>>> dev
         asset_ids=tuple(sorted(normalized_ids)),
     )
 

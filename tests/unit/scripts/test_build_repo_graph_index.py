@@ -43,6 +43,12 @@ def test_build_metrics_uses_graph_kernel_projection():
             {'id': 'packages/c.py'},
         ],
         edges=[
+<<<<<<< HEAD
+            {'source': 'packages/a.py', 'target': 'packages/b.py', 'type': 'import', 'symbol': 'pkg.b'},
+            {'source': 'packages/a.py', 'target': 'packages/c.py', 'type': 'import', 'symbol': 'pkg.c'},
+            {'source': 'packages/b.py', 'target': 'packages/c.py', 'type': 'import', 'symbol': 'pkg.c'},
+||||||| cdf0a5b61
+=======
             {
                 'source': 'packages/a.py',
                 'target': 'packages/b.py',
@@ -61,6 +67,7 @@ def test_build_metrics_uses_graph_kernel_projection():
                 'type': 'import',
                 'symbol': 'pkg.c',
             },
+>>>>>>> dev
         ],
     )
 
