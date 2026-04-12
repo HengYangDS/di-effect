@@ -7,10 +7,10 @@
 
 ## Waves
 
-### Wave 1: Architectural Authority Reset (P0) [staged]
+### Wave 1: Architectural Authority Reset (P0) [completed]
 - [x] 1.1: Converge on the "Tao" authority model and primary ontology (ADR-038).
 - [x] 1.2: Align ADR-039 for unified subject-transition and Docker-first persistence.
-- [ ] 1.3: Verification of the new authority in `integration/dev` (Wait for integration).
+- [x] 1.3: Verification of the new authority in `integration/dev`.
 
 ### Wave 2: Kernel Execution Convergence (P0) [in-progress]
 - [x] 2.1: Transition core bootstrap tools to `packages/di-effect-tooling`.
