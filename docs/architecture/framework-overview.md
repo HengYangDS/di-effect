@@ -47,13 +47,13 @@ branch tip under review. For freshness signals and review obligations across doc
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 6364 total, 0 failed, 0 errors, 8 skipped
+- Tests (latest junit): unknown total, unknown failed, unknown errors, unknown skipped
 - Test collection: collection summary unavailable
 - Coverage (line-rate): unknown vs fail-under 95.00% (threshold unknown)
 - ADRs: 37 total (37 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: unknown, end 2026-04-12T06:10:16.776382, report commit unknown, report dirty unknown
+- Test evidence: unknown, end unknown, report commit unknown, report dirty unknown
 
 <!-- /DOC-AUTO -->
 

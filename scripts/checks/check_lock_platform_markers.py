@@ -27,6 +27,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _REQ_NAME_RE = re.compile(r'^([A-Za-z0-9_.-]+)')
 _MARKER_TOKENS: Dict[str, Tuple[str, ...]] = {
+    'pywinpty': ('win32', 'windows'),
     'pywin32': ('win32', 'windows'),
 }
 
