@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 15/17 completed
+- Progress: 16/18 completed
 - Last Updated: 2026-04-12
 
 ---
@@ -41,8 +41,10 @@
   on module-level `__getattr__`.
 - [x] 1.10 Replace Python 3.7-only subprocess helper keywords in the pre-commit hook regression test
   path.
-- [x] 1.11 Switch script-test support imports to package-relative imports so `pytest` importlib +
-  xdist collection on Python 3.6 cannot bind against unrelated top-level `tests` packages.
+- [x] 1.11 Load script-test support modules by file path so `pytest` importlib + xdist collection
+  on Python 3.6 cannot bind against unrelated top-level `tests` packages.
+- [x] 1.12 Scope hosted CI validation and `actionlint` bootstrap by provider so GitLab-only diffs
+  on arm64 runners without GitHub egress can still complete policy validation.
 
 ---
 

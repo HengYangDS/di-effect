@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib.util
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,11 +13,22 @@ from scripts.run.policy import execution as policy_execution
 from scripts.run.policy import listing as policy_listing
 from scripts.run.policy import preflight_cache as policy_preflight_cache
 
-from ._run_policy_support import _FakeEvidence
-
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _load_run_policy_support():
+    support_path = Path(__file__).with_name('_run_policy_support.py')
+    spec = importlib.util.spec_from_file_location('_run_policy_support', support_path)
+    if spec is None or spec.loader is None:
+        raise ImportError('Unable to load _run_policy_support module')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_FakeEvidence = _load_run_policy_support()._FakeEvidence
 
 
 def test_policy_list_compact_output_shows_summary_and_runnable_steps_only(monkeypatch):

@@ -83,6 +83,54 @@ def _append_changed_scope(command: List[str], *, base: Optional[str], head: Opti
     _append_diff_window(command, base=base, head=head)
 
 
+def _resolve_hosted_ci_validation_command(
+    *,
+    changed_only: bool,
+    changed_files: Optional[List[str]],
+    policy_mode: str,
+) -> List[str]:
+    """Build hosted-CI validation command with provider scoping when the diff is known."""
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.maintenance.hosted_ci_validation',
+        '--gitlab-dry-run',
+        '--gitlab-include-jobs',
+    ]
+    if (
+        not changed_only
+        or changed_files is None
+        or policy_mode
+        in (policy_constants.POLICY_MODE_FULL, policy_constants.POLICY_MODE_SCHEDULED)
+    ):
+        return command
+    normalized = [str(path or '').strip() for path in changed_files if str(path or '').strip()]
+    if any(
+        path
+        in {
+            'scripts/maintenance/hosted_ci_validation.py',
+            'scripts/maintenance/external_quality_tools.py',
+        }
+        for path in normalized
+    ):
+        return command
+    github_selected = any(path.startswith('.github/workflows/') for path in normalized)
+    gitlab_selected = any(
+        path.startswith('.gitlab/')
+        or path
+        in {
+            '.gitlab-ci.yml',
+            'scripts/maintenance/gitlab_ci_validation.py',
+        }
+        for path in normalized
+    )
+    if github_selected and not gitlab_selected:
+        return [*command, '--target', 'github']
+    if gitlab_selected and not github_selected:
+        return [*command, '--target', 'gitlab']
+    return command
+
+
 def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     changed_only: bool,
     base: Optional[str],
@@ -445,6 +493,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
     hosted_ci_validation_enabled = not env_get_bool(
         policy_constants.POLICY_SKIP_HOSTED_CI_ENV, default=False
+    )
+    hosted_ci_validation_command = _resolve_hosted_ci_validation_command(
+        changed_only=changed_only,
+        changed_files=changed_files,
+        policy_mode=policy_mode,
     )
     py36_step = policy_python_steps.build_py36_step(
         root,

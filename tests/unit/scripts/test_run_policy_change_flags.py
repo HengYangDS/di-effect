@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,11 +15,22 @@ from scripts.run.policy import execution as policy_execution
 from scripts.run.policy import modes as policy_modes
 from scripts.run.policy import shared as policy_shared
 
-from ._run_policy_support import _FakeEvidence
-
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _load_run_policy_support():
+    support_path = Path(__file__).with_name('_run_policy_support.py')
+    spec = importlib.util.spec_from_file_location('_run_policy_support', support_path)
+    if spec is None or spec.loader is None:
+        raise ImportError('Unable to load _run_policy_support module')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_FakeEvidence = _load_run_policy_support()._FakeEvidence
 
 
 def test_build_change_flags_includes_ci_templates_and_mcp_flags():

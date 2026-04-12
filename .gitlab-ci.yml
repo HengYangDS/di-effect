@@ -151,22 +151,55 @@ before_script:
 
 .install_actionlint: &install_actionlint |
   set -euo pipefail
-  ACTIONLINT_VERSION="1.7.11"
-  case "$(uname -m)" in
-    x86_64|amd64) actionlint_arch="amd64" ;;
-    aarch64|arm64) actionlint_arch="arm64" ;;
-    *)
-      echo "Unsupported architecture for actionlint: $(uname -m)" >&2
-      exit 1
-      ;;
-  esac
-  ci_bin_dir="var/tmp/ci/bin"
-  mkdir -p "${ci_bin_dir}"
-  curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" \
-    | tar -xz -C "${ci_bin_dir}" actionlint
-  chmod +x "${ci_bin_dir}/actionlint"
-  export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
-  actionlint -version
+  policy_mode="${DI_EFFECT_POLICY_MODE:-}"
+  if [ -z "${policy_mode}" ]; then
+    if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
+      policy_mode="scheduled"
+    else
+      policy_mode="fast"
+    fi
+  fi
+  if [ "${DI_EFFECT_POLICY_CHANGED_ONLY:-1}" != "1" ]; then
+    policy_mode="full"
+  fi
+  base=""
+  head=""
+  if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
+    base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+    head="${CI_COMMIT_SHA}"
+  elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+    base="${CI_COMMIT_BEFORE_SHA}"
+    head="${CI_COMMIT_SHA}"
+  fi
+  if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+    base=""
+  fi
+  install_actionlint="0"
+  if [ "${policy_mode}" != "fast" ] || [ -z "${base}" ]; then
+    install_actionlint="1"
+  elif git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(\\.github/workflows/|scripts/maintenance/hosted_ci_validation\\.py|scripts/maintenance/external_quality_tools\\.py)$' >/dev/null 2>&1; then
+    install_actionlint="1"
+  fi
+  if [ "${install_actionlint}" != "1" ]; then
+    echo "Skipping actionlint bootstrap: GitHub workflow validation not selected for this diff."
+  else
+    ACTIONLINT_VERSION="1.7.11"
+    case "$(uname -m)" in
+      x86_64|amd64) actionlint_arch="amd64" ;;
+      aarch64|arm64) actionlint_arch="arm64" ;;
+      *)
+        echo "Unsupported architecture for actionlint: $(uname -m)" >&2
+        exit 1
+        ;;
+    esac
+    ci_bin_dir="var/tmp/ci/bin"
+    mkdir -p "${ci_bin_dir}"
+    curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" \
+      | tar -xz -C "${ci_bin_dir}" actionlint
+    chmod +x "${ci_bin_dir}/actionlint"
+    export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
+    actionlint -version
+  fi
 
 .install_taplo: &install_taplo |
   set -euo pipefail

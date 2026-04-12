@@ -409,6 +409,8 @@ def test_policy_steps_run_hosted_ci_validation_when_relevant_inputs_change(tmp_p
         'scripts.maintenance.hosted_ci_validation',
         '--gitlab-dry-run',
         '--gitlab-include-jobs',
+        '--target',
+        'github',
     ]
     assert (
         policy_shared.should_run_step(  # noqa: SLF001
@@ -420,6 +422,42 @@ def test_policy_steps_run_hosted_ci_validation_when_relevant_inputs_change(tmp_p
         )
         is True
     )
+
+
+def test_policy_steps_scope_hosted_ci_validation_to_gitlab_for_gitlab_only_diffs(tmp_path):
+    pipeline_path = tmp_path / '.gitlab-ci.yml'
+    pipeline_path.write_text('stages: [policy]\n', encoding='utf-8')
+    changed_files = ['.gitlab-ci.yml']
+    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy.policy_step_builder.build_policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    hosted_ci_step = {step['label']: step for step in steps}['Check hosted CI definitions']
+
+    assert flags['hosted_ci'] is True
+    assert hosted_ci_step['command'] == [
+        sys.executable,
+        '-m',
+        'scripts.maintenance.hosted_ci_validation',
+        '--gitlab-dry-run',
+        '--gitlab-include-jobs',
+        '--target',
+        'gitlab',
+    ]
 
 
 def test_policy_steps_can_disable_hosted_ci_validation_via_env(monkeypatch, tmp_path):
