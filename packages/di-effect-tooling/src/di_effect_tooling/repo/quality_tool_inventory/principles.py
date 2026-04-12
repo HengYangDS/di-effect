@@ -15,9 +15,9 @@ from typing import List
 from typing import Set
 from typing import Tuple
 
+from di_effect_tooling.repo.governance_kernel.pivots import load_governance_kernel_profile
 from di_effect_tooling.repo.governance_kernel.registry import load_governance_principles
 from di_effect_tooling.repo.governance_kernel.support import load_governance_kernel_exceptions
-from di_effect_tooling.repo.governance_kernel.support import load_governance_kernel_profile
 
 from .common import safe_string
 from .common import string_list

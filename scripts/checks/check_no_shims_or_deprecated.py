@@ -14,14 +14,14 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
@@ -118,15 +118,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run shim/deprecated marker policy check."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         changed_only=changed_only,
         base=base,
         head=head,
         include_tests=include_tests,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -225,10 +222,10 @@ def _collect_changed_only_lines(
         if not full.exists() or not full.is_file():
             continue
         try:
-            text = read_text(full, encoding='utf-8', errors='replace')
+            lines = read_lines(full, encoding='utf-8')
         except OSError:
             continue
-        filtered[path] = [(idx, line) for idx, line in enumerate(text.splitlines(), 1)]
+        filtered[path] = [(idx, line) for idx, line in enumerate(lines, 1)]
     return filtered
 
 
@@ -245,10 +242,10 @@ def _collect_full_scope_lines(
         if not targets:
             continue
         try:
-            text = read_text(path, encoding='utf-8', errors='replace')
+            lines = read_lines(path, encoding='utf-8')
         except OSError:
             continue
-        line_map[rel] = [(idx, line) for idx, line in enumerate(text.splitlines(), 1)]
+        line_map[rel] = [(idx, line) for idx, line in enumerate(lines, 1)]
     return line_map
 
 

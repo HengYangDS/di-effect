@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_ty
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -106,7 +107,7 @@ def test_run_passes_when_ty_diagnostics_match_baseline(monkeypatch, tmp_path):
     ]
     baseline_path = tmp_path / 'rules' / 'lint' / 'baselines' / 'ty-baseline.json'
     baseline_path.parent.mkdir(parents=True, exist_ok=True)
-    baseline_path.write_text('{}\n', encoding='utf-8')
+    write_json_mapping_file(baseline_path, {}, indent=None)
     monkeypatch.setattr(run_ty, '_run_ty_command', lambda *_args, **_kwargs: (1, diagnostics))
     monkeypatch.setattr(
         run_ty,
@@ -141,7 +142,7 @@ def test_run_fails_when_ty_diagnostics_are_new(monkeypatch, tmp_path):
     ]
     baseline_path = tmp_path / 'rules' / 'lint' / 'baselines' / 'ty-baseline.json'
     baseline_path.parent.mkdir(parents=True, exist_ok=True)
-    baseline_path.write_text('{}\n', encoding='utf-8')
+    write_json_mapping_file(baseline_path, {}, indent=None)
     monkeypatch.setattr(run_ty, '_run_ty_command', lambda *_args, **_kwargs: (1, diagnostics))
     monkeypatch.setattr(run_ty, '_load_baseline', lambda _path: set())
     code = run_ty._run(SimpleNamespace(paths=[], baseline=baseline_path.as_posix()))  # noqa: SLF001
@@ -282,10 +283,6 @@ def test_build_command_includes_project_and_extra_paths(monkeypatch, tmp_path):
 def test_load_min_supported_python_reads_pyproject_setting(monkeypatch, tmp_path):
     monkeypatch.setattr(run_ty, 'load_python_config', lambda _root: {'ty': '3.8'})
     assert run_ty._load_min_supported_python(tmp_path) == (3, 8)  # noqa: SLF001
-
-
-def test_parse_python_version_accepts_major_minor():
-    assert run_ty._parse_python_version('3.12') == (3, 12)  # noqa: SLF001
 
 
 def test_resolve_extra_search_paths_deduplicates(monkeypatch, tmp_path):

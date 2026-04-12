@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_redirect_mapping_duplication as module
+from tests._toml import write_toml_mapping_file
 
 # ============================================================================
 # Tests
@@ -18,16 +19,16 @@ from scripts.checks import check_doc_redirect_mapping_duplication as module
 def test_check_flags_duplicate_exact_redirect_mapping(tmp_path, monkeypatch):
     redirects = tmp_path / 'docs' / '_meta' / 'redirects.toml'
     redirects.parent.mkdir(parents=True, exist_ok=True)
-    redirects.write_text(
-        '\n'.join(
-            [
-                '[[redirects]]',
-                'from = "operations/blueprint/old-name.md"',
-                'to = "operations/blueprint/new-name.md"',
-                '',
+    write_toml_mapping_file(
+        redirects,
+        {
+            'redirects': [
+                {
+                    'from': 'operations/blueprint/old-name.md',
+                    'to': 'operations/blueprint/new-name.md',
+                }
             ]
-        ),
-        encoding='utf-8',
+        },
     )
     monkeypatch.setattr(
         module,
@@ -66,17 +67,17 @@ def test_check_flags_duplicate_exact_redirect_mapping(tmp_path, monkeypatch):
 def test_check_flags_conflicting_prefix_redirect_mapping(tmp_path, monkeypatch):
     redirects = tmp_path / 'docs' / '_meta' / 'redirects.toml'
     redirects.parent.mkdir(parents=True, exist_ok=True)
-    redirects.write_text(
-        '\n'.join(
-            [
-                '[[redirects]]',
-                'from = "guides/design/01_DESIGN_STYLE_GUIDE/"',
-                'to = "guides/design/design-style-guide.md"',
-                'match = "prefix"',
-                '',
+    write_toml_mapping_file(
+        redirects,
+        {
+            'redirects': [
+                {
+                    'from': 'guides/design/01_DESIGN_STYLE_GUIDE/',
+                    'to': 'guides/design/design-style-guide.md',
+                    'match': 'prefix',
+                }
             ]
-        ),
-        encoding='utf-8',
+        },
     )
     monkeypatch.setattr(
         module,
@@ -120,7 +121,7 @@ def test_check_flags_conflicting_prefix_redirect_mapping(tmp_path, monkeypatch):
 def test_check_ignores_non_docs_and_uncovered_paths(tmp_path, monkeypatch):
     redirects = tmp_path / 'docs' / '_meta' / 'redirects.toml'
     redirects.parent.mkdir(parents=True, exist_ok=True)
-    redirects.write_text('', encoding='utf-8')
+    write_toml_mapping_file(redirects, {})
     monkeypatch.setattr(
         module,
         'MAPPING_SOURCES',

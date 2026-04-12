@@ -14,6 +14,7 @@ from typing import Iterable
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.openspec_spec.findings import OpenSpecSpecFinding
 from di_effect_tooling.repo.openspec_spec.findings import render_spec_findings
 from di_effect_tooling.repo.openspec_spec.validation import OPEN_SPEC_PREFIXES
@@ -87,7 +88,7 @@ def audit_openspec_markdown_path(root: Path, path: str) -> OpenSpecSpecPathAudit
     if not abs_path.exists():
         return OpenSpecSpecPathAudit(relative_path=path)
 
-    text = abs_path.read_text(encoding='utf-8')
+    text = read_text(abs_path, encoding='utf-8')
     if is_live_capability_spec_path(path):
         findings = validate_live_capability_spec_findings(path, text)
     elif is_change_delta_spec_path(path):

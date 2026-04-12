@@ -12,7 +12,7 @@ from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
@@ -105,7 +105,7 @@ def _collect_issues(root: Path, paths: Sequence[str]) -> List[str]:
         if not path.is_file():
             continue
         try:
-            lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+            lines = read_lines(path, encoding='utf-8')
         except OSError:
             continue
         for line_no, line in enumerate(lines, start=1):

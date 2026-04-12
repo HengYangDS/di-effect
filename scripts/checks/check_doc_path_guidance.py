@@ -14,13 +14,13 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -152,10 +152,9 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the doc path guidance check."""
-    args = SimpleNamespace(paths=paths)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        paths=paths,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -223,7 +222,7 @@ def _collect_link_issues(root: Path, path: Path, rel: str) -> List[str]:
     """Collect broken local markdown links from one document."""
     issues: List[str] = []
     in_fence = False
-    for line_no, line in enumerate(read_text(path, encoding='utf-8-sig').splitlines(), 1):
+    for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
         if line.startswith('```'):
             in_fence = not in_fence
             continue
@@ -250,7 +249,7 @@ def _collect_inline_path_issues(root: Path, path: Path, rel: str) -> List[str]:
     """Collect unlinked concrete repo paths from one document."""
     issues: List[str] = []
     in_fence = False
-    for line_no, line in enumerate(read_text(path, encoding='utf-8-sig').splitlines(), 1):
+    for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
         if line.startswith('```'):
             in_fence = not in_fence
             continue
@@ -285,7 +284,7 @@ def _collect_legacy_path_issues(path: Path, rel: str) -> List[str]:
     """Collect stale legacy path references outside explicit historical context."""
     issues: List[str] = []
     in_fence = False
-    for line_no, line in enumerate(read_text(path, encoding='utf-8-sig').splitlines(), 1):
+    for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
         if line.startswith('```'):
             in_fence = not in_fence
             continue
@@ -306,7 +305,7 @@ def _collect_host_path_issues(path: Path, rel: str) -> List[str]:
     """Collect host-specific absolute filesystem paths from tracked docs."""
     issues: List[str] = []
     in_fence = False
-    for line_no, line in enumerate(read_text(path, encoding='utf-8-sig').splitlines(), 1):
+    for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
         if line.startswith('```'):
             in_fence = not in_fence
             continue

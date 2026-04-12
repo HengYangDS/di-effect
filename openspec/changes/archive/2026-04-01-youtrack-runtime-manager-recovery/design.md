@@ -79,7 +79,7 @@ the script layout boundary.
   Mitigation: provider/runtime gating stays mandatory, the default command remains `doctor`, and the
   recovery report records both plan and verification status.
 - Risk: moving logic into a package module could change env-prefix behavior for CLI defaults.
-  Mitigation: the script wrapper still owns `apply_cli_options(..., script_path=Path(__file__))`.
+  Mitigation: the script wrapper still owns `prepare_cli_args(..., script_path=Path(__file__))`.
 - Trade-off: the package module keeps several domain-specific orchestration functions.
   Mitigation: the code is now package-owned, lint-clean, and below the module-size threshold, which
   is a better boundary than another large script copy.

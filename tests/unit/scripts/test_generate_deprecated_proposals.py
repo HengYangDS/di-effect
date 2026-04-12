@@ -9,7 +9,6 @@ Boundary: Uses temporary files only; no git calls (mocked); no repo writes.
 # Imports
 # ============================================================================
 
-import json
 from datetime import date
 from pathlib import Path
 from typing import Dict
@@ -18,6 +17,7 @@ from typing import Optional
 from unittest.mock import patch
 
 from scripts.docs.generate_deprecated_proposals import _generate_deprecated_proposals
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -31,15 +31,14 @@ def _setup(
 ):
     """Create catalog.json + optional doc files, return (catalog_path, output)."""
     cat = tmp_path / 'catalog.json'
-    cat.write_text(
-        json.dumps(
-            {
-                'entry_count': len(entries),
-                'entries': entries,
-                'collections': [],
-            }
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        cat,
+        {
+            'entry_count': len(entries),
+            'entries': entries,
+            'collections': [],
+        },
+        indent=None,
     )
     if files:
         for rel, content in files.items():

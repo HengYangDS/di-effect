@@ -50,7 +50,7 @@ def _load_templates(root: Path) -> Tuple[Dict[str, str], List[str]]:
             issues.append(f'Missing CI template: {rel_path.as_posix()}')
             continue
         try:
-            contents[provider] = read_text(full_path, encoding='utf-8-sig')
+            contents[provider] = read_text(full_path, encoding='utf-8')
         except OSError as exc:
             issues.append(f'Failed to read template {rel_path.as_posix()}: {exc}')
     return contents, issues

@@ -5,23 +5,23 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -66,16 +66,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the compliance diff report."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         baseline=baseline,
         current=current,
         output=output,
         check=check,
         fail_on_new=fail_on_new,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -96,13 +93,10 @@ def _load_report(path: Path) -> Dict[str, object]:
         emit_line(f'Missing report at {path}', file=sys.stderr)
         raise SystemExit(1)
     try:
-        payload = json.loads(read_text(path, encoding='utf-8'))
-    except (OSError, json.JSONDecodeError) as exc:
+        payload = load_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError) as exc:
         emit_line(f'Failed to read report {path}: {exc}', file=sys.stderr)
         raise SystemExit(1) from exc
-    if not isinstance(payload, dict):
-        emit_line(f'Invalid report payload at {path}', file=sys.stderr)
-        raise SystemExit(1)
     return payload
 
 
@@ -178,7 +172,7 @@ def _build_report(current: Path, baseline: Path) -> Dict[str, object]:
 def _write_report(report: Dict[str, object], output: Path, *, check: bool, root: Path) -> int:
     """Write or check the diff report output."""
     output = ensure_output_file(output)
-    content = json.dumps(report, indent=2, sort_keys=True) + '\n'
+    content = dump_json_document(report, indent=2, sort_keys=True) + '\n'
     if check:
         if not output.exists():
             emit_line(f'Missing diff report at {format_path(output, root)}.', file=sys.stderr)
@@ -189,7 +183,7 @@ def _write_report(report: Dict[str, object], output: Path, *, check: bool, root:
             return 1
         emit_line('Compliance diff report is up to date.')
         return 0
-    write_text(output, content, encoding='utf-8', newline='\n')
+    write_json_document(output, report, indent=2, sort_keys=True, encoding='utf-8', newline='\n')
     emit_line(f'Compliance diff report: {format_path(output, root)}')
     return 0
 

@@ -21,14 +21,20 @@ from urllib.parse import urlparse
 from urllib.request import Request
 from urllib.request import urlopen
 
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import read_lines
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import decode_external_text
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.learning_artifact_defaults import LEARNING_INGEST_EVENTS_JSONL
 from di_effect_tooling.repo.learning_artifact_defaults import LEARNING_INGEST_REPORT_JSON
@@ -111,7 +117,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Ingest configured URLs and persist snapshots + memory rows."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         sources_path=sources_path,
         allowlist_path=allowlist_path,
         output_dir=output_dir,
@@ -120,10 +127,6 @@ def run(  # noqa: PLR0913
         memory_db_path=memory_db_path,
         max_sources=max_sources,
         timeout_seconds=timeout_seconds,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -159,7 +162,7 @@ def _run(args: SimpleNamespace) -> int:
             timeout_seconds=int(args.timeout_seconds),
         )
         records.append(record)
-        _append_jsonl(events_path, record)
+        append_jsonl_mapping(events_path, record, ensure_parent=True)
     _write_learning_memory(memory_db_path=memory_db_path, records=records)
     payload = {
         'generated_at': _utc_now(),
@@ -173,7 +176,7 @@ def _run(args: SimpleNamespace) -> int:
         'failed': len([item for item in records if str(item.get('status')) == 'failed']),
         'records': records,
     }
-    _write_json(report_path, payload)
+    write_json_mapping(report_path, payload, ensure_parent=True)
     emit_line(
         'Knowledge ingest done: total={0} ok={1} skipped={2} failed={3} report={4}'.format(
             payload['total'],
@@ -218,7 +221,7 @@ def _ingest_one(
     title = _extract_title(html)
     file_name = '{0}_{1}.txt'.format(_safe_name(host), digest[:12])
     snapshot_path = output_dir / file_name
-    snapshot_path.write_text(text + '\n', encoding='utf-8')
+    write_text(snapshot_path, text + '\n', encoding='utf-8')
     return {
         'ts': _utc_now(),
         'url': url,
@@ -241,7 +244,7 @@ def _fetch_url(url: str, *, timeout_seconds: int) -> str:
     )
     with urlopen(request, timeout=timeout_seconds) as response:
         payload = response.read()
-    return payload.decode('utf-8', errors='replace')
+    return decode_external_text(payload)
 
 
 def _extract_title(html: str) -> str:
@@ -276,15 +279,15 @@ def _load_sources(path: Path) -> List[str]:
         return _normalize_urls(urls)
     if path.suffix.lower() == '.json':
         try:
-            payload = json.loads(path.read_text(encoding='utf-8'))
-        except ValueError:
+            payload = load_optional_json_mapping(path)
+        except (OSError, TypeError, UnicodeDecodeError, ValueError):
             return []
-        urls = payload.get('sources') if isinstance(payload, dict) else None
+        urls = payload.get('sources')
         if not isinstance(urls, list):
             return []
         return _normalize_urls(urls)
 
-    rows = path.read_text(encoding='utf-8').splitlines()
+    rows = read_lines(path, encoding='utf-8')
     normalized: List[str] = []
     for row in rows:
         raw = row.strip()
@@ -305,7 +308,7 @@ def _load_allowlist(path: Path) -> List[str]:
         if not isinstance(rows, list):
             return []
     else:
-        rows = path.read_text(encoding='utf-8').splitlines()
+        rows = read_lines(path, encoding='utf-8')
     values: List[str] = []
     for row in rows:
         raw = str(row).strip().lower()
@@ -330,10 +333,8 @@ def _normalize_urls(values: Sequence[object]) -> List[str]:
 def _load_learning_toml(path: Path) -> Dict[str, object]:
     """Load [learning] table from TOML config."""
     try:
-        payload = tomllib.loads(path.read_text(encoding='utf-8'))
+        payload = load_toml_mapping(path, encoding='utf-8')
     except Exception:
-        return {}
-    if not isinstance(payload, dict):
         return {}
     learning = payload.get('learning')
     return learning if isinstance(learning, dict) else {}
@@ -389,19 +390,6 @@ def _write_learning_memory(*, memory_db_path: Path, records: Sequence[Dict[str, 
                 ),
             )
         conn.commit()
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON payload."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
-
-
-def _append_jsonl(path: Path, payload: Dict[str, object]) -> None:
-    """Append one JSONL row."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('a', encoding='utf-8') as handle:
-        handle.write(json.dumps(payload, ensure_ascii=True) + '\n')
 
 
 def _safe_name(value: str) -> str:

@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 
 # ============================================================================
 # Helpers
@@ -16,7 +16,7 @@ from di_effect_compat.toml import tomllib
 def _load_profile(name: str) -> dict:
     root = Path(__file__).resolve().parents[3]
     path = root / '.config' / 'tooling' / 'agents' / 'profiles' / '{0}.toml'.format(name)
-    return tomllib.loads(path.read_text(encoding='utf-8'))
+    return load_toml_mapping(path)
 
 
 # ============================================================================

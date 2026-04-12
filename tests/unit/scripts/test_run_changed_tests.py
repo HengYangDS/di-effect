@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import codecs
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from di_effect_tooling.cli.runtime import CLIError
 from scripts.run import run_changed_tests
 
 # ============================================================================
@@ -52,6 +52,14 @@ def _write_file(path: Path, content: str = 'pass\n') -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding='utf-8')
     return path
+
+
+def _write_package_pyproject(root: Path, directory_name: str, package_name: str) -> Path:
+    """Write one minimal package pyproject for changed-test selection."""
+    return _write_file(
+        root / 'packages' / directory_name / 'pyproject.toml',
+        '[project]\nname = "{0}"\nversion = "0.1.0"\n'.format(package_name),
+    )
 
 
 # ============================================================================
@@ -153,6 +161,7 @@ def test_run_uses_manifest_scope_when_provided(monkeypatch, tmp_path):
     args.changed_files_manifest = 'var/artifacts/autonomy/verifier_changed_files_manifest.txt'
     captured = {'pytest_args': None}
 
+    _write_package_pyproject(tmp_path, 'di-effect-tooling', 'di-effect-tooling')
     (tmp_path / 'tests' / 'unit' / 'di_effect_tooling').mkdir(parents=True, exist_ok=True)
     (tmp_path / 'var' / 'artifacts' / 'autonomy').mkdir(parents=True, exist_ok=True)
     (
@@ -195,6 +204,7 @@ def test_run_uses_manifest_scope_when_provided(monkeypatch, tmp_path):
 
     monkeypatch.setattr(run_changed_tests, 'append_run_tests_args', _fake_append_run_tests_args)
     monkeypatch.setattr(run_changed_tests, 'run_labeled_command', lambda *_args, **_kwargs: 0)
+    run_changed_tests._package_test_records.cache_clear()  # noqa: SLF001
 
     code = run_changed_tests._run(args, [])  # noqa: SLF001
 
@@ -208,21 +218,18 @@ def test_run_uses_manifest_scope_when_provided(monkeypatch, tmp_path):
     ]
 
 
-def test_load_changed_files_manifest_strips_utf8_bom(tmp_path: Path):
+def test_load_changed_files_manifest_rejects_utf8_bom(tmp_path: Path):
     manifest = tmp_path / 'changed_files_manifest.txt'
     manifest.write_bytes(
-        codecs.BOM_UTF8
-        + b'packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity_defaults.py\n'
+        b'\xef\xbb\xbf'
+        b'packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity_defaults.py\n'
     )
 
-    files = run_changed_tests._load_changed_files_manifest(  # noqa: SLF001
-        tmp_path,
-        'changed_files_manifest.txt',
-    )
-
-    assert files == [
-        'packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity_defaults.py'
-    ]
+    with pytest.raises(UnicodeDecodeError, match='UTF-8 BOM'):
+        run_changed_tests._load_changed_files_manifest(  # noqa: SLF001
+            tmp_path,
+            'changed_files_manifest.txt',
+        )
 
 
 def test_build_test_env_strips_manifest_and_sets_property_flag(monkeypatch, tmp_path: Path):
@@ -245,6 +252,62 @@ def test_build_test_env_strips_manifest_and_sets_property_flag(monkeypatch, tmp_
         'BASE_ENV': '1',
         'DI_EFFECT_PROPERTY_TESTS': '1',
     }
+
+
+def test_collect_package_test_files_resolves_directory_alias_to_canonical_module(
+    tmp_path: Path,
+) -> None:
+    package_dir = tmp_path / 'packages' / 'compat-local'
+    _write_package_pyproject(tmp_path, 'compat-local', 'di-effect-compat')
+    _write_file(package_dir / 'src' / 'di_effect_compat' / 'api.py')
+    expected = _write_file(tmp_path / 'tests' / 'unit' / 'di_effect_compat' / 'test_api.py')
+    run_changed_tests._package_test_records.cache_clear()  # noqa: SLF001
+
+    selected = run_changed_tests._collect_package_test_files(  # noqa: SLF001
+        tmp_path,
+        'packages/compat-local/src/di_effect_compat/api.py',
+    )
+
+    assert selected == [expected]
+
+
+def test_collect_fallback_targets_maps_directory_alias_to_canonical_test_root(
+    tmp_path: Path,
+) -> None:
+    _write_package_pyproject(tmp_path, 'compat-local', 'di-effect-compat')
+    expected = tmp_path / 'tests' / 'unit' / 'di_effect_compat'
+    expected.mkdir(parents=True, exist_ok=True)
+    run_changed_tests._package_test_records.cache_clear()  # noqa: SLF001
+
+    selected = run_changed_tests._collect_fallback_targets(  # noqa: SLF001
+        tmp_path,
+        'packages/compat-local/README.md',
+    )
+
+    assert selected == [expected]
+
+
+def test_package_test_records_raise_cli_error_when_package_metadata_load_fails(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    run_changed_tests._package_test_records.cache_clear()  # noqa: SLF001
+    monkeypatch.setattr(
+        run_changed_tests,
+        'collect_package_records_or_raise_cli_error',
+        lambda *, root, message_prefix=None, hint=None: (_ for _ in ()).throw(  # noqa: ARG005,SLF001
+            CLIError(
+                'changed test package metadata load failed: invalid package metadata',
+                exit_code=2,
+            )
+        ),
+    )
+
+    with pytest.raises(
+        CLIError,
+        match='changed test package metadata load failed: invalid package metadata',
+    ):
+        run_changed_tests._package_test_records(tmp_path)  # noqa: SLF001
 
 
 @pytest.mark.parametrize(
@@ -393,10 +456,12 @@ def test_collect_tests_uses_explicit_package_mapping_before_package_fallback(tmp
 
 
 def test_collect_tests_resolves_flattened_package_module_name(tmp_path: Path):
+    _write_package_pyproject(tmp_path, 'di-effect-tooling', 'di-effect-tooling')
     exact = _write_file(
         tmp_path / 'tests' / 'unit' / 'di_effect_tooling' / 'test_git_commands.py',
         'def test_git_commands():\n    assert True\n',
     )
+    run_changed_tests._package_test_records.cache_clear()  # noqa: SLF001
 
     selected = run_changed_tests._collect_tests(  # noqa: SLF001
         tmp_path,

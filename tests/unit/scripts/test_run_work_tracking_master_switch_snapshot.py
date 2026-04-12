@@ -4,11 +4,13 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_work_tracking_master_switch_snapshot as module
+from tests._json import load_json_mapping_file
+from tests._json import load_jsonl_documents
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
@@ -37,7 +39,7 @@ def _args(**overrides):
         'artifact_root': 'var/artifacts/work_tracking/master_switch_drill/runs',
         'archive_dir': 'var/artifacts/work_tracking/master_switch_drill/archive',
         'latest_output_json': 'var/artifacts/work_tracking/master_switch_drill/latest.json',
-        'index_file': 'var/artifacts/work_tracking/master_switch_drill/index.ndjson',
+        'index_file': 'var/artifacts/work_tracking/master_switch_drill/index.jsonl',
     }
     payload.update(overrides)
     return SimpleNamespace(**payload)
@@ -65,7 +67,7 @@ def test_run_snapshot_archives_and_indexes(tmp_path, monkeypatch):
         }
         path = Path(args.output_json)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+        write_json_document_file(path, payload, indent=None, ensure_ascii=True)
         return 0
 
     monkeypatch.setattr(module.master_switch_drill, '_run', _fake_drill)
@@ -83,9 +85,9 @@ def test_run_snapshot_archives_and_indexes(tmp_path, monkeypatch):
     assert index.is_file()
     assert captured['artifact_dir'].endswith('/switch-001')
 
-    latest_payload = json.loads(latest.read_text(encoding='utf-8'))
+    latest_payload = load_json_mapping_file(latest)
     assert latest_payload['summary']['status'] == 'pass'
-    index_row = json.loads(index.read_text(encoding='utf-8').strip())
+    index_row = load_jsonl_documents(index)[0]
     assert index_row['run_id'] == 'switch-001'
     assert index_row['status'] == 'pass'
     assert index_row['failed_count'] == 0
@@ -109,7 +111,7 @@ def test_run_snapshot_propagates_nonzero_exit(tmp_path, monkeypatch):
         }
         path = Path(args.output_json)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+        write_json_document_file(path, payload, indent=None, ensure_ascii=True)
         return 1
 
     monkeypatch.setattr(module.master_switch_drill, '_run', _fake_drill)
@@ -117,7 +119,7 @@ def test_run_snapshot_propagates_nonzero_exit(tmp_path, monkeypatch):
     args = _args(run_id='switch-002')
     exit_code = module._run(args)  # noqa: SLF001
     index = tmp_path / args.index_file
-    index_row = json.loads(index.read_text(encoding='utf-8').strip())
+    index_row = load_jsonl_documents(index)[0]
 
     assert exit_code == 1
     assert index_row['run_id'] == 'switch-002'
@@ -143,7 +145,7 @@ def test_run_snapshot_defaults_cutover_profile_from_primary_provider(tmp_path, m
         }
         path = Path(args.output_json)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+        write_json_document_file(path, payload, indent=None, ensure_ascii=True)
         return 0
 
     monkeypatch.setattr(module.master_switch_drill, '_run', _fake_drill)

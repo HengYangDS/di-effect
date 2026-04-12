@@ -9,14 +9,13 @@ Boundary: Handles cache metadata IO only; does not compute fingerprints.
 # Imports
 # ============================================================================
 
-import json
 import os
 from pathlib import Path
 from typing import Dict
 from typing import Optional
 
-from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 
 # ============================================================================
 # Exports
@@ -100,12 +99,8 @@ def load_cache_entries(
     if path is None:
         return {}
     try:
-        content = read_text(path, encoding='utf-8')
-    except OSError:
-        return {}
-    try:
-        payload = json.loads(content)
-    except json.JSONDecodeError:
+        payload = load_json_mapping(path, encoding='utf-8')
+    except (OSError, TypeError, ValueError):
         return {}
     if not isinstance(payload, dict):
         return {}
@@ -131,9 +126,11 @@ def save_cache_entries(
     if path is None:
         return
     payload = {'version': int(version), 'entries': entries}
-    write_text(
+    write_json_document(
         path,
-        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        payload,
+        indent=2,
+        sort_keys=True,
         encoding='utf-8',
         newline='\n',
         ensure_parent=True,

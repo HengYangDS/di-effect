@@ -1,7 +1,7 @@
 """CLI config helpers for repo scripts.
 
-Responsibility: Apply config file and environment overrides to CLI options.
-Usage: Call apply_cli_options/apply_config in Typer entrypoints.
+Responsibility: Resolve config file and environment overrides for CLI options.
+Usage: Call prepare_cli_args/apply_config in Typer entrypoints.
 Boundary: No command execution; parses config and env only.
 """
 
@@ -10,6 +10,7 @@ Boundary: No command execution; parses config and env only.
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from typing import Dict
 from typing import Iterable
@@ -41,8 +42,9 @@ __all__ = [
     'CONFIG_OPTION',
     'CONFIG_SECTION_OPTION',
     'LOG_JSON_OPTION',
-    'apply_cli_options',
     'apply_config',
+    'prepare_cli_args',
+    'resolve_cli_path',
 ]
 
 # ============================================================================
@@ -134,36 +136,40 @@ def apply_config(
     return applied
 
 
-def apply_cli_options(
+def prepare_cli_args(
     ctx: typer.Context,
-    args: Any,
     *,
     config_path: Optional[str],
     config_section: Optional[str],
     log_json: bool,
+    script_path: Path,
     env_prefix: Optional[str] = None,
-    script_path: Optional[Path] = None,
     base_dir: Optional[Path] = None,
     ignore: Optional[Iterable[str]] = None,
-) -> Dict[str, str]:
-    """Apply config defaults and configure logging for CLI options.
+    applied_attr: Optional[str] = None,
+    **values: Any,
+) -> Any:
+    """Build a namespace args object and apply governed CLI config defaults.
 
     Args:
         ctx (typer.Context): Typer context.
-        args (Any): Parsed CLI args namespace.
         config_path (Optional[str]): Config file path.
         config_section (Optional[str]): Config section or JSON key path.
         log_json (bool): Whether to emit JSON logs.
+        script_path (Path): Current script path for env-prefix derivation.
         env_prefix (Optional[str]): Environment variable prefix override.
-        script_path (Optional[Path]): Script path for env prefix derivation.
         base_dir (Optional[Path]): Base directory for relative config paths.
         ignore (Optional[Iterable[str]]): Keys to ignore when applying defaults.
+        applied_attr (Optional[str]): Namespace attribute name used to capture
+            config/env source mappings applied during default resolution.
+        **values (Any): Initial CLI argument values.
 
     Returns:
-        Dict[str, str]: Mapping of applied keys to their source.
+        Any: Populated namespace used by the CLI entrypoint.
     """
+    args = SimpleNamespace(**values)
     configure_logging(log_json)
-    return apply_config(
+    applied = apply_config(
         ctx,
         args,
         config_path=config_path,
@@ -173,6 +179,30 @@ def apply_cli_options(
         base_dir=base_dir,
         ignore=ignore,
     )
+    if applied_attr:
+        setattr(args, applied_attr, dict(applied))
+    return args
+
+
+def resolve_cli_path(raw_path: Optional[str], *, cwd: Optional[Path] = None) -> Optional[Path]:
+    """Resolve one optional CLI path override into one absolute path.
+
+    Args:
+        raw_path (Optional[str]): Raw CLI path value.
+        cwd (Optional[Path]): Base directory for relative paths. Defaults to the
+            current working directory.
+
+    Returns:
+        Optional[Path]: Absolute path when the input is non-empty; otherwise None.
+    """
+    token = str(raw_path or '').strip()
+    if not token:
+        return None
+    candidate = Path(token).expanduser()
+    if candidate.is_absolute():
+        return candidate.resolve()
+    base = (cwd or Path.cwd()).resolve()
+    return (base / candidate).resolve()
 
 
 # ============================================================================

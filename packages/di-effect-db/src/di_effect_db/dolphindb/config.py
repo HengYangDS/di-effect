@@ -11,11 +11,12 @@ Boundary: No connection/session management logic.
 
 from typing import Optional
 
+from di_effect_adapters.pool import normalize_keepalive
+from di_effect_adapters.pool import normalize_pool_size
+
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
-from di_effect_db.sessions.pool import _normalize_keepalive
-from di_effect_db.sessions.pool import _normalize_pool_size
 
 # ============================================================================
 # Exports
@@ -86,10 +87,10 @@ class DdbPoolConfig:
         object.__setattr__(
             self,
             'pool_size',
-            _normalize_pool_size(self.pool_size, field='pool_size'),
+            normalize_pool_size(self.pool_size, field='pool_size'),
         )
         object.__setattr__(
             self,
             'keepalive_s',
-            _normalize_keepalive(self.keepalive_s, field='keepalive_s'),
+            normalize_keepalive(self.keepalive_s, field='keepalive_s'),
         )

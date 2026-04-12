@@ -13,7 +13,7 @@ import di_effect_tooling.work_tracking.youtrack_admin_recovery as youtrack_admin
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
@@ -142,7 +142,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run one local YouTrack runtime action."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         action=action,
         compose_file=compose_file,
         env_file=env_file,
@@ -162,10 +163,6 @@ def run(  # noqa: PLR0913
         recovery_output_json=recovery_output_json,
         use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
         extra_args=tuple(str(item) for item in ctx.args),
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

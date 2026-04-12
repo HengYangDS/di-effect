@@ -8,6 +8,7 @@ import importlib
 from types import SimpleNamespace
 
 from scripts.maintenance import capture_runtime_process_inventory as module
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -45,7 +46,7 @@ def test_run_falls_back_to_tools_example_env_file(monkeypatch, tmp_path):
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_collect_service_inventory', _fake_collect)
-    monkeypatch.setattr(module, '_write_json', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(module, 'write_json_mapping', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
 
     code = module._run(  # noqa: SLF001
@@ -67,7 +68,8 @@ def test_run_falls_back_to_tools_example_env_file(monkeypatch, tmp_path):
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'capture_runtime_process_inventory.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -82,7 +84,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv(
         'DI_EFFECT_CAPTURE_RUNTIME_PROCESS_INVENTORY_PROFILE_PATH', str(profile_path)

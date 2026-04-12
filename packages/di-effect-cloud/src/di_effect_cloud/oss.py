@@ -11,8 +11,10 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 
 from typing import Mapping
 from typing import Optional
-from typing import Tuple
-from urllib.parse import urlparse
+
+from di_effect_adapters.object_store import coerce_object_payload_bytes
+from di_effect_adapters.object_store import parse_object_store_uri
+from di_effect_adapters.object_store import read_object_payload_bytes
 
 import di_effect_core.config.env as env_module
 from di_effect_compat.attrs import frozen
@@ -35,7 +37,6 @@ __all__ = [
     'create_oss_auth',
     'create_oss_bucket',
     'load_oss_credentials',
-    'parse_oss_uri',
     'read_oss_object',
     'write_oss_object',
 ]
@@ -43,29 +44,6 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-def parse_oss_uri(uri: str) -> Tuple[str, str]:
-    """Parse oss://bucket/key URIs.
-
-    Args:
-        uri (str): Input uri.
-
-    Returns:
-        Tuple[str, str]: Computed result.
-
-    Raises:
-        ValueError: Raised when the operation fails.
-    """
-    normalized = normalize_non_empty_str(uri, field='oss uri')
-    parsed = urlparse(normalized)
-    if parsed.scheme != 'oss':
-        raise ValueError('oss uri must start with oss://')
-    bucket = parsed.netloc
-    key = parsed.path.lstrip('/')
-    if not bucket or not key:
-        raise ValueError('oss uri must include bucket and key')
-    return bucket, key
 
 
 @frozen
@@ -213,7 +191,7 @@ def read_oss_object(
     Returns:
         bytes: Computed result.
     """
-    bucket_name, key = parse_oss_uri(uri)
+    bucket_name, key = parse_object_store_uri(uri, scheme='oss')
     active_bucket = bucket or create_oss_bucket(
         bucket_name,
         credentials=credentials,
@@ -223,9 +201,7 @@ def read_oss_object(
     getter = getattr(active_bucket, 'get_object', None)
     getter = require_callable(getter, message='oss bucket get_object not callable')
     obj = getter(key)
-    reader = getattr(obj, 'read', None)
-    payload = reader() if callable(reader) else obj
-    return _coerce_bytes(payload)
+    return read_object_payload_bytes(obj)
 
 
 def write_oss_object(
@@ -250,8 +226,8 @@ def write_oss_object(
     Returns:
         int: Computed result.
     """
-    bucket_name, key = parse_oss_uri(uri)
-    payload = _coerce_bytes(data)
+    bucket_name, key = parse_object_store_uri(uri, scheme='oss')
+    payload = coerce_object_payload_bytes(data)
     active_bucket = bucket or create_oss_bucket(
         bucket_name,
         credentials=credentials,
@@ -262,31 +238,3 @@ def write_oss_object(
     putter = require_callable(putter, message='oss bucket put_object not callable')
     putter(key, payload)
     return len(payload)
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _coerce_bytes(value: object) -> bytes:
-    """Coerce bytes.
-
-    Args:
-        value (object): Input value.
-
-    Returns:
-        bytes: Computed result.
-
-    Raises:
-        TypeError: Raised when the operation fails.
-    """
-    if isinstance(value, bytes):
-        return value
-    if isinstance(value, bytearray):
-        return bytes(value)
-    if isinstance(value, memoryview):
-        return value.tobytes()
-    if isinstance(value, str):
-        return value.encode('utf-8')
-    raise TypeError('payload must be bytes or str')

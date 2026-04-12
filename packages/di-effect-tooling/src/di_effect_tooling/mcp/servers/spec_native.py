@@ -9,7 +9,6 @@ Boundary: Executes local subprocess commands only.
 # Imports
 # ============================================================================
 
-import json
 import os
 import shlex
 import subprocess
@@ -27,6 +26,7 @@ from typing import cast
 
 from typing_extensions import Protocol
 
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -392,10 +392,7 @@ def _append_tool_event(*, event: str, payload: Dict[str, object]) -> None:
     }
     envelope.update(payload)
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open('a', encoding='utf-8') as handle:
-            handle.write(json.dumps(envelope, ensure_ascii=True))
-            handle.write('\n')
+        append_jsonl_mapping(path, envelope, ensure_parent=True)
     except OSError:
         return
 

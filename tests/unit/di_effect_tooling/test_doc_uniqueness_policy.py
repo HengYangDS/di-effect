@@ -7,6 +7,7 @@
 import importlib
 
 import di_effect_tooling.repo.doc_uniqueness_policy as doc_uniqueness_policy
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 
 # ============================================================================
 # Tests
@@ -21,27 +22,25 @@ def test_defaults_are_loaded():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'doc_uniqueness.toml'
-    policy_path.write_text(
-        '\n'.join(
-            [
-                '[defaults]',
-                'root = "docs/custom"',
-                'threshold = 0.9',
-                'max_pairs = 10',
-                'min_length_ratio = 0.7',
-                '',
-                '[filters]',
-                'skip_filenames = ["A.md"]',
-                'skip_path_substrings = ["legacy"]',
-                '',
-                '[patterns]',
-                'code_fence = "```x```"',
-                'link = "\\\\[(.*)\\\\]\\\\((.*)\\\\)"',
-                'space = "\\\\s+"',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        policy_path,
+        {
+            'defaults': {
+                'root': 'docs/custom',
+                'threshold': 0.9,
+                'max_pairs': 10,
+                'min_length_ratio': 0.7,
+            },
+            'filters': {
+                'skip_filenames': ['A.md'],
+                'skip_path_substrings': ['legacy'],
+            },
+            'patterns': {
+                'code_fence': '```x```',
+                'link': r'\[(.*)\]\((.*)\)',
+                'space': r'\s+',
+            },
+        },
     )
     monkeypatch.setenv('DI_EFFECT_DOC_UNIQUENESS_POLICY_PATH', str(policy_path))
     module = importlib.reload(doc_uniqueness_policy)
