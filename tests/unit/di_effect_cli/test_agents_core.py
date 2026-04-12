@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_cli.agents.commands.commit.coordination as commit_coordination_mod
 import di_effect_cli.agents.core.config as config_mod
 import di_effect_cli.agents.core.identity as identity_mod
 import di_effect_cli.agents.core.time as time_mod
@@ -30,6 +30,12 @@ import di_effect_cli.agents.state.projection as projection_mod
 import di_effect_cli.agents.state.score as score_mod
 import di_effect_cli.agents.state.tasks as state_mod
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
+from tests._json import load_json_mapping_file
+from tests._json import parse_json_mapping_text
+from tests._json import write_json_document_file
+from tests._json import write_jsonl_documents_file
+from tests._toml import write_toml_mapping_file
 
 # ============================================================================
 # Helpers
@@ -43,7 +49,7 @@ def _make_paths(root: Path) -> SimpleNamespace:
         checkout_root=root,
         state_root=root,
         base_dir=base_dir,
-        events_file=base_dir / 'events.log',
+        chronicle_file=root / 'var' / 'system' / 'chronicle.jsonl',
         board_file=base_dir / 'board.md',
         claims_dir=base_dir / 'claims',
         handoffs_dir=base_dir / 'handoffs',
@@ -55,7 +61,7 @@ def _make_paths(root: Path) -> SimpleNamespace:
 def _make_repo_checkout(root: Path) -> Path:
     root.mkdir(parents=True, exist_ok=True)
     (root / '.git').write_text('gitdir: worktrees/test\n', encoding='utf-8')
-    (root / 'pyproject.toml').write_text('[project]\nname = "di-effect"\n', encoding='utf-8')
+    write_toml_mapping(root / 'pyproject.toml', {'project': {'name': 'di-effect'}})
     (root / 'packages').mkdir(parents=True, exist_ok=True)
     (root / '.config' / 'tooling' / 'agents').mkdir(parents=True, exist_ok=True)
     return root
@@ -83,7 +89,7 @@ def test_identity_json_output_and_time(monkeypatch, tmp_path, capsys):
 
     payload = {'ok': True}
     path = tmp_path / 'data.json'
-    path.write_text(json.dumps(payload), encoding='utf-8')
+    write_json_document_file(path, payload, indent=None)
     assert json_mod.read_json(path) == payload
     assert json_mod.read_json(tmp_path / 'missing.json') is None
 
@@ -109,7 +115,12 @@ def test_paths_and_files(monkeypatch, tmp_path):
     assert paths.base_dir.exists()
     assert paths.claims_dir.exists()
     assert paths.handoffs_dir.exists()
-    assert paths.events_file.exists()
+    assert paths.chronicle_file.exists()
+    assert paths_mod.handoff_markdown_path('task-1') == tmp_path / 'agents' / 'handoffs' / 'task-1.md'
+    assert paths_mod.handoff_json_path('task-1') == tmp_path / 'agents' / 'handoffs' / 'task-1.json'
+    assert paths_mod.path_ref(paths_mod.handoff_json_path('task-1')) == (
+        tmp_path / 'agents' / 'handoffs' / 'task-1.json'
+    ).as_posix()
 
     assert files_mod.normalize_files('a.py, b.py') == ['a.py', 'b.py']
     assert files_mod.normalize_files(['a.py', 'b.py']) == ['a.py', 'b.py']
@@ -132,6 +143,9 @@ def test_get_paths_prefers_current_checkout_root(monkeypatch, tmp_path):
 
     assert paths.root == checkout_root
     assert paths.base_dir == checkout_root / 'var' / 'tools' / 'agents'
+    assert paths_mod.path_ref(paths_mod.handoff_json_path('task-1')) == (
+        'var/tools/agents/handoffs/task-1.json'
+    )
     paths_mod.get_paths.cache_clear()
 
 
@@ -139,9 +153,7 @@ def test_get_paths_shares_state_root_with_primary_checkout(monkeypatch, tmp_path
     primary_root = tmp_path / 'primary'
     primary_root.mkdir(parents=True, exist_ok=True)
     (primary_root / '.git').mkdir(parents=True, exist_ok=True)
-    (primary_root / 'pyproject.toml').write_text(
-        '[project]\nname = "di-effect"\n', encoding='utf-8'
-    )
+    write_toml_mapping(primary_root / 'pyproject.toml', {'project': {'name': 'di-effect'}})
     (primary_root / 'packages').mkdir(parents=True, exist_ok=True)
     (primary_root / '.config' / 'tooling' / 'agents').mkdir(parents=True, exist_ok=True)
 
@@ -150,7 +162,7 @@ def test_get_paths_shares_state_root_with_primary_checkout(monkeypatch, tmp_path
     linked_gitdir = primary_root / '.git' / 'worktrees' / 'linked'
     linked_gitdir.mkdir(parents=True, exist_ok=True)
     (linked_root / '.git').write_text(f'gitdir: {linked_gitdir.as_posix()}\n', encoding='utf-8')
-    (linked_root / 'pyproject.toml').write_text('[project]\nname = "di-effect"\n', encoding='utf-8')
+    write_toml_mapping(linked_root / 'pyproject.toml', {'project': {'name': 'di-effect'}})
     (linked_root / 'packages').mkdir(parents=True, exist_ok=True)
     (linked_root / '.config' / 'tooling' / 'agents').mkdir(parents=True, exist_ok=True)
 
@@ -202,9 +214,10 @@ def test_lock_and_claims(monkeypatch, tmp_path):
     paths = _make_paths(tmp_path)
     paths.claims_dir.mkdir(parents=True, exist_ok=True)
     claim_path = paths.claims_dir / 'task-1.lock'
-    claim_path.write_text(
-        json.dumps({'task_id': 'task-1', 'agent': 'agent-1', 'ttl_minutes': 1}),
-        encoding='utf-8',
+    write_json_document_file(
+        claim_path,
+        {'task_id': 'task-1', 'agent': 'agent-1', 'ttl_minutes': 1},
+        indent=None,
     )
     os.utime(claim_path, (0, 0))
     monkeypatch.setattr(claims_mod, 'get_paths', lambda: paths)
@@ -213,14 +226,15 @@ def test_lock_and_claims(monkeypatch, tmp_path):
     assert claims_mod.claims_for_agent('agent-1', claims)
 
     claims_mod.touch_claim_file(claim_path)
-    data = json.loads(claim_path.read_text(encoding='utf-8'))
+    data = load_json_mapping_file(claim_path)
     assert 'touched' in data
 
 
 def test_presence_and_events(monkeypatch, tmp_path):
     paths = _make_paths(tmp_path)
     paths.base_dir.mkdir(parents=True, exist_ok=True)
-    paths.events_file.write_text('', encoding='utf-8')
+    paths.chronicle_file.parent.mkdir(parents=True, exist_ok=True)
+    paths.chronicle_file.write_text('', encoding='utf-8')
     paths.claims_dir.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(presence_mod, 'get_paths', lambda: paths)
     monkeypatch.setattr(events_mod, 'get_paths', lambda: paths)
@@ -246,6 +260,84 @@ def test_presence_and_events(monkeypatch, tmp_path):
     assert events[0]['trace_id']
     assert events[0]['actor']['id'] == 'agent-1'
     assert events[0]['payload']['message'] == 'hi'
+    chronicle_rows = (
+        (tmp_path / 'var' / 'system' / 'chronicle.jsonl').read_text(encoding='utf-8').splitlines()
+    )
+    assert len(chronicle_rows) == 1
+    chronicle_event = parse_json_mapping_text(chronicle_rows[0])
+    assert chronicle_event['type'] == 'kernel.chronicle'
+    assert chronicle_event['entry_kind'] == 'transition'
+    assert chronicle_event['event_type'] == 'note'
+    assert chronicle_event['message'] == 'hi'
+
+
+def test_load_events_ignores_non_transition_chronicle_rows(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    paths.base_dir.mkdir(parents=True, exist_ok=True)
+    paths.chronicle_file.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl_documents_file(
+        paths.chronicle_file,
+        [
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'plan',
+                'recorded_at_utc': '2026-04-08T00:00:00Z',
+            },
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'transition',
+                'event_type': 'task.add',
+                'recorded_at_utc': '2026-04-08T00:01:00Z',
+                'task_id': 'task-1',
+                'actor': {'kind': 'agent', 'id': 'agent-1'},
+                'payload': {
+                    'type': 'task.add',
+                    'task_id': 'task-1',
+                    'title': 'Task 1',
+                    'status': 'next',
+                    'recommended_lane': 'kernel',
+                    'kernel_compaction_frontload': True,
+                    'compaction_required': True,
+                    'transition_reuse_decisions': ['extract'],
+                    'subject_ids': ['repo.kernel'],
+                    'transition_ids': ['transition.commit.repo.kernel'],
+                },
+            },
+        ],
+    )
+    monkeypatch.setattr(events_mod, 'get_paths', lambda: paths)
+
+    events = events_mod.load_events()
+
+    assert events == [
+        {
+            'type': 'task.add',
+            'task_id': 'task-1',
+            'title': 'Task 1',
+            'status': 'next',
+            'ts': '2026-04-08T00:01:00Z',
+            'agent': 'agent-1',
+            'actor': {'kind': 'agent', 'id': 'agent-1'},
+            'recommended_lane': 'kernel',
+            'kernel_compaction_frontload': True,
+            'compaction_required': True,
+            'transition_reuse_decisions': ['extract'],
+            'subject_ids': ['repo.kernel'],
+            'transition_ids': ['transition.commit.repo.kernel'],
+            'payload': {
+                'type': 'task.add',
+                'task_id': 'task-1',
+                'title': 'Task 1',
+                'status': 'next',
+                'recommended_lane': 'kernel',
+                'kernel_compaction_frontload': True,
+                'compaction_required': True,
+                'transition_reuse_decisions': ['extract'],
+                'subject_ids': ['repo.kernel'],
+                'transition_ids': ['transition.commit.repo.kernel'],
+            },
+        }
+    ]
 
 
 def test_state_build_and_counts(monkeypatch):
@@ -258,10 +350,29 @@ def test_state_build_and_counts(monkeypatch):
                 'type': 'task.update',
                 'task_id': 'task-1',
                 'responsible_agent_id': 'agent-1',
+                'recommended_lane': 'kernel',
+                'kernel_compaction_frontload': True,
+                'compaction_required': True,
+                'transition_reuse_decisions': ['extract'],
+                'subject_ids': ['repo.kernel'],
+                'transition_ids': ['transition.commit.repo.kernel'],
             }
         },
         {'type': 'claim', 'task_id': 'task-1', 'agent': 'agent-1'},
         {'type': 'release', 'task_id': 'task-1', 'status': 'done'},
+        {
+            'type': 'task.handoff',
+            'task_id': 'task-1',
+            'handoff_json_ref': 'agents/handoffs/task-1.json',
+            'handoff_next_action': 'Run targeted gates.',
+            'handoff_updated': '2026-03-01T02:00:00Z',
+            'transition_capsule': {
+                'subject_kind': 'task',
+                'subject_id': 'task-1',
+                'execution_id': 'exec-1',
+                'next_action': 'Run targeted gates.',
+            },
+        },
         {
             'type': 'note',
             'task_id': 'task-1',
@@ -279,6 +390,15 @@ def test_state_build_and_counts(monkeypatch):
     assert 'task-1' in tasks
     assert notes
     assert tasks['task-1']['responsible_agent_id'] == 'agent-1'
+    assert tasks['task-1']['recommended_lane'] == 'kernel'
+    assert tasks['task-1']['kernel_compaction_frontload'] is True
+    assert tasks['task-1']['compaction_required'] is True
+    assert tasks['task-1']['transition_reuse_decisions'] == ['extract']
+    assert tasks['task-1']['subject_ids'] == ['repo.kernel']
+    assert tasks['task-1']['transition_ids'] == ['transition.commit.repo.kernel']
+    assert tasks['task-1']['transition_capsule']['subject_kind'] == 'task'
+    assert tasks['task-1']['transition_capsule']['subject_id'] == 'task-1'
+    assert tasks['task-1']['transition_capsule']['execution_id'] == 'exec-1'
     assert tasks['task-1']['last_commit_ts'] == '2026-03-01T00:00:00Z'
     assert tasks['task-1']['last_push_ts'] == '2026-03-01T01:00:00Z'
     counts = state_mod.status_counts(tasks)
@@ -286,6 +406,71 @@ def test_state_build_and_counts(monkeypatch):
 
     monkeypatch.setattr(state_mod, 'load_events', lambda: events)
     assert state_mod.task_exists('task-1') is True
+
+
+def test_state_build_preserves_handoff_capsule_without_task_level_mirrors():
+    tasks, _ = state_mod.build_state(
+        [
+            {'type': 'task.add', 'task_id': 'task-1', 'title': 'T1', 'status': 'now'},
+            {
+                'type': 'task.handoff',
+                'task_id': 'task-1',
+                'handoff_json_ref': 'agents/handoffs/task-1.json',
+                'transition_capsule': {
+                    'subject_kind': 'task',
+                    'subject_id': 'task-1',
+                    'execution_id': 'exec-1',
+                    'updated': '2026-03-01T02:00:00Z',
+                    'next_action': 'Resume from capsule only.',
+                },
+            },
+        ]
+    )
+
+    assert tasks['task-1']['handoff_json_ref'] == 'agents/handoffs/task-1.json'
+    assert tasks['task-1']['transition_capsule']['execution_id'] == 'exec-1'
+    assert tasks['task-1']['transition_capsule']['next_action'] == 'Resume from capsule only.'
+    assert tasks['task-1']['transition_capsule']['updated'] == '2026-03-01T02:00:00Z'
+    assert 'handoff_next_action' not in tasks['task-1']
+    assert 'handoff_updated' not in tasks['task-1']
+
+
+def test_state_build_derives_handoff_json_ref_from_legacy_markdown_ref():
+    tasks, _ = state_mod.build_state(
+        [
+            {'type': 'task.add', 'task_id': 'task-1', 'title': 'T1', 'status': 'now'},
+            {
+                'type': 'task.handoff',
+                'task_id': 'task-1',
+                'handoff_ref': 'agents/handoffs/task-1.md',
+            },
+        ]
+    )
+
+    assert tasks['task-1']['handoff_json_ref'] == 'agents/handoffs/task-1.json'
+    assert 'handoff_ref' not in tasks['task-1']
+
+
+def test_push_cooldown_reason_reads_payload_backed_note_event():
+    reason = commit_coordination_mod.push_cooldown_reason(
+        events=[
+            {
+                'ts': '2099-01-01T00:00:00Z',
+                'payload': {
+                    'type': 'note',
+                    'task_id': 'task-2',
+                    'agent': 'agent-2',
+                    'message': 'push origin',
+                },
+            }
+        ],
+        task_id='task-1',
+        agent_id='agent-1',
+        cooldown_seconds=3600,
+    )
+
+    assert 'task-2' in reason
+    assert 'agent-2' in reason
 
 
 def test_state_projection_states():
@@ -534,6 +719,10 @@ def test_execution_mode_reports_split_authority(monkeypatch):
     assert payload['direct_provider_mutations'] is False
     assert payload['runtime_task_count'] == 3
     assert payload['local_only_operations']
+    assert 'the local agents runtime rooted at' in payload['summary']
+    assert any(
+        'the local agents runtime rooted at' in warning for warning in payload['warnings']
+    )
     assert any('DI_EFFECT_YOUTRACK_TOKEN' in warning for warning in payload['warnings'])
 
 
@@ -557,7 +746,34 @@ def test_execution_mode_reports_aligned_local_authority(monkeypatch):
     assert payload['direct_provider_mutations'] is True
     assert payload['provider_projection_active'] is True
     assert payload['local_only_operations'] == []
+    assert 'the local agents runtime rooted at' in payload['summary']
     assert payload['warnings'] == []
+
+
+def test_execution_mode_reports_runtime_root_from_override(monkeypatch, tmp_path: Path) -> None:
+    checkout_root = tmp_path / 'checkout'
+    shared_agents_dir = tmp_path / 'shared-agents'
+    monkeypatch.setattr(
+        execution_mode_mod,
+        'resolve_control_plane_lock_status',
+        lambda *args, **kwargs: {
+            'provider': 'control_plane',
+            'single_master_provider': 'control_plane',
+            'control_plane_locked': True,
+            'ready': True,
+            'missing_env': [],
+        },
+    )
+    monkeypatch.setattr(
+        execution_mode_mod,
+        'get_paths',
+        lambda: SimpleNamespace(root=checkout_root, base_dir=shared_agents_dir),
+    )
+
+    payload = execution_mode_mod.build_execution_mode(local_task_count=1)
+
+    assert payload['runtime_state_root'] == shared_agents_dir.as_posix()
+    assert shared_agents_dir.as_posix() in payload['summary']
 
 
 def test_score_analyze_reports_cadence_and_push_pending():
@@ -634,16 +850,18 @@ def test_board_sync(monkeypatch, tmp_path):
     paths.base_dir.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(board_mod, 'get_paths', lambda: paths)
     monkeypatch.setattr(board_mod, 'load_events', list)
+    monkeypatch.setattr(board_mod, 'load_executions', dict)
+    monkeypatch.setattr(board_mod, 'current_execution_for_task', lambda task_id, executions=None: {})
     monkeypatch.setattr(board_mod, 'now_ts', lambda: '2026-02-28T00:00:00Z')
     monkeypatch.setattr(
         board_mod,
         'build_execution_mode',
         lambda **kwargs: {
-            'summary': 'agents CLI mutates local control-plane state under var/tools/agents; configured authority plane is youtrack',
+            'summary': 'agents CLI mutates the local agents runtime rooted at /tmp/agents-runtime; configured authority plane is youtrack',
             'authority_plane': 'youtrack',
             'provider_status': {'control_plane_locked': True, 'ready': False},
             'warnings': [
-                'Configured authority plane is youtrack, but this CLI writes task state to var/tools/agents.'
+                'Configured authority plane is youtrack, but this CLI writes task state to the local agents runtime rooted at /tmp/agents-runtime.'
             ],
         },
     )
@@ -703,17 +921,66 @@ def test_board_sync(monkeypatch, tmp_path):
     assert 'push: pending' in content
 
 
+def test_board_sync_reads_handoff_continuity_from_transition_capsule(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    paths.base_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(board_mod, 'get_paths', lambda: paths)
+    monkeypatch.setattr(board_mod, 'load_events', list)
+    monkeypatch.setattr(board_mod, 'load_executions', dict)
+    monkeypatch.setattr(board_mod, 'current_execution_for_task', lambda task_id, executions=None: {})
+    monkeypatch.setattr(board_mod, 'now_ts', lambda: '2026-02-28T00:00:00Z')
+    monkeypatch.setattr(
+        board_mod,
+        'build_execution_mode',
+        lambda **kwargs: {
+            'summary': 'local-first',
+            'authority_plane': 'control_plane',
+            'provider_status': {'control_plane_locked': False, 'ready': True},
+            'warnings': [],
+        },
+    )
+    monkeypatch.setattr(
+        board_mod,
+        'build_state',
+        lambda events: (
+            {
+                't1': {
+                    'id': 't1',
+                    'title': 'Task 1',
+                    'status': 'next',
+                    'transition_capsule': {
+                        'subject_kind': 'task',
+                        'subject_id': 't1',
+                        'execution_disposition': 'handoff',
+                        'next_action': 'Run targeted gates before resuming implementation.',
+                    },
+                }
+            },
+            [],
+        ),
+    )
+    monkeypatch.setattr(board_mod, 'load_claims', dict)
+    monkeypatch.setattr(board_mod, 'load_agent_heartbeats', list)
+
+    board_mod.sync_board()
+
+    content = paths.board_file.read_text(encoding='utf-8')
+    assert 'handoff: ready' in content
+    assert 'execution: handoff' in content
+    assert 'next: Run targeted gates before resuming' in content
+
+
 def test_config_load(monkeypatch, tmp_path):
     paths = _make_paths(tmp_path)
     monkeypatch.setattr(config_mod, 'get_paths', lambda: paths)
 
     score_path = tmp_path / 'score.toml'
-    score_path.write_text('[status_weight]\nnow = 1\n', encoding='utf-8')
+    write_toml_mapping(score_path, {'status_weight': {'now': 1}})
     score_config = config_mod.load_score_config(str(score_path))
     assert score_config['status_weight']['now'] == 1
 
     git_path = tmp_path / 'git.toml'
-    git_path.write_text('enabled = true\nmax_files = 3\n', encoding='utf-8')
+    write_toml_mapping_file(git_path, {'enabled': True, 'max_files': 3})
     git_config = config_mod.load_git_config(str(git_path))
     assert git_config['enabled'] is True
     assert git_config['max_files'] == 3
@@ -730,7 +997,7 @@ def test_score_config_uses_repo_default_file(monkeypatch, tmp_path):
     monkeypatch.setattr(config_mod, 'get_paths', lambda: paths)
     config_dir = tmp_path / '.config' / 'tooling' / 'agents'
     config_dir.mkdir(parents=True, exist_ok=True)
-    (config_dir / 'score.toml').write_text('[status_weight]\nnow = 7\n', encoding='utf-8')
+    write_toml_mapping(config_dir / 'score.toml', {'status_weight': {'now': 7}})
 
     score_config = config_mod.load_score_config(None)
     assert score_config['status_weight']['now'] == 7
@@ -741,9 +1008,10 @@ def test_score_config_falls_back_when_override_parse_fails(monkeypatch, tmp_path
     monkeypatch.setattr(config_mod, 'get_paths', lambda: paths)
     config_dir = tmp_path / '.config' / 'tooling' / 'agents'
     config_dir.mkdir(parents=True, exist_ok=True)
-    (config_dir / 'score.toml').write_text('[status_weight]\nnow = 9\n', encoding='utf-8')
+    write_toml_mapping(config_dir / 'score.toml', {'status_weight': {'now': 9}})
 
     broken_override = tmp_path / 'score-broken.toml'
+    # Intentionally invalid TOML: allow_direct_toml_write
     broken_override.write_text('not = [', encoding='utf-8')
 
     score_config = config_mod.load_score_config(str(broken_override))

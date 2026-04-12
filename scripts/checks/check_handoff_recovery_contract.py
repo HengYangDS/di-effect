@@ -10,13 +10,13 @@ Exit codes:
 # Imports
 # ============================================================================
 
-import json
 import posixpath
 from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -44,10 +44,10 @@ def _load_contract(path: Path) -> Optional[Dict[str, object]]:
     if not path.is_file():
         return None
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
+        payload = load_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return None
-    return payload if isinstance(payload, dict) else None
+    return payload
 
 
 def _resolve_batch_dir(payload: Dict[str, object], *, root: Path) -> Optional[Path]:
