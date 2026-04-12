@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_tooling.repo import mcp_service_scope
+import di_effect_tooling.repo.mcp_service_scope as mcp_service_scope
 
 # ============================================================================
 # Tests
