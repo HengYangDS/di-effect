@@ -128,7 +128,7 @@ DEFAULT_ROLE_MATRIX = {
                 'scope_statement',
                 'evidence_link',
                 'review_status',
-                'dispatch_summary',
+                'runtime_fact_summary',
                 'closeout_verdict',
             ],
         },

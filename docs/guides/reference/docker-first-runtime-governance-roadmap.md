@@ -34,7 +34,7 @@ Live evidence snapshot:
 - `var/artifacts/autonomy/runtime-doctor-all-gates-live.json`.
 - `var/artifacts/autonomy/temporal_schedules_report.json`.
 - `var/artifacts/autonomy/temporal_runtime_report.json`.
-- `var/artifacts/autonomy/temporal_dispatch.jsonl`.
+- `var/artifacts/autonomy/temporal_runtime_facts.jsonl`.
 
 Operator shortcuts:
 
@@ -69,8 +69,8 @@ Scheduler jobs (current):
 - Responsibility split:
   `single-agent-cycle` executes architect/executor/verifier/governor lanes in scheduled mode,
   while `opportunity-discovery` runs scout discovery lanes (refactor + skill opportunities).
-- Temporal dispatch evidence path:
-  `var/artifacts/autonomy/temporal_dispatch.jsonl`.
+- Temporal runtime fact evidence path:
+  `var/artifacts/autonomy/temporal_runtime_facts.jsonl`.
 
 ---
 
@@ -84,6 +84,8 @@ Must run in containers:
 - CI emulation and matrix lanes.
 - Docs/example lanes and security scan lanes.
 - Autonomy runtime scheduler and unattended governance loops.
+- Repo-owned local persistence services required by canonical runtime stacks (for example
+  PostgreSQL backing Temporal or future Chronicle persistence).
 
 Must run on host:
 
@@ -95,6 +97,8 @@ Must not run on host (except break-glass):
 
 - `scripts.run.run_ci_pipeline` and all gate recipes that are marked Docker-required.
 - Long-running autonomy scheduler as a host-local canonical runtime.
+- Host-native local PostgreSQL or similar repo-owned persistence service when that service is part
+  of the canonical runtime path.
 
 Policy SSOT:
 

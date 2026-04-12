@@ -25,7 +25,7 @@ def _make_paths(root: Path) -> SimpleNamespace:
         checkout_root=root,
         state_root=root,
         base_dir=base_dir,
-        events_file=base_dir / 'events.log',
+        chronicle_file=root / 'var' / 'system' / 'chronicle.jsonl',
         board_file=base_dir / 'board.md',
         claims_dir=base_dir / 'claims',
         handoffs_dir=base_dir / 'handoffs',

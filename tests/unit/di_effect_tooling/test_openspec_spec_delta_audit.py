@@ -64,7 +64,7 @@ def test_audit_openspec_spec_delta_detects_nested_change_scaffold_issue(
 ) -> None:
     change_dir = tmp_path / 'openspec' / 'changes' / 'add-feature'
     change_dir.mkdir(parents=True)
-    _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated-date: 2026-03-21\n')
     _write(change_dir / 'tasks.md', '# Tasks\n')
     _write(
         change_dir / 'specs' / 'openspec-validation' / 'spec.md',
@@ -107,7 +107,7 @@ def test_audit_openspec_spec_delta_includes_proposal_findings_and_routing_entrie
     _write(tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md', '# Live Spec\n')
     change_dir = tmp_path / 'openspec' / 'changes' / 'route-mismatch'
     change_dir.mkdir(parents=True)
-    _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated-date: 2026-03-21\n')
     _write(
         change_dir / 'proposal.md',
         '\n'.join(
@@ -128,7 +128,7 @@ def test_audit_openspec_spec_delta_includes_proposal_findings_and_routing_entrie
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `openspec-validation`: primary invariant=demo proof behavior; change=demo requirement update',
+                '- `openspec-validation`: subject=openspec-validation; reuse=extend; change=demo requirement update',
                 '',
                 '## Impact',
                 '',
@@ -203,7 +203,7 @@ def test_audit_openspec_spec_delta_includes_tasks_findings_in_gate_issues(
     _write(tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md', '# Live Spec\n')
     change_dir = tmp_path / 'openspec' / 'changes' / 'implemented-change'
     change_dir.mkdir(parents=True)
-    _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated-date: 2026-03-21\n')
     _write(
         change_dir / 'proposal.md',
         '\n'.join(
@@ -224,7 +224,7 @@ def test_audit_openspec_spec_delta_includes_tasks_findings_in_gate_issues(
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `openspec-validation`: primary invariant=demo proof behavior; change=demo requirement update',
+                '- `openspec-validation`: subject=openspec-validation; reuse=extend; change=demo requirement update',
                 '',
                 '## Impact',
                 '',
@@ -306,7 +306,7 @@ def test_audit_openspec_spec_delta_surfaces_routing_findings_without_changing_ga
     )
     change_dir = tmp_path / 'openspec' / 'changes' / 'alias-change'
     change_dir.mkdir(parents=True)
-    _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated-date: 2026-03-21\n')
     _write(
         change_dir / 'proposal.md',
         '\n'.join(

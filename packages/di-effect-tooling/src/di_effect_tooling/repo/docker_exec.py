@@ -54,7 +54,7 @@ def normalize_command_output(raw: object) -> str:
     if raw is None:
         return ''
     if isinstance(raw, bytes):
-        return raw.decode('utf-8', errors='replace')
+        return raw.decode('utf-8')
     return str(raw)
 
 

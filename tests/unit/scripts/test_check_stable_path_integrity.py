@@ -12,6 +12,7 @@ import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks.check_stable_path_integrity import _check_stable_path_integrity
 from scripts.checks.check_stable_path_integrity import _run
+from tests._toml import write_toml_mapping_file
 
 
 def test_all_paths_exist_passes(tmp_path: Path):
@@ -20,11 +21,17 @@ def test_all_paths_exist_passes(tmp_path: Path):
     (root / 'rules' / 'agents' / 'agents.md').write_text('# Agents\n', encoding='utf-8')
     sp = root / 'docs' / '_meta' / 'stable_paths.toml'
     sp.parent.mkdir(parents=True)
-    sp.write_text(
-        '[metadata]\nversion = 1\n\n'
-        '[[stable_path]]\npath = "rules/agents/agents.md"\n'
-        'freeze_level = "hard"\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        sp,
+        {
+            'metadata': {'version': 1},
+            'stable_path': [
+                {
+                    'path': 'rules/agents/agents.md',
+                    'freeze_level': 'hard',
+                }
+            ],
+        },
     )
     assert _check_stable_path_integrity(root) == []
 
@@ -33,11 +40,17 @@ def test_missing_file_detected(tmp_path: Path):
     root = tmp_path
     sp = root / 'docs' / '_meta' / 'stable_paths.toml'
     sp.parent.mkdir(parents=True)
-    sp.write_text(
-        '[metadata]\nversion = 1\n\n'
-        '[[stable_path]]\npath = "nonexistent.md"\n'
-        'freeze_level = "hard"\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        sp,
+        {
+            'metadata': {'version': 1},
+            'stable_path': [
+                {
+                    'path': 'nonexistent.md',
+                    'freeze_level': 'hard',
+                }
+            ],
+        },
     )
     violations = _check_stable_path_integrity(root)
     assert len(violations) == 1
@@ -50,11 +63,17 @@ def test_directory_path_passes(tmp_path: Path):
     (root / 'openspec' / 'specs').mkdir(parents=True)
     sp = root / 'docs' / '_meta' / 'stable_paths.toml'
     sp.parent.mkdir(parents=True)
-    sp.write_text(
-        '[metadata]\nversion = 1\n\n'
-        '[[stable_path]]\npath = "openspec/specs"\n'
-        'freeze_level = "hard"\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        sp,
+        {
+            'metadata': {'version': 1},
+            'stable_path': [
+                {
+                    'path': 'openspec/specs',
+                    'freeze_level': 'hard',
+                }
+            ],
+        },
     )
     assert _check_stable_path_integrity(root) == []
 
@@ -109,11 +128,17 @@ def test_run_emits_success_when_all_stable_paths_exist(monkeypatch, tmp_path: Pa
     (root / 'rules' / 'agents' / 'agents.md').write_text('# Agents\n', encoding='utf-8')
     sp = root / 'docs' / '_meta' / 'stable_paths.toml'
     sp.parent.mkdir(parents=True)
-    sp.write_text(
-        '[metadata]\nversion = 1\n\n'
-        '[[stable_path]]\npath = "rules/agents/agents.md"\n'
-        'freeze_level = "hard"\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        sp,
+        {
+            'metadata': {'version': 1},
+            'stable_path': [
+                {
+                    'path': 'rules/agents/agents.md',
+                    'freeze_level': 'hard',
+                }
+            ],
+        },
     )
     monkeypatch.chdir(root)
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)

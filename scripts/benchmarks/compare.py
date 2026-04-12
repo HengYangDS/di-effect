@@ -14,17 +14,16 @@ Usage:
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import CLIError
 from di_effect_tooling.cli.runtime import run_app
@@ -76,10 +75,8 @@ def _apply_config(
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     """Apply shared CLI configuration defaults."""
-    args = SimpleNamespace()
-    apply_cli_options(
+    prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -148,8 +145,7 @@ def _load_results(path: Path) -> Dict:
             hint='Run benchmarks first: pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json',
         )
 
-    with open(path) as handle:
-        return json.load(handle)
+    return load_json_mapping(path)
 
 
 def _extract_benchmarks(data: Dict) -> Dict[str, float]:

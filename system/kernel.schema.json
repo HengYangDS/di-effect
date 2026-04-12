@@ -6,10 +6,12 @@
   "additionalProperties": false,
   "required": [
     "version",
-    "generatedAtUtc",
+    "generated_at_utc",
+    "subjects",
+    "transitions",
     "claims",
     "principles",
-    "proofSets",
+    "proof_sets",
     "projections",
     "relationships"
   ],
@@ -18,9 +20,21 @@
       "type": "integer",
       "minimum": 1
     },
-    "generatedAtUtc": {
+    "generated_at_utc": {
       "type": "string",
       "minLength": 1
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/subject"
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/transition"
+      }
     },
     "claims": {
       "type": "array",
@@ -34,7 +48,7 @@
         "$ref": "#/definitions/principle"
       }
     },
-    "proofSets": {
+    "proof_sets": {
       "type": "array",
       "items": {
         "$ref": "#/definitions/proofSet"
@@ -77,7 +91,7 @@
         "scheduled"
       ]
     },
-    "runtimeRequirement": {
+    "runtime_requirement": {
       "type": "string",
       "enum": [
         "none",
@@ -89,59 +103,232 @@
         "trend"
       ]
     },
-    "claim": {
+    "reuse_decision": {
+      "type": "string",
+      "enum": [
+        "reuse",
+        "extend",
+        "extract",
+        "new"
+      ]
+    },
+    "transition_verb": {
+      "type": "string",
+      "enum": [
+        "resolve",
+        "construct",
+        "change",
+        "prove",
+        "derive",
+        "verify",
+        "archive",
+        "evolve"
+      ]
+    },
+    "subject": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
+        "claim_id",
         "description",
-        "ownerSurfaces",
-        "earliestStage",
-        "supportsChangedOnly"
+        "owner_surfaces",
+        "earliest_stage",
+        "supports_changed_only"
       ],
       "properties": {
         "id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "claim_id": {
           "$ref": "#/definitions/identifier"
         },
         "description": {
           "type": "string",
           "minLength": 1
         },
-        "ownerSurfaces": {
+        "owner_surfaces": {
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1
           }
         },
-        "proofSetIds": {
+        "proof_set_ids": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/identifier"
           },
           "default": []
         },
-        "projectionIds": {
+        "projection_ids": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/identifier"
           },
           "default": []
         },
-        "constructionSetIds": {
+        "construction_set_ids": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/identifier"
           },
           "default": []
         },
-        "earliestStage": {
+        "earliest_stage": {
           "$ref": "#/definitions/stage"
         },
-        "supportsChangedOnly": {
+        "supports_changed_only": {
           "type": "boolean"
         },
-        "exceptionPolicy": {
+        "exception_policy": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "stage",
+        "subject_ids",
+        "claim_ids",
+        "owner_surfaces",
+        "principle_ids",
+        "proof_set_ids",
+        "projection_ids",
+        "construction_set_ids",
+        "reuse_decision",
+        "reuse_decision_source",
+        "compaction_required",
+        "verbs"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "stage": {
+          "$ref": "#/definitions/stage"
+        },
+        "subject_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          }
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          }
+        },
+        "owner_surfaces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "principle_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          }
+        },
+        "proof_set_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          }
+        },
+        "projection_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          }
+        },
+        "construction_set_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          }
+        },
+        "reuse_decision": {
+          "$ref": "#/definitions/reuse_decision"
+        },
+        "reuse_decision_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compaction_required": {
+          "type": "boolean"
+        },
+        "verbs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/transition_verb"
+          }
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "owner_surfaces",
+        "earliest_stage",
+        "supports_changed_only"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "subject_id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner_surfaces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "proof_set_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          },
+          "default": []
+        },
+        "projection_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          },
+          "default": []
+        },
+        "construction_set_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          },
+          "default": []
+        },
+        "earliest_stage": {
+          "$ref": "#/definitions/stage"
+        },
+        "supports_changed_only": {
+          "type": "boolean"
+        },
+        "exception_policy": {
           "type": "string",
           "minLength": 1
         }
@@ -153,9 +340,9 @@
       "required": [
         "id",
         "description",
-        "earliestStage",
-        "supportsChangedOnly",
-        "runtimeRequirement",
+        "earliest_stage",
+        "supports_changed_only",
+        "runtime_requirement",
         "commands"
       ],
       "properties": {
@@ -166,14 +353,14 @@
           "type": "string",
           "minLength": 1
         },
-        "earliestStage": {
+        "earliest_stage": {
           "$ref": "#/definitions/stage"
         },
-        "supportsChangedOnly": {
+        "supports_changed_only": {
           "type": "boolean"
         },
-        "runtimeRequirement": {
-          "$ref": "#/definitions/runtimeRequirement"
+        "runtime_requirement": {
+          "$ref": "#/definitions/runtime_requirement"
         },
         "commands": {
           "type": "array",
@@ -182,7 +369,7 @@
             "minLength": 1
           }
         },
-        "pathScopes": {
+        "path_scopes": {
           "type": "array",
           "items": {
             "type": "string",
@@ -200,13 +387,13 @@
         "kind",
         "owner",
         "invariant",
-        "earliestStage",
-        "governedClaimIds",
-        "blockingProofSetIds",
-        "fullProofSetIds",
-        "telemetryKeys",
-        "exceptionPolicy",
-        "toolBackends"
+        "earliest_stage",
+        "governed_claim_ids",
+        "blocking_proof_set_ids",
+        "full_proof_set_ids",
+        "telemetry_keys",
+        "exception_policy",
+        "tool_backends"
       ],
       "properties": {
         "id": {
@@ -224,7 +411,7 @@
           "type": "string",
           "minLength": 1
         },
-        "truthRefs": {
+        "truth_refs": {
           "type": "array",
           "items": {
             "type": "string",
@@ -232,46 +419,53 @@
           },
           "default": []
         },
-        "earliestStage": {
+        "earliest_stage": {
           "$ref": "#/definitions/stage"
         },
-        "governedClaimIds": {
+        "governed_claim_ids": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/identifier"
           }
         },
-        "blockingProofSetIds": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/identifier"
-          }
-        },
-        "fullProofSetIds": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/identifier"
-          }
-        },
-        "constructionSetIds": {
+        "governed_subject_ids": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/identifier"
           },
           "default": []
         },
-        "telemetryKeys": {
+        "blocking_proof_set_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          }
+        },
+        "full_proof_set_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          }
+        },
+        "construction_set_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          },
+          "default": []
+        },
+        "telemetry_keys": {
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1
           }
         },
-        "exceptionPolicy": {
+        "exception_policy": {
           "type": "string",
           "minLength": 1
         },
-        "toolBackends": {
+        "tool_backends": {
           "type": "array",
           "items": {
             "type": "string",
@@ -286,8 +480,8 @@
       "required": [
         "id",
         "description",
-        "deriveCommands",
-        "driftCheckCommands"
+        "derive_commands",
+        "drift_check_commands"
       ],
       "properties": {
         "id": {
@@ -297,14 +491,14 @@
           "type": "string",
           "minLength": 1
         },
-        "deriveCommands": {
+        "derive_commands": {
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1
           }
         },
-        "driftCheckCommands": {
+        "drift_check_commands": {
           "type": "array",
           "items": {
             "type": "string",
@@ -318,27 +512,30 @@
       "additionalProperties": false,
       "required": [
         "id",
-        "claimId",
+        "subject_id",
         "owner",
         "reason",
-        "expiresAt",
+        "expires_utc",
         "active"
       ],
       "properties": {
         "id": {
           "$ref": "#/definitions/identifier"
         },
-        "claimId": {
+        "subject_id": {
           "$ref": "#/definitions/identifier"
         },
-        "principleIds": {
+        "claim_id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "principle_ids": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/identifier"
           },
           "default": []
         },
-        "toolBackendIds": {
+        "tool_backend_ids": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/identifier"
@@ -353,7 +550,7 @@
           "type": "string",
           "minLength": 1
         },
-        "expiresAt": {
+        "expires_utc": {
           "type": "string",
           "minLength": 1
         },

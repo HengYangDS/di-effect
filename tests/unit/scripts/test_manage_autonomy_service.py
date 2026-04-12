@@ -4,10 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from types import SimpleNamespace
 
 from scripts.maintenance import manage_autonomy_service as service
+from tests._json import load_json_mapping_file
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
@@ -53,7 +54,7 @@ def test_run_status_writes_report(monkeypatch, tmp_path):
     assert code == 0
 
     report = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'autonomy_service_report.json'
-    payload = json.loads(report.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report)
     assert payload['action'] == 'status'
     assert payload['temporal']['report']['summary']['healthy'] is True
 
@@ -110,24 +111,23 @@ def test_read_audit_snapshot_returns_unmanaged_findings(monkeypatch, tmp_path):
     monkeypatch.setattr(service, 'repo_root', lambda: tmp_path)
     report = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'process_lifecycle_audit.json'
     report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text(
-        json.dumps(
-            {
-                'metrics': {'total_findings': 2, 'unmanaged_high': 0},
-                'findings': [
-                    {'path': 'a.py', 'line': 3, 'signal': 'popen_call', 'severity': 'low'},
-                    {
-                        'path': 'b.py',
-                        'line': 9,
-                        'signal': 'detached_spawn',
-                        'severity': 'high',
-                        'managed': True,
-                    },
-                ],
-            },
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
+    write_json_document_file(
+        report,
+        {
+            'metrics': {'total_findings': 2, 'unmanaged_high': 0},
+            'findings': [
+                {'path': 'a.py', 'line': 3, 'signal': 'popen_call', 'severity': 'low'},
+                {
+                    'path': 'b.py',
+                    'line': 9,
+                    'signal': 'detached_spawn',
+                    'severity': 'high',
+                    'managed': True,
+                },
+            ],
+        },
+        indent=None,
+        ensure_ascii=True,
     )
     snapshot = service._read_audit_snapshot(  # noqa: SLF001
         SimpleNamespace(output_json_path='var/artifacts/autonomy/process_lifecycle_audit.json')
@@ -321,7 +321,7 @@ def test_run_temporal_action_propagates_schedule_policy_options(monkeypatch, tmp
         captured['cycle_executor_mode'] = str(args.cycle_executor_mode)
         report_path = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'temporal_schedules_report.json'
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(json.dumps({'issues': []}, ensure_ascii=True), encoding='utf-8')
+        write_json_document_file(report_path, {'issues': []}, indent=None, ensure_ascii=True)
         return 0
 
     monkeypatch.setattr(service.manage_temporal_schedules, '_run', _fake_temporal_run)  # noqa: SLF001

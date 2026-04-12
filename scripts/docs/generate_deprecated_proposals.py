@@ -14,7 +14,6 @@ Usage::
 # Imports
 # ============================================================================
 
-import json
 import re
 import subprocess
 from datetime import date
@@ -28,10 +27,13 @@ from typing import List
 from typing import Optional
 
 from di_effect_compat.datetime import date_fromisoformat
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -80,10 +82,11 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the deprecated document archive proposal generator."""
-    args = SimpleNamespace(catalog=catalog, output=output, threshold=threshold)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        catalog=catalog,
+        output=output,
+        threshold=threshold,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -111,7 +114,7 @@ def _generate_deprecated_proposals(
     if today is None:
         today = datetime.now(timezone.utc).date()
 
-    catalog = json.loads(catalog_path.read_text('utf-8'))
+    catalog = load_json_mapping(catalog_path, encoding='utf-8')
     entries = catalog.get('entries', [])
     proposals: List[Dict[str, Any]] = []
 
@@ -174,7 +177,7 @@ def _generate_deprecated_proposals(
         lines.append('')
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    write_text(output_path, '\n'.join(lines) + '\n', encoding='utf-8')
     emit_line(f'Deprecated proposals: {len(proposals)} proposals, saved to {output_path}')
 
     return {'proposal_count': len(proposals), 'proposals': proposals}
@@ -207,7 +210,7 @@ def _git_last_modified(path: str, root: Path) -> Optional[date]:
 def _read_status(path: Path) -> Optional[str]:
     """Extract status from front-matter if present."""
     try:
-        text = path.read_text('utf-8', errors='replace')[:2000]
+        text = read_text(path, encoding='utf-8')[:2000]
         m = _STATUS_RE.search(text)
         if m:
             return m.group(1)

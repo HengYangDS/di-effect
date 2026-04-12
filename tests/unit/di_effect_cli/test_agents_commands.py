@@ -24,7 +24,7 @@ def _make_paths(root: Path) -> SimpleNamespace:
         checkout_root=root,
         state_root=root,
         base_dir=base_dir,
-        events_file=base_dir / 'events.log',
+        chronicle_file=root / 'var' / 'system' / 'chronicle.jsonl',
         board_file=base_dir / 'board.md',
         claims_dir=base_dir / 'claims',
         handoffs_dir=base_dir / 'handoffs',
@@ -155,6 +155,64 @@ def test_task_commands(monkeypatch):
         quiet=True,
     )
     assert tasks_cmd.run_files(args) == 0
+
+
+def test_task_update_persists_kernel_compaction_metadata(monkeypatch):
+    recorded = {}
+
+    def record_event(event):
+        recorded.setdefault('events', []).append(event)
+
+    monkeypatch.setattr(tasks_cmd, 'append_event', record_event)
+    monkeypatch.setattr(tasks_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(
+        tasks_cmd,
+        'build_state',
+        lambda _events: (
+            {
+                'task-1': {
+                    'title': 'Title',
+                    'scope': 'scope',
+                    'goal': 'Deliver a safe change',
+                    'acceptance': ['Tests pass'],
+                    'risk_budget': 'medium',
+                    'responsible_agent_id': 'agent-1',
+                    'files': ['a.py'],
+                }
+            },
+            [],
+        ),
+    )
+    monkeypatch.setattr(tasks_cmd, 'load_events', list)
+    monkeypatch.setattr(tasks_cmd, 'get_agent_id', lambda args: args.agent)
+
+    args = SimpleNamespace(
+        task_id='task-1',
+        title='Title',
+        scope='scope',
+        goal='Deliver a safe change',
+        acceptance=['Tests pass'],
+        risk_budget='medium',
+        responsible_agent_id='agent-1',
+        priority=1,
+        files='a.py',
+        files_from_git=False,
+        agent='agent-1',
+        recommended_lane='kernel',
+        kernel_compaction_frontload=True,
+        compaction_required=True,
+        transition_reuse_decisions=['extract'],
+        subject_ids=['repo.kernel'],
+        transition_ids=['transition.commit.repo.kernel'],
+    )
+
+    assert tasks_cmd.run_task_update(args) == 0
+    assert recorded['events'][0]['recommended_lane'] == 'kernel'
+    assert recorded['events'][0]['kernel_compaction_frontload'] is True
+    assert recorded['events'][0]['compaction_required'] is True
+    assert recorded['events'][0]['transition_reuse_decisions'] == ['extract']
+    assert recorded['events'][0]['subject_ids'] == ['repo.kernel']
+    assert recorded['events'][0]['transition_ids'] == ['transition.commit.repo.kernel']
 
 
 def test_task_add_requires_contract_fields(monkeypatch):

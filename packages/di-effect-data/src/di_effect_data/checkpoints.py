@@ -24,6 +24,8 @@ from di_effect_db.sql_builder import build_create_table_sql
 from di_effect_db.sql_builder import build_insert_sql
 from di_effect_db.sql_builder import build_select_sql
 from di_effect_db.sql_builder import build_where_equal
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 
 # ============================================================================
 # Exports
@@ -160,8 +162,7 @@ class FileCheckpointStore(CheckpointStore):
         path = self._resolve_path(key)
         if not path.exists():
             return None
-        payload = json.loads(path.read_text(encoding='utf-8'))
-        return _require_mapping(payload, message='checkpoint file must contain a mapping')
+        return load_json_mapping(path)
 
     def save(self, key: str, checkpoint: Mapping[str, object]) -> None:
         """Persist a checkpoint payload to disk.
@@ -172,8 +173,7 @@ class FileCheckpointStore(CheckpointStore):
         """
         payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         path = self._resolve_path(key)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding='utf-8')
+        write_json_mapping(path, payload, ensure_parent=True, sort_keys=True)
 
 
 class RedisCheckpointStore(CheckpointStore):

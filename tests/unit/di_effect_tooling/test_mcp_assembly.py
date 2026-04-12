@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from di_effect_tooling.mcp.runtime.assembly import McpAssembly
 from di_effect_tooling.mcp.runtime.assembly import load_assembly_mapping
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
@@ -191,57 +192,51 @@ def test_resolve_assembly_config_path_rejects_empty_env(monkeypatch):
 def test_load_assembly_mapping_rejects_inline_components(tmp_path):
     config_dir = tmp_path / '.config' / 'tooling' / 'mcp'
     config_dir.mkdir(parents=True)
-    (config_dir / 'assembly.toml').write_text(
-        '\n'.join(
-            (
-                'schema_version = 1',
-                'default_profile = "default"',
-                'capability_order = ["foundation"]',
-                'gate_stages = ["plan"]',
-                '',
-                '[aliases]',
-                '',
-                '[capabilities.foundation]',
-                'cardinality = "one"',
-                '',
-                '[components.base]',
-                'resource = "mcp.shared.json"',
-                '',
-                '[components.base.exports.filesystem]',
-                'source_server = "filesystem"',
-                'export_name = "filesystem"',
-                '',
-                '[providers.foundation.standard]',
-                'components = ["base"]',
-                '',
-                '[profiles.default.providers]',
-                'foundation = "standard"',
-                '',
-                '[gate.base]',
-                'plan = ["filesystem"]',
-            )
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        config_dir / 'assembly.toml',
+        {
+            'schema_version': 1,
+            'default_profile': 'default',
+            'capability_order': ['foundation'],
+            'gate_stages': ['plan'],
+            'capabilities': {'foundation': {'cardinality': 'one'}},
+            'components': {
+                'base': {
+                    'resource': 'mcp.shared.json',
+                    'exports': {
+                        'filesystem': {
+                            'source_server': 'filesystem',
+                            'export_name': 'filesystem',
+                        }
+                    },
+                }
+            },
+            'providers': {'foundation': {'standard': {'components': ['base']}}},
+            'profiles': {'default': {'providers': {'foundation': 'standard'}}},
+            'gate': {'base': {'plan': ['filesystem']}},
+        },
     )
-    (config_dir / 'catalog.toml').write_text(
-        '\n'.join(
-            (
-                'schema_version = 2',
-                '',
-                '[servers.filesystem]',
-                'command = "npx"',
-                'args = ["-y", "@modelcontextprotocol/server-filesystem@2026.1.14", "${REPO_ROOT}"]',
-                '',
-                '[components.base]',
-                'resource = "mcp.shared.json"',
-                '',
-                '[components.base.exports.filesystem]',
-                'server = "filesystem"',
-            )
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        config_dir / 'catalog.toml',
+        {
+            'schema_version': 2,
+            'servers': {
+                'filesystem': {
+                    'command': 'npx',
+                    'args': [
+                        '-y',
+                        '@modelcontextprotocol/server-filesystem@2026.1.14',
+                        '${REPO_ROOT}',
+                    ],
+                }
+            },
+            'components': {
+                'base': {
+                    'resource': 'mcp.shared.json',
+                    'exports': {'filesystem': {'server': 'filesystem'}},
+                }
+            },
+        },
     )
 
     with pytest.raises(

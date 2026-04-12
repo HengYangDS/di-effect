@@ -4,11 +4,14 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from scripts.maintenance import generate_agentic_visual_dashboard as module
+from tests._json import load_json_mapping_file
+from tests._json import write_jsonl_documents_file
 
 # ============================================================================
 # Tests
@@ -18,7 +21,7 @@ from scripts.maintenance import generate_agentic_visual_dashboard as module
 def test_parse_front_matter_extracts_flat_fields():
     text = '\n'.join(
         [
-            '\ufeff---',
+            '---',
             'id: SPEC-001',
             'status: Approved',
             'owner: platform',
@@ -38,26 +41,45 @@ def test_parse_front_matter_extracts_flat_fields():
     assert 'child' not in parsed
 
 
+def test_parse_front_matter_rejects_utf8_bom():
+    text = '\n'.join(
+        [
+            '\ufeff---',
+            'id: SPEC-001',
+            '---',
+        ]
+    )
+
+    with pytest.raises(UnicodeDecodeError, match='UTF-8 BOM'):
+        module._parse_front_matter(text)  # noqa: SLF001
+
+
 def test_build_task_state_projects_event_history():
     events = [
         {
-            'type': 'task.add',
-            'task_id': 'TASK-1',
-            'title': 'Create visualizer',
-            'status': 'next',
-            'priority': 1,
-            'ts': '2026-03-10T00:00:00Z',
+            'type': 'kernel.chronicle',
+            'entry_kind': 'transition',
+            'recorded_at_utc': '2026-03-10T00:00:00Z',
+            'payload': {
+                'type': 'task.add',
+                'task_id': 'TASK-1',
+                'title': 'Create visualizer',
+                'status': 'next',
+                'priority': 1,
+            },
         },
         {
-            'type': 'claim',
+            'type': 'kernel.chronicle',
+            'entry_kind': 'transition',
+            'recorded_at_utc': '2026-03-10T01:00:00Z',
             'payload': {
+                'type': 'claim',
                 'task_id': 'TASK-1',
                 'agent': 'agent-a',
                 'owner': 'alice',
                 'priority': '3',
                 'scope': 'docs',
             },
-            'ts': '2026-03-10T01:00:00Z',
         },
         {
             'type': 'task.update',
@@ -193,28 +215,29 @@ def test_run_writes_json_and_html_outputs(tmp_path: Path, monkeypatch):
         encoding='utf-8',
     )
 
-    events_path = tmp_path / 'var' / 'tools' / 'agents' / 'events.log'
-    events_path.parent.mkdir(parents=True, exist_ok=True)
-    events_path.write_text(
-        json.dumps(
+    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
             {
-                'type': 'task.add',
+                'type': 'kernel.chronicle',
+                'entry_kind': 'transition',
+                'event_type': 'task.add',
                 'task_id': 'TASK-42',
                 'title': 'Build visualizer',
                 'status': 'next',
                 'priority': 4,
-                'ts': '2026-03-11T00:01:00Z',
-            },
-            ensure_ascii=True,
-        )
-        + '\n',
-        encoding='utf-8',
+                'recorded_at_utc': '2026-03-11T00:01:00Z',
+            }
+        ],
+        ensure_ascii=True,
     )
 
     args = SimpleNamespace(
         output_json=Path('var/artifacts/agentic/visualizer/dashboard.json'),
         output_html=Path('var/artifacts/agentic/visualizer/index.html'),
-        agents_events=Path('var/tools/agents/events.log'),
+        chronicle_path=Path('var/system/chronicle.jsonl'),
         evidence_root=Path('var/evidence'),
         workflow_summary_name='agentic-workflow-summary.json',
         feature_workspace=Path('var/tools/feature-workspace-dashboard'),
@@ -233,8 +256,9 @@ def test_run_writes_json_and_html_outputs(tmp_path: Path, monkeypatch):
     assert output_json.is_file()
     assert output_html.is_file()
 
-    payload = json.loads(output_json.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(output_json)
     assert payload['generated_at_utc'] == '2026-03-11T00:00:00Z'
     assert payload['open_spec']['totals']['documents'] == 1
+    assert payload['runtime_tasks']['chronicle_path'] == 'var/system/chronicle.jsonl'
     assert payload['runtime_tasks']['totals']['tasks'] == 1
     assert payload['feature_workspaces']['totals']['features'] == 0

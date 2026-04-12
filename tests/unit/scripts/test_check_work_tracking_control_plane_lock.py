@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+from types import SimpleNamespace
+
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_work_tracking_control_plane_lock as module
@@ -18,6 +21,46 @@ def test_collect_issues_passes_with_default_policy():
     assert issues == []
     assert statuses
     assert 'gitlab' in statuses
+
+
+def test_run_prepares_cli_args_before_dispatch(monkeypatch):
+    calls = {}
+    ctx = SimpleNamespace()
+
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
+        calls['ctx'] = ctx_value
+        calls['prepare_kwargs'] = dict(kwargs)
+        return SimpleNamespace(**kwargs)
+
+    def _fake_run(**kwargs):
+        calls['run_kwargs'] = dict(kwargs)
+        return 19
+
+    monkeypatch.setattr(module, 'prepare_cli_args', _fake_prepare_cli_args)
+    monkeypatch.setattr(module, '_run', _fake_run)
+
+    exit_code = module.run(
+        ctx=ctx,
+        strict_readiness=True,
+        env_file='.env.test',
+        no_env_file=True,
+        output_json='var/report.json',
+        use_mcp_auth_token_fallback=False,
+        config_path='tooling.toml',
+        config_section='scripts.checks.check_work_tracking_control_plane_lock',
+        log_json=True,
+    )
+
+    assert exit_code == 19
+    assert calls['ctx'] is ctx
+    assert calls['prepare_kwargs']['script_path'] == Path(module.__file__)
+    assert calls['run_kwargs'] == {
+        'strict_readiness': True,
+        'env_file': '.env.test',
+        'no_env_file': True,
+        'output_json': 'var/report.json',
+        'use_mcp_auth_token_fallback': False,
+    }
 
 
 def test_collect_issues_reports_default_provider_mismatch(monkeypatch):

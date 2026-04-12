@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 
 from scripts.maintenance import skill_opportunity_runtime as runtime
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
@@ -17,20 +17,18 @@ from scripts.maintenance import skill_opportunity_runtime as runtime
 
 def _write_sync_report(path, *, actions=None, skipped=None, generated_at=None):  # noqa: ANN001
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(
-            {
-                'generated_at': generated_at
-                or datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                'actions': actions or [],
-                'planning': {
-                    'skipped': skipped or [],
-                },
+    write_json_document_file(
+        path,
+        {
+            'generated_at': generated_at
+            or datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'actions': actions or [],
+            'planning': {
+                'skipped': skipped or [],
             },
-            ensure_ascii=True,
-        )
-        + '\n',
-        encoding='utf-8',
+        },
+        indent=None,
+        ensure_ascii=True,
     )
 
 

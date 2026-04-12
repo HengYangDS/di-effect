@@ -167,13 +167,13 @@ skills = "local"
 
 [profiles."agentic-team"]
 extends = "agentic-memory"
-description = "Agentic team profile (agentic-memory + YouTrack)."
+description = "Compatibility team profile (agentic-memory + YouTrack residue)."
 [profiles."agentic-team".providers]
 work_tracking = "youtrack"
 
 [profiles."agentic-team-gitlab"]
 extends = "agentic-memory"
-description = "Agentic team profile (agentic-memory + GitLab work-tracking)."
+description = "GitLab projection profile (agentic-memory + GitLab work-tracking)."
 [profiles."agentic-team-gitlab".providers]
 work_tracking = "gitlab"
 

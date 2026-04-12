@@ -10,12 +10,14 @@ Boundary: filesystem-backed state helpers only; no git or process execution.
 # ============================================================================
 
 import hashlib
-import json
 from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Sequence
 from typing import Set
+
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 
 # ============================================================================
 # Config
@@ -65,10 +67,8 @@ def _load_shadow_state(root: Path, *, shadow_root: str) -> Dict[str, object]:
     """Load shadow metadata when present and return a normalized payload."""
     path = _shadow_state_path(root, shadow_root=shadow_root)
     try:
-        raw = json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        return _empty_shadow_state()
-    if not isinstance(raw, dict):
+        raw = load_optional_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return _empty_shadow_state()
     return {
         'schema_version': int(raw.get('schema_version') or _SHADOW_STATE_SCHEMA_VERSION),
@@ -93,19 +93,17 @@ def _write_shadow_state(
     """Persist normalized host-side metadata for one reusable shadow root."""
     path = _shadow_state_path(root, shadow_root=shadow_root)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(
-            {
-                'schema_version': _SHADOW_STATE_SCHEMA_VERSION,
-                'head': str(head or '').strip(),
-                'dirty_paths': _normalize_dirty_paths(dirty_paths),
-                'docker_container_id': str(docker_container_id or '').strip(),
-                'docker_source_objects_dir': str(docker_source_objects_dir or '').strip(),
-                'docker_alternates_target': str(docker_alternates_target or '').strip(),
-            },
-            indent=2,
-        )
-        + '\n',
+    write_json_document(
+        path,
+        {
+            'schema_version': _SHADOW_STATE_SCHEMA_VERSION,
+            'head': str(head or '').strip(),
+            'dirty_paths': _normalize_dirty_paths(dirty_paths),
+            'docker_container_id': str(docker_container_id or '').strip(),
+            'docker_source_objects_dir': str(docker_source_objects_dir or '').strip(),
+            'docker_alternates_target': str(docker_alternates_target or '').strip(),
+        },
+        indent=2,
         encoding='utf-8',
     )
 
@@ -127,14 +125,10 @@ def _docker_container_cache_path(root: Path, *, container_id: str) -> Path:
 def _load_docker_container_cache(root: Path, *, container_id: str) -> Dict[str, str]:
     """Load cached Docker container metadata when present."""
     try:
-        raw = json.loads(
-            _docker_container_cache_path(root, container_id=container_id).read_text(
-                encoding='utf-8'
-            )
+        raw = load_optional_json_mapping(
+            _docker_container_cache_path(root, container_id=container_id)
         )
-    except (OSError, ValueError):
-        return {'source_objects_dir': ''}
-    if not isinstance(raw, dict):
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return {'source_objects_dir': ''}
     return {'source_objects_dir': str(raw.get('source_objects_dir') or '').strip()}
 
@@ -148,8 +142,10 @@ def _write_docker_container_cache(
     """Persist cached Docker container metadata for one running container id."""
     path = _docker_container_cache_path(root, container_id=container_id)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps({'source_objects_dir': str(source_objects_dir or '').strip()}, indent=2) + '\n',
+    write_json_document(
+        path,
+        {'source_objects_dir': str(source_objects_dir or '').strip()},
+        indent=2,
         encoding='utf-8',
     )
 

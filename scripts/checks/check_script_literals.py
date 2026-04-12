@@ -13,7 +13,7 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_success
@@ -146,7 +146,7 @@ def _collect_path_issues(path: Path, root: Path) -> List[str]:
     if rel in ALLOWED_PATHS:
         return []
     try:
-        lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+        lines = read_lines(path, encoding='utf-8')
     except OSError:
         return []
     issues: List[str] = []

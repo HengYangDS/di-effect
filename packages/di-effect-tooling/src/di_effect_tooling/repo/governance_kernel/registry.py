@@ -20,6 +20,7 @@ from typing import Tuple
 
 from di_effect_tooling.repo.root import repo_root
 
+from .pivots import load_governance_kernel_profile
 from .support import _claims_payload
 from .support import _construction_sets_payload
 from .support import _load_bootstrap_payload
@@ -30,8 +31,9 @@ from .support import _run_bootstrap_validation
 from .support import _stage_leq
 from .support import _stage_order
 from .support import _string_list
+from .support import _subject_ids_for_profile_claim_ids
+from .support import _subjects_payload
 from .support import _table_sequence
-from .support import load_governance_kernel_profile
 
 # ============================================================================
 # Exports
@@ -90,7 +92,7 @@ def validate_governance_principle_registry(
     issues: List[str] = []
     profile = _load_bootstrap_payload(
         issues,
-        'kernel profile load',
+        'kernel registry load',
         load_governance_kernel_profile_fn,
         root,
     )
@@ -166,14 +168,64 @@ def _principle_ids_in_order(payload: Dict[str, object]) -> Tuple[str, ...]:
     return tuple(principle_id for principle_id, _item in _principle_items(payload) if principle_id)
 
 
+def _governed_subject_ids(
+    profile: Dict[str, object],
+    principle_entry: Dict[str, object],
+) -> List[str]:
+    governed_subject_ids = list(_string_list(principle_entry.get('governed_subject_ids')))
+    if governed_subject_ids:
+        return governed_subject_ids
+    return _subject_ids_for_profile_claim_ids(
+        profile, _string_list(principle_entry.get('governed_claims'))
+    )
+
+
+def _governed_claim_ids(
+    profile: Dict[str, object],
+    principle_entry: Dict[str, object],
+) -> List[str]:
+    governed_claim_ids = list(_string_list(principle_entry.get('governed_claims')))
+    if governed_claim_ids:
+        return governed_claim_ids
+    return _project_claim_ids_for_subject_ids(
+        profile,
+        _governed_subject_ids(profile, principle_entry),
+    )
+
+
+def _coverage_required_subject_ids(
+    profile: Dict[str, object],
+    coverage: Dict[str, object],
+) -> List[str]:
+    required_subject_ids = list(_string_list(coverage.get('required_subject_ids')))
+    if required_subject_ids:
+        return required_subject_ids
+    return _subject_ids_for_profile_claim_ids(
+        profile, _string_list(coverage.get('required_claim_ids'))
+    )
+
+
+def _coverage_required_claim_ids(
+    profile: Dict[str, object],
+    coverage: Dict[str, object],
+) -> List[str]:
+    required_claim_ids = list(_string_list(coverage.get('required_claim_ids')))
+    if required_claim_ids:
+        return required_claim_ids
+    return _project_claim_ids_for_subject_ids(
+        profile,
+        _coverage_required_subject_ids(profile, coverage),
+    )
+
+
 def _selected_principle_ids(
     profile: Dict[str, object],
-    claim_ids: Sequence[str],
+    subject_ids: Sequence[str],
     stage: str,
     principles_payload: Dict[str, object],
 ) -> List[str]:
     stage_order = _stage_order(profile)
-    touched_claim_ids = set(claim_ids)
+    touched_subject_ids = set(subject_ids)
     selected: List[str] = []
     for principle_id, principle_payload in _principle_items(principles_payload):
         if not principle_id:
@@ -181,8 +233,8 @@ def _selected_principle_ids(
         earliest = str(principle_payload.get('earliest_stage') or '').strip()
         if earliest not in stage_order or not _stage_leq(stage_order, earliest, stage):
             continue
-        governed_claim_ids = set(_string_list(principle_payload.get('governed_claims')))
-        if governed_claim_ids.intersection(touched_claim_ids):
+        governed_subject_ids = set(_governed_subject_ids(profile, principle_payload))
+        if governed_subject_ids.intersection(touched_subject_ids):
             selected.append(principle_id)
     return selected
 
@@ -202,6 +254,7 @@ def _validate_principle_registry_structure(
 ) -> List[str]:
     issues: List[str] = []
     claims = _claims_payload(profile)
+    subjects = _subjects_payload(profile)
     proof_sets = _proof_sets_payload(profile)
     construction_sets = _construction_sets_payload(profile)
     stage_order = _stage_order(profile)
@@ -215,9 +268,11 @@ def _validate_principle_registry_structure(
     for principle_id, principle_entry in principle_items:
         issues.extend(
             _validate_principle_entry(
+                profile,
                 principle_id,
                 principle_entry,
                 policy=policy,
+                subjects=subjects,
                 claims=claims,
                 proof_sets=proof_sets,
                 construction_sets=construction_sets,
@@ -229,10 +284,12 @@ def _validate_principle_registry_structure(
 
 
 def _validate_principle_entry(
+    profile: Dict[str, object],
     principle_id: str,
     principle_entry: Dict[str, object],
     *,
     policy: Dict[str, object],
+    subjects: Dict[str, Dict[str, object]],
     claims: Dict[str, Dict[str, object]],
     proof_sets: Dict[str, Dict[str, object]],
     construction_sets: Dict[str, Dict[str, object]],
@@ -246,11 +303,23 @@ def _validate_principle_entry(
     issues.extend(
         _validate_principle_references(
             principle_id,
+            _string_list(principle_entry.get('governed_subject_ids')),
+            available=subjects,
+            reference_label='subject',
+            required=policy.get('require_governed_subject_ids') is True,
+        )
+    )
+    issues.extend(
+        _validate_principle_references(
+            principle_id,
             _string_list(principle_entry.get('governed_claims')),
             available=claims,
             reference_label='claim',
-            required=policy.get('require_governed_claims') is True,
+            required=False,
         )
+    )
+    issues.extend(
+        _validate_principle_projection_consistency(profile, principle_id, principle_entry)
     )
     issues.extend(
         _validate_principle_references(
@@ -326,6 +395,25 @@ def _validate_principle_required_fields(
     return issues
 
 
+def _validate_principle_projection_consistency(
+    profile: Dict[str, object],
+    principle_id: str,
+    principle_entry: Dict[str, object],
+) -> List[str]:
+    issues: List[str] = []
+    authored_subject_ids = list(_string_list(principle_entry.get('governed_subject_ids')))
+    authored_claim_ids = list(_string_list(principle_entry.get('governed_claims')))
+    if authored_subject_ids and authored_claim_ids:
+        projected_claim_ids = _project_claim_ids_for_subject_ids(profile, authored_subject_ids)
+        if projected_claim_ids != authored_claim_ids:
+            issues.append(
+                'principle {0} governed_claims diverge from governed_subject_ids.'.format(
+                    principle_id
+                )
+            )
+    return issues
+
+
 def _validate_principle_references(
     principle_id: str,
     references: Sequence[str],
@@ -344,6 +432,28 @@ def _validate_principle_references(
                 f'principle {principle_id} references unknown {reference_label}: {reference_id}'
             )
     return issues
+
+
+def _project_claim_ids_for_subject_ids(
+    profile: Dict[str, object],
+    subject_ids: Sequence[str],
+) -> List[str]:
+    subjects = _subjects_payload(profile)
+    claims = _claims_payload(profile)
+    ordered_claim_ids: List[str] = []
+    seen = set()
+    for subject_id in subject_ids:
+        subject_token = str(subject_id or '').strip()
+        if not subject_token:
+            continue
+        claim_id = str(subjects.get(subject_token, {}).get('claim_id') or '').strip()
+        if not claim_id:
+            continue
+        if claim_id not in claims or claim_id in seen:
+            continue
+        seen.add(claim_id)
+        ordered_claim_ids.append(claim_id)
+    return ordered_claim_ids
 
 
 def _validate_unique_ids(

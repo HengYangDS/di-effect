@@ -4,10 +4,17 @@
 # Imports
 # ============================================================================
 
+from types import SimpleNamespace
+
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_markdown_line_breaks
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
+
 
 # ============================================================================
 # Tests
@@ -48,9 +55,7 @@ def test_run_emits_failure_report_when_line_break_issues_are_found(monkeypatch, 
     issues = ['docs/guide.md:7 ends with a backslash']
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(
-        check_markdown_line_breaks, 'apply_cli_options', lambda *args, **kwargs: None
-    )
+    monkeypatch.setattr(check_markdown_line_breaks, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_markdown_line_breaks, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         check_markdown_line_breaks,
@@ -58,7 +63,7 @@ def test_run_emits_failure_report_when_line_break_issues_are_found(monkeypatch, 
         lambda *args, **kwargs: [doc_path],
     )
     monkeypatch.setattr(
-        check_markdown_line_breaks, 'read_text', lambda *args, **kwargs: '# Title\n'
+        check_markdown_line_breaks, 'read_lines', lambda *args, **kwargs: ['# Title']
     )
     monkeypatch.setattr(check_markdown_line_breaks, '_is_ssot_path', lambda rel_path_obj: False)
     monkeypatch.setattr(
@@ -100,9 +105,7 @@ def test_run_emits_success_when_line_break_issues_are_absent(monkeypatch, tmp_pa
     doc_path = tmp_path / 'docs' / 'guide.md'
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(
-        check_markdown_line_breaks, 'apply_cli_options', lambda *args, **kwargs: None
-    )
+    monkeypatch.setattr(check_markdown_line_breaks, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_markdown_line_breaks, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         check_markdown_line_breaks,
@@ -110,7 +113,7 @@ def test_run_emits_success_when_line_break_issues_are_absent(monkeypatch, tmp_pa
         lambda *args, **kwargs: [doc_path],
     )
     monkeypatch.setattr(
-        check_markdown_line_breaks, 'read_text', lambda *args, **kwargs: '# Title\n'
+        check_markdown_line_breaks, 'read_lines', lambda *args, **kwargs: ['# Title']
     )
     monkeypatch.setattr(check_markdown_line_breaks, '_is_ssot_path', lambda rel_path_obj: False)
     monkeypatch.setattr(check_markdown_line_breaks, '_scan_line_rules', lambda lines, rel_path: [])

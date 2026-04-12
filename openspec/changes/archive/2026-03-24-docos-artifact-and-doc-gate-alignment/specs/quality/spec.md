@@ -31,7 +31,7 @@ than a script-local option shim.
 
 - GIVEN the operator runs `python -m scripts.docs.generate_docos_artifacts`
 - WHEN the command applies CLI configuration defaults
-- THEN the entrypoint MUST call the shared `apply_cli_options` contract with the Typer context and
+- THEN the entrypoint MUST call the shared CLI wrapper contract with the Typer context and
   parsed arguments
 - AND the command MUST regenerate `catalog.json` and `agent_manifest.json` without raising a
   signature error

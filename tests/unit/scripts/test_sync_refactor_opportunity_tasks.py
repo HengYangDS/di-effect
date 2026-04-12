@@ -4,10 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from types import SimpleNamespace
 
 from scripts.maintenance import sync_refactor_opportunity_tasks as sync
+from tests._json import load_json_mapping_file
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Tests
@@ -61,6 +62,82 @@ def test_build_task_spec_surfaces_sync_destructive_candidate_from_primary_action
     assert spec['destructive_candidate'] is True
     assert spec['sync_destructive_candidate'] is False
     assert spec['risk_budget'] == 'high'
+
+
+def test_build_task_spec_frontloads_chronicle_compaction_context():
+    item = {
+        'id': 'compaction123',
+        'path': 'packages/demo.py',
+        'score': 16,
+        'priority': 1,
+        'destructive_candidate': False,
+        'action': 'extract-shared-kernel',
+        'summary': 'demo',
+        'signals': ['chronicle_compaction_required'],
+        'details': {
+            'chronicle_compaction_required': {
+                'subject_ids': ['repo.kernel'],
+                'transition_ids': ['transition.commit.repo.kernel'],
+                'reuse_decisions': ['extract'],
+            }
+        },
+        'files': ['packages/demo.py'],
+    }
+
+    spec = sync._build_task_spec(item, 'refactor-compaction123')  # noqa: SLF001
+
+    assert spec['priority'] == 3
+    assert spec['risk_budget'] == 'medium'
+    assert spec['kernel_compaction_frontload'] is True
+    assert spec['compaction_required'] is True
+    assert spec['transition_reuse_decisions'] == ['extract']
+    assert spec['subject_ids'] == ['repo.kernel']
+    assert spec['transition_ids'] == ['transition.commit.repo.kernel']
+    acceptance = ' '.join(str(row) for row in spec['acceptance'])
+    assert 'one canonical shared kernel' in acceptance
+
+
+def test_run_task_update_passes_kernel_compaction_metadata_to_work_provider(monkeypatch):
+    captured = {}
+
+    def _fake_update(payload, provider=None):  # noqa: ANN001
+        captured['provider'] = provider
+        captured['payload'] = payload
+        return 0
+
+    monkeypatch.setattr(sync, 'update_work_item', _fake_update)
+    monkeypatch.setattr(sync, '_resolve_work_provider', lambda _args: 'control_plane')
+
+    item = {
+        'task_id': 'refactor-kernel',
+        'title': 'Refactor: packages/kernel.py',
+        'goal': 'Extract shared kernel',
+        'acceptance': ['One kernel remains'],
+        'risk_budget': 'medium',
+        'priority': 3,
+        'files': ['packages/kernel.py'],
+        'recommended_lane': 'kernel',
+        'kernel_compaction_frontload': True,
+        'compaction_required': True,
+        'transition_reuse_decisions': ['extract'],
+        'subject_ids': ['repo.kernel'],
+        'transition_ids': ['transition.commit.repo.kernel'],
+    }
+    args = SimpleNamespace(
+        agent='agent-1',
+        scope='refactor-evolution',
+        owner='agent-1',
+        commit_type='refactor',
+    )
+
+    assert sync._run_task_update(item, args) == 0  # noqa: SLF001
+    assert captured['provider'] == 'control_plane'
+    assert captured['payload'].recommended_lane == 'kernel'
+    assert captured['payload'].kernel_compaction_frontload is True
+    assert captured['payload'].compaction_required is True
+    assert captured['payload'].transition_reuse_decisions == ['extract']
+    assert captured['payload'].subject_ids == ['repo.kernel']
+    assert captured['payload'].transition_ids == ['transition.commit.repo.kernel']
 
 
 def test_build_plan_creates_and_reopens_based_on_state():
@@ -169,6 +246,125 @@ def test_build_plan_with_diagnostics_emits_filter_and_selection_traces():
     assert isinstance(skipped, list)
     assert all(isinstance(row.get('filter_trace'), dict) for row in skipped)
     assert all('utility_score' in row for row in skipped)
+
+
+def test_build_plan_frontloads_chronicle_compaction_below_default_threshold():
+    opportunities = [
+        {
+            'id': 'compaction-id',
+            'path': 'packages/compaction.py',
+            'score': 16,
+            'trend': 'flat',
+            'destructive_candidate': False,
+            'action': 'extract-shared-kernel',
+            'summary': 'frontload kernel extract',
+            'signals': ['chronicle_compaction_required'],
+            'details': {
+                'subject_ids': ['repo.kernel'],
+                'transition_ids': ['transition.commit.repo.kernel'],
+                'reuse_decisions': ['extract'],
+            },
+            'files': ['packages/compaction.py'],
+        }
+    ]
+
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=opportunities,
+        tasks={},
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=4,
+    )
+
+    assert diagnostics['skip_reasons'] == {}
+    assert len(plan) == 1
+    item = plan[0]
+    assert item['operation'] == 'create'
+    assert item['priority'] == 3
+    assert item['kernel_compaction_frontload'] is True
+    trace = item['selection_trace']
+    assert 'kernel_compaction_frontload' in trace['selected_by']
+    assert trace['details']['effective_score_threshold'] == 16
+    assert trace['details']['effective_min_utility_score'] == 16.0
+
+
+def test_build_plan_reopens_done_task_for_kernel_compaction_without_trend_bump():
+    opportunity = {
+        'id': 'compaction-reopen-id',
+        'path': 'packages/reopen.py',
+        'score': 16,
+        'trend': 'flat',
+        'destructive_candidate': False,
+        'action': 'extract-shared-kernel',
+        'summary': 'kernel compaction still unresolved',
+        'signals': ['chronicle_compaction_required'],
+        'details': {
+            'subject_ids': ['repo.kernel'],
+            'transition_ids': ['transition.commit.repo.kernel'],
+            'reuse_decisions': ['extract'],
+        },
+        'files': ['packages/reopen.py'],
+    }
+    task_id = sync._task_id_for_opportunity(opportunity)  # noqa: SLF001
+
+    plan, _ = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=[opportunity],
+        tasks={task_id: {'status': 'done'}},
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=4,
+    )
+
+    assert len(plan) == 1
+    assert plan[0]['operation'] == 'reopen'
+    assert plan[0]['task_id'] == task_id
+    assert plan[0]['selection_trace']['details']['kernel_compaction_frontload'] is True
+
+
+def test_build_plan_frontloads_kernel_compaction_before_higher_score_items():
+    opportunities = [
+        {
+            'id': 'high-score',
+            'path': 'packages/high_score.py',
+            'score': 60,
+            'trend': 'new',
+            'destructive_candidate': False,
+            'action': 'unify-shared-substrate',
+            'summary': 'high score but not compaction',
+            'files': ['packages/high_score.py'],
+        },
+        {
+            'id': 'kernel-frontload',
+            'path': 'packages/kernel_frontload.py',
+            'score': 16,
+            'trend': 'flat',
+            'destructive_candidate': False,
+            'action': 'extract-shared-kernel',
+            'summary': 'must frontload compaction',
+            'signals': ['chronicle_compaction_required'],
+            'details': {
+                'chronicle_compaction_required': {
+                    'subject_ids': ['repo.kernel'],
+                    'transition_ids': ['transition.commit.repo.kernel'],
+                    'reuse_decisions': ['extract'],
+                }
+            },
+            'files': ['packages/kernel_frontload.py'],
+        },
+    ]
+
+    plan, diagnostics = sync._build_plan_with_diagnostics(  # noqa: SLF001
+        opportunities=opportunities,
+        tasks={},
+        score_threshold=24,
+        reactivate_threshold=36,
+        max_actions=1,
+    )
+
+    assert diagnostics['skip_reasons']['max_actions_reached'] == 1
+    assert len(plan) == 1
+    assert plan[0]['task_id'] == 'refactor-kernel-frontload'
+    assert plan[0]['kernel_compaction_frontload'] is True
 
 
 def test_build_plan_uses_selected_action_for_destructive_create_limit():
@@ -423,8 +619,8 @@ def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypat
     input_path = tmp_path / 'opportunities.json'
     policy_path = tmp_path / 'policy.json'
     report_path = tmp_path / 'report.json'
-    input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
-    policy_path.write_text(json.dumps({}, ensure_ascii=True), encoding='utf-8')
+    write_json_document_file(input_path, {'opportunities': []}, indent=None, ensure_ascii=True)
+    write_json_document_file(policy_path, {}, indent=None, ensure_ascii=True)
 
     monkeypatch.setattr(sync, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -482,7 +678,7 @@ def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypat
     exit_code = sync._run(args)  # noqa: SLF001
 
     assert exit_code == 0
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
     assert payload['apply'] is False
     assert payload['inputs']['apply_requested'] is True
     assert payload['inputs']['apply_effective'] is False
@@ -494,8 +690,8 @@ def test_run_downgrades_apply_when_provider_state_bootstrap_fails(monkeypatch, t
     input_path = tmp_path / 'opportunities.json'
     policy_path = tmp_path / 'policy.json'
     report_path = tmp_path / 'report.json'
-    input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
-    policy_path.write_text(json.dumps({}, ensure_ascii=True), encoding='utf-8')
+    write_json_document_file(input_path, {'opportunities': []}, indent=None, ensure_ascii=True)
+    write_json_document_file(policy_path, {}, indent=None, ensure_ascii=True)
 
     monkeypatch.setattr(sync, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -564,7 +760,7 @@ def test_run_downgrades_apply_when_provider_state_bootstrap_fails(monkeypatch, t
     exit_code = sync._run(args)  # noqa: SLF001
 
     assert exit_code == 0
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
     assert payload['apply'] is False
     assert payload['inputs']['apply_requested'] is True
     assert payload['inputs']['apply_effective'] is False
@@ -688,8 +884,8 @@ def test_run_auto_selects_control_plane_and_records_resolution(monkeypatch, tmp_
     input_path = tmp_path / 'opportunities.json'
     policy_path = tmp_path / 'policy.json'
     report_path = tmp_path / 'report.json'
-    input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
-    policy_path.write_text(json.dumps({}, ensure_ascii=True), encoding='utf-8')
+    write_json_document_file(input_path, {'opportunities': []}, indent=None, ensure_ascii=True)
+    write_json_document_file(policy_path, {}, indent=None, ensure_ascii=True)
 
     statuses = {
         None: {
@@ -773,7 +969,7 @@ def test_run_auto_selects_control_plane_and_records_resolution(monkeypatch, tmp_
 
     assert exit_code == 0
     assert seen['provider'] == 'control_plane'
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
     assert payload['inputs']['work_provider'] == 'control_plane'
     assert payload['inputs']['work_provider_requested'] == 'auto'
     assert payload['inputs']['work_provider_resolution'] == 'auto_ready'

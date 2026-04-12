@@ -21,6 +21,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.process.commands import decode_external_text
 from di_effect_tooling.repo.docker_exec import build_host_exec_builder
 from di_effect_tooling.repo.docker_exec import build_host_exec_command
 from di_effect_tooling.repo.docker_exec import resolve_compose_service_container_id
@@ -302,7 +303,7 @@ def _run_shadow_git_capture_bytes(
     )
     if code != 0:
         message = 'Failed to inspect docker shadow delta: {0}'.format(
-            stderr.decode('utf-8', errors='replace').strip()
+            decode_external_text(stderr).strip()
         )
         raise RuntimeError(message)
     return stdout

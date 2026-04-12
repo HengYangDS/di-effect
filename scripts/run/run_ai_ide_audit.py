@@ -14,11 +14,12 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -182,21 +183,18 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         ide_dir=ide_dir,
         template_dir=template_dir,
         manual=manual,
         with_mcp=with_mcp,
         pycharm_config_root=pycharm_config_root,
         python_cmd=python_cmd,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -519,11 +517,11 @@ def _describe_work_tracking_mcp_config(path: Path) -> str:
     if not path.exists():
         return 'not rendered'
     try:
-        payload = json.loads(read_text(path, encoding='utf-8'))
-    except (json.JSONDecodeError, OSError):
-        return 'unreadable'
-    if not isinstance(payload, dict):
+        payload = load_json_mapping(path)
+    except TypeError:
         return 'invalid payload'
+    except (OSError, UnicodeDecodeError, ValueError):
+        return 'unreadable'
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):
         return 'invalid payload'

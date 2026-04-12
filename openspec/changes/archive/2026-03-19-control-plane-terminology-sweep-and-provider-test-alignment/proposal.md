@@ -38,7 +38,7 @@ ssot_refs: []
 ## Validation
 
 - `python -m ruff format packages/di-effect-cli/src/di_effect_cli/agents scripts/maintenance/discover_refactor_opportunities.py scripts/maintenance/discover_skill_opportunities.py scripts/maintenance/run_destructive_refactor_lane.py scripts/maintenance/tune_skill_sync_policy.py scripts/ops/bootstrap_agentic_team_workspace.py`
-- `python -m scripts.run.run_markdown_format docs/CONTRIBUTING.md docs/local-first-decoupling-blueprint/bp-001-current-state-full-picture-plain-language.md docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md docs/local-first-decoupling-blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md docs/release/CHANGELOG.md docs/studies/legacy_control_plane_operating_model_v1.md docs/ssot/guides/reference/legacy-control-plane-unified-baseline.md docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md docs/ssot/planning/00/ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md docs/ssot/planning/00/archive/07-enterprise-agentic-master-execution-plan.md scripts/README.md openspec/changes/archive/2026-03-19-control-plane-terminology-sweep-and-provider-test-alignment/`
+- `python -m scripts.run.run_markdown_format docs/CONTRIBUTING.md docs/local-first-decoupling-blueprint/bp-001-current-state-full-picture-plain-language.md docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md docs/local-first-decoupling-blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md docs/release/CHANGELOG.md docs/studies/archives/control-plane-operating-model-v1.md docs/ssot/guides/reference/archives/control-plane-unified-operating-baseline.md docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md docs/ssot/planning/00/ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md docs/ssot/planning/00/archive/07-enterprise-agentic-master-execution-plan.md scripts/README.md openspec/changes/archive/2026-03-19-control-plane-terminology-sweep-and-provider-test-alignment/`
 - `python -m scripts.maintenance.update_doc_auto_blocks`
 - `python -m scripts.run.run_doc_checks_fast`
 - `python -m scripts.run.run_policy --mode fast --changed-only`
@@ -56,7 +56,7 @@ ssot_refs: []
 - [tests/unit/di_effect_tooling/test_work_tracking_provider.py](../../../../tests/unit/di_effect_tooling/test_work_tracking_provider.py)
 - docs/CONTRIBUTING.md
 - docs/local-first-decoupling-blueprint/\*
-- docs/ssot/guides/reference/legacy-control-plane-unified-baseline.md
+- docs/ssot/guides/reference/archives/control-plane-unified-operating-baseline.md
 - docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md
 - docs/studies/legacy_control_plane_operating_model_v1.md
 - [scripts/README.md](../../../../scripts/README.md)

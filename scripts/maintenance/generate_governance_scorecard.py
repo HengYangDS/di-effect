@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,17 +11,18 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.docs_artifact_defaults import DOCS_METRICS_JSON
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_MAPPING_OUTPUT_JSON_PATH
@@ -145,7 +145,8 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate governance scorecard JSON/Markdown artifacts."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         section_atlas=section_atlas,
         doc_metrics=doc_metrics,
         mapping=mapping,
@@ -158,10 +159,6 @@ def run(
         weight_mapping=weight_mapping,
         quality_max_uncovered_checks=quality_max_uncovered_checks,
         quality_max_uncovered_runs=quality_max_uncovered_runs,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -180,16 +177,6 @@ def _abs_path(root: Path, path: Path) -> Path:
     return path if path.is_absolute() else (root / path)
 
 
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load JSON payload safely."""
-    if not path.exists():
-        return {}
-    try:
-        return json.loads(read_text(path, encoding='utf-8', errors='replace'))
-    except (OSError, json.JSONDecodeError):
-        return {}
-
-
 def _string_items(value: object) -> List[str]:
     """Return non-empty string items."""
     if not isinstance(value, list):
@@ -206,7 +193,7 @@ def _string_items(value: object) -> List[str]:
 
 def _ensure_section_atlas(root: Path, path: Path) -> Dict[str, object]:
     """Ensure section atlas exists, generating it when missing."""
-    payload = _load_json(path)
+    payload = load_artifact_mapping(path, encoding='utf-8')
     if payload:
         return payload
     command = [
@@ -219,12 +206,12 @@ def _ensure_section_atlas(root: Path, path: Path) -> Dict[str, object]:
         path.as_posix(),
     ]
     run_command(command, cwd=root)
-    return _load_json(path)
+    return load_artifact_mapping(path, encoding='utf-8')
 
 
 def _ensure_mapping_payload(root: Path, path: Path) -> Dict[str, object]:
     """Ensure governance mapping payload exists."""
-    payload = _load_json(path)
+    payload = load_artifact_mapping(path, encoding='utf-8')
     if payload:
         return payload
     command = [
@@ -235,12 +222,12 @@ def _ensure_mapping_payload(root: Path, path: Path) -> Dict[str, object]:
         path.as_posix(),
     ]
     run_command(command, cwd=root)
-    return _load_json(path)
+    return load_artifact_mapping(path, encoding='utf-8')
 
 
 def _ensure_doc_metrics_payload(root: Path, path: Path) -> Dict[str, object]:
     """Ensure documentation metrics payload exists when using the canonical path."""
-    payload = _load_json(path)
+    payload = load_artifact_mapping(path, encoding='utf-8')
     if payload:
         return payload
     default_path = _abs_path(root, _DOC_METRICS_PATH)
@@ -252,12 +239,12 @@ def _ensure_doc_metrics_payload(root: Path, path: Path) -> Dict[str, object]:
         '--json',
     ]
     run_command(command, cwd=root)
-    return _load_json(path)
+    return load_artifact_mapping(path, encoding='utf-8')
 
 
 def _ensure_quality_inventory_payload(root: Path, path: Path) -> Dict[str, object]:
     """Ensure quality tooling inventory payload exists."""
-    payload = _load_json(path)
+    payload = load_artifact_mapping(path, encoding='utf-8')
     if payload:
         return payload
     command = [
@@ -268,7 +255,7 @@ def _ensure_quality_inventory_payload(root: Path, path: Path) -> Dict[str, objec
         path.as_posix(),
     ]
     run_command(command, cwd=root)
-    return _load_json(path)
+    return load_artifact_mapping(path, encoding='utf-8')
 
 
 def _quality_inventory_signal(
@@ -716,8 +703,11 @@ def _run(args: SimpleNamespace) -> int:
         minimum_score=int(args.minimum_score),
         weights=weights,
     )
-    write_text(
-        ensure_output_file(output_path), json.dumps(payload, indent=2, sort_keys=True) + '\n'
+    write_json_document(
+        ensure_output_file(output_path),
+        payload,
+        indent=2,
+        sort_keys=True,
     )
     write_text(ensure_output_file(output_md_path), _render_markdown(payload))
     emit_line('Governance scorecard generated: {0} and {1}'.format(output_path, output_md_path))
