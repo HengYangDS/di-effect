@@ -54,13 +54,18 @@ repos:
   hooks:
   - id: yamllint
     args: [-c, .config/lint/yaml/yamllint.yaml]
-- repo: https://github.com/ComPWA/taplo-pre-commit
-  rev: v0.9.3
+- repo: local
   hooks:
   - id: taplo-format
-    args: [--config, .config/lint/toml/taplo.toml]
+    name: taplo-format
+    entry: python -m scripts.run.run_taplo_local format --taplo-config .config/lint/toml/taplo.toml
+    language: system
+    files: \.toml$
   - id: taplo-lint
-    args: [--config, .config/lint/toml/taplo.toml]
+    name: taplo-lint
+    entry: python -m scripts.run.run_taplo_local lint --taplo-config .config/lint/toml/taplo.toml
+    language: system
+    files: \.toml$
 
   # ============================================================================
   # Ruff (pinned, consistent tooling)
