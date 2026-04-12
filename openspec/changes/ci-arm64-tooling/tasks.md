@@ -1,0 +1,47 @@
+# Tasks: Converge CI arm64 tooling
+
+---
+
+## Status
+
+- State: in-progress
+- Progress: 8/10 completed
+- Last Updated: 2026-04-12
+
+---
+
+## Change Preparation
+
+- [x] 0.1 Confirm the change stays limited to current-`dev` hosted arm64 CI convergence.
+- [x] 0.2 Route the normative behavior to `proof-lane-execution` and keep generated metadata as a
+  derived impact.
+- [x] 0.3 Record the clean-runner bootstrap and empty-state artifact decisions in `design.md`.
+
+---
+
+## Implementation
+
+- [x] 1.1 Stabilize hosted GitLab arm64 Taplo and repo-local tool-bin bootstrap in the tracked CI
+  surfaces.
+- [x] 1.2 Refresh the tracked runbook registry and DocOS metadata surfaces required by the repaired
+  proof entrypoints.
+- [x] 1.3 Make repo ontology policy proof treat the missing default runtime artifact as empty-state
+  only when no source runtime snapshot exists.
+- [x] 1.4 Make handoff recovery policy proof treat the missing default contract as empty-state only
+  when no handoff batches exist, and keep targeted regression coverage.
+
+---
+
+## Validation
+
+- [x] 2.1 Run OpenSpec validation and targeted local regression checks for the repaired proof-lane
+  behavior.
+- [ ] 2.2 Re-run hosted `dev` and `master` pipelines and confirm the policy lane closes with the
+  active change in place.
+
+---
+
+## Closeout
+
+- [ ] 3.1 Integrate the active OpenSpec change into `dev`, fast-forward `master`, and archive the
+  change after proof-lane closure is complete.
