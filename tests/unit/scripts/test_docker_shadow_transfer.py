@@ -42,15 +42,17 @@ def test_copy_snapshot_paths_local_uses_native_tar_fast_path(monkeypatch, tmp_pa
     monkeypatch.setattr(
         docker_shadow_transfer,
         '_try_copy_snapshot_paths_via_native_tar',
-        lambda source_root, *, extract_command, cwd, rel_paths: captured.update(
-            {
-                'source_root': source_root,
-                'extract_command': list(extract_command),
-                'cwd': cwd,
-                'rel_paths': list(rel_paths),
-            }
-        )
-        or True,
+        lambda source_root, *, extract_command, cwd, rel_paths: (
+            captured.update(
+                {
+                    'source_root': source_root,
+                    'extract_command': list(extract_command),
+                    'cwd': cwd,
+                    'rel_paths': list(rel_paths),
+                }
+            )
+            or True
+        ),
     )
     monkeypatch.setattr(
         docker_shadow_transfer.subprocess,
@@ -87,24 +89,28 @@ def test_copy_snapshot_paths_local_falls_back_to_python_tar(monkeypatch, tmp_pat
     monkeypatch.setattr(
         docker_shadow_transfer,
         '_stream_snapshot_tar',
-        lambda source_root, rel_paths, sink: captured.update(
-            {
-                'source_root': source_root,
-                'rel_paths': list(rel_paths),
-            }
-        )
-        or sink.write(b'archive'),
+        lambda source_root, rel_paths, sink: (
+            captured.update(
+                {
+                    'source_root': source_root,
+                    'rel_paths': list(rel_paths),
+                }
+            )
+            or sink.write(b'archive')
+        ),
     )
     monkeypatch.setattr(
         docker_shadow_transfer.subprocess,
         'Popen',
-        lambda command, **kwargs: captured.update(
-            {
-                'command': list(command),
-                'kwargs': dict(kwargs),
-            }
-        )
-        or _PipeProcess(stdin=io.BytesIO(), stderr=io.BytesIO(), returncode=0),
+        lambda command, **kwargs: (
+            captured.update(
+                {
+                    'command': list(command),
+                    'kwargs': dict(kwargs),
+                }
+            )
+            or _PipeProcess(stdin=io.BytesIO(), stderr=io.BytesIO(), returncode=0)
+        ),
     )
 
     docker_shadow_transfer._copy_snapshot_paths_local(
@@ -126,15 +132,17 @@ def test_copy_snapshot_paths_host_uses_native_tar_fast_path(monkeypatch, tmp_pat
     monkeypatch.setattr(
         docker_shadow_transfer,
         '_try_copy_snapshot_paths_via_native_tar',
-        lambda source_root, *, extract_command, cwd, rel_paths: captured.update(
-            {
-                'source_root': source_root,
-                'extract_command': list(extract_command),
-                'cwd': cwd,
-                'rel_paths': list(rel_paths),
-            }
-        )
-        or True,
+        lambda source_root, *, extract_command, cwd, rel_paths: (
+            captured.update(
+                {
+                    'source_root': source_root,
+                    'extract_command': list(extract_command),
+                    'cwd': cwd,
+                    'rel_paths': list(rel_paths),
+                }
+            )
+            or True
+        ),
     )
     monkeypatch.setattr(
         docker_shadow_transfer.subprocess,

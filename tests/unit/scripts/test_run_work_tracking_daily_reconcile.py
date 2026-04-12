@@ -4,11 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_work_tracking_daily_reconcile as module
+from tests._json import parse_json_mapping_text
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
@@ -27,7 +28,7 @@ def _args(**overrides):
         'run_id': 'daily-001',
         'archive_dir': 'var/artifacts/work_tracking/reconcile_daily',
         'latest_output_json': 'var/artifacts/work_tracking/dual_track_reconcile.daily.json',
-        'index_file': 'var/artifacts/work_tracking/reconcile_daily/index.ndjson',
+        'index_file': 'var/artifacts/work_tracking/reconcile_daily/index.jsonl',
     }
     payload.update(overrides)
     return SimpleNamespace(**payload)
@@ -50,7 +51,7 @@ def test_run_archives_latest_and_index(tmp_path, monkeypatch):
                 'drift_count': 0,
             }
         }
-        output.write_text(json.dumps(payload, ensure_ascii=True) + '\n', encoding='utf-8')
+        write_json_document_file(output, payload, indent=None, ensure_ascii=True)
         return 0
 
     monkeypatch.setattr(module.reconcile, '_run', _fake_reconcile)
@@ -67,7 +68,7 @@ def test_run_archives_latest_and_index(tmp_path, monkeypatch):
     assert latest.read_text(encoding='utf-8') == archive.read_text(encoding='utf-8')
     rows = [line for line in index.read_text(encoding='utf-8').splitlines() if line.strip()]
     assert len(rows) == 1
-    entry = json.loads(rows[0])
+    entry = parse_json_mapping_text(rows[0])
     assert entry['run_id'] == 'daily-001'
     assert entry['status'] == 'ok'
     assert entry['drift_count'] == 0
@@ -88,7 +89,7 @@ def test_run_records_non_zero_exit_and_drift(tmp_path, monkeypatch):
                 'drift_count': 3,
             }
         }
-        output.write_text(json.dumps(payload, ensure_ascii=True) + '\n', encoding='utf-8')
+        write_json_document_file(output, payload, indent=None, ensure_ascii=True)
         return 1
 
     monkeypatch.setattr(module.reconcile, '_run', _fake_reconcile)
@@ -97,7 +98,7 @@ def test_run_records_non_zero_exit_and_drift(tmp_path, monkeypatch):
 
     index = tmp_path / args.index_file
     rows = [line for line in index.read_text(encoding='utf-8').splitlines() if line.strip()]
-    entry = json.loads(rows[-1])
+    entry = parse_json_mapping_text(rows[-1])
 
     assert exit_code == 1
     assert entry['run_id'] == 'daily-002'
@@ -120,9 +121,11 @@ def test_run_passes_reconcile_options(tmp_path, monkeypatch):
         captured['use_mcp_auth_token_fallback'] = args.use_mcp_auth_token_fallback
         output = Path(args.output_json)
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(
-            json.dumps({'summary': {'status': 'ok', 'drift_count': 0}}, ensure_ascii=True) + '\n',
-            encoding='utf-8',
+        write_json_document_file(
+            output,
+            {'summary': {'status': 'ok', 'drift_count': 0}},
+            indent=None,
+            ensure_ascii=True,
         )
         return 0
 

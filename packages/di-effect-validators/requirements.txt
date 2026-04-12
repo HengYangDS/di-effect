@@ -4,3 +4,4 @@
 # SSOT: pyproject.toml (project.dependencies).
 
 di-effect-core>=0.3.0
+di-effect-compat>=0.3.0

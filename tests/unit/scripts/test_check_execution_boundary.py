@@ -8,11 +8,16 @@ from pathlib import Path
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.checks import check_execution_boundary as module
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _write_toml(path: Path, payload: dict[str, object]) -> None:
+    write_toml_mapping(path, payload, ensure_parent=True)
 
 
 def test_parse_justfile_recipes_collects_body_commands():
@@ -69,18 +74,15 @@ def test_check_justfile_boundary_flags_wrong_service_route(tmp_path: Path):
 def test_check_unattended_git_policy_reports_mismatch(tmp_path: Path):
     policy = tmp_path / '.config' / 'tooling' / 'agents' / 'git.unattended.toml'
     policy.parent.mkdir(parents=True, exist_ok=True)
-    policy.write_text(
-        '\n'.join(
-            [
-                'branch_strategy = "agent"',
-                'auto_include_unrelated = false',
-                'auto_include_untracked = false',
-                'auto_commit = false',
-                'auto_push = true',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        policy,
+        {
+            'branch_strategy': 'agent',
+            'auto_include_unrelated': False,
+            'auto_include_untracked': False,
+            'auto_commit': False,
+            'auto_push': True,
+        },
     )
     issues = module._check_unattended_git_policy(tmp_path)  # noqa: SLF001
     assert any('branch_strategy' in issue for issue in issues)
@@ -91,52 +93,42 @@ def test_check_collaboration_profiles_requires_universal_gate_prepended(tmp_path
     agents_dir = tmp_path / '.config' / 'tooling' / 'agents'
     profiles_dir = agents_dir / 'profiles'
     profiles_dir.mkdir(parents=True, exist_ok=True)
-    (agents_dir / 'git.toml').write_text(
-        'protect_shared_worktree_branch_switch = true\n',
-        encoding='utf-8',
+    _write_toml(agents_dir / 'git.toml', {'protect_shared_worktree_branch_switch': True})
+    _write_toml(
+        agents_dir / 'git.unattended.toml',
+        {
+            'branch_strategy': 'task',
+            'auto_include_unrelated': True,
+            'auto_include_untracked': True,
+            'auto_commit': True,
+            'auto_push': False,
+            'protect_shared_worktree_branch_switch': True,
+            'push_cooldown_seconds': 300,
+        },
     )
-    (agents_dir / 'git.unattended.toml').write_text(
-        '\n'.join(
-            [
-                'branch_strategy = "task"',
-                'auto_include_unrelated = true',
-                'auto_include_untracked = true',
-                'auto_commit = true',
-                'auto_push = false',
-                'protect_shared_worktree_branch_switch = true',
-                'push_cooldown_seconds = 300',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        profiles_dir / 'interactive.toml',
+        {
+            'protect_shared_worktree_branch_switch': True,
+            'pre_commit_commands': [
+                'python -m scripts.checks.check_module_layout --changed-only',
+            ],
+        },
     )
-    (profiles_dir / 'interactive.toml').write_text(
-        '\n'.join(
-            [
-                'protect_shared_worktree_branch_switch = true',
-                'pre_commit_commands = ["python -m scripts.checks.check_module_layout --changed-only"]',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
-    )
-    (profiles_dir / 'unattended.toml').write_text(
-        '\n'.join(
-            [
-                'branch_strategy = "task"',
-                'auto_include_unrelated = true',
-                'auto_include_untracked = true',
-                'auto_commit = true',
-                'auto_push = false',
-                'protect_shared_worktree_branch_switch = true',
-                'push_cooldown_seconds = 300',
-                'pre_commit_commands = [',
-                '  "python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended",',
-                ']',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        profiles_dir / 'unattended.toml',
+        {
+            'branch_strategy': 'task',
+            'auto_include_unrelated': True,
+            'auto_include_untracked': True,
+            'auto_commit': True,
+            'auto_push': False,
+            'protect_shared_worktree_branch_switch': True,
+            'push_cooldown_seconds': 300,
+            'pre_commit_commands': [
+                'python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended',
+            ],
+        },
     )
 
     issues = module._check_collaboration_profiles(tmp_path)  # noqa: SLF001
@@ -150,54 +142,42 @@ def test_check_collaboration_profiles_reports_unattended_alignment_drift(tmp_pat
     agents_dir = tmp_path / '.config' / 'tooling' / 'agents'
     profiles_dir = agents_dir / 'profiles'
     profiles_dir.mkdir(parents=True, exist_ok=True)
-    (agents_dir / 'git.toml').write_text(
-        'protect_shared_worktree_branch_switch = true\n',
-        encoding='utf-8',
+    _write_toml(agents_dir / 'git.toml', {'protect_shared_worktree_branch_switch': True})
+    _write_toml(
+        agents_dir / 'git.unattended.toml',
+        {
+            'branch_strategy': 'task',
+            'auto_include_unrelated': True,
+            'auto_include_untracked': True,
+            'auto_commit': True,
+            'auto_push': False,
+            'protect_shared_worktree_branch_switch': True,
+            'push_cooldown_seconds': 300,
+        },
     )
-    (agents_dir / 'git.unattended.toml').write_text(
-        '\n'.join(
-            [
-                'branch_strategy = "task"',
-                'auto_include_unrelated = true',
-                'auto_include_untracked = true',
-                'auto_commit = true',
-                'auto_push = false',
-                'protect_shared_worktree_branch_switch = true',
-                'push_cooldown_seconds = 300',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        profiles_dir / 'interactive.toml',
+        {
+            'protect_shared_worktree_branch_switch': True,
+            'pre_commit_commands': [
+                'python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_interactive',
+            ],
+        },
     )
-    (profiles_dir / 'interactive.toml').write_text(
-        '\n'.join(
-            [
-                'protect_shared_worktree_branch_switch = true',
-                'pre_commit_commands = [',
-                '  "python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_interactive",',
-                ']',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
-    )
-    (profiles_dir / 'unattended.toml').write_text(
-        '\n'.join(
-            [
-                'branch_strategy = "task"',
-                'auto_include_unrelated = true',
-                'auto_include_untracked = true',
-                'auto_commit = true',
-                'auto_push = true',
-                'protect_shared_worktree_branch_switch = true',
-                'push_cooldown_seconds = 120',
-                'pre_commit_commands = [',
-                '  "python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended",',
-                ']',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        profiles_dir / 'unattended.toml',
+        {
+            'branch_strategy': 'task',
+            'auto_include_unrelated': True,
+            'auto_include_untracked': True,
+            'auto_commit': True,
+            'auto_push': True,
+            'protect_shared_worktree_branch_switch': True,
+            'push_cooldown_seconds': 120,
+            'pre_commit_commands': [
+                'python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended',
+            ],
+        },
     )
 
     issues = module._check_collaboration_profiles(tmp_path)  # noqa: SLF001
@@ -278,59 +258,45 @@ def test_collect_issues_passes_for_minimal_boundary(tmp_path: Path):
         + '\n',
         encoding='utf-8',
     )
-    (tmp_path / '.config' / 'tooling' / 'agents' / 'git.toml').write_text(
-        '\n'.join(
-            [
-                'protect_shared_worktree_branch_switch = true',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        tmp_path / '.config' / 'tooling' / 'agents' / 'git.toml',
+        {'protect_shared_worktree_branch_switch': True},
     )
-    (tmp_path / '.config' / 'tooling' / 'agents' / 'git.unattended.toml').write_text(
-        '\n'.join(
-            [
-                'branch_strategy = "task"',
-                'auto_include_unrelated = true',
-                'auto_include_untracked = true',
-                'auto_commit = true',
-                'auto_push = false',
-                'protect_shared_worktree_branch_switch = true',
-                'push_cooldown_seconds = 300',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        tmp_path / '.config' / 'tooling' / 'agents' / 'git.unattended.toml',
+        {
+            'branch_strategy': 'task',
+            'auto_include_unrelated': True,
+            'auto_include_untracked': True,
+            'auto_commit': True,
+            'auto_push': False,
+            'protect_shared_worktree_branch_switch': True,
+            'push_cooldown_seconds': 300,
+        },
     )
-    (tmp_path / '.config' / 'tooling' / 'agents' / 'profiles' / 'interactive.toml').write_text(
-        '\n'.join(
-            [
-                'protect_shared_worktree_branch_switch = true',
-                'pre_commit_commands = [',
-                '  "python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_interactive",',
-                ']',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        tmp_path / '.config' / 'tooling' / 'agents' / 'profiles' / 'interactive.toml',
+        {
+            'protect_shared_worktree_branch_switch': True,
+            'pre_commit_commands': [
+                'python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_interactive',
+            ],
+        },
     )
-    (tmp_path / '.config' / 'tooling' / 'agents' / 'profiles' / 'unattended.toml').write_text(
-        '\n'.join(
-            [
-                'branch_strategy = "task"',
-                'auto_include_unrelated = true',
-                'auto_include_untracked = true',
-                'auto_commit = true',
-                'auto_push = false',
-                'protect_shared_worktree_branch_switch = true',
-                'push_cooldown_seconds = 300',
-                'pre_commit_commands = [',
-                '  "python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended",',
-                ']',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        tmp_path / '.config' / 'tooling' / 'agents' / 'profiles' / 'unattended.toml',
+        {
+            'branch_strategy': 'task',
+            'auto_include_unrelated': True,
+            'auto_include_untracked': True,
+            'auto_commit': True,
+            'auto_push': False,
+            'protect_shared_worktree_branch_switch': True,
+            'push_cooldown_seconds': 300,
+            'pre_commit_commands': [
+                'python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended',
+            ],
+        },
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001

@@ -4,10 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from types import SimpleNamespace
 
 from scripts.maintenance import sync_skill_evolution_tasks as sync
+from tests._json import load_json_mapping_file
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Tests
@@ -18,8 +19,8 @@ def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypat
     input_path = tmp_path / 'opportunities.json'
     policy_path = tmp_path / 'policy.json'
     report_path = tmp_path / 'report.json'
-    input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
-    policy_path.write_text(json.dumps({}, ensure_ascii=True), encoding='utf-8')
+    write_json_document_file(input_path, {'opportunities': []}, indent=None, ensure_ascii=True)
+    write_json_document_file(policy_path, {}, indent=None, ensure_ascii=True)
 
     monkeypatch.setattr(sync, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -83,7 +84,7 @@ def test_run_downgrades_apply_when_provider_operations_are_unsupported(monkeypat
     exit_code = sync._run(args)  # noqa: SLF001
 
     assert exit_code == 0
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
     assert payload['apply'] is False
     assert payload['inputs']['apply_requested'] is True
     assert payload['inputs']['apply_effective'] is False
@@ -95,8 +96,8 @@ def test_run_downgrades_apply_when_provider_state_bootstrap_fails(monkeypatch, t
     input_path = tmp_path / 'opportunities.json'
     policy_path = tmp_path / 'policy.json'
     report_path = tmp_path / 'report.json'
-    input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
-    policy_path.write_text(json.dumps({}, ensure_ascii=True), encoding='utf-8')
+    write_json_document_file(input_path, {'opportunities': []}, indent=None, ensure_ascii=True)
+    write_json_document_file(policy_path, {}, indent=None, ensure_ascii=True)
 
     monkeypatch.setattr(sync, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -171,7 +172,7 @@ def test_run_downgrades_apply_when_provider_state_bootstrap_fails(monkeypatch, t
     exit_code = sync._run(args)  # noqa: SLF001
 
     assert exit_code == 0
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
     assert payload['apply'] is False
     assert payload['inputs']['apply_requested'] is True
     assert payload['inputs']['apply_effective'] is False
@@ -264,8 +265,8 @@ def test_run_auto_selects_control_plane_and_records_resolution(monkeypatch, tmp_
     input_path = tmp_path / 'opportunities.json'
     policy_path = tmp_path / 'policy.json'
     report_path = tmp_path / 'report.json'
-    input_path.write_text(json.dumps({'opportunities': []}, ensure_ascii=True), encoding='utf-8')
-    policy_path.write_text(json.dumps({}, ensure_ascii=True), encoding='utf-8')
+    write_json_document_file(input_path, {'opportunities': []}, indent=None, ensure_ascii=True)
+    write_json_document_file(policy_path, {}, indent=None, ensure_ascii=True)
 
     statuses = {
         None: {
@@ -354,7 +355,7 @@ def test_run_auto_selects_control_plane_and_records_resolution(monkeypatch, tmp_
 
     assert exit_code == 0
     assert seen['provider'] == 'control_plane'
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
     assert payload['inputs']['work_provider'] == 'control_plane'
     assert payload['inputs']['work_provider_requested'] == 'auto'
     assert payload['inputs']['work_provider_resolution'] == 'auto_ready'

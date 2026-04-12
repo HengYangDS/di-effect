@@ -9,20 +9,22 @@ Boundary: Read repository metadata and command plans; does not execute quality g
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -31,9 +33,9 @@ from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.governance_kernel.pivots import load_governance_kernel_profile
 from di_effect_tooling.repo.governance_kernel.registry import load_governance_principles
 from di_effect_tooling.repo.governance_kernel.support import load_governance_kernel_exceptions
-from di_effect_tooling.repo.governance_kernel.support import load_governance_kernel_profile
 from di_effect_tooling.repo.quality_tool_inventory.common import (
     normalize_command_tokens,  # noqa: F401
 )
@@ -113,10 +115,11 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate quality tooling inventory JSON/Markdown artifacts."""
-    args = SimpleNamespace(output=output, output_md=output_md, check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        output=output,
+        output_md=output_md,
+        check=check,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -301,7 +304,7 @@ def _normalize_json_for_compare(payload: Dict[str, object]) -> str:
     """Normalize JSON payload for stable comparisons."""
     normalized = dict(payload)
     normalized.pop('generated_at_utc', None)
-    return json.dumps(normalized, indent=2, sort_keys=True) + '\n'
+    return dump_json_document(normalized, indent=2, sort_keys=True) + '\n'
 
 
 def _normalize_markdown_for_compare(content: str) -> str:
@@ -391,15 +394,11 @@ def _check_artifacts(
     current_md = ''
     if json_path.exists():
         try:
-            parsed = json.loads(read_text(json_path, encoding='utf-8', errors='replace'))
-            if isinstance(parsed, dict):
-                current_json = _normalize_json_for_compare(parsed)
-        except json.JSONDecodeError:
+            current_json = _normalize_json_for_compare(load_json_mapping(json_path))
+        except (OSError, TypeError, UnicodeDecodeError, ValueError):
             current_json = ''
     if md_path.exists():
-        current_md = _normalize_markdown_for_compare(
-            read_text(md_path, encoding='utf-8', errors='replace')
-        )
+        current_md = _normalize_markdown_for_compare(read_text(md_path, encoding='utf-8'))
     mismatches = []
     if current_json != expected_json:
         mismatches.append(json_path.as_posix())
@@ -439,7 +438,13 @@ def _write_artifacts(
     )
     json_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(json_path, json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    write_json_document(
+        json_path,
+        payload,
+        indent=2,
+        sort_keys=True,
+        encoding='utf-8',
+    )
     write_text(md_path, markdown, encoding='utf-8')
     _normalize_side_artifacts(active_root)
 

@@ -45,6 +45,16 @@ def test_run_timed_command_timeout_sets_flag():
     assert result.elapsed >= 0.0
 
 
+def test_decode_external_text_replaces_invalid_utf8_bytes():
+    payload = b'prefix\xffsuffix'
+
+    assert module.decode_external_text(payload) == 'prefix\ufffdsuffix'
+
+
+def test_decode_external_text_returns_empty_string_for_none():
+    assert module.decode_external_text(None) == ''
+
+
 def test_resolve_windows_powershell_host_prefers_pwsh(monkeypatch):
     executables = {'pwsh': '/usr/bin/pwsh'}
     monkeypatch.setattr(
@@ -133,14 +143,43 @@ def test_resolve_openspec_command_prefers_local_resolution(monkeypatch):
     assert observed['strict_powershell_host'] is True
 
 
-def test_resolve_openspec_command_falls_back_to_bare_openspec(monkeypatch):
+def test_resolve_openspec_command_falls_back_to_npx_package(monkeypatch):
     monkeypatch.setattr(
         module,
         'resolve_local_openspec_command',
         lambda *, strict_powershell_host: None,
     )
+    monkeypatch.setattr(
+        module,
+        'resolve_npx_command',
+        lambda package, *, install_hint, required=False: [
+            'C:/tools/npx.cmd',
+            '--yes',
+            package,
+        ],
+    )
 
-    assert module.resolve_openspec_command(strict_powershell_host=True) == ['openspec']
+    assert module.resolve_openspec_command(strict_powershell_host=True) == [
+        'C:/tools/npx.cmd',
+        '--yes',
+        '@fission-ai/openspec',
+    ]
+
+
+def test_resolve_openspec_command_raises_when_local_and_npx_are_unavailable(monkeypatch):
+    monkeypatch.setattr(
+        module,
+        'resolve_local_openspec_command',
+        lambda *, strict_powershell_host: None,
+    )
+    monkeypatch.setattr(
+        module,
+        'resolve_npx_command',
+        lambda package, *, install_hint, required=False: None,
+    )
+
+    with pytest.raises(RuntimeError, match='OpenSpec CLI is not available'):
+        module.resolve_openspec_command(strict_powershell_host=True)
 
 
 def test_resolve_openspec_command_propagates_local_resolution_error(monkeypatch):
@@ -220,13 +259,36 @@ def test_find_executable_falls_back_to_interpreter_sibling(monkeypatch, tmp_path
     scripts_dir.mkdir()
     python_executable = scripts_dir / 'python.exe'
     python_executable.write_text('', encoding='utf-8')
-    ty_executable = scripts_dir / 'ty.exe'
+    ty_name = 'ty.exe' if module.os.name == 'nt' else 'ty'
+    ty_executable = scripts_dir / ty_name
     ty_executable.write_text('', encoding='utf-8')
 
     monkeypatch.setattr(module.shutil, 'which', lambda _name: None)
     monkeypatch.setattr(module.sys, 'executable', str(python_executable))
 
     assert module.find_executable('ty') == str(ty_executable)
+
+
+def test_find_executable_prefers_unresolved_interpreter_sibling_for_venv_symlink(
+    monkeypatch,
+    tmp_path,
+):
+    real_bin = tmp_path / 'real-bin'
+    real_bin.mkdir()
+    real_python = real_bin / 'python'
+    real_python.write_text('', encoding='utf-8')
+
+    venv_bin = tmp_path / '.venv' / 'bin'
+    venv_bin.mkdir(parents=True)
+    venv_python = venv_bin / 'python'
+    venv_python.symlink_to(real_python)
+    deptry_executable = venv_bin / 'deptry'
+    deptry_executable.write_text('', encoding='utf-8')
+
+    monkeypatch.setattr(module.shutil, 'which', lambda _name: None)
+    monkeypatch.setattr(module.sys, 'executable', str(venv_python))
+
+    assert module.find_executable('deptry') == str(deptry_executable)
 
 
 def test_resolve_npx_command_emits_report_when_required_and_missing(monkeypatch):

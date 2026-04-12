@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import Optional
 
 from di_effect_core.config.env import get_env_raw
+from di_effect_stdlib.config.loaders.files import load_json_document
+from di_effect_stdlib.config.loaders.files import write_json_document
 
 # ============================================================================
 # Exports
@@ -130,7 +132,7 @@ def externalize_payload(
         if len(serialized.encode('utf-8')) <= max_bytes:
             return payload
         path = run_dir / f'{safe_key}_try{attempt}.json'
-        path.write_text(serialized, encoding='utf-8')
+        write_json_document(path, payload, indent=None, encoding='utf-8')
         return {'__di_effect_ref__': 'file', 'format': 'json', 'path': str(path)}
     except (TypeError, ValueError):
         data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)  # nosec B301
@@ -163,7 +165,7 @@ def materialize_payload(value: object) -> object:
     fmt = str(value.get('format') or 'json').lower()
     if fmt == 'pickle':
         return pickle.loads(path.read_bytes())  # nosec B301  # noqa: S301
-    return json.loads(path.read_text(encoding='utf-8'))
+    return load_json_document(path)
 
 
 def cleanup_external_payloads(  # noqa: C901 - explicit cleanup paths

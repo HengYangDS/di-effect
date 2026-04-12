@@ -7,6 +7,7 @@
 import importlib
 
 import di_effect_tooling.repo.governance_reporting_policy as governance_reporting_policy
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -20,6 +21,10 @@ def test_defaults_are_loaded():
     assert governance_reporting_policy.SECTION_GOVERNANCE_BASELINE_PATH is None
     assert governance_reporting_policy.SECTION_GOVERNANCE_HOTSPOT_LIMIT >= 1
     assert (
+        governance_reporting_policy.GOVERNANCE_REFLECTION_OUTPUT_JSON_PATH
+        == 'var/reports/governance/governance_reflection.json'
+    )
+    assert (
         governance_reporting_policy.GOVERNANCE_QUALITY_INVENTORY_JSON_PATH
         == 'var/reports/quality/quality_tooling_inventory.json'
     )
@@ -28,7 +33,8 @@ def test_defaults_are_loaded():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'governance_reporting.toml'
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[section_governance]',
@@ -39,6 +45,10 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 'weekly_json_path = "var/reports/custom/weekly.json"',
                 'weekly_md_path = "var/reports/custom/weekly.md"',
                 'hotspot_limit = 7',
+                '',
+                '[reflection]',
+                'output_json_path = "var/reports/custom/reflection.json"',
+                'output_md_path = "var/reports/custom/reflection.md"',
                 '',
                 '[mapping]',
                 'output_json_path = "var/reports/custom/mapping.json"',
@@ -61,7 +71,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_GOVERNANCE_REPORTING_POLICY_PATH', str(policy_path))
     module = importlib.reload(governance_reporting_policy)
@@ -73,6 +82,8 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.SECTION_GOVERNANCE_WEEKLY_JSON_PATH == 'var/reports/custom/weekly.json'
         assert module.SECTION_GOVERNANCE_WEEKLY_MD_PATH == 'var/reports/custom/weekly.md'
         assert module.SECTION_GOVERNANCE_HOTSPOT_LIMIT == 7
+        assert module.GOVERNANCE_REFLECTION_OUTPUT_JSON_PATH == 'var/reports/custom/reflection.json'
+        assert module.GOVERNANCE_REFLECTION_OUTPUT_MD_PATH == 'var/reports/custom/reflection.md'
         assert module.GOVERNANCE_MAPPING_OUTPUT_JSON_PATH == 'var/reports/custom/mapping.json'
         assert module.GOVERNANCE_MAPPING_OUTPUT_MD_PATH == 'var/reports/custom/mapping.md'
         assert module.GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH == 'docs/_generated/custom_mapping.md'

@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -63,10 +64,32 @@ def test_collect_violations_reports_parse_error(tmp_path: Path):
     assert violations[0][1][0].startswith('Parse error:')
 
 
+def test_resolve_package_roots_uses_canonical_module_name_for_directory_alias(tmp_path: Path):
+    package_dir = tmp_path / 'packages' / 'compat-local'
+    module_root = package_dir / 'src' / 'di_effect_compat'
+    module_root.mkdir(parents=True, exist_ok=True)
+    _write(
+        package_dir / 'pyproject.toml',
+        '[project]\nname = "di-effect-compat"\nversion = "0.1.0"\n',
+    )
+
+    roots = module._resolve_package_roots(tmp_path)  # noqa: SLF001
+
+    assert roots == {'di_effect_compat': module_root}
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(
+        changed_only=kwargs['changed_only'],
+        base=kwargs['base'],
+        head=kwargs['head'],
+    )
+
+
 def test_run_skips_when_no_changed_python_files(monkeypatch, tmp_path: Path):
     messages = []
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_resolve_package_roots', lambda root: {})
     monkeypatch.setattr(module, '_resolve_target_files', lambda root, base, head: [])
@@ -93,7 +116,7 @@ def test_run_emits_failure_report_for_private_import_violations(monkeypatch, tmp
     file_path.write_text('', encoding='utf-8')
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_resolve_package_roots', lambda root: {})
     monkeypatch.setattr(
@@ -142,7 +165,7 @@ def test_run_emits_success_when_no_private_import_violations_exist(monkeypatch, 
     messages = []
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_resolve_package_roots', lambda root: {})
     monkeypatch.setattr(module, '_collect_violations', lambda _roots, _targets: [])  # noqa: SLF001
@@ -160,3 +183,25 @@ def test_run_emits_success_when_no_private_import_violations_exist(monkeypatch, 
 
     assert exit_code == 0
     assert messages == ['Private import boundary passed.']
+
+
+def test_run_returns_metadata_error_exit_code_when_package_catalog_load_fails(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_resolve_package_roots', lambda root: None)  # noqa: ARG005,SLF001
+
+    exit_code = module.run(  # type: ignore[misc]
+        None,
+        changed_only=False,
+        base=None,
+        head=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == module.PACKAGE_METADATA_ERROR_EXIT_CODE

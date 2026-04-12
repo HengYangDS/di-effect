@@ -9,12 +9,12 @@ Boundary: Uses temporary files only; no repo writes.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Dict
 from typing import List
 
 from scripts.docs.generate_toctree import _generate_toctree
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -23,15 +23,14 @@ from scripts.docs.generate_toctree import _generate_toctree
 
 def _catalog(tmp_path: Path, entries: List[Dict[str, object]]) -> Path:
     cat = tmp_path / 'catalog.json'
-    cat.write_text(
-        json.dumps(
-            {
-                'entry_count': len(entries),
-                'entries': entries,
-                'collections': [],
-            }
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        cat,
+        {
+            'entry_count': len(entries),
+            'entries': entries,
+            'collections': [],
+        },
+        indent=None,
     )
     return cat
 

@@ -6,11 +6,11 @@
 
 from typing import Dict
 
+from di_effect_core.graph.lineage import LineageGraph
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import Catalog
 from di_effect_governance.catalog import CatalogEntry
-from di_effect_governance.lineage import LineageGraph
 from examples.advanced_production._feature_store.constants import CATALOG_OWNER
 from examples.advanced_production._feature_store.constants import SNAPSHOT_TIME
 from examples.advanced_production._feature_store.data import sample_training_rows

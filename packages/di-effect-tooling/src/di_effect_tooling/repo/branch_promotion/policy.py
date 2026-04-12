@@ -51,6 +51,7 @@ BRANCH_PROMOTION_PROOF_BRANCH_PREFIX = ''
 BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX = ''
 BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES: Tuple[str, ...] = ()
 
+
 # ============================================================================
 # Public API
 # ============================================================================

@@ -7,6 +7,7 @@
 import importlib
 
 import di_effect_tooling.repo.doc_metrics_policy as doc_metrics_policy
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 
 # ============================================================================
 # Tests
@@ -22,29 +23,25 @@ def test_defaults_are_loaded():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'doc_metrics.toml'
-    policy_path.write_text(
-        '\n'.join(
-            [
-                '[thresholds]',
-                'soft = 400',
-                'hard = 600',
-                'health_excellent = 90',
-                'health_good = 70',
-                '',
-                '[layout]',
-                'ssot_subdir = "ssot_custom"',
-                'research_subdir = "research_custom"',
-                '',
-                '[report]',
-                'largest_documents_limit = 15',
-                'largest_report_limit = 7',
-                '',
-                '[output]',
-                'metrics_path = "./var/x/metrics.json"',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        policy_path,
+        {
+            'thresholds': {
+                'soft': 400,
+                'hard': 600,
+                'health_excellent': 90,
+                'health_good': 70,
+            },
+            'layout': {
+                'ssot_subdir': 'ssot_custom',
+                'research_subdir': 'research_custom',
+            },
+            'report': {
+                'largest_documents_limit': 15,
+                'largest_report_limit': 7,
+            },
+            'output': {'metrics_path': './var/x/metrics.json'},
+        },
     )
     monkeypatch.setenv('DI_EFFECT_DOC_METRICS_POLICY_PATH', str(policy_path))
     module = importlib.reload(doc_metrics_policy)

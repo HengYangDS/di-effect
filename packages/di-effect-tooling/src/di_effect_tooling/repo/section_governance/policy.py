@@ -19,8 +19,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.datetime import date_fromisoformat
-from di_effect_core.exceptions.config import ConfigError
-from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 from di_effect_tooling.repo.section_governance.registry import Policy
 from di_effect_tooling.repo.section_governance.registry import SectionException
@@ -221,7 +220,7 @@ def resolve_env_policy_defaults() -> Tuple[Optional[str], Optional[str], Optiona
         return None, None, None
     try:
         policy = load_policy(Path(raw).expanduser())
-    except (OSError, TypeError, ValueError, ConfigError):
+    except (OSError, TypeError, ValueError):
         return None, None, None
     return (
         policy.default_exceptions_path,
@@ -378,16 +377,12 @@ def _read_toml(path: Path) -> dict:
         dict: Parsed TOML payload.
 
     Raises:
-        ValueError: Raised when the file cannot be loaded as TOML.
-        TypeError: Raised when the parsed payload is not a TOML object.
+        ValueError: Raised when the file cannot be loaded as one TOML mapping.
     """
     try:
-        payload = load_toml_file(str(path))
-    except ConfigError as exc:
+        return load_toml_mapping(path, encoding='utf-8')
+    except (OSError, TypeError, ValueError) as exc:
         raise ValueError(f'Unable to read governance config {path}: {exc}') from exc
-    if not isinstance(payload, dict):
-        raise TypeError(f'Governance config must be a TOML object: {path}')
-    return payload
 
 
 def _load_profiles(payload: dict) -> Tuple[Profile, ...]:

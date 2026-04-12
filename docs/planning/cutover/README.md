@@ -18,8 +18,8 @@ For current execution contracts, use these authoritative sources first:
 
 - [`docs/operations/blueprint/README.md`](../../operations/blueprint/README.md)
 - [`docs/guides/reference/spec-workflow.md`](../../guides/reference/spec-workflow.md)
-- [`docs/guides/reference/legacy-control-plane-unified-baseline.md`](../../guides/reference/legacy-control-plane-unified-baseline.md)
-  (deprecation boundary and migration constraints)
+- [`docs/operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md`](../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md)
+  (active residue-erasure program and migration constraints)
 
 Legacy terms found in this folder (for example `legacy task orchestrator`, `legacy parallel spec runner`, `legacy goal synthesis adapter`) are treated as:
 

@@ -17,7 +17,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.repo.section_governance.results import FileResult
 from di_effect_tooling.repo.section_governance.rules import Profile
@@ -157,7 +157,7 @@ def analyze_file(
         FileResult: Analysis result for the file, including issues and fix metadata.
     """
     try:
-        content = read_text(path, encoding='utf-8-sig')
+        content, lines = read_text_lines(path, encoding='utf-8')
     except OSError as exc:
         return FileResult(
             path=rel_path,
@@ -168,7 +168,6 @@ def analyze_file(
             updated=False,
         )
 
-    lines = content.splitlines()
     if not fix:
         audit = _audit_lines(lines, rules, profile)
         return FileResult(

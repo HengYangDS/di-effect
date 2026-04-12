@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -64,7 +65,7 @@ def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
     exit_code = check_mermaid_label_len._run(  # noqa: SLF001
-        check_mermaid_label_len.SimpleNamespace(root='.', max_len=18, paths=[Path('docs')])
+        SimpleNamespace(root='.', max_len=18, paths=[Path('docs')])
     )
 
     assert exit_code == 0
@@ -95,7 +96,7 @@ def test_run_emits_failure_report_when_labels_exceed_limit(monkeypatch, tmp_path
     )
 
     exit_code = check_mermaid_label_len._run(  # noqa: SLF001
-        check_mermaid_label_len.SimpleNamespace(root='docs', max_len=18, paths=[Path('docs')])
+        SimpleNamespace(root='docs', max_len=18, paths=[Path('docs')])
     )
 
     assert exit_code == 1
@@ -133,7 +134,7 @@ def test_run_emits_success_when_mermaid_labels_fit_limit(monkeypatch, tmp_path: 
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
     exit_code = check_mermaid_label_len._run(  # noqa: SLF001
-        check_mermaid_label_len.SimpleNamespace(root='docs', max_len=18, paths=[Path('docs')])
+        SimpleNamespace(root='docs', max_len=18, paths=[Path('docs')])
     )
 
     assert exit_code == 0

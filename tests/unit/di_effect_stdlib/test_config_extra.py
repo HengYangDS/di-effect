@@ -18,11 +18,11 @@ from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.policy.strategies import StrategyRegistry
 from di_effect_stdlib.config.loaders.files import load_env_file
 from di_effect_stdlib.config.loaders.files import load_env_file_fallback
-from di_effect_stdlib.config.loaders.files import load_json_file
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.config.loaders.merge import merge_mappings
 from di_effect_stdlib.config.loaders.registry import load_config_file
 from di_effect_stdlib.config.sources.mapping import MappingSource
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Helpers
@@ -89,48 +89,22 @@ def test_merge_mappings_rejects_non_mapping():
         merge_mappings({'a': 1}, ['bad'])
 
 
-def test_load_json_invalid_mapping(tmp_path):
-    path = tmp_path / 'list.json'
-    path.write_text('[1, 2, 3]', encoding='utf-8')
-    with pytest.raises(ConfigError):
-        load_json_file(str(path))
-
-
-def test_load_json_parse_error(tmp_path):
-    path = tmp_path / 'bad.json'
-    path.write_text('{bad json', encoding='utf-8')
-    with pytest.raises(ConfigError):
-        load_json_file(str(path))
-
-
-def test_load_json_with_bom(tmp_path):
-    path = tmp_path / 'bom.json'
-    path.write_text('\ufeff{"ok": true}', encoding='utf-8')
-    assert load_json_file(str(path)) == {'ok': True}
-
-
-def test_load_json_missing_path(tmp_path):
-    missing = tmp_path / 'missing.json'
-    with pytest.raises(ConfigError):
-        load_json_file(str(missing))
-
-
 def test_load_toml_invalid_mapping(monkeypatch, tmp_path):
     class FakeTomllib:
         @staticmethod
-        def load(_handle):
+        def loads(_content):
             return ['not', 'a', 'mapping']
 
     monkeypatch.setattr(loaders_files, 'tomllib', FakeTomllib)
     path = tmp_path / 'bad.toml'
-    path.write_text('x=1', encoding='utf-8')
+    write_toml_text_file(path, 'x=1')
     with pytest.raises(ConfigError):
         load_toml_file(str(path))
 
 
 def test_load_toml_parse_error(tmp_path):
     path = tmp_path / 'bad.toml'
-    path.write_text('x = [1,,2]', encoding='utf-8')
+    write_toml_text_file(path, 'x = [1,,2]')
     with pytest.raises(ConfigError):
         load_toml_file(str(path))
 

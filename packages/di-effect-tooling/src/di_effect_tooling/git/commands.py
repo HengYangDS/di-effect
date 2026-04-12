@@ -18,6 +18,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.process.commands import run_command
 
 # ============================================================================
@@ -206,7 +207,6 @@ def git_ref_exists(root: Path, ref: str) -> bool:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         encoding='utf-8',
-        errors='replace',
     )
     return result.returncode == 0
 
@@ -233,7 +233,6 @@ def resolve_upstream(root: Path, *, branch_name: Optional[str] = None) -> str:
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             encoding='utf-8',
-            errors='replace',
         )
     else:
         result = run_command(
@@ -242,7 +241,6 @@ def resolve_upstream(root: Path, *, branch_name: Optional[str] = None) -> str:
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             encoding='utf-8',
-            errors='replace',
         )
     if result.returncode != 0:
         return ''
@@ -266,7 +264,6 @@ def resolve_remote_default_branch(root: Path, remote: str = 'origin') -> Optiona
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         return None
@@ -391,12 +388,12 @@ def _load_manifest_changed_files(root: Path) -> Optional[List[str]]:
     ):
         return list(cache_items)
     try:
-        content = manifest.read_text(encoding='utf-8', errors='replace')
+        lines = read_lines(manifest, encoding='utf-8')
     except OSError:
         return None
     items: List[str] = []
     seen = set()
-    for raw_line in content.splitlines():
+    for raw_line in lines:
         token = raw_line.strip().replace('\\', '/')
         if not token or token in seen:
             continue
@@ -509,7 +506,6 @@ def _run_git(root: Path, args: List[str]) -> Optional[str]:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         return None
@@ -517,5 +513,5 @@ def _run_git(root: Path, args: List[str]) -> Optional[str]:
     if isinstance(output, str):
         return output
     if isinstance(output, bytes):
-        return output.decode('utf-8', errors='replace')
+        return output.decode('utf-8')
     return None

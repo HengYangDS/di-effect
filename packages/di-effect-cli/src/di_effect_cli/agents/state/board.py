@@ -13,20 +13,27 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
+from di_effect_contracts.repo.transition_capsule import transition_capsule_has_handoff
+
 from di_effect_cli.agents.core.constants import STATUS_LABELS
 from di_effect_cli.agents.core.constants import STATUS_ORDER
 from di_effect_cli.agents.core.time import now_ts
 from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.io.paths import get_paths
 from di_effect_cli.agents.state.claims import load_claims
+from di_effect_cli.agents.state.continuity import load_task_transition_capsule
 from di_effect_cli.agents.state.coordination import build_coordination_state
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.execution_mode import build_execution_mode
+from di_effect_cli.agents.state.executions import current_execution_for_task
+from di_effect_cli.agents.state.executions import load_executions
 from di_effect_cli.agents.state.presence import load_agent_heartbeats
 from di_effect_cli.agents.state.projection import STATE_PROJECTION_ORDER
 from di_effect_cli.agents.state.projection import build_state_projection
 from di_effect_cli.agents.state.projection import state_projection_counts
 from di_effect_cli.agents.state.tasks import build_state
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Exports
@@ -57,6 +64,7 @@ def sync_board() -> None:
     tasks, notes = build_state(events)
     execution_mode = build_execution_mode(local_task_count=len(tasks))
     claims = load_claims()
+    executions = load_executions()
     coordination = build_coordination_state(tasks, claims)
     projection = build_state_projection(tasks, claims, events)
     projection_counts = state_projection_counts(projection)
@@ -103,6 +111,9 @@ def sync_board() -> None:
                     claim,
                     projection.get(task['id']),
                     coordination['tasks'].get(task['id']),
+                    execution=current_execution_for_task(task['id'], executions=executions),
+                    root=paths.root,
+                    handoffs_dir=paths.handoffs_dir,
                 )
             )
     untracked = [claim for task_id, claim in claims.items() if task_id not in tasks]
@@ -118,8 +129,7 @@ def sync_board() -> None:
             )
         )
     lines.extend(_render_notes(notes))
-    with paths.board_file.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write('\n'.join(lines) + '\n')
+    write_text(paths.board_file, '\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
 
 
 # ============================================================================
@@ -132,8 +142,18 @@ def _render_task_line(  # noqa: C901, PLR0912, PLR0915
     claim: Optional[Dict],
     projected: Optional[Dict],
     coordination: Optional[Dict],
+    execution: Optional[Dict],
+    root,
+    handoffs_dir,
 ) -> str:
     meta: List[str] = []
+    kernel_metadata = normalize_task_kernel_metadata_snapshot(task)
+    transition_capsule = load_task_transition_capsule(
+        task,
+        root=root,
+        handoffs_dir=handoffs_dir,
+        execution=execution,
+    )
     if claim:
         meta.append('agent: {0}'.format(claim['agent']))
         meta.append('claim: {0}'.format('stale' if claim['stale'] else 'active'))
@@ -153,6 +173,18 @@ def _render_task_line(  # noqa: C901, PLR0912, PLR0915
         meta.append('type: {0}'.format(task['commit_type']))
     if task.get('priority'):
         meta.append('priority: {0}'.format(task['priority']))
+    if kernel_metadata.get('recommended_lane'):
+        meta.append('lane: {0}'.format(kernel_metadata['recommended_lane']))
+    if bool(kernel_metadata.get('kernel_compaction_frontload', False)):
+        meta.append('kernel: frontload')
+    elif bool(kernel_metadata.get('compaction_required', False)):
+        meta.append('kernel: required')
+    subject_ids = list(kernel_metadata.get('subject_ids') or [])
+    if subject_ids:
+        meta.append('subjects: {0}'.format(_preview(subject_ids)))
+    reuse_decisions = list(kernel_metadata.get('transition_reuse_decisions') or [])
+    if reuse_decisions:
+        meta.append('reuse: {0}'.format(_preview(reuse_decisions)))
     if task.get('status') == 'blocked' and task.get('reason'):
         meta.append('reason: {0}'.format(task['reason']))
     shared_files = task.get('shared_files') or []
@@ -162,8 +194,19 @@ def _render_task_line(  # noqa: C901, PLR0912, PLR0915
         meta.append('shared-file-owner-task: {0}'.format(task['shared_file_owner_task_id']))
     if task.get('commit_cadence_minutes'):
         meta.append('commit-cadence: {0}m'.format(task['commit_cadence_minutes']))
-    if task.get('handoff_ref'):
+    if transition_capsule_has_handoff(
+        {
+            'handoff_json_ref': task.get('handoff_json_ref') or '',
+            'transition_capsule': transition_capsule,
+        }
+    ):
         meta.append('handoff: ready')
+        next_action = str(transition_capsule.get('next_action') or '').strip()
+        if next_action:
+            meta.append('next: {0}'.format(_preview_text(next_action)))
+        execution_disposition = str(transition_capsule.get('execution_disposition') or '').strip()
+        if execution_disposition:
+            meta.append('execution: {0}'.format(execution_disposition))
     if _push_pending(task):
         meta.append('push: pending')
     if projected and projected.get('state'):
@@ -235,6 +278,14 @@ def _render_notes(notes: List[Dict]) -> List[str]:
             line += ' ({0})'.format('; '.join(suffix))
         lines.append(line)
     return lines
+
+
+def _preview_text(value: str, limit: int = 48) -> str:
+    """Return a compact single-line preview for board metadata."""
+    token = ' '.join(str(value or '').strip().split())
+    if len(token) <= limit:
+        return token
+    return '{0}...'.format(token[: limit - 3].rstrip())
 
 
 def _execution_mode_warnings(execution_mode: Dict[str, object]) -> List[str]:

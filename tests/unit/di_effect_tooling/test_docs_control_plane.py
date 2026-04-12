@@ -10,6 +10,7 @@ from di_effect_tooling.docs.control_plane import resolve_repo_path
 from di_effect_tooling.docs.control_plane import utc_now_timestamp
 from di_effect_tooling.docs.control_plane import utc_today
 from di_effect_tooling.docs.control_plane import utc_today_iso
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # load_toml_payload
@@ -23,7 +24,7 @@ class TestLoadTomlPayload:
 
     def test_valid_toml(self, tmp_path: Path) -> None:
         f = tmp_path / 'test.toml'
-        f.write_text('[meta]\nversion = 1\n', encoding='utf-8')
+        write_toml_mapping_text_file(f, '[meta]\nversion = 1\n')
         result = load_toml_payload(f)
         assert result == {'meta': {'version': 1}}
 
@@ -44,6 +45,12 @@ class TestIterRegistryDocuments:
         payload = {'docs': [{'path': 'c.md'}]}
         result = iter_registry_documents(payload)
         assert len(result) == 1
+
+    def test_entries_fallback_key(self) -> None:
+        payload = {'entries': [{'path': 'legacy.md'}]}
+        result = iter_registry_documents(payload)
+        assert len(result) == 1
+        assert result[0]['path'] == 'legacy.md'
 
     def test_empty_payload(self) -> None:
         assert iter_registry_documents({}) == []
@@ -71,10 +78,10 @@ class TestLoadRedirectEntries:
 
     def test_valid_redirects(self, tmp_path: Path) -> None:
         f = tmp_path / 'redirects.toml'
-        f.write_text(
+        write_toml_mapping_text_file(
+            f,
             '[[redirects]]\nfrom = "old/path.md"\nto = "new/path.md"\nmatch = "exact"\n'
             '[[redirects]]\nfrom = "docs/architecture/"\nto = "docs/"\nmatch = "prefix"\n',
-            encoding='utf-8',
         )
         result = load_redirect_entries(f)
         assert len(result) == 2
@@ -82,27 +89,30 @@ class TestLoadRedirectEntries:
         assert result[0]['match'] == 'exact'
         assert result[1]['match'] == 'prefix'
 
+    def test_valid_redirects_normalize_windows_and_dot_prefixes(self, tmp_path: Path) -> None:
+        f = tmp_path / 'redirects.toml'
+        write_toml_mapping_text_file(
+            f,
+            '[[redirects]]\nfrom = ".\\\\old\\\\path.md"\nto = ".\\\\new\\\\path.md"\nmatch = "exact"\n',
+        )
+        result = load_redirect_entries(f)
+        assert result == [{'from': 'old/path.md', 'to': 'new/path.md', 'match': 'exact'}]
+
     def test_invalid_match_filtered(self, tmp_path: Path) -> None:
         f = tmp_path / 'redirects.toml'
-        f.write_text(
-            '[[redirects]]\nfrom = "a"\nto = "b"\nmatch = "regex"\n',
-            encoding='utf-8',
-        )
+        write_toml_mapping_text_file(f, '[[redirects]]\nfrom = "a"\nto = "b"\nmatch = "regex"\n')
         result = load_redirect_entries(f)
         assert result == []
 
     def test_empty_from_filtered(self, tmp_path: Path) -> None:
         f = tmp_path / 'redirects.toml'
-        f.write_text(
-            '[[redirects]]\nfrom = ""\nto = "b"\nmatch = "exact"\n',
-            encoding='utf-8',
-        )
+        write_toml_mapping_text_file(f, '[[redirects]]\nfrom = ""\nto = "b"\nmatch = "exact"\n')
         result = load_redirect_entries(f)
         assert result == []
 
     def test_non_dict_items_skipped(self, tmp_path: Path) -> None:
         f = tmp_path / 'redirects.toml'
-        f.write_text('redirects = ["not_a_dict"]\n', encoding='utf-8')
+        write_toml_mapping_text_file(f, 'redirects = ["not_a_dict"]\n')
         result = load_redirect_entries(f)
         assert result == []
 

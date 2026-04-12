@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -22,9 +21,10 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.packaging.project_dependencies import extract_project_optional_dependencies
 from di_effect_tooling.packaging.pyproject_io import load_project_table
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -55,14 +55,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(root=root)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        root=root,
     )
     return _run(args)
 
@@ -89,34 +88,27 @@ def _collect_duplicates(values: List[str]) -> Set[str]:
 
 
 def _normalize_optional_deps(
-    optional_deps: Mapping[str, object],
+    project: Mapping[str, object],
     *,
     rel_path: str,
     errors: List[str],
-) -> Dict[str, List[str]]:
+) -> Optional[Dict[str, List[str]]]:
     """Normalize optional deps."""
-    normalized: Dict[str, List[str]] = {}
-    for group, deps in optional_deps.items():
-        if deps is None:
-            normalized[group] = []
-            continue
-        if not isinstance(deps, list):
-            errors.append(f'{rel_path}: optional group {group!r} must be a list')
-            continue
-        group_deps: List[str] = []
-        for dep in deps:
-            if not isinstance(dep, str):
-                errors.append(
-                    f'{rel_path}: optional group {group!r} contains non-string dependency: {dep!r}'
-                )
-                continue
-            group_deps.append(dep)
+    try:
+        normalized = extract_project_optional_dependencies(
+            project,
+            source_label=rel_path,
+        )
+    except TypeError as exc:
+        errors.append(str(exc))
+        return None
+
+    for group, group_deps in normalized.items():
         duplicates = _collect_duplicates(group_deps)
         if duplicates:
             errors.append(
                 f'{rel_path}: optional group {group!r} has duplicate entries: {sorted(duplicates)}'
             )
-        normalized[group] = group_deps
     return normalized
 
 
@@ -225,14 +217,13 @@ def _run(args) -> int:
         if not isinstance(project_name, str) or not project_name:
             errors.append(f'{rel_path}: project.name is required for optional extras validation')
             continue
-        optional_deps = project.get('optional-dependencies')
-        if optional_deps is None:
-            continue
-        if not isinstance(optional_deps, Mapping):
-            errors.append(f'{rel_path}: optional-dependencies must be a mapping')
+        if 'optional-dependencies' not in project or project.get('optional-dependencies') is None:
             continue
 
-        groups = _normalize_optional_deps(optional_deps, rel_path=rel_path, errors=errors)
+        groups = _normalize_optional_deps(project, rel_path=rel_path, errors=errors)
+        if groups is None:
+            continue
+
         _validate_mece(groups, rel_path=rel_path, errors=errors)
         _validate_all_group(
             groups,

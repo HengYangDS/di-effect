@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import di_effect_tooling.repo.root as root_mod
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 
 # ============================================================================
 # Helpers
@@ -17,7 +18,7 @@ import di_effect_tooling.repo.root as root_mod
 def _make_repo_checkout(root: Path) -> Path:
     root.mkdir(parents=True, exist_ok=True)
     (root / '.git').write_text('gitdir: worktrees/test\n', encoding='utf-8')
-    (root / 'pyproject.toml').write_text('[project]\nname = "di-effect"\n', encoding='utf-8')
+    write_toml_mapping(root / 'pyproject.toml', {'project': {'name': 'di-effect'}})
     (root / 'packages').mkdir(parents=True, exist_ok=True)
     (root / '.config' / 'tooling').mkdir(parents=True, exist_ok=True)
     return root

@@ -24,6 +24,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
@@ -31,7 +32,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import load_redirect_entries
@@ -121,7 +122,8 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the anchor checker with CLI options."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         root=root,
         include_archives=include_archives,
         include_translation_backup=include_translation_backup,
@@ -129,10 +131,6 @@ def run(
         only_readmes=only_readmes,
         redirects=redirects,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -193,7 +191,7 @@ def _load_heading_slugs(path: Path, slugify: Callable[[str], str]) -> Set[str]:
     """Extract slugified headings for a markdown file."""
     used: Dict[str, int] = {}
     slugs: Set[str] = set()
-    for line in read_text(path, encoding='utf-8-sig').splitlines():
+    for line in read_lines(path, encoding='utf-8'):
         match = HEADING_RE.match(line)
         if not match:
             continue
@@ -364,7 +362,7 @@ def _find_broken_links(
     """Return all broken anchor link records for the scan."""
     broken: List[Tuple[Path, str, str]] = []
     for path in md_files:
-        text = _strip_code_fences(read_text(path, encoding='utf-8-sig'))
+        text = _strip_code_fences(read_text(path, encoding='utf-8'))
         for match in LINK_RE.finditer(text):
             target = match.group(1).strip()
             result = _check_link_target(

@@ -5,17 +5,18 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -58,13 +59,10 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """CLI entrypoint."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         output_json=output_json,
         output_markdown=output_markdown,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -91,8 +89,8 @@ def _run(args: SimpleNamespace) -> int:
     markdown_path = root / str(args.output_markdown)
     json_path.parent.mkdir(parents=True, exist_ok=True)
     markdown_path.parent.mkdir(parents=True, exist_ok=True)
-    json_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
-    markdown_path.write_text(render_routing_signal_markdown(payload), encoding='utf-8')
+    write_json_mapping(json_path, payload, ensure_parent=True)
+    write_text(markdown_path, render_routing_signal_markdown(payload), encoding='utf-8')
     summary = payload.get('summary', {}) if isinstance(payload, dict) else {}
     emit_line(
         'Generated OpenSpec routing signals: resolved={0} unresolved={1} json={2} markdown={3}'.format(

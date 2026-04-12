@@ -21,7 +21,9 @@ from di_effect_tooling.repo.repo_ontology.api import load_repo_ontology_strict
 
 __all__ = [
     'name_from_prefixed_id',
+    'repo_asset_kind_prefixes',
     'repo_contract_binding_indexes',
+    'resolve_asset_kind_prefix',
     'validate_prefixed_id',
     'validate_repo_contract_binding',
 ]
@@ -38,13 +40,52 @@ def repo_contract_binding_indexes() -> Tuple[Dict[str, str], Dict[str, Set[str]]
         Tuple[Dict[str, str], Dict[str, Set[str]]]: Asset-kind prefix map and role binding index.
     """
     ontology = load_repo_ontology_strict()
-    asset_kind_prefixes = {}
+    asset_kind_prefixes = repo_asset_kind_prefixes(ontology=ontology)
     role_asset_kinds: Dict[str, Set[str]] = {}
-    for asset_kind in ontology.asset_kinds:
-        asset_kind_prefixes[asset_kind.name] = asset_kind.id_prefix
     for surface in ontology.surface_roles:
         role_asset_kinds.setdefault(surface.role, set()).add(surface.primary_asset_kind)
     return asset_kind_prefixes, role_asset_kinds
+
+
+def repo_asset_kind_prefixes(*, ontology: object = None) -> Dict[str, str]:
+    """Return RepoOS asset-kind prefixes keyed by asset-kind name.
+
+    Args:
+        ontology (object): Optional preloaded RepoOS ontology.
+
+    Returns:
+        Dict[str, str]: RepoOS asset-kind prefixes keyed by asset-kind name.
+    """
+    loaded_ontology = load_repo_ontology_strict() if ontology is None else ontology
+    asset_kind_prefixes = {}
+    for asset_kind in loaded_ontology.asset_kinds:
+        asset_kind_prefixes[asset_kind.name] = asset_kind.id_prefix
+    return asset_kind_prefixes
+
+
+def resolve_asset_kind_prefix(
+    asset_kind: str,
+    *,
+    asset_kind_prefixes: Dict[str, str],
+    field: str,
+) -> str:
+    """Return the RepoOS prefix for one known asset kind.
+
+    Args:
+        asset_kind (str): RepoOS asset kind referenced by one policy row.
+        asset_kind_prefixes (Dict[str, str]): Known RepoOS asset-kind prefixes by asset name.
+        field (str): Policy field label for diagnostics.
+
+    Returns:
+        str: RepoOS id prefix for the known asset kind.
+
+    Raises:
+        ValueError: If the asset kind is not present in the known RepoOS ontology.
+    """
+    prefix = asset_kind_prefixes.get(asset_kind)
+    if prefix is None:
+        raise ValueError(f'{field} uses unknown RepoOS asset kind {asset_kind!r}')
+    return prefix
 
 
 def validate_repo_contract_binding(
@@ -72,9 +113,11 @@ def validate_repo_contract_binding(
     Raises:
         ValueError: If the asset kind is unknown or incompatible with the surface role.
     """
-    prefix = asset_kind_prefixes.get(asset_kind)
-    if prefix is None:
-        raise ValueError(f'{asset_field} uses unknown RepoOS asset kind {asset_kind!r}')
+    prefix = resolve_asset_kind_prefix(
+        asset_kind,
+        asset_kind_prefixes=asset_kind_prefixes,
+        field=asset_field,
+    )
     supported_asset_kinds = role_asset_kinds.get(surface_role, set())
     if asset_kind not in supported_asset_kinds:
         raise ValueError(

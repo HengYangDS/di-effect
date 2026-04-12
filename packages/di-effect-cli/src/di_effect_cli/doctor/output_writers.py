@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Optional
 
 from di_effect_cli.console import rich_print
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Exports
@@ -42,7 +43,7 @@ def write_output(path: str, payload: str) -> None:
     output_path = Path(path)
     if output_path.parent and not output_path.parent.exists():
         output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(payload, encoding='utf-8')
+    write_text(output_path, payload, encoding='utf-8')
 
 
 def write_plain_output(path: Optional[str], payload: str) -> None:
@@ -59,4 +60,4 @@ def write_plain_output(path: Optional[str], payload: str) -> None:
     output_path = Path(path)
     if output_path.parent and not output_path.parent.exists():
         output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(payload, encoding='utf-8')
+    write_text(output_path, payload, encoding='utf-8')
