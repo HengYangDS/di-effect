@@ -3,6 +3,17 @@
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
+# Workspace Project Metadata
+# ------------------------------------------------------------------------------
+[project]
+name = "di-effect"
+version = "0.3.0"
+requires-python = ">=3.12,<3.14"
+
+[tool.uv]
+package = false
+
+# ------------------------------------------------------------------------------
 # Python Version Policy (SSOT)
 # ------------------------------------------------------------------------------
 [tool.di_effect.python]
@@ -53,10 +64,12 @@ base = [
 "python_version < '3.8'" = ["tox<4"]
 "python_version >= '3.8'" = ["tox>=4", "ty==0.0.20", "rust-just==1.46.0"]
 "python_version >= '3.9'" = [
+  "build>=1.2",
   "mdformat==0.7.22",
   "mdformat-gfm==0.4.1",
   "mdformat-frontmatter==2.0.10",
   "mdformat-black==0.1.1",
+  "pre-commit==4.5.1",
   "codespell==2.4.1",
   "myst-parser==2.0.0",
 ]
@@ -137,6 +150,9 @@ addopts = """-ra
 --cov=di_effect_ai
 --cov=di_effect_api
 --cov=di_effect_tooling
+--cov=di_effect_contracts
+--cov=di_effect_surface
+--cov=di_effect_adapters
 --cov-branch
 --cov-report=term-missing
 --cov-report=html
@@ -208,6 +224,9 @@ source = [
   "di_effect_ai",
   "di_effect_api",
   "di_effect_tooling",
+  "di_effect_contracts",
+  "di_effect_surface",
+  "di_effect_adapters",
 ]
 parallel = true
 disable_warnings = ["module-not-imported", "module-not-measured", "no-data-collected"]
@@ -533,6 +552,9 @@ known-first-party = [
   "di_effect_ai",
   "di_effect_api",
   "di_effect_tooling",
+  "di_effect_contracts",
+  "di_effect_surface",
+  "di_effect_adapters",
 ]
 
 [tool.ruff.lint.pylint]
