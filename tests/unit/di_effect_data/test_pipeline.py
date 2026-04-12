@@ -323,6 +323,17 @@ def test_pipeline_ordering_is_deterministic():
     assert spec.ordered_step_names() == ('a', 'b', 'c')
 
 
+def test_topological_order_includes_intermediate_edge_only_nodes():
+    import di_effect_data.pipeline.spec.normalization as pipeline_module
+
+    order = pipeline_module._topological_order(  # noqa: SLF001
+        ('c', 'a'),
+        (('a', 'b'), ('b', 'c')),
+    )
+
+    assert order == ('a', 'b', 'c')
+
+
 def test_compile_pipeline_builds_computations():
     step_a = StepSpec(name='a', fn=_step_a)
     step_b = StepSpec(name='b', fn=_step_b)
