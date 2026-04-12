@@ -42,6 +42,7 @@ from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import task_exists
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_patch
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
