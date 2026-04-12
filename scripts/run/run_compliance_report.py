@@ -4,19 +4,22 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import parse_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -88,19 +91,16 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the compliance report generator."""
-    args = SimpleNamespace(
-        output=output,
-        check=check,
-        evidence_dir=evidence_dir,
-        evidence_tag=evidence_tag,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        output=output,
+        check=check,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
     )
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
@@ -202,8 +202,8 @@ def _collect_resource_registry(root: Path) -> Dict[str, object]:
     if not registry_path.exists():
         return {'path': format_path(registry_path, root), 'missing': True}
     try:
-        payload = json.loads(read_text(registry_path, encoding='utf-8'))
-    except (OSError, json.JSONDecodeError) as exc:
+        payload = load_json_mapping(registry_path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError) as exc:
         return {
             'path': format_path(registry_path, root),
             'error': f'failed to read: {exc}',
@@ -290,8 +290,8 @@ def _write_report(
         current = read_text(output_path, encoding='utf-8')
         report_payload = dict(report)
         try:
-            current_payload = json.loads(current)
-        except (OSError, json.JSONDecodeError):
+            current_payload = parse_json_mapping(current)
+        except (TypeError, ValueError):
             current_payload = None
         if isinstance(current_payload, dict) and 'generated_at' in current_payload:
             report_payload['generated_at'] = current_payload.get('generated_at')
@@ -300,14 +300,13 @@ def _write_report(
                 current_payload,
                 'format_template_schema',
             )
-        content = json.dumps(report_payload, indent=2, sort_keys=True) + '\n'
+        content = dump_json_document(report_payload, indent=2, sort_keys=True) + '\n'
         if current != content:
             _emit('Compliance report is out of date. Run run_compliance_report.')
             return 1
         _emit('Compliance report is up to date.')
         return 0
-    content = json.dumps(report, indent=2, sort_keys=True) + '\n'
-    output_path.write_text(content, encoding='utf-8')
+    write_json_document(output_path, report, indent=2, sort_keys=True, encoding='utf-8')
     _emit(f'Compliance report: {format_path(output_path, SCRIPT_ROOT)}')
     return 0
 

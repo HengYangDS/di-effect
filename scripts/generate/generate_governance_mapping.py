@@ -5,7 +5,6 @@
 # ============================================================================
 
 import hashlib
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -13,6 +12,9 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
@@ -20,7 +22,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -99,15 +101,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate governance mapping JSON/Markdown artifacts."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         output=output,
         output_md=output_md,
         docs_output=docs_output,
         check=check,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -132,7 +131,7 @@ def _scan_python_sources(root: Path) -> Dict[str, str]:
             if not path.is_file():
                 continue
             rel = path.relative_to(root).as_posix()
-            sources[rel] = read_text(path, encoding='utf-8', errors='replace')
+            sources[rel] = read_text(path, encoding='utf-8')
     return sources
 
 
@@ -431,7 +430,13 @@ def _write_artifacts(
     json_path = _ensure_parent(output_json)
     md_path = _ensure_parent(output_md)
     docs_path = _ensure_parent(docs_output)
-    write_text(json_path, json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    write_json_document(
+        json_path,
+        payload,
+        indent=2,
+        sort_keys=True,
+        encoding='utf-8',
+    )
     write_text(md_path, markdown, encoding='utf-8')
     write_text(docs_path, markdown, encoding='utf-8')
 
@@ -447,7 +452,7 @@ def _check_artifacts(
     """Check mapping artifacts without writing changes."""
     expected_json_payload = dict(payload)
     expected_json_payload.pop('generated_at_utc', None)
-    expected_json = json.dumps(expected_json_payload, indent=2, sort_keys=True) + '\n'
+    expected_json = dump_json_document(expected_json_payload, indent=2, sort_keys=True) + '\n'
     expected_md = _normalize_markdown_for_compare(markdown)
     json_path = output_json if output_json.is_absolute() else (repo_root() / output_json)
     md_path = output_md if output_md.is_absolute() else (repo_root() / output_md)
@@ -456,10 +461,10 @@ def _check_artifacts(
     mismatches: List[str] = []
     current_json = _normalize_json_for_compare(json_path)
     current_md = _normalize_markdown_for_compare(
-        read_text(md_path, encoding='utf-8', errors='replace') if md_path.exists() else ''
+        read_text(md_path, encoding='utf-8') if md_path.exists() else ''
     )
     current_docs = _normalize_markdown_for_compare(
-        read_text(docs_path, encoding='utf-8', errors='replace') if docs_path.exists() else ''
+        read_text(docs_path, encoding='utf-8') if docs_path.exists() else ''
     )
     if current_json != expected_json:
         mismatches.append(json_path.as_posix())
@@ -481,13 +486,11 @@ def _normalize_json_for_compare(path: Path) -> str:
     if not path.exists():
         return ''
     try:
-        payload = json.loads(read_text(path, encoding='utf-8', errors='replace'))
-    except json.JSONDecodeError:
-        return ''
-    if not isinstance(payload, dict):
+        payload = load_optional_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return ''
     payload.pop('generated_at_utc', None)
-    return json.dumps(payload, indent=2, sort_keys=True) + '\n'
+    return dump_json_document(payload, indent=2, sort_keys=True) + '\n'
 
 
 def _normalize_markdown_for_compare(content: str) -> str:

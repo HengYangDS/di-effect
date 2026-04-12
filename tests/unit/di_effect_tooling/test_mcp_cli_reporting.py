@@ -4,17 +4,22 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.mcp.cli as cli_module
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 
 def _runtime_spec() -> McpRuntimeSpec:
@@ -75,7 +80,7 @@ def _valid_mcp_config() -> dict:
 
 def _write_mcp_config(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload), encoding='utf-8')
+    write_json_document_file(path, payload, indent=None)
 
 
 def _capture_report(emitted: list):
@@ -95,7 +100,7 @@ def test_doctor_human_output_uses_report_sections(monkeypatch, tmp_path):
     emitted = []
     _write_mcp_config(config_path, _valid_mcp_config())
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -135,7 +140,7 @@ def test_gate_human_output_uses_report_sections(monkeypatch, tmp_path):
     event_path = tmp_path / 'events.jsonl'
     emitted = []
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
     monkeypatch.setattr(
@@ -197,7 +202,7 @@ def test_gate_human_output_uses_report_sections(monkeypatch, tmp_path):
 
 def test_explain_profile_human_output_uses_report_sections(monkeypatch):
     emitted = []
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'emit_report', _capture_report(emitted))
 
     assert (
@@ -229,7 +234,7 @@ def test_explain_profile_human_output_uses_report_sections(monkeypatch):
 
 def test_validate_assembly_human_output_uses_report_sections(monkeypatch):
     emitted = []
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'emit_report', _capture_report(emitted))
 
     assert (

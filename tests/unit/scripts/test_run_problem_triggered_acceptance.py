@@ -5,13 +5,15 @@
 # ============================================================================
 
 import importlib
-import json
 from types import SimpleNamespace
 
 import pytest
 
 from di_effect_tooling.cli.runtime import typer
 from scripts.run import run_problem_triggered_acceptance as module
+from tests._json import load_json_mapping_file
+from tests._json import load_jsonl_documents
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Helpers
@@ -30,7 +32,7 @@ def _args(**overrides):
         'run_id': 'pta-001',
         'output_json': 'var/artifacts/autonomy/problem_triggered_acceptance/latest.json',
         'archive_dir': 'var/artifacts/autonomy/problem_triggered_acceptance/archive',
-        'index_file': 'var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson',
+        'index_file': 'var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl',
     }
     payload.update(overrides)
     return SimpleNamespace(**payload)
@@ -75,10 +77,8 @@ def test_run_fail_fast_stops_after_first_failure(tmp_path, monkeypatch):
 
     monkeypatch.setattr(module, 'run_command', _fake_run_command)
     exit_code = module._run(_args(continue_on_failure=False))  # noqa: SLF001
-    report = json.loads(
-        (tmp_path / 'var/artifacts/autonomy/problem_triggered_acceptance/latest.json').read_text(
-            encoding='utf-8'
-        )
+    report = load_json_mapping_file(
+        tmp_path / 'var/artifacts/autonomy/problem_triggered_acceptance/latest.json'
     )
 
     assert exit_code == 1
@@ -103,9 +103,9 @@ def test_run_success_writes_report_and_index(tmp_path, monkeypatch):
         tmp_path
         / 'var/artifacts/autonomy/problem_triggered_acceptance/archive/problem_triggered_acceptance.pta-001.json'
     )
-    index = tmp_path / 'var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson'
-    payload = json.loads(latest.read_text(encoding='utf-8'))
-    entry = json.loads(index.read_text(encoding='utf-8').strip())
+    index = tmp_path / 'var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl'
+    payload = load_json_mapping_file(latest)
+    entry = load_jsonl_documents(index)[0]
 
     assert exit_code == 0
     assert latest.is_file()
@@ -118,7 +118,8 @@ def test_run_success_writes_report_and_index(tmp_path, monkeypatch):
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'problem_triggered_acceptance.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -132,11 +133,10 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
                 'run_id = "pta-daily"',
                 'output_json = "var/artifacts/autonomy/custom/latest.json"',
                 'archive_dir = "var/artifacts/autonomy/custom/archive"',
-                'index_file = "var/artifacts/autonomy/custom/index.ndjson"',
+                'index_file = "var/artifacts/autonomy/custom/index.jsonl"',
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_RUN_PROBLEM_TRIGGERED_ACCEPTANCE_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(module)
@@ -151,7 +151,7 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
         assert reloaded._DEFAULTS.run_id == 'pta-daily'  # noqa: SLF001
         assert reloaded._DEFAULTS.output_json == 'var/artifacts/autonomy/custom/latest.json'  # noqa: SLF001
         assert reloaded._DEFAULTS.archive_dir == 'var/artifacts/autonomy/custom/archive'  # noqa: SLF001
-        assert reloaded._DEFAULTS.index_file == 'var/artifacts/autonomy/custom/index.ndjson'  # noqa: SLF001
+        assert reloaded._DEFAULTS.index_file == 'var/artifacts/autonomy/custom/index.jsonl'  # noqa: SLF001
     finally:
         monkeypatch.delenv('DI_EFFECT_RUN_PROBLEM_TRIGGERED_ACCEPTANCE_PROFILE_PATH', raising=False)
         importlib.reload(reloaded)

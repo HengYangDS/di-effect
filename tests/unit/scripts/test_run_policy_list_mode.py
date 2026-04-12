@@ -1,18 +1,24 @@
-﻿"""Tests for list-mode short-circuit behavior in scripts.run.run_policy."""
+"""Tests for list-mode short-circuit behavior in scripts.run.run_policy."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+from types import SimpleNamespace
+
+import di_effect_tooling.repo.policy.changes as policy_changes
+import di_effect_tooling.repo.policy.listing as policy_listing
+import di_effect_tooling.repo.policy.modes as policy_modes
+import di_effect_tooling.repo.policy.shared as policy_shared
 from scripts.run import run_policy
-from scripts.run.policy import changes as policy_changes
-from scripts.run.policy import listing as policy_listing
-from scripts.run.policy import modes as policy_modes
-from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 
 def _fail_if_called(name: str):
@@ -30,7 +36,7 @@ def _fail_if_called(name: str):
 def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch, tmp_path):
     captured = {}
 
-    monkeypatch.setattr(run_policy, 'apply_cli_options', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(run_policy, 'validate_evidence_options', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_policy, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(policy_changes, '_resolve_changed', _fail_if_called('_resolve_changed'))
@@ -129,5 +135,3 @@ def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch,
         'policy_mode': 'full',
         'list_verbose': False,
     }
-
-

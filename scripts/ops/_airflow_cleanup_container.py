@@ -28,6 +28,8 @@ from sqlalchemy import select
 from sqlalchemy import table
 from sqlalchemy.exc import SQLAlchemyError
 
+from di_effect_stdlib.config.loaders.files import dump_json_mapping
+
 # ============================================================================
 # Config
 # ============================================================================
@@ -257,7 +259,16 @@ def main() -> int:
     except Exception as exc:
         sys.stderr.write(str(exc) + '\n')
         return 1
-    sys.stdout.write('CLEAN_RESULT=' + json.dumps({'removed': removed, 'run_ids': run_ids}) + '\n')
+    sys.stdout.write(
+        'CLEAN_RESULT='
+        + dump_json_mapping(
+            {'removed': removed, 'run_ids': run_ids},
+            indent=None,
+            ensure_ascii=True,
+            sort_keys=False,
+        )
+        + '\n'
+    )
     return 0
 
 

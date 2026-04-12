@@ -20,8 +20,9 @@ Each work-tracking provider adapter MUST implement the `ControlPlanePort` interf
 
 ### Requirement: Hosted Tracker Projections Preserve The Shared Task Contract
 
-GitLab and YouTrack state adapters MUST project generated work-item descriptions into the shared
-task-contract fields consumed by opportunity sync and control-plane planning.
+GitLab and optional compatibility tracker state adapters MUST project generated work-item
+descriptions into the shared task-contract fields consumed by opportunity sync and control-plane
+planning.
 
 #### Scenario: GitLab issue descriptions project shared contract fields
 
@@ -31,9 +32,9 @@ task-contract fields consumed by opportunity sync and control-plane planning.
   `responsible_agent_id`, and `files`
 - AND `scope` and `priority` MAY fall back to description metadata when native labels are absent
 
-#### Scenario: YouTrack issue descriptions project shared contract fields
+#### Scenario: compatibility tracker descriptions project shared contract fields
 
-- GIVEN a YouTrack issue description generated from the shared work-item markdown template
+- GIVEN a compatibility tracker issue description generated from the shared work-item markdown template
 - WHEN the adapter loads task state
 - THEN the projected task MUST expose `goal`, `acceptance`, `risk_budget`, `commit_type`,
   `responsible_agent_id`, and `files`
@@ -41,11 +42,11 @@ task-contract fields consumed by opportunity sync and control-plane planning.
 
 #### Scenario: shared description metadata backfills tracker-native task state fields
 
-- GIVEN a managed GitLab or YouTrack item uses the shared work-item markdown template
+- GIVEN a managed GitLab or compatibility tracker item uses the shared work-item markdown template
 - WHEN tracker-native labels, tags, or fields omit shared state hints
 - THEN adapters MUST parse the shared description metadata through the common description parser
 - AND `scope` and `priority` MUST remain recoverable from description metadata
-- AND YouTrack status fallback MUST also honor the shared description metadata
+- AND compatibility tracker status fallback MUST also honor the shared description metadata
 
 ### Requirement: Adapter Bootstrap Failures Return Neutral State Metadata
 
@@ -54,7 +55,7 @@ metadata instead of hard-crashing local-first planning flows.
 
 #### Scenario: state bootstrap failure returns empty state with `state_error_*` metadata
 
-- GIVEN a GitLab or YouTrack adapter cannot initialize its client or bootstrap provider state
+- GIVEN a GitLab or compatibility tracker adapter cannot initialize its client or bootstrap provider state
 - WHEN task state loading runs
 - THEN it MUST return an empty task map
 - AND the metadata MUST include `state_error`, `state_error_category`, and provider context for

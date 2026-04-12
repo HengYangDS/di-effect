@@ -4,14 +4,13 @@
 # Imports
 # ============================================================================
 
-import json
-
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.hooks.plugins import Manifest
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import manifest_schema
 from di_effect_core.hooks.plugins import manifest_schema_json
 from di_effect_core.hooks.plugins import validate_manifest_payload
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Tests
@@ -40,7 +39,7 @@ def test_manifest_validation_errors():
 
 def test_manifest_schema_json_roundtrip():
     schema_json = manifest_schema_json()
-    payload = json.loads(schema_json)
+    payload = parse_json_mapping_text(schema_json)
     assert payload['title'] == manifest_schema().get('title')
 
 

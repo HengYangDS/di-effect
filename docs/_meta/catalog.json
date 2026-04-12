@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 593,
+  "entry_count": 599,
   "collections": [
     {
       "id": "getting-started",
@@ -122,7 +122,7 @@
       "path": "README.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 9446,
+      "size_bytes": 11399,
       "type": "index"
     },
     {
@@ -136,7 +136,7 @@
       "path": "_generated/quality_tooling_inventory.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 252952,
+      "size_bytes": 252956,
       "type": "spec"
     },
     {
@@ -434,6 +434,27 @@
       "type": "decision"
     },
     {
+      "path": "adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md",
+      "zone": "ADR",
+      "exists": true,
+      "size_bytes": 10447,
+      "type": "spec"
+    },
+    {
+      "path": "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md",
+      "zone": "ADR",
+      "exists": true,
+      "size_bytes": 29057,
+      "type": "spec"
+    },
+    {
+      "path": "adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md",
+      "zone": "ADR",
+      "exists": true,
+      "size_bytes": 34295,
+      "type": "spec"
+    },
+    {
       "path": "adr/adr-code-links.md",
       "zone": "ADR",
       "exists": true,
@@ -451,7 +472,7 @@
       "path": "adr/adr-index.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 15967,
+      "size_bytes": 18111,
       "type": "decision"
     },
     {
@@ -724,7 +745,7 @@
       "path": "architecture/README.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 1604,
+      "size_bytes": 1888,
       "type": "index"
     },
     {
@@ -801,7 +822,7 @@
       "path": "architecture/framework-overview.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 17942,
+      "size_bytes": 21289,
       "type": "spec"
     },
     {
@@ -969,7 +990,7 @@
       "path": "dec/README.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 3186,
+      "size_bytes": 4964,
       "type": "index"
     },
     {
@@ -1004,14 +1025,14 @@
       "path": "dec/accepted/dec-006-enterprise-agentic-control-plane.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 3127,
+      "size_bytes": 3200,
       "type": "decision"
     },
     {
       "path": "dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 2774,
+      "size_bytes": 2847,
       "type": "decision"
     },
     {
@@ -1020,6 +1041,13 @@
       "exists": true,
       "size_bytes": 2383,
       "type": "decision"
+    },
+    {
+      "path": "dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 2226,
+      "type": "spec"
     },
     {
       "path": "dec/archives/dec-005-superseded-sdd-tooling-selection.md",
@@ -1508,14 +1536,21 @@
       "path": "guides/reference/README.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3454,
+      "size_bytes": 3754,
       "type": "index"
+    },
+    {
+      "path": "guides/reference/archives/control-plane-unified-operating-baseline.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 7639,
+      "type": "guide"
     },
     {
       "path": "guides/reference/autonomous-execution.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 23808,
+      "size_bytes": 23927,
       "type": "guide"
     },
     {
@@ -1529,7 +1564,7 @@
       "path": "guides/reference/cli-config-precedence.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 2575,
+      "size_bytes": 3217,
       "type": "guide"
     },
     {
@@ -1550,14 +1585,14 @@
       "path": "guides/reference/docker-first-runtime-governance-roadmap.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 7901,
+      "size_bytes": 8201,
       "type": "guide"
     },
     {
       "path": "guides/reference/documentation-operating-model.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 17875,
+      "size_bytes": 17900,
       "type": "guide"
     },
     {
@@ -1571,14 +1606,14 @@
       "path": "guides/reference/documentation-system-adoption.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 14442,
+      "size_bytes": 12949,
       "type": "guide"
     },
     {
       "path": "guides/reference/format-selection-guide.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 24842,
+      "size_bytes": 24960,
       "type": "guide"
     },
     {
@@ -1592,28 +1627,21 @@
       "path": "guides/reference/ide-tooling.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 29712,
-      "type": "guide"
-    },
-    {
-      "path": "guides/reference/legacy-control-plane-unified-baseline.md",
-      "zone": "GUIDE",
-      "exists": true,
-      "size_bytes": 7607,
+      "size_bytes": 29861,
       "type": "guide"
     },
     {
       "path": "guides/reference/package-metadata-policy.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 14762,
+      "size_bytes": 21197,
       "type": "guide"
     },
     {
       "path": "guides/reference/quant-private-fund-agent-operating-model.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3946,
+      "size_bytes": 4634,
       "type": "spec"
     },
     {
@@ -1641,7 +1669,7 @@
       "path": "guides/reference/repo-governance-operating-model-appendices-core-surfaces.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 33238,
+      "size_bytes": 33236,
       "type": "guide"
     },
     {
@@ -1655,7 +1683,7 @@
       "path": "guides/reference/repo-governance-operating-model.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 19426,
+      "size_bytes": 21196,
       "type": "guide"
     },
     {
@@ -1683,28 +1711,28 @@
       "path": "guides/reference/runbook-registry-justfile-and-ci.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 42426,
+      "size_bytes": 43818,
       "type": "spec"
     },
     {
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 206618,
+      "size_bytes": 365757,
       "type": "guide"
     },
     {
       "path": "guides/reference/spec-workflow.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 21249,
+      "size_bytes": 21284,
       "type": "guide"
     },
     {
       "path": "guides/reference/temporal-migration-playbook.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 6006,
+      "size_bytes": 6753,
       "type": "guide"
     },
     {
@@ -1795,7 +1823,7 @@
       "path": "onboarding/contributing.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 17109,
+      "size_bytes": 17243,
       "type": "spec"
     },
     {
@@ -1809,7 +1837,7 @@
       "path": "onboarding/getting-started.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 4202,
+      "size_bytes": 4752,
       "type": "spec"
     },
     {
@@ -1837,14 +1865,14 @@
       "path": "operations/agentic-workspace.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 2625,
+      "size_bytes": 2958,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/README.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 3752,
+      "size_bytes": 3961,
       "type": "index"
     },
     {
@@ -1858,7 +1886,7 @@
       "path": "operations/blueprint/bp-002-local-first-pluggable-architecture.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 13828,
+      "size_bytes": 13885,
       "type": "spec"
     },
     {
@@ -1872,7 +1900,7 @@
       "path": "operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 14553,
+      "size_bytes": 14569,
       "type": "spec"
     },
     {
@@ -1893,21 +1921,21 @@
       "path": "operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 9168,
+      "size_bytes": 9213,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-008-execution-wave-status-and-next-batch.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 6911,
+      "size_bytes": 7928,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 6674,
+      "size_bytes": 7072,
       "type": "spec"
     },
     {
@@ -1921,14 +1949,14 @@
       "path": "operations/blueprint/bp-011-p4-master-switch-snapshot-runbook.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 1963,
+      "size_bytes": 2229,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-012-p4-ops-cycle-live-verification.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 2024,
+      "size_bytes": 2223,
       "type": "spec"
     },
     {
@@ -1984,14 +2012,14 @@
       "path": "operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4405,
+      "size_bytes": 4473,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4460,
+      "size_bytes": 4860,
       "type": "spec"
     },
     {
@@ -2005,14 +2033,28 @@
       "path": "operations/blueprint/bp-023-claim-centric-living-system-blueprint.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 14931,
+      "size_bytes": 14731,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 46383,
+      "size_bytes": 8768,
+      "type": "spec"
+    },
+    {
+      "path": "operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 15932,
+      "type": "spec"
+    },
+    {
+      "path": "operations/blueprint/bp-026-tao-system-full-landing-plan.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 27298,
       "type": "spec"
     },
     {
@@ -2047,7 +2089,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 151898,
+      "size_bytes": 175137,
       "type": "spec"
     },
     {
@@ -2061,35 +2103,35 @@
       "path": "operations/release/README.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 924,
+      "size_bytes": 1150,
       "type": "index"
     },
     {
       "path": "operations/release/gitlab-release-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 8211,
+      "size_bytes": 8492,
       "type": "spec"
     },
     {
       "path": "operations/release/release-notes-v030.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 12406,
+      "size_bytes": 12320,
       "type": "spec"
     },
     {
       "path": "planning/README.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4888,
+      "size_bytes": 4881,
       "type": "index"
     },
     {
       "path": "planning/cutover/README.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 5288,
+      "size_bytes": 5322,
       "type": "index"
     },
     {
@@ -2103,7 +2145,7 @@
       "path": "planning/cutover/co-002-cross-dialog-continuity-protocol.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 2125,
+      "size_bytes": 3303,
       "type": "plan"
     },
     {
@@ -2320,7 +2362,7 @@
       "path": "planning/ecosystem/ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1665,
+      "size_bytes": 1671,
       "type": "plan"
     },
     {
@@ -2471,17 +2513,17 @@
       "type": "index"
     },
     {
-      "path": "studies/creative-mode-template.md",
+      "path": "studies/archives/control-plane-operating-model-v1.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1282,
+      "size_bytes": 10074,
       "type": "spec"
     },
     {
-      "path": "studies/legacy-control-plane-operating-model-v1.md",
+      "path": "studies/creative-mode-template.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 10002,
+      "size_bytes": 1278,
       "type": "spec"
     },
     {

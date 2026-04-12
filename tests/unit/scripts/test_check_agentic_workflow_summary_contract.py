@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_agentic_workflow_summary_contract as module
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
@@ -43,7 +43,7 @@ def _write_summary_payload(summary: Path, payload: dict) -> None:
     """Write a summary payload with one minimal evidence file."""
     summary.parent.mkdir(parents=True, exist_ok=True)
     (summary.parent / 'workflow.log').write_text('ok\n', encoding='utf-8')
-    summary.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+    write_json_document_file(summary, payload, indent=None, ensure_ascii=True)
 
 
 # ============================================================================
@@ -96,7 +96,7 @@ def test_collect_issues_reports_missing_evidence_ref_target(tmp_path: Path):
     payload = _valid_summary_payload()
     payload['evidence_refs'] = ['missing.log']
     summary.parent.mkdir(parents=True, exist_ok=True)
-    summary.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+    write_json_document_file(summary, payload, indent=None, ensure_ascii=True)
 
     issues, _paths = module._collect_issues(tmp_path)  # noqa: SLF001
 

@@ -5,10 +5,11 @@
 # ============================================================================
 
 import importlib
-import json
 from types import SimpleNamespace
 
 from scripts.maintenance import run_diff_validation as diff_validation
+from tests._json import load_json_mapping_file
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -46,7 +47,7 @@ def test_run_diff_validation_reports_failed_steps(monkeypatch, tmp_path):
     code = diff_validation._run(args)  # noqa: SLF001
     assert code == 1
     report = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'diff_validation_report.json'
-    payload = json.loads(report.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report)
     assert payload['status'] == 'failed'
     assert int(payload['failed_steps']) == 1
     changed_step = next(step for step in payload['steps'] if step['name'] == 'changed_tests')
@@ -85,7 +86,8 @@ def test_run_diff_validation_handles_no_steps(monkeypatch, tmp_path):
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'run_diff_validation.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -101,7 +103,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_RUN_DIFF_VALIDATION_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(diff_validation)

@@ -15,11 +15,23 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_BOOL_FIELDS
+from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_LIST_FIELDS
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_bool
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
+
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = ['normalize_metric_goal_for_refresh', 'open_task_refresh_fields']
+
+_LIST_FIELDS = {
+    'acceptance',
+    'files',
+    *TASK_KERNEL_METADATA_LIST_FIELDS,
+}
+_BOOL_FIELDS = set(TASK_KERNEL_METADATA_BOOL_FIELDS)
 
 # ============================================================================
 # Public API
@@ -79,6 +91,7 @@ def open_task_refresh_fields(
         'responsible_agent_id': str(task_spec.get('responsible_agent_id') or ''),
         'commit_type': str(task_spec.get('commit_type') or ''),
         'files': _normalize_task_field(task_spec.get('files'), 'files'),
+        **normalize_task_kernel_metadata_snapshot(task_spec),
     }
     changed: List[str] = []
     for field, desired_value in desired.items():
@@ -114,17 +127,29 @@ def _normalize_task_field(
     Returns:
         object: Normalized comparison value.
     """
-    if field in {'acceptance', 'files'}:
-        if not isinstance(value, (list, tuple)):
-            return []
-        return [str(item).strip() for item in value if str(item).strip()]
+    if field in _LIST_FIELDS:
+        return _normalized_task_rows(value)
     if field == 'goal' and goal_normalizer is not None:
         return goal_normalizer(value)
     if field == 'priority':
-        if isinstance(value, (int, float, str, bytes, bytearray)):
-            try:
-                return int(value)
-            except (TypeError, ValueError):
-                return 0
-        return 0
+        return _normalized_priority(value)
+    if field in _BOOL_FIELDS:
+        return normalize_task_kernel_metadata_bool(value)
     return str(value or '').strip()
+
+
+def _normalized_task_rows(value: object) -> List[str]:
+    """Normalize list-like task fields for refresh comparisons."""
+    if not isinstance(value, (list, tuple)):
+        return []
+    return [str(item).strip() for item in value if str(item).strip()]
+
+
+def _normalized_priority(value: object) -> int:
+    """Normalize task priority into a stable int."""
+    if isinstance(value, (int, float, str, bytes, bytearray)):
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return 0
+    return 0

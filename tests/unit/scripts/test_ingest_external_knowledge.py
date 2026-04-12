@@ -4,12 +4,13 @@
 # Imports
 # ============================================================================
 
-import json
 import sqlite3
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.maintenance import ingest_external_knowledge as ingest
+from tests._json import load_json_mapping_file
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -37,7 +38,8 @@ def test_ingest_one_skips_non_allowlisted(tmp_path: Path):
 def test_run_writes_report_and_memory(monkeypatch, tmp_path: Path):
     config = tmp_path / '.config' / 'tooling' / 'automation' / 'learning.toml'
     config.parent.mkdir(parents=True, exist_ok=True)
-    config.write_text(
+    write_toml_mapping_text_file(
+        config,
         '\n'.join(
             [
                 '[learning]',
@@ -46,7 +48,6 @@ def test_run_writes_report_and_memory(monkeypatch, tmp_path: Path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setattr(
         ingest,
@@ -67,7 +68,7 @@ def test_run_writes_report_and_memory(monkeypatch, tmp_path: Path):
     code = ingest._run(args)  # noqa: SLF001
     assert code == 0
     report_path = tmp_path / 'var' / 'artifacts' / 'learning' / 'ingest_report.json'
-    report = json.loads(report_path.read_text(encoding='utf-8'))
+    report = load_json_mapping_file(report_path)
     assert report['ok'] == 1
     db_path = tmp_path / 'var' / 'tools' / 'autonomy' / 'memory' / 'learning_memory.sqlite'
     with sqlite3.connect(db_path) as conn:

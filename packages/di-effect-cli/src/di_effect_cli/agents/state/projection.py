@@ -16,6 +16,8 @@ from typing import Optional
 from typing import Tuple
 from typing import cast
 
+from di_effect_contracts.repo.event_rows import event_text
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -213,17 +215,17 @@ def _unresolved_dependency_ids(
 def _collect_signals(events: List[Dict[str, Any]]) -> Dict[str, Dict[str, bool]]:  # noqa: C901, PLR0912
     signals_by_task: Dict[str, Dict[str, bool]] = {}
     for event in events:
-        task_id = str(_event_field(event, 'task_id') or '').strip()
+        task_id = event_text(event, 'task_id').strip()
         if not task_id:
             continue
-        event_type = str(_event_field(event, 'type') or '').strip()
+        event_type = event_text(event, 'type').strip()
         if not event_type:
             continue
-        message = str(_event_field(event, 'message') or '').strip().lower()
-        result = str(_event_field(event, 'result') or '').strip().lower()
+        message = event_text(event, 'message').strip().lower()
+        result = event_text(event, 'result').strip().lower()
         signal = signals_by_task.setdefault(task_id, _empty_signals())
 
-        if event_type == 'release' and str(_event_field(event, 'status') or '').strip() == 'done':
+        if event_type == 'release' and event_text(event, 'status').strip() == 'done':
             signal['merged'] = True
         if event_type in ('merge', 'merged', 'push'):
             signal['merged'] = True
@@ -253,13 +255,6 @@ def _collect_signals(events: List[Dict[str, Any]]) -> Dict[str, Dict[str, bool]]
             if 'gate blocked' in message or 'policy conflict' in message or 'revisit' in message:
                 signal['gate_blocked'] = True
     return signals_by_task
-
-
-def _event_field(event: Dict[str, Any], key: str) -> Any:
-    payload = event.get('payload')
-    if isinstance(payload, dict) and key in payload:
-        return payload[key]
-    return event.get(key)
 
 
 def _empty_signals() -> Dict[str, bool]:

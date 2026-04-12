@@ -7,6 +7,7 @@
 from pathlib import Path
 
 import di_effect_stdlib.io.path_scan as path_scan
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Tests
@@ -267,7 +268,7 @@ def test_matches_any_path_and_name_patterns():
 
 def test_iter_root_glob_matches_file(tmp_path):
     target = tmp_path / 'config.toml'
-    target.write_text('ok', encoding='utf-8')
+    write_toml_text_file(target, 'ok')
     matches = list(path_scan._iter_root_glob_matches(tmp_path, 'config.toml'))
     assert matches == [target]
 

@@ -2,6 +2,7 @@
 <module type="PYTHON_MODULE" version="4">
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-adapters/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-ai/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-api/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-async/src" isTestSource="false" />
@@ -9,6 +10,7 @@
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-cloud/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-collections/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-compat/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-contracts/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-core/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-data/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-dataeng/src" isTestSource="false" />
@@ -27,6 +29,7 @@
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-serialization/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-stdlib/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-stream/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-surface/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-system/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-test/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-text/src" isTestSource="false" />
@@ -48,6 +51,7 @@
       <excludeFolder url="file://$MODULE_DIR$/docs/_build" />
       <excludeFolder url="file://$MODULE_DIR$/var" />
       <excludeFolder url="file://$MODULE_DIR$/venv" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-adapters/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-ai/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-api/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-async/dist" />
@@ -55,6 +59,7 @@
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-cloud/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-collections/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-compat/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-contracts/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-core/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-data/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-dataeng/dist" />
@@ -73,6 +78,7 @@
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-serialization/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-stdlib/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-stream/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-surface/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-system/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-test/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-text/dist" />

@@ -18,8 +18,8 @@ from typing import Tuple
 from typing import Union
 from typing import cast
 
-from di_effect_compat.toml import tomllib
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.loaders.files import parse_toml_mapping
 from di_effect_tooling.config.files import load_config_mapping
 from di_effect_tooling.config.files import resolve_config_path
 from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
@@ -390,10 +390,10 @@ def _load_resource_mapping(name: str) -> Mapping[str, object]:
     if text is None:
         message = 'Missing MCP runtime resource: {0}'.format(name)
         raise FileNotFoundError(message)
-    data = tomllib.loads(text)
-    if not isinstance(data, dict):
-        raise ConfigError('MCP runtime resource must be a mapping', key=name)
-    return cast(Mapping[str, object], data)
+    try:
+        return parse_toml_mapping(text)
+    except TypeError as exc:
+        raise ConfigError('MCP runtime resource must be a mapping', key=name) from exc
 
 
 def _merge_spec(base: Mapping[str, object], overrides: Mapping[str, object]) -> Dict[str, object]:

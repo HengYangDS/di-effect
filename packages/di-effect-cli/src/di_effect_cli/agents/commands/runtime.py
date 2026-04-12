@@ -46,6 +46,7 @@ from di_effect_cli.agents.state.presence import write_agent_heartbeat
 from di_effect_cli.agents.state.score import analyze_state
 from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
@@ -164,7 +165,7 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
                 sync_board()
                 board_file = get_paths().board_file
                 if board_file.exists() and not quiet:
-                    emit_line(board_file.read_text(encoding='utf-8'), stream=sys.stdout)
+                    emit_line(read_text(board_file, encoding='utf-8'), stream=sys.stdout)
             cycles += 1
             if args.max_cycles and cycles >= args.max_cycles:
                 break

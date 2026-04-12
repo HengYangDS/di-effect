@@ -6,8 +6,11 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_dependency_consistency as module
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Tests
@@ -131,3 +134,12 @@ def test_main_emits_error_when_pyproject_is_invalid(monkeypatch, tmp_path: Path)
     assert messages == [
         'Dependency consistency error: packages/pkg-demo/pyproject.toml: invalid dependency table.'
     ]
+
+
+def test_collect_dependency_state_formats_invalid_pyproject_path(tmp_path: Path) -> None:
+    pyproject = tmp_path / 'packages' / 'pkg-demo' / 'pyproject.toml'
+    pyproject.parent.mkdir(parents=True, exist_ok=True)
+    write_toml_text_file(pyproject, '[project\nname = "pkg-demo"\n')
+
+    with pytest.raises(ValueError, match=r'packages/pkg-demo/pyproject\.toml:'):
+        module._collect_dependency_state(tmp_path)  # noqa: SLF001

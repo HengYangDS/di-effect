@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
-
 import pytest
 
 from examples.data_ingestion._database.constants import KAFKA_BOOTSTRAP
@@ -16,6 +14,7 @@ from examples.dsl_and_pipelines.pipeline import build_strict_issues
 from examples.foundations.effect_basics import Config
 from examples.foundations.effect_basics import build_url
 from examples.orchestration.web_flask import app as wsgi_app
+from tests._json import parse_json_document_text
 
 # ============================================================================
 # Helpers
@@ -88,7 +87,7 @@ def test_wsgi_example_health_endpoint():
     )
     assert status.startswith('200')
     assert headers['Content-Type'] == 'application/json'
-    payload = json.loads(body.decode('utf-8'))
+    payload = parse_json_document_text(body.decode('utf-8'))
     assert payload == {'status': 'ok'}
 
 
@@ -105,7 +104,7 @@ def test_wsgi_example_root_endpoint():
     )
     assert status.startswith('200')
     assert headers['Content-Type'] == 'application/json'
-    payload = json.loads(body.decode('utf-8'))
+    payload = parse_json_document_text(body.decode('utf-8'))
     assert payload['request_id'] == 'req-123'
     assert payload['user_id'] == 'user-1'
     assert payload['trace_id'] == 'trace-9'

@@ -4,10 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.maintenance import update_doc_auto_blocks as mod
+from tests._json import write_json_mapping_file
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -48,7 +50,7 @@ def test_render_freshness_table_uses_fixed_width_columns() -> None:
     lines = mod._render_freshness_table(
         [
             {
-                'path': 'docs/studies/legacy-control-plane-operating-model-v1.md',
+                'path': 'docs/studies/archives/control-plane-operating-model-v1.md',
                 'class': 'core',
                 'last_updated': 'missing',
                 'age': None,
@@ -59,9 +61,9 @@ def test_render_freshness_table_uses_fixed_width_columns() -> None:
 
     assert lines == [
         '',
-        '| Path                                                    | Class | Last Updated | Age (days) | Issue            |',
-        '| ------------------------------------------------------- | ----- | ------------ | ---------- | ---------------- |',
-        '| docs/studies/legacy-control-plane-operating-model-v1.md | core  | missing      |            | missing metadata |',
+        '| Path                                                      | Class | Last Updated | Age (days) | Issue            |',
+        '| --------------------------------------------------------- | ----- | ------------ | ---------- | ---------------- |',
+        '| docs/studies/archives/control-plane-operating-model-v1.md | core  | missing      |            | missing metadata |',
     ]
 
 
@@ -87,7 +89,8 @@ def test_read_junit_includes_error_count(tmp_path: Path) -> None:
 
 def test_read_coverage_fail_under_reads_percent_threshold(tmp_path: Path) -> None:
     pyproject = tmp_path / 'pyproject.toml'
-    pyproject.write_text(
+    write_toml_mapping_text_file(
+        pyproject,
         '\n'.join(
             [
                 '[tool.coverage.report]',
@@ -95,27 +98,47 @@ def test_read_coverage_fail_under_reads_percent_threshold(tmp_path: Path) -> Non
                 '',
             ]
         ),
-        encoding='utf-8',
     )
 
     assert mod._read_coverage_fail_under(pyproject) == 0.95  # noqa: SLF001
 
 
+def test_read_python_policy_reads_shared_python_policy(tmp_path: Path) -> None:
+    pyproject = tmp_path / 'pyproject.toml'
+    write_toml_mapping_text_file(
+        pyproject,
+        '\n'.join(
+            [
+                '[tool.di_effect.python]',
+                'min = "3.10"',
+                'max = "3.13"',
+                'default = "3.12"',
+            ]
+        )
+        + '\n',
+    )
+
+    assert mod._read_python_policy(pyproject) == {  # noqa: SLF001
+        'min': '3.10',
+        'max': '3.13',
+        'default': '3.12',
+    }
+
+
 def test_read_summary_returns_status_commit_and_dirty(tmp_path: Path) -> None:
     summary = tmp_path / 'summary.json'
-    summary.write_text(
-        json.dumps(
-            {
-                'status': 'failed',
-                'run': {
-                    'start': '2026-03-10T11:52:23Z',
-                    'end': '2026-03-10T11:53:46Z',
-                    'git': {'commit': 'd4c5e3ef', 'dirty': 'true'},
-                },
-                'collection': {'selected': 12, 'deselected': 3, 'total': 15},
-            }
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        summary,
+        {
+            'status': 'failed',
+            'run': {
+                'start': '2026-03-10T11:52:23Z',
+                'end': '2026-03-10T11:53:46Z',
+                'git': {'commit': 'd4c5e3ef', 'dirty': 'true'},
+            },
+            'collection': {'selected': 12, 'deselected': 3, 'total': 15},
+        },
+        indent=None,
     )
 
     assert mod._read_summary(summary) == {  # noqa: SLF001
@@ -233,9 +256,7 @@ def test_render_package_inventory_links_to_package_readmes(tmp_path: Path) -> No
 def test_render_package_inventory_links_to_directory_when_readme_missing(tmp_path: Path) -> None:
     package_dir = tmp_path / 'packages' / 'di-effect-demo'
     package_dir.mkdir(parents=True)
-    (package_dir / 'pyproject.toml').write_text(
-        '[project]\nname = "di-effect-demo"\n', encoding='utf-8'
-    )
+    write_toml_mapping(package_dir / 'pyproject.toml', {'project': {'name': 'di-effect-demo'}})
 
     rendered = mod._render_package_inventory(  # noqa: SLF001
         tmp_path,

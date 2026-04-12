@@ -56,6 +56,8 @@ from _primary_worktree_guards import (
 from _primary_worktree_guards import (
     run_primary_worktree_mutation_guard as _shared_run_primary_worktree_mutation_guard,
 )
+from _repo_env import load_stdlib_text_module
+from _repo_env import load_tooling_commands_module
 from _repo_env import resolve_tools_env_file
 from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
@@ -159,7 +161,8 @@ def _staged_files() -> List[str]:
         check=True,
     )
     paths = [p for p in result.stdout.split(b'\0') if p]
-    return [p.decode('utf-8', errors='replace') for p in paths]
+    decoder = load_tooling_commands_module().decode_external_text
+    return [decoder(p) for p in paths]
 
 
 def _unstaged_files(repo_root: Path) -> List[str]:
@@ -170,7 +173,8 @@ def _unstaged_files(repo_root: Path) -> List[str]:
         check=True,
     )
     paths = [p for p in result.stdout.split(b'\0') if p]
-    return [p.decode('utf-8', errors='replace') for p in paths]
+    decoder = load_tooling_commands_module().decode_external_text
+    return [decoder(p) for p in paths]
 
 
 def _read_index(path: str) -> Optional[bytes]:
@@ -303,8 +307,7 @@ def _is_root_artifact_check_fresh(repo_root: Path) -> bool:
 def _mark_root_artifact_check_success(repo_root: Path) -> None:
     """Write/update cache marker for successful root-artifact checks."""
     cache_path = _root_artifact_cache_path(repo_root)
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-    with cache_path.open('w', encoding='utf-8', newline='\n') as handle:
+    with load_stdlib_text_module().open_text(cache_path, mode='w', ensure_parent=True) as handle:
         handle.write(f'ts={time.time():.3f}\n')
 
 
@@ -349,10 +352,9 @@ def _write_changed_files_manifest(repo_root: Path, paths: Sequence[str]) -> Opti
     if not unique:
         return None
     manifest_path = repo_root / PRE_COMMIT_CHANGED_FILES_MANIFEST_RELATIVE
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    with manifest_path.open('w', encoding='utf-8', newline='\n') as handle:
-        for item in unique:
-            handle.write(f'{item}\n')
+    content = '\n'.join(unique) + '\n'
+    with load_stdlib_text_module().open_text(manifest_path, mode='w', ensure_parent=True) as handle:
+        handle.write(content)
     return PRE_COMMIT_CHANGED_FILES_MANIFEST_RELATIVE.as_posix()
 
 
@@ -450,7 +452,7 @@ def _build_pre_commit_steps(
         staged_paths=staged_paths,
         config_exists=config_exists,
         root_artifact_required=root_artifact_required,
-        universal_gate_enforced=_env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=False),
+        universal_gate_enforced=_env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=True),
         universal_gate_enforce_env=UNIVERSAL_GATE_MIRROR_ENFORCE_ENV,
     )
 
@@ -565,7 +567,7 @@ def _run_universal_gate_mirror(
                 reuse_shadow_root=reuse_shadow_root,
             ).returncode
         )
-    if code == 0 or _env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=False):
+    if code == 0 or _env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=True):
         return code
     sys.stderr.write(
         '[pre-commit] WARN: universal gate mirror failed '

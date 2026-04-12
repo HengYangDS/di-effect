@@ -26,10 +26,12 @@ dependencies = [
   # ---------------------------------------------------------------------------
   "di-effect-core>=0.3.0",
   "di-effect-compat>=0.3.0",
+  "di-effect-stdlib>=0.3.0",
   "di-effect-data>=0.3.0",
   "di-effect-db>=0.3.0",
   "di-effect-cloud>=0.3.0",
   "di-effect-dataframe>=0.3.0",
+  "di-effect-adapters>=0.3.0",
 ]
 
 # ==============================================================================

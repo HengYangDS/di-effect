@@ -137,12 +137,14 @@ commands.
 - Upgrade pip: ENV-15.
 - Install dev deps (pinned): `python -m pip install -r .config/requirements/requirements-dev.lock`
   using [requirements-dev.lock](../../.config/requirements/requirements-dev.lock).
+- Validate or repair the active interpreter toolchain: ENV-19.
 - Fallback when lockfile is intentionally unavailable: ENV-04.
 
 ### uv
 
 - Create the venv: ENV-02.
 - Sync dev deps: ENV-03.
+- Validate or repair the active interpreter toolchain: ENV-19.
 - Optional extras (additive): ENV-17 or ENV-18 (use uv's pip wrapper if needed).
 - Lockfile refresh: RUN-72 (all lockfiles) or RUN-73 (optional only).
 
@@ -220,7 +222,8 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
   `origin/agents/*` branches plus merged local legacy `agents/*` branches. It preserves `task/*`
   branches and any branch still bound to an active linked worktree. Use `just git-clean` or
   `just git-clean-dry` to run manually.
-- Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at
+- Pre-commit hooks are optional but recommended (run ENV-19 first, then RUN-93 / RUN-96; config
+  lives at
   [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml)). The set includes:
 
   - Secrets: gitleaks ([`.gitleaksignore`](../../.gitleaksignore) supports fingerprints for false

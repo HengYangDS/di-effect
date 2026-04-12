@@ -12,6 +12,8 @@ Boundary: Pure log parsing only; no subprocesses, filesystem mutation, or networ
 import re
 from pathlib import Path
 
+from di_effect_stdlib.io.text import read_text
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -57,7 +59,7 @@ def diagnose_smoke_failure(*, name: str, exc: BaseException, errlog_path: Path) 
 def _smoke_failure_hint_from_errlog(*, name: str, errlog_path: Path) -> str:
     """Extract actionable hints from one smoke stderr log."""
     try:
-        content = errlog_path.read_text(encoding='utf-8', errors='ignore')
+        content = read_text(errlog_path, encoding='utf-8', errors='ignore')
     except OSError:
         content = ''
     if not content:

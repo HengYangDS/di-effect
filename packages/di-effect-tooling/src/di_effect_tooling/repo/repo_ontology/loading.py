@@ -14,8 +14,7 @@ from typing import Dict
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 from di_effect_tooling.repo.repo_ontology.catalog import RepoAssetKind
 from di_effect_tooling.repo.repo_ontology.catalog import RepoRelationType
@@ -109,14 +108,13 @@ def _load_toml_table(path: Path) -> Dict[str, object]:
         TypeError: Raised when the operation fails.
     """
     try:
-        payload = tomllib.loads(read_text(path, encoding='utf-8-sig'))
+        return load_toml_mapping(path, encoding='utf-8')
     except FileNotFoundError:
         raise
+    except TypeError as exc:
+        raise TypeError(f'RepoOS TOML must decode to a table: {path.as_posix()}') from exc
     except Exception as exc:
         raise ValueError(f'invalid RepoOS TOML: {path.as_posix()}') from exc
-    if not isinstance(payload, dict):
-        raise TypeError(f'RepoOS TOML must decode to a table: {path.as_posix()}')
-    return payload
 
 
 def _table_rows(raw: object, *, field: str) -> Tuple[Dict[str, object], ...]:

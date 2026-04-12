@@ -11,7 +11,6 @@ Boundary: Uses temporary filesystem fixtures only.
 
 import builtins
 import hashlib
-import json
 import os
 from pathlib import Path
 
@@ -35,6 +34,9 @@ from di_effect_stdlib.resources.resolver import parse_resource_uri
 from di_effect_stdlib.resources.resolver import resolve_resource_path
 from di_effect_stdlib.resources.types import ResourceRecord
 from di_effect_stdlib.resources.types import ResourceUri
+from tests._json import load_json_mapping_file
+from tests._json import write_json_document_file
+from tests._toml import write_toml_mapping_file
 
 # ============================================================================
 # Tests
@@ -159,7 +161,7 @@ def test_resource_registry_from_json_and_load(tmp_path: Path):
         ]
     }
     path = tmp_path / 'registry.json'
-    path.write_text(json.dumps(payload), encoding='utf-8')
+    write_json_document_file(path, payload, indent=None)
     registry = ResourceRegistry.from_json(path.read_text(encoding='utf-8'))
     assert registry.get('res://test/pack/sql/common/examples/sample@v1') is not None
     registry = ResourceRegistry.load_json(str(path))
@@ -254,7 +256,7 @@ def test_resolve_resource_uri_with_registry(tmp_path: Path):
     }
     registry_path = tmp_path / 'registry' / 'resources.json'
     registry_path.parent.mkdir(parents=True)
-    registry_path.write_text(json.dumps(registry), encoding='utf-8')
+    write_json_document_file(registry_path, registry, indent=None)
     config = ResourceResolverConfig(packs_root=packs_root, registry_path=registry_path)
     resolved = resolve_resource_path(uri, config=config)
     assert resolved == script_path
@@ -321,7 +323,7 @@ def test_resolve_resource_uri_uses_extra_pack_roots(tmp_path: Path):
     }
     registry_path = tmp_path / 'registry' / 'resources.json'
     registry_path.parent.mkdir(parents=True)
-    registry_path.write_text(json.dumps(registry), encoding='utf-8')
+    write_json_document_file(registry_path, registry, indent=None)
     config = ResourceResolverConfig(
         packs_root=None,
         extra_packs_roots=(extra_root,),
@@ -518,7 +520,7 @@ def test_resource_resolution_audit_writes_jsonl(tmp_path: Path, monkeypatch):
     rel_path = build_sql_relpath(name='foo', include_scripts_root=False)
     resolved = resolve_resource_path(rel_path, config=config)
     assert resolved == target
-    payload = json.loads(audit_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(audit_path)
     assert payload['path'] == str(target)
     assert payload['source'] == 'relative'
 
@@ -552,11 +554,14 @@ def test_resolve_resource_uses_pack_sources_file(tmp_path: Path, monkeypatch):
     }
     registry_path = tmp_path / 'registry' / 'resources.json'
     registry_path.parent.mkdir(parents=True)
-    registry_path.write_text(json.dumps(registry), encoding='utf-8')
+    write_json_document_file(registry_path, registry, indent=None)
     sources_path = tmp_path / 'pack-sources.toml'
-    sources_path.write_text(
-        f'schema_version = 1\nroots = ["{packs_root.as_posix()}"]\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        sources_path,
+        {
+            'schema_version': 1,
+            'roots': [packs_root.as_posix()],
+        },
     )
     monkeypatch.setenv('DI_EFFECT_PACK_SOURCES_FILE', str(sources_path))
     monkeypatch.setenv('DI_EFFECT_RESOURCE_REGISTRY', str(registry_path))
@@ -598,11 +603,14 @@ def test_resolve_resource_uses_default_pack_sources(tmp_path: Path, monkeypatch)
     }
     registry_path = root / 'registry' / 'resources.json'
     registry_path.parent.mkdir(parents=True)
-    registry_path.write_text(json.dumps(registry), encoding='utf-8')
+    write_json_document_file(registry_path, registry, indent=None)
     sources_path = root / 'resources' / 'pack-sources.toml'
-    sources_path.write_text(
-        f'schema_version = 1\nroots = ["{extra_root.as_posix()}"]\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        sources_path,
+        {
+            'schema_version': 1,
+            'roots': [extra_root.as_posix()],
+        },
     )
     monkeypatch.chdir(root)
     monkeypatch.setenv('DI_EFFECT_RESOURCE_REGISTRY', str(registry_path))
@@ -669,6 +677,7 @@ def test_env_paths_multiple(monkeypatch, tmp_path):
 
 def test_load_pack_sources_payload_invalid(tmp_path: Path):
     path = tmp_path / 'pack-sources.toml'
+    # Intentionally invalid TOML: allow_direct_toml_write
     path.write_text('=', encoding='utf-8')
     assert resolver_module._load_pack_sources_payload(path) is None
 
@@ -691,7 +700,7 @@ def test_resolve_pack_source_paths(tmp_path: Path):
 
 def test_load_pack_sources_file_empty(tmp_path: Path):
     path = tmp_path / 'pack-sources.toml'
-    path.write_text('schema_version = 1\n', encoding='utf-8')
+    write_toml_mapping_file(path, {'schema_version': 1})
     assert resolver_module._load_pack_sources_file(path) == ()
 
 

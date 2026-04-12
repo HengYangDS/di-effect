@@ -33,7 +33,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import click
 from di_effect_tooling.cli.runtime import run_app
@@ -224,7 +224,8 @@ def run(  # noqa: PLR0913
 ) -> int:
     """Run the command."""
     _validate_action(action)
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         action=action,
         dag_id=dag_id,
         compose_file=compose_file,
@@ -247,10 +248,6 @@ def run(  # noqa: PLR0913
         dry_run=dry_run,
         skip_runs=skip_runs,
         skip_logs=skip_logs,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

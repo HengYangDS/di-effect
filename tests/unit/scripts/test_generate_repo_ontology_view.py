@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import di_effect_tooling.repo.repo_ontology.constants as repo_ontology_constants
 from scripts.generate import generate_repo_ontology_view as module
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -243,7 +244,7 @@ def test_check_artifacts_rejects_legacy_generated_timestamp_line(tmp_path: Path)
     output_json = tmp_path / 'repo_ontology.json'
     output_md = tmp_path / 'repo_ontology.md'
 
-    output_json.write_text('{}\n', encoding='utf-8')
+    write_json_mapping_file(output_json, {}, indent=None)
     output_md.write_text(
         markdown.replace(
             '- Meta root: `.config/tooling/repo/meta`',

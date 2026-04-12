@@ -17,6 +17,8 @@ import os
 
 __all__ = [
     'normalize_pythonpath',
+    'normalize_rel_path',
+    'normalize_repo_path',
     'normalize_slash_path',
 ]
 
@@ -35,6 +37,37 @@ def normalize_slash_path(value: str) -> str:
         str: Normalized path string.
     """
     return value.replace('\\', '/')
+
+
+def normalize_rel_path(value: str) -> str:
+    """Normalize one repo-relative path token to POSIX form.
+
+    Args:
+        value (str): Raw repo-relative path token.
+
+    Returns:
+        str: Normalized token with one leading ``./`` removed.
+    """
+    token = normalize_slash_path(value).strip()
+    if token.startswith('./'):
+        token = token[2:]
+    return token
+
+
+def normalize_repo_path(value: object) -> str:
+    """Normalize one generic repo path candidate to canonical relative form.
+
+    Args:
+        value (object): Candidate repo path token.
+
+    Returns:
+        str: Canonical repo-relative token, or empty when blank / ``.``.
+    """
+    text = str(value or '').strip()
+    if not text:
+        return ''
+    normalized = normalize_rel_path(text)
+    return '' if normalized == '.' else normalized
 
 
 def normalize_pythonpath(value: str) -> str:

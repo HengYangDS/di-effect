@@ -9,7 +9,6 @@ Boundary: Does not connect to databases.
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -21,7 +20,9 @@ from typing import Mapping
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_stdlib.config.loaders.files import load_jsonl_mappings
 
 # ============================================================================
 # Exports
@@ -64,12 +65,7 @@ def read_binlog_jsonl(path: Path, *, encoding: str = 'utf-8') -> List[Mapping[st
     Returns:
         List[Mapping[str, object]]: Computed result.
     """
-    events = []
-    for line in path.read_text(encoding=encoding).splitlines():
-        if not line.strip():
-            continue
-        events.append(json.loads(line))
-    return events
+    return list(load_jsonl_mappings(path, encoding=encoding))
 
 
 def binlog_events_to_cdc(
@@ -276,9 +272,9 @@ def _resolve_base_seq(event: Mapping[str, object], *, multiplier: int) -> int:
     binlog_file = event.get('binlog_file')
     log_pos = event.get('log_pos')
     if binlog_file is not None and log_pos is not None:
-        return _binlog_seq(str(binlog_file), _coerce_int(log_pos), multiplier=multiplier)
+        return _binlog_seq(str(binlog_file), normalize_int(log_pos), multiplier=multiplier)
     if 'seq' in event:
-        return _coerce_int(event.get('seq'), default=0)
+        return normalize_int(event.get('seq'), default=0)
     return 0
 
 
@@ -304,29 +300,3 @@ def _resolve_ingest_ts(
     if ingest_lag_s <= 0:
         return source_ts
     return _shift_ts(source_ts, ingest_lag_s)
-
-
-def _coerce_int(value: object, default: int = 0) -> int:
-    """Coerce int.
-
-    Args:
-        value (object): Input value.
-        default (int): Input default.
-
-    Returns:
-        int: Computed result.
-    """
-    if value is None:
-        return default
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return default
-    return default
