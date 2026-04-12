@@ -11,12 +11,12 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -66,14 +66,11 @@ def run(
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Normalize compact metric lines in markdown files."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         check=check,
         min_labels=min_labels,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -101,10 +98,9 @@ def _run(args: SimpleNamespace) -> int:
     rewritten_lines = 0
     for path in candidates:
         try:
-            text = read_text(path, encoding='utf-8-sig', errors='replace')
+            lines = read_lines(path, encoding='utf-8')
         except OSError:
             continue
-        lines = text.splitlines()
         normalized, changed, line_count = _normalize_lines(lines, min_labels=args.min_labels)
         if not changed:
             continue

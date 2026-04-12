@@ -17,12 +17,8 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 
-from di_effect_core.exceptions.config import ConfigError
-from di_effect_stdlib.config.loaders.files import load_toml_file
-from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.repo.packages import (
-    iter_package_pyprojects as iter_package_pyprojects_source,
-)
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.repo.root import repo_root
 
 from ._pyproject_layout_render import _render_build_system
@@ -38,7 +34,6 @@ from ._pyproject_layout_support import _project_core_fields
 # ============================================================================
 
 __all__ = [
-    'iter_package_pyprojects',
     'load_ecosystem_order',
     'render_pyproject',
 ]
@@ -118,23 +113,10 @@ COMPAT_GROUPS = [
     ('TOML Parsing', ['tomli']),
 ]
 
+
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:
-    """Iterate over package pyproject.toml paths.
-
-    Args:
-        root (Optional[Path]): Value for `root`.
-
-    Returns:
-        Iterable[Path]: Computed result.
-    """
-    return iter_package_pyprojects_source(root)
-
-
 def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
     """Load package order from the ecosystem plan document.
 
@@ -148,7 +130,7 @@ def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
     plan_path = base / 'docs' / 'ssot' / 'planning' / '00' / '01-ecosystem-plan.md'
     order: List[str] = []
     if plan_path.exists():
-        lines = read_text(plan_path, encoding='utf-8').splitlines()
+        lines = read_lines(plan_path, encoding='utf-8')
         for name in _iter_package_table_rows(lines):
             if name.startswith('di-effect-') and name not in order:
                 order.append(name)
@@ -207,9 +189,9 @@ def _load_toml(path: Path) -> Dict[str, object]:
         ValueError: Raised when validation or execution fails.
     """
     try:
-        return load_toml_file(str(path))
-    except ConfigError as exc:
-        message = f'Failed to parse {path}: {exc.message}'
+        return load_toml_mapping(path, encoding='utf-8')
+    except (OSError, TypeError, ValueError) as exc:
+        message = f'Failed to parse {path}: {exc}'
         raise ValueError(message) from exc
 
 

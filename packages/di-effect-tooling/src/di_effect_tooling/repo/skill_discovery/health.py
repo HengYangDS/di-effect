@@ -9,7 +9,6 @@ Boundary: Repo-local filesystem reads only; no path-resolution strategy.
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -17,7 +16,9 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
+from di_effect_stdlib.config.loaders.files import load_json_document
+from di_effect_tooling.repo.chronicle_runtime import event_timestamp
+from di_effect_tooling.workflow.coercion import parse_utc_timestamp
 
 # ============================================================================
 # Exports
@@ -25,7 +26,7 @@ from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 __all__ = [
     'collect_input_health',
-    'count_recent_event_rows',
+    'count_recent_chronicle_rows',
     'event_timestamp',
     'load_assumptions',
     'summarize_input_health',
@@ -35,16 +36,7 @@ __all__ = [
 # Public API
 # ============================================================================
 
-_EVENT_TIMESTAMP_FIELDS = (
-    'ts',
-    'timestamp',
-    'finished_at',
-    'started_at',
-    'generated_at',
-    'created_at',
-    'updated_at',
-)
-_INPUT_HEALTH_BLOCKING_KEYS = ('events_log',)
+_INPUT_HEALTH_BLOCKING_KEYS = ('chronicle',)
 _INPUT_HEALTH_ADVISORY_STATUSES = {
     'assumptions_root': {'empty', 'stale'},
 }
@@ -70,8 +62,8 @@ def load_assumptions(
     for path in sorted(evidence_root.glob('**/assumptions.json')):
         file_mtime = _path_mtime_utc(path)
         try:
-            payload = json.loads(path.read_text(encoding='utf-8'))
-        except ValueError:
+            payload = load_json_document(path)
+        except (OSError, UnicodeDecodeError, ValueError):
             continue
         if not isinstance(payload, list):
             continue
@@ -86,33 +78,11 @@ def load_assumptions(
     return rows
 
 
-def event_timestamp(row: Dict[str, object]) -> Optional[datetime]:
-    """Resolve event timestamps across control-plane and autonomy schemas.
+def count_recent_chronicle_rows(rows: List[Dict[str, object]], cutoff: datetime) -> int:
+    """Count chronicle rows considered inside the active discovery window.
 
     Args:
-        row (Dict[str, object]): Event row payload.
-
-    Returns:
-        Optional[datetime]: Parsed UTC timestamp, or `None`.
-    """
-    for key in _EVENT_TIMESTAMP_FIELDS:
-        parsed = _coerce_timestamp(row.get(key))
-        if parsed is not None:
-            return parsed
-    payload = row.get('payload')
-    if isinstance(payload, dict):
-        for key in _EVENT_TIMESTAMP_FIELDS:
-            parsed = _coerce_timestamp(payload.get(key))
-            if parsed is not None:
-                return parsed
-    return None
-
-
-def count_recent_event_rows(rows: List[Dict[str, object]], cutoff: datetime) -> int:
-    """Count event rows considered inside the active discovery window.
-
-    Args:
-        rows (List[Dict[str, object]]): Candidate event rows.
+        rows (List[Dict[str, object]]): Candidate chronicle rows.
         cutoff (datetime): Discovery-window cutoff.
 
     Returns:
@@ -130,7 +100,7 @@ def count_recent_event_rows(rows: List[Dict[str, object]], cutoff: datetime) -> 
 def collect_input_health(
     *,
     evidence_root: Path,
-    events_resolution: Dict[str, object],
+    chronicle_resolution: Dict[str, object],
     assumptions_resolution: Dict[str, object],
     tests_summary_resolution: Dict[str, object],
     coverage_xml_resolution: Dict[str, object],
@@ -141,7 +111,7 @@ def collect_input_health(
 
     Args:
         evidence_root (Path): Resolved assumptions root.
-        events_resolution (Dict[str, object]): Events resolution payload.
+        chronicle_resolution (Dict[str, object]): Chronicle resolution payload.
         assumptions_resolution (Dict[str, object]): Assumptions resolution payload.
         tests_summary_resolution (Dict[str, object]): Tests summary resolution payload.
         coverage_xml_resolution (Dict[str, object]): Coverage XML resolution payload.
@@ -152,11 +122,11 @@ def collect_input_health(
         Dict[str, Dict[str, object]]: Input-health map.
     """
     return {
-        'events_log': _describe_path_health(
-            path=Path(str(events_resolution.get('path') or '')),
+        'chronicle': _describe_path_health(
+            path=Path(str(chronicle_resolution.get('path') or '')),
             cutoff=cutoff,
-            configured_path=Path(str(events_resolution.get('configured_path') or '')),
-            source=str(events_resolution.get('source') or 'configured'),
+            configured_path=Path(str(chronicle_resolution.get('configured_path') or '')),
+            source=str(chronicle_resolution.get('source') or 'configured'),
         ),
         'assumptions_root': _describe_assumption_health(
             evidence_root=evidence_root,
@@ -200,7 +170,7 @@ def summarize_input_health(input_health: object) -> Dict[str, object]:
     degraded: List[str] = []
     advisory: List[str] = []
     for name in (
-        'events_log',
+        'chronicle',
         'assumptions_root',
         'tests_summary',
         'coverage_xml',

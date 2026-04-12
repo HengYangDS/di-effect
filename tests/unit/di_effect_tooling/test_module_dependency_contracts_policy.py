@@ -6,8 +6,11 @@
 
 import importlib
 
+import pytest
+
 import di_effect_tooling.repo.module_dependency_contracts_policy as module
 import di_effect_tooling.repo.root as root_module
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Helpers
@@ -81,7 +84,9 @@ def test_defaults_are_loaded():
     ] == (
         'mod:di-effect-tooling.git',
         'mod:di-effect-tooling.process',
+        'mod:di-effect-tooling.repo.naming',
         'mod:di-effect-tooling.repo.support',
+        'mod:di-effect-tooling.repo.worktree_base',
     )
     assert (
         'packages/di-effect-tooling/src/di_effect_tooling/repo/runbook_registry_inventory.py'
@@ -103,7 +108,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         encoding='utf-8',
     )
     policy_path = tmp_path / 'module_dependency_contracts.toml'
-    policy_path.write_text(_policy_text(), encoding='utf-8')
+    write_toml_mapping_text_file(policy_path, _policy_text())
 
     original_repo_root = root_module.repo_root
     monkeypatch.setenv('DI_EFFECT_MODULE_DEPENDENCY_CONTRACTS_PATH', str(policy_path))
@@ -123,3 +128,78 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         monkeypatch.delenv('DI_EFFECT_MODULE_DEPENDENCY_CONTRACTS_PATH', raising=False)
         monkeypatch.setattr(root_module, 'repo_root', original_repo_root)
         importlib.reload(reloaded)
+
+
+def test_policy_rejects_cross_assembly_targets(monkeypatch, tmp_path):
+    (tmp_path / 'packages' / 'di-effect-demo' / 'src' / 'di_effect_demo' / 'core').mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+<<<<<<< HEAD
+    (tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py').parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+    (tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py').write_text(
+||||||| a4a8a6a8c
+=======
+    (
+        tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py'
+    ).parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+    (
+        tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py'
+    ).write_text(
+>>>>>>> dev
+        'VALUE = 1\n',
+        encoding='utf-8',
+    )
+    policy_path = tmp_path / 'module_dependency_contracts.toml'
+    write_toml_mapping_text_file(
+        policy_path,
+        '\n'.join(
+            [
+                '[meta]',
+                'version = 1',
+                'owner = "architecture-committee"',
+                'updated = "2026-03-26"',
+                '',
+                '[contracts]',
+                'module_asset_kind = "Module"',
+                'assembly_asset_kind = "Assembly"',
+                '',
+                '[[module_scope]]',
+                'module_scope_id = "mod:di-effect-demo.core"',
+                'module_scope = "di-effect-demo.core"',
+                'assembly_id = "pkg:di-effect-demo"',
+                'assembly = "di-effect-demo"',
+                'owned_paths = ["packages/di-effect-demo/src/di_effect_demo/core/"]',
+                'allowed_dependency_ids = ["mod:di-effect-other.shared"]',
+                '',
+                '[[module_scope]]',
+                'module_scope_id = "mod:di-effect-other.shared"',
+                'module_scope = "di-effect-other.shared"',
+                'assembly_id = "pkg:di-effect-other"',
+                'assembly = "di-effect-other"',
+                'owned_paths = ["packages/di-effect-other/src/di_effect_other/shared.py"]',
+                'allowed_dependency_ids = []',
+            ]
+        )
+        + '\n',
+    )
+
+    original_repo_root = root_module.repo_root
+    monkeypatch.setenv('DI_EFFECT_MODULE_DEPENDENCY_CONTRACTS_PATH', str(policy_path))
+    monkeypatch.setattr(root_module, 'repo_root', lambda: tmp_path)
+    try:
+        with pytest.raises(
+            ValueError,
+            match="module scope 'di-effect-demo.core' must not target a different assembly",
+        ):
+            importlib.reload(module)
+    finally:
+        monkeypatch.delenv('DI_EFFECT_MODULE_DEPENDENCY_CONTRACTS_PATH', raising=False)
+        monkeypatch.setattr(root_module, 'repo_root', original_repo_root)
+        importlib.reload(module)

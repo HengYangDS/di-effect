@@ -12,6 +12,22 @@ Back: [Guides - Reference](README.md)
 - Keep config sources explicit (CLI, env, file) and auditable.
 
 ---
+## Governed Entrypoint
+
+- Canonical wrapper: `prepare_cli_args(...)`
+- Required shared options: `CONFIG_OPTION`, `CONFIG_SECTION_OPTION`, `LOG_JSON_OPTION`
+- Required wiring token: `script_path=Path(__file__)`
+- Governed entrypoints should construct their runtime namespace through `prepare_cli_args(...)` directly.
+
+---
+## Governed Entrypoint
+
+- Canonical wrapper: `prepare_cli_args(...)`
+- Required shared options: `CONFIG_OPTION`, `CONFIG_SECTION_OPTION`, `LOG_JSON_OPTION`
+- Required wiring token: `script_path=Path(__file__)`
+- Governed entrypoints should construct their runtime namespace through `prepare_cli_args(...)` directly.
+
+---
 
 ## Precedence Order (Highest to Lowest)
 

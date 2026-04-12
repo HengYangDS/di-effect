@@ -9,7 +9,6 @@ Boundary: filesystem reads/writes only for explicit atlas and baseline paths; no
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -19,8 +18,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.repo.section_governance.results import FileResult
@@ -83,14 +82,13 @@ def load_trend_baseline(path: Path) -> Tuple[dict, Tuple[str, ...]]:
     if not path.is_file():
         return {}, (f'missing trend baseline: {path.as_posix()}',)
     try:
-        payload = json.loads(read_text(path, encoding='utf-8'))
+        return load_json_mapping(path, encoding='utf-8'), ()
     except OSError as exc:
         return {}, (f'unable to read trend baseline {path.as_posix()}: {exc}',)
-    except Exception as exc:  # noqa: BLE001 - strict parse errors
+    except ValueError as exc:
         return {}, (f'unable to parse trend baseline {path.as_posix()}: {exc}',)
-    if not isinstance(payload, dict):
+    except TypeError:
         return {}, (f'trend baseline must be a JSON object: {path.as_posix()}',)
-    return payload, ()
 
 
 def compare_baseline(current_summary: dict, baseline_payload: dict) -> Tuple[dict, List[str]]:
@@ -223,9 +221,11 @@ def write_atlas(root: Path, atlas_out: str, payload: dict) -> None:
     output_path = Path(atlas_out)
     if not output_path.is_absolute():
         output_path = root / output_path
-    write_text(
+    write_json_document(
         output_path,
-        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        payload,
+        indent=2,
+        sort_keys=True,
         encoding='utf-8',
         newline='\n',
         ensure_parent=True,

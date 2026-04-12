@@ -6,14 +6,15 @@
 
 from pathlib import Path
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.cli.package_metadata_runtime import PACKAGE_METADATA_ERROR_EXIT_CODE
+from di_effect_tooling.cli.package_metadata_runtime import (
+    collect_package_records_or_emit_check_error,
+)
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.package_build_targets_policy import (
     PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE,
@@ -24,7 +25,6 @@ from di_effect_tooling.repo.package_build_targets_policy import (
 from di_effect_tooling.repo.package_build_targets_policy import (
     PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES,
 )
-from di_effect_tooling.repo.packages import iter_package_pyprojects
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -32,28 +32,14 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+CHECK_TITLE = 'Package build targets'
 
 
 EXPECTED_SOURCES = list(PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES)
 EXPECTED_FORCE_INCLUDE = dict(PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE)
 
+
 # ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]]:
-    """Iterate package pyprojects with names."""
-    for pyproject in iter_package_pyprojects(root):
-        data = load_pyproject(pyproject)
-        project = data.get('project')
-        if not isinstance(project, dict):
-            continue
-        name = project.get('name')
-        if isinstance(name, str) and name:
-            yield name, pyproject
-
-
 def _as_list(value: object) -> Optional[List[str]]:
     """Return as list."""
     if value is None:
@@ -151,17 +137,24 @@ def main() -> int:
     """CLI entrypoint."""
     root = repo_root()
     errors: List[str] = []
+    packages = collect_package_records_or_emit_check_error(CHECK_TITLE, root=root)
+    if packages is None:
+        return PACKAGE_METADATA_ERROR_EXIT_CODE
 
-    for name, pyproject in _iter_package_pyprojects_with_names(root):
-        data = load_pyproject(pyproject)
-        rel_path = pyproject.relative_to(root).as_posix()
-        _validate_targets(data, project_name=name, rel_path=rel_path, errors=errors)
+    for package in packages:
+        rel_path = package.pyproject_path.relative_to(root).as_posix()
+        _validate_targets(
+            package.data,
+            project_name=package.name,
+            rel_path=rel_path,
+            errors=errors,
+        )
 
     if errors:
-        emit_check_failure_report('Package build targets', issues=errors)
+        emit_check_failure_report(CHECK_TITLE, issues=errors)
         return 1
 
-    emit_check_success('Package build targets')
+    emit_check_success(CHECK_TITLE)
     return 0
 
 

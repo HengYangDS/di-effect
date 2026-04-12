@@ -9,7 +9,6 @@ Boundary: Repo-local path selection only; no diagnostic summarization.
 # Imports
 # ============================================================================
 
-import json
 import os
 from pathlib import Path
 from typing import Callable
@@ -20,10 +19,10 @@ from typing import Optional
 from typing import Tuple
 from xml.etree import ElementTree as ET
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_tooling.evidence.session import resolve_evidence_dir as resolve_runtime_evidence_dir
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_EVENTS_JSONL
-from di_effect_tooling.repo.paths.tools_state import resolve_tools_state_subdir
-from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
+from di_effect_tooling.repo.chronicle_runtime import resolve_chronicle_input
+from di_effect_tooling.repo.chronicle_runtime import resolve_primary_worktree_root
 
 # ============================================================================
 # Exports
@@ -45,7 +44,7 @@ def resolve_discovery_inputs(
     *,
     root: Path,
     evidence_root: Path,
-    events_path: Path,
+    chronicle_path: Path,
     tests_summary_path: Path,
     coverage_xml_path: Path,
     primary_worktree_resolver: Optional[Callable[..., object]] = None,
@@ -55,7 +54,7 @@ def resolve_discovery_inputs(
     Args:
         root (Path): Repository root.
         evidence_root (Path): Configured assumptions root.
-        events_path (Path): Configured events log path.
+        chronicle_path (Path): Configured Chronicle path.
         tests_summary_path (Path): Configured tests summary path.
         coverage_xml_path (Path): Configured coverage XML path.
         primary_worktree_resolver (Optional[Callable[..., object]]): Optional resolver override
@@ -64,7 +63,7 @@ def resolve_discovery_inputs(
     Returns:
         Dict[str, Dict[str, object]]: Resolved input descriptors.
     """
-    primary_root = _resolve_primary_worktree_root(
+    primary_root = resolve_primary_worktree_root(
         root,
         primary_worktree_resolver=primary_worktree_resolver,
     )
@@ -84,14 +83,14 @@ def resolve_discovery_inputs(
         tests_summary_path=Path(str(tests_summary.get('path') or coverage_xml_path)),
         primary_root=primary_root,
     )
-    events_log = _resolve_events_input(
+    chronicle = _resolve_chronicle_input(
         root=root,
-        configured_path=events_path,
+        configured_path=chronicle_path,
         primary_root=primary_root,
     )
     return {
         'assumptions_root': assumptions_root,
-        'events_log': events_log,
+        'chronicle': chronicle,
         'tests_summary': tests_summary,
         'coverage_xml': coverage_xml,
     }
@@ -148,33 +147,26 @@ def _resolve_evidence_root(
     )
 
 
-def _resolve_events_input(
+def _resolve_chronicle_input(
     *,
     root: Path,
     configured_path: Path,
     primary_root: Optional[Path] = None,
 ) -> Dict[str, object]:
-    """Resolve events input across shared control-plane and autonomy artifacts.
+    """Resolve Chronicle input across Chronicle and autonomy artifacts.
 
     Args:
         root (Path): Repository root.
-        configured_path (Path): Configured events log path.
+        configured_path (Path): Configured Chronicle path.
         primary_root (Optional[Path]): Primary worktree root, if available.
 
     Returns:
         Dict[str, object]: Resolution payload.
     """
-    candidates = [('configured', configured_path)]
-    candidates.append(
-        (
-            'shared_control_plane',
-            _resolve_shared_control_plane_events_path(root, primary_root=primary_root),
-        )
-    )
-    candidates.append(('autonomy_cycle', root / AUTONOMY_EVENTS_JSONL))
-    return _select_input_resolution(
+    return resolve_chronicle_input(
+        root=root,
         configured_path=configured_path,
-        candidates=candidates,
+        primary_root=primary_root,
     )
 
 
@@ -267,33 +259,6 @@ def _resolve_coverage_xml_input(
     )
 
 
-def _resolve_shared_control_plane_events_path(
-    root: Path,
-    *,
-    primary_root: Optional[Path] = None,
-) -> Path:
-    """Resolve the shared control-plane events log for linked worktrees.
-
-    Args:
-        root (Path): Repository root.
-        primary_root (Optional[Path]): Primary worktree root, if available.
-
-    Returns:
-        Path: Shared events log path.
-    """
-    raw_agents_dir = str(os.environ.get('AGENTS_DIR') or '').strip()
-    if raw_agents_dir:
-        agents_dir = Path(raw_agents_dir)
-        if not agents_dir.is_absolute():
-            agents_dir = (root / agents_dir).resolve()
-        return agents_dir / 'events.log'
-    git_marker = root / '.git'
-    if not git_marker.exists():
-        return resolve_tools_state_subdir(root, 'agents') / 'events.log'
-    state_root = primary_root or root
-    return resolve_tools_state_subdir(state_root, 'agents') / 'events.log'
-
-
 def _candidate_test_report_roots(
     root: Path,
     *,
@@ -330,43 +295,6 @@ def _candidate_test_report_roots(
         unique.append((label, path))
         seen.add(key)
     return unique
-
-
-def _resolve_primary_worktree_root(
-    root: Path,
-    *,
-    primary_worktree_resolver: Optional[Callable[..., object]] = None,
-) -> Optional[Path]:
-    """Return primary worktree root when evaluating from a linked checkout.
-
-    Args:
-        root (Path): Current worktree root.
-        primary_worktree_resolver (Optional[Callable[..., object]]): Optional resolver override
-            used to discover the primary worktree for linked checkout fallback paths.
-
-    Returns:
-        Optional[Path]: Primary worktree root, or `None`.
-    """
-    git_marker = root / '.git'
-    if not git_marker.exists():
-        return None
-    try:
-        resolver = primary_worktree_resolver or evaluate_primary_worktree_branch
-        status = resolver(
-            root,
-            current_root=root,
-        )
-    except RuntimeError:
-        return None
-    primary_worktree = getattr(status, 'primary_worktree', None)
-    primary_root = getattr(primary_worktree, 'path', None)
-    if not isinstance(primary_root, Path):
-        return None
-    resolved_root = root.resolve()
-    resolved_primary = primary_root.resolve()
-    if resolved_primary == resolved_root:
-        return None
-    return resolved_primary
 
 
 def _discover_report_files(
@@ -459,10 +387,8 @@ def _looks_like_test_summary(path: Path) -> bool:
     if not path.exists():
         return False
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return False
-    if not isinstance(payload, dict):
+        payload = load_json_mapping(path, encoding='utf-8')
+    except (OSError, TypeError, ValueError):
         return False
     return any(key in payload for key in ('status', 'exit_code', 'outcomes'))
 

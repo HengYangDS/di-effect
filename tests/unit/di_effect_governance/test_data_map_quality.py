@@ -109,6 +109,19 @@ def test_compute_data_map_impact_with_overlap():
     assert downstream == ('b', 'c')
 
 
+def test_compute_data_map_lineage_without_dataset_registry():
+    snapshot = {
+        'datasets': [],
+        'lineage': [
+            {'from': 'raw', 'to': 'stage'},
+            {'from': 'stage', 'to': 'mart'},
+        ],
+    }
+
+    assert compute_data_map_impact(snapshot, 'raw') == ('mart', 'stage')
+    assert compute_data_map_upstream(snapshot, 'mart') == ('raw', 'stage')
+
+
 def test_diff_data_map_snapshots_ignores_invalid_entries():
     previous = {
         'datasets': [{'id': 'a'}, {'id': None}, 'bad'],

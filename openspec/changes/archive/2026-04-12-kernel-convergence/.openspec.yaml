@@ -1,0 +1,6 @@
+schema: di-effect-spec-driven
+created: 2026-04-12
+# Created 2026-04-12 to anchor BP-025 kernel convergence into the formal governance tree.
+# Defined Wave 1: Architectural Authority Reset (ADR-038/039 alignment).
+# Defined Wave 2: Kernel Execution Convergence (Packages-first).
+# Defined Wave 3: Collaboration Runtime Convergence (Script retirement).

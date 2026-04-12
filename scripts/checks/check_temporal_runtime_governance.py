@@ -142,7 +142,7 @@ def _check_forbidden_tokens(root: Path, paths: Optional[Sequence[Path]] = None) 
     lowered_tokens = {token.lower(): token for token in _FORBIDDEN_TOKENS}
     for path in _iter_requested_scan_paths(root, paths):
         rel = _normalize_rel(root, path)
-        text = read_text(path, encoding='utf-8', errors='replace')
+        text = read_text(path, encoding='utf-8')
         lowered = text.lower()
         for lowered_token, original_token in lowered_tokens.items():
             if lowered_token not in lowered:
@@ -159,7 +159,7 @@ def _check_autonomy_compose_healthcheck(root: Path) -> List[str]:
     path = root / AUTONOMY_COMPOSE_REL
     if not path.exists():
         return [f'missing_file: {AUTONOMY_COMPOSE_REL}']
-    text = read_text(path, encoding='utf-8', errors='replace')
+    text = read_text(path, encoding='utf-8')
     issues: List[str] = []
     if _AUTONOMY_HEALTHCHECK_REQUIRED not in text:
         issues.append('runtime_healthcheck_not_temporal_doctor')
@@ -180,7 +180,7 @@ def _check_dependencies(root: Path) -> List[str]:
         if not path.exists():
             issues.append(f'missing_file: {rel}')
             continue
-        text = read_text(path, encoding='utf-8', errors='replace')
+        text = read_text(path, encoding='utf-8')
         if 'apscheduler' in text.lower():
             issues.append(f'forbidden_dependency_token:apscheduler:{rel}')
     return issues

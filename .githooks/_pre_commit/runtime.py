@@ -24,6 +24,8 @@ from typing import Sequence
 from typing import TextIO
 from typing import Tuple
 
+from _repo_env import load_tooling_commands_module
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -190,7 +192,7 @@ def _stream_command_with_heartbeat(
         stderr=subprocess.STDOUT,
         universal_newlines=True,
         encoding='utf-8',
-        errors='replace',
+        errors=load_tooling_commands_module().EXTERNAL_TEXT_ERRORS,
         bufsize=1,
     )
     stdout = proc.stdout

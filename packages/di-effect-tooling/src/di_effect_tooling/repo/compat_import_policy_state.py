@@ -262,6 +262,11 @@ def _build_import_text_scan_hints() -> Tuple[str, ...]:
 # Module State
 # ============================================================================
 
+CACHE_ENV = 'DI_EFFECT_COMPAT_IMPORTS_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_COMPAT_IMPORTS_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/repo/compat_imports.json')
+
 DISALLOWED_MODULES = _stdlib_same_name_modules()
 DISALLOWED_RUNTIME_MODULES = _compat_runtime_modules()
 DISALLOWED_STDLIB_MODULE_SYMBOLS = _compat_stdlib_module_symbols()
@@ -289,6 +294,7 @@ COMPAT_IMPORT_CACHE_INPUT_PATHS = (
     Path(PY36_COMPAT_POLICY_PATH),
     Path('packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py'),
     Path('packages/di-effect-stdlib/src/di_effect_stdlib/io/text.py'),
+    Path('packages/di-effect-tooling/src/di_effect_tooling/packaging/project_dependencies.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_io.py'),
     Path(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py'

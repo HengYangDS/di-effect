@@ -1,4 +1,4 @@
-﻿"""Work-tracking focused tests for scripts.run.run_policy helpers."""
+"""Work-tracking focused tests for scripts.run.run_policy helpers."""
 
 # ============================================================================
 # Imports
@@ -6,9 +6,9 @@
 
 import sys
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from scripts.run import run_policy
-from scripts.run.policy import change_flags as policy_change_flags
 
 # ============================================================================
 # Helpers
@@ -123,7 +123,7 @@ def test_policy_steps_enable_work_tracking_stability_window_step(tmp_path, monke
             run_policy.policy_constants.POLICY_WORK_TRACKING_STABILITY_REQUIRED_RUNS_ENV: '7',  # noqa: SLF001
             run_policy.policy_constants.POLICY_WORK_TRACKING_STABILITY_MAX_ALLOWED_DRIFT_ENV: '0',  # noqa: SLF001
             run_policy.policy_constants.POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV: (  # noqa: SLF001
-                'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson'
+                'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.jsonl'
             ),
             run_policy.policy_constants.POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV: (  # noqa: SLF001
                 'var/artifacts/work_tracking/stability_window/switch_youtrack/policy.json'
@@ -180,7 +180,7 @@ def test_policy_steps_enable_work_tracking_stability_window_step(tmp_path, monke
         '--max-allowed-drift',
         '0',
         '--daily-index-file',
-        'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson',
+        'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.jsonl',
         '--output-json',
         'var/artifacts/work_tracking/stability_window/switch_youtrack/policy.json',
         '--require-ok-status',
@@ -295,7 +295,7 @@ def test_policy_steps_enable_work_tracking_master_switch_snapshot_step(tmp_path,
                 'var/artifacts/work_tracking/master_switch_drill/latest.policy.snapshot.json'
             ),
             run_policy.policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV: (  # noqa: SLF001
-                'var/artifacts/work_tracking/master_switch_drill/index.policy.snapshot.ndjson'
+                'var/artifacts/work_tracking/master_switch_drill/index.policy.snapshot.jsonl'
             ),
         }
         if name in mapping:
@@ -358,7 +358,7 @@ def test_policy_steps_enable_work_tracking_master_switch_snapshot_step(tmp_path,
         '--latest-output-json',
         'var/artifacts/work_tracking/master_switch_drill/latest.policy.snapshot.json',
         '--index-file',
-        'var/artifacts/work_tracking/master_switch_drill/index.policy.snapshot.ndjson',
+        'var/artifacts/work_tracking/master_switch_drill/index.policy.snapshot.jsonl',
         '--run-id',
         'policy_20260319',
         '--allow-unready',
@@ -387,7 +387,7 @@ def test_policy_steps_enable_work_tracking_ops_cycle_step(tmp_path, monkeypatch)
                 'var/artifacts/work_tracking/ops_cycle/archive/policy'
             ),
             run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV: (  # noqa: SLF001
-                'var/artifacts/work_tracking/ops_cycle/index.policy.ndjson'
+                'var/artifacts/work_tracking/ops_cycle/index.policy.jsonl'
             ),
             run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRED_RUNS_ENV: '7',  # noqa: SLF001
             run_policy.policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_MAX_ALLOWED_DRIFT_ENV: '1',  # noqa: SLF001
@@ -461,7 +461,7 @@ def test_policy_steps_enable_work_tracking_ops_cycle_step(tmp_path, monkeypatch)
         '--archive-dir',
         'var/artifacts/work_tracking/ops_cycle/archive/policy',
         '--index-file',
-        'var/artifacts/work_tracking/ops_cycle/index.policy.ndjson',
+        'var/artifacts/work_tracking/ops_cycle/index.policy.jsonl',
         '--skip-daily-reconcile',
         '--run-stability-window',
         '--run-master-switch-snapshot',
@@ -525,5 +525,3 @@ def test_policy_steps_normalize_blank_work_tracking_env_file_to_canonical_defaul
         '--env-file',
         TOOLS_ENV_LOCAL_REL,
     ]
-
-

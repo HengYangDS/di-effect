@@ -21,6 +21,9 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.process.commands import decode_external_text
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -98,7 +101,7 @@ def _write_native_snapshot_file_list(rel_paths: Sequence[str]) -> Optional[str]:
         return None
     handle, file_list_path = tempfile.mkstemp(prefix='di-shadow-paths-', suffix='.txt')
     os.close(handle)
-    Path(file_list_path).write_text('\n'.join(normalized) + '\n', encoding='utf-8')
+    write_text(Path(file_list_path), '\n'.join(normalized) + '\n', encoding='utf-8')
     return str(file_list_path)
 
 
@@ -214,7 +217,7 @@ def _copy_snapshot_paths_local(
     code = process.wait()
     if code != 0:
         message = 'Failed to copy local shadow snapshot paths: {0}'.format(
-            stderr.decode('utf-8', errors='replace').strip()
+            decode_external_text(stderr).strip()
         )
         raise RuntimeError(message)
 
@@ -260,7 +263,7 @@ def _copy_snapshot_paths_host(
     code = process.wait()
     if code != 0:
         message = 'Failed to copy docker shadow snapshot paths: {0}'.format(
-            stderr.decode('utf-8', errors='replace').strip()
+            decode_external_text(stderr).strip()
         )
         raise RuntimeError(message)
 
@@ -320,7 +323,7 @@ def _copy_shadow_paths_back_host(
     code = process.wait()
     if code != 0:
         message = 'Failed to copy shadow files back to host: {0}'.format(
-            stderr.decode('utf-8', errors='replace').strip()
+            decode_external_text(stderr).strip()
         )
         raise RuntimeError(message)
 

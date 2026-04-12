@@ -16,11 +16,10 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Sequence
-from typing import cast
 
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_optional_toml_mapping
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path as resolve_repo_path_source
+from di_effect_tooling.repo.paths.strings import normalize_rel_path as normalize_rel_path_source
 
 # ============================================================================
 # Exports
@@ -63,17 +62,20 @@ def resolve_repo_path(root: Path, value: str) -> Path:
 
 def load_toml_payload(path: Path) -> dict:
     """Load TOML payload from *path* when present."""
-    if not path.exists():
-        return {}
-    return cast(dict, tomllib.loads(read_text(path, encoding='utf-8')))
+    return load_optional_toml_mapping(path)
 
 
 def iter_registry_documents(payload: dict) -> List[dict]:
     """Return registry document records from current or legacy payload keys."""
     raw = payload.get('documents')
     if not isinstance(raw, list):
-        fallback = payload.get('docs')
-        raw = fallback if isinstance(fallback, list) else []
+        for legacy_key in ('docs', 'entries'):
+            fallback = payload.get(legacy_key)
+            if isinstance(fallback, list):
+                raw = fallback
+                break
+        else:
+            raw = []
     return [dict(item) for item in raw if isinstance(item, dict)]
 
 
@@ -84,8 +86,8 @@ def load_redirect_entries(path: Path) -> List[Dict[str, str]]:
     for item in payload.get('redirects', []):
         if not isinstance(item, dict):
             continue
-        source = _normalize_rel_path(item.get('from', ''))
-        target = _normalize_rel_path(item.get('to', ''))
+        source = normalize_rel_path_source(str(item.get('from', '')))
+        target = normalize_rel_path_source(str(item.get('to', '')))
         match = str(item.get('match', 'exact')).strip().lower()
         if not source or not target or match not in {'exact', 'prefix'}:
             continue
@@ -158,13 +160,6 @@ def utc_now_timestamp() -> str:
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _normalize_rel_path(value: object) -> str:
-    """Normalize a relative control-plane path token."""
-    return str(value or '').strip().replace('\\', '/')
-
-
 def _split_link_target(target: str) -> Sequence[str]:
     """Split a markdown target into file and anchor components."""
     if '#' not in target:

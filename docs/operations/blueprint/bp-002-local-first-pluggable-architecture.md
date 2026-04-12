@@ -8,10 +8,10 @@
 The end state is not "replacing one tool" but rather "a stable pluggable system":
 
 1. Local-first: development, governance, verification, and recovery can all be completed locally in a closed loop.
-1. Switchable single master: `As-Is` defaults to `GitLab`; `To-Be` can switch to `YouTrack (local)` without modifying business scripts.
+1. Local single master: ordinary execution defaults to the repo-local `control_plane`; GitLab stays a remote projection surface and `YouTrack` is compatibility residue only.
 1. Capability reuse first: OpenSpec/DocOS each handle their specialty; no more reinventing wheels.
 1. Runtime governance is independent: Docker-first handles critical execution boundaries without tight binding to the task master controller.
-1. Opportunity evolution is independent: discover, score, sync, and fix form a generic pipeline that does not depend on legacy control-plane data structures.
+1. Opportunity evolution is Chronicle-driven: discover, score, sync, and fix form a generic pipeline that does not depend on legacy control-plane data structures or legacy task-event logs as a sole truth source.
 1. Ultimate zero residuals: no active code or active documents for legacy control-plane, legacy task orchestrator, legacy parallel spec runner, or legacy goal synthesis adapter remain in the repository.
 
 ---
@@ -37,8 +37,9 @@ ControlPlanePort
 
 Provider plugins:
 
-1. `youtrack` (target default master controller, local deployment preferred)
-1. `gitlab` (current default master controller, switchable to mirror/collaboration endpoint)
+1. `control_plane` (canonical local lifecycle authority)
+1. `gitlab` (remote projection, review, CI, collaboration, rebuild)
+1. `youtrack` (compatibility provider only; removable without kernel damage)
 
 Hard rules:
 
@@ -48,9 +49,9 @@ Hard rules:
 
 Default master switch rules:
 
-1. Before migration is complete, follow the repository status quo: `[defaults].provider = "gitlab"` and `single_master = "gitlab"`.
-1. Only after the switch gate criteria are met can the default be changed to `youtrack` with `gitlab` set to adapter/mirror.
-1. Any "default master" adjustment must go through configuration release; hard-coding in scripts is forbidden.
+1. Ordinary local execution uses `[defaults].provider = "control_plane"` and `single_master = "control_plane"`.
+1. `gitlab` and `youtrack` are adapter-only unless policy is deliberately switched for a bounded migration or recovery drill.
+1. Any authority-plane adjustment must go through configuration release; hard-coding in scripts is forbidden.
 
 ---
 
@@ -140,7 +141,7 @@ Unified pipeline:
 
 Key points:
 
-1. Input no longer assumes `var/tools/agents/events.log` is the sole source of truth.
+1. Input uses Chronicle as the default judged-execution stream and may fall back to legacy event logs only as compatibility residue.
 1. Output no longer calls legacy control-plane task API but uses the provider-agnostic control-plane port.
 
 ---
@@ -153,7 +154,7 @@ Key points:
 | Spec draft initialization           | OpenSpec (CLI/init + templates)                 | Primary capability | Uses official flow to generate spec skeleton and land in repo contract                      |
 | Spec-implementation drift detection | Repo-native drift gate                          | Primary capability | Handles drift reports and evidence; no longer scattered across scripts                      |
 | Document structure governance       | DocOS                                           | Primary capability | Unified registry/contracts/uniqueness/rollout                                               |
-| Work control master                 | YouTrack or GitLab                              | Switchable primary | Master switched by policy without modifying upper-layer process scripts                     |
+| Work control master                 | `control_plane` + GitLab projection + optional YouTrack adapter | Pluggable authority | Authority switched by policy without modifying upper-layer process scripts                   |
 | Critical execution boundary         | Docker-first runtime                            | Primary capability | Retained and decoupled from the work control plane                                          |
 | Task orchestration (legacy)         | legacy control-plane / legacy task orchestrator | Decommission       | Remove residuals in end state; avoid dual-system coexistence                                |
 | Parallel execution (legacy)         | legacy parallel spec runner                     | Decommission       | Replace with standard work tree + policy scheduling; retain capability, not brand residuals |
@@ -161,16 +162,16 @@ Key points:
 
 ---
 
-## 10-Seat Model Positioning in the End State
+## Dynamic Worker Positioning In The End State
 
-The YouTrack free-tier 10-seat plan can serve as the default organizational form in the end state:
+The end state does not depend on a fixed seat matrix:
 
-1. `1` human admin (final adjudication + risk exemption)
-1. `1` project management agent (coordinates other agents)
-1. `8` specialist agents (architect/dev/qa/sre/security/doc/data/intelligence)
+1. `1` human provides incentive, judgment, and exception authority.
+1. `1` coordinator decomposes work into governed transition slices.
+1. `N` workers execute isolated worktree-bounded slices in parallel.
 
-This model is platform-agnostic: roles are business abstractions and not bound to YouTrack API details.
-If the master controller is switched to GitLab in the future, only the provider plugin and field mappings are replaced; the role responsibility model does not change.
+Role labels remain useful as routing vocabulary, but they are not fixed seats, license counts, or
+mandatory org topology.
 
 ---
 
@@ -184,8 +185,9 @@ packages/di-effect-tooling/src/di_effect_tooling/
     ports.py
     service.py
     providers/
-      youtrack.py
+      control_plane.py
       gitlab.py
+      youtrack.py
   spec_plane/
     openspec_adapter.py
   drift_plane/
@@ -200,7 +202,7 @@ packages/di-effect-tooling/src/di_effect_tooling/
 
 Single policy entry points:
 
-1. `.config/tooling/repo/control_plane.toml` (master selection, adapter policy, field mappings)
+1. `.config/tooling/repo/control_plane.toml` (authority selection, adapter policy, field mappings)
 1. `.config/tooling/repo/opportunity.toml` (opportunity scoring and sync policy)
 1. `.config/tooling/repo/doc_governance.toml` (DocOS strictness and governance scope)
 
@@ -209,7 +211,7 @@ Single policy entry points:
 ## End-State Hard Constraints (Non-Negotiable)
 
 1. In active code and active documents, keyword count for `legacy control-plane/legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` is `0`.
-1. Master controller switching changes only configuration, not business process scripts.
+1. Authority-plane switching changes only configuration, not business process scripts.
 1. Specification governance uses the combined capabilities of OpenSpec + DocOS + repo-native drift gate as primary; no more rewriting equivalent capabilities.
 1. Docker-first critical boundaries remain in effect.
 1. All auto-evolution tasks are driven by the unified Opportunity Pipeline.
@@ -221,7 +223,7 @@ Single policy entry points:
 The current repository already possesses the major prerequisite assets to achieve this end state:
 
 1. Has provider policy and lock check foundations.
-1. Has YouTrack local deployment, MCP overlay, role matrix, and bootstrap scripts.
+1. Has local control-plane runtime, GitLab projection flow, and compatibility YouTrack surfaces for bounded migration or removal.
 1. Has Docker-first boundary governance and autonomous runtime.
 1. Has DocOS batch governance pipeline.
 1. Has opportunity discovery and auto-optimization script systems.

@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
-
 import pytest
 
 import di_effect_orchestration.dolphinscheduler as ds_module
@@ -16,6 +14,7 @@ from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
+from tests._json import parse_json_document_text
 
 # ============================================================================
 # Helpers
@@ -163,5 +162,5 @@ def test_dolphinscheduler_adapter_definition_export():
     adapter = DolphinSchedulerAdapter(export_format='definition')
     export = adapter.export(spec, AdapterContext(run_id='demo'), strict=True, profile='base')
     assert export['name'] == 'etl'
-    relations = json.loads(export['taskRelationJson'])
+    relations = parse_json_document_text(export['taskRelationJson'])
     assert any(item['preTaskCode'] == 0 for item in relations)

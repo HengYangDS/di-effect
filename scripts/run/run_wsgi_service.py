@@ -19,7 +19,7 @@ from di_effect_stdlib.config.env import get_env_int
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -96,7 +96,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the WSGI example service or smoke test."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         host=host,
         port=port,
         smoke_test=smoke_test,
@@ -104,15 +109,12 @@ def run(
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute the WSGI example service flow."""
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,

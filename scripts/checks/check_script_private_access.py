@@ -151,9 +151,7 @@ def _collect_pairs(
         source_module = _source_module_for_relpath(rel)
         if not source_module:
             continue
-        text = read_text(path, encoding='utf-8', errors='ignore')
-        if text.startswith('\ufeff'):
-            text = text.lstrip('\ufeff')
+        text = read_text(path, encoding='utf-8')
         if not _may_need_private_access_scan(text):
             continue
         try:

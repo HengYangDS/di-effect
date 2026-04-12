@@ -1,8 +1,8 @@
 """Role-matrix portability tests for bootstrap_agentic_team_workspace."""
 
-import json
-
 from scripts.ops import bootstrap_agentic_team_workspace_role_matrix as module
+from tests._json import load_json_mapping_file
+from tests._json import write_json_document_file
 
 
 def test_resolve_role_matrix_human_login_prefers_explicit_env(monkeypatch):
@@ -61,25 +61,21 @@ def test_load_role_matrix_template_returns_deep_copy_for_default_fallback(monkey
 def test_write_role_matrix_preserves_meta_and_applies_human_login(monkeypatch, tmp_path):
     template_path = tmp_path / 'role-matrix.template.json'
     output_path = tmp_path / 'role-matrix.json'
-    template_path.write_text(
-        json.dumps(
-            {
-                '_meta': {
-                    'design_principles': ['SSOT'],
-                    'seat_plan': {'human_login': module.DEFAULT_HUMAN_LOGIN},
-                    'notes': ['preserve-me'],
-                },
-                'control_plane': {
-                    'human_admin': {
-                        'login': module.DEFAULT_HUMAN_LOGIN,
-                        'persona': 'Human principal',
-                    }
-                },
+    write_json_document_file(
+        template_path,
+        {
+            '_meta': {
+                'design_principles': ['SSOT'],
+                'seat_plan': {'human_login': module.DEFAULT_HUMAN_LOGIN},
+                'notes': ['preserve-me'],
             },
-            indent=2,
-        )
-        + '\n',
-        encoding='utf-8',
+            'control_plane': {
+                'human_admin': {
+                    'login': module.DEFAULT_HUMAN_LOGIN,
+                    'persona': 'Human principal',
+                }
+            },
+        },
     )
     monkeypatch.setenv(module.AGENTIC_HUMAN_LOGIN_ENV, 'portable-owner')
 
@@ -91,7 +87,7 @@ def test_write_role_matrix_preserves_meta_and_applies_human_login(monkeypatch, t
         dry_run=False,
     )
 
-    rendered = json.loads(output_path.read_text(encoding='utf-8'))
+    rendered = load_json_mapping_file(output_path)
     assert rendered['_meta']['design_principles'] == ['SSOT']
     assert rendered['_meta']['notes'] == ['preserve-me']
     assert rendered['_meta']['seat_plan']['human_login'] == 'portable-owner'

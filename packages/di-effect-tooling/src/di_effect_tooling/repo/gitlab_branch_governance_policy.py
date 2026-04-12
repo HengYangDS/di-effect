@@ -12,7 +12,9 @@ Boundary: Parse policy TOML with strict validation and render Markdown only.
 from pathlib import Path
 from typing import Tuple
 
-from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
+from di_effect_tooling.repo._branch_naming_common import normalize_branch_name
+from di_effect_tooling.repo._branch_naming_common import normalize_branch_prefix
+from di_effect_tooling.repo._branch_naming_common import normalize_branch_tuple
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================
@@ -281,27 +283,13 @@ def _as_string(raw: object, *, label: str) -> str:
 
 def _as_branch_tuple(raw: object, *, label: str) -> Tuple[str, ...]:
     """Return normalized tuple of non-empty branch names."""
-    if not isinstance(raw, list):
-        raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
-    values = []
-    for item in raw:
-        if not isinstance(item, str):
-            raise TypeError(f'Expected {label} list[str], got {type(item).__name__}')
-        token = normalize_branch_name(item)
-        if token:
-            values.append(token)
-    if not values:
-        raise ValueError(f'{label} must contain at least one non-empty branch')
-    return tuple(values)
+    return normalize_branch_tuple(raw, label=label)
 
 
 def _normalize_branch_prefix(raw: object, *, label: str) -> str:
     """Return one canonical branch-role prefix ending in ``/``."""
     token = _as_string(raw, label=label)
-    normalized = normalize_branch_name(token).strip().strip('/')
-    if not normalized:
-        raise ValueError(f'{label} must contain a non-empty branch prefix')
-    return '{0}/'.format(normalized)
+    return normalize_branch_prefix(token, label=label)
 
 
 def _as_prefix_tuple(raw: object, *, label: str) -> Tuple[str, ...]:

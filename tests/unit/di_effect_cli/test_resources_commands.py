@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -12,6 +11,7 @@ from typer.testing import CliRunner
 import di_effect_cli.resources as resources_module
 import di_effect_cli.resources.commands as resources_commands
 from di_effect_stdlib.resources.resolver import ResolvedResource
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Helpers
@@ -130,7 +130,7 @@ def test_resources_command_resolve_json(tmp_path, monkeypatch):
 
     result = CliRunner().invoke(app, ['resources', 'resolve', str(target), '--json'])
     assert result.exit_code == 0
-    payload = json.loads(captured['values'][0])
+    payload = parse_json_mapping_text(captured['values'][0])
     assert payload['value'] == str(target)
     assert payload['path'] == str(target)
     assert payload['source'] == 'absolute'

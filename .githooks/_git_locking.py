@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import Iterator
 from typing import Optional
 
+from _repo_env import load_stdlib_text_module
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -42,7 +44,8 @@ __all__ = [
 def lock_owner_pid(lock_path: Path) -> Optional[int]:
     """Return lock owner PID parsed from one lock payload."""
     try:
-        text = lock_path.read_text(encoding='utf-8')
+        with load_stdlib_text_module().open_text(lock_path) as handle:
+            text = handle.read()
     except OSError:
         return None
     for raw_line in text.splitlines():

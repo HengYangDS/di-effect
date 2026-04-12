@@ -4,25 +4,28 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
+from di_effect_tooling.repo.artifact_io import write_history_snapshot
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.chronicle_runtime import load_chronicle_rows
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_MARKDOWN
@@ -39,7 +42,6 @@ from di_effect_tooling.repo.skill_discovery.quality import collect_quality_signa
 from di_effect_tooling.repo.skill_discovery.resolution import resolve_discovery_inputs
 from di_effect_tooling.repo.skill_discovery.resolution import serialize_input_resolution
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
-from di_effect_tooling.workflow.jsonio import load_jsonl_objects
 from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
 from di_effect_tooling.workflow.opportunity_trends import apply_score_trends
@@ -86,10 +88,10 @@ def run(  # noqa: PLR0913
         '--evidence-root',
         help='Evidence directory root used for assumptions scan.',
     ),
-    events_path: str = typer.Option(
-        'var/tools/agents/events.log',
-        '--events-path',
-        help='control-plane events log path (jsonl).',
+    chronicle_path: str = typer.Option(
+        'var/system/chronicle.jsonl',
+        '--chronicle-path',
+        help='Chronicle input path (jsonl).',
     ),
     tests_summary_path: str = typer.Option(
         'var/reports/tests/summary.json',
@@ -136,10 +138,11 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run opportunity discovery and write reports."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         skills_root=skills_root,
         evidence_root=evidence_root,
-        events_path=events_path,
+        chronicle_path=chronicle_path,
         tests_summary_path=tests_summary_path,
         coverage_xml_path=coverage_xml_path,
         output_json=output_json,
@@ -148,10 +151,6 @@ def run(  # noqa: PLR0913
         window_days=window_days,
         top=top,
         target_coverage=target_coverage,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -171,7 +170,7 @@ def run(  # noqa: PLR0913
         root=root,
         skills_root=root / args.skills_root,
         evidence_root=root / args.evidence_root,
-        events_path=root / args.events_path,
+        chronicle_path=root / args.chronicle_path,
         tests_summary_path=root / args.tests_summary_path,
         coverage_xml_path=root / args.coverage_xml_path,
         previous_report_path=output_json_path,
@@ -200,7 +199,7 @@ def _build_report(
     root: Path,
     skills_root: Path,
     evidence_root: Path,
-    events_path: Path,
+    chronicle_path: Path,
     tests_summary_path: Path,
     coverage_xml_path: Path,
     previous_report_path: Path,
@@ -211,25 +210,25 @@ def _build_report(
 ) -> Dict[str, object]:
     """Build the opportunity report payload."""
     raw_evidence_root = evidence_root
-    raw_events_path = events_path
+    raw_chronicle_path = chronicle_path
     raw_tests_summary_path = tests_summary_path
     raw_coverage_xml_path = coverage_xml_path
     resolved_inputs = resolve_discovery_inputs(
         root=root,
         evidence_root=evidence_root,
-        events_path=events_path,
+        chronicle_path=chronicle_path,
         tests_summary_path=tests_summary_path,
         coverage_xml_path=coverage_xml_path,
         primary_worktree_resolver=evaluate_primary_worktree_branch,
     )
     evidence_root = Path(resolved_inputs['assumptions_root']['path'])
-    events_path = Path(resolved_inputs['events_log']['path'])
+    chronicle_path = Path(resolved_inputs['chronicle']['path'])
     tests_summary_path = Path(resolved_inputs['tests_summary']['path'])
     coverage_xml_path = Path(resolved_inputs['coverage_xml']['path'])
     skill_catalog = load_skill_catalog(skills_root)
-    previous_payload = opportunity_runtime._load_json(output_path=previous_report_path)
+    previous_payload = load_artifact_mapping(previous_report_path)
     effective_scoring_path = scoring_weights_path or (root / SCORING_WEIGHTS_PATH_DEFAULT)
-    scoring_payload = opportunity_runtime._load_json(output_path=effective_scoring_path)
+    scoring_payload = load_artifact_mapping(effective_scoring_path)
     scoring = opportunity_runtime._load_scoring_weights(effective_scoring_path)
     outcome_stats = opportunity_runtime._extract_outcome_stats(scoring_payload)
     sync_feedback = opportunity_runtime._load_sync_feedback_weights(
@@ -252,7 +251,7 @@ def _build_report(
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
     input_health = collect_input_health(
         evidence_root=evidence_root,
-        events_resolution=resolved_inputs['events_log'],
+        chronicle_resolution=resolved_inputs['chronicle'],
         assumptions_resolution=resolved_inputs['assumptions_root'],
         tests_summary_resolution=resolved_inputs['tests_summary'],
         coverage_xml_resolution=resolved_inputs['coverage_xml'],
@@ -261,8 +260,8 @@ def _build_report(
     )
     domain_signals = _init_domain_signals()
 
-    event_rows = _load_jsonl(events_path)
-    _apply_event_signals(domain_signals, event_rows, cutoff)
+    chronicle_rows = load_chronicle_rows(chronicle_path)
+    _apply_event_signals(domain_signals, chronicle_rows, cutoff)
 
     assumptions = load_assumptions(evidence_root, cutoff=cutoff)
     _apply_assumption_signals(domain_signals, assumptions)
@@ -296,7 +295,7 @@ def _build_report(
     diagnostics = build_skill_discovery_diagnostics(
         opportunities=opportunities,
         evaluation_trace=evaluation_trace,
-        event_rows=event_rows,
+        chronicle_rows=chronicle_rows,
         cutoff=cutoff,
         assumptions=assumptions,
         input_health=input_health,
@@ -311,18 +310,18 @@ def _build_report(
             'root': str(root),
             'skills_root': str(skills_root),
             'evidence_root': str(evidence_root),
-            'events_path': str(events_path),
+            'chronicle_path': str(chronicle_path),
             'tests_summary_path': str(tests_summary_path),
             'coverage_xml_path': str(coverage_xml_path),
             'configured_inputs': {
                 'evidence_root': str(raw_evidence_root),
-                'events_path': str(raw_events_path),
+                'chronicle_path': str(raw_chronicle_path),
                 'tests_summary_path': str(raw_tests_summary_path),
                 'coverage_xml_path': str(raw_coverage_xml_path),
             },
             'resolved_inputs': {
                 'assumptions_root': serialize_input_resolution(resolved_inputs['assumptions_root']),
-                'events_log': serialize_input_resolution(resolved_inputs['events_log']),
+                'chronicle': serialize_input_resolution(resolved_inputs['chronicle']),
                 'tests_summary': serialize_input_resolution(resolved_inputs['tests_summary']),
                 'coverage_xml': serialize_input_resolution(resolved_inputs['coverage_xml']),
             },
@@ -342,11 +341,6 @@ def _build_report(
         'diagnostics': diagnostics,
         'opportunities': opportunities,
     }
-
-
-def _load_jsonl(path: Path) -> List[Dict[str, object]]:
-    """Load JSONL rows from path."""
-    return load_jsonl_objects(path)
 
 
 def _init_domain_signals() -> Dict[str, Dict[str, object]]:
@@ -576,7 +570,7 @@ def _load_sync_pressure_signals(
         paths.append(latest_report_path)
     paths.extend(sorted(root.glob(history_glob)))
     for path in paths:
-        payload = opportunity_runtime._load_json(output_path=path)
+        payload = load_artifact_mapping(path)
         generated_at = opportunity_runtime._parse_ts(str(payload.get('generated_at') or ''))
         if generated_at is not None and generated_at < cutoff:
             continue
@@ -677,7 +671,7 @@ def _load_causality_signals(
     stats: Dict[str, Dict[str, int]] = {}
     files_considered = 0
     for path in sorted(evidence_root.glob(history_glob)):
-        payload = opportunity_runtime._load_json(output_path=path)
+        payload = load_artifact_mapping(path)
         generated_at = opportunity_runtime._parse_ts(str(payload.get('generated_at') or ''))
         if generated_at is not None and generated_at < cutoff:
             continue
@@ -1125,18 +1119,21 @@ def _write_report(
     """Write latest report and history snapshots."""
     output_json_path.parent.mkdir(parents=True, exist_ok=True)
     output_markdown_path.parent.mkdir(parents=True, exist_ok=True)
-    output_json_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+    write_json_document(
+        output_json_path,
+        payload,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
         encoding='utf-8',
     )
-    output_markdown_path.write_text(opportunity_runtime._render_markdown(payload), encoding='utf-8')
-    history_dir = output_json_path.parent / 'history'
-    history_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-    history_path = history_dir / 'opportunities_{0}.json'.format(stamp)
-    history_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
+    write_text(
+        output_markdown_path, opportunity_runtime._render_markdown(payload), encoding='utf-8'
+    )
+    write_history_snapshot(
+        output_json_path,
+        payload,
+        stem='opportunities',
     )
 
 
