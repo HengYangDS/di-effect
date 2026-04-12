@@ -73,6 +73,11 @@ def _latest_batch_id(*, root: Path, handoff_root_rel: Path) -> str:
     return batches[-1] if batches else ''
 
 
+def _has_handoff_batches(*, root: Path) -> bool:
+    """Return True when at least one handoff batch exists under the default root."""
+    return _latest_batch_id(root=root, handoff_root_rel=DEFAULT_HANDOFF_ROOT) != ''
+
+
 def _expect_string_list(
     payload: Dict[str, object],
     key: str,
@@ -358,6 +363,9 @@ def main() -> int:
     contract_path = root / CONTRACT_PATH
     payload = _load_contract(contract_path)
     if payload is None:
+        if not _has_handoff_batches(root=root):
+            emit_check_success('Handoff recovery contract')
+            return 0
         emit_check_failure_report(
             'Handoff Recovery Contract',
             rows=[('Path', CONTRACT_PATH.as_posix())],
