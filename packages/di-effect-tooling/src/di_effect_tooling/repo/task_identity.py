@@ -35,7 +35,14 @@ TASK_ID_RE = re.compile(r'^[a-z0-9][a-z0-9_-]*$')
 
 
 def validate_task_id(task_id: object) -> Optional[str]:
-    """Validate one stable task identifier string."""
+    """Validate one stable task identifier string.
+
+    Args:
+        task_id (object): Candidate task identifier value.
+
+    Returns:
+        Optional[str]: Validation error message, or None when the task id is valid.
+    """
     token = str(task_id or '').strip()
     if not TASK_ID_RE.match(token):
         return 'Invalid task id. Use lowercase letters, digits, dash, or underscore.'
@@ -47,6 +54,16 @@ def task_id_from_task_branch(value: object, *, strict: bool = True) -> str:
 
     Handoff-preservation suffixes are projection noise and do not change the stable task identity,
     so they are collapsed before validation.
+
+    Args:
+        value (object): Candidate task branch name.
+        strict (bool): Raise when the branch does not resolve to a valid task id.
+
+    Returns:
+        str: Stable task identifier resolved from the task branch name.
+
+    Raises:
+        ValueError: If `strict` is True and the task branch is empty or invalid.
     """
     branch_name = collapse_task_handoff_branch_name(value)
     if not branch_name:

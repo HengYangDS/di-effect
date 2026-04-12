@@ -53,7 +53,7 @@
 ## Validation
 
 - [x] 2.1 Run OpenSpec validation and targeted local regression checks for the repaired proof-lane
-  behavior.
+  behavior, including the dirty-worktree handoff/task-closeout docstring policy closure.
 - [ ] 2.2 Re-run hosted `dev` and `master` pipelines and confirm the policy lane closes with the
   active change in place.
 
