@@ -85,6 +85,18 @@ key = "owner"
 decision = "retain"
 reason = "owner remains a deprecated compatibility alias while task contracts migrate to responsible_agent_id."
 
+<<<<<<< HEAD
+||||||| cdf0a5b61
+[[structured_key_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py"
+key = "owner"
+decision = "retain"
+reason = "owner is read only to project pre-migration control-plane events into responsible_agent_id."
+
+[[structured_key_entries]]
+=======
+
+>>>>>>> dev
 [[structured_key_entries]]
 path = "packages/di-effect-cli/src/di_effect_cli/agents/commands/projection.py"
 key = "owner"
@@ -295,6 +307,18 @@ symbol = "DEFAULT_CURRENT"
 decision = "retain"
 reason = "current names the active compliance report input paired against a baseline."
 
+<<<<<<< HEAD
+||||||| cdf0a5b61
+[[symbol_entries]]
+path = "scripts/run/policy/constants.py"
+symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV"
+decision = "retain"
+reason = "latest denotes the stable alias path carried by the environment contract."
+
+[[symbol_entries]]
+=======
+
+>>>>>>> dev
 [[symbol_entries]]
 path = "scripts/run/run_ty.py"
 symbol = "DIAGNOSTIC_LINE_CURRENT"

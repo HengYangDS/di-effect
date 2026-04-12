@@ -4,14 +4,14 @@
 - **Last Updated**: 2026-04-11
 - **Reference map**: This document
 
----
+______________________________________________________________________
 
 ## Purpose
 
 This file is the SSOT for ADR reading order and dependency navigation. It does not renumber ADRs or
 change filenames.
 
----
+______________________________________________________________________
 
 ## Rules
 
@@ -22,7 +22,7 @@ change filenames.
 - ADR files live under [`adr/accepted/`](accepted/) (`adr/accepted/ADR-000-TITLE.md`);
   superseded ADRs are stored under [`adr/archives/`](archives/).
 
----
+______________________________________________________________________
 
 ## Status Legend
 
@@ -30,7 +30,7 @@ change filenames.
 - Draft: decision is not finalized; dependents should be Draft or explicitly provisional.
 - Superseded: replaced by another ADR, kept for history.
 
----
+______________________________________________________________________
 
 ## Reading Order - SSOT
 
@@ -106,7 +106,7 @@ change filenames.
 - ADR-019 Dependency Graph Visualization (Superseded; archived under
   [adr-019-visualization.md](archives/adr-019-visualization.md))
 
----
+______________________________________________________________________
 
 ## Canonical List - by ID
 

@@ -83,6 +83,11 @@ the parent file as the entry point.
 - [Quant Private Fund Agent Operating Model](quant-private-fund-agent-operating-model.md):
   quant-private-fund-specific activation model for `Tech`, `Data`, `Research`, `ML`, and `Trade`.
 
+<<<<<<< HEAD
+---
+||||||| cdf0a5b61
+---
+>>>>>>> dev
 ---
 ## Historical Archives
 

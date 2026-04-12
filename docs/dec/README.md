@@ -28,6 +28,11 @@ Use the smallest authoritative surface that matches the change:
 
 The active highest-level collaboration DEC is [DEC-009](accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md). It keeps `git worktree` as the canonical local parallel substrate and GitLab as the remote projection surface without turning either into a second truth center.
 
+<<<<<<< HEAD
+---
+||||||| cdf0a5b61
+---
+>>>>>>> dev
 ---
 ## Index
 

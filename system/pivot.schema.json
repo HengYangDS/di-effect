@@ -20,6 +20,7 @@
     "meta": {
       "type": "object",
       "additionalProperties": true,
+<<<<<<< HEAD
       "required": [
         "version",
         "state",
@@ -289,6 +290,150 @@
                   "changed_only": {
                     "type": "boolean"
                   }
+||||||| cdf0a5b61
+=======
+      "required": ["version", "state", "owner", "updated"],
+      "properties": {
+        "version": {"type": "integer", "minimum": 1},
+        "state": {"type": "string", "minLength": 1},
+        "owner": {"type": "string", "minLength": 1},
+        "updated": {"type": "string", "minLength": 1}
+      }
+    },
+    "targets": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["kernel_entropy", "required_context", "late_detection_distance"],
+      "properties": {
+        "kernel_entropy": {"type": "string", "minLength": 1},
+        "required_context": {"type": "string", "minLength": 1},
+        "late_detection_distance": {"type": "string", "minLength": 1}
+      }
+    },
+    "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ordered"],
+      "properties": {
+        "ordered": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "minItems": 1
+        }
+      }
+    },
+    "stage_rules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["purpose"],
+        "properties": {
+          "purpose": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "resolver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default_pivot", "path_order"],
+      "properties": {
+        "default_pivot": {"type": "string", "minLength": 1},
+        "path_order": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "minItems": 1
+        }
+      }
+    },
+    "compiler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entrypoint", "plan_json", "chronicle_jsonl"],
+      "properties": {
+        "entrypoint": {"type": "string", "minLength": 1},
+        "plan_json": {"type": "string", "minLength": 1},
+        "chronicle_jsonl": {"type": "string", "minLength": 1}
+      }
+    },
+    "principle_registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["principles_path", "vocabulary_path"],
+      "properties": {
+        "principles_path": {"type": "string", "minLength": 1},
+        "vocabulary_path": {"type": "string", "minLength": 1}
+      }
+    },
+    "waivers": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["policy", "review", "empty_state", "example_entry"],
+      "properties": {
+        "policy": {"type": "object"},
+        "review": {"type": "object"},
+        "empty_state": {"type": "object"},
+        "example_entry": {"type": "object"}
+      }
+    },
+    "registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proof_sets", "projection_sets", "construction_sets"],
+      "properties": {
+        "proof_sets": {
+          "type": "object",
+          "additionalProperties": {"type": "object"}
+        },
+        "projection_sets": {
+          "type": "object",
+          "additionalProperties": {"type": "object"}
+        },
+        "construction_sets": {
+          "type": "object",
+          "additionalProperties": {"type": "object"}
+        }
+      }
+    },
+    "pivots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo"],
+      "properties": {
+        "repo": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["purpose", "scope", "measure"],
+            "properties": {
+              "purpose": {"type": "string", "minLength": 1},
+              "scope": {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1},
+                "minItems": 1
+              },
+              "exception_policy": {"type": "string"},
+              "measure": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": ["prove", "derive", "construct", "earliest_stage", "changed_only"],
+                "properties": {
+                  "prove": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                  },
+                  "derive": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                  },
+                  "construct": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                  },
+                  "earliest_stage": {"type": "string", "minLength": 1},
+                  "changed_only": {"type": "boolean"}
+>>>>>>> dev
                 }
               }
             }

@@ -58,8 +58,13 @@ The durable handoff locator is the JSON ref only. Markdown refs are compatibilit
 JSON locator must stay durable because the local agents runtime may be externalized through
 `AGENTS_DIR` instead of living under one repo-relative default path.
 
+<<<<<<< HEAD
 ---
+||||||| cdf0a5b61
+---
+>>>>>>> dev
 
+---
 ## Execution Cadence
 
 - Create one checkpoint before and after each major stage transition.

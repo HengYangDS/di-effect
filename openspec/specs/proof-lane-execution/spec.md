@@ -1238,3 +1238,8 @@ while still failing when populated source state produces missing or stale genera
 - THEN the proof lane MUST fail if the generated artifact is missing or inconsistent with the live
   runtime state
 - AND the empty-state allowance MUST NOT weaken populated-state drift detection
+<<<<<<< HEAD
+||||||| cdf0a5b61
+---
+
+>>>>>>> dev

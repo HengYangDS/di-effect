@@ -12,8 +12,13 @@ API integration helpers for di-effect.
 `di_effect_api.grpc` now layers transport-specific gRPC helpers over the shared
 `di_effect_surface.invocation` contract.
 
+<<<<<<< HEAD
 ---
+||||||| cdf0a5b61
+---
+>>>>>>> dev
 
+---
 ## Usage
 
 ```python

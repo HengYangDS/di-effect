@@ -10,7 +10,7 @@ Project status, quick start concepts, examples, FAQ, and glossary for the DI + E
 
 - **Back**: [DI + Effect Framework - Project Status Report](#di--effect-framework---project-status-report)
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -27,14 +27,14 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 
 <!-- /DOC-AUTO -->
 
----
+______________________________________________________________________
 
 ## How to use
 
 - Run `python -m scripts.maintenance.update_doc_auto_blocks` to refresh this report.
 - Run `python -m scripts.checks.check_doc_freshness --all` for full enforcement.
 
----
+______________________________________________________________________
 
 ## DI + Effect Framework - Project Status Report
 
@@ -296,7 +296,7 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for details.
 
 Historical change logs and prior fix notes are maintained in release notes and ADR history.
 
----
+______________________________________________________________________
 
 ## Section Index
 
@@ -312,55 +312,55 @@ This entry point keeps stable anchors and links to focused section files.
 - [Examples and FAQ](framework-overview-quick-start-and-examples.md#examples-and-faq)
 - [Examples and FAQ Appendix](framework-overview-quick-start-and-examples.md#examples-and-faq-appendix)
 
----
+______________________________________________________________________
 
 ## Minimal Onboarding Path (Week 1)
 
 Complete section: [Minimal Onboarding Path (Week 1)](framework-overview-foundations-and-concepts.md#minimal-onboarding-path-week-1).
 
----
+______________________________________________________________________
 
 ## Why This Framework
 
 Complete section: [Why This Framework](framework-overview-foundations-and-concepts.md#why-this-framework).
 
----
+______________________________________________________________________
 
 ## Core Concepts
 
 Complete section: [Core Concepts](framework-overview-foundations-and-concepts.md#core-concepts).
 
----
+______________________________________________________________________
 
 ## Quick Start
 
 Complete section: [Quick Start](framework-overview-quick-start-and-api-reference.md#quick-start).
 
----
+______________________________________________________________________
 
 ## ADR Decision Summary
 
 Complete section: [ADR Decision Summary](framework-overview-quick-start-and-api-reference.md#adr-decision-summary).
 
----
+______________________________________________________________________
 
 ## API Reference
 
 Complete section: [API Reference](framework-overview-quick-start-and-api-reference.md#api-reference).
 
----
+______________________________________________________________________
 
 ## Quick Start Guide
 
 Complete section: [Quick Start Guide](framework-overview-quick-start-and-examples.md#quick-start-guide).
 
----
+______________________________________________________________________
 
 ## Examples and FAQ
 
 Complete section: [Examples and FAQ](framework-overview-quick-start-and-examples.md#examples-and-faq).
 
----
+______________________________________________________________________
 
 ## Examples and FAQ Appendix
 

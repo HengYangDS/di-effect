@@ -11,9 +11,16 @@ from di_effect_core.graph.kernel import GraphEdge
 from di_effect_core.graph.kernel import GraphKernel
 from di_effect_core.graph.kernel import GraphNode
 
+<<<<<<< HEAD
 # ============================================================================
 # Tests
 # ============================================================================
+||||||| cdf0a5b61
+=======
+# ============================================================================
+# Tests
+# ============================================================================
+>>>>>>> dev
 
 
 def test_graph_kernel_neighbors_and_reachable() -> None:

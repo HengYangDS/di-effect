@@ -444,7 +444,7 @@
       "path": "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 15228,
+      "size_bytes": 29057,
       "type": "spec"
     },
     {
@@ -472,7 +472,7 @@
       "path": "adr/adr-index.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 17776,
+      "size_bytes": 18111,
       "type": "decision"
     },
     {
@@ -822,7 +822,7 @@
       "path": "architecture/framework-overview.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 20418,
+      "size_bytes": 21289,
       "type": "spec"
     },
     {
@@ -990,7 +990,7 @@
       "path": "dec/README.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 4913,
+      "size_bytes": 4964,
       "type": "index"
     },
     {
@@ -1536,7 +1536,7 @@
       "path": "guides/reference/README.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3703,
+      "size_bytes": 3754,
       "type": "index"
     },
     {
@@ -1564,7 +1564,7 @@
       "path": "guides/reference/cli-config-precedence.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 2896,
+      "size_bytes": 3217,
       "type": "guide"
     },
     {
@@ -1634,7 +1634,7 @@
       "path": "guides/reference/package-metadata-policy.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 17103,
+      "size_bytes": 19150,
       "type": "guide"
     },
     {
@@ -1683,7 +1683,7 @@
       "path": "guides/reference/repo-governance-operating-model.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 20311,
+      "size_bytes": 21196,
       "type": "guide"
     },
     {
@@ -1935,7 +1935,7 @@
       "path": "operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 6670,
+      "size_bytes": 7072,
       "type": "spec"
     },
     {
@@ -1949,14 +1949,14 @@
       "path": "operations/blueprint/bp-011-p4-master-switch-snapshot-runbook.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 1961,
+      "size_bytes": 2229,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-012-p4-ops-cycle-live-verification.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 2022,
+      "size_bytes": 2223,
       "type": "spec"
     },
     {
@@ -2019,7 +2019,7 @@
       "path": "operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4458,
+      "size_bytes": 4860,
       "type": "spec"
     },
     {
@@ -2145,7 +2145,7 @@
       "path": "planning/cutover/co-002-cross-dialog-continuity-protocol.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 3200,
+      "size_bytes": 3251,
       "type": "plan"
     },
     {

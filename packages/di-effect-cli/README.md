@@ -12,8 +12,13 @@ CLI helpers for di-effect.
 `di-effect-cli` is the local human and agent surface for the repository system.
 Shared invocation contracts now live under `di_effect_surface.invocation`.
 
+<<<<<<< HEAD
 ---
+||||||| cdf0a5b61
+---
+>>>>>>> dev
 
+---
 ## Usage
 
 ```python

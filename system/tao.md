@@ -12,7 +12,7 @@ The current repository still carries routing and compatibility surfaces such as
 [`pivots.toml`](pivots.toml) and archived bootstrap-registry residue, but Chronicle is the only
 truth anchor. Tao explains how to interpret and judge that truth; it does not replace it.
 
-______________________________________________________________________
+---
 
 ## Kernel Compression
 
@@ -26,7 +26,7 @@ The machine kernel compresses to four anchors:
 `Constitution`, `Method`, `Use`, `Evidence`, `Pivot`, `Inscription`, and `Deep` remain working
 grammar around the same kernel. They do not define separate machine centers.
 
-______________________________________________________________________
+---
 
 ## Constitution
 
@@ -45,7 +45,7 @@ Derived from Tao, the kernel constitution is:
 1. Every accepted transition must keep required safe-action context non-increasing.
 1. Every repeated late failure must either move earlier or be justified as inherently late.
 
-______________________________________________________________________
+---
 
 ## Method
 
@@ -60,7 +60,7 @@ The operating verbs are:
 - `archive`: close the transition without polluting current truth.
 - `evolve`: use chronicle evidence to compress the system and shorten feedback distance.
 
-______________________________________________________________________
+---
 
 ## Stage Preference
 
@@ -74,7 +74,7 @@ Interpretation:
 1. If a defect can be detected statically on changed scope, do not defer it to repo-wide proof.
 1. If a defect requires runtime, environment, or time-series context, keep it in later lanes.
 
-______________________________________________________________________
+---
 
 ## Success Measures
 
@@ -85,7 +85,7 @@ ______________________________________________________________________
 1. Late-detection distance decreases over time.
 1. New actors can cold-start from generated capsules instead of repo-wide search.
 
-______________________________________________________________________
+---
 
 ## Working Grammar
 
@@ -100,7 +100,7 @@ ______________________________________________________________________
 
 These are useful reading terms, not peer truth centers.
 
-______________________________________________________________________
+---
 
 ## Chronicle Is The Only Truth
 
@@ -123,7 +123,7 @@ rows carrying:
 That event stream is the authoritative record of whether a governed action stayed inside the kernel
 or escaped toward Deep.
 
-______________________________________________________________________
+---
 
 ## What Is Not Truth
 
@@ -135,7 +135,7 @@ ______________________________________________________________________
 
 When any of those surfaces disagree with Chronicle, Chronicle wins.
 
-______________________________________________________________________
+---
 
 ## Current Boundary
 
@@ -150,7 +150,7 @@ Read the current system surfaces with this boundary in mind:
 1. Chronicle remains the only truth anchor, currently referenced by the kernel through the
    chronicle JSONL path and the `kernel.chronicle` event model.
 
-______________________________________________________________________
+---
 
 ## Practical Reading Rule
 

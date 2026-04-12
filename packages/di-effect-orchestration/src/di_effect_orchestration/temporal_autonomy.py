@@ -658,8 +658,14 @@ def build_schedule_payload(  # noqa: PLR0913
 ) -> Dict[str, object]:
     """Build the canonical static schedule payload.
 
+<<<<<<< HEAD
     Static payloads must not embed dynamic runtime facts such as submission time. Those belong to
     runtime-emitted runtime fact rows only.
+||||||| cdf0a5b61
+=======
+    Static payloads must not embed dynamic runtime facts such as submission time.
+    Those belong to runtime-emitted runtime fact rows only.
+>>>>>>> dev
     """
     normalized_job = normalize_job_name(job_name)
     normalized_command = _normalize_command(command)

@@ -6,8 +6,13 @@
 
 Multi-agent coordination state, claim isolation, and master-provider rules.
 
+<<<<<<< HEAD
 ---
+||||||| cdf0a5b61
+---
+>>>>>>> dev
 
+---
 ## Requirements
 
 ### Requirement: Single-Master Provider

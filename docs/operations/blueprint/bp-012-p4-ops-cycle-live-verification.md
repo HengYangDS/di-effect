@@ -13,7 +13,7 @@ Verify that the unified operations orchestrator `run_work_tracking_ops_cycle` ca
 
 And verify that `run_policy`'s optional `ops-cycle gate` can directly trigger the same pipeline.
 
----
+______________________________________________________________________
 
 ## Direct Execution (Live)
 
@@ -47,7 +47,7 @@ Evidence:
 1. `var/artifacts/work_tracking/ops_cycle/archive/ops_cycle.ops_cycle_live_20260319.json`
 1. `var/artifacts/work_tracking/ops_cycle/index.jsonl`
 
----
+______________________________________________________________________
 
 ## Policy Gate Integration (Live)
 
@@ -68,7 +68,7 @@ Evidence:
 1. `var/artifacts/work_tracking/ops_cycle/archive/policy.live/ops_cycle.20260319_032416.json`
 1. `var/artifacts/work_tracking/ops_cycle/index.policy.live.jsonl`
 
----
+______________________________________________________________________
 
 ## Conclusion
 
