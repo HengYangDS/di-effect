@@ -16,6 +16,8 @@ and stabilize the core.
 - Retirement of legacy `bootstrap_local_workspace.py` and redirection to `packages/di-effect-tooling`.
 - Universal Gate hardening.
 
-## Capability Routing
-- change=primary.invariant.kernel.tao
-- primary invariant=packages.di-effect-tooling reason=BP-025-convergence
+## New Capabilities
+- `kernel`: primary invariant=packages.di-effect-tooling; reason=BP-025-convergence; change=Implement the unified repository kernel and residue erasure; subject=repo-kernel; reuse=new
+
+## Modified Capabilities
+None.

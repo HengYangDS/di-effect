@@ -52,11 +52,11 @@ If conflicts exist, obey the highest authority.
 
 - Baseline first: read relevant SSOT/ADR and existing code before changing design.
 - Before repo-dependent Python commands on a fresh or drifted machine, converge the checkout with
-  `python -m scripts.ops.bootstrap_local_workspace apply` or validate it with
-  `python -m scripts.ops.bootstrap_local_workspace doctor`.
+  `python -m di_effect_cli.doctor env apply` or validate it with
+  `python -m di_effect_cli.doctor env doctor`.
   Add `--ide pycharm` only when the current checkout is a PyCharm interaction plane or already has
   local `.idea` state.
-  Resolve the canonical interpreter with `python -m scripts.env.manage_host_env python --ensure`
+  Resolve the canonical interpreter with `python -m di_effect_cli.doctor env python --ensure`
   when shell activation is uncertain.
 - If the current checkout is the primary checkout and the task needs tracked repo changes, stop and
   bootstrap or reuse a linked task worktree first. Canonical bootstrap:

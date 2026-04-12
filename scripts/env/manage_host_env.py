@@ -29,12 +29,10 @@ from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from scripts.env import install_requirements
-from scripts.env.host_env_contract import HostEnvContract
-from scripts.env.host_env_contract import load_conda_environment_baseline
-from scripts.env.host_env_contract import load_host_env_contract
-from scripts.env.host_env_contract import normalize_python_minor
-from scripts.env.host_env_contract import resolve_repo_root
+from di_effect_tooling.repo.env_contract import resolve_repo_root
+from di_effect_tooling.repo.env_management import apply_host_env
+from di_effect_tooling.repo.env_management import doctor_host_env
+from di_effect_tooling.repo.env_management import HostEnvStatus
 
 # ============================================================================
 # Types and Constants
@@ -242,134 +240,12 @@ def _cli_root(repo_root: str) -> Path:
 
 def _doctor_host_env(root: Optional[Path] = None, manager_override: str = '') -> HostEnvStatus:
     """Inspect the canonical host environment without mutating it."""
-    contract = load_host_env_contract(root)
-    with _host_env_lock(contract):
-        requirements_path = _resolve_requirements_path(contract)
-        issues = list(_collect_contract_issues(contract, requirements_path=requirements_path))
-        manager = ''
-        python_path = ''
-        python_version = ''
-        env_exists = False
-        try:
-            manager = _resolve_host_env_manager(contract, override=manager_override)
-        except RuntimeError as exc:
-            issues.append(str(exc))
-        if manager:
-            python_path = _query_env_python_path(contract, manager)
-            env_exists = bool(python_path)
-            if not env_exists:
-                issues.append(
-                    'Canonical host env is missing: {0} (manager={1})'.format(
-                        contract.env_name,
-                        manager,
-                    )
-                )
-            else:
-                python_version = _query_python_version(python_path)
-                if normalize_python_minor(python_version) != normalize_python_minor(
-                    contract.python_version
-                ):
-                    issues.append(
-                        'Canonical host env Python drifted: expected={0} actual={1}'.format(
-                            contract.python_version,
-                            python_version,
-                        )
-                    )
-        return HostEnvStatus(
-            contract=contract,
-            manager=manager,
-            ready=not issues,
-            env_exists=env_exists,
-            python_path=python_path,
-            python_version=python_version,
-            requirements_path=requirements_path,
-            issues=tuple(issues),
-        )
+    return doctor_host_env(root, manager_override=manager_override)
 
 
 def _apply_host_env(root: Optional[Path] = None, manager_override: str = '') -> HostEnvStatus:
     """Ensure the canonical host environment exists and matches the tracked contract."""
-    contract = load_host_env_contract(root)
-    with _host_env_lock(contract):
-        requirements_path = _resolve_requirements_path(contract)
-        preflight_issues = list(
-            _collect_contract_issues(contract, requirements_path=requirements_path)
-        )
-        if preflight_issues:
-            return HostEnvStatus(
-                contract=contract,
-                manager='',
-                ready=False,
-                env_exists=False,
-                python_path='',
-                python_version='',
-                requirements_path=requirements_path,
-                issues=tuple(preflight_issues),
-            )
-        manager = _resolve_host_env_manager(contract, override=manager_override)
-        python_path = _query_env_python_path(contract, manager)
-        if not python_path:
-            _run_checked(
-                [
-                    manager,
-                    'env',
-                    'create',
-                    '--yes',
-                    '--name',
-                    contract.env_name,
-                    '--file',
-                    str(contract.environment_file),
-                ],
-                cwd=contract.root,
-            )
-            python_path = _query_env_python_path(contract, manager)
-        if not python_path:
-            return HostEnvStatus(
-                contract=contract,
-                manager=manager,
-                ready=False,
-                env_exists=False,
-                python_path='',
-                python_version='',
-                requirements_path=requirements_path,
-                issues=(
-                    'Unable to resolve canonical host env Python after create/apply: {0}'.format(
-                        contract.env_name
-                    ),
-                ),
-            )
-        python_version = _query_python_version(python_path)
-        if normalize_python_minor(python_version) != normalize_python_minor(
-            contract.python_version
-        ):
-            _run_checked(
-                [
-                    manager,
-                    'install',
-                    '--yes',
-                    '--name',
-                    contract.env_name,
-                    'pip',
-                    'python={0}'.format(contract.python_version),
-                ],
-                cwd=contract.root,
-            )
-            python_path = _query_env_python_path(contract, manager)
-            python_version = _query_python_version(python_path)
-        _run_checked(
-            [
-                python_path,
-                '-m',
-                'scripts.env.install_requirements',
-                '--group',
-                contract.requirements_group,
-                '--require-lock',
-                '--python',
-                python_path,
-            ],
-            cwd=contract.root,
-        )
-        return _doctor_host_env(contract.root, manager_override=manager)
+    return apply_host_env(root, manager_override=manager_override)
 
 
 def _collect_contract_issues(

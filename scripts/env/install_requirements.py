@@ -25,6 +25,8 @@ from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.requirements_management import install_requirements_group
+from di_effect_tooling.repo.requirements_management import resolve_requirements_path
 
 # ============================================================================
 # Types and Constants
@@ -121,7 +123,7 @@ def run_cli(
     )
     root = _resolve_repo_root(str(args.repo_root or ''))
     try:
-        requirements_path = _resolve_requirements_path(
+        requirements_path = resolve_requirements_path(
             root=root,
             group=str(args.group),
             require_lock=bool(args.require_lock),
@@ -134,17 +136,16 @@ def run_cli(
     if bool(args.print_path):
         print(str(requirements_path))
 
-    commands = []
-    if bool(args.upgrade_pip):
-        commands.append(_build_pip_upgrade_command(str(args.python_cmd)))
-    commands.append(
-        _build_install_command(
-            installer=str(args.installer),
-            requirements_path=requirements_path,
-            python_cmd=str(args.python_cmd),
-        )
+    return install_requirements_group(
+        root=root,
+        group=str(args.group),
+        python_cmd=str(args.python_cmd),
+        installer=str(args.installer),
+        require_lock=bool(args.require_lock),
+        prefer_txt=bool(args.prefer_txt),
+        upgrade_pip=bool(args.upgrade_pip),
+        dry_run=bool(args.dry_run),
     )
-    return _run_commands(commands, dry_run=bool(args.dry_run))
 
 
 # ============================================================================

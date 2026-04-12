@@ -404,40 +404,40 @@ markdown-compact-metrics-fix:
 dev-install:
     python -c "import subprocess, sys; spec='pip<24' if sys.version_info < (3, 8) else 'pip'; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--upgrade', '--disable-pip-version-check', spec])"
     # resolves .config/requirements/requirements-dev.lock (fallback: .config/requirements/requirements-dev.txt)
-    python -m scripts.env.install_requirements --group dev
+    python -m di_effect_cli.doctor env install --group dev
 
 optional-install-pydantic1:
-    python -m scripts.env.install_requirements --group optional-pydantic1
+    python -m di_effect_cli.doctor env install --group optional-pydantic1
 
 optional-install-pydantic2:
-    python -m scripts.env.install_requirements --group optional-pydantic2
+    python -m di_effect_cli.doctor env install --group optional-pydantic2
 
 optional-install-pydantic2-orchestration:
-    python -m scripts.env.install_requirements --group optional-pydantic2-orchestration
+    python -m di_effect_cli.doctor env install --group optional-pydantic2-orchestration
 
 optional-install-pydantic2-governance:
-    python -m scripts.env.install_requirements --group optional-pydantic2-governance
+    python -m di_effect_cli.doctor env install --group optional-pydantic2-governance
 
 optional-install-pydantic2-db:
-    python -m scripts.env.install_requirements --group optional-pydantic2-db
+    python -m di_effect_cli.doctor env install --group optional-pydantic2-db
 
 optional-install-pydantic2-dataeng:
-    python -m scripts.env.install_requirements --group optional-pydantic2-dataeng
+    python -m di_effect_cli.doctor env install --group optional-pydantic2-dataeng
 
 host-env-doctor:
-    python -m scripts.env.manage_host_env doctor
+    python -m di_effect_cli.doctor env doctor
 
 host-env-apply:
-    python -m scripts.env.manage_host_env apply
+    python -m di_effect_cli.doctor env apply
 
 host-python:
-    python -m scripts.env.manage_host_env python --ensure
+    python -m di_effect_cli.doctor env python --ensure
 
 workspace-doctor provider='' profile='':
-    python -m scripts.ops.bootstrap_local_workspace doctor --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"
+    python -m di_effect_cli.doctor env doctor --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"
 
 workspace-bootstrap provider='' profile='':
-    python -m scripts.ops.bootstrap_local_workspace apply --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"
+    python -m di_effect_cli.doctor env apply --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"
 
 env-help:
     python -m scripts.env.bootstrap_env --tool host

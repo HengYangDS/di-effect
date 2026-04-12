@@ -450,7 +450,7 @@ def _build_pre_commit_steps(
         staged_paths=staged_paths,
         config_exists=config_exists,
         root_artifact_required=root_artifact_required,
-        universal_gate_enforced=_env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=False),
+        universal_gate_enforced=_env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=True),
         universal_gate_enforce_env=UNIVERSAL_GATE_MIRROR_ENFORCE_ENV,
     )
 
@@ -565,7 +565,7 @@ def _run_universal_gate_mirror(
                 reuse_shadow_root=reuse_shadow_root,
             ).returncode
         )
-    if code == 0 or _env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=False):
+    if code == 0 or _env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=True):
         return code
     sys.stderr.write(
         '[pre-commit] WARN: universal gate mirror failed '

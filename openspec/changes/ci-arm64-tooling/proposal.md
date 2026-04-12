@@ -50,7 +50,7 @@ None.
 
 - `proof-lane-execution`: change=hosted GitLab proof lanes on clean arm64 runners MUST bootstrap
   repo-local tooling and treat missing optional runtime artifacts as empty-state rather than false
-  drift; facet:surface=gitlab-ci; facet:lifecycle=validation; facet:execution=hosted
+  drift; subject=ci-tooling; reuse=reuse; facet:surface=cli; facet:lifecycle=validation; facet:execution=container
 
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
