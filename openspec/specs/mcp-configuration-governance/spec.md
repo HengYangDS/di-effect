@@ -141,4 +141,3 @@ not depend on ambient host setup to suppress Puppeteer download behavior.
 - THEN target adaptation MUST preserve the tracked `desktop-commander` env block
 - AND operators MUST NOT need a second host-local override just to suppress the
   Puppeteer download path for that shared server
-

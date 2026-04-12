@@ -218,4 +218,3 @@ Policy-governed helper functions that implement local YouTrack admin-recovery ve
 - WHEN targeted pydoclint and full policy run after the update
 - THEN the touched modules MUST pass the docstring gate
 - AND the change MUST not require runtime behavior changes to the recovery flow
-

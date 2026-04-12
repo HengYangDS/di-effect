@@ -697,4 +697,3 @@ worktree before they persist mutable claim or execution state from the primary c
 - WHEN the claim and execution records are persisted
 - THEN both records MUST carry the linked worktree checkout root and checkout branch
 - AND the primary checkout path MUST NOT remain as the mutable execution binding for that task
-

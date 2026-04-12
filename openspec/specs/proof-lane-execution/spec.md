@@ -1251,4 +1251,3 @@ report contracts when maintainers narrow internal helper implementations.
 - THEN the supported helper names and report contract MUST remain available to those proof callers
 - AND proof repairs MUST NOT require tests to retarget unrelated deeper private implementation
   paths
-
