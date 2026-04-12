@@ -2,7 +2,7 @@
 
 ## Status
 - State: implementing
-- Progress: 9/10 completed
+- Progress: 10/10 completed
 - Last Updated: 2026-04-12
 
 ## Waves
@@ -24,8 +24,8 @@
 ### Wave 4: Duplication and Compaction Enforcement [completed]
 - [x] 4.1: Audit and compact redundant explanations/implementations across all packages.
 
-### Wave 5: Runtime and Chronicle Hardening
-- [ ] 5.1: Harden the repository against "mixed-ontology" drift by enabling strict pre-commit gates.
+### Wave 5: Runtime and Chronicle Hardening [completed]
+- [x] 5.1: Harden the repository against "mixed-ontology" drift by enabling strict pre-commit gates.
 
 ---
 
