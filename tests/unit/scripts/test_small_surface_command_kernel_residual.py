@@ -156,6 +156,105 @@ SMALL_SURFACE_PATHS = (
 def _retired_entrypoint_token() -> str:
     return ''.join(('apply_', 'cli_', 'options('))
 
+<<<<<<< HEAD
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+@pytest.mark.parametrize(('module', 'run_kwargs', 'expected_fields'), RUN_CASES)
+def test_small_surface_run_prepares_cli_args_before_dispatch_residual(
+    monkeypatch,
+    module,
+    run_kwargs: dict,
+    expected_fields: dict,
+) -> None:
+    calls = {}
+    ctx = SimpleNamespace()
+
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
+        calls['ctx'] = ctx_value
+        calls['prepare_kwargs'] = dict(kwargs)
+        payload = {
+            key: value
+            for key, value in kwargs.items()
+            if key not in {'config_path', 'config_section', 'log_json', 'script_path', 'applied_attr'}
+        }
+        return SimpleNamespace(**payload)
+
+    def _fake_run(args):
+        calls['run_args'] = args
+        return 19
+
+    monkeypatch.setattr(module, 'prepare_cli_args', _fake_prepare_cli_args)
+    monkeypatch.setattr(module, '_run', _fake_run)
+
+    code = module.run(
+        ctx=ctx,
+        config_path='tooling.toml',
+        config_section='command.kernel',
+        log_json=True,
+        **run_kwargs,
+    )
+
+    assert code == 19
+    assert calls['ctx'] is ctx
+    assert calls['prepare_kwargs']['config_path'] == 'tooling.toml'
+    assert calls['prepare_kwargs']['config_section'] == 'command.kernel'
+    assert calls['prepare_kwargs']['log_json'] is True
+    assert calls['prepare_kwargs']['script_path'] == Path(module.__file__)
+    for field, value in expected_fields.items():
+        assert calls['prepare_kwargs'][field] == value
+        assert getattr(calls['run_args'], field) == value
+
+
+@pytest.mark.parametrize('module', [baseline, compare])
+def test_benchmark_callbacks_prepare_cli_args_residual(monkeypatch, module) -> None:
+    calls = {}
+    ctx = SimpleNamespace()
+
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
+        calls['ctx'] = ctx_value
+        calls['prepare_kwargs'] = dict(kwargs)
+        return SimpleNamespace()
+
+    monkeypatch.setattr(module, 'prepare_cli_args', _fake_prepare_cli_args)
+
+    module._apply_config(
+        ctx=ctx,
+        config_path='tooling.toml',
+        config_section='scripts.benchmarks',
+        log_json=True,
+    )
+
+    assert calls['ctx'] is ctx
+    assert calls['prepare_kwargs'] == {
+        'config_path': 'tooling.toml',
+        'config_section': 'scripts.benchmarks',
+        'log_json': True,
+        'script_path': Path(module.__file__),
+    }
+
+
+def test_check_doc_links_run_prepares_cli_args_before_scan_residual(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    calls = {}
+    checker_calls = {}
+    ctx = SimpleNamespace()
+    scan_root = tmp_path / 'docs'
+    scan_root.mkdir()
+
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
+        calls['ctx'] = ctx_value
+        calls['prepare_kwargs'] = dict(kwargs)
+        payload = {
+            key: value
+            for key, value in kwargs.items()
+            if key not in {'config_path', 'config_section', 'log_json', 'script_path', 'applied_attr'}
+||||||| cdf0a5b61
+=======
 
 # ============================================================================
 # Tests
@@ -255,6 +354,7 @@ def test_check_doc_links_run_prepares_cli_args_before_scan_residual(
             for key, value in kwargs.items()
             if key
             not in {'config_path', 'config_section', 'log_json', 'script_path', 'applied_attr'}
+>>>>>>> dev
         }
         return SimpleNamespace(**payload)
 
