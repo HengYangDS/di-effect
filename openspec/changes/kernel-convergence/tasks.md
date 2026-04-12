@@ -12,10 +12,10 @@
 - [x] 1.2: Align ADR-039 for unified subject-transition and Docker-first persistence.
 - [x] 1.3: Verification of the new authority in `integration/dev`.
 
-### Wave 2: Kernel Execution Convergence (P0) [in-progress]
+### Wave 2: Kernel Execution Convergence (P0) [completed]
 - [x] 2.1: Transition core bootstrap tools to `packages/di-effect-tooling`.
 - [x] 2.2: Implement residue erasure for legacy script shims (BP-025 2.1-2.13).
-- [ ] 2.3: Verification of the kernel via Universal Gate strict mode.
+- [x] 2.3: Verification of the kernel via Universal Gate strict mode.
 
 ### Wave 3: Collaboration Runtime Convergence (P1)
 - [ ] 3.1: Retire legacy `scripts/ops/` and `scripts/env/` redirection.
