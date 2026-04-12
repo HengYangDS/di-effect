@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 14/16 completed
+- Progress: 15/17 completed
 - Last Updated: 2026-04-12
 
 ---
@@ -41,6 +41,8 @@
   on module-level `__getattr__`.
 - [x] 1.10 Replace Python 3.7-only subprocess helper keywords in the pre-commit hook regression test
   path.
+- [x] 1.11 Switch script-test support imports to package-relative imports so `pytest` importlib +
+  xdist collection on Python 3.6 cannot bind against unrelated top-level `tests` packages.
 
 ---
 

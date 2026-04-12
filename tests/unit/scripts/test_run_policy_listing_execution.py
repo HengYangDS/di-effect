@@ -11,7 +11,8 @@ from types import SimpleNamespace
 from scripts.run.policy import execution as policy_execution
 from scripts.run.policy import listing as policy_listing
 from scripts.run.policy import preflight_cache as policy_preflight_cache
-from tests.unit.scripts._run_policy_support import _FakeEvidence
+
+from ._run_policy_support import _FakeEvidence
 
 # ============================================================================
 # Tests

@@ -13,7 +13,8 @@ from scripts.run.policy import changes as policy_changes
 from scripts.run.policy import execution as policy_execution
 from scripts.run.policy import modes as policy_modes
 from scripts.run.policy import shared as policy_shared
-from tests.unit.scripts._run_policy_support import _FakeEvidence
+
+from ._run_policy_support import _FakeEvidence
 
 # ============================================================================
 # Tests
