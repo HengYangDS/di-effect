@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from scripts.run.policy import step_catalog_docs
+import di_effect_tooling.repo.policy.step_catalog_docs as step_catalog_docs
 
 # ============================================================================
 # Tests

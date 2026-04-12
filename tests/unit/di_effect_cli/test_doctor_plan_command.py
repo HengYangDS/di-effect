@@ -4,13 +4,13 @@
 # Imports
 # ============================================================================
 
-import json
 import re
 
 from typer.testing import CliRunner
 
 import di_effect_cli.doctor.app as doctor_app
 import di_effect_cli.doctor.commands.plan as plan_command
+from tests._json import write_json_document_file
 
 ANSI_ESCAPE_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
 
@@ -35,7 +35,7 @@ def test_plan_command_import_with_factory_rejected():
 
 def test_plan_command_import_with_prune_rejected(tmp_path):
     snapshot = tmp_path / 'snapshot.json'
-    snapshot.write_text(json.dumps({'plans': []}), encoding='utf-8')
+    write_json_document_file(snapshot, {'plans': []}, indent=None)
     app = doctor_app.build_app()
     result = CliRunner().invoke(
         app,
@@ -47,7 +47,7 @@ def test_plan_command_import_with_prune_rejected(tmp_path):
 
 def test_plan_command_import_with_prune_strict_rejected(tmp_path):
     snapshot = tmp_path / 'snapshot.json'
-    snapshot.write_text(json.dumps({'plans': []}), encoding='utf-8')
+    write_json_document_file(snapshot, {'plans': []}, indent=None)
     app = doctor_app.build_app()
     result = CliRunner().invoke(
         app,
@@ -59,7 +59,7 @@ def test_plan_command_import_with_prune_strict_rejected(tmp_path):
 
 def test_plan_command_invalid_filter(tmp_path):
     snapshot = tmp_path / 'snapshot.json'
-    snapshot.write_text(json.dumps({'plans': []}), encoding='utf-8')
+    write_json_document_file(snapshot, {'plans': []}, indent=None)
     app = doctor_app.build_app()
     result = CliRunner().invoke(
         app,
@@ -83,7 +83,7 @@ def test_plan_command_import_invalid_json(tmp_path):
 
 def test_plan_command_negative_limit(tmp_path):
     snapshot = tmp_path / 'snapshot.json'
-    snapshot.write_text(json.dumps({'plans': []}), encoding='utf-8')
+    write_json_document_file(snapshot, {'plans': []}, indent=None)
     app = doctor_app.build_app()
     result = CliRunner().invoke(
         app,
@@ -95,9 +95,10 @@ def test_plan_command_negative_limit(tmp_path):
 
 def test_plan_command_limit_slices_output(tmp_path):
     snapshot = tmp_path / 'snapshot.json'
-    snapshot.write_text(
-        json.dumps({'plans': [{'plan_id': 'p1', 'computation': 'c1'}]}),
-        encoding='utf-8',
+    write_json_document_file(
+        snapshot,
+        {'plans': [{'plan_id': 'p1', 'computation': 'c1'}]},
+        indent=None,
     )
     app = doctor_app.build_app()
     result = CliRunner().invoke(
@@ -110,7 +111,7 @@ def test_plan_command_limit_slices_output(tmp_path):
 
 def test_plan_command_strict_non_json(tmp_path):
     snapshot = tmp_path / 'snapshot.json'
-    snapshot.write_text(json.dumps({'plans': [{'compatible': False}]}), encoding='utf-8')
+    write_json_document_file(snapshot, {'plans': [{'compatible': False}]}, indent=None)
     app = doctor_app.build_app()
     result = CliRunner().invoke(
         app,
@@ -124,7 +125,7 @@ def test_plan_command_strict_non_json(tmp_path):
 
 def test_plan_command_export_stdout(tmp_path):
     snapshot = tmp_path / 'snapshot.json'
-    snapshot.write_text(json.dumps({'plans': []}), encoding='utf-8')
+    write_json_document_file(snapshot, {'plans': []}, indent=None)
     app = doctor_app.build_app()
     result = CliRunner().invoke(
         app,
@@ -136,7 +137,7 @@ def test_plan_command_export_stdout(tmp_path):
 
 def test_plan_command_export_stdout_no_json(tmp_path):
     snapshot = tmp_path / 'snapshot.json'
-    snapshot.write_text(json.dumps({'plans': []}), encoding='utf-8')
+    write_json_document_file(snapshot, {'plans': []}, indent=None)
     app = doctor_app.build_app()
     result = CliRunner().invoke(
         app,
@@ -174,7 +175,7 @@ def test_plan_command_prune_strict_json(monkeypatch):
 
 def test_plan_command_strict_json_exit(tmp_path):
     snapshot = tmp_path / 'snapshot.json'
-    snapshot.write_text(json.dumps({'plans': [{'compatible': False}]}), encoding='utf-8')
+    write_json_document_file(snapshot, {'plans': [{'compatible': False}]}, indent=None)
     app = doctor_app.build_app()
     result = CliRunner().invoke(
         app,

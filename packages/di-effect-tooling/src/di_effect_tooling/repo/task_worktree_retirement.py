@@ -167,7 +167,6 @@ def _branch_is_landed_in_primary(root: Path, *, branch_name: str, primary_branch
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode == 0:
         return True
@@ -186,13 +185,13 @@ def _branch_is_landed_in_primary(root: Path, *, branch_name: str, primary_branch
 
 
 def _branch_has_unlanded_commits(root: Path, *, branch_name: str, primary_branch: str) -> bool:
-    """Return whether the branch still carries commits whose patches are not in the primary branch."""
+    """Return whether the branch still carries commits whose patches are not in the primary
+    branch."""
     result = run_command(
         ['git', 'cherry', primary_branch, branch_name],
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -215,7 +214,6 @@ def _run_git_checked(root: Path, args: Sequence[str], *, label: str) -> None:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode == 0:
         return

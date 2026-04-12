@@ -12,6 +12,7 @@ from datetime import timezone
 import pytest
 
 import di_effect_tooling.repo.script_private_access_policy as policy_module
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -32,7 +33,8 @@ def test_defaults_are_loaded():
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'script_private_access.toml'
     expires_on = (datetime.now(timezone.utc).date() + timedelta(days=365)).isoformat()
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[scan]',
@@ -55,7 +57,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_SCRIPT_PRIVATE_ACCESS_POLICY_PATH', str(policy_path))
     module = importlib.reload(policy_module)
@@ -77,7 +78,8 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
 def test_policy_rejects_pair_exception_inside_review_window(monkeypatch, tmp_path):
     policy_path = tmp_path / 'script_private_access.toml'
     expires_on = (datetime.now(timezone.utc).date() + timedelta(days=10)).isoformat()
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[scan]',
@@ -100,7 +102,6 @@ def test_policy_rejects_pair_exception_inside_review_window(monkeypatch, tmp_pat
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_SCRIPT_PRIVATE_ACCESS_POLICY_PATH', str(policy_path))
     try:

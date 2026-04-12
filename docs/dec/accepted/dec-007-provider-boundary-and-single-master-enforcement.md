@@ -1,12 +1,13 @@
 ---
 id: DEC-007-provider-boundary-and-single-master-enforcement
-status: accepted
+status: superseded
 owner: architecture-committee
 date: 2026-03-08
 updated: 2026-03-22
 summary: Enforce provider-readiness productionization and single-master authority lock.
 supersedes:
 superseded_by:
+  - DEC-009-worktree-first-local-collaboration-and-gitlab-projection
 links:
 
   - openspec/specs/control-plane-coordination/spec.md
@@ -16,7 +17,7 @@ links:
 # Provider Boundary and Single-Master Enforcement
 
 - **Last Updated**: 2026-03-22
-- **Status**: Accepted
+- **Status**: Superseded
 - **Reference map**: [DEC Index](../README.md)
 
 ## Summary

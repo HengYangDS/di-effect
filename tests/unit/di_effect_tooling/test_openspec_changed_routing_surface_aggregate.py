@@ -25,6 +25,8 @@ def _entry(
         section='Modified Capabilities',
         capability=capability,
         normalized_capability=normalized_capability,
+        subject='demo-subject',
+        reuse='extend',
         primary_invariant='demo invariant',
         change='demo change',
         reason=None,

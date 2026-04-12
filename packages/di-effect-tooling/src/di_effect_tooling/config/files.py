@@ -18,7 +18,7 @@ from typing import Optional
 from typing import Union
 
 from di_effect_core.exceptions.config import ConfigError
-from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.config.loaders.files import load_toml_file
 
 # ============================================================================
@@ -37,7 +37,7 @@ __all__ = [
 # ============================================================================
 
 _CONFIG_LOADERS = {
-    '.json': load_json_file,
+    '.json': load_json_mapping,
     '.toml': load_toml_file,
     '.tml': load_toml_file,
 }
@@ -133,7 +133,27 @@ def load_config_mapping(
             extension=suffix,
             supported=tuple(sorted(loader_map)),
         )
-    data = loader(str(config_path))
+    format_name = _config_format_name(suffix)
+    try:
+        data = loader(str(config_path))
+    except OSError as exc:
+        message = 'Failed to read {0} config file'.format(format_name)
+        raise ConfigError(
+            message,
+            path=str(config_path),
+        ) from exc
+    except TypeError as exc:
+        message = '{0} config file must contain a mapping'.format(format_name)
+        raise ConfigError(
+            message,
+            path=str(config_path),
+        ) from exc
+    except (UnicodeDecodeError, ValueError) as exc:
+        message = 'Failed to parse {0} config file'.format(format_name)
+        raise ConfigError(
+            message,
+            path=str(config_path),
+        ) from exc
     return resolve_config_section(data, section)
 
 
@@ -162,6 +182,15 @@ def _normalize_extension(extension: str) -> str:
     if not ext.startswith('.'):
         ext = '.{0}'.format(ext)
     return ext
+
+
+def _config_format_name(extension: str) -> str:
+    """Return one display name for a config file extension."""
+    if extension == '.json':
+        return 'JSON'
+    if extension in ('.toml', '.tml'):
+        return 'TOML'
+    return extension.lstrip('.').upper() or 'CONFIG'
 
 
 def _normalize_loaders(

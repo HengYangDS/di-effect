@@ -5,7 +5,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import sys
 from datetime import datetime
@@ -16,10 +15,12 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -90,18 +91,15 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run archive queue dry-run checks and write a JSON report."""
-    args = SimpleNamespace(
-        run_gates=run_gates,
-        continue_on_failure=continue_on_failure,
-        report_json=report_json,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        run_gates=run_gates,
+        continue_on_failure=continue_on_failure,
+        report_json=report_json,
     )
     return _run(args)
 
@@ -160,8 +158,11 @@ def _run(args: SimpleNamespace) -> int:
     }
     report_path = root / str(args.report_json)
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=True) + '\n',
+    write_json_document(
+        report_path,
+        payload,
+        indent=2,
+        ensure_ascii=True,
         encoding='utf-8',
     )
     emit_line(
@@ -239,7 +240,7 @@ def _check_file_tokens(*, label: str, path: Path, required_tokens: List[str]) ->
             'error': 'file_missing',
         }
 
-    content = path.read_text(encoding='utf-8')
+    content = read_text(path, encoding='utf-8')
     missing_tokens = [token for token in required_tokens if token not in content]
     return {
         'label': label,

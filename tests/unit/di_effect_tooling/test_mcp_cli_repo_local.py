@@ -16,6 +16,10 @@ from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
 # ============================================================================
 
 
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
+
+
 def _runtime_spec() -> McpRuntimeSpec:
     return McpRuntimeSpec(
         mcp_version='mcp>=1.0.0',
@@ -61,7 +65,7 @@ def _capture_report(emitted: list):
 
 def test_smoke_uses_repo_local_ai_config_when_requested(monkeypatch, tmp_path):
     captured = {}
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
 
@@ -127,7 +131,7 @@ def test_run_smoke_subprocess_passes_repo_local_ai_flag(monkeypatch, tmp_path):
 
 def test_paths_human_output_uses_report(monkeypatch, tmp_path):
     emitted = []
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(
         cli_module, 'resolve_pycharm_root', lambda *_args: str(tmp_path / 'pycharm')
@@ -154,7 +158,7 @@ def test_paths_human_output_uses_report(monkeypatch, tmp_path):
 
 def test_list_clients_human_output_uses_report(monkeypatch, tmp_path):
     emitted = []
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(
         cli_module,
         'resolve_clients',

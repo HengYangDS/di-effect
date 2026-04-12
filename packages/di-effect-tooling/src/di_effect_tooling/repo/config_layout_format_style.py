@@ -16,7 +16,8 @@ from typing import List
 from typing import Optional
 from typing import cast
 
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.lint.paths import LINT_DIR
 from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
@@ -247,8 +248,7 @@ def _load_toml_payload(path: Path, issues: list, *, label: str) -> Optional[obje
         issues.append(f'Missing {label}: {path.as_posix()}')
         return None
     try:
-        payload: object = tomllib.loads(read_text(path, encoding='utf-8-sig'))
-        return payload
+        return load_toml_mapping(path, encoding='utf-8')
     except Exception:  # noqa: BLE001 - validation path
         issues.append(f'Failed to parse {label}: {path.as_posix()}')
         return None
@@ -702,8 +702,7 @@ def _check_lint_toml_inline_arrays(issues: list, root: Path, style_toml: dict) -
 
     for path in sorted(lint_root.rglob('*.toml')):
         rel = path.relative_to(root)
-        text = read_text(path, encoding='utf-8-sig', errors='replace')
-        for line_no, line in enumerate(text.splitlines(), 1):
+        for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
             if _line_has_multi_item_inline_array(line, min_items):
                 issues.append(
                     f'{rel.as_posix()}:{line_no} inline arrays with >= {min_items} items must be multiline'

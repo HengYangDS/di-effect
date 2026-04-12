@@ -20,6 +20,7 @@ from typing_extensions import Protocol
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_db.sql_keys import SQL_MODE
 from di_effect_db.sql_keys import SQL_PARAMS
+from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.resources.resolver import is_resource_uri
 from di_effect_stdlib.resources.resolver import resolve_resource_path
 
@@ -89,7 +90,7 @@ def read_sql_file(path: str) -> str:
     """
     normalized = normalize_non_empty_str(path, field='path')
     resolved = resolve_resource_path(normalized, resource_type='sql')
-    return resolved.read_text(encoding='utf-8')
+    return read_text(resolved, encoding='utf-8')
 
 
 def resolve_sql_mode(

@@ -13,7 +13,7 @@ import di_effect_tooling.work_tracking.youtrack_admin_recovery as recovery_modul
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -108,7 +108,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run local YouTrack admin recovery or dry-run reporting."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         target_login=target_login,
         display_name=display_name,
         user_id=user_id,
@@ -123,14 +128,16 @@ def run(
         output_json=output_json,
         use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute local YouTrack admin recovery."""
     return recovery_module.run(args)
 
 

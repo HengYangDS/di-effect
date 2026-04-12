@@ -14,11 +14,11 @@ from typing import Dict
 from typing import List
 from typing import Mapping
 
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_dataeng.binlog import BINLOG_SEQ_MULTIPLIER
 from di_effect_dataeng.binlog import binlog_events_to_cdc
 from di_effect_dataeng.binlog import read_binlog_jsonl
-from di_effect_dataeng.io_connectors.base import _coerce_int
 from di_effect_dataeng.io_connectors.base import _resolve_params
 from di_effect_dataeng.io_connectors.base import _resolve_path
 
@@ -54,8 +54,8 @@ def read_binlog_source(metadata: Mapping[str, object]) -> List[Dict[str, object]
     params = _resolve_params(metadata, 'source.params')
     pk_spec = metadata.get('source.pk') or params.get('pk')
     encoding = str(params.get('encoding') or 'utf-8')
-    ingest_lag_s = _coerce_int(params.get('binlog.ingest_lag_s'), default=1)
-    seq_multiplier = _coerce_int(
+    ingest_lag_s = normalize_int(params.get('binlog.ingest_lag_s'), default=1)
+    seq_multiplier = normalize_int(
         params.get('binlog.seq_multiplier'),
         default=BINLOG_SEQ_MULTIPLIER,
     )

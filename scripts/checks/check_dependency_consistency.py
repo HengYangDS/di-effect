@@ -16,11 +16,15 @@ from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.package_metadata_runtime import PACKAGE_METADATA_ERROR_EXIT_CODE
+from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.package_catalog import PackageRecord
+from di_effect_tooling.repo.package_catalog import collect_internal_package_names
+from di_effect_tooling.repo.package_catalog import extract_package_dependencies
+from di_effect_tooling.repo.package_catalog import extract_package_optional_dependencies
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -28,6 +32,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+CHECK_TITLE = 'Dependency consistency'
 
 
 try:
@@ -60,55 +65,13 @@ class _RequirementState:
         self.missing_min_versions: List[str] = []
 
 
-def _format_pyproject_error(rel_path: str, exc: ValueError) -> str:
-    """Return one stable repo-relative pyproject error message."""
-    message = str(exc).strip()
-    prefix = 'pyproject.toml: '
-    if message.startswith(prefix):
-        message = message[len(prefix) :]
-    return '{0}: {1}'.format(rel_path, message)
-
-
-def _load_pyproject_or_raise(root: Path, pyproject: Path) -> Dict[str, object]:
-    """Load one pyproject and raise with a repo-relative error path on failure."""
-    try:
-        return load_pyproject(pyproject)
-    except ValueError as exc:
-        rel_path = pyproject.relative_to(root).as_posix()
-        raise ValueError(_format_pyproject_error(rel_path, exc)) from exc
-
-
-def _collect_internal_packages(root: Path) -> Set[str]:
-    """Collect internal package names from pyprojects."""
-    internal: Set[str] = set()
-    for pyproject in iter_package_pyprojects(root):
-        data = _load_pyproject_or_raise(root, pyproject)
-        project = data.get('project')
-        if not isinstance(project, dict):
-            continue
-        name = project.get('name')
-        if isinstance(name, str) and name:
-            internal.add(name.lower())
-    return internal
-
-
-def _iter_requirements(project: Dict[str, object]) -> Iterable[Tuple[str, str]]:
-    """Yield (requirement, group) entries from a project."""
-    dependencies = project.get('dependencies') or []
-    if isinstance(dependencies, list):
-        for dep in dependencies:
-            if isinstance(dep, str):
-                yield dep, 'dependencies'
-    optional = project.get('optional-dependencies') or {}
-    if isinstance(optional, dict):
-        for extra_name, deps in optional.items():
-            if not deps:
-                continue
-            if not isinstance(deps, list):
-                continue
-            for dep in deps:
-                if isinstance(dep, str):
-                    yield dep, f'extra:{extra_name}'
+def _iter_requirements(package: PackageRecord) -> Iterable[Tuple[str, str]]:
+    """Yield (requirement, group) entries from a tracked package record."""
+    for dependency in extract_package_dependencies(package):
+        yield dependency, 'dependencies'
+    for extra_name, dependencies in extract_package_optional_dependencies(package).items():
+        for dependency in dependencies:
+            yield dependency, f'extra:{extra_name}'
 
 
 def _parse_requirement(requirement: str) -> Tuple[Optional[str], Optional[str], str]:
@@ -193,21 +156,15 @@ def _collect_dependency_state(
     List[str],
 ]:
     """Collect dependency state across package pyprojects."""
-    state = _RequirementState(internal=_collect_internal_packages(root))
+    package_records = collect_package_records_or_raise(root=root)
+    state = _RequirementState(internal=collect_internal_package_names(package_records))
     package_count = 0
-    for pyproject in iter_package_pyprojects(root):
-        data = _load_pyproject_or_raise(root, pyproject)
-        project = data.get('project')
-        if not isinstance(project, dict):
-            continue
-        package_name = project.get('name')
-        if not isinstance(package_name, str):
-            continue
+    for package in package_records:
         package_count += 1
-        for requirement, group in _iter_requirements(project):
+        for requirement, group in _iter_requirements(package):
             _process_requirement(
                 requirement,
-                package_name=package_name,
+                package_name=package.name,
                 group=group,
                 state=state,
             )
@@ -415,9 +372,9 @@ def main() -> int:
             invalid_requirements,
             missing_min_versions,
         ) = _collect_dependency_state(root)
-    except ValueError as exc:
-        emit_check_error('Dependency consistency', reason=str(exc))
-        return 2
+    except (TypeError, ValueError) as exc:
+        emit_check_error(CHECK_TITLE, reason=str(exc))
+        return PACKAGE_METADATA_ERROR_EXIT_CODE
     conflicts = {key: specs for key, specs in seen.items() if len(specs) > 1}
     marker_mismatches = _find_marker_mismatches(marker_usage)
     group_marker_mismatches = _find_group_marker_mismatches(group_marker_usage)
@@ -441,12 +398,12 @@ def main() -> int:
             render_report_payload('Dependency consistency', report_sections),
             level='error',
             report_type='dependency_consistency',
-            report_title='Dependency consistency',
+            report_title=CHECK_TITLE,
             report_sections=report_sections,
         )
         return 1
 
-    emit_check_success('Dependency consistency')
+    emit_check_success(CHECK_TITLE)
     return 0
 
 

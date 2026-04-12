@@ -9,11 +9,20 @@ from types import SimpleNamespace
 
 from typer.testing import CliRunner
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.docs import generate_ssot_views
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _write_taxonomy(path: Path, *, code: str, name: str, prefixes: list[str]) -> None:
+    write_toml_mapping(
+        path,
+        {'domains': [{'code': code, 'name': name, 'prefixes': prefixes}]},
+        ensure_parent=True,
+    )
 
 
 def test_render_registry_md_uses_current_governance_links():
@@ -75,10 +84,7 @@ def test_run_formats_generated_registry_markdown(tmp_path: Path, monkeypatch):
     meta_dir = docs_root / '_meta'
     meta_dir.mkdir(parents=True, exist_ok=True)
     (docs_root / 'README.md').write_text('# Docs\n', encoding='utf-8')
-    (meta_dir / 'taxonomy.toml').write_text(
-        '[[domains]]\ncode = "ROOT"\nname = "Root"\nprefixes = [""]\n',
-        encoding='utf-8',
-    )
+    _write_taxonomy(meta_dir / 'taxonomy.toml', code='ROOT', name='Root', prefixes=[''])
 
     monkeypatch.setattr(generate_ssot_views, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -322,10 +328,7 @@ def test_run_scoped_sync_avoids_full_rel_path_scan(monkeypatch, tmp_path: Path):
     guides_dir.mkdir(parents=True, exist_ok=True)
     guide = guides_dir / 'guide.md'
     guide.write_text('# Guide\n', encoding='utf-8')
-    (meta_dir / 'taxonomy.toml').write_text(
-        '[[domains]]\ncode = "GUIDE"\nname = "Guides"\nprefixes = ["guides/"]\n',
-        encoding='utf-8',
-    )
+    _write_taxonomy(meta_dir / 'taxonomy.toml', code='GUIDE', name='Guides', prefixes=['guides/'])
     captured = {}
 
     monkeypatch.setattr(generate_ssot_views, 'repo_root', lambda: tmp_path)
@@ -383,10 +386,7 @@ def test_run_check_skips_on_cache_hit(monkeypatch, tmp_path: Path):
     guides_dir.mkdir(parents=True, exist_ok=True)
     guide = guides_dir / 'guide.md'
     guide.write_text('# Guide\n', encoding='utf-8')
-    (meta_dir / 'taxonomy.toml').write_text(
-        '[[domains]]\ncode = "GUIDE"\nname = "Guides"\nprefixes = ["guides/"]\n',
-        encoding='utf-8',
-    )
+    _write_taxonomy(meta_dir / 'taxonomy.toml', code='GUIDE', name='Guides', prefixes=['guides/'])
     messages = []
 
     registry_path = docs_root / '_meta' / 'registry.toml'
@@ -462,10 +462,7 @@ def test_run_check_only_saves_cache_after_success(monkeypatch, tmp_path: Path):
     guides_dir.mkdir(parents=True, exist_ok=True)
     guide = guides_dir / 'guide.md'
     guide.write_text('# Guide\n', encoding='utf-8')
-    (meta_dir / 'taxonomy.toml').write_text(
-        '[[domains]]\ncode = "GUIDE"\nname = "Guides"\nprefixes = ["guides/"]\n',
-        encoding='utf-8',
-    )
+    _write_taxonomy(meta_dir / 'taxonomy.toml', code='GUIDE', name='Guides', prefixes=['guides/'])
     saved = []
 
     monkeypatch.setenv(generate_ssot_views.registry_sync_cache.DOC_REGISTRY_SYNC_CACHE_ENV, '1')
@@ -551,7 +548,9 @@ def test_cli_defaults_to_filesystem_source(monkeypatch):
         return 0
 
     monkeypatch.setattr(generate_ssot_views, '_run', _fake_run)
-    monkeypatch.setattr(generate_ssot_views, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        generate_ssot_views, 'prepare_cli_args', lambda _ctx, **kwargs: SimpleNamespace(**kwargs)
+    )
 
     result = CliRunner().invoke(generate_ssot_views.app, [])
 

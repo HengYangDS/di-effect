@@ -93,7 +93,7 @@ def _check_forbidden_import_tokens(root: Path) -> List[str]:
     issues: List[str] = []
     for path in _iter_scan_paths(root):
         rel = _normalize_rel(root, path)
-        text = read_text(path, encoding='utf-8', errors='replace')
+        text = read_text(path, encoding='utf-8')
         if _FORBIDDEN_IMPORT_TOKEN in text:
             issues.append(f'forbidden_import_token:{_FORBIDDEN_IMPORT_TOKEN}:{rel}')
     return issues
@@ -107,7 +107,7 @@ def _check_required_domain_tokens(root: Path) -> List[str]:
         if not path.exists():
             issues.append(f'missing_file:{rel}')
             continue
-        text = read_text(path, encoding='utf-8', errors='replace')
+        text = read_text(path, encoding='utf-8')
         for token in tokens:
             if token not in text:
                 issues.append(f'missing_required_domain_token:{token}:{rel}')

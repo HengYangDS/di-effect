@@ -290,6 +290,8 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
         )
 
     return steps
+
+
 def _make_step(label: str, command: List[str]) -> Dict[str, List[str]]:
     """Return a standardized step mapping."""
     return {'label': label, 'command': command}

@@ -84,21 +84,21 @@ user-level MCP config still encodes another checkout root.
 - THEN it MAY use the config-inferred root
 - AND that fallback MUST preserve existing non-checkout behavior
 
-### Requirement: YouTrack Runtime Manager Owns Doctor And Recovery Convergence
+### Requirement: Compatibility Work-Tracking Provider Runtime Manager Owns Doctor And Recovery Convergence
 
-The provider status CLI MUST load the tracked work-tracking env overlay by default so readiness,
-control-plane lock evaluation, and runtime probes observe one merged repository-local environment
-contract.
+Compatibility work-tracking provider status CLI surfaces MUST load the tracked work-tracking env
+overlay by default so readiness, control-plane lock evaluation, and runtime probes observe one
+merged repository-local environment contract.
 
-#### Scenario: provider status CLI loads tracked env overlay by default
+#### Scenario: provider status CLI loads tracked env overlay for the compatibility provider
 
 - GIVEN an operator runs `python -m scripts.run.run_work_tracking_provider` from a repository checkout
-- AND `.config/env/tools/.env.tools.local` MUST contain valid YouTrack runtime values
+- AND `.config/env/tools/.env.tools.local` MAY contain compatibility-provider runtime values
 - WHEN the provider status CLI evaluates readiness or runtime probes
 - THEN it MUST load the tracked work-tracking env overlay unless `--no-env-file` is set
 - AND control-plane lock evaluation, provider summaries, and runtime probes MUST use that merged environment consistently
 
-#### Scenario: local YouTrack runtime values are canonicalized before readiness checks
+#### Scenario: local compatibility-provider runtime values are canonicalized before readiness checks
 
 - GIVEN the tracked local env contains `DI_EFFECT_YOUTRACK_PORT=8080`
 - AND a stale local alias still points `YOUTRACK_MCP_URL` at `http://localhost:8081/mcp`
@@ -109,7 +109,7 @@ contract.
 - AND they MUST derive `YOUTRACK_MCP_AUTH_HEADER` from the token when needed
 - AND provider status, runtime env overlays, and runtime probes MUST observe the same canonicalized values
 
-### Requirement: YouTrack Smoke Diagnostics Explain Local HTTP Bridge Rejections
+### Requirement: Compatibility YouTrack Smoke Diagnostics Explain Local HTTP Bridge Rejections
 
 MCP smoke diagnostics MUST translate the `mcp-remote` non-HTTPS rejection for YouTrack into an
 actionable repo-local readiness hint instead of leaving operators with raw stderr only.
@@ -127,7 +127,7 @@ actionable repo-local readiness hint instead of leaving operators with raw stder
   `--allow-http` is not intended
 - AND it MUST point the operator to the captured stderr log path
 
-### Requirement: YouTrack Runtime Readiness Uses One Canonical Env Resolver
+### Requirement: Compatibility YouTrack Runtime Readiness Uses One Canonical Env Resolver
 
 Local YouTrack runtime readiness, env overlay loading, and proof scripts MUST resolve canonical
 base URL, MCP URL, auth header, and runtime endpoint details through one shared typed YouTrack env

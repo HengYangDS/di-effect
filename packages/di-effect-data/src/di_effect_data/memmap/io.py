@@ -9,7 +9,6 @@ Boundary: Does not define pipeline semantics.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Any
 from typing import Iterable
@@ -28,6 +27,8 @@ from di_effect_data.memmap.spec import MemmapSpec
 from di_effect_data.memmap.spec import _normalize_layout
 from di_effect_data.memmap.spec import memmap_dir_spec_from_metadata
 from di_effect_data.memmap.spec import memmap_spec_from_metadata
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 
 # ============================================================================
 # Exports
@@ -202,8 +203,10 @@ def write_memmap_sink(
             target.flush()
         rows_total = len(chunks) * dir_spec.shape[0]
         manifest = _build_manifest(dir_spec, files, rows_total=rows_total)
-        _manifest_path(dir_spec).write_text(
-            json.dumps(manifest, indent=2),
+        write_json_document(
+            _manifest_path(dir_spec),
+            manifest,
+            indent=2,
             encoding='utf-8',
         )
         return rows_total
@@ -291,10 +294,7 @@ def _load_manifest(path: Path) -> Mapping[str, object]:
     """
     if not path.exists():
         raise FileNotFoundError('memmap manifest not found')
-    payload = json.loads(path.read_text(encoding='utf-8'))
-    if not isinstance(payload, dict):
-        raise TypeError('memmap manifest must be a JSON object')
-    return payload
+    return load_json_mapping(path)
 
 
 def _build_manifest(

@@ -57,7 +57,7 @@ def test_work_tracking_path_defaults_share_common_root():
     assert module.WORK_TRACKING_YOUTRACK_CHANNEL_POC_JSON.startswith(root)
     assert module.WORK_TRACKING_YOUTRACK_CHANNEL_POC_CUTOVER_JSON.startswith(root)
     assert module.WORK_TRACKING_RECONCILE_DAILY_DIR.startswith(root)
-    assert module.WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON.startswith(root)
+    assert module.WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL.startswith(root)
     assert module.WORK_TRACKING_STABILITY_WINDOW_POLICY_JSON.startswith(root)
     assert module.WORK_TRACKING_STABILITY_WINDOW_CUTOVER_STAGE_JSON.startswith(root)
     assert module.WORK_TRACKING_STABILITY_WINDOW_LATEST_JSON.startswith(root)
@@ -70,13 +70,13 @@ def test_work_tracking_path_defaults_share_common_root():
     assert module.WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_POLICY_JSON.startswith(root)
     assert module.WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_CUTOVER_STAGE_JSON.startswith(root)
     assert module.WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_OPS_CYCLE_JSON.startswith(root)
-    assert module.WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_POLICY_NDJSON.startswith(root)
-    assert module.WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_NDJSON.startswith(root)
-    assert module.WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_OPS_CYCLE_NDJSON.startswith(root)
+    assert module.WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_POLICY_JSONL.startswith(root)
+    assert module.WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_JSONL.startswith(root)
+    assert module.WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_OPS_CYCLE_JSONL.startswith(root)
     assert module.WORK_TRACKING_OPS_CYCLE_LATEST_JSON.startswith(root)
     assert module.WORK_TRACKING_OPS_CYCLE_LATEST_POLICY_JSON.startswith(root)
     assert module.WORK_TRACKING_OPS_CYCLE_ARCHIVE_POLICY_DIR.startswith(root)
-    assert module.WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_NDJSON.startswith(root)
+    assert module.WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_JSONL.startswith(root)
 
 
 def test_work_tracking_provider_acceptance_cutover_json():

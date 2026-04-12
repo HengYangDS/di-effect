@@ -1,7 +1,7 @@
 # Format Selection Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-03-27
+- **Last Updated**: 2026-04-09
 - **Reference map**: [Reference Guides Index](README.md)
 
 Back: [Guides - Reference](README.md)
@@ -59,6 +59,7 @@ These tool-bound files are allowed at repo root (generated files are optional):
 
 - `.log` is runtime-only and must live under `var/`.
 - `.jsonl` is runtime-only and must live under `var/`.
+- `.ndjson` is not an accepted repo term or extension; use `.jsonl`.
 - For narrative/project documentation, use Markdown (`.md`) instead of generic `.txt`.
 - For human-authored configuration, use TOML (`.toml`) instead of `.txt`.
 
@@ -155,7 +156,7 @@ policy exception. For prose use `.md`; for configs use `.toml`.
 
 ## Other Formats (Conditional)
 
-These are not default choices. Use only when ecosystem or contract constraints require them.
+These are not default choices. Use only when active ecosystem constraints require them.
 
 ### XML
 
@@ -166,26 +167,10 @@ These are not default choices. Use only when ecosystem or contract constraints r
 
 - Suitable for minimal flat settings.
 - Not expressive enough for nested config; avoid for core configs.
-
-### HCL
-
-- Consider only for HashiCorp tooling alignment.
-- Requires extra parser; treat as tool-bound.
-
-### JSON5/JSONC
-
-- Use only when tooling mandates; not a standard interchange format.
-- Keep canonical data in TOML/JSON when possible.
-
-### Config Languages (Jsonnet/CUE/Dhall/Nickel/Starlark)
-
-- Use for generating TOML/JSON, not as repo source of truth.
-- Treat generated outputs as artifacts (follow `var/` policy).
-
-### Binary/Wire (Protobuf/Avro/CBOR/MsgPack/FlatBuffers)
-
-- Use for wire protocols or high-throughput storage.
-- Not suitable for human-authored repo config.
+- Exotic config languages and legacy JSON-adjacent extensions such as `.ndjson`, `.json5`,
+  `.jsonc`, `.hcl`, `.cue`, `.dhall`, `.jsonnet`, `.nickel`, `.proto`, `.avsc`, `.avdl`,
+  `.fbs`, `.capnp`, and `.star` are not active repo contracts and are rejected by policy until a
+  concrete use case, owner, and policy update exist.
 
 ---
 
@@ -234,6 +219,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 | [`resources/registry/resources.json`](../../../resources/registry/resources.json)                                                                                                                   | file   | Registry       | Generated resource registry.                                                    |
 | [`rules/lint/module_layout.schema.json`](../../../rules/lint/module_layout.schema.json)                                                                                                             | file   | Tool artifacts | Lint schema.                                                                    |
 | [`system/kernel.schema.json`](../../../system/kernel.schema.json)                                                                                                                                   | file   | Schema         | Governance kernel graph schema.                                                 |
+| [`system/pivot.schema.json`](../../../system/pivot.schema.json)                                                                                                                                     | file   | Schema         | Governance pivot-registry schema.                                               |
 | [`tests/allure_categories.json`](../../../tests/allure_categories.json)                                                                                                                             | file   | Tool-bound     | Allure configuration.                                                           |
 | [`tools/likec4/package-lock.json`](../../../tools/likec4/package-lock.json)                                                                                                                         | file   | Tool-bound     | Node lockfile.                                                                  |
 | [`tools/likec4/package.json`](../../../tools/likec4/package.json)                                                                                                                                   | file   | Tool-bound     | Node package metadata.                                                          |

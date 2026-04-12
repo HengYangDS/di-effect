@@ -9,18 +9,17 @@ import socket
 import sys
 import time
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
 
 from di_effect_core.exceptions.config import ConfigError
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -29,6 +28,7 @@ from di_effect_tooling.mcp.runtime.jetbrains_paths import resolve_jetbrains_data
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.control_plane_runtime import resolve_agents_runtime_dir
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
@@ -49,7 +49,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
 DEFAULT_COMPOSE_FILE = YOUTRACK_COMPOSE_REL_PATH
 DEFAULT_ROLE_MATRIX_TEMPLATE = Path('.config/tooling/agents/team/role-matrix.template.json')
-DEFAULT_ROLE_MATRIX_OUTPUT = Path('var/tools/agents/team/role-matrix.json')
+DEFAULT_ROLE_MATRIX_OUTPUT = Path('team/role-matrix.json')
 DEFAULT_SKILL_LIST_FILE = Path('.config/requirements/skills.curated.txt')
 DEFAULT_CURATED_SKILLS = (
     'linear',
@@ -100,7 +100,8 @@ def run(  # noqa: PLR0913
         '--mcp-profile',
         help=(
             'MCP profile to install and validate (required; explicit CLI/config only). '
-            'Use agentic-team for youtrack or agentic-team-gitlab for gitlab.'
+            'Use agentic-memory for control_plane, agentic-team-gitlab for gitlab, '
+            'or agentic-team for compatibility youtrack.'
         ),
     ),
     start_work_tracking: bool = typer.Option(
@@ -161,7 +162,7 @@ def run(  # noqa: PLR0913
     write_role_matrix: bool = typer.Option(
         True,
         '--write-role-matrix/--skip-role-matrix',
-        help='Write runtime role matrix to var/tools/agents/team.',
+        help='Write runtime role matrix to the agents runtime team directory.',
     ),
     role_matrix_template: str = typer.Option(
         str(DEFAULT_ROLE_MATRIX_TEMPLATE),
@@ -208,7 +209,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run workspace bootstrap steps."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         repo_root_path=repo_root_path,
         env_file=env_file,
         compose_file=compose_file,
@@ -234,10 +236,6 @@ def run(  # noqa: PLR0913
         skill_installer_script=skill_installer_script,
         skills_dest=skills_dest,
         dry_run=dry_run,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -274,7 +272,7 @@ def run(  # noqa: PLR0913
     env_file_path = resolve_tools_env_cli_file(root, env_file)
     compose_path = _resolve_relative_path(root, compose_file)
     role_matrix_template_path = _resolve_relative_path(root, role_matrix_template)
-    role_matrix_output_path = _resolve_relative_path(root, role_matrix_output)
+    role_matrix_output_path = _resolve_role_matrix_output_path(root, role_matrix_output)
     curated_skill_list_path = _resolve_relative_path(root, curated_skill_list_file)
     env_values = (
         load_env_file(env_file_path) if env_file_path is not None and env_file_path.exists() else {}
@@ -525,6 +523,15 @@ def _resolve_relative_path(root: Path, raw_path: str) -> Path:
     return path.resolve() if path.is_absolute() else (root / path).resolve()
 
 
+def _resolve_role_matrix_output_path(root: Path, raw_path: str) -> Path:
+    """Resolve the role-matrix output path with runtime-root semantics for the default target."""
+    token = str(raw_path or '').strip()
+    default_token = str(DEFAULT_ROLE_MATRIX_OUTPUT)
+    if not token or token == default_token:
+        return resolve_agents_runtime_dir(root=root, current_root=root) / 'team' / 'role-matrix.json'
+    return _resolve_relative_path(root, token)
+
+
 def _build_work_provider_guard_command(  # noqa: PLR0913
     *,
     provider: str,
@@ -718,8 +725,7 @@ def _read_skill_names_from_file(path: Path) -> List[str]:
     """Read curated skill names from text file."""
     if not path.exists():
         return []
-    raw = read_text(path, encoding='utf-8-sig')
-    return _normalize_skill_name_rows(raw.splitlines(), allow_comments=True)
+    return _normalize_skill_name_rows(read_lines(path, encoding='utf-8'), allow_comments=True)
 
 
 def _parse_csv_skills(value: str) -> List[str]:

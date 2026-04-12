@@ -12,6 +12,7 @@ Boundary: pure evaluation of already-parsed branch names; callers keep env and p
 from typing import NamedTuple
 from typing import Tuple
 
+from di_effect_tooling.repo._branch_naming_common import has_branch_prefix
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_PROOF_BRANCH_PREFIX
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELEASE_BRANCHES
@@ -151,7 +152,7 @@ def collect_push_publication_violations(
     local_is_review = is_review_branch(local)
     remote_is_review = is_review_branch(remote)
     violations = []
-    if _has_branch_prefix(local, BRANCH_PROMOTION_TASK_BRANCH_PREFIX):
+    if has_branch_prefix(local, BRANCH_PROMOTION_TASK_BRANCH_PREFIX):
         violations.append(
             'Local task branch {0} must not be published directly; export {1} first with '
             '`python -m scripts.git.export_submit_branch {0} --push`.'.format(
@@ -160,13 +161,13 @@ def collect_push_publication_violations(
             )
         )
         return tuple(violations)
-    if _has_branch_prefix(local, BRANCH_PROMOTION_PROOF_BRANCH_PREFIX):
+    if has_branch_prefix(local, BRANCH_PROMOTION_PROOF_BRANCH_PREFIX):
         violations.append(
             'Local integration branch {0} is proof-only and must not be published; materialize '
             'one {1} branch before pushing.'.format(local, REVIEW_SOURCES_TEXT)
         )
         return tuple(violations)
-    if _has_branch_prefix(remote, BRANCH_PROMOTION_TASK_BRANCH_PREFIX):
+    if has_branch_prefix(remote, BRANCH_PROMOTION_TASK_BRANCH_PREFIX):
         violations.append(
             'Remote task branch publication is blocked for {0}; publish {1} instead.'.format(
                 remote,
@@ -174,7 +175,7 @@ def collect_push_publication_violations(
             )
         )
         return tuple(violations)
-    if _has_branch_prefix(remote, BRANCH_PROMOTION_PROOF_BRANCH_PREFIX):
+    if has_branch_prefix(remote, BRANCH_PROMOTION_PROOF_BRANCH_PREFIX):
         violations.append(
             'Remote integration branch publication is blocked for {0}; {1} remains local-only.'.format(
                 remote,
@@ -225,9 +226,3 @@ def collect_push_publication_violations(
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _has_branch_prefix(branch: object, prefix: str) -> bool:
-    """Return True when one normalized branch uses the supplied non-empty prefix."""
-    token = normalize_branch_name(branch)
-    return bool(prefix) and token.startswith(prefix) and len(token) > len(prefix)

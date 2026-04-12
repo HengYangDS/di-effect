@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import platform
 import shlex
@@ -19,10 +18,12 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.pathlib import unlink_missing_ok
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -31,7 +32,6 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.git.commands import git_head_branch
 from di_effect_tooling.git.commands import git_head_sha
 from di_effect_tooling.git.commands import git_is_dirty
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
@@ -40,6 +40,7 @@ from di_effect_tooling.repo.env import load_runtime_env
 from di_effect_tooling.repo.env import resolve_env_file_layers
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.test_runtime_policy import load_test_runtime_policy
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_steps_serial
 
@@ -231,8 +232,13 @@ def run(  # noqa: PLR0913 - CLI options surface
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the di-effect test suite with reporting hooks."""
-    remainder = _normalize_remainder(list(ctx.args))
-    args = SimpleNamespace(
+    remainder = _normalize_remainder(list(getattr(ctx, 'args', []) or []))
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         pytest_args=pytest_args,
         verbose_output=verbose_output,
         skip_registry_sync=skip_registry_sync,
@@ -259,17 +265,10 @@ def run(  # noqa: PLR0913 - CLI options surface
         basetemp=basetemp,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
+        remainder=remainder,
     )
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
-    return _run(args, remainder)
+    return _run(args, args.remainder)
 
 
 # ============================================================================
@@ -296,21 +295,7 @@ def _load_pytest_addopts(root: Path) -> Optional[str]:
     """Load pytest addopts."""
     if _ADDOPTS_ENV in os.environ:
         return os.environ.get(_ADDOPTS_ENV)
-    pyproject_path = root / 'pyproject.toml'
-    if not pyproject_path.exists():
-        return None
-    data = load_pyproject(pyproject_path)
-    tool = data.get('tool')
-    if not isinstance(tool, dict):
-        return None
-    pytest = tool.get('pytest')
-    if not isinstance(pytest, dict):
-        return None
-    ini_options = pytest.get('ini_options')
-    if not isinstance(ini_options, dict):
-        return None
-    addopts = ini_options.get('addopts')
-    return addopts if isinstance(addopts, str) else None
+    return load_test_runtime_policy(root).pytest_addopts
 
 
 def _has_addopts_override() -> bool:
@@ -402,8 +387,7 @@ def _write_allure_environment(results_dir: Path, root: Path) -> None:
         entries['git.dirty'] = 'true' if dirty else 'false'
     lines = [f'{key}={value}' for key, value in entries.items()]
     env_path = results_dir / 'environment.properties'
-    with env_path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write('\n'.join(lines) + '\n')
+    write_text(env_path, '\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
 
 
 def _write_allure_executor(results_dir: Path) -> None:
@@ -423,8 +407,7 @@ def _write_allure_executor(results_dir: Path) -> None:
     if not cleaned:
         return
     exec_path = results_dir / 'executor.json'
-    with exec_path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(cleaned, indent=2))
+    write_json_mapping(exec_path, cleaned, ensure_parent=True)
 
 
 def _copy_allure_categories(results_dir: Path, root: Path) -> None:
@@ -644,7 +627,7 @@ def _is_writable_dir(path: Path) -> bool:
     try:
         path.mkdir(parents=True, exist_ok=True)
         probe = path / '.write-probe'
-        probe.write_text('probe', encoding='utf-8')
+        write_text(probe, 'probe', encoding='utf-8')
         unlink_missing_ok(probe)
     except OSError:
         return False
@@ -799,24 +782,8 @@ def _absolute_path(root: Path, raw: Optional[str]) -> Optional[str]:
 
 def _load_cov_config(root: Path) -> Tuple[Optional[float], Optional[int]]:
     """Load coverage fail-under and precision from pyproject."""
-    pyproject_path = root / 'pyproject.toml'
-    if not pyproject_path.exists():
-        return None, None
-    data = load_pyproject(pyproject_path)
-    tool = data.get('tool')
-    if not isinstance(tool, dict):
-        return None, None
-    coverage = tool.get('coverage')
-    if not isinstance(coverage, dict):
-        return None, None
-    report = coverage.get('report')
-    if not isinstance(report, dict):
-        return None, None
-    fail_under = report.get('fail_under')
-    precision = report.get('precision')
-    resolved_fail = float(fail_under) if isinstance(fail_under, (int, float)) else None
-    resolved_precision = int(precision) if isinstance(precision, int) else None
-    return resolved_fail, resolved_precision
+    policy = load_test_runtime_policy(root)
+    return policy.coverage_fail_under, policy.coverage_precision
 
 
 def _resolve_cov_fail_under(args: SimpleNamespace, root: Path) -> Optional[float]:

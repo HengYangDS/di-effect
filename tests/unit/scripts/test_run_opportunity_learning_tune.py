@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 from datetime import datetime
 from datetime import timedelta
@@ -12,6 +11,8 @@ from datetime import timezone
 from types import SimpleNamespace
 
 from scripts.maintenance import run_opportunity_learning_tune as module
+from tests._json import load_json_mapping_file
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Tests
@@ -37,34 +38,32 @@ def _write_sync_report(  # noqa: ANN001
 ):
     report_path = root / str(report_relative_path or module.SKILLS_OPPORTUNITY_TASKS_JSON)
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(
-        json.dumps(
-            {
-                'generated_at': generated_at
-                or datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                'apply': apply,
-                'inputs': {
-                    'apply_mode': apply_mode,
-                    'open_task_stale_hours': open_task_stale_hours,
-                    'work_provider': work_provider,
-                },
-                'metrics': {
-                    'planned_actions': planned_actions,
-                    'skipped_opportunities': skipped_opportunities,
-                    'failed_actions': failed_actions,
-                },
-                'planning': {
-                    'refresh_planned': refresh_planned,
-                    'skip_reasons': skip_reasons or {},
-                    'skipped': planning_skipped or [],
-                    'skipped_total': skipped_opportunities,
-                },
-                'actions': actions or [],
+    write_json_document_file(
+        report_path,
+        {
+            'generated_at': generated_at
+            or datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'apply': apply,
+            'inputs': {
+                'apply_mode': apply_mode,
+                'open_task_stale_hours': open_task_stale_hours,
+                'work_provider': work_provider,
             },
-            ensure_ascii=True,
-        )
-        + '\n',
-        encoding='utf-8',
+            'metrics': {
+                'planned_actions': planned_actions,
+                'skipped_opportunities': skipped_opportunities,
+                'failed_actions': failed_actions,
+            },
+            'planning': {
+                'refresh_planned': refresh_planned,
+                'skip_reasons': skip_reasons or {},
+                'skipped': planning_skipped or [],
+                'skipped_total': skipped_opportunities,
+            },
+            'actions': actions or [],
+        },
+        indent=None,
+        ensure_ascii=True,
     )
     return report_path
 
@@ -83,7 +82,7 @@ def _write_opportunity_report(  # noqa: ANN001
     overrides = dict(input_status_overrides or {})
     input_health = {}
     for name in (
-        'events_log',
+        'chronicle',
         'assumptions_root',
         'tests_summary',
         'coverage_xml',
@@ -91,21 +90,19 @@ def _write_opportunity_report(  # noqa: ANN001
     ):
         status_value = str(overrides.get(name) or ('missing' if name in degraded else 'recent'))
         input_health[name] = {'status': status_value}
-    report_path.write_text(
-        json.dumps(
-            {
-                'generated_at': generated_at
-                or datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                'diagnostics': {
-                    'status': status,
-                    'input_health': input_health,
-                },
-                'opportunities': [],
+    write_json_document_file(
+        report_path,
+        {
+            'generated_at': generated_at
+            or datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'diagnostics': {
+                'status': status,
+                'input_health': input_health,
             },
-            ensure_ascii=True,
-        )
-        + '\n',
-        encoding='utf-8',
+            'opportunities': [],
+        },
+        indent=None,
+        ensure_ascii=True,
     )
     return report_path
 
@@ -219,7 +216,7 @@ def test_load_skill_discovery_health_reads_degraded_inputs(tmp_path):
     _write_opportunity_report(
         tmp_path,
         status='no_recent_signals',
-        degraded_inputs=['events_log', 'coverage_xml'],
+        degraded_inputs=['chronicle', 'coverage_xml'],
     )
 
     health = module.load_skill_discovery_health(root=tmp_path)
@@ -227,8 +224,8 @@ def test_load_skill_discovery_health_reads_degraded_inputs(tmp_path):
     assert health['report_present'] is True
     assert health['status'] == 'no_recent_signals'
     assert health['inputs_status'] == 'degraded'
-    assert health['degraded_inputs'] == ['events_log', 'coverage_xml']
-    assert health['blocking_inputs'] == ['events_log']
+    assert health['degraded_inputs'] == ['chronicle', 'coverage_xml']
+    assert health['blocking_inputs'] == ['chronicle']
     assert health['warning_inputs'] == ['coverage_xml']
     assert health['selected_domain_count'] == 0
 
@@ -712,7 +709,7 @@ def test_run_emits_degraded_discovery_health_without_failing(monkeypatch, tmp_pa
             _write_opportunity_report(
                 tmp_path,
                 status='no_recent_signals',
-                degraded_inputs=['events_log', 'tests_summary'],
+                degraded_inputs=['chronicle', 'tests_summary'],
             )
         if label == module.SYNC_SKILL_TASKS_LABEL:
             _write_sync_report(tmp_path)
@@ -727,7 +724,7 @@ def test_run_emits_degraded_discovery_health_without_failing(monkeypatch, tmp_pa
 
     assert exit_code == 0
     assert any(
-        'Opportunity discovery health degraded: status=no_recent_signals, inputs=events_log, tests_summary'
+        'Opportunity discovery health degraded: status=no_recent_signals, inputs=chronicle, tests_summary'
         in line
         for line in emitted
     )
@@ -857,7 +854,7 @@ def test_run_refreshes_sync_report_generated_at(monkeypatch, tmp_path):
         SimpleNamespace(profile='unattended', fail_fast=False)
     )
 
-    payload = json.loads(stale_report.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(stale_report)
     refreshed = module.parse_utc_timestamp(str(payload.get('generated_at') or ''))
     previous = module.parse_utc_timestamp(previous_generated_at)
 

@@ -8,18 +8,17 @@
 import os
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -63,6 +62,7 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
     'resources/registry/resources.json': ('Registry', 'Generated resource registry.'),
     'rules/lint/module_layout.schema.json': ('Tool artifacts', 'Lint schema.'),
     'system/kernel.schema.json': ('Schema', 'Governance kernel graph schema.'),
+    'system/pivot.schema.json': ('Schema', 'Governance pivot-registry schema.'),
     'tests/allure_categories.json': ('Tool-bound', 'Allure configuration.'),
     'tools/likec4/package.json': ('Tool-bound', 'Node package metadata.'),
     'tools/likec4/package-lock.json': ('Tool-bound', 'Node lockfile.'),
@@ -173,14 +173,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync the format selection guide allowlist table."""
-    args = SimpleNamespace(check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        check=check,
     )
     return _run(args)
 
@@ -274,8 +273,7 @@ def _sync_doc(root: Path, *, check: bool) -> int:
     """Sync the allowlist table into the guide document."""
     doc_path = (root / DOC_PATH).resolve()
     config_dir = resolve_mdformat_config_dir(root)
-    content = read_text(doc_path, encoding='utf-8-sig')
-    lines = content.splitlines()
+    content, lines = read_text_lines(doc_path, encoding='utf-8')
 
     _ensure_metadata()
     table = _format_table()

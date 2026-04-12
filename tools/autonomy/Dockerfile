@@ -63,9 +63,9 @@ RUN useradd --create-home --shell /bin/bash app
 WORKDIR /workspace
 
 COPY .config/requirements/requirements-dev.txt /tmp/requirements-dev.txt
+COPY .config/requirements/requirements-dev.lock /tmp/requirements-dev.lock
 RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r /tmp/requirements-dev.txt \
-    && pip install --no-cache-dir pre-commit
+    && if [ -f /tmp/requirements-dev.lock ]; then pip install --no-cache-dir -r /tmp/requirements-dev.lock; else pip install --no-cache-dir -r /tmp/requirements-dev.txt; fi
 
 COPY tools/autonomy/scripts /opt/di-effect/tools/autonomy/scripts
 RUN chmod +x /opt/di-effect/tools/autonomy/scripts/*.sh \

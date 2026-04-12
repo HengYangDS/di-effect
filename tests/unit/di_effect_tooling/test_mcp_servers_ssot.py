@@ -9,35 +9,12 @@ from pathlib import Path
 import di_effect_tooling.mcp.servers.ssot as mod
 
 # ============================================================================
-# _coerce_int
-# ============================================================================
-
-
-def test_coerce_int_from_int():
-    assert mod._coerce_int(42) == 42  # noqa: SLF001
-
-
-def test_coerce_int_from_bool():
-    assert mod._coerce_int(True) == 1  # noqa: SLF001
-    assert mod._coerce_int(False) == 0  # noqa: SLF001
-
-
-def test_coerce_int_from_str():
-    assert mod._coerce_int('123') == 123  # noqa: SLF001
-
-
-def test_coerce_int_from_invalid():
-    assert mod._coerce_int('abc') == 0  # noqa: SLF001
-    assert mod._coerce_int(None) == 0  # noqa: SLF001
-
-
-# ============================================================================
 # _score_sort_key
 # ============================================================================
 
 
 def test_score_sort_key():
-    item = {'score': 10, 'line_start': 5}
+    item = {'score': '10', 'line_start': '5'}
     result = mod._score_sort_key(item)  # noqa: SLF001
     assert result == (10, -5)
 

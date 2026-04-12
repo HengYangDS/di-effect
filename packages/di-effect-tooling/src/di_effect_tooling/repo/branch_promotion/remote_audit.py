@@ -17,6 +17,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo._branch_naming_common import has_branch_prefix
 from di_effect_tooling.repo.branch_promotion.evaluator import collect_push_publication_violations
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_PROOF_BRANCH_PREFIX
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_TASK_BRANCH_PREFIX
@@ -125,7 +126,6 @@ def _list_remote_tracking_refs(
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -202,14 +202,8 @@ def _build_entry(item: _RemoteTrackingRef) -> ForbiddenRemoteBranchAuditEntry:
 
 def _classify_branch_role(branch_name: str) -> Optional[str]:
     """Return the forbidden branch role label for one remote branch name."""
-    if _has_branch_prefix(branch_name, BRANCH_PROMOTION_TASK_BRANCH_PREFIX):
+    if has_branch_prefix(branch_name, BRANCH_PROMOTION_TASK_BRANCH_PREFIX):
         return 'task'
-    if _has_branch_prefix(branch_name, BRANCH_PROMOTION_PROOF_BRANCH_PREFIX):
+    if has_branch_prefix(branch_name, BRANCH_PROMOTION_PROOF_BRANCH_PREFIX):
         return 'integration'
     return None
-
-
-def _has_branch_prefix(branch_name: str, prefix: str) -> bool:
-    """Return whether the branch uses one non-empty role prefix with a suffix."""
-    token = str(branch_name or '').strip()
-    return bool(prefix) and token.startswith(prefix) and len(token) > len(prefix)

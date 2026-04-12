@@ -6,6 +6,7 @@
 
 from typing import Dict
 
+from di_effect_core.graph.lineage import LineageGraph
 from di_effect_data.bi import build_bi_contract
 from di_effect_data.data_api import data_api_contract_from_spec
 from di_effect_data.data_map import build_data_map_snapshot
@@ -19,7 +20,6 @@ from di_effect_governance.catalog import Catalog
 from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.data_map import build_data_map_view
 from di_effect_governance.datahub import build_datahub_catalog_payload
-from di_effect_governance.lineage import LineageGraph
 from di_effect_governance.openlineage import openlineage_run_event
 from examples.advanced_production._governance.constants import ACCESS_ACTOR
 from examples.advanced_production._governance.constants import ACCESS_ENV

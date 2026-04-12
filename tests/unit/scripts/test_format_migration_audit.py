@@ -5,6 +5,7 @@
 # ============================================================================
 
 from scripts.maintenance import format_migration_audit as audit
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -14,7 +15,8 @@ from scripts.maintenance import format_migration_audit as audit
 def test_resolve_owner_entries_prefers_registry(tmp_path):
     registry = tmp_path / '.config' / 'tooling' / 'repo' / 'owners.toml'
     registry.parent.mkdir(parents=True, exist_ok=True)
-    registry.write_text(
+    write_toml_mapping_text_file(
+        registry,
         '\n'.join(
             [
                 '[[rules]]',
@@ -23,7 +25,6 @@ def test_resolve_owner_entries_prefers_registry(tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
 
     entries, source, issues = audit._resolve_owner_entries(tmp_path)  # noqa: SLF001

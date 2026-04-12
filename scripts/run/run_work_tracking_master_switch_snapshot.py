@@ -5,17 +5,20 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import parse_json_document
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -26,7 +29,7 @@ from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_DIR,
 )
 from di_effect_tooling.repo.work_tracking_defaults import (
-    WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_NDJSON,
+    WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_JSONL,
 )
 from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_JSON,
@@ -49,7 +52,7 @@ DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
 DEFAULT_RUN_ID = ''
 DEFAULT_ARCHIVE_DIR = WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_DIR
 DEFAULT_LATEST_OUTPUT_JSON = WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_JSON
-DEFAULT_INDEX_FILE = WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_NDJSON
+DEFAULT_INDEX_FILE = WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_JSONL
 DEFAULT_ARTIFACT_ROOT = WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_DIR
 DEFAULT_CUTOVER_PROFILE = ''
 DEFAULT_CUTOVER_STAGE = 'plan'
@@ -171,14 +174,19 @@ def run(  # noqa: PLR0913
     index_file: str = typer.Option(
         DEFAULT_INDEX_FILE,
         '--index-file',
-        help='Append-only NDJSON index file path.',
+        help='Append-only JSONL index file path.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run master-switch drill and archive one snapshot."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         primary_provider=primary_provider,
         secondary_provider=secondary_provider,
         require_ready=require_ready,
@@ -200,14 +208,6 @@ def run(  # noqa: PLR0913
         archive_dir=archive_dir,
         latest_output_json=latest_output_json,
         index_file=index_file,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -258,10 +258,10 @@ def _run(args: SimpleNamespace) -> int:
 
     latest_path = root / str(args.latest_output_json)
     latest_path.parent.mkdir(parents=True, exist_ok=True)
-    report_text = archive_path.read_text(encoding='utf-8')
-    latest_path.write_text(report_text, encoding='utf-8', newline='\n')
+    report_text = read_text(archive_path, encoding='utf-8')
+    write_text(latest_path, report_text, encoding='utf-8', newline='\n')
 
-    payload = json.loads(report_text)
+    payload = parse_json_document(report_text)
     summary = payload.get('summary') if isinstance(payload, dict) else {}
     summary = summary if isinstance(summary, dict) else {}
 
@@ -279,9 +279,7 @@ def _run(args: SimpleNamespace) -> int:
         'artifact_dir': str(run_artifact_dir).replace('\\', '/'),
     }
     index_path = root / str(args.index_file)
-    index_path.parent.mkdir(parents=True, exist_ok=True)
-    with index_path.open('a', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(index_entry, ensure_ascii=True) + '\n')
+    append_jsonl_mapping(index_path, index_entry, ensure_parent=True)
 
     emit_line(
         'Master-switch snapshot: status={0} failed={1} archive={2} latest={3}'.format(

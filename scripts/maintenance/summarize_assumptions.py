@@ -4,20 +4,19 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
 from di_effect_compat.pathlib import relative_to_or_none
+from di_effect_stdlib.config.loaders.files import load_json_document
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -55,10 +54,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(path=path, limit=limit, output=output, fail_on_revisit=fail_on_revisit)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        path=path,
+        limit=limit,
+        output=output,
+        fail_on_revisit=fail_on_revisit,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -89,9 +90,7 @@ def run(
 
     if args.output:
         out_path = normalize_path(Path(args.output), root)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        with out_path.open('w', encoding='utf-8', newline='\n') as handle:
-            handle.write(output_text)
+        write_text(out_path, output_text, encoding='utf-8', newline='\n', ensure_parent=True)
     else:
         sys.stdout.write(output_text)
     if args.fail_on_revisit and revisit_count:
@@ -107,8 +106,8 @@ def run(
 def _load_assumptions(path: Path) -> List[dict]:
     """Load assumptions."""
     try:
-        payload = json.loads(read_text(path, encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
+        payload = load_json_document(path)
+    except (OSError, UnicodeDecodeError, ValueError):
         return []
     return payload if isinstance(payload, list) else []
 

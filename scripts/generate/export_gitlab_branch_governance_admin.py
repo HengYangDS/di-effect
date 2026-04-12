@@ -9,18 +9,18 @@ Boundary: Read tracked policy state and write one optional local artifact only.
 # Imports
 # ============================================================================
 
-import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import dump_json_document
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -77,14 +77,11 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Export the GitLab admin surface."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         format_name=format_name,
         output=output,
         check=check,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -127,7 +124,7 @@ def _render_export(format_name: str) -> str:
     if token == 'markdown':
         return render_gitlab_admin_checklist_markdown().rstrip('\n') + '\n'
     payload = _json_value(build_gitlab_admin_baseline_payload())
-    return json.dumps(payload, indent=2, sort_keys=True) + '\n'
+    return dump_json_document(payload, indent=2, sort_keys=True) + '\n'
 
 
 def _resolve_output_path(root: Path, output: Optional[Path]) -> Optional[Path]:
@@ -155,7 +152,7 @@ def _run(args: SimpleNamespace) -> int:
             return 2
         existing = ''
         if output_path.exists():
-            existing = read_text(output_path, encoding='utf-8-sig')
+            existing = read_text(output_path, encoding='utf-8')
         if existing == rendered:
             emit_line('{0} is up to date.'.format(output_path))
             return 0
