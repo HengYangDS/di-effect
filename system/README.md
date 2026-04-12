@@ -14,7 +14,7 @@ gates to one judged transition kernel.
 1. Turn late failures into earlier construction or commit-time constraints.
 1. Make reuse and compaction hard rules instead of advisory review outcomes.
 
----
+______________________________________________________________________
 
 ## Current Scope
 
@@ -25,7 +25,7 @@ gates to one judged transition kernel.
 - Full Tao-system landing is still in progress until subject, transition, Chronicle, evolution, and
   physical surface convergence all close.
 
----
+______________________________________________________________________
 
 ## Layout
 
@@ -53,7 +53,7 @@ gates to one judged transition kernel.
   subject-native principle registry compiled into the kernel graph and plan; governed claim ids are
   derived compatibility projection only.
 
----
+______________________________________________________________________
 
 ## Non-Goals
 
@@ -61,7 +61,7 @@ gates to one judged transition kernel.
 - Checking in hand-maintained generated outputs under `system/generated/`.
 - Replacing current scripts and gates before the resolver and compiler are proven.
 
----
+______________________________________________________________________
 
 ## Immediate Next Steps
 
