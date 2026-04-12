@@ -16,7 +16,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.config.loaders.files import load_toml_mapping
-from di_effect_stdlib.io.text import read_text_lines
+from di_effect_stdlib.io.text import read_lines
 
 # ============================================================================
 # Types and Constants
@@ -183,7 +183,7 @@ def load_conda_environment_baseline(contract: HostEnvContract) -> CondaEnvironme
         raise RuntimeError(message)
     name = ''
     python_version = ''
-    for raw_line in read_text_lines(path):
+    for raw_line in read_lines(path):
         if not name:
             name_match = _CONDA_ENV_NAME_RE.match(raw_line)
             if name_match is not None:
