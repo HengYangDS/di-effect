@@ -10,7 +10,7 @@ from di_effect_tooling.repo.autonomy_defaults import (
 )
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_DIR
 from di_effect_tooling.repo.autonomy_defaults import (
-    AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_NDJSON,
+    AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_JSONL,
 )
 from di_effect_tooling.repo.autonomy_defaults import (
     AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_LATEST_JSON,
@@ -40,6 +40,6 @@ def test_problem_triggered_acceptance_paths_are_consistent():
     assert AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_ARCHIVE_DIR.startswith(
         AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_DIR + '/'
     )
-    assert AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_NDJSON.startswith(
+    assert AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_JSONL.startswith(
         AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_DIR + '/'
     )

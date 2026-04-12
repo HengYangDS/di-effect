@@ -42,7 +42,7 @@ services:
       retries: 10
       start_period: 10s
     volumes:
-    - temporal_postgres_data:/var/lib/postgresql/data
+    - ../../var/tools/autonomy/temporal-postgres:/var/lib/postgresql/data
 
   temporal:
     container_name: di-effect-temporal-temporal
@@ -99,6 +99,3 @@ services:
       --activity-timeout-seconds "${TEMPORAL_ACTIVITY_TIMEOUT_SECONDS}"
       --heartbeat-path "${TEMPORAL_WORKER_HEARTBEAT_PATH}"
       --heartbeat-seconds "${TEMPORAL_WORKER_HEARTBEAT_SECONDS}"
-
-volumes:
-  temporal_postgres_data: {}
