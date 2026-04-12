@@ -17,6 +17,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
@@ -294,7 +295,7 @@ def memmap_spec_from_metadata(
         raise ValueError('memmap.shape is required for memmap')
     mode = metadata.get('memmap.mode') or default_mode
     order = metadata.get('memmap.order') or 'C'
-    offset = _coerce_int(metadata.get('memmap.offset'), default=0)
+    offset = normalize_int(metadata.get('memmap.offset'), default=0)
     shape_tuple = _coerce_shape(shape)
     return MemmapSpec(
         path=str(path),
@@ -339,7 +340,7 @@ def memmap_dir_spec_from_metadata(
         raise ValueError('memmap.shape is required for memmap')
     mode = metadata.get('memmap.mode') or default_mode
     order = metadata.get('memmap.order') or 'C'
-    offset = _coerce_int(metadata.get('memmap.offset'), default=0)
+    offset = normalize_int(metadata.get('memmap.offset'), default=0)
     manifest = metadata.get('memmap.manifest') or _DEFAULT_MANIFEST_NAME
     shard_rows = metadata.get('memmap.shard.rows')
     files = metadata.get('memmap.files')
@@ -360,7 +361,7 @@ def memmap_dir_spec_from_metadata(
         order=str(order),
         offset=offset,
         manifest=str(manifest),
-        shard_rows=_coerce_int(shard_rows, default=0) if shard_rows is not None else None,
+        shard_rows=normalize_int(shard_rows, default=0) if shard_rows is not None else None,
         files=file_list,
     )
 
@@ -432,29 +433,3 @@ def _normalize_layout(value: object) -> str:
     if normalized not in _ALLOWED_LAYOUTS:
         raise ValueError('memmap.layout must be one of: file, dir')
     return normalized
-
-
-def _coerce_int(value: object, default: int = 0) -> int:
-    """Coerce int.
-
-    Args:
-        value (object): Input value.
-        default (int): Input default.
-
-    Returns:
-        int: Computed result.
-    """
-    if value is None:
-        return default
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return default
-    return default

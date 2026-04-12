@@ -4,17 +4,17 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
 from di_effect_orchestration.dolphinscheduler import DolphinSchedulerAdapter
 from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 
 # ============================================================================
 # Local Imports
@@ -67,13 +67,13 @@ def run(
         project_code=project_code,
         token=token,
     )
-    apply_cli_options(
+    prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        **vars(args),
     )
     return _run(args)
 
@@ -106,8 +106,7 @@ def _run(args) -> int:
     output_path = Path(args.output)
     if not output_path.is_absolute():
         output_path = (REPO_ROOT / output_path).resolve()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding='utf-8')
+    write_json_mapping(output_path, payload, ensure_parent=True)
     emit_line(f'Wrote DolphinScheduler export to {output_path}')
     return 0
 

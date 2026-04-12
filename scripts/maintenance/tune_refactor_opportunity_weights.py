@@ -1,10 +1,9 @@
-"""Learn refactor opportunity scoring weights from control-plane outcomes."""
+"""Learn refactor opportunity scoring weights from Chronicle outcomes."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -16,24 +15,31 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
+from di_effect_tooling.repo.artifact_io import write_history_snapshot
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.chronicle_runtime import CHRONICLE_PATH_DEFAULT
+from di_effect_tooling.repo.chronicle_runtime import event_status
+from di_effect_tooling.repo.chronicle_runtime import event_task_id
+from di_effect_tooling.repo.chronicle_runtime import event_timestamp
+from di_effect_tooling.repo.chronicle_runtime import resolve_chronicle_rows
+from di_effect_tooling.repo.chronicle_runtime import serialize_chronicle_input_resolution
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_HISTORY_OPPORTUNITIES_GLOB
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_WEIGHTS_JSON
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.workflow.jsonio import load_json_object
-from di_effect_tooling.workflow.jsonio import load_jsonl_objects
+from di_effect_tooling.workflow.coercion import parse_float
+from di_effect_tooling.workflow.coercion import parse_int
+from di_effect_tooling.workflow.coercion import parse_utc_timestamp
 from di_effect_tooling.workflow.jsonio import utc_now_timestamp
-from di_effect_tooling.workflow.telemetry import parse_float
-from di_effect_tooling.workflow.telemetry import parse_int
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -43,7 +49,6 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 WINDOW_DAYS_DEFAULT = 56
 PROFILE_DEFAULT = 'unattended'
-EVENTS_PATH_DEFAULT = 'var/tools/agents/events.log'
 OPPORTUNITIES_JSON_DEFAULT = REFACTOR_OPPORTUNITIES_JSON
 OPPORTUNITIES_HISTORY_GLOB_DEFAULT = REFACTOR_HISTORY_OPPORTUNITIES_GLOB
 OUTPUT_JSON_DEFAULT = REFACTOR_OPPORTUNITY_WEIGHTS_JSON
@@ -106,7 +111,7 @@ DEFAULT_SCORING: Dict[str, object] = {
 # ============================================================================
 
 app = typer.Typer(
-    help='Tune refactor opportunity scoring weights from control-plane outcomes.',
+    help='Tune refactor opportunity scoring weights from Chronicle outcomes.',
     add_completion=False,
 )
 
@@ -114,10 +119,10 @@ app = typer.Typer(
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    events_path: str = typer.Option(
-        EVENTS_PATH_DEFAULT,
-        '--events-path',
-        help='Control-plane events log path (JSONL).',
+    chronicle_path: str = typer.Option(
+        CHRONICLE_PATH_DEFAULT,
+        '--chronicle-path',
+        help='Chronicle path (JSONL).',
     ),
     opportunities_json: str = typer.Option(
         OPPORTUNITIES_JSON_DEFAULT,
@@ -179,8 +184,9 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run refactor scoring-weight tuning."""
-    args = SimpleNamespace(
-        events_path=events_path,
+    args = prepare_cli_args(
+        ctx,
+        chronicle_path=chronicle_path,
         opportunities_json=opportunities_json,
         opportunities_history_glob=opportunities_history_glob,
         output_json=output_json,
@@ -192,10 +198,6 @@ def run(  # noqa: PLR0913
         domain_step=domain_step,
         max_signal_delta=max_signal_delta,
         max_domain_delta=max_domain_delta,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -215,7 +217,13 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Execute tuning and write learned scoring profile."""
     root = repo_root()
-    events_path = root / args.events_path
+    configured_chronicle_path = root / args.chronicle_path
+    rows, chronicle_resolution = resolve_chronicle_rows(
+        root=root,
+        configured_path=configured_chronicle_path,
+        task_prefix=TASK_PREFIX,
+    )
+    chronicle_path = Path(str(chronicle_resolution.get('path') or configured_chronicle_path))
     opportunities_json_path = root / args.opportunities_json
     output_path = root / args.output_json
     metadata = _collect_task_metadata(
@@ -225,7 +233,7 @@ def _run(args: SimpleNamespace) -> int:
         window_days=args.window_days,
     )
     metrics = _collect_metrics(
-        rows=_load_jsonl(events_path),
+        rows=rows,
         metadata=metadata,
         window_days=args.window_days,
     )
@@ -256,7 +264,8 @@ def _run(args: SimpleNamespace) -> int:
         'max_signal_delta': args.max_signal_delta,
         'max_domain_delta': args.max_domain_delta,
         'inputs': {
-            'events_path': str(events_path),
+            'chronicle_path': str(chronicle_path),
+            'chronicle_resolution': serialize_chronicle_input_resolution(chronicle_resolution),
             'opportunities_json': str(opportunities_json_path),
             'opportunities_history_glob': args.opportunities_history_glob,
         },
@@ -268,8 +277,12 @@ def _run(args: SimpleNamespace) -> int:
         'adjustments': adjustments,
         'drift_guard_adjustments': drift_guard_adjustments,
     }
-    _write_json(output_path, payload)
-    _write_history(output_path, payload)
+    write_json_mapping(output_path, payload, ensure_parent=True)
+    write_history_snapshot(
+        output_path,
+        payload,
+        stem='opportunity_weights',
+    )
     emit_line(
         'Refactor opportunity weights tuned: profile={0}, samples={1}, adjustments={2}, output={3}'.format(
             args.profile,
@@ -321,7 +334,7 @@ def _resolve_profile(args: SimpleNamespace) -> SimpleNamespace:
     if max_domain_delta < 0.0 or max_domain_delta > 0.50:
         raise typer.BadParameter('max-domain-delta must be between 0 and 0.50')
     return SimpleNamespace(
-        events_path=args.events_path,
+        chronicle_path=args.chronicle_path,
         opportunities_json=args.opportunities_json,
         opportunities_history_glob=args.opportunities_history_glob,
         output_json=args.output_json,
@@ -358,7 +371,7 @@ def _collect_task_metadata(
     paths.extend(sorted(root.glob(history_glob)))
     metadata: Dict[str, Dict[str, object]] = {}
     for path in paths:
-        payload = _load_json(path)
+        payload = load_artifact_mapping(path)
         generated_at = _parse_ts(str(payload.get('generated_at') or ''))
         if generated_at is not None and generated_at < cutoff:
             continue
@@ -389,7 +402,7 @@ def _collect_metrics(
     """Collect overall, per-signal, and per-domain outcome metrics."""
     ordered = sorted(
         [row for row in rows if isinstance(row, dict)],
-        key=lambda row: _parse_ts(str(row.get('ts') or '')) or _epoch(),
+        key=lambda row: event_timestamp(row) or _epoch(),
     )
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
     task_status: Dict[str, str] = {}
@@ -397,12 +410,12 @@ def _collect_metrics(
     completed: Dict[str, bool] = {}
     reopened: Dict[str, int] = {}
     for row in ordered:
-        task_id = str(row.get('task_id') or '')
+        task_id = event_task_id(row)
         if not task_id.startswith(TASK_PREFIX):
             continue
         if task_id not in metadata:
             continue
-        when = _parse_ts(str(row.get('ts') or ''))
+        when = event_timestamp(row)
         if when is None or when < cutoff:
             continue
         touched[task_id] = True
@@ -550,7 +563,7 @@ def _adjust_weight(  # noqa: PLR0913
 
 def _load_previous_scoring(path: Path) -> Tuple[Dict[str, object], bool]:
     """Load previous scoring output when present."""
-    payload = _load_json(path)
+    payload = load_artifact_mapping(path)
     if not payload:
         return _normalize_scoring(DEFAULT_SCORING), False
     candidate = payload.get('scoring') if isinstance(payload.get('scoring'), dict) else payload
@@ -694,50 +707,7 @@ def _task_id_for_opportunity(opportunity: Dict[str, object]) -> str:
 
 def _status_from_event(row: Dict[str, object]) -> str:
     """Extract normalized status transition from event row."""
-    event_type = str(row.get('type') or '')
-    if event_type == 'claim':
-        return 'now'
-    status = str(row.get('status') or '').strip()
-    if status:
-        return status
-    payload = row.get('payload')
-    if isinstance(payload, dict):
-        nested_status = str(payload.get('status') or '').strip()
-        if nested_status:
-            return nested_status
-    return ''
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON payload to path."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
-
-
-def _write_history(path: Path, payload: Dict[str, object]) -> None:
-    """Write timestamped history snapshot beside the latest report."""
-    history_dir = path.parent / 'history'
-    history_dir.mkdir(parents=True, exist_ok=True)
-    history_path = history_dir / 'opportunity_weights_{0}.json'.format(
-        datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-    )
-    history_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load JSON object from disk safely."""
-    return load_json_object(path)
-
-
-def _load_jsonl(path: Path) -> List[Dict[str, object]]:
-    """Load JSONL rows from disk."""
-    return load_jsonl_objects(path)
+    return event_status(row)
 
 
 def _safe_float(raw: object) -> Optional[float]:
@@ -751,7 +721,7 @@ def _safe_int(raw: object) -> Optional[int]:
 
 
 def _parse_ts(value: str) -> Optional[datetime]:
-    """Parse UTC timestamp from telemetry rows."""
+    """Parse UTC timestamp from Chronicle rows."""
     return parse_utc_timestamp(value)
 
 

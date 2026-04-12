@@ -9,7 +9,7 @@ from typing import Iterable
 from typing import List
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_report
@@ -51,7 +51,7 @@ def _iter_requirement_files(root: Path) -> List[Path]:
 
 def _iter_requirements(path: Path) -> Iterable[str]:
     """Yield requirement specifiers from a file."""
-    for line in read_text(path, encoding='utf-8-sig').splitlines():
+    for line in read_lines(path, encoding='utf-8'):
         stripped = line.strip()
         if not stripped:
             continue

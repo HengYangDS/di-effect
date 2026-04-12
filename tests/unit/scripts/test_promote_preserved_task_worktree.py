@@ -139,30 +139,37 @@ def test_run_resolves_relative_path_and_options(monkeypatch, tmp_path: Path) -> 
     assert calls['kwargs']['delete'] is True
 
 
-def test_run_applies_cli_options_before_dispatch(monkeypatch, tmp_path: Path) -> None:
+def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path) -> None:
     calls = {}
     ctx = object()
 
-    def _fake_apply_cli_options(ctx_value, args, **kwargs):
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
         calls['ctx'] = ctx_value
-        calls['args'] = args
         calls['cli_kwargs'] = kwargs
+        return SimpleNamespace(
+            source_branch=kwargs['source_branch'],
+            branch=kwargs['branch'],
+            path=kwargs['path'],
+            base_ref=kwargs['base_ref'],
+            expected_primary_branch=kwargs['expected_primary_branch'],
+            delete=kwargs['delete'],
+        )
 
-    monkeypatch.setattr(module, 'apply_cli_options', _fake_apply_cli_options)
+    monkeypatch.setattr(module, 'prepare_cli_args', _fake_prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
     def _fake_run(args, *, current_root):
         calls['run'] = (args, current_root)
-        return 23
+        return 17
 
     monkeypatch.setattr(module, '_run', _fake_run)
 
     code = module.run(
         ctx=ctx,
-        source_branch='demo-handoff-20260401-140000',
-        branch='demo',
-        path='repo-task-demo',
-        base_ref='task/demo-handoff-20260401-140000',
+        source_branch='task/preserved-demo',
+        branch='task/demo',
+        path='target',
+        base_ref='origin/dev',
         expected_primary_branch='dev',
         delete=True,
         config_path='config.toml',
@@ -170,17 +177,18 @@ def test_run_applies_cli_options_before_dispatch(monkeypatch, tmp_path: Path) ->
         log_json=True,
     )
 
-    assert code == 23
+    assert code == 17
     assert calls['ctx'] is ctx
-    assert calls['args'].source_branch == 'demo-handoff-20260401-140000'
-    assert calls['args'].branch == 'demo'
-    assert calls['args'].path == 'repo-task-demo'
-    assert calls['args'].base_ref == 'task/demo-handoff-20260401-140000'
-    assert calls['args'].expected_primary_branch == 'dev'
-    assert calls['args'].delete is True
+    assert calls['run'][0].source_branch == 'task/preserved-demo'
+    assert calls['run'][0].branch == 'task/demo'
+    assert calls['run'][0].path == 'target'
+    assert calls['run'][0].base_ref == 'origin/dev'
+    assert calls['run'][0].expected_primary_branch == 'dev'
+    assert calls['run'][0].delete is True
     assert calls['cli_kwargs']['config_path'] == 'config.toml'
     assert calls['cli_kwargs']['config_section'] == 'tools.promote_preserved'
     assert calls['cli_kwargs']['log_json'] is True
+    assert calls['cli_kwargs']['script_path'] == Path(module.__file__)
     assert calls['run'][1] == tmp_path
 
 

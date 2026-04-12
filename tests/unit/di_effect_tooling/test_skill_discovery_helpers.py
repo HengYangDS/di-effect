@@ -4,16 +4,18 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 
+import pytest
+
 from di_effect_tooling.repo.skill_discovery.catalog import parse_skill_frontmatter
 from di_effect_tooling.repo.skill_discovery.health import load_assumptions
 from di_effect_tooling.repo.skill_discovery.health import summarize_input_health
 from di_effect_tooling.repo.skill_discovery.quality import extract_coverage_hotspots
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Tests
@@ -45,21 +47,32 @@ def test_parse_frontmatter_supports_yaml_folded_scalars(tmp_path):
     assert frontmatter['description'] == 'first line second line'
 
 
+def test_parse_frontmatter_rejects_utf8_bom(tmp_path):
+    skill_md = tmp_path / 'SKILL.md'
+    skill_md.write_bytes(
+        '\n'.join(
+            [
+                '\ufeff---',
+                'name: demo-skill',
+                'description: demo',
+                '---',
+            ]
+        ).encode('utf-8')
+    )
+
+    with pytest.raises(UnicodeDecodeError, match='UTF-8 BOM'):
+        parse_skill_frontmatter(skill_md)
+
+
 def test_load_assumptions_filters_by_mtime_cutoff(tmp_path):
     evidence_root = tmp_path / 'var' / 'evidence'
     old_path = evidence_root / 'run-old' / 'assumptions.json'
     old_path.parent.mkdir(parents=True, exist_ok=True)
-    old_path.write_text(
-        json.dumps([{'context': 'old-signal'}], ensure_ascii=True),
-        encoding='utf-8',
-    )
+    write_json_document_file(old_path, [{'context': 'old-signal'}], indent=None, ensure_ascii=True)
 
     new_path = evidence_root / 'run-new' / 'assumptions.json'
     new_path.parent.mkdir(parents=True, exist_ok=True)
-    new_path.write_text(
-        json.dumps([{'context': 'new-signal'}], ensure_ascii=True),
-        encoding='utf-8',
-    )
+    write_json_document_file(new_path, [{'context': 'new-signal'}], indent=None, ensure_ascii=True)
 
     now = datetime.now(timezone.utc)
     old_ts = (now - timedelta(days=10)).timestamp()
@@ -76,17 +89,16 @@ def test_load_assumptions_prefers_embedded_timestamp_over_file_mtime(tmp_path):
     evidence_root = tmp_path / 'var' / 'evidence'
     path = evidence_root / 'run-1' / 'assumptions.json'
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(
-            [
-                {
-                    'context': 'recent-by-timestamp',
-                    'timestamp': '2099-01-01T00:00:00Z',
-                }
-            ],
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
+    write_json_document_file(
+        path,
+        [
+            {
+                'context': 'recent-by-timestamp',
+                'timestamp': '2099-01-01T00:00:00Z',
+            }
+        ],
+        indent=None,
+        ensure_ascii=True,
     )
 
     old_ts = (datetime.now(timezone.utc) - timedelta(days=30)).timestamp()
@@ -104,21 +116,20 @@ def test_load_assumptions_filters_each_record_by_id_timestamp(tmp_path):
     evidence_root = tmp_path / 'var' / 'evidence'
     path = evidence_root / 'run-1' / 'assumptions.json'
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(
-            [
-                {
-                    'id': '2098-01-01T00:00:00Z-auto-1',
-                    'context': 'old-by-id',
-                },
-                {
-                    'id': '2099-01-01T00:00:00Z-auto-2',
-                    'context': 'new-by-id',
-                },
-            ],
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
+    write_json_document_file(
+        path,
+        [
+            {
+                'id': '2098-01-01T00:00:00Z-auto-1',
+                'context': 'old-by-id',
+            },
+            {
+                'id': '2099-01-01T00:00:00Z-auto-2',
+                'context': 'new-by-id',
+            },
+        ],
+        indent=None,
+        ensure_ascii=True,
     )
 
     fresh_ts = datetime.now(timezone.utc).timestamp()
@@ -166,7 +177,7 @@ def test_extract_coverage_hotspots_reads_missed_lines(tmp_path):
 def test_summarize_input_health_downgrades_empty_assumptions_root_to_advisory():
     summary = summarize_input_health(
         {
-            'events_log': {'status': 'recent'},
+            'chronicle': {'status': 'recent'},
             'assumptions_root': {'status': 'empty'},
             'tests_summary': {'status': 'recent'},
             'coverage_xml': {'status': 'recent'},
@@ -183,7 +194,7 @@ def test_summarize_input_health_downgrades_empty_assumptions_root_to_advisory():
 def test_summarize_input_health_keeps_missing_assumptions_root_as_warning():
     summary = summarize_input_health(
         {
-            'events_log': {'status': 'recent'},
+            'chronicle': {'status': 'recent'},
             'assumptions_root': {'status': 'missing'},
             'tests_summary': {'status': 'recent'},
             'coverage_xml': {'status': 'recent'},

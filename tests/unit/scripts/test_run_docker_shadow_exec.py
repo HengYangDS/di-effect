@@ -213,8 +213,10 @@ def test_collect_shadow_worktree_delta_local_uses_single_status_probe(monkeypatc
         tmp_path,
         ['status', '--porcelain=v1', '-z', '--untracked-files=all'],
     )
-    modified, deleted, untracked = shadow_runtime.docker_shadow_materialization._parse_shadow_worktree_delta_status(  # noqa: SLF001
-        payload
+    modified, deleted, untracked = (
+        shadow_runtime.docker_shadow_materialization._parse_shadow_worktree_delta_status(  # noqa: SLF001
+            payload
+        )
     )
 
     assert captured['root'] == tmp_path

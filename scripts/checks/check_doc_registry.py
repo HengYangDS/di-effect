@@ -12,7 +12,6 @@ Exit codes:
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -20,14 +19,14 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import iter_registry_documents
@@ -90,14 +89,15 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the registry coverage and consistency check."""
-    args = SimpleNamespace(root=root, registry=registry, paths=paths)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        root=root,
+        registry=registry,
+        paths=paths,
     )
     return _run(args)
 
@@ -155,7 +155,7 @@ def _iter_md_files(
 
 def _parse_domain_map(registry_path: Path) -> List[Tuple[str, str]]:
     """Parse the domain mapping table from the registry."""
-    lines = read_text(registry_path, encoding='utf-8-sig').splitlines()
+    lines = read_lines(registry_path, encoding='utf-8')
     header_index: Optional[int] = None
     for idx, line in enumerate(lines):
         if line.strip() == '| Code | Path Prefix | Example |':
@@ -211,7 +211,7 @@ def _domain_from_path(rel_path: str, domain_map: List[Tuple[str, str]]) -> str:
 def _parse_registry(path: Path) -> List[_RegistryEntry]:
     """Parse registry entries from the REGISTRY table."""
     entries: List[_RegistryEntry] = []
-    for line in read_text(path, encoding='utf-8-sig').splitlines():
+    for line in read_lines(path, encoding='utf-8'):
         if not line.startswith('|'):
             continue
         parts = [part.strip() for part in line.strip().strip('|').split('|')]

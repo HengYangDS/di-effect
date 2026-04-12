@@ -11,13 +11,15 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -71,10 +73,11 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate RepoOS JSON and Markdown artifacts."""
-    args = SimpleNamespace(output=output, output_md=output_md, check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        output=output,
+        output_md=output_md,
+        check=check,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -120,7 +123,13 @@ def _write_artifacts(
     """Write RepoOS artifacts."""
     json_path = _ensure_parent(output_json, root=root)
     md_path = _ensure_parent(output_md, root=root)
-    write_text(json_path, json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    write_json_document(
+        json_path,
+        payload,
+        indent=2,
+        sort_keys=True,
+        encoding='utf-8',
+    )
     write_text(md_path, markdown, encoding='utf-8')
 
 
@@ -135,7 +144,7 @@ def _normalize_json_for_compare(content: str) -> str:
     if not isinstance(payload, dict):
         return ''
     payload.pop('generated_at_utc', None)
-    return json.dumps(payload, indent=2, sort_keys=True) + '\n'
+    return dump_json_document(payload, indent=2, sort_keys=True) + '\n'
 
 
 def _normalize_markdown_for_compare(content: str) -> str:
@@ -161,14 +170,14 @@ def _check_artifacts(
     json_path = output_json if output_json.is_absolute() else (root / output_json)
     md_path = output_md if output_md.is_absolute() else (root / output_md)
     expected_json = _normalize_json_for_compare(
-        json.dumps(payload, indent=2, sort_keys=True) + '\n'
+        dump_json_document(payload, indent=2, sort_keys=True) + '\n'
     )
     expected_md = _normalize_markdown_for_compare(markdown)
     current_json = _normalize_json_for_compare(
-        read_text(json_path, encoding='utf-8', errors='replace') if json_path.exists() else ''
+        read_text(json_path, encoding='utf-8') if json_path.exists() else ''
     )
     current_md = _normalize_markdown_for_compare(
-        read_text(md_path, encoding='utf-8', errors='replace') if md_path.exists() else ''
+        read_text(md_path, encoding='utf-8') if md_path.exists() else ''
     )
     mismatches = []
     if current_json != expected_json:

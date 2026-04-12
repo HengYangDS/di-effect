@@ -93,6 +93,7 @@ before_script:
     # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
     # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
   fi
+- python -m scripts.checks.check_dev_toolchain_runtime
 
 .install_node_24: &install_node_24 |
   set -e
@@ -126,9 +127,6 @@ before_script:
   chmod +x .bin/actionlint
   export PATH="$(pwd)/.bin:${PATH}"
   actionlint -version
-
-.install_pre_commit: &install_pre_commit |
-  python -m pip install pre-commit
 
 # ==============================================================================
 # Jobs
@@ -207,7 +205,6 @@ precommit:
     else
       python -m pip install -r .config/requirements/requirements-dev.txt
     fi
-  - *install_pre_commit
   - |
     base=""
     head="${CI_COMMIT_SHA:-HEAD}"
@@ -232,7 +229,6 @@ precommit:
 gitleaks:
   stage: policy
   script:
-  - *install_pre_commit
   - |
     set -euo pipefail
     GITLEAKS_VERSION="8.18.4"

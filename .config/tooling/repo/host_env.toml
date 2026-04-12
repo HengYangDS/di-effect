@@ -1,0 +1,25 @@
+# ============================================================================
+# Host Development Environment Contract
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-04-11"
+
+[host_env]
+name = "di-effect"
+python = "3.12"
+environment_file = ".config/tooling/conda/environment.yml"
+requirements_group = "dev"
+manager_candidates = [
+  "micromamba",
+  "mamba",
+  "conda",
+]
+forbidden_local_env_paths = [
+  ".venv",
+  "venv",
+  "var/venvs/dev",
+  "var/venvs/poetry-dev",
+]

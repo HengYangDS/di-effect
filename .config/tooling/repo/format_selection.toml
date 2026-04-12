@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-27"
+updated = "2026-04-09"
 
 [root]
 # Explicit root-level files allowed to use non-default config formats.
@@ -71,6 +71,26 @@ prefixes = [
 # File-level plain-text exceptions beyond prefix-based rules; keep empty unless policy-approved.
 allowed_files = []
 
+[extensions]
+# Explicitly rejected file extensions that are not active repo contracts.
+disallowed = [
+  ".avdl",
+  ".avsc",
+  ".capnp",
+  ".cfg",
+  ".cue",
+  ".dhall",
+  ".fbs",
+  ".hcl",
+  ".json5",
+  ".jsonc",
+  ".jsonnet",
+  ".ndjson",
+  ".nickel",
+  ".proto",
+  ".star",
+]
+
 [json]
 # Explicit JSON file allowlist for stable machine-readable contracts/artifacts.
 allowed_files = [
@@ -86,6 +106,7 @@ allowed_files = [
   "resources/registry/resources.json",
   "rules/lint/module_layout.schema.json",
   "system/kernel.schema.json",
+  "system/pivot.schema.json",
   "tests/allure_categories.json",
   "tools/likec4/package.json",
   "tools/likec4/package-lock.json",
@@ -128,20 +149,6 @@ allowed_prefixes = [
 ".yml" = [".config/", ".github/", "openspec/", "rules/", "skills/", "tools/"]
 ".xml" = [".config/"]
 ".ini" = [".config/"]
-".cfg" = [".config/"]
 ".txt" = [".config/requirements/", "packages/", "tests/snapshots/", "tools/", "var/"]
 ".log" = ["var/"]
 ".jsonl" = ["var/"]
-".json5" = [".ai/", ".config/", ".github/", "tools/"]
-".jsonc" = [".ai/", ".config/", ".github/", "tools/"]
-".hcl" = [".ai/", ".config/", ".github/", "tools/"]
-".cue" = [".ai/", ".config/", ".github/", "tools/"]
-".dhall" = [".ai/", ".config/", ".github/", "tools/"]
-".jsonnet" = [".ai/", ".config/", ".github/", "tools/"]
-".nickel" = [".ai/", ".config/", ".github/", "tools/"]
-".star" = [".ai/", ".config/", ".github/", "tools/"]
-".proto" = [".ai/", ".config/", ".github/", "tools/"]
-".avsc" = [".ai/", ".config/", ".github/", "tools/"]
-".avdl" = [".ai/", ".config/", ".github/", "tools/"]
-".fbs" = [".ai/", ".config/", ".github/", "tools/"]
-".capnp" = [".ai/", ".config/", ".github/", "tools/"]

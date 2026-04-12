@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -15,6 +14,8 @@ from typing import List
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_mcp_service_invocations as module
+from tests._json import parse_json_mapping_text
+from tests._json import write_jsonl_documents_file
 
 # ============================================================================
 # Helpers
@@ -23,8 +24,7 @@ from scripts.checks import check_mcp_service_invocations as module
 
 def _write_events(path: Path, rows: List[Dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = '\n'.join(json.dumps(row, ensure_ascii=True) for row in rows)
-    path.write_text(payload + '\n', encoding='utf-8')
+    write_jsonl_documents_file(path, rows, ensure_ascii=True)
 
 
 def _now_iso() -> str:
@@ -239,7 +239,7 @@ def test_main_allows_break_glass_bypass(monkeypatch, tmp_path: Path):
     ]
     events_path = tmp_path / module.DEFAULT_EVENT_LOG
     rows = [
-        json.loads(line)
+        parse_json_mapping_text(line)
         for line in events_path.read_text(encoding='utf-8').splitlines()
         if line.strip()
     ]

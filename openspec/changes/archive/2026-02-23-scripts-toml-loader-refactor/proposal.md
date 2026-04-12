@@ -12,7 +12,7 @@ ssot_refs: []
 
 # Scripts Config Loader Refactor
 
----
+______________________________________________________________________
 
 ## Summary
 
@@ -20,13 +20,13 @@ ssot_refs: []
 - removed scripts/\_shared/\_toml wrapper
 - aligned compat import guidance with new TOML loader path
 
----
+______________________________________________________________________
 
 ## Why
 
 - Rationale is captured in Summary and Spec Delta.
 
----
+______________________________________________________________________
 
 ## Impacted Modules
 
@@ -36,37 +36,37 @@ ssot_refs: []
 - [scripts/checks/check_compat_imports.py](../../../../scripts/checks/check_compat_imports.py)
 - scripts/\_shared/\_toml.py (removed)
 
----
+______________________________________________________________________
 
 ## Spec Delta
 
 - none
 
----
+______________________________________________________________________
 
 ## Risks
 
 - TOML parse errors now surface as ConfigError-wrapped ValueError in scripts
 
----
+______________________________________________________________________
 
 ## Validation
 
 - python -m scripts.checks.check_module_layout (DI_EFFECT_MODULE_LAYOUT_FULL=1)
 
----
+______________________________________________________________________
 
 ## Rollback
 
 - Revert corresponding implementation commit(s), then rerun validation.
 
----
+______________________________________________________________________
 
 ## Migration Notes
 
-- scripts should import di_effect_stdlib.config.loaders.files.load_toml_file/load_json_file directly
+- scripts should use canonical mapping helpers from `di_effect_stdlib.config.loaders.files`
 
----
+______________________________________________________________________
 
 ## Evidence
 

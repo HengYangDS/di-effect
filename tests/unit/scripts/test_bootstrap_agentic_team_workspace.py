@@ -21,6 +21,25 @@ from scripts.ops import bootstrap_agentic_team_workspace_role_matrix as role_mat
 # ============================================================================
 
 
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
+
+
+def test_resolve_role_matrix_output_path_uses_agents_dir_for_default_target(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    shared_agents_dir = tmp_path / 'shared-agents'
+    monkeypatch.setenv('AGENTS_DIR', str(shared_agents_dir))
+
+    resolved = module._resolve_role_matrix_output_path(  # noqa: SLF001
+        tmp_path,
+        str(module.DEFAULT_ROLE_MATRIX_OUTPUT),
+    )
+
+    assert resolved == shared_agents_dir / 'team' / 'role-matrix.json'
+
+
 def test_resolve_work_tracking_port_parses_valid_value():
     assert (  # noqa: SLF001
         module._resolve_work_tracking_port(
@@ -346,7 +365,7 @@ def test_build_provider_next_step_hint_prefers_repo_local_smoke():
 
 def test_run_uses_direct_mcp_module_for_install_and_gates(monkeypatch, tmp_path: Path):
     commands = []
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(module, '_resolve_mcp_profile', lambda *_args, **_kwargs: 'agentic-team')
     monkeypatch.setattr(
         module,
@@ -405,7 +424,7 @@ def test_run_uses_direct_mcp_module_for_install_and_gates(monkeypatch, tmp_path:
 
 def test_run_syncs_repo_local_mcp_for_selected_profile(monkeypatch, tmp_path: Path):
     commands = []
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(module, '_resolve_mcp_profile', lambda *_args, **_kwargs: 'agentic-team')
     monkeypatch.setattr(
         module,
@@ -475,7 +494,7 @@ def test_run_uses_env_file_values_for_provider_status(monkeypatch, tmp_path: Pat
         encoding='utf-8',
     )
     captured = {}
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(module, '_resolve_mcp_profile', lambda *_args, **_kwargs: 'agentic-team')
 
     def _capture_provider_status(provider, environ=None):  # noqa: ANN001
@@ -540,7 +559,7 @@ def test_run_uses_env_file_values_for_provider_status(monkeypatch, tmp_path: Pat
 
 
 def test_run_fails_when_runtime_requirement_is_unreachable(monkeypatch, tmp_path: Path):
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(module, '_resolve_mcp_profile', lambda *_args, **_kwargs: 'agentic-team')
     monkeypatch.setattr(
         module,
@@ -607,7 +626,7 @@ def test_run_falls_back_to_tools_example_env_for_compose(monkeypatch, tmp_path: 
     example_env.write_text('DI_EFFECT_YOUTRACK_PORT=18081\n', encoding='utf-8')
     commands = []
 
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(module, '_resolve_mcp_profile', lambda *_args, **_kwargs: 'agentic-team')
     monkeypatch.setattr(
         module,

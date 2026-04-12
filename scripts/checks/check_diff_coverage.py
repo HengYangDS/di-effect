@@ -14,7 +14,7 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
@@ -22,10 +22,11 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import resolve_diff_base
+from di_effect_tooling.process.commands import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.diff_coverage_policy import DIFF_COVERAGE_DEFAULT_COVERAGE_JSON
@@ -105,16 +106,13 @@ def run(
     Returns:
         Exit code.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         coverage_json=coverage_json,
         base=base,
         head=head,
         fail_under=fail_under,
         show_missing=show_missing,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -140,7 +138,7 @@ def _git_diff(base: str, head: str) -> str:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         encoding='utf-8',
-        errors='replace',
+        errors=EXTERNAL_TEXT_ERRORS,
     )
     if result.returncode != 0:
         return ''
@@ -193,10 +191,7 @@ def _load_coverage(
     """
     if not coverage_json.exists():
         raise FileNotFoundError(str(coverage_json))
-    payload = json.loads(read_text(coverage_json, encoding='utf-8'))
-    if not isinstance(payload, dict):
-        reason = 'coverage report must be a JSON object: {0}'.format(coverage_json)
-        raise TypeError(reason)
+    payload = load_json_mapping(coverage_json)
     files = payload.get('files', {})
     if not isinstance(files, dict):
         reason = 'coverage report "files" must be a JSON object: {0}'.format(coverage_json)

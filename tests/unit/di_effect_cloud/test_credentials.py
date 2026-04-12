@@ -7,6 +7,7 @@
 import pytest
 
 from di_effect_cloud.credentials import AwsCredentials
+from di_effect_cloud.credentials import aws_credentials_from_mapping
 from di_effect_cloud.credentials import create_boto3_client
 from di_effect_cloud.credentials import create_boto3_resource
 from di_effect_cloud.credentials import create_boto3_session
@@ -44,6 +45,28 @@ def test_load_aws_credentials_complete():
     assert creds.secret_access_key == 'secret'
     assert creds.session_token == 'token'
     assert creds.region == 'us-east-2'
+
+
+def test_aws_credentials_from_mapping_missing_values():
+    assert aws_credentials_from_mapping(None) is None
+    assert aws_credentials_from_mapping({'aws_access_key_id': 'value'}) is None
+
+
+def test_aws_credentials_from_mapping_complete():
+    creds = aws_credentials_from_mapping(
+        {
+            'aws_access_key_id': ' access ',
+            'aws_secret_access_key': ' secret ',
+            'aws_session_token': ' token ',
+            'aws_region': ' us-east-1 ',
+        }
+    )
+
+    assert isinstance(creds, AwsCredentials)
+    assert creds.access_key_id == 'access'
+    assert creds.secret_access_key == 'secret'
+    assert creds.session_token == 'token'
+    assert creds.region == 'us-east-1'
 
 
 def test_aws_credentials_optional_fields_absent():

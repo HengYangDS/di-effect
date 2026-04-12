@@ -18,6 +18,7 @@ from scripts.checks import check_cli_config as module
 
 def test_defaults_come_from_policy():
     assert module.REQUIRED_TOKENS == module.CLI_CONFIG_REQUIRED_TOKENS
+    assert module.ENTRYPOINT_TOKENS == module.CLI_CONFIG_ENTRYPOINT_TOKENS
     assert module.SCRIPT_PATH_TOKEN == module.CLI_CONFIG_SCRIPT_PATH_TOKEN
     assert module.DOC_PATH.as_posix() == module.CLI_CONFIG_DOC_PATH
     assert module.CACHE_ENV == module.CLI_CONFIG_CACHE_ENABLE_ENV
@@ -28,6 +29,7 @@ def test_defaults_come_from_policy():
 def test_missing_tokens_reports_script_path_token():
     text = '\n'.join(module.REQUIRED_TOKENS)
     missing = module._missing_tokens(text)  # noqa: SLF001
+    assert 'one of: prepare_cli_args' in missing
     assert module.SCRIPT_PATH_TOKEN in missing
 
 
@@ -92,7 +94,7 @@ def test_run_emits_failure_report_for_wiring_failures(monkeypatch, tmp_path: Pat
         issues=['scripts/run/demo.py missing: CONFIG_OPTION, LOG_JSON_OPTION'],
         hint=(
             'wire CONFIG_OPTION, CONFIG_SECTION_OPTION, LOG_JSON_OPTION, and '
-            'apply_cli_options(..., script_path=Path(__file__)) in governed CLI scripts'
+            'prepare_cli_args(..., script_path=Path(__file__)) in governed CLI scripts'
         ),
     )
     assert kwargs['level'] == 'error'

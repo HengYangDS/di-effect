@@ -17,9 +17,9 @@ from scripts.run import run_quality_strict_audits as module
 # ============================================================================
 
 
-def test_wrapper_exports_are_static_aliases():
-    assert module._ruff_new_findings is ruff_new_findings
-    assert module._ruff_baseline_items is ruff_baseline_items
+def test_module_exposes_canonical_ruff_baseline_helpers():
+    assert module.ruff_new_findings is ruff_new_findings
+    assert module.ruff_baseline_items is ruff_baseline_items
 
 
 def test_parse_ruff_diagnostics_relativizes_absolute_paths(tmp_path: Path):
@@ -125,7 +125,7 @@ def test_ruff_new_findings_ignore_line_drift_when_path_and_code_counts_match():
         'docs/conf.py:18:9:ANN201:missing return type',
     }
 
-    regressions = module._ruff_new_findings(diagnostics, baseline)  # noqa: SLF001
+    regressions = module.ruff_new_findings(diagnostics, baseline)  # noqa: SLF001
 
     assert regressions == []
 
@@ -149,7 +149,7 @@ def test_ruff_new_findings_fail_when_path_and_code_count_exceeds_baseline():
     ]
     baseline = {'docs/conf.py:12:3:ANN201:missing return type'}
 
-    regressions = module._ruff_new_findings(diagnostics, baseline)  # noqa: SLF001
+    regressions = module.ruff_new_findings(diagnostics, baseline)  # noqa: SLF001
 
     assert regressions == ['docs/conf.py ANN201: count 2 > baseline 1']
 
@@ -172,7 +172,7 @@ def test_ruff_baseline_items_write_canonical_count_entries():
         },
     ]
 
-    items = module._ruff_baseline_items(diagnostics)  # noqa: SLF001
+    items = module.ruff_baseline_items(diagnostics)  # noqa: SLF001
 
     assert items == {'COUNT\tdocs/conf.py\tANN201\t2'}
 

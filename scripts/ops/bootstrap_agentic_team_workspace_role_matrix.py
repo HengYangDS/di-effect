@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.root import repo_root
@@ -52,15 +52,9 @@ def _load_role_matrix_template(path: Path) -> Dict[str, object]:
     if not path.exists():
         fallback_template = repo_root() / DEFAULT_ROLE_MATRIX_TEMPLATE
         if fallback_template.exists():
-            payload = json.loads(read_text(fallback_template, encoding='utf-8-sig'))
-            if not isinstance(payload, dict):
-                raise TypeError(f'Role matrix template must be a JSON object: {fallback_template}')
-            return payload
+            return load_json_mapping(fallback_template, encoding='utf-8')
         return copy.deepcopy(DEFAULT_ROLE_MATRIX)
-    payload = json.loads(read_text(path, encoding='utf-8-sig'))
-    if not isinstance(payload, dict):
-        raise TypeError(f'Role matrix template must be a JSON object: {path}')
-    return payload
+    return load_json_mapping(path, encoding='utf-8')
 
 
 def _resolve_role_matrix_human_login(payload: Dict[str, object]) -> str:

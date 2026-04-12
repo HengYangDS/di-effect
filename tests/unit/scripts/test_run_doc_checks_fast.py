@@ -13,6 +13,15 @@ from scripts.run import run_doc_checks_fast
 # ============================================================================
 
 
+def _prepare_cli_args(_ctx, **kwargs):
+    payload = {
+        key: value
+        for key, value in kwargs.items()
+        if key not in {'config_path', 'config_section', 'log_json', 'script_path'}
+    }
+    return SimpleNamespace(**payload)
+
+
 def test_build_auto_optimize_command_includes_required_flags_and_paths():
     command = run_doc_checks_fast._build_auto_optimize_command(  # noqa: SLF001
         ['docs/a.md', 'examples/b.md'],
@@ -34,7 +43,7 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
         'steps': None,
     }
 
-    monkeypatch.setattr(run_doc_checks_fast, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_doc_checks_fast, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(run_doc_checks_fast, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         run_doc_checks_fast,
@@ -78,7 +87,7 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
     monkeypatch.setattr(run_doc_checks_fast, 'run_labeled_steps_partitioned', _fake_run_steps)
 
     code = run_doc_checks_fast.run(
-        ctx=SimpleNamespace(),
+        ctx=SimpleNamespace(args=[]),
         paths=[],
         base=None,
         head=None,
@@ -118,7 +127,7 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
 def test_run_with_deleted_docs_only_executes_registry_sync_check(monkeypatch, tmp_path):
     calls = []
 
-    monkeypatch.setattr(run_doc_checks_fast, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_doc_checks_fast, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(run_doc_checks_fast, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_doc_checks_fast, '_resolve_markdown_paths', lambda _args, _root: [])
     monkeypatch.setattr(
@@ -137,7 +146,7 @@ def test_run_with_deleted_docs_only_executes_registry_sync_check(monkeypatch, tm
     )
 
     code = run_doc_checks_fast.run(
-        ctx=SimpleNamespace(),
+        ctx=SimpleNamespace(args=[]),
         paths=[],
         base=None,
         head=None,

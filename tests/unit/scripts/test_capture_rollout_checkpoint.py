@@ -5,13 +5,14 @@
 # ============================================================================
 
 import importlib
-import json
 from types import SimpleNamespace
 
 import pytest
 
 from di_effect_tooling.cli.runtime import typer
 from scripts.ops import capture_rollout_checkpoint as module
+from tests._json import load_json_mapping_file
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -53,13 +54,19 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
         / '20260308T120000Z-provider-readiness.json'
     )
     assert checkpoint_path.exists()
-    payload = json.loads(checkpoint_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(checkpoint_path)
     assert payload['metadata']['branch'] == 'task/test'
     assert payload['work_ledger']['next_action'] == 'Implement provider boundary'
     assert payload['work_ledger']['recovery_commands'] == [
         'python -m scripts.run.run_policy --mode fast --changed-only'
     ]
     assert payload['spec_ledger']['touched_refs'] == ['openspec/specs/provider-boundaries/spec.md']
+    assert payload['transition_capsule']['subject_kind'] == 'stage'
+    assert payload['transition_capsule']['subject_id'] == 'provider_readiness'
+    assert payload['transition_capsule']['actor_id'] == 'owner-a'
+    assert payload['transition_capsule']['recovery_commands'] == [
+        'python -m scripts.run.run_policy --mode fast --changed-only'
+    ]
 
     handoff_path = (
         tmp_path
@@ -138,7 +145,8 @@ def test_render_handoff_red_without_blockers_includes_todo_marker():
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'capture_rollout_checkpoint.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -148,7 +156,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_CAPTURE_ROLLOUT_CHECKPOINT_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(module)

@@ -1,4 +1,4 @@
-﻿"""Tests for run_policy change flags and runner wiring."""
+"""Tests for run_policy change flags and runner wiring."""
 
 # ============================================================================
 # Imports
@@ -7,17 +7,21 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
+import di_effect_tooling.repo.policy.changes as policy_changes
+import di_effect_tooling.repo.policy.execution as policy_execution
+import di_effect_tooling.repo.policy.modes as policy_modes
+import di_effect_tooling.repo.policy.shared as policy_shared
 from scripts.run import run_policy
-from scripts.run.policy import change_flags as policy_change_flags
-from scripts.run.policy import changes as policy_changes
-from scripts.run.policy import execution as policy_execution
-from scripts.run.policy import modes as policy_modes
-from scripts.run.policy import shared as policy_shared
 from tests.unit.scripts._run_policy_support import _FakeEvidence
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 
 def test_build_change_flags_includes_ci_templates_and_mcp_flags():
@@ -266,7 +270,7 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
     evidence_dir = tmp_path / 'var' / 'evidence' / 'policy-run'
     fake_evidence = _FakeEvidence(evidence_dir=evidence_dir)
 
-    monkeypatch.setattr(run_policy, 'apply_cli_options', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(run_policy, 'validate_evidence_options', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_policy, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -360,7 +364,7 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
     captured = {}
     fake_evidence = _FakeEvidence(evidence_dir=tmp_path / 'var' / 'evidence' / 'policy-run')
 
-    monkeypatch.setattr(run_policy, 'apply_cli_options', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(run_policy, 'validate_evidence_options', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_policy, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(policy_changes, '_resolve_changed', lambda _root, _args: (None, {}))
@@ -433,5 +437,3 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
 
     assert exit_code == 0
     assert 'DI_EFFECT_CHANGED_FILES_MANIFEST' not in captured['env']
-
-

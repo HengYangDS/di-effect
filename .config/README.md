@@ -45,7 +45,7 @@ by policy gates and CI templates but optional for day-to-day development.
 
 ### pre-commit
 
-- Install: [ENV-19](../docs/guides/reference/runbook-registry.md#environment-setup).
+- Validate or repair toolchain: [ENV-19](../docs/guides/reference/runbook-registry.md#environment-setup).
   Hooks: [RUN-93](../docs/guides/reference/runbook-registry-justfile-and-ci.md#packaging--ci).
   Run all: [RUN-96](../docs/guides/reference/runbook-registry-justfile-and-ci.md#packaging--ci).
 - Markdown checks run via `scripts.run.run_doc_checks_fast`

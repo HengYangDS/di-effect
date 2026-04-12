@@ -9,6 +9,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.maintenance import manage_temporal_runtime as module
+from tests._json import write_jsonl_documents_file
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -195,8 +197,8 @@ def test_run_returns_nonzero_when_doctor_report_unhealthy(monkeypatch, tmp_path:
         project_name='demo',
         required_services='temporal-postgres,temporal,temporal-ui,temporal-worker',
         report_path='temporal-report.json',
-        dispatch_report_path='temporal-dispatch.jsonl',
-        max_dispatch_rows=50,
+        runtime_fact_path='temporal-runtime-facts.jsonl',
+        max_runtime_fact_rows=50,
         docker_timeout_seconds=10,
         require_running=True,
         require_healthy=True,
@@ -207,13 +209,14 @@ def test_run_returns_nonzero_when_doctor_report_unhealthy(monkeypatch, tmp_path:
     assert code == 1
 
 
-def test_collect_dispatch_summary_handles_missing_report(tmp_path: Path) -> None:
-    summary = module._collect_dispatch_summary(  # noqa: SLF001
+def test_collect_runtime_fact_summary_handles_missing_report(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    summary = module._collect_runtime_fact_summary(  # noqa: SLF001
         compose_file=tmp_path / 'docker-compose.yml',
         env_file=None,
         project_name='demo',
         timeout_seconds=10,
-        dispatch_report_path=tmp_path / 'missing.jsonl',
+        runtime_fact_path=tmp_path / 'missing.jsonl',
         max_rows=20,
         max_age_hours=24,
         temporal_address='temporal:7233',
@@ -224,13 +227,14 @@ def test_collect_dispatch_summary_handles_missing_report(tmp_path: Path) -> None
     assert summary['workflow_status_counts'] == {}
 
 
-def test_collect_dispatch_summary_counts_submission_and_status(monkeypatch, tmp_path: Path) -> None:
-    report = tmp_path / 'dispatch.jsonl'
+def test_collect_runtime_fact_summary_counts_submission_and_status(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    report = tmp_path / 'runtime_facts.jsonl'
     report.write_text(
         '\n'.join(
             [
-                '{"dispatch":{"submitted":true,"workflow_id":"wf-1"}}',
-                '{"dispatch":{"submitted":false,"reason":"temporalio_unavailable"}}',
+                '{"runtime_fact_submitted":true,"workflow_id":"wf-1"}',
+                '{"runtime_fact_submitted":false,"runtime_fact_reason":"temporalio_unavailable"}',
             ]
         )
         + '\n',
@@ -251,12 +255,12 @@ def test_collect_dispatch_summary_counts_submission_and_status(monkeypatch, tmp_
         },
     )
 
-    summary = module._collect_dispatch_summary(  # noqa: SLF001
+    summary = module._collect_runtime_fact_summary(  # noqa: SLF001
         compose_file=tmp_path / 'docker-compose.yml',
         env_file=None,
         project_name='demo',
         timeout_seconds=10,
-        dispatch_report_path=report,
+        runtime_fact_path=report,
         max_rows=20,
         max_age_hours=24,
         temporal_address='temporal:7233',
@@ -268,15 +272,17 @@ def test_collect_dispatch_summary_counts_submission_and_status(monkeypatch, tmp_
     assert int(summary['submission_failure_count']) == 1
     assert summary['submission_failure_reasons'] == {'temporalio_unavailable': 1}
     assert summary['workflow_status_counts'] == {'Completed': 1}
+    assert summary['runtime_fact_source'] == 'runtime_fact'
 
 
-def test_collect_dispatch_summary_filters_stale_rows(monkeypatch, tmp_path: Path) -> None:
-    report = tmp_path / 'dispatch.jsonl'
+def test_collect_runtime_fact_summary_filters_stale_rows(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    report = tmp_path / 'runtime_facts.jsonl'
     report.write_text(
         '\n'.join(
             [
-                '{"started_at":"2000-01-01T00:00:00Z","dispatch":{"submitted":true,"workflow_id":"wf-old"}}',
-                '{"started_at":"2099-01-01T00:00:00Z","dispatch":{"submitted":true,"workflow_id":"wf-new"}}',
+                '{"started_at":"2000-01-01T00:00:00Z","runtime_fact_submitted":true,"workflow_id":"wf-old"}',
+                '{"started_at":"2099-01-01T00:00:00Z","runtime_fact_submitted":true,"workflow_id":"wf-new"}',
             ]
         )
         + '\n',
@@ -297,12 +303,12 @@ def test_collect_dispatch_summary_filters_stale_rows(monkeypatch, tmp_path: Path
         },
     )
 
-    summary = module._collect_dispatch_summary(  # noqa: SLF001
+    summary = module._collect_runtime_fact_summary(  # noqa: SLF001
         compose_file=tmp_path / 'docker-compose.yml',
         env_file=None,
         project_name='demo',
         timeout_seconds=10,
-        dispatch_report_path=report,
+        runtime_fact_path=report,
         max_rows=20,
         max_age_hours=24,
         temporal_address='temporal:7233',
@@ -311,6 +317,158 @@ def test_collect_dispatch_summary_filters_stale_rows(monkeypatch, tmp_path: Path
     assert int(summary['rows_filtered_by_age']) == 1
     assert int(summary['rows_analyzed']) == 1
     assert int(summary['submitted_count']) == 1
+
+
+def test_collect_runtime_fact_summary_accepts_top_level_schedule_payload_shape(
+    monkeypatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    report = tmp_path / 'runtime_facts.jsonl'
+    report.write_text(
+        '\n'.join(
+            [
+                '{"job_name":"learning_tune","workflow_id":"wf-1","source_status":"scheduled_execution","submitted_at":"2099-01-01T00:00:00Z"}'
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        module,
+        '_probe_workflow_execution',
+        lambda **kwargs: {  # noqa: ARG005
+            'workflow_id': kwargs.get('workflow_id', ''),
+            'run_id': 'run-1',
+            'status': 'Completed',
+            'start_time': '',
+            'close_time': '',
+            'history_length': '11',
+            'error': '',
+        },
+    )
+
+    summary = module._collect_runtime_fact_summary(  # noqa: SLF001
+        compose_file=tmp_path / 'docker-compose.yml',
+        env_file=None,
+        project_name='demo',
+        timeout_seconds=10,
+        runtime_fact_path=report,
+        max_rows=20,
+        max_age_hours=24,
+        temporal_address='temporal:7233',
+        temporal_namespace='di-effect',
+    )
+    assert int(summary['submitted_count']) == 1
+    assert summary['workflow_status_counts'] == {'Completed': 1}
+    assert summary['workflow_status_counts_by_job'] == {'learning-tune': {'Completed': 1}}
+
+
+def test_collect_runtime_fact_summary_does_not_treat_static_schedule_payload_as_submitted(
+    monkeypatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    report = tmp_path / 'runtime_facts.jsonl'
+    report.write_text(
+        '\n'.join(
+            [
+                '{"job_name":"learning_tune","workflow_id":"wf-1","source_status":"scheduled_execution"}'
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        module,
+        '_probe_workflow_execution',
+        lambda **kwargs: {  # noqa: ARG005
+            'workflow_id': kwargs.get('workflow_id', ''),
+            'run_id': 'run-1',
+            'status': 'Completed',
+            'start_time': '',
+            'close_time': '',
+            'history_length': '11',
+            'error': '',
+        },
+    )
+
+    summary = module._collect_runtime_fact_summary(  # noqa: SLF001
+        compose_file=tmp_path / 'docker-compose.yml',
+        env_file=None,
+        project_name='demo',
+        timeout_seconds=10,
+        runtime_fact_path=report,
+        max_rows=20,
+        max_age_hours=24,
+        temporal_address='temporal:7233',
+        temporal_namespace='di-effect',
+    )
+    assert int(summary['submitted_count']) == 0
+    assert int(summary['submission_failure_count']) == 1
+    assert summary['workflow_status_counts'] == {}
+
+
+def test_collect_runtime_fact_summary_prefers_temporal_chronicle(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    runtime_fact_path = tmp_path / 'runtime_facts.jsonl'
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'run',
+                'runtime': 'temporal',
+                'job_name': 'learning-tune',
+                'workflow_id': 'wf-1',
+                'runtime_fact_submitted': True,
+                'runtime_fact_submitted_at': '2099-01-01T00:00:00Z',
+            }
+        ],
+        ensure_parent=True,
+    )
+    runtime_fact_path.write_text(
+        '{"runtime_fact_submitted":false,"runtime_fact_reason":"legacy_should_not_win"}\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        module,
+        '_probe_workflow_execution',
+        lambda **kwargs: {  # noqa: ARG005
+            'workflow_id': kwargs.get('workflow_id', ''),
+            'run_id': 'run-1',
+            'status': 'Completed',
+            'start_time': '',
+            'close_time': '',
+            'history_length': '11',
+            'error': '',
+        },
+    )
+
+    summary = module._collect_runtime_fact_summary(  # noqa: SLF001
+        compose_file=tmp_path / 'docker-compose.yml',
+        env_file=None,
+        project_name='demo',
+        timeout_seconds=10,
+        runtime_fact_path=runtime_fact_path,
+        max_rows=20,
+        max_age_hours=24,
+        temporal_address='temporal:7233',
+        temporal_namespace='di-effect',
+    )
+
+    assert summary['available'] is True
+    assert summary['runtime_fact_source'] == 'chronicle'
+    assert summary['runtime_fact_path'] == str(chronicle_path)
+    assert summary['fallback_used'] is False
+    assert int(summary['submitted_count']) == 1
+    assert int(summary['submission_failure_count']) == 0
+    assert summary['workflow_status_counts'] == {'Completed': 1}
 
 
 def test_run_doctor_fails_when_running_workflow_threshold_exceeded(
@@ -331,7 +489,7 @@ def test_run_doctor_fails_when_running_workflow_threshold_exceeded(
     )
     monkeypatch.setattr(
         module,
-        '_collect_dispatch_summary',
+        '_collect_runtime_fact_summary',
         lambda **kwargs: {  # noqa: ARG005
             'rows_analyzed': 4,
             'submitted_count': 4,
@@ -367,8 +525,8 @@ def test_run_doctor_fails_when_running_workflow_threshold_exceeded(
         project_name='demo',
         required_services='temporal-postgres,temporal,temporal-ui,temporal-worker',
         report_path='temporal-report.json',
-        dispatch_report_path='temporal-dispatch.jsonl',
-        max_dispatch_rows=50,
+        runtime_fact_path='temporal-runtime-facts.jsonl',
+        max_runtime_fact_rows=50,
         max_running_workflows=1,
         max_submission_failure_rate=0.5,
         docker_timeout_seconds=10,
@@ -399,7 +557,7 @@ def test_run_doctor_fails_when_submission_failure_rate_exceeded(
     )
     monkeypatch.setattr(
         module,
-        '_collect_dispatch_summary',
+        '_collect_runtime_fact_summary',
         lambda **kwargs: {  # noqa: ARG005
             'rows_analyzed': 3,
             'submitted_count': 1,
@@ -435,8 +593,8 @@ def test_run_doctor_fails_when_submission_failure_rate_exceeded(
         project_name='demo',
         required_services='temporal-postgres,temporal,temporal-ui,temporal-worker',
         report_path='temporal-report.json',
-        dispatch_report_path='temporal-dispatch.jsonl',
-        max_dispatch_rows=50,
+        runtime_fact_path='temporal-runtime-facts.jsonl',
+        max_runtime_fact_rows=50,
         max_running_workflows=10,
         max_submission_failure_rate=0.4,
         docker_timeout_seconds=10,
@@ -467,7 +625,7 @@ def test_run_doctor_fails_when_timed_out_workflow_threshold_exceeded(
     )
     monkeypatch.setattr(
         module,
-        '_collect_dispatch_summary',
+        '_collect_runtime_fact_summary',
         lambda **kwargs: {  # noqa: ARG005
             'rows_analyzed': 4,
             'submitted_count': 4,
@@ -504,8 +662,8 @@ def test_run_doctor_fails_when_timed_out_workflow_threshold_exceeded(
         project_name='demo',
         required_services='temporal-postgres,temporal,temporal-ui,temporal-worker',
         report_path='temporal-report.json',
-        dispatch_report_path='temporal-dispatch.jsonl',
-        max_dispatch_rows=50,
+        runtime_fact_path='temporal-runtime-facts.jsonl',
+        max_runtime_fact_rows=50,
         max_running_workflows=10,
         max_timed_out_workflows=1,
         max_submission_failure_rate=0.4,
@@ -535,7 +693,7 @@ def test_run_doctor_fails_when_task_queue_pollers_insufficient(monkeypatch, tmp_
     )
     monkeypatch.setattr(
         module,
-        '_collect_dispatch_summary',
+        '_collect_runtime_fact_summary',
         lambda **kwargs: {  # noqa: ARG005
             'rows_analyzed': 0,
             'submitted_count': 0,
@@ -572,8 +730,8 @@ def test_run_doctor_fails_when_task_queue_pollers_insufficient(monkeypatch, tmp_
         project_name='demo',
         required_services='temporal-postgres,temporal,temporal-ui,temporal-worker',
         report_path='temporal-report.json',
-        dispatch_report_path='temporal-dispatch.jsonl',
-        max_dispatch_rows=50,
+        runtime_fact_path='temporal-runtime-facts.jsonl',
+        max_runtime_fact_rows=50,
         max_running_workflows=10,
         max_timed_out_workflows=1,
         max_submission_failure_rate=0.4,
@@ -739,7 +897,8 @@ def test_module_defaults_can_load_runtime_env_contract(monkeypatch) -> None:
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'manage_temporal_runtime.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -749,9 +908,9 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
                 'project_name = ""',
                 'required_services = ""',
                 'report_path = ""',
-                'dispatch_report_path = ""',
-                'max_dispatch_rows = 75',
-                'max_dispatch_age_hours = 12',
+                'runtime_fact_path = ""',
+                'max_runtime_fact_rows = 75',
+                'max_runtime_fact_age_hours = 12',
                 'max_running_workflows = 8',
                 'max_timed_out_workflows = 2',
                 'max_submission_failure_rate = 0.5',
@@ -775,7 +934,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('TEMPORAL_ADDRESS', 'temporal.gateway:7233')
     monkeypatch.setenv('TEMPORAL_NAMESPACE', 'di-effect-env')
@@ -793,9 +951,9 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
         assert reloaded._DEFAULTS.project_name == reloaded.TEMPORAL_COMPOSE_PROJECT_NAME  # noqa: SLF001
         assert reloaded._DEFAULTS.required_services == ','.join(reloaded.TEMPORAL_REQUIRED_SERVICES)  # noqa: SLF001
         assert reloaded._DEFAULTS.report_path == reloaded.AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON  # noqa: SLF001
-        assert reloaded._DEFAULTS.dispatch_report_path == reloaded.AUTONOMY_TEMPORAL_DISPATCH_NDJSON  # noqa: SLF001
-        assert reloaded._DEFAULTS.max_dispatch_rows == 75  # noqa: SLF001
-        assert reloaded._DEFAULTS.max_dispatch_age_hours == 12  # noqa: SLF001
+        assert reloaded._DEFAULTS.runtime_fact_path == reloaded.AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_runtime_fact_rows == 75  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_runtime_fact_age_hours == 12  # noqa: SLF001
         assert reloaded._DEFAULTS.max_running_workflows == 8  # noqa: SLF001
         assert reloaded._DEFAULTS.max_timed_out_workflows == 2  # noqa: SLF001
         assert reloaded._DEFAULTS.max_submission_failure_rate == 0.5  # noqa: SLF001

@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -13,10 +12,11 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -102,16 +102,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run host runtime residue cleanup flow."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         apply=apply,
         strict=strict,
         max_heartbeat_age_seconds=max_heartbeat_age_seconds,
         force=force,
         report_path=report_path,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -152,7 +149,7 @@ def _run(args: SimpleNamespace) -> int:
         'has_residue': has_residue,
     }
     output_path = resolve_repo_path(root, str(args.report_path))
-    _write_json(output_path, payload)
+    write_json_mapping(output_path, payload, ensure_parent=True)
 
     emit_line(
         'Host runtime residue cleanup mode={0} residue={1} report={2}'.format(
@@ -202,12 +199,6 @@ def _has_residue(state: Dict[str, object]) -> bool:
         or windows_detected
         or windows_query_failed
     )
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON payload."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
 
 
 def _utc_now() -> str:
