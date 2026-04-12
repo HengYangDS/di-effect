@@ -144,6 +144,7 @@ def test_run_emits_failure_report_for_legacy_theme_violations(monkeypatch, tmp_p
         lambda _path: [(6, '%%{init: {"theme": "neutral"}}%%\nflowchart LR\nA --> B')],
     )
     monkeypatch.setattr(check_mermaid_render, '_render_block', lambda *args, **kwargs: 0)
+    monkeypatch.setattr(check_mermaid_render, '_select_command', lambda _repo: ['mmdc'])
     monkeypatch.setattr(
         check_mermaid_render,
         'emit_report',
@@ -212,6 +213,7 @@ def test_run_uses_root_safe_puppeteer_config(monkeypatch, tmp_path: Path):
         return 0
 
     monkeypatch.setattr(check_mermaid_render, '_render_block', _capture_render)
+    monkeypatch.setattr(check_mermaid_render, '_select_command', lambda _repo: ['mmdc'])
 
     exit_code = check_mermaid_render._run(  # noqa: SLF001
         SimpleNamespace(

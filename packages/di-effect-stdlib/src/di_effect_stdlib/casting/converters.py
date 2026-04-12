@@ -10,6 +10,7 @@ Boundary: No config or IO policy.
 # ============================================================================
 
 import datetime
+import time
 from decimal import Decimal
 from functools import lru_cache
 from typing import Any
@@ -149,14 +150,23 @@ def _parse_iso_with_format(base: str, tz_suffix: str, fmt: str) -> Optional[Any]
     Returns:
         Optional[Any]: Return value.
     """
-    value = f'{base}{tz_suffix}'
-    try:
-        parsed = datetime.datetime.strptime(value, f'{fmt}%z')
-    except ValueError:
-        return None
     if fmt == '%Y-%m-%d':
-        return parsed.date()
-    return parsed
+        try:
+            parsed = time.strptime(base, fmt)
+            return datetime.date(parsed.tm_year, parsed.tm_mon, parsed.tm_mday)
+        except ValueError:
+            return None
+    suffixes = [tz_suffix]
+    compact_suffix = tz_suffix.replace(':', '')
+    if compact_suffix != tz_suffix:
+        suffixes.append(compact_suffix)
+    for suffix in suffixes:
+        value = f'{base}{suffix}'
+        try:
+            return datetime.datetime.strptime(value, f'{fmt}%z')
+        except ValueError:
+            continue
+    return None
 
 
 def _parse_iso_manual(value: str) -> Any:

@@ -21,13 +21,13 @@ from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.branch_replay_probe import probe_task_branch_replay
-from di_effect_tooling.repo.task_closeout_classification import audit_reason_codes
-from di_effect_tooling.repo.task_closeout_classification import classify_audit_entry
-from di_effect_tooling.repo.task_closeout_classification import integrated_replay_status
 from di_effect_tooling.repo.task_branch_archive import TaskBranchRefArchiveBatchResult
 from di_effect_tooling.repo.task_branch_archive import archive_task_branch_refs
 from di_effect_tooling.repo.task_branch_integration import TaskBranchIntegrationResult
 from di_effect_tooling.repo.task_branch_integration import integrate_task_branch
+from di_effect_tooling.repo.task_closeout_classification import audit_reason_codes
+from di_effect_tooling.repo.task_closeout_classification import classify_audit_entry
+from di_effect_tooling.repo.task_closeout_classification import integrated_replay_status
 from di_effect_tooling.repo.task_execution import current_execution_for_task
 from di_effect_tooling.repo.task_execution import execution_registry_lock_path
 from di_effect_tooling.repo.task_execution import execution_registry_path
@@ -258,6 +258,9 @@ def _build_audit_entry(
     """Build one task-closeout audit row."""
     branch_exists = git_ref_exists(root, 'refs/heads/{0}'.format(branch_name))
     branch_head = _branch_head(root, branch_name=branch_name) if branch_exists else None
+    effective_worktree_prunable = worktree_prunable or (
+        worktree_path is not None and not worktree_path.exists()
+    )
     has_active_worktree, worktree_dirty = _resolve_worktree_state(worktree_path)
     active_change_count = _count_active_openspec_changes(worktree_path)
     landed_in_primary = bool(branch_exists) and _branch_is_landed_in_primary(
@@ -295,7 +298,7 @@ def _build_audit_entry(
             has_active_worktree=has_active_worktree,
             worktree_dirty=worktree_dirty,
             landed_in_primary=landed_in_primary,
-            worktree_prunable=worktree_prunable,
+            worktree_prunable=effective_worktree_prunable,
             task_id=task_id,
             execution_id=execution_id,
             execution_disposition=execution_disposition,
@@ -318,10 +321,10 @@ def _build_audit_entry(
     )
     if classification in ('ready_to_close', 'ready_to_retire', 'ready_to_archive_ref'):
         recommended_command = _recommended_closeout_command(branch_name)
-    manual_reason_codes = ()
+    manual_reason_codes: Tuple[str, ...] = ()
     if worktree_dirty is True:
         manual_reason_codes = ('manual_cleanup_required',)
-    closeout_review_reason_codes = ()
+    closeout_review_reason_codes: Tuple[str, ...] = ()
     if not landed_in_primary and worktree_dirty is False:
         closeout_review_reason_codes = _manual_closeout_review_reason_codes(
             branch_to_primary_unique_count=branch_to_primary_unique_count,
@@ -359,6 +362,8 @@ def _build_audit_entry(
 def _resolve_worktree_state(worktree_path: Optional[Path]) -> Tuple[bool, Optional[bool]]:
     """Return whether a task worktree exists and whether it is dirty."""
     if worktree_path is None:
+        return False, None
+    if not worktree_path.exists() or not worktree_path.is_dir():
         return False, None
     return True, git_is_dirty(worktree_path)
 

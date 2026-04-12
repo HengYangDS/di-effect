@@ -144,7 +144,7 @@ def _resolve_evidence_root(
     return _select_input_resolution(
         configured_path=configured_path,
         candidates=candidates,
-        validator=lambda path: path.is_dir(),
+        validator=_looks_like_assumptions_root,
     )
 
 
@@ -282,7 +282,10 @@ def _resolve_shared_control_plane_events_path(
         Path: Shared events log path.
     """
     state_root = primary_root or root
-    return resolve_agents_runtime_dir(state_root, current_root=root) / 'events.log'
+    try:
+        return resolve_agents_runtime_dir(state_root, current_root=root) / 'events.log'
+    except RuntimeError:
+        return root / 'var' / 'tools' / 'agents' / 'events.log'
 
 
 def _candidate_test_report_roots(
@@ -456,6 +459,26 @@ def _looks_like_test_summary(path: Path) -> bool:
     if not isinstance(payload, dict):
         return False
     return any(key in payload for key in ('status', 'exit_code', 'outcomes'))
+
+
+def _looks_like_assumptions_root(path: Path) -> bool:
+    """Return whether one directory contains skill-discovery assumptions files.
+
+    Args:
+        path (Path): Candidate assumptions root.
+
+    Returns:
+        bool: `True` when one `assumptions.json` file is present.
+    """
+    if not path.exists() or not path.is_dir():
+        return False
+    try:
+        next(path.glob('**/assumptions.json'))
+    except StopIteration:
+        return False
+    except OSError:
+        return False
+    return True
 
 
 def _looks_like_coverage_xml(path: Path) -> bool:

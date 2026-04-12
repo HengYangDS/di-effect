@@ -94,8 +94,9 @@ def test_pre_push_bootstraps_current_worktree_python_paths_before_imports(tmp_pa
         cwd=str(root),
         env=env,
         check=False,
-        capture_output=True,
-        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
     )
 
     assert result.returncode == 0

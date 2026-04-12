@@ -446,7 +446,9 @@ def _find_interpreter_sibling_executable(name: str) -> Optional[str]:
 def _interpreter_sibling_candidate_names(name: str) -> Tuple[str, ...]:
     candidates = [name]
     lowered = name.lower()
-    if os.name == 'nt' and not lowered.endswith(('.exe', '.cmd', '.bat', '.com')):
+    interpreter_suffix = Path(sys.executable).suffix.lower()
+    windows_like_host = os.name == 'nt' or interpreter_suffix in ('.bat', '.cmd', '.com', '.exe')
+    if windows_like_host and not lowered.endswith(('.exe', '.cmd', '.bat', '.com')):
         candidates.extend([name + '.exe', name + '.cmd'])
     ordered: List[str] = []
     for candidate in candidates:

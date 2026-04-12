@@ -461,6 +461,11 @@ def _resolve_graphviz_bin_override(raw: str) -> Optional[Path]:
     return None
 
 
+def _is_windows_host() -> bool:
+    """Return True when the current host resolves Windows executables."""
+    return os.name == 'nt'
+
+
 def _iter_graphviz_bin_candidates() -> List[Path]:
     """Return plausible Graphviz bin directories across supported host platforms."""
     candidates: List[Path] = []
@@ -487,7 +492,7 @@ def _resolve_graphviz_bin_candidate(candidate: Path) -> Optional[Path]:
         return None
     if not resolved.is_dir():
         return None
-    suffix = '.exe' if os.name == 'nt' else ''
+    suffix = '.exe' if _is_windows_host() else ''
     required = (resolved / f'dot{suffix}', resolved / f'unflatten{suffix}')
     if all(path.exists() and path.is_file() for path in required):
         return resolved

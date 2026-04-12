@@ -89,7 +89,8 @@ for path in PACKAGE_DIRS:
     sys.path.insert(0, str(path))
 
 _SQLITE_CONNECTIONS: List[sqlite3.Connection] = []
-sqlite_connect = sqlite3.connect
+globals()['_SQLITE_CONNECT'] = sqlite3.connect
+globals()['sqlite_connect'] = globals()['_SQLITE_CONNECT']
 
 
 def _track_sqlite_connect(*args, **kwargs):
@@ -100,7 +101,8 @@ def _track_sqlite_connect(*args, **kwargs):
     if hasattr(database, '__fspath__'):
         kwargs = dict(kwargs)
         kwargs['database'] = os.fspath(database)
-    conn = sqlite_connect(*args, **kwargs)
+    connector = globals().get('_SQLITE_CONNECT', sqlite3.connect)
+    conn = connector(*args, **kwargs)
     _SQLITE_CONNECTIONS.append(conn)
     return conn
 

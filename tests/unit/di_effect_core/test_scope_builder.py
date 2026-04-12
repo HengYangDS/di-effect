@@ -56,4 +56,10 @@ def test_context_builder_wraps_async_handler():
         return builder.get()
 
     wrapped = builder.wrap_async(handler, context_factory=lambda: 'async')
-    assert asyncio.run(wrapped()) == 'async'
+    loop = asyncio.new_event_loop()
+    try:
+        asyncio.set_event_loop(loop)
+        assert loop.run_until_complete(wrapped()) == 'async'
+    finally:
+        asyncio.set_event_loop(None)
+        loop.close()

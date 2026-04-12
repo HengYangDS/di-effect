@@ -290,14 +290,21 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
         )
 
     return steps
+
+
 def _make_step(label: str, command: List[str]) -> Dict[str, List[str]]:
     """Return a standardized step mapping."""
     return {'label': label, 'command': command}
 
 
+def _is_windows_command_host() -> bool:
+    """Return True when Windows command-line length limits apply."""
+    return os.name == 'nt'
+
+
 def _should_chunk_scope(paths: Sequence[str]) -> bool:
     """Return True when Windows command length limits are at risk."""
-    if os.name != 'nt':
+    if not _is_windows_command_host():
         return False
     if not paths:
         return False

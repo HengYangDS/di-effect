@@ -573,7 +573,7 @@ def test_candidate_env_roots_include_windows_system_conda_locations(monkeypatch,
     monkeypatch.setenv('PROGRAMDATA', 'E:/ProgramData')
     monkeypatch.setenv('SYSTEMDRIVE', 'F:')
     monkeypatch.setattr(run_mypy.Path, 'home', lambda: home)
-    monkeypatch.setattr(run_mypy.os, 'name', 'nt', raising=False)
+    monkeypatch.setattr(run_mypy, '_is_windows_host', lambda: True)
     monkeypatch.setattr(run_mypy, 'find_executable', lambda *_args, **_kwargs: None)
 
     roots = run_mypy._candidate_env_roots()  # noqa: SLF001

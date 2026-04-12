@@ -214,9 +214,8 @@ def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> N
                 payload = cast(Dict[str, object], loaded)
         except (OSError, json.JSONDecodeError):
             payload = {'updated_at': _utc_now(), 'entries': {}}
-    entries = payload.get('entries')
-    if not isinstance(entries, dict):
-        entries = {}
+    entries_value = payload.get('entries')
+    entries = cast(Dict[str, object], entries_value) if isinstance(entries_value, dict) else {}
     entries[name] = _safe_json(entry)
     payload['entries'] = entries
     payload['updated_at'] = _utc_now()
@@ -376,7 +375,7 @@ class EvidenceSession:
         if extra:
             normalized = _safe_json(extra)
             if isinstance(normalized, dict):
-                entry.update(normalized)
+                entry.update(cast(Dict[str, object], normalized))
             else:
                 entry['extra'] = normalized
         update_latest_index(self._root, name, entry)
@@ -574,6 +573,24 @@ def _emit_command_log(
     log_handle.flush()
 
 
+def _command_poll_timeout(heartbeat_seconds: float, timeout_seconds: float) -> float:
+    """Return one queue poll interval aligned with command liveness controls.
+
+    Args:
+        heartbeat_seconds (float): Idle interval before heartbeats are emitted.
+        timeout_seconds (float): Maximum allowed runtime before forced termination.
+
+    Returns:
+        float: Queue poll timeout in seconds.
+    """
+    poll_timeout = 0.5
+    if heartbeat_seconds > 0:
+        poll_timeout = min(poll_timeout, heartbeat_seconds)
+    if timeout_seconds > 0:
+        poll_timeout = min(poll_timeout, timeout_seconds)
+    return max(0.01, poll_timeout)
+
+
 def _terminate_process(proc: subprocess.Popen) -> None:
     """Terminate one subprocess with a bounded kill fallback.
 
@@ -667,9 +684,10 @@ def _drain_command_output(
     started = time.monotonic()
     last_output = started
     last_heartbeat = started
+    poll_timeout = _command_poll_timeout(heartbeat_seconds, timeout_seconds)
     while True:
         try:
-            item = output_queue.get(timeout=0.5)
+            item = output_queue.get(timeout=poll_timeout)
         except queue.Empty:
             timeout_code, last_heartbeat = _handle_idle_process(
                 proc,

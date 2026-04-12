@@ -25,7 +25,19 @@ try:
     from pre_commit.commands import run as pre_commit_run
     from pre_commit.store import Store
 except ImportError:
-    pre_commit_run = None
+
+    class _PreCommitRunStub(object):
+        """Minimal pre-commit runtime stub for tests without the dependency."""
+
+        @staticmethod
+        def _get_diff() -> bytes:
+            return b''
+
+        @staticmethod
+        def run(*_args, **_kwargs) -> int:
+            raise ImportError('pre-commit is required to run scoped pre-commit hooks')
+
+    pre_commit_run = _PreCommitRunStub()
     Store = None
 
 from di_effect_tooling.cli.config import CONFIG_OPTION

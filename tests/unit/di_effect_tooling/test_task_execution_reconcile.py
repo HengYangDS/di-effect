@@ -46,6 +46,19 @@ def _entry(
     )
 
 
+def _patch_execution_registry(monkeypatch) -> None:
+    monkeypatch.setattr(
+        module,
+        'execution_registry_path',
+        lambda root: Path(root).resolve() / 'var' / 'tools' / 'agents' / 'executions.json',
+    )
+    monkeypatch.setattr(
+        module,
+        'execution_registry_lock_path',
+        lambda root: Path(root).resolve() / 'var' / 'tools' / 'agents' / '.lock',
+    )
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -56,6 +69,7 @@ def test_reconcile_task_executions_materializes_active_execution(
     tmp_path: Path,
 ) -> None:
     primary = tmp_path / 'repo'
+    _patch_execution_registry(monkeypatch)
     worktree = tmp_path / 'repo-task-demo'
     entry = _entry(
         'task/demo',
@@ -105,6 +119,7 @@ def test_reconcile_task_executions_materializes_preserved_execution_for_landed_h
     tmp_path: Path,
 ) -> None:
     primary = tmp_path / 'repo'
+    _patch_execution_registry(monkeypatch)
     worktree = tmp_path / 'repo-task-demo-handoff'
     branch_name = 'task/demo-handoff-20260401-140000'
     entry = _entry(

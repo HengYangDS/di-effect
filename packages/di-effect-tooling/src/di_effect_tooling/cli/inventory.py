@@ -629,3 +629,26 @@ def __getattr__(name: str) -> object:
         return getattr(inventory_docstrings_module, name)
     message = 'module {0!r} has no attribute {1!r}'.format(__name__, name)
     raise AttributeError(message)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['_docstring_cache_get'] = inventory_docstrings_module._docstring_cache_get
+globals()['_docstring_cache_set'] = inventory_docstrings_module._docstring_cache_set
+globals()['_finalize_docstring_cache'] = inventory_docstrings_module._finalize_docstring_cache
+globals()['_first_sentence'] = inventory_docstrings_module._first_sentence
+globals()['_is_sentence_boundary'] = inventory_docstrings_module._is_sentence_boundary
+globals()['_load_cli_docstring_cache'] = inventory_docstrings_module._load_cli_docstring_cache
+globals()['_module_docstring'] = inventory_docstrings_module._module_docstring
+globals()['_prune_cli_docstring_cache'] = inventory_docstrings_module._prune_cli_docstring_cache
+globals()['_read_module_docstring'] = inventory_docstrings_module._read_module_docstring
+globals()['_resolve_cli_docstring_cache_enabled'] = (
+    inventory_docstrings_module._resolve_cli_docstring_cache_enabled
+)
+globals()['_resolve_cli_docstring_cache_path'] = (
+    inventory_docstrings_module._resolve_cli_docstring_cache_path
+)
+globals()['_resolve_docstring_cache'] = inventory_docstrings_module._resolve_docstring_cache
+globals()['_save_cli_docstring_cache'] = inventory_docstrings_module._save_cli_docstring_cache

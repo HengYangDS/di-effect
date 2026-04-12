@@ -30,7 +30,7 @@ runner = CliRunner()
 
 def _find_namespace_arg(mock, attribute: str) -> SimpleNamespace:
     for call in mock.call_args_list:
-        for arg in call.args:
+        for arg in call[0]:
             if isinstance(arg, SimpleNamespace) and hasattr(arg, attribute):
                 return arg
     message = 'Expected command namespace carrying attribute: {0}'.format(attribute)
@@ -145,7 +145,7 @@ def test_run_current_checkout_module_uses_repo_pythonpath(monkeypatch, tmp_path:
 
 
 def test_app_status_command_delegates_to_root_registration() -> None:
-    """status delegates through cli_root_commands wiring."""
+    """Status delegates through cli_root_commands wiring."""
     with patch.object(root_cli_mod, 'run_status', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['status'])
 
@@ -154,7 +154,7 @@ def test_app_status_command_delegates_to_root_registration() -> None:
 
 
 def test_app_status_command_passes_json_flags() -> None:
-    """status forwards machine-readable output flags through root wiring."""
+    """Status forwards machine-readable output flags through root wiring."""
     with patch.object(root_cli_mod, 'run_status', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['status', '--json-lines'])
 
@@ -166,7 +166,7 @@ def test_app_status_command_passes_json_flags() -> None:
 
 
 def test_app_project_command_delegates_to_root_registration() -> None:
-    """project delegates through cli_root_commands wiring."""
+    """Project delegates through cli_root_commands wiring."""
     with patch.object(root_cli_mod, 'run_project', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['project', '--apply'])
 
@@ -176,7 +176,7 @@ def test_app_project_command_delegates_to_root_registration() -> None:
 
 
 def test_app_init_command_delegates_to_root_registration() -> None:
-    """init delegates through cli_root_commands wiring."""
+    """Init delegates through cli_root_commands wiring."""
     with patch.object(root_cli_mod, 'run_init', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['init'])
 
@@ -185,7 +185,7 @@ def test_app_init_command_delegates_to_root_registration() -> None:
 
 
 def test_app_commit_command_delegates_to_commit_registration() -> None:
-    """commit delegates through cli_commit_commands wiring."""
+    """Commit delegates through cli_commit_commands wiring."""
     with patch.object(commit_cli_mod, 'run_commit', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['commit', '--dry-run'])
 
@@ -194,7 +194,7 @@ def test_app_commit_command_delegates_to_commit_registration() -> None:
 
 
 def test_app_watch_command_delegates_to_commit_registration() -> None:
-    """watch delegates through cli_commit_commands wiring."""
+    """Watch delegates through cli_commit_commands wiring."""
     with patch.object(commit_cli_mod, 'run_watch', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['watch', '--max-cycles', '0'])
 
@@ -203,7 +203,7 @@ def test_app_watch_command_delegates_to_commit_registration() -> None:
 
 
 def test_app_autopilot_command_delegates_to_commit_registration() -> None:
-    """autopilot delegates through cli_commit_commands wiring."""
+    """Autopilot delegates through cli_commit_commands wiring."""
     with patch.object(commit_cli_mod, 'run_autopilot', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['autopilot', '--max-cycles', '0'])
 
@@ -212,7 +212,7 @@ def test_app_autopilot_command_delegates_to_commit_registration() -> None:
 
 
 def test_app_task_add_command_delegates_to_task_registration() -> None:
-    """task add delegates through cli_task_commands wiring."""
+    """Task add delegates through cli_task_commands wiring."""
     with patch.object(task_cli_mod, 'run_task_add', return_value=0) as mock:
         result = runner.invoke(
             cli_mod.app,
@@ -236,7 +236,7 @@ def test_app_task_add_command_delegates_to_task_registration() -> None:
 
 
 def test_app_task_handoff_command_delegates_to_task_registration() -> None:
-    """task handoff delegates through cli_task_commands wiring."""
+    """Task handoff delegates through cli_task_commands wiring."""
     with patch.object(task_cli_mod, 'run_task_handoff', return_value=0) as mock:
         result = runner.invoke(
             cli_mod.app,
@@ -270,7 +270,7 @@ def test_callback_sets_agent_for_registered_commands() -> None:
 
 
 def test_main_function() -> None:
-    """main() runs the prebuilt Typer application."""
+    """Main() runs the prebuilt Typer application."""
     repo_root = Path.cwd()
     with patch.object(
         cli_mod, '_resolve_entrypoint_repo_root', return_value=repo_root
@@ -298,7 +298,7 @@ def test_main_reroutes_to_current_checkout(monkeypatch, tmp_path: Path) -> None:
 
 
 def test_main_function_legacy_path_removed() -> None:
-    """main() does not bypass the current-checkout routing helpers."""
+    """Main() does not bypass the current-checkout routing helpers."""
     with patch.object(cli_mod, 'run_app', return_value=0) as mock, patch.object(
         cli_mod, '_resolve_entrypoint_repo_root', side_effect=AssertionError
     ):

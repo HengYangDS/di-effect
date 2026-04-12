@@ -417,7 +417,7 @@ def _resolve_outcomes() -> Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any
     """
     global _cached_outcomes  # noqa: PLW0603 - deliberate hot-path cache
     cached = _cached_outcomes
-    import di_effect_core.result.outcomes as outcomes  # noqa: PLR0402
+    outcomes = __import__('di_effect_core.result.outcomes', fromlist=['Failure', 'Success'])
 
     if cached is not None:
         cached_success, cached_failure = cached

@@ -324,9 +324,14 @@ def _has_typed_ast(python_exe: Path) -> bool:
     return result.returncode == 0
 
 
+def _is_windows_host() -> bool:
+    """Return True when the current host resolves Windows Python paths."""
+    return os.name == 'nt'
+
+
 def _python_env_executable(env_root: Path, name: str) -> Path:
     """Return python env executable."""
-    if os.name == 'nt':
+    if _is_windows_host():
         return env_root / name / 'python.exe'
     return env_root / name / 'bin' / 'python'
 
@@ -409,7 +414,7 @@ def _primary_candidate_env_roots() -> Tuple[Path, ...]:
 
     for candidate in conda_env_helpers._build_home_conda_env_dirs(Path.home()):
         _append_unique_root(roots, candidate)
-    if os.name == 'nt':
+    if _is_windows_host():
         for candidate in _candidate_windows_system_env_roots():
             _append_unique_root(roots, candidate)
     return tuple(roots)

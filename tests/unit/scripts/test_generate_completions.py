@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from scripts.generate import generate_completions
 
 # ============================================================================
@@ -53,6 +55,7 @@ def test_render_completion_executes_shell_complete_under_lock(monkeypatch):
 
 
 def test_load_script_app_supports_dataclass_annotations(tmp_path):
+    pytest.importorskip('dataclasses')
     script_path = tmp_path / 'dataclass_app.py'
     _write_script(
         script_path,

@@ -119,7 +119,7 @@ def test_resolve_graphviz_bin_dir_uses_programfiles_env_anchor(monkeypatch, tmp_
     (graphviz_dir / 'dot.exe').write_text('dot\n', encoding='utf-8')
     (graphviz_dir / 'unflatten.exe').write_text('unflatten\n', encoding='utf-8')
     monkeypatch.delenv('DI_EFFECT_GRAPHVIZ_BIN', raising=False)
-    monkeypatch.setattr(run_diagram_design_workflow.os, 'name', 'nt', raising=False)
+    monkeypatch.setattr(run_diagram_design_workflow, '_is_windows_host', lambda: True)
     monkeypatch.setenv('PROGRAMFILES', str(program_files))
     monkeypatch.delenv('ProgramW6432', raising=False)
     monkeypatch.delenv('ProgramFiles(x86)', raising=False)

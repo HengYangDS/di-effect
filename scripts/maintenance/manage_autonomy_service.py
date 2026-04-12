@@ -653,9 +653,14 @@ def _detect_legacy_processes() -> List[Dict[str, object]]:
     return out
 
 
+def _is_windows_host() -> bool:
+    """Return True when the current host uses Windows process tooling."""
+    return os.name == 'nt'
+
+
 def _list_process_rows() -> List[Tuple[int, str]]:
     """Return (pid, command-line) rows for current platform."""
-    if os.name == 'nt':
+    if _is_windows_host():
         result = run_command(
             [
                 _resolve_windows_powershell(),
@@ -735,7 +740,7 @@ def _terminate_legacy_processes(*, force: bool) -> Dict[str, object]:
 
 def _kill_pid(pid: int) -> bool:
     """Best-effort cross-platform PID termination."""
-    if os.name == 'nt':
+    if _is_windows_host():
         result = run_command(
             ['taskkill', '/PID', str(pid), '/F'],
             check=False,
@@ -790,13 +795,13 @@ def _parse_utc(value: str) -> Optional[datetime]:
 def _inspect_windows_scheduler_tasks() -> Dict[str, object]:
     """Inspect Windows scheduled tasks outside Docker-first runtime ownership."""
     snapshot: Dict[str, object] = {
-        'supported': os.name == 'nt',
+        'supported': _is_windows_host(),
         'task_signatures': list(WINDOWS_TASK_SIGNATURES),
         'query_exit_code': 0,
         'query_error': '',
         'detected': [],
     }
-    if os.name != 'nt':
+    if not _is_windows_host():
         snapshot['query_error'] = 'not_windows'
         return snapshot
 

@@ -154,7 +154,9 @@ def _is_allowed(path: Path, root: Path) -> bool:
 
 def _is_forbidden_bool_constant(node: ast.AST) -> bool:
     """Return whether AST node is the forbidden boolean literal."""
-    return isinstance(node, ast.Constant) and node.value is FORBIDDEN_BOOL
+    if isinstance(node, ast.Constant):
+        return node.value is FORBIDDEN_BOOL
+    return isinstance(node, ast.NameConstant) and node.value is FORBIDDEN_BOOL
 
 
 def _collect_path_issues(path: Path, root: Path) -> List[str]:

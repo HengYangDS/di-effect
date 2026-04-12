@@ -222,7 +222,7 @@ def test_run_doctor_flags_process_query_failure(monkeypatch):
 
 
 def test_inspect_windows_scheduler_tasks_detects_prefixed_entries(monkeypatch):
-    monkeypatch.setattr(service.os, 'name', 'nt', raising=False)
+    monkeypatch.setattr(service, '_is_windows_host', lambda: True)
 
     class _Result:
         returncode = 0
@@ -238,7 +238,7 @@ def test_inspect_windows_scheduler_tasks_detects_prefixed_entries(monkeypatch):
 
 def test_list_process_rows_uses_resolved_powershell(monkeypatch):
     captured = {}
-    monkeypatch.setattr(service.os, 'name', 'nt', raising=False)
+    monkeypatch.setattr(service, '_is_windows_host', lambda: True)
     monkeypatch.setattr(service, '_resolve_windows_powershell', lambda: 'pwsh')  # noqa: SLF001
 
     def _fake_run_command(command, **_kwargs):  # noqa: ANN001

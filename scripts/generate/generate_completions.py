@@ -445,6 +445,13 @@ def __getattr__(name: str):
         raise AttributeError(name) from exc
 
 
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['run_generation'] = _run_generation
+
+
 def _collect_completions(
     root: Path,
     entries,

@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 16/18 completed
+- Progress: 17/19 completed
 - Last Updated: 2026-04-12
 
 ---
@@ -45,6 +45,8 @@
   on Python 3.6 cannot bind against unrelated top-level `tests` packages.
 - [x] 1.12 Scope hosted CI validation and `actionlint` bootstrap by provider so GitLab-only diffs
   on arm64 runners without GitHub egress can still complete policy validation.
+- [x] 1.13 Backfill Python 3.6/3.7-safe host detection, polling, closeout, and dataclass-aware
+  regression coverage so the repaired arm64 tooling lane stays green across compat jobs.
 
 ---
 

@@ -410,6 +410,10 @@ def _resolve_static_string(
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         value = str(node.value)
         return value, _line_map_for_text(value, _node_lineno(node))
+    string_literal = getattr(node, 's', None)
+    if isinstance(string_literal, str):
+        value = str(string_literal)
+        return value, _line_map_for_text(value, _node_lineno(node))
     if isinstance(node, ast.Name):
         return _resolve_static_string_binding(node.id, bindings, before_line=_node_lineno(node))
     if isinstance(node, ast.Call):
