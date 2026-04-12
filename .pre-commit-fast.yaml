@@ -127,6 +127,12 @@ repos:
     language: system
     pass_filenames: false
     files: ^(packages/|\.config/tooling/repo/deptry\.toml|pyproject\.toml|scripts/run/run_deptry\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/deptry_policy\.py)
+  - id: check-import-boundary-contracts
+    name: Check import boundary contracts
+    entry: python -m scripts.checks.check_import_boundary_contracts
+    language: system
+    pass_filenames: false
+    files: ^(packages/|scripts/|tools/|tests/|examples/|\.config/tooling/repo/import_boundary_contracts\.toml|scripts/checks/check_import_boundary_contracts\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/import_boundary_contracts_policy\.py)
   - id: check-json-rendering
     name: Check JSON rendering
     entry: python -m scripts.checks.check_json_rendering --changed-only

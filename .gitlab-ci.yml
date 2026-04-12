@@ -23,6 +23,7 @@ variables:
   PIP_NO_PYTHON_VERSION_WARNING: "1"
   PIP_ROOT_USER_ACTION: "ignore"
   PIP_CACHE_DIR: ".cache/pip"
+  UV_CACHE_DIR: ".cache/uv"
   DI_EFFECT_CLI_SMOKE_JOBS: "8"
   DI_EFFECT_MERMAID_CACHE: "1"
   DI_EFFECT_MERMAID_JOBS: "8"
@@ -51,6 +52,7 @@ cache:
     prefix: policy-cache
   paths:
   - .cache/pip
+  - .cache/uv
   - var/cache/cli_smoke.json
   - var/cache/cli_scripts.json
   - var/cache/cli_docstrings.json
@@ -88,13 +90,13 @@ before_script:
     exit 1
   fi
 - |
-  if [ "${PYTHON_VERSION:-}" = "3.6" ] || [ "${PYTHON_VERSION:-}" = "3.7" ]; then
+  if [ "${PYTHON_VERSION:-3.6}" = "3.6" ] || [ "${PYTHON_VERSION:-3.7}" = "3.7" ]; then
     python -m pip install --upgrade "pip<24"
   else
-    python -m pip install --upgrade pip
+    python -m pip install --upgrade pip uv
   fi
 - |
-  mkdir -p "${PIP_CACHE_DIR}" var/cache
+  mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
   if [ ! -f var/cache/cli_smoke.json ]; then
     printf '{\n  "version": 2,\n  "entries": {}\n}\n' > var/cache/cli_smoke.json
   fi
@@ -109,21 +111,17 @@ before_script:
   fi
 - |
   if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
-    python -m pip install -r .config/requirements/requirements-dev.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
+    if command -v uv >/dev/null 2>&1; then
+      uv pip install --system -r .config/requirements/requirements-dev.lock
+    else
+      python -m pip install -r .config/requirements/requirements-dev.lock
+    fi
   else
-    python -m pip install -r .config/requirements/requirements-dev.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
-    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
+    if command -v uv >/dev/null 2>&1; then
+      uv pip install --system -r .config/requirements/requirements-dev.txt
+    else
+      python -m pip install -r .config/requirements/requirements-dev.txt
+    fi
   fi
 
 .install_node_24: &install_node_24 |
@@ -314,12 +312,19 @@ precommit:
   script:
   - *install_node_24
   - *install_taplo
-  - python -m pip install --upgrade pip
   - |
     if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
-      python -m pip install -r .config/requirements/requirements-dev.lock
+      if command -v uv >/dev/null 2>&1; then
+        uv pip install --system -r .config/requirements/requirements-dev.lock
+      else
+        python -m pip install -r .config/requirements/requirements-dev.lock
+      fi
     else
-      python -m pip install -r .config/requirements/requirements-dev.txt
+      if command -v uv >/dev/null 2>&1; then
+        uv pip install --system -r .config/requirements/requirements-dev.txt
+      else
+        python -m pip install -r .config/requirements/requirements-dev.txt
+      fi
     fi
   - *install_pre_commit
   - |

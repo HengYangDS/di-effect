@@ -222,8 +222,10 @@ def _render_completion(app: object, shell: str, prog_name: str) -> str:
     command = get_command(app)
     complete_var = _complete_var(prog_name)
     with COMPLETION_RENDER_LOCK:
-        buf = io.StringIO()
-        with redirect_stdout(buf):
+        # Use BytesIO with TextIOWrapper to support .buffer access by click/plugins
+        buf = io.BytesIO()
+        wrapper = io.TextIOWrapper(buf, encoding='utf-8', line_buffering=True)
+        with redirect_stdout(wrapper):
             click.shell_completion.shell_complete(
                 command,
                 {},
@@ -231,7 +233,8 @@ def _render_completion(app: object, shell: str, prog_name: str) -> str:
                 complete_var,
                 f'{shell}_source',
             )
-    return buf.getvalue()
+        wrapper.flush()
+        return buf.getvalue().decode('utf-8')
 
 
 def _ensure_sys_path(root: Path) -> None:

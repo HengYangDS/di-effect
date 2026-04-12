@@ -9,6 +9,13 @@ from typing import Dict
 from typing import List
 
 from di_effect_tooling.evidence.session import EvidenceSession
+from di_effect_tooling.repo.packages import package_src_paths
+import di_effect_tooling.repo.policy.compat_imports as compat_imports_logic
+import di_effect_tooling.repo.compat_import_policy_state as compat_imports_state
+import di_effect_tooling.repo.policy.module_dependency_contracts as module_dependency_contracts_logic
+import di_effect_tooling.repo.module_dependency_policy_state as module_dependency_contracts_state
+import di_effect_tooling.repo.policy.package_import_contracts as package_import_contracts_logic
+import di_effect_tooling.repo.package_import_policy_state as package_import_contracts_state
 from di_effect_tooling.workflow.cache import load_cache_entries
 
 # ============================================================================
@@ -68,35 +75,38 @@ def _compat_imports_preflight_cache_hit(root: Path, step: dict, step_env: Dict[s
     Returns:
         bool: True if cache hit.
     """
-    from di_effect_tooling.repo.packages import package_src_paths
-    from scripts.checks import check_compat_imports as compat_imports
-
-    if not _env_mapping_enabled(step_env, compat_imports.CACHE_ENV, default=False):
+    if not _env_mapping_enabled(step_env, compat_imports_state.CACHE_ENV, default=False):
         return False
     command = [str(part) for part in step.get('command', [])]
     if len(command) < 2 or command[1] != 'scripts/checks/check_compat_imports.py':
         return False
     requested_paths = [Path(item) for item in command[2:]]
     package_targets = [(src.resolve(), src.parent.resolve()) for src in package_src_paths(root)]
-    targets = compat_imports._resolve_scan_targets(root, requested_paths or None)
+    targets = compat_imports_logic.resolve_scan_targets(root, requested_paths or None)
     cache_path = _resolve_cache_path_from_env(
         root,
         step_env,
-        env_name=compat_imports.CACHE_PATH_ENV,
-        default_path=compat_imports.DEFAULT_CACHE_PATH,
+        env_name=compat_imports_state.CACHE_PATH_ENV,
+        default_path=compat_imports_state.DEFAULT_CACHE_PATH,
     )
-    cache_entries = load_cache_entries(cache_path, expected_version=compat_imports.CACHE_VERSION)
-    cached = cache_entries.get(compat_imports._cache_key(targets), {})
+    cache_entries = load_cache_entries(cache_path, expected_version=compat_imports_state.CACHE_VERSION)
+    cached = cache_entries.get(compat_imports_logic.cache_key(targets), {})
     if isinstance(cached, dict) and cached:
-        repo_state = compat_imports._compute_repo_state(
+        repo_state = compat_imports_logic.compute_compat_repo_state(
             root,
             targets,
             package_targets,
+            script_path=root / 'scripts/checks/check_compat_imports.py',
             env=step_env,
         )
         if repo_state is not None and cached.get('repo_state') == repo_state:
             return True
-    fingerprint = compat_imports._compute_fingerprint(root, targets, package_targets)
+    fingerprint = compat_imports_logic.compute_fingerprint(
+        root,
+        targets,
+        package_targets,
+        script_path=root / 'scripts/checks/check_compat_imports.py',
+    )
     if not fingerprint:
         return False
     return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
@@ -117,16 +127,14 @@ def _module_dependency_contracts_preflight_cache_hit(
     Returns:
         bool: True if cache hit.
     """
-    from scripts.checks import check_module_dependency_contracts as module_dependency_contracts
-
-    if not _env_mapping_enabled(step_env, module_dependency_contracts.CACHE_ENV, default=False):
+    if not _env_mapping_enabled(step_env, module_dependency_contracts_state.CACHE_ENV, default=False):
         return False
     command = [str(part) for part in step.get('command', [])]
     if len(command) < 2 or command[1] != 'scripts/checks/check_module_dependency_contracts.py':
         return False
     requested_paths = [Path(item) for item in command[2:]]
     governed_files = list(
-        module_dependency_contracts._iter_governed_python_files(
+        module_dependency_contracts_logic.iter_governed_python_files(
             root,
             requested_paths or None,
         )
@@ -134,17 +142,22 @@ def _module_dependency_contracts_preflight_cache_hit(
     cache_path = _resolve_cache_path_from_env(
         root,
         step_env,
-        env_name=module_dependency_contracts.CACHE_PATH_ENV,
-        default_path=module_dependency_contracts.DEFAULT_CACHE_PATH,
+        env_name=module_dependency_contracts_state.CACHE_PATH_ENV,
+        default_path=module_dependency_contracts_state.DEFAULT_CACHE_PATH,
     )
     cache_entries = load_cache_entries(
         cache_path,
-        expected_version=module_dependency_contracts.CACHE_VERSION,
+        expected_version=module_dependency_contracts_state.CACHE_VERSION,
     )
-    fingerprint = module_dependency_contracts._compute_fingerprint(root, governed_files)
+    fingerprint = module_dependency_contracts_logic.compute_fingerprint(
+        root,
+        governed_files,
+        input_paths=module_dependency_contracts_state.MODULE_DEPENDENCY_CONTRACTS_CACHE_INPUT_PATHS,
+        script_path=root / 'scripts/checks/check_module_dependency_contracts.py',
+    )
     if not fingerprint:
         return False
-    cached = cache_entries.get(module_dependency_contracts._cache_key(governed_files), {})
+    cached = cache_entries.get(module_dependency_contracts_logic.cache_key(governed_files), {})
     return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
 
 
@@ -163,32 +176,38 @@ def _package_import_contracts_preflight_cache_hit(
     Returns:
         bool: True if cache hit.
     """
-    from scripts.checks import check_package_import_contracts as package_import_contracts
-
-    if not _env_mapping_enabled(step_env, package_import_contracts.CACHE_ENV, default=False):
+    if not _env_mapping_enabled(step_env, package_import_contracts_state.CACHE_ENV, default=False):
         return False
     command = [str(part) for part in step.get('command', [])]
     if len(command) < 2 or command[1] != 'scripts/checks/check_package_import_contracts.py':
         return False
-    if hasattr(package_import_contracts, '_resolve_package_records'):
-        package_records = package_import_contracts._resolve_package_records(root, command[2:])
+
+    from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
+    try:
+        package_records = collect_package_records_or_raise(root, command[2:])
         package_dirs = [package.directory for package in package_records]
-    else:
-        package_dirs = package_import_contracts._resolve_package_dirs(root, command[2:])
+    except (SystemExit, Exception):
+        return False
+
     cache_path = _resolve_cache_path_from_env(
         root,
         step_env,
-        env_name=package_import_contracts.CACHE_PATH_ENV,
-        default_path=package_import_contracts.DEFAULT_CACHE_PATH,
+        env_name=package_import_contracts_state.CACHE_PATH_ENV,
+        default_path=package_import_contracts_state.DEFAULT_CACHE_PATH,
     )
     cache_entries = load_cache_entries(
         cache_path,
-        expected_version=package_import_contracts.CACHE_VERSION,
+        expected_version=package_import_contracts_state.CACHE_VERSION,
     )
-    fingerprint = package_import_contracts._compute_fingerprint(root, package_dirs)
+    fingerprint = package_import_contracts_logic.compute_fingerprint(
+        root,
+        package_dirs,
+        input_paths=package_import_contracts_state.PACKAGE_IMPORT_CONTRACTS_CACHE_INPUT_PATHS,
+        script_path=root / 'scripts/checks/check_package_import_contracts.py',
+    )
     if not fingerprint:
         return False
-    cached = cache_entries.get(package_import_contracts._cache_key(package_dirs), {})
+    cached = cache_entries.get(package_import_contracts_logic.cache_key(package_dirs), {})
     return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
 
 
