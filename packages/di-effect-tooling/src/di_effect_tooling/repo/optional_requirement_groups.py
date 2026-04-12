@@ -135,14 +135,9 @@ def load_optional_requirement_groups_config(root: Path) -> OptionalRequirementGr
     )
 
 
-<<<<<<< HEAD
-def load_optional_requirement_constraints_config(root: Path) -> OptionalRequirementConstraintsConfig:
-||||||| cdf0a5b61
-=======
 def load_optional_requirement_constraints_config(
     root: Path,
 ) -> OptionalRequirementConstraintsConfig:
->>>>>>> dev
     """Return normalized optional requirement constraints config."""
     current = _load_optional_requirement_constraints_section(root)
     if current is None:

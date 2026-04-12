@@ -107,17 +107,9 @@ def run(  # noqa: PLR0913 - CLI options surface
         port=port,
         reload=reload,
         data_map_path=data_map_path,
-<<<<<<< HEAD
-||||||| cdf0a5b61
-    )
-    apply_cli_options(
-        ctx,
-        args,
-=======
     )
     prepare_cli_args(
         ctx,
->>>>>>> dev
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

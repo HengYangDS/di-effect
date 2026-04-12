@@ -118,18 +118,7 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     opportunities = load_artifact_mapping(
         resolve_repo_path(root, str(args.opportunities_path))
-<<<<<<< HEAD
-    ).get(
-        'opportunities'
-    )
-||||||| cdf0a5b61
-    opportunities = _load_json(resolve_repo_path(root, str(args.opportunities_path))).get(
-        'opportunities'
-    )
-    graph = _load_json(resolve_repo_path(root, str(args.graph_index_path)))
-=======
     ).get('opportunities')
->>>>>>> dev
     graph = load_artifact_mapping(resolve_repo_path(root, str(args.graph_index_path)))
     rows = _build_recommendations(
         opportunities=opportunities if isinstance(opportunities, list) else [],
@@ -267,35 +256,6 @@ def _graph_kernel(graph: Dict[str, object]) -> Optional[GraphKernel]:
     raw_edges = graph.get('edges')
     if not isinstance(raw_nodes, list) or not isinstance(raw_edges, list):
         return None
-<<<<<<< HEAD
-    return GraphKernel().with_nodes(
-        GraphNode(node_id=node_id, kind='module')
-        for item in raw_nodes
-        if isinstance(item, dict)
-        for node_id in (str(item.get('id') or '').strip(),)
-        if node_id
-    ).with_edges(
-        (
-            GraphEdge(
-                source=source,
-                relation_type=relation_type,
-                target=target,
-                attributes={'symbol': str(item.get('symbol') or '')},
-            )
-            for item in raw_edges
-            if isinstance(item, dict)
-            for source, relation_type, target in (
-                (
-                    str(item.get('source') or '').strip(),
-                    str(item.get('type') or '').strip(),
-                    str(item.get('target') or '').strip(),
-                ),
-            )
-            if source and relation_type and target
-        ),
-        strict=False,
-||||||| cdf0a5b61
-=======
     return (
         GraphKernel()
         .with_nodes(
@@ -326,7 +286,6 @@ def _graph_kernel(graph: Dict[str, object]) -> Optional[GraphKernel]:
             ),
             strict=False,
         )
->>>>>>> dev
     )
 
 
@@ -370,13 +329,7 @@ def _suggest_substrate(files: Sequence[str], *, action: str) -> str:
     dominant = sorted(prefixes.items(), key=lambda row: (-row[1], row[0]))[0][0]
     return '{0}/_shared/substrate.py'.format(dominant)
 
-<<<<<<< HEAD
-||||||| cdf0a5b61
 
-def _plan_steps(*, action: str, substrate: str, files: Sequence[str]) -> List[str]:
-=======
-
->>>>>>> dev
 def _plan_steps(
     *,
     action: str,
@@ -399,14 +352,9 @@ def _plan_steps(
         steps.insert(1, 'Introduce IR schema + adapter layer for cross-language execution.')
     steps.append('Run diff validation and remove deprecated/re-export/shim surfaces.')
     if kernel_compaction:
-<<<<<<< HEAD
-        steps.append('Refresh chronicle reuse evidence so the `extract` decision closes in the next cycle.')
-||||||| cdf0a5b61
-=======
         steps.append(
             'Refresh chronicle reuse evidence so the `extract` decision closes in the next cycle.'
         )
->>>>>>> dev
     if files:
         steps.append('Touch priority files first: {0}'.format(', '.join(files[:5])))
     return steps
@@ -444,14 +392,9 @@ def _render_markdown(payload: Dict[str, object]) -> str:
             lines.append('  - kernel_compaction: true')
         reuse = item.get('transition_reuse_decisions')
         if isinstance(reuse, list) and reuse:
-<<<<<<< HEAD
-            lines.append('  - reuse_decisions: {0}'.format(', '.join(str(value) for value in reuse)))
-||||||| cdf0a5b61
-=======
             lines.append(
                 '  - reuse_decisions: {0}'.format(', '.join(str(value) for value in reuse))
             )
->>>>>>> dev
         files = item.get('candidate_files')
         if isinstance(files, list) and files:
             lines.append('  - files: {0}'.format(', '.join(str(path) for path in files[:8])))

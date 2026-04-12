@@ -445,13 +445,6 @@ def _strong_kernel_for_graph(graph: DependencyGraph) -> Tuple[GraphKernel, Dict[
                 target=dependent_id,
             )
         )
-<<<<<<< HEAD
-    kernel = GraphKernel().with_nodes(
-        GraphNode(node_id=node_id, kind=_DEPENDENCY_NODE_KIND)
-        for node_id in sorted(node_ids)
-    ).with_edges(edge_rows)
-||||||| cdf0a5b61
-=======
     kernel = (
         GraphKernel()
         .with_nodes(
@@ -459,7 +452,6 @@ def _strong_kernel_for_graph(graph: DependencyGraph) -> Tuple[GraphKernel, Dict[
         )
         .with_edges(edge_rows)
     )
->>>>>>> dev
     return kernel, node_index
 
 

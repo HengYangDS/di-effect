@@ -320,22 +320,12 @@ class GraphKernel:
             for node in [self._nodes.get(node_id)]
             if node is not None
         ]
-<<<<<<< HEAD
-        return GraphKernel().with_nodes(
-            selected_nodes
-        ).with_edges(
-            edge
-            for edge in self.edges()
-            if edge.source in selected and edge.target in selected
-||||||| cdf0a5b61
-=======
         return (
             GraphKernel()
             .with_nodes(selected_nodes)
             .with_edges(
                 edge for edge in self.edges() if edge.source in selected and edge.target in selected
             )
->>>>>>> dev
         )
 
     def validate_references(self) -> List[str]:

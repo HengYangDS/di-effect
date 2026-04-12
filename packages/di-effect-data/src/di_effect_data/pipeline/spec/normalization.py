@@ -191,21 +191,11 @@ def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tupl
         node_names.add(upstream)
         node_names.add(downstream)
         edge_rows.append(GraphEdge(source=upstream, relation_type='precedes', target=downstream))
-<<<<<<< HEAD
-    kernel = GraphKernel().with_nodes(
-        GraphNode(node_id=name, kind='pipeline_step')
-        for name in sorted(node_names)
-    ).with_edges(edge_rows)
-||||||| cdf0a5b61
-        sorter.add(downstream, upstream)
-    return tuple(sorter.static_order())
-=======
     kernel = (
         GraphKernel()
         .with_nodes(GraphNode(node_id=name, kind='pipeline_step') for name in sorted(node_names))
         .with_edges(edge_rows)
     )
->>>>>>> dev
     return kernel.topological_sort()
 
 

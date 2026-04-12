@@ -27,11 +27,7 @@ from typing import Type
 from di_effect_contracts.repo.transition_capsule import normalize_transition_capsule_patch
 from di_effect_contracts.repo.transition_capsule import resolve_handoff_json_ref_fields
 from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
-<<<<<<< HEAD
-||||||| cdf0a5b61
-=======
 
->>>>>>> dev
 from di_effect_stdlib.config.loaders.files import dump_json_mapping
 from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
 from di_effect_stdlib.config.loaders.files import write_json_mapping
@@ -413,27 +409,9 @@ def _normalize_record(execution_id: str, raw: object) -> Dict[str, Any]:
         'created': str(data.get('created') or '').strip(),
         'updated': str(data.get('updated') or '').strip(),
         'disposition': str(data.get('disposition') or '').strip(),
-<<<<<<< HEAD
-        'task_branch': str(transition_capsule.get('task_branch') or data.get('task_branch') or '')
-        .strip(),
-||||||| cdf0a5b61
-        'task_branch': str(data.get('task_branch') or '').strip(),
-        'agent_id': str(data.get('agent_id') or '').strip(),
-        'checkout_root': str(data.get('checkout_root') or '').strip(),
-        'checkout_branch': str(data.get('checkout_branch') or '').strip(),
-        'checkout_kind': str(data.get('checkout_kind') or '').strip(),
-        'primary_root': str(data.get('primary_root') or '').strip(),
-        'primary_expected_branch': str(data.get('primary_expected_branch') or '').strip(),
-        'expected_checkout_root': str(data.get('expected_checkout_root') or '').strip(),
-        'handoff_ref': str(data.get('handoff_ref') or '').strip(),
-        'handoff_json_ref': str(data.get('handoff_json_ref') or '').strip(),
-        'handoff_next_action': str(data.get('handoff_next_action') or '').strip(),
-        'handoff_updated': str(data.get('handoff_updated') or '').strip(),
-=======
         'task_branch': str(
             transition_capsule.get('task_branch') or data.get('task_branch') or ''
         ).strip(),
->>>>>>> dev
         'agent_id': str(transition_capsule.get('actor_id') or data.get('agent_id') or '').strip(),
         'checkout_root': str(
             transition_capsule.get('checkout_root') or data.get('checkout_root') or ''
@@ -467,47 +445,6 @@ def _normalize_record(execution_id: str, raw: object) -> Dict[str, Any]:
 
 def _storage_record(record: Dict[str, Any]) -> Dict[str, Any]:
     """Return the compact persisted execution record for one normalized runtime record."""
-<<<<<<< HEAD
-    payload = {
-        field: str(record.get(field) or '').strip()
-        for field in _STORAGE_REQUIRED_FIELDS
-    }
-    for field in _STORAGE_OPTIONAL_TEXT_FIELDS:
-        token = str(record.get(field) or '').strip()
-        if token:
-            payload[field] = token
-    replay_conflict_paths = list(_normalize_text_list(record.get('replay_conflict_paths')))
-    if replay_conflict_paths:
-        payload['replay_conflict_paths'] = replay_conflict_paths
-    transition_capsule = normalize_transition_capsule_patch(record.get('transition_capsule'))
-    if transition_capsule:
-        payload['transition_capsule'] = transition_capsule
-    return payload
-
-
-def _resolve_execution_transition_capsule(
-    execution_id: str,
-    data: Dict[str, Any],
-) -> Dict[str, object]:
-    """Return one normalized transition capsule for an execution record."""
-    payload = resolve_transition_capsule_snapshot(
-        {
-            **data,
-            'execution_id': data.get('execution_id') or execution_id,
-            'execution_disposition': data.get('execution_disposition') or data.get('disposition') or '',
-        }
-    )
-    if not str(payload.get('execution_id') or '').strip():
-        payload['execution_id'] = str(data.get('execution_id') or execution_id).strip() or execution_id
-    if not str(payload.get('execution_disposition') or '').strip():
-        payload['execution_disposition'] = str(data.get('disposition') or '').strip()
-    if not str(payload.get('updated') or '').strip():
-        payload['updated'] = str(data.get('updated') or '').strip()
-    if not str(payload.get('actor_id') or '').strip():
-        payload['actor_id'] = str(data.get('agent_id') or '').strip()
-    if not str(payload.get('subject_kind') or '').strip() and str(data.get('task_id') or '').strip():
-||||||| cdf0a5b61
-=======
     payload = {field: str(record.get(field) or '').strip() for field in _STORAGE_REQUIRED_FIELDS}
     for field in _STORAGE_OPTIONAL_TEXT_FIELDS:
         token = str(record.get(field) or '').strip()
@@ -550,7 +487,6 @@ def _resolve_execution_transition_capsule(
         not str(payload.get('subject_kind') or '').strip()
         and str(data.get('task_id') or '').strip()
     ):
->>>>>>> dev
         payload['subject_kind'] = 'task'
     if not str(payload.get('subject_id') or '').strip():
         payload['subject_id'] = str(data.get('task_id') or '').strip()

@@ -433,64 +433,6 @@ def _lineage_kernel(snapshot: Mapping[str, object]) -> GraphKernel:
     """Build one lineage graph kernel from a snapshot."""
     edge_pairs = _edge_set(snapshot)
     return build_lineage_kernel(
-<<<<<<< HEAD
-        (
-            LineageEdge(upstream=src, downstream=dst)
-            for src, dst in sorted(edge_pairs)
-        ),
-||||||| cdf0a5b61
-def _build_downstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
-    """Build downstream index.
-
-    Args:
-        snapshot (Mapping[str, object]): Data map snapshot containing lineage edges.
-
-    Returns:
-        Dict[str, set]: Downstream adjacency index keyed by source dataset id.
-    """
-    downstream: Dict[str, set] = {}
-    for src, dst in _edge_set(snapshot):
-        downstream.setdefault(src, set()).add(dst)
-    return downstream
-
-
-def _build_upstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
-    """Build upstream index.
-
-    Args:
-        snapshot (Mapping[str, object]): Data map snapshot containing lineage edges.
-
-    Returns:
-        Dict[str, set]: Upstream adjacency index keyed by destination dataset id.
-    """
-    upstream: Dict[str, set] = {}
-    for src, dst in _edge_set(snapshot):
-        upstream.setdefault(dst, set()).add(src)
-    return upstream
-
-
-def _traverse_index(index: Dict[str, set], start: str) -> Tuple[str, ...]:
-    """Traverse an adjacency index from a starting dataset.
-
-    Args:
-        index (Dict[str, set]): Adjacency index to traverse.
-        start (str): Starting dataset identifier.
-
-    Returns:
-        Tuple[str, ...]: Sorted reachable dataset identifiers.
-    """
-    seen = set()
-    queue = [start]
-    while queue:
-        current = queue.pop(0)
-        for neighbor in index.get(current, set()):
-            if neighbor in seen:
-                continue
-            seen.add(neighbor)
-            queue.append(neighbor)
-    return tuple(sorted(seen))
-=======
         (LineageEdge(upstream=src, downstream=dst) for src, dst in sorted(edge_pairs)),
->>>>>>> dev
         asset_ids=tuple(sorted(_index_datasets(snapshot))),
     )

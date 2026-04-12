@@ -62,17 +62,8 @@ def _load_template(path: Path) -> Mapping[str, object]:
     """Load template."""
     if not path.exists():
         return {}
-<<<<<<< HEAD
-    try:
-        payload = load_json_mapping(path)
-    except (OSError, TypeError, UnicodeDecodeError, ValueError):
-||||||| cdf0a5b61
-    payload = json.loads(path.read_text(encoding='utf-8'))
-    if not isinstance(payload, Mapping):
-=======
     payload = load_json_mapping(path)
     if not isinstance(payload, Mapping):
->>>>>>> dev
         return {}
     return payload
 

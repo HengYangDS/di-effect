@@ -7,39 +7,17 @@ This document is the human source text for the kernel.
 Tao is not Chronicle, not a routing registry, not a projection surface, and not a rule list.
 
 Tao is the source from which constitution, method, use, and evidence are judged.
-<<<<<<< HEAD
-||||||| cdf0a5b61
-The current repository still carries bootstrap and routing surfaces such as
-[`pivots.toml`](pivots.toml) and [`profile.toml`](profile.toml), but Chronicle is the only truth
-anchor. Tao explains how to read and judge that truth; it does not replace it.
-=======
-
-The current repository still carries routing and compatibility surfaces such as
-[`pivots.toml`](pivots.toml) and archived bootstrap-registry residue, but Chronicle is the only
-truth anchor. Tao explains how to interpret and judge that truth; it does not replace it.
->>>>>>> dev
 
 The current repository still carries routing and compatibility surfaces such as
 [`pivots.toml`](pivots.toml) and archived bootstrap-registry residue, but Chronicle is the only
 truth anchor. Tao explains how to interpret and judge that truth; it does not replace it.
 
-<<<<<<< HEAD
-______________________________________________________________________
-||||||| cdf0a5b61
-## Truth Order
-=======
-## Kernel Compression
->>>>>>> dev
+The current repository still carries routing and compatibility surfaces such as
+[`pivots.toml`](pivots.toml) and archived bootstrap-registry residue, but Chronicle is the only
+truth anchor. Tao explains how to interpret and judge that truth; it does not replace it.
 
-<<<<<<< HEAD
 ## Kernel Compression
-||||||| cdf0a5b61
-1. **Tao**: the law that constrains interpretation.
-1. **Pivot**: the routing grammar that binds scope to governed action.
-1. **Inscription**: the marked refs emitted, selected, or proposed from governed execution.
-1. **Deep**: the unmanaged depth outside the governed path; escape is measured against it.
-1. **Chronicle**: the only truth stream. Everything else is law, routing, residue, or reflection.
-=======
+
 The machine kernel compresses to four anchors:
 
 1. **Tao**: the source of judgment, compression, and optimization.
@@ -49,36 +27,11 @@ The machine kernel compresses to four anchors:
 
 `Constitution`, `Method`, `Use`, `Evidence`, `Pivot`, `Inscription`, and `Deep` remain working
 grammar around the same kernel. They do not define separate machine centers.
->>>>>>> dev
 
 The machine kernel compresses to four anchors:
 
-<<<<<<< HEAD
-1. **Tao**: the source of judgment, compression, and optimization.
-1. **Subject**: the governed semantic object.
-1. **Transition**: the governed movement over one or more subjects.
-1. **Chronicle**: the only judged truth stream.
-||||||| cdf0a5b61
-## What Each Layer Does
-=======
 ## Constitution
->>>>>>> dev
 
-<<<<<<< HEAD
-`Constitution`, `Method`, `Use`, `Evidence`, `Pivot`, `Inscription`, and `Deep` remain working
-grammar around the same kernel. They do not define separate machine centers.
-||||||| cdf0a5b61
-- **Tao** states the operating law: entropy should not increase, required context should not
-  increase, and repeated late failures should move earlier.
-- **Pivot** determines which governed closure applies to a path or scope.
-- **Inscription** names the concrete marks attached to that governed movement, including
-  inscription refs carried in chronicle events and proposed-inscription reflection outputs.
-- **Deep** names the condition where execution falls out of governed closure into manual or
-  recovery depth. In the current kernel this is observed through `returned_to_deep` and
-  `escape_distance`.
-- **Chronicle** records what actually happened: plan, proof, run, judgment, pivot ids, principle
-  ids, proof ids, inscription refs, and escape signals.
-=======
 Derived from Tao, the kernel constitution is:
 
 1. One subject, one canonical owner, one executable proof closure.
@@ -148,7 +101,6 @@ Interpretation:
   signals such as `returned_to_deep` and `escape_distance`.
 
 These are useful reading terms, not peer truth centers.
->>>>>>> dev
 
 ______________________________________________________________________
 
@@ -259,58 +211,7 @@ ______________________________________________________________________
 
 When any of those surfaces disagree with Chronicle, Chronicle wins.
 
-<<<<<<< HEAD
-______________________________________________________________________
-||||||| cdf0a5b61
 ---
-
-## Pivot Law
-
-Pivot is the governed hinge, not the truth source.
-
-Its job is:
-
-1. bind scope to one routed semantic owner;
-1. expose the relevant proof, derive, and construct closure;
-1. keep routing reviewable; and
-1. avoid ad hoc operator judgment where one tracked route should exist.
-
-The active repository registry for this is [`pivots.toml`](pivots.toml).
-
----
-
-## Inscription Law
-
-Inscription is the marked form of governed movement.
-
-In the current repo, inscriptions appear in two places:
-
-1. directly in chronicle events as `inscription_refs`; and
-1. indirectly in reflection surfaces such as the proposed-inscription report and the inscription
-   ledger anchor.
-
-An inscription is not free narrative. It is the named mark that lets Chronicle be searched,
-replayed, and reflected without pretending that reflection itself is the truth source.
-
----
-
-## Deep Law
-
-Deep is where governed closure gives way to manual or recovery descent.
-
-The kernel does not pretend Deep never happens. It measures it:
-
-- `returned_to_deep = true` means the governed path did not hold.
-- `escape_distance` measures how far detection slipped from the earliest stage that should have
-  owned the failure.
-
-Deep therefore is not a feature lane. It is the cost surface of escaped governance.
-
----
-
-=======
----
->>>>>>> dev
 
 ## Current Boundary
 
@@ -325,18 +226,7 @@ Read the current system surfaces with this boundary in mind:
 1. Chronicle remains the only truth anchor, currently referenced by the kernel through the
    chronicle JSONL path and the `kernel.chronicle` event model.
 
-<<<<<<< HEAD
-______________________________________________________________________
-||||||| cdf0a5b61
-Current execution is not fully converged to this law yet. In the present code path,
-`system/tao.md` and `system/inscription_ledger.toml` still resolve through bootstrap
-`kernel-governance` routing because `profile.toml` remains in the execution path. That residue is a
-compatibility fact, not a truth claim.
-
 ---
-=======
----
->>>>>>> dev
 
 ## Practical Reading Rule
 

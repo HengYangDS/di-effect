@@ -444,7 +444,7 @@
       "path": "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 42891,
+      "size_bytes": 870,
       "type": "spec"
     },
     {
@@ -990,7 +990,7 @@
       "path": "dec/README.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 4964,
+      "size_bytes": 1688,
       "type": "index"
     },
     {
@@ -2033,7 +2033,7 @@
       "path": "operations/blueprint/bp-023-claim-centric-living-system-blueprint.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 14731,
+      "size_bytes": 15379,
       "type": "spec"
     },
     {
@@ -2145,7 +2145,7 @@
       "path": "planning/cutover/co-002-cross-dialog-continuity-protocol.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 3303,
+      "size_bytes": 2272,
       "type": "plan"
     },
     {

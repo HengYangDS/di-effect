@@ -163,12 +163,6 @@ def test_run_reports_failure(monkeypatch, tmp_path: Path) -> None:
     assert messages == ['retirement failed']
 
 
-<<<<<<< HEAD
-
-||||||| cdf0a5b61
-def test_run_applies_cli_options_before_dispatch(monkeypatch, tmp_path: Path) -> None:
-=======
->>>>>>> dev
 def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path) -> None:
     calls = {}
     ctx = object()

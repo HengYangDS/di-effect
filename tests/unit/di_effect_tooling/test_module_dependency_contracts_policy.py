@@ -135,14 +135,6 @@ def test_policy_rejects_cross_assembly_targets(monkeypatch, tmp_path):
         parents=True,
         exist_ok=True,
     )
-<<<<<<< HEAD
-    (tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py').parent.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-    (tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py').write_text(
-||||||| a4a8a6a8c
-=======
     (
         tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py'
     ).parent.mkdir(
@@ -152,7 +144,6 @@ def test_policy_rejects_cross_assembly_targets(monkeypatch, tmp_path):
     (
         tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py'
     ).write_text(
->>>>>>> dev
         'VALUE = 1\n',
         encoding='utf-8',
     )

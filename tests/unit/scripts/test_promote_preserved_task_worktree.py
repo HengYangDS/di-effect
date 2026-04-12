@@ -139,12 +139,6 @@ def test_run_resolves_relative_path_and_options(monkeypatch, tmp_path: Path) -> 
     assert calls['kwargs']['delete'] is True
 
 
-<<<<<<< HEAD
-
-||||||| cdf0a5b61
-def test_run_applies_cli_options_before_dispatch(monkeypatch, tmp_path: Path) -> None:
-=======
->>>>>>> dev
 def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path) -> None:
     calls = {}
     ctx = object()
