@@ -116,6 +116,29 @@ before_script:
   node --version
   npm --version
 
+.install_mermaid_browser: &install_mermaid_browser |
+  set -euo pipefail
+  browser_path=""
+  for candidate in chromium chromium-browser google-chrome google-chrome-stable; do
+    if command -v "${candidate}" >/dev/null 2>&1; then
+      browser_path="$(command -v "${candidate}")"
+      break
+    fi
+  done
+  if [ -z "${browser_path}" ]; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends chromium
+    browser_path="$(command -v chromium)"
+  fi
+  if [ -z "${browser_path}" ]; then
+    echo "A Chromium-compatible browser is required for Mermaid render checks." >&2
+    exit 1
+  fi
+  export PUPPETEER_SKIP_DOWNLOAD=1
+  export PUPPETEER_EXECUTABLE_PATH="${browser_path}"
+  "${browser_path}" --version || true
+
 .install_actionlint: &install_actionlint |
   set -euo pipefail
   ACTIONLINT_VERSION="1.7.11"
@@ -148,6 +171,7 @@ policy:
   - printf 'placeholder\n' > var/reports/compliance/placeholder.txt
   - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
   - *install_node_24
+  - *install_mermaid_browser
   - *install_actionlint
   - |
     if [ "${DI_EFFECT_LIKEC4:-0}" = "1" ]; then
@@ -276,6 +300,7 @@ docs:
   stage: docs
   script:
   - *install_node_24
+  - *install_mermaid_browser
   - |
     if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
       python -m scripts.run.run_doc_checks

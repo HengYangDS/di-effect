@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from pathlib import Path
@@ -60,9 +61,11 @@ DEFAULT_ROOT = Path('docs')
 DEFAULT_CONFIG = MERMAID_CONFIG
 DEFAULT_OUTPUT = Path(DOCS_MERMAID_DIR)
 DEFAULT_ARTIFACT_INDEX = '.artifact_index.json'
+DEFAULT_ROOT_PUPPETEER_CONFIG = '.puppeteer-root.json'
 DEFAULT_MIN_JOBS = 4
 DEFAULT_MAX_JOBS = 16
 DEFAULT_CI_MAX_JOBS = 8
+ROOT_PUPPETEER_ARGS = ('--no-sandbox', '--disable-setuid-sandbox')
 
 FENCE_START_RE = re.compile(r'^\s*([`~]{3,})\s*mermaid(?:\s+.*)?$')
 FENCE_END_RE = re.compile(r'^\s*([`~]{3,})\s*$')
@@ -413,9 +416,34 @@ def _resolve_jobs(jobs: int, total_jobs: int) -> int:
     return max(min_jobs, target)
 
 
+def _should_use_root_puppeteer_config() -> bool:
+    """Return True when Mermaid render should disable browser sandboxing."""
+    get_euid = getattr(os, 'geteuid', None)
+    if get_euid is None:
+        return False
+    try:
+        return get_euid() == 0
+    except OSError:
+        return False
+
+
+def _materialize_root_puppeteer_config(output_dir: Path) -> Path:
+    """Write a root-safe Puppeteer config for Mermaid render checks."""
+    config_path = output_dir / DEFAULT_ROOT_PUPPETEER_CONFIG
+    payload = {'args': list(ROOT_PUPPETEER_ARGS)}
+    write_text(
+        config_path,
+        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+    )
+    return config_path
+
+
 def _render_block(
     cmd: Sequence[str],
     config_path: Path,
+    puppeteer_config_path: Optional[Path],
     input_path: Path,
     output_path: Path,
     root: Path,
@@ -431,6 +459,8 @@ def _render_block(
         '--configFile',
         str(config_path),
     ]
+    if puppeteer_config_path is not None:
+        render_cmd.extend(['--puppeteerConfigFile', str(puppeteer_config_path)])
     result = run_command(render_cmd, cwd=root)
     return result.returncode
 
@@ -541,6 +571,19 @@ def _run(  # noqa: C901, PLR0912, PLR0915
         return 0
 
     cmd = _select_command(repo)
+    puppeteer_config_path: Optional[Path] = None
+    if _should_use_root_puppeteer_config():
+        try:
+            puppeteer_config_path = _materialize_root_puppeteer_config(output_dir_path)
+        except OSError as exc:
+            emit_check_error(
+                'Mermaid render',
+                reason='failed to create root Puppeteer config in {0}: {1}'.format(
+                    format_path(output_dir_path, repo),
+                    exc,
+                ),
+            )
+            return 2
     render_failures: List[str] = []
     legacy_theme_issues: List[str] = []
     cache_write_failures = 0
@@ -673,7 +716,15 @@ def _run(  # noqa: C901, PLR0912, PLR0915
         jobs_count = _resolve_jobs(args.jobs, len(render_tasks))
         with ThreadPoolExecutor(max_workers=jobs_count) as executor:
             future_map = {
-                executor.submit(_render_block, cmd, config_path, primary[2], primary[3], repo): (
+                executor.submit(
+                    _render_block,
+                    cmd,
+                    config_path,
+                    puppeteer_config_path,
+                    primary[2],
+                    primary[3],
+                    repo,
+                ): (
                     content_hash,
                     primary,
                     copies,

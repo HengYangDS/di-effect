@@ -183,3 +183,52 @@ def test_run_emits_failure_report_for_legacy_theme_violations(monkeypatch, tmp_p
             {'level': 'error'},
         )
     ]
+
+
+def test_run_uses_root_safe_puppeteer_config(monkeypatch, tmp_path: Path):
+    captured = {}
+    config_path = tmp_path / 'mermaid.json'
+    docs_dir = tmp_path / 'docs'
+    doc_path = docs_dir / 'guide.md'
+    output_dir = tmp_path / 'artifacts'
+    config_path.write_text('{}\n', encoding='utf-8')
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text('# Guide\n', encoding='utf-8')
+
+    monkeypatch.setattr(check_mermaid_render, '_expand_paths', lambda paths, repo: [doc_path])
+    monkeypatch.setattr(
+        check_mermaid_render,
+        '_extract_blocks',
+        lambda _path: [(6, 'flowchart LR\nA --> B')],
+    )
+    monkeypatch.setattr(check_mermaid_render.os, 'geteuid', lambda: 0, raising=False)
+
+    def _capture_render(*_args):
+        puppeteer_config = _args[2]
+        captured['path'] = puppeteer_config
+        captured['payload'] = json.loads(puppeteer_config.read_text(encoding='utf-8'))
+        output_path = _args[4]
+        output_path.write_text('<svg/>\n', encoding='utf-8')
+        return 0
+
+    monkeypatch.setattr(check_mermaid_render, '_render_block', _capture_render)
+
+    exit_code = check_mermaid_render._run(  # noqa: SLF001
+        SimpleNamespace(
+            paths=[Path('docs')],
+            strip_default_renderer=False,
+            forbid_legacy_neutral_theme=False,
+            cache=True,
+            jobs=0,
+        ),
+        tmp_path,
+        docs_dir,
+        config_path,
+        output_dir,
+    )
+
+    assert exit_code == 0
+    assert captured['path'] == output_dir / '.puppeteer-root.json'
+    assert captured['payload'] == {
+        'args': ['--no-sandbox', '--disable-setuid-sandbox'],
+    }

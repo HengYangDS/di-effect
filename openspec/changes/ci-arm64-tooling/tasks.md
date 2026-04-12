@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 8/10 completed
+- Progress: 9/11 completed
 - Last Updated: 2026-04-12
 
 ---
@@ -29,6 +29,8 @@
   only when no source runtime snapshot exists.
 - [x] 1.4 Make handoff recovery policy proof treat the missing default contract as empty-state only
   when no handoff batches exist, and keep targeted regression coverage.
+- [x] 1.5 Make hosted Mermaid render proof use an arm64-safe browser bootstrap plus root-safe
+  Puppeteer flags in CI containers.
 
 ---
 
