@@ -1,9 +1,9 @@
 # Tasks: Kernel Convergence and Residue Erasure
 
 ## Status
-- **State**: Implementing
-- **Progress**: 2/5 Waves
-- **Last Updated**: 2026-04-12
+- State: implementing
+- Progress: 8/10 completed
+- Last Updated: 2026-04-12
 
 ## Waves
 
@@ -17,9 +17,9 @@
 - [x] 2.2: Implement residue erasure for legacy script shims (BP-025 2.1-2.13).
 - [x] 2.3: Verification of the kernel via Universal Gate strict mode.
 
-### Wave 3: Collaboration Runtime Convergence (P1)
-- [ ] 3.1: Retire legacy `scripts/ops/` and `scripts/env/` redirection.
-- [ ] 3.2: Formalize the `di-effect-cli` as the authoritative control-plane tool.
+### Wave 3: Collaboration Runtime Convergence (P1) [completed]
+- [x] 3.1: Retire legacy `scripts/ops/` and `scripts/env/` redirection.
+- [x] 3.2: Formalize the `di-effect-cli` as the authoritative control-plane tool.
 
 ### Wave 4: Duplication and Compaction Enforcement
 - [ ] 4.1: Audit and compact redundant explanations/implementations across all packages.
