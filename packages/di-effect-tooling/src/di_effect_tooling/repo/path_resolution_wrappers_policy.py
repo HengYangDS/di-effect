@@ -14,11 +14,13 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
+from typing import Any
 from typing import Mapping
 from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
@@ -129,7 +131,7 @@ def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str
 def _as_iso_date(raw: object, *, label: str) -> date:
     token = _as_string(raw, label=label)
     try:
-        return date.fromisoformat(token)
+        return date_fromisoformat(token)
     except ValueError as exc:
         raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
 
@@ -149,9 +151,11 @@ def _parse_wrapper_token(raw: object, *, label: str) -> str:
         str: Normalized wrapper entry.
 
     Raises:
-        TypeError: If payload shape is not ``str``.
+        TypeError: If ``raw`` is not ``str``.
         ValueError: If an entry is malformed or empty.
     """
+    if not isinstance(raw, str):
+        raise TypeError(f'Expected {label} str, got {type(raw).__name__}')
     token = _as_string(raw, label=label)
     if ':' not in token:
         raise ValueError(f'{label} entries must use path:function_name format')
@@ -194,7 +198,19 @@ def _parse_allowed_wrappers(
     *,
     review_window_days: int,
 ) -> Tuple[PathResolutionWrapperException, ...]:
-    """Parse structured wrapper exception entries."""
+    """Parse structured wrapper exception entries.
+
+    Args:
+        raw (object): Raw wrapper exception payload.
+        review_window_days (int): Review window used for stale-entry validation.
+
+    Returns:
+        Tuple[PathResolutionWrapperException, ...]: Parsed structured wrapper exceptions.
+
+    Raises:
+        TypeError: If the payload shape is not ``list[table]``.
+        ValueError: If an entry is malformed, duplicated, or enters the review window.
+    """
     if not isinstance(raw, list):
         raise TypeError(f'Expected allowed_wrappers list, got {type(raw).__name__}')
     wrappers = []
@@ -217,7 +233,7 @@ def _parse_allowed_wrappers(
             review_window_days=review_window_days,
         )
         wrappers.append(
-            PathResolutionWrapperException(
+            cast(Any, PathResolutionWrapperException)(
                 wrapper=wrapper,
                 owner=_as_string(row.get('owner'), label=f'allowed_wrappers.{wrapper}.owner'),
                 reason=_as_string(row.get('reason'), label=f'allowed_wrappers.{wrapper}.reason'),
@@ -285,4 +301,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PATH_RESOLUTION_WRAPPER_POLICY_ENV,
     default_rel=PATH_RESOLUTION_WRAPPER_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)  # type: ignore[func-returns-value]
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

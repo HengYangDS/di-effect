@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 9/11 completed
+- Progress: 10/12 completed
 - Last Updated: 2026-04-12
 
 ---
@@ -31,6 +31,8 @@
   when no handoff batches exist, and keep targeted regression coverage.
 - [x] 1.5 Make hosted Mermaid render proof use an arm64-safe browser bootstrap plus root-safe
   Puppeteer flags in CI containers.
+- [x] 1.6 Route Python 3.6-sensitive policy date parsing through the shared compat ISO-date
+  helpers so compat jobs do not fail on `date.fromisoformat`.
 
 ---
 

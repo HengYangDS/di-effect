@@ -14,12 +14,14 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
+from typing import Any
 from typing import Dict
 from typing import Set
 from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
@@ -181,7 +183,7 @@ def _as_string_tuple(
 def _as_iso_date(raw: object, *, field: str) -> date:
     value = _as_string(raw, field=field)
     try:
-        return date.fromisoformat(value)
+        return date_fromisoformat(value)
     except ValueError as exc:
         raise ValueError(f'{field} must use YYYY-MM-DD: {value!r}') from exc
 
@@ -260,26 +262,29 @@ def _parse_import_policy(raw: object) -> _CompatCapabilityAuthorityImportPolicy:
         message = 'Expected authority.import_policy table, got {0}'.format(type(raw).__name__)
         raise TypeError(message)
     row = cast(Dict[str, object], raw)
-    return _CompatCapabilityAuthorityImportPolicy(
-        disallowed_runtime_modules=_as_string_tuple(
-            row.get('disallowed_runtime_modules', []),
-            field='authority.import_policy.disallowed_runtime_modules',
-        ),
-        disallowed_stdlib_module_symbols=_as_module_symbol_pairs(
-            row.get('disallowed_stdlib_module_symbols', []),
-            field='authority.import_policy.disallowed_stdlib_module_symbols',
-        ),
-        disallowed_backports=_as_string_tuple(
-            row.get('disallowed_backports', []),
-            field='authority.import_policy.disallowed_backports',
-        ),
-        disallowed_stdlib=_as_string_tuple(
-            row.get('disallowed_stdlib', []),
-            field='authority.import_policy.disallowed_stdlib',
-        ),
-        script_toml_modules=_as_string_tuple(
-            row.get('script_toml_modules', []),
-            field='authority.import_policy.script_toml_modules',
+    return cast(
+        _CompatCapabilityAuthorityImportPolicy,
+        cast(Any, _CompatCapabilityAuthorityImportPolicy)(
+            disallowed_runtime_modules=_as_string_tuple(
+                row.get('disallowed_runtime_modules', []),
+                field='authority.import_policy.disallowed_runtime_modules',
+            ),
+            disallowed_stdlib_module_symbols=_as_module_symbol_pairs(
+                row.get('disallowed_stdlib_module_symbols', []),
+                field='authority.import_policy.disallowed_stdlib_module_symbols',
+            ),
+            disallowed_backports=_as_string_tuple(
+                row.get('disallowed_backports', []),
+                field='authority.import_policy.disallowed_backports',
+            ),
+            disallowed_stdlib=_as_string_tuple(
+                row.get('disallowed_stdlib', []),
+                field='authority.import_policy.disallowed_stdlib',
+            ),
+            script_toml_modules=_as_string_tuple(
+                row.get('script_toml_modules', []),
+                field='authority.import_policy.script_toml_modules',
+            ),
         ),
     )
 
@@ -315,7 +320,7 @@ def _parse_wrapper_functions(
             review_window_days=review_window_days,
         )
         wrappers.append(
-            _CompatCapabilityAuthorityWrapperException(
+            cast(Any, _CompatCapabilityAuthorityWrapperException)(
                 wrapper=wrapper,
                 owner=_as_string(
                     row.get('owner'),
@@ -348,7 +353,7 @@ def _parse_authorities(
             review_window_days=review_window_days,
         )
         authorities.append(
-            _CompatCapabilityAuthority(
+            cast(Any, _CompatCapabilityAuthority)(
                 name=_as_string(row['name'], field='authority.name'),
                 authority_kind=_as_authority_kind(row['authority_kind']),
                 canonical_module=_as_string(
