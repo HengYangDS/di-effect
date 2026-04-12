@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 593,
+  "entry_count": 595,
   "collections": [
     {
       "id": "getting-started",
@@ -432,6 +432,13 @@
       "exists": true,
       "size_bytes": 13128,
       "type": "decision"
+    },
+    {
+      "path": "adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md",
+      "zone": "ADR",
+      "exists": true,
+      "size_bytes": 10446,
+      "type": "spec"
     },
     {
       "path": "adr/adr-code-links.md",
@@ -2016,6 +2023,13 @@
       "type": "spec"
     },
     {
+      "path": "operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 15396,
+      "type": "spec"
+    },
+    {
       "path": "operations/ci-checklist.md",
       "zone": "OPS",
       "exists": true,
@@ -2047,7 +2061,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 151898,
+      "size_bytes": 152401,
       "type": "spec"
     },
     {
