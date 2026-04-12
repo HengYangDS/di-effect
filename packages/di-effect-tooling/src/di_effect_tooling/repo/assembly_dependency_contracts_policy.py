@@ -9,14 +9,14 @@ Boundary: Parse policy file with strict validation and RepoOS cross-checks.
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import Dict
-from typing import Set
 from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
+from di_effect_core.graph.kernel import GraphKernel
+from di_effect_core.graph.kernel import GraphNode
 from di_effect_tooling.repo._repo_contract_common import name_from_prefixed_id
 from di_effect_tooling.repo._repo_contract_common import repo_contract_binding_indexes
 from di_effect_tooling.repo._repo_contract_common import validate_prefixed_id
@@ -47,7 +47,6 @@ __all__ = [
 # ============================================================================
 
 ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_ENV = 'DI_EFFECT_ASSEMBLY_DEPENDENCY_CONTRACTS_PATH'
-_ASSEMBLY_DEPENDENCY_LEGACY_ENV = 'DI_EFFECT_TIER_DEPENDENCIES_POLICY_PATH'
 ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_DEFAULT_PATH = Path(
     '.config/tooling/repo/assembly_dependency_contracts.toml'
 )
@@ -61,6 +60,8 @@ ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_ASSET_KIND: object
 ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_SURFACE_ROLE: object
 ASSEMBLY_DEPENDENCY_CONTRACT_ROWS: object
 ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES: object
+_ASSEMBLY_CONTRACT_NODE_KIND = 'assembly_contract'
+_ASSEMBLY_DEPENDENCY_RELATION = 'depends_on'
 
 
 @frozen
@@ -91,37 +92,6 @@ def _as_string_tuple(raw: object, *, field: str) -> Tuple[str, ...]:
     return _require_string_tuple(raw, field=field)
 
 
-def _repo_ontology_indexes() -> Tuple[Dict[str, str], Dict[str, Set[str]]]:
-    return repo_contract_binding_indexes()
-
-
-def _validate_repo_contract_binding(
-    *,
-    asset_kind: str,
-    surface_role: str,
-    asset_kind_prefixes: Dict[str, str],
-    role_asset_kinds: Dict[str, Set[str]],
-    asset_field: str,
-    role_field: str,
-) -> str:
-    return validate_repo_contract_binding(
-        asset_kind=asset_kind,
-        surface_role=surface_role,
-        asset_kind_prefixes=asset_kind_prefixes,
-        role_asset_kinds=role_asset_kinds,
-        asset_field=asset_field,
-        role_field=role_field,
-    )
-
-
-def _validate_prefixed_id(raw: str, *, prefix: str, field: str) -> str:
-    return validate_prefixed_id(_as_string(raw, field=field), prefix=prefix, field=field)
-
-
-def _name_from_asset_id(asset_id: str, *, prefix: str, field: str) -> str:
-    return name_from_prefixed_id(asset_id, prefix=prefix, field=field)
-
-
 def _parse_contract_rows(
     raw: object,
     *,
@@ -135,7 +105,7 @@ def _parse_contract_rows(
         if not isinstance(item, dict):
             raise TypeError(f'Expected assembly list[dict], got {type(item).__name__}')
         item_dict = cast(Dict[str, object], item)
-        assembly_id = _validate_prefixed_id(
+        assembly_id = validate_prefixed_id(
             _as_string(item_dict['assembly_id'], field='assembly.assembly_id'),
             prefix=source_prefix,
             field='assembly.assembly_id',
@@ -152,7 +122,7 @@ def _parse_contract_rows(
             field='assembly.allowed_dependency_ids',
         ):
             allowed_dependency_ids.append(
-                _validate_prefixed_id(
+                validate_prefixed_id(
                     dep_id,
                     prefix=target_prefix,
                     field='assembly.allowed_dependency_ids',
@@ -167,7 +137,6 @@ def _parse_contract_rows(
         )
     row_tuple = tuple(rows)
     _validate_unique_rows(row_tuple)
-    _validate_row_targets(row_tuple)
     return row_tuple
 
 
@@ -183,27 +152,56 @@ def _validate_unique_rows(rows: Tuple[AssemblyDependencyContract, ...]) -> None:
         seen_names.add(row.assembly)
 
 
-def _validate_row_targets(rows: Tuple[AssemblyDependencyContract, ...]) -> None:
-    known_ids = {row.assembly_id for row in rows}
+def _dependency_graph(rows: Tuple[AssemblyDependencyContract, ...]) -> GraphKernel:
+    """Build one GraphKernel projection for assembly dependency contracts."""
+    return GraphKernel().with_nodes(
+        GraphNode(
+            row.assembly_id,
+            kind=_ASSEMBLY_CONTRACT_NODE_KIND,
+            attributes={'assembly': row.assembly},
+        )
+        for row in rows
+    )
+
+
+def _validated_dependency_graph(rows: Tuple[AssemblyDependencyContract, ...]) -> GraphKernel:
+    """Return one validated dependency graph for assembly contracts."""
+    rows_by_id = {row.assembly_id: row for row in rows}
+    kernel = _dependency_graph(rows)
     for row in rows:
         for dep_id in row.allowed_dependency_ids:
             if dep_id == row.assembly_id:
                 raise ValueError(f'assembly {row.assembly!r} must not depend on itself')
-            if dep_id not in known_ids:
-                raise ValueError(
-                    f'assembly {row.assembly!r} references unknown dependency id {dep_id!r}'
+            try:
+                kernel = kernel.add_edge(
+                    row.assembly_id,
+                    _ASSEMBLY_DEPENDENCY_RELATION,
+                    dep_id,
                 )
+            except ValueError as exc:
+                if str(exc) == f'unknown target: {dep_id}':
+                    raise ValueError(
+                        f'assembly {row.assembly!r} references unknown dependency id {dep_id!r}'
+                    ) from exc
+                raise
+    cycles = kernel.detect_cycles(relation_types=(_ASSEMBLY_DEPENDENCY_RELATION,))
+    if cycles:
+        cycle_names = [
+            rows_by_id[node_id].assembly
+            for node_id in cycles[0]
+            if node_id in rows_by_id
+        ]
+        cycle_path = (*tuple(cycle_names), cycle_names[0])
+        message = 'assembly dependency cycle detected: {0}'.format(
+            ' -> '.join(cycle_path)
+        )
+        raise ValueError(message)
+    return kernel
 
 
 def _load_policy_payload() -> Dict[str, object]:
-    env_key = ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_ENV
-    if (
-        not os.environ.get(env_key, '').strip()
-        and os.environ.get(_ASSEMBLY_DEPENDENCY_LEGACY_ENV, '').strip()
-    ):
-        env_key = _ASSEMBLY_DEPENDENCY_LEGACY_ENV
     return load_toml_policy_strict(
-        env_key=env_key,
+        env_key=ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_ENV,
         default_rel=ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_DEFAULT_PATH,
     )
 
@@ -216,7 +214,7 @@ def _apply_payload(payload: Dict[str, object]) -> None:
     global ASSEMBLY_DEPENDENCY_CONTRACT_ROWS  # noqa: PLW0603
     global ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES  # noqa: PLW0603
 
-    asset_kind_prefixes, role_asset_kinds = _repo_ontology_indexes()
+    asset_kind_prefixes, role_asset_kinds = repo_contract_binding_indexes()
 
     contracts = cast(Dict[str, object], payload['contracts'])
     source_asset_kind = _as_string(
@@ -236,7 +234,7 @@ def _apply_payload(payload: Dict[str, object]) -> None:
         field='contracts.target_surface_role',
     )
 
-    source_prefix = _validate_repo_contract_binding(
+    source_prefix = validate_repo_contract_binding(
         asset_kind=source_asset_kind,
         surface_role=source_surface_role,
         asset_kind_prefixes=asset_kind_prefixes,
@@ -244,7 +242,7 @@ def _apply_payload(payload: Dict[str, object]) -> None:
         asset_field='contracts.source_asset_kind',
         role_field='contracts.source_surface_role',
     )
-    target_prefix = _validate_repo_contract_binding(
+    target_prefix = validate_repo_contract_binding(
         asset_kind=target_asset_kind,
         surface_role=target_surface_role,
         asset_kind_prefixes=asset_kind_prefixes,
@@ -258,6 +256,7 @@ def _apply_payload(payload: Dict[str, object]) -> None:
         source_prefix=source_prefix,
         target_prefix=target_prefix,
     )
+    dependency_kernel = _validated_dependency_graph(rows)
 
     ASSEMBLY_DEPENDENCY_CONTRACTS_SOURCE_ASSET_KIND = source_asset_kind
     ASSEMBLY_DEPENDENCY_CONTRACTS_SOURCE_SURFACE_ROLE = source_surface_role
@@ -266,12 +265,15 @@ def _apply_payload(payload: Dict[str, object]) -> None:
     ASSEMBLY_DEPENDENCY_CONTRACT_ROWS = rows
     ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES = {
         row.assembly: tuple(
-            _name_from_asset_id(
+            name_from_prefixed_id(
                 dep_id,
                 prefix=target_prefix,
                 field='assembly.allowed_dependency_ids',
             )
-            for dep_id in row.allowed_dependency_ids
+            for dep_id in dependency_kernel.neighbors(
+                row.assembly_id,
+                relation_types=(_ASSEMBLY_DEPENDENCY_RELATION,),
+            )
         )
         for row in rows
     }
