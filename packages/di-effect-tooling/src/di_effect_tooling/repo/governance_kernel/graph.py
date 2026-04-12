@@ -392,6 +392,53 @@ def _principle_edges(
         for claim_id in _string_list(principle_row.get('governed_claim_ids')):
             edges.append(GraphEdge(source=principle_id, relation_type='governs', target=claim_id))
         for subject_id in _string_list(principle_row.get('governed_subject_ids')):
+<<<<<<< HEAD
+            edges.append(
+                GraphEdge(source=principle_id, relation_type='governs', target=subject_id)
+            )
+        for proof_id in _string_list(principle_row.get('blocking_proof_set_ids')):
+            edges.append(
+                GraphEdge(source=principle_id, relation_type='blocked_by', target=proof_id)
+            )
+        for proof_id in _string_list(principle_row.get('full_proof_set_ids')):
+            edges.append(
+                GraphEdge(source=principle_id, relation_type='validated_by', target=proof_id)
+            )
+    return edges
+
+
+def _exception_edges(
+    graph_exceptions: List[Dict[str, object]],
+) -> List[GraphEdge]:
+    edges = []
+    for exception_row in graph_exceptions:
+        exception_id = str(exception_row.get('id') or '').strip()
+        for principle_id in _string_list(exception_row.get('principle_ids')):
+            edges.append(GraphEdge(source=exception_id, relation_type='waives', target=principle_id))
+    return edges
+
+
+def _transition_edges(
+    transition_row: Dict[str, object],
+) -> List[GraphEdge]:
+    transition_id = str(transition_row.get('id') or '').strip()
+    if not transition_id:
+        return []
+    edges = []
+    for subject_id in _string_list(transition_row.get('subject_ids')):
+        edges.append(GraphEdge(source=subject_id, relation_type='routes_to', target=transition_id))
+    for claim_id in _string_list(transition_row.get('claim_ids')):
+        edges.append(GraphEdge(source=claim_id, relation_type='routes_to', target=transition_id))
+    for principle_id in _string_list(transition_row.get('principle_ids')):
+        edges.append(GraphEdge(source=principle_id, relation_type='guards', target=transition_id))
+    for proof_id in _string_list(transition_row.get('proof_set_ids')):
+        edges.append(GraphEdge(source=transition_id, relation_type='proves', target=proof_id))
+    for projection_id in _string_list(transition_row.get('projection_ids')):
+        edges.append(
+            GraphEdge(source=transition_id, relation_type='derives', target=projection_id)
+        )
+||||||| cdf0a5b61
+=======
             edges.append(GraphEdge(source=principle_id, relation_type='governs', target=subject_id))
         for proof_id in _string_list(principle_row.get('blocking_proof_set_ids')):
             edges.append(
@@ -434,6 +481,7 @@ def _transition_edges(
         edges.append(GraphEdge(source=transition_id, relation_type='proves', target=proof_id))
     for projection_id in _string_list(transition_row.get('projection_ids')):
         edges.append(GraphEdge(source=transition_id, relation_type='derives', target=projection_id))
+>>>>>>> dev
     return edges
 
 
@@ -602,7 +650,19 @@ def _compiled_graph_kernel_from_payload(
         if not source or not relation_type or not target:
             issues.append('compiled graph relationship must declare non-empty from, type, and to.')
             continue
+<<<<<<< HEAD
+        edges.append(
+            GraphEdge(source=source, relation_type=relation_type, target=target)
+        )
+||||||| cdf0a5b61
+        if source and source not in node_ids:
+            issues.append(f'compiled graph relationship references unknown source: {source}')
+        if target and target not in node_ids:
+            issues.append(f'compiled graph relationship references unknown target: {target}')
+    return issues
+=======
         edges.append(GraphEdge(source=source, relation_type=relation_type, target=target))
+>>>>>>> dev
     return GraphKernel().with_nodes(nodes).with_edges(edges, strict=False)
 
 
