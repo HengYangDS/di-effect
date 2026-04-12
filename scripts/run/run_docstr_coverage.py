@@ -15,11 +15,14 @@ from typing import Iterator
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.io.text import open_text
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -84,20 +87,21 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
-        paths=paths,
-        config=config,
-        output=output,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        paths=paths,
+        config=config,
+        output=output,
     )
+    return _run(args)
 
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute docstr-coverage with prepared arguments."""
     config_file = resolve_config_path(args.config, root=SCRIPT_ROOT)
     if not config_file:
         return 1
@@ -157,7 +161,7 @@ def run(
             if args.paths:
                 args_list.extend([str(path) for path in args.paths])
             if output_path:
-                with output_path.open('w', encoding='utf-8') as handle:
+                with open_text(output_path, mode='w', encoding='utf-8', newline='\n') as handle:
                     result = _run_with_stdout(args_list, env=env, cwd=SCRIPT_ROOT, handle=handle)
                 if result == 0 and cache_entries is not None and fingerprint:
                     _update_cache(
@@ -200,8 +204,9 @@ def _resolve_command_config(config_file: Path, *, paths: Optional[List[Path]]) -
 
     with tempfile.TemporaryDirectory(prefix='di-docstr-coverage-') as temp_dir_raw:
         scoped_config = Path(temp_dir_raw) / config_file.name
-        scoped_config.write_text(
-            _strip_top_level_paths_block(config_file.read_text(encoding='utf-8-sig')),
+        write_text(
+            scoped_config,
+            _strip_top_level_paths_block(read_text(config_file, encoding='utf-8')),
             encoding='utf-8',
         )
         yield scoped_config

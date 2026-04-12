@@ -64,37 +64,31 @@ while true; do
     0|false|no|off) LEARNING_FLAG="--disable-learning" ;;
   esac
 
-  if ! python - <<PY
-import json
-import time
+  if ! TEMPORAL_WORKER_HEARTBEAT_PATH="${TEMPORAL_WORKER_HEARTBEAT_PATH}" \
+    TEMPORAL_WORKER_HEARTBEAT_MAX_AGE_SECONDS="${TEMPORAL_WORKER_HEARTBEAT_MAX_AGE_SECONDS}" \
+    python - <<'PY'
+import os
 from pathlib import Path
 
-raw_path = """${TEMPORAL_WORKER_HEARTBEAT_PATH}""".strip()
-max_age_seconds = int("""${TEMPORAL_WORKER_HEARTBEAT_MAX_AGE_SECONDS}""" or "180")
-candidate = Path(raw_path or 'var/artifacts/autonomy/temporal_worker_heartbeat.json')
+from repo_path_bootstrap import bootstrap_repo_paths
+
+bootstrap_repo_paths(Path.cwd())
+
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_JSON
+from di_effect_tooling.repo.heartbeat_runtime import temporal_worker_heartbeat_is_fresh
+
+raw_path = str(os.environ.get('TEMPORAL_WORKER_HEARTBEAT_PATH') or '').strip()
+raw_max_age_seconds = str(os.environ.get('TEMPORAL_WORKER_HEARTBEAT_MAX_AGE_SECONDS') or '').strip()
+try:
+    max_age_seconds = int(raw_max_age_seconds or '180')
+except ValueError:
+    max_age_seconds = 180
+candidate = Path(raw_path or AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_JSON)
 if not candidate.is_absolute():
     candidate = Path.cwd() / candidate
-if not candidate.exists():
-    raise SystemExit(1)
-try:
-    payload = json.loads(candidate.read_text(encoding='utf-8'))
-except Exception:
-    payload = {}
-state = str(payload.get('state') or '').strip().lower()
-if state not in {'running', 'starting'}:
-    raise SystemExit(1)
-raw_ts = str(payload.get('generated_at') or '').strip()
-if raw_ts.endswith('Z'):
-    raw_ts = raw_ts[:-1] + '+00:00'
-if raw_ts:
-    try:
-        timestamp = float(__import__('datetime').datetime.fromisoformat(raw_ts).timestamp())
-    except Exception:
-        timestamp = candidate.stat().st_mtime
-else:
-    timestamp = candidate.stat().st_mtime
-age = time.time() - float(timestamp)
-raise SystemExit(0 if age <= max(10, max_age_seconds) else 1)
+raise SystemExit(
+    0 if temporal_worker_heartbeat_is_fresh(candidate, max_age_seconds=max_age_seconds) else 1
+)
 PY
   then
     echo "Temporal worker heartbeat stale; skip apply in this cycle." >&2

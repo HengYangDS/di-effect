@@ -123,7 +123,7 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
 
     dockerfile_path = root / 'tools/agentic/Dockerfile'
     if dockerfile_path.is_file():
-        dockerfile_text = read_text(dockerfile_path, encoding='utf-8-sig')
+        dockerfile_text = read_text(dockerfile_path, encoding='utf-8')
         docker_stages = set(_extract_docker_stages(dockerfile_text))
         missing_docker_stages = sorted(set(REQUIRED_DOCKER_STAGES) - docker_stages)
         for stage in missing_docker_stages:
@@ -142,7 +142,7 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
 
     compose_path = root / AGENTIC_COMPOSE_REL
     if compose_path.is_file():
-        compose_text = read_text(compose_path, encoding='utf-8-sig')
+        compose_text = read_text(compose_path, encoding='utf-8')
         compose_services = set(_extract_compose_services(compose_text))
         missing_compose_services = sorted(set(REQUIRED_COMPOSE_SERVICES) - compose_services)
         for service in missing_compose_services:
@@ -163,7 +163,7 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
 
     env_path = root / TOOLS_ENV_EXAMPLE_REL
     if env_path.is_file():
-        env_text = read_text(env_path, encoding='utf-8-sig')
+        env_text = read_text(env_path, encoding='utf-8')
         for key in REQUIRED_ENV_KEYS:
             if key not in env_text:
                 issues.append('{0} missing key: {1}'.format(TOOLS_ENV_EXAMPLE_REL, key.rstrip('=')))

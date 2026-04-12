@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import types
 
 import pytest
@@ -25,6 +24,7 @@ from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.identity import key_id
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Helpers
@@ -56,7 +56,7 @@ def test_graph_exports():
     mermaid = graph.to_mermaid()
     assert 'Foo' in mermaid
 
-    data = json.loads(graph.to_json())
+    data = parse_json_mapping_text(graph.to_json())
     assert data['schema_version'] == '1.1'
     assert data['metadata']['node_count'] == 2
     assert data['nodes'][0]['key_id'].startswith('type:')
@@ -163,7 +163,7 @@ def test_graph_statistics_and_exports():
     assert ':::request' in mermaid
     assert ':::session' in mermaid
 
-    data = json.loads(graph.to_json())
+    data = parse_json_mapping_text(graph.to_json())
     assert data['schema_version'] == '1.1'
     assert data['metadata']['node_count'] == 2
     assert data['metadata']['edge_count'] == 2
@@ -174,7 +174,7 @@ def test_graph_statistics_and_exports():
     assert nodes[key_id(bar_key)]['scope'] == 'session'
     assert any(edge['lazy'] for edge in data['edges'])
 
-    strong_only = json.loads(graph.to_json(include_lazy=False))
+    strong_only = parse_json_mapping_text(graph.to_json(include_lazy=False))
     assert strong_only['metadata']['edge_count'] == 1
     assert all(not edge['lazy'] for edge in strong_only['edges'])
     nodes = {node['key_id']: node for node in strong_only['nodes']}
@@ -277,7 +277,7 @@ def test_graph_dump_json_falls_back_without_orjson(monkeypatch):
     orjson_stub = types.SimpleNamespace(available=False)
     monkeypatch.setattr(graph_module, '_ORJSON', orjson_stub)
     payload = _dump_json({'b': 2, 'a': 1})
-    parsed = json.loads(payload)
+    parsed = parse_json_mapping_text(payload)
     assert parsed == {'a': 1, 'b': 2}
 
 

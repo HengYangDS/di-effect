@@ -14,6 +14,10 @@ import di_effect_tooling.tools.likec4 as module
 # ============================================================================
 
 
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
+
+
 def _likec4_paths(root: Path) -> SimpleNamespace:
     return SimpleNamespace(
         root=root,
@@ -31,7 +35,7 @@ def _likec4_paths(root: Path) -> SimpleNamespace:
 
 def test_run_reports_missing_working_directory(monkeypatch, tmp_path):
     emitted = []
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(module, '_resolve_likec4_paths', lambda: _likec4_paths(tmp_path))
     monkeypatch.setattr(module, 'emit_report', lambda message, **_kwargs: emitted.append(message))
 
@@ -55,7 +59,7 @@ def test_run_reports_missing_working_directory(monkeypatch, tmp_path):
 def test_run_reports_missing_binary_after_install(monkeypatch, tmp_path):
     emitted = []
     tmp_path.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(module, '_resolve_likec4_paths', lambda: _likec4_paths(tmp_path))
     monkeypatch.setattr(module, '_ensure_installed', lambda **_kwargs: None)
     monkeypatch.setattr(module, 'emit_report', lambda message, **_kwargs: emitted.append(message))

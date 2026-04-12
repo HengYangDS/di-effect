@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.run import matrix_tests_env as module
 
 # ============================================================================
@@ -96,6 +97,24 @@ def test_build_windows_system_conda_env_dirs_uses_env_anchors(monkeypatch):
     assert Path('E:/ProgramData/Miniforge3/envs') in candidates
     assert Path('F:/Anaconda3/envs') in candidates
     assert Path('F:/Mambaforge/envs') in candidates
+
+
+def test_load_policy_range_reads_shared_python_policy(tmp_path: Path):
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {'tool': {'di_effect': {'python': {'min': '3.10', 'max': '3.13'}}}},
+    )
+
+    assert module._load_policy_range(tmp_path) == ((3, 10), (3, 13))  # noqa: SLF001
+
+
+def test_load_policy_range_returns_none_for_invalid_policy(tmp_path: Path):
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {'tool': {'di_effect': {'python': {'min': 'stable', 'max': '3.13'}}}},
+    )
+
+    assert module._load_policy_range(tmp_path) is None  # noqa: SLF001
 
 
 def test_build_env_for_python_sets_conda_prefix_for_posix_env(tmp_path: Path):

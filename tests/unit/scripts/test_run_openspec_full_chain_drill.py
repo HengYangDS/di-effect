@@ -4,10 +4,10 @@
 # Imports
 # ============================================================================
 
-import json
 from types import SimpleNamespace
 
 from scripts.run import run_openspec_full_chain_drill as module
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -62,7 +62,7 @@ def test_run_writes_reports_when_steps_pass(tmp_path, monkeypatch):
 
     exit_code = module._run(args)  # noqa: SLF001
 
-    payload = json.loads((tmp_path / args.output_json).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(tmp_path / args.output_json)
     rendered = (tmp_path / args.output_markdown).read_text(encoding='utf-8')
 
     assert exit_code == 0
@@ -115,7 +115,7 @@ def test_run_returns_blocked_when_required_step_fails(tmp_path, monkeypatch):
 
     exit_code = module._run(args)  # noqa: SLF001
 
-    payload = json.loads((tmp_path / args.output_json).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(tmp_path / args.output_json)
     assert exit_code == 1
     assert payload['summary']['status'] == 'blocked'
     assert payload['summary']['required_failures'] == 1

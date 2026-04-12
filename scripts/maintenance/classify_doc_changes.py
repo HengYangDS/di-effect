@@ -5,7 +5,6 @@
 # Imports
 # ============================================================================
 
-import json
 import re
 import sys
 from pathlib import Path
@@ -14,16 +13,18 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import dump_json_document
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import reject_utf8_bom
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -74,16 +75,13 @@ def run(
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run the doc change classifier."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         base=base,
         output=output,
         output_md=output_md,
         check=check,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -100,7 +98,7 @@ def run(
 
 def _normalize_text(text: str) -> str:
     """Normalize text for format-only comparison."""
-    cleaned = text.lstrip('\ufeff')
+    cleaned = reject_utf8_bom(text, source='doc change classifier text')
     return WHITESPACE_RE.sub(' ', cleaned).strip()
 
 
@@ -132,7 +130,6 @@ def _git_output(root: Path, command: List[str]) -> List[str]:
         capture_output=True,
         text=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         emit_line('Git command failed: {0}'.format(' '.join(command)), file=sys.stderr)
@@ -177,7 +174,6 @@ def _git_show_text(root: Path, base: str, rel_path: Path) -> Optional[str]:
         capture_output=True,
         text=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         return None
@@ -186,7 +182,7 @@ def _git_show_text(root: Path, base: str, rel_path: Path) -> Optional[str]:
 
 def _read_current_text(path: Path) -> str:
     """Read the current file contents."""
-    return read_text(path, encoding='utf-8', errors='replace')
+    return read_text(path, encoding='utf-8')
 
 
 def _classify_file(root: Path, base: str, path: Path) -> Dict[str, object]:
@@ -275,7 +271,7 @@ def _run(args: SimpleNamespace, *, root: Path) -> int:
         'summary': summary,
         'files': entries,
     }
-    json_text = json.dumps(payload, indent=2, sort_keys=True) + '\n'
+    json_text = dump_json_document(payload, indent=2, sort_keys=True) + '\n'
     dirty = _write_report(Path(args.output), json_text, check=args.check)
     if args.output_md is not None:
         md_text = _render_markdown(args.base, summary, entries)

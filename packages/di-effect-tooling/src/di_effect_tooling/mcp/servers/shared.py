@@ -14,7 +14,6 @@ import json
 import os
 import re
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 from typing import Callable
 from typing import Dict
@@ -178,12 +177,11 @@ def bootstrap_repo_paths(
     Returns:
         RepoPaths: Repo path container.
     """
-    from di_effect_tooling.cli.config import apply_cli_options
+    from di_effect_tooling.cli.config import prepare_cli_args
 
-    args = SimpleNamespace(root=root)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        root=root,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -221,7 +219,7 @@ def read_text(path: Path) -> str:
     Returns:
         str: File contents.
     """
-    return read_text_file(path, encoding=DEFAULT_ENCODING, errors='replace')
+    return read_text_file(path, encoding=DEFAULT_ENCODING)
 
 
 def iter_markdown_files(root: Path) -> Iterable[Path]:

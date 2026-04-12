@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from scripts.maintenance import prune_autonomy_dangling_images as module
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -94,7 +95,8 @@ def test_run_prune_dispatches_to_prune_handler(monkeypatch) -> None:
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'prune_autonomy_dangling_images.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -105,7 +107,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_PRUNE_AUTONOMY_DANGLING_IMAGES_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(module)

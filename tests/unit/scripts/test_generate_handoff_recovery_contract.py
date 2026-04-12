@@ -4,11 +4,13 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.maintenance import generate_handoff_recovery_contract as module
+from tests._json import load_json_document_file
+from tests._json import load_json_mapping_file
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
@@ -53,10 +55,7 @@ def _seed_batch(root: Path, *, batch_id: str = '2026-03-07') -> Path:
             'user_message_count': 0,
         },
     ]
-    (batch / 'manifest.json').write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
+    write_json_document_file(batch / 'manifest.json', manifest, ensure_ascii=True)
     (batch / 'index.md').write_text('# index\n', encoding='utf-8')
     (batch / 'CONTEXT_SYNTHESIS.md').write_text(
         '\n'.join(
@@ -156,12 +155,9 @@ def test_batch_contract_next_steps_capture_remediation_guidance(tmp_path: Path):
     older = _seed_batch(tmp_path, batch_id='2026-03-06')
     _seed_batch(tmp_path, batch_id='2026-03-07')
     (older / 'CONTEXT_SYNTHESIS.md').write_text('# Context\n', encoding='utf-8')
-    manifest = json.loads((older / 'manifest.json').read_text(encoding='utf-8'))
+    manifest = load_json_document_file(older / 'manifest.json')
     manifest[0]['status'] = 'unexpected'
-    (older / 'manifest.json').write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
+    write_json_document_file(older / 'manifest.json', manifest, ensure_ascii=True)
 
     payload = module._batch_contract(  # noqa: SLF001
         root=tmp_path,
@@ -200,7 +196,7 @@ def test_run_writes_empty_contract_when_no_batches_exist(tmp_path: Path, monkeyp
         )
     )
 
-    payload = json.loads(output.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(output)
     assert exit_code == 0
     assert payload['schema_version'] == 2
     assert payload['batch']['id'] == ''

@@ -19,7 +19,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from scripts.maintenance import refactor_structural_signals as structural_signals
 
 # ============================================================================
@@ -108,10 +108,9 @@ def _collect_python_profiles(
         if not rel.startswith(PYTHON_PROFILE_PREFIXES):
             continue
         try:
-            text = read_text(path, encoding='utf-8', errors='replace')
+            text, lines = read_text_lines(path, encoding='utf-8')
         except OSError:
             continue
-        lines = text.splitlines()
         loc = len(lines)
         deprecated_hits = len(DEPRECATED_MARKER_RE.findall(text))
         profile = {

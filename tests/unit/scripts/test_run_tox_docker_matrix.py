@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_tox_docker_matrix
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -75,7 +75,7 @@ def test_run_fails_when_supported_version_set_is_partial(tmp_path: Path, monkeyp
     code = run_tox_docker_matrix._run(args)  # noqa: SLF001
     assert code == 1
     report_path = tmp_path / 'var' / 'reports' / 'tests' / 'tox_docker_matrix_report.json'
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
     assert payload['ok'] is False
     assert payload['reason'] == 'supported_version_set_mismatch'
 

@@ -20,6 +20,7 @@ import di_effect_tooling.repo.task_branch_integration_support as support
 from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo._branch_naming_common import resolve_branch_role_suffix
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import (
     BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES,
@@ -116,28 +117,25 @@ def normalize_submit_branch_name(value: object, *, source_branch: object = None)
     Raises:
         ValueError: If the candidate branch token is empty or violates submit-branch rules.
     """
-    token = normalize_branch_name(value).strip()
     review_prefix = BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
-    if not token:
-        if source_branch is None:
-            raise ValueError('Submit branch name must be non-empty.')
-        task_branch = normalize_task_branch_name(source_branch)
-        return '{0}{1}'.format(review_prefix, task_branch.split('/', 1)[1])
-    token = token.strip('/')
+    token = normalize_branch_name(value).strip().strip('/')
     if token in BRANCH_PROMOTION_INTEGRATION_BRANCHES or token in BRANCH_PROMOTION_RELEASE_BRANCHES:
         raise ValueError('Submit branch must not reuse protected integration or release branches.')
-    if token.startswith(review_prefix):
-        suffix = token[len(review_prefix) :].strip('/')
-        if not suffix:
-            message = f'Submit branch name must include a suffix after {review_prefix}.'
-            raise ValueError(message)
-        return '{0}{1}'.format(review_prefix, suffix)
     if any(token.startswith(prefix) for prefix in BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES):
         raise ValueError('Submit branch must not reuse task/* or integration/* naming.')
-    if '/' in token:
-        message = f'Submit branches must use {review_prefix}* naming.'
-        raise ValueError(message)
-    return '{0}{1}'.format(review_prefix, token)
+    default_suffix = None
+    if source_branch is not None:
+        task_branch = normalize_task_branch_name(source_branch)
+        default_suffix = task_branch.split('/', 1)[1]
+    suffix = resolve_branch_role_suffix(
+        value,
+        prefix=review_prefix,
+        default_value=default_suffix,
+        empty_message='Submit branch name must be non-empty.',
+        missing_suffix_message=f'Submit branch name must include a suffix after {review_prefix}.',
+        invalid_pattern_message=f'Submit branches must use {review_prefix}* naming.',
+    )
+    return '{0}{1}'.format(review_prefix, suffix)
 
 
 def integrate_task_branch(

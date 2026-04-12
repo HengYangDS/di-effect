@@ -16,9 +16,9 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import load_optional_toml_mapping
 from di_effect_stdlib.io.text import write_text
-from di_effect_tooling.docs.json_render import render_repo_json
 
 # ============================================================================
 # Exports
@@ -58,8 +58,8 @@ def build_agent_manifest_payload(
         registry_file=registry_file,
         output_path=None,
     )
-    stable = _load_optional_toml(sp_file)
-    registry = _load_optional_toml(reg_file)
+    stable = load_optional_toml_mapping(sp_file)
+    registry = load_optional_toml_mapping(reg_file)
 
     # Registry paths are relative to the directory containing the registry
     # (e.g. docs/_meta/registry.toml -> paths relative to docs/).
@@ -89,7 +89,7 @@ def render_agent_manifest(
         stable_paths_file=stable_paths_file,
         registry_file=registry_file,
     )
-    return render_repo_json(manifest)
+    return dump_json_document(manifest, indent=2, ensure_ascii=True) + '\n'
 
 
 def generate_agent_manifest(
@@ -142,14 +142,6 @@ def _resolve_manifest_paths(
         root / (registry_file or _DEFAULT_REGISTRY),
         root / (output_path or _DEFAULT_OUTPUT),
     )
-
-
-def _load_optional_toml(path: Path) -> Dict[str, Any]:
-    """Load a TOML file when present, otherwise return an empty mapping."""
-    if not path.is_file():
-        return {}
-    payload = tomllib.loads(path.read_text('utf-8'))
-    return payload if isinstance(payload, dict) else {}
 
 
 def _build_stable_entries(

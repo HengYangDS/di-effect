@@ -10,6 +10,10 @@ from types import SimpleNamespace
 
 from scripts.run import run_ai_ide_audit
 
+WORK_TRACKING_PROVIDER = run_ai_ide_audit._WORK_TRACKING_PROVIDER
+WORK_TRACKING_PROFILE = run_ai_ide_audit._WORK_TRACKING_PROFILE
+WORK_TRACKING_PROVIDER_LABEL = run_ai_ide_audit._WORK_TRACKING_PROVIDER_LABEL
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -63,16 +67,16 @@ Report findings first.
     _write(root / '.aiassistant' / 'rules' / 'mcp-tooling.md', '# MCP\n')
     _write(
         root / '.ai' / 'mcp' / 'mcp.json',
-        """{
-  "mcpServers": {
-    "di-effect-ssot": {
+        f"""{{
+  "mcpServers": {{
+    "di-effect-ssot": {{
       "command": "python"
-    },
-    "youtrack": {
+    }},
+    "{WORK_TRACKING_PROVIDER}": {{
       "command": "npx"
-    }
-  }
-}
+    }}
+  }}
+}}
 """,
     )
     _write(
@@ -128,9 +132,9 @@ Report findings first.
             if name == 'run_mcp_ai_install.xml':
                 _write(
                     run_dir / name,
-                    """<component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile agentic-team --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
-    <option name="PARAMETERS" value="install --clients ai --profile agentic-team --skip-pycharm" />
+                    f"""<component name="ProjectRunConfigurationManager">
+  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile {WORK_TRACKING_PROFILE} --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+    <option name="PARAMETERS" value="install --clients ai --profile {WORK_TRACKING_PROFILE} --skip-pycharm" />
   </configuration>
 </component>
 """,
@@ -139,9 +143,9 @@ Report findings first.
             if name == 'run_mcp_junie_install.xml':
                 _write(
                     run_dir / name,
-                    """<component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp install --clients junie --profile agentic-team --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
-    <option name="PARAMETERS" value="install --clients junie --profile agentic-team --skip-pycharm" />
+                    f"""<component name="ProjectRunConfigurationManager">
+  <configuration name="python -m di_effect_tooling.mcp install --clients junie --profile {WORK_TRACKING_PROFILE} --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+    <option name="PARAMETERS" value="install --clients junie --profile {WORK_TRACKING_PROFILE} --skip-pycharm" />
   </configuration>
 </component>
 """,
@@ -262,8 +266,8 @@ def test_collect_auto_checks_reports_mcp_install_profile_drift(tmp_path: Path):
     _write(
         tmp_path / '.config' / 'ide' / 'pycharm' / 'runConfigurations' / 'run_mcp_ai_install.xml',
         """<component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
-    <option name="PARAMETERS" value="install --clients ai --profile agentic-memory --skip-pycharm" />
+  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile stale-profile --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+    <option name="PARAMETERS" value="install --clients ai --profile stale-profile --skip-pycharm" />
   </configuration>
 </component>
 """,
@@ -278,7 +282,7 @@ def test_collect_auto_checks_reports_mcp_install_profile_drift(tmp_path: Path):
 
     assert by_name['Shared AI/MCP run configurations'].ok is False
     assert 'run_mcp_ai_install.xml' in by_name['Shared AI/MCP run configurations'].detail
-    assert 'agentic-team' in by_name['Shared AI/MCP run configurations'].detail
+    assert WORK_TRACKING_PROFILE in by_name['Shared AI/MCP run configurations'].detail
     assert by_name['Local AI/MCP run configurations'].ok is True
 
 
@@ -290,16 +294,16 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     options_dir = user_root / 'options'
     _write(
         ai_home_config,
-        """{
-  "mcpServers": {
-    "desktop-commander": {
+        f"""{{
+  "mcpServers": {{
+    "desktop-commander": {{
       "command": "python"
-    },
-    "youtrack": {
+    }},
+    "{WORK_TRACKING_PROVIDER}": {{
       "command": "npx"
-    }
-  }
-}
+    }}
+  }}
+}}
 """,
     )
     _write(
@@ -324,7 +328,7 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     )
     _write(
         options_dir / 'llm.mcpServers.xml',
-        """<application>
+        f"""<application>
   <component name="McpApplicationServerCommands" autoEnableExternalChanges="true">
     <commands>
       <McpServerConfigurationProperties>
@@ -333,7 +337,7 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
       </McpServerConfigurationProperties>
       <McpServerConfigurationProperties>
         <option name="enabled" value="true" />
-        <option name="name" value="youtrack" />
+        <option name="name" value="{WORK_TRACKING_PROVIDER}" />
       </McpServerConfigurationProperties>
       <McpServerConfigurationProperties>
         <option name="enabled" value="false" />
@@ -393,15 +397,22 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     by_name = {item.name: item.detail for item in advisories}
 
     assert by_name['Junie project question frequency'] == 'AskWhenNeeded'
-    assert by_name['Repo-local project MCP'] == 'YouTrack enabled (2 server(s))'
-    assert by_name['AI Assistant home MCP config'] == 'YouTrack enabled (2 server(s))'
-    assert by_name['Junie home MCP config'] == 'missing YouTrack (1 server(s))'
+    assert (
+        by_name['Repo-local project MCP'] == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
+    )
+    assert (
+        by_name['AI Assistant home MCP config']
+        == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
+    )
+    assert (
+        by_name['Junie home MCP config'] == f'missing {WORK_TRACKING_PROVIDER_LABEL} (1 server(s))'
+    )
     assert by_name['PyCharm user config root'] == str(user_root)
     assert by_name['Junie user model'] == 'Neutral Model 4.6'
     assert by_name['AI Assistant MCP auto-enable'] == 'enabled'
-    assert (
-        by_name['PyCharm enabled MCP commands']
-        == 'YouTrack enabled (2 enabled: desktop-commander, youtrack)'
+    assert by_name['PyCharm enabled MCP commands'] == (
+        f'{WORK_TRACKING_PROVIDER_LABEL} enabled '
+        f'(2 enabled: {", ".join(sorted(("desktop-commander", WORK_TRACKING_PROVIDER)))})'
     )
     assert by_name['PyCharm MCP server'] == 'server enabled, Brave mode disabled'
     assert by_name['AI Assistant custom prompts'] == '1 custom prompt(s)'
@@ -413,13 +424,13 @@ def test_collect_local_user_advisories_handles_missing_user_root(monkeypatch, tm
     junie_home_config = tmp_path / '.home' / 'junie' / 'mcp.json'
     _write(
         ai_home_config,
-        """{
-  "mcpServers": {
-    "youtrack": {
+        f"""{{
+  "mcpServers": {{
+    "{WORK_TRACKING_PROVIDER}": {{
       "command": "npx"
-    }
-  }
-}
+    }}
+  }}
+}}
 """,
     )
     _write(
@@ -448,9 +459,16 @@ def test_collect_local_user_advisories_handles_missing_user_root(monkeypatch, tm
     by_name = {item.name: item.detail for item in advisories}
 
     assert by_name['Junie project question frequency'] == 'AskWhenNeeded'
-    assert by_name['Repo-local project MCP'] == 'YouTrack enabled (2 server(s))'
-    assert by_name['AI Assistant home MCP config'] == 'YouTrack enabled (1 server(s))'
-    assert by_name['Junie home MCP config'] == 'missing YouTrack (1 server(s))'
+    assert (
+        by_name['Repo-local project MCP'] == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
+    )
+    assert (
+        by_name['AI Assistant home MCP config']
+        == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (1 server(s))'
+    )
+    assert (
+        by_name['Junie home MCP config'] == f'missing {WORK_TRACKING_PROVIDER_LABEL} (1 server(s))'
+    )
     assert (
         'unavailable: no installed PyCharm config directory' in by_name['PyCharm user config root']
     )
@@ -481,7 +499,7 @@ def test_run_mcp_checks_executes_doctor_and_smoke(monkeypatch, tmp_path: Path):
                 'di_effect_tooling.mcp',
                 'doctor',
                 '--profile',
-                'agentic-team',
+                WORK_TRACKING_PROFILE,
             ],
             tmp_path,
             True,
@@ -672,12 +690,15 @@ def test_emit_report_prints_mcp_refresh_commands(monkeypatch):
     assert code == 1
     assert 'Suggested MCP refresh commands:' in emitted
     assert (
-        '- python -m di_effect_tooling.mcp install --clients ai --profile agentic-team --skip-pycharm'
+        f'- python -m di_effect_tooling.mcp install --clients ai --profile {WORK_TRACKING_PROFILE} --skip-pycharm'
         in emitted
     )
-    assert '- python -m scripts.sync.sync_local_mcp_config --profile agentic-team' in emitted
-    assert '- just _mcp args="doctor --profile agentic-team --json"' in emitted
     assert (
-        '- python -m scripts.run.run_work_tracking_provider --provider youtrack '
+        f'- python -m scripts.sync.sync_local_mcp_config --profile {WORK_TRACKING_PROFILE}'
+        in emitted
+    )
+    assert f'- just _mcp args="doctor --profile {WORK_TRACKING_PROFILE} --json"' in emitted
+    assert (
+        f'- python -m scripts.run.run_work_tracking_provider --provider {WORK_TRACKING_PROVIDER} '
         '--require-runtime --json-output' in emitted
     )

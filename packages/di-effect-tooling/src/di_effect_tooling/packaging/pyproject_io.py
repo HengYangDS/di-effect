@@ -13,8 +13,7 @@ from pathlib import Path
 from typing import Dict
 from typing import Optional
 
-from di_effect_core.exceptions.config import ConfigError
-from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 
 # ============================================================================
 # Exports
@@ -43,9 +42,9 @@ def load_pyproject(path: Path) -> Dict[str, object]:
         ValueError: If the pyproject cannot be parsed.
     """
     try:
-        return load_toml_file(str(path))
-    except ConfigError as exc:
-        message = f'pyproject.toml: {exc.message}'
+        return load_toml_mapping(path, encoding='utf-8')
+    except (OSError, TypeError, ValueError) as exc:
+        message = f'pyproject.toml: {exc}'
         raise ValueError(message) from exc
 
 

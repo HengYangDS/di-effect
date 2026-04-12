@@ -83,7 +83,7 @@ def _validate_ini_file(path: Path) -> str:
     """Return an error message when INI syntax is invalid."""
     parser = configparser.ConfigParser(interpolation=None, strict=True)
     try:
-        content = read_text(path, encoding='utf-8-sig')
+        content = read_text(path, encoding='utf-8')
         parser.read_string(content, source=str(path))
     except configparser.MissingSectionHeaderError:
         # Some tools (for example vale.ini) use a flat key=value config without

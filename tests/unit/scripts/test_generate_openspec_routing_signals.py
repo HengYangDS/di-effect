@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.maintenance import generate_openspec_routing_signals as module
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -141,7 +141,7 @@ def test_run_writes_json_and_markdown_reports(tmp_path, monkeypatch):
 
     json_path = tmp_path / Path(args.output_json)
     markdown_path = tmp_path / Path(args.output_markdown)
-    payload = json.loads(json_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(json_path)
     rendered = markdown_path.read_text(encoding='utf-8')
 
     assert exit_code == 0

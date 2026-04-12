@@ -62,14 +62,14 @@ def _bootstrap_result(
 # ============================================================================
 
 
-def test_resolve_target_path_returns_none_without_explicit_path() -> None:
-    assert module._resolve_target_path(None) is None  # noqa: SLF001
+def test_resolve_cli_path_returns_none_without_explicit_path() -> None:
+    assert module.resolve_cli_path(None) is None
 
 
-def test_resolve_target_path_resolves_relative_path(monkeypatch, tmp_path: Path) -> None:
+def test_resolve_cli_path_resolves_relative_path(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.chdir(tmp_path)
 
-    result = module._resolve_target_path('task-root')  # noqa: SLF001
+    result = module.resolve_cli_path('task-root')
 
     assert result == (tmp_path / 'task-root').resolve()
 

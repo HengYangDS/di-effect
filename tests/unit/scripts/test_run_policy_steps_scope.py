@@ -1,4 +1,4 @@
-﻿"""Tests for core run_policy step selection and scope rules."""
+"""Tests for core run_policy step selection and scope rules."""
 
 # ============================================================================
 # Imports
@@ -7,9 +7,10 @@
 import sys
 from pathlib import Path
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
+import di_effect_tooling.repo.policy.shared as policy_shared
 from scripts.run import run_policy
-from scripts.run.policy import change_flags as policy_change_flags
-from scripts.run.policy import shared as policy_shared
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -117,6 +118,12 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     assert by_label['Check MCP render contract']['requires'] == ['mcp', 'config']
     assert by_label['Check tools state']['requires'] == ['tools', 'config']
     assert by_label['Check test layout']['requires'] == ['tests']
+    assert by_label['Check mapping helper usage']['requires'] == [
+        'packages',
+        'scripts',
+        'tests',
+        'tools',
+    ]
     assert by_label['Check non-canonical artifact paths']['requires'] == ['markdown']
     assert by_label['Check JSON rendering']['requires'] == ['python']
     assert by_label['Check script literals']['requires'] == ['text']
@@ -451,7 +458,7 @@ def test_policy_steps_can_disable_hosted_ci_validation_via_env(monkeypatch, tmp_
 def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_change(tmp_path):
     lint_gate_path = tmp_path / '.config' / 'tooling' / 'repo' / 'lint_gates.toml'
     lint_gate_path.parent.mkdir(parents=True, exist_ok=True)
-    lint_gate_path.write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    write_toml_mapping_text_file(lint_gate_path, '[meta]\nversion = 1\n')
     changed_files = ['.config/tooling/repo/lint_gates.toml']
     flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
@@ -612,4 +619,3 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
         )
         is False
     )
-

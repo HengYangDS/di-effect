@@ -4,9 +4,9 @@
 # Imports
 # ============================================================================
 
-import json
-
 import di_effect_cli.doctor.serializers as serializers
+from tests._json import load_json_mapping_file
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Tests
@@ -39,18 +39,18 @@ def test_format_value_falls_back_to_repr():
 def test_emit_json_writes_to_stdout(capsys):
     serializers.emit_json({'alpha': 1})
     captured = capsys.readouterr()
-    assert json.loads(captured.out) == {'alpha': 1}
+    assert parse_json_mapping_text(captured.out) == {'alpha': 1}
 
 
 def test_dump_json_helpers(tmp_path):
     payload = {'b': 2, 'a': 1}
     dumped = serializers.dump_json(payload)
-    assert json.loads(dumped) == payload
+    assert parse_json_mapping_text(dumped) == payload
 
     line = serializers.json_line(payload)
     assert line.endswith('\n')
-    assert json.loads(line) == payload
+    assert parse_json_mapping_text(line) == payload
 
     target = tmp_path / 'payload.json'
     serializers.write_json(target, payload)
-    assert json.loads(target.read_text(encoding='utf-8')) == payload
+    assert load_json_mapping_file(target) == payload

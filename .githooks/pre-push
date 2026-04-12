@@ -52,6 +52,7 @@ from _pre_push.scope import _requires_ci_template_checks as _requires_ci_templat
 from _primary_worktree_guards import (
     run_primary_worktree_branch_guard as _shared_run_primary_worktree_branch_guard,
 )
+from _repo_env import load_stdlib_text_module
 from _repo_env import resolve_tools_env_file
 from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
@@ -342,10 +343,9 @@ def _write_changed_files_manifest(root: Path, changed_files: Optional[Set[str]])
         return None
     ordered = sorted({item.strip().replace('\\', '/') for item in changed_files if item.strip()})
     manifest_path = root / PRE_PUSH_CHANGED_FILES_MANIFEST_RELATIVE
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    with manifest_path.open('w', encoding='utf-8', newline='\n') as handle:
-        for path in ordered:
-            handle.write('{0}\n'.format(path))
+    content = '\n'.join(ordered) + '\n' if ordered else ''
+    with load_stdlib_text_module().open_text(manifest_path, mode='w', ensure_parent=True) as handle:
+        handle.write(content)
     return PRE_PUSH_CHANGED_FILES_MANIFEST_RELATIVE.as_posix()
 
 
@@ -353,8 +353,8 @@ def _write_changed_files_manifest(root: Path, changed_files: Optional[Set[str]])
 def _pre_push_guard(root: Path) -> Iterator[None]:
     """Create a lightweight pre-push lock file for concurrent hook avoidance."""
     lock_path = root / PRE_PUSH_GUARD_RELATIVE
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    lock_path.write_text(f'pid={os.getpid()}\n', encoding='utf-8')
+    with load_stdlib_text_module().open_text(lock_path, mode='w', ensure_parent=True) as handle:
+        handle.write(f'pid={os.getpid()}\n')
     try:
         yield
     finally:

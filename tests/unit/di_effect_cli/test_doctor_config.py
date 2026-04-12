@@ -17,6 +17,8 @@ from di_effect_tooling.config.env import env_prefix_from_path
 from di_effect_tooling.config.env import parse_env_value
 from di_effect_tooling.config.files import load_config_mapping
 from di_effect_tooling.config.files import resolve_config_section
+from tests._json import parse_json_mapping_text
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Tests
@@ -105,7 +107,7 @@ def test_render_config_template_with_section():
         config_section='policy',
         template_format='json',
     )
-    data = json.loads(payload)
+    data = parse_json_mapping_text(payload)
     assert data['policy']['alpha'] == 1
 
 
@@ -138,7 +140,7 @@ def test_render_export_config_with_section():
         config_section='policy',
         export_format='json',
     )
-    data = json.loads(payload)
+    data = parse_json_mapping_text(payload)
     assert data['policy']['alpha'] == 1
 
 
@@ -170,7 +172,7 @@ def test_merge_keys_without_requested():
 
 def test_load_config_file_rejects_bad_toml(tmp_path):
     invalid_toml = tmp_path / 'config.toml'
-    invalid_toml.write_text('=', encoding='utf-8')
+    write_toml_text_file(invalid_toml, '=')
     with pytest.raises(ConfigError, match='Failed to parse TOML config file'):
         load_config_mapping(str(invalid_toml), section=None)
 
@@ -182,7 +184,7 @@ def test_load_config_file_read_error(tmp_path, monkeypatch):
     def _raise(*_args, **_kwargs):
         raise OSError('boom')
 
-    monkeypatch.setattr(file_loaders, 'open', _raise)
+    monkeypatch.setattr(file_loaders.builtins, 'open', _raise)
     with pytest.raises(ConfigError, match='Failed to read JSON config file'):
         load_config_mapping(str(config_path), section=None)
 

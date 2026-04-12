@@ -21,6 +21,7 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 # ============================================================================
 
 __all__ = [
+    'DISALLOWED_EXTENSIONS',
     'DISALLOWED_JSON',
     'EXT_ALLOWLIST',
     'FORMAT_SELECTION_POLICY_DEFAULT_PATH',
@@ -64,6 +65,7 @@ LOG_PREFIXES: Set[str]
 JSONL_PREFIXES: Set[str]
 TXT_PREFIXES: Set[str]
 TXT_ALLOWED_FILES: Set[str]
+DISALLOWED_EXTENSIONS: Set[str]
 DISALLOWED_JSON: Dict[str, str]
 JSON_ALLOWED_FILES: Set[str]
 JSON_ALLOWED_PREFIXES: Set[str]
@@ -100,6 +102,8 @@ def is_extension_allowed(rel: str, ext: str) -> bool:
         return is_txt_allowed(rel)
     if ext in ('.log', '.jsonl'):
         return is_runtime_artifact_path(rel)
+    if ext in DISALLOWED_EXTENSIONS:
+        return False
     if rel in ROOT_ALLOWED_FILES:
         return True
     prefixes = EXT_ALLOWLIST.get(ext)
@@ -316,6 +320,7 @@ def _apply_payload(payload: dict) -> None:
     global JSONL_PREFIXES  # noqa: PLW0603
     global TXT_PREFIXES  # noqa: PLW0603
     global TXT_ALLOWED_FILES  # noqa: PLW0603
+    global DISALLOWED_EXTENSIONS  # noqa: PLW0603
     global DISALLOWED_JSON  # noqa: PLW0603
     global JSON_ALLOWED_FILES  # noqa: PLW0603
     global JSON_ALLOWED_PREFIXES  # noqa: PLW0603
@@ -343,6 +348,9 @@ def _apply_payload(payload: dict) -> None:
     txt_table = payload['txt']
     TXT_PREFIXES = _as_string_set(txt_table['prefixes'])
     TXT_ALLOWED_FILES = _as_string_set(txt_table['allowed_files'], normalize_paths=True)
+
+    extensions_table = payload['extensions']
+    DISALLOWED_EXTENSIONS = _as_string_set(extensions_table['disallowed'])
 
     json_table = payload['json']
     JSON_ALLOWED_FILES = _as_string_set(json_table['allowed_files'], normalize_paths=True)

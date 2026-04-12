@@ -83,7 +83,6 @@ def probe_task_branch_replay(
         cwd=primary_root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode == 0:
         return TaskBranchReplayProbeResult(
@@ -117,7 +116,6 @@ def _unlanded_patch_commits(
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()

@@ -6,24 +6,26 @@
 # ============================================================================
 
 import fnmatch
-import json
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.config.loaders.files import parse_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -105,16 +107,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the format migration audit."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         output=output,
         output_md=output_md,
         check=check,
         paths=paths or [],
         owners=owners or [],
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -202,11 +201,11 @@ def _load_owner_registry(path: Path) -> Tuple[List[Tuple[str, List[str]]], List[
     issues: List[str] = []
     entries: List[Tuple[str, List[str]]] = []
     try:
-        payload = tomllib.loads(read_text(path, encoding='utf-8', errors='replace'))
+        payload = load_toml_mapping(path)
     except Exception as exc:
         return entries, [f'Failed to parse owner registry {path.as_posix()}: {exc}']
 
-    raw_rules = payload.get('rules') if isinstance(payload, dict) else None
+    raw_rules = payload.get('rules')
     if not isinstance(raw_rules, list):
         return entries, ['Owner registry must define [[rules]] entries.']
 
@@ -252,7 +251,7 @@ def _resolve_owner_entries(
 def _load_codeowners(path: Path) -> List[Tuple[str, List[str]]]:
     """Load CODEOWNERS entries from a file."""
     entries: List[Tuple[str, List[str]]] = []
-    for line in read_text(path, encoding='utf-8').splitlines():
+    for line in read_lines(path, encoding='utf-8'):
         stripped = line.strip()
         if not stripped or stripped.startswith('#'):
             continue
@@ -435,7 +434,7 @@ def _write_report(
 ) -> int:
     """Write or check the audit report outputs."""
     output = ensure_output_file(output)
-    content = json.dumps(report, indent=2, sort_keys=True) + '\n'
+    content = dump_json_document(report, indent=2, sort_keys=True) + '\n'
     if check:
         if not output.exists():
             emit_line(f'Missing migration report at {format_path(output, root)}.')
@@ -443,18 +442,18 @@ def _write_report(
         current = read_text(output, encoding='utf-8')
         report_payload = dict(report)
         try:
-            current_payload = json.loads(current)
-        except (OSError, json.JSONDecodeError):
+            current_payload = parse_json_mapping(current)
+        except (TypeError, ValueError):
             current_payload = None
         if isinstance(current_payload, dict) and 'generated_at' in current_payload:
             report_payload['generated_at'] = current_payload.get('generated_at')
-        content = json.dumps(report_payload, indent=2, sort_keys=True) + '\n'
+        content = dump_json_document(report_payload, indent=2, sort_keys=True) + '\n'
         if current != content:
             emit_line('Format migration audit is out of date.')
             return 1
         emit_line('Format migration audit is up to date.')
         return 0
-    write_text(output, content, encoding='utf-8', newline='\n')
+    write_json_document(output, report, indent=2, sort_keys=True, encoding='utf-8', newline='\n')
     emit_line(f'Format migration audit: {format_path(output, root)}')
 
     if output_md and output_md != '-':

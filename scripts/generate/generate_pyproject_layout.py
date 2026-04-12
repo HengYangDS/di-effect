@@ -16,11 +16,13 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
+from di_effect_tooling.cli.package_metadata_runtime import resolve_package_records_or_raise
+from di_effect_tooling.cli.runtime import CLIError
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.packaging.pyproject_layout import iter_package_pyprojects
 from di_effect_tooling.packaging.pyproject_layout import load_ecosystem_order
 from di_effect_tooling.packaging.pyproject_layout import render_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -61,10 +63,10 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(package=package or [], check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        package=package or [],
+        check=check,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -80,27 +82,13 @@ def run(
 
 def _iter_targets(root: Path, selections: List[str]) -> Iterable[Path]:
     """Return iter targets."""
-    candidates = list(iter_package_pyprojects(root))
+    package_records = collect_package_records_or_raise(root=root)
     if not selections:
-        return candidates
-
-    normalized = {item.strip().lower() for item in selections if item.strip()}
-    targets: List[Path] = []
-    missing = []
-
-    for path in candidates:
-        name = path.parent.name.lower()
-        if name in normalized:
-            targets.append(path)
-
-    for selection in normalized:
-        if not any(selection == path.parent.name.lower() for path in candidates):
-            missing.append(selection)
-
-    if missing:
-        raise ValueError(f'Unknown package(s): {", ".join(sorted(missing))}')
-
-    return targets
+        return [package.pyproject_path for package in package_records]
+    return [
+        package.pyproject_path
+        for package in resolve_package_records_or_raise(package_records, selections)
+    ]
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -109,16 +97,19 @@ def _run(args: SimpleNamespace) -> int:
     internal_order = load_ecosystem_order(root)
     failures: List[Path] = []
 
-    for pyproject in _iter_targets(root, args.package):
-        expected = render_pyproject(pyproject, internal_order)
-        if args.check:
-            existing = read_text_optional(pyproject, encoding='utf-8-sig')
-            if existing != expected:
-                failures.append(pyproject)
-            continue
+    try:
+        for pyproject in _iter_targets(root, args.package):
+            expected = render_pyproject(pyproject, internal_order)
+            if args.check:
+                existing = read_text_optional(pyproject, encoding='utf-8')
+                if existing != expected:
+                    failures.append(pyproject)
+                continue
 
-        write_text(pyproject, expected, encoding='utf-8', newline='\n')
-        emit_line(f'Wrote {pyproject}')
+            write_text(pyproject, expected, encoding='utf-8', newline='\n')
+            emit_line(f'Wrote {pyproject}')
+    except (TypeError, ValueError) as exc:
+        raise CLIError(str(exc), exit_code=2) from exc
 
     if args.check:
         if failures:
