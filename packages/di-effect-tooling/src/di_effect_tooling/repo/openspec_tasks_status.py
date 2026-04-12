@@ -31,8 +31,8 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_CHECKBOX_DONE_RE = re.compile(r'(?m)^- \[x\] ')
-_CHECKBOX_TOTAL_RE = re.compile(r'(?m)^- \[[ x]\] ')
+_CHECKBOX_DONE_RE = re.compile(r'(?m)^- \[x\]\s*')
+_CHECKBOX_TOTAL_RE = re.compile(r'(?m)^- \[[ x]\]\s*')
 _PROGRESS_RE = re.compile(r'(?m)^- Progress: (?P<done>\d+)/(?P<total>\d+) completed\s*$')
 _STATE_RE = re.compile(r'(?m)^- State: (?P<state>[^\r\n]+)\s*$')
 _LAST_UPDATED_RE = re.compile(r'(?m)^- Last Updated: (?P<date>\d{4}-\d{2}-\d{2})\s*$')

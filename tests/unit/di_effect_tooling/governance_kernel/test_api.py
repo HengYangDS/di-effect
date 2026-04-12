@@ -334,6 +334,7 @@ def test_validate_bootstrap_reports_subject_claim_projection_drift(monkeypatch) 
 def test_validate_bootstrap_requires_exception_subject_id(monkeypatch) -> None:
     root = repo_root()
     exceptions_payload = deepcopy(module.load_governance_kernel_exceptions(root))
+    exceptions_payload['policy']['require_subject_id'] = True
     exceptions_payload['entries'] = [
         {
             'id': 'tool-first.legacy-claim-only',

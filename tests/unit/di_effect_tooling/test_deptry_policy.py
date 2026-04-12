@@ -25,6 +25,7 @@ def test_defaults_are_loaded():
     assert deptry_policy.DEPTRY_PACKAGE_MODULE_NAME_MAP['pyyaml'] == ('yaml',)
     assert deptry_policy.deptry_rule_ignores_for_package('di-effect-tooling') == {
         'DEP001': ('duckdb',),
+        'DEP003': ('scripts',),
     }
 
 
