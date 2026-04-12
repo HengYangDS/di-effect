@@ -43,10 +43,13 @@ def test_find_repo_pyproject_mapping_returns_only_mappings(tmp_path: Path) -> No
     assert find_repo_pyproject_mapping(tmp_path, path=('tool', 'di_effect', 'python')) == {
         'default': '3.12'
     }
-    assert find_repo_pyproject_mapping(
-        tmp_path,
-        path=('tool', 'di_effect', 'python', 'default'),
-    ) is None
+    assert (
+        find_repo_pyproject_mapping(
+            tmp_path,
+            path=('tool', 'di_effect', 'python', 'default'),
+        )
+        is None
+    )
 
 
 def test_require_repo_pyproject_mapping_rejects_non_mapping_values(tmp_path: Path) -> None:

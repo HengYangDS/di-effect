@@ -285,8 +285,11 @@ def _relation_graph(rows: Tuple[ModuleDependencyContract, ...]) -> GraphKernel:
         )
         for row in rows
     )
-    return GraphKernel().with_nodes(assembly_nodes).with_nodes(module_nodes).with_edges(
-        ownership_edges
+    return (
+        GraphKernel()
+        .with_nodes(assembly_nodes)
+        .with_nodes(module_nodes)
+        .with_edges(ownership_edges)
     )
 
 

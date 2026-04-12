@@ -10,8 +10,9 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
-from typing import Protocol
 from typing import Set
+
+from typing_extensions import Protocol
 
 from di_effect_stdlib.io.text import open_text
 from di_effect_stdlib.io.text import read_text
@@ -373,7 +374,7 @@ def _attribute_chain(node: ast.AST) -> str:
     return '{0}.{1}'.format(prefix, node.attr)
 
 
-def _function_body_without_docstring(node: ast.AST) -> list[ast.stmt]:
+def _function_body_without_docstring(node: ast.AST) -> List[ast.stmt]:
     """Return function body statements without one leading docstring literal."""
     if not isinstance(node, (ast.AsyncFunctionDef, ast.FunctionDef)):
         return []
@@ -1596,7 +1597,7 @@ class _TomlFileWriteVisitor(ast.NodeVisitor):
         self,
         *,
         rel_path: str,
-        source_lines: list[str],
+        source_lines: List[str],
         text_write_function_aliases: Set[str],
         text_write_module_aliases: Set[str],
     ) -> None:

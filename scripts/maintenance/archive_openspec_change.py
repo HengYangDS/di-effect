@@ -62,7 +62,9 @@ def run(
     """Run the archive closeout command."""
     args = prepare_cli_args(
         ctx,
-        change=change, yes=yes, skip_specs=skip_specs,
+        change=change,
+        yes=yes,
+        skip_specs=skip_specs,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

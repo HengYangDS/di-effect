@@ -14,6 +14,7 @@ from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import prepare_cli_args
+from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable

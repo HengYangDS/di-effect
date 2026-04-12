@@ -6,9 +6,8 @@
 
 import queue
 
-import pytest
-
 import di_effect_adapters.pool as pool_module
+import pytest
 from di_effect_adapters.pool import ResourcePool
 from di_effect_adapters.pool import normalize_keepalive
 from di_effect_adapters.pool import normalize_pool_size

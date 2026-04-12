@@ -13,16 +13,17 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Optional
 
+import di_effect_tooling.repo.policy.preflight_cache as policy_preflight_cache
+import di_effect_tooling.repo.policy.shared as policy_shared
 from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_command
-from scripts.run.policy import preflight_cache as policy_preflight_cache
-from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
 # Config
@@ -56,7 +57,15 @@ _POLICY_MODE_BUDGET_DEFAULTS = {
 
 
 def _env_enabled(name: str, *, default: bool = False) -> bool:
-    """Return normalized boolean env flag."""
+    """Return normalized boolean flag from environment.
+
+    Args:
+        name (str): Env variable name.
+        default (bool): Default value.
+
+    Returns:
+        bool: True if flag is enabled.
+    """
     raw = str(os.environ.get(name, '') or '').strip().lower()
     if not raw:
         return default
@@ -64,7 +73,16 @@ def _env_enabled(name: str, *, default: bool = False) -> bool:
 
 
 def _env_int(name: str, *, default: int, minimum: int = 1) -> int:
-    """Return normalized integer env value."""
+    """Return normalized integer env value.
+
+    Args:
+        name (str): Env variable name.
+        default (int): Default value.
+        minimum (int): Minimum value.
+
+    Returns:
+        int: Normalized integer value.
+    """
     raw = str(os.environ.get(name, '') or '').strip()
     try:
         value = int(raw)
@@ -74,7 +92,16 @@ def _env_int(name: str, *, default: int, minimum: int = 1) -> int:
 
 
 def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
-    """Return normalized float env value."""
+    """Return normalized float env value.
+
+    Args:
+        name (str): Env variable name.
+        default (float): Default value.
+        minimum (float): Minimum value.
+
+    Returns:
+        float: Normalized float value.
+    """
     raw = str(os.environ.get(name, '') or '').strip()
     try:
         value = float(raw)
@@ -84,7 +111,14 @@ def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
 
 
 def _events_path(root: Path) -> Path:
-    """Resolve policy timing event file path."""
+    """Resolve policy timing event file path.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Path: Resolved events path.
+    """
     raw = str(os.environ.get(_POLICY_TIMING_EVENTS_ENV, '') or '').strip()
     if not raw:
         return root / _POLICY_TIMING_EVENTS_DEFAULT
@@ -95,7 +129,14 @@ def _events_path(root: Path) -> Path:
 
 
 def _resolve_total_budget_seconds(policy_mode: str) -> float:
-    """Resolve policy total-seconds budget for one run."""
+    """Resolve policy total-seconds budget for one run.
+
+    Args:
+        policy_mode (str): Active policy mode.
+
+    Returns:
+        float: Resolved budget in seconds.
+    """
     mode = str(policy_mode or '').strip().lower()
     if mode == 'fast':
         return _env_float(
@@ -129,7 +170,14 @@ def _resolve_total_budget_seconds(policy_mode: str) -> float:
 
 
 def _normalized_timing_rows(timings: List[dict]) -> List[dict]:
-    """Normalize raw timing entries for reporting and telemetry."""
+    """Normalize raw timing entries for reporting and telemetry.
+
+    Args:
+        timings (List[dict]): Raw timing entries.
+
+    Returns:
+        List[dict]: Normalized timing rows.
+    """
     rows: List[dict] = []
     for entry in timings:
         rows.append(
@@ -152,7 +200,20 @@ def _record_timing_telemetry(
     wall_seconds: Optional[float] = None,
     exit_code: int,
 ) -> int:
-    """Persist structured timing telemetry and apply optional budget enforcement."""
+    """Persist structured timing telemetry and apply optional budget enforcement.
+
+    Args:
+        evidence (EvidenceSession): Evidence session.
+        root (Path): Repository root.
+        policy_mode (str): Active policy mode.
+        changed_only (bool): Whether run in changed-only mode.
+        timings (List[dict]): Step timings.
+        wall_seconds (Optional[float]): Total wall clock time.
+        exit_code (int): Current process exit code.
+
+    Returns:
+        int: Potentially modified exit code.
+    """
     if not timings:
         return int(exit_code)
     rows = _normalized_timing_rows(timings)
@@ -203,7 +264,14 @@ def _record_timing_telemetry(
 
 
 def _parallel_readonly_enabled(args: SimpleNamespace) -> bool:
-    """Return whether read-only batch parallelism is enabled."""
+    """Return whether read-only batch parallelism is enabled.
+
+    Args:
+        args (SimpleNamespace): CLI arguments.
+
+    Returns:
+        bool: True if parallelism is enabled.
+    """
     if args.policy_mode not in {'fast', 'local', 'full'}:
         return False
     default = not bool(getattr(args, 'verbose_output', False))
@@ -211,7 +279,14 @@ def _parallel_readonly_enabled(args: SimpleNamespace) -> bool:
 
 
 def _parallel_workers(policy_mode: str) -> int:
-    """Return worker count for read-only parallel batches."""
+    """Return worker count for read-only parallel batches.
+
+    Args:
+        policy_mode (str): Active policy mode.
+
+    Returns:
+        int: Number of workers.
+    """
     if str(policy_mode or '').strip().lower() == 'full':
         return _env_int(
             _POLICY_PARALLEL_FULL_WORKERS_ENV,
@@ -226,7 +301,14 @@ def _parallel_workers(policy_mode: str) -> int:
 
 
 def _is_read_only_parallel_step(step: dict) -> bool:
-    """Return whether step is safe for read-only parallel execution."""
+    """Return whether step is safe for read-only parallel execution.
+
+    Args:
+        step (dict): Policy step configuration.
+
+    Returns:
+        bool: True if step is read-only safe.
+    """
     command = [str(part) for part in step.get('command', [])]
     if not command:
         return False
@@ -250,11 +332,23 @@ def _run_parallel_batch(
     *,
     args: SimpleNamespace,
     env: Dict[str, str],
-    root,
+    root: Path,
     evidence: EvidenceSession,
-    execute,
+    execute: Callable,
 ) -> tuple:
-    """Run one read-only batch in parallel with deterministic completion handling."""
+    """Run one read-only batch in parallel with deterministic completion handling.
+
+    Args:
+        batch (List[dict]): List of steps to run.
+        args (SimpleNamespace): CLI arguments.
+        env (Dict[str, str]): Environment variables.
+        root (Path): Repository root.
+        evidence (EvidenceSession): Evidence session.
+        execute (Callable): Execution helper.
+
+    Returns:
+        tuple: (timings, exit_code)
+    """
     workers = min(_parallel_workers(args.policy_mode), len(batch))
     evidence.emit(
         'Running {0} read-only checks in parallel (workers={1}).'.format(
@@ -330,12 +424,25 @@ def _run_steps(
     *,
     args: SimpleNamespace,
     env: Dict[str, str],
-    root,
+    root: Path,
     evidence: EvidenceSession,
     change_flags: Dict[str, bool],
     changed_files: Optional[List[str]],
 ) -> tuple:
-    """Execute policy steps respecting changed-only and mode filters."""
+    """Execute policy steps respecting changed-only and mode filters.
+
+    Args:
+        steps (List[dict]): List of steps to run.
+        args (SimpleNamespace): CLI arguments.
+        env (Dict[str, str]): Base environment.
+        root (Path): Repository root.
+        evidence (EvidenceSession): Evidence session.
+        change_flags (Dict[str, bool]): Governance change flags.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        tuple: (exit_code, ran_any, timings)
+    """
     exit_code = 0
     ran_any = False
     timings: List[dict] = []
@@ -433,7 +540,18 @@ def _group_steps_with_decisions(
     changed_files: Optional[List[str]],
     policy_mode: str,
 ) -> 'OrderedDict[str, List[dict]]':
-    """Group steps and attach run decisions for one execution cycle."""
+    """Group steps and attach run decisions for one execution cycle.
+
+    Args:
+        steps (List[dict]): Raw policy steps.
+        changed_only (bool): Whether run in changed-only mode.
+        flags (Dict[str, bool]): Governance change flags.
+        changed_files (Optional[List[str]]): List of changed files.
+        policy_mode (str): Active policy mode.
+
+    Returns:
+        OrderedDict[str, List[dict]]: Grouped steps with decisions.
+    """
     grouped: 'OrderedDict[str, List[dict]]' = OrderedDict()
     for step in steps:
         group = str(step.get('group', 'Misc'))
@@ -457,7 +575,15 @@ def _emit_timing_summary(
     verbose: bool = False,
     top_n: int = 8,
 ) -> None:
-    """Emit timing summary for executed policy steps."""
+    """Emit a human-readable timing summary to evidence.
+
+    Args:
+        evidence (EvidenceSession): Evidence session.
+        timings (List[dict]): Step timings.
+        wall_seconds (Optional[float]): Total wall clock time.
+        verbose (bool): Whether to emit detailed per-step timing.
+        top_n (int): Number of slowest steps to show.
+    """
     if not timings:
         return
     total = sum(entry['seconds'] for entry in timings)

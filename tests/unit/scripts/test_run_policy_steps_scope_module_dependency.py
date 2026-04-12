@@ -6,9 +6,9 @@
 
 import sys
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
+import di_effect_tooling.repo.policy.shared as policy_shared
 from scripts.run import run_policy
-from scripts.run.policy import change_flags as policy_change_flags
-from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
 # Tests
@@ -108,4 +108,3 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_module_dependency_cha
         sys.executable,
         'scripts/checks/check_module_dependency_contracts.py',
     ]
-

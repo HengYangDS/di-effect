@@ -7,10 +7,10 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.repo.policy.execution as policy_execution
+import di_effect_tooling.repo.policy.listing as policy_listing
+import di_effect_tooling.repo.policy.preflight_cache as policy_preflight_cache
 from di_effect_stdlib.config.loaders.files import write_toml_mapping
-from scripts.run.policy import execution as policy_execution
-from scripts.run.policy import listing as policy_listing
-from scripts.run.policy import preflight_cache as policy_preflight_cache
 from tests._json import load_jsonl_documents
 from tests._json import parse_json_mapping_text
 from tests.unit.scripts._run_policy_support import _FakeEvidence

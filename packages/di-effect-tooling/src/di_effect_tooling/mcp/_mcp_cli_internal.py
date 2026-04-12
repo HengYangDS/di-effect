@@ -925,7 +925,9 @@ def _resolve_gate_required_servers(
         SystemExit: If stage/profile keys are unknown.
     """
     cli_module = _cli_module()
-    model = assembly or cli_module._load_mcp_assembly_or_exit(root=cli_module.resolve_repo_root(None))
+    model = assembly or cli_module._load_mcp_assembly_or_exit(
+        root=cli_module.resolve_repo_root(None)
+    )
     canonical_profile = cli_module._canonical_shared_profile(profile, assembly=model)
     try:
         required = model.resolve_gate_required_servers(
@@ -1278,4 +1280,3 @@ def _payload_uses_windows_wrappers(
         if isinstance(command, str) and command.strip().lower().endswith(wrapper_suffix):
             return True
     return False
-

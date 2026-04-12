@@ -32,10 +32,10 @@ from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.runtime.pycharm import resolve_pycharm_root
+from di_effect_tooling.repo.env_contract import default_ide_sdk_name
+from di_effect_tooling.repo.env_contract import load_host_env_contract
+from di_effect_tooling.repo.env_contract import resolve_repo_root
 from scripts.env import manage_host_env
-from scripts.env.host_env_contract import default_ide_sdk_name
-from scripts.env.host_env_contract import load_host_env_contract
-from scripts.env.host_env_contract import resolve_repo_root
 
 # ============================================================================
 # Types and Constants

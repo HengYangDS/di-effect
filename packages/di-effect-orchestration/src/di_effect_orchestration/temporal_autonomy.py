@@ -617,7 +617,9 @@ def build_execution_report(
     """
     normalized_records = [dict(row) for row in records if isinstance(row, Mapping)]
     failed = [
-        row for row in normalized_records if str(row.get('status') or '').strip().lower() != 'success'
+        row
+        for row in normalized_records
+        if str(row.get('status') or '').strip().lower() != 'success'
     ]
     payload = {
         'generated_at': str(generated_at or '').strip(),

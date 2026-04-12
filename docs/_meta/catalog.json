@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 596,
+  "entry_count": 599,
   "collections": [
     {
       "id": "getting-started",
@@ -122,7 +122,7 @@
       "path": "README.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 9446,
+      "size_bytes": 11399,
       "type": "index"
     },
     {
@@ -136,7 +136,7 @@
       "path": "_generated/quality_tooling_inventory.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 252952,
+      "size_bytes": 252956,
       "type": "spec"
     },
     {
@@ -437,7 +437,21 @@
       "path": "adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 10576,
+      "size_bytes": 10490,
+      "type": "spec"
+    },
+    {
+      "path": "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md",
+      "zone": "ADR",
+      "exists": true,
+      "size_bytes": 16032,
+      "type": "spec"
+    },
+    {
+      "path": "adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md",
+      "zone": "ADR",
+      "exists": true,
+      "size_bytes": 34295,
       "type": "spec"
     },
     {
@@ -458,7 +472,7 @@
       "path": "adr/adr-index.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 16381,
+      "size_bytes": 18111,
       "type": "decision"
     },
     {
@@ -731,7 +745,7 @@
       "path": "architecture/README.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 1604,
+      "size_bytes": 1888,
       "type": "index"
     },
     {
@@ -808,7 +822,7 @@
       "path": "architecture/framework-overview.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 17942,
+      "size_bytes": 21289,
       "type": "spec"
     },
     {
@@ -976,7 +990,7 @@
       "path": "dec/README.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 3468,
+      "size_bytes": 5043,
       "type": "index"
     },
     {
@@ -1522,7 +1536,7 @@
       "path": "guides/reference/README.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3479,
+      "size_bytes": 3766,
       "type": "index"
     },
     {
@@ -1536,7 +1550,7 @@
       "path": "guides/reference/autonomous-execution.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 23924,
+      "size_bytes": 23927,
       "type": "guide"
     },
     {
@@ -1571,7 +1585,7 @@
       "path": "guides/reference/docker-first-runtime-governance-roadmap.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 8187,
+      "size_bytes": 8201,
       "type": "guide"
     },
     {
@@ -1599,7 +1613,7 @@
       "path": "guides/reference/format-selection-guide.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 26073,
+      "size_bytes": 24960,
       "type": "guide"
     },
     {
@@ -1620,7 +1634,7 @@
       "path": "guides/reference/package-metadata-policy.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 14762,
+      "size_bytes": 17099,
       "type": "guide"
     },
     {
@@ -1669,7 +1683,7 @@
       "path": "guides/reference/repo-governance-operating-model.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 19426,
+      "size_bytes": 21316,
       "type": "guide"
     },
     {
@@ -1704,7 +1718,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 211835,
+      "size_bytes": 213475,
       "type": "guide"
     },
     {
@@ -1718,7 +1732,7 @@
       "path": "guides/reference/temporal-migration-playbook.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 6748,
+      "size_bytes": 6753,
       "type": "guide"
     },
     {
@@ -2019,21 +2033,28 @@
       "path": "operations/blueprint/bp-023-claim-centric-living-system-blueprint.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 8467,
+      "size_bytes": 14732,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 6379,
+      "size_bytes": 8768,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4724,
+      "size_bytes": 15932,
+      "type": "spec"
+    },
+    {
+      "path": "operations/blueprint/bp-026-tao-system-full-landing-plan.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 28253,
       "type": "spec"
     },
     {
@@ -2068,7 +2089,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 174354,
+      "size_bytes": 175137,
       "type": "spec"
     },
     {
@@ -2124,7 +2145,7 @@
       "path": "planning/cutover/co-002-cross-dialog-continuity-protocol.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 2125,
+      "size_bytes": 3669,
       "type": "plan"
     },
     {
@@ -2502,7 +2523,7 @@
       "path": "studies/creative-mode-template.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1282,
+      "size_bytes": 1278,
       "type": "spec"
     },
     {

@@ -31,7 +31,7 @@ from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-from scripts.run.policy.constants import POLICY_SKIP_HOSTED_CI_ENV  # noqa: E402
+from di_effect_tooling.repo.policy.constants import POLICY_SKIP_HOSTED_CI_ENV  # noqa: E402
 
 VALID_MODES = {'full', 'fast'}
 CROSS_PLATFORM_REPORT_PATH = 'var/reports/compliance/cross-platform-compat.json'

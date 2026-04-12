@@ -126,7 +126,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 - `agent-surface-contracts`: Is the change about the root agent entrypoint, shared OpenSpec workflow skills, canonical skill interfaces, or backend-neutral agent defaults?
 - `architecture-modeling`: Is the change about architecture model ownership, modeling artifacts, or the tool-specific truth used to render them?
 - `change-lifecycle`: Is the change about when a change is required, what belongs in an active change folder, how tasks advance, or when archive becomes authoritative?
-- `control-plane-coordination`: Is the change about how multiple agents coordinate, claim work, or enforce single-master provider rules?
+- `control-plane-coordination`: Is the change about how multiple agents coordinate, claim work, or enforce local-first worktree and remote projection rules?
 - `defaults-governance`: Is the change about where tracked defaults come from, how overrides resolve, or which default source is authoritative?
 - `document-lifecycle`: Is the change about lifecycle, freshness, naming, or authored-content protection for governed documents?
 - `evidence-thresholds`: Is the change about what evidence must exist, how it is retained, or how proof completeness is judged?

@@ -39,7 +39,9 @@ def test_collect_issues_flags_forbidden_legacy_term_without_context(tmp_path: Pa
 def test_collect_issues_flags_claim_centric_kernel_language(tmp_path: Path):
     target = tmp_path / 'docs' / 'active.md'
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text('The claim-centric living system remains the active kernel.\n', encoding='utf-8')
+    target.write_text(
+        'The claim-centric living system remains the active kernel.\n', encoding='utf-8'
+    )
     issues = module._collect_issues(  # noqa: SLF001
         tmp_path,
         targets=('docs/active.md',),
@@ -78,7 +80,9 @@ def test_collect_issues_flags_legacy_universal_gate_event_type(tmp_path: Path):
 def test_collect_issues_flags_chronicle_events_residue(tmp_path: Path):
     target = tmp_path / 'docs' / 'active.md'
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text('The active runtime still imports chronicle_events helpers.\n', encoding='utf-8')
+    target.write_text(
+        'The active runtime still imports chronicle_events helpers.\n', encoding='utf-8'
+    )
     issues = module._collect_issues(  # noqa: SLF001
         tmp_path,
         targets=('docs/active.md',),
@@ -90,7 +94,9 @@ def test_collect_issues_flags_chronicle_events_residue(tmp_path: Path):
 def test_collect_issues_flags_legacy_type_chronicle_shim(tmp_path: Path):
     target = tmp_path / 'docs' / 'active.md'
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text('Chronicle rows still expose legacy_type in active execution.\n', encoding='utf-8')
+    target.write_text(
+        'Chronicle rows still expose legacy_type in active execution.\n', encoding='utf-8'
+    )
     issues = module._collect_issues(  # noqa: SLF001
         tmp_path,
         targets=('docs/active.md',),
@@ -117,7 +123,9 @@ def test_collect_issues_flags_opportunity_telemetry_residue(tmp_path: Path):
 def test_collect_issues_flags_workflow_telemetry_residue(tmp_path: Path):
     target = tmp_path / 'docs' / 'active.md'
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text('Active code still imports di_effect_tooling.workflow.telemetry.\n', encoding='utf-8')
+    target.write_text(
+        'Active code still imports di_effect_tooling.workflow.telemetry.\n', encoding='utf-8'
+    )
     issues = module._collect_issues(  # noqa: SLF001
         tmp_path,
         targets=('docs/active.md',),
@@ -127,11 +135,19 @@ def test_collect_issues_flags_workflow_telemetry_residue(tmp_path: Path):
 
 
 def test_allows_legacy_context_requires_explicit_context() -> None:
-    assert module._allows_legacy_context('Chronicle rows still expose legacy_type in active execution.') is False  # noqa: SLF001
+    assert (
+        module._allows_legacy_context(
+            'Chronicle rows still expose legacy_type in active execution.'
+        )
+        is False
+    )  # noqa: SLF001
 
 
 def test_allows_legacy_context_accepts_explicit_legacy_residue_note() -> None:
-    assert module._allows_legacy_context('legacy residue remains documented for migration only.') is True  # noqa: SLF001
+    assert (
+        module._allows_legacy_context('legacy residue remains documented for migration only.')
+        is True
+    )  # noqa: SLF001
 
 
 def test_collect_issues_allows_legacy_term_in_historical_context(tmp_path: Path):

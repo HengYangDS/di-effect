@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 
 import di_effect_tooling.repo.task_execution_store as module
+from di_effect_stdlib.io.text import write_text
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -16,10 +18,7 @@ import di_effect_tooling.repo.task_execution_store as module
 
 def test_read_json_retries_transient_decode_errors(monkeypatch, tmp_path: Path) -> None:
     path = tmp_path / 'executions.json'
-    path.write_text(
-        '{"executions": {"exec-1": {"task_id": "task-1"}}}\n',
-        encoding='utf-8',
-    )
+    write_text(path, '{"executions": {"exec-1": {"task_id": "task-1"}}}\n')
     real_load = module.json.load
     calls = {'count': 0}
 
@@ -55,9 +54,7 @@ def test_write_json_uses_atomic_replace(monkeypatch, tmp_path: Path) -> None:
     )
 
     assert path.exists()
-    assert json.loads(path.read_text(encoding='utf-8')) == {
-        'executions': {'exec-1': {'task_id': 'task-1'}}
-    }
+    assert load_json_mapping_file(path) == {'executions': {'exec-1': {'task_id': 'task-1'}}}
     assert len(calls) == 1
     assert calls[0][1] == path
     assert calls[0][0].name.startswith('executions.json.')

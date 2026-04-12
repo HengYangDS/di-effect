@@ -15,6 +15,7 @@ from typing import Tuple
 
 from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_patch
 from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
+
 from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -375,7 +376,9 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
         score = int(item.get('score') or 0)
         metadata_snapshot = opportunity_scoring.opportunity_task_kernel_metadata_snapshot(item)
         kernel_compaction = bool(metadata_snapshot.get('kernel_compaction_frontload', False))
-        effective_score_threshold = min(score_threshold, 16) if kernel_compaction else score_threshold
+        effective_score_threshold = (
+            min(score_threshold, 16) if kernel_compaction else score_threshold
+        )
         effective_min_utility_score = (
             min(float(min_utility_score), 16.0) if kernel_compaction else float(min_utility_score)
         )
@@ -858,9 +861,7 @@ def _higher_risk_budget(*values: str) -> str:
     return best if rank else 'low'
 
 
-def _merge_acceptance_rows(
-    existing: Iterable[str], derived: Iterable[str]
-) -> List[str]:
+def _merge_acceptance_rows(existing: Iterable[str], derived: Iterable[str]) -> List[str]:
     """Merge acceptance rows while keeping first-seen order."""
     rows: List[str] = []
     seen = set()
@@ -871,6 +872,7 @@ def _merge_acceptance_rows(
         seen.add(value)
         rows.append(value)
     return rows
+
 
 def _planning_order_key(opportunity: Dict[str, object]) -> Tuple[int, int, int, str]:
     """Return deterministic planning order that frontloads compaction-backed opportunities."""

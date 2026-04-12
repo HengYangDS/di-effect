@@ -398,9 +398,7 @@ def _check_artifacts(
         except (OSError, TypeError, UnicodeDecodeError, ValueError):
             current_json = ''
     if md_path.exists():
-        current_md = _normalize_markdown_for_compare(
-            read_text(md_path, encoding='utf-8')
-        )
+        current_md = _normalize_markdown_for_compare(read_text(md_path, encoding='utf-8'))
     mismatches = []
     if current_json != expected_json:
         mismatches.append(json_path.as_posix())

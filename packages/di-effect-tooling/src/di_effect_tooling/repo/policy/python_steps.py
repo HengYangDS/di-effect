@@ -9,11 +9,11 @@ from pathlib import Path
 from typing import List
 from typing import Optional
 
+import di_effect_tooling.repo.policy.shared as policy_shared
+import di_effect_tooling.repo.policy.targets as policy_targets
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_STRICT_CONFIG
-from scripts.run.policy import shared as policy_shared
-from scripts.run.policy import targets as policy_targets
 
 # ============================================================================
 # Helpers
@@ -21,7 +21,13 @@ from scripts.run.policy import targets as policy_targets
 
 
 def _append_diff_window(command: List[str], *, base: Optional[str], head: Optional[str]) -> None:
-    """Append diff-window flags in stable order."""
+    """Append diff-window flags in stable order.
+
+    Args:
+        command (List[str]): Command list to extend.
+        base (Optional[str]): Base commit reference.
+        head (Optional[str]): Head commit reference.
+    """
     if base:
         command.extend(['--base', base])
     if head:
@@ -29,7 +35,13 @@ def _append_diff_window(command: List[str], *, base: Optional[str], head: Option
 
 
 def _append_changed_scope(command: List[str], *, base: Optional[str], head: Optional[str]) -> None:
-    """Append changed-only flags with optional diff window."""
+    """Append changed-only flags with optional diff window.
+
+    Args:
+        command (List[str]): Command list to extend.
+        base (Optional[str]): Base commit reference.
+        head (Optional[str]): Head commit reference.
+    """
     command.append('--changed-only')
     _append_diff_window(command, base=base, head=head)
 
@@ -40,7 +52,16 @@ def _extend_scoped_targets(
     *,
     label: str,
 ) -> bool:
-    """Extend a command with inline targets when still under the shared budget."""
+    """Extend a command with inline targets when still under the shared budget.
+
+    Args:
+        command (List[str]): Command list to extend.
+        targets (Optional[List[str]]): Target paths.
+        label (str): Label for telemetry.
+
+    Returns:
+        bool: True if targets were extended inline.
+    """
     if not targets:
         return False
     if policy_targets._should_inline_targets(targets):
@@ -57,7 +78,14 @@ def _append_pydoclint_step(
     changed_only: bool,
     changed_files: Optional[List[str]],
 ) -> None:
-    """Append pydoclint step when scoped targets exist or full-scope fallback is required."""
+    """Append pydoclint step when scoped targets exist or full-scope fallback is required.
+
+    Args:
+        steps (List[dict]): Steps list to extend.
+        root (Path): Repository root.
+        changed_only (bool): Whether to run in changed-only mode.
+        changed_files (Optional[List[str]]): List of changed files.
+    """
     _ = changed_only
     pydoclint_targets: Optional[List[str]] = None
     if changed_files is not None:
@@ -76,7 +104,14 @@ def _append_docstr_coverage_step(
     changed_only: bool,
     changed_files: Optional[List[str]],
 ) -> None:
-    """Append docstring-coverage step when scoped targets exist."""
+    """Append docstring-coverage step when scoped targets exist.
+
+    Args:
+        steps (List[dict]): Steps list to extend.
+        root (Path): Repository root.
+        changed_only (bool): Whether to run in changed-only mode.
+        changed_files (Optional[List[str]]): List of changed files.
+    """
     docstr_targets: Optional[List[str]] = None
     if changed_only and changed_files is not None:
         docstr_targets = policy_targets._collect_docstr_targets(root, changed_files)
@@ -100,7 +135,14 @@ def _append_public_import_contracts_step(
     changed_only: bool,
     changed_files: Optional[List[str]],
 ) -> None:
-    """Append public import contract step for relevant markdown and Python changes."""
+    """Append public import contract step for relevant markdown and Python changes.
+
+    Args:
+        steps (List[dict]): Steps list to extend.
+        root (Path): Repository root.
+        changed_only (bool): Whether to run in changed-only mode.
+        changed_files (Optional[List[str]]): List of changed files.
+    """
     _ = root
     targets: Optional[List[str]] = None
     if changed_only and changed_files is not None:
@@ -133,7 +175,14 @@ def _append_mypy_step(
     changed_files: Optional[List[str]],
     mypy_changed_only: bool,
 ) -> None:
-    """Append mypy step for changed package targets."""
+    """Append mypy step for changed package targets.
+
+    Args:
+        steps (List[dict]): Steps list to extend.
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+        mypy_changed_only (bool): Whether mypy should run in changed-only mode.
+    """
     mypy_targets: Optional[List[str]] = None
     if mypy_changed_only and changed_files is not None:
         mypy_targets = policy_targets._collect_changed_package_python_targets(root, changed_files)
@@ -151,7 +200,14 @@ def _append_ty_step(
     changed_files: Optional[List[str]],
     ty_changed_only: bool,
 ) -> None:
-    """Append ty step for changed package targets."""
+    """Append ty step for changed package targets.
+
+    Args:
+        steps (List[dict]): Steps list to extend.
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+        ty_changed_only (bool): Whether ty should run in changed-only mode.
+    """
     if sys.version_info < (3, 8):
         return
     if ty_changed_only and changed_files is None:
@@ -174,7 +230,18 @@ def _build_py36_step(
     base: Optional[str],
     head: Optional[str],
 ) -> Optional[dict]:
-    """Build py36 compatibility step when applicable."""
+    """Build py36 compatibility step when applicable.
+
+    Args:
+        root (Path): Repository root.
+        changed_only (bool): Whether to run in changed-only mode.
+        changed_files (Optional[List[str]]): List of changed files.
+        base (Optional[str]): Base commit reference.
+        head (Optional[str]): Head commit reference.
+
+    Returns:
+        Optional[dict]: Policy step payload or None.
+    """
     py36_targets: Optional[List[str]] = None
     if changed_only and changed_files is not None:
         py36_targets = policy_targets._collect_py36_targets(root, changed_files)

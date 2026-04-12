@@ -56,7 +56,10 @@ def run(
     """Run the command."""
     args = prepare_cli_args(
         ctx,
-        path=path, limit=limit, output=output, fail_on_revisit=fail_on_revisit,
+        path=path,
+        limit=limit,
+        output=output,
+        fail_on_revisit=fail_on_revisit,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

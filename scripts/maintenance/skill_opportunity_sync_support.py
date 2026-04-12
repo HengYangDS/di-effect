@@ -100,6 +100,7 @@ def _resolve_thresholds(args, *, policy_payload: Dict[str, object]) -> Dict[str,
         },
     }
 
+
 def _write_history(report_path: Path, payload: Dict[str, object]) -> None:
     """Write one timestamped history snapshot beside the latest report.
 

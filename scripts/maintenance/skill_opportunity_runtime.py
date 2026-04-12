@@ -16,6 +16,7 @@ from typing import Tuple
 
 from di_effect_contracts.repo.event_rows import event_status
 from di_effect_contracts.repo.event_rows import event_text
+
 from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_HISTORY_DIR
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
@@ -23,11 +24,11 @@ from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS
 from di_effect_tooling.repo.skill_discovery.diagnostics import (
     render_skill_discovery_diagnostics_markdown,
 )
-from di_effect_tooling.workflow.jsonio import utc_now_timestamp
-from di_effect_tooling.workflow.opportunity_trends import build_previous_item_map
 from di_effect_tooling.workflow.coercion import clamp_float
 from di_effect_tooling.workflow.coercion import parse_float
 from di_effect_tooling.workflow.coercion import parse_utc_timestamp
+from di_effect_tooling.workflow.jsonio import utc_now_timestamp
+from di_effect_tooling.workflow.opportunity_trends import build_previous_item_map
 
 # ============================================================================
 # Config
@@ -863,6 +864,8 @@ def _add_sample(bucket: Dict[str, object], sample: str) -> None:
     samples.append(sample)
     if len(samples) > 6:
         del samples[0]
+
+
 def _parse_ts(raw: str) -> Optional[datetime]:
     """Parse an event timestamp."""
     return parse_utc_timestamp(raw)

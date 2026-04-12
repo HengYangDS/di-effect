@@ -27,6 +27,7 @@ from typing import Type
 from di_effect_contracts.repo.transition_capsule import normalize_transition_capsule_patch
 from di_effect_contracts.repo.transition_capsule import resolve_handoff_json_ref_fields
 from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
+
 from di_effect_stdlib.config.loaders.files import dump_json_mapping
 from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
 from di_effect_stdlib.config.loaders.files import write_json_mapping
@@ -408,8 +409,9 @@ def _normalize_record(execution_id: str, raw: object) -> Dict[str, Any]:
         'created': str(data.get('created') or '').strip(),
         'updated': str(data.get('updated') or '').strip(),
         'disposition': str(data.get('disposition') or '').strip(),
-        'task_branch': str(transition_capsule.get('task_branch') or data.get('task_branch') or '')
-        .strip(),
+        'task_branch': str(
+            transition_capsule.get('task_branch') or data.get('task_branch') or ''
+        ).strip(),
         'agent_id': str(transition_capsule.get('actor_id') or data.get('agent_id') or '').strip(),
         'checkout_root': str(
             transition_capsule.get('checkout_root') or data.get('checkout_root') or ''
@@ -443,10 +445,7 @@ def _normalize_record(execution_id: str, raw: object) -> Dict[str, Any]:
 
 def _storage_record(record: Dict[str, Any]) -> Dict[str, Any]:
     """Return the compact persisted execution record for one normalized runtime record."""
-    payload = {
-        field: str(record.get(field) or '').strip()
-        for field in _STORAGE_REQUIRED_FIELDS
-    }
+    payload = {field: str(record.get(field) or '').strip() for field in _STORAGE_REQUIRED_FIELDS}
     for field in _STORAGE_OPTIONAL_TEXT_FIELDS:
         token = str(record.get(field) or '').strip()
         if token:
@@ -469,18 +468,25 @@ def _resolve_execution_transition_capsule(
         {
             **data,
             'execution_id': data.get('execution_id') or execution_id,
-            'execution_disposition': data.get('execution_disposition') or data.get('disposition') or '',
+            'execution_disposition': data.get('execution_disposition')
+            or data.get('disposition')
+            or '',
         }
     )
     if not str(payload.get('execution_id') or '').strip():
-        payload['execution_id'] = str(data.get('execution_id') or execution_id).strip() or execution_id
+        payload['execution_id'] = (
+            str(data.get('execution_id') or execution_id).strip() or execution_id
+        )
     if not str(payload.get('execution_disposition') or '').strip():
         payload['execution_disposition'] = str(data.get('disposition') or '').strip()
     if not str(payload.get('updated') or '').strip():
         payload['updated'] = str(data.get('updated') or '').strip()
     if not str(payload.get('actor_id') or '').strip():
         payload['actor_id'] = str(data.get('agent_id') or '').strip()
-    if not str(payload.get('subject_kind') or '').strip() and str(data.get('task_id') or '').strip():
+    if (
+        not str(payload.get('subject_kind') or '').strip()
+        and str(data.get('task_id') or '').strip()
+    ):
         payload['subject_kind'] = 'task'
     if not str(payload.get('subject_id') or '').strip():
         payload['subject_id'] = str(data.get('task_id') or '').strip()

@@ -151,6 +151,8 @@ def _target_action_label(result) -> str:
     if result.bootstrap.created:
         return 'Created'
     return 'Reused'
+
+
 # ============================================================================
 # Main
 # ============================================================================

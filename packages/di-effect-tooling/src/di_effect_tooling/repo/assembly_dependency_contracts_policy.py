@@ -187,14 +187,10 @@ def _validated_dependency_graph(rows: Tuple[AssemblyDependencyContract, ...]) ->
     cycles = kernel.detect_cycles(relation_types=(_ASSEMBLY_DEPENDENCY_RELATION,))
     if cycles:
         cycle_names = [
-            rows_by_id[node_id].assembly
-            for node_id in cycles[0]
-            if node_id in rows_by_id
+            rows_by_id[node_id].assembly for node_id in cycles[0] if node_id in rows_by_id
         ]
         cycle_path = (*tuple(cycle_names), cycle_names[0])
-        message = 'assembly dependency cycle detected: {0}'.format(
-            ' -> '.join(cycle_path)
-        )
+        message = 'assembly dependency cycle detected: {0}'.format(' -> '.join(cycle_path))
         raise ValueError(message)
     return kernel
 

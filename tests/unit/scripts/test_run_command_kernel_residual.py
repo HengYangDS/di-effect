@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 
 import pytest
 
@@ -201,7 +202,7 @@ def test_run_prepares_cli_args_before_dispatch_residual(
     module,
     run_kwargs: dict,
     expected_fields: dict,
-    ctx_args: list[str],
+    ctx_args: List[str],
     expected_run_tail: tuple,
 ) -> None:
     calls = {}
@@ -213,7 +214,8 @@ def test_run_prepares_cli_args_before_dispatch_residual(
         payload = {
             key: value
             for key, value in kwargs.items()
-            if key not in {'config_path', 'config_section', 'log_json', 'script_path', 'applied_attr'}
+            if key
+            not in {'config_path', 'config_section', 'log_json', 'script_path', 'applied_attr'}
         }
         return SimpleNamespace(**payload)
 

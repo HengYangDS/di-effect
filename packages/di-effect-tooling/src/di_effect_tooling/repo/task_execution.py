@@ -17,6 +17,7 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
+
 from di_effect_tooling.repo.task_execution_store import current_execution_for_task
 from di_effect_tooling.repo.task_execution_store import execution_id_for_task
 from di_effect_tooling.repo.task_execution_store import execution_registry_lock_path

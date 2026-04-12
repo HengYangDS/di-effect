@@ -9,9 +9,9 @@ from types import SimpleNamespace
 
 import pytest
 
+import di_effect_tooling.repo.policy.changes as policy_changes
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from scripts.run import run_policy as run_policy_module
-from scripts.run.policy import changes as policy_changes
 from tests._json import parse_json_mapping_text
 
 # ============================================================================

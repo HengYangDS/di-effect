@@ -25,7 +25,9 @@ def test_run_cli_uses_prepared_args_for_optional_steps(monkeypatch, tmp_path) ->
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_configure_local', lambda root: calls.append(('local', root)))
     monkeypatch.setattr(module, '_configure_global', lambda: calls.append(('global',)))
-    monkeypatch.setattr(module, '_register_maintenance', lambda root: calls.append(('register', root)))
+    monkeypatch.setattr(
+        module, '_register_maintenance', lambda root: calls.append(('register', root))
+    )
 
     code = module.run_cli(
         ctx=ctx,
@@ -65,7 +67,9 @@ def test_run_cli_skips_optional_steps_when_prepared_args_disable_them(
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_configure_local', lambda root: calls.append(('local', root)))
     monkeypatch.setattr(module, '_configure_global', lambda: calls.append(('global',)))
-    monkeypatch.setattr(module, '_register_maintenance', lambda root: calls.append(('register', root)))
+    monkeypatch.setattr(
+        module, '_register_maintenance', lambda root: calls.append(('register', root))
+    )
 
     code = module.run_cli(
         ctx=object(),

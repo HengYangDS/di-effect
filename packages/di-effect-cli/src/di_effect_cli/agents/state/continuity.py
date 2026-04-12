@@ -14,13 +14,15 @@ from pathlib import Path
 from typing import Any
 from typing import Dict
 from typing import Optional
+from typing import Tuple
+
+from di_effect_contracts.repo.transition_capsule import resolve_handoff_json_ref_fields
+from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
+from di_effect_contracts.repo.transition_capsule import transition_capsule_has_handoff
 
 from di_effect_cli.agents.io.paths import handoff_json_path
 from di_effect_cli.agents.io.paths import path_ref
 from di_effect_cli.agents.state.executions import current_execution_for_task
-from di_effect_contracts.repo.transition_capsule import resolve_handoff_json_ref_fields
-from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
-from di_effect_contracts.repo.transition_capsule import transition_capsule_has_handoff
 from di_effect_stdlib.config.loaders.files import load_json_mapping
 
 # ============================================================================
@@ -52,9 +54,8 @@ def load_task_transition_capsule(
         if execution is not None
         else current_execution_for_task(str(task.get('id') or '').strip()) or {}
     )
-    if (
-        isinstance(resolved_execution.get('transition_capsule'), dict)
-        and resolved_execution.get('transition_capsule')
+    if isinstance(resolved_execution.get('transition_capsule'), dict) and resolved_execution.get(
+        'transition_capsule'
     ):
         return resolve_transition_capsule_snapshot(resolved_execution)
     handoff_json_ref = resolve_task_handoff_json_ref(
@@ -139,18 +140,28 @@ def _task_transition_capsule_fallback(
         or execution_capsule.get('task_branch')
         or '',
         'updated': task_capsule.get('updated') or execution_capsule.get('updated') or '',
-        'next_action': task_capsule.get('next_action') or execution_capsule.get('next_action') or '',
+        'next_action': task_capsule.get('next_action')
+        or execution_capsule.get('next_action')
+        or '',
         'agent_id': execution_capsule.get('actor_id') or execution.get('agent_id') or '',
-        'execution_id': execution_capsule.get('execution_id') or execution.get('execution_id') or '',
+        'execution_id': execution_capsule.get('execution_id')
+        or execution.get('execution_id')
+        or '',
         'execution_disposition': execution_capsule.get('execution_disposition')
         or execution.get('disposition')
         or '',
-        'checkout_root': execution_capsule.get('checkout_root') or execution.get('checkout_root') or '',
+        'checkout_root': execution_capsule.get('checkout_root')
+        or execution.get('checkout_root')
+        or '',
         'checkout_branch': execution_capsule.get('checkout_branch')
         or execution.get('checkout_branch')
         or '',
-        'checkout_kind': execution_capsule.get('checkout_kind') or execution.get('checkout_kind') or '',
-        'primary_root': execution_capsule.get('primary_root') or execution.get('primary_root') or '',
+        'checkout_kind': execution_capsule.get('checkout_kind')
+        or execution.get('checkout_kind')
+        or '',
+        'primary_root': execution_capsule.get('primary_root')
+        or execution.get('primary_root')
+        or '',
         'primary_expected_branch': execution_capsule.get('primary_expected_branch')
         or execution.get('primary_expected_branch')
         or '',
@@ -172,7 +183,7 @@ def _derived_task_handoff_json_ref(
     """Return the implied handoff JSON ref when continuity semantics are present."""
     if not task_id:
         return ''
-    sources: tuple[object, ...] = (task, execution)
+    sources: Tuple[object, ...] = (task, execution)
     if isinstance(transition_capsule, dict) and transition_capsule:
         sources = ({'transition_capsule': transition_capsule}, *sources)
     for source in sources:

@@ -14,7 +14,6 @@ import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -156,81 +155,6 @@ def run_cli(
 def _repo_root_from_script() -> Path:
     """Return the repository root for this script location."""
     return Path(__file__).resolve().parents[2]
-
-
-def _resolve_requirements_path(
-    *,
-    root: Path,
-    group: str,
-    require_lock: bool = False,
-    prefer_lock: bool = True,
-) -> Path:
-    """Resolve one requirements file path for a named group."""
-    stem = _GROUP_STEMS.get(group)
-    if stem is None:
-        message = 'Unknown requirements group: {0}'.format(group)
-        raise KeyError(message)
-    requirements_dir = root / _REQUIREMENTS_REL
-    lock_path = requirements_dir / (stem + _LOCK_SUFFIX)
-    txt_path = requirements_dir / (stem + _TXT_SUFFIX)
-    if require_lock:
-        if lock_path.is_file():
-            return lock_path
-        message = 'Required lockfile not found: {0}'.format(lock_path)
-        raise FileNotFoundError(message)
-    if prefer_lock and lock_path.is_file():
-        return lock_path
-    if txt_path.is_file():
-        return txt_path
-    if lock_path.is_file():
-        return lock_path
-    message = 'No requirements file found for group {0}: {1} or {2}'.format(
-        group,
-        lock_path,
-        txt_path,
-    )
-    raise FileNotFoundError(message)
-
-
-def _build_install_command(
-    *,
-    installer: str,
-    requirements_path: Path,
-    python_cmd: str,
-) -> List[str]:
-    """Build one install command for the selected installer backend."""
-    resolved_path = str(requirements_path)
-    if installer == 'pip':
-        return [
-            python_cmd,
-            '-m',
-            'pip',
-            'install',
-            '--disable-pip-version-check',
-            '-r',
-            resolved_path,
-        ]
-    if installer == 'uv-sync':
-        return ['uv', 'pip', 'sync', '--python', python_cmd, resolved_path]
-    if installer == 'uv-install':
-        return ['uv', 'pip', 'install', '--python', python_cmd, '-r', resolved_path]
-    message = 'Unsupported installer: {0}'.format(installer)
-    raise ValueError(message)
-
-
-def _build_pip_upgrade_command(python_cmd: str) -> List[str]:
-    """Build the pip upgrade command respecting old-Python constraints."""
-    version = _python_version(python_cmd)
-    pip_spec = 'pip<24' if version < _PIP24_MINIMUM else 'pip'
-    return [
-        python_cmd,
-        '-m',
-        'pip',
-        'install',
-        '--disable-pip-version-check',
-        '--upgrade',
-        pip_spec,
-    ]
 
 
 def _resolve_repo_root(raw_value: str) -> Path:

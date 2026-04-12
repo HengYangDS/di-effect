@@ -188,6 +188,7 @@ def _normalized_terms(terms: Optional[Mapping[str, float]]) -> Dict[str, float]:
         normalized[name] = max(0.0, value)
     return normalized
 
+
 def _parse_float_optional(value: object) -> Optional[float]:
     """Parse float when possible, otherwise return None.
 

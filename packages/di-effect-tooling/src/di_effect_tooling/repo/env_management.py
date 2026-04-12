@@ -25,7 +25,6 @@ from di_effect_tooling.repo.env_contract import HostEnvContract
 from di_effect_tooling.repo.env_contract import load_conda_environment_baseline
 from di_effect_tooling.repo.env_contract import load_host_env_contract
 from di_effect_tooling.repo.env_contract import normalize_python_minor
-from di_effect_tooling.repo.env_contract import resolve_repo_root
 
 # ============================================================================
 # Types and Constants
@@ -332,7 +331,7 @@ def _resolve_requirements_path(contract: HostEnvContract) -> str:
 
     try:
         return str(
-            install_requirements._resolve_requirements_path(  # noqa: SLF001
+            install_requirements._resolve_requirements_path(
                 root=contract.root,
                 group=contract.requirements_group,
                 require_lock=True,

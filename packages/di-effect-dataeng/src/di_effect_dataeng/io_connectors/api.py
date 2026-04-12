@@ -21,6 +21,7 @@ from urllib.request import Request
 from urllib.request import urlopen
 
 from di_effect_adapters.object_store import coerce_object_payload_bytes
+
 from di_effect_core.normalize.numbers import normalize_float
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -72,9 +73,7 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
         metadata.get('source.retry.attempts') or params.pop('retry.attempts', 1),
         default=1,
     )
-    wait_s = normalize_float(
-        metadata.get('source.retry.wait_s') or params.pop('retry.wait_s', 0.0)
-    )
+    wait_s = normalize_float(metadata.get('source.retry.wait_s') or params.pop('retry.wait_s', 0.0))
     backoff = normalize_float(
         metadata.get('source.retry.backoff') or params.pop('retry.backoff', 2.0)
     )

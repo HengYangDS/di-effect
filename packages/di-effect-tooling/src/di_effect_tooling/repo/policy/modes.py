@@ -9,15 +9,15 @@ from typing import Optional
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_tooling.cli.runtime import typer
-from scripts.run.policy.constants import POLICY_MODE_ENV
-from scripts.run.policy.constants import POLICY_MODE_FAST
-from scripts.run.policy.constants import POLICY_MODE_FULL
-from scripts.run.policy.constants import POLICY_MODE_LOCAL
-from scripts.run.policy.constants import POLICY_MODE_SCHEDULED
-from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_CHANGED
-from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_ENV
-from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_FULL
-from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_WARN
+from di_effect_tooling.repo.policy.constants import POLICY_MODE_ENV
+from di_effect_tooling.repo.policy.constants import POLICY_MODE_FAST
+from di_effect_tooling.repo.policy.constants import POLICY_MODE_FULL
+from di_effect_tooling.repo.policy.constants import POLICY_MODE_LOCAL
+from di_effect_tooling.repo.policy.constants import POLICY_MODE_SCHEDULED
+from di_effect_tooling.repo.policy.constants import SECTION_GOVERNANCE_STAGE_CHANGED
+from di_effect_tooling.repo.policy.constants import SECTION_GOVERNANCE_STAGE_ENV
+from di_effect_tooling.repo.policy.constants import SECTION_GOVERNANCE_STAGE_FULL
+from di_effect_tooling.repo.policy.constants import SECTION_GOVERNANCE_STAGE_WARN
 
 # ============================================================================
 # Helpers
@@ -25,7 +25,14 @@ from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_WARN
 
 
 def _validate_list_mode(args: SimpleNamespace) -> None:
-    """Validate list-mode CLI flags."""
+    """Validate list-mode CLI flags.
+
+    Args:
+        args (SimpleNamespace): CLI arguments.
+
+    Raises:
+        typer.BadParameter: If list flags are inconsistent.
+    """
     if args.list_json and not args.list_gates:
         raise typer.BadParameter('--json requires --list.')
     if args.list_verbose and not args.list_gates:
@@ -33,7 +40,17 @@ def _validate_list_mode(args: SimpleNamespace) -> None:
 
 
 def _normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
-    """Normalize policy mode aliases."""
+    """Normalize policy mode aliases.
+
+    Args:
+        raw (Optional[str]): Raw mode string.
+
+    Returns:
+        Optional[str]: Normalized mode string.
+
+    Raises:
+        typer.BadParameter: If the mode string is invalid.
+    """
     if not raw:
         return None
     value = raw.strip().lower()
@@ -51,7 +68,11 @@ def _normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
 
 
 def _apply_policy_mode(args: SimpleNamespace) -> None:
-    """Apply mode defaults from CLI/env to args."""
+    """Apply mode defaults from CLI/env to args.
+
+    Args:
+        args (SimpleNamespace): CLI arguments.
+    """
     mode = _normalize_policy_mode(args.policy_mode)
     if mode is None:
         mode = _normalize_policy_mode(get_env(POLICY_MODE_ENV, default=None))
@@ -71,7 +92,17 @@ def _apply_policy_mode(args: SimpleNamespace) -> None:
 
 
 def _normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
-    """Normalize section-governance stage aliases."""
+    """Normalize section-governance stage aliases.
+
+    Args:
+        raw (Optional[str]): Raw stage string.
+
+    Returns:
+        Optional[str]: Normalized stage string.
+
+    Raises:
+        typer.BadParameter: If the stage string is invalid.
+    """
     if not raw:
         return None
     value = raw.strip().lower()
@@ -88,7 +119,14 @@ def _normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
 
 
 def _resolve_section_governance_stage(policy_mode: str) -> str:
-    """Resolve governance stage with mode-aware defaults."""
+    """Resolve governance stage with mode-aware defaults.
+
+    Args:
+        policy_mode (str): Active policy mode.
+
+    Returns:
+        str: Resolved governance stage.
+    """
     stage = _normalize_section_governance_stage(get_env(SECTION_GOVERNANCE_STAGE_ENV, default=None))
     if stage is not None:
         return stage

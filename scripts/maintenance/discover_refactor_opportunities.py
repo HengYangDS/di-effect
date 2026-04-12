@@ -25,6 +25,7 @@ from di_effect_contracts.repo.chronicle_rows import chronicle_is_event
 from di_effect_contracts.repo.chronicle_rows import chronicle_row_tokens
 from di_effect_contracts.repo.chronicle_rows import chronicle_transition_reuse_decisions
 from di_effect_contracts.repo.event_rows import event_timestamp
+
 from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_lines
@@ -276,9 +277,7 @@ def _build_report(  # noqa: PLR0913
     quality_signal = _collect_quality_signal(quality_trends_path, cutoff=cutoff)
     cross_platform_signals = _collect_cross_platform_signals(cross_platform_report_path)
     ssot_shadow_signals = ssot_signals.collect_ssot_shadow_signals(root)
-    ssot_churn_overlap_signals = _collect_ssot_churn_overlap_signals(
-        chronicle_path, cutoff=cutoff
-    )
+    ssot_churn_overlap_signals = _collect_ssot_churn_overlap_signals(chronicle_path, cutoff=cutoff)
     dry_signals = profile_signals._collect_dry_duplicate_signals(python_profiles)
     semantic_clone_signals = profile_signals._collect_semantic_clone_signals(python_profiles)
     solid_signals = profile_signals._collect_solid_signals(python_profiles)

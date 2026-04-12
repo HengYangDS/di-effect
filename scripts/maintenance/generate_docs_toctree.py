@@ -60,7 +60,8 @@ def run(
     """Run the command."""
     args = prepare_cli_args(
         ctx,
-        check=check, output_path=output_path,
+        check=check,
+        output_path=output_path,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

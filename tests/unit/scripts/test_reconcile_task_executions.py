@@ -159,7 +159,6 @@ def test_run_reports_blocked_entries(monkeypatch, tmp_path: Path) -> None:
     assert any('Primary checkout remains on dev' in message for message in messages)
 
 
-
 def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path) -> None:
     calls = {}
     ctx = object()
@@ -199,6 +198,7 @@ def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path) -> N
     assert calls['cli_kwargs']['log_json'] is True
     assert calls['cli_kwargs']['script_path'] == Path(module.__file__)
     assert calls['run'][1] == tmp_path
+
 
 def test_main_delegates_to_run_app(monkeypatch) -> None:
     monkeypatch.setattr(module, 'run_app', lambda app: 9)

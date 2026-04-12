@@ -10,7 +10,6 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 from typing import Optional
 from typing import Tuple
 
@@ -78,6 +77,7 @@ class PackageTopologyRecord:
     disposition: str
     reason: str
     target: Optional[str] = None
+
 
 # ============================================================================
 # Private Helpers
@@ -163,9 +163,7 @@ def _parse_package_topology_rows(raw: object) -> Tuple[PackageTopologyRecord, ..
         reason = _require_non_empty_string(item.get('reason'), field='package.reason')
         target = _optional_string(item.get('target'), field='package.target')
         if disposition in {'keep', 'dissolve'} and target is not None:
-            raise ValueError(
-                'package.target must be empty when package.disposition is not "fold"'
-            )
+            raise ValueError('package.target must be empty when package.disposition is not "fold"')
         if disposition == 'fold':
             if target is None:
                 raise ValueError('package.target must be set when package.disposition = "fold"')

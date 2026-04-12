@@ -439,10 +439,7 @@ def _build_script_reference_graph(root: Path, script_paths: Iterable[str]) -> Gr
     """
     known_paths = tuple(sorted(set(script_paths)))
     known_path_set = set(known_paths)
-    nodes = (
-        GraphNode(rel, kind=_SCRIPT_REFERENCE_NODE_KIND)
-        for rel in known_paths
-    )
+    nodes = (GraphNode(rel, kind=_SCRIPT_REFERENCE_NODE_KIND) for rel in known_paths)
     edges = []
     for rel in known_paths:
         path = root / rel

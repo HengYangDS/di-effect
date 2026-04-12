@@ -96,13 +96,13 @@ def _write_shadow_state(
     write_json_document(
         path,
         {
-                        'schema_version': _SHADOW_STATE_SCHEMA_VERSION,
-                        'head': str(head or '').strip(),
-                        'dirty_paths': _normalize_dirty_paths(dirty_paths),
-                        'docker_container_id': str(docker_container_id or '').strip(),
-                        'docker_source_objects_dir': str(docker_source_objects_dir or '').strip(),
-                        'docker_alternates_target': str(docker_alternates_target or '').strip(),
-                    },
+            'schema_version': _SHADOW_STATE_SCHEMA_VERSION,
+            'head': str(head or '').strip(),
+            'dirty_paths': _normalize_dirty_paths(dirty_paths),
+            'docker_container_id': str(docker_container_id or '').strip(),
+            'docker_source_objects_dir': str(docker_source_objects_dir or '').strip(),
+            'docker_alternates_target': str(docker_alternates_target or '').strip(),
+        },
         indent=2,
         encoding='utf-8',
     )
@@ -125,7 +125,9 @@ def _docker_container_cache_path(root: Path, *, container_id: str) -> Path:
 def _load_docker_container_cache(root: Path, *, container_id: str) -> Dict[str, str]:
     """Load cached Docker container metadata when present."""
     try:
-        raw = load_optional_json_mapping(_docker_container_cache_path(root, container_id=container_id))
+        raw = load_optional_json_mapping(
+            _docker_container_cache_path(root, container_id=container_id)
+        )
     except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return {'source_objects_dir': ''}
     return {'source_objects_dir': str(raw.get('source_objects_dir') or '').strip()}

@@ -80,7 +80,8 @@ def run(
     """Run the opportunity learning/tuning bundle."""
     args = prepare_cli_args(
         ctx,
-        profile=profile, fail_fast=fail_fast,
+        profile=profile,
+        fail_fast=fail_fast,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

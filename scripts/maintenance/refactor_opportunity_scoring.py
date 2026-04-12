@@ -10,8 +10,10 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Set
 
 from di_effect_contracts.repo.task_kernel_metadata import merge_task_kernel_metadata_snapshots
+
 from di_effect_stdlib.config.loaders.files import load_optional_jsonl_mappings
 from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.workflow.coercion import parse_float_or_default
@@ -99,9 +101,7 @@ def _weighted_signal_score(
     return max(1, round(weighted))
 
 
-def _priority_from_score(
-    *, score: int, destructive: bool, kernel_compaction: bool = False
-) -> int:
+def _priority_from_score(*, score: int, destructive: bool, kernel_compaction: bool = False) -> int:
     """Map score to priority with destructive bias."""
     if destructive and score >= 35:
         return 4
@@ -154,9 +154,7 @@ def _kernel_compaction_metadata(
         details=details,
         signal_rows=signal_rows,
     )
-    detail_sources = list(
-        _compaction_detail_sources(details=details, signal_rows=signal_rows)
-    )
+    detail_sources = list(_compaction_detail_sources(details=details, signal_rows=signal_rows))
     return {
         'kernel_compaction_frontload': frontload,
         'compaction_required': frontload
@@ -311,6 +309,7 @@ def _acceptance_for_opportunity(
         acceptance.append('Creative brief is present and convergence gates pass.')
     return acceptance
 
+
 def _load_jsonl(path: Path) -> List[Dict[str, object]]:
     """Load JSONL rows from disk."""
     return load_optional_jsonl_mappings(path, skip_invalid=True)
@@ -341,7 +340,7 @@ def _compaction_detail_sources(
 ) -> Sequence[Dict[str, object]]:
     """Yield detail mappings that may carry compaction metadata."""
     sources: List[Dict[str, object]] = []
-    seen: set[int] = set()
+    seen: Set[int] = set()
     if isinstance(details, dict):
         _append_detail_source(sources, seen, details)
         nested = details.get('chronicle_compaction_required')
@@ -412,7 +411,7 @@ def _merged_detail_tokens(details: Sequence[Dict[str, object]], *, key: str) -> 
 
 
 def _append_detail_source(
-    sources: List[Dict[str, object]], seen: set[int], detail: Dict[str, object]
+    sources: List[Dict[str, object]], seen: Set[int], detail: Dict[str, object]
 ) -> None:
     """Append one unique detail mapping."""
     marker = id(detail)

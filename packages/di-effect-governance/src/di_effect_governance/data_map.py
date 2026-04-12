@@ -16,9 +16,9 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
+from di_effect_core.graph.kernel import GraphKernel
 from di_effect_core.graph.lineage import LineageEdge
 from di_effect_core.graph.lineage import build_lineage_kernel
-from di_effect_core.graph.kernel import GraphKernel
 from di_effect_governance.access import AccessDecision
 from di_effect_governance.access import AccessPolicy
 from di_effect_governance.audit import build_audit_event
@@ -433,9 +433,6 @@ def _lineage_kernel(snapshot: Mapping[str, object]) -> GraphKernel:
     """Build one lineage graph kernel from a snapshot."""
     edge_pairs = _edge_set(snapshot)
     return build_lineage_kernel(
-        (
-            LineageEdge(upstream=src, downstream=dst)
-            for src, dst in sorted(edge_pairs)
-        ),
+        (LineageEdge(upstream=src, downstream=dst) for src, dst in sorted(edge_pairs)),
         asset_ids=tuple(sorted(_index_datasets(snapshot))),
     )

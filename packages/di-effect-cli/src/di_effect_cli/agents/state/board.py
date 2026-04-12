@@ -13,6 +13,9 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
+from di_effect_contracts.repo.transition_capsule import transition_capsule_has_handoff
+
 from di_effect_cli.agents.core.constants import STATUS_LABELS
 from di_effect_cli.agents.core.constants import STATUS_ORDER
 from di_effect_cli.agents.core.time import now_ts
@@ -30,8 +33,6 @@ from di_effect_cli.agents.state.projection import STATE_PROJECTION_ORDER
 from di_effect_cli.agents.state.projection import build_state_projection
 from di_effect_cli.agents.state.projection import state_projection_counts
 from di_effect_cli.agents.state.tasks import build_state
-from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
-from di_effect_contracts.repo.transition_capsule import transition_capsule_has_handoff
 from di_effect_stdlib.io.text import write_text
 
 # ============================================================================

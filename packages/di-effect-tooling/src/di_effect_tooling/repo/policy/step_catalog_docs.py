@@ -7,9 +7,9 @@
 import sys
 from typing import List
 
+import di_effect_tooling.repo.policy.constants as policy_constants
+import di_effect_tooling.repo.policy.shared as policy_shared
 from scripts.run import doc_checks_markdown_lint
-from scripts.run.policy import constants as policy_constants
-from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
 # Helpers

@@ -162,6 +162,8 @@ def _run(args: SimpleNamespace, *, current_root: Path) -> int:
         emit_line(str(exc), file=sys.stderr)
         return 1
     return 0
+
+
 def _run_post_create_actions(args: SimpleNamespace, *, worktree_root: Path) -> None:
     """Run optional post-create actions for the new worktree.
 

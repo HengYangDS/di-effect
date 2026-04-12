@@ -2,7 +2,7 @@
 
 ## Status
 - State: implementing
-- Progress: 8/10 completed
+- Progress: 9/10 completed
 - Last Updated: 2026-04-12
 
 ## Waves
@@ -21,8 +21,8 @@
 - [x] 3.1: Retire legacy `scripts/ops/` and `scripts/env/` redirection.
 - [x] 3.2: Formalize the `di-effect-cli` as the authoritative control-plane tool.
 
-### Wave 4: Duplication and Compaction Enforcement
-- [ ] 4.1: Audit and compact redundant explanations/implementations across all packages.
+### Wave 4: Duplication and Compaction Enforcement [completed]
+- [x] 4.1: Audit and compact redundant explanations/implementations across all packages.
 
 ### Wave 5: Runtime and Chronicle Hardening
 - [ ] 5.1: Harden the repository against "mixed-ontology" drift by enabling strict pre-commit gates.

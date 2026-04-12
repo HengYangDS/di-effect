@@ -459,6 +459,7 @@ CHECK_CASES = (
 def _retired_entrypoint_token() -> str:
     return ''.join(('apply_', 'cli_', 'options('))
 
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -485,7 +486,8 @@ def test_run_prepares_cli_args_before_dispatch_residual(
         payload = {
             key: value
             for key, value in kwargs.items()
-            if key not in {'config_path', 'config_section', 'log_json', 'script_path', 'applied_attr'}
+            if key
+            not in {'config_path', 'config_section', 'log_json', 'script_path', 'applied_attr'}
         }
         return SimpleNamespace(**payload)
 

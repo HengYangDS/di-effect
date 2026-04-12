@@ -152,7 +152,6 @@ def test_run_returns_non_zero_in_strict_mode_when_forbidden_refs_remain(
     assert code == 1
 
 
-
 def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path) -> None:
     calls = {}
     ctx = object()
@@ -195,6 +194,7 @@ def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path) -> N
     assert calls['cli_kwargs']['log_json'] is True
     assert calls['cli_kwargs']['script_path'] == Path(module.__file__)
     assert calls['run'][1] == tmp_path
+
 
 def test_main_delegates_to_run_app(monkeypatch) -> None:
     monkeypatch.setattr(module, 'run_app', lambda app: 9)

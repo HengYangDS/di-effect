@@ -18,7 +18,6 @@ from contextlib import contextmanager
 from contextlib import suppress
 from pathlib import Path
 from types import SimpleNamespace
-from typing import NamedTuple
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -29,10 +28,14 @@ from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.env_contract import HostEnvContract
+from di_effect_tooling.repo.env_contract import load_conda_environment_baseline
+from di_effect_tooling.repo.env_contract import normalize_python_minor
 from di_effect_tooling.repo.env_contract import resolve_repo_root
+from di_effect_tooling.repo.env_management import HostEnvStatus
 from di_effect_tooling.repo.env_management import apply_host_env
 from di_effect_tooling.repo.env_management import doctor_host_env
-from di_effect_tooling.repo.env_management import HostEnvStatus
+from scripts.env import install_requirements
 
 # ============================================================================
 # Types and Constants
@@ -49,19 +52,6 @@ _ACTIVE_HOST_ENV_LOCKS = set()
 # ============================================================================
 
 app = typer.Typer(help='Manage the canonical host development environment.', add_completion=False)
-
-
-class HostEnvStatus(NamedTuple):
-    """Resolved status for the canonical host environment."""
-
-    contract: HostEnvContract
-    manager: str
-    ready: bool
-    env_exists: bool
-    python_path: str
-    python_version: str
-    requirements_path: str
-    issues: Tuple[str, ...]
 
 
 def _apply_cli_command(
@@ -82,7 +72,7 @@ def _apply_cli_command(
         script_path=Path(__file__),
         **vars(args),
     )
-    status = _apply_host_env(
+    status = apply_host_env(
         _cli_root(str(args.repo_root or '')),
         manager_override=str(args.manager or ''),
     )
@@ -107,7 +97,7 @@ def _doctor_cli_command(
         script_path=Path(__file__),
         **vars(args),
     )
-    status = _doctor_host_env(
+    status = doctor_host_env(
         _cli_root(str(args.repo_root or '')),
         manager_override=str(args.manager or ''),
     )
@@ -133,10 +123,11 @@ def _python_cli_command(
         script_path=Path(__file__),
         **vars(args),
     )
+    root = _cli_root(str(args.repo_root or ''))
     if args.ensure:
-        status = _apply_host_env(root, manager_override=str(args.manager or ''))
+        status = apply_host_env(root, manager_override=str(args.manager or ''))
     else:
-        status = _doctor_host_env(root, manager_override=str(args.manager or ''))
+        status = doctor_host_env(root, manager_override=str(args.manager or ''))
     if not status.ready:
         return _emit_status(status)
     sys.stdout.write('{0}\n'.format(status.python_path))
@@ -236,16 +227,6 @@ def _cli_root(repo_root: str) -> Path:
     if repo_root:
         return resolve_repo_root(Path(repo_root).expanduser())
     return resolve_repo_root()
-
-
-def _doctor_host_env(root: Optional[Path] = None, manager_override: str = '') -> HostEnvStatus:
-    """Inspect the canonical host environment without mutating it."""
-    return doctor_host_env(root, manager_override=manager_override)
-
-
-def _apply_host_env(root: Optional[Path] = None, manager_override: str = '') -> HostEnvStatus:
-    """Ensure the canonical host environment exists and matches the tracked contract."""
-    return apply_host_env(root, manager_override=manager_override)
 
 
 def _collect_contract_issues(

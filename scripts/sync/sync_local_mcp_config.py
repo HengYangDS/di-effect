@@ -152,6 +152,8 @@ def _run(args: SimpleNamespace) -> int:
     write_text(target_path, rendered, encoding='utf-8', ensure_parent=True, newline='\n')
     emit_line('Updated repo-local MCP config:', str(target_path))
     return 0
+
+
 def _sanitize_local_payload(
     payload: Dict[str, object],
     *,

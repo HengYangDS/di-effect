@@ -5,9 +5,12 @@
 # ============================================================================
 
 import sys
+from typing import Callable
 from typing import Dict
 from typing import List
+from typing import Optional
 
+import di_effect_tooling.repo.policy.constants as policy_constants
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.repo.work_tracking_defaults import (
@@ -34,21 +37,26 @@ from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILIT
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_cli_args
-from scripts.run.policy import constants as policy_constants
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def _env_int(name: str, *, default: int, minimum: int = 0, env_get=get_env) -> int:
+def _env_int(
+    name: str,
+    *,
+    default: int,
+    minimum: int = 0,
+    env_get: Callable[[str, Optional[str]], Optional[str]] = get_env,
+) -> int:
     """Parse one integer environment value with fallback and lower bound.
 
     Args:
         name (str): Environment variable name.
         default (int): Fallback value when parse fails.
         minimum (int): Minimum returned value.
-        env_get: Environment lookup function used for override-aware reads.
+        env_get (Callable[[str, Optional[str]], Optional[str]]): Environment lookup function.
 
     Returns:
         int: Normalized integer value.
@@ -64,10 +72,19 @@ def _env_int(name: str, *, default: int, minimum: int = 0, env_get=get_env) -> i
 def _build_work_tracking_commands(
     *,
     work_tracking_lock_strict_readiness: bool,
-    env_get=None,
-    env_get_bool_fn=None,
-) -> Dict[str, List[str]]:
-    """Build work-tracking policy commands from environment-backed defaults."""
+    env_get: Optional[Callable[[str, Optional[str]], Optional[str]]] = None,
+    env_get_bool_fn: Optional[Callable[[str, bool], bool]] = None,
+) -> Dict[str, List[str]]:  # noqa: C901, PLR0912, PLR0915
+    """Build work-tracking policy commands from environment-backed defaults.
+
+    Args:
+        work_tracking_lock_strict_readiness (bool): Whether to enforce strict readiness.
+        env_get (Optional[Callable[[str, Optional[str]], Optional[str]]]): Environment lookup function.
+        env_get_bool_fn (Optional[Callable[[str, bool], bool]]): Environment boolean lookup function.
+
+    Returns:
+        Dict[str, List[str]]: Work-tracking commands dictionary.
+    """
     env_get = get_env if env_get is None else env_get
     env_get_bool_fn = get_env_bool if env_get_bool_fn is None else env_get_bool_fn
     work_tracking_control_plane_lock_command = [

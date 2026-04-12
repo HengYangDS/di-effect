@@ -5,8 +5,8 @@
 # ============================================================================
 
 import pytest
-
 from di_effect_adapters.object_store import parse_object_store_uri
+
 from di_effect_cloud.oss import OssCredentials
 from di_effect_cloud.oss import create_oss_auth
 from di_effect_cloud.oss import create_oss_bucket

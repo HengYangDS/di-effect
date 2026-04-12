@@ -74,6 +74,7 @@ def _object_dict(value: object) -> Dict[str, object]:
         return value
     return {}
 
+
 def _object_list(value: object) -> List[object]:
     if isinstance(value, (list, tuple)):
         return list(value)

@@ -15,6 +15,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
+
 from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.artifact_io import load_artifact_rows
 from di_effect_tooling.repo.artifact_io import write_history_snapshot
@@ -53,6 +54,7 @@ DESTRUCTIVE_CREATE_LIMIT_DEFAULT = 1
 # ============================================================================
 # Helpers
 # ============================================================================
+
 
 def _resolve_thresholds(
     *, args: SimpleNamespace, policy_payload: Dict[str, object]
@@ -170,6 +172,7 @@ def _resolve_mode_threshold(
     if candidate in APPLY_MODES:
         return candidate, 'policy'
     return default, 'default'
+
 
 def _write_history(report_path: Path, payload: Dict[str, object]) -> None:
     """Write timestamped history snapshot beside the latest report."""

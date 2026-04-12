@@ -9,6 +9,7 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS
@@ -25,6 +26,9 @@ from di_effect_tooling.repo.module_dependency_contracts_policy import (
     MODULE_DEPENDENCY_CONTRACTS_POLICY_PATH,
 )
 from di_effect_tooling.repo.packages import package_src_paths
+from di_effect_tooling.repo.policy.constants import MAX_INLINE_TARGETS
+from di_effect_tooling.repo.policy.constants import MAX_INLINE_TARGETS_LEN
+from di_effect_tooling.repo.policy.constants import POLICY_CHANGES_MD_ENV
 from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_EXTRA_ROOTS
 from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_POLICY_PATH
 from di_effect_tooling.repo.resource_rules_policy import RESOURCE_RULES_POLICY_PATH
@@ -32,10 +36,6 @@ from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_REGISTRY_P
 from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_SCAN_SUFFIXES
 from di_effect_tooling.repo.script_private_access_policy import SCRIPT_PRIVATE_ACCESS_POLICY_PATH
 from di_effect_tooling.repo.script_private_access_policy import SCRIPT_PRIVATE_ACCESS_SCAN_ROOTS
-from scripts.run.policy import change_flags as policy_change_flags
-from scripts.run.policy.constants import MAX_INLINE_TARGETS
-from scripts.run.policy.constants import MAX_INLINE_TARGETS_LEN
-from scripts.run.policy.constants import POLICY_CHANGES_MD_ENV
 
 # Changed-only scope for compat/resource checks
 _COMPAT_IMPORTS_EXTRA_TARGETS = tuple(Path(item).as_posix() for item in PY36_COMPAT_EXTRA_ROOTS)
@@ -96,12 +96,27 @@ _GUIDELINES_LINK_SKIP_PREFIXES = (
 
 
 def _matches_target_root(path: str, target: str) -> bool:
-    """Return whether one path belongs to a scoped target root."""
+    """Return whether one path belongs to a scoped target root.
+
+    Args:
+        path (str): Path to check.
+        target (str): Scoped target root name.
+
+    Returns:
+        bool: True if path belongs to the target root.
+    """
     return path == target or path.startswith(target + '/')
 
 
 def _requires_full_compat_import_scan(changed_files: Optional[List[str]]) -> bool:
-    """Return whether compat-import changes require a full-repo scan."""
+    """Return whether compat-import changes require a full-repo scan.
+
+    Args:
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        bool: True if full scan is required.
+    """
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
@@ -109,7 +124,14 @@ def _requires_full_compat_import_scan(changed_files: Optional[List[str]]) -> boo
 
 
 def _requires_full_resource_uri_scan(changed_files: Optional[List[str]]) -> bool:
-    """Return whether resource-URI changes require a full-repo scan."""
+    """Return whether resource-URI changes require a full-repo scan.
+
+    Args:
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        bool: True if full scan is required.
+    """
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
@@ -117,7 +139,14 @@ def _requires_full_resource_uri_scan(changed_files: Optional[List[str]]) -> bool
 
 
 def _requires_full_package_import_contracts_scan(changed_files: Optional[List[str]]) -> bool:
-    """Return whether package-import contract changes require a full-repo scan."""
+    """Return whether package-import contract changes require a full-repo scan.
+
+    Args:
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        bool: True if full scan is required.
+    """
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
@@ -125,7 +154,14 @@ def _requires_full_package_import_contracts_scan(changed_files: Optional[List[st
 
 
 def _requires_full_script_private_access_scan(changed_files: Optional[List[str]]) -> bool:
-    """Return whether script private-access changes require a full-repo scan."""
+    """Return whether script-private-access changes require a full-repo scan.
+
+    Args:
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        bool: True if full scan is required.
+    """
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
@@ -133,7 +169,14 @@ def _requires_full_script_private_access_scan(changed_files: Optional[List[str]]
 
 
 def _requires_full_module_dependency_contracts_scan(changed_files: Optional[List[str]]) -> bool:
-    """Return whether module-dependency changes require a full-repo scan."""
+    """Return whether module-dependency contract changes require a full-repo scan.
+
+    Args:
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        bool: True if full scan is required.
+    """
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
@@ -141,7 +184,14 @@ def _requires_full_module_dependency_contracts_scan(changed_files: Optional[List
 
 
 def _requires_full_doc_registry_sync_scan(changed_files: Optional[List[str]]) -> bool:
-    """Return whether doc-registry sync changes require a full-repo scan."""
+    """Return whether doc-registry changes require a full-repo scan.
+
+    Args:
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        bool: True if full scan is required.
+    """
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
@@ -149,7 +199,15 @@ def _requires_full_doc_registry_sync_scan(changed_files: Optional[List[str]]) ->
 
 
 def _collect_compat_import_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed-only compat-import targets."""
+    """Return changed-only compat-import targets.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of compat-import targets.
+    """
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
@@ -183,7 +241,15 @@ def _collect_compat_import_targets(root: Path, changed_files: Optional[List[str]
 
 
 def _collect_resource_uri_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed-only resource-URI scan targets."""
+    """Return changed-only resource-URI scan targets.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of resource-URI targets.
+    """
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
@@ -206,7 +272,15 @@ def _collect_package_import_contract_targets(
     root: Path,
     changed_files: Optional[List[str]],
 ) -> List[str]:
-    """Return changed package dirs relevant to package-import contracts."""
+    """Return changed package dirs relevant to package-import contracts.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of package directory targets.
+    """
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
@@ -236,7 +310,15 @@ def _collect_script_private_access_targets(
     root: Path,
     changed_files: Optional[List[str]],
 ) -> List[str]:
-    """Return changed script Python targets for script private-access checks."""
+    """Return changed script Python targets for script private-access checks.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of script private-access targets.
+    """
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
@@ -260,7 +342,14 @@ def _collect_script_private_access_targets(
 
 
 def _collect_doc_registry_sync_targets(changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed docs markdown targets for scoped doc-registry sync."""
+    """Return changed docs markdown targets for scoped doc-registry sync.
+
+    Args:
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of doc-registry sync targets.
+    """
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
@@ -285,7 +374,11 @@ def _collect_doc_registry_sync_targets(changed_files: Optional[List[str]]) -> Li
 
 
 def _ruff_default_paths() -> List[str]:
-    """Return default ruff scan roots."""
+    """Return default ruff scan roots.
+
+    Returns:
+        List[str]: Default ruff scan roots.
+    """
     return list(PYTHON_QUALITY_RUFF_SCOPE)
 
 
@@ -294,7 +387,16 @@ def _collect_ruff_targets(
     changed_files: Optional[List[str]],
     flags: Optional[dict],
 ) -> List[str]:
-    """Collect ruff targets for changed-only mode."""
+    """Collect ruff targets for changed-only mode.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+        flags (Optional[dict]): Action flags.
+
+    Returns:
+        List[str]: List of ruff targets.
+    """
     if not changed_files:
         return _ruff_default_paths()
     normalized = policy_change_flags._normalize_changed(changed_files)
@@ -313,21 +415,45 @@ def _collect_ruff_targets(
 
 
 def _collect_pydoclint_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed Python files for pydoclint."""
+    """Return changed Python files for pydoclint.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of pydoclint targets.
+    """
     return _collect_changed_python_targets(
         root, changed_files, list(PYTHON_QUALITY_DOCSTRING_TARGET_DIRS)
     )
 
 
 def _collect_docstr_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed Python files for docstring coverage."""
+    """Return changed Python files for docstring coverage.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of docstring coverage targets.
+    """
     return _collect_changed_python_targets(
         root, changed_files, list(PYTHON_QUALITY_DOCSTRING_TARGET_DIRS)
     )
 
 
 def _path_under_roots(path: Path, roots: List[Path]) -> bool:
-    """Return whether path belongs to any root."""
+    """Return whether path belongs to any root.
+
+    Args:
+        path (Path): Path to check.
+        roots (List[Path]): List of root paths.
+
+    Returns:
+        bool: True if path is under any of the roots.
+    """
     for root in roots:
         try:
             path.relative_to(root)
@@ -338,7 +464,14 @@ def _path_under_roots(path: Path, roots: List[Path]) -> bool:
 
 
 def _py36_allowed_roots(root: Path) -> List[Path]:
-    """Resolve roots covered by py36 compatibility checks."""
+    """Resolve roots covered by py36 compatibility checks.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        List[Path]: List of allowed root paths.
+    """
     roots = [path.resolve() for path in package_src_paths(root)]
     for extra in PYTHON_QUALITY_PY36_EXTRA_ROOTS:
         path = (root / extra).resolve()
@@ -348,7 +481,15 @@ def _py36_allowed_roots(root: Path) -> List[Path]:
 
 
 def _collect_py36_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed Python files eligible for py36 check."""
+    """Return changed Python files eligible for py36 check.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of py36 targets.
+    """
     if not changed_files:
         return []
     allowed_roots = _py36_allowed_roots(root)
@@ -375,7 +516,15 @@ def _collect_py36_targets(root: Path, changed_files: Optional[List[str]]) -> Lis
 def _collect_changed_package_python_targets(
     root: Path, changed_files: Optional[List[str]]
 ) -> List[str]:
-    """Return changed package Python targets."""
+    """Return changed package Python targets.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of package Python targets.
+    """
     return _collect_changed_python_targets(
         root,
         changed_files,
@@ -384,7 +533,15 @@ def _collect_changed_package_python_targets(
 
 
 def _collect_process_lifecycle_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed Python targets relevant to lifecycle audits."""
+    """Return changed Python targets relevant to lifecycle audits.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of lifecycle targets.
+    """
     return _collect_changed_python_targets(
         root,
         changed_files,
@@ -396,7 +553,15 @@ def _collect_module_dependency_contract_targets(
     root: Path,
     changed_files: Optional[List[str]],
 ) -> List[str]:
-    """Return changed package Python targets for module-dependency checks."""
+    """Return changed package Python targets for module-dependency checks.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of dependency targets.
+    """
     return _collect_changed_package_python_targets(root, changed_files)
 
 
@@ -405,7 +570,16 @@ def _collect_changed_python_targets(
     changed_files: Optional[List[str]],
     roots: Sequence[str],
 ) -> List[str]:
-    """Return changed Python targets under provided roots."""
+    """Return changed Python targets under provided roots.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+        roots (Sequence[str]): List of root names.
+
+    Returns:
+        List[str]: List of changed Python targets.
+    """
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
@@ -428,7 +602,15 @@ def _collect_changed_python_targets(
 
 
 def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed markdown files that still exist."""
+    """Return changed Markdown targets.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of Markdown targets.
+    """
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
@@ -448,7 +630,15 @@ def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) ->
 
 
 def _collect_guidelines_link_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed markdown files relevant to the guidelines-link audit."""
+    """Return changed markdown files relevant to the guidelines-link audit.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of guidelines link check targets.
+    """
     markdown_targets = _collect_markdown_targets(root, changed_files)
     return [
         path for path in markdown_targets if not path.startswith(_GUIDELINES_LINK_SKIP_PREFIXES)
@@ -456,7 +646,14 @@ def _collect_guidelines_link_targets(root: Path, changed_files: Optional[List[st
 
 
 def _include_changes_md(policy_mode: str) -> bool:
-    """Return whether policy includes markdown within OpenSpec change folders."""
+    """Return whether policy includes markdown within OpenSpec change folders.
+
+    Args:
+        policy_mode (str): Active policy mode.
+
+    Returns:
+        bool: True if changes should be included.
+    """
     return get_env_bool(
         POLICY_CHANGES_MD_ENV,
         default=policy_mode in ('full', 'scheduled'),
@@ -464,14 +661,30 @@ def _include_changes_md(policy_mode: str) -> bool:
 
 
 def _filter_markdown_targets(markdown_targets: List[str], *, include_changes: bool) -> List[str]:
-    """Filter markdown targets according to include-changes policy."""
+    """Filter markdown targets according to include-changes policy.
+
+    Args:
+        markdown_targets (List[str]): Input Markdown targets.
+        include_changes (bool): Whether to include OpenSpec changes.
+
+    Returns:
+        List[str]: Filtered Markdown targets.
+    """
     if include_changes:
         return markdown_targets
     return [path for path in markdown_targets if not path.startswith('openspec/changes/')]
 
 
 def _collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return text files for BOM checks."""
+    """Return text files for BOM checks.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of BOM check targets.
+    """
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
@@ -494,7 +707,14 @@ def _collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List
 
 
 def _should_inline_targets(targets: List[str]) -> bool:
-    """Return True when target list is safe for inline CLI args on any platform."""
+    """Return whether provided targets should be passed inline in CLI command.
+
+    Args:
+        targets (List[str]): List of targets.
+
+    Returns:
+        bool: True if targets should be inlined.
+    """
     if not targets:
         return True
     total_len = sum(len(path) for path in targets) + len(targets) * 2

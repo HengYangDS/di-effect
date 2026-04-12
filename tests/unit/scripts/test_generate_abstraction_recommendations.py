@@ -88,7 +88,9 @@ def test_build_recommendations_frontloads_kernel_compaction_extracts():
     assert item['transition_reuse_decisions'] == ['extract']
     assert item['subject_ids'] == ['repo.kernel']
     assert item['transition_ids'] == ['transition.commit.repo.kernel']
-    assert any('chronicle compaction residue' in str(step).lower() for step in item['execution_plan'])
+    assert any(
+        'chronicle compaction residue' in str(step).lower() for step in item['execution_plan']
+    )
     assert int(item['recommendation_score']) > int(item['source_score'])
 
 

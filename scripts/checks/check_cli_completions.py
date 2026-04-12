@@ -17,6 +17,7 @@ from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.inventory import is_cli_script
+from di_effect_tooling.cli.inventory import iter_cli_module_paths
 from di_effect_tooling.cli.inventory import iter_cli_scripts
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -186,16 +187,18 @@ def _collect_cli_files_from_inventory(root: Path) -> List[Path]:
     """Collect CLI scripts from the inventory list."""
     files: List[Path] = []
     seen = set()
-    cli_package_root = package_module_path('di-effect-cli', root)
     for path in iter_cli_scripts(root):
         resolved = path.resolve()
         if resolved in seen:
             continue
         seen.add(resolved)
         files.append(path)
-    doctor_path = cli_package_root / 'doctor.py'
-    if doctor_path.exists():
-        _add_paths(files, seen, _iter_cli_package_files(cli_package_root))
+    for path in iter_cli_module_paths(root):
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        files.append(path)
     return files
 
 
@@ -208,10 +211,9 @@ def _collect_cli_files_for_paths(root: Path, paths: List[Path]) -> List[Path]:
     )
     files: List[Path] = []
     seen = set()
-    cli_package_root = package_module_path('di-effect-cli', root)
 
     if include_cli_package:
-        _add_paths(files, seen, _iter_cli_package_files(cli_package_root))
+        _add_paths(files, seen, list(iter_cli_module_paths(root)))
 
     for target, is_dir in targets:
         target_path = (root / target).resolve()
@@ -222,13 +224,6 @@ def _collect_cli_files_for_paths(root: Path, paths: List[Path]) -> List[Path]:
         )
 
     return files
-
-
-def _iter_cli_package_files(cli_package_root: Path) -> List[Path]:
-    """Return CLI package python files."""
-    return list(
-        iter_repo_paths_by_suffix(cli_package_root, paths=[cli_package_root], suffixes=['.py'])
-    )
 
 
 def _iter_cli_target_files(target_path: Path, is_dir: bool, is_python_file: bool) -> List[Path]:

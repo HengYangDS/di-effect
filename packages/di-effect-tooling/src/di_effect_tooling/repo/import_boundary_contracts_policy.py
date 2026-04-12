@@ -223,16 +223,21 @@ def _relation_graph(rows: Tuple[ImportBoundarySourceScopeContract, ...]) -> Grap
         )
         for target_id in sorted({target_id for row in rows for target_id in row.allowed_target_ids})
     )
-    return GraphKernel().with_nodes(source_nodes).with_nodes(target_nodes).with_edges(
-        (
-            GraphEdge(
-                source=_source_scope_node_id(row.source_scope_id),
-                relation_type=_IMPORT_BOUNDARY_ALLOWS_RELATION,
-                target=_target_asset_node_id(target_id),
-            )
-            for row in rows
-            for target_id in row.allowed_target_ids
-        ),
+    return (
+        GraphKernel()
+        .with_nodes(source_nodes)
+        .with_nodes(target_nodes)
+        .with_edges(
+            (
+                GraphEdge(
+                    source=_source_scope_node_id(row.source_scope_id),
+                    relation_type=_IMPORT_BOUNDARY_ALLOWS_RELATION,
+                    target=_target_asset_node_id(target_id),
+                )
+                for row in rows
+                for target_id in row.allowed_target_ids
+            ),
+        )
     )
 
 

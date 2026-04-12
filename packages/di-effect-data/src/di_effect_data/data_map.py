@@ -19,9 +19,9 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_core.graph.kernel import GraphKernel
 from di_effect_core.graph.lineage import LineageEdge
 from di_effect_core.graph.lineage import build_lineage_kernel
-from di_effect_core.graph.kernel import GraphKernel
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
 
@@ -315,10 +315,7 @@ def _lineage_kernel(
         normalized_ids.add(target)
         edge_pairs.add((source, target))
     return build_lineage_kernel(
-        (
-            LineageEdge(upstream=source, downstream=target)
-            for source, target in sorted(edge_pairs)
-        ),
+        (LineageEdge(upstream=source, downstream=target) for source, target in sorted(edge_pairs)),
         asset_ids=tuple(sorted(normalized_ids)),
     )
 

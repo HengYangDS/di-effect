@@ -54,7 +54,7 @@ def run(
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
-        skip_pre_commit=skip_pre_commit
+        skip_pre_commit=skip_pre_commit,
     )
     return _run(args)
 

@@ -76,9 +76,7 @@ def test_collect_path_issues_flags_raw_newline_json_render(tmp_path: Path):
     path = tmp_path / 'scripts' / 'sync' / 'demo.py'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        'import json\n'
-        'payload = {"ok": True}\n'
-        'text = json.dumps(payload, indent=2) + "\\n"\n',
+        'import json\npayload = {"ok": True}\ntext = json.dumps(payload, indent=2) + "\\n"\n',
         encoding='utf-8',
     )
 

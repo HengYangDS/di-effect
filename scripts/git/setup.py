@@ -86,6 +86,8 @@ def run_cli(
 def _run_cmd(args: Sequence[str], check: bool = True) -> None:
     """Run cmd."""
     run_command(args, check=check)
+
+
 def _configure_local(root: str) -> None:
     """Configure local."""
     _run_cmd(['git', '-C', root, 'config', '--local', 'core.hooksPath', '.githooks'])

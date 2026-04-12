@@ -15,6 +15,7 @@ from tests._toml import write_toml_text_file
 def _prepare_cli_args(_ctx, **kwargs):
     return SimpleNamespace(**kwargs)
 
+
 # ============================================================================
 # Tests
 # ============================================================================

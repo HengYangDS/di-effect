@@ -70,7 +70,9 @@ def test_run_add_refreshes_registry_via_public_entrypoint(monkeypatch, tmp_path)
         'resolve_repo_path',
         lambda root, value: (root / value).resolve(),
     )
-    monkeypatch.setattr(resource_tool, '_load_manifest', lambda _pack_dir: {'scripts_root': 'scripts'})
+    monkeypatch.setattr(
+        resource_tool, '_load_manifest', lambda _pack_dir: {'scripts_root': 'scripts'}
+    )
     monkeypatch.setattr(
         resource_tool,
         '_build_relpath',

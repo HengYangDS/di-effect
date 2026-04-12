@@ -6,8 +6,8 @@
 
 import sys
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
 from scripts.run import run_policy
-from scripts.run.policy import change_flags as policy_change_flags
 
 # ============================================================================
 # Tests
@@ -92,4 +92,3 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_package_import_change
         sys.executable,
         'scripts/checks/check_package_import_contracts.py',
     ]
-

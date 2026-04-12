@@ -18,9 +18,9 @@ from typing import Dict
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.repo.env_contract import resolve_repo_root
 from di_effect_tooling.repo.env_management import apply_host_env
 from di_effect_tooling.repo.env_management import doctor_host_env
+from di_effect_tooling.repo.env_management import HostEnvStatus
 
 # ============================================================================
 # Types and Constants
@@ -72,13 +72,25 @@ def apply_workspace(
     ide: str = '',
     dry_run: bool = False,
 ) -> int:
-    """Apply the canonical workspace bootstrap sequence."""
+    """Apply the canonical workspace bootstrap sequence.
+
+    Args:
+        root (Path): Repository root directory.
+        host_env_manager (str): Explicit host environment manager override.
+        work_provider (str): Explicit work-tracking provider override.
+        mcp_profile (str): Explicit MCP profile selection override.
+        ide (str): Explicit IDE interaction plane override.
+        dry_run (bool): Whether to print commands without executing them.
+
+    Returns:
+        int: Combined process exit code.
+    """
     status = apply_host_env(
         root,
         manager_override=host_env_manager,
     )
     if not status.ready:
-        return _emit_host_env_status(status)
+        return emit_host_env_status(status)
     ide_mode = _resolve_ide_mode(root=root, explicit_mode=ide)
     provider_context = _resolve_provider_context(
         python_path=status.python_path,
@@ -122,10 +134,22 @@ def doctor_workspace(
     ide: str = '',
     dry_run: bool = False,
 ) -> int:
-    """Run the canonical workspace doctor sequence."""
+    """Run the canonical workspace doctor sequence.
+
+    Args:
+        root (Path): Repository root directory.
+        host_env_manager (str): Explicit host environment manager override.
+        work_provider (str): Explicit work-tracking provider override.
+        mcp_profile (str): Explicit MCP profile selection override.
+        ide (str): Explicit IDE interaction plane override.
+        dry_run (bool): Whether to print commands without executing them.
+
+    Returns:
+        int: Combined process exit code.
+    """
     status = doctor_host_env(root, manager_override=host_env_manager)
     if not status.ready:
-        return _emit_host_env_status(status)
+        return emit_host_env_status(status)
     ide_mode = _resolve_ide_mode(root=root, explicit_mode=ide)
     provider_context = _resolve_provider_context(
         python_path=status.python_path,
@@ -187,8 +211,15 @@ def doctor_workspace(
 # ============================================================================
 
 
-def _emit_host_env_status(status) -> int:  # noqa: ANN001
-    """Emit one human-readable host environment status report."""
+def emit_host_env_status(status: HostEnvStatus) -> int:
+    """Emit one human-readable host environment status report.
+
+    Args:
+        status (HostEnvStatus): Resolved host environment status payload.
+
+    Returns:
+        int: 0 if ready, 1 if issues were found.
+    """
     import sys
 
     lines = [
@@ -216,7 +247,17 @@ def _build_workspace_bootstrap_command(
     profile: str,
     allow_adapter: bool,
 ) -> Sequence[str]:
-    """Build the workspace bootstrap command for the selected provider profile."""
+    """Build the workspace bootstrap command for the selected provider profile.
+
+    Args:
+        python_path (str): Python interpreter path.
+        provider (str): Work-tracking provider name.
+        profile (str): MCP profile selection.
+        allow_adapter (bool): Whether to allow adapter mode.
+
+    Returns:
+        Sequence[str]: List of command components.
+    """
     command = [
         python_path,
         '-m',
@@ -237,7 +278,16 @@ def _build_ide_steps(
     ide_mode: str,
     check: bool,
 ) -> Tuple[Sequence[str], ...]:
-    """Return optional IDE synchronization steps for the selected interaction plane."""
+    """Return optional IDE synchronization steps for the selected interaction plane.
+
+    Args:
+        python_path (str): Python interpreter path.
+        ide_mode (str): Active IDE mode ('pycharm', 'none', etc).
+        check (bool): Whether to run in check-only mode.
+
+    Returns:
+        Tuple[Sequence[str], ...]: List of IDE sync commands.
+    """
     if ide_mode != 'pycharm':
         return ()
     sync_command = [
@@ -267,7 +317,15 @@ def _build_ide_steps(
 
 
 def _resolve_ide_mode(*, root: Path, explicit_mode: str) -> str:
-    """Resolve the effective IDE interaction plane for the workspace."""
+    """Resolve the effective IDE interaction plane for the workspace.
+
+    Args:
+        root (Path): Repository root.
+        explicit_mode (str): Explicitly requested IDE mode.
+
+    Returns:
+        str: Resolved IDE mode.
+    """
     requested = _normalize_ide_mode(explicit_mode)
     if not requested:
         for env_name in _IDE_MODE_ENV_NAMES:
@@ -284,7 +342,17 @@ def _resolve_ide_mode(*, root: Path, explicit_mode: str) -> str:
 
 
 def _normalize_ide_mode(raw_value: str) -> str:
-    """Normalize one IDE interaction-plane token."""
+    """Normalize one IDE interaction-plane token.
+
+    Args:
+        raw_value (str): Raw input token.
+
+    Returns:
+        str: Normalized IDE mode.
+
+    Raises:
+        RuntimeError: If the IDE mode is not supported.
+    """
     token = str(raw_value or '').strip().lower()
     if not token:
         return ''
@@ -304,7 +372,21 @@ def _resolve_provider_context(
     requested_provider: str,
     requested_profile: str,
 ) -> Dict[str, object]:
-    """Return the effective work-provider and MCP profile selection."""
+    """Return the effective work-provider and MCP profile selection.
+
+    Args:
+        python_path (str): Python interpreter path.
+        root (Path): Repository root.
+        requested_provider (str): Explicitly requested work provider.
+        requested_profile (str): Explicitly requested MCP profile.
+
+    Returns:
+        Dict[str, object]: Resolved provider context.
+
+    Raises:
+        RuntimeError: If the provider resolution script fails.
+        TypeError: If the result is not a valid JSON object.
+    """
     result = subprocess.run(
         [
             python_path,
@@ -332,8 +414,17 @@ def _resolve_provider_context(
     return payload
 
 
-def _run_steps(*, root: Path, steps, dry_run: bool) -> int:  # noqa: ANN001
-    """Run or print the selected bootstrap steps."""
+def _run_steps(*, root: Path, steps: Sequence[Sequence[str]], dry_run: bool) -> int:
+    """Run or print the selected bootstrap steps.
+
+    Args:
+        root (Path): Repository root.
+        steps (Sequence[Sequence[str]]): List of commands to run.
+        dry_run (bool): Whether to only print commands.
+
+    Returns:
+        int: Combined process exit code.
+    """
     command_env = _build_repo_python_env(root)
     for command in steps:
         print(_shell_join(command))
@@ -351,7 +442,14 @@ def _run_steps(*, root: Path, steps, dry_run: bool) -> int:  # noqa: ANN001
 
 
 def _build_repo_python_env(root: Path) -> Dict[str, str]:
-    """Return a repo-aware Python environment for spawned subprocesses."""
+    """Return a repo-aware Python environment for spawned subprocesses.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Dict[str, str]: Derived environment mapping.
+    """
     env = dict(os.environ)
     pythonpath_entries = [str(root)]
     packages_dir = root / 'packages'
@@ -368,12 +466,26 @@ def _build_repo_python_env(root: Path) -> Dict[str, str]:
 
 
 def _shell_join(parts: Sequence[str]) -> str:
-    """Return one display-safe shell command string."""
+    """Return one display-safe shell command string.
+
+    Args:
+        parts (Sequence[str]): Command components.
+
+    Returns:
+        str: Shell-quoted joined string.
+    """
     return ' '.join(_quote_shell(str(part)) for part in parts)
 
 
 def _quote_shell(value: str) -> str:
-    """Return one shell-quoted token."""
+    """Return one shell-quoted token.
+
+    Args:
+        value (str): Raw string value.
+
+    Returns:
+        str: Shell-quoted value.
+    """
     if not value:
         return "''"
     safe = set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-/=:')

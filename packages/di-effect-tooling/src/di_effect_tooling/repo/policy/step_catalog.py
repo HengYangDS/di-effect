@@ -3,6 +3,9 @@
 import sys
 from typing import List
 
+import di_effect_tooling.repo.policy.constants as policy_constants
+import di_effect_tooling.repo.policy.shared as policy_shared
+import di_effect_tooling.repo.policy.step_catalog_docs as policy_step_catalog_docs
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_BANDIT_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_DEPTRY_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_IMPORT_LINTER_MODES
@@ -13,13 +16,17 @@ from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.repo.layout import CORE_PACKAGE
 from di_effect_tooling.repo.packages import package_module_path
-from scripts.run.policy import constants as policy_constants
-from scripts.run.policy import shared as policy_shared
-from scripts.run.policy import step_catalog_docs as policy_step_catalog_docs
 
 
 def _build_base_steps(context: dict) -> List[dict]:
-    """Build the base policy step catalog from prepared local context."""
+    """Build the base policy step catalog from prepared local context.
+
+    Args:
+        context (dict): Policy build context.
+
+    Returns:
+        List[dict]: List of base policy steps.
+    """
     appendix_command = context['appendix_command']
     package_metadata_policy_command = context['package_metadata_policy_command']
     py36_step = context['py36_step']

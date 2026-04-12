@@ -1710,6 +1710,8 @@ def _write_weekly_metrics(
     path = evidence.evidence_dir / 'weekly-metrics.json'
     write_json_mapping(path, payload, ensure_parent=True, sort_keys=True)
     return path
+
+
 def _count_revisit_assumptions(path: Path) -> int:
     """Count assumption records marked for revisit."""
     if not path.exists():

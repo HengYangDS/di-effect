@@ -7,12 +7,12 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
+import di_effect_tooling.repo.policy.changes as policy_changes
+import di_effect_tooling.repo.policy.execution as policy_execution
+import di_effect_tooling.repo.policy.modes as policy_modes
+import di_effect_tooling.repo.policy.shared as policy_shared
 from scripts.run import run_policy
-from scripts.run.policy import change_flags as policy_change_flags
-from scripts.run.policy import changes as policy_changes
-from scripts.run.policy import execution as policy_execution
-from scripts.run.policy import modes as policy_modes
-from scripts.run.policy import shared as policy_shared
 from tests.unit.scripts._run_policy_support import _FakeEvidence
 
 # ============================================================================
@@ -437,5 +437,3 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
 
     assert exit_code == 0
     assert 'DI_EFFECT_CHANGED_FILES_MANIFEST' not in captured['env']
-
-

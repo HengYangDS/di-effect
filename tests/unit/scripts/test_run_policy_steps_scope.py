@@ -7,9 +7,9 @@
 import sys
 from pathlib import Path
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
+import di_effect_tooling.repo.policy.shared as policy_shared
 from scripts.run import run_policy
-from scripts.run.policy import change_flags as policy_change_flags
-from scripts.run.policy import shared as policy_shared
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================

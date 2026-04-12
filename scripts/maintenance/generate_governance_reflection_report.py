@@ -12,10 +12,12 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_contracts.repo.chronicle_rows import chronicle_entry_kind
 from di_effect_contracts.repo.chronicle_rows import chronicle_row_timestamp
 from di_effect_contracts.repo.chronicle_rows import chronicle_row_tokens
+
 from di_effect_stdlib.config.loaders.files import dump_json_document
 from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_stdlib.config.loaders.files import write_json_document
@@ -208,9 +210,7 @@ def _build_reflection_payload(
     inscription_rows = _build_inscription_rows(plan_rows, run_rows)
     escape_rows = _build_escape_rows(run_rows)
     active_routing_entries = tuple(
-        entry
-        for entry in read_change_routing_entries(root)
-        if entry.state == ACTIVE_CHANGE_STATE
+        entry for entry in read_change_routing_entries(root) if entry.state == ACTIVE_CHANGE_STATE
     )
     active_governance_findings = _active_change_governance_findings(active_routing_entries)
     active_change_governance = _build_active_change_governance_payload(
@@ -279,8 +279,8 @@ def _mapping(value: object) -> Dict[str, object]:
 
 
 def _active_change_governance_findings(
-    entries: tuple[ChangeRoutingEntry, ...],
-) -> tuple[OpenSpecRoutingFinding, ...]:
+    entries: Tuple[ChangeRoutingEntry, ...],
+) -> Tuple[OpenSpecRoutingFinding, ...]:
     """Return active routing governance findings, including workspace overlap checks."""
     findings = list(routing_governance_findings_for_entries(entries))
     findings.extend(routing_workspace_governance_findings_for_entries(entries))
@@ -288,8 +288,8 @@ def _active_change_governance_findings(
 
 
 def _build_active_change_governance_payload(
-    entries: tuple[ChangeRoutingEntry, ...],
-    findings: tuple[OpenSpecRoutingFinding, ...],
+    entries: Tuple[ChangeRoutingEntry, ...],
+    findings: Tuple[OpenSpecRoutingFinding, ...],
 ) -> Dict[str, object]:
     """Build the active-change governance reflection payload."""
     subject_rows = _build_active_subject_rows(entries)
@@ -312,7 +312,7 @@ def _build_active_change_governance_payload(
 
 
 def _build_active_subject_rows(
-    entries: tuple[ChangeRoutingEntry, ...],
+    entries: Tuple[ChangeRoutingEntry, ...],
 ) -> List[Dict[str, object]]:
     """Build one grouped subject table for active routing entries."""
     buckets: Dict[str, Dict[str, object]] = {}
@@ -359,7 +359,7 @@ def _build_active_subject_rows(
 
 
 def _build_active_reuse_rows(
-    entries: tuple[ChangeRoutingEntry, ...],
+    entries: Tuple[ChangeRoutingEntry, ...],
 ) -> List[Dict[str, object]]:
     """Build one grouped reuse-decision table for active routing entries."""
     buckets: Dict[str, Dict[str, object]] = {}
@@ -401,7 +401,7 @@ def _build_active_reuse_rows(
 
 
 def _build_governance_finding_rows(
-    findings: tuple[OpenSpecRoutingFinding, ...],
+    findings: Tuple[OpenSpecRoutingFinding, ...],
 ) -> List[Dict[str, object]]:
     """Render routing findings into stable machine-readable rows."""
     rows = [
@@ -815,9 +815,7 @@ def _check_artifacts(
         read_text(output_json, encoding='utf-8') if output_json.exists() else ''
     )
     current_markdown = _normalize_markdown_for_compare(
-        read_text(output_markdown, encoding='utf-8')
-        if output_markdown.exists()
-        else ''
+        read_text(output_markdown, encoding='utf-8') if output_markdown.exists() else ''
     )
     if current_json != expected_json:
         mismatches.append(output_json.as_posix())

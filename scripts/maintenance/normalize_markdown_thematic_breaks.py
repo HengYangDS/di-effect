@@ -77,7 +77,8 @@ def run(
     """
     args = prepare_cli_args(
         ctx,
-        check=check, paths=paths,
+        check=check,
+        paths=paths,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

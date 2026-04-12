@@ -87,7 +87,9 @@ def run(
     """
     args = prepare_cli_args(
         ctx,
-        root=root, paths=paths, allow_paths=allow_paths or [],
+        root=root,
+        paths=paths,
+        allow_paths=allow_paths or [],
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

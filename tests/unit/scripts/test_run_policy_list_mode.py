@@ -6,11 +6,11 @@
 
 from types import SimpleNamespace
 
+import di_effect_tooling.repo.policy.changes as policy_changes
+import di_effect_tooling.repo.policy.listing as policy_listing
+import di_effect_tooling.repo.policy.modes as policy_modes
+import di_effect_tooling.repo.policy.shared as policy_shared
 from scripts.run import run_policy
-from scripts.run.policy import changes as policy_changes
-from scripts.run.policy import listing as policy_listing
-from scripts.run.policy import modes as policy_modes
-from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
 # Helpers
@@ -135,4 +135,3 @@ def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch,
         'policy_mode': 'full',
         'list_verbose': False,
     }
-

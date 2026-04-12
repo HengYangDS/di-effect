@@ -38,7 +38,6 @@ CAUSALITY_ALERT_MIN_STREAK = 2
 # ============================================================================
 
 
-
 def _utc_now() -> str:
     """Return current UTC timestamp in ISO8601 Z format."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')

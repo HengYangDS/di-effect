@@ -717,7 +717,9 @@ def _selected_ratio(pool: List[Dict[str, object]], thresholds: Dict[str, object]
     min_utility_score = float(thresholds.get('min_utility_score') or 0.0)
     for item in pool:
         kernel_compaction = bool(item.get('kernel_compaction_frontload', False))
-        effective_score_threshold = min(score_threshold, 16) if kernel_compaction else score_threshold
+        effective_score_threshold = (
+            min(score_threshold, 16) if kernel_compaction else score_threshold
+        )
         effective_min_utility_score = (
             min(min_utility_score, 16.0) if kernel_compaction else min_utility_score
         )

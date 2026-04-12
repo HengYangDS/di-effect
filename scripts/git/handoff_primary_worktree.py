@@ -143,6 +143,8 @@ def _run(args: SimpleNamespace, *, current_root: Path) -> int:
     if result.primary_repaired:
         emit_line('Primary checkout repaired to {0}.'.format(result.source_status.expected_branch))
     return 0
+
+
 # ============================================================================
 # Main
 # ============================================================================

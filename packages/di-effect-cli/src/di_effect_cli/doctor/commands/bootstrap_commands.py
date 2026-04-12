@@ -18,7 +18,6 @@ from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import prepare_cli_args
 
-
 # ============================================================================
 # Exports
 # ============================================================================
@@ -62,7 +61,23 @@ def register_bootstrap_commands(app: Any, typer: Any) -> None:
         config_section: Optional[str] = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
-        """Apply the canonical local workspace bootstrap sequence."""
+        """Apply the canonical local workspace bootstrap sequence.
+
+        Args:
+            ctx (typer.Context): Typer context.
+            repo_root (str): Repository root override.
+            host_env_manager (str): Host environment manager override.
+            work_provider (str): Work tracking provider override.
+            mcp_profile (str): MCP profile override.
+            ide (str): IDE interaction plane.
+            dry_run (bool): Whether to only print commands.
+            config_path (Optional[str]): Configuration file path.
+            config_section (Optional[str]): Configuration section name.
+            log_json (bool): Whether to log in JSON format.
+
+        Returns:
+            int: Process exit code.
+        """
         from di_effect_tooling.repo.bootstrap_runtime import apply_workspace
         from di_effect_tooling.repo.env_contract import resolve_repo_root
 
@@ -110,7 +125,23 @@ def register_bootstrap_commands(app: Any, typer: Any) -> None:
         config_section: Optional[str] = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
-        """Run the canonical workspace doctor sequence."""
+        """Run the canonical workspace doctor sequence.
+
+        Args:
+            ctx (typer.Context): Typer context.
+            repo_root (str): Repository root override.
+            host_env_manager (str): Host environment manager override.
+            work_provider (str): Work tracking provider override.
+            mcp_profile (str): MCP profile override.
+            ide (str): IDE interaction plane.
+            dry_run (bool): Whether to only print commands.
+            config_path (Optional[str]): Configuration file path.
+            config_section (Optional[str]): Configuration section name.
+            log_json (bool): Whether to log in JSON format.
+
+        Returns:
+            int: Process exit code.
+        """
         from di_effect_tooling.repo.bootstrap_runtime import doctor_workspace
         from di_effect_tooling.repo.env_contract import resolve_repo_root
 
@@ -155,8 +186,22 @@ def register_bootstrap_commands(app: Any, typer: Any) -> None:
         config_section: Optional[str] = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
-        """Print the canonical host-environment Python path."""
+        """Print the canonical host-environment Python path.
+
+        Args:
+            ctx (typer.Context): Typer context.
+            repo_root (str): Repository root override.
+            host_env_manager (str): Host environment manager override.
+            ensure (bool): Whether to apply the contract before printing path.
+            config_path (Optional[str]): Configuration file path.
+            config_section (Optional[str]): Configuration section name.
+            log_json (bool): Whether to log in JSON format.
+
+        Returns:
+            int: Process exit code.
+        """
         import sys
+
         from di_effect_tooling.repo.env_contract import resolve_repo_root
         from di_effect_tooling.repo.env_management import apply_host_env
         from di_effect_tooling.repo.env_management import doctor_host_env
@@ -178,9 +223,9 @@ def register_bootstrap_commands(app: Any, typer: Any) -> None:
             status = doctor_host_env(root, manager_override=host_env_manager)
 
         if not status.ready:
-            from di_effect_tooling.repo.bootstrap_runtime import _emit_host_env_status
+            from di_effect_tooling.repo.bootstrap_runtime import emit_host_env_status
 
-            return _emit_host_env_status(status)
+            return emit_host_env_status(status)
 
         sys.stdout.write('{0}\n'.format(status.python_path))
         return 0
@@ -224,8 +269,27 @@ def register_bootstrap_commands(app: Any, typer: Any) -> None:
         config_section: Optional[str] = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
-        """Resolve and install one requirements group."""
+        """Resolve and install one requirements group.
+
+        Args:
+            ctx (typer.Context): Typer context.
+            group (str): Requirements group name.
+            repo_root (str): Repository root override.
+            python_cmd (str): Python interpreter path.
+            installer (str): Installer backend name.
+            require_lock (bool): Whether to require a lockfile.
+            prefer_txt (bool): Whether to prefer .txt over .lock.
+            upgrade_pip (bool): Whether to upgrade pip first.
+            dry_run (bool): Whether to only print commands.
+            config_path (Optional[str]): Configuration file path.
+            config_section (Optional[str]): Configuration section name.
+            log_json (bool): Whether to log in JSON format.
+
+        Returns:
+            int: Process exit code.
+        """
         import sys
+
         from di_effect_tooling.repo.env_contract import resolve_repo_root
         from di_effect_tooling.repo.requirements_management import install_requirements_group
 

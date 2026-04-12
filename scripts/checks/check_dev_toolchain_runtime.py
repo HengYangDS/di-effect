@@ -4,10 +4,10 @@
 # Imports
 # ============================================================================
 
-import argparse
 import importlib.util
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Sequence
@@ -134,13 +134,8 @@ def _render_repair_failure(issue: str, result) -> List[str]:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        '--repair',
-        action='store_true',
-        help='repair the active interpreter from the canonical dev requirements surface',
-    )
-    args = parser.parse_args(list(argv) if argv is not None else None)
+    tokens = list(argv or ())
+    args = SimpleNamespace(repair='--repair' in tokens)
 
     root = repo_root()
     issues = _collect_issues(root)

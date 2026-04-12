@@ -10,14 +10,14 @@ Boundary: No CLI execution; reads source files and cache files only.
 # ============================================================================
 
 import ast
-import json
 import os
 from pathlib import Path
 from typing import Dict
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.repo.paths.cache import cache_file_path
 from di_effect_tooling.repo.paths.formatting import format_path
 
@@ -167,23 +167,11 @@ def _resolve_cli_docstring_cache_path(root: Path) -> Path:
 
 
 def _load_cli_docstring_cache(path: Optional[Path]) -> Dict[str, dict]:
-    """Load the docstring cache file.
-
-    Args:
-        path (Optional[Path]): Cache file path.
-
-    Returns:
-        Dict[str, dict]: Cache entries.
-    """
+    """Load the docstring cache file."""
     if path is None:
         return {}
-    try:
-        content = read_text(path, encoding='utf-8')
-    except OSError:
-        return {}
-    try:
-        payload = json.loads(content)
-    except json.JSONDecodeError:
+    payload = load_optional_json_mapping(path)
+    if not payload:
         return {}
     if payload.get('version') != CLI_DOCSTRING_CACHE_VERSION:
         return {}
@@ -192,22 +180,11 @@ def _load_cli_docstring_cache(path: Optional[Path]) -> Dict[str, dict]:
 
 
 def _save_cli_docstring_cache(path: Optional[Path], entries: Dict[str, dict]) -> None:
-    """Persist the docstring cache file.
-
-    Args:
-        path (Optional[Path]): Cache file path.
-        entries (Dict[str, dict]): Cache entries to write.
-    """
+    """Persist the docstring cache file."""
     if path is None:
         return
     payload = {'version': CLI_DOCSTRING_CACHE_VERSION, 'entries': entries}
-    write_text(
-        path,
-        json.dumps(payload, indent=2, sort_keys=True) + '\n',
-        encoding='utf-8',
-        newline='\n',
-        ensure_parent=True,
-    )
+    write_json_mapping(path, payload, ensure_parent=True)
 
 
 def _docstring_cache_get(path: Path, cache_ctx: Optional[dict]) -> Optional[str]:

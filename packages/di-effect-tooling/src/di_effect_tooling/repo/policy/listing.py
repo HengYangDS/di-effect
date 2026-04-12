@@ -10,9 +10,9 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+import di_effect_tooling.repo.policy.shared as policy_shared
 from di_effect_stdlib.config.loaders.files import dump_json_document
 from di_effect_tooling.cli.output import emit_line
-from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
 # Helpers
@@ -28,7 +28,16 @@ def _print_steps(
     policy_mode: str,
     list_verbose: bool,
 ) -> None:
-    """Emit a human-readable gate list."""
+    """Emit a human-readable gate list.
+
+    Args:
+        steps (List[dict]): List of policy steps.
+        changed_only (bool): Whether to run in changed-only mode.
+        flags (Dict[str, bool]): Governance change flags.
+        changed_files (Optional[List[str]]): List of changed files.
+        policy_mode (str): Active policy mode.
+        list_verbose (bool): Whether to include full commands.
+    """
     emit_line(f'Policy gates (mode={policy_mode}):')
     if changed_only:
         if changed_files is None:
@@ -78,7 +87,11 @@ def _print_steps(
 
 
 def _emit_group_verbose_steps(group_steps: List[dict]) -> None:
-    """Emit full per-step detail for one group."""
+    """Emit full per-step detail for one group.
+
+    Args:
+        group_steps (List[dict]): Steps in the group.
+    """
     for step in group_steps:
         status = 'run' if step['will_run'] else 'skip'
         requires = step.get('requires') or []
@@ -104,7 +117,18 @@ def _group_steps_with_decisions(
     changed_files: Optional[List[str]],
     policy_mode: str,
 ) -> 'OrderedDict[str, List[dict]]':
-    """Group steps and attach one run/skip decision for each step."""
+    """Group steps and attach one run/skip decision for each step.
+
+    Args:
+        steps (List[dict]): Raw policy steps.
+        changed_only (bool): Whether to run in changed-only mode.
+        flags (Dict[str, bool]): Governance change flags.
+        changed_files (Optional[List[str]]): List of changed files.
+        policy_mode (str): Active policy mode.
+
+    Returns:
+        OrderedDict[str, List[dict]]: Grouped steps with decisions.
+    """
     grouped: 'OrderedDict[str, List[dict]]' = OrderedDict()
     for step in steps:
         group = str(step.get('group', 'Misc'))
@@ -129,7 +153,18 @@ def _list_steps_payload(
     changed_files: Optional[List[str]],
     policy_mode: str,
 ) -> dict:
-    """Build machine-readable gate payload."""
+    """Resolve and build a complete JSON-serializable listing payload.
+
+    Args:
+        steps (List[dict]): Raw policy steps.
+        changed_only (bool): Whether to run in changed-only mode.
+        flags (Dict[str, bool]): Governance change flags.
+        changed_files (Optional[List[str]]): List of changed files.
+        policy_mode (str): Active policy mode.
+
+    Returns:
+        dict: Policy listing payload.
+    """
     payload = {
         'policy_mode': policy_mode,
         'changed_only': changed_only,
@@ -191,7 +226,17 @@ def _emit_gate_list(
     policy_mode: str,
     list_verbose: bool,
 ) -> None:
-    """Emit either text or JSON gate listing."""
+    """Emit either text or JSON gate listing.
+
+    Args:
+        steps (List[dict]): Raw policy steps.
+        changed_only (bool): Whether to run in changed-only mode.
+        change_flags (Dict[str, bool]): Governance change flags.
+        changed_files (Optional[List[str]]): List of changed files.
+        list_json (bool): Whether to emit JSON.
+        policy_mode (str): Active policy mode.
+        list_verbose (bool): Whether to include full commands.
+    """
     if list_json:
         payload = _list_steps_payload(
             steps,

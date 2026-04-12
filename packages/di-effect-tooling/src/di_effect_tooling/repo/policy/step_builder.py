@@ -9,6 +9,14 @@ from pathlib import Path
 from typing import List
 from typing import Optional
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
+import di_effect_tooling.repo.policy.constants as policy_constants
+import di_effect_tooling.repo.policy.modes as policy_modes
+import di_effect_tooling.repo.policy.python_steps as policy_python_steps
+import di_effect_tooling.repo.policy.shared as policy_shared
+import di_effect_tooling.repo.policy.step_catalog as policy_step_catalog
+import di_effect_tooling.repo.policy.targets as policy_targets
+import di_effect_tooling.repo.policy.work_tracking_commands as policy_work_tracking_commands
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.docs.paths import is_ssot_doc_path
@@ -19,14 +27,6 @@ from di_effect_tooling.repo.docs_artifact_defaults import (
     DOCS_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_POLICY_JSON,
 )
 from di_effect_tooling.repo.layout import DOCS_DIRNAME
-from scripts.run.policy import change_flags as policy_change_flags
-from scripts.run.policy import constants as policy_constants
-from scripts.run.policy import modes as policy_modes
-from scripts.run.policy import python_steps as policy_python_steps
-from scripts.run.policy import shared as policy_shared
-from scripts.run.policy import step_catalog as policy_step_catalog
-from scripts.run.policy import targets as policy_targets
-from scripts.run.policy import work_tracking_commands as policy_work_tracking_commands
 
 # ============================================================================
 # Helpers

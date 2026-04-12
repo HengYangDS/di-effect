@@ -91,7 +91,9 @@ def chronicle_row_tokens(row: Dict[str, object], *, key: str) -> List[str]:
 
 def chronicle_transition_reuse_decisions(row: Dict[str, object]) -> List[str]:
     """Return normalized reuse decisions for one chronicle row."""
-    return list(chronicle_task_kernel_metadata_snapshot(row).get('transition_reuse_decisions') or [])
+    return list(
+        chronicle_task_kernel_metadata_snapshot(row).get('transition_reuse_decisions') or []
+    )
 
 
 def chronicle_compaction_required(row: Dict[str, object]) -> bool:

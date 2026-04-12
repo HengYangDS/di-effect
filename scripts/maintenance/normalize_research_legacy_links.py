@@ -198,7 +198,8 @@ def run(
     """Normalize legacy documentation links in markdown files."""
     args = prepare_cli_args(
         ctx,
-        check=check, paths=paths,
+        check=check,
+        paths=paths,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

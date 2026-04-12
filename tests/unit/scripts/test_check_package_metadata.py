@@ -249,6 +249,6 @@ def test_topology_mismatches_require_shared_kernel_canonical(monkeypatch) -> Non
     )
 
     assert mismatches == [
-        "Canonical package 'di-effect-core' must have track \"shared\".",
-        "Canonical package 'di-effect-core' must have role \"kernel\".",
+        'Canonical package \'di-effect-core\' must have track "shared".',
+        'Canonical package \'di-effect-core\' must have role "kernel".',
     ]

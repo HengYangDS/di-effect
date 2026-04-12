@@ -14,6 +14,8 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_patch
+
 from di_effect_cli.agents.commands.task_contracts import args_responsible_agent_id
 from di_effect_cli.agents.commands.task_contracts import dependency_reference_error
 from di_effect_cli.agents.commands.task_contracts import normalize_acceptance
@@ -44,7 +46,6 @@ from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.cli.runtime import typer
-from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_patch
 
 # ============================================================================
 # Exports

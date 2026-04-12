@@ -322,7 +322,9 @@ def _resolve_output_path(root: Path, override: Optional[str], configured: object
     return (root / candidate).resolve()
 
 
-def _resolve_chronicle_output_path(root: Path, *, override: Optional[str], configured: object) -> Path:
+def _resolve_chronicle_output_path(
+    root: Path, *, override: Optional[str], configured: object
+) -> Path:
     """Resolve one Chronicle output path with shared-worktree defaults."""
     if override:
         return _resolve_output_path(root, override, None)

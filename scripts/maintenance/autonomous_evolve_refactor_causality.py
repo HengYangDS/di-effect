@@ -43,7 +43,9 @@ def _utc_now() -> str:
 def _capture_refactor_snapshot(root: Path) -> Dict[str, object]:
     """Capture current refactor scoring/opportunity snapshot."""
     weights_payload = shared_causality.load_artifact_mapping(root / REFACTOR_WEIGHTS_ARTIFACT)
-    opportunities_payload = shared_causality.load_artifact_mapping(root / REFACTOR_OPPORTUNITIES_ARTIFACT)
+    opportunities_payload = shared_causality.load_artifact_mapping(
+        root / REFACTOR_OPPORTUNITIES_ARTIFACT
+    )
     return {
         'weights': _extract_scoring(weights_payload),
         'opportunities': shared_causality._extract_opportunity_rows(opportunities_payload),

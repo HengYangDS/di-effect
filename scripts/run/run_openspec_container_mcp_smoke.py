@@ -71,7 +71,8 @@ def run(
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
-        report_json=report_json, service=service
+        report_json=report_json,
+        service=service,
     )
     return _run(args)
 

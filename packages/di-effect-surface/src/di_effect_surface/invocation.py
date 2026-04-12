@@ -181,7 +181,4 @@ def _normalize_alias_keys(alias_keys: Optional[Sequence[str]]) -> Tuple[str, ...
     """Normalize alias keys passed to invocation_context_scope."""
     if alias_keys is None:
         return ()
-    return tuple(
-        normalize_non_empty_str(alias_key, field='alias_key')
-        for alias_key in alias_keys
-    )
+    return tuple(normalize_non_empty_str(alias_key, field='alias_key') for alias_key in alias_keys)

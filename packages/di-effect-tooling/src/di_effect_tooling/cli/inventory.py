@@ -50,7 +50,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-CLI_APP_RE = re.compile(r'\btyper\.Typer\b')
+CLI_APP_RE = re.compile(r'^app\s*=\s*(?:typer\.)?Typer\(', re.MULTILINE)
 CLI_SCRIPT_CACHE_ENV = 'DI_EFFECT_CLI_SCRIPT_CACHE'
 CLI_SCRIPT_CACHE_PATH_ENV = 'DI_EFFECT_CLI_SCRIPT_CACHE_PATH'
 CLI_SCRIPT_CACHE_VERSION = 1

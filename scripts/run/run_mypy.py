@@ -109,7 +109,8 @@ def run(
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
-        paths=paths, daemon=daemon
+        paths=paths,
+        daemon=daemon,
     )
     return _run(args)
 

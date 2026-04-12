@@ -82,11 +82,7 @@ def run(
     offenders: List[str] = []
     for path in candidates:
         rel_path = path.relative_to(root)
-        offenders.extend(
-            _scan_lines(
-                read_lines(path, encoding='utf-8'), rel_path.as_posix()
-            )
-        )
+        offenders.extend(_scan_lines(read_lines(path, encoding='utf-8'), rel_path.as_posix()))
 
     if offenders:
         emit_check_failure_report(

@@ -13,7 +13,9 @@ from pathlib import Path
 from typing import IO
 from typing import Any
 from typing import Iterable
+from typing import List
 from typing import Optional
+from typing import Tuple
 from typing import Union
 from typing import cast
 
@@ -117,7 +119,7 @@ def read_lines(
     encoding: str = DEFAULT_ENCODING,
     errors: Optional[str] = None,
     keepends: bool = False,
-) -> list[str]:
+) -> List[str]:
     """Read text from path and split it into lines.
 
     Args:
@@ -127,7 +129,7 @@ def read_lines(
         keepends (bool): Preserve line endings when True.
 
     Returns:
-        list[str]: File content split into lines.
+        List[str]: File content split into lines.
     """
     return read_text_lines(source, encoding=encoding, errors=errors, keepends=keepends)[1]
 
@@ -138,7 +140,7 @@ def read_text_lines(
     encoding: str = DEFAULT_ENCODING,
     errors: Optional[str] = None,
     keepends: bool = False,
-) -> tuple[str, list[str]]:
+) -> Tuple[str, List[str]]:
     """Read text from path and return both the content and split lines.
 
     Args:
@@ -148,7 +150,7 @@ def read_text_lines(
         keepends (bool): Preserve line endings when True.
 
     Returns:
-        tuple[str, list[str]]: File content and split line view.
+        Tuple[str, List[str]]: File content and split line view.
     """
     content = read_text(source, encoding=encoding, errors=errors)
     return content, content.splitlines(keepends)
@@ -261,7 +263,7 @@ class _Utf8BomGuardTextHandle:
     def readline(self, size: int = -1) -> str:
         return self._validate_input_chunk(self._handle.readline(size))
 
-    def readlines(self, hint: int = -1) -> list[str]:
+    def readlines(self, hint: int = -1) -> List[str]:
         return self._validate_input_lines(self._handle.readlines(hint))
 
     def write(self, content: str) -> int:
@@ -288,7 +290,7 @@ class _Utf8BomGuardTextHandle:
         self._validated_input = True
         return reject_utf8_bom(chunk, source=self._source)
 
-    def _validate_input_lines(self, lines: list[str]) -> list[str]:
+    def _validate_input_lines(self, lines: List[str]) -> List[str]:
         if self._validated_input:
             return lines
         for line in lines:
@@ -325,7 +327,9 @@ def _read_resource_text(
 ) -> str:
     reader = getattr(source, 'read_text', None)
     if errors is None and callable(reader):
-        return reject_utf8_bom(cast(str, reader(encoding=encoding)), encoding=encoding, source=source)
+        return reject_utf8_bom(
+            cast(str, reader(encoding=encoding)), encoding=encoding, source=source
+        )
     opener = getattr(source, 'open', None)
     if callable(opener):
         kwargs = {'encoding': encoding}

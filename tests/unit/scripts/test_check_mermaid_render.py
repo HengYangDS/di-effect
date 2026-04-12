@@ -121,9 +121,7 @@ def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(check_mermaid_render, 'prepare_cli_args', _fake_prepare_cli_args)
     monkeypatch.setattr(check_mermaid_render, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_mermaid_render, 'get_env', lambda _name, default=None: default)
-    monkeypatch.setattr(
-        check_mermaid_render, 'get_env_bool', lambda _name, default=False: default
-    )
+    monkeypatch.setattr(check_mermaid_render, 'get_env_bool', lambda _name, default=False: default)
     monkeypatch.setattr(
         check_mermaid_render,
         'normalize_path',

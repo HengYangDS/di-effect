@@ -393,9 +393,7 @@ def _check_runtime_env(root: Path) -> list:
             if _is_git_tracked(root, local_path.relative_to(root)):
                 local_rel = local_path.relative_to(root).as_posix()
                 issues.append(f'Runtime env local override must be untracked: {local_rel}')
-            for line_no, line in enumerate(
-                read_lines(path, encoding='utf-8'), 1
-            ):
+            for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
                 if any(pattern.search(line) for pattern in RUNTIME_ENV_MACHINE_PATH_PATTERNS):
                     issues.append(
                         'Runtime env template must not contain machine-specific absolute paths: '

@@ -148,26 +148,27 @@ def build_lineage_kernel(
     asset_ids: Iterable[object] = (),
 ) -> GraphKernel:
     """Build one graph-kernel projection from lineage edges and standalone assets."""
-    normalized_assets = {
-        _normalize_asset(asset_id, field='asset')
-        for asset_id in asset_ids
-    }
+    normalized_assets = {_normalize_asset(asset_id, field='asset') for asset_id in asset_ids}
     normalized_edges = []
     for edge in edges:
         normalized_edges.append(edge)
         normalized_assets.add(edge.upstream)
         normalized_assets.add(edge.downstream)
-    return GraphKernel().with_nodes(
-        GraphNode(node_id=asset_id, kind=_LINEAGE_NODE_KIND)
-        for asset_id in sorted(normalized_assets)
-    ).with_edges(
-        GraphEdge(
-            source=edge.upstream,
-            relation_type=_LINEAGE_EDGE_KIND,
-            target=edge.downstream,
-            attributes=dict(edge.metadata),
+    return (
+        GraphKernel()
+        .with_nodes(
+            GraphNode(node_id=asset_id, kind=_LINEAGE_NODE_KIND)
+            for asset_id in sorted(normalized_assets)
         )
-        for edge in sorted(normalized_edges, key=lambda item: (item.upstream, item.downstream))
+        .with_edges(
+            GraphEdge(
+                source=edge.upstream,
+                relation_type=_LINEAGE_EDGE_KIND,
+                target=edge.downstream,
+                attributes=dict(edge.metadata),
+            )
+            for edge in sorted(normalized_edges, key=lambda item: (item.upstream, item.downstream))
+        )
     )
 
 

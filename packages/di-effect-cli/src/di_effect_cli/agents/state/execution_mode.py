@@ -85,10 +85,9 @@ def build_execution_mode(*, local_task_count: int) -> Dict[str, object]:
             '{0} is authoritative for this CLI'
         ).format(runtime_surface)
     else:
-        summary = (
-            'agents CLI mutates {0}; '
-            'configured authority plane is {1}'
-        ).format(runtime_surface, authority_plane)
+        summary = ('agents CLI mutates {0}; configured authority plane is {1}').format(
+            runtime_surface, authority_plane
+        )
     return {
         'mode': 'aligned-local-authority' if aligned else 'local-first-split-authority',
         'local_first': True,

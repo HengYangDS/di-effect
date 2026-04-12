@@ -6,9 +6,9 @@
 
 import sys
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from scripts.run import run_policy
-from scripts.run.policy import change_flags as policy_change_flags
 
 # ============================================================================
 # Helpers
@@ -525,5 +525,3 @@ def test_policy_steps_normalize_blank_work_tracking_env_file_to_canonical_defaul
         '--env-file',
         TOOLS_ENV_LOCAL_REL,
     ]
-
-

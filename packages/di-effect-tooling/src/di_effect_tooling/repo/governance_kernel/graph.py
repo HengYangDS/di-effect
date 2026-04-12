@@ -392,9 +392,7 @@ def _principle_edges(
         for claim_id in _string_list(principle_row.get('governed_claim_ids')):
             edges.append(GraphEdge(source=principle_id, relation_type='governs', target=claim_id))
         for subject_id in _string_list(principle_row.get('governed_subject_ids')):
-            edges.append(
-                GraphEdge(source=principle_id, relation_type='governs', target=subject_id)
-            )
+            edges.append(GraphEdge(source=principle_id, relation_type='governs', target=subject_id))
         for proof_id in _string_list(principle_row.get('blocking_proof_set_ids')):
             edges.append(
                 GraphEdge(source=principle_id, relation_type='blocked_by', target=proof_id)
@@ -413,7 +411,9 @@ def _exception_edges(
     for exception_row in graph_exceptions:
         exception_id = str(exception_row.get('id') or '').strip()
         for principle_id in _string_list(exception_row.get('principle_ids')):
-            edges.append(GraphEdge(source=exception_id, relation_type='waives', target=principle_id))
+            edges.append(
+                GraphEdge(source=exception_id, relation_type='waives', target=principle_id)
+            )
     return edges
 
 
@@ -433,9 +433,7 @@ def _transition_edges(
     for proof_id in _string_list(transition_row.get('proof_set_ids')):
         edges.append(GraphEdge(source=transition_id, relation_type='proves', target=proof_id))
     for projection_id in _string_list(transition_row.get('projection_ids')):
-        edges.append(
-            GraphEdge(source=transition_id, relation_type='derives', target=projection_id)
-        )
+        edges.append(GraphEdge(source=transition_id, relation_type='derives', target=projection_id))
     return edges
 
 
@@ -604,9 +602,7 @@ def _compiled_graph_kernel_from_payload(
         if not source or not relation_type or not target:
             issues.append('compiled graph relationship must declare non-empty from, type, and to.')
             continue
-        edges.append(
-            GraphEdge(source=source, relation_type=relation_type, target=target)
-        )
+        edges.append(GraphEdge(source=source, relation_type=relation_type, target=target))
     return GraphKernel().with_nodes(nodes).with_edges(edges, strict=False)
 
 

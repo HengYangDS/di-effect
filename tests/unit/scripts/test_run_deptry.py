@@ -225,9 +225,7 @@ def test_run_returns_failure_when_findings_are_reported(monkeypatch, tmp_path):
     package = run_deptry._governed_package_records(tmp_path)[0]  # noqa: SLF001
 
     monkeypatch.setattr(run_deptry, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(
-        run_deptry, '_resolve_package_records', lambda *_args, **_kwargs: [package]
-    )
+    monkeypatch.setattr(run_deptry, '_resolve_package_records', lambda *_args, **_kwargs: [package])
     monkeypatch.setattr(run_deptry, 'require_executable', lambda *_args, **_kwargs: 'deptry')
     monkeypatch.setattr(
         run_deptry,

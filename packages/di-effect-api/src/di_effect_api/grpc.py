@@ -17,14 +17,15 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
+from di_effect_surface.invocation import InvocationContext
+from di_effect_surface.invocation import invocation_context_from_mapping
+from di_effect_surface.invocation import invocation_context_scope
+
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import require_callable
-from di_effect_surface.invocation import InvocationContext
-from di_effect_surface.invocation import invocation_context_from_mapping
-from di_effect_surface.invocation import invocation_context_scope
 
 # ============================================================================
 # Dependency Guard

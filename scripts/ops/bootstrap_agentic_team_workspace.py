@@ -528,7 +528,9 @@ def _resolve_role_matrix_output_path(root: Path, raw_path: str) -> Path:
     token = str(raw_path or '').strip()
     default_token = str(DEFAULT_ROLE_MATRIX_OUTPUT)
     if not token or token == default_token:
-        return resolve_agents_runtime_dir(root=root, current_root=root) / 'team' / 'role-matrix.json'
+        return (
+            resolve_agents_runtime_dir(root=root, current_root=root) / 'team' / 'role-matrix.json'
+        )
     return _resolve_relative_path(root, token)
 
 

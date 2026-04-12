@@ -15,6 +15,7 @@ from scripts.checks import check_markdown_lint as module
 def _prepare_cli_args(_ctx, **kwargs):
     return SimpleNamespace(**kwargs)
 
+
 # ============================================================================
 # Tests
 # ============================================================================

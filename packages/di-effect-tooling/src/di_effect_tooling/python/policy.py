@@ -82,21 +82,44 @@ def require_python_config_value(
     config: Mapping[str, str],
     *,
     key: str,
-    fallback_key: Optional[str] = None,
+    alternate_key: Optional[str] = None,
 ) -> str:
-    """Return one required Python policy value."""
+    """Return one required Python policy value.
+
+    Args:
+        config (Mapping[str, str]): Policy mapping.
+        key (str): Configuration key.
+        alternate_key (Optional[str]): Alternate key to check if primary is missing.
+
+    Returns:
+        str: Configuration value.
+
+    Raises:
+        ValueError: If key is missing from config.
+    """
     value = config.get(key)
     if value:
         return value
-    if fallback_key is not None:
-        fallback = config.get(fallback_key)
-        if fallback:
-            return fallback
+    if alternate_key is not None:
+        alternate = config.get(alternate_key)
+        if alternate:
+            return alternate
     raise ValueError(f'tool.di_effect.python.{key} is required')
 
 
 def parse_python_major_minor(value: str, *, label: str) -> Tuple[int, int]:
-    """Parse major.minor components from one Python version string."""
+    """Parse major.minor components from one Python version string.
+
+    Args:
+        value (str): Version string.
+        label (str): Label for error messages.
+
+    Returns:
+        Tuple[int, int]: (major, minor) components.
+
+    Raises:
+        ValueError: If version string is invalid.
+    """
     parts = [int(item) for item in re.findall(r'\d+', value)[:2]]
     if not parts:
         raise ValueError(f'Invalid python version in {label}')
@@ -109,14 +132,23 @@ def require_python_config_version(
     config: Mapping[str, str],
     *,
     key: str,
-    fallback_key: Optional[str] = None,
+    alternate_key: Optional[str] = None,
 ) -> Tuple[int, int]:
-    """Return one required Python policy value parsed as major.minor."""
+    """Return one required Python policy value parsed as major.minor.
+
+    Args:
+        config (Mapping[str, str]): Policy mapping.
+        key (str): Configuration key.
+        alternate_key (Optional[str]): Alternate key to check if primary is missing.
+
+    Returns:
+        Tuple[int, int]: Parsed (major, minor) version.
+    """
     return parse_python_major_minor(
         require_python_config_value(
             config,
             key=key,
-            fallback_key=fallback_key,
+            alternate_key=alternate_key,
         ),
         label='tool.di_effect.python.{0}'.format(key),
     )
@@ -130,8 +162,5 @@ def get_python_default(root: Path) -> str:
 
     Returns:
         str: Default Python version string.
-
-    Raises:
-        ValueError: If the default value is missing.
     """
     return require_python_config_value(load_python_config(root), key='default')

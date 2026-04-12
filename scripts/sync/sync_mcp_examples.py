@@ -216,9 +216,7 @@ def _render_example_payload(
     suffix = f' {detail}' if detail else ''
     rendered_payload['_comment'] = f'{prefix}{suffix} {_example_edit_hint(source_name)}'
 
-    return (
-        dump_json_mapping(rendered_payload, indent=2, ensure_ascii=True, sort_keys=False) + '\n'
-    )
+    return dump_json_mapping(rendered_payload, indent=2, ensure_ascii=True, sort_keys=False) + '\n'
 
 
 def _example_edit_hint(source_name: str) -> str:

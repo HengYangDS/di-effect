@@ -17,7 +17,16 @@ from di_effect_tooling.workflow.cache import load_cache_entries
 
 
 def _env_mapping_enabled(env: Dict[str, str], name: str, *, default: bool = False) -> bool:
-    """Return normalized boolean flag from one env mapping."""
+    """Return normalized boolean flag from one env mapping.
+
+    Args:
+        env (Dict[str, str]): Environment mapping.
+        name (str): Variable name.
+        default (bool): Default value.
+
+    Returns:
+        bool: True if flag is enabled.
+    """
     raw = str(env.get(name, '') or '').strip().lower()
     if not raw:
         return default
@@ -31,7 +40,17 @@ def _resolve_cache_path_from_env(
     env_name: str,
     default_path: Path,
 ) -> Path:
-    """Resolve one cache path from step env override or default repo path."""
+    """Resolve one cache path from step env override or default repo path.
+
+    Args:
+        root (Path): Repository root.
+        env (Dict[str, str]): Environment mapping.
+        env_name (str): Environment variable name.
+        default_path (Path): Default repository path.
+
+    Returns:
+        Path: Resolved cache path.
+    """
     raw = str(env.get(env_name, '') or '').strip()
     if raw:
         return Path(raw).expanduser().resolve()
@@ -39,7 +58,16 @@ def _resolve_cache_path_from_env(
 
 
 def _compat_imports_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
-    """Return whether compat-import cache can skip this step before spawning a process."""
+    """Return whether compat-import cache can skip this step before spawning a process.
+
+    Args:
+        root (Path): Repository root.
+        step (dict): Step configuration.
+        step_env (Dict[str, str]): Step environment.
+
+    Returns:
+        bool: True if cache hit.
+    """
     from di_effect_tooling.repo.packages import package_src_paths
     from scripts.checks import check_compat_imports as compat_imports
 
@@ -50,7 +78,7 @@ def _compat_imports_preflight_cache_hit(root: Path, step: dict, step_env: Dict[s
         return False
     requested_paths = [Path(item) for item in command[2:]]
     package_targets = [(src.resolve(), src.parent.resolve()) for src in package_src_paths(root)]
-    targets = compat_imports._resolve_scan_targets(root, requested_paths or None)  # noqa: SLF001
+    targets = compat_imports._resolve_scan_targets(root, requested_paths or None)
     cache_path = _resolve_cache_path_from_env(
         root,
         step_env,
@@ -58,9 +86,9 @@ def _compat_imports_preflight_cache_hit(root: Path, step: dict, step_env: Dict[s
         default_path=compat_imports.DEFAULT_CACHE_PATH,
     )
     cache_entries = load_cache_entries(cache_path, expected_version=compat_imports.CACHE_VERSION)
-    cached = cache_entries.get(compat_imports._cache_key(targets), {})  # noqa: SLF001
+    cached = cache_entries.get(compat_imports._cache_key(targets), {})
     if isinstance(cached, dict) and cached:
-        repo_state = compat_imports._compute_repo_state(  # noqa: SLF001
+        repo_state = compat_imports._compute_repo_state(
             root,
             targets,
             package_targets,
@@ -68,7 +96,7 @@ def _compat_imports_preflight_cache_hit(root: Path, step: dict, step_env: Dict[s
         )
         if repo_state is not None and cached.get('repo_state') == repo_state:
             return True
-    fingerprint = compat_imports._compute_fingerprint(root, targets, package_targets)  # noqa: SLF001
+    fingerprint = compat_imports._compute_fingerprint(root, targets, package_targets)
     if not fingerprint:
         return False
     return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
@@ -79,7 +107,16 @@ def _module_dependency_contracts_preflight_cache_hit(
     step: dict,
     step_env: Dict[str, str],
 ) -> bool:
-    """Return whether module-dependency cache can skip this step before spawning a process."""
+    """Return whether module-dependency cache can skip this step before spawning a process.
+
+    Args:
+        root (Path): Repository root.
+        step (dict): Step configuration.
+        step_env (Dict[str, str]): Step environment.
+
+    Returns:
+        bool: True if cache hit.
+    """
     from scripts.checks import check_module_dependency_contracts as module_dependency_contracts
 
     if not _env_mapping_enabled(step_env, module_dependency_contracts.CACHE_ENV, default=False):
@@ -89,7 +126,7 @@ def _module_dependency_contracts_preflight_cache_hit(
         return False
     requested_paths = [Path(item) for item in command[2:]]
     governed_files = list(
-        module_dependency_contracts._iter_governed_python_files(  # noqa: SLF001
+        module_dependency_contracts._iter_governed_python_files(
             root,
             requested_paths or None,
         )
@@ -104,10 +141,10 @@ def _module_dependency_contracts_preflight_cache_hit(
         cache_path,
         expected_version=module_dependency_contracts.CACHE_VERSION,
     )
-    fingerprint = module_dependency_contracts._compute_fingerprint(root, governed_files)  # noqa: SLF001
+    fingerprint = module_dependency_contracts._compute_fingerprint(root, governed_files)
     if not fingerprint:
         return False
-    cached = cache_entries.get(module_dependency_contracts._cache_key(governed_files), {})  # noqa: SLF001
+    cached = cache_entries.get(module_dependency_contracts._cache_key(governed_files), {})
     return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
 
 
@@ -116,7 +153,16 @@ def _package_import_contracts_preflight_cache_hit(
     step: dict,
     step_env: Dict[str, str],
 ) -> bool:
-    """Return whether package-import-contract cache can skip this step before spawn."""
+    """Return whether package-import-contract cache can skip this step before spawn.
+
+    Args:
+        root (Path): Repository root.
+        step (dict): Policy step configuration.
+        step_env (Dict[str, str]): Step environment variables.
+
+    Returns:
+        bool: True if cache hit.
+    """
     from scripts.checks import check_package_import_contracts as package_import_contracts
 
     if not _env_mapping_enabled(step_env, package_import_contracts.CACHE_ENV, default=False):
@@ -125,10 +171,10 @@ def _package_import_contracts_preflight_cache_hit(
     if len(command) < 2 or command[1] != 'scripts/checks/check_package_import_contracts.py':
         return False
     if hasattr(package_import_contracts, '_resolve_package_records'):
-        package_records = package_import_contracts._resolve_package_records(root, command[2:])  # noqa: SLF001
+        package_records = package_import_contracts._resolve_package_records(root, command[2:])
         package_dirs = [package.directory for package in package_records]
     else:
-        package_dirs = package_import_contracts._resolve_package_dirs(root, command[2:])  # noqa: SLF001
+        package_dirs = package_import_contracts._resolve_package_dirs(root, command[2:])
     cache_path = _resolve_cache_path_from_env(
         root,
         step_env,
@@ -139,10 +185,10 @@ def _package_import_contracts_preflight_cache_hit(
         cache_path,
         expected_version=package_import_contracts.CACHE_VERSION,
     )
-    fingerprint = package_import_contracts._compute_fingerprint(root, package_dirs)  # noqa: SLF001
+    fingerprint = package_import_contracts._compute_fingerprint(root, package_dirs)
     if not fingerprint:
         return False
-    cached = cache_entries.get(package_import_contracts._cache_key(package_dirs), {})  # noqa: SLF001
+    cached = cache_entries.get(package_import_contracts._cache_key(package_dirs), {})
     return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
 
 
@@ -151,7 +197,16 @@ def _import_boundary_contracts_preflight_cache_hit(
     step: dict,
     step_env: Dict[str, str],
 ) -> bool:
-    """Return whether import-boundary cache can skip this step before spawn."""
+    """Return whether import-boundary cache can skip this step before spawn.
+
+    Args:
+        root (Path): Repository root.
+        step (dict): Policy step configuration.
+        step_env (Dict[str, str]): Step environment variables.
+
+    Returns:
+        bool: True if cache hit.
+    """
     from scripts.checks import check_import_boundary_contracts as import_boundary_contracts
 
     if not _env_mapping_enabled(step_env, import_boundary_contracts.CACHE_ENV, default=False):
@@ -159,7 +214,7 @@ def _import_boundary_contracts_preflight_cache_hit(
     command = [str(part) for part in step.get('command', [])]
     if len(command) < 2 or command[1] != 'scripts/checks/check_import_boundary_contracts.py':
         return False
-    boundary_files = import_boundary_contracts._resolve_boundary_files(  # noqa: SLF001
+    boundary_files = import_boundary_contracts._resolve_boundary_files(
         root,
         env=step_env,
     )
@@ -173,15 +228,24 @@ def _import_boundary_contracts_preflight_cache_hit(
         cache_path,
         expected_version=import_boundary_contracts.CACHE_VERSION,
     )
-    fingerprint = import_boundary_contracts._compute_fingerprint(root, boundary_files)  # noqa: SLF001
+    fingerprint = import_boundary_contracts._compute_fingerprint(root, boundary_files)
     if not fingerprint:
         return False
-    cached = cache_entries.get(import_boundary_contracts._cache_key(boundary_files), {})  # noqa: SLF001
+    cached = cache_entries.get(import_boundary_contracts._cache_key(boundary_files), {})
     return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
 
 
 def _pydoclint_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
-    """Return whether pydoclint cache can skip this step before spawning a process."""
+    """Return whether pydoclint cache can skip this step before spawning a process.
+
+    Args:
+        root (Path): Repository root.
+        step (dict): Policy step configuration.
+        step_env (Dict[str, str]): Step environment variables.
+
+    Returns:
+        bool: True if cache hit.
+    """
     from scripts.run import run_pydoclint
 
     if not _env_mapping_enabled(step_env, run_pydoclint.CACHE_ENV, default=False):
@@ -190,7 +254,7 @@ def _pydoclint_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, s
     if len(command) < 2 or command[1] != 'scripts/run/run_pydoclint.py':
         return False
     targets = list(command[2:])
-    if not run_pydoclint._can_cache_targets(root, targets):  # noqa: SLF001
+    if not run_pydoclint._can_cache_targets(root, targets):
         return False
     cache_path = _resolve_cache_path_from_env(
         root,
@@ -199,11 +263,20 @@ def _pydoclint_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, s
         default_path=run_pydoclint.DEFAULT_CACHE_PATH,
     )
     cache_entries = load_cache_entries(cache_path, expected_version=run_pydoclint.CACHE_VERSION)
-    return run_pydoclint._all_batches_cached(root, targets, cache_entries)  # noqa: SLF001
+    return run_pydoclint._all_batches_cached(root, targets, cache_entries)
 
 
 def _mypy_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
-    """Return whether mypy cache can skip this step before spawning a process."""
+    """Return whether mypy cache can skip this step before spawning a process.
+
+    Args:
+        root (Path): Repository root.
+        step (dict): Policy step configuration.
+        step_env (Dict[str, str]): Step environment variables.
+
+    Returns:
+        bool: True if cache hit.
+    """
     from scripts.run import run_mypy
 
     if not _env_mapping_enabled(step_env, run_mypy.CACHE_ENV, default=False):
@@ -214,30 +287,30 @@ def _mypy_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) 
     if len(command) < 2 or command[1] != 'scripts/run/run_mypy.py':
         return False
     targets = list(command[2:])
-    if not run_mypy._can_cache_targets(root, targets):  # noqa: SLF001
+    if not run_mypy._can_cache_targets(root, targets):
         return False
-    target = run_mypy._parse_python_version(run_mypy._load_target(root))  # noqa: SLF001
+    target = run_mypy._parse_python_version(run_mypy._load_target(root))
     effective_target = target
-    python_exe = run_mypy._select_python_exe()  # noqa: SLF001
+    python_exe = run_mypy._select_python_exe()
     allow_typed_ast_fallback = _env_mapping_enabled(
         step_env,
         run_mypy.MYPY_TYPED_AST_FALLBACK_ENV,
         default=True,
     )
-    if run_mypy._requires_typed_ast(target) and not run_mypy._has_typed_ast(python_exe):  # noqa: SLF001
+    if run_mypy._requires_typed_ast(target) and not run_mypy._has_typed_ast(python_exe):
         if not allow_typed_ast_fallback:
             return False
-        effective_target = run_mypy._typed_ast_fallback_target(target)  # noqa: SLF001
-    if not run_mypy._can_cache_context(  # noqa: SLF001
+        effective_target = run_mypy._typed_ast_fallback_target(target)
+    if not run_mypy._can_cache_context(
         python_exe,
         target,
         effective_target,
         allow_typed_ast_fallback=allow_typed_ast_fallback,
     ):
         return False
-    env = run_mypy.apply_pythonpath()  # noqa: SLF001
-    run_mypy._add_warning_filter(env, 'ignore::DeprecationWarning')  # noqa: SLF001
-    run_mypy._ensure_mypy_path(env)  # noqa: SLF001
+    env = run_mypy.apply_pythonpath()
+    run_mypy._add_warning_filter(env, 'ignore::DeprecationWarning')
+    run_mypy._ensure_mypy_path(env)
     cache_path = _resolve_cache_path_from_env(
         root,
         step_env,
@@ -245,7 +318,7 @@ def _mypy_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) 
         default_path=run_mypy.DEFAULT_CACHE_PATH,
     )
     cache_entries = load_cache_entries(cache_path, expected_version=run_mypy.CACHE_VERSION)
-    return run_mypy._all_batches_cached(  # noqa: SLF001
+    return run_mypy._all_batches_cached(
         root,
         targets,
         cache_entries,
@@ -261,7 +334,16 @@ def _docstring_coverage_preflight_cache_hit(
     step: dict,
     step_env: Dict[str, str],
 ) -> bool:
-    """Return whether docstring-coverage cache can skip this step before spawning a process."""
+    """Return whether docstring-coverage cache can skip this step before spawning a process.
+
+    Args:
+        root (Path): Repository root.
+        step (dict): Policy step configuration.
+        step_env (Dict[str, str]): Step environment variables.
+
+    Returns:
+        bool: True if cache hit.
+    """
     from scripts.run import run_docstr_coverage
 
     if not _env_mapping_enabled(
@@ -291,7 +373,7 @@ def _docstring_coverage_preflight_cache_hit(
         cache_path,
         expected_version=run_docstr_coverage.DOCSTR_COVERAGE_CACHE_VERSION,
     )
-    fingerprint = run_docstr_coverage._compute_fingerprint(  # noqa: SLF001
+    fingerprint = run_docstr_coverage._compute_fingerprint(
         config_file,
         paths,
         run_docstr_coverage.SCRIPT_ROOT,
@@ -301,9 +383,9 @@ def _docstring_coverage_preflight_cache_hit(
     output_path = run_docstr_coverage.ensure_output_file(run_docstr_coverage.DEFAULT_OUTPUT)
     if not output_path.exists():
         return False
-    cached = cache_entries.get(run_docstr_coverage._cache_key(config_file, paths), {})  # noqa: SLF001
+    cached = cache_entries.get(run_docstr_coverage._cache_key(config_file, paths), {})
     if not cached:
-        cached = cache_entries.get(run_docstr_coverage._cache_key(config_file), {})  # noqa: SLF001
+        cached = cache_entries.get(run_docstr_coverage._cache_key(config_file), {})
     return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
 
 
@@ -312,7 +394,16 @@ def _openspec_artifact_paths_preflight_cache_hit(
     step: dict,
     step_env: Dict[str, str],
 ) -> bool:
-    """Return whether OpenSpec artifact-path cache can skip this step before spawn."""
+    """Return whether OpenSpec artifact-path cache can skip this step before spawn.
+
+    Args:
+        root (Path): Repository root.
+        step (dict): Policy step configuration.
+        step_env (Dict[str, str]): Step environment variables.
+
+    Returns:
+        bool: True if cache hit.
+    """
     from scripts.checks import check_openspec_artifact_paths as openspec_artifact_paths
 
     if not _env_mapping_enabled(step_env, openspec_artifact_paths.CACHE_ENV, default=False):
@@ -330,10 +421,10 @@ def _openspec_artifact_paths_preflight_cache_hit(
         cache_path,
         expected_version=openspec_artifact_paths.CACHE_VERSION,
     )
-    fingerprint = openspec_artifact_paths._compute_fingerprint(root)  # noqa: SLF001
+    fingerprint = openspec_artifact_paths._compute_fingerprint(root)
     if not fingerprint:
         return False
-    cached = cache_entries.get(openspec_artifact_paths._CACHE_KEY, {})  # noqa: SLF001
+    cached = cache_entries.get(openspec_artifact_paths._CACHE_KEY, {})
     return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
 
 
@@ -342,7 +433,16 @@ def _governance_mapping_preflight_cache_hit(
     step: dict,
     step_env: Dict[str, str],
 ) -> bool:
-    """Return whether governance-mapping cache can skip this step before spawning a process."""
+    """Return whether governance-mapping cache can skip this step before spawning a process.
+
+    Args:
+        root (Path): Repository root.
+        step (dict): Policy step configuration.
+        step_env (Dict[str, str]): Step environment variables.
+
+    Returns:
+        bool: True if cache hit.
+    """
     from scripts.generate import generate_governance_mapping
 
     if not _env_mapping_enabled(step_env, generate_governance_mapping.CACHE_ENV, default=False):
@@ -352,15 +452,15 @@ def _governance_mapping_preflight_cache_hit(
         return False
     if '--check' not in command[2:]:
         return False
-    output_json = generate_governance_mapping._abs_output_path(  # noqa: SLF001
+    output_json = generate_governance_mapping._abs_output_path(
         root,
         Path(generate_governance_mapping.GOVERNANCE_MAPPING_OUTPUT_JSON_PATH),
     )
-    output_md = generate_governance_mapping._abs_output_path(  # noqa: SLF001
+    output_md = generate_governance_mapping._abs_output_path(
         root,
         Path(generate_governance_mapping.GOVERNANCE_MAPPING_OUTPUT_MD_PATH),
     )
-    docs_output = generate_governance_mapping._abs_output_path(  # noqa: SLF001
+    docs_output = generate_governance_mapping._abs_output_path(
         root,
         Path(generate_governance_mapping.GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH),
     )
@@ -374,14 +474,14 @@ def _governance_mapping_preflight_cache_hit(
         cache_path,
         expected_version=generate_governance_mapping.CACHE_VERSION,
     )
-    fingerprint = generate_governance_mapping._compute_fingerprint(root)  # noqa: SLF001
-    output_fingerprints = generate_governance_mapping._compute_output_fingerprints(  # noqa: SLF001
+    fingerprint = generate_governance_mapping._compute_fingerprint(root)
+    output_fingerprints = generate_governance_mapping._compute_output_fingerprints(
         [output_json, output_md, docs_output]
     )
     if not fingerprint or output_fingerprints is None:
         return False
     cached = cache_entries.get(
-        generate_governance_mapping._cache_key(output_json, output_md, docs_output),  # noqa: SLF001
+        generate_governance_mapping._cache_key(output_json, output_md, docs_output),
         {},
     )
     return (
@@ -396,8 +496,17 @@ def _doc_registry_sync_preflight_cache_hit(
     step: dict,
     step_env: Dict[str, str],
 ) -> bool:
-    """Return whether doc-registry sync cache can skip this step before spawning a process."""
-    import di_effect_tooling.docs.registry_sync_cache as registry_sync_cache
+    """Return whether doc-registry sync cache can skip this step before spawning a process.
+
+    Args:
+        root (Path): Repository root.
+        step (dict): Policy step configuration.
+        step_env (Dict[str, str]): Step environment variables.
+
+    Returns:
+        bool: True if cache hit.
+    """
+    from di_effect_tooling.docs import registry_sync_cache
     from scripts.docs import generate_ssot_views
 
     if not _env_mapping_enabled(
@@ -426,14 +535,14 @@ def _doc_registry_sync_preflight_cache_hit(
     redirects_path = generate_ssot_views.resolve_repo_path(
         root, generate_ssot_views.DEFAULT_REDIRECTS
     )
-    scope = generate_ssot_views._resolve_scope(root, ssot_root, targets or None)  # noqa: SLF001
+    scope = generate_ssot_views._resolve_scope(root, ssot_root, targets or None)
     if scope is None:
-        current_paths = generate_ssot_views._collect_paths(ssot_root)  # noqa: SLF001
+        current_paths = generate_ssot_views._collect_paths(ssot_root)
         scope_rel_paths: List[str] = []
         current_rel_paths = {path.relative_to(ssot_root).as_posix() for path in current_paths}
     else:
         current_paths, scope_rel_paths = scope
-        current_rel_paths = generate_ssot_views._collect_existing_scope_rel_paths(  # noqa: SLF001
+        current_rel_paths = generate_ssot_views._collect_existing_scope_rel_paths(
             ssot_root,
             scope_rel_paths,
         )
@@ -485,7 +594,18 @@ def _maybe_emit_preflight_cache_skip(
     root: Path,
     evidence: EvidenceSession,
 ) -> bool:
-    """Emit cache-hit skip for selected expensive checks before child-process spawn."""
+    """Emit cache-hit skip for selected expensive checks before child-process spawn.
+
+    Args:
+        label (str): Step label.
+        step (dict): Step configuration.
+        step_env (Dict[str, str]): Step environment variables.
+        root (Path): Repository root.
+        evidence (EvidenceSession): Evidence session.
+
+    Returns:
+        bool: True if cache skip was emitted.
+    """
     if label == 'Check compat imports' and _compat_imports_preflight_cache_hit(
         root, step, step_env
     ):

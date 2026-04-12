@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-04-10
+- **Last Updated**: 2026-04-12
 - **Status**: Active
 - **Role**: SSOT registry view
 - **Owner**: Architecture Committee
@@ -185,6 +185,8 @@ Rules:
 | DOC-ADR-037 | [`adr/accepted/adr-037-ir-foundation-and-audit-envelope.md`](../adr/accepted/adr-037-ir-foundation-and-audit-envelope.md)                                                                               | ADR       | Accepted |                                      |
 | DOC-ADR-129 | [`adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md`](../adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md)                                                           | ADR       | Active   |                                      |
 | DOC-ADR-130 | [`adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md`](../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)       | Spec      | Active   |                                      |
+| DOC-ADR-131 | [`adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md`](../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md)                                                 | Spec      | Active   |                                      |
+| DOC-ADR-132 | [`adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md`](../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)                                                             | Spec      | Active   |                                      |
 | DOC-ADR-043 | [`adr/adr-code-links.md`](../adr/adr-code-links.md)                                                                                                                                                     | Reference | Active   | ADR/code bidirectional link registry |
 | DOC-ADR-039 | [`adr/adr-dependency-map.md`](../adr/adr-dependency-map.md)                                                                                                                                             | ADR       | Active   |                                      |
 | DOC-ADR-040 | [`adr/adr-index.md`](../adr/adr-index.md)                                                                                                                                                               | ADR       | Active   |                                      |
@@ -451,6 +453,7 @@ Rules:
 | DOC-OPS-004 | [`operations/blueprint/bp-023-claim-centric-living-system-blueprint.md`](../operations/blueprint/bp-023-claim-centric-living-system-blueprint.md)                                   | Spec  | Active |       |
 | DOC-OPS-005 | [`operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md`](../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md)                       | Spec  | Active |       |
 | DOC-OPS-037 | [`operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md`](../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md)                                 | Spec  | Active |       |
+| DOC-OPS-038 | [`operations/blueprint/bp-026-tao-system-full-landing-plan.md`](../operations/blueprint/bp-026-tao-system-full-landing-plan.md)                                                     | Spec  | Active |       |
 | DOC-OPS-030 | [`operations/ci-checklist.md`](../operations/ci-checklist.md)                                                                                                                       | Spec  | Active |       |
 | DOC-OPS-031 | [`operations/ci-contract.md`](../operations/ci-contract.md)                                                                                                                         | Spec  | Active |       |
 | DOC-OPS-032 | [`operations/deployment-checklist.md`](../operations/deployment-checklist.md)                                                                                                       | Spec  | Active |       |
@@ -746,4 +749,4 @@ Rules:
 
 | Version | Date       | Summary                                                                                                                         |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0     | 2026-04-10 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |
+| 1.0     | 2026-04-12 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |

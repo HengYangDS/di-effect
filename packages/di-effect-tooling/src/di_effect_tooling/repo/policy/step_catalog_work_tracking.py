@@ -6,7 +6,7 @@
 
 from typing import List
 
-from scripts.run.policy import shared as policy_shared
+import di_effect_tooling.repo.policy.shared as policy_shared
 
 # ============================================================================
 # Helpers
@@ -14,7 +14,14 @@ from scripts.run.policy import shared as policy_shared
 
 
 def _work_tracking_steps(context: dict) -> List[dict]:
-    """Build work-tracking policy steps from prepared local context."""
+    """Build work-tracking policy steps.
+
+    Args:
+        context (dict): Policy build context.
+
+    Returns:
+        List[dict]: List of work-tracking policy steps.
+    """
     work_tracking_control_plane_lock_command = context['work_tracking_control_plane_lock_command']
     work_tracking_provider_contract_command = context['work_tracking_provider_contract_command']
     work_tracking_reconcile_command = context['work_tracking_reconcile_command']

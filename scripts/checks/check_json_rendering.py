@@ -39,9 +39,7 @@ SCAN_SUFFIX_SET = frozenset(suffix.lower() for suffix in SCAN_SUFFIXES)
 ALLOWED_PATHS = frozenset(JSON_RENDERING_ALLOWED_PATHS)
 FORBIDDEN_KEYWORD = JSON_RENDERING_FORBIDDEN_KEYWORD
 FORBIDDEN_BOOL = JSON_RENDERING_FORBIDDEN_BOOL
-RAW_RENDER_ISSUE = (
-    'raw newline-terminated json.dumps render bypasses canonical JSON serializer'
-)
+RAW_RENDER_ISSUE = 'raw newline-terminated json.dumps render bypasses canonical JSON serializer'
 
 # ============================================================================
 # Helpers
@@ -193,17 +191,13 @@ def _is_newline_constant(node: ast.AST) -> bool:
 def _is_raw_newline_json_render(node: ast.AST) -> bool:
     """Return whether one expression hand-rolls newline-terminated JSON text."""
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-        return (
-            _is_newline_constant(node.right) and _is_json_render_expr(node.left)
-        ) or (
+        return (_is_newline_constant(node.right) and _is_json_render_expr(node.left)) or (
             _is_newline_constant(node.left) and _is_json_render_expr(node.right)
         )
     if not isinstance(node, ast.JoinedStr):
         return False
     has_newline = any(
-        isinstance(value, ast.Constant)
-        and isinstance(value.value, str)
-        and '\n' in value.value
+        isinstance(value, ast.Constant) and isinstance(value.value, str) and '\n' in value.value
         for value in node.values
     )
     return has_newline and _is_json_render_expr(node)

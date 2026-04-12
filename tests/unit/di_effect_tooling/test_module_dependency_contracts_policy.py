@@ -133,11 +133,15 @@ def test_policy_rejects_cross_assembly_targets(monkeypatch, tmp_path):
         parents=True,
         exist_ok=True,
     )
-    (tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py').parent.mkdir(
+    (
+        tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py'
+    ).parent.mkdir(
         parents=True,
         exist_ok=True,
     )
-    (tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py').write_text(
+    (
+        tmp_path / 'packages' / 'di-effect-other' / 'src' / 'di_effect_other' / 'shared.py'
+    ).write_text(
         'VALUE = 1\n',
         encoding='utf-8',
     )

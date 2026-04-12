@@ -17,6 +17,7 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_adapters.object_store import coerce_object_payload_bytes
+
 from di_effect_cloud.oss import read_oss_object
 from di_effect_cloud.oss import write_oss_object
 from di_effect_cloud.s3 import read_s3_object

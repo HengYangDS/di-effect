@@ -43,9 +43,24 @@ def test_build_metrics_uses_graph_kernel_projection():
             {'id': 'packages/c.py'},
         ],
         edges=[
-            {'source': 'packages/a.py', 'target': 'packages/b.py', 'type': 'import', 'symbol': 'pkg.b'},
-            {'source': 'packages/a.py', 'target': 'packages/c.py', 'type': 'import', 'symbol': 'pkg.c'},
-            {'source': 'packages/b.py', 'target': 'packages/c.py', 'type': 'import', 'symbol': 'pkg.c'},
+            {
+                'source': 'packages/a.py',
+                'target': 'packages/b.py',
+                'type': 'import',
+                'symbol': 'pkg.b',
+            },
+            {
+                'source': 'packages/a.py',
+                'target': 'packages/c.py',
+                'type': 'import',
+                'symbol': 'pkg.c',
+            },
+            {
+                'source': 'packages/b.py',
+                'target': 'packages/c.py',
+                'type': 'import',
+                'symbol': 'pkg.c',
+            },
         ],
     )
 

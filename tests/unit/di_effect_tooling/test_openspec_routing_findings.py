@@ -240,7 +240,9 @@ def test_routing_governance_findings_for_entries_reject_subject_split_within_cha
     )
 
 
-def test_routing_workspace_governance_findings_for_entries_reject_cross_change_subject_overlap() -> None:
+def test_routing_workspace_governance_findings_for_entries_reject_cross_change_subject_overlap() -> (
+    None
+):
     findings = module.routing_workspace_governance_findings_for_entries(
         (
             _entry(

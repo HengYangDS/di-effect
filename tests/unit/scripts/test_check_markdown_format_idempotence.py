@@ -35,7 +35,9 @@ def test_is_idempotent_for_basic_markdown(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(
         check_markdown_format_idempotence,
         'format_markdown',
-        lambda *_args, **_kwargs: '# Header\n\n```python\nfrom typing import Any\n\nclass X:\n    pass\n```\n',
+        lambda *_args, **_kwargs: (
+            '# Header\n\n```python\nfrom typing import Any\n\nclass X:\n    pass\n```\n'
+        ),
     )
 
     assert check_markdown_format_idempotence._is_idempotent(path=path, config_dir=None)  # noqa: SLF001

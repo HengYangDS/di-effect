@@ -397,18 +397,22 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     by_name = {item.name: item.detail for item in advisories}
 
     assert by_name['Junie project question frequency'] == 'AskWhenNeeded'
-    assert by_name['Repo-local project MCP'] == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
-    assert by_name['AI Assistant home MCP config'] == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
-    assert by_name['Junie home MCP config'] == f'missing {WORK_TRACKING_PROVIDER_LABEL} (1 server(s))'
+    assert (
+        by_name['Repo-local project MCP'] == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
+    )
+    assert (
+        by_name['AI Assistant home MCP config']
+        == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
+    )
+    assert (
+        by_name['Junie home MCP config'] == f'missing {WORK_TRACKING_PROVIDER_LABEL} (1 server(s))'
+    )
     assert by_name['PyCharm user config root'] == str(user_root)
     assert by_name['Junie user model'] == 'Neutral Model 4.6'
     assert by_name['AI Assistant MCP auto-enable'] == 'enabled'
-    assert (
-        by_name['PyCharm enabled MCP commands']
-        == (
-            f'{WORK_TRACKING_PROVIDER_LABEL} enabled '
-            f'(2 enabled: {", ".join(sorted(("desktop-commander", WORK_TRACKING_PROVIDER)))})'
-        )
+    assert by_name['PyCharm enabled MCP commands'] == (
+        f'{WORK_TRACKING_PROVIDER_LABEL} enabled '
+        f'(2 enabled: {", ".join(sorted(("desktop-commander", WORK_TRACKING_PROVIDER)))})'
     )
     assert by_name['PyCharm MCP server'] == 'server enabled, Brave mode disabled'
     assert by_name['AI Assistant custom prompts'] == '1 custom prompt(s)'
@@ -455,9 +459,16 @@ def test_collect_local_user_advisories_handles_missing_user_root(monkeypatch, tm
     by_name = {item.name: item.detail for item in advisories}
 
     assert by_name['Junie project question frequency'] == 'AskWhenNeeded'
-    assert by_name['Repo-local project MCP'] == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
-    assert by_name['AI Assistant home MCP config'] == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (1 server(s))'
-    assert by_name['Junie home MCP config'] == f'missing {WORK_TRACKING_PROVIDER_LABEL} (1 server(s))'
+    assert (
+        by_name['Repo-local project MCP'] == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
+    )
+    assert (
+        by_name['AI Assistant home MCP config']
+        == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (1 server(s))'
+    )
+    assert (
+        by_name['Junie home MCP config'] == f'missing {WORK_TRACKING_PROVIDER_LABEL} (1 server(s))'
+    )
     assert (
         'unavailable: no installed PyCharm config directory' in by_name['PyCharm user config root']
     )
@@ -682,7 +693,10 @@ def test_emit_report_prints_mcp_refresh_commands(monkeypatch):
         f'- python -m di_effect_tooling.mcp install --clients ai --profile {WORK_TRACKING_PROFILE} --skip-pycharm'
         in emitted
     )
-    assert f'- python -m scripts.sync.sync_local_mcp_config --profile {WORK_TRACKING_PROFILE}' in emitted
+    assert (
+        f'- python -m scripts.sync.sync_local_mcp_config --profile {WORK_TRACKING_PROFILE}'
+        in emitted
+    )
     assert f'- just _mcp args="doctor --profile {WORK_TRACKING_PROFILE} --json"' in emitted
     assert (
         f'- python -m scripts.run.run_work_tracking_provider --provider {WORK_TRACKING_PROVIDER} '

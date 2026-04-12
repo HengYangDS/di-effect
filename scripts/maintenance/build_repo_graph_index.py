@@ -321,21 +321,25 @@ def _build_graph_kernel(
     edges: Sequence[Dict[str, object]],
 ) -> GraphKernel:
     """Build one GraphKernel projection for the repo graph index."""
-    return GraphKernel().with_nodes(
-        GraphNode(node_id=str(node.get('id') or ''), kind='module')
-        for node in nodes
-        if str(node.get('id') or '').strip()
-    ).with_edges(
-        GraphEdge(
-            source=str(edge.get('source') or ''),
-            relation_type=str(edge.get('type') or ''),
-            target=str(edge.get('target') or ''),
-            attributes={'symbol': str(edge.get('symbol') or '')},
+    return (
+        GraphKernel()
+        .with_nodes(
+            GraphNode(node_id=str(node.get('id') or ''), kind='module')
+            for node in nodes
+            if str(node.get('id') or '').strip()
         )
-        for edge in edges
-        if str(edge.get('source') or '').strip()
-        and str(edge.get('type') or '').strip()
-        and str(edge.get('target') or '').strip()
+        .with_edges(
+            GraphEdge(
+                source=str(edge.get('source') or ''),
+                relation_type=str(edge.get('type') or ''),
+                target=str(edge.get('target') or ''),
+                attributes={'symbol': str(edge.get('symbol') or '')},
+            )
+            for edge in edges
+            if str(edge.get('source') or '').strip()
+            and str(edge.get('type') or '').strip()
+            and str(edge.get('target') or '').strip()
+        )
     )
 
 

@@ -21,6 +21,7 @@ from typing import Optional
 
 from di_effect_contracts.repo.event_rows import event_task_id
 from di_effect_contracts.repo.event_rows import event_text
+
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.process.commands import run_command

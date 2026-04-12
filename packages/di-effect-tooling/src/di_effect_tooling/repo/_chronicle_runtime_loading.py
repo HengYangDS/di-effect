@@ -11,6 +11,7 @@ from typing import Optional
 
 from di_effect_contracts.repo.chronicle_rows import chronicle_entry_kind
 from di_effect_contracts.repo.chronicle_rows import chronicle_is_event
+
 from di_effect_stdlib.config.loaders.files import load_optional_jsonl_mappings
 
 # ============================================================================
@@ -30,7 +31,9 @@ def load_kernel_chronicle_rows(path: Path) -> List[Dict[str, object]]:
 
 def load_transition_chronicle_rows(path: Path) -> List[Dict[str, object]]:
     """Load Chronicle rows filtered to transition entries."""
-    return [row for row in load_kernel_chronicle_rows(path) if chronicle_entry_kind(row) == 'transition']
+    return [
+        row for row in load_kernel_chronicle_rows(path) if chronicle_entry_kind(row) == 'transition'
+    ]
 
 
 def load_runtime_chronicle_rows(
@@ -46,7 +49,8 @@ def load_runtime_chronicle_rows(
     rows = [
         row
         for row in load_kernel_chronicle_rows(path)
-        if chronicle_entry_kind(row) == entry_kind_token and _chronicle_runtime_matches(row, runtime_token)
+        if chronicle_entry_kind(row) == entry_kind_token
+        and _chronicle_runtime_matches(row, runtime_token)
     ]
     if max_rows is None or int(max_rows) <= 0 or len(rows) <= int(max_rows):
         return rows

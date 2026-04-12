@@ -25,6 +25,8 @@ from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
 from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
 from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
 from di_effect_tooling.repo.layout import TOOLS_DIRNAME
+from di_effect_tooling.repo.policy.constants import CLI_TOOLING_PATHS
+from di_effect_tooling.repo.policy.constants import TEXT_SUFFIXES
 from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_EXTRA_ROOTS
 from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_POLICY_PATH
 from di_effect_tooling.repo.resource_rules_policy import RESOURCE_RULES_POLICY_PATH
@@ -32,8 +34,6 @@ from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_REGISTRY_P
 from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_SCAN_SUFFIXES
 from di_effect_tooling.repo.script_private_access_policy import SCRIPT_PRIVATE_ACCESS_POLICY_PATH
 from di_effect_tooling.repo.script_private_access_policy import SCRIPT_PRIVATE_ACCESS_SCAN_ROOTS
-from scripts.run.policy.constants import CLI_TOOLING_PATHS
-from scripts.run.policy.constants import TEXT_SUFFIXES
 
 # ============================================================================
 # Helpers
@@ -41,22 +41,52 @@ from scripts.run.policy.constants import TEXT_SUFFIXES
 
 
 def _normalize_changed(paths: List[str]) -> List[str]:
-    """Normalize changed file paths to slash-separated form."""
+    """Normalize changed file paths to slash-separated form.
+
+    Args:
+        paths (List[str]): Raw changed file paths.
+
+    Returns:
+        List[str]: Normalized file paths.
+    """
     return [Path(path).as_posix() for path in paths]
 
 
 def _has_prefix(paths: List[str], prefixes: List[str]) -> bool:
-    """Return whether any path starts with any prefix."""
+    """Return whether any path starts with any prefix.
+
+    Args:
+        paths (List[str]): File paths to check.
+        prefixes (List[str]): List of path prefixes.
+
+    Returns:
+        bool: True if any path matches any prefix.
+    """
     return any(path.startswith(prefix) for path in paths for prefix in prefixes)
 
 
 def _has_suffix(paths: List[str], suffixes: List[str]) -> bool:
-    """Return whether any path ends with any suffix."""
+    """Return whether any path ends with any suffix.
+
+    Args:
+        paths (List[str]): File paths to check.
+        suffixes (List[str]): List of path suffixes.
+
+    Returns:
+        bool: True if any path matches any suffix.
+    """
     return any(path.endswith(suffix) for path in paths for suffix in suffixes)
 
 
 def _is_text_path(path: str) -> bool:
-    """Return True when path belongs to configured text suffixes."""
+    """Return True when path belongs to configured text suffixes.
+
+    Args:
+        path (str): File path to check.
+
+    Returns:
+        bool: True if path is a text file.
+    """
     return any(path.endswith(suffix) for suffix in TEXT_SUFFIXES)
 
 
@@ -116,12 +146,27 @@ _GOVERNANCE_REPORTING_SCOPE_TARGETS = {
 
 
 def _matches_path_target(path: str, target: str) -> bool:
-    """Return whether one changed path matches a file or directory target."""
+    """Return whether one path belongs to a scoped target.
+
+    Args:
+        path (str): File path to check.
+        target (str): Target directory or file path.
+
+    Returns:
+        bool: True if path matches or is under target.
+    """
     return path == target or path.startswith(target + '/')
 
 
 def _is_compat_import_path(path: str) -> bool:
-    """Return whether one path should trigger compat-import policy execution."""
+    """Return whether one path should trigger compat-import policy execution.
+
+    Args:
+        path (str): File path to check.
+
+    Returns:
+        bool: True if path triggers compat-import check.
+    """
     if path in _COMPAT_IMPORTS_SCOPE_PATHS:
         return True
     if path.startswith(f'{PACKAGES_DIRNAME}/') and path.endswith(('.py', 'pyproject.toml')):
@@ -132,14 +177,28 @@ def _is_compat_import_path(path: str) -> bool:
 
 
 def _is_resource_uri_path(path: str) -> bool:
-    """Return whether one path can carry resource URI references."""
+    """Return whether one path can carry resource URI references.
+
+    Args:
+        path (str): File path to check.
+
+    Returns:
+        bool: True if path is a resource-URI target.
+    """
     if path in _RESOURCE_SCOPE_PATHS:
         return True
     return path.lower().endswith(_RESOURCE_URI_SCAN_SUFFIXES)
 
 
 def _is_script_private_access_path(path: str) -> bool:
-    """Return whether one path should trigger script private-access policy execution."""
+    """Return whether one path should trigger script private-access policy execution.
+
+    Args:
+        path (str): File path to check.
+
+    Returns:
+        bool: True if path triggers script-private-access check.
+    """
     if path in _SCRIPT_PRIVATE_ACCESS_SCOPE_PATHS:
         return True
     if not path.endswith('.py'):
@@ -148,7 +207,14 @@ def _is_script_private_access_path(path: str) -> bool:
 
 
 def _is_openspec_taxonomy_path(path: str) -> bool:
-    """Return whether one path can affect the published OpenSpec taxonomy overview."""
+    """Return whether one path can affect the published OpenSpec taxonomy overview.
+
+    Args:
+        path (str): File path to check.
+
+    Returns:
+        bool: True if path triggers taxonomy check.
+    """
     if path in _OPENSPEC_TAXONOMY_SCOPE_PATHS:
         return True
     parts = Path(path).parts
@@ -158,7 +224,14 @@ def _is_openspec_taxonomy_path(path: str) -> bool:
 
 
 def _is_governance_reporting_path(path: str) -> bool:
-    """Return whether one path can affect governance reporting artifacts."""
+    """Return whether one path can affect governance reporting artifacts.
+
+    Args:
+        path (str): File path to check.
+
+    Returns:
+        bool: True if path triggers governance check.
+    """
     if any(_matches_path_target(path, target) for target in _GOVERNANCE_REPORTING_SCOPE_TARGETS):
         return True
     return path.startswith(
@@ -174,14 +247,28 @@ def _is_governance_reporting_path(path: str) -> bool:
 
 
 def _is_handoff_report_path(path: str) -> bool:
-    """Return True when path belongs to session handoff report roots."""
+    """Return True when path belongs to session handoff report roots.
+
+    Args:
+        path (str): File path to check.
+
+    Returns:
+        bool: True if path is a handoff report.
+    """
     return path.startswith(SESSION_HANDOFF_REPORTS_ROOT + '/') or (
         path.startswith('var/reports/') and '_session_handoffs/' in path
     )
 
 
 def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
-    """Build policy flags from changed paths."""
+    """Build policy flags from changed paths.
+
+    Args:
+        paths (List[str]): Changed file paths.
+
+    Returns:
+        Dict[str, bool]: Governance change flags.
+    """
     normalized = _normalize_changed(paths)
     flags: Dict[str, bool] = {
         'packages': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/']),
@@ -311,17 +398,39 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
 
 
 def _is_cli_script_path(path: str) -> bool:
-    """Return True when path points to a scripts/tools Python file."""
+    """Return True when path points to a scripts/tools Python file.
+
+    Args:
+        path (str): File path to check.
+
+    Returns:
+        bool: True if path is a CLI script path.
+    """
     return path.startswith((f'{SCRIPTS_DIRNAME}/', f'{TOOLS_DIRNAME}/')) and path.endswith('.py')
 
 
 def _is_cli_script_file(path: Path) -> bool:
-    """Return True when path exists and is a file."""
+    """Return True when path exists and is a file.
+
+    Args:
+        path (Path): File path to check.
+
+    Returns:
+        bool: True if path is an existing file.
+    """
     return path.exists() and path.is_file()
 
 
 def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    """Return changed CLI targets for smoke/completions checks."""
+    """Return changed CLI targets for smoke/completions checks.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        List[str]: List of CLI smoke targets.
+    """
     if not changed_files:
         return []
     normalized = _normalize_changed(changed_files)
@@ -348,7 +457,15 @@ def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -
 
 
 def _has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
-    """Return whether changed-set contains removed CLI scripts."""
+    """Return whether any CLI script was deleted.
+
+    Args:
+        root (Path): Repository root.
+        normalized (List[str]): List of normalized changed files.
+
+    Returns:
+        bool: True if any CLI script was deleted.
+    """
     for path in normalized:
         if not _is_cli_script_path(path):
             continue
@@ -359,7 +476,15 @@ def _has_missing_cli_scripts(root: Path, normalized: List[str]) -> bool:
 
 
 def _resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> Dict[str, bool]:
-    """Derive CLI-specific flags for changed-only policy runs."""
+    """Derive CLI-specific flags for changed-only policy runs.
+
+    Args:
+        root (Path): Repository root.
+        changed_files (Optional[List[str]]): List of changed files.
+
+    Returns:
+        Dict[str, bool]: CLI change flags.
+    """
     flags: Dict[str, bool] = {
         'cli_apps': False,
         'cli_inventory': False,

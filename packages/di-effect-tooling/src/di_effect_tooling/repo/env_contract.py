@@ -15,7 +15,8 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.io.text import read_text_lines
 
 # ============================================================================
 # Types and Constants
@@ -27,7 +28,18 @@ _CONDA_PYTHON_RE = re.compile(r'^\s*-\s*python\s*=\s*(?P<value>[^\s#]+)')
 
 
 class HostEnvContract(NamedTuple):
-    """Resolved host environment contract payload."""
+    """Resolved host environment contract payload.
+
+    Attributes:
+        root (Path): Repository root.
+        policy_path (Path): Path to the contract file.
+        env_name (str): Tracked environment name.
+        python_version (str): Tracked Python version.
+        environment_file (Path): Path to environment.yml.
+        requirements_group (str): Tracked requirements group.
+        manager_candidates (Tuple[str, ...]): Supported environment managers.
+        forbidden_local_env_paths (Tuple[Path, ...]): Paths that MUST NOT be used.
+    """
 
     root: Path
     policy_path: Path
@@ -40,7 +52,13 @@ class HostEnvContract(NamedTuple):
 
 
 class CondaEnvironmentBaseline(NamedTuple):
-    """Minimal baseline extracted from the tracked conda environment file."""
+    """Minimal baseline extracted from the tracked conda environment file.
+
+    Attributes:
+        path (Path): Path to environment.yml.
+        name (str): Extracted environment name.
+        python_version (str): Extracted Python version.
+    """
 
     path: Path
     name: str
@@ -53,7 +71,14 @@ class CondaEnvironmentBaseline(NamedTuple):
 
 
 def resolve_repo_root(start: Optional[Path] = None) -> Path:
-    """Resolve the repository root from one starting path."""
+    """Resolve the repository root from one starting path.
+
+    Args:
+        start (Optional[Path]): Starting directory.
+
+    Returns:
+        Path: Resolved repository root.
+    """
     candidate = Path(start).expanduser().resolve() if start is not None else Path.cwd().resolve()
     if candidate.is_file():
         candidate = candidate.parent
@@ -68,13 +93,24 @@ def resolve_repo_root(start: Optional[Path] = None) -> Path:
 
 
 def load_host_env_contract(root: Optional[Path] = None) -> HostEnvContract:
-    """Load and validate the tracked host-development environment contract."""
+    """Load and validate the tracked host-development environment contract.
+
+    Args:
+        root (Optional[Path]): Repository root.
+
+    Returns:
+        HostEnvContract: Resolved contract payload.
+
+    Raises:
+        RuntimeError: If the contract file is missing.
+        TypeError: If the contract format is invalid.
+    """
     resolved_root = _resolve_contract_root(root)
     policy_path = (resolved_root / HOST_ENV_CONTRACT_REL_PATH).resolve()
     if not policy_path.is_file():
         message = 'Host env contract not found: {0}'.format(policy_path)
         raise RuntimeError(message)
-    payload = load_toml_file(str(policy_path))
+    payload = load_toml_mapping(policy_path)
     if not isinstance(payload, dict):
         raise TypeError('Host env contract must parse as a TOML table.')
     raw_host_env = payload.get('host_env')
@@ -118,19 +154,36 @@ def load_host_env_contract(root: Optional[Path] = None) -> HostEnvContract:
 
 
 def default_ide_sdk_name(contract: HostEnvContract) -> str:
-    """Return the canonical PyCharm SDK name for the host environment."""
+    """Return the canonical PyCharm SDK name for the host environment.
+
+    Args:
+        contract (HostEnvContract): Host environment contract.
+
+    Returns:
+        str: SDK name string.
+    """
     return 'Python {0} ({1})'.format(contract.python_version, contract.env_name)
 
 
 def load_conda_environment_baseline(contract: HostEnvContract) -> CondaEnvironmentBaseline:
-    """Extract the tracked conda env name and Python version from environment.yml."""
+    """Extract the tracked conda env name and Python version from environment.yml.
+
+    Args:
+        contract (HostEnvContract): Host environment contract.
+
+    Returns:
+        CondaEnvironmentBaseline: Extracted baseline.
+
+    Raises:
+        RuntimeError: If the environment file is missing or invalid.
+    """
     path = contract.environment_file
     if not path.is_file():
         message = 'Tracked conda environment file not found: {0}'.format(path)
         raise RuntimeError(message)
     name = ''
     python_version = ''
-    for raw_line in path.read_text(encoding='utf-8').splitlines():
+    for raw_line in read_text_lines(path):
         if not name:
             name_match = _CONDA_ENV_NAME_RE.match(raw_line)
             if name_match is not None:
@@ -153,7 +206,14 @@ def load_conda_environment_baseline(contract: HostEnvContract) -> CondaEnvironme
 
 
 def normalize_python_minor(version: str) -> str:
-    """Normalize one Python version string to major.minor form."""
+    """Normalize one Python version string to major.minor form.
+
+    Args:
+        version (str): Full version string.
+
+    Returns:
+        str: Normalized major.minor string.
+    """
     token = str(version or '').strip()
     parts = token.split('.')
     if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
@@ -167,7 +227,14 @@ def normalize_python_minor(version: str) -> str:
 
 
 def _resolve_contract_root(root: Optional[Path]) -> Path:
-    """Resolve the effective root for the host-env contract lookup."""
+    """Resolve the effective root for the host-env contract lookup.
+
+    Args:
+        root (Optional[Path]): Starting directory.
+
+    Returns:
+        Path: Resolved contract root.
+    """
     if root is None:
         return resolve_repo_root()
     candidate = Path(root).expanduser().resolve()
@@ -179,8 +246,20 @@ def _resolve_contract_root(root: Optional[Path]) -> Path:
     return resolve_repo_root(candidate)
 
 
-def _require_non_empty_string(value, *, key):  # noqa: ANN001
-    """Return one non-empty string value."""
+def _require_non_empty_string(value: object, *, key: str) -> str:
+    """Return one non-empty string value.
+
+    Args:
+        value (object): Value to check.
+        key (str): Configuration key for error reporting.
+
+    Returns:
+        str: Validated non-empty string.
+
+    Raises:
+        TypeError: If value is not a string.
+        RuntimeError: If string is empty.
+    """
     message = '{0} must be a non-empty string.'.format(key)
     if not isinstance(value, str):
         raise TypeError(message)
@@ -190,8 +269,20 @@ def _require_non_empty_string(value, *, key):  # noqa: ANN001
     return token
 
 
-def _require_string_tuple(value, *, key):  # noqa: ANN001
-    """Return one unique tuple of non-empty strings."""
+def _require_string_tuple(value: object, *, key: str) -> Tuple[str, ...]:
+    """Return one unique tuple of non-empty strings.
+
+    Args:
+        value (object): Value to check.
+        key (str): Configuration key for error reporting.
+
+    Returns:
+        Tuple[str, ...]: Validated unique strings.
+
+    Raises:
+        TypeError: If value is not a list.
+        RuntimeError: If list is empty.
+    """
     message = '{0} must be a non-empty list[str].'.format(key)
     if not isinstance(value, list):
         raise TypeError(message)
@@ -205,8 +296,19 @@ def _require_string_tuple(value, *, key):  # noqa: ANN001
     return tuple(items)
 
 
-def _optional_string_tuple(value, *, key):  # noqa: ANN001
-    """Return one optional tuple of unique non-empty strings."""
+def _optional_string_tuple(value: Optional[object], *, key: str) -> Tuple[str, ...]:
+    """Return one optional tuple of unique non-empty strings.
+
+    Args:
+        value (Optional[object]): Value to check.
+        key (str): Configuration key for error reporting.
+
+    Returns:
+        Tuple[str, ...]: Validated unique strings.
+
+    Raises:
+        TypeError: If value is not a list and not None.
+    """
     if value is None:
         return ()
     if not isinstance(value, list):
@@ -221,7 +323,15 @@ def _optional_string_tuple(value, *, key):  # noqa: ANN001
 
 
 def _resolve_relative_path(root: Path, token: str) -> Path:
-    """Resolve one root-relative path token."""
+    """Resolve one root-relative path token.
+
+    Args:
+        root (Path): Root directory.
+        token (str): Relative path string.
+
+    Returns:
+        Path: Resolved absolute path.
+    """
     candidate = Path(token).expanduser()
     if candidate.is_absolute():
         return candidate.resolve()

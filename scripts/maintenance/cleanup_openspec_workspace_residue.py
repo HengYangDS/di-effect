@@ -72,7 +72,9 @@ def run(
     """Run OpenSpec workspace residue cleanup flow."""
     args = prepare_cli_args(
         ctx,
-        apply=apply, strict=strict, report_path=report_path,
+        apply=apply,
+        strict=strict,
+        report_path=report_path,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

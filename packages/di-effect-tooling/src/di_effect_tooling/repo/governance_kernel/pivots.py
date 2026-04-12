@@ -72,7 +72,6 @@ def load_governance_kernel_pivots(root: Optional[Path] = None) -> Dict[str, obje
     return _load_toml_dict(path, label='Governance kernel pivots')
 
 
-
 def load_governance_kernel_pivot_schema(root: Optional[Path] = None) -> Dict[str, object]:
     """Load the canonical pivot-registry JSON schema."""
     path = _resolve_kernel_path(root, GOVERNANCE_KERNEL_PIVOT_SCHEMA_PATH)
@@ -80,11 +79,9 @@ def load_governance_kernel_pivot_schema(root: Optional[Path] = None) -> Dict[str
     return {str(key): value for key, value in raw_payload.items()}
 
 
-
 def load_governance_kernel_profile(root: Optional[Path] = None) -> Dict[str, object]:
     """Load the derived subject-native planning view from the canonical pivot registry."""
     return _translate_pivots_to_profile(load_governance_kernel_pivots(root))
-
 
 
 def subject_id_for_claim_id(claim_id: object) -> str:
@@ -95,11 +92,9 @@ def subject_id_for_claim_id(claim_id: object) -> str:
     return str(_CLAIM_TO_PIVOT_ID.get(token) or token)
 
 
-
 def pivot_id_for_claim_id(claim_id: object) -> str:
     """Return the pivot identifier for one compatibility claim id."""
     return subject_id_for_claim_id(claim_id)
-
 
 
 def claim_id_for_subject_id(subject_id: object) -> str:
@@ -110,14 +105,15 @@ def claim_id_for_subject_id(subject_id: object) -> str:
     return str(_PIVOT_TO_CLAIM_ID.get(token) or token)
 
 
-
 def plan_pivot_ids(plan: Optional[Dict[str, object]]) -> List[str]:
     """Return ordered pivot ids from one plan payload."""
     if not isinstance(plan, dict):
         return []
     rows = plan.get('pivots')
     if not isinstance(rows, list):
-        rows = plan.get('subjects') if isinstance(plan.get('subjects'), list) else plan.get('claims')
+        rows = (
+            plan.get('subjects') if isinstance(plan.get('subjects'), list) else plan.get('claims')
+        )
     if not isinstance(rows, list):
         return []
     ordered: List[str] = []
@@ -131,7 +127,6 @@ def plan_pivot_ids(plan: Optional[Dict[str, object]]) -> List[str]:
         seen.add(pivot_id)
         ordered.append(pivot_id)
     return ordered
-
 
 
 def validate_governance_kernel_pivot_surface(
@@ -165,7 +160,6 @@ def _required_schema_fields(schema_payload: Dict[str, object]) -> Tuple[List[str
     return fields, []
 
 
-
 def _missing_required_field_issues(
     pivots_payload: Dict[str, object],
     required_fields: List[str],
@@ -177,14 +171,12 @@ def _missing_required_field_issues(
     ]
 
 
-
 def _required_mapping_issues(pivots_payload: Dict[str, object]) -> List[str]:
     return [
         f'pivot registry field `{key}` must be a mapping.'
         for key in _REQUIRED_PIVOT_MAPPINGS
         if not isinstance(pivots_payload.get(key), dict)
     ]
-
 
 
 def _resolver_reference_issues(pivots_payload: Dict[str, object]) -> List[str]:
@@ -215,7 +207,6 @@ def _resolver_reference_issues(pivots_payload: Dict[str, object]) -> List[str]:
     return issues
 
 
-
 def _repo_pivots_mapping(pivots: object, issues: List[str]) -> Dict[str, object]:
     if not isinstance(pivots, dict):
         return {}
@@ -224,7 +215,6 @@ def _repo_pivots_mapping(pivots: object, issues: List[str]) -> Dict[str, object]
         return raw_repo_pivots
     issues.append('pivot registry field `pivots.repo` must be a mapping.')
     return {}
-
 
 
 def _translate_pivots_to_profile(payload: Dict[str, object]) -> Dict[str, object]:

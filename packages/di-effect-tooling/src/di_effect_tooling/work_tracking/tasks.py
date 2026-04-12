@@ -28,12 +28,13 @@ from urllib.parse import urlencode
 from urllib.request import Request
 from urllib.request import urlopen
 
-from di_effect_core.exceptions.config import ConfigError
-from di_effect_tooling.process.commands import decode_external_text
 from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_BOOL_FIELDS
 from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_LIST_FIELDS
 from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_TEXT_FIELDS
 from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_patch
+
+from di_effect_core.exceptions.config import ConfigError
+from di_effect_tooling.process.commands import decode_external_text
 from di_effect_tooling.work_tracking.env_contract import GITLAB_PROJECT_ID_ENV
 from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_DEFAULT
 from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_ENV

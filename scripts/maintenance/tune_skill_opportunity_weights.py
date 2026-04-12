@@ -1207,6 +1207,7 @@ def _parse_ts(raw: str) -> Optional[datetime]:
     """Parse UTC timestamp."""
     return parse_utc_timestamp(raw)
 
+
 def _utc_now() -> str:
     """Return current UTC timestamp."""
     return utc_now_timestamp()

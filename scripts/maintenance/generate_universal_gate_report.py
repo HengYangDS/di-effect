@@ -17,6 +17,7 @@ from di_effect_contracts.repo.chronicle_rows import chronicle_entry_kind
 from di_effect_contracts.repo.chronicle_rows import chronicle_is_event
 from di_effect_contracts.repo.chronicle_rows import chronicle_row_tokens
 from di_effect_contracts.repo.chronicle_rows import chronicle_transition_reuse_decisions
+
 from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION

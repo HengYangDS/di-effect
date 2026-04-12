@@ -19,6 +19,7 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_contracts.repo.event_rows import event_text
+
 from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import reject_utf8_bom

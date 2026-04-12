@@ -213,7 +213,9 @@ def test_main_emits_warnings_and_fails_on_errors(monkeypatch, tmp_path: Path) ->
     )
 
 
-def test_main_fails_when_active_subject_is_reused_across_changes(monkeypatch, tmp_path: Path) -> None:
+def test_main_fails_when_active_subject_is_reused_across_changes(
+    monkeypatch, tmp_path: Path
+) -> None:
     captured: List[str] = []
     _patch_common(monkeypatch, tmp_path, captured, (_audit(), _audit()))
     monkeypatch.setattr(
@@ -237,8 +239,7 @@ def test_main_fails_when_active_subject_is_reused_across_changes(monkeypatch, tm
     assert (
         '- openspec/changes: subject `fast-proof-runtime` appears in multiple active changes: '
         '`change-a` -> `proof-lane-execution`, `change-b` -> `control-plane-coordination`; '
-        'merge the work or split the subject boundary before implementation'
-        in captured[0]
+        'merge the work or split the subject boundary before implementation' in captured[0]
     )
 
 
