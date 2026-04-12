@@ -247,9 +247,7 @@ def _collect_issues(root: Path) -> List[str]:
         rel = _normalize_rel(root, path)
         if not rel:
             continue
-        text = read_text(path, encoding='utf-8', errors='ignore')
-        if text.startswith('\ufeff'):
-            text = text.lstrip('\ufeff')
+        text = read_text(path, encoding='utf-8')
         try:
             tree = ast.parse(text, filename=rel)
         except SyntaxError:

@@ -7,18 +7,19 @@
 import ast
 import json
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -64,15 +65,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         apply=apply,
         changed_only=changed_only,
         base=base,
         head=head,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -110,10 +108,7 @@ def _load_schema(path: Path) -> dict:
     if not path.exists():
         message = f'Module layout schema not found: {path}'
         raise FileNotFoundError(message)
-    data = json.loads(read_text(path, encoding='utf-8'))
-    if not isinstance(data, dict):
-        raise TypeError('Module layout schema must be a JSON object.')
-    return data
+    return load_json_mapping(path)
 
 
 def _strip_blank_edges(lines: List[str]) -> List[str]:
@@ -352,13 +347,12 @@ def _normalize_file(
     apply: bool,
 ) -> Tuple[bool, List[str]]:
     """Normalize file."""
-    original = read_text(path, encoding='utf-8')
+    original, lines = read_text_lines(path, encoding='utf-8')
     normalized = original
     issues: List[str] = []
     changed = False
 
     if DIVIDER_LINE in original:
-        lines = original.splitlines()
         prefix, sections, suffix = _extract_sections(lines)
         if sections:
             reordered, issues = _reorder_sections(sections, context, schema)

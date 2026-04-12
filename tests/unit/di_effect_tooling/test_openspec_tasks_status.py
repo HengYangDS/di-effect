@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.repo.openspec_tasks_status as module
 
 # ============================================================================
@@ -122,15 +124,12 @@ def test_parse_openspec_tasks_status_reports_mismatched_progress() -> None:
     assert status.progress_is_complete is True
 
 
-def test_read_openspec_tasks_status_reads_utf8_sig(tmp_path: Path) -> None:
+def test_read_openspec_tasks_status_rejects_utf8_bom(tmp_path: Path) -> None:
     tasks_path = tmp_path / 'tasks.md'
     tasks_path.write_text(
         '\ufeff# Tasks: Demo\n\n## Status\n\n- State: archived\n- Progress: 0/0 completed\n',
         encoding='utf-8',
     )
 
-    status = module.read_openspec_tasks_status(tasks_path)
-
-    assert status.exists is True
-    assert status.is_archived is True
-    assert status.progress_is_complete is True
+    with pytest.raises(UnicodeDecodeError, match='UTF-8 BOM'):
+        module.read_openspec_tasks_status(tasks_path)

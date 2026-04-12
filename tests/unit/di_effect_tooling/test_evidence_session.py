@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,6 +11,8 @@ from types import SimpleNamespace
 import pytest
 
 import di_effect_tooling.evidence.session as mod
+from tests._json import load_json_document_file
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # _utc_now
@@ -166,7 +167,7 @@ def test_record_assumption(tmp_path):
     )
     path = tmp_path / 'assumptions.json'
     assert path.exists()
-    data = json.loads(path.read_text(encoding='utf-8'))
+    data = load_json_document_file(path)
     assert len(data) == 1
     assert data[0]['decision'] == 'chose A'
     assert isinstance(data[0].get('timestamp'), str)
@@ -199,7 +200,7 @@ def test_evidence_session_basic(tmp_path):
     # Manifest should exist
     manifest = ev_dir / 'manifest.json'
     assert manifest.exists()
-    data = json.loads(manifest.read_text(encoding='utf-8'))
+    data = load_json_mapping_file(manifest)
     assert data['status'] == 'ok'
 
 

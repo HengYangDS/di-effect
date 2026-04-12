@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import subprocess
 import sys
@@ -21,10 +20,11 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -245,7 +245,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         profile=profile,
         policy_mode=policy_mode,
         test_mode=test_mode,
@@ -268,10 +269,6 @@ def run(  # noqa: PLR0913
         verbose_output=verbose_output,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -663,8 +660,7 @@ def _write_summary(evidence: EvidenceSession, ctx: _SummaryContext) -> Optional[
         'refactor_causality_report': ctx.refactor_causality_report,
         'refactor_causality_report_path': ctx.refactor_causality_report_path,
     }
-    with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
+    write_json_mapping(summary_path, payload, ensure_parent=True, sort_keys=True)
     return summary_path
 
 

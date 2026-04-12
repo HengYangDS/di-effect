@@ -102,7 +102,7 @@ def _check_targets(root: Path) -> List[str]:
         if not path.exists():
             issues.append(f'missing_file:{rel}')
             continue
-        text = read_text(path, encoding='utf-8', errors='replace')
+        text = read_text(path, encoding='utf-8')
         for token in policy.get('required_imports', ()):
             if token not in text:
                 issues.append(f'missing_required_import:{token}:{rel}')

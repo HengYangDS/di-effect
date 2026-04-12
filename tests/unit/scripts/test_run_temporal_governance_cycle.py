@@ -5,9 +5,11 @@
 # ============================================================================
 
 import importlib
+from types import SimpleNamespace
 
 from scripts.maintenance import manage_temporal_runtime
 from scripts.maintenance import run_temporal_governance_cycle as module
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -45,9 +47,79 @@ def test_normalize_profile_aliases_and_validation():
     assert module._normalize_profile('') == 'unattended'  # noqa: SLF001
 
 
+def test_run_uses_shared_execution_report_contract(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        '_stage_commands',
+        lambda **_kwargs: [  # noqa: ARG005
+            {
+                'stage': 'governance_bootstrap',
+                'label': 'bootstrap',
+                'command': ['python', '-m', 'demo.bootstrap'],
+            },
+            {
+                'stage': 'governance_reporting',
+                'label': 'report',
+                'command': ['python', '-m', 'demo.report'],
+            },
+        ],
+    )
+
+    def _fake_timed(command, **_kwargs):
+        if command[-1] == 'demo.report':
+            return SimpleNamespace(
+                returncode=3,
+                stdout='broken',
+                stderr='trace',
+                elapsed=4.5,
+                timed_out=False,
+            )
+        return SimpleNamespace(
+            returncode=0,
+            stdout='ok',
+            stderr='',
+            elapsed=1.25,
+            timed_out=False,
+        )
+
+    monkeypatch.setattr(module, 'run_timed_command', _fake_timed)
+    captured = {}
+    monkeypatch.setattr(
+        module,
+        'write_json_mapping',
+        lambda path, payload, **kwargs: captured.update(  # noqa: ARG005
+            {'path': path, 'payload': payload}
+        ),
+    )
+    code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            profile='weekly',
+            fail_fast=False,
+            report_path='var/artifacts/autonomy/temporal-governance-cycle.json',
+        )
+    )
+    assert code == 1
+    payload = captured['payload']
+    assert payload['status'] == 'failed'
+    assert payload['judgment'] == 'failed'
+    assert payload['reason'] == 'stage_failed'
+    assert payload['source'] == 'scripts.maintenance.run_temporal_governance_cycle'
+    assert payload['ok'] is False
+    assert len(payload['records']) == 2
+    assert payload['records'][0]['stage'] == 'governance_bootstrap'
+    assert payload['records'][0]['label'] == 'bootstrap'
+    assert payload['records'][0]['status'] == 'success'
+    assert payload['records'][1]['label'] == 'report'
+    assert payload['records'][1]['reason'] == 'command_failed'
+    assert float(payload['records'][1]['elapsed_seconds']) == 4.5
+    assert len(payload['failed']) == 1
+
+
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     runtime_profile_path = tmp_path / 'manage_temporal_runtime.toml'
-    runtime_profile_path.write_text(
+    write_toml_mapping_text_file(
+        runtime_profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -57,9 +129,9 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
                 'project_name = ""',
                 'required_services = ""',
                 'report_path = "var/artifacts/autonomy/custom_temporal_runtime_report.json"',
-                'dispatch_report_path = ""',
-                'max_dispatch_rows = 50',
-                'max_dispatch_age_hours = 24',
+                'runtime_fact_path = ""',
+                'max_runtime_fact_rows = 50',
+                'max_runtime_fact_age_hours = 24',
                 'max_running_workflows = 5',
                 'max_timed_out_workflows = 0',
                 'max_submission_failure_rate = 0.2',
@@ -83,10 +155,10 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     cycle_profile_path = tmp_path / 'run_temporal_governance_cycle.toml'
-    cycle_profile_path.write_text(
+    write_toml_mapping_text_file(
+        cycle_profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -96,7 +168,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_MANAGE_TEMPORAL_RUNTIME_PROFILE_PATH', str(runtime_profile_path))
     monkeypatch.setenv(

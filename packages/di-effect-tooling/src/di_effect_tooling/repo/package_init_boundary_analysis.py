@@ -15,6 +15,7 @@ from typing import Iterable
 from typing import List
 from typing import Tuple
 
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.package_init_boundaries_policy import (
     PACKAGE_INIT_BOUNDARIES_EXEMPT_PATHS,
 )
@@ -189,9 +190,9 @@ def _read_python_text(path: Path) -> str:
         str: Computed result.
     """
     try:
-        return path.read_text(encoding='utf-8')
+        return read_text(path, encoding='utf-8')
     except UnicodeDecodeError:
-        return path.read_text(encoding='utf-8', errors='ignore')
+        return read_text(path, encoding='utf-8', errors='ignore')
 
 
 def _all_assignments(tree: ast.Module) -> Iterable[Tuple[int, ast.AST]]:

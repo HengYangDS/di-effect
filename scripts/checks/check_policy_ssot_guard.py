@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Iterable
 from typing import List
 
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -92,7 +93,7 @@ def _collect_issues(root: Path) -> List[str]:
     issues: List[str] = []
     for path in _iter_policy_files(root):
         try:
-            lines = path.read_text(encoding='utf-8').splitlines()
+            lines = read_lines(path, encoding='utf-8')
         except OSError as exc:
             rel = path.relative_to(root).as_posix()
             issues.append(f'{rel}: read error: {exc}')
@@ -108,7 +109,7 @@ def _collect_issues(root: Path) -> List[str]:
         if not path.exists():
             continue
         try:
-            lines = path.read_text(encoding='utf-8').splitlines()
+            lines = read_lines(path, encoding='utf-8')
         except OSError as exc:
             issues.append(f'{rel_path.as_posix()}: read error: {exc}')
             continue
@@ -123,7 +124,7 @@ def _collect_issues(root: Path) -> List[str]:
         if not path.exists():
             continue
         try:
-            lines = path.read_text(encoding='utf-8').splitlines()
+            lines = read_lines(path, encoding='utf-8')
         except OSError as exc:
             issues.append(f'{rel_path.as_posix()}: read error: {exc}')
             continue

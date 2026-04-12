@@ -9,7 +9,6 @@ Boundary: Reads local state, applies work-tracking env overlay, and mutates prov
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -19,6 +18,7 @@ from typing import List
 
 from di_effect_cli.agents.io.output import emit_json
 from di_effect_cli.agents.io.output import fail
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
@@ -177,8 +177,11 @@ def run_project(args: SimpleNamespace) -> int:
         'report_path': report_path.as_posix(),
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(
-        json.dumps(report, indent=2, ensure_ascii=True) + '\n',
+    write_json_document(
+        report_path,
+        report,
+        indent=2,
+        ensure_ascii=True,
         encoding='utf-8',
     )
 

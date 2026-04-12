@@ -18,9 +18,11 @@ artifacts:
 
     - **Capabilities**:
       - **New Capabilities**: Only when no existing live capability can own the
-        invariant. Each bullet MUST use `primary invariant=` and `reason=` metadata.
+        invariant. Each bullet MUST use `subject=`, `reuse=`, `primary invariant=`,
+        and `reason=` metadata.
       - **Modified Capabilities**: Only for live requirement changes. Each bullet
-        MUST name the live capability directly and MUST use `change=` metadata.
+        MUST name the live capability directly and MUST use `subject=`, `reuse=`,
+        and `change=` metadata.
         Optional `facet:<axis>=<value[,value]>` metadata may add dynamic context.
 
     - **Impact**: Affected code/tests, interfaces, migrations, or operational
@@ -37,6 +39,14 @@ artifacts:
       owner object, primary invariant, or authoritative semantic layer changes.
     - Record secondary impacts in Impact or design.md, not as duplicate owners.
     - Use optional dynamic facets only as additive context, never as ownership.
+    - `subject=` names the semantic object being changed; keep it stable and
+      specific enough that one change can be judged for duplication or overlap.
+    - One active subject must not be split across multiple capability owners;
+      if ownership really changes, change the subject boundary or split the work.
+    - `reuse=` MUST be one of `reuse`, `extend`, `extract`, or `new` so the
+      change makes its abstraction decision explicit before implementation.
+    - `New Capabilities` cannot use `reuse=reuse`, and `Modified Capabilities`
+      cannot use `reuse=new`.
 
     Keep it concise and decision-useful. This file is the contract between
     change scope and delta specs.
@@ -106,6 +116,8 @@ artifacts:
     - which repo-local extension still exists and why,
     - why a parallel workflow was rejected,
     - why the selected capability granularity is the simplest stable owner model,
+    - why any `reuse=extract` or new-owner move cannot stay inside the current live owner,
+    - which duplicate or residual surfaces will be removed or consolidated,
     - and how boundary distinctions keep neighboring capabilities separable.
 
     Keep the document crisp. It should justify technical choices and rollback

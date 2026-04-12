@@ -206,6 +206,7 @@ area = "work_tracking_coordination"
 tier = "extended"
 proof_lane = "manual"
 default_enabled = false
+# Compatibility residue only; not part of the canonical active architecture.
 readme = "tools/youtrack/README.md"
 compose = ["tools/youtrack/docker-compose.youtrack.yml"]
 launcher = "runtime-manager"

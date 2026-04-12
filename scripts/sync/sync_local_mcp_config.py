@@ -5,7 +5,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import re
 from pathlib import Path
@@ -16,12 +15,13 @@ from typing import Optional
 from typing import Tuple
 
 import di_effect_tooling.mcp.cli as mcp_cli
+from di_effect_stdlib.config.loaders.files import dump_json_mapping
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -35,6 +35,7 @@ from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_EXAMPLE
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_REPO_PATH_ENV_KEYS
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_MCP_PROFILE
 
@@ -102,7 +103,12 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         check=check,
         target=target,
         profile=profile,
@@ -111,14 +117,6 @@ def run(  # noqa: PLR0913
         ensure_venv_flag=ensure_venv_flag,
         shared_config=shared_config,
         skip_shared=skip_shared,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -131,7 +129,7 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Sync the repo-local MCP config file."""
     root = repo_root()
-    target_path = _resolve_target_path(root, str(args.target))
+    target_path = resolve_repo_path(root, str(args.target))
     rendered_payload = _render_local_payload(
         root=root,
         python_cmd=str(args.python_cmd),
@@ -143,7 +141,7 @@ def _run(args: SimpleNamespace) -> int:
     )
     payload = _sanitize_local_payload(rendered_payload, root=root)
     rendered = _serialize_payload(payload)
-    current = read_text_optional(target_path, encoding='utf-8-sig', default='')
+    current = read_text_optional(target_path, encoding='utf-8', default='')
     if current == rendered:
         emit_line('Repo-local MCP config already up to date:', str(target_path))
         return 0
@@ -154,14 +152,6 @@ def _run(args: SimpleNamespace) -> int:
     write_text(target_path, rendered, encoding='utf-8', ensure_parent=True, newline='\n')
     emit_line('Updated repo-local MCP config:', str(target_path))
     return 0
-
-
-def _resolve_target_path(root: Path, raw_target: str) -> Path:
-    """Resolve the configured output path against the repo root when needed."""
-    target = Path(raw_target).expanduser()
-    if target.is_absolute():
-        return target.resolve()
-    return (root / target).resolve()
 
 
 def _sanitize_local_payload(
@@ -429,7 +419,7 @@ def _render_local_payload(
 
 def _serialize_payload(payload: Dict[str, object]) -> str:
     """Serialize one rendered MCP payload into stable JSON text."""
-    return json.dumps(payload, indent=2) + '\n'
+    return dump_json_mapping(payload, indent=2) + '\n'
 
 
 # ============================================================================

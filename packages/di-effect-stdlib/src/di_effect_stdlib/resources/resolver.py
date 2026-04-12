@@ -10,7 +10,6 @@ Boundary: Read-only IO for resolution and verification.
 # ============================================================================
 
 import hashlib
-import json
 import os
 from contextlib import suppress
 from pathlib import Path
@@ -23,7 +22,8 @@ from urllib.request import url2pathname
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_stdlib.resources.paths import SCRIPTS_DIR
@@ -405,8 +405,7 @@ class ResourceResolver:
             'dialect': resolved.dialect,
         }
         try:
-            with open(path, 'a', encoding='utf-8', newline='\n') as handle:
-                handle.write(json.dumps(payload, sort_keys=True) + '\n')
+            append_jsonl_mapping(path, payload, ensure_parent=True, sort_keys=True)
         except OSError:
             return resolved
         return resolved
@@ -485,7 +484,7 @@ def _env_paths(name: str) -> Tuple[Path, ...]:
 
 def _load_pack_sources_payload(path: Path) -> Optional[dict]:
     try:
-        payload = load_json_file(str(path)) if path.suffix == '.json' else load_toml_file(str(path))
+        payload = load_json_mapping(path) if path.suffix == '.json' else load_toml_file(str(path))
     except (OSError, TypeError, ValueError, ConfigError):
         return None
     return payload

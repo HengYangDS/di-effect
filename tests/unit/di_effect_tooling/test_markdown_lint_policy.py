@@ -7,6 +7,7 @@
 import importlib
 
 import di_effect_tooling.repo.markdown_lint_policy as markdown_lint_policy
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 
 # ============================================================================
 # Tests
@@ -21,27 +22,21 @@ def test_defaults_are_loaded():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'markdown_lint.toml'
-    policy_path.write_text(
-        '\n'.join(
-            [
-                '[tool]',
-                'npx_package = "markdownlint-cli2@1.2.3"',
-                '',
-                '[cache]',
-                'enable_env = "DI_EFFECT_CACHE_ENABLE"',
-                'path_env = "DI_EFFECT_CACHE_PATH"',
-                'default_path = "./cache/md.json"',
-                'version = 9',
-                '',
-                '[scan]',
-                'legacy_config_paths = ["./legacy/a.yaml", "./legacy/b.yaml"]',
-                '',
-                '[scoped]',
-                'output_path = "./tmp/scoped.yaml"',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        policy_path,
+        {
+            'tool': {'npx_package': 'markdownlint-cli2@1.2.3'},
+            'cache': {
+                'enable_env': 'DI_EFFECT_CACHE_ENABLE',
+                'path_env': 'DI_EFFECT_CACHE_PATH',
+                'default_path': './cache/md.json',
+                'version': 9,
+            },
+            'scan': {
+                'legacy_config_paths': ['./legacy/a.yaml', './legacy/b.yaml'],
+            },
+            'scoped': {'output_path': './tmp/scoped.yaml'},
+        },
     )
     monkeypatch.setenv('DI_EFFECT_MARKDOWN_LINT_POLICY_PATH', str(policy_path))
     module = importlib.reload(markdown_lint_policy)

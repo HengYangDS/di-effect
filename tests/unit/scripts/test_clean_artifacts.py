@@ -5,12 +5,17 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from scripts.maintenance import clean_artifacts
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 
 def test_split_preserve_first_targets_keeps_hidden_ide_state(tmp_path: Path):
@@ -33,7 +38,7 @@ def test_run_dry_run_blocks_preserve_first_hidden_ide_state(monkeypatch, tmp_pat
     shelf_dir = tmp_path / '.idea' / 'shelf'
     shelf_dir.mkdir(parents=True)
 
-    monkeypatch.setattr(clean_artifacts, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(clean_artifacts, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(clean_artifacts, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         clean_artifacts,
@@ -68,7 +73,7 @@ def test_run_apply_cleans_cleanable_targets_but_keeps_preserve_first(monkeypatch
     cache_dir = tmp_path / '.pytest_cache'
     cache_dir.mkdir()
 
-    monkeypatch.setattr(clean_artifacts, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(clean_artifacts, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(clean_artifacts, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         clean_artifacts,

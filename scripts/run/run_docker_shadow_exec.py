@@ -18,7 +18,7 @@ from typing import Optional
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from scripts.run import docker_shadow_exec_host
@@ -103,8 +103,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run one command inside a Docker-local shadow repo."""
-    command = shadow_shared._normalize_remainder(list(ctx.args or []))
-    parsed = SimpleNamespace(
+    command = shadow_shared._normalize_remainder(list(getattr(ctx, 'args', []) or []))
+    parsed = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         service=str(service),
         shadow_root=str(shadow_root),
         sync_back=shadow_shared._normalize_sync_back(sync_back),
@@ -115,14 +120,11 @@ def run(
         env_entries=list(env_entries or []),
         command=command,
     )
-    apply_cli_options(
-        ctx,
-        parsed,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(parsed)
+
+
+def _run(parsed: SimpleNamespace) -> int:
+    """Execute Docker shadow host/runtime dispatch."""
     shadow_shared._validate_parsed_modes(parsed)
     if os.environ.get(shadow_shared._DOCKER_GATE_MARKER_ENV) == '1':
         return docker_shadow_exec_runtime._run_container(parsed)

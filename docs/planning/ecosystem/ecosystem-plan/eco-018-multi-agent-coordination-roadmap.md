@@ -35,7 +35,7 @@ Phase 5 (Cross-Provider Compatibility):
 
 - Normalize file paths to forward slashes in task metadata.
 - Standardize JSONL output for automation integrations.
-- Keep `events.log` as SSOT across providers.
+- Keep Chronicle as the cross-provider fact stream.
 
 Phase 6 (Testing + Hardening):
 

@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_spec_toolchain_probe as module
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -153,7 +153,7 @@ def test_run_writes_pass_report(tmp_path, monkeypatch):
     exit_code = module._run(args)  # noqa: SLF001
 
     report_path = tmp_path / Path(args.report_json)
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
 
     assert exit_code == 0
     assert payload['summary']['status'] == 'pass'
@@ -190,7 +190,7 @@ def test_run_fail_fast_stops_on_required_failure(tmp_path, monkeypatch):
     exit_code = module._run(args)  # noqa: SLF001
 
     report_path = tmp_path / Path(args.report_json)
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
 
     assert exit_code == 1
     assert calls == [['a']]
@@ -228,7 +228,7 @@ def test_run_accepts_configured_non_zero_exit_code(tmp_path, monkeypatch):
     exit_code = module._run(args)  # noqa: SLF001
 
     report_path = tmp_path / Path(args.report_json)
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
 
     assert exit_code == 0
     assert payload['summary']['status'] == 'pass'

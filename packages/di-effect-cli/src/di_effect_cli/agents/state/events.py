@@ -1,25 +1,27 @@
 """Control-plane event storage.
 
-Responsibility: Append and load control-plane events from the shared log.
-Usage: Call append_event() to persist events and load_events() to read history.
-Boundary: Does not interpret event semantics beyond serialization.
+Responsibility: Append and load control-plane task transitions from the canonical chronicle.
+Usage: Call append_event() to persist transitions and load_events() to read normalized history.
+Boundary: Does not interpret task semantics beyond chronicle serialization.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import json
 import os
 import uuid
 from typing import Dict
 from typing import List
 
 from di_effect_cli.agents.core.time import now_ts
-from di_effect_cli.agents.io.json import json_line
 from di_effect_cli.agents.io.lock import FileLock
 from di_effect_cli.agents.io.paths import ensure_layout
 from di_effect_cli.agents.io.paths import get_paths
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_tooling.repo.chronicle_runtime import load_transition_chronicle_rows
+from di_effect_tooling.repo.chronicle_runtime import normalize_transition_chronicle_event
+from di_effect_tooling.repo.chronicle_runtime import project_transition_chronicle_event
 
 # ============================================================================
 # Exports
@@ -36,7 +38,7 @@ __all__ = [
 
 
 def append_event(event: Dict) -> None:
-    """Append an event to the control-plane event log.
+    """Append one event to the canonical control-plane chronicle.
 
     Args:
         event (Dict): Event payload to append.
@@ -44,31 +46,30 @@ def append_event(event: Dict) -> None:
     ensure_layout()
     normalized = _normalize_event(event)
     paths = get_paths()
-    with FileLock(paths.lock_file), paths.events_file.open(
-        'a', encoding='utf-8', newline='\n'
-    ) as handle:
-        handle.write(json_line(normalized))
+    chronicle_row = project_transition_chronicle_event(normalized)
+    with FileLock(paths.lock_file):
+        append_jsonl_mapping(
+            paths.chronicle_file,
+            chronicle_row,
+            ensure_ascii=True,
+            sort_keys=False,
+            ensure_parent=True,
+        )
 
 
 def load_events() -> List[Dict]:
-    """Load all events from the control-plane event log.
+    """Load normalized control-plane events from the canonical chronicle.
 
     Returns:
         List[Dict]: Parsed event records.
     """
     paths = get_paths()
-    if not paths.events_file.exists():
-        return []
     events: List[Dict] = []
-    for raw in paths.events_file.read_text(encoding='utf-8').splitlines():
-        line = raw.strip()
-        if not line:
+    for loaded in load_transition_chronicle_rows(paths.chronicle_file):
+        normalized = normalize_transition_chronicle_event(loaded)
+        if normalized is None:
             continue
-        try:
-            loaded = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        events.append(_normalize_loaded_event(loaded))
+        events.append(normalized)
     return events
 
 
@@ -134,13 +135,3 @@ def _resolve_trace_id(event: Dict, timestamp: str) -> str:
         return env_trace
     compact = timestamp.replace('-', '').replace(':', '').replace('T', '_').replace('Z', '')
     return 'agentic-{0}'.format(compact)
-
-
-def _normalize_loaded_event(event: Dict) -> Dict:
-    payload = event.get('payload')
-    payload_dict = payload if isinstance(payload, dict) else {}
-    if 'type' not in event and 'type' in payload_dict:
-        event['type'] = payload_dict['type']
-    if 'task_id' not in event and 'task_id' in payload_dict:
-        event['task_id'] = payload_dict['task_id']
-    return event

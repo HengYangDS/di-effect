@@ -22,6 +22,7 @@ from typing import Tuple
 from typing import cast
 
 import di_effect_tooling.mcp.runtime.smoke_diagnostics as smoke_diagnostics  # noqa: PLR0402
+from di_effect_stdlib.io.text import open_text
 from di_effect_tooling.mcp.runtime.config import read_json
 from di_effect_tooling.mcp.runtime.config import render_template_text
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
@@ -524,7 +525,7 @@ async def _check_server(
     errlog_path = smoke_root / ('mcp_smoke_%s.log' % name)
     payload: Optional[Dict[str, object]] = None
     try:
-        with errlog_path.open('w', encoding='utf-8') as errlog:
+        with open_text(errlog_path, mode='w', encoding='utf-8', newline='\n') as errlog:
             async with stdio_client(server, errlog=errlog) as (read, write):
                 async with ClientSession(read, write) as session:
                     with anyio.fail_after(timeout):

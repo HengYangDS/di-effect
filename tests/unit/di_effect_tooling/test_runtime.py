@@ -4,13 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
-
 import pytest
 
 import di_effect_tooling.cli.output as output_module
 import di_effect_tooling.cli.runtime as runtime_module
 from di_effect_tooling.cli.runtime import click
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Tests
@@ -43,7 +42,7 @@ def test_report_cli_error_json(monkeypatch, capsys):
         'boom', exit_code=7, hint='hint', evidence='evidence'
     )
     captured = capsys.readouterr().err.strip()
-    payload = json.loads(captured)
+    payload = parse_json_mapping_text(captured)
     assert exit_code == 7
     assert payload['message'] == 'boom'
     assert payload['level'] == 'error'
@@ -57,7 +56,7 @@ def test_report_cli_error_json_uses_env_evidence(monkeypatch, capsys):
     monkeypatch.delenv(runtime_module.EVIDENCE_LOG_ENV, raising=False)
     monkeypatch.setenv(runtime_module.EVIDENCE_DIR_ENV, 'dir-path')
     runtime_module.report_cli_error('boom')
-    payload = json.loads(capsys.readouterr().err.strip())
+    payload = parse_json_mapping_text(capsys.readouterr().err.strip())
     assert payload['evidence'] == 'dir-path'
 
 

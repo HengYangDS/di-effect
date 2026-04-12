@@ -5,7 +5,6 @@
 # ============================================================================
 
 import fnmatch
-import json
 import os
 import re
 import sys
@@ -13,31 +12,33 @@ from datetime import date
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Set
 from typing import Tuple
-from typing import cast
 from xml.etree import ElementTree
 
 from di_effect_compat.attrs import frozen
 from di_effect_compat.datetime import date_fromisoformat
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.python.policy import load_python_config
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.test_runtime_policy import load_test_runtime_policy
 
 # ============================================================================
 # Config
@@ -93,10 +94,11 @@ def run(
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(config=governance_config, check=check, block_id=block_id)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        config=governance_config,
+        check=check,
+        block_id=block_id,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -118,8 +120,7 @@ def run(
 
 def _load_toml(path: Path) -> dict:
     """Load a TOML file as a mapping."""
-    content = read_text(path, encoding='utf-8')
-    return cast(dict, tomllib.loads(content))
+    return load_toml_mapping(path)
 
 
 def _resolve_governance_path(root: Path, config_value: str) -> Optional[Path]:
@@ -494,24 +495,10 @@ def _read_coverage(path: Path) -> Optional[float]:
 
 def _read_coverage_fail_under(path: Path) -> Optional[float]:
     """Read the configured coverage fail-under threshold."""
-    if not path.exists():
-        return None
-    payload = _load_toml(path)
-    tool = payload.get('tool', {})
-    coverage = tool.get('coverage', {}) if isinstance(tool, dict) else {}
-    report = coverage.get('report', {}) if isinstance(coverage, dict) else {}
-    if not isinstance(report, dict):
-        return None
-    value = report.get('fail_under')
+    value = load_test_runtime_policy(path.parent).coverage_fail_under
     if value is None:
         return None
-    if isinstance(value, (int, float)):
-        return float(value) / 100.0 if float(value) > 1.0 else float(value)
-    try:
-        parsed = float(str(value).strip())
-    except ValueError:
-        return None
-    return parsed / 100.0 if parsed > 1.0 else parsed
+    return value / 100.0 if value > 1.0 else value
 
 
 def _read_adr_counts(path: Path) -> Dict[str, int]:
@@ -519,9 +506,8 @@ def _read_adr_counts(path: Path) -> Dict[str, int]:
     counts = {'Accepted': 0, 'Draft': 0, 'Superseded': 0}
     if not path.exists():
         return {'total': 0, **counts}
-    content = read_text(path, encoding='utf-8')
     pattern = re.compile(r'^-\s+ADR-\d{3}.*\((Accepted|Draft|Superseded)\)', re.IGNORECASE)
-    for line in content.splitlines():
+    for line in read_lines(path, encoding='utf-8'):
         match = pattern.search(line)
         if not match:
             continue
@@ -548,13 +534,9 @@ def _count_packages(packages_dir: Path) -> int:
 
 def _read_python_policy(path: Path) -> Dict[str, str]:
     """Read Python policy values from pyproject.toml."""
-    if not path.exists():
-        return {}
-    payload = _load_toml(path)
-    tool = payload.get('tool', {})
-    di_effect = tool.get('di_effect', {}) if isinstance(tool, dict) else {}
-    policy = di_effect.get('python', {}) if isinstance(di_effect, dict) else {}
-    if not isinstance(policy, dict):
+    try:
+        policy = load_python_config(path.parent)
+    except (TypeError, ValueError):
         return {}
     return {
         'min': str(policy.get('min', 'unknown')),
@@ -575,11 +557,9 @@ def _read_summary(path: Path) -> Dict[str, str]:
         'deselected': '',
         'total': '',
     }
-    if not path.exists():
-        return defaults
     try:
-        payload = json.loads(read_text(path, encoding='utf-8'))
-    except json.JSONDecodeError:
+        payload = load_optional_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return defaults
     result = dict(defaults)
     status = payload.get('status')
@@ -841,8 +821,7 @@ def _match_doc_class(path: Path, classes: Iterable[_DocClass], root: Path) -> Op
 def _read_metadata(path: Path, field: str) -> Optional[date]:
     """Read a metadata date field from a document."""
     marker = '- **{0}**:'.format(field)
-    content = read_text(path, encoding='utf-8')
-    for line in content.splitlines():
+    for line in read_lines(path, encoding='utf-8'):
         if not line.startswith(marker):
             continue
         value = line.split(marker, 1)[1].strip()

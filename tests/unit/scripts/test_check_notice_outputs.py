@@ -26,6 +26,10 @@ from scripts.checks import check_visibility_paths
 # ============================================================================
 
 
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
+
+
 def test_reporting_public_notice_aliases_match_internal_behavior(monkeypatch):
     messages = []
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
@@ -180,7 +184,7 @@ def test_module_layout_emits_defaulting_notice_before_changed_only_skip(
 ):
     messages = []
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
-    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, '_load_schema', lambda path, root=None: {})

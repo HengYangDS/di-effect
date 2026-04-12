@@ -10,7 +10,7 @@
 1. P2：稳定窗口内验证 `YouTrack -> GitLab` 对账稳定（`drift_count=0`）。
 1. P3：把 OpenSpec/repo-native drift gate/DocOS 的边界写成执行规程，修复术语混称和文档冲突。
 
----
+______________________________________________________________________
 
 ## P2 稳定窗口执行规程
 
@@ -21,7 +21,7 @@
 该执行器做三件事：
 
 1. 可选先执行一次 `run_work_tracking_daily_reconcile`（仅作为命令能力，不构成节奏目标）。
-1. 从 `reconcile_daily/index.ndjson` 读取最近 N 次对账结果。
+1. 从 `reconcile_daily/index.jsonl` 读取最近 N 次对账结果。
 1. 输出 `pass/blocked` 判定，并归档稳定窗口报告。
 
 默认关键参数：
@@ -35,7 +35,7 @@
 
 1. latest：`var/artifacts/work_tracking/stability_window/latest.json`
 1. archive：`var/artifacts/work_tracking/stability_window/archive/stability_window.<run_id>.json`
-1. index：`var/artifacts/work_tracking/stability_window/index.ndjson`
+1. index：`var/artifacts/work_tracking/stability_window/index.jsonl`
 
 触发规则：
 
@@ -51,7 +51,7 @@
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS=true`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_RUN_DAILY=false`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT=false`
-1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson`
+1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.jsonl`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON=var/artifacts/work_tracking/stability_window/switch_youtrack/policy.json`
 
 阶段编排接入（可选）：
@@ -62,10 +62,10 @@
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRE_OK_STATUS=true`
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_RUN_DAILY=false`
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_EXIT_ON_DRIFT=false`
-1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson`
+1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.jsonl`
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_OUTPUT_JSON=var/artifacts/work_tracking/stability_window/switch_youtrack/cutover_stage.json`
 
----
+______________________________________________________________________
 
 ## P3 文档深治执行规程
 
@@ -88,7 +88,7 @@
 1. `python -m scripts.run.run_doc_checks_fast`
 1. `python -m scripts.run.run_policy --mode fast --changed-only`
 
----
+______________________________________________________________________
 
 ## OpenSpec 实际调用面
 
@@ -117,7 +117,7 @@ python -m scripts.checks.check_spec_deltas --help
 python -m scripts.checks.check_pipeline_specs --help
 ```
 
----
+______________________________________________________________________
 
 ## 与 IDE 交互面的关系
 
@@ -125,7 +125,7 @@ python -m scripts.checks.check_pipeline_specs --help
 1. 交互层触发的动作必须落回同一 CLI/MCP 契约，不允许各 IDE 自带一套语义。
 1. 主控切换（YouTrack/GitLab）只能由策略配置驱动，不由 IDE 侧逻辑决定。
 
----
+______________________________________________________________________
 
 ## 退出条件
 
@@ -135,7 +135,7 @@ P2/P3 批次完成需同时满足：
 1. 文档门禁全绿（DocOS + policy fast）。
 1. 权威文档中不再出现“工具能力=目录约定=控制面语义”的混写。
 
----
+______________________________________________________________________
 
 ## P4 主控回切演练（一次执行正向+反向）
 

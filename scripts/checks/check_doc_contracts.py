@@ -13,14 +13,14 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
@@ -65,10 +65,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run contract checks."""
-    args = SimpleNamespace(root=root, contracts=contracts, warn_only=warn_only, paths=paths)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        root=root,
+        contracts=contracts,
+        warn_only=warn_only,
+        paths=paths,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -94,7 +96,7 @@ def _run(args: SimpleNamespace) -> int:
         )
         return 2
 
-    payload = tomllib.loads(read_text(contracts_path, encoding='utf-8'))
+    payload = load_toml_mapping(contracts_path)
     contracts = [item for item in payload.get('contracts', []) if isinstance(item, dict)]
     docs = resolve_doc_paths(scan_root, paths=args.paths or None, repo_root=root)
     findings = _collect_findings(root, docs, contracts)
@@ -185,7 +187,7 @@ def _collect_findings(root: Path, docs: Sequence[Path], contracts: Sequence[dict
     findings: List[str] = []
     for path in docs:
         rel = path.relative_to(root).as_posix()
-        text = read_text(path, encoding='utf-8-sig')
+        text = read_text(path, encoding='utf-8')
         best = _select_contract(rel, contracts)
         if best is None:
             continue

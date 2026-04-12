@@ -7,7 +7,10 @@
 import configparser
 import os
 import re
+import sys
 from pathlib import Path
+from pathlib import PosixPath
+from pathlib import PureWindowsPath
 from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
@@ -23,6 +26,7 @@ from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_timed_command
 from di_effect_tooling.python.policy import load_python_config
+from di_effect_tooling.python.policy import require_python_config_version
 from di_effect_tooling.repo.layout import CORE_PACKAGE
 from di_effect_tooling.repo.packages import package_path
 
@@ -172,6 +176,14 @@ def _append_unique_path(paths: List[Path], candidate: Path) -> None:
         paths.append(candidate)
 
 
+def _host_safe_windows_path(*parts: str) -> Path:
+    """Return one Windows-style path that is safe to instantiate on the current host."""
+    candidate = PureWindowsPath(*parts).as_posix()
+    if sys.platform.startswith('win'):
+        return Path(candidate)
+    return PosixPath(candidate)
+
+
 def _build_home_conda_env_dirs(home: Path) -> List[Path]:
     """Build common home-scoped conda env directories."""
     paths = [home / '.conda' / 'envs']
@@ -186,12 +198,11 @@ def _build_windows_system_conda_env_dirs() -> List[Path]:
     program_data = _resolve_env_ignore_case('PROGRAMDATA', 'ProgramData')
     if program_data:
         for name in _WINDOWS_SYSTEM_CONDA_ROOT_NAMES:
-            _append_unique_path(paths, Path(program_data) / name / 'envs')
+            _append_unique_path(paths, _host_safe_windows_path(program_data, name, 'envs'))
     system_drive = _resolve_env_ignore_case('SYSTEMDRIVE', 'SystemDrive').rstrip('/\\')
     if system_drive:
-        drive_root = Path(system_drive + '/')
         for name in _WINDOWS_SYSTEM_CONDA_ROOT_NAMES:
-            _append_unique_path(paths, drive_root / name / 'envs')
+            _append_unique_path(paths, _host_safe_windows_path(system_drive + '/', name, 'envs'))
     return paths
 
 
@@ -257,17 +268,11 @@ def _load_policy_range(root: Path) -> Optional[Tuple[Tuple[int, int], Tuple[int,
     """Load policy range."""
     try:
         policy = load_python_config(root)
+        min_policy = require_python_config_version(policy, key='min')
+        max_policy = require_python_config_version(policy, key='max')
     except (OSError, TypeError, ValueError):
         return None
-    min_policy = _parse_version_tuple(
-        policy.get('min', '') if isinstance(policy.get('min'), str) else ''
-    )
-    max_policy = _parse_version_tuple(
-        policy.get('max', '') if isinstance(policy.get('max'), str) else ''
-    )
-    if min_policy and max_policy:
-        return min_policy, max_policy
-    return None
+    return min_policy, max_policy
 
 
 def _read_requires_python(root: Path) -> Optional[str]:
@@ -276,7 +281,7 @@ def _read_requires_python(root: Path) -> Optional[str]:
     if not path.exists():
         return None
     try:
-        content = read_text(path, encoding='utf-8-sig')
+        content = read_text(path, encoding='utf-8')
     except OSError:
         return None
     match = _REQUIRES_PYTHON_PATTERN.search(content)
