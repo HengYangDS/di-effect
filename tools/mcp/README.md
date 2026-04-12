@@ -124,13 +124,15 @@ Repository proof keeps two MCP evidence layers separate:
 - Smoke the home Junie MCP config with `just mcp-junie-smoke`.
 - Refresh and validate the home Junie MCP config end-to-end with `just mcp-junie-refresh`.
 - Refresh home AI/Junie MCP configs, PyCharm enabled MCP commands, repo-local `.ai/mcp/mcp.json`,
-  local `.idea` AI settings, and then re-audit with `just ai-ide-refresh profile=agentic-team`.
+  local `.idea` AI settings, and then re-audit with `just ai-ide-refresh profile=agentic-memory`.
 - Validate the repo-local AI config with `just mcp-local-check`.
 - Smoke the repo-local AI config with `just mcp-local-smoke`.
 - Refresh and validate the repo-local AI config end-to-end with `just mcp-local-refresh`.
 - Run MCP doctor with `just mcp-doctor`.
 - Run MCP doctor in strict mode with `just mcp-doctor-strict`.
 - Emit MCP doctor diagnostics as JSON with `just mcp-doctor-json`.
+- MCP smoke is stdio-only. URL-backed remote MCP entries are reported as skipped rather than
+  executed because the smoke runtime does not open network transports.
 - Direct MCP env knobs belong in the tracked tools env SSOT [`.config/env/tools/.env.tools.example`](../../.config/env/tools/.env.tools.example) and the local override workflow documented in [`.config/env/tools/README.md`](../../.config/env/tools/README.md), not in hand-edited example JSON.
 - Create a local venv and register servers:
   `python -m di_effect_tooling.mcp install`.
@@ -140,10 +142,10 @@ Repository proof keeps two MCP evidence layers separate:
   tool call through MCP rather than only bridge-status metadata.
 - Preflight diagnostics (runtime, executables, concrete client config files, repo-local `.ai/mcp/mcp.json`
   when present):
-  `just _mcp args="doctor --profile agentic-team --json"`.
-- Work-tracking runtime truth for the policy-default `YouTrack` provider:
-  `python -m scripts.run.run_work_tracking_provider --provider youtrack --require-runtime --json-output`.
+  `just _mcp args="doctor --profile agentic-memory --json"`.
+- Work-tracking runtime truth for the policy-default `control_plane` provider:
+  `python -m scripts.run.run_work_tracking_provider --provider control_plane --require-runtime --json-output`.
 - Assembly schema and integrity validator:
   `python -m di_effect_tooling.mcp validate-assembly --json`.
 - Profile composition explainer:
-  `python -m di_effect_tooling.mcp explain-profile --profile agentic-team --json`.
+  `python -m di_effect_tooling.mcp explain-profile --profile agentic-memory --json`.

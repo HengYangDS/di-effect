@@ -14,6 +14,9 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 
+from di_effect_contracts.repo.transition_capsule import build_transition_capsule
+from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
+
 from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.identity import get_agent_id
 from di_effect_cli.agents.core.identity import validate_task_id
@@ -32,8 +35,12 @@ from di_effect_cli.agents.state.executions import current_execution_for_task
 from di_effect_cli.agents.state.executions import load_executions
 from di_effect_cli.agents.state.executions import record_task_handoff
 from di_effect_cli.agents.state.tasks import build_state
+<<<<<<< HEAD
 from di_effect_contracts.repo.transition_capsule import build_transition_capsule
 from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
+||||||| cdf0a5b61
+=======
+>>>>>>> dev
 from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import write_text
@@ -354,7 +361,15 @@ def _render_handoff_markdown(payload: Dict[str, object]) -> str:
     evidence_refs = list(capsule.get('evidence_refs') or [])
     spec_refs = list(capsule.get('spec_refs') or [])
     lines = [
+<<<<<<< HEAD
         '# Task Handoff: {0}'.format(capsule.get('subject_id') or payload.get('task_id', 'unknown')),
+||||||| cdf0a5b61
+        '# Task Handoff: {0}'.format(payload.get('task_id', 'unknown')),
+=======
+        '# Task Handoff: {0}'.format(
+            capsule.get('subject_id') or payload.get('task_id', 'unknown')
+        ),
+>>>>>>> dev
         '',
         '- **Updated**: {0}'.format(capsule.get('updated', '')),
         '- **Agent**: {0}'.format(capsule.get('actor_id') or payload.get('agent_id', '')),

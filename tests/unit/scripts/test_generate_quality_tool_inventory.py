@@ -4,13 +4,13 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import di_effect_tooling.repo.quality_tool_inventory.principles as inventory_principles
 import di_effect_tooling.repo.quality_tool_inventory.sources as inventory_sources
 from scripts.generate import generate_quality_tool_inventory as module
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Tests
@@ -261,7 +261,7 @@ def test_collect_principle_backend_inventory_distinguishes_active_adapted_and_mi
         '', encoding='utf-8'
     )
     (tmp_path / '.config' / 'lint' / 'prose' / 'vale-strict.ini').write_text('', encoding='utf-8')
-    (tmp_path / '.config' / 'tooling' / 'repo' / 'deptry.toml').write_text('', encoding='utf-8')
+    (tmp_path / '.config' / 'tooling' / 'repo' / 'deptry.toml').touch()
     (tmp_path / 'scripts' / 'run' / 'run_deptry.py').write_text('', encoding='utf-8')
     (tmp_path / 'scripts' / 'run' / 'run_import_linter.py').write_text('', encoding='utf-8')
     (tmp_path / 'scripts' / 'run' / 'run_tests.py').write_text('', encoding='utf-8')
@@ -543,11 +543,8 @@ def test_collect_script_inventory_marks_githook_support_module_scripts_as_covere
     assert inventory['uncovered_check_scripts'] == ['scripts/checks/check_lonely.py']
 
 
-def test_collect_script_inventory_marks_compatibility_wrappers_as_covered(tmp_path: Path):
+def test_collect_script_inventory_marks_referenced_check_scripts_as_covered(tmp_path: Path):
     for rel_path in (
-        'scripts/checks/check_internal_imports.py',
-        'scripts/checks/check_layered_defaults.py',
-        'scripts/checks/check_tier_dependencies.py',
         'scripts/checks/check_package_import_contracts.py',
         'scripts/checks/check_module_dependency_contracts.py',
         'scripts/checks/check_import_boundary_contracts.py',
@@ -681,7 +678,7 @@ def test_check_artifacts_detects_and_clears_drift(tmp_path: Path):
     placeholder_templates.parent.mkdir(parents=True, exist_ok=True)
     placeholder_static.write_text('', encoding='utf-8')
     placeholder_templates.write_text('', encoding='utf-8')
-    output_json.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    write_json_document_file(output_json, payload, sort_keys=True)
     output_md.write_text(markdown, encoding='utf-8')
     assert (
         module._check_artifacts(  # noqa: SLF001
@@ -717,7 +714,7 @@ def test_check_artifacts_rejects_legacy_generated_timestamp_line(tmp_path: Path)
     placeholder_templates.parent.mkdir(parents=True, exist_ok=True)
     placeholder_static.write_text('', encoding='utf-8')
     placeholder_templates.write_text('', encoding='utf-8')
-    output_json.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    write_json_document_file(output_json, payload, sort_keys=True)
     output_md.write_text(
         markdown.replace(
             '- Policy steps: 0',
@@ -751,7 +748,7 @@ def test_check_artifacts_detects_side_artifact_drift(tmp_path: Path):
     markdown = module.render_markdown(payload)  # noqa: SLF001
     output_json = tmp_path / 'quality.json'
     output_md = tmp_path / 'quality.md'
-    output_json.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    write_json_document_file(output_json, payload, sort_keys=True)
     output_md.write_text(markdown, encoding='utf-8')
 
     deprecated_json = tmp_path / 'docs' / '_generated' / 'quality_tooling_inventory.json'
@@ -762,7 +759,7 @@ def test_check_artifacts_detects_side_artifact_drift(tmp_path: Path):
     deprecated_json.parent.mkdir(parents=True, exist_ok=True)
     placeholder_static.parent.mkdir(parents=True, exist_ok=True)
     placeholder_templates.parent.mkdir(parents=True, exist_ok=True)
-    deprecated_json.write_text('{}\n', encoding='utf-8')
+    write_json_document_file(deprecated_json, {}, indent=None)
     deprecated_host.write_text('# legacy\n', encoding='utf-8')
     placeholder_static.write_text('not empty\n', encoding='utf-8')
     placeholder_templates.write_text('', encoding='utf-8')
@@ -801,7 +798,7 @@ def test_write_artifacts_normalizes_side_artifacts(tmp_path: Path):
     deprecated_json.parent.mkdir(parents=True, exist_ok=True)
     placeholder_static.parent.mkdir(parents=True, exist_ok=True)
     placeholder_templates.parent.mkdir(parents=True, exist_ok=True)
-    deprecated_json.write_text('{}\n', encoding='utf-8')
+    write_json_document_file(deprecated_json, {}, indent=None)
     deprecated_host.write_text('# legacy\n', encoding='utf-8')
     placeholder_static.write_text('not empty\n', encoding='utf-8')
     placeholder_templates.write_text('also not empty\n', encoding='utf-8')

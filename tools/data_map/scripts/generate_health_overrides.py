@@ -11,7 +11,6 @@ Env vars:
 # ============================================================================
 
 import copy
-import json
 from pathlib import Path
 from typing import Dict
 from typing import Mapping
@@ -23,6 +22,8 @@ from typing import Tuple
 
 # isort: split
 from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
 
 # ============================================================================
@@ -61,7 +62,7 @@ def _load_template(path: Path) -> Mapping[str, object]:
     """Load template."""
     if not path.exists():
         return {}
-    payload = json.loads(path.read_text(encoding='utf-8'))
+    payload = load_json_mapping(path)
     if not isinstance(payload, Mapping):
         return {}
     return payload
@@ -113,8 +114,7 @@ def main() -> int:
 
     payload = _build_health_overrides(DEFAULT_HOT_PATH_HEALTH)
     output_path = _resolve_output_path()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+    write_json_mapping(output_path, payload, ensure_parent=True)
     return 0
 
 

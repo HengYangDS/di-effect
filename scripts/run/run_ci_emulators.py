@@ -15,7 +15,7 @@ from typing import Optional
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -111,7 +111,12 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run CI emulators according to selected mode."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         mode=mode,
         act_event=act_event,
         act_workflow=act_workflow,
@@ -127,14 +132,6 @@ def run(  # noqa: PLR0913
         gitlab_dry_run=gitlab_dry_run,
         act_extra_args=act_extra_args,
         gitlab_extra_args=gitlab_extra_args,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 

@@ -12,17 +12,17 @@ Boundary: Reads local remote-tracking refs only; does not fetch, prune, or delet
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -72,18 +72,15 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the forbidden remote-branch audit."""
-    args = SimpleNamespace(
-        output_json_path=output_json_path,
-        remote_name=remote_name,
-        strict=strict,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        output_json_path=output_json_path,
+        remote_name=remote_name,
+        strict=strict,
     )
     return _run(args, current_root=repo_root())
 
@@ -109,8 +106,11 @@ def _run(args: SimpleNamespace, *, current_root: Path) -> int:
         'summary': _summary(result.entries),
         'entries': [_serialize_entry(item) for item in result.entries],
     }
-    output_path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=True) + '\n',
+    write_json_document(
+        output_path,
+        payload,
+        indent=2,
+        ensure_ascii=True,
         encoding='utf-8',
     )
     summary = payload['summary']

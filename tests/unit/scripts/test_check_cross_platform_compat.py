@@ -5,7 +5,6 @@
 # ============================================================================
 
 import importlib
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,6 +12,8 @@ import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.repo.cross_platform_compat_policy as cross_platform_compat_policy
 from scripts.checks import check_cross_platform_compat
+from tests._json import load_json_mapping_file
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -63,7 +64,7 @@ def test_collect_file_issues_allows_absolute_path_tokens_in_policy_source(tmp_pa
     path = tmp_path / '.config' / 'ci' / 'cross-platform-compat.toml'
     path.parent.mkdir(parents=True, exist_ok=True)
     windows_path = 'C:/' + 'Users/alice/projects/di-effect'
-    path.write_text(f'demo = "{windows_path}"\n', encoding='utf-8')
+    write_toml_mapping_text_file(path, f'demo = "{windows_path}"\n')
 
     issues = check_cross_platform_compat._collect_file_issues(path, tmp_path)  # noqa: SLF001
     assert not any('machine-specific absolute path' in issue for issue in issues)
@@ -131,7 +132,8 @@ def test_collect_file_issues_allows_checker_self_reference(tmp_path: Path):
 
 def test_load_rules_uses_policy_overrides(monkeypatch, tmp_path: Path):
     policy_path = tmp_path / 'cross-platform-compat.toml'
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[legacy]',
@@ -142,7 +144,6 @@ def test_load_rules_uses_policy_overrides(monkeypatch, tmp_path: Path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
 
     monkeypatch.setenv('DI_EFFECT_CROSS_PLATFORM_COMPAT_POLICY_PATH', str(policy_path))
@@ -202,7 +203,7 @@ def test_build_report_payload_and_write_report(tmp_path: Path):
     report_path = tmp_path / 'var' / 'reports' / 'compliance' / 'cross-platform.json'
     check_cross_platform_compat._write_report(report_path, payload)  # noqa: SLF001
 
-    stored = json.loads(report_path.read_text(encoding='utf-8'))
+    stored = load_json_mapping_file(report_path)
     assert stored['issue_count'] == 1
     assert stored['applied_fix_count'] == 1
     assert stored['ok'] is False

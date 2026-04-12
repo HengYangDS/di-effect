@@ -5,12 +5,10 @@
 # ============================================================================
 
 import fnmatch
-import json
 from datetime import date
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -21,8 +19,9 @@ from typing import Tuple
 
 from di_effect_compat.attrs import frozen
 from di_effect_compat.datetime import date_fromisoformat
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
@@ -31,7 +30,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -99,17 +98,14 @@ def run(
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run the documentation freshness check."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         governance_config=governance_config,
         changed_only=changed_only,
         base=base,
         head=head,
         propose_archive=propose_archive,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -174,8 +170,7 @@ class _DocClass:
 
 def _load_policy(path: Path) -> dict:
     """Load the governance policy TOML."""
-    payload = read_text(path, encoding='utf-8')
-    return tomllib.loads(payload)
+    return load_toml_mapping(path)
 
 
 def _load_doc_classes(policy: dict) -> List[_DocClass]:
@@ -367,8 +362,7 @@ def _check_docs(
 def _read_metadata(path: Path, field: str) -> Optional[date]:
     """Read a date metadata field from a markdown file."""
     marker = '- **{0}**:'.format(field)
-    content = read_text(path, encoding='utf-8')
-    for line in content.splitlines():
+    for line in read_lines(path, encoding='utf-8'):
         if not line.startswith(marker):
             continue
         value = line.split(marker, 1)[1].strip()
@@ -399,7 +393,7 @@ def _write_archive_proposal(root: Path, stale: List[Dict[str, object]]) -> None:
         'description': 'Documents exceeding freshness threshold — candidates for archival.',
         'candidates': stale,
     }
-    out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True), encoding='utf-8')
+    write_json_mapping(out_path, payload, ensure_parent=True)
     emit_check_notice(
         'Document freshness',
         notice='archive proposal written: {0} ({1})'.format(

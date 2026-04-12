@@ -1,4 +1,4 @@
-"""Run Temporal command worker for autonomous scheduler dispatch."""
+"""Run Temporal command worker for autonomous scheduler execution."""
 
 # ============================================================================
 # Imports
@@ -6,9 +6,7 @@
 
 import asyncio
 import contextlib
-import json
 import os
-import subprocess
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -20,14 +18,18 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.process.commands import run_timed_command
+from di_effect_tooling.repo import chronicle_runtime
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import load_repo_env_values
@@ -153,6 +155,8 @@ _WORKER_RUNTIME: Dict[str, Any] = {
     'work_root': Path('.'),
     'activity_timeout_seconds': int(_DEFAULTS.activity_timeout_seconds),
     'execution_result_char_limit': int(_DEFAULTS.execution_result_char_limit),
+    'runtime_fact_path': Path(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
+    'chronicle_path': Path(chronicle_runtime.CHRONICLE_JSONL_REL),
     'heartbeat_path': Path(_DEFAULTS.heartbeat_path),
     'heartbeat_seconds': int(_DEFAULTS.heartbeat_seconds),
 }
@@ -195,7 +199,8 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run Temporal worker."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         address=address,
         namespace=namespace,
         task_queue=task_queue,
@@ -203,10 +208,6 @@ def run(
         execution_result_char_limit=execution_result_char_limit,
         heartbeat_path=heartbeat_path,
         heartbeat_seconds=heartbeat_seconds,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -225,16 +226,15 @@ def _run_shell_command_activity_impl(payload: Dict[str, Any]) -> Dict[str, Any]:
     command = _normalize_command(payload.get('command'))
     started_at = _utc_now()
     if not command:
-        return {
-            'status': 'failed',
-            'reason': 'command_missing',
-            'started_at': started_at,
-            'finished_at': _utc_now(),
-            'exit_code': 2,
-            'command': [],
-            'stdout': '',
-            'stderr': '',
-        }
+        record = temporal_worker_logic.build_execution_record(
+            command=[],
+            exit_code=2,
+            started_at=started_at,
+            finished_at=_utc_now(),
+            context=payload,
+        )
+        _append_runtime_fact_record(payload=payload, result=record)
+        return record
     work_root = _WORKER_RUNTIME.get('work_root')
     cwd = work_root if isinstance(work_root, Path) else repo_root()
     configured_timeout = _int_value(_WORKER_RUNTIME.get('activity_timeout_seconds')) or 3600
@@ -242,42 +242,26 @@ def _run_shell_command_activity_impl(payload: Dict[str, Any]) -> Dict[str, Any]:
     timeout_seconds = max(
         30, int(requested_timeout if requested_timeout is not None else configured_timeout)
     )
-    try:
-        result = run_command(
-            list(command),
-            cwd=cwd,
-            check=False,
-            capture_output=True,
-            timeout=float(timeout_seconds),
-        )
-    except subprocess.TimeoutExpired as exc:
-        result_limit = _int_value(_WORKER_RUNTIME.get('execution_result_char_limit')) or 3000
-        return {
-            'status': 'failed',
-            'reason': 'command_timed_out',
-            'started_at': started_at,
-            'finished_at': _utc_now(),
-            'exit_code': 124,
-            'command': list(command),
-            'stdout': _truncate(_coerce_text(exc.stdout), limit=max(200, int(result_limit))),
-            'stderr': _truncate(_coerce_text(exc.stderr), limit=max(200, int(result_limit))),
-            'timed_out': True,
-            'activity_timeout_seconds': timeout_seconds,
-        }
+    result = run_timed_command(
+        list(command),
+        cwd=cwd,
+        timeout=float(timeout_seconds),
+    )
     result_limit = _int_value(_WORKER_RUNTIME.get('execution_result_char_limit')) or 3000
-    exit_code = int(result.returncode)
-    return {
-        'status': 'success' if exit_code == 0 else 'failed',
-        'reason': '' if exit_code == 0 else 'command_failed',
-        'started_at': started_at,
-        'finished_at': _utc_now(),
-        'exit_code': exit_code,
-        'command': list(command),
-        'stdout': _truncate(str(result.stdout or ''), limit=max(200, int(result_limit))),
-        'stderr': _truncate(str(result.stderr or ''), limit=max(200, int(result_limit))),
-        'timed_out': False,
-        'activity_timeout_seconds': timeout_seconds,
-    }
+    record = temporal_worker_logic.build_execution_record(
+        command=list(command),
+        exit_code=int(result.returncode),
+        started_at=started_at,
+        finished_at=_utc_now(),
+        stdout=_truncate(str(result.stdout or ''), limit=max(200, int(result_limit))),
+        stderr=_truncate(str(result.stderr or ''), limit=max(200, int(result_limit))),
+        timed_out=bool(result.timed_out),
+        elapsed_seconds=float(result.elapsed),
+        timeout_seconds=timeout_seconds,
+        context=payload,
+    )
+    _append_runtime_fact_record(payload=payload, result=record)
+    return record
 
 
 if _temporal_activity is not None:  # pragma: no branch - availability switch
@@ -299,12 +283,13 @@ if _temporal_workflow is not None:  # pragma: no branch - availability switch
 
     async def _execute_command_workflow_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
         """Execute one command payload via run_shell_command_activity."""
+        payload_with_runtime = _workflow_runtime_payload(payload)
         configured = _int_value(_WORKER_RUNTIME.get('activity_timeout_seconds')) or 3600
-        requested = _int_value(payload.get('activity_timeout_seconds'))
+        requested = _int_value(payload_with_runtime.get('activity_timeout_seconds'))
         timeout_seconds = max(30, int(requested if requested is not None else configured))
         result = await _temporal_workflow.execute_activity(
             run_shell_command_activity,
-            payload,
+            payload_with_runtime,
             start_to_close_timeout=timedelta(seconds=timeout_seconds),
             schedule_to_close_timeout=timedelta(seconds=timeout_seconds),
         )
@@ -433,6 +418,8 @@ async def _run_worker_async(  # noqa: PLR0913
     _WORKER_RUNTIME['work_root'] = repo_root()
     _WORKER_RUNTIME['activity_timeout_seconds'] = int(activity_timeout_seconds)
     _WORKER_RUNTIME['execution_result_char_limit'] = int(execution_result_char_limit)
+    _WORKER_RUNTIME['runtime_fact_path'] = _resolve_runtime_fact_path()
+    _WORKER_RUNTIME['chronicle_path'] = _resolve_chronicle_path()
     _WORKER_RUNTIME['heartbeat_path'] = _resolve_heartbeat_path(heartbeat_path)
     _WORKER_RUNTIME['heartbeat_seconds'] = int(heartbeat_seconds)
 
@@ -511,6 +498,19 @@ def _resolve_heartbeat_path(raw: str) -> Path:
     return repo_root() / candidate
 
 
+def _resolve_runtime_fact_path() -> Path:
+    """Resolve the canonical runtime fact stream path as absolute path."""
+    return repo_root() / AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL
+
+
+def _resolve_chronicle_path() -> Path:
+    """Resolve the canonical shared chronicle path for the active checkout."""
+    chronicle_path = _WORKER_RUNTIME.get('chronicle_path')
+    if isinstance(chronicle_path, Path) and chronicle_path.is_absolute():
+        return chronicle_path
+    return chronicle_runtime.resolve_shared_chronicle_file(repo_root())
+
+
 def _write_worker_heartbeat(  # noqa: PLR0913
     *,
     path: Path,
@@ -527,8 +527,40 @@ def _write_worker_heartbeat(  # noqa: PLR0913
         'namespace': str(namespace),
         'task_queue': str(task_queue),
     }
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+    write_json_mapping(path, payload, indent=None, ensure_parent=True)
+
+
+def _append_runtime_fact_record(*, payload: Dict[str, Any], result: Dict[str, Any]) -> None:
+    """Append runtime fact JSONL fallback and chronicle rows best-effort."""
+    runtime_fact_path = _WORKER_RUNTIME.get('runtime_fact_path')
+    path = (
+        runtime_fact_path if isinstance(runtime_fact_path, Path) else _resolve_runtime_fact_path()
+    )
+    row = temporal_worker_logic.build_runtime_fact_record(payload=payload, result=result)
+    with contextlib.suppress(OSError):
+        append_jsonl_mapping(path, row, ensure_parent=True, sort_keys=True)
+    _append_chronicle_record(payload=payload, result=result, runtime_fact=row)
+
+
+def _append_chronicle_record(
+    *,
+    payload: Dict[str, Any],
+    result: Dict[str, Any],
+    runtime_fact: Dict[str, Any],
+) -> None:
+    """Append one canonical chronicle execution row best-effort."""
+    chronicle_path = _resolve_chronicle_path()
+    row = chronicle_runtime.project_execution_chronicle_event(
+        runtime='temporal',
+        source='temporal_worker',
+        payload=payload,
+        result=result,
+        runtime_fact=runtime_fact,
+    )
+    try:
+        append_jsonl_mapping(chronicle_path, row, ensure_parent=True, sort_keys=True)
+    except OSError:
+        return
 
 
 def _normalize_command(raw: object) -> List[str]:
@@ -553,15 +585,6 @@ def _truncate(text: str, *, limit: int) -> str:
     return text[:limit] + '\n...[truncated]...'
 
 
-def _coerce_text(raw: object) -> str:
-    """Normalize TimeoutExpired stdout/stderr payload to text."""
-    if raw is None:
-        return ''
-    if isinstance(raw, bytes):
-        return raw.decode('utf-8', errors='replace')
-    return str(raw)
-
-
 def _int_value(raw: object) -> Optional[int]:
     """Convert value to int when possible."""
     try:
@@ -576,6 +599,25 @@ def _build_retryable_failure_exception(result: object) -> Optional[BaseException
         result=result,
         application_error_cls=_TemporalApplicationError,
     )
+
+
+def _workflow_runtime_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Attach workflow runtime identifiers to one activity payload when available."""
+    enriched = dict(payload)
+    info_getter = getattr(_temporal_workflow, 'info', None)
+    if not callable(info_getter):
+        return enriched
+    try:
+        info = info_getter()
+    except Exception:
+        return enriched
+    workflow_id = str(getattr(info, 'workflow_id', '') or enriched.get('workflow_id') or '').strip()
+    run_id = str(getattr(info, 'run_id', '') or '').strip()
+    if workflow_id:
+        enriched['workflow_id'] = workflow_id
+    if run_id:
+        enriched['run_id'] = run_id
+    return enriched
 
 
 def _run_async(coro):  # type: ignore[no-untyped-def]

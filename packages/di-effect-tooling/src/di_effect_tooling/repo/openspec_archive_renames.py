@@ -242,7 +242,7 @@ def _rewrite_archive_self_references(folder: Path, *, old_name: str, new_name: s
     for path in sorted(folder.rglob('*.md')):
         if not path.is_file():
             continue
-        text = read_text(path, encoding='utf-8-sig', errors='replace')
+        text = read_text(path, encoding='utf-8')
         if old_marker not in text:
             continue
         write_text(

@@ -634,7 +634,7 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
     )
 
     monkeypatch.setattr(sync, 'repo_root', lambda: root)
-    monkeypatch.setattr(sync, 'load_pyproject', lambda _path: {})
+    monkeypatch.setattr(sync, 'get_ruff_line_length', lambda _root: 100)
     monkeypatch.setattr(sync, 'get_python_default', lambda _root: '3.12')
 
     code = sync._run(  # noqa: SLF001
@@ -700,6 +700,9 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
     assert 'file://$MODULE_DIR$/scripts' in updated
     assert 'file://$MODULE_DIR$/tests' in updated
     assert 'jdkName="Python 3.12 (di-effect)"' in updated
+    assert 'RIGHT_MARGIN" value="100"' in (idea_dir / 'codeStyles' / 'Project.xml').read_text(
+        encoding='utf-8'
+    )
     assert '$PROJECT_DIR$/.idea/di-effect.iml' in modules
     assert 'VcsDirectoryMappings' in vcs
     assert 'vcs="Git"' in vcs

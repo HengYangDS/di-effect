@@ -18,6 +18,9 @@ from typing import List
 from typing import Pattern
 from typing import Tuple
 
+from _repo_env import load_stdlib_text_module
+from _repo_env import load_tooling_commands_module
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -65,7 +68,7 @@ def _load_config(root: Path) -> Tuple[List[str], int]:
     """Load optional commit-message configuration from repo policy."""
     _bootstrap_paths(root)
     from di_effect_core.exceptions.config import ConfigError
-    from di_effect_stdlib.config.loaders.files import load_toml_file
+    from di_effect_stdlib.config.loaders.files import load_toml_mapping
 
     types = list(DEFAULT_TYPES)
     subject_max = DEFAULT_SUBJECT_MAX
@@ -73,7 +76,7 @@ def _load_config(root: Path) -> Tuple[List[str], int]:
     if not config_path.is_file():
         return types, subject_max
     try:
-        data = load_toml_file(str(config_path))
+        data = load_toml_mapping(config_path)
     except (OSError, ValueError, ConfigError):
         return types, subject_max
     raw_types = data.get('commit_types')
@@ -121,9 +124,11 @@ def main() -> int:
     message_path = Path(sys.argv[1])
     if not message_path.is_file():
         return 0
-    subject = _first_subject(
-        message_path.read_text(encoding='utf-8', errors='replace').splitlines()
-    )
+    with load_stdlib_text_module().open_text(
+        message_path,
+        errors=load_tooling_commands_module().EXTERNAL_TEXT_ERRORS,
+    ) as handle:
+        subject = _first_subject(handle.read().splitlines())
     if not subject or subject.startswith(('Merge ', 'Revert "', 'fixup! ', 'squash! ')):
         return 0
     types, subject_max = _load_config(_REPO_ROOT)

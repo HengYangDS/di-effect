@@ -20,10 +20,11 @@ from urllib.parse import urlparse
 from urllib.request import Request
 from urllib.request import urlopen
 
+from di_effect_adapters.object_store import coerce_object_payload_bytes
+
+from di_effect_core.normalize.numbers import normalize_float
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_dataeng.io_connectors.base import _coerce_bytes
-from di_effect_dataeng.io_connectors.base import _coerce_float
-from di_effect_dataeng.io_connectors.base import _coerce_int
 from di_effect_dataeng.io_connectors.base import _resolve_params
 
 # ============================================================================
@@ -68,33 +69,33 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
     timeout = params.pop('timeout_s', None)
     encoding = str(params.get('encoding') or 'utf-8')
     query = params.pop('query', None) or params.pop('params', None)
-    attempts = _coerce_int(
+    attempts = normalize_int(
         metadata.get('source.retry.attempts') or params.pop('retry.attempts', 1),
         default=1,
     )
-    wait_s = _coerce_float(metadata.get('source.retry.wait_s') or params.pop('retry.wait_s', 0.0))
-    backoff = _coerce_float(
+    wait_s = normalize_float(metadata.get('source.retry.wait_s') or params.pop('retry.wait_s', 0.0))
+    backoff = normalize_float(
         metadata.get('source.retry.backoff') or params.pop('retry.backoff', 2.0)
     )
-    max_wait_s = _coerce_float(
+    max_wait_s = normalize_float(
         metadata.get('source.retry.max_wait_s') or params.pop('retry.max_wait_s', wait_s)
     )
-    jitter_s = _coerce_float(
+    jitter_s = normalize_float(
         metadata.get('source.retry.jitter_s') or params.pop('retry.jitter_s', 0.0)
     )
     retry_status = metadata.get('source.retry.on_status') or params.pop('retry.on_status', None)
     if retry_status is None:
         status_set = {429, 500, 502, 503, 504}
     elif isinstance(retry_status, (list, tuple, set)):
-        status_set = {_coerce_int(item, default=0) for item in retry_status if item is not None}
+        status_set = {normalize_int(item, default=0) for item in retry_status if item is not None}
     elif isinstance(retry_status, str):
         status_set = {
-            _coerce_int(item.strip(), default=0)
+            normalize_int(item.strip(), default=0)
             for item in retry_status.split(',')
             if item.strip().isdigit()
         }
     else:
-        status_set = {_coerce_int(retry_status, default=0)}
+        status_set = {normalize_int(retry_status, default=0)}
     if query is not None:
         if isinstance(query, Mapping):
             url = f'{url}?{urlencode(query, doseq=True)}'
@@ -120,7 +121,7 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
                     headers = dict(headers)
                     headers['Content-Type'] = 'application/x-www-form-urlencoded'
             else:
-                body = _coerce_bytes(raw_body)
+                body = coerce_object_payload_bytes(raw_body)
     attempts = max(attempts, 1)
     attempt = 0
     while attempt < attempts:
@@ -132,7 +133,7 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
                     raise TypeError('source.params.headers must be a mapping')
                 for key, value in headers.items():
                     request.add_header(str(key), str(value))
-            timeout_value = _coerce_float(timeout) if timeout is not None else None
+            timeout_value = normalize_float(timeout) if timeout is not None else None
             with urlopen(request, timeout=timeout_value) as response:  # nosec B310  # noqa: S310
                 payload = response.read()
             break

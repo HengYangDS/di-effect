@@ -12,7 +12,7 @@ from typing import Optional
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import build_module_command
@@ -73,22 +73,23 @@ def run(
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         root=root,
         jobs=jobs,
         cache=cache,
         mermaid_config=mermaid_config,
         paths=paths,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
 
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute Mermaid render checks."""
     command = build_module_command(
         'scripts.checks.check_mermaid_render',
         '--root',

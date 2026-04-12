@@ -18,7 +18,8 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -341,11 +342,11 @@ def _path_uses_deprecated_import(
     path = root / rel_path
     if not path.is_file():
         return False
-    text = read_text(path, encoding='utf-8-sig', errors='replace')
+    lines = read_lines(path, encoding='utf-8')
     if path.suffix == '.md':
         in_fence = False
         active_language = ''
-        for line in text.splitlines():
+        for line in lines:
             if line.startswith('```'):
                 if in_fence:
                     in_fence = False
@@ -359,7 +360,7 @@ def _path_uses_deprecated_import(
             if legacy_module in _line_deprecated_import_modules(line):
                 return True
         return False
-    return any(legacy_module in _line_deprecated_import_modules(line) for line in text.splitlines())
+    return any(legacy_module in _line_deprecated_import_modules(line) for line in lines)
 
 
 def _collect_stale_allowlist_issues(root: Path) -> List[str]:
@@ -574,11 +575,11 @@ def _collect_issues(root: Path, paths: Optional[Sequence[str]] = None) -> List[s
     issues: List[str] = []
     for path in _iter_targets(root, paths):
         rel = path.relative_to(root).as_posix()
-        text = read_text(path, encoding='utf-8-sig', errors='replace')
+        text, lines = read_text_lines(path, encoding='utf-8')
         if path.suffix == '.md':
             issues.extend(_scan_markdown(rel, text, root))
             continue
-        numbered_lines = [(idx, line) for idx, line in enumerate(text.splitlines(), 1)]
+        numbered_lines = [(idx, line) for idx, line in enumerate(lines, 1)]
         issues.extend(_scan_numbered_lines(root, rel, numbered_lines))
     issues.extend(_collect_stale_allowlist_issues(root))
     return issues

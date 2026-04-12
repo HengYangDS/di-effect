@@ -1,6 +1,19 @@
 # di-effect-db
 
+Database provider helpers for di-effect.
+<<<<<<< HEAD
+
+Provider-neutral adapter lifecycle primitives now live in
+[`di-effect-adapters`](../di-effect-adapters/README.md); `di-effect-db` remains the staging host
+for database-specific residue.
+||||||| cdf0a5b61
 Database session helpers for di-effect.
+---
+>>>>>>> dev
+
+Provider-neutral adapter lifecycle primitives now live in
+[`di-effect-adapters`](../di-effect-adapters/README.md); `di-effect-db` remains the staging host
+for database-specific residue.
 
 ---
 

@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import sys
 from datetime import datetime
@@ -16,10 +15,11 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -39,7 +39,7 @@ from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_CUTOVER_STAGE_JSON,
 )
 from di_effect_tooling.repo.work_tracking_defaults import (
-    WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_NDJSON,
+    WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_JSONL,
 )
 from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_CUTOVER_STAGE_JSON,
@@ -47,7 +47,7 @@ from di_effect_tooling.repo.work_tracking_defaults import (
 from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_CUTOVER_STAGE_DIR,
 )
-from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL
 from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_STABILITY_WINDOW_CUTOVER_STAGE_JSON,
 )
@@ -217,7 +217,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run semantic cutover rollout command sequence."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         fast=fast,
         fail_fast=fail_fast,
         capture_checkpoints=capture_checkpoints,
@@ -225,10 +226,6 @@ def run(  # noqa: PLR0913
         checkpoint_output_root=checkpoint_output_root,
         env_file=env_file,
         no_env_file=no_env_file,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -293,7 +290,7 @@ def _run(args: SimpleNamespace) -> int:
         'stages': stages,
         'records': records,
     }
-    _write_json(report_path, payload)
+    write_json_mapping(report_path, payload, ensure_parent=True)
 
     checkpoint_failures: List[str] = []
     if bool(args.capture_checkpoints):
@@ -306,7 +303,7 @@ def _run(args: SimpleNamespace) -> int:
         )
         if checkpoint_failures:
             payload['checkpoint_failures'] = checkpoint_failures
-            _write_json(report_path, payload)
+            write_json_mapping(report_path, payload, ensure_parent=True)
 
     emit_line(
         'Cutover stage rollout finished: stages={0} failed_stages={1} report={2}'.format(
@@ -385,9 +382,9 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         stability_daily_index = str(
             os.environ.get(
                 _CUTOVER_STABILITY_DAILY_INDEX_ENV,
-                WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON,
+                WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL,
             )
-            or WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+            or WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL
         )
         stability_output_json = str(
             os.environ.get(
@@ -572,9 +569,9 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         master_switch_snapshot_index_file = str(
             os.environ.get(
                 _CUTOVER_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV,
-                WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_NDJSON,
+                WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_JSONL,
             )
-            or WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_NDJSON
+            or WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_JSONL
         )
         master_switch_snapshot_command = [
             python,
@@ -982,12 +979,6 @@ def _format_command(raw: object) -> str:
         else:
             parts.append(text)
     return ' '.join(parts)
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON payload."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
 
 
 def _utc_now() -> str:

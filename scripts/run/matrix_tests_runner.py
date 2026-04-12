@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import shutil
 import subprocess
@@ -20,7 +19,10 @@ from typing import Optional
 from typing import TextIO
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import open_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.process.commands import TimedCommandResult
@@ -48,7 +50,7 @@ def _run_with_tee(
 ) -> int:
     """Run a command while teeing output to a log file."""
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    with log_path.open('w', encoding='utf-8') as handle:
+    with open_text(log_path, mode='w', encoding='utf-8', newline='\n') as handle:
         try:
             process = subprocess.Popen(
                 command,
@@ -92,7 +94,7 @@ def _append_log_message(
 ) -> None:
     """Write a message to a log path and mirror it to output channels."""
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    with log_path.open(mode, encoding='utf-8') as handle:
+    with open_text(log_path, mode=mode, encoding='utf-8', newline='\n') as handle:
         _write_logs(message, log_handle=handle, evidence=evidence)
 
 
@@ -247,11 +249,9 @@ def _format_timestamp(ts: float) -> str:
 
 def _load_summary(path: Path) -> Optional[Dict[str, object]]:
     """Load summary."""
-    if not path.exists():
-        return None
     try:
-        return json.loads(read_text(path, encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
+        return load_optional_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return None
 
 
@@ -304,10 +304,8 @@ def _write_matrix_summary(reports_root: Path, results: List[Dict[str, object]]) 
     }
     json_path = reports_root / 'matrix-summary.json'
     md_path = reports_root / 'matrix-summary.md'
-    with json_path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(payload, indent=2))
-    with md_path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(_render_matrix_markdown(payload))
+    write_json_mapping(json_path, payload, ensure_parent=True)
+    write_text(md_path, _render_matrix_markdown(payload), encoding='utf-8', newline='\n')
 
 
 def _copy_matrix_summary(reports_root: Path, evidence_dir: Optional[Path]) -> None:

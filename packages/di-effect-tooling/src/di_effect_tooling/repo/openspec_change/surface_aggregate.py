@@ -243,7 +243,7 @@ def build_change_surface_aggregate(
         )
     )
     findings.extend(_tasks_status_findings(contract))
-    findings.extend(_advisory_findings(contract))
+    findings.extend(_advisory_findings(contract, routing_surface=resolved_routing_surface))
     return OpenSpecChangeSurfaceAggregate(
         contract=contract,
         routing_surface=resolved_routing_surface,
@@ -396,6 +396,23 @@ def _proposal_capability_findings(
             )
         )
 
+    extract_capabilities = _extract_capabilities_requiring_design(
+        contract,
+        routing_surface=resolved_routing_surface,
+    )
+    if extract_capabilities and not (folder / 'design.md').is_file():
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_PROPOSAL,
+                code='missing_design_for_extract_transition',
+                message='design.md is required when proposal declares `reuse=extract` ({0})'.format(
+                    ', '.join(extract_capabilities)
+                ),
+            )
+        )
+
     return tuple(findings)
 
 
@@ -496,16 +513,31 @@ def _tasks_status_findings(contract: OpenSpecChangeContract) -> Tuple[OpenSpecCh
     return tuple(findings)
 
 
-def _advisory_findings(contract: OpenSpecChangeContract) -> Tuple[OpenSpecChangeFinding, ...]:
+def _advisory_findings(
+    contract: OpenSpecChangeContract,
+    *,
+    routing_surface: Optional[OpenSpecChangeRoutingSurface] = None,
+    routing_entries: Optional[Tuple[ChangeRoutingEntry, ...]] = None,
+) -> Tuple[OpenSpecChangeFinding, ...]:
     """Return advisory findings for one active change folder.
 
     Args:
         contract (OpenSpecChangeContract): Shared change-folder contract.
+        routing_surface (Optional[OpenSpecChangeRoutingSurface]): Optional preloaded routing
+            surface for the same change contract.
+        routing_entries (Optional[Tuple[ChangeRoutingEntry, ...]]): Optional preloaded routing
+            entries for the same change contract.
 
     Returns:
         Tuple[OpenSpecChangeFinding, ...]: Advisory findings.
     """
     if (contract.folder / 'design.md').exists() or contract.new_capabilities:
+        return ()
+    if _extract_capabilities_requiring_design(
+        contract,
+        routing_surface=routing_surface,
+        routing_entries=routing_entries,
+    ):
         return ()
     return (
         OpenSpecChangeFinding(
@@ -516,6 +548,29 @@ def _advisory_findings(contract: OpenSpecChangeContract) -> Tuple[OpenSpecChange
             message='no design.md (advisory - required for cross-boundary changes)',
         ),
     )
+
+
+def _extract_capabilities_requiring_design(
+    contract: OpenSpecChangeContract,
+    *,
+    routing_surface: Optional[OpenSpecChangeRoutingSurface] = None,
+    routing_entries: Optional[Tuple[ChangeRoutingEntry, ...]] = None,
+) -> Tuple[str, ...]:
+    """Return declared capabilities that use `reuse=extract` outside new-capability promotion."""
+    resolved_routing_surface = _resolve_routing_surface(
+        contract.folder,
+        routing_surface=routing_surface,
+        routing_entries=routing_entries,
+    )
+    new_capabilities = set(contract.new_capabilities)
+    extract_capabilities = sorted(
+        {
+            entry.capability
+            for entry in resolved_routing_surface.entries
+            if entry.reuse == 'extract' and entry.capability not in new_capabilities
+        }
+    )
+    return tuple(extract_capabilities)
 
 
 def _change_findings_from_routing_governance(

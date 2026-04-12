@@ -9,10 +9,10 @@ Boundary: Uses temporary files only; no network, subprocess, or repo writes.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 from scripts.docs.generate_health_report import _generate_health_report
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -21,57 +21,55 @@ from scripts.docs.generate_health_report import _generate_health_report
 
 def _setup(tmp_path: Path) -> tuple:
     catalog = tmp_path / 'catalog.json'
-    catalog.write_text(
-        json.dumps(
-            {
-                'generated': True,
-                'entry_count': 3,
-                'collections': [{'id': 'start'}],
-                'entries': [
-                    {
-                        'path': 'a.md',
-                        'zone': 'ARCH',
-                        'exists': True,
-                        'knowledge_class': 'reference',
-                        'authority': 'canonical',
-                        'type': 'spec',
-                    },
-                    {
-                        'path': 'b.md',
-                        'zone': 'GUIDE',
-                        'exists': True,
-                        'knowledge_class': 'howto',
-                        'authority': 'canonical',
-                        'type': 'guide',
-                    },
-                    {
-                        'path': 'c.yaml',
-                        'zone': 'skills',
-                        'exists': True,
-                        'knowledge_class': 'reference',
-                        'authority': 'canonical',
-                        'type': 'machine-config',
-                    },
-                ],
-            }
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        catalog,
+        {
+            'generated': True,
+            'entry_count': 3,
+            'collections': [{'id': 'start'}],
+            'entries': [
+                {
+                    'path': 'a.md',
+                    'zone': 'ARCH',
+                    'exists': True,
+                    'knowledge_class': 'reference',
+                    'authority': 'canonical',
+                    'type': 'spec',
+                },
+                {
+                    'path': 'b.md',
+                    'zone': 'GUIDE',
+                    'exists': True,
+                    'knowledge_class': 'howto',
+                    'authority': 'canonical',
+                    'type': 'guide',
+                },
+                {
+                    'path': 'c.yaml',
+                    'zone': 'skills',
+                    'exists': True,
+                    'knowledge_class': 'reference',
+                    'authority': 'canonical',
+                    'type': 'machine-config',
+                },
+            ],
+        },
+        indent=None,
     )
     manifest = tmp_path / 'manifest.json'
-    manifest.write_text(
-        json.dumps(
-            {
-                'generated': True,
-                'stable_paths': [
-                    {'path': 'rules/agents.md', 'exists': True},
-                    {'path': 'missing.md', 'exists': False},
-                ],
-                'stable_path_count': 2,
-                'machine_docs': [{'path': 'c.yaml', 'zone': 'skills'}],
-                'machine_doc_count': 1,
-            }
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        manifest,
+        {
+            'generated': True,
+            'stable_paths': [
+                {'path': 'rules/agents.md', 'exists': True},
+                {'path': 'missing.md', 'exists': False},
+            ],
+            'stable_path_count': 2,
+            'machine_docs': [{'path': 'c.yaml', 'zone': 'skills'}],
+            'machine_doc_count': 1,
+        },
+        indent=None,
     )
     output = tmp_path / 'report.md'
     return catalog, manifest, output

@@ -6,7 +6,6 @@
 # ============================================================================
 
 import fnmatch
-import json
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,12 +13,13 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -81,7 +81,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run rebalance analysis."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         root=root,
         min_lines=min_lines,
         min_chars=min_chars,
@@ -93,10 +94,6 @@ def run(  # noqa: PLR0913
         exclude_glob=exclude_glob or [],
         fail_on_findings=fail_on_findings,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -167,8 +164,7 @@ def _collect_findings(
         if _is_excluded(rel, exclude_glob):
             continue
         directory = path.parent.relative_to(root).as_posix()
-        content = read_text(path, encoding='utf-8-sig')
-        lines = content.splitlines()
+        content, lines = read_text_lines(path, encoding='utf-8')
         line_count = len(lines)
         char_count = len(content)
         heading_count = sum(1 for line in lines if line.lstrip().startswith('#'))
@@ -256,7 +252,13 @@ def _has_parent_aggregate(path: Path, root: Path) -> bool:
 def _write_json(path: Path, payload: dict) -> None:
     """Write JSON report."""
     file_path = ensure_output_file(path)
-    write_text(file_path, json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    write_json_document(
+        file_path,
+        payload,
+        indent=2,
+        sort_keys=True,
+        encoding='utf-8',
+    )
 
 
 def _write_markdown(path: Path, payload: dict) -> None:

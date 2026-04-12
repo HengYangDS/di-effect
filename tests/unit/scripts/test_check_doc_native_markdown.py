@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
@@ -13,6 +14,10 @@ from scripts.checks import check_doc_native_markdown as module
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(paths=kwargs['paths'])
 
 
 def test_scan_lines_flags_myst_fence_directive():
@@ -34,10 +39,10 @@ def test_run_emits_failure_report_when_non_native_syntax_is_detected(monkeypatch
     issues = ['docs/guide.md:4 uses MyST directive']
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path])
-    monkeypatch.setattr(module, 'read_text', lambda *args, **kwargs: '# Title\n')
+    monkeypatch.setattr(module, 'read_lines', lambda *args, **kwargs: ['# Title'])
     monkeypatch.setattr(module, '_scan_lines', lambda lines, rel_path: issues)
     monkeypatch.setattr(
         reporting_module,
@@ -73,10 +78,10 @@ def test_run_emits_success_when_only_native_markdown_is_present(monkeypatch, tmp
     doc_path = tmp_path / 'docs' / 'guide.md'
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path])
-    monkeypatch.setattr(module, 'read_text', lambda *args, **kwargs: '# Title\n')
+    monkeypatch.setattr(module, 'read_lines', lambda *args, **kwargs: ['# Title'])
     monkeypatch.setattr(module, '_scan_lines', lambda lines, rel_path: [])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 

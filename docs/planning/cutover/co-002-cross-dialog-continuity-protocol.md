@@ -10,7 +10,7 @@
 
 Guarantee recoverable execution when work moves across separate chat sessions, operators, or agent instances.
 
-______________________________________________________________________
+---
 
 ## Required Artifacts
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
   mirrors of the same continuity kernel.
 - OpenSpec references for every accepted design or scope change.
 
-______________________________________________________________________
+---
 
 ## Checkpoint Contract
 
@@ -37,7 +37,7 @@ Each checkpoint JSON projection must include:
 
 Missing fields invalidate the checkpoint.
 
-______________________________________________________________________
+---
 
 ## Handoff Contract
 
@@ -57,16 +57,27 @@ source.
 The durable handoff locator is the JSON ref only. Markdown refs are compatibility residue, and the
 JSON locator must stay durable because the local agents runtime may be externalized through
 `AGENTS_DIR` instead of living under one repo-relative default path.
+<<<<<<< HEAD
 
-______________________________________________________________________
+---
+||||||| cdf0a5b61
+---
+>>>>>>> dev
 
+<<<<<<< HEAD
+---
+||||||| cdf0a5b61
+---
+>>>>>>> dev
+
+---
 ## Execution Cadence
 
 - Create one checkpoint before and after each major stage transition.
 - Create one handoff record at every session boundary.
 - Refresh OpenSpec links whenever scope changes.
 
-______________________________________________________________________
+---
 
 ## Recovery Procedure
 
@@ -75,7 +86,7 @@ ______________________________________________________________________
 1. Reconcile divergence before new edits.
 1. Resume from the explicit next action only.
 
-______________________________________________________________________
+---
 
 ## Failure Handling
 
@@ -83,7 +94,7 @@ ______________________________________________________________________
 - If evidence paths are missing, mark checkpoint invalid and regenerate.
 - If unresolved blockers exceed one session boundary, escalate to architecture owner.
 
-______________________________________________________________________
+---
 
 ## Acceptance Criteria
 

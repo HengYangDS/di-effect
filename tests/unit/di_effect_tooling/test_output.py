@@ -6,12 +6,12 @@
 
 import datetime
 import importlib
-import json
 import os
 from io import StringIO
 
 import di_effect_cli as cli_module
 import di_effect_tooling.cli.output as output_module
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Helpers
@@ -62,7 +62,7 @@ def test_emit_line_json(monkeypatch):
     monkeypatch.setenv(module.LOG_JSON_ENV, '1')
     buffer = StringIO()
     module.emit_line('hello', stream=buffer, end='', level='warning', user='alice')
-    payload = json.loads(buffer.getvalue())
+    payload = parse_json_mapping_text(buffer.getvalue())
     assert payload['message'] == 'hello'
     assert payload['level'] == 'warning'
     assert payload['user'] == 'alice'
@@ -154,7 +154,7 @@ def test_emit_writes_json_to_stream(monkeypatch):
     monkeypatch.setenv(module.LOG_JSON_ENV, '1')
     buffer = StringIO()
     module.emit('hello', stream=buffer, level='warning', user='alice')
-    payload = json.loads(buffer.getvalue())
+    payload = parse_json_mapping_text(buffer.getvalue())
     assert payload['message'] == 'hello'
     assert payload['level'] == 'warning'
     assert payload['user'] == 'alice'
@@ -206,7 +206,7 @@ def test_emit_report_json(monkeypatch):
         report_title='Sample Report',
         report_sections=[{'title': 'Summary'}],
     )
-    payload = json.loads(buffer.getvalue())
+    payload = parse_json_mapping_text(buffer.getvalue())
     assert payload['message'] == 'line one\nline two'
     assert payload['level'] == 'warning'
     assert payload['report_type'] == 'sample_report'
@@ -226,7 +226,7 @@ def test_emit_report_json_includes_structured_fields(monkeypatch):
         report_title='Demo Report',
         report_sections=[{'title': 'Summary', 'body': ['line one']}],
     )
-    payload = json.loads(buffer.getvalue())
+    payload = parse_json_mapping_text(buffer.getvalue())
     assert payload['message'] == 'line one\nline two'
     assert payload['level'] == 'warning'
     assert payload['report_type'] == 'demo_report'
@@ -312,7 +312,7 @@ def test_format_log_message_json_encodes_fields(monkeypatch):
     module = _reload_output()
     monkeypatch.setenv(module.LOG_JSON_ENV, '1')
     when = datetime.date(2025, 1, 1)
-    payload = json.loads(module.format_log_message('hi', level='debug', when=when))
+    payload = parse_json_mapping_text(module.format_log_message('hi', level='debug', when=when))
     assert payload['message'] == 'hi'
     assert payload['level'] == 'debug'
     assert payload['when'] == '2025-01-01'

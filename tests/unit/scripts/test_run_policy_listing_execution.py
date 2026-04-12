@@ -4,13 +4,15 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from scripts.run.policy import execution as policy_execution
-from scripts.run.policy import listing as policy_listing
-from scripts.run.policy import preflight_cache as policy_preflight_cache
+import di_effect_tooling.repo.policy.execution as policy_execution
+import di_effect_tooling.repo.policy.listing as policy_listing
+import di_effect_tooling.repo.policy.preflight_cache as policy_preflight_cache
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
+from tests._json import load_jsonl_documents
+from tests._json import parse_json_mapping_text
 from tests.unit.scripts._run_policy_support import _FakeEvidence
 
 # ============================================================================
@@ -424,9 +426,7 @@ def test_pydoclint_preflight_cache_hit_uses_batch_entries(tmp_path, monkeypatch)
     script_file.parent.mkdir(parents=True, exist_ok=True)
     package_file.write_text('VALUE = 1\n', encoding='utf-8')
     script_file.write_text('VALUE = 2\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text(
-        '[tool.pydoclint]\nstyle = "google"\n', encoding='utf-8'
-    )
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'pydoclint': {'style': 'google'}}})
 
     package_fingerprint = run_pydoclint._compute_fingerprint(tmp_path, [package_target])  # noqa: SLF001
     script_fingerprint = run_pydoclint._compute_fingerprint(tmp_path, [script_target])  # noqa: SLF001
@@ -459,10 +459,7 @@ def test_mypy_preflight_cache_hit_uses_batch_entries(tmp_path, monkeypatch):
     module_file.write_text('__version__ = "1.0"\n', encoding='utf-8')
     target_file.parent.mkdir(parents=True, exist_ok=True)
     target_file.write_text('VALUE: int = 1\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text(
-        '[tool.mypy]\npython_version = "3.12"\n',
-        encoding='utf-8',
-    )
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'mypy': {'python_version': '3.12'}}})
 
     monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
@@ -506,10 +503,7 @@ def test_mypy_preflight_cache_hit_uses_typed_ast_fallback_target(tmp_path, monke
     module_file.write_text('__version__ = "1.0"\\n', encoding='utf-8')
     target_file.parent.mkdir(parents=True, exist_ok=True)
     target_file.write_text('VALUE: int = 1\\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text(
-        '[tool.mypy]\\npython_version = "3.6"\\n',
-        encoding='utf-8',
-    )
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'mypy': {'python_version': '3.6'}}})
 
     monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.6')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
@@ -600,17 +594,15 @@ def test_package_import_contracts_preflight_cache_hit(tmp_path, monkeypatch):
     src_file = package_dir / 'src' / 'di_effect_cli' / '__init__.py'
     src_file.parent.mkdir(parents=True, exist_ok=True)
     src_file.write_text('print("ok")\n', encoding='utf-8')
-    (package_dir / 'pyproject.toml').write_text(
-        '\n'.join(
-            [
-                '[project]',
-                'name = "di-effect-cli"',
-                'version = "0.1.0"',
-                'dependencies = []',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        package_dir / 'pyproject.toml',
+        {
+            'project': {
+                'name': 'di-effect-cli',
+                'version': '0.1.0',
+                'dependencies': [],
+            }
+        },
     )
 
     fingerprint = package_import_contracts._compute_fingerprint(tmp_path, [package_dir])  # noqa: SLF001
@@ -700,7 +692,7 @@ def test_policy_timing_telemetry_writes_jsonl(tmp_path, monkeypatch):
     assert code == 0
     lines = events.read_text(encoding='utf-8').splitlines()
     assert len(lines) == 1
-    payload = json.loads(lines[0])
+    payload = parse_json_mapping_text(lines[0])
     assert payload['event'] == 'policy_timing'
     assert payload['policy_mode'] == 'local'
     assert payload['changed_only'] is True
@@ -747,7 +739,7 @@ def test_policy_timing_telemetry_uses_wall_time_for_budget(tmp_path, monkeypatch
     )
 
     assert code == 0
-    payload = json.loads(events.read_text(encoding='utf-8').splitlines()[0])
+    payload = load_jsonl_documents(events)[0]
     assert payload['total_seconds'] == 1.0
     assert payload['wall_seconds'] == 0.55
     assert payload['budget_exceeded'] is False

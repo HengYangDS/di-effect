@@ -8,15 +8,23 @@ import json
 import os
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 import di_effect_tooling.mcp.cli as cli_module
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
+from tests._json import load_json_mapping_file
+from tests._json import parse_json_mapping_text
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 
 def _runtime_spec() -> McpRuntimeSpec:
@@ -82,7 +90,7 @@ def _valid_mcp_config() -> dict:
 
 def _write_mcp_config(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload), encoding='utf-8')
+    write_json_document_file(path, payload, indent=None)
 
 
 def _capture_report(emitted: list):
@@ -318,7 +326,7 @@ def test_install_auto_resolves_all_pycharm_servers_for_non_default_profile(monke
         return ['di-effect-ssot']
 
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -367,7 +375,7 @@ def test_install_auto_resolves_all_pycharm_servers_for_non_default_profile(monke
 
 def test_install_fails_when_pycharm_root_cannot_be_resolved(monkeypatch, tmp_path):
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -419,22 +427,21 @@ def test_install_sanitizes_local_client_configs_and_preserves_desktop_commander(
 ):
     ai_config = tmp_path / '.ai' / 'mcp' / 'mcp.json'
     ai_config.parent.mkdir(parents=True)
-    ai_config.write_text(
-        json.dumps(
-            {
-                'mcpServers': {
-                    'desktop-commander': {
-                        'command': 'npx',
-                        'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
-                    }
+    write_json_document_file(
+        ai_config,
+        {
+            'mcpServers': {
+                'desktop-commander': {
+                    'command': 'npx',
+                    'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
                 }
             }
-        ),
-        encoding='utf-8',
+        },
+        indent=None,
     )
 
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -490,7 +497,7 @@ def test_install_sanitizes_local_client_configs_and_preserves_desktop_commander(
         == 0
     )
 
-    payload = json.loads(ai_config.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(ai_config)
     servers = payload['mcpServers']
     assert servers['desktop-commander']['command'] == _expected_npx_command()
     assert servers['desktop-commander']['args'] == ['-y', '@wonderwhy-er/desktop-commander@0.2.37']
@@ -532,7 +539,7 @@ def test_install_refreshes_managed_servers_and_preserves_custom_servers(monkeypa
     )
 
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -587,7 +594,7 @@ def test_install_refreshes_managed_servers_and_preserves_custom_servers(monkeypa
         == 0
     )
 
-    payload = json.loads(junie_config.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(junie_config)
     servers = payload['mcpServers']
     assert '_comment' not in payload
     assert servers['filesystem']['command'] == _expected_npx_command()
@@ -610,7 +617,7 @@ def test_install_refreshes_managed_servers_and_preserves_custom_servers(monkeypa
 
 def test_install_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_path):
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -634,7 +641,7 @@ def test_install_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_pat
 
 def test_install_fails_fast_when_base_template_has_unresolved_placeholder(monkeypatch, tmp_path):
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -673,7 +680,7 @@ def test_install_fails_fast_when_base_template_has_unresolved_placeholder(monkey
 
 def test_install_fails_fast_when_shared_overlay_has_unresolved_placeholder(monkeypatch, tmp_path):
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -718,7 +725,7 @@ def test_install_fails_fast_when_shared_overlay_has_repo_unsafe_sqlite_database_
     tmp_path,
 ):
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -759,7 +766,7 @@ def test_install_fails_fast_when_shared_overlay_has_repo_unsafe_sqlite_database_
 
 def test_render_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_path):
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
     monkeypatch.setattr(cli_module, 'load_template_text', lambda: '{"mcpServers":{}}')
@@ -777,7 +784,7 @@ def test_doctor_returns_success_when_checks_pass(monkeypatch, tmp_path):
     config_path = tmp_path / '.junie' / 'mcp' / 'mcp.json'
     _write_mcp_config(config_path, _valid_mcp_config())
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -807,7 +814,7 @@ def test_doctor_fails_when_selected_profile_requires_unreachable_youtrack_runtim
     emitted = []
     _write_mcp_config(config_path, _valid_mcp_config())
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -867,7 +874,7 @@ def test_doctor_fails_when_selected_profile_requires_unreachable_youtrack_runtim
         == 1
     )
 
-    payload = json.loads(emitted[-1])
+    payload = parse_json_mapping_text(emitted[-1])
     failed = next(item for item in payload['checks'] if item['name'] == 'youtrack_runtime')
     assert failed['ok'] is False
     assert failed['required'] is True
@@ -878,7 +885,7 @@ def test_doctor_strict_fails_when_optional_check_is_missing(monkeypatch, tmp_pat
     config_path = tmp_path / '.junie' / 'mcp' / 'mcp.json'
     _write_mcp_config(config_path, _valid_mcp_config())
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -918,7 +925,7 @@ def test_doctor_derives_required_launchers_from_managed_payload(monkeypatch, tmp
         },
     )
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -967,7 +974,7 @@ def test_doctor_derives_required_launchers_from_managed_payload(monkeypatch, tmp
 
     assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True) == 0
 
-    payload = json.loads(emitted[-1])
+    payload = parse_json_mapping_text(emitted[-1])
     assert payload['managed_launchers'] == [_expected_npx_command(), 'uvx']
     assert payload['optional_launchers'] == ['docker']
     checks = {item['name']: item for item in payload['checks']}
@@ -985,7 +992,7 @@ def test_doctor_fails_when_selected_profile_client_config_is_missing_youtrack(
     emitted = []
     _write_mcp_config(config_path, _valid_mcp_config())
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -1045,7 +1052,7 @@ def test_doctor_fails_when_selected_profile_client_config_is_missing_youtrack(
         == 1
     )
 
-    payload = json.loads(emitted[-1])
+    payload = parse_json_mapping_text(emitted[-1])
     failed = next(item for item in payload['checks'] if item['name'] == 'client_junie_config')
     assert failed['ok'] is False
     assert 'add youtrack' in failed['detail']
@@ -1071,7 +1078,7 @@ def test_doctor_fails_when_local_client_config_needs_sanitization(monkeypatch, t
         },
     )
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -1098,7 +1105,7 @@ def test_doctor_fails_when_local_client_config_needs_sanitization(monkeypatch, t
 
     assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True) == 1
 
-    payload = json.loads(emitted[-1])
+    payload = parse_json_mapping_text(emitted[-1])
     failed = next(item for item in payload['checks'] if item['name'] == 'client_ai_config')
     assert failed['ok'] is False
     assert 'replace semantic memory with official server-memory' in failed['detail']
@@ -1119,7 +1126,7 @@ def test_doctor_fails_when_local_client_config_is_missing_desktop_commander(
         },
     )
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -1146,7 +1153,7 @@ def test_doctor_fails_when_local_client_config_is_missing_desktop_commander(
 
     assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True) == 1
 
-    payload = json.loads(emitted[-1])
+    payload = parse_json_mapping_text(emitted[-1])
     failed = next(item for item in payload['checks'] if item['name'] == 'client_ai_config')
     assert failed['ok'] is False
     assert 'add desktop-commander' in failed['detail']
@@ -1161,7 +1168,7 @@ def test_doctor_fails_when_repo_local_ai_config_is_empty(monkeypatch, tmp_path):
     repo_local_config.write_text('', encoding='utf-8')
 
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
@@ -1188,7 +1195,7 @@ def test_doctor_fails_when_repo_local_ai_config_is_empty(monkeypatch, tmp_path):
 
     assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True) == 1
 
-    payload = json.loads(emitted[-1])
+    payload = parse_json_mapping_text(emitted[-1])
     failed = next(item for item in payload['checks'] if item['name'] == 'repo_local_ai_config')
     assert failed['ok'] is False
     assert failed['required'] is True
@@ -1196,7 +1203,7 @@ def test_doctor_fails_when_repo_local_ai_config_is_empty(monkeypatch, tmp_path):
 
 
 def test_smoke_fails_fast_when_memory_db_path_is_not_canonical(monkeypatch, tmp_path):
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(
@@ -1240,7 +1247,7 @@ def test_smoke_fails_fast_when_memory_db_path_is_not_canonical(monkeypatch, tmp_
 
 
 def test_smoke_fails_fast_when_sqlite_database_url_is_not_canonical(monkeypatch, tmp_path):
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(
@@ -1288,7 +1295,7 @@ def test_smoke_fails_fast_when_sqlite_database_url_is_not_canonical(monkeypatch,
 
 
 def test_smoke_returns_nonzero_when_any_server_fails(monkeypatch, tmp_path):
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
     monkeypatch.setattr(
@@ -1395,7 +1402,7 @@ def test_resolve_gate_required_servers_agentic_team_gitlab_release():
 
 
 def test_validate_assembly_returns_success_for_repo_config(monkeypatch):
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     assert (
         cli_module.validate_assembly(
             None,
@@ -1409,7 +1416,7 @@ def test_validate_assembly_returns_success_for_repo_config(monkeypatch):
 
 
 def test_explain_profile_rejects_unknown_profile(monkeypatch):
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     with pytest.raises(SystemExit, match='Unknown MCP profile'):
         cli_module.explain_profile(
             None,
@@ -1421,7 +1428,7 @@ def test_explain_profile_rejects_unknown_profile(monkeypatch):
 
 def test_gate_fails_when_required_servers_missing(monkeypatch, tmp_path):
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
     monkeypatch.setattr(
@@ -1454,7 +1461,7 @@ def test_gate_fails_when_required_servers_missing(monkeypatch, tmp_path):
 def test_gate_succeeds_and_writes_event(monkeypatch, tmp_path):
     event_path = tmp_path / 'events.jsonl'
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
     monkeypatch.setattr(
@@ -1499,7 +1506,7 @@ def test_gate_succeeds_and_writes_event(monkeypatch, tmp_path):
     )
     events = event_path.read_text(encoding='utf-8').strip().splitlines()
     assert events
-    payload = json.loads(events[-1])
+    payload = parse_json_mapping_text(events[-1])
     assert payload['event'] == 'mcp_gate'
     assert payload['ok'] is True
     assert payload['stage'] == 'plan'
@@ -1508,7 +1515,7 @@ def test_gate_succeeds_and_writes_event(monkeypatch, tmp_path):
 
 def test_gate_fails_when_memory_db_path_is_not_canonical(monkeypatch, tmp_path):
     _patch_assembly_loader(monkeypatch)
-    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
     monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
     bad_payload = {

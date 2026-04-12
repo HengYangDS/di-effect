@@ -116,11 +116,24 @@ def test_paths_and_files(monkeypatch, tmp_path):
     assert paths.claims_dir.exists()
     assert paths.handoffs_dir.exists()
     assert paths.chronicle_file.exists()
+<<<<<<< HEAD
     assert paths_mod.handoff_markdown_path('task-1') == tmp_path / 'agents' / 'handoffs' / 'task-1.md'
     assert paths_mod.handoff_json_path('task-1') == tmp_path / 'agents' / 'handoffs' / 'task-1.json'
     assert paths_mod.path_ref(paths_mod.handoff_json_path('task-1')) == (
         tmp_path / 'agents' / 'handoffs' / 'task-1.json'
     ).as_posix()
+||||||| cdf0a5b61
+    assert paths.events_file.exists()
+=======
+    assert (
+        paths_mod.handoff_markdown_path('task-1') == tmp_path / 'agents' / 'handoffs' / 'task-1.md'
+    )
+    assert paths_mod.handoff_json_path('task-1') == tmp_path / 'agents' / 'handoffs' / 'task-1.json'
+    assert (
+        paths_mod.path_ref(paths_mod.handoff_json_path('task-1'))
+        == (tmp_path / 'agents' / 'handoffs' / 'task-1.json').as_posix()
+    )
+>>>>>>> dev
 
     assert files_mod.normalize_files('a.py, b.py') == ['a.py', 'b.py']
     assert files_mod.normalize_files(['a.py', 'b.py']) == ['a.py', 'b.py']
@@ -720,9 +733,14 @@ def test_execution_mode_reports_split_authority(monkeypatch):
     assert payload['runtime_task_count'] == 3
     assert payload['local_only_operations']
     assert 'the local agents runtime rooted at' in payload['summary']
+<<<<<<< HEAD
     assert any(
         'the local agents runtime rooted at' in warning for warning in payload['warnings']
     )
+||||||| cdf0a5b61
+=======
+    assert any('the local agents runtime rooted at' in warning for warning in payload['warnings'])
+>>>>>>> dev
     assert any('DI_EFFECT_YOUTRACK_TOKEN' in warning for warning in payload['warnings'])
 
 
@@ -851,7 +869,14 @@ def test_board_sync(monkeypatch, tmp_path):
     monkeypatch.setattr(board_mod, 'get_paths', lambda: paths)
     monkeypatch.setattr(board_mod, 'load_events', list)
     monkeypatch.setattr(board_mod, 'load_executions', dict)
+<<<<<<< HEAD
     monkeypatch.setattr(board_mod, 'current_execution_for_task', lambda task_id, executions=None: {})
+||||||| cdf0a5b61
+=======
+    monkeypatch.setattr(
+        board_mod, 'current_execution_for_task', lambda task_id, executions=None: {}
+    )
+>>>>>>> dev
     monkeypatch.setattr(board_mod, 'now_ts', lambda: '2026-02-28T00:00:00Z')
     monkeypatch.setattr(
         board_mod,
@@ -927,7 +952,14 @@ def test_board_sync_reads_handoff_continuity_from_transition_capsule(monkeypatch
     monkeypatch.setattr(board_mod, 'get_paths', lambda: paths)
     monkeypatch.setattr(board_mod, 'load_events', list)
     monkeypatch.setattr(board_mod, 'load_executions', dict)
+<<<<<<< HEAD
     monkeypatch.setattr(board_mod, 'current_execution_for_task', lambda task_id, executions=None: {})
+||||||| cdf0a5b61
+=======
+    monkeypatch.setattr(
+        board_mod, 'current_execution_for_task', lambda task_id, executions=None: {}
+    )
+>>>>>>> dev
     monkeypatch.setattr(board_mod, 'now_ts', lambda: '2026-02-28T00:00:00Z')
     monkeypatch.setattr(
         board_mod,

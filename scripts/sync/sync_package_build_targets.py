@@ -7,23 +7,20 @@
 
 import json
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Iterable
 from typing import List
 from typing import Optional
-from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.text.sections import find_section
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.package_build_targets_policy import (
     PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE,
@@ -34,8 +31,6 @@ from di_effect_tooling.repo.package_build_targets_policy import (
 from di_effect_tooling.repo.package_build_targets_policy import (
     PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES,
 )
-from di_effect_tooling.repo.packages import iter_package_pyprojects
-from di_effect_tooling.repo.packages import package_module_name
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -71,14 +66,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        check=check,
     )
     return _run(args)
 
@@ -86,18 +80,6 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]]:
-    """Iterate package pyprojects with names."""
-    for pyproject in iter_package_pyprojects(root):
-        data = load_pyproject(pyproject)
-        project = data.get('project')
-        if not isinstance(project, dict):
-            continue
-        name = project.get('name')
-        if isinstance(name, str) and name:
-            yield name, pyproject
 
 
 def _render_force_include_block(section: str) -> List[str]:
@@ -140,18 +122,19 @@ def _replace_or_append_sections(lines: List[str], block: List[str]) -> List[str]
 def _sync_targets(root: Path, check: bool) -> int:
     """Sync targets."""
     touched: List[Path] = []
-    for name, path in _iter_package_pyprojects_with_names(root):
-        module = package_module_name(name)
-        content = read_text(path, encoding='utf-8-sig')
-        lines = content.splitlines()
-        updated_lines = _replace_or_append_sections(lines, _render_target_blocks(module))
+    for package in collect_package_records_or_raise(root=root):
+        content, lines = read_text_lines(package.pyproject_path, encoding='utf-8')
+        updated_lines = _replace_or_append_sections(
+            lines,
+            _render_target_blocks(package.module_name),
+        )
         updated = '\n'.join(updated_lines)
         if content.endswith('\n'):
             updated += '\n'
         if updated != content:
             if not check:
-                write_text(path, updated, encoding='utf-8', newline='\n')
-            touched.append(path)
+                write_text(package.pyproject_path, updated, encoding='utf-8', newline='\n')
+            touched.append(package.pyproject_path)
 
     if touched and check:
         emit_line('Package build targets out of sync:')
