@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 598,
+  "entry_count": 599,
   "collections": [
     {
       "id": "getting-started",
@@ -438,6 +438,13 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 10446,
+      "type": "spec"
+    },
+    {
+      "path": "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md",
+      "zone": "ADR",
+      "exists": true,
+      "size_bytes": 42891,
       "type": "spec"
     },
     {
@@ -2082,7 +2089,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 174857,
+      "size_bytes": 175137,
       "type": "spec"
     },
     {
