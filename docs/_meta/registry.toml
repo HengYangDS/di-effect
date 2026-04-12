@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-04-11"
+updated = "2026-04-12"
 source = "docos"
 
 [[domains]]
