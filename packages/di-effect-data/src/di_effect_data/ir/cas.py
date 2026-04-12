@@ -9,7 +9,6 @@ Boundary: Local filesystem only; no remote backends.
 # Imports
 # ============================================================================
 
-import json
 import os
 from pathlib import Path
 from typing import Mapping
@@ -18,6 +17,8 @@ from typing import Optional
 from di_effect_data.ir.constants import DEFAULT_IR_CAS_ROOT
 from di_effect_data.ir.constants import IR_CAS_ENV
 from di_effect_data.script_registry import compute_hash_text
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import write_json_document
 
 # ============================================================================
 # Exports
@@ -66,10 +67,9 @@ def write_cas_json(
     Returns:
         Mapping[str, object]: Mapping with `hash` and `path`.
     """
-    text = json.dumps(payload, sort_keys=True, separators=(',', ':'))
+    text = dump_json_document(payload, indent=None, sort_keys=True)
     hash_value = compute_hash_text(text)
     digest = hash_value.split(':', 1)[1]
     cas_path = cas_root(root) / kind / f'{digest}.json'
-    cas_path.parent.mkdir(parents=True, exist_ok=True)
-    cas_path.write_text(text + '\n', encoding='utf-8')
+    write_json_document(cas_path, payload, indent=None, sort_keys=True, encoding='utf-8')
     return {'hash': hash_value, 'path': cas_path.as_posix()}

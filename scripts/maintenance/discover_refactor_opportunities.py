@@ -5,12 +5,10 @@
 # ============================================================================
 
 import hashlib
-import json
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Callable
 from typing import Dict
 from typing import Iterable
@@ -21,18 +19,29 @@ from typing import Set
 from typing import Tuple
 from xml.etree import ElementTree as ET
 
+from di_effect_contracts.repo.chronicle_rows import chronicle_compaction_required
+from di_effect_contracts.repo.chronicle_rows import chronicle_entry_kind
+from di_effect_contracts.repo.chronicle_rows import chronicle_is_event
+from di_effect_contracts.repo.chronicle_rows import chronicle_row_tokens
+from di_effect_contracts.repo.chronicle_rows import chronicle_transition_reuse_decisions
+from di_effect_contracts.repo.event_rows import event_timestamp
+
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import is_ssot_doc_path
+from di_effect_tooling.repo.artifact_io import write_history_snapshot
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.chronicle_runtime import CHRONICLE_PATH_DEFAULT
+from di_effect_tooling.repo.chronicle_runtime import load_chronicle_rows
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_MARKDOWN
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_WEIGHTS_JSON
@@ -57,7 +66,6 @@ TARGET_COVERAGE_DEFAULT = 0.75
 OUTPUT_JSON_DEFAULT = REFACTOR_OPPORTUNITIES_JSON
 OUTPUT_MARKDOWN_DEFAULT = REFACTOR_OPPORTUNITIES_MARKDOWN
 SCORING_WEIGHTS_PATH_DEFAULT = REFACTOR_OPPORTUNITY_WEIGHTS_JSON
-EVENTS_PATH_DEFAULT = 'var/tools/agents/events.log'
 QUALITY_TRENDS_PATH_DEFAULT = 'var/reports/quality/quality-trends.jsonl'
 COVERAGE_XML_PATH_DEFAULT = 'var/reports/tests/coverage.xml'
 CROSS_PLATFORM_REPORT_PATH_DEFAULT = 'var/reports/compliance/cross-platform-compat.json'
@@ -89,6 +97,7 @@ DOMAIN_RULES = [
 SIGNAL_PRINCIPLES = {
     'module_size': ['SOLID'],
     'event_churn': ['Reliability'],
+    'chronicle_compaction_required': ['SSOT', 'DRY', 'MECE', 'SOLID'],
     'coverage_gap': ['Quality'],
     'quality_gate_failures': ['Quality'],
     'cross_platform_regression': ['Portability'],
@@ -139,10 +148,10 @@ def run(  # noqa: PLR0913
         '--scoring-weights-path',
         help='Scoring weights JSON path from tune_refactor_opportunity_weights.',
     ),
-    events_path: str = typer.Option(
-        EVENTS_PATH_DEFAULT,
-        '--events-path',
-        help='control-plane event log path (JSONL).',
+    chronicle_path: str = typer.Option(
+        CHRONICLE_PATH_DEFAULT,
+        '--chronicle-path',
+        help='Chronicle JSONL path.',
     ),
     quality_trends_path: str = typer.Option(
         QUALITY_TRENDS_PATH_DEFAULT,
@@ -184,11 +193,12 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run refactor opportunity discovery."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         output_json=output_json,
         output_markdown=output_markdown,
         scoring_weights_path=scoring_weights_path,
-        events_path=events_path,
+        chronicle_path=chronicle_path,
         quality_trends_path=quality_trends_path,
         coverage_xml_path=coverage_xml_path,
         cross_platform_report_path=cross_platform_report_path,
@@ -196,10 +206,6 @@ def run(  # noqa: PLR0913
         window_days=window_days,
         top=top,
         target_coverage=target_coverage,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -219,7 +225,7 @@ def run(  # noqa: PLR0913
     payload = _build_report(
         root=root,
         scoring_weights_path=root / args.scoring_weights_path,
-        events_path=root / args.events_path,
+        chronicle_path=root / args.chronicle_path,
         quality_trends_path=root / args.quality_trends_path,
         coverage_xml_path=root / args.coverage_xml_path,
         cross_platform_report_path=root / args.cross_platform_report_path,
@@ -249,7 +255,7 @@ def _build_report(  # noqa: PLR0913
     *,
     root: Path,
     scoring_weights_path: Path,
-    events_path: Path,
+    chronicle_path: Path,
     quality_trends_path: Path,
     coverage_xml_path: Path,
     cross_platform_report_path: Path,
@@ -265,12 +271,13 @@ def _build_report(  # noqa: PLR0913
     scoring = opportunity_scoring._load_scoring_weights(scoring_weights_path)
 
     size_signals = _collect_module_size_signals(root)
-    churn_signals = _collect_churn_signals(events_path, cutoff=cutoff)
+    churn_signals = _collect_churn_signals(chronicle_path, cutoff=cutoff)
+    compaction_signals = _collect_compaction_signals(chronicle_path, cutoff=cutoff)
     coverage_signals = _collect_coverage_signals(coverage_xml_path, target=target_coverage)
     quality_signal = _collect_quality_signal(quality_trends_path, cutoff=cutoff)
     cross_platform_signals = _collect_cross_platform_signals(cross_platform_report_path)
     ssot_shadow_signals = ssot_signals.collect_ssot_shadow_signals(root)
-    ssot_churn_overlap_signals = _collect_ssot_churn_overlap_signals(events_path, cutoff=cutoff)
+    ssot_churn_overlap_signals = _collect_ssot_churn_overlap_signals(chronicle_path, cutoff=cutoff)
     dry_signals = profile_signals._collect_dry_duplicate_signals(python_profiles)
     semantic_clone_signals = profile_signals._collect_semantic_clone_signals(python_profiles)
     solid_signals = profile_signals._collect_solid_signals(python_profiles)
@@ -287,6 +294,7 @@ def _build_report(  # noqa: PLR0913
         [
             size_signals,
             churn_signals,
+            compaction_signals,
             coverage_signals,
             cross_platform_signals,
             ssot_shadow_signals,
@@ -308,7 +316,7 @@ def _build_report(  # noqa: PLR0913
         _merge_signals(catalog, [quality_signal], scoring=scoring)
 
     opportunities = _finalize_opportunities(catalog)
-    previous = opportunity_scoring._load_json(previous_report_path)
+    previous = opportunity_scoring.load_artifact_mapping(previous_report_path)
     _apply_trends(opportunities, previous)
     _apply_stability(opportunities, previous)
     opportunities = _select_top_with_principle_coverage(opportunities, top=top)
@@ -318,7 +326,7 @@ def _build_report(  # noqa: PLR0913
         'window_days': window_days,
         'inputs': {
             'root': str(root),
-            'events_path': str(events_path),
+            'chronicle_path': str(chronicle_path),
             'quality_trends_path': str(quality_trends_path),
             'coverage_xml_path': str(coverage_xml_path),
             'cross_platform_report_path': str(cross_platform_report_path),
@@ -363,12 +371,12 @@ def _collect_module_size_signals(root: Path) -> List[Dict[str, object]]:
     return signals
 
 
-def _collect_churn_signals(events_path: Path, *, cutoff: datetime) -> List[Dict[str, object]]:
-    """Collect file churn signals from control-plane events."""
-    rows = opportunity_scoring._load_jsonl(events_path)
+def _collect_churn_signals(chronicle_path: Path, *, cutoff: datetime) -> List[Dict[str, object]]:
+    """Collect file churn signals from Chronicle or legacy event rows."""
+    rows = load_chronicle_rows(chronicle_path)
     counts: Dict[str, int] = {}
     for row in rows:
-        when = opportunity_scoring._parse_ts(str(row.get('ts') or ''))
+        when = event_timestamp(row)
         if when is None or when < cutoff:
             continue
         for path in _iter_event_files(row):
@@ -388,6 +396,64 @@ def _collect_churn_signals(events_path: Path, *, cutoff: datetime) -> List[Dict[
                 'destructive_candidate': hits >= 10,
                 'details': {'hits': hits},
                 'action': 'stabilize-boundary',
+            }
+        )
+    return signals
+
+
+def _collect_compaction_signals(
+    chronicle_path: Path, *, cutoff: datetime
+) -> List[Dict[str, object]]:
+    """Collect compaction signals from chronicle plan rows that require extraction."""
+    rows = load_chronicle_rows(chronicle_path)
+    buckets: Dict[str, Dict[str, object]] = {}
+    for row in rows:
+        when = event_timestamp(row)
+        if when is None or when < cutoff:
+            continue
+        if not chronicle_is_event(row) or chronicle_entry_kind(row) != 'plan':
+            continue
+        reuse_decisions = chronicle_transition_reuse_decisions(row)
+        if not chronicle_compaction_required(row) and 'extract' not in reuse_decisions:
+            continue
+        files = list(_iter_event_files(row))
+        if not files:
+            continue
+        subject_ids = chronicle_row_tokens(row, key='subject_ids')
+        transition_ids = chronicle_row_tokens(row, key='transition_ids')
+        for path in files:
+            bucket = buckets.setdefault(
+                path,
+                {
+                    'hits': 0,
+                    'subject_ids': set(),
+                    'transition_ids': set(),
+                    'reuse_decisions': set(),
+                },
+            )
+            bucket['hits'] = int(bucket['hits']) + 1
+            bucket['subject_ids'].update(subject_ids)
+            bucket['transition_ids'].update(transition_ids)
+            bucket['reuse_decisions'].update(reuse_decisions)
+    signals: List[Dict[str, object]] = []
+    for path, payload in sorted(buckets.items(), key=lambda item: item[0]):
+        hits = int(payload.get('hits') or 0)
+        score = min(36, 16 + (hits - 1) * 4)
+        signals.append(
+            {
+                'key': path,
+                'path': path,
+                'domain': _classify_domain(path),
+                'signal': 'chronicle_compaction_required',
+                'score': score,
+                'destructive_candidate': hits >= 2,
+                'details': {
+                    'hits': hits,
+                    'subject_ids': sorted(payload.get('subject_ids') or []),
+                    'transition_ids': sorted(payload.get('transition_ids') or []),
+                    'reuse_decisions': sorted(payload.get('reuse_decisions') or []),
+                },
+                'action': 'extract-shared-kernel',
             }
         )
     return signals
@@ -475,7 +541,7 @@ def _collect_quality_signal(
 
 def _collect_cross_platform_signals(report_path: Path) -> List[Dict[str, object]]:
     """Collect cross-platform regression signals from checker report."""
-    payload = opportunity_scoring._load_json(report_path)
+    payload = opportunity_scoring.load_artifact_mapping(report_path)
     if bool(payload.get('ok', True)):
         return []
     issues = payload.get('issues')
@@ -584,13 +650,13 @@ def _collect_style_drift_signals(profiles: Sequence[Dict[str, object]]) -> List[
 
 
 def _collect_ssot_churn_overlap_signals(
-    events_path: Path, *, cutoff: datetime
+    chronicle_path: Path, *, cutoff: datetime
 ) -> List[Dict[str, object]]:
     """Collect SSOT shadow signals when SSOT and non-SSOT docs churn together."""
-    rows = opportunity_scoring._load_jsonl(events_path)
+    rows = load_chronicle_rows(chronicle_path)
     overlap_hits: Dict[str, int] = {}
     for row in rows:
-        when = opportunity_scoring._parse_ts(str(row.get('ts') or ''))
+        when = event_timestamp(row)
         if when is None or when < cutoff:
             continue
         files = list(_iter_event_files(row))
@@ -733,9 +799,30 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
         destructive = bool(bucket.get('destructive_candidate', False))
         actions = bucket.get('actions') if isinstance(bucket.get('actions'), list) else []
         primary_action = str(actions[0]) if actions else 'refactor'
-        risk_budget = 'high' if destructive else ('medium' if score >= 25 else 'low')
-        priority = opportunity_scoring._priority_from_score(score=score, destructive=destructive)
+        recommended_lane = (
+            'destructive-refactor-lane' if destructive else 'standard-agentic-workflow'
+        )
         signal_rows = _normalize_signal_rows(bucket.get('signal_rows'))
+        metadata = opportunity_scoring.opportunity_task_kernel_metadata_snapshot(
+            {
+                'action': primary_action,
+                'signals': list(bucket.get('signals') or []),
+                'details': bucket.get('details') or {},
+                'signal_rows': signal_rows,
+                'recommended_lane': recommended_lane,
+            }
+        )
+        kernel_compaction = bool(metadata.get('kernel_compaction_frontload', False))
+        risk_budget = opportunity_scoring._risk_budget_from_score(
+            score=score,
+            destructive=destructive,
+            kernel_compaction=kernel_compaction,
+        )
+        priority = opportunity_scoring._priority_from_score(
+            score=score,
+            destructive=destructive,
+            kernel_compaction=kernel_compaction,
+        )
         principles = _derive_principles(
             signals=list(bucket.get('signals') or []),
             signal_rows=signal_rows,
@@ -771,9 +858,7 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
                 'utility_score': float(utility.get('utility_score') or 0.0),
                 'destructive_candidate': destructive,
                 'risk_budget': risk_budget,
-                'recommended_lane': (
-                    'destructive-refactor-lane' if destructive else 'standard-agentic-workflow'
-                ),
+                **metadata,
                 'action': primary_action,
                 'summary': summary,
                 'files': files,
@@ -781,11 +866,13 @@ def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[
                     path=path,
                     domain=domain,
                     action=primary_action,
+                    kernel_compaction=kernel_compaction,
                 ),
                 'acceptance': opportunity_scoring._acceptance_for_opportunity(
                     destructive=destructive,
                     path=path,
                     action=primary_action,
+                    kernel_compaction=kernel_compaction,
                 ),
                 'trend': 'new',
             }
@@ -1024,9 +1111,12 @@ def _write_reports(
     """Write JSON and Markdown reports."""
     output_json_path.parent.mkdir(parents=True, exist_ok=True)
     output_markdown_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(
+    write_json_document(
         output_json_path,
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        payload,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
         encoding='utf-8',
         newline='\n',
     )
@@ -1036,15 +1126,10 @@ def _write_reports(
         encoding='utf-8',
         newline='\n',
     )
-    history_dir = output_json_path.parent / 'history'
-    history_dir.mkdir(parents=True, exist_ok=True)
-    history_path = history_dir / 'opportunities_{0}.json'.format(
-        datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-    )
-    write_text(
-        history_path,
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
+    write_history_snapshot(
+        output_json_path,
+        payload,
+        stem='opportunities',
         newline='\n',
     )
 
@@ -1119,24 +1204,60 @@ def _render_markdown(payload: Dict[str, object]) -> str:
 
 
 def _iter_event_files(row: Dict[str, object]) -> Iterable[str]:
-    """Yield normalized file paths from an event payload."""
-    payload = row.get('payload')
-    if not isinstance(payload, dict):
-        return ()
-    files = payload.get('files')
-    if isinstance(files, str):
-        candidate = _normalize_path(files)
-        return (candidate,) if candidate else ()
-    if not isinstance(files, list):
-        return ()
+    """Yield normalized repo paths from Chronicle or legacy event payloads."""
     normalized: List[str] = []
-    for entry in files:
-        if not isinstance(entry, str):
+    seen = set()
+    for entry in _event_path_candidates(row):
+        candidate = _normalize_path(str(entry))
+        if not _looks_like_repo_path(candidate) or candidate in seen:
             continue
-        candidate = _normalize_path(entry)
-        if candidate:
-            normalized.append(candidate)
+        seen.add(candidate)
+        normalized.append(candidate)
     return tuple(normalized)
+
+
+def _event_path_candidates(row: Dict[str, object]) -> Iterable[str]:
+    """Yield raw path-like tokens from Chronicle or legacy event rows."""
+    payload = row.get('payload')
+    if isinstance(payload, dict):
+        files = payload.get('files')
+        if isinstance(files, str):
+            return (files,)
+        if isinstance(files, list):
+            return tuple(entry for entry in files if isinstance(entry, str))
+    for key in ('inscription_refs', 'paths'):
+        value = row.get(key)
+        if isinstance(value, str):
+            return (value,)
+        if isinstance(value, list):
+            return tuple(entry for entry in value if isinstance(entry, str))
+    path_value = row.get('path')
+    if isinstance(path_value, str):
+        return (path_value,)
+    return ()
+
+
+def _looks_like_repo_path(candidate: str) -> bool:
+    """Return whether one token looks like a repo-relative path instead of a command."""
+    if not candidate or ' ' in candidate:
+        return False
+    if candidate.startswith(('python', 'docker', 'just', '-m', '--')):
+        return False
+    if '/' in candidate:
+        return True
+    return candidate.endswith(
+        (
+            '.md',
+            '.py',
+            '.toml',
+            '.yaml',
+            '.yml',
+            '.json',
+            '.rst',
+            '.txt',
+            '.ini',
+        )
+    )
 
 
 def _classify_domain(path: str) -> str:
@@ -1160,12 +1281,11 @@ def _threshold_for_path(path: str, mapping: Dict[str, int]) -> Optional[int]:
 
 
 def _count_lines(path: Path) -> int:
-    """Count text lines with tolerant decoding."""
+    """Count text lines with canonical UTF-8 decoding."""
     try:
-        text = read_text(path, encoding='utf-8', errors='replace')
+        return len(read_lines(path, encoding='utf-8'))
     except OSError:
         return 0
-    return len(text.splitlines())
 
 
 def _to_repo_relative(root: Path, path: Path) -> str:

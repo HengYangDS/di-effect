@@ -5,7 +5,6 @@
 # ============================================================================
 
 import hashlib
-import json
 import os
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,7 +14,9 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_stdlib.io.text import write_text
@@ -30,7 +31,7 @@ from di_effect_stdlib.resources.resolver import parse_resource_uri
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -113,16 +114,13 @@ def run(
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         packs_root=packs_root,
         registry=registry,
         lock=lock,
         release=release,
         check=check,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -195,7 +193,7 @@ def _load_manifest(pack_dir: Path) -> Tuple[dict, Path]:
         return load_toml_file(str(toml_path)), toml_path
     json_path = pack_dir / MANIFEST_JSON
     if json_path.exists():
-        return load_json_file(str(json_path)), json_path
+        return load_json_mapping(json_path), json_path
     raise FileNotFoundError(f'manifest not found in {pack_dir}')
 
 
@@ -206,7 +204,7 @@ def _load_metadata(pack_dir: Path) -> dict:
         return load_toml_file(str(toml_path))
     json_path = pack_dir / METADATA_JSON
     if json_path.exists():
-        return load_json_file(str(json_path))
+        return load_json_mapping(json_path)
     return {}
 
 
@@ -662,16 +660,14 @@ def _collect_pack_entries(pack: SimpleNamespace) -> Tuple[List[dict], List[str]]
 
 def _render_payload(payload: dict) -> str:
     """Render a payload as pretty JSON."""
-    return json.dumps(payload, indent=2, sort_keys=True) + '\n'
+    return dump_json_document(payload, indent=2, sort_keys=True) + '\n'
 
 
 def _load_generated_at(path: Path) -> Optional[str]:
     """Load the generated_at timestamp from a JSON file."""
-    if not path.exists():
-        return None
     try:
-        data = json.loads(read_text_optional(path, encoding='utf-8-sig'))
-    except json.JSONDecodeError:
+        data = load_optional_json_mapping(path, encoding='utf-8')
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return None
     value = data.get('generated_at')
     return str(value) if value else None
@@ -833,8 +829,8 @@ def _run(args: SimpleNamespace) -> int:
     lock_text = _render_payload(lock_payload)
 
     if args.check:
-        existing_registry = read_text_optional(registry_path, encoding='utf-8-sig')
-        existing_lock = read_text_optional(lock_path, encoding='utf-8-sig')
+        existing_registry = read_text_optional(registry_path, encoding='utf-8')
+        existing_lock = read_text_optional(lock_path, encoding='utf-8')
         failed = False
         if existing_registry != registry_text:
             emit_line(f'Resource registry out of date: {registry_path}')

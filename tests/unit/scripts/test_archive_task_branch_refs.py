@@ -123,9 +123,9 @@ def test_run_reports_failure(monkeypatch, tmp_path: Path) -> None:
     assert messages == ['archive failed']
 
 
-def test_resolve_target_path_resolves_relative_archive_root(monkeypatch, tmp_path: Path) -> None:
+def test_resolve_cli_path_resolves_relative_archive_root(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.chdir(tmp_path)
 
-    result = module._resolve_target_path('preservation-root')  # noqa: SLF001
+    result = module.resolve_cli_path('preservation-root')
 
     assert result == (tmp_path / 'preservation-root').resolve()

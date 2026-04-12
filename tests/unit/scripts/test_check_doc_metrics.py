@@ -4,13 +4,14 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
 from scripts.checks import check_doc_metrics as module
+from tests._json import load_json_mapping_file
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Helpers
@@ -169,7 +170,7 @@ def test_main_emits_human_report_and_success(monkeypatch, tmp_path: Path):
     assert reports == [(expected_report, {})]
     assert messages == ['Doc metrics passed: saved metrics to {0}.'.format(metrics_path_label)]
     assert metrics_path.exists()
-    assert json.loads(metrics_path.read_text(encoding='utf-8'))['largest_documents'] == [
+    assert load_json_mapping_file(metrics_path)['largest_documents'] == [
         {'lines': 9, 'path': 'docs/guide.md'}
     ]
 
@@ -192,5 +193,5 @@ def test_main_emits_pure_json_when_requested(monkeypatch, tmp_path: Path, capsys
     assert exit_code == 0
     assert reports == []
     assert captured.err == ''
-    assert json.loads(captured.out) == json.loads(metrics_path.read_text(encoding='utf-8'))
+    assert parse_json_mapping_text(captured.out) == load_json_mapping_file(metrics_path)
     assert captured.out == metrics_path.read_text(encoding='utf-8')

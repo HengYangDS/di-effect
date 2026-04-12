@@ -7,6 +7,7 @@
 import importlib
 
 from scripts.maintenance import cleanup_host_runtime_residue
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -54,7 +55,8 @@ def test_has_residue_detects_legacy_files():
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'cleanup_host_runtime_residue.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -66,7 +68,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_CLEANUP_HOST_RUNTIME_RESIDUE_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(cleanup_host_runtime_residue)

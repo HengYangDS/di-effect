@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -14,6 +13,7 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_WEIGHTS_JSON
@@ -42,8 +42,8 @@ def _utc_now() -> str:
 
 def _capture_refactor_snapshot(root: Path) -> Dict[str, object]:
     """Capture current refactor scoring/opportunity snapshot."""
-    weights_payload = shared_causality._load_json_object(root / REFACTOR_WEIGHTS_ARTIFACT)
-    opportunities_payload = shared_causality._load_json_object(
+    weights_payload = shared_causality.load_artifact_mapping(root / REFACTOR_WEIGHTS_ARTIFACT)
+    opportunities_payload = shared_causality.load_artifact_mapping(
         root / REFACTOR_OPPORTUNITIES_ARTIFACT
     )
     return {
@@ -357,7 +357,7 @@ def _load_recent_causality_reports(
         return []
     rows: List[Tuple[datetime, Dict[str, object]]] = []
     for path in root.glob(REFACTOR_CAUSALITY_HISTORY_GLOB):
-        payload = shared_causality._load_json(path)
+        payload = shared_causality.load_artifact_mapping(path)
         if not payload:
             continue
         generated_at = shared_causality._parse_ts(str(payload.get('generated_at') or ''))
@@ -433,8 +433,12 @@ def _write_refactor_causality_report(
     if not evidence.evidence_dir:
         return None
     report_path = evidence.evidence_dir / REFACTOR_CAUSALITY_REPORT_NAME
-    report_path.write_text(
-        json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+    write_json_document(
+        report_path,
+        report,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
         encoding='utf-8',
     )
     return report_path

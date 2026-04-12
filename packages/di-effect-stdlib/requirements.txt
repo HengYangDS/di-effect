@@ -3,6 +3,7 @@
 # Do not edit by hand.
 # SSOT: pyproject.toml (project.dependencies).
 
-di-effect-compat>=0.3.0
 di-effect-core>=0.3.0
+di-effect-compat>=0.3.0
+tomli-w>=1.0
 typing-extensions>=4.0

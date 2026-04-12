@@ -19,7 +19,7 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from di_effect_data.cdc._shared import _coerce_int
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc._shared import _require_source_ts
 
 # ============================================================================
@@ -126,7 +126,7 @@ def normalize_cdc_event(event: Mapping[str, object]) -> Event:
     _reject_deprecated_fields(event)
     op = _normalize_op(event.get('op'))
     source_ts = _require_source_ts(event)
-    source_seq = _coerce_int(event.get('source_seq', 0))
+    source_seq = normalize_int(event.get('source_seq', 0))
     ingest_ts = str(event.get('ingest_ts') or source_ts)
     payload = event.get('payload')
     if payload is None and op != 'd':
@@ -173,7 +173,7 @@ def event_sort_key(event: Mapping[str, object]) -> Tuple[str, datetime, int]:
     return (
         str(event['pk']),
         parse_ts(source_ts),
-        _coerce_int(event.get('source_seq', 0)),
+        normalize_int(event.get('source_seq', 0)),
     )
 
 
@@ -189,7 +189,7 @@ def checkpoint_sort_key(event: Mapping[str, object]) -> Tuple[datetime, int]:
     source_ts = _require_source_ts(event)
     return (
         parse_ts(source_ts),
-        _coerce_int(event.get('source_seq', 0)),
+        normalize_int(event.get('source_seq', 0)),
     )
 
 

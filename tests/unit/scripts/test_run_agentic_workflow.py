@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -17,6 +16,10 @@ import di_effect_tooling.workflow.control_plane_task_worktree as task_worktree_h
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.cli.runtime import typer
 from scripts.run import run_agentic_workflow
+from tests._json import load_json_mapping_file
+from tests._json import write_json_document_file
+from tests._json import write_json_mapping_file
+from tests._json import write_jsonl_documents_file
 
 # ============================================================================
 # Tests
@@ -663,24 +666,32 @@ def test_select_control_plane_task_id_uses_focus_json_lines(monkeypatch, tmp_pat
     assert calls[0][1]['env'] == {'AGENTS_DIR': 'C:/agents'}
 
 
-def test_resolve_control_plane_task_branch_reads_shared_events_log(tmp_path):
-    agents_dir = tmp_path / 'agents'
-    agents_dir.mkdir(parents=True)
-    (agents_dir / 'events.log').write_text(
-        '\n'.join(
-            [
-                json.dumps({'task_id': 'task-1', 'task_branch': 'demo-branch'}),
-                json.dumps({'payload': {'task_id': 'task-1', 'task_branch': 'custom-branch'}}),
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+def test_resolve_control_plane_task_branch_reads_shared_chronicle(tmp_path):
+    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'transition',
+                'event_type': 'task.add',
+                'task_id': 'task-1',
+                'task_branch': 'demo-branch',
+            },
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'transition',
+                'event_type': 'task.update',
+                'payload': {'task_id': 'task-1', 'task_branch': 'custom-branch'},
+            },
+        ],
     )
 
     branch = task_worktree_helpers._resolve_control_plane_task_branch(  # noqa: SLF001
         'task-1',
         root=tmp_path,
-        env={'AGENTS_DIR': str(agents_dir)},
+        env={},
     )
 
     assert branch == 'task/custom-branch'
@@ -697,38 +708,36 @@ def test_write_weekly_metrics_uses_events_and_steps(tmp_path):
     add_ts = (week_start + timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ')
     done_ts = (week_start + timedelta(hours=2)).strftime('%Y-%m-%dT%H:%M:%SZ')
     root = tmp_path
-    agents_dir = root / 'var' / 'tools' / 'agents'
-    agents_dir.mkdir(parents=True, exist_ok=True)
-    events_path = agents_dir / 'events.log'
-    events_path.write_text(
-        '\n'.join(
-            [
-                json.dumps(
-                    {
-                        'type': 'task.add',
-                        'task_id': 'task-1',
-                        'ts': add_ts,
-                    }
-                ),
-                json.dumps(
-                    {
-                        'type': 'task.move',
-                        'task_id': 'task-1',
-                        'status': 'done',
-                        'ts': done_ts,
-                    }
-                ),
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    chronicle_path = root / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'transition',
+                'event_type': 'task.add',
+                'task_id': 'task-1',
+                'recorded_at_utc': add_ts,
+            },
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'transition',
+                'event_type': 'task.move',
+                'task_id': 'task-1',
+                'status': 'done',
+                'recorded_at_utc': done_ts,
+            },
+        ],
     )
 
     evidence = SimpleNamespace(evidence_dir=root / 'var' / 'evidence' / 'wf-1')
     evidence.evidence_dir.mkdir(parents=True, exist_ok=True)
-    (evidence.evidence_dir / 'assumptions.json').write_text(
-        json.dumps([{'revisit': True}, {'revisit': False}], ensure_ascii=True),
-        encoding='utf-8',
+    write_json_document_file(
+        evidence.evidence_dir / 'assumptions.json',
+        [{'revisit': True}, {'revisit': False}],
+        indent=None,
+        ensure_ascii=True,
     )
     step_results = [
         {'label': 'required-ok', 'required': True, 'exit_code': 0},
@@ -749,7 +758,7 @@ def test_write_weekly_metrics_uses_events_and_steps(tmp_path):
     )
 
     assert output == evidence.evidence_dir / 'weekly-metrics.json'
-    payload = json.loads(Path(output).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(Path(output))
     assert payload['trace_id'] == 'trace-1'
     assert payload['workflow_id'] == 'wf-1'
     assert payload['throughput']['tasks_added'] == 1
@@ -760,8 +769,8 @@ def test_write_weekly_metrics_uses_events_and_steps(tmp_path):
     assert payload['gates']['required_failure_rate'] == 0.5
     assert payload['gates']['all_failures'] == 2
     assert payload['feedback']['revisit_assumptions'] == 1
-    events_log = str(payload['sources']['events_log'] or '').replace('\\', '/')
-    assert events_log == 'var/tools/agents/events.log'
+    chronicle = str(payload['sources']['chronicle'] or '').replace('\\', '/')
+    assert chronicle == 'var/system/chronicle.jsonl'
     assert payload['window']['started_at'] == add_ts
     assert payload['window']['finished_at'] == done_ts
 
@@ -820,7 +829,7 @@ def test_write_summary_includes_control_plane_payload(tmp_path):
         steps=[],
     )
     assert output == evidence.evidence_dir / 'agentic-workflow-summary.json'
-    payload = json.loads(output.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(output)
     assert payload['runtime_provider'] == 'control_plane'
     assert payload['runtime_provider_native'] is False
     assert payload['runtime_provider_forced_override'] is False
@@ -847,8 +856,8 @@ def test_collect_summary_evidence_refs_excludes_summary_file(tmp_path):
     evidence_dir = tmp_path / 'var' / 'evidence' / 'wf-3'
     evidence_dir.mkdir(parents=True, exist_ok=True)
     (evidence_dir / 'workflow.log').write_text('ok\n', encoding='utf-8')
-    (evidence_dir / 'manifest.json').write_text('{}\n', encoding='utf-8')
-    (evidence_dir / 'agentic-workflow-summary.json').write_text('{}\n', encoding='utf-8')
+    write_json_mapping_file(evidence_dir / 'manifest.json', {}, indent=None)
+    write_json_mapping_file(evidence_dir / 'agentic-workflow-summary.json', {}, indent=None)
 
     refs = run_agentic_workflow._collect_summary_evidence_refs(  # noqa: SLF001
         evidence_dir,
@@ -861,9 +870,11 @@ def test_collect_summary_evidence_refs_excludes_summary_file(tmp_path):
 def test_build_summary_next_steps_uses_failures_and_revisit_assumptions(tmp_path):
     evidence_dir = tmp_path / 'var' / 'evidence' / 'wf-4'
     evidence_dir.mkdir(parents=True, exist_ok=True)
-    (evidence_dir / 'assumptions.json').write_text(
-        json.dumps([{'revisit': True}, {'revisit': False}], ensure_ascii=True),
-        encoding='utf-8',
+    write_json_document_file(
+        evidence_dir / 'assumptions.json',
+        [{'revisit': True}, {'revisit': False}],
+        indent=None,
+        ensure_ascii=True,
     )
 
     next_steps = run_agentic_workflow._build_summary_next_steps(  # noqa: SLF001

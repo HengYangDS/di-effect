@@ -6,7 +6,9 @@
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
+from di_effect_tooling.repo.package_catalog import PackageRecord
 from scripts.checks import check_package_build_targets as check
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Helpers
@@ -73,17 +75,24 @@ def test_main_emits_failure_report_for_build_target_mismatches(monkeypatch, tmp_
     reports = []
     pyproject = tmp_path / 'packages' / 'pkg-a' / 'pyproject.toml'
     pyproject.parent.mkdir(parents=True, exist_ok=True)
-    pyproject.write_text('', encoding='utf-8')
+    write_toml_mapping_text_file(pyproject, '')
     issues = ['packages/pkg-a/pyproject.toml: missing [tool.hatch.build.targets.wheel] table']
     report_sections = reporting_module._check_failure_sections(issues=issues)  # noqa: SLF001
 
     monkeypatch.setattr(check, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(
         check,
-        '_iter_package_pyprojects_with_names',
-        lambda _root: [('di-effect-pkg-a', pyproject)],
+        'collect_package_records_or_emit_check_error',
+        lambda title, *, root: [  # noqa: ARG005
+            PackageRecord(
+                name='di-effect-pkg-a',
+                directory=pyproject.parent,
+                pyproject_path=pyproject,
+                project={'name': 'di-effect-pkg-a'},
+                data={},
+            )
+        ],
     )  # noqa: SLF001
-    monkeypatch.setattr(check, 'load_pyproject', lambda _path: {})  # noqa: SLF001
     monkeypatch.setattr(
         check,
         '_validate_targets',
@@ -120,10 +129,28 @@ def test_main_emits_success_when_build_targets_match(monkeypatch, tmp_path):
     messages = []
 
     monkeypatch.setattr(check, 'repo_root', lambda: tmp_path)  # noqa: SLF001
-    monkeypatch.setattr(check, '_iter_package_pyprojects_with_names', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(
+        check, 'collect_package_records_or_emit_check_error', lambda title, *, root: []
+    )  # noqa: ARG005,SLF001
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
     exit_code = check.main()
 
     assert exit_code == 0
     assert messages == ['Package build targets passed.']
+
+
+def test_main_returns_metadata_error_exit_code_when_package_catalog_load_fails(
+    monkeypatch,
+    tmp_path,
+):
+    monkeypatch.setattr(check, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        check,
+        'collect_package_records_or_emit_check_error',
+        lambda title, *, root: None,  # noqa: ARG005,SLF001
+    )
+
+    exit_code = check.main()
+
+    assert exit_code == check.PACKAGE_METADATA_ERROR_EXIT_CODE

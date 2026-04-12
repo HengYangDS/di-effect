@@ -16,10 +16,12 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -86,19 +88,16 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """CLI entrypoint."""
-    args = SimpleNamespace(
-        output_json=output_json,
-        output_markdown=output_markdown,
-        timeout_seconds=timeout_seconds,
-        continue_on_failure=continue_on_failure,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        output_json=output_json,
+        output_markdown=output_markdown,
+        timeout_seconds=timeout_seconds,
+        continue_on_failure=continue_on_failure,
     )
     return _run(args)
 
@@ -183,8 +182,8 @@ def _run(args: SimpleNamespace) -> int:
     markdown_path = root / str(args.output_markdown)
     json_path.parent.mkdir(parents=True, exist_ok=True)
     markdown_path.parent.mkdir(parents=True, exist_ok=True)
-    json_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
-    markdown_path.write_text(_render_markdown(payload), encoding='utf-8')
+    write_json_mapping(json_path, payload, ensure_parent=True)
+    write_text(markdown_path, _render_markdown(payload), encoding='utf-8')
     emit_line(
         'OpenSpec full-chain drill: status={0} required_failures={1} json={2} markdown={3}'.format(
             payload['summary']['status'],
@@ -443,8 +442,7 @@ def _write_step_report(
     parsed_stdout = _try_parse_json(stdout)
     if parsed_stdout is not None:
         report['stdout_json'] = parsed_stdout
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(report, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    write_json_mapping(target, report, ensure_parent=True)
 
 
 def _try_parse_json(text: str) -> Optional[object]:

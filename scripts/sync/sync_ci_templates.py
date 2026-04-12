@@ -6,7 +6,6 @@
 
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -17,7 +16,7 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -79,19 +78,16 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync hosted CI files from templates."""
-    args = SimpleNamespace(
-        target=target,
-        check=check,
-        force=force,
-        require_present=require_present,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        target=target,
+        check=check,
+        force=force,
+        require_present=require_present,
     )
     return _run(args)
 
@@ -146,7 +142,7 @@ def _sync_target(
         emit_line('Missing template: {0}'.format(source_rel.as_posix()), file=sys.stderr)
         return 2
 
-    source_content = _normalize(read_text(source_path, encoding='utf-8-sig'))
+    source_content = _normalize(read_text(source_path, encoding='utf-8'))
     if not source_content.endswith('\n'):
         source_content += '\n'
 
@@ -158,7 +154,7 @@ def _sync_target(
                 return 1
             emit_line(message)
             return 0
-        target_content = _normalize(read_text(target_path, encoding='utf-8-sig'))
+        target_content = _normalize(read_text(target_path, encoding='utf-8'))
         if not target_content.endswith('\n'):
             target_content += '\n'
         if target_content != source_content:
@@ -168,7 +164,7 @@ def _sync_target(
         return 0
 
     if target_path.exists():
-        target_content = _normalize(read_text(target_path, encoding='utf-8-sig'))
+        target_content = _normalize(read_text(target_path, encoding='utf-8'))
         if not target_content.endswith('\n'):
             target_content += '\n'
         if target_content == source_content:

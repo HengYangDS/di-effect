@@ -5,9 +5,16 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_freshness as module
+from tests._toml import write_toml_text_file
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
+
 
 # ============================================================================
 # Tests
@@ -20,9 +27,9 @@ def test_run_emits_failure_report_when_freshness_violations_exist(monkeypatch, t
     doc_path = tmp_path / 'docs' / 'guide.md'
     failures = ['docs/guide.md: Last Updated is 45 days old (max 30)']
 
-    config_path.write_text('', encoding='utf-8')
+    write_toml_text_file(config_path, '')
     doc_path.parent.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'normalize_path', lambda path, root: config_path)
     monkeypatch.setattr(module, '_load_policy', lambda path: {})
@@ -68,9 +75,9 @@ def test_run_emits_success_when_freshness_checks_pass(monkeypatch, tmp_path: Pat
     config_path = tmp_path / 'policy.toml'
     doc_path = tmp_path / 'docs' / 'guide.md'
 
-    config_path.write_text('', encoding='utf-8')
+    write_toml_text_file(config_path, '')
     doc_path.parent.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'normalize_path', lambda path, root: config_path)
     monkeypatch.setattr(module, '_load_policy', lambda path: {})

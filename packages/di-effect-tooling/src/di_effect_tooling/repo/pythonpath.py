@@ -54,7 +54,9 @@ def build_pythonpath(root: Optional[Path] = None, include_root: bool = True) -> 
         str: PYTHONPATH string.
     """
     base = root or repo_root()
-    return os.pathsep.join(str(path) for path in _pythonpath_entries(base, include_root=include_root))
+    return os.pathsep.join(
+        str(path) for path in _pythonpath_entries(base, include_root=include_root)
+    )
 
 
 def build_mapped_pythonpath(

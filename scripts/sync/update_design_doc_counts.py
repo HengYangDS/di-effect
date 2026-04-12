@@ -16,12 +16,13 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import open_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -76,14 +77,13 @@ def run(
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        check=check,
     )
     return _run(args)
 
@@ -95,7 +95,7 @@ def run(
 
 def _line_count(path: Path) -> int:
     """Return the number of lines in a file."""
-    with path.open('r', encoding='utf-8', errors='replace') as handle:
+    with open_text(path, encoding='utf-8') as handle:
         return sum(1 for _ in handle)
 
 
@@ -301,8 +301,7 @@ def _update_readme(
     """Update the docs README counts when legacy count markers are present."""
     if not readme_path.exists():
         return False
-    content = read_text(readme_path, encoding='utf-8-sig')
-    lines = content.splitlines()
+    content, lines = read_text_lines(readme_path, encoding='utf-8')
 
     _update_tree_block(lines, counts)
     _update_explicit_refs(lines, counts)
@@ -323,8 +322,7 @@ def _update_framework_overview(
     """Update aggregate core document counts in the framework overview."""
     if not overview_path.exists():
         return False
-    content = read_text(overview_path, encoding='utf-8-sig')
-    lines = content.splitlines()
+    content, lines = read_text_lines(overview_path, encoding='utf-8')
 
     core_counts = counts['core']
     totals = counts['totals']

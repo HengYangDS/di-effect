@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 from pathlib import Path
 from types import SimpleNamespace
 
 import di_effect_cli.agents.commands.projection as projection_cmd
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -73,7 +73,7 @@ def test_run_project_plan_uses_overlay_and_writes_report(tmp_path, monkeypatch):
     assert exit_code == 0
     report = tmp_path / Path(args.report_json)
     assert report.is_file()
-    payload = json.loads(report.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report)
     assert payload['source_provider'] == 'control_plane'
     assert payload['target_provider'] == 'youtrack'
     assert payload['metrics']['planned_actions'] == 1
@@ -124,7 +124,7 @@ def test_run_project_emits_json_and_fails_on_state_errors(tmp_path, monkeypatch,
     assert 'source provider state load failed' not in stdout
     assert 'target provider state load failed' in stdout
     report = tmp_path / Path(args.report_json)
-    payload = json.loads(report.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report)
     assert payload['metrics']['failed_actions'] == 1
     assert payload['state_errors'] == ['target provider state load failed: YouTrack env missing']
 

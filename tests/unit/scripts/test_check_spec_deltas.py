@@ -328,6 +328,8 @@ def test_main_emits_supplemental_routing_diagnostics_on_failure(
                     section='Modified Capabilities',
                     capability='legacy-validation',
                     normalized_capability='openspec-validation',
+                    subject='proof-runtime',
+                    reuse='extend',
                     primary_invariant='demo proof behavior',
                     change='demo requirement update',
                     reason=None,

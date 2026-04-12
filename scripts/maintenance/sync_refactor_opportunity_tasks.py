@@ -5,7 +5,6 @@
 # ============================================================================
 
 import hashlib
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -14,10 +13,14 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_patch
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
+
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -47,6 +50,7 @@ from di_effect_tooling.work_tracking.tasks import provider_capabilities
 from di_effect_tooling.work_tracking.tasks import transition_work_item
 from di_effect_tooling.work_tracking.tasks import update_work_item
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
+from scripts.maintenance import refactor_opportunity_scoring as opportunity_scoring
 from scripts.maintenance import refactor_opportunity_sync_support as sync_support
 
 # ============================================================================
@@ -179,7 +183,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run refactor opportunity -> control-plane work-item sync."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         opportunities_json=opportunities_json,
         report_json=report_json,
         score_threshold=score_threshold,
@@ -199,10 +204,6 @@ def run(  # noqa: PLR0913
         commit_type=commit_type,
         apply=apply,
         prune_stale=prune_stale,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -233,8 +234,8 @@ def _run(args: SimpleNamespace) -> int:
     input_path = root / args.opportunities_json
     report_path = root / args.report_json
     policy_path = root / str(getattr(args, 'policy_json', POLICY_JSON_DEFAULT))
-    opportunities = sync_support._load_opportunities(input_path)
-    policy_payload = sync_support._load_json(policy_path)
+    opportunities = sync_support.load_artifact_rows(input_path)
+    policy_payload = sync_support.load_artifact_mapping(policy_path)
     thresholds = sync_support._resolve_thresholds(
         args=args,
         policy_payload=policy_payload,
@@ -314,8 +315,13 @@ def _run(args: SimpleNamespace) -> int:
         'actions': actions,
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n', encoding='utf-8'
+    write_json_document(
+        report_path,
+        payload,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
+        encoding='utf-8',
     )
     sync_support._write_history(report_path, payload)
     emit_line(
@@ -358,25 +364,41 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
     create_planned = 0
     destructive_create_planned = 0
     refresh_planned = 0
-    opportunity_rows = [item for item in opportunities if isinstance(item, dict)]
+    opportunity_rows = sorted(
+        [item for item in opportunities if isinstance(item, dict)],
+        key=_planning_order_key,
+    )
     active_task_ids = {_task_id_for_opportunity(item) for item in opportunity_rows}
     for item in opportunity_rows:
         if not isinstance(item, dict):
             continue
         considered += 1
         score = int(item.get('score') or 0)
+        metadata_snapshot = opportunity_scoring.opportunity_task_kernel_metadata_snapshot(item)
+        kernel_compaction = bool(metadata_snapshot.get('kernel_compaction_frontload', False))
+        effective_score_threshold = (
+            min(score_threshold, 16) if kernel_compaction else score_threshold
+        )
+        effective_min_utility_score = (
+            min(float(min_utility_score), 16.0) if kernel_compaction else float(min_utility_score)
+        )
         resolved_utility = sync_support._resolve_opportunity_utility(item=item, score=score)
         utility = resolved_utility['utility']
         utility_score = float(resolved_utility['utility_score'])
-        priority = int(item.get('priority') or _priority_from_score(score))
-        if score < score_threshold:
+        priority = _effective_priority(item, score=score, kernel_compaction=kernel_compaction)
+        if score < effective_score_threshold:
             sync_support._append_skip(
                 skipped=skipped,
                 skip_reasons=skip_reasons,
                 opportunity=item,
                 reason='below_score_threshold',
                 utility=utility,
-                details={'score_threshold': score_threshold, 'score': score},
+                details={
+                    'score_threshold': score_threshold,
+                    'effective_score_threshold': effective_score_threshold,
+                    'score': score,
+                    'kernel_compaction_frontload': kernel_compaction,
+                },
             )
             continue
         if priority < min_priority:
@@ -389,14 +411,18 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
                 details={'min_priority': min_priority, 'priority': priority},
             )
             continue
-        if utility_score < min_utility_score:
+        if utility_score < effective_min_utility_score:
             sync_support._append_skip(
                 skipped=skipped,
                 skip_reasons=skip_reasons,
                 opportunity=item,
                 reason='below_utility_score',
                 utility=utility,
-                details={'min_utility_score': round(float(min_utility_score), 3)},
+                details={
+                    'min_utility_score': round(float(min_utility_score), 3),
+                    'effective_min_utility_score': round(float(effective_min_utility_score), 3),
+                    'kernel_compaction_frontload': kernel_compaction,
+                },
             )
             continue
         task_id = _task_id_for_opportunity(item)
@@ -430,7 +456,9 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
             trend = str(item.get('trend') or '')
             if operation == 'refresh':
                 pass
-            elif status == 'done' and (score >= reactivate_threshold or trend in {'new', 'up'}):
+            elif status == 'done' and (
+                kernel_compaction or score >= reactivate_threshold or trend in {'new', 'up'}
+            ):
                 operation = 'reopen'
             else:
                 sync_support._append_skip(
@@ -488,6 +516,8 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
             )
             continue
         selection_reasons = ['score_threshold']
+        if kernel_compaction:
+            selection_reasons.append('kernel_compaction_frontload')
         selection_reasons.append('priority_threshold')
         selection_reasons.append('utility_threshold')
         if operation == 'refresh':
@@ -505,14 +535,17 @@ def _build_plan_with_diagnostics(  # noqa: PLR0913
             details={
                 'status': status or 'missing',
                 'score_threshold': score_threshold,
+                'effective_score_threshold': effective_score_threshold,
                 'reactivate_threshold': reactivate_threshold,
                 'min_priority': min_priority,
                 'min_utility_score': round(float(min_utility_score), 3),
+                'effective_min_utility_score': round(float(effective_min_utility_score), 3),
                 'apply_mode': apply_mode,
                 'operation': operation,
                 'destructive_candidate': bool(item.get('destructive_candidate', False)),
                 'sync_destructive_candidate': destructive,
                 'refresh_fields': list(refresh_fields),
+                **normalize_task_kernel_metadata_snapshot(task_spec),
             },
         )
         planned.append({'operation': operation, **task_spec})
@@ -621,6 +654,7 @@ def _run_task_add(item: Dict[str, object], args: SimpleNamespace) -> int:
         files=','.join(item['files']),
         files_from_git=False,
         priority=item['priority'],
+        **normalize_task_kernel_metadata_patch(item),
     )
     return create_work_item(payload, provider=_resolve_work_provider(args))
 
@@ -654,6 +688,7 @@ def _run_task_update(item: Dict[str, object], args: SimpleNamespace) -> int:
         files=','.join(item['files']),
         files_from_git=False,
         priority=item['priority'],
+        **normalize_task_kernel_metadata_patch(item),
     )
     return update_work_item(payload, provider=_resolve_work_provider(args))
 
@@ -693,23 +728,40 @@ def _build_task_spec(
     target = str(opportunity.get('path') or opportunity.get('domain') or 'repo-scope')
     score = int(opportunity.get('score') or 0)
     destructive = bool(opportunity.get('destructive_candidate', False))
+    metadata_snapshot = opportunity_scoring.opportunity_task_kernel_metadata_snapshot(opportunity)
+    kernel_compaction = bool(metadata_snapshot.get('kernel_compaction_frontload', False))
     sync_destructive = _sync_destructive_candidate(opportunity)
     action = str(opportunity.get('action') or 'refactor')
     summary = str(opportunity.get('summary') or '')
     acceptance = opportunity.get('acceptance')
-    if not isinstance(acceptance, list):
-        acceptance = [
-            '{0} refactor passes policy + tests + docs checks.'.format(target),
-            'Evidence and assumptions are captured under var/evidence/<tag>.',
-        ]
+    derived_acceptance = opportunity_scoring._acceptance_for_opportunity(
+        destructive=destructive,
+        path=opportunity.get('path'),
+        action=action,
+        kernel_compaction=kernel_compaction,
+    )
+    if isinstance(acceptance, list):
+        acceptance_rows = [str(item) for item in acceptance if str(item).strip()]
+        acceptance = _merge_acceptance_rows(acceptance_rows, derived_acceptance)
+    else:
+        acceptance = list(derived_acceptance)
     files = opportunity.get('files')
     if not isinstance(files, list):
         files = []
     normalized_files = [str(path) for path in files if isinstance(path, str) and path]
     if not normalized_files and isinstance(opportunity.get('path'), str):
         normalized_files = [str(opportunity.get('path'))]
-    risk_budget = 'high' if destructive else ('medium' if score >= 30 else 'low')
-    priority = int(opportunity.get('priority') or _priority_from_score(score))
+    risk_budget = _effective_risk_budget(
+        opportunity,
+        score=score,
+        destructive=destructive,
+        kernel_compaction=kernel_compaction,
+    )
+    priority = _effective_priority(
+        opportunity,
+        score=score,
+        kernel_compaction=kernel_compaction,
+    )
     resolved_utility = sync_support._resolve_opportunity_utility(
         item=opportunity,
         score=score,
@@ -717,7 +769,12 @@ def _build_task_spec(
     utility_score = float(resolved_utility['utility_score'])
     goal = str(
         opportunity.get('goal')
-        or 'Improve maintainability and reuse for {0} via {1}.'.format(target, action)
+        or opportunity_scoring._goal_for_opportunity(
+            path=opportunity.get('path'),
+            domain=str(opportunity.get('domain') or ''),
+            action=action,
+            kernel_compaction=kernel_compaction,
+        )
     )
     return {
         'opportunity_id': str(opportunity.get('id') or ''),
@@ -739,6 +796,7 @@ def _build_task_spec(
         'action': action,
         'trend': str(opportunity.get('trend') or 'new'),
         'utility_score': round(float(utility_score), 3),
+        **metadata_snapshot,
         'signals': [
             str(name) for name in opportunity.get('signals', []) if isinstance(name, str) and name
         ],
@@ -757,15 +815,81 @@ def _task_id_for_opportunity(opportunity: Dict[str, object]) -> str:
     return 'refactor-{0}'.format(digest)
 
 
-def _priority_from_score(score: int) -> int:
-    """Map score to task priority."""
-    if score >= 45:
-        return 4
-    if score >= 30:
-        return 3
-    if score >= 20:
-        return 2
-    return 1
+def _effective_priority(
+    opportunity: Dict[str, object], *, score: int, kernel_compaction: bool
+) -> int:
+    """Resolve task priority with shared compaction-aware scoring semantics."""
+    derived = opportunity_scoring._priority_from_score(
+        score=score,
+        destructive=bool(opportunity.get('destructive_candidate', False)),
+        kernel_compaction=kernel_compaction,
+    )
+    explicit = int(opportunity.get('priority') or 0)
+    if explicit <= 0:
+        return derived
+    if kernel_compaction:
+        return max(explicit, derived)
+    return explicit
+
+
+def _effective_risk_budget(
+    opportunity: Dict[str, object], *, score: int, destructive: bool, kernel_compaction: bool
+) -> str:
+    """Resolve risk budget while preserving frontloaded compaction pressure."""
+    derived = opportunity_scoring._risk_budget_from_score(
+        score=score,
+        destructive=destructive,
+        kernel_compaction=kernel_compaction,
+    )
+    explicit = str(opportunity.get('risk_budget') or '').strip().lower()
+    if explicit and not kernel_compaction:
+        return explicit
+    return _higher_risk_budget(explicit, derived)
+
+
+def _higher_risk_budget(*values: str) -> str:
+    """Return the highest normalized risk budget token."""
+    order = {'low': 1, 'medium': 2, 'high': 3}
+    best = 'low'
+    rank = 0
+    for raw in values:
+        value = str(raw or '').strip().lower()
+        current = int(order.get(value) or 0)
+        if current > rank:
+            best = value
+            rank = current
+    return best if rank else 'low'
+
+
+def _merge_acceptance_rows(existing: Iterable[str], derived: Iterable[str]) -> List[str]:
+    """Merge acceptance rows while keeping first-seen order."""
+    rows: List[str] = []
+    seen = set()
+    for raw in [*existing, *derived]:
+        value = str(raw).strip()
+        if not value or value in seen:
+            continue
+        seen.add(value)
+        rows.append(value)
+    return rows
+
+
+def _planning_order_key(opportunity: Dict[str, object]) -> Tuple[int, int, int, str]:
+    """Return deterministic planning order that frontloads compaction-backed opportunities."""
+    score = int(opportunity.get('score') or 0)
+    metadata_snapshot = opportunity_scoring.opportunity_task_kernel_metadata_snapshot(opportunity)
+    kernel_compaction = bool(metadata_snapshot.get('kernel_compaction_frontload', False))
+    priority = _effective_priority(
+        opportunity,
+        score=score,
+        kernel_compaction=kernel_compaction,
+    )
+    return (
+        0 if kernel_compaction else 1,
+        -priority,
+        -score,
+        str(opportunity.get('key') or opportunity.get('path') or opportunity.get('id') or ''),
+    )
 
 
 def _sync_destructive_candidate(opportunity: Dict[str, object]) -> bool:
