@@ -7,9 +7,7 @@
 Multi-agent coordination state, claim isolation, and master-provider rules.
 
 ---
-
 ## Requirements
-
 ### Requirement: Single-Master Provider
 
 The work-tracking control plane MUST enforce exactly one master provider at any time, and the
@@ -640,24 +638,24 @@ appending the next generated `-handoff-<timestamp>` suffix.
 ### Requirement: Task And Integration Worktree Bootstrap Reuse Shared Path And Upstream Helpers
 
 Task and integration worktree bootstrap surfaces MUST centralize linked-worktree target-path
-conflict detection and accidental integration-upstream clearing through one shared helper layer so
-local-first coordination semantics stay aligned.
+conflict detection, explicit branch upstream resolution, and accidental integration-upstream
+clearing through one shared helper layer so local-first coordination semantics stay aligned.
 
-#### Scenario: task and integration bootstrap share target-path conflict checks
+#### Scenario: explicit branch callers reuse the shared upstream resolver
 
-- GIVEN task or integration bootstrap evaluates a candidate linked-worktree path
-- WHEN that path is already bound to another non-empty worktree location
-- THEN both surfaces MUST apply the same target-path conflict semantics
-- AND both surfaces MUST reject the conflicting path with equivalent remediation
+- GIVEN one task, integration, or archive helper needs the upstream name for a specific local branch
+- WHEN it calls the shared upstream resolver with that explicit branch name
+- THEN the resolver MUST inspect the named branch instead of the current HEAD branch
+- AND it MUST return one stable string result that downstream bootstrap or archive flows can
+  consume without `None` special cases
 
-#### Scenario: task and integration bootstrap share upstream-clearing semantics
+#### Scenario: local archive helpers avoid private Windows path dependencies
 
-- GIVEN task or integration bootstrap repairs branch metadata
-- AND the branch accidentally points its upstream at `dev` or `origin/dev`
-- WHEN upstream repair runs
-- THEN both surfaces MUST use the same upstream-target detection and clearing semantics
-- AND ordinary task or integration status MUST remain isolated from integration-branch
-  ahead/behind noise
+- GIVEN one task archive or shelf-recovery flow needs Windows long-path normalization
+- WHEN the helper prepares local archive filesystem operations
+- THEN it MUST use a public or local helper surface owned by the same module boundary
+- AND it MUST NOT import private path helpers from unrelated packages just to reach Windows
+  long-path behavior
 
 ### Requirement: Task Execution Registry Resolves Through The Active Runtime Context
 
@@ -699,3 +697,4 @@ worktree before they persist mutable claim or execution state from the primary c
 - WHEN the claim and execution records are persisted
 - THEN both records MUST carry the linked worktree checkout root and checkout branch
 - AND the primary checkout path MUST NOT remain as the mutable execution binding for that task
+

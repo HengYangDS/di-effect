@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: validating
-- Progress: 8/9 completed
-- Last Updated: 2026-04-07
+- State: archived
+- Progress: 9/9 completed
+- Last Updated: 2026-04-12
+
+---
+
+## Completed Work
 
 ---
 
@@ -38,5 +42,5 @@
   `python -m scripts.run.run_tests --fast`
   and
   `python scripts/checks/check_visibility_paths.py`.
-- [ ] 2.2 Re-run `python -m scripts.run.run_policy --mode fast` and archive the change after local
+- [x] 2.2 Re-run `python -m scripts.run.run_policy --mode fast` and archive the change after local
   closeout is ready.

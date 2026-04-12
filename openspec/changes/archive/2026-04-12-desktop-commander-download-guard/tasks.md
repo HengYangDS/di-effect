@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: validating
-- Progress: 7/8 completed
-- Last Updated: 2026-04-10
+- State: archived
+- Progress: 8/8 completed
+- Last Updated: 2026-04-12
+
+---
+
+## Completed Work
 
 ---
 
@@ -38,5 +42,5 @@
 - [x] 2.2 Render the `agentic-team` payload and confirm the final
   `desktop-commander` server preserves `@wonderwhy-er/desktop-commander@0.2.38`
   plus `PUPPETEER_SKIP_DOWNLOAD=1`.
-- [ ] 2.3 Re-run commit hooks with the repo `.venv` on `PATH` and leave the
+- [x] 2.3 Re-run commit hooks with the repo `.venv` on `PATH` and leave the
   change active until local closeout is ready.

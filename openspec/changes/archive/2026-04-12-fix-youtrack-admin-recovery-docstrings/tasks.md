@@ -4,9 +4,9 @@
 
 ## Status
 
-- State: in_progress
-- Progress: 7/8 completed
-- Last Updated: 2026-04-07
+- State: archived
+- Progress: 8/8 completed
+- Last Updated: 2026-04-12
 
 ---
 
@@ -33,5 +33,5 @@
 ## 3. Validation
 
 - [x] 3.1 Run pydoclint for the touched modules
-- [ ] 3.2 Run `python -m scripts.run.run_policy --mode full` and confirm this
+- [x] 3.2 Run `python -m scripts.run.run_policy --mode full` and confirm this
   change no longer introduces policy blockers
