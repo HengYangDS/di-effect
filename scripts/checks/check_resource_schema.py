@@ -4,16 +4,14 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 from pathlib import Path
 from typing import Callable
 from typing import List
 from typing import Optional
 
-from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.config.loaders.files import load_toml_file
-from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -48,19 +46,16 @@ def _is_int(value: object) -> bool:
 def _load_schema(path: Path, errors: List[str]) -> Optional[dict]:
     """Load a JSON schema file."""
     try:
-        raw = read_text(path, encoding='utf-8')
+        return load_json_mapping(path, encoding='utf-8')
     except OSError:
         errors.append('Schema not found: {0}'.format(path.as_posix()))
         return None
-    try:
-        payload = json.loads(raw)
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:
         errors.append('Schema JSON invalid: {0} ({1})'.format(path.as_posix(), exc))
         return None
-    if not isinstance(payload, dict):
+    except TypeError:
         errors.append('Schema must be a mapping: {0}'.format(path.as_posix()))
         return None
-    return payload
 
 
 def _validate_required_keys(payload: dict, required: object, path: str, errors: List[str]) -> None:
@@ -157,7 +152,7 @@ def _validate_schema(payload: object, schema: dict, path: str, errors: List[str]
 
 def _load_payload(path: Path, errors: List[str], label: str) -> Optional[dict]:
     """Load a TOML or JSON payload for validation."""
-    loader = load_toml_file if path.suffix == '.toml' else load_json_file
+    loader = load_toml_file if path.suffix == '.toml' else load_json_mapping
     try:
         payload = loader(str(path))
     except (OSError, TypeError, ValueError) as exc:
@@ -288,7 +283,7 @@ def _validate_registry(root: Path, schema: Optional[dict], errors: List[str]) ->
         errors.append('Registry not found: {0}'.format(path.as_posix()))
         return
     try:
-        payload = load_json_file(str(path))
+        payload = load_json_mapping(path)
     except (OSError, TypeError, ValueError) as exc:
         errors.append('Failed to load registry: {0} ({1})'.format(path.as_posix(), exc))
         return
@@ -304,7 +299,7 @@ def _validate_lock(root: Path, schema: Optional[dict], errors: List[str]) -> Non
         errors.append('Lock not found: {0}'.format(path.as_posix()))
         return
     try:
-        payload = load_json_file(str(path))
+        payload = load_json_mapping(path)
     except (OSError, TypeError, ValueError) as exc:
         errors.append('Failed to load lock: {0} ({1})'.format(path.as_posix(), exc))
         return

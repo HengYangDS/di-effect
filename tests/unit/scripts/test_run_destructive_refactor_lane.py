@@ -33,18 +33,18 @@ def test_workflow_command_includes_required_hard_gates():
     assert '--no-commit-execute' in command
 
 
-def test_resolve_charter_uses_default_evidence_path(tmp_path: Path):
+def test_resolve_brief_uses_default_evidence_path(tmp_path: Path):
     evidence_dir = tmp_path / 'evidence'
     evidence_dir.mkdir(parents=True, exist_ok=True)
-    charter = evidence_dir / 'creative_charter.md'
-    charter.write_text('# Charter\n', encoding='utf-8')
+    brief = evidence_dir / 'creative_brief.md'
+    brief.write_text('# Brief\n', encoding='utf-8')
     evidence = SimpleNamespace(
         evidence_dir=evidence_dir,
         emit=lambda *_args, **_kwargs: None,
     )
-    args = SimpleNamespace(charter_path=None)
-    resolved = lane._resolve_charter(args, evidence=evidence)  # noqa: SLF001
-    assert resolved == charter.resolve()
+    args = SimpleNamespace(brief_path=None)
+    resolved = lane._resolve_brief(args, evidence=evidence)  # noqa: SLF001
+    assert resolved == brief.resolve()
 
 
 def test_resolve_mcp_profile_requires_explicit_value():

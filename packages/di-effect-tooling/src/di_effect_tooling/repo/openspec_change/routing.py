@@ -80,6 +80,8 @@ class ChangeRoutingEntry:
         section (str): Stored `section` value.
         capability (str): Stored `capability` value.
         normalized_capability (Optional[str]): Stored `normalized_capability` value.
+        subject (Optional[str]): Stored `subject` value.
+        reuse (Optional[str]): Stored `reuse` value.
         primary_invariant (Optional[str]): Stored `primary_invariant` value.
         change (Optional[str]): Stored `change` value.
         reason (Optional[str]): Stored `reason` value.
@@ -101,6 +103,8 @@ class ChangeRoutingEntry:
     section: str
     capability: str
     normalized_capability: Optional[str]
+    subject: Optional[str]
+    reuse: Optional[str]
     primary_invariant: Optional[str]
     change: Optional[str]
     reason: Optional[str]
@@ -252,7 +256,6 @@ def read_change_routing_entries_for_folder(
     )
     contract = read_proposal_capability_contract(
         proposal_path,
-        allow_legacy_via=state == ARCHIVED_CHANGE_STATE,
     )
     return tuple(
         _routing_entries_for_folder(
@@ -657,6 +660,8 @@ def _routing_entries_for_folder(
                     section=section_name,
                     capability=entry.capability,
                     normalized_capability=route_resolution.normalized_capability,
+                    subject=entry.subject,
+                    reuse=entry.reuse,
                     primary_invariant=entry.primary_invariant,
                     change=entry.change,
                     reason=entry.reason,

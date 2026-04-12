@@ -117,7 +117,14 @@ def test_handoff_locator_fields_present_reads_direct_and_payload_fields():
     assert handoff_locator_fields_present({'handoff_json_ref': ''}) is True
     assert handoff_locator_fields_present({'payload': {'handoff_ref': 'agents/handoffs/task-1.md'}})
     assert handoff_locator_fields_present(SimpleNamespace(handoff_ref='agents/handoffs/task-1.md'))
+<<<<<<< HEAD
     assert handoff_locator_fields_present({'transition_capsule': {'handoff_ref': 'ignored'}}) is False
+||||||| cdf0a5b61
+=======
+    assert (
+        handoff_locator_fields_present({'transition_capsule': {'handoff_ref': 'ignored'}}) is False
+    )
+>>>>>>> dev
     assert handoff_locator_fields_present({}) is False
 
 

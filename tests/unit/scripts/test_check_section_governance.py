@@ -205,6 +205,66 @@ def test_filter_targets_avoids_resolve_for_repo_candidates(monkeypatch, tmp_path
     assert calls == []
 
 
+def test_run_prepares_cli_args_before_building_options(monkeypatch):
+    calls = {}
+    ctx = SimpleNamespace()
+
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
+        calls['ctx'] = ctx_value
+        calls['prepare_kwargs'] = dict(kwargs)
+        return SimpleNamespace(**kwargs)
+
+    def _fake_run(options):
+        calls['options'] = options
+        return 17
+
+    monkeypatch.setattr(cli_module, 'prepare_cli_args', _fake_prepare_cli_args)
+    monkeypatch.setattr(cli_module, '_run', _fake_run)
+
+    exit_code = cli_module.run(
+        ctx=ctx,
+        check=True,
+        fix=True,
+        changed_only=True,
+        base='origin/dev',
+        head='HEAD',
+        policy_config='policy.toml',
+        exceptions='exceptions.toml',
+        atlas_out='var/atlas.json',
+        profile=['python', 'hooks'],
+        warn_only=True,
+        dry_run=True,
+        init_missing_sections=True,
+        trend_baseline='var/trend.json',
+        fail_on_regression=True,
+        paths=['scripts/checks/check_section_governance.py'],
+        config_path='tooling.toml',
+        config_section='scripts.checks.check_section_governance',
+        log_json=True,
+    )
+
+    assert exit_code == 17
+    assert calls['ctx'] is ctx
+    assert calls['prepare_kwargs']['script_path'] == Path(cli_module.__file__)
+    assert calls['options'] == cli_module.SectionGovernanceOptions(
+        check=True,
+        fix=True,
+        changed_only=True,
+        base='origin/dev',
+        head='HEAD',
+        config='policy.toml',
+        exceptions='exceptions.toml',
+        atlas_out='var/atlas.json',
+        profile=('python', 'hooks'),
+        warn_only=True,
+        dry_run=True,
+        init_missing_sections=True,
+        trend_baseline='var/trend.json',
+        fail_on_regression=True,
+        paths=('scripts/checks/check_section_governance.py',),
+    )
+
+
 def test_analyze_file_fix_rewrites_content(tmp_path: Path):
     path = tmp_path / 'sample.py'
     path.write_text(

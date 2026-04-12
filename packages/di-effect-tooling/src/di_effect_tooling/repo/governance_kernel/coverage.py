@@ -15,6 +15,11 @@ from typing import List
 from typing import Sequence
 from typing import Set
 
+from .pivots import load_governance_kernel_profile
+from .registry import _coverage_required_claim_ids
+from .registry import _coverage_required_subject_ids
+from .registry import _governed_claim_ids
+from .registry import _governed_subject_ids
 from .registry import _principle_items
 from .registry import _principles_payload
 from .registry import load_governance_principles
@@ -25,8 +30,8 @@ from .support import _proof_sets_payload
 from .support import _run_bootstrap_validation
 from .support import _stage_order
 from .support import _string_list
+from .support import _subjects_payload
 from .support import load_governance_kernel_exceptions
-from .support import load_governance_kernel_profile
 
 # ============================================================================
 # Exports
@@ -56,7 +61,7 @@ def validate_governance_principle_coverage(
     issues: List[str] = []
     profile = _load_bootstrap_payload(
         issues,
-        'kernel profile load',
+        'kernel registry load',
         load_governance_kernel_profile_fn,
         root,
     )
@@ -101,6 +106,7 @@ def _validate_principle_coverage(
     issues: List[str] = []
     stage_order = _stage_order(profile)
     claims = _claims_payload(profile)
+    subjects = _subjects_payload(profile)
     proof_sets = _proof_sets_payload(profile)
     coverage = _mapping(principles_payload.get('coverage'), label='principles.coverage')
     principle_items = _principle_items(principles_payload)
@@ -111,9 +117,11 @@ def _validate_principle_coverage(
                 f'principles.coverage references unknown required principle: {principle_id}'
             )
     covered_claims: Set[str] = set()
+    covered_subjects: Set[str] = set()
     for principle_id, principle_entry in principle_items:
-        governed_claim_ids = _string_list(principle_entry.get('governed_claims'))
+        governed_claim_ids = _governed_claim_ids(profile, principle_entry)
         covered_claims.update(governed_claim_ids)
+        covered_subjects.update(_governed_subject_ids(profile, principle_entry))
         blocking_proof_ids = _string_list(principle_entry.get('blocking_proof_sets'))
         full_proof_ids = _string_list(principle_entry.get('full_proof_sets'))
         if not principle_id:
@@ -127,13 +135,39 @@ def _validate_principle_coverage(
                 full_proof_ids=full_proof_ids,
             )
         )
-    for claim_id in _string_list(coverage.get('required_claim_ids')):
+    for claim_id in _coverage_required_claim_ids(profile, coverage):
         if claim_id not in claims:
             issues.append(f'principles.coverage references unknown required claim: {claim_id}')
             continue
         if claim_id not in covered_claims:
             issues.append(f'principles.coverage required claim is not covered: {claim_id}')
+    issues.extend(
+        _validate_required_subject_coverage(
+            profile=profile,
+            coverage=coverage,
+            subjects=subjects,
+            covered_subjects=covered_subjects,
+        )
+    )
     issues.extend(_validate_exception_principle_refs(principles, exceptions_payload))
+    return issues
+
+
+def _validate_required_subject_coverage(
+    *,
+    profile: Dict[str, object],
+    coverage: Dict[str, object],
+    subjects: Dict[str, Dict[str, object]],
+    covered_subjects: Set[str],
+) -> List[str]:
+    issues: List[str] = []
+    known_subject_ids = set(subjects)
+    for subject_id in _coverage_required_subject_ids(profile, coverage):
+        if subject_id not in known_subject_ids:
+            issues.append(f'principles.coverage references unknown required subject: {subject_id}')
+            continue
+        if subject_id not in covered_subjects:
+            issues.append(f'principles.coverage required subject is not covered: {subject_id}')
     return issues
 
 

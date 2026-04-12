@@ -5,7 +5,6 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -14,10 +13,12 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -31,21 +32,19 @@ from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_DIR,
 )
 from di_effect_tooling.repo.work_tracking_defaults import (
-    WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_OPS_CYCLE_NDJSON,
+    WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_OPS_CYCLE_JSONL,
 )
 from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_OPS_CYCLE_JSON,
 )
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_DIR
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR
-from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_INDEX_JSONL
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_LATEST_JSON
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_DIR
-from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_ARCHIVE_DIR
-from di_effect_tooling.repo.work_tracking_defaults import (
-    WORK_TRACKING_STABILITY_WINDOW_INDEX_NDJSON,
-)
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_INDEX_JSONL
 from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_STABILITY_WINDOW_LATEST_OPS_CYCLE_JSON,
 )
@@ -69,7 +68,7 @@ DEFAULT_TARGET_PROVIDER = default_adapter_provider(DEFAULT_SOURCE_PROVIDER)
 DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
 DEFAULT_OUTPUT_JSON = WORK_TRACKING_OPS_CYCLE_LATEST_JSON
 DEFAULT_ARCHIVE_DIR = WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR
-DEFAULT_INDEX_FILE = WORK_TRACKING_OPS_CYCLE_INDEX_NDJSON
+DEFAULT_INDEX_FILE = WORK_TRACKING_OPS_CYCLE_INDEX_JSONL
 
 # ============================================================================
 # CLI
@@ -199,14 +198,19 @@ def run(  # noqa: PLR0913
     index_file: str = typer.Option(
         DEFAULT_INDEX_FILE,
         '--index-file',
-        help='Append-only NDJSON index path for ops-cycle reports.',
+        help='Append-only JSONL index path for ops-cycle reports.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run one ops cycle and archive summary report."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         source_provider=source_provider,
         target_provider=target_provider,
         run_daily_reconcile=run_daily_reconcile,
@@ -230,14 +234,6 @@ def run(  # noqa: PLR0913
         output_json=output_json,
         archive_dir=archive_dir,
         index_file=index_file,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -276,7 +272,7 @@ def _run(args: SimpleNamespace) -> int:
                 run_id=run_id,
                 archive_dir=WORK_TRACKING_RECONCILE_DAILY_DIR,
                 latest_output_json=WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON,
-                index_file=WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON,
+                index_file=WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL,
             )
         )
         steps.append(
@@ -311,12 +307,12 @@ def _run(args: SimpleNamespace) -> int:
                 no_env_file=no_env_file,
                 use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
                 run_id=run_id,
-                daily_index_file=WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON,
+                daily_index_file=WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL,
                 daily_archive_dir=WORK_TRACKING_RECONCILE_DAILY_DIR,
                 daily_latest_output_json=WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON,
                 output_json=WORK_TRACKING_STABILITY_WINDOW_LATEST_OPS_CYCLE_JSON,
                 archive_dir=WORK_TRACKING_STABILITY_WINDOW_ARCHIVE_DIR,
-                report_index_file=WORK_TRACKING_STABILITY_WINDOW_INDEX_NDJSON,
+                report_index_file=WORK_TRACKING_STABILITY_WINDOW_INDEX_JSONL,
             )
         )
         steps.append(
@@ -361,7 +357,7 @@ def _run(args: SimpleNamespace) -> int:
                 artifact_root=WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_DIR + '/ops_cycle',
                 archive_dir=WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_DIR + '/ops_cycle',
                 latest_output_json=WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_OPS_CYCLE_JSON,
-                index_file=WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_OPS_CYCLE_NDJSON,
+                index_file=WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_OPS_CYCLE_JSONL,
             )
         )
         steps.append(
@@ -435,10 +431,8 @@ def _finalize(  # noqa: PLR0913
             'failed_steps': [str(item.get('name') or '') for item in failed_steps],
         },
     }
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    report_text = json.dumps(payload, indent=2, ensure_ascii=True) + '\n'
-    output_path.write_text(report_text, encoding='utf-8', newline='\n')
-    archive_path.write_text(report_text, encoding='utf-8', newline='\n')
+    write_json_mapping(output_path, payload, ensure_parent=True)
+    write_json_mapping(archive_path, payload, ensure_parent=True)
 
     index_entry = {
         'generated_at': _utc_now(),
@@ -451,9 +445,7 @@ def _finalize(  # noqa: PLR0913
         'latest_path': _to_repo_relative(root=root, path=output_path),
     }
     index_path = root / str(args.index_file)
-    index_path.parent.mkdir(parents=True, exist_ok=True)
-    with index_path.open('a', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(index_entry, ensure_ascii=True) + '\n')
+    append_jsonl_mapping(index_path, index_entry, ensure_parent=True)
 
     emit_line(
         'Work-tracking ops cycle: status={0} failed={1} output={2}'.format(

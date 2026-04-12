@@ -7,6 +7,7 @@
 import importlib
 
 import di_effect_tooling.repo.repo_root_layout_policy as repo_root_layout_policy
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -20,7 +21,8 @@ def test_defaults_are_loaded():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'repo_root_layout.toml'
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[repo_root]',
@@ -29,7 +31,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
 
     monkeypatch.setenv('DI_EFFECT_REPO_ROOT_LAYOUT_POLICY_PATH', str(policy_path))

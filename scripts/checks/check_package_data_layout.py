@@ -10,13 +10,17 @@ from typing import List
 from typing import Optional
 from typing import Set
 
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
+from di_effect_tooling.cli.package_metadata_runtime import PACKAGE_METADATA_ERROR_EXIT_CODE
+from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.package_catalog import PackageRecord
 from di_effect_tooling.repo.package_data_layout_policy import (
     PACKAGE_DATA_LAYOUT_DISALLOWED_STORAGE_DIRS,
 )
@@ -41,30 +45,25 @@ PY_MODULE_SUFFIXES = tuple(PACKAGE_DATA_LAYOUT_PY_MODULE_SUFFIXES)
 PACKAGE_TYPED_MARKER = PACKAGE_DATA_LAYOUT_PACKAGE_TYPED_MARKER
 IGNORED_DIR_NAMES = tuple(PACKAGE_DATA_LAYOUT_IGNORED_DIR_NAMES)
 CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
+CHECK_TITLE = 'Package data layout'
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def _iter_package_module_roots(
+def _iter_package_records(
     root: Path, *, package_dirs: Optional[Set[Path]] = None
-) -> List[Path]:
-    """Return package module roots under packages/*/src/di_effect_*."""
-    roots: List[Path] = []
-    packages_root = root / PACKAGES_ROOT
-    if not packages_root.is_dir():
-        return roots
-    for package_dir in sorted(packages_root.iterdir()):
-        if package_dirs is not None and package_dir not in package_dirs:
+) -> List[PackageRecord]:
+    """Return tracked package records with concrete module roots."""
+    packages: List[PackageRecord] = []
+    for package in collect_package_records_or_raise(root=root):
+        if package_dirs is not None and package.directory not in package_dirs:
             continue
-        src_dir = package_dir / 'src'
-        if not src_dir.is_dir():
+        if not package.module_path.is_dir():
             continue
-        for module_dir in sorted(src_dir.iterdir()):
-            if module_dir.is_dir() and module_dir.name.startswith('di_effect_'):
-                roots.append(module_dir)
-    return roots
+        packages.append(package)
+    return packages
 
 
 def _manifest_scope_requested() -> bool:
@@ -93,20 +92,21 @@ def _resolve_manifest_package_dirs(root: Path) -> Optional[Set[Path]]:
     return package_dirs
 
 
-def _collect_issues(root: Path, *, module_roots: Optional[List[Path]] = None) -> List[str]:
+def _collect_issues(root: Path, *, packages: Optional[List[PackageRecord]] = None) -> List[str]:
     """Collect package data naming issues."""
     issues: List[str] = []
-    selected_roots = module_roots if module_roots is not None else _iter_package_module_roots(root)
+    selected_packages = packages if packages is not None else _iter_package_records(root)
     tracked = _tracked_repo_relpaths(
         root,
-        pathspecs=_tracked_pathspecs(root, selected_roots),
+        pathspecs=_tracked_pathspecs(root, selected_packages),
     )
-    for module_root in selected_roots:
+    for package in selected_packages:
+        module_root = package.module_path
         issues.extend(_check_package_typed_marker_contents(module_root, root, tracked))
         issues.extend(_check_disallowed_storage_dirs(module_root, root, tracked))
         issues.extend(_check_non_pkgdata_static_files(module_root, root, tracked))
         issues.extend(_check_pkgdata_logic_files(module_root, root, tracked))
-        issues.extend(_check_pkgdata_wheel_includes(module_root, root, tracked))
+        issues.extend(_check_pkgdata_wheel_includes(package, root, tracked))
     return sorted(set(issues))
 
 
@@ -157,7 +157,7 @@ def _check_package_typed_marker_contents(
     if not _is_tracked(path, root, tracked):
         return []
     try:
-        payload = path.read_text(encoding='utf-8')
+        payload = read_text(path, encoding='utf-8')
     except UnicodeDecodeError:
         rel = path.relative_to(root).as_posix()
         return ['Package typed marker must be UTF-8 text: {0}'.format(rel)]
@@ -233,20 +233,20 @@ def _check_pkgdata_logic_files(
 
 
 def _check_pkgdata_wheel_includes(
-    module_root: Path,
+    package: PackageRecord,
     root: Path,
     tracked: Optional[Set[str]],
 ) -> List[str]:
     """Check wheel include coverage when pkgdata payload exists."""
+    module_root = package.module_path
     pkgdata_dir = module_root / PKGDATA_DIR
     if not _contains_static_payload(pkgdata_dir, root, tracked):
         return []
-    package_dir = _resolve_package_dir(module_root)
-    if package_dir is None:
-        return ['Unable to resolve package root for module: {0}'.format(module_root.as_posix())]
-    pyproject_path = package_dir / 'pyproject.toml'
+    pyproject_path = package.pyproject_path
     if not pyproject_path.is_file():
-        return ['Missing pyproject.toml for package: {0}'.format(package_dir.relative_to(root))]
+        return [
+            'Missing pyproject.toml for package: {0}'.format(package.directory.relative_to(root))
+        ]
     include_entries = _wheel_include_entries(pyproject_path)
     expected = '/src/{0}'.format(module_root.name)
     if any(_include_covers_module(entry, expected) for entry in include_entries):
@@ -259,18 +259,10 @@ def _check_pkgdata_wheel_includes(
     ]
 
 
-def _resolve_package_dir(module_root: Path):
-    """Resolve package directory for module root."""
-    parent = module_root.parent
-    if parent.name != 'src':
-        return None
-    return parent.parent
-
-
 def _wheel_include_entries(pyproject_path: Path) -> List[str]:
     """Return wheel include entries from a pyproject."""
     try:
-        payload = tomllib.loads(read_text(pyproject_path, encoding='utf-8'))
+        payload = load_toml_mapping(pyproject_path, encoding='utf-8')
     except Exception:  # noqa: BLE001 - validation path
         return []
     table = payload
@@ -298,13 +290,13 @@ def _include_covers_module(entry: str, expected: str) -> bool:
     return bool(text.startswith(expected + '*'))
 
 
-def _tracked_pathspecs(root: Path, module_roots: List[Path]) -> List[str]:
-    """Return git pathspecs for selected module roots."""
+def _tracked_pathspecs(root: Path, packages: List[PackageRecord]) -> List[str]:
+    """Return git pathspecs for selected package roots."""
     pathspecs: List[str] = []
     seen = set()
-    for module_root in module_roots:
+    for package in packages:
         try:
-            parts = module_root.relative_to(root).parts
+            parts = package.directory.relative_to(root).parts
         except ValueError:
             continue
         if len(parts) < 2:
@@ -344,16 +336,20 @@ def _is_tracked(path: Path, root: Path, tracked: Optional[Set[str]]) -> bool:
 def main() -> int:
     """CLI entrypoint."""
     root = repo_root()
-    package_dirs = _resolve_manifest_package_dirs(root)
-    module_roots = (
-        _iter_package_module_roots(root, package_dirs=package_dirs)
-        if package_dirs is not None
-        else None
-    )
-    issues = _collect_issues(root, module_roots=module_roots)
+    try:
+        package_dirs = _resolve_manifest_package_dirs(root)
+        packages = (
+            _iter_package_records(root, package_dirs=package_dirs)
+            if package_dirs is not None
+            else None
+        )
+        issues = _collect_issues(root, packages=packages)
+    except (OSError, TypeError, ValueError, RuntimeError) as exc:
+        emit_check_error(CHECK_TITLE, reason=str(exc))
+        return PACKAGE_METADATA_ERROR_EXIT_CODE
     if issues:
         emit_check_failure_report(
-            'Package data layout',
+            CHECK_TITLE,
             issues=issues,
             hint=(
                 'use packages/*/src/di_effect_*/pkgdata for packaged static files and '
@@ -361,7 +357,7 @@ def main() -> int:
             ),
         )
         return 1
-    emit_check_success('Package data layout')
+    emit_check_success(CHECK_TITLE)
     return 0
 
 

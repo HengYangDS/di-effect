@@ -14,17 +14,16 @@ Usage:
 # Imports
 # ============================================================================
 
-import json
 import shutil
 from datetime import datetime
 from pathlib import Path
-from types import SimpleNamespace
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import CLIError
 from di_effect_tooling.cli.runtime import run_app
@@ -58,10 +57,8 @@ def _apply_config(
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     """Apply shared CLI configuration defaults."""
-    args = SimpleNamespace()
-    apply_cli_options(
+    prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -113,10 +110,9 @@ def save_baseline(name: str) -> None:
     emit_line(f'OK: Current baseline updated to: {filename}')
 
     # Show summary
-    with open(target) as f:
-        data = json.load(f)
-        benchmarks = data.get('benchmarks', [])
-        emit_line(f'\nBaseline contains {len(benchmarks)} benchmarks')
+    data = load_json_mapping(target)
+    benchmarks = data.get('benchmarks', [])
+    emit_line(f'\nBaseline contains {len(benchmarks)} benchmarks')
 
 
 # ============================================================================
@@ -153,9 +149,8 @@ def _list_baselines() -> None:
         size_kb = baseline.stat().st_size / 1024
 
         # Load to get benchmark count
-        with open(baseline) as f:
-            data = json.load(f)
-            count = len(data.get('benchmarks', []))
+        data = load_json_mapping(baseline)
+        count = len(data.get('benchmarks', []))
 
         emit_line(f'  {baseline.name:<50} {count:>3} benchmarks, {size_kb:.1f}KB{marker}')
 

@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 import shutil
 from pathlib import Path
 
 from scripts.maintenance import heal_mcp_memory_root_pollution as heal
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Tests
@@ -40,7 +40,7 @@ def test_heal_pollution_moves_files_and_writes_event(tmp_path: Path):
     event_path = tmp_path / 'var' / 'tools' / 'mcp' / 'events.jsonl'
     lines = event_path.read_text(encoding='utf-8').strip().splitlines()
     assert lines
-    payload = json.loads(lines[-1])
+    payload = parse_json_mapping_text(lines[-1])
     assert payload['event'] == 'mcp_memory_root_heal'
     assert payload['moved']
 

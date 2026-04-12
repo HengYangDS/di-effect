@@ -58,6 +58,14 @@ PRIMARY_INVARIANT_RE = re.compile(
     r'primary invariant\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
     re.IGNORECASE,
 )
+SUBJECT_RE = re.compile(
+    r'subject\s*=\s*`?(?P<value>[a-z0-9][a-z0-9._/-]*)`?(?:\s*;|$)',
+    re.IGNORECASE,
+)
+REUSE_RE = re.compile(
+    r'reuse\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
+    re.IGNORECASE,
+)
 CHANGE_RE = re.compile(
     r'change\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
     re.IGNORECASE,
@@ -83,6 +91,8 @@ class ProposalCapabilityEntry:
         primary_invariant (Optional[str]): Stored `primary_invariant` value.
         change (Optional[str]): Stored `change` value.
         reason (Optional[str]): Stored `reason` value.
+        subject (Optional[str]): Stored `subject` value.
+        reuse (Optional[str]): Stored `reuse` value.
         via (Optional[str]): Stored `via` value.
         dynamic_facets (Dict[str, Tuple[str, ...]]): Stored `dynamic_facets` value.
     """
@@ -93,6 +103,8 @@ class ProposalCapabilityEntry:
     primary_invariant: Optional[str]
     change: Optional[str]
     reason: Optional[str]
+    subject: Optional[str]
+    reuse: Optional[str]
     via: Optional[str]
     dynamic_facets: Dict[str, Tuple[str, ...]]
 
@@ -154,13 +166,10 @@ def parse_proposal_capability_sections(
             sections[title] = ()
             continue
         entries: List[ProposalCapabilityEntry] = []
-        for raw_line in body.splitlines():
-            line = raw_line.strip()
-            if not line or not line.startswith('- '):
-                continue
-            bullet = CAPABILITY_BULLET_RE.match(line)
+        for bullet_text in _capability_bullet_blocks(body):
+            bullet = CAPABILITY_BULLET_RE.match(bullet_text)
             if bullet is None:
-                errors.append(f'{title}: invalid capability bullet: {line}')
+                errors.append(f'{title}: invalid capability bullet: {bullet_text}')
                 continue
             capability = bullet.group('quoted') or bullet.group('plain') or ''
             metadata = str(bullet.group('meta') or '').strip()
@@ -172,6 +181,8 @@ def parse_proposal_capability_sections(
                     primary_invariant=_optional_match_value(PRIMARY_INVARIANT_RE, metadata),
                     change=_optional_match_value(CHANGE_RE, metadata),
                     reason=_optional_match_value(REASON_RE, metadata),
+                    subject=_optional_match_value(SUBJECT_RE, metadata),
+                    reuse=_optional_match_value(REUSE_RE, metadata),
                     via=_optional_match_value(VIA_RE, metadata),
                     dynamic_facets=parse_dynamic_facet_metadata(metadata),
                 )
@@ -182,14 +193,11 @@ def parse_proposal_capability_sections(
 
 def read_proposal_capability_contract(
     proposal_path: Path,
-    *,
-    allow_legacy_via: bool = False,
 ) -> ProposalCapabilityContract:
     """Read and validate one proposal capability contract.
 
     Args:
         proposal_path (Path): Value for `proposal_path`.
-        allow_legacy_via (bool): When True, allow legacy `via=` metadata in modified entries.
 
     Returns:
         ProposalCapabilityContract: Computed result.
@@ -202,14 +210,13 @@ def read_proposal_capability_contract(
             section_capabilities=_section_capabilities(sections),
         )
 
-    text = read_text(proposal_path, encoding='utf-8-sig', errors='replace')
+    text = read_text(proposal_path, encoding='utf-8')
     parsed_sections, seen_titles, parse_errors = parse_proposal_capability_sections(text)
     sections = _complete_section_mapping(parsed_sections)
     issues = _validate_proposal_contract(
         sections=sections,
         seen_titles=seen_titles,
         parse_errors=parse_errors,
-        allow_legacy_via=allow_legacy_via,
     )
     return ProposalCapabilityContract(
         exists=True,
@@ -262,12 +269,39 @@ def _section_capabilities(
     return names
 
 
+def _capability_bullet_blocks(body: str) -> Tuple[str, ...]:
+    """Return logical capability bullets with wrapped continuation lines merged.
+
+    Args:
+        body (str): Raw section body text.
+
+    Returns:
+        Tuple[str, ...]: Logical bullet lines ready for regex parsing.
+    """
+    bullets: List[str] = []
+    current: Optional[str] = None
+    for raw_line in body.splitlines():
+        stripped = raw_line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith('- '):
+            if current is not None:
+                bullets.append(current)
+            current = stripped
+            continue
+        if current is None or not raw_line[:1].isspace():
+            continue
+        current = '{0} {1}'.format(current, stripped)
+    if current is not None:
+        bullets.append(current)
+    return tuple(bullets)
+
+
 def _validate_proposal_contract(
     *,
     sections: Dict[str, Tuple[ProposalCapabilityEntry, ...]],
     seen_titles: Tuple[str, ...],
     parse_errors: Tuple[str, ...],
-    allow_legacy_via: bool,
 ) -> List[str]:
     """Return diagnostics for one parsed proposal capability contract.
 
@@ -275,7 +309,6 @@ def _validate_proposal_contract(
         sections (Dict[str, Tuple[ProposalCapabilityEntry, ...]]): Value for `sections`.
         seen_titles (Tuple[str, ...]): Value for `seen_titles`.
         parse_errors (Tuple[str, ...]): Value for `parse_errors`.
-        allow_legacy_via (bool): Value for `allow_legacy_via`.
 
     Returns:
         List[str]: Computed result.
@@ -296,7 +329,6 @@ def _validate_proposal_contract(
                     section=title,
                     capability=entry.capability,
                     metadata=entry.metadata,
-                    allow_legacy_via=allow_legacy_via,
                 )
             )
             if facet_axes is None:

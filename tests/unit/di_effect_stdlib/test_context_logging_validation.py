@@ -18,6 +18,8 @@ import di_effect_stdlib.context as context_module
 import di_effect_stdlib.logging.core as logging_module
 import di_effect_stdlib.logging.processors as logging_processors
 import di_effect_stdlib.logging.timer as logging_timer
+from tests._json import parse_json_mapping_text
+from tests._json import render_json_document_text
 
 # ============================================================================
 # Helpers
@@ -54,7 +56,7 @@ class _StubStructlogLogger:
         if isinstance(payload, str):
             self._stream.write(payload + '\n')
         else:
-            self._stream.write(json.dumps(payload) + '\n')
+            self._stream.write(render_json_document_text(payload, indent=None))
 
 
 class _StubStructlogModule:
@@ -189,7 +191,7 @@ def test_logging_pipeline_and_timer():
     logger.info('hello', value=1)
 
     line = stream.getvalue().strip().splitlines()[-1]
-    payload = json.loads(line)
+    payload = parse_json_mapping_text(line)
     assert payload['event'] == 'hello'
     assert payload['service'] == 'svc'
     assert 'node' in payload
@@ -201,7 +203,7 @@ def test_logging_pipeline_and_timer():
         pass
 
     timer_line = stream.getvalue().strip().splitlines()[-1]
-    timer_payload = json.loads(timer_line)
+    timer_payload = parse_json_mapping_text(timer_line)
     assert timer_payload['event'].startswith('Timer:')
 
     logging_module.reset_defaults()
@@ -217,13 +219,13 @@ def test_logging_pipeline_and_timer():
     prod_logger = logging_module.get_logger('prod')
     prod_logger.info('prod-log')
     prod_line = prod_stream.getvalue().strip().splitlines()[-1]
-    assert json.loads(prod_line)['event'] == 'prod-log'
+    assert parse_json_mapping_text(prod_line)['event'] == 'prod-log'
 
     logging_module.reset_defaults()
     pretty_stream = io.StringIO()
     logging_module.configure(json_output=True, pretty=True, stream=pretty_stream)
     logging_module.get_logger('pretty').info('pretty-log')
-    pretty_payload = json.loads(pretty_stream.getvalue())
+    pretty_payload = parse_json_mapping_text(pretty_stream.getvalue())
     assert pretty_payload['event'] == 'pretty-log'
 
     custom_stream = io.StringIO()

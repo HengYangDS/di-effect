@@ -18,14 +18,16 @@ from typing import Set
 from typing import Tuple
 
 import di_effect_tooling.docs.registry_sync_cache as registry_sync_cache
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import load_optional_toml_mapping
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -98,7 +100,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run control-plane sync."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         ssot_root=ssot_root,
         taxonomy=taxonomy,
         registry=registry,
@@ -108,10 +111,6 @@ def run(  # noqa: PLR0913
         prune=prune,
         check=check,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -197,7 +196,7 @@ def _run(args: SimpleNamespace) -> int:
             emit_check_skip('DocOS registry sync', reason='cache hit')
             return 0
 
-    taxonomy = tomllib.loads(read_text(taxonomy_path, encoding='utf-8'))
+    taxonomy = load_toml_mapping(taxonomy_path)
     domains = _load_domains(taxonomy)
     existing = _load_existing_registry(registry_path)
     if args.source == 'registry-md' and registry_md_path.exists():
@@ -275,9 +274,7 @@ def _load_domains(payload: dict) -> List[dict]:
 
 def _load_existing_registry(path: Path) -> Dict[str, dict]:
     """Load existing registry TOML entries keyed by relative path."""
-    if not path.exists():
-        return {}
-    payload = tomllib.loads(read_text(path, encoding='utf-8'))
+    payload = load_optional_toml_mapping(path)
     data: Dict[str, dict] = {}
     for item in payload.get('documents', []):
         if not isinstance(item, dict):
@@ -291,7 +288,7 @@ def _load_existing_registry(path: Path) -> Dict[str, dict]:
 def _load_registry_md(path: Path) -> Dict[str, dict]:
     """Load legacy registry markdown rows as document entries."""
     entries: Dict[str, dict] = {}
-    for line in read_text(path, encoding='utf-8-sig').splitlines():
+    for line in read_lines(path, encoding='utf-8'):
         if not line.startswith('|'):
             continue
         parts = [part.strip() for part in line.strip().strip('|').split('|')]
@@ -553,7 +550,7 @@ def _resolve_domain(rel_path: str, domains: Sequence[dict]) -> str:
 
 def _extract_title(path: Path) -> str:
     """Extract document title from first H1 heading, or filename stem."""
-    for line in read_text(path, encoding='utf-8-sig').splitlines():
+    for line in read_lines(path, encoding='utf-8'):
         text = line.strip()
         if text.startswith('# '):
             return text[2:].strip()

@@ -174,7 +174,7 @@ multi-platform integration
 
 ```python
 from di_effect_governance.catalog import Catalog, CatalogEntry
-from di_effect_governance.lineage import LineageGraph
+from di_effect_core.graph.lineage import LineageGraph
 from di_effect_governance.access import AccessPolicy, AccessRule
 from di_effect_governance.data_map import build_data_map_view
 from di_effect_governance.datahub import build_datahub_catalog_payload
@@ -523,7 +523,7 @@ lineage
 ```python
 from di_effect_dataeng.transforms.runner import run_transforms
 from di_effect_dataeng.transforms.step import TransformStep
-from di_effect_governance.lineage import LineageGraph
+from di_effect_core.graph.lineage import LineageGraph
 
 
 # Step 1: Build training snapshot from PIT zipper

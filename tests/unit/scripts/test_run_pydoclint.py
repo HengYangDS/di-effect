@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.run import run_pydoclint
 
 # ============================================================================
@@ -92,8 +93,9 @@ def test_main_skips_scoped_targets_on_cache_hit(monkeypatch, tmp_path):
     target = tmp_path / 'packages' / 'demo' / 'src' / 'di_effect_demo' / 'api.py'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('VALUE = 1\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text(
-        '[tool.pydoclint]\nstyle = "google"\n', encoding='utf-8'
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {'tool': {'pydoclint': {'style': 'google'}}},
     )
     targets = ['packages/demo/src/di_effect_demo/api.py']
     messages = []
@@ -133,8 +135,9 @@ def test_main_only_caches_success_for_scoped_targets(monkeypatch, tmp_path):
     target = tmp_path / 'packages' / 'demo' / 'src' / 'di_effect_demo' / 'api.py'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('VALUE = 1\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text(
-        '[tool.pydoclint]\nstyle = "google"\n', encoding='utf-8'
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {'tool': {'pydoclint': {'style': 'google'}}},
     )
     targets = ['packages/demo/src/di_effect_demo/api.py']
     saved = []
@@ -207,8 +210,9 @@ def test_main_runs_only_uncached_batches(monkeypatch, tmp_path):
     script_file.parent.mkdir(parents=True, exist_ok=True)
     package_file.write_text('VALUE = 1\n', encoding='utf-8')
     script_file.write_text('VALUE = 2\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text(
-        '[tool.pydoclint]\nstyle = "google"\n', encoding='utf-8'
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {'tool': {'pydoclint': {'style': 'google'}}},
     )
 
     monkeypatch.setenv(run_pydoclint.CACHE_ENV, '1')

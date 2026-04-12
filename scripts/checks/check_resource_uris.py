@@ -7,7 +7,6 @@
 import re
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Optional
@@ -24,9 +23,10 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import decode_external_text
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_ALLOWED_TEST_ORGS
 from di_effect_tooling.repo.resource_rules_policy import RESOURCE_URI_REGISTRY_PATH
@@ -71,14 +71,13 @@ def run(
     Returns:
         Process exit code, where 0 is success.
     """
-    args = SimpleNamespace(paths=paths)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        paths=paths,
     )
     root = repo_root()
     registry_path = root / RESOURCE_URI_REGISTRY_PATH
@@ -235,9 +234,9 @@ def _read_text_if_resource_uri_candidate(path: Path) -> Optional[str]:
     if not any(hint in payload for hint in RESOURCE_URI_SIGNAL_BYTES):
         return None
     try:
-        return payload.decode('utf-8-sig')
+        return payload.decode('utf-8')
     except UnicodeDecodeError:
-        return payload.decode('utf-8', errors='replace')
+        return decode_external_text(payload)
 
 
 def _resolve_scan_targets(root: Path, requested_paths: Optional[Sequence[Path]]) -> List[Path]:

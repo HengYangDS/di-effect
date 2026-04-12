@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_contracts as module
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Helpers
@@ -18,7 +19,7 @@ from scripts.checks import check_doc_contracts as module
 def _contracts_path(tmp_path: Path) -> Path:
     path = tmp_path / 'docs' / '_meta' / 'contracts.toml'
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text('contracts = []\n', encoding='utf-8')
+    write_toml_mapping_text_file(path, 'contracts = []\n')
     return path
 
 

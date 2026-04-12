@@ -9,7 +9,6 @@ one reconciliation report for drift analysis.
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -19,10 +18,11 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -111,7 +111,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run dual-track reconciliation and write JSON report."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         source_provider=source_provider,
         target_provider=target_provider,
         max_diffs=max_diffs,
@@ -120,14 +125,6 @@ def run(
         env_file=env_file,
         no_env_file=no_env_file,
         use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -200,8 +197,12 @@ def _run(args: SimpleNamespace) -> int:
 
     output_path = root / str(args.output_json)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    write_json_document(
+        output_path,
+        payload,
+        indent=2,
+        ensure_ascii=True,
+        encoding='utf-8',
     )
 
     emit_line(

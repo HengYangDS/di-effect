@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Mapping
 
@@ -16,6 +15,7 @@ from fastapi import FastAPI
 
 # isort: split
 from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
 
 # ============================================================================
@@ -37,7 +37,7 @@ def _load_snapshot() -> Mapping[str, object]:
     path = Path(get_env('DI_EFFECT_DATA_MAP_PATH', default=None) or DEFAULT_PATH)
     if not path.exists():
         return {'snapshot_time': None, 'datasets': [], 'lineage': []}
-    return json.loads(path.read_text(encoding='utf-8'))
+    return load_json_mapping(path)
 
 
 @app.get('/data-map')

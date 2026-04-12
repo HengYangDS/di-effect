@@ -14,7 +14,6 @@ Usage::
 # Imports
 # ============================================================================
 
-import json
 import subprocess
 from collections import defaultdict
 from datetime import date
@@ -30,11 +29,13 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.datetime import date_fromisoformat
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -90,10 +91,11 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the stale document report generator."""
-    args = SimpleNamespace(catalog=catalog, ownership=ownership, output=output)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        catalog=catalog,
+        ownership=ownership,
+        output=output,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -122,7 +124,7 @@ def _generate_stale_report(
         today = datetime.now(timezone.utc).date()
 
     catalog = _load_json(catalog_path)
-    ownership = _load_toml(ownership_path)
+    ownership = load_toml_mapping(ownership_path)
 
     entries = catalog.get('entries', [])
     stale_by_owner: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
@@ -186,7 +188,7 @@ def _generate_stale_report(
             lines.append('')
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    write_text(output_path, '\n'.join(lines) + '\n', encoding='utf-8')
     emit_line(f'Stale report: {total_stale}/{total_checked} stale, saved to {output_path}')
 
     return {
@@ -203,12 +205,7 @@ def _generate_stale_report(
 
 def _load_json(path: Path) -> Dict[str, Any]:
     """Load one JSON document from disk."""
-    return json.loads(path.read_text('utf-8'))
-
-
-def _load_toml(path: Path) -> Dict[str, Any]:
-    """Load one TOML document from disk."""
-    return tomllib.loads(path.read_text('utf-8'))
+    return load_json_mapping(path, encoding='utf-8')
 
 
 def _git_last_modified(path: str, root: Path) -> Optional[date]:

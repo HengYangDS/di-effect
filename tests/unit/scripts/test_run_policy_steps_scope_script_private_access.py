@@ -1,4 +1,4 @@
-﻿"""Tests for scoped script private-access policy wiring in run_policy."""
+"""Tests for scoped script private-access policy wiring in run_policy."""
 
 # ============================================================================
 # Imports
@@ -6,9 +6,9 @@
 
 import sys
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
+import di_effect_tooling.repo.policy.shared as policy_shared
 from scripts.run import run_policy
-from scripts.run.policy import change_flags as policy_change_flags
-from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
 # Tests
@@ -94,4 +94,3 @@ def test_policy_steps_scope_script_private_access_when_checker_changes(tmp_path)
         'scripts/checks/check_script_private_access.py',
         'scripts/run/demo.py',
     ]
-

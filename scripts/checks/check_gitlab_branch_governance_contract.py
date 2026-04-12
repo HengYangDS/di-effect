@@ -18,6 +18,7 @@ from typing import Tuple
 
 import di_effect_tooling.repo.branch_promotion.policy as branch_promotion_policy
 import di_effect_tooling.repo.gitlab_branch_governance_policy as gitlab_branch_governance_policy
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -219,7 +220,7 @@ def _validate_doc_contract(root: Path, issues: List[str]) -> None:
         )
         return
 
-    content = doc_path.read_text(encoding='utf-8-sig')
+    content = read_text(doc_path, encoding='utf-8')
     marker_begin = gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_DOC_MARKER_BEGIN
     marker_end = gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_DOC_MARKER_END
     begin_count = content.count(marker_begin)

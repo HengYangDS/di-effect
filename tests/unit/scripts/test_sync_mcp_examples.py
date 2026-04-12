@@ -4,12 +4,13 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_EXAMPLE_SAMPLE_VALUES
 from scripts.sync import sync_mcp_examples
+from tests._json import load_json_mapping_file
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -26,16 +27,14 @@ def test_resolve_example_target_path():
 def test_discover_example_source_files(tmp_path: Path):
     source_dir = tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR
     source_dir.mkdir(parents=True, exist_ok=True)
-    write_text(
+    write_json_mapping_file(
         source_dir / 'mcp.json',
-        json.dumps({'mcpServers': {'a': {'command': 'python'}}}, indent=2),
-        encoding='utf-8',
+        {'mcpServers': {'a': {'command': 'python'}}},
         ensure_parent=True,
     )
-    write_text(
+    write_json_mapping_file(
         source_dir / 'mcp.shared.json',
-        json.dumps({'mcpServers': {'b': {'command': 'python'}}}, indent=2),
-        encoding='utf-8',
+        {'mcpServers': {'b': {'command': 'python'}}},
         ensure_parent=True,
     )
     write_text(
@@ -105,8 +104,11 @@ def test_sync_examples_writes_and_check_passes(tmp_path: Path):
             },
         },
     }
-    write_text(
-        source_path, json.dumps(source_payload, indent=2), encoding='utf-8', ensure_parent=True
+    write_json_mapping_file(
+        source_path,
+        source_payload,
+        sort_keys=False,
+        ensure_parent=True,
     )
 
     assert (
@@ -120,7 +122,7 @@ def test_sync_examples_writes_and_check_passes(tmp_path: Path):
     )
 
     target_path = tmp_path / sync_mcp_examples._resolve_example_target_path(source_name)  # noqa: SLF001
-    target_payload = json.loads(target_path.read_text(encoding='utf-8'))
+    target_payload = load_json_mapping_file(target_path)
     assert target_payload['mcpServers']['context7']['env']['CONTEXT7_API_KEY'] == (
         'replace_with_context7_api_key'
     )
@@ -145,19 +147,17 @@ def test_sync_examples_check_detects_drift(tmp_path: Path):
     source_path.parent.mkdir(parents=True, exist_ok=True)
     target_path.parent.mkdir(parents=True, exist_ok=True)
 
-    source_path.write_text(
-        json.dumps(
-            {
-                '_comment': 'Skills overlay additions.',
-                'mcpServers': {
-                    'skills-search': {'command': 'npx', 'args': ['-y', 'skills-search-mcp@0.2.0']}
-                },
+    write_json_mapping_file(
+        source_path,
+        {
+            '_comment': 'Skills overlay additions.',
+            'mcpServers': {
+                'skills-search': {'command': 'npx', 'args': ['-y', 'skills-search-mcp@0.2.0']}
             },
-            indent=2,
-        ),
-        encoding='utf-8',
+        },
+        sort_keys=False,
     )
-    write_text(target_path, '{}\n', encoding='utf-8', ensure_parent=True)
+    write_json_mapping_file(target_path, {}, indent=None, ensure_parent=True)
 
     assert (
         sync_mcp_examples._sync_examples(  # noqa: SLF001
@@ -172,7 +172,7 @@ def test_sync_examples_check_detects_drift(tmp_path: Path):
 
 def test_sync_examples_removes_legacy_docs_memory_projection(tmp_path: Path):
     legacy_path = tmp_path / sync_mcp_examples.TOOLS_MCP_DIR / 'mcp.docs-memory.shared.example.json'
-    write_text(legacy_path, '{}\n', encoding='utf-8', ensure_parent=True)
+    write_json_mapping_file(legacy_path, {}, indent=None, ensure_parent=True)
 
     assert (
         sync_mcp_examples._sync_examples(  # noqa: SLF001

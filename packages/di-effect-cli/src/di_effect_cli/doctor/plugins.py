@@ -11,7 +11,6 @@ Boundary: Does not execute plugin code beyond inspection.
 
 import hashlib
 import importlib.util
-import json
 import os
 import sys
 from pathlib import Path
@@ -35,6 +34,7 @@ from di_effect_core.config.env import get_env_raw
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import validate_manifest_payload
 from di_effect_core.optional.core import require_callable
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
 from di_effect_tooling.repo.paths.cache import cache_file_path
@@ -191,12 +191,8 @@ def _cache_key() -> str:
 
 def _load_plugin_cache(path: Path) -> dict:
     try:
-        content = path.read_text(encoding='utf-8')
-    except OSError:
-        return {}
-    try:
-        payload = json.loads(content)
-    except json.JSONDecodeError:
+        payload = load_json_mapping(path, encoding='utf-8')
+    except (OSError, TypeError, ValueError):
         return {}
     if payload.get('version') != PLUGIN_CACHE_VERSION:
         return {}

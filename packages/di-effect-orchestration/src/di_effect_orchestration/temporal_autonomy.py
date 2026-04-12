@@ -617,6 +617,7 @@ def build_execution_report(
     """
     normalized_records = [dict(row) for row in records if isinstance(row, Mapping)]
     failed = [
+<<<<<<< HEAD
         row for row in normalized_records if str(row.get('status') or '').strip().lower() != 'success'
     ]
     payload = {
@@ -658,6 +659,58 @@ def build_schedule_payload(  # noqa: PLR0913
 
     Static payloads must not embed dynamic runtime facts such as submission time.
     Those belong to runtime-emitted runtime fact rows only.
+||||||| cdf0a5b61
+=======
+        row
+        for row in normalized_records
+        if str(row.get('status') or '').strip().lower() != 'success'
+    ]
+    payload = {
+        'generated_at': str(generated_at or '').strip(),
+        'profile': str(profile or '').strip().lower(),
+        'status': 'failed' if failed else 'success',
+        'judgment': 'failed' if failed else 'success',
+        'reason': 'stage_failed' if failed else '',
+        'ok': not failed,
+        'fail_fast': bool(fail_fast),
+        'records': normalized_records,
+        'failed': failed,
+    }
+    source_token = str(source or '').strip()
+    if source_token:
+        payload['source'] = source_token
+    return payload
+
+
+def build_schedule_payload(  # noqa: PLR0913
+    *,
+    job_name: str,
+    schedule_id: str,
+    workflow_name: str,
+    workflow_id: str,
+    namespace: str,
+    task_queue: str,
+    every_minutes: int,
+    profile: str,
+    cycle_stage: str,
+    verify_mode: str,
+    cycle_executor_mode: str,
+    metadata: Mapping[str, object],
+    command: object,
+    execution_timeout_seconds: int,
+    temporal_contract: Mapping[str, object],
+) -> Dict[str, object]:
+    """Build the canonical static schedule payload.
+
+<<<<<<< HEAD
+    Static payloads must not embed dynamic runtime facts such as submission time. Those belong to
+    runtime-emitted runtime fact rows only.
+||||||| cdf0a5b61
+=======
+    Static payloads must not embed dynamic runtime facts such as submission time.
+    Those belong to runtime-emitted runtime fact rows only.
+>>>>>>> dev
+>>>>>>> dev
     """
     normalized_job = normalize_job_name(job_name)
     normalized_command = _normalize_command(command)

@@ -314,9 +314,7 @@ def _collect_wrappers(root: Path) -> Tuple[Dict[str, str], List[str]]:
     issues: List[str] = []
     for path in _iter_scan_paths(root):
         rel = _normalize_rel(root, path)
-        text = read_text(path, encoding='utf-8', errors='ignore')
-        if text.startswith('\ufeff'):
-            text = text.lstrip('\ufeff')
+        text = read_text(path, encoding='utf-8')
         try:
             tree = ast.parse(text, filename=rel)
         except SyntaxError as exc:

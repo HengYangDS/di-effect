@@ -11,7 +11,7 @@ build-backend = "hatchling.build"
 [project]
 name = "di-effect-db"
 version = "0.3.0"
-description = "Database session helpers for di-effect"
+description = "Database provider helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "Apache-2.0" }
@@ -27,6 +27,7 @@ dependencies = [
   "di-effect-core>=0.3.0",
   "di-effect-compat>=0.3.0",
   "di-effect-stdlib>=0.3.0",
+  "di-effect-adapters>=0.3.0",
 
   # ---------------------------------------------------------------------------
   # Foundation (Type System + Metadata)

@@ -71,7 +71,7 @@ def load_runbook_cli_inventory(runbook: Path) -> List[Dict[str, str]]:
     """
     if not runbook.exists():
         return []
-    text = read_text(runbook, encoding='utf-8-sig')
+    text = read_text(runbook, encoding='utf-8')
     if RUNBOOK_CLI_INVENTORY_START_MARKER not in text:
         return []
     if RUNBOOK_CLI_INVENTORY_END_MARKER not in text:

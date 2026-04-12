@@ -21,7 +21,7 @@ from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
@@ -135,15 +135,12 @@ def run(
     Returns:
         Process exit code, where 0 is success.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         cwd=cwd,
         install=install,
         force_install=force_install,
         command=command,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

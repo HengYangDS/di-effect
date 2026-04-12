@@ -36,6 +36,120 @@ def test_collect_issues_flags_forbidden_legacy_term_without_context(tmp_path: Pa
     assert 'TaskMaster' in issues[0]
 
 
+def test_collect_issues_flags_claim_centric_kernel_language(tmp_path: Path):
+    target = tmp_path / 'docs' / 'active.md'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        'The claim-centric living system remains the active kernel.\n', encoding='utf-8'
+    )
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('docs/active.md',),
+    )
+    assert len(issues) == 1
+    assert 'claim-centric kernel' in issues[0]
+
+
+def test_collect_issues_flags_fixed_seat_numerology(tmp_path: Path):
+    target = tmp_path / 'docs' / 'active.md'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        'Stable control surface is 1 human + 1 coordinator + 6 core worker seats + 2 optional expansion seats.\n',
+        encoding='utf-8',
+    )
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('docs/active.md',),
+    )
+    assert len(issues) == 1
+    assert 'fixed seat numerology' in issues[0]
+
+
+def test_collect_issues_flags_legacy_universal_gate_event_type(tmp_path: Path):
+    target = tmp_path / 'docs' / 'active.md'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('The active report still reads universal_gate.run rows.\n', encoding='utf-8')
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('docs/active.md',),
+    )
+    assert len(issues) == 1
+    assert 'legacy universal-gate event type' in issues[0]
+
+
+def test_collect_issues_flags_chronicle_events_residue(tmp_path: Path):
+    target = tmp_path / 'docs' / 'active.md'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        'The active runtime still imports chronicle_events helpers.\n', encoding='utf-8'
+    )
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('docs/active.md',),
+    )
+    assert len(issues) == 1
+    assert 'chronicle_events residue' in issues[0]
+
+
+def test_collect_issues_flags_legacy_type_chronicle_shim(tmp_path: Path):
+    target = tmp_path / 'docs' / 'active.md'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        'Chronicle rows still expose legacy_type in active execution.\n', encoding='utf-8'
+    )
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('docs/active.md',),
+    )
+    assert len(issues) == 1
+    assert 'legacy_type chronicle shim' in issues[0]
+
+
+def test_collect_issues_flags_opportunity_telemetry_residue(tmp_path: Path):
+    target = tmp_path / 'docs' / 'active.md'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        'Active runtime still imports di_effect_tooling.repo.opportunity_telemetry.\n',
+        encoding='utf-8',
+    )
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('docs/active.md',),
+    )
+    assert len(issues) == 1
+    assert 'opportunity_telemetry residue' in issues[0]
+
+
+def test_collect_issues_flags_workflow_telemetry_residue(tmp_path: Path):
+    target = tmp_path / 'docs' / 'active.md'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        'Active code still imports di_effect_tooling.workflow.telemetry.\n', encoding='utf-8'
+    )
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('docs/active.md',),
+    )
+    assert len(issues) == 1
+    assert 'workflow.telemetry residue' in issues[0]
+
+
+def test_allows_legacy_context_requires_explicit_context() -> None:
+    assert (
+        module._allows_legacy_context(
+            'Chronicle rows still expose legacy_type in active execution.'
+        )
+        is False
+    )  # noqa: SLF001
+
+
+def test_allows_legacy_context_accepts_explicit_legacy_residue_note() -> None:
+    assert (
+        module._allows_legacy_context('legacy residue remains documented for migration only.')
+        is True
+    )  # noqa: SLF001
+
+
 def test_collect_issues_allows_legacy_term_in_historical_context(tmp_path: Path):
     target = tmp_path / 'docs' / 'active.md'
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -51,6 +165,20 @@ def test_collect_issues_passes_without_forbidden_terms(tmp_path: Path):
     target = tmp_path / 'docs' / 'active.md'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('Control plane remains provider-agnostic in active mode.\n', encoding='utf-8')
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('docs/active.md',),
+    )
+    assert issues == []
+
+
+def test_collect_issues_allows_historical_filename_tokens(tmp_path: Path):
+    target = tmp_path / 'docs' / 'active.md'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        '[BP-023](bp-023-claim-centric-living-system-blueprint.md): Subject-Transition Kernel Blueprint\n',
+        encoding='utf-8',
+    )
     issues = module._collect_issues(  # noqa: SLF001
         tmp_path,
         targets=('docs/active.md',),

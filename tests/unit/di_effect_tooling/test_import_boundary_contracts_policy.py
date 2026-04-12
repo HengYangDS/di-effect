@@ -3,6 +3,7 @@
 import importlib
 
 import di_effect_tooling.repo.import_boundary_contracts_policy as import_boundary_contracts_policy
+from tests._toml import write_toml_mapping_text_file
 
 
 def test_defaults_are_loaded():
@@ -34,9 +35,10 @@ def test_defaults_are_loaded():
     )
 
 
-def test_policy_can_load_external_toml_from_legacy_env(monkeypatch, tmp_path):
+def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'import_boundary_contracts.toml'
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[scan]',
@@ -60,10 +62,8 @@ def test_policy_can_load_external_toml_from_legacy_env(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
-    monkeypatch.delenv('DI_EFFECT_IMPORT_BOUNDARY_CONTRACTS_PATH', raising=False)
-    monkeypatch.setenv('DI_EFFECT_INTERNAL_IMPORTS_POLICY_PATH', str(policy_path))
+    monkeypatch.setenv('DI_EFFECT_IMPORT_BOUNDARY_CONTRACTS_PATH', str(policy_path))
     module = importlib.reload(import_boundary_contracts_policy)
     try:
         assert module.IMPORT_BOUNDARY_SCAN_ROOTS == ('scripts',)
@@ -74,9 +74,12 @@ def test_policy_can_load_external_toml_from_legacy_env(monkeypatch, tmp_path):
             'di_effect_core.injector.plan_ops',
         )
         assert {'Result', 'Injector'} == module.IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES
+        assert module.IMPORT_BOUNDARY_ALLOWED_TARGET_IDS_BY_PATH_PREFIX['scripts/'] == (
+            'pkg:di-effect-tooling',
+        )
         assert module.IMPORT_BOUNDARY_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX['scripts/'] == (
             'di-effect-tooling',
         )
     finally:
-        monkeypatch.delenv('DI_EFFECT_INTERNAL_IMPORTS_POLICY_PATH', raising=False)
+        monkeypatch.delenv('DI_EFFECT_IMPORT_BOUNDARY_CONTRACTS_PATH', raising=False)
         importlib.reload(module)

@@ -18,8 +18,8 @@ from typing import Optional
 from typing import Sequence
 
 import di_effect_tooling.repo.autonomy_runtime_docker_services as docker_runtime_services
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_tooling.process.commands import find_executable
-from di_effect_tooling.repo._autonomy_runtime_docker_common import _coerce_int
 from di_effect_tooling.repo._autonomy_runtime_docker_common import _compose_base_args
 from di_effect_tooling.repo._autonomy_runtime_docker_common import _docker_ci_not_checked
 from di_effect_tooling.repo._autonomy_runtime_docker_common import _docker_down
@@ -128,9 +128,9 @@ def probe_docker_runtime(*, timeout_seconds: int) -> Dict[str, object]:
             'docker_path': '',
         }
     compose = _safe_run_command(['docker', 'compose', 'version'], timeout_seconds=timeout_seconds)
-    compose_available = _coerce_int(compose.get('returncode', 1), default=1) == 0
+    compose_available = normalize_int(compose.get('returncode', 1), default=1) == 0
     info = _safe_run_command(['docker', 'info'], timeout_seconds=timeout_seconds)
-    if _coerce_int(info.get('returncode', 1), default=1) != 0:
+    if normalize_int(info.get('returncode', 1), default=1) != 0:
         return {
             'available': False,
             'compose_available': compose_available,
@@ -351,7 +351,7 @@ def _handle_start_action(context: SimpleNamespace) -> Dict[str, object]:
         build=context.build,
         timeout_seconds=context.timeout_seconds,
     )
-    if _coerce_int(up.get('exit_code', 1), default=1) != 0:
+    if normalize_int(up.get('exit_code', 1), default=1) != 0:
         return up
     ready = docker_runtime_services.wait_for_required_services_ready(
         service_name=context.service_name,
@@ -393,7 +393,7 @@ def _handle_restart_action(context: SimpleNamespace) -> Dict[str, object]:
         Dict[str, object]: Restart-action payload.
     """
     down = _run_docker_down(context=context)
-    if _coerce_int(down.get('exit_code', 1), default=1) != 0:
+    if normalize_int(down.get('exit_code', 1), default=1) != 0:
         return {
             'exit_code': 1,
             'issues': ['docker_down_failed_during_restart'],
@@ -408,7 +408,7 @@ def _handle_restart_action(context: SimpleNamespace) -> Dict[str, object]:
         build=context.build,
         timeout_seconds=context.timeout_seconds,
     )
-    if _coerce_int(up.get('exit_code', 1), default=1) != 0:
+    if normalize_int(up.get('exit_code', 1), default=1) != 0:
         return up
     ready = docker_runtime_services.wait_for_required_services_ready(
         service_name=context.service_name,
@@ -491,7 +491,7 @@ def _handle_reap_orphans_action(context: SimpleNamespace) -> Dict[str, object]:
     if not _docker_service_running(status, context.service_name):
         return {'exit_code': 0, 'issues': [], 'details': {'message': 'container_not_running'}}
     result = _run_inner_runtime_action(context=context, action='reap-orphans')
-    if _coerce_int(result.get('exit_code', 1), default=1) != 0:
+    if normalize_int(result.get('exit_code', 1), default=1) != 0:
         result = dict(result)
         result['issues'] = ['docker_reap_orphans_failed']
     return result
@@ -542,7 +542,7 @@ def _handle_doctor_action(context: SimpleNamespace) -> Dict[str, object]:
     inner = {'exit_code': 0, 'stdout': '', 'stderr': ''}
     if _docker_service_running(status, context.service_name):
         inner = _run_inner_runtime_action(context=context, action='doctor')
-        if _coerce_int(inner.get('exit_code', 1), default=1) != 0:
+        if normalize_int(inner.get('exit_code', 1), default=1) != 0:
             issues.append('docker_runtime_inner_doctor_failed')
     else:
         issues.append('docker_runtime_service_not_running')
@@ -564,7 +564,7 @@ def _handle_recover_action(context: SimpleNamespace) -> Dict[str, object]:
         Dict[str, object]: Recover-action payload.
     """
     down = _run_docker_down(context=context)
-    if _coerce_int(down.get('exit_code', 1), default=1) != 0:
+    if normalize_int(down.get('exit_code', 1), default=1) != 0:
         return {'exit_code': 1, 'issues': ['docker_recover_down_failed'], 'details': {'down': down}}
     up = docker_runtime_services.docker_up_runtime(
         root=context.root,
@@ -575,7 +575,7 @@ def _handle_recover_action(context: SimpleNamespace) -> Dict[str, object]:
         build=context.build,
         timeout_seconds=context.timeout_seconds,
     )
-    if _coerce_int(up.get('exit_code', 1), default=1) != 0:
+    if normalize_int(up.get('exit_code', 1), default=1) != 0:
         return {'exit_code': 1, 'issues': ['docker_recover_up_failed'], 'details': {'up': up}}
     required_ready = docker_runtime_services.wait_for_required_services_ready(
         service_name=context.service_name,
@@ -606,7 +606,7 @@ def _handle_recover_action(context: SimpleNamespace) -> Dict[str, object]:
             'details': {'down': down, 'up': up, 'ready': ready},
         }
     doctor = _run_inner_runtime_action(context=context, action='doctor')
-    code = _coerce_int(doctor.get('exit_code', 1), default=1)
+    code = normalize_int(doctor.get('exit_code', 1), default=1)
     return {
         'exit_code': code,
         'issues': [] if code == 0 else ['docker_recover_doctor_failed'],
