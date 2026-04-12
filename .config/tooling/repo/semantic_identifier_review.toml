@@ -28,6 +28,36 @@ tokens = ["current", "latest", "tmp", "manager"]
 max_sunset_days = 180
 
 [[module_entries]]
+path = "scripts/checks/check_docs_toml_helper_usage.py"
+decision = "retain"
+reason = "helper names the specialized check module for documentation-TOML metadata integrity."
+
+[[module_entries]]
+path = "scripts/checks/check_mapping_helper_usage.py"
+decision = "retain"
+reason = "helper names the specialized check module for architectural IO helper alignment."
+
+[[module_entries]]
+path = "scripts/checks/check_package_metadata_helper_usage.py"
+decision = "retain"
+reason = "helper names the specialized check module for package metadata accessor usage."
+
+[[module_entries]]
+path = "tests/unit/scripts/test_check_docs_toml_helper_usage.py"
+decision = "retain"
+reason = "helper identifies the test target for documentation-TOML check module."
+
+[[module_entries]]
+path = "tests/unit/scripts/test_check_mapping_helper_usage.py"
+decision = "retain"
+reason = "helper identifies the test target for mapping-helper check module."
+
+[[module_entries]]
+path = "tests/unit/scripts/test_check_package_metadata_helper_usage.py"
+decision = "retain"
+reason = "helper identifies the test target for package-metadata check module."
+
+[[module_entries]]
 path = "packages/di-effect-core/src/di_effect_core/scope/manager.py"
 decision = "retain"
 reason = "manager names the public scope lifecycle coordination surface anchored by ScopeManager."
@@ -36,6 +66,12 @@ reason = "manager names the public scope lifecycle coordination surface anchored
 path = "tests/unit/di_effect_tooling/test_skill_discovery_helpers.py"
 decision = "retain"
 reason = "helpers distinguishes the test target group for skill-discovery support modules under di_effect_tooling.repo."
+
+[[structured_key_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/governance_kernel/support.py"
+key = "require_owner"
+decision = "retain"
+reason = "_owner suffix identifies mandatory identity attributes within the governance kernel."
 
 [[structured_key_entries]]
 path = "packages/di-effect-data/src/di_effect_data/bi.py"
@@ -48,12 +84,6 @@ path = "packages/di-effect-cli/src/di_effect_cli/agents/commands/task_contracts.
 key = "owner"
 decision = "retain"
 reason = "owner remains a deprecated compatibility alias while task contracts migrate to responsible_agent_id."
-
-[[structured_key_entries]]
-path = "packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py"
-key = "owner"
-decision = "retain"
-reason = "owner is read only to project pre-migration control-plane events into responsible_agent_id."
 
 [[structured_key_entries]]
 path = "packages/di-effect-cli/src/di_effect_cli/agents/commands/projection.py"
@@ -78,6 +108,24 @@ path = "scripts/maintenance/format_migration_audit.py"
 key = "counts_by_owner"
 decision = "retain"
 reason = "counts_by_owner is an aggregate report bucket keyed by owner, not a durable schema field."
+
+[[symbol_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/agents/state/executions.py"
+symbol = "current_execution_for_task"
+decision = "retain"
+reason = "current denotes the resolved active execution for a specific task context."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/constants.py"
+symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV"
+decision = "retain"
+reason = "latest denotes the stable alias path carried by the environment contract."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution_store.py"
+symbol = "current_execution_for_task"
+decision = "retain"
+reason = "current denotes the resolved active execution for a specific task context."
 
 [[symbol_entries]]
 path = "packages/di-effect-cli/src/di_effect_cli/agents/git/branches.py"
@@ -246,12 +294,6 @@ path = "scripts/maintenance/diff_compliance_report.py"
 symbol = "DEFAULT_CURRENT"
 decision = "retain"
 reason = "current names the active compliance report input paired against a baseline."
-
-[[symbol_entries]]
-path = "scripts/run/policy/constants.py"
-symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV"
-decision = "retain"
-reason = "latest denotes the stable alias path carried by the environment contract."
 
 [[symbol_entries]]
 path = "scripts/run/run_ty.py"

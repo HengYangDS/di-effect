@@ -9,7 +9,6 @@ Boundary: only check Python sources; skip gracefully on unsupported Python runti
 # Imports
 # ============================================================================
 
-import json
 import re
 import sys
 from pathlib import Path
@@ -22,10 +21,12 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import load_json_document
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -33,6 +34,7 @@ from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.process.commands import require_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.python.policy import load_python_config
+from di_effect_tooling.python.policy import require_python_config_version
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.paths.formatting import normalize_path
@@ -98,19 +100,16 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
-        paths=paths,
-        baseline=baseline,
-        refresh_baseline=refresh_baseline,
-        fail_on_new=fail_on_new,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        paths=paths,
+        baseline=baseline,
+        refresh_baseline=refresh_baseline,
+        fail_on_new=fail_on_new,
     )
     return _run(args)
 
@@ -394,7 +393,7 @@ def _uses_default_baseline(path: Path, root: Path) -> bool:
 def _load_baseline(path: Path) -> Optional[Set[Tuple[str, int, int, str, str]]]:
     """Load baseline keys from JSON payload."""
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
+        payload = load_json_document(path)
     except OSError as exc:
         emit_line(f'Unable to read ty baseline {path.as_posix()}: {exc}', file=sys.stderr)
         return None
@@ -456,8 +455,7 @@ def _write_baseline(path: Path, diagnostics: List[Dict[str, Any]]) -> None:
         'format': 'concise',
         'diagnostics': entries,
     }
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    write_json_mapping(path, payload, ensure_parent=True)
 
 
 def _resolve_targets(root: Path, paths: List[Path]) -> List[str]:
@@ -519,23 +517,11 @@ def _build_command(*, executable: str, root: Path, targets: List[str]) -> List[s
 
 def _load_min_supported_python(root: Path) -> Tuple[int, int]:
     """Load the minimum Python version for ty from tool.di_effect.python."""
-    config = load_python_config(root)
-    target = config.get('ty')
-    if not target:
-        emit_line('tool.di_effect.python.ty is required', file=sys.stderr)
-        raise SystemExit(1)
-    return _parse_python_version(target)
-
-
-def _parse_python_version(value: str) -> Tuple[int, int]:
-    """Parse major.minor Python version text into a tuple."""
-    parts = [int(item) for item in re.findall(r'\d+', value)[:2]]
-    if not parts:
-        emit_line('Invalid python version in tool.di_effect.python.ty', file=sys.stderr)
-        raise SystemExit(1)
-    if len(parts) == 1:
-        parts.append(0)
-    return parts[0], parts[1]
+    try:
+        return require_python_config_version(load_python_config(root), key='ty')
+    except ValueError as exc:
+        emit_line(str(exc), file=sys.stderr)
+        raise SystemExit(1) from exc
 
 
 def _resolve_extra_search_paths(root: Path) -> List[str]:

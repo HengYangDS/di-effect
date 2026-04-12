@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import sys
 import tempfile
@@ -14,10 +13,11 @@ from typing import List
 from typing import Optional
 
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -157,7 +157,12 @@ def run(  # noqa: PLR0913
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         repo_root_path=repo_root_path,
         profile=profile,
         shared_config=shared_config,
@@ -174,14 +179,6 @@ def run(  # noqa: PLR0913
         inspector_timeout=inspector_timeout,
         output_path=output_path,
         keep_rendered=keep_rendered,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -371,11 +368,11 @@ def _validate_rendered_contract(path: Path) -> List[str]:
     """Validate the rendered MCP contract structure."""
     issues: List[str] = []
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, ValueError) as exc:
-        return [f'Unable to parse rendered config {path}: {exc}']
-    if not isinstance(payload, dict):
+        payload = load_json_mapping(path)
+    except TypeError:
         return ['Rendered MCP config must be a JSON object.']
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        return [f'Unable to parse rendered config {path}: {exc}']
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):
         return ['Rendered MCP config is missing object field "mcpServers".']

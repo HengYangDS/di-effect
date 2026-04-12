@@ -21,6 +21,7 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import git_head_sha
 
@@ -182,10 +183,9 @@ def _load_changed_scope_from_manifest(manifest: Path) -> Optional[List[str]]:
         Optional[List[str]]: Normalized changed-file paths or None on read failure.
     """
     try:
-        content = manifest.read_text(encoding='utf-8', errors='replace')
+        return _normalize_rel_paths(read_lines(manifest, encoding='utf-8'))
     except OSError:
         return None
-    return _normalize_rel_paths(content.splitlines())
 
 
 def _load_changed_scope_from_git(root: Path) -> Optional[List[str]]:

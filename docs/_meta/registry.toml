@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-04-10"
+updated = "2026-04-12"
 source = "docos"
 
 [[domains]]
@@ -629,6 +629,18 @@ notes = ""
 doc_id = "DOC-ADR-130"
 path = "adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md"
 title = "ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-132"
+path = "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md"
+title = "ADR-040: Package Topology and Canonical Host Convergence"
 type = "spec"
 domain = "ADR"
 status = "active"
@@ -3388,7 +3400,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-OPS-038"
 path = "operations/blueprint/bp-026-tao-system-full-landing-plan.md"
-title = "Tao System Full Landing Plan and Batch Fracture Program"
+title = "BP-026: Tao System Full Landing Plan and Batch Fracture Program"
 type = "spec"
 domain = "OPS"
 status = "active"

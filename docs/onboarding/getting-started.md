@@ -27,10 +27,12 @@ cd di-effect
 
 ```bash
 uv venv var/venvs/dev --python 3.12
-uv pip sync .config/requirements/requirements-dev.lock
+uv pip sync --python var/venvs/dev/bin/python .config/requirements/requirements-dev.lock
+var/venvs/dev/bin/python -m scripts.checks.check_dev_toolchain_runtime
 ```
 
 Lockfile: [requirements-dev.lock](../../.config/requirements/requirements-dev.lock).
+On Windows, replace `var/venvs/dev/bin/python` with `var/venvs/dev/Scripts/python.exe`.
 
 Optional dependency profiles (pick only what you need, and at most one pydantic2 profile per env):
 
@@ -62,18 +64,25 @@ Fallback floating profiles:
 
 ```bash
 python -m venv var/venvs/dev
-# activate venv with your shell
-python -m pip install --upgrade pip
-python -m pip install -r .config/requirements/requirements-dev.lock
+var/venvs/dev/bin/python -m pip install --upgrade pip
+var/venvs/dev/bin/python -m pip install -r .config/requirements/requirements-dev.lock
+var/venvs/dev/bin/python -m scripts.checks.check_dev_toolchain_runtime
 ```
 
 If lockfile is unavailable for your workflow, use:
 
 ```bash
-python -m pip install -r .config/requirements/requirements-dev.txt
+var/venvs/dev/bin/python -m pip install -r .config/requirements/requirements-dev.txt
 ```
 
 Fallback file: [requirements-dev.txt](../../.config/requirements/requirements-dev.txt).
+On Windows, replace `var/venvs/dev/bin/python` with `var/venvs/dev/Scripts/python.exe`.
+
+If the active interpreter later drifts and `mdformat` / `pre_commit` disappear, repair it in place:
+
+```bash
+python -m scripts.checks.check_dev_toolchain_runtime --repair
+```
 
 ---
 

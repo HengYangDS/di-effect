@@ -386,7 +386,7 @@ exception_policy = "central_registry_only"
 [pivots.repo.work.measure]
 earliest_stage = "commit"
 changed_only = false
-prove = ["work-tracking-static"]
+prove = ["work-tracking-provider-contract", "work-tracking-static"]
 derive = []
 construct = []
 

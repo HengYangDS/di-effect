@@ -390,8 +390,8 @@ This workflow stays aligned with the surrounding repository planes:
 
 1. **OpenSpec** owns proposal / delta / design / tasks / archive truth.
 1. **DocOS** owns documentation classification, discoverability, stable paths, and governance.
-1. **YouTrack/GitLab control-plane tooling** owns execution state, ownership transitions,
-   and delivery coordination.
+1. **Local worktree coordination + GitLab projection tooling** owns execution slicing, remote
+   review, ownership transitions, and delivery coordination.
 1. **Docker/CI/runtime tooling** owns executable proof and runtime validation.
 
 That split keeps SSOT boundaries explicit and prevents the spec layer from absorbing

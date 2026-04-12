@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.generate import generate_governance_mapping as module
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -105,7 +106,7 @@ def test_check_artifacts_detects_legacy_generated_timestamp_line(tmp_path):
     output_md = tmp_path / 'mapping.md'
     docs_output = tmp_path / 'mapping.docs.md'
 
-    output_json.write_text('{}\n', encoding='utf-8')
+    write_json_mapping_file(output_json, {}, indent=None)
     output_md.write_text(
         markdown.replace(
             '- Total policies: 1',
@@ -258,7 +259,7 @@ def test_run_check_mode_only_caches_success(monkeypatch, tmp_path: Path):
 
     def _fake_check(**kwargs):  # noqa: ANN001
         output_json.parent.mkdir(parents=True, exist_ok=True)
-        output_json.write_text('{"summary":{}}\n', encoding='utf-8')
+        write_json_mapping_file(output_json, {'summary': {}}, indent=None)
         output_md.parent.mkdir(parents=True, exist_ok=True)
         output_md.write_text('# Governance Mapping\n', encoding='utf-8')
         docs_output.parent.mkdir(parents=True, exist_ok=True)

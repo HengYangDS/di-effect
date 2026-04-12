@@ -17,7 +17,7 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
-from di_effect_tooling.repo._autonomy_runtime_docker_common import _coerce_int
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_tooling.repo._autonomy_runtime_docker_common import (
     _collect_single_docker_service_status,
 )
@@ -105,7 +105,7 @@ def collect_docker_runtime_status(
     )
     output = str(compose_ps.get('stdout') or '')
     status['compose_ps'] = output.strip()
-    if _coerce_int(compose_ps.get('returncode', 1), default=1) == 0:
+    if normalize_int(compose_ps.get('returncode', 1), default=1) == 0:
         status['orphan_containers'] = _parse_orphans(output)
 
     service_statuses: Dict[str, Dict[str, object]] = {}
@@ -200,7 +200,7 @@ def docker_up_runtime(
         command.append('--build')
     command.extend(normalized_services)
     result = _safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
-    code = _coerce_int(result.get('returncode', 1), default=1)
+    code = normalize_int(result.get('returncode', 1), default=1)
     payload = {
         'exit_code': code,
         'issues': [] if code == 0 else ['docker_compose_up_failed'],
@@ -223,7 +223,7 @@ def docker_up_runtime(
             timeout_seconds=timeout_seconds,
         )
         payload['post_up_prune'] = prune
-        if _coerce_int(prune.get('returncode', 1), default=1) != 0:
+        if normalize_int(prune.get('returncode', 1), default=1) != 0:
             payload['exit_code'] = 1
             payload['issues'] = ['docker_post_up_image_prune_failed']
     return payload

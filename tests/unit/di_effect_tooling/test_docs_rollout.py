@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from di_effect_tooling.docs.rollout import merge_rollout_defaults
 from di_effect_tooling.docs.rollout import select_rollout_batches
 
@@ -19,20 +20,18 @@ from di_effect_tooling.docs.rollout import select_rollout_batches
 def test_merge_rollout_defaults_applies_repo_defaults(tmp_path):
     defaults = tmp_path / '.config' / 'tooling' / 'docs' / 'docos_defaults.toml'
     defaults.parent.mkdir(parents=True, exist_ok=True)
-    defaults.write_text(
-        '\n'.join(
-            [
-                '[docos_rollout]',
-                'mode = "check"',
-                'from_batch = "plan"',
-                'to_batch = "quality"',
-                'report_root = "var/reports/custom-docos"',
-                'quality_root = "docs"',
-                'zone_roots = ["docs", "rules", "skills", "openspec", "tools"]',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        defaults,
+        {
+            'docos_rollout': {
+                'mode': 'check',
+                'from_batch': 'plan',
+                'to_batch': 'quality',
+                'report_root': 'var/reports/custom-docos',
+                'quality_root': 'docs',
+                'zone_roots': ['docs', 'rules', 'skills', 'openspec', 'tools'],
+            }
+        },
     )
     args = SimpleNamespace(
         mode=None,

@@ -21,7 +21,7 @@
 该执行器做三件事：
 
 1. 可选先执行一次 `run_work_tracking_daily_reconcile`（仅作为命令能力，不构成节奏目标）。
-1. 从 `reconcile_daily/index.ndjson` 读取最近 N 次对账结果。
+1. 从 `reconcile_daily/index.jsonl` 读取最近 N 次对账结果。
 1. 输出 `pass/blocked` 判定，并归档稳定窗口报告。
 
 默认关键参数：
@@ -35,7 +35,7 @@
 
 1. latest：`var/artifacts/work_tracking/stability_window/latest.json`
 1. archive：`var/artifacts/work_tracking/stability_window/archive/stability_window.<run_id>.json`
-1. index：`var/artifacts/work_tracking/stability_window/index.ndjson`
+1. index：`var/artifacts/work_tracking/stability_window/index.jsonl`
 
 触发规则：
 
@@ -51,7 +51,7 @@
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS=true`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_RUN_DAILY=false`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT=false`
-1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson`
+1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.jsonl`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON=var/artifacts/work_tracking/stability_window/switch_youtrack/policy.json`
 
 阶段编排接入（可选）：
@@ -62,7 +62,7 @@
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRE_OK_STATUS=true`
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_RUN_DAILY=false`
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_EXIT_ON_DRIFT=false`
-1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson`
+1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.jsonl`
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_OUTPUT_JSON=var/artifacts/work_tracking/stability_window/switch_youtrack/cutover_stage.json`
 
 ---

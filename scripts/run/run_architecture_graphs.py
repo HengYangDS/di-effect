@@ -4,18 +4,18 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -151,7 +151,12 @@ def run(  # noqa: PLR0913 - CLI options surface
     Returns:
         Process exit code, where 0 is success.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         package=package,
         source=source,
         likec4_dir=likec4_dir,
@@ -167,14 +172,6 @@ def run(  # noqa: PLR0913 - CLI options surface
         skip_pydeps=skip_pydeps,
         skip_pyan=skip_pyan,
         skip_pyreverse=skip_pyreverse,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -209,8 +206,11 @@ def _append_step(
 def _write_summary(summary: Dict[str, object], path: Path) -> None:
     """Write the summary report to disk."""
     output_path = ensure_output_file(path)
-    output_path.write_text(
-        json.dumps(summary, indent=2, sort_keys=True) + '\n',
+    write_json_document(
+        output_path,
+        summary,
+        indent=2,
+        sort_keys=True,
         encoding='utf-8',
     )
     emit_line(f'Summary: {format_path(output_path, SCRIPT_ROOT)}')
@@ -245,7 +245,7 @@ def _should_skip_changed_only(args) -> bool:
     return True
 
 
-def _run(args) -> int:
+def _run(args: SimpleNamespace) -> int:
     """Execute architecture graph generation."""
     env = apply_pythonpath()
     if args.changed_only and _should_skip_changed_only(args):

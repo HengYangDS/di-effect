@@ -325,10 +325,10 @@ def test_resolve_openspec_command_returns_shared_fallback(monkeypatch):
     monkeypatch.setattr(
         module,
         'resolve_openspec_command',
-        lambda *, strict_powershell_host: ['openspec'],
+        lambda *, strict_powershell_host: ['npx', '--yes', '@fission-ai/openspec'],
     )
 
-    assert module._resolve_openspec_command() == ['openspec']  # noqa: SLF001
+    assert module._resolve_openspec_command() == ['npx', '--yes', '@fission-ai/openspec']  # noqa: SLF001
 
 
 def test_resolve_openspec_command_propagates_shared_resolution_error(monkeypatch):

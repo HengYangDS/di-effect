@@ -16,6 +16,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc.events import normalize_cdc_events
 
 # ============================================================================
@@ -50,9 +51,9 @@ def merge_latest_rows(
     merged: Dict[str, Mapping[str, object]] = {}
     for row in [item for source in sources for item in list(source)]:
         key = str(row[key_field])
-        ts_value = _coerce_int(row[ts_field])
+        ts_value = normalize_int(row[ts_field])
         existing = merged.get(key)
-        if existing is None or ts_value >= _coerce_int(existing[ts_field]):
+        if existing is None or ts_value >= normalize_int(existing[ts_field]):
             merged[key] = row
     return list(merged.values())
 
@@ -87,7 +88,7 @@ def build_multi_source_cdc_payload(
     latest_source: Dict[str, str] = {}
 
     combined = rdbms_list + csv_list
-    combined_sorted = sorted(combined, key=lambda item: _coerce_int(item[ts_field]))
+    combined_sorted = sorted(combined, key=lambda item: normalize_int(item[ts_field]))
     excluded_fields = {source_field, ts_field}
     for row in combined_sorted:
         pk = str(row[key_field])
@@ -95,7 +96,7 @@ def build_multi_source_cdc_payload(
         sources_by_pk.setdefault(pk, set()).add(source)
         seq_by_pk[pk] = seq_by_pk.get(pk, 0) + 1
         latest_source[pk] = source
-        ts_value = _coerce_int(row[ts_field])
+        ts_value = normalize_int(row[ts_field])
         if after_fields is None:
             after = {key: row[key] for key in row if key not in excluded_fields}
         else:
@@ -146,32 +147,6 @@ def _to_ts(value: int) -> str:
     hour = value // 60
     minute = value % 60
     return f'2026-01-01T{hour:02d}:{minute:02d}:00'
-
-
-def _coerce_int(value: object, default: int = 0) -> int:
-    """Coerce a value into an integer.
-
-    Args:
-        value (object): Candidate value to coerce.
-        default (int): Default value returned when coercion fails.
-
-    Returns:
-        int: Coerced integer value.
-    """
-    if value is None:
-        return default
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return default
-    return default
 
 
 # ============================================================================

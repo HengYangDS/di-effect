@@ -15,7 +15,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.mdformat import format_markdown
@@ -26,6 +26,8 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 # CLI
 # ============================================================================
+
+CHECK_TITLE = 'Markdown format idempotence'
 
 PATHS_ARGUMENT = typer.Argument(
     None,
@@ -47,10 +49,9 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run idempotence validation for markdown formatting."""
-    args = SimpleNamespace(paths=paths)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        paths=paths,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -69,10 +70,28 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     candidates = resolve_doc_paths(root, paths=args.paths, repo_root=root)
     if not candidates:
-        emit_check_skip('Markdown format idempotence', reason='no markdown files to check')
+        emit_check_skip(CHECK_TITLE, reason='no markdown files to check')
         return 0
 
     config_dir = resolve_mdformat_config_dir(root)
+    try:
+        _ensure_formatter_runtime(root=root, config_dir=config_dir)
+    except Exception as exc:  # pragma: no cover - defensive path
+        emit_check_failure_report(
+            CHECK_TITLE,
+            rows=[
+                ('Files checked', 0),
+                ('Formatter errors', 1),
+            ],
+            issues=[str(exc)],
+            hint=(
+                'repair the active interpreter with '
+                '"python -m scripts.checks.check_dev_toolchain_runtime --repair" '
+                'before checking markdown idempotence'
+            ),
+        )
+        return 1
+
     non_idempotent: List[str] = []
     failures: List[str] = []
 
@@ -85,19 +104,23 @@ def _run(args: SimpleNamespace) -> int:
 
     if failures:
         emit_check_failure_report(
-            'Markdown format idempotence',
+            CHECK_TITLE,
             rows=[
                 ('Files checked', len(candidates)),
                 ('Formatter errors', len(failures)),
             ],
             issues=failures,
-            hint='fix formatter runtime errors before checking markdown idempotence',
+            hint=(
+                'repair the active interpreter with '
+                '"python -m scripts.checks.check_dev_toolchain_runtime --repair" '
+                'or fix formatter runtime errors before checking markdown idempotence'
+            ),
         )
         return 1
 
     if non_idempotent:
         emit_check_failure_report(
-            'Markdown format idempotence',
+            CHECK_TITLE,
             rows=[
                 ('Files checked', len(candidates)),
                 ('Non-idempotent files', len(non_idempotent)),
@@ -109,7 +132,7 @@ def _run(args: SimpleNamespace) -> int:
         return 1
 
     emit_check_success(
-        'Markdown format idempotence',
+        CHECK_TITLE,
         detail='checked {0}'.format(_render_file_count(len(candidates))),
     )
     return 0
@@ -129,6 +152,16 @@ def _is_idempotent(*, path: Path, config_dir: Optional[Path]) -> bool:
     return first == second
 
 
+def _ensure_formatter_runtime(*, root: Path, config_dir: Optional[Path]) -> None:
+    """Fail early when the canonical markdown formatter runtime is unavailable."""
+    _ = root
+    _format_once(
+        path=Path('docs/_formatter_runtime_probe.md'),
+        content='# Formatter Runtime Probe\n',
+        config_dir=config_dir,
+    )
+
+
 def _read_text(path: Path) -> str:
     """Read UTF-8 markdown text."""
     return path.read_bytes().decode()
@@ -136,19 +169,7 @@ def _read_text(path: Path) -> str:
 
 def _format_once(*, path: Path, content: str, config_dir: Optional[Path]) -> str:
     """Format markdown content once with canonical options."""
-    try:
-        return format_markdown(path, content, config_dir=config_dir)
-    except ModuleNotFoundError as exc:
-        if _is_mdformat_import_error(exc):
-            return content
-        raise
-
-
-def _is_mdformat_import_error(exc: ModuleNotFoundError) -> bool:
-    """Return True when ModuleNotFoundError comes from mdformat dependencies."""
-    name = str(getattr(exc, 'name', '') or '').lower()
-    text = str(exc).lower()
-    return 'mdformat' in name or 'mdformat' in text
+    return format_markdown(path, content, config_dir=config_dir)
 
 
 # ============================================================================

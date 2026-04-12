@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import threading
 
 import pytest
@@ -33,6 +32,7 @@ from di_effect_core.runtime.di import di
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.manager import ScopeManager
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Helpers
@@ -172,7 +172,7 @@ def test_formatters_output():
             return {'ok': True}
 
     payload = json_formatter.format(Dummy())
-    assert json.loads(payload)['ok'] is True
+    assert parse_json_mapping_text(payload)['ok'] is True
 
 
 def test_scope_manager_errors_and_parent_lookup():

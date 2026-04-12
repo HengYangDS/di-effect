@@ -8,6 +8,7 @@ import importlib
 from pathlib import Path
 
 import di_effect_tooling.repo.execution_boundary_policy as execution_boundary_policy
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -52,7 +53,8 @@ def test_defaults_are_loaded():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'execution_boundary.toml'
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[paths]',
@@ -102,7 +104,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
 
     monkeypatch.setenv('DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH', str(policy_path))

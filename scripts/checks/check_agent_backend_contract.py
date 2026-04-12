@@ -11,7 +11,7 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -129,7 +129,7 @@ def _collect_issues(root: Path, paths: Iterable[Path]) -> List[str]:
         if skill_path_issue is not None:
             issues.append(skill_path_issue)
         try:
-            lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+            lines = read_lines(path, encoding='utf-8')
         except OSError:
             continue
         for idx, line in enumerate(lines, start=1):

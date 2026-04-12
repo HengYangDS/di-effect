@@ -45,7 +45,7 @@ Evidence:
 
 1. `var/artifacts/work_tracking/ops_cycle/live.json`
 1. `var/artifacts/work_tracking/ops_cycle/archive/ops_cycle.ops_cycle_live_20260319.json`
-1. `var/artifacts/work_tracking/ops_cycle/index.ndjson`
+1. `var/artifacts/work_tracking/ops_cycle/index.jsonl`
 
 ---
 
@@ -66,7 +66,7 @@ Evidence:
 
 1. `var/artifacts/work_tracking/ops_cycle/policy.live.json`
 1. `var/artifacts/work_tracking/ops_cycle/archive/policy.live/ops_cycle.20260319_032416.json`
-1. `var/artifacts/work_tracking/ops_cycle/index.policy.live.ndjson`
+1. `var/artifacts/work_tracking/ops_cycle/index.policy.live.jsonl`
 
 ---
 

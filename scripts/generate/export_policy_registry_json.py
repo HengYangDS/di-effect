@@ -4,11 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from pathlib import Path
 from typing import Mapping
 
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -81,18 +82,17 @@ def main() -> int:
         ],
     }
 
-    rendered = json.dumps(payload, indent=2, sort_keys=True) + '\n'
+    rendered = dump_json_document(payload, indent=2, sort_keys=True) + '\n'
     if output_path.exists():
         try:
-            existing = read_text(output_path, encoding='utf-8-sig')
+            existing = read_text(output_path, encoding='utf-8')
         except OSError:
             existing = None
         if existing == rendered:
             emit_line(f'Policy registry JSON already up to date in {output_path}')
             return 0
 
-    with output_path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(rendered)
+    write_json_document(output_path, payload, indent=2, sort_keys=True, encoding='utf-8')
     emit_line(f'Wrote {output_path}')
     return 0
 

@@ -55,7 +55,7 @@
 
 1. latest：`var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
 1. archive：`var/artifacts/autonomy/problem_triggered_acceptance/archive/`
-1. index：`var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson`
+1. index：`var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`
 
 报告核心字段：
 
@@ -108,6 +108,7 @@
    - `test_run_cutover_stage_rollout.py`
 
 1. 文档门：`python -m scripts.run.run_doc_checks_fast`
+
 1. 策略门：`python -m scripts.run.run_policy --mode fast --changed-only`
 
 ---
@@ -140,7 +141,7 @@
 统一证据路径：
 
 1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
-1. `var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson`
+1. `var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`
 
 ---
 
@@ -164,4 +165,4 @@
 统一证据路径：
 
 1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
-1. `var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson`
+1. `var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`

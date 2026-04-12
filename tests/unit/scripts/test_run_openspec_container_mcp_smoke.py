@@ -4,10 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
+from types import SimpleNamespace
 
 from scripts.run import run_openspec_container_mcp_smoke as module
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -26,28 +27,22 @@ class _Result:
 # ============================================================================
 
 
-def test_run_applies_cli_options_before_writing_report(tmp_path: Path, monkeypatch) -> None:
+def test_run_prepares_cli_args_before_writing_report(tmp_path: Path, monkeypatch) -> None:
     lines = []
     calls = {}
 
-    def fake_apply_cli_options(
-        ctx,
-        args,
-        *,
-        config_path,
-        config_section,
-        log_json,
-        script_path,
-    ) -> None:
+    def fake_prepare_cli_args(ctx, **kwargs):
         calls['ctx'] = ctx
-        calls['config_path'] = config_path
-        calls['config_section'] = config_section
-        calls['log_json'] = log_json
-        calls['script_path'] = script_path
-        args.report_json = 'var/artifacts/openspec/overridden.json'
-        args.service = 'override-service'
+        calls['config_path'] = kwargs['config_path']
+        calls['config_section'] = kwargs['config_section']
+        calls['log_json'] = kwargs['log_json']
+        calls['script_path'] = kwargs['script_path']
+        return SimpleNamespace(
+            report_json='var/artifacts/openspec/overridden.json',
+            service='override-service',
+        )
 
-    monkeypatch.setattr(module, 'apply_cli_options', fake_apply_cli_options)
+    monkeypatch.setattr(module, 'prepare_cli_args', fake_prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
@@ -65,9 +60,7 @@ def test_run_applies_cli_options_before_writing_report(tmp_path: Path, monkeypat
         log_json=False,
     )
 
-    payload = json.loads(
-        (tmp_path / 'var/artifacts/openspec/overridden.json').read_text(encoding='utf-8')
-    )
+    payload = load_json_mapping_file(tmp_path / 'var/artifacts/openspec/overridden.json')
 
     assert exit_code == 0
     assert payload['service'] == 'override-service'

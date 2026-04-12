@@ -4,9 +4,9 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from fnmatch import fnmatch
+from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -16,12 +16,17 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
-from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_stdlib.config.loaders.files import parse_json_document
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
+from di_effect_tooling.cli.package_metadata_runtime import (
+    collect_package_records_or_raise_cli_error,
+)
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -34,6 +39,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
 from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
 from di_effect_tooling.repo.layout import TESTS_DIRNAME
+from di_effect_tooling.repo.package_catalog import PackageRecord
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
@@ -243,8 +249,13 @@ def run(  # noqa: PLR0913 - CLI options surface
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    _, remainder = _split_args(list(ctx.args))
-    args = SimpleNamespace(
+    _, remainder = _split_args(list(getattr(ctx, 'args', []) or []))
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         base=base,
         head=head,
         working_tree_scope=working_tree_scope,
@@ -271,18 +282,11 @@ def run(  # noqa: PLR0913 - CLI options surface
         no_report=no_report,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
+        remainder=remainder,
     )
     _validate_fallback(args.fallback)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
-    return _run(args, remainder)
+    return _run(args, args.remainder)
 
 
 # ============================================================================
@@ -308,11 +312,11 @@ def _load_changed_files_manifest(root: Path, manifest_path: str) -> List[str]:
     if not candidate.exists():
         return []
 
-    payload_text = candidate.read_text(encoding='utf-8-sig')
+    payload_text, payload_lines = read_text_lines(candidate, encoding='utf-8')
     rows: List[str] = []
     if candidate.suffix.lower() == '.json':
         try:
-            payload = json.loads(payload_text)
+            payload = parse_json_document(payload_text)
         except ValueError:
             payload = None
         if isinstance(payload, list):
@@ -322,7 +326,7 @@ def _load_changed_files_manifest(root: Path, manifest_path: str) -> List[str]:
             if isinstance(files, list):
                 rows = [str(item) for item in files]
     if not rows:
-        rows = [line.strip() for line in payload_text.splitlines()]
+        rows = [line.strip() for line in payload_lines]
 
     seen: Set[str] = set()
     normalized: List[str] = []
@@ -343,7 +347,7 @@ def _load_impact_map() -> List[dict]:
         path = _IMPACT_MAP_JSON
     else:
         return []
-    data = load_toml_file(str(path)) if path.suffix == '.toml' else load_json_file(str(path))
+    data = load_toml_file(str(path)) if path.suffix == '.toml' else load_json_mapping(path)
     mappings = data.get('mappings', [])
     normalized: List[dict] = []
     for entry in mappings:
@@ -478,36 +482,57 @@ def _collect_hook_tests(root: Path, path: str) -> List[Path]:
     return _unique_existing_paths(selected)
 
 
+@lru_cache(maxsize=None)
+def _package_test_records(root: Path) -> Tuple[PackageRecord, ...]:
+    """Return tracked package records for package-test resolution."""
+    return tuple(
+        collect_package_records_or_raise_cli_error(
+            root=root,
+            message_prefix='changed test package metadata load failed',
+        )
+    )
+
+
+def _resolve_package_test_record(root: Path, package_token: str) -> Optional[PackageRecord]:
+    """Resolve one package token to the tracked package record."""
+    normalized = str(package_token or '').strip().lower()
+    if not normalized:
+        return None
+    for package in _package_test_records(root):
+        if normalized in {package.name.lower(), package.directory_name.lower()}:
+            return package
+    return None
+
+
 def _package_test_roots(root: Path, package_name: str) -> List[Path]:
     """Return unit/property test roots for one tracked package."""
-    if not package_name.startswith('di-effect-'):
+    package = _resolve_package_test_record(root, package_name)
+    if package is None:
         return []
-    module = package_name.replace('di-effect-', 'di_effect_')
     candidates = [
-        root / 'tests' / 'unit' / module,
-        root / 'tests' / 'property' / module,
+        root / 'tests' / 'unit' / package.module_name,
+        root / 'tests' / 'property' / package.module_name,
     ]
     return [path for path in candidates if path.exists()]
 
 
-def _package_test_stems(path: str) -> Tuple[str, List[str]]:
+def _package_test_stems(root: Path, path: str) -> Tuple[str, List[str]]:
     """Return candidate package test stems from a repo-relative package path."""
     parts = path.split('/')
     if len(parts) < 5 or parts[0] != PACKAGES_DIRNAME:
         return '', []
-    package_name = parts[1]
-    if not package_name.startswith('di-effect-'):
-        return package_name, []
-    module = package_name.replace('di-effect-', 'di_effect_')
+    package = _resolve_package_test_record(root, parts[1])
+    if package is None:
+        return parts[1], []
     try:
         src_index = parts.index('src')
     except ValueError:
-        return package_name, []
-    if src_index + 1 >= len(parts) or parts[src_index + 1] != module:
-        return package_name, []
+        return package.name, []
+    if src_index + 1 >= len(parts) or parts[src_index + 1] != package.module_name:
+        return package.name, []
     module_parts = parts[src_index + 2 :]
     if not module_parts or not module_parts[-1].endswith('.py'):
-        return package_name, []
+        return package.name, []
     module_parts = [*module_parts[:-1], Path(module_parts[-1]).stem]
     candidates = [module_parts[-1], '_'.join(module_parts)]
     if len(module_parts) >= 2:
@@ -520,12 +545,12 @@ def _package_test_stems(path: str) -> Tuple[str, List[str]]:
             continue
         seen.add(token)
         normalized.append(token)
-    return package_name, normalized
+    return package.name, normalized
 
 
 def _collect_package_test_files(root: Path, path: str) -> List[Path]:
     """Collect precise mirrored tests for package source changes."""
-    package_name, stems = _package_test_stems(path)
+    package_name, stems = _package_test_stems(root, path)
     if not package_name or not stems:
         return []
     selected: List[Path] = []

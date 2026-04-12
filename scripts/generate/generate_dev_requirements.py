@@ -6,8 +6,6 @@
 
 import sys
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
@@ -18,13 +16,15 @@ from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.dev_requirements import collect_dev_requirements
+from di_effect_tooling.repo.package_catalog import collect_internal_package_names
+from di_effect_tooling.repo.package_catalog import extract_package_dependencies
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -40,11 +40,6 @@ HEADER = [
     '# SSOT: pyproject.toml (tool.di_effect.dev_requirements).',
     '# Internal di-effect packages are excluded by default.',
 ]
-
-DEV_REQUIREMENTS_SECTION = ('tool', 'di_effect', 'dev_requirements')
-DEV_REQUIREMENTS_KEY = 'requirements'
-DEV_REQUIREMENTS_BASE = 'base'
-DEV_REQUIREMENTS_MARKERS = 'markers'
 
 SECTION_PACKAGE_DEPS = '# Package dependencies (from packages/*/pyproject.toml)'
 SECTION_TOOLING_DEPS = (
@@ -78,10 +73,11 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(output=output, check=check, include_internal=include_internal)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        output=output,
+        check=check,
+        include_internal=include_internal,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -93,109 +89,6 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _require_mapping(value: object, message: str) -> Dict[str, object]:
-    """Require mapping."""
-    if not isinstance(value, dict):
-        raise TypeError(message)
-    return value
-
-
-def _require_str_list(value: object, message: str) -> List[str]:
-    """Require str list."""
-    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
-        raise TypeError(message)
-    return list(value)
-
-
-def _append_marker_requirements(
-    combined: List[str],
-    *,
-    marker: str,
-    items: object,
-) -> None:
-    """Return append marker requirements."""
-    if not isinstance(marker, str) or not marker:
-        raise TypeError('pyproject.toml dev requirements markers must have string keys')
-    requirements = _require_str_list(
-        items,
-        f'pyproject.toml dev requirements marker {marker!r} must be a list of strings',
-    )
-    for requirement in requirements:
-        if ';' in requirement:
-            raise ValueError(
-                f'pyproject.toml dev requirement {requirement!r} should not include markers'
-            )
-        combined.append(f'{requirement}; {marker}')
-
-
-def _load_dev_tool_requirements(root: Path) -> List[str]:
-    """Load dev tool requirements."""
-    data = load_pyproject(root / 'pyproject.toml')
-    current: object = data
-    for key in DEV_REQUIREMENTS_SECTION:
-        current = _require_mapping(
-            current,
-            'pyproject.toml dev requirements section is missing or invalid',
-        ).get(key)
-    current = _require_mapping(
-        current,
-        'pyproject.toml dev requirements section is missing or invalid',
-    )
-
-    requirements = current.get(DEV_REQUIREMENTS_KEY)
-    if requirements is not None:
-        return _require_str_list(
-            requirements,
-            'pyproject.toml dev requirements must be a list of strings',
-        )
-
-    base = _require_str_list(
-        current.get(DEV_REQUIREMENTS_BASE, []),
-        'pyproject.toml dev requirements base must be a list of strings',
-    )
-    markers = _require_mapping(
-        current.get(DEV_REQUIREMENTS_MARKERS, {}),
-        'pyproject.toml dev requirements markers must be a table',
-    )
-
-    combined: List[str] = list(base)
-    for marker, items in markers.items():
-        _append_marker_requirements(combined, marker=marker, items=items)
-    return combined
-
-
-def _collect_internal_packages(root: Path) -> set:
-    """Collect internal packages."""
-    names = set()
-    for pyproject_path in iter_package_pyprojects(root):
-        data = load_pyproject(pyproject_path)
-        project = data.get('project')
-        if not isinstance(project, dict):
-            continue
-        name = project.get('name')
-        if isinstance(name, str):
-            names.add(name.lower())
-    return names
-
-
-def _extract_dependencies(pyproject: Dict[str, object], source: Path) -> List[str]:
-    """Extract dependencies."""
-    project = pyproject.get('project')
-    if not isinstance(project, dict):
-        return []
-    dependencies = project.get('dependencies') or []
-    if dependencies is None:
-        return []
-    if not isinstance(dependencies, list):
-        raise TypeError(f'Invalid dependencies in {source}')
-    requirements: List[str] = []
-    for dep in dependencies:
-        if not isinstance(dep, str):
-            raise TypeError(f'Invalid dependency entry in {source}: {dep!r}')
-        requirements.append(dep)
-    return requirements
 
 
 def _append_requirement(
@@ -233,10 +126,10 @@ def _build_requirements(root: Path, include_internal: bool) -> Tuple[List[str], 
     seen = set()
     package_requirements: List[str] = []
     tooling_requirements: List[str] = []
-    internal = _collect_internal_packages(root)
-    for pyproject_path in iter_package_pyprojects(root):
-        data = load_pyproject(pyproject_path)
-        for requirement in _extract_dependencies(data, pyproject_path):
+    package_records = collect_package_records_or_raise(root=root)
+    internal = collect_internal_package_names(package_records)
+    for package in package_records:
+        for requirement in extract_package_dependencies(package):
             _append_requirement(
                 requirement,
                 include_internal=include_internal,
@@ -244,7 +137,7 @@ def _build_requirements(root: Path, include_internal: bool) -> Tuple[List[str], 
                 seen=seen,
                 target=package_requirements,
             )
-    for requirement in _load_dev_tool_requirements(root):
+    for requirement in collect_dev_requirements(root):
         _append_requirement(
             requirement,
             include_internal=include_internal,

@@ -15,13 +15,15 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -182,7 +184,8 @@ def run(  # noqa: PLR0913
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run docs auto optimization cycle."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         apply=apply,
         checks=checks,
         lint_checks=lint_checks,
@@ -199,10 +202,6 @@ def run(  # noqa: PLR0913
         fail_on_unfixed=fail_on_unfixed,
         report_path=report_path,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -421,10 +420,8 @@ def _read_global_mermaid_renderer(*, root: Path) -> Optional[str]:
     if not config_path.is_file():
         return None
     try:
-        payload = json.loads(config_path.read_text(encoding='utf-8'))
-    except (json.JSONDecodeError, OSError):
-        return None
-    if not isinstance(payload, dict):
+        payload = load_optional_json_mapping(config_path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return None
     flowchart = payload.get('flowchart')
     if not isinstance(flowchart, dict):
@@ -442,10 +439,8 @@ def _read_mermaid_spacing_baseline(*, root: Path) -> Dict[str, float]:
     if not config_path.is_file():
         return baseline
     try:
-        payload = json.loads(config_path.read_text(encoding='utf-8'))
-    except (json.JSONDecodeError, OSError):
-        return baseline
-    if not isinstance(payload, dict):
+        payload = load_optional_json_mapping(config_path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return baseline
     flowchart = payload.get('flowchart')
     if not isinstance(flowchart, dict):
@@ -522,8 +517,7 @@ def _analyze_scope(*, scope: List[Path], root: Path) -> Dict[str, object]:
         'markdown_compact_metric_lines': 0,
     }
     for path in scope:
-        text = read_text(path, encoding='utf-8-sig', errors='replace')
-        lines = text.splitlines()
+        text, lines = read_text_lines(path, encoding='utf-8')
         blocks = _extract_mermaid_blocks(text)
         compact_metric_lines = _count_compact_metric_lines(lines)
         inline_renderer_total = 0
@@ -842,8 +836,12 @@ def _write_report(*, root: Path, report_path: Path, payload: Dict[str, object]) 
     """Write JSON report to disk."""
     target = normalize_path(report_path, root)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+    write_json_document(
+        target,
+        payload,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
         encoding='utf-8',
     )
 

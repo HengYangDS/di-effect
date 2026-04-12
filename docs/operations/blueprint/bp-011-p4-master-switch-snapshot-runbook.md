@@ -15,7 +15,7 @@ This script executes one `run_work_tracking_master_switch_drill` and automatical
 
 1. Archive report (named by `run_id`)
 1. Latest stable path
-1. Append-only NDJSON historical index
+1. Append-only JSONL historical index
 
 ---
 
@@ -41,7 +41,7 @@ Default paths:
 
 1. Archive: `var/artifacts/work_tracking/master_switch_drill/archive/master_switch_drill.<run_id>.json`
 1. Latest: `var/artifacts/work_tracking/master_switch_drill/latest.json`
-1. Index: `var/artifacts/work_tracking/master_switch_drill/index.ndjson`
+1. Index: `var/artifacts/work_tracking/master_switch_drill/index.jsonl`
 1. Per-execution sub-step artifact directory: `var/artifacts/work_tracking/master_switch_drill/runs/<run_id>/`
 
 ---

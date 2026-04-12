@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.format.policy as format_selection
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -46,6 +47,7 @@ def test_is_extension_allowed_prefixes() -> None:
 def test_is_json_allowed_file_and_prefix() -> None:
     assert format_selection.is_json_allowed('resources/locks/release.lock.json') is True
     assert format_selection.is_json_allowed('system/kernel.schema.json') is True
+    assert format_selection.is_json_allowed('system/pivot.schema.json') is True
     assert (
         format_selection.is_json_allowed('resources/locks/section-governance.baseline.json')
         is False
@@ -86,9 +88,18 @@ def test_is_extension_allowed_runtime_artifacts() -> None:
     assert format_selection.is_extension_allowed('logs/events.jsonl', '.jsonl') is False
 
 
+def test_is_extension_allowed_rejects_disallowed_extensions() -> None:
+    assert format_selection.is_extension_allowed('tools/example.ndjson', '.ndjson') is False
+    assert (
+        format_selection.is_extension_allowed('.config/tooling/spec/example.json5', '.json5')
+        is False
+    )
+
+
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'format_selection.toml'
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[root]',
@@ -97,6 +108,9 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 '[txt]',
                 'prefixes = ["docs/"]',
                 'allowed_files = ["docs/special.txt"]',
+                '',
+                '[extensions]',
+                'disallowed = [".ndjson"]',
                 '',
                 '[json]',
                 'allowed_files = ["resources/custom.json"]',
@@ -110,7 +124,6 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
 
     monkeypatch.setenv('DI_EFFECT_FORMAT_SELECTION_POLICY_PATH', str(policy_path))
@@ -119,6 +132,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert {'.example.yml'} == module.ROOT_ALLOWED_FILES
         assert {'docs/'} == module.TXT_PREFIXES
         assert {'docs/special.txt'} == module.TXT_ALLOWED_FILES
+        assert {'.ndjson'} == module.DISALLOWED_EXTENSIONS
         assert {'resources/custom.json'} == module.JSON_ALLOWED_FILES
         assert {'schemas/'} == module.JSON_ALLOWED_PREFIXES
         assert module.DISALLOWED_JSON == {'old.json': 'use toml'}

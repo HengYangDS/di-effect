@@ -35,6 +35,41 @@ def test_repo_contract_binding_indexes_reads_repo_ontology() -> None:
     assert role_asset_kinds == {'actions': {'Action'}, 'assemblies': {'Package'}}
 
 
+def test_repo_asset_kind_prefixes_reads_repo_ontology() -> None:
+    ontology = SimpleNamespace(
+        asset_kinds=(
+            SimpleNamespace(name='Action', id_prefix='act'),
+            SimpleNamespace(name='Package', id_prefix='pkg'),
+        ),
+        surface_roles=(),
+    )
+
+    with patch.object(_repo_contract_common, 'load_repo_ontology_strict', return_value=ontology):
+        prefixes = _repo_contract_common.repo_asset_kind_prefixes()
+
+    assert prefixes == {'Action': 'act', 'Package': 'pkg'}
+
+
+def test_resolve_asset_kind_prefix_returns_expected_prefix() -> None:
+    assert (
+        _repo_contract_common.resolve_asset_kind_prefix(
+            'Action',
+            asset_kind_prefixes={'Action': 'act'},
+            field='contracts.action_asset_kind',
+        )
+        == 'act'
+    )
+
+
+def test_resolve_asset_kind_prefix_rejects_unknown_asset_kind() -> None:
+    with pytest.raises(ValueError, match='unknown RepoOS asset kind'):
+        _repo_contract_common.resolve_asset_kind_prefix(
+            'Unknown',
+            asset_kind_prefixes={'Action': 'act'},
+            field='contracts.action_asset_kind',
+        )
+
+
 def test_validate_repo_contract_binding_returns_expected_prefix() -> None:
     prefix = _repo_contract_common.validate_repo_contract_binding(
         asset_kind='Action',
