@@ -1,15 +1,15 @@
 # Getting Started
 
-- **Last Updated**: 2026-04-11
+- **Last Updated**: 2026-03-03
 - **Reference map**: [Docs Index](../README.md)
 
 One-page setup for a new contributor cloning the repository on a clean machine.
 
 ## Prerequisites
 
-- Git
-- One conda-compatible manager on `PATH`: `micromamba`, `mamba`, or `conda`
-- One local Python launcher for stdlib-safe bootstrap entrypoints
+- Git (for clone/pull/push)
+- Python 3.12 (recommended default dev version)
+- `uv` (recommended) or `pip + venv`
 - Node.js major version from [`.node-version`](../../.node-version) when running doc/schema checks
 
 ---
@@ -23,108 +23,143 @@ cd di-effect
 
 ---
 
-## Canonical Local Bootstrap
+## Create Dev Environment (Recommended: uv + lockfile)
 
 ```bash
-python -m scripts.ops.bootstrap_local_workspace apply
-# PyCharm worktrees only:
-# python -m scripts.ops.bootstrap_local_workspace apply --ide pycharm
-HOST_PYTHON="$(python -m scripts.env.manage_host_env python --ensure)"
-"$HOST_PYTHON" -m scripts.git.setup
+uv venv var/venvs/dev --python 3.12
+uv pip sync --python var/venvs/dev/bin/python .config/requirements/requirements-dev.lock
+var/venvs/dev/bin/python -m scripts.checks.check_dev_toolchain_runtime
 ```
 
-What this does:
+Lockfile: [requirements-dev.lock](../../.config/requirements/requirements-dev.lock).
+On Windows, replace `var/venvs/dev/bin/python` with `var/venvs/dev/Scripts/python.exe`.
 
-- Creates or reconciles the single canonical host dev environment: `di-effect`
-- Pins the contributor baseline to Python `3.12`
-- Installs locked dev dependencies from
-  [requirements-dev.lock](../../.config/requirements/requirements-dev.lock)
-- Verifies execution boundary, GitLab branch-governance posture, MCP/provider readiness, and AI IDE
-  audit surfaces
-- Keeps the core bootstrap IDE-neutral; PyCharm SDK + `.idea` sync happens only when you opt into
-  `--ide pycharm` or the worktree already has local `.idea` state
+Optional dependency profiles (pick only what you need, and at most one pydantic2 profile per env):
 
-If your shell does not support POSIX `$(...)` command substitution, activate `di-effect` with your
-env manager or invoke the printed path directly.
+```bash
+uv pip install -r .config/requirements/requirements-optional-pydantic1.lock
+# or:
+uv pip install -r .config/requirements/requirements-optional-pydantic2.lock
+```
+
+Optional profile lockfiles:
+[requirements-optional-pydantic1.lock](../../.config/requirements/requirements-optional-pydantic1.lock),
+[requirements-optional-pydantic2.lock](../../.config/requirements/requirements-optional-pydantic2.lock).
+
+Fallback when lockfiles are intentionally unavailable:
+
+```bash
+uv pip install -r .config/requirements/requirements-optional-pydantic1.txt
+# or:
+uv pip install -r .config/requirements/requirements-optional-pydantic2.txt
+```
+
+Fallback floating profiles:
+[requirements-optional-pydantic1.txt](../../.config/requirements/requirements-optional-pydantic1.txt),
+[requirements-optional-pydantic2.txt](../../.config/requirements/requirements-optional-pydantic2.txt).
 
 ---
 
-## Canonical Daily Commands
+## Alternative: pip + venv
 
 ```bash
-HOST_PYTHON="$(python -m scripts.env.manage_host_env python --ensure)"
-"$HOST_PYTHON" -m scripts.run.run_policy --mode fast
-"$HOST_PYTHON" -m scripts.run.run_tests --fast
+python -m venv var/venvs/dev
+var/venvs/dev/bin/python -m pip install --upgrade pip
+var/venvs/dev/bin/python -m pip install -r .config/requirements/requirements-dev.lock
+var/venvs/dev/bin/python -m scripts.checks.check_dev_toolchain_runtime
 ```
 
-Use the same `HOST_PYTHON` pattern for repo-dependent Python commands when the shell is not already
-running inside the canonical host env.
-
----
-
-## Start Work In A Task Worktree
+If lockfile is unavailable for your workflow, use:
 
 ```bash
-"$HOST_PYTHON" -m scripts.git.create_task_worktree <task-id>
-# PyCharm users can add: --ide-apply --open-pycharm
-cd ../di-effect-task-<task-id>
+var/venvs/dev/bin/python -m pip install -r .config/requirements/requirements-dev.txt
 ```
 
-This creates or reuses `task/<task-id>`, keeps the primary checkout on `dev`, and runs workspace
-doctor plus task-execution reconciliation automatically unless explicitly skipped.
+Fallback file: [requirements-dev.txt](../../.config/requirements/requirements-dev.txt).
+On Windows, replace `var/venvs/dev/bin/python` with `var/venvs/dev/Scripts/python.exe`.
 
----
-
-## Branch and Review Flow
-
-- Local execution happens only on `task/<task-id>`.
-- Local proof happens only on `integration/dev`.
-- Remote review happens only on `submit/<task-id>`.
-- Never publish `task/*` or `integration/*`.
-
-Remote review path:
+If the active interpreter later drifts and `mdformat` / `pre_commit` disappear, repair it in place:
 
 ```bash
-"$HOST_PYTHON" -m scripts.git.export_submit_branch task/<task-id> --push
-```
-
-Open the merge request `submit/<task-id> -> dev`.
-
-Local closeout path:
-
-```bash
-"$HOST_PYTHON" -m scripts.git.closeout_task_branch task/<task-id> --delete
+python -m scripts.checks.check_dev_toolchain_runtime --repair
 ```
 
 ---
 
-## Compatibility Boundary
-
-- The contributor host baseline is one env only: `di-effect` on Python `3.12`.
-- Package/runtime compatibility for `Python 3.6+` is enforced separately by matrix checks and
-  Docker/runtime boundaries. Do not create extra long-lived host dev baselines for that purpose.
-- Docker remains the runtime/deploy boundary, not the default host development environment.
-- Do not use `.venv`, `venv`, `var/venvs/dev`, or `var/venvs/poetry-dev` as the normal contributor
-  baseline.
-
----
-
-## Compatibility-Only Fallback
-
-If you are debugging a constrained host or a special package-local workflow, print the legacy
-compatibility recipes with:
+## First Verification
 
 ```bash
-python -m scripts.env.bootstrap_env --tool legacy
+python -m scripts.run.run_policy --mode fast
+python -m scripts.run.run_tests --fast
 ```
-
-Those `uv` / `pip` / `poetry` recipes are compatibility surfaces, not the canonical contributor
-bootstrap path.
 
 ---
 
-## Next References
+## Enable Local Guardrails (Recommended)
 
-- [Contributing](contributing.md)
+```bash
+git config core.hooksPath .githooks
+python -m pre_commit install
+```
+
+This also enables repo `pre-push` guardrails (collaboration hardening + fast local CI). Temporary
+escape hatch for emergencies only:
+
+```bash
+DI_EFFECT_SKIP_PRE_PUSH=1 git push
+```
+
+Run all hooks before opening MR:
+
+```bash
+python -m pre_commit run --all-files --hook-stage manual --color always
+```
+
+---
+
+## Daily Collaboration Loop
+
+```bash
+git checkout -b feature/<topic>
+# code changes
+python -m scripts.run.run_policy --mode fast
+python -m scripts.run.run_tests --fast
+git add -A
+git commit -m "feat(scope): short summary"
+git push -u origin feature/<topic>
+```
+
+Open MR to `dev`.
+
+---
+
+## Proactive Auto-Hardening (Recommended)
+
+Run this command periodically (or before merge) to auto-discover and auto-fix common collaboration
+drift:
+
+```bash
+python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata
+```
+
+For unattended daily maintenance cycles with evidence logging:
+
+```bash
+python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily
+```
+
+---
+
+## Cross-Environment Reproducibility Notes
+
+- Prefer lockfiles (`*.lock`) over floating `*.txt` in team workflows.
+- Keep Node major aligned with [`.node-version`](../../.node-version) for Mermaid/Spectral checks.
+- Keep local overrides in untracked file `.config/env/integration/.env.integration.local`, seeded
+  from [`.env.integration.example`](../../.config/env/integration/.env.integration.example).
+- Keep local overrides in untracked file `.config/env/tools/.env.tools.local`, seeded from
+  [`.env.tools.example`](../../.config/env/tools/.env.tools.example).
+
+For full command catalog and advanced workflows, see:
+
 - [Runbook Registry](../guides/reference/runbook-registry.md)
-- [IDE Tooling](../guides/reference/ide-tooling.md)
+- [Environment Setup Runbook](../guides/reference/runbook-registry.md#runbook-environment-setup)

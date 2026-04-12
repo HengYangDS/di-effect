@@ -7,9 +7,7 @@
 Runtime readiness, Docker-first assumptions, and doctor or probe controls.
 
 ---
-
 ## Requirements
-
 ### Requirement: Docker-First Runtime
 
 All agent tools and services MUST be runnable via Docker Compose
@@ -86,21 +84,21 @@ user-level MCP config still encodes another checkout root.
 - THEN it MAY use the config-inferred root
 - AND that fallback MUST preserve existing non-checkout behavior
 
-### Requirement: YouTrack Runtime Manager Owns Doctor And Recovery Convergence
+### Requirement: Compatibility Work-Tracking Provider Runtime Manager Owns Doctor And Recovery Convergence
 
-The provider status CLI MUST load the tracked work-tracking env overlay by default so readiness,
-control-plane lock evaluation, and runtime probes observe one merged repository-local environment
-contract.
+Compatibility work-tracking provider status CLI surfaces MUST load the tracked work-tracking env
+overlay by default so readiness, control-plane lock evaluation, and runtime probes observe one
+merged repository-local environment contract.
 
-#### Scenario: provider status CLI loads tracked env overlay by default
+#### Scenario: provider status CLI loads tracked env overlay for the compatibility provider
 
 - GIVEN an operator runs `python -m scripts.run.run_work_tracking_provider` from a repository checkout
-- AND `.config/env/tools/.env.tools.local` MUST contain valid YouTrack runtime values
+- AND `.config/env/tools/.env.tools.local` MAY contain compatibility-provider runtime values
 - WHEN the provider status CLI evaluates readiness or runtime probes
 - THEN it MUST load the tracked work-tracking env overlay unless `--no-env-file` is set
 - AND control-plane lock evaluation, provider summaries, and runtime probes MUST use that merged environment consistently
 
-#### Scenario: local YouTrack runtime values are canonicalized before readiness checks
+#### Scenario: local compatibility-provider runtime values are canonicalized before readiness checks
 
 - GIVEN the tracked local env contains `DI_EFFECT_YOUTRACK_PORT=8080`
 - AND a stale local alias still points `YOUTRACK_MCP_URL` at `http://localhost:8081/mcp`
@@ -111,7 +109,7 @@ contract.
 - AND they MUST derive `YOUTRACK_MCP_AUTH_HEADER` from the token when needed
 - AND provider status, runtime env overlays, and runtime probes MUST observe the same canonicalized values
 
-### Requirement: YouTrack Smoke Diagnostics Explain Local HTTP Bridge Rejections
+### Requirement: Compatibility YouTrack Smoke Diagnostics Explain Local HTTP Bridge Rejections
 
 MCP smoke diagnostics MUST translate the `mcp-remote` non-HTTPS rejection for YouTrack into an
 actionable repo-local readiness hint instead of leaving operators with raw stderr only.
@@ -129,7 +127,7 @@ actionable repo-local readiness hint instead of leaving operators with raw stder
   `--allow-http` is not intended
 - AND it MUST point the operator to the captured stderr log path
 
-### Requirement: YouTrack Runtime Readiness Uses One Canonical Env Resolver
+### Requirement: Compatibility YouTrack Runtime Readiness Uses One Canonical Env Resolver
 
 Local YouTrack runtime readiness, env overlay loading, and proof scripts MUST resolve canonical
 base URL, MCP URL, auth header, and runtime endpoint details through one shared typed YouTrack env
@@ -158,65 +156,3 @@ resolver.
 - WHEN the shared resolver is asked to apply fallback behavior
 - THEN it MUST derive the missing token or base URL before canonicalization
 - AND it MUST report whether fallback materially changed the env payload
-
-### Requirement: Canonical Host Bootstrap Surfaces Share One Tracked Contract
-
-The repository MUST drive contributor bootstrap, host-env diagnostics, and optional IDE alignment
-from one tracked host environment contract instead of per-surface inline assumptions.
-
-#### Scenario: host-env manager, bootstrap, and IDE sync reuse one contract
-
-- GIVEN `.config/tooling/repo/host_env.toml` defines the canonical env name, Python minor,
-  environment file, and manager candidates
-- WHEN `python -m scripts.env.manage_host_env`,
-  `python -m scripts.ops.bootstrap_local_workspace`, or
-  `python -m scripts.sync.sync_pycharm_sdk` resolves the contributor baseline
-- THEN each surface MUST reuse that tracked contract
-- AND each surface MUST report or apply the same env name and Python minor
-- AND optional IDE alignment MUST target that same host env instead of a script-local default
-
-#### Scenario: bootstrap help defaults to the host contract and fences legacy recipes
-
-- GIVEN an operator runs `python -m scripts.env.bootstrap_env` without selecting a legacy tool
-- WHEN the bootstrap helper renders guidance
-- THEN it MUST print the canonical host-env workflow first
-- AND legacy `pip`, `uv`, `conda`, or `poetry` recipes MUST remain available only through
-  `--tool legacy` or an explicit legacy tool key
-- AND those compatibility recipes MUST NOT become the documented default contributor path
-
-### Requirement: Governed Host Dependency Installs Reuse One Installer Surface
-
-Governed contributor bootstrap and proof entry surfaces MUST install the tracked dependency groups
-through one shared installer command instead of duplicating inline lockfile-selection logic.
-
-#### Scenario: tracked CI and local shortcuts reuse the shared installer
-
-- GIVEN a tracked CI template, justfile shortcut, or host bootstrap surface needs the dev baseline
-  dependencies
-- WHEN it installs the repository dependency group
-- THEN it MUST call `python -m scripts.env.install_requirements`
-- AND lock-required surfaces MUST pass `--require-lock`
-- AND optional groups MUST remain additive on top of the canonical host env instead of creating a
-  second contributor baseline
-
-### Requirement: Local YouTrack Admin-Recovery Helpers Stay Docstring-Compliant
-
-Policy-governed helper functions that implement local YouTrack admin-recovery verification or Hub API access MUST keep their docstrings aligned with the live function signature contract so runtime-recovery maintenance does not fail policy closure on documentation drift alone.
-
-#### Scenario: admin-recovery helper docstrings drift from the lint contract
-
-- GIVEN a change touches local YouTrack admin-recovery helpers under
-  `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`
-- WHEN pydoclint validates the touched recovery verification and Hub API modules
-- THEN helper docstrings in those modules MUST satisfy the active repository
-  docstring rules
-- AND policy closure MUST fail until the helper documentation matches the live
-  argument and return contract
-
-#### Scenario: docstring-only recovery maintenance preserves runtime behavior
-
-- GIVEN a change updates only helper docstrings in the local YouTrack
-  admin-recovery verification and Hub API modules
-- WHEN targeted pydoclint and full policy run after the update
-- THEN the touched modules MUST pass the docstring gate
-- AND the change MUST not require runtime behavior changes to the recovery flow

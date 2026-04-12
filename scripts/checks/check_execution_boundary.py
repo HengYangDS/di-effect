@@ -12,7 +12,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
@@ -136,7 +136,7 @@ def _check_justfile_boundary(root: Path) -> List[str]:
     justfile = root / JUSTFILE_PATH
     if not justfile.is_file():
         return [f'missing justfile: {JUSTFILE_PATH.as_posix()}']
-    content = read_text(justfile, encoding='utf-8-sig')
+    content = read_text(justfile, encoding='utf-8')
     recipes = _parse_justfile_recipes(content)
 
     issues: List[str] = []
@@ -186,14 +186,14 @@ def _check_hook_boundary(root: Path) -> List[str]:
     if not pre_commit.is_file():
         issues.append(f'missing hook: {PRE_COMMIT_HOOK_PATH.as_posix()}')
     else:
-        content = read_text(pre_commit, encoding='utf-8-sig')
+        content = read_text(pre_commit, encoding='utf-8')
         for token in PRE_COMMIT_REQUIRED_MARKERS:
             if token not in content:
                 issues.append(f'pre-commit missing marker: {token}')
     if not pre_push.is_file():
         issues.append(f'missing hook: {PRE_PUSH_HOOK_PATH.as_posix()}')
     else:
-        content = read_text(pre_push, encoding='utf-8-sig')
+        content = read_text(pre_push, encoding='utf-8')
         for token in PRE_PUSH_REQUIRED_MARKERS:
             if token not in content:
                 issues.append(f'pre-push missing marker: {token}')
@@ -205,7 +205,7 @@ def _check_ci_pipeline_boundary(root: Path) -> List[str]:
     path = root / CI_PIPELINE_PATH
     if not path.is_file():
         return [f'missing script: {CI_PIPELINE_PATH.as_posix()}']
-    content = read_text(path, encoding='utf-8-sig')
+    content = read_text(path, encoding='utf-8')
     issues: List[str] = []
     for token in CI_PIPELINE_REQUIRED_MARKERS:
         if token not in content:
@@ -332,11 +332,11 @@ def _load_toml_payload(
     if not path.is_file():
         return None, ['missing {0}: {1}'.format(missing_label, path.as_posix())]
     try:
-        payload = tomllib.loads(read_text(path, encoding='utf-8-sig'))
+        payload = load_toml_mapping(path, encoding='utf-8')
+    except TypeError:
+        return None, ['{0} must be a TOML object'.format(parse_label)]
     except Exception as exc:  # noqa: BLE001
         return None, ['failed to parse {0}: {1}'.format(parse_label, exc)]
-    if not isinstance(payload, dict):
-        return None, ['{0} must be a TOML object'.format(parse_label)]
     return payload, []
 
 

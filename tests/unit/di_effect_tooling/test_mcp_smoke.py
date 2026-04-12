@@ -4,11 +4,10 @@
 # Imports
 # ============================================================================
 
-import importlib
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import anyio
 import pytest
 
 import di_effect_tooling.mcp.runtime.smoke as smoke_module
@@ -19,14 +18,6 @@ from di_effect_tooling.mcp.runtime.smoke import _normalize_argv
 from di_effect_tooling.mcp.runtime.smoke import _normalize_env
 from di_effect_tooling.mcp.runtime.smoke import _resolve_tool_calls
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
-
-if sys.version_info < (3, 9):
-    pytest.skip(
-        'MCP smoke tests require Python 3.9+ runtime dependencies.',
-        allow_module_level=True,
-    )
-
-anyio = importlib.import_module('anyio')
 
 
 class _FakeExceptionGroup(Exception):
@@ -157,31 +148,6 @@ def test_check_server_ignores_broken_resource_error_after_success(monkeypatch, t
     assert payload['tool_error'] is False
 
 
-def test_check_server_skips_remote_server_payload(tmp_path: Path):
-    async def _run():
-        return await smoke_module._check_server(  # noqa: SLF001
-            'openaiDeveloperDocs',
-            {'type': 'remote', 'url': 'https://developers.openai.com/mcp'},
-            str(tmp_path),
-            str(tmp_path / 'agents'),
-            2,
-            {},
-        )
-
-    payload = anyio.run(_run)
-
-    assert payload == {
-        'name': 'openaiDeveloperDocs',
-        'tool_names': [],
-        'result': None,
-        'tool_error': False,
-        'skipped': True,
-        'transport': 'remote',
-        'remote_url': 'https://developers.openai.com/mcp',
-        'detail': ('remote MCP server skipped by stdio smoke: https://developers.openai.com/mcp'),
-    }
-
-
 def test_resolve_config_prefers_current_checkout_root_over_config_inference(
     monkeypatch, tmp_path: Path
 ):
@@ -256,43 +222,6 @@ def test_run_smoke_rejects_unknown_requested_servers(tmp_path: Path):
             SimpleNamespace(var_dirname='var', tools_state_dirname='tools'),
             None,
         )
-
-
-def test_run_smoke_reports_remote_server_as_skipped(monkeypatch, tmp_path: Path):
-    monkeypatch.setattr(smoke_module, 'anyio', anyio)
-
-    results = anyio.run(
-        smoke_module._run_smoke,  # noqa: SLF001
-        {
-            'mcpServers': {
-                'openaiDeveloperDocs': {
-                    'type': 'remote',
-                    'url': 'https://developers.openai.com/mcp',
-                }
-            }
-        },
-        str(tmp_path),
-        1,
-        None,
-        SimpleNamespace(var_dirname='var', tools_state_dirname='tools'),
-        None,
-    )
-
-    assert results == [
-        {
-            'name': 'openaiDeveloperDocs',
-            'tool_names': [],
-            'result': None,
-            'tool_error': False,
-            'skipped': True,
-            'transport': 'remote',
-            'remote_url': 'https://developers.openai.com/mcp',
-            'detail': (
-                'remote MCP server skipped by stdio smoke: https://developers.openai.com/mcp'
-            ),
-            'ok': True,
-        }
-    ]
 
 
 def test_smoke_failure_hint_reports_youtrack_protected_resource_mismatch(tmp_path: Path):

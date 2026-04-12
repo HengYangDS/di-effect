@@ -312,6 +312,12 @@ def _dispose_instances(scope_context: ScopeContext) -> None:
 # ============================================================================
 
 _logger = logging.getLogger(__name__)
-_current_request_scope = contextvars.ContextVar('_request_scope', default=None)
-_current_request_id = contextvars.ContextVar('_request_scope_id', default=None)
-_current_session_scope = contextvars.ContextVar('_session_scope', default=None)
+_current_request_scope: contextvars.ContextVar[Optional[ScopeContext]] = contextvars.ContextVar[
+    Optional[ScopeContext]
+]('_request_scope', default=None)
+_current_request_id: contextvars.ContextVar[Optional[object]] = contextvars.ContextVar[
+    Optional[object]
+]('_request_scope_id', default=None)
+_current_session_scope: contextvars.ContextVar[Optional[_SessionState]] = contextvars.ContextVar[
+    Optional[_SessionState]
+]('_session_scope', default=None)

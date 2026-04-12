@@ -1,8 +1,8 @@
 """Request scope helpers for ASGI/WSGI integrations.
 
-Responsibility: Adapt request scope helpers for ASGI/WSGI integrations.
-Usage: Use to bridge external systems into di-effect.
-Boundary: No orchestration or lifecycle management beyond the adapter surface.
+Responsibility: Adapt web transports onto the shared invocation surface.
+Usage: Use to bridge ASGI/WSGI systems into di-effect.
+Boundary: Transport helpers only; the invocation contract itself lives in di-effect-surface.
 """
 
 # ============================================================================
@@ -17,16 +17,16 @@ from typing import Mapping
 from typing import Optional
 from typing import cast
 
-from di_effect_compat.attrs import field
-from di_effect_compat.attrs import frozen
-from di_effect_core.collections.pmap import PMap
-from di_effect_core.collections.pmap import pmap
-from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.scope.builder import context_builder
-from di_effect_stdlib.headers import coerce_header_value
-from di_effect_stdlib.headers import find_header_value
 from di_effect_stdlib.headers import header_mapping_from
 from di_effect_stdlib.headers import normalize_header_name
+from di_effect_surface.invocation import DEFAULT_INVOCATION_KEY
+from di_effect_surface.invocation import DEFAULT_REQUEST_ID_KEY
+from di_effect_surface.invocation import DEFAULT_TRACE_ID_KEY
+from di_effect_surface.invocation import DEFAULT_USER_ID_KEY
+from di_effect_surface.invocation import InvocationContext
+from di_effect_surface.invocation import get_invocation_context
+from di_effect_surface.invocation import invocation_context_from_mapping
+from di_effect_surface.invocation import invocation_context_scope
 
 # ============================================================================
 # Exports
@@ -52,9 +52,10 @@ __all__ = [
 # ============================================================================
 
 DEFAULT_REQUEST_KEY = 'web.request'
-DEFAULT_REQUEST_ID_HEADER = 'x-request-id'
-DEFAULT_USER_ID_HEADER = 'x-user-id'
-DEFAULT_TRACE_ID_HEADER = 'x-trace-id'
+DEFAULT_REQUEST_ID_HEADER = DEFAULT_REQUEST_ID_KEY
+DEFAULT_USER_ID_HEADER = DEFAULT_USER_ID_KEY
+DEFAULT_TRACE_ID_HEADER = DEFAULT_TRACE_ID_KEY
+RequestContext = InvocationContext
 
 # ============================================================================
 # Public API
@@ -81,23 +82,15 @@ def request_context_from_headers(
     Returns:
         RequestContext: Computed result.
     """
-    request_id = coerce_header_value(
-        find_header_value(headers, request_id_header),
-        field='request_id',
-    )
-    user_id = coerce_header_value(
-        find_header_value(headers, user_id_header),
-        field='user_id',
-    )
-    trace_id = coerce_header_value(
-        find_header_value(headers, trace_id_header),
-        field='trace_id',
-    )
-    return RequestContext(
-        request_id=request_id,
-        user_id=user_id,
-        trace_id=trace_id,
-        metadata=metadata or {},
+    return cast(
+        RequestContext,
+        invocation_context_from_mapping(
+            headers,
+            request_id_key=request_id_header,
+            user_id_key=user_id_header,
+            trace_id_key=trace_id_header,
+            metadata=metadata,
+        ),
     )
 
 
@@ -174,35 +167,6 @@ def request_context_from_wsgi_environ(
     )
 
 
-@frozen
-class RequestContext:
-    """Minimal request context for web integrations.
-
-    Attributes:
-        request_id (Optional[str]): Stored request id.
-        user_id (Optional[str]): Stored user id.
-        trace_id (Optional[str]): Stored trace id.
-        metadata (PMap[str, object]): Stored metadata.
-    """
-
-    request_id: Optional[str] = None
-    user_id: Optional[str] = None
-    trace_id: Optional[str] = None
-    metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
-
-    def __attrs_post_init__(self) -> None:
-        """Normalize identifiers after initialization."""
-        if self.request_id is not None:
-            request_id = normalize_non_empty_str(self.request_id, field='request_id')
-            object.__setattr__(self, 'request_id', request_id)
-        if self.user_id is not None:
-            user_id = normalize_non_empty_str(self.user_id, field='user_id')
-            object.__setattr__(self, 'user_id', user_id)
-        if self.trace_id is not None:
-            trace_id = normalize_non_empty_str(self.trace_id, field='trace_id')
-            object.__setattr__(self, 'trace_id', trace_id)
-
-
 @contextmanager
 def request_scope(
     context: Optional[RequestContext] = None,
@@ -220,8 +184,12 @@ def request_scope(
     Yields:
         Optional[RequestContext]: Computed result.
     """
-    builder = context_builder(key, bindings)
-    with builder.scope(context):
+    with invocation_context_scope(
+        context,
+        key=DEFAULT_INVOCATION_KEY,
+        alias_keys=(key,),
+        bindings=bindings,
+    ):
         yield context
 
 
@@ -234,7 +202,7 @@ def get_request_context(key: str = DEFAULT_REQUEST_KEY) -> Optional['RequestCont
     Returns:
         Optional['RequestContext']: Computed result.
     """
-    return context_builder(key).get()
+    return cast(Optional[RequestContext], get_invocation_context(key))
 
 
 def wrap_wsgi_app(
@@ -255,17 +223,12 @@ def wrap_wsgi_app(
     Returns:
         Callable[..., Any]: Computed result.
     """
-    builder = context_builder(key, bindings)
-    factory = None
-    if context_factory is not None:
-        ctx_factory = context_factory
+    def _wrapped(environ: Mapping[str, Any], *args: Any, **kwargs: Any) -> Any:
+        context = context_factory(environ) if context_factory is not None else None
+        with request_scope(context, key=key, bindings=bindings):
+            return app(environ, *args, **kwargs)
 
-        def factory(
-            environ: Mapping[str, Any], *_args: Any, **_kwargs: Any
-        ) -> Optional['RequestContext']:
-            return ctx_factory(environ)
-
-    return builder.wrap(app, context_factory=factory)
+    return _wrapped
 
 
 def wrap_asgi_app(
@@ -286,14 +249,9 @@ def wrap_asgi_app(
     Returns:
         Callable[..., Any]: Computed result.
     """
-    builder = context_builder(key, bindings)
-    factory = None
-    if context_factory is not None:
-        ctx_factory = context_factory
+    async def _wrapped(scope: Mapping[str, Any], *args: Any, **kwargs: Any) -> Any:
+        context = context_factory(scope) if context_factory is not None else None
+        with request_scope(context, key=key, bindings=bindings):
+            return await app(scope, *args, **kwargs)
 
-        def factory(
-            scope: Mapping[str, Any], *_args: Any, **_kwargs: Any
-        ) -> Optional['RequestContext']:
-            return ctx_factory(scope)
-
-    return builder.wrap_async(app, context_factory=factory)
+    return _wrapped

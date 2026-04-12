@@ -6,10 +6,8 @@
 
 import importlib.util
 import os
-import re
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -23,7 +21,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -32,6 +30,8 @@ from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.process.commands import run_timed_command
 from di_effect_tooling.python.policy import load_python_config
+from di_effect_tooling.python.policy import parse_python_major_minor
+from di_effect_tooling.python.policy import require_python_config_value
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
@@ -103,15 +103,19 @@ def run(
     daemon: Optional[bool] = DAEMON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(paths=paths, daemon=daemon)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        paths=paths, daemon=daemon
     )
+    return _run(args)
+
+
+def _run(args) -> int:
+    """Execute the prepared command."""
     root = repo_root()
     target = _parse_python_version(_load_target(root))
     effective_target = target
@@ -251,23 +255,24 @@ def run(
 
 def _load_target(root: Path) -> str:
     """Load target."""
-    config = load_python_config(root)
-    target = config.get('mypy') or config.get('default')
-    if not target:
-        emit_line('tool.di_effect.python.mypy is required', file=sys.stderr)
-        raise SystemExit(1)
-    return target
+    try:
+        return require_python_config_value(
+            load_python_config(root),
+            key='mypy',
+            fallback_key='default',
+        )
+    except ValueError as exc:
+        emit_line(str(exc), file=sys.stderr)
+        raise SystemExit(1) from exc
 
 
 def _parse_python_version(value: str) -> Tuple[int, int]:
     """Parse python version."""
-    parts = [int(item) for item in re.findall(r'\d+', value)[:2]]
-    if not parts:
-        emit_line('Invalid python version in tool.di_effect.python.mypy', file=sys.stderr)
-        raise SystemExit(1)
-    if len(parts) == 1:
-        parts.append(0)
-    return parts[0], parts[1]
+    try:
+        return parse_python_major_minor(value, label='tool.di_effect.python.mypy')
+    except ValueError as exc:
+        emit_line(str(exc), file=sys.stderr)
+        raise SystemExit(1) from exc
 
 
 def _requires_typed_ast(target: Tuple[int, int]) -> bool:
@@ -324,14 +329,9 @@ def _has_typed_ast(python_exe: Path) -> bool:
     return result.returncode == 0
 
 
-def _is_windows_host() -> bool:
-    """Return True when the current host resolves Windows Python paths."""
-    return os.name == 'nt'
-
-
 def _python_env_executable(env_root: Path, name: str) -> Path:
     """Return python env executable."""
-    if _is_windows_host():
+    if os.name == 'nt':
         return env_root / name / 'python.exe'
     return env_root / name / 'bin' / 'python'
 
@@ -414,7 +414,7 @@ def _primary_candidate_env_roots() -> Tuple[Path, ...]:
 
     for candidate in conda_env_helpers._build_home_conda_env_dirs(Path.home()):
         _append_unique_root(roots, candidate)
-    if _is_windows_host():
+    if os.name == 'nt':
         for candidate in _candidate_windows_system_env_roots():
             _append_unique_root(roots, candidate)
     return tuple(roots)

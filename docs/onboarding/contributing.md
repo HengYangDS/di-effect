@@ -1,6 +1,6 @@
 # Contributing
 
-- **Last Updated**: 2026-04-11
+- **Last Updated**: 2026-04-02
 - **Reference map**: [Docs Index](../README.md)
 
 Thanks for contributing to di-effect!
@@ -127,38 +127,28 @@ Remote/reviewed closure:
 
 For direct copy/paste setup commands, start with [Getting Started](getting-started.md).
 
-The canonical contributor path is:
+Use ENV-00 in [Runbook Registry](../guides/reference/runbook-registry.md) to print uv/conda/poetry setup
+commands.
 
-1. `ENV-00`: bootstrap the local workspace from the tracked repo contract.
-1. `ENV-00D`: resolve the canonical host-env Python path for repo-dependent commands when the shell
-   is not already activated inside `di-effect`.
-1. `python -m scripts.git.create_task_worktree <task-id>`: implement tracked changes inside linked
-   `task/*` worktrees, not in the primary `dev` checkout.
-   Add `--ide-apply --open-pycharm` only when that worktree is a PyCharm interaction plane.
+### pip + venv
 
-Contributor baseline contract:
+- Create the venv: ENV-14.
+- Activate the venv using your shell's standard activation command.
+- Upgrade pip: ENV-15.
+- Install dev deps (pinned): `python -m pip install -r .config/requirements/requirements-dev.lock`
+  using [requirements-dev.lock](../../.config/requirements/requirements-dev.lock).
+- Validate or repair the active interpreter toolchain: ENV-19.
+- Fallback when lockfile is intentionally unavailable: ENV-04.
 
-- One long-lived host dev env only: `di-effect`
-- One contributor Python baseline only: `3.12`
-- One dependency install truth only: lockfiles under
-  [`.config/requirements/`](../../.config/requirements/README.md)
-- No per-worktree contributor baseline via `.venv`, `venv`, `var/venvs/dev`, or
-  `var/venvs/poetry-dev`
-- Docker stays the runtime/deploy boundary, not the default host dev environment
-- Runtime/package compatibility for `Python 3.6+` is validated by matrix checks and Docker/runtime
-  lanes, not by multiplying host dev baselines
+### uv
 
-Recommended command sequence on a new machine:
+- Create the venv: ENV-02.
+- Sync dev deps: ENV-03.
+- Validate or repair the active interpreter toolchain: ENV-19.
+- Optional extras (additive): ENV-17 or ENV-18 (use uv's pip wrapper if needed).
+- Lockfile refresh: RUN-72 (all lockfiles) or RUN-73 (optional only).
 
-```bash
-python -m scripts.ops.bootstrap_local_workspace apply
-# PyCharm worktrees only:
-# python -m scripts.ops.bootstrap_local_workspace apply --ide pycharm
-HOST_PYTHON="$(python -m scripts.env.manage_host_env python --ensure)"
-"$HOST_PYTHON" -m scripts.git.setup
-```
-
-Optional dependency groups remain additive inside the canonical host env:
+Optional groups (pydantic split):
 
 - [requirements-optional-pydantic1.txt](../../.config/requirements/requirements-optional-pydantic1.txt)
 - [requirements-optional-pydantic2.txt](../../.config/requirements/requirements-optional-pydantic2.txt)
@@ -169,26 +159,26 @@ Optional dependency groups remain additive inside the canonical host env:
 
 Use the pydantic2 base file plus at most one profile per environment.
 
-Compatibility-only paths:
+### conda
 
-- `ENV-00E` defaults to the canonical host-env summary; use `python -m scripts.env.bootstrap_env --tool legacy` only when a constrained host or package-local experiment intentionally needs a compatibility recipe.
-- `ENV-01`, `ENV-02`, `ENV-03`, `ENV-04`, and `ENV-14` are low-level compatibility steps, not the
-  normal contributor onboarding path.
-- `ENV-08` / `ENV-09` remain package-local Poetry escape hatches, not the repo-wide default.
+- Create the env: ENV-01.
+- Activate the env (standard conda activation).
+- Optional extras (inside the env): ENV-17 or ENV-18.
+
+### Poetry (optional)
+
+Poetry is optional and best suited for a subset of packages. Create a local Poetry project and add
+packages as editable path dependencies. Use ENV-08 to install Poetry. Once the project exists, use
+ENV-09 to install dev deps.
 
 ---
 
 ## IDE Alignment
 
-- `ENV-00` is IDE-neutral by default.
-- Use `python -m scripts.ops.bootstrap_local_workspace apply --ide pycharm` when the current
-  checkout is a PyCharm worktree or when you want to seed `.idea` from scratch.
-- Once a worktree already has local `.idea`, ordinary `ENV-00` doctor/apply runs keep that PyCharm
-  state aligned automatically.
 - See [IDE Tooling](../guides/reference/ide-tooling.md) for PyCharm + Ruff + Mypy alignment.
 - Ruff is the only formatter; reformat must match `python -m ruff format`.
 - MyPy must read [`pyproject.toml`](../../pyproject.toml) and use the same interpreter as the CLI.
-- For targeted repair, sync the tracked PyCharm template with `just ide-sync`, then apply locally with
+- Sync the tracked PyCharm template with `just ide-sync`, then apply locally with
   `python -m scripts.run.run_ide_apply`
   ([run_ide_apply.py](../../scripts/run/run_ide_apply.py)) (or `just ide-apply`, or
   `python -m scripts.sync.sync_ide_settings --ide-dir .idea`
@@ -201,8 +191,6 @@ Compatibility-only paths:
 Run these before opening a merge request:
 
 See [Runbook Registry](../guides/reference/runbook-registry.md) for exact commands.
-
-Run them from the canonical host env: activate `di-effect` or resolve `ENV-00D` first.
 
 - Full local CI-equivalent gate: `python -m scripts.run.run_ci_pipeline --mode full`
   (optional alias: `just ci`)
@@ -228,13 +216,14 @@ Run them from the canonical host env: activate `di-effect` or resolve `ENV-00D` 
   path stays `submit/* -> dev -> master`. Break-glass branch publication override:
   `DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH=1 git push`. Full emergency bypass:
   `DI_EFFECT_SKIP_PRE_PUSH=1 git push`.
-- Bootstrap git hygiene defaults (hooks + local prune + workspace doctor): `just git-setup`.
+- Bootstrap git hygiene defaults (hooks + local prune): `just git-setup`.
 - Optional global prune defaults: `just git-setup-global`.
 - Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main` and removes merged
   `origin/agents/*` branches plus merged local legacy `agents/*` branches. It preserves `task/*`
   branches and any branch still bound to an active linked worktree. Use `just git-clean` or
   `just git-clean-dry` to run manually.
-- Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at
+- Pre-commit hooks are optional but recommended (run ENV-19 first, then RUN-93 / RUN-96; config
+  lives at
   [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml)). The set includes:
 
   - Secrets: gitleaks ([`.gitleaksignore`](../../.gitleaksignore) supports fingerprints for false
@@ -273,7 +262,7 @@ Run them from the canonical host env: activate `di-effect` or resolve `ENV-00D` 
 
 - Canonical docs live in [Architecture](../architecture/README.md), [Guides](../guides/README.md),
   [ADR](../adr/README.md), [DEC](../dec/README.md), and [Planning](../planning/README.md). Update
-  the registry and counts when those docs change.
+  the registry and counts as required.
 - Keep SSOT metadata immediately under the H1 as one contiguous block of top-level single-line
   `- **Key**: value` bullets. Do not place intro paragraphs or indented continuation lines before
   the block ends. Contract: [Document Metadata](../../rules/guidelines/metadata.md).
@@ -312,9 +301,7 @@ Run them from the canonical host env: activate `di-effect` or resolve `ENV-00D` 
 - For pure human contributions, `task_id |` is optional, but `type` is required.
 - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`,
   `revert`.
-- Enable hooks locally with the canonical host env interpreter
-  (`HOST_PYTHON="$(python -m scripts.env.manage_host_env python --ensure)"` then
-  `"$HOST_PYTHON" -m scripts.git.setup`) to enforce `commit-msg`.
+- Enable hooks locally with `python -m scripts.git.setup` to enforce `commit-msg`.
 - CI validates commit subjects (and MR title when present) on merge requests and branch
   pipelines to prevent bypass.
 - Local `python -m scripts.checks.check_commit_messages` defaults to

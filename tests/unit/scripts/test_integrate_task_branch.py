@@ -185,16 +185,23 @@ def test_run_resolves_relative_path_and_trims_branch(monkeypatch, tmp_path: Path
     assert calls['kwargs']['expected_primary_branch'] == 'dev'
 
 
-def test_run_applies_cli_options_before_dispatch(monkeypatch, tmp_path: Path) -> None:
+
+def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path) -> None:
     calls = {}
     ctx = object()
 
-    def _fake_apply_cli_options(ctx_value, args, **kwargs):
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
         calls['ctx'] = ctx_value
-        calls['args'] = args
         calls['cli_kwargs'] = kwargs
+        return SimpleNamespace(
+            source_branch=kwargs['source_branch'],
+            path=kwargs['path'],
+            expected_primary_branch=kwargs['expected_primary_branch'],
+            promote_master=kwargs['promote_master'],
+            push=kwargs['push'],
+        )
 
-    monkeypatch.setattr(module, 'apply_cli_options', _fake_apply_cli_options)
+    monkeypatch.setattr(module, 'prepare_cli_args', _fake_prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
     def _fake_run(args, *, current_root):
@@ -217,16 +224,16 @@ def test_run_applies_cli_options_before_dispatch(monkeypatch, tmp_path: Path) ->
 
     assert code == 17
     assert calls['ctx'] is ctx
-    assert calls['args'].source_branch == 'demo'
-    assert calls['args'].path == 'target'
-    assert calls['args'].expected_primary_branch == 'dev'
-    assert calls['args'].promote_master is True
-    assert calls['args'].push is True
+    assert calls['run'][0].source_branch == 'demo'
+    assert calls['run'][0].path == 'target'
+    assert calls['run'][0].expected_primary_branch == 'dev'
+    assert calls['run'][0].promote_master is True
+    assert calls['run'][0].push is True
     assert calls['cli_kwargs']['config_path'] == 'config.toml'
     assert calls['cli_kwargs']['config_section'] == 'tools.integration'
     assert calls['cli_kwargs']['log_json'] is True
+    assert calls['cli_kwargs']['script_path'] == Path(module.__file__)
     assert calls['run'][1] == tmp_path
-
 
 def test_main_delegates_to_run_app(monkeypatch) -> None:
     monkeypatch.setattr(module, 'run_app', lambda app: 9)

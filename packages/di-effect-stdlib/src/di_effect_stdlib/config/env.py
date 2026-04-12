@@ -570,7 +570,7 @@ def _cast_env_value(
             exc=result.error,
         )
 
-    success = typing.cast(Success, result)
+    success = typing.cast(Success[Exception, Any], result)
     return success.value
 
 

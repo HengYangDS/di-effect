@@ -116,7 +116,7 @@ class BatchExecutor:
                     value if is_result_instance(value) else Success(value),
                 )
             except DEFAULT_SAFE_EXCEPTIONS as exc:
-                result = cast(Result, Result.failure(exc))
+                result = cast(Result[Exception, Any], Result.failure(exc))
 
             if result.is_success():
                 self._stats['successful'] += 1

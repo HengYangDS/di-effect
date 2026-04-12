@@ -16,6 +16,9 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
+from di_effect_core.graph.lineage import LineageEdge
+from di_effect_core.graph.lineage import build_lineage_kernel
+from di_effect_core.graph.kernel import GraphKernel
 from di_effect_governance.access import AccessDecision
 from di_effect_governance.access import AccessPolicy
 from di_effect_governance.audit import build_audit_event
@@ -295,7 +298,7 @@ def compute_data_map_impact(snapshot: Mapping[str, object], dataset_id: str) -> 
         Tuple[str, ...]: Sorted downstream dataset identifiers.
     """
     dataset_id = str(dataset_id)
-    return _traverse_index(_build_downstream_index(snapshot), dataset_id)
+    return _lineage_kernel(snapshot).reachable((dataset_id,))
 
 
 def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -> Tuple[str, ...]:
@@ -309,7 +312,7 @@ def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -
         Tuple[str, ...]: Sorted upstream dataset identifiers.
     """
     dataset_id = str(dataset_id)
-    return _traverse_index(_build_upstream_index(snapshot), dataset_id)
+    return _lineage_kernel(snapshot).reachable((dataset_id,), direction='incoming')
 
 
 # ============================================================================
@@ -426,53 +429,13 @@ def _edge_set(snapshot: Mapping[str, object]) -> set:
     return pairs
 
 
-def _build_downstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
-    """Build downstream index.
-
-    Args:
-        snapshot (Mapping[str, object]): Data map snapshot containing lineage edges.
-
-    Returns:
-        Dict[str, set]: Downstream adjacency index keyed by source dataset id.
-    """
-    downstream: Dict[str, set] = {}
-    for src, dst in _edge_set(snapshot):
-        downstream.setdefault(src, set()).add(dst)
-    return downstream
-
-
-def _build_upstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
-    """Build upstream index.
-
-    Args:
-        snapshot (Mapping[str, object]): Data map snapshot containing lineage edges.
-
-    Returns:
-        Dict[str, set]: Upstream adjacency index keyed by destination dataset id.
-    """
-    upstream: Dict[str, set] = {}
-    for src, dst in _edge_set(snapshot):
-        upstream.setdefault(dst, set()).add(src)
-    return upstream
-
-
-def _traverse_index(index: Dict[str, set], start: str) -> Tuple[str, ...]:
-    """Traverse an adjacency index from a starting dataset.
-
-    Args:
-        index (Dict[str, set]): Adjacency index to traverse.
-        start (str): Starting dataset identifier.
-
-    Returns:
-        Tuple[str, ...]: Sorted reachable dataset identifiers.
-    """
-    seen = set()
-    queue = [start]
-    while queue:
-        current = queue.pop(0)
-        for neighbor in index.get(current, set()):
-            if neighbor in seen:
-                continue
-            seen.add(neighbor)
-            queue.append(neighbor)
-    return tuple(sorted(seen))
+def _lineage_kernel(snapshot: Mapping[str, object]) -> GraphKernel:
+    """Build one lineage graph kernel from a snapshot."""
+    edge_pairs = _edge_set(snapshot)
+    return build_lineage_kernel(
+        (
+            LineageEdge(upstream=src, downstream=dst)
+            for src, dst in sorted(edge_pairs)
+        ),
+        asset_ids=tuple(sorted(_index_datasets(snapshot))),
+    )

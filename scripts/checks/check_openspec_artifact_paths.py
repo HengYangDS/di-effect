@@ -11,7 +11,7 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
@@ -189,7 +189,7 @@ def _collect_issues(root: Path, paths: Iterable[Path]) -> List[str]:
     issues: List[str] = []
     for path in paths:
         try:
-            lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+            lines = read_lines(path, encoding='utf-8')
         except OSError:
             continue
         rel = path.relative_to(root).as_posix()

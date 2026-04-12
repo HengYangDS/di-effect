@@ -1,8 +1,8 @@
-"""Resource pool helpers for database integrations.
+"""Provider-neutral resource pool helpers for adapter integrations.
 
-Responsibility: Provide a lightweight resource pool with keepalive refresh.
-Usage: Use for drivers that lack native pooling.
-Boundary: No session or transaction scope management.
+Responsibility: Provide reusable pooling primitives for provider adapters.
+Usage: Use when an adapter lacks a native pool or needs lifecycle refresh.
+Boundary: No provider-specific connection, session, or scope semantics.
 """
 
 # ============================================================================
@@ -25,6 +25,8 @@ from typing import Tuple
 
 __all__ = [
     'ResourcePool',
+    'normalize_keepalive',
+    'normalize_pool_size',
 ]
 
 # ============================================================================
@@ -52,8 +54,8 @@ class ResourcePool:
             close (Optional[Callable[[Any], Any]]): Optional close callable for resources.
         """
         self._factory = factory
-        self._max_size = _normalize_pool_size(max_size, field='max_size')
-        self._keepalive_s = _normalize_keepalive(keepalive_s, field='keepalive_s')
+        self._max_size = normalize_pool_size(max_size, field='max_size')
+        self._keepalive_s = normalize_keepalive(keepalive_s, field='keepalive_s')
         self._close = close
         self._queue: 'queue.LifoQueue[Tuple[Any, float]]' = queue.LifoQueue(maxsize=self._max_size)
         self._lock = threading.Lock()
@@ -189,7 +191,7 @@ def _now() -> float:
     return time.time()
 
 
-def _normalize_pool_size(value: int, *, field: str) -> int:
+def normalize_pool_size(value: int, *, field: str) -> int:
     """Normalize pool size.
 
     Args:
@@ -207,7 +209,7 @@ def _normalize_pool_size(value: int, *, field: str) -> int:
     return value
 
 
-def _normalize_keepalive(value: Optional[float], *, field: str) -> float:
+def normalize_keepalive(value: Optional[float], *, field: str) -> float:
     """Normalize keepalive.
 
     Args:

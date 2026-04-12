@@ -5,21 +5,21 @@
 # Imports
 # ============================================================================
 
-import json
 import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
-from typing import Match
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.config.loaders.files import dump_json_mapping
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -72,14 +72,13 @@ def run(
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        check=check,
     )
     return _run(args)
 
@@ -190,9 +189,7 @@ def _resolve_example_target_path(source_name: str) -> Path:
 
 def _render_example_text(source_path: Path, source_name: str, sample_values: Dict[str, str]) -> str:
     """Render one example projection from a source MCP payload."""
-    payload = json.loads(read_text(source_path, encoding='utf-8-sig'))
-    if not isinstance(payload, dict):
-        raise TypeError(f'MCP source payload must be object: {source_path}')
+    payload = load_json_mapping(source_path, encoding='utf-8')
     return _render_example_payload(
         payload=payload,
         source_ref=f'{PKGDATA_MCP_DIR.as_posix()}/{source_name}',
@@ -219,7 +216,9 @@ def _render_example_payload(
     suffix = f' {detail}' if detail else ''
     rendered_payload['_comment'] = f'{prefix}{suffix} {_example_edit_hint(source_name)}'
 
-    return f'{json.dumps(rendered_payload, indent=2, ensure_ascii=True)}\n'
+    return (
+        dump_json_mapping(rendered_payload, indent=2, ensure_ascii=True, sort_keys=False) + '\n'
+    )
 
 
 def _example_edit_hint(source_name: str) -> str:
@@ -246,7 +245,7 @@ def _replace_placeholders(value: object, sample_values: Dict[str, str]) -> objec
 def _replace_placeholder_string(text: str, sample_values: Dict[str, str]) -> str:
     """Replace placeholders inside one string value."""
 
-    def _replace(match: Match[str]) -> str:
+    def _replace(match: re.Match) -> str:
         key = match.group(1)
         return sample_values.get(key, match.group(0))
 
@@ -281,7 +280,7 @@ def _read_optional_text(path: Path) -> str:
     """Read text when the path exists, otherwise return empty content."""
     if not path.exists():
         return ''
-    return read_text(path, encoding='utf-8-sig')
+    return read_text(path, encoding='utf-8')
 
 
 # ============================================================================

@@ -24,6 +24,8 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.process.commands import decode_external_text
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.task_worktree import TaskWorktreeBootstrapResult
@@ -409,7 +411,7 @@ def _build_recovery_id(
     stamp = datetime.now(timezone.utc).strftime(_RECOVERY_STAMP_FORMAT)
     seed = _build_recovery_seed(status, entries=entries)
     digest = hashlib.blake2s(
-        seed.encode('utf-8', errors='replace'),
+        seed.encode('utf-8'),
         digest_size=_RECOVERY_DIGEST_BYTES,
     ).hexdigest()
     return '{0}-{1}-{2}'.format(_RECOVERY_ID_PREFIX, digest, stamp)
@@ -470,7 +472,7 @@ def _git_apply_bytes(root: Path, patch_bytes: bytes) -> None:
     )
     if result.returncode == 0:
         return
-    detail = (result.stderr or result.stdout or b'').decode('utf-8', 'replace').strip()
+    detail = decode_external_text(result.stderr or result.stdout or b'').strip()
     message = 'Failed to apply recovered IDE shelf patch: {0}'.format(detail or 'unknown')
     raise RuntimeError(message)
 
@@ -481,7 +483,6 @@ def _git_lines(root: Path, args: List[str]) -> Tuple[str, ...]:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -568,4 +569,4 @@ def _read_bytes(path: Path) -> bytes:
 
 
 def _read_text(path: Path) -> str:
-    return _normalize_long_path(path).read_text(encoding='utf-8', errors='replace')
+    return read_text(_normalize_long_path(path), encoding='utf-8')

@@ -9,7 +9,6 @@ Boundary: Local filesystem writes only; no external network access.
 # Imports
 # ============================================================================
 
-import json
 import os
 import platform
 import queue
@@ -29,14 +28,18 @@ from typing import TextIO
 from typing import Tuple
 from typing import cast
 
-from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.config.loaders.files import load_json_document
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import open_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import EVIDENCE_DIR_ENV
 from di_effect_tooling.cli.runtime import EVIDENCE_LOG_ENV
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_head_sha
+from di_effect_tooling.process.commands import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.repo.paths.directories import (
     resolve_evidence_dir as resolve_repo_evidence_dir,
 )
@@ -152,8 +155,8 @@ def load_assumptions(path: Path) -> list:
     if not path.exists():
         return []
     try:
-        payload = json.loads(read_text(path, encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
+        payload = load_json_document(path)
+    except (OSError, UnicodeDecodeError, ValueError):
         return []
     return payload if isinstance(payload, list) else []
 
@@ -192,8 +195,7 @@ def record_assumption(
         'revisit': revisit,
     }
     assumptions.append(entry)
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(assumptions, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
+    write_json_document(path, assumptions, ensure_parent=True, sort_keys=True)
 
 
 def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> None:
@@ -209,18 +211,16 @@ def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> N
     payload: Dict[str, object] = {'updated_at': _utc_now(), 'entries': {}}
     if latest_path.exists():
         try:
-            loaded = json.loads(read_text(latest_path, encoding='utf-8'))
-            if isinstance(loaded, dict):
-                payload = cast(Dict[str, object], loaded)
-        except (OSError, json.JSONDecodeError):
+            payload = cast(Dict[str, object], load_json_mapping(latest_path))
+        except (OSError, TypeError, UnicodeDecodeError, ValueError):
             payload = {'updated_at': _utc_now(), 'entries': {}}
-    entries_value = payload.get('entries')
-    entries = cast(Dict[str, object], entries_value) if isinstance(entries_value, dict) else {}
+    entries = payload.get('entries')
+    if not isinstance(entries, dict):
+        entries = {}
     entries[name] = _safe_json(entry)
     payload['entries'] = entries
     payload['updated_at'] = _utc_now()
-    with latest_path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n')
+    write_json_mapping(latest_path, payload, ensure_parent=True, sort_keys=True)
 
 
 class EvidenceSession:
@@ -260,7 +260,12 @@ class EvidenceSession:
         os.environ[EVIDENCE_LOG_ENV] = str(evidence_dir / log_name)
         evidence_dir.mkdir(parents=True, exist_ok=True)
         self._manifest_path = evidence_dir / 'manifest.json'
-        self._log_handle = (evidence_dir / log_name).open('w', encoding='utf-8', newline='\n')
+        self._log_handle = open_text(
+            evidence_dir / log_name,
+            mode='w',
+            encoding='utf-8',
+            newline='\n',
+        )
         self._manifest = {
             'started_at': self._started_at,
             'command': list(command) if command else list(sys.argv),
@@ -335,7 +340,7 @@ class EvidenceSession:
             stderr=subprocess.STDOUT,
             universal_newlines=True,
             encoding='utf-8',
-            errors='replace',
+            errors=EXTERNAL_TEXT_ERRORS,
             env=env_dict,
             cwd=str(cwd) if cwd else None,
             bufsize=1,
@@ -375,7 +380,7 @@ class EvidenceSession:
         if extra:
             normalized = _safe_json(extra)
             if isinstance(normalized, dict):
-                entry.update(cast(Dict[str, object], normalized))
+                entry.update(normalized)
             else:
                 entry['extra'] = normalized
         update_latest_index(self._root, name, entry)
@@ -416,9 +421,12 @@ class EvidenceSession:
             manifest['finished_at'] = finished_at
         if exit_code is not None:
             manifest['exit_code'] = exit_code
-        write_text(
+        write_json_document(
             self._manifest_path,
-            json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+            manifest,
+            indent=2,
+            sort_keys=True,
+            ensure_ascii=True,
             encoding='utf-8',
         )
 
@@ -573,24 +581,6 @@ def _emit_command_log(
     log_handle.flush()
 
 
-def _command_poll_timeout(heartbeat_seconds: float, timeout_seconds: float) -> float:
-    """Return one queue poll interval aligned with command liveness controls.
-
-    Args:
-        heartbeat_seconds (float): Idle interval before heartbeats are emitted.
-        timeout_seconds (float): Maximum allowed runtime before forced termination.
-
-    Returns:
-        float: Queue poll timeout in seconds.
-    """
-    poll_timeout = 0.5
-    if heartbeat_seconds > 0:
-        poll_timeout = min(poll_timeout, heartbeat_seconds)
-    if timeout_seconds > 0:
-        poll_timeout = min(poll_timeout, timeout_seconds)
-    return max(0.01, poll_timeout)
-
-
 def _terminate_process(proc: subprocess.Popen) -> None:
     """Terminate one subprocess with a bounded kill fallback.
 
@@ -684,7 +674,10 @@ def _drain_command_output(
     started = time.monotonic()
     last_output = started
     last_heartbeat = started
-    poll_timeout = _command_poll_timeout(heartbeat_seconds, timeout_seconds)
+    poll_timeout = _command_poll_timeout(
+        heartbeat_seconds=heartbeat_seconds,
+        timeout_seconds=timeout_seconds,
+    )
     while True:
         try:
             item = output_queue.get(timeout=poll_timeout)
@@ -717,6 +710,16 @@ def _drain_command_output(
         last_output = time.monotonic()
     reader.join(timeout=1.0)
     return proc.wait()
+
+
+def _command_poll_timeout(*, heartbeat_seconds: float, timeout_seconds: float) -> float:
+    """Return the output-queue poll timeout for command liveness checks."""
+    intervals = [0.5]
+    if heartbeat_seconds > 0:
+        intervals.append(max(heartbeat_seconds / 2.0, 0.01))
+    if timeout_seconds > 0:
+        intervals.append(max(timeout_seconds / 4.0, 0.01))
+    return min(intervals)
 
 
 def _safe_json(value: object) -> object:

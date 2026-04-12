@@ -19,6 +19,7 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
@@ -441,7 +442,7 @@ def _expected_adapter_providers(*, master: str, allowed: Tuple[str, ...]) -> Tup
 def _parse_env_keys(path: Path) -> Set[str]:
     """Parse key names from dotenv-like file."""
     keys: Set[str] = set()
-    for raw_line in path.read_text(encoding='utf-8-sig').splitlines():
+    for raw_line in read_lines(path, encoding='utf-8'):
         line = raw_line.strip()
         if not line or line.startswith('#') or '=' not in line:
             continue

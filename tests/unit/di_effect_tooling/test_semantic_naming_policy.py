@@ -10,6 +10,7 @@ from datetime import date
 import pytest
 
 import di_effect_tooling.repo.semantic_naming_policy as semantic_naming_policy
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -40,7 +41,8 @@ def test_defaults_are_loaded():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'semantic_naming.toml'
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[scan]',
@@ -79,7 +81,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_SEMANTIC_NAMING_POLICY_PATH', str(policy_path))
     module = importlib.reload(semantic_naming_policy)
@@ -195,11 +196,3 @@ def test_apply_payload_requires_exception_change_slug():
                 ],
             }
         )
-
-
-def test_as_iso_date_parses_valid_date() -> None:
-    assert semantic_naming_policy._as_iso_date('2099-12-31', label='expires_on') == date(
-        2099,
-        12,
-        31,
-    )

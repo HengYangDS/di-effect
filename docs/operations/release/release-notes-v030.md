@@ -1,7 +1,7 @@
 # Release Notes - di-effect v0.3.0
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-04-08
 - **Release Date**: 2026-02-20
 - **Git Tag**: v0.3.0
 - **Merge Commit**: caa78c5
@@ -257,41 +257,27 @@ Root artifact check prevents `.benchmarks/` in project root.
 
 ## 🚀 Installation
 
-Replace the placeholder URLs below with the repository mirror, release host, and package index
-published for your environment.
+Replace the placeholder URLs below with the release asset mirror and package index published for
+your environment.
 
-### Repository or Mirror Installation
-
-#### Option 1: Git Reference
+### Option 1: Release Artifact (Canonical Release Surface)
 
 ```bash
-# Install core package
-
-pip install git+ssh://git@<git-host>/<group>/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
-
-# Install with extensions
-
-pip install git+ssh://git@<git-host>/<group>/di-effect.git@v0.3.0#subdirectory=packages/di-effect-data
+python -m scripts.run.run_package_build --package di-effect-core
+python -m pip install var/artifacts/packages/di-effect-core/di_effect_core-0.3.0-py3-none-any.whl
 ```
 
-##### Option 2: Clone + Editable Install
+The canonical build output root is `var/artifacts/packages/`, with a per-run inventory in
+`var/artifacts/packages/build_manifest.json`.
+
+### Option 2: Internal PyPI Mirror (if configured)
 
 ```bash
-git clone ssh://git@<git-host>/<group>/di-effect.git
-cd di-effect
-git checkout v0.3.0
-
-# Install packages in development mode
-
-pip install -e packages/di-effect-core
-pip install -e packages/di-effect-data
+python -m pip install --index-url <your-package-index-url> "di-effect-core[all]==0.3.0"
 ```
 
-**Option 3: Internal PyPI Mirror** (if configured)
-
-```bash
-pip install --index-url <your-package-index-url> di-effect-core==0.3.0
-```
+Repo-local development still uses editable installs from the environment setup runbook; that is not
+the release or deployment surface.
 
 ---
 

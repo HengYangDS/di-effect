@@ -1,12 +1,12 @@
 # Control Plane Coordination Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Multi-agent coordination state, claim isolation, and master-provider rules.
 
----
+______________________________________________________________________
 
 ## Requirements
 
@@ -24,9 +24,9 @@ repo-local default/master pair MUST preserve pure-local execution by defaulting 
 - AND `single_master` MUST resolve to `control_plane`
 - AND the default path MUST NOT require GitLab or YouTrack readiness
 
-#### Scenario: hosted trackers remain adapter-only unless policy changes
+#### Scenario: remote or compatibility trackers remain adapter-only unless policy changes
 
-- GIVEN `youtrack` and `gitlab` are listed as adapter-only providers in the tracked policy
+- GIVEN `gitlab` and any compatibility providers are listed as adapter-only providers in the tracked policy
 - WHEN those providers participate in sync or view operations
 - THEN they MAY act as projection or operation adapters
 - AND they MUST NOT become lifecycle authority unless the tracked policy is deliberately changed
@@ -38,7 +38,7 @@ Local-first control-plane runtime surfaces MUST disclose when task mutation is h
 
 #### Scenario: doctor and status show split authority
 
-- GIVEN work-tracking policy configures `youtrack` as the single-master provider
+- GIVEN work-tracking policy configures a non-local provider as the single-master provider
 - AND `python -m di_effect_cli.agents.cli` is still mutating local control-plane state
 - WHEN `doctor` or `status --json` renders the current runtime state
 - THEN the output MUST include the local mutation plane
@@ -257,7 +257,15 @@ conversation history alone.
 - WHEN `task handoff` runs
 - THEN the control-plane MUST write markdown and JSON handoff artifacts under the shared runtime
   state root
-- AND task state MUST record the handoff reference, next action, and updated timestamp
+- AND the markdown artifact MUST remain a human-readable projection rather than a second durable
+  semantic source
+- AND the JSON handoff artifact MUST embed one `transition_capsule` with subject identity, actor,
+  execution identity, next action, refs, and rollback hint
+- AND the execution registry MUST mirror that same `transition_capsule`, treating legacy handoff
+  fields as compatibility projections instead of a second semantic source
+- AND task state MUST record the durable `handoff_json_ref` plus the resolved `transition_capsule`
+- AND any exposed legacy handoff next-action or timestamp fields MUST be derived projections of
+  that capsule rather than independently persisted task-state facts
 
 ### Requirement: Shared-Worktree Branch Switching Preserves Foreign Claims
 
@@ -353,6 +361,15 @@ linked worktrees observe one board, claim, and handoff surface.
 - THEN it MUST use the linked checkout as the current checkout root
 - AND it MUST use the primary checkout as the shared `state_root`
 - AND default board, claim, and handoff paths MUST live under `state_root/var/tools/agents/`
+
+#### Scenario: runtime override preserves shared state semantics
+
+- GIVEN `AGENTS_DIR` points to an explicit runtime artifact directory
+- WHEN the control-plane resolves board, claim, handoff, heartbeat, and lock paths
+- THEN those runtime artifacts MUST use `AGENTS_DIR` as their root
+- AND Chronicle and checkout/state-root resolution MUST remain bound to the shared repository state
+- AND the durable handoff locator MUST remain `handoff_json_ref` rather than one derivation from a
+  repo-relative default runtime path
 
 #### Scenario: non-checkout invocation falls back to the canonical installed root
 
@@ -640,62 +657,21 @@ appending the next generated `-handoff-<timestamp>` suffix.
 ### Requirement: Task And Integration Worktree Bootstrap Reuse Shared Path And Upstream Helpers
 
 Task and integration worktree bootstrap surfaces MUST centralize linked-worktree target-path
-conflict detection, explicit branch upstream resolution, and accidental integration-upstream
-clearing through one shared helper layer so local-first coordination semantics stay aligned.
+conflict detection and accidental integration-upstream clearing through one shared helper layer so
+local-first coordination semantics stay aligned.
 
-#### Scenario: explicit branch callers reuse the shared upstream resolver
+#### Scenario: task and integration bootstrap share target-path conflict checks
 
-- GIVEN one task, integration, or archive helper needs the upstream name for a specific local branch
-- WHEN it calls the shared upstream resolver with that explicit branch name
-- THEN the resolver MUST inspect the named branch instead of the current HEAD branch
-- AND it MUST return one stable string result that downstream bootstrap or archive flows can
-  consume without `None` special cases
+- GIVEN task or integration bootstrap evaluates a candidate linked-worktree path
+- WHEN that path is already bound to another non-empty worktree location
+- THEN both surfaces MUST apply the same target-path conflict semantics
+- AND both surfaces MUST reject the conflicting path with equivalent remediation
 
-#### Scenario: local archive helpers avoid private Windows path dependencies
+#### Scenario: task and integration bootstrap share upstream-clearing semantics
 
-- GIVEN one task archive or shelf-recovery flow needs Windows long-path normalization
-- WHEN the helper prepares local archive filesystem operations
-- THEN it MUST use a public or local helper surface owned by the same module boundary
-- AND it MUST NOT import private path helpers from unrelated packages just to reach Windows
-  long-path behavior
-
-### Requirement: Task Execution Registry Resolves Through The Active Runtime Context
-
-The control plane MUST persist task-execution state through the shared agents runtime directory
-resolved from the active checkout/runtime context so claims, handoffs, and executions observe one
-consistent mutable state root.
-
-#### Scenario: execution registry path reuses the shared agents runtime directory
-
-- GIVEN a claim, execution mutation, or state reader runs from a recognizable repository checkout
-- WHEN it resolves the execution registry location
-- THEN it MUST derive `executions.json` from the shared agents runtime directory for that runtime
-  context
-- AND claim, handoff, and execution helpers MUST observe the same resolved state root
-
-#### Scenario: active execution lookup ignores retired records
-
-- GIVEN multiple execution records exist for one task and at least one older record is retired
-- WHEN the control plane resolves the active execution for that task
-- THEN it MUST prefer the latest non-retired mutable record
-- AND retired records MUST NOT be projected as the live mutable execution
-
-### Requirement: Bootstrap-Enabled Claims Rebind Through The Canonical Linked Worktree
-
-Claim-capable entry surfaces MUST re-run a bootstrap-enabled claim from the canonical linked task
-worktree before they persist mutable claim or execution state from the primary checkout.
-
-#### Scenario: primary checkout claim replays in the task worktree
-
-- GIVEN an operator invokes a bootstrap-enabled claim-capable CLI from the primary checkout
-- WHEN the command resolves the task branch binding
-- THEN it MUST create or reuse the canonical linked task worktree for that branch
-- AND it MUST re-run the claim inside that linked worktree before mutable state is written
-- AND a recursion guard MUST prevent the child claim from bootstrapping itself again
-
-#### Scenario: replayed claim converges checkout metadata across claim and execution state
-
-- GIVEN a bootstrap-enabled claim replays inside the linked task worktree
-- WHEN the claim and execution records are persisted
-- THEN both records MUST carry the linked worktree checkout root and checkout branch
-- AND the primary checkout path MUST NOT remain as the mutable execution binding for that task
+- GIVEN task or integration bootstrap repairs branch metadata
+- AND the branch accidentally points its upstream at `dev` or `origin/dev`
+- WHEN upstream repair runs
+- THEN both surfaces MUST use the same upstream-target detection and clearing semantics
+- AND ordinary task or integration status MUST remain isolated from integration-branch
+  ahead/behind noise

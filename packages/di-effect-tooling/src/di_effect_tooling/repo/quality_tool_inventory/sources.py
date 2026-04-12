@@ -265,7 +265,7 @@ def _load_pre_commit_payload(root: Path) -> dict:
         import yaml  # type: ignore[import-untyped]
     except Exception as exc:
         raise RuntimeError(f'PyYAML is required to parse .pre-commit-config.yaml: {exc}') from exc
-    payload = yaml.safe_load(read_text(path, encoding='utf-8', errors='replace'))
+    payload = yaml.safe_load(read_text(path, encoding='utf-8'))
     return payload if isinstance(payload, dict) else {}
 
 
@@ -384,7 +384,7 @@ def _collect_justfile_inventory(root: Path) -> Dict[str, object]:
     path = root / _JUSTFILE_PATH
     if not path.exists():
         return {'recipe_count': 0, 'command_count': 0, 'tools': [], 'recipes': []}
-    recipe_map = _parse_justfile_recipes(read_text(path, encoding='utf-8', errors='replace'))
+    recipe_map = _parse_justfile_recipes(read_text(path, encoding='utf-8'))
     recipes: List[Dict[str, object]] = []
     tools = set()
     for name in sorted(recipe_map):

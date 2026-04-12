@@ -22,6 +22,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 
@@ -109,8 +110,8 @@ def ensure_opportunity_engine_contract(
             fixable=False,
             details='missing path(s): {0}'.format(', '.join(missing_paths)),
         )
-    engine_text = read_text(engine_path, encoding='utf-8-sig')
-    docs_text = read_text(docs_path, encoding='utf-8-sig')
+    engine_text = read_text(engine_path, encoding='utf-8')
+    docs_text = read_text(docs_path, encoding='utf-8')
     issues = _opportunity_engine_contract_issues(engine_text=engine_text, docs_text=docs_text)
     if not issues:
         return finding_factory(
@@ -182,8 +183,8 @@ def ensure_opportunity_engine_contract(
         write_text(engine_path, updated_engine, encoding='utf-8', newline='\n')
     if updated_docs != docs_text:
         write_text(docs_path, updated_docs, encoding='utf-8', newline='\n')
-    final_engine = read_text(engine_path, encoding='utf-8-sig')
-    final_docs = read_text(docs_path, encoding='utf-8-sig')
+    final_engine = read_text(engine_path, encoding='utf-8')
+    final_docs = read_text(docs_path, encoding='utf-8')
     final_issues = _opportunity_engine_contract_issues(
         engine_text=final_engine,
         docs_text=final_docs,
@@ -280,8 +281,8 @@ def probe_opportunity_engine_rewrites(
     drift_details = _format_drift_records(drift_records)
     engine_path = root / targets[0]
     docs_path = root / targets[1]
-    engine_text = read_text(engine_path, encoding='utf-8-sig')
-    docs_text = read_text(docs_path, encoding='utf-8-sig')
+    engine_text = read_text(engine_path, encoding='utf-8')
+    docs_text = read_text(docs_path, encoding='utf-8')
     issues = _opportunity_engine_contract_issues(engine_text=engine_text, docs_text=docs_text)
     if not apply:
         return finding_factory(
@@ -306,8 +307,8 @@ def probe_opportunity_engine_rewrites(
         apply=True,
         finding_factory=finding_factory,
     )
-    final_engine = read_text(engine_path, encoding='utf-8-sig')
-    final_docs = read_text(docs_path, encoding='utf-8-sig')
+    final_engine = read_text(engine_path, encoding='utf-8')
+    final_docs = read_text(docs_path, encoding='utf-8')
     final_issues = _opportunity_engine_contract_issues(
         engine_text=final_engine,
         docs_text=final_docs,
@@ -359,7 +360,7 @@ def _load_changed_files_scope(
         return None
     entries = {
         line.strip().replace('\\', '/')
-        for line in read_text(manifest_path, encoding='utf-8-sig').splitlines()
+        for line in read_lines(manifest_path, encoding='utf-8')
         if line.strip()
     }
     return tuple(sorted(entries))

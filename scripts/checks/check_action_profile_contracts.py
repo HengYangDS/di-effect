@@ -57,8 +57,6 @@ def _extract_string(node: ast.AST) -> Optional[str]:
     """Return a stripped string literal value when present."""
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return str(node.value).strip()
-    if isinstance(node, ast.Str):
-        return str(node.s).strip()
     return None
 
 
@@ -126,7 +124,7 @@ def _extract_loader_call(module_tree: ast.Module) -> Optional[ast.Call]:
 
 def _extract_script_contract(path: Path) -> ActionScriptContract:
     """Parse one governed script and extract its action-profile contract."""
-    text = read_text(path, encoding='utf-8', errors='replace')
+    text = read_text(path, encoding='utf-8')
     tree = ast.parse(text, filename=path.as_posix())
     contract: ActionScriptContract = {
         'loader_imported': False,

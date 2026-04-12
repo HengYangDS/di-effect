@@ -23,13 +23,11 @@ Migration note (2026-03-17):
 
 ## Environment + maintenance
 
-- [`scripts/ops/bootstrap_local_workspace.py`](ops/bootstrap_local_workspace.py) (ENV-00 / ENV-00A):
-  canonical first-touch workspace bootstrap and doctor entrypoint.
-- [`scripts/env/manage_host_env.py`](env/manage_host_env.py) (ENV-00B / ENV-00C / ENV-00D): create,
-  validate, or resolve the single canonical host development environment.
-- [`scripts/env/install_requirements.py`](env/install_requirements.py): stdlib-only lock-first
-  requirements installer used by host bootstrap, CI, and Docker.
-- [`scripts/env/bootstrap_env.py`](env/bootstrap_env.py) (ENV-00E): print the canonical host-env bootstrap summary by default; use `--tool legacy` or explicit compatibility tool keys (`uv` / `conda` / `poetry` / `pip`) only for constrained or package-local workflows.
+- [`scripts/env/bootstrap_env.py`](env/bootstrap_env.py) (ENV-00): print environment bootstrap commands
+  (uv/conda/poetry/pip); supports `--python`, `--venv-dir`, `--poetry-dir`, and `--apply`
+  executes venv-bound installs plus ENV-19 for `pip` / `uv`.
+- [`scripts/checks/check_dev_toolchain_runtime.py`](checks/check_dev_toolchain_runtime.py) (ENV-19):
+  validate or repair the active interpreter against the canonical dev requirements surface.
 - [`scripts/maintenance/clean_artifacts.py`](maintenance/clean_artifacts.py) (RUN-51): clean non-canonical artifacts (root + optional
   `--include-tools` / `--include-var`).
 - [`scripts/maintenance/generate_guidelines_bundle.py`](maintenance/generate_guidelines_bundle.py): bundle
@@ -161,8 +159,7 @@ Migration note (2026-03-17):
 - [`scripts/git/fast_forward_master.py`](git/fast_forward_master.py): fast-forward a target branch from an integration branch with guardrails.
 - [`scripts/git/retire_task_worktree.py`](git/retire_task_worktree.py): remove one landed clean linked task worktree and archive/delete the backing local task ref in one guarded cleanup step.
 - [`scripts/git/recover_ide_shelf.py`](git/recover_ide_shelf.py): archive/apply hidden JetBrains shelf state into an explicit task worktree; supports optional `--drop-source --repair-primary` once recovery succeeds.
-- [`scripts/git/setup.py`](git/setup.py): set repo git hooks and local prune defaults, then run the
-  canonical workspace doctor; pass `--global-prune` to set global prune defaults.
+- [`scripts/git/setup.py`](git/setup.py): set repo git hooks and local prune defaults; pass `--global-prune` to set global prune defaults.
 
 ---
 
@@ -276,8 +273,6 @@ Migration note (2026-03-17):
 - [`scripts/checks/check_import_boundary_contracts.py`](checks/check_import_boundary_contracts.py): enforce typed import boundary contracts plus
   core-internal leakage and primitive-shadowing guardrails across
   `packages/tests/examples/scripts/tools`.
-- [`scripts/checks/check_internal_imports.py`](checks/check_internal_imports.py): compatibility aggregate over the canonical package
-  import, module dependency, and import boundary contract checks.
 - [`scripts/checks/check_doc_anchors.py`](checks/check_doc_anchors.py) (SSOT-01): validate doc anchors.
 - [`scripts/checks/check_doc_naming.py`](checks/check_doc_naming.py) (SSOT-02): enforce SSOT doc naming rules.
 - [`scripts/checks/check_doc_registry.py`](checks/check_doc_registry.py) (SSOT-03): validate REGISTRY coverage and consistency.

@@ -24,12 +24,14 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import load_json_document
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -142,7 +144,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run strict-quality audits."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         ruff_config=ruff_config,
         markdownlint_config=markdownlint_config,
         mdformat_config=mdformat_config,
@@ -152,14 +159,6 @@ def run(
         mdformat_baseline=mdformat_baseline,
         vale_baseline=vale_baseline,
         refresh_baselines=refresh_baselines,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -221,7 +220,7 @@ def _baseline_payload(tool: str, items: Set[str], *, format_name: str = 'keys-v1
         'format': format_name,
         'items': sorted(items),
     }
-    return json.dumps(payload, indent=2, sort_keys=True) + '\n'
+    return dump_json_document(payload, indent=2, sort_keys=True) + '\n'
 
 
 def _write_baseline(
@@ -239,8 +238,8 @@ def _write_baseline(
 def _load_baseline(path: Path, *, label: str) -> Optional[Set[str]]:
     """Load one baseline payload into a normalized key set."""
     try:
-        payload = json.loads(read_text(path, encoding='utf-8', errors='replace'))
-    except json.JSONDecodeError:
+        payload = load_json_document(path, encoding='utf-8')
+    except ValueError:
         emit_line(f'{label} baseline {path.as_posix()} is not valid JSON.')
         return None
     items = payload.get('items') if isinstance(payload, dict) else payload
@@ -581,7 +580,7 @@ def _write_markdownlint_batch_config(
 ) -> Path:
     """Write one canonical-name markdownlint config for an explicit file batch."""
     temp_config = temp_dir / _MARKDOWNLINT_CONFIG_NAME
-    config_text = read_text(config_path, encoding='utf-8', errors='replace')
+    config_text = read_text(config_path, encoding='utf-8')
     scoped_text = _replace_markdownlint_globs(config_text, rel_paths)
     write_text(temp_config, scoped_text, encoding='utf-8')
     return temp_config
@@ -845,13 +844,6 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('- {0}: exit={1}'.format(label, exit_code))
     return 1
 
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-globals()['_ruff_baseline_items'] = ruff_baseline_items
-globals()['_ruff_new_findings'] = ruff_new_findings
 
 # ============================================================================
 # Main

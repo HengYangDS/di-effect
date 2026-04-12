@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
 import di_effect_tooling.docs.mdformat as mdformat_utils  # noqa: PLR0402
 
 # ============================================================================
@@ -45,25 +43,6 @@ def test_restore_math_blocks_after_external_rewrite_keeps_math_unchanged():
 
     assert '$$T_{\\mathrm{T2O}}=T_{\\mathrm{md}}+T_{\\mathrm{gw}}$$' in restored
     assert 'line A updated' in restored
-
-
-def test_format_markdown_returns_input_when_mdformat_is_unavailable(tmp_path: Path, monkeypatch):
-    source = '# Header\n\nBody\n'
-
-    monkeypatch.setattr(
-        mdformat_utils.importlib,
-        'import_module',
-        lambda _name: (_ for _ in ()).throw(ModuleNotFoundError("No module named 'mdformat'")),
-    )
-
-    assert (
-        mdformat_utils.format_markdown(
-            tmp_path / 'sample.md',
-            source,
-            config_dir=None,
-        )
-        == source
-    )
 
 
 def test_collapse_extra_blank_lines_removes_redundant_body_spacing():

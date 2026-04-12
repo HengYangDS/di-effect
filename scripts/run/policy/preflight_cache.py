@@ -5,29 +5,11 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import TYPE_CHECKING
 from typing import Dict
 from typing import List
 
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.workflow.cache import load_cache_entries
-
-# ============================================================================
-# Type Checking
-# ============================================================================
-
-if TYPE_CHECKING:
-    from typing import Any
-
-    maybe_emit_preflight_cache_skip: Any
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'maybe_emit_preflight_cache_skip',
-]
 
 # ============================================================================
 # Helpers
@@ -142,7 +124,11 @@ def _package_import_contracts_preflight_cache_hit(
     command = [str(part) for part in step.get('command', [])]
     if len(command) < 2 or command[1] != 'scripts/checks/check_package_import_contracts.py':
         return False
-    package_dirs = package_import_contracts._resolve_package_dirs(root, command[2:])  # noqa: SLF001
+    if hasattr(package_import_contracts, '_resolve_package_records'):
+        package_records = package_import_contracts._resolve_package_records(root, command[2:])  # noqa: SLF001
+        package_dirs = [package.directory for package in package_records]
+    else:
+        package_dirs = package_import_contracts._resolve_package_dirs(root, command[2:])  # noqa: SLF001
     cache_path = _resolve_cache_path_from_env(
         root,
         step_env,
@@ -551,17 +537,3 @@ def _maybe_emit_preflight_cache_skip(
         evidence.emit('DocOS registry sync skipped: cache hit.')
         return True
     return False
-
-
-def __getattr__(name: str):
-    """Expose stable preflight helpers without public alias shims."""
-    if name == 'maybe_emit_preflight_cache_skip':
-        return _maybe_emit_preflight_cache_skip
-    raise AttributeError(name)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-globals()['maybe_emit_preflight_cache_skip'] = _maybe_emit_preflight_cache_skip

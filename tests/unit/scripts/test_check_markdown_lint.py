@@ -5,10 +5,15 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_markdown_lint as module
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 # ============================================================================
 # Tests
@@ -108,7 +113,7 @@ def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
     config_path.write_text('globs:\n  - "**/*.md"\n', encoding='utf-8')
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
@@ -138,7 +143,7 @@ def test_run_uses_no_globs_for_explicit_scoped_paths(monkeypatch, tmp_path: Path
     observed = {}
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [markdown_path])
     monkeypatch.setattr(module, '_resolve_cache_enabled', lambda value: False)
@@ -187,7 +192,7 @@ def test_run_emits_cache_skip(monkeypatch, tmp_path: Path):
     markdown_path.write_text('# Guide\n', encoding='utf-8')
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [markdown_path])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)

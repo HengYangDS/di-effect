@@ -96,11 +96,8 @@
       "command": "npx",
       "args": [
         "-y",
-        "@wonderwhy-er/desktop-commander@0.2.38"
+        "@wonderwhy-er/desktop-commander@0.2.37"
       ],
-      "env": {
-        "PUPPETEER_SKIP_DOWNLOAD": "1"
-      },
       "_meta": {
         "description": "Local OS automation.",
         "priority": "P2"

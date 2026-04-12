@@ -13,7 +13,6 @@ Usage::
 # Imports
 # ============================================================================
 
-import json
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
@@ -23,11 +22,12 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -73,10 +73,11 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the DocOS health report generator."""
-    args = SimpleNamespace(catalog=catalog, manifest=manifest, output=output)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        catalog=catalog,
+        manifest=manifest,
+        output=output,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -242,7 +243,7 @@ def _generate_health_report(
 
 def _load_json(path: Path) -> Dict[str, Any]:
     """Load one JSON document from disk."""
-    return json.loads(path.read_text('utf-8'))
+    return load_json_mapping(path, encoding='utf-8')
 
 
 def _render_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> List[str]:

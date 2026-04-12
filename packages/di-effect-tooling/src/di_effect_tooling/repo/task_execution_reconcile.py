@@ -36,7 +36,6 @@ __all__ = [
     'reconcile_task_executions',
 ]
 
-
 # ============================================================================
 # Public API
 # ============================================================================
@@ -94,9 +93,7 @@ def reconcile_task_executions(
             continue
         selected = _select_reconciliation_candidate(entries)
         if selected is None:
-            blocked_entries.extend(
-                entry for entry in entries if entry not in blocked_entries
-            )
+            blocked_entries.extend(entry for entry in entries if entry not in blocked_entries)
             continue
         record = record_task_execution_state(
             task_id,

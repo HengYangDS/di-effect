@@ -22,7 +22,9 @@ The following documents belong to the current executable authority chain:
 1. [`bp-006-tool-capability-contract-openspec.md`](bp-006-tool-capability-contract-openspec.md)
 1. [`bp-022-repo-ontology-and-repoos-control-plane.md`](bp-022-repo-ontology-and-repoos-control-plane.md)
 1. [`bp-023-claim-centric-living-system-blueprint.md`](bp-023-claim-centric-living-system-blueprint.md)
+   Subject-Transition Kernel Blueprint
 1. [`bp-024-full-mechanism-coverage-and-convergence-map.md`](bp-024-full-mechanism-coverage-and-convergence-map.md)
+   Kernel Coverage And Convergence Map
 1. [`bp-008-execution-wave-status-and-next-batch.md`](bp-008-execution-wave-status-and-next-batch.md)
 1. [`bp-016-acceptance-closeout-and-baseline-freeze.md`](bp-016-acceptance-closeout-and-baseline-freeze.md)
 1. [`bp-020-blueprint-authority-and-historical-entry-map.md`](bp-020-blueprint-authority-and-historical-entry-map.md)
@@ -56,8 +58,8 @@ The following documents are retained as historical evidence and are not used as 
 When conflicts arise between documents, resolve by the following priority:
 
 1. `16` (acceptance closeout and baseline freeze) takes precedence over historical phase documents.
-1. `24` (full mechanism coverage and convergence map) takes precedence over ad hoc subsystem-only end-state models and unclassified mechanism coverage claims.
-1. `23` (claim-centric living system blueprint) takes precedence over ad hoc session-local target designs, token-flow guesses, and informal agent workflow notes.
+1. `24` (kernel coverage and convergence map) takes precedence over ad hoc subsystem-only end-state models and unclassified mechanism coverage claims.
+1. `23` (subject-transition kernel blueprint) takes precedence over ad hoc session-local target designs, token-flow guesses, and informal agent workflow notes.
 1. `08` (current execution wave status) takes precedence over stale wave checklists and historical status snapshots.
 1. `21` (trigger entry and handoff contract) takes precedence over old phase command examples.
 1. The historical evidence chain only provides "what was done at the time"; it does not define "what should be done now."

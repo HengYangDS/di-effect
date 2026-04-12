@@ -21,12 +21,6 @@ def test_validate_requirement_line_requires_marker_for_pywin32():
     assert 'platform marker' in error
 
 
-def test_validate_requirement_line_requires_marker_for_pywinpty():
-    error = module._validate_requirement_line('pywinpty==3.0.3')  # noqa: SLF001
-    assert error is not None
-    assert 'platform marker' in error
-
-
 def test_validate_requirement_line_accepts_win32_marker():
     error = module._validate_requirement_line(  # noqa: SLF001
         "pywin32==311 ; sys_platform == 'win32'"
@@ -40,13 +34,6 @@ def test_validate_requirement_line_rejects_non_platform_marker():
     )
     assert error is not None
     assert 'must reference' in error
-
-
-def test_validate_requirement_line_accepts_win32_marker_for_pywinpty():
-    error = module._validate_requirement_line(  # noqa: SLF001
-        "pywinpty==3.0.3 ; sys_platform == 'win32'"
-    )
-    assert error is None
 
 
 def test_collect_issues_reports_file_line_and_requirement(tmp_path: Path):

@@ -5,15 +5,15 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-07"
+updated = "2026-04-10"
 
 [rules]
 required_tokens = [
   "CONFIG_OPTION",
   "CONFIG_SECTION_OPTION",
   "LOG_JSON_OPTION",
-  "apply_cli_options",
 ]
+entrypoint_tokens = ["prepare_cli_args"]
 script_path_token = "script_path=Path(__file__)"
 doc_path = "docs/guides/reference/cli-config-precedence.md"
 

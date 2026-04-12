@@ -21,8 +21,6 @@ stages:
 variables:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PIP_NO_PYTHON_VERSION_WARNING: "1"
-  PIP_ROOT_USER_ACTION: "ignore"
-  PIP_CACHE_DIR: ".cache/pip"
   DI_EFFECT_CLI_SMOKE_JOBS: "8"
   DI_EFFECT_MERMAID_CACHE: "1"
   DI_EFFECT_MERMAID_JOBS: "8"
@@ -58,34 +56,18 @@ cache:
 
 before_script:
 - |
-  missing_packages=""
   if ! command -v git >/dev/null 2>&1; then
-    missing_packages="${missing_packages} git"
-  fi
-  if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then
-    missing_packages="${missing_packages} ca-certificates"
-  fi
-  if [ -z "${missing_packages}" ]; then
-    :
-  elif command -v apt-get >/dev/null 2>&1; then
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update
-    apt-get install -y --no-install-recommends ${missing_packages}
-  elif command -v apk >/dev/null 2>&1; then
-    apk add --no-cache ${missing_packages}
-  elif command -v microdnf >/dev/null 2>&1; then
-    microdnf install -y ${missing_packages}
-  else
-    echo "git and CA certificates are required but no supported package manager was found." >&2
-    exit 1
-  fi
-  if ! command -v git >/dev/null 2>&1; then
-    echo "git is required but could not be installed." >&2
-    exit 1
-  fi
-  if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then
-    echo "CA certificates are required but could not be installed." >&2
-    exit 1
+    if command -v apt-get >/dev/null 2>&1; then
+      apt-get update
+      apt-get install -y git
+    elif command -v apk >/dev/null 2>&1; then
+      apk add --no-cache git
+    elif command -v microdnf >/dev/null 2>&1; then
+      microdnf install -y git
+    else
+      echo "git is required but no supported package manager was found." >&2
+      exit 1
+    fi
   fi
 - |
   if [ "${PYTHON_VERSION:-}" = "3.6" ] || [ "${PYTHON_VERSION:-}" = "3.7" ]; then
@@ -94,66 +76,39 @@ before_script:
     python -m pip install --upgrade pip
   fi
 - |
-  mkdir -p "${PIP_CACHE_DIR}" var/cache
-  if [ ! -f var/cache/cli_smoke.json ]; then
-    printf '{\n  "version": 2,\n  "entries": {}\n}\n' > var/cache/cli_smoke.json
+  if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+    python -m pip install -r .config/requirements/requirements-dev.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
+  else
+    python -m pip install -r .config/requirements/requirements-dev.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
   fi
-  if [ ! -f var/cache/cli_scripts.json ]; then
-    printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_scripts.json
-  fi
-  if [ ! -f var/cache/cli_docstrings.json ]; then
-    printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_docstrings.json
-  fi
-  if [ ! -f var/cache/cli_inventory.json ]; then
-    printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_inventory.json
-  fi
-- |
-  python -m scripts.env.install_requirements --group dev --require-lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
+- python -m scripts.checks.check_dev_toolchain_runtime
 
 .install_node_24: &install_node_24 |
   set -e
   NODE_MAJOR="$(cat .node-version)"
-  export DEBIAN_FRONTEND=noninteractive
   apt-get update
-  apt-get install -y --no-install-recommends ca-certificates curl gnupg
+  apt-get install -y ca-certificates curl gnupg
   install -d -m 0755 /etc/apt/keyrings
   curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
     | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
   echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_${NODE_MAJOR}.x nodistro main" \
     > /etc/apt/sources.list.d/nodesource.list
   apt-get update
-  apt-get install -y --no-install-recommends nodejs
+  apt-get install -y nodejs
   node --version
   npm --version
-
-.install_mermaid_browser: &install_mermaid_browser |
-  set -euo pipefail
-  browser_path=""
-  for candidate in chromium chromium-browser google-chrome google-chrome-stable; do
-    if command -v "${candidate}" >/dev/null 2>&1; then
-      browser_path="$(command -v "${candidate}")"
-      break
-    fi
-  done
-  if [ -z "${browser_path}" ]; then
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update
-    apt-get install -y --no-install-recommends chromium
-    browser_path="$(command -v chromium)"
-  fi
-  if [ -z "${browser_path}" ]; then
-    echo "A Chromium-compatible browser is required for Mermaid render checks." >&2
-    exit 1
-  fi
-  export PUPPETEER_SKIP_DOWNLOAD=1
-  export PUPPETEER_EXECUTABLE_PATH="${browser_path}"
-  "${browser_path}" --version || true
 
 .install_actionlint: &install_actionlint |
   set -euo pipefail
@@ -173,9 +128,6 @@ before_script:
   export PATH="$(pwd)/.bin:${PATH}"
   actionlint -version
 
-.install_pre_commit: &install_pre_commit |
-  python -m pip install pre-commit
-
 # ==============================================================================
 # Jobs
 # ==============================================================================
@@ -187,7 +139,6 @@ policy:
   - printf 'placeholder\n' > var/reports/compliance/placeholder.txt
   - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
   - *install_node_24
-  - *install_mermaid_browser
   - *install_actionlint
   - |
     if [ "${DI_EFFECT_LIKEC4:-0}" = "1" ]; then
@@ -224,11 +175,9 @@ policy:
     if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
       base=""
     fi
-    python -m scripts.sync.sync_local_mcp_config --ensure-venv
-    if [ -n "${base}" ]; then
-      python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff --base "${base}" --head "${head}"
-    else
-      python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff
+    if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+      python -m scripts.sync.sync_local_mcp_config --ensure-venv
+      python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec
     fi
     if [ "${policy_mode}" = "fast" ]; then
       if [ -n "${base}" ]; then
@@ -250,8 +199,12 @@ precommit:
   script:
   - *install_node_24
   - python -m pip install --upgrade pip
-  - python -m scripts.env.install_requirements --group dev --require-lock
-  - *install_pre_commit
+  - |
+    if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+      python -m pip install -r .config/requirements/requirements-dev.lock
+    else
+      python -m pip install -r .config/requirements/requirements-dev.txt
+    fi
   - |
     base=""
     head="${CI_COMMIT_SHA:-HEAD}"
@@ -276,14 +229,8 @@ precommit:
 gitleaks:
   stage: policy
   script:
-  - *install_pre_commit
   - |
     set -euo pipefail
-    if ! command -v curl >/dev/null 2>&1; then
-      export DEBIAN_FRONTEND=noninteractive
-      apt-get update
-      apt-get install -y --no-install-recommends curl
-    fi
     GITLEAKS_VERSION="8.18.4"
     mkdir -p .bin
     curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
@@ -318,7 +265,6 @@ docs:
   stage: docs
   script:
   - *install_node_24
-  - *install_mermaid_browser
   - |
     if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
       python -m scripts.run.run_doc_checks

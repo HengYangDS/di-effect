@@ -14,18 +14,20 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_contracts.repo.event_rows import event_status
+from di_effect_contracts.repo.event_rows import event_text
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_HISTORY_DIR
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.skill_discovery.diagnostics import (
     render_skill_discovery_diagnostics_markdown,
 )
-from di_effect_tooling.workflow.jsonio import load_json_object
 from di_effect_tooling.workflow.jsonio import utc_now_timestamp
 from di_effect_tooling.workflow.opportunity_trends import build_previous_item_map
-from di_effect_tooling.workflow.telemetry import clamp_float
-from di_effect_tooling.workflow.telemetry import parse_float
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
+from di_effect_tooling.workflow.coercion import clamp_float
+from di_effect_tooling.workflow.coercion import parse_float
+from di_effect_tooling.workflow.coercion import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -96,7 +98,14 @@ TEXT_DOMAIN_KEYWORDS = {
 DOMAIN_HINT_RE = re.compile(r'domain=([a-z0-9-]{3,48})')
 
 EVENT_TEXT_FIELDS = ('title', 'goal', 'reason', 'summary', 'message', 'decision', 'context')
-EVENT_FILE_FIELDS = ('files', 'changed_files', 'final_changed_files', 'baseline_changed_files')
+EVENT_FILE_FIELDS = (
+    'files',
+    'changed_files',
+    'final_changed_files',
+    'baseline_changed_files',
+    'inscription_refs',
+    'paths',
+)
 
 DYNAMIC_ROOT_BLACKLIST = {
     '',
@@ -249,10 +258,23 @@ def _extract_event_files(row: Dict[str, object]) -> List[str]:
         if not isinstance(source, dict):
             continue
         for field in EVENT_FILE_FIELDS:
-            for item in source.get(field) if isinstance(source.get(field), list) else ():
+            raw_value = source.get(field)
+            if isinstance(raw_value, str):
+                values = (raw_value,)
+            elif isinstance(raw_value, list):
+                values = tuple(item for item in raw_value if isinstance(item, str))
+            else:
+                values = ()
+            for item in values:
                 text = str(item).strip()
                 if not text or text in seen:
                     continue
+                results.append(text)
+                seen.add(text)
+        raw_path = source.get('path')
+        if isinstance(raw_path, str):
+            text = raw_path.strip()
+            if text and text not in seen:
                 results.append(text)
                 seen.add(text)
     return results
@@ -262,15 +284,11 @@ def _extract_event_text(row: Dict[str, object]) -> str:
     """Extract free-form event text fields for domain inference."""
     parts: List[str] = []
     for field in EVENT_TEXT_FIELDS:
-        value = row.get(field)
-        if isinstance(value, str) and value.strip():
-            parts.append(value.strip())
+        value = event_text(row, field).strip()
+        if value:
+            parts.append(value)
     payload = row.get('payload')
     if isinstance(payload, dict):
-        for field in EVENT_TEXT_FIELDS:
-            value = payload.get(field)
-            if isinstance(value, str) and value.strip():
-                parts.append(value.strip())
         acceptance = payload.get('acceptance')
         if isinstance(acceptance, list):
             for item in acceptance:
@@ -282,15 +300,7 @@ def _extract_event_text(row: Dict[str, object]) -> str:
 
 def _event_is_blocked(row: Dict[str, object]) -> bool:
     """Return True when event indicates blocked state."""
-    status = str(row.get('status') or '').strip().lower()
-    if status == 'blocked':
-        return True
-    payload = row.get('payload')
-    if isinstance(payload, dict):
-        nested = str(payload.get('status') or '').strip().lower()
-        if nested == 'blocked':
-            return True
-    return False
+    return event_status(row) == 'blocked'
 
 
 def _infer_emerging_domain_from_path(path: str) -> str:
@@ -557,7 +567,7 @@ def _priority_score(*, score: int, confidence: float, novelty: float, expected_r
 
 def _load_scoring_weights(path: Path) -> Dict[str, object]:
     """Load learned scoring profile from tuning output with safe fallbacks."""
-    payload = _load_json(output_path=path)
+    payload = load_artifact_mapping(path)
     candidate = payload.get('scoring') if isinstance(payload.get('scoring'), dict) else payload
     if not isinstance(candidate, dict):
         return dict(DEFAULT_SCORING_WEIGHTS)
@@ -643,7 +653,7 @@ def _load_sync_feedback_weights(
         paths.append(latest_report_path)
     paths.extend(sorted(root.glob(history_glob)))
     for path in paths:
-        payload = _load_json(output_path=path)
+        payload = load_artifact_mapping(path)
         generated_at = _parse_ts(str(payload.get('generated_at') or ''))
         if generated_at is not None and generated_at < cutoff:
             continue
@@ -853,13 +863,6 @@ def _add_sample(bucket: Dict[str, object], sample: str) -> None:
     samples.append(sample)
     if len(samples) > 6:
         del samples[0]
-
-
-def _load_json(*, output_path: Path) -> Dict[str, object]:
-    """Load JSON object from path."""
-    return load_json_object(output_path)
-
-
 def _parse_ts(raw: str) -> Optional[datetime]:
     """Parse an event timestamp."""
     return parse_utc_timestamp(raw)

@@ -9,49 +9,11 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from typing import List
 
-from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
-from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from scripts.sync import sync_ide_settings as sync
-
-# ============================================================================
-# Test Data
-# ============================================================================
-
-_WORK_TRACKING_PROFILE = mcp_profile_for_provider(single_master_provider())
 
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _mcp_install_run_config(client: str) -> str:
-    return """<?xml version="1.0" encoding="UTF-8"?>
-<component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp install --clients {client} --profile {profile} --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
-    <module name="di-effect" />
-    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-    <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
-    <option name="PARAMETERS" value="install --clients {client} --profile {profile} --skip-pycharm" />
-    <option name="MODULE_MODE" value="true" />
-    <method v="2" />
-  </configuration>
-</component>
-""".format(client=client, profile=_WORK_TRACKING_PROFILE)
-
-
-def _mcp_doctor_run_config() -> str:
-    return """<?xml version="1.0" encoding="UTF-8"?>
-<component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp doctor --profile {profile}" type="PythonConfigurationType" factoryName="Python">
-    <module name="di-effect" />
-    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-    <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
-    <option name="PARAMETERS" value="doctor --profile {profile}" />
-    <option name="MODULE_MODE" value="true" />
-    <method v="2" />
-  </configuration>
-</component>
-""".format(profile=_WORK_TRACKING_PROFILE)
 
 
 def _write(path: Path, content: str) -> None:
@@ -463,7 +425,18 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
     )
     _write(
         template_dir / 'runConfigurations' / 'run_mcp_ai_install.xml',
-        _mcp_install_run_config('ai'),
+        """<?xml version="1.0" encoding="UTF-8"?>
+<component name="ProjectRunConfigurationManager">
+  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile agentic-team --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+    <module name="di-effect" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
+    <option name="PARAMETERS" value="install --clients ai --profile agentic-team --skip-pycharm" />
+    <option name="MODULE_MODE" value="true" />
+    <method v="2" />
+  </configuration>
+</component>
+""",
     )
     _write(
         template_dir / 'runConfigurations' / 'run_mcp_ai_smoke.xml',
@@ -482,7 +455,18 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
     )
     _write(
         template_dir / 'runConfigurations' / 'run_mcp_junie_install.xml',
-        _mcp_install_run_config('junie'),
+        """<?xml version="1.0" encoding="UTF-8"?>
+<component name="ProjectRunConfigurationManager">
+  <configuration name="python -m di_effect_tooling.mcp install --clients junie --profile agentic-team --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+    <module name="di-effect" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
+    <option name="PARAMETERS" value="install --clients junie --profile agentic-team --skip-pycharm" />
+    <option name="MODULE_MODE" value="true" />
+    <method v="2" />
+  </configuration>
+</component>
+""",
     )
     _write(
         template_dir / 'runConfigurations' / 'run_mcp_junie_smoke.xml',
@@ -501,7 +485,18 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
     )
     _write(
         template_dir / 'runConfigurations' / 'run_mcp_doctor.xml',
-        _mcp_doctor_run_config(),
+        """<?xml version="1.0" encoding="UTF-8"?>
+<component name="ProjectRunConfigurationManager">
+  <configuration name="python -m di_effect_tooling.mcp doctor" type="PythonConfigurationType" factoryName="Python">
+    <module name="di-effect" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
+    <option name="PARAMETERS" value="doctor" />
+    <option name="MODULE_MODE" value="true" />
+    <method v="2" />
+  </configuration>
+</component>
+""",
     )
     _write(
         template_dir / 'ruff.xml',
@@ -639,7 +634,7 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
     )
 
     monkeypatch.setattr(sync, 'repo_root', lambda: root)
-    monkeypatch.setattr(sync, 'load_pyproject', lambda _path: {})
+    monkeypatch.setattr(sync, 'get_ruff_line_length', lambda _root: 100)
     monkeypatch.setattr(sync, 'get_python_default', lambda _root: '3.12')
 
     code = sync._run(  # noqa: SLF001
@@ -705,6 +700,9 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
     assert 'file://$MODULE_DIR$/scripts' in updated
     assert 'file://$MODULE_DIR$/tests' in updated
     assert 'jdkName="Python 3.12 (di-effect)"' in updated
+    assert 'RIGHT_MARGIN" value="100"' in (idea_dir / 'codeStyles' / 'Project.xml').read_text(
+        encoding='utf-8'
+    )
     assert '$PROJECT_DIR$/.idea/di-effect.iml' in modules
     assert 'VcsDirectoryMappings' in vcs
     assert 'vcs="Git"' in vcs
@@ -724,17 +722,11 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
     assert '--working-tree-scope' in changed_tests_run_config
     assert 'scripts.run.run_ty' in ty_run_config
     assert 'di_effect_tooling.mcp' in mcp_ai_install_config
-    assert (
-        '--clients ai --profile {0} --skip-pycharm'.format(_WORK_TRACKING_PROFILE)
-        in mcp_ai_install_config
-    )
+    assert '--clients ai --profile agentic-team --skip-pycharm' in mcp_ai_install_config
     assert 'smoke --use-ai-config' in mcp_ai_smoke_config
-    assert (
-        '--clients junie --profile {0} --skip-pycharm'.format(_WORK_TRACKING_PROFILE)
-        in mcp_junie_install_config
-    )
+    assert '--clients junie --profile agentic-team --skip-pycharm' in mcp_junie_install_config
     assert 'smoke --use-junie-config' in mcp_junie_smoke_config
-    assert 'doctor --profile {0}'.format(_WORK_TRACKING_PROFILE) in mcp_doctor_config
+    assert 'doctor' in mcp_doctor_config
     assert 'staleRuff' not in ruff_settings
     assert 'Local Drift' not in inspection_profile
     assert 'Project Default' in inspection_profile

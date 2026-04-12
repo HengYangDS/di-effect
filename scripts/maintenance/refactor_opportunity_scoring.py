@@ -9,13 +9,15 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Sequence
 
-from di_effect_tooling.workflow.jsonio import load_json_object
-from di_effect_tooling.workflow.jsonio import load_jsonl_objects
+from di_effect_contracts.repo.task_kernel_metadata import merge_task_kernel_metadata_snapshots
+from di_effect_stdlib.config.loaders.files import load_optional_jsonl_mappings
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
+from di_effect_tooling.workflow.coercion import parse_float_or_default
+from di_effect_tooling.workflow.coercion import parse_int_or_default
+from di_effect_tooling.workflow.coercion import parse_utc_timestamp
 from di_effect_tooling.workflow.jsonio import utc_now_timestamp
-from di_effect_tooling.workflow.telemetry import parse_float_or_default
-from di_effect_tooling.workflow.telemetry import parse_int_or_default
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -42,7 +44,7 @@ def _load_scoring_weights(path: Path) -> Dict[str, object]:
     """Load optional scoring weights payload."""
     if not path.exists():
         return {'signal_weights': {}, 'domain_multipliers': {}}
-    payload = load_json_object(path)
+    payload = load_artifact_mapping(path)
     if not isinstance(payload, dict):
         return {'signal_weights': {}, 'domain_multipliers': {}}
     candidate = payload.get('scoring') if isinstance(payload.get('scoring'), dict) else payload
@@ -97,17 +99,106 @@ def _weighted_signal_score(
     return max(1, round(weighted))
 
 
-def _priority_from_score(*, score: int, destructive: bool) -> int:
+def _priority_from_score(
+    *, score: int, destructive: bool, kernel_compaction: bool = False
+) -> int:
     """Map score to priority with destructive bias."""
     if destructive and score >= 35:
         return 4
     if score >= 45:
         return 4
+    if kernel_compaction and score >= 16:
+        return 3
     if score >= 30:
         return 3
     if score >= 20:
         return 2
     return 1
+
+
+def _risk_budget_from_score(
+    *, score: int, destructive: bool, kernel_compaction: bool = False
+) -> str:
+    """Map score and extraction pressure to a stable risk budget."""
+    if destructive:
+        return 'high'
+    if kernel_compaction or score >= 25:
+        return 'medium'
+    return 'low'
+
+
+def opportunity_task_kernel_metadata_snapshot(opportunity: Dict[str, object]) -> Dict[str, object]:
+    """Return the canonical kernel metadata snapshot for one opportunity row."""
+    return merge_task_kernel_metadata_snapshots(
+        opportunity,
+        _kernel_compaction_metadata(
+            action=str(opportunity.get('action') or ''),
+            signals=opportunity.get('signals'),
+            details=opportunity.get('details'),
+            signal_rows=opportunity.get('signal_rows'),
+        ),
+    )
+
+
+def _kernel_compaction_metadata(
+    *,
+    action: str,
+    signals: Optional[Sequence[object]] = None,
+    details: object = None,
+    signal_rows: Optional[Sequence[Dict[str, object]]] = None,
+) -> Dict[str, object]:
+    """Return normalized compaction metadata from mixed opportunity evidence."""
+    frontload = _kernel_compaction_frontload(
+        action=action,
+        signals=signals,
+        details=details,
+        signal_rows=signal_rows,
+    )
+    detail_sources = list(
+        _compaction_detail_sources(details=details, signal_rows=signal_rows)
+    )
+    return {
+        'kernel_compaction_frontload': frontload,
+        'compaction_required': frontload
+        or any(bool(source.get('compaction_required')) for source in detail_sources),
+        'transition_reuse_decisions': _merged_detail_tokens(
+            detail_sources,
+            key='reuse_decisions',
+        ),
+        'subject_ids': _merged_detail_tokens(detail_sources, key='subject_ids'),
+        'transition_ids': _merged_detail_tokens(detail_sources, key='transition_ids'),
+    }
+
+
+def _kernel_compaction_frontload(
+    *,
+    action: str,
+    signals: Optional[Sequence[object]] = None,
+    details: object = None,
+    signal_rows: Optional[Sequence[Dict[str, object]]] = None,
+) -> bool:
+    """Return True when the opportunity is backed by chronicle compaction evidence."""
+    action_token = str(action).strip()
+    if 'chronicle_compaction_required' in _normalized_tokens(signals):
+        return True
+    for detail in _compaction_detail_sources(details=details, signal_rows=signal_rows):
+        if _details_flag(detail, 'compaction_required'):
+            return True
+        if action_token == 'extract-shared-kernel' and 'extract' in _details_tokens(
+            detail,
+            key='reuse_decisions',
+        ):
+            return True
+    if not isinstance(signal_rows, Sequence):
+        return False
+    for row in signal_rows:
+        if not isinstance(row, dict):
+            continue
+        if str(row.get('type') or '').strip() == 'chronicle_compaction_required':
+            return True
+        if bool(row.get('compaction_required')):
+            return True
+    return False
 
 
 def _build_summary(*, path: object, domain: str, score: int, primary_action: str) -> str:
@@ -128,7 +219,9 @@ def _build_summary(*, path: object, domain: str, score: int, primary_action: str
     )
 
 
-def _goal_for_opportunity(*, path: object, domain: str, action: str) -> str:
+def _goal_for_opportunity(
+    *, path: object, domain: str, action: str, kernel_compaction: bool = False
+) -> str:
     """Build task goal text."""
     target = str(path) if isinstance(path, str) and path else domain
     if action == 'consolidate-ssot-authority':
@@ -137,6 +230,11 @@ def _goal_for_opportunity(*, path: object, domain: str, action: str) -> str:
             'and downstream docs become derived views only.'
         ).format(target)
     if action == 'extract-shared-kernel':
+        if kernel_compaction:
+            return (
+                'Extract reusable shared kernel for {0}, discharge chronicle compaction residue, '
+                'and remove duplicate logic copies.'
+            ).format(target)
         return 'Extract reusable shared kernel for {0} and remove duplicate logic copies.'.format(
             target
         )
@@ -165,7 +263,11 @@ def _goal_for_opportunity(*, path: object, domain: str, action: str) -> str:
 
 
 def _acceptance_for_opportunity(
-    *, destructive: bool, path: object, action: str = 'refactor'
+    *,
+    destructive: bool,
+    path: object,
+    action: str = 'refactor',
+    kernel_compaction: bool = False,
 ) -> List[str]:
     """Build task acceptance criteria."""
     target = str(path) if isinstance(path, str) and path else 'target scope'
@@ -198,19 +300,20 @@ def _acceptance_for_opportunity(
         acceptance.append(
             'Rust path demonstrates measured speedup and behavior parity with Python baseline tests.'
         )
+    if kernel_compaction:
+        acceptance.append(
+            'Chronicle compaction residue is cleared; touched scope converges on one canonical shared kernel.'
+        )
+        acceptance.append(
+            'Transition reuse evidence is updated so the next cycle can verify the `extract` decision is resolved.'
+        )
     if destructive:
-        acceptance.append('Creative charter is present and convergence gates pass.')
+        acceptance.append('Creative brief is present and convergence gates pass.')
     return acceptance
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load JSON file with safe fallback."""
-    return load_json_object(path)
-
 
 def _load_jsonl(path: Path) -> List[Dict[str, object]]:
     """Load JSONL rows from disk."""
-    return load_jsonl_objects(path)
+    return load_optional_jsonl_mappings(path, skip_invalid=True)
 
 
 def _parse_ts(value: str) -> Optional[datetime]:
@@ -231,3 +334,102 @@ def _safe_int(value: object, *, default: int) -> int:
 def _utc_now() -> str:
     """Return current UTC timestamp."""
     return utc_now_timestamp()
+
+
+def _compaction_detail_sources(
+    *, details: object, signal_rows: Optional[Sequence[Dict[str, object]]]
+) -> Sequence[Dict[str, object]]:
+    """Yield detail mappings that may carry compaction metadata."""
+    sources: List[Dict[str, object]] = []
+    seen: set[int] = set()
+    if isinstance(details, dict):
+        _append_detail_source(sources, seen, details)
+        nested = details.get('chronicle_compaction_required')
+        if isinstance(nested, dict):
+            _append_detail_source(sources, seen, nested)
+        for value in details.values():
+            if isinstance(value, dict) and _looks_like_compaction_details(value):
+                _append_detail_source(sources, seen, value)
+    if isinstance(signal_rows, Sequence):
+        for row in signal_rows:
+            if not isinstance(row, dict):
+                continue
+            row_details = row.get('details')
+            if isinstance(row_details, dict) and (
+                str(row.get('type') or '').strip() == 'chronicle_compaction_required'
+                or _looks_like_compaction_details(row_details)
+            ):
+                _append_detail_source(sources, seen, row_details)
+            if bool(row.get('compaction_required')):
+                _append_detail_source(sources, seen, {'compaction_required': True})
+    return sources
+
+
+def _normalized_tokens(values: object) -> List[str]:
+    """Normalize sequence or scalar tokens into unique non-empty strings."""
+    if isinstance(values, str):
+        raw_values = [values]
+    elif isinstance(values, Sequence):
+        raw_values = list(values)
+    else:
+        return []
+    tokens: List[str] = []
+    seen = set()
+    for value in raw_values:
+        token = str(value).strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        tokens.append(token)
+    return tokens
+
+
+def _details_flag(details: object, key: str) -> bool:
+    """Return a boolean flag from details mapping."""
+    if not isinstance(details, dict):
+        return False
+    return bool(details.get(key))
+
+
+def _details_tokens(details: object, *, key: str) -> List[str]:
+    """Return normalized token list from details mapping."""
+    if not isinstance(details, dict):
+        return []
+    return _normalized_tokens(details.get(key))
+
+
+def _merged_detail_tokens(details: Sequence[Dict[str, object]], *, key: str) -> List[str]:
+    """Return merged unique tokens from multiple detail mappings."""
+    values: List[str] = []
+    seen = set()
+    for detail in details:
+        for token in _details_tokens(detail, key=key):
+            if token in seen:
+                continue
+            seen.add(token)
+            values.append(token)
+    return values
+
+
+def _append_detail_source(
+    sources: List[Dict[str, object]], seen: set[int], detail: Dict[str, object]
+) -> None:
+    """Append one unique detail mapping."""
+    marker = id(detail)
+    if marker in seen:
+        return
+    seen.add(marker)
+    sources.append(detail)
+
+
+def _looks_like_compaction_details(detail: Dict[str, object]) -> bool:
+    """Return True when a detail mapping carries compaction metadata."""
+    return any(
+        key in detail
+        for key in (
+            'compaction_required',
+            'reuse_decisions',
+            'subject_ids',
+            'transition_ids',
+        )
+    )

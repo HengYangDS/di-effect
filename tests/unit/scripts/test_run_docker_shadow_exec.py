@@ -179,7 +179,7 @@ def test_parse_shadow_worktree_delta_status_splits_modified_deleted_and_untracke
     payload = b' M scripts/run/run_docker_shadow_exec.py\0D  old/obsolete.py\0?? new/untracked.py\0'
 
     modified, deleted, untracked = (
-        docker_shadow_materialization.parse_shadow_worktree_delta_status(payload)
+        docker_shadow_materialization._parse_shadow_worktree_delta_status(payload)
     )
 
     assert modified == ['scripts/run/run_docker_shadow_exec.py']
@@ -191,7 +191,7 @@ def test_parse_shadow_worktree_delta_status_treats_rename_as_delete_and_copy():
     payload = b'R  old/name.py\0new/name.py\0'
 
     modified, deleted, untracked = (
-        docker_shadow_materialization.parse_shadow_worktree_delta_status(payload)
+        docker_shadow_materialization._parse_shadow_worktree_delta_status(payload)
     )
 
     assert modified == ['new/name.py']
@@ -213,7 +213,7 @@ def test_collect_shadow_worktree_delta_local_uses_single_status_probe(monkeypatc
         tmp_path,
         ['status', '--porcelain=v1', '-z', '--untracked-files=all'],
     )
-    modified, deleted, untracked = shadow_runtime.docker_shadow_materialization.parse_shadow_worktree_delta_status(
+    modified, deleted, untracked = shadow_runtime.docker_shadow_materialization._parse_shadow_worktree_delta_status(  # noqa: SLF001
         payload
     )
 
@@ -255,7 +255,7 @@ def test_materialize_shadow_local_reuses_source_git_objects(monkeypatch, tmp_pat
     )
     monkeypatch.setattr(
         docker_shadow_transfer,
-        'copy_snapshot_paths_local',
+        '_copy_snapshot_paths_local',
         lambda source_root, shadow_root, rel_paths: captured.update(
             {
                 'copy_root': source_root,
@@ -309,7 +309,7 @@ def test_materialize_shadow_local_falls_back_to_copying_git_objects(monkeypatch,
     )
     monkeypatch.setattr(
         docker_shadow_transfer,
-        'copy_snapshot_paths_local',
+        '_copy_snapshot_paths_local',
         lambda _source_root, _shadow_root, rel_paths: captured.setdefault(
             'copy_paths', list(rel_paths)
         ),
@@ -718,7 +718,7 @@ def test_materialize_shadow_host_reuses_source_git_objects(monkeypatch, tmp_path
     )
     monkeypatch.setattr(
         docker_shadow_transfer,
-        'copy_snapshot_paths_host',
+        '_copy_snapshot_paths_host',
         lambda source_root, *, extract_command, cwd, rel_paths: captured.update(
             {
                 'copy_root': source_root,
@@ -796,7 +796,7 @@ def test_refresh_shadow_host_uses_cached_objects_dir_and_skips_alternates_rewrit
     )
     monkeypatch.setattr(
         docker_shadow_transfer,
-        'copy_snapshot_paths_host',
+        '_copy_snapshot_paths_host',
         lambda _root, *, extract_command, cwd, rel_paths: captured.update(
             {
                 'extract_command': list(extract_command),
@@ -834,7 +834,7 @@ def test_materialize_shadow_host_passes_container_id_to_core(monkeypatch, tmp_pa
 
     monkeypatch.setattr(
         docker_shadow_materialization,
-        'materialize_shadow_host',
+        '_materialize_shadow_host',
         _fake_materialize,
     )
 
@@ -861,7 +861,7 @@ def test_refresh_shadow_host_passes_container_id_to_core(monkeypatch, tmp_path: 
 
     monkeypatch.setattr(
         docker_shadow_materialization,
-        'refresh_shadow_host',
+        '_refresh_shadow_host',
         _fake_refresh,
     )
 

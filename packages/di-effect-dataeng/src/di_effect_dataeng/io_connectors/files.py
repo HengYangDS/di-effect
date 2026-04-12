@@ -9,15 +9,14 @@ Boundary: No storage orchestration beyond local paths.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Mapping
 from typing import Optional
 
+from di_effect_adapters.object_store import coerce_object_payload_bytes
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_dataeng.csv_io import read_csv_rows
 from di_effect_dataeng.csv_io import write_csv_rows
-from di_effect_dataeng.io_connectors.base import _coerce_bytes
 from di_effect_dataeng.io_connectors.base import _count_rows
 from di_effect_dataeng.io_connectors.base import _resolve_params
 from di_effect_dataeng.io_connectors.base import _resolve_path
@@ -27,6 +26,10 @@ from di_effect_dataframe.io import read_parquet
 from di_effect_dataframe.io import write_csv
 from di_effect_dataframe.io import write_feather
 from di_effect_dataframe.io import write_parquet
+from di_effect_stdlib.config.loaders.files import load_json_document
+from di_effect_stdlib.config.loaders.files import load_jsonl_documents
+from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Exports
@@ -72,17 +75,10 @@ def read_file_source(
     if fmt == 'csv':
         return read_csv_rows(path, infer_types=infer_types, encoding=encoding, params=params)
     if fmt == 'json':
-        payload = json.loads(path.read_text(encoding=encoding))
+        payload = load_json_document(path, encoding=encoding)
         return list(payload) if isinstance(payload, list) else payload
     if fmt == 'jsonl':
-        rows = []
-        with path.open('r', encoding=encoding) as handle:
-            for line in handle:
-                line_value = line.strip()
-                if not line_value:
-                    continue
-                rows.append(json.loads(line_value))
-        return rows
+        return load_jsonl_documents(path, encoding=encoding)
     if fmt == 'parquet':
         return read_parquet(
             str(path),
@@ -136,11 +132,11 @@ def write_file_sink(
     encoding = str(params.get('encoding') or 'utf-8')
 
     if isinstance(data, (bytes, bytearray, memoryview)):
-        payload = _coerce_bytes(data)
+        payload = coerce_object_payload_bytes(data)
         path.write_bytes(payload)
         return len(payload)
     if isinstance(data, str):
-        path.write_text(data, encoding=encoding)
+        write_text(path, data, encoding=encoding)
         return len(data.encode(encoding))
 
     if fmt == 'csv':
@@ -149,7 +145,7 @@ def write_file_sink(
             return len(data)
         return write_csv(data, str(path), pandas_module=pandas_module, polars_module=polars_module)
     if fmt == 'json':
-        path.write_text(json.dumps(data, indent=2), encoding=encoding)
+        write_json_document(path, data, encoding=encoding)
         return _count_rows(data) or 1
     if fmt == 'jsonl':
         if isinstance(data, (list, tuple)) and data and isinstance(data[0], Mapping):

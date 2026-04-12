@@ -10,13 +10,13 @@ Exit codes:
 # Imports
 # ============================================================================
 
-import json
 import posixpath
 from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -44,10 +44,10 @@ def _load_contract(path: Path) -> Optional[Dict[str, object]]:
     if not path.is_file():
         return None
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
+        payload = load_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return None
-    return payload if isinstance(payload, dict) else None
+    return payload
 
 
 def _resolve_batch_dir(payload: Dict[str, object], *, root: Path) -> Optional[Path]:
@@ -71,11 +71,6 @@ def _latest_batch_id(*, root: Path, handoff_root_rel: Path) -> str:
         return ''
     batches = sorted(path.name for path in handoff_root.iterdir() if path.is_dir())
     return batches[-1] if batches else ''
-
-
-def _has_handoff_batches(*, root: Path) -> bool:
-    """Return True when at least one handoff batch exists under the default root."""
-    return _latest_batch_id(root=root, handoff_root_rel=DEFAULT_HANDOFF_ROOT) != ''
 
 
 def _expect_string_list(
@@ -363,9 +358,6 @@ def main() -> int:
     contract_path = root / CONTRACT_PATH
     payload = _load_contract(contract_path)
     if payload is None:
-        if not _has_handoff_batches(root=root):
-            emit_check_success('Handoff recovery contract')
-            return 0
         emit_check_failure_report(
             'Handoff Recovery Contract',
             rows=[('Path', CONTRACT_PATH.as_posix())],

@@ -5,13 +5,14 @@
 # ============================================================================
 
 import ast
-import json
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
 
 from scripts.maintenance import discover_refactor_opportunities as discover
+from tests._json import write_json_document_file
+from tests._json import write_jsonl_documents_file
 
 # ============================================================================
 # Tests
@@ -102,32 +103,178 @@ def test_collect_quality_signal_from_recent_failures(tmp_path: Path):
         },
     ]
     path = tmp_path / 'quality-trends.jsonl'
-    path.write_text(
-        '\n'.join(json.dumps(row, ensure_ascii=True) for row in rows) + '\n', encoding='utf-8'
-    )
+    write_jsonl_documents_file(path, rows, ensure_ascii=True)
     signal = discover._collect_quality_signal(path, cutoff=now - timedelta(days=1))  # noqa: SLF001
     assert signal is not None
     assert signal['signal'] == 'quality_gate_failures'
     assert int(signal['score']) >= 9
 
 
+def test_build_report_records_chronicle_input_path(tmp_path: Path):
+    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
+            {
+                'recorded_at_utc': '2099-01-01T00:00:00Z',
+                'inscription_refs': ['packages/demo.py'],
+            }
+        ],
+        ensure_ascii=True,
+    )
+
+    payload = discover._build_report(  # noqa: SLF001
+        root=tmp_path,
+        scoring_weights_path=tmp_path / 'var' / 'artifacts' / 'refactor' / 'weights.json',
+        chronicle_path=chronicle_path,
+        quality_trends_path=tmp_path / 'var' / 'reports' / 'quality' / 'quality-trends.jsonl',
+        coverage_xml_path=tmp_path / 'var' / 'reports' / 'tests' / 'coverage.xml',
+        cross_platform_report_path=(
+            tmp_path / 'var' / 'reports' / 'compliance' / 'cross-platform-compat.json'
+        ),
+        previous_report_path=tmp_path / 'var' / 'artifacts' / 'refactor' / 'opportunities.json',
+        window_days=36500,
+        top=5,
+        target_coverage=0.95,
+    )
+
+    assert payload['inputs']['chronicle_path'] == str(chronicle_path)
+    assert 'events_path' not in payload['inputs']
+
+
+def test_collect_churn_signals_reads_chronicle_inscription_refs(tmp_path: Path):
+    now = datetime.now(timezone.utc)
+    rows = [
+        {
+            'recorded_at_utc': (now - timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'inscription_refs': ['packages/demo.py', 'docs/guide.md'],
+        },
+        {
+            'recorded_at_utc': (now - timedelta(minutes=50)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'inscription_refs': ['packages/demo.py'],
+        },
+        {
+            'recorded_at_utc': (now - timedelta(minutes=40)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'inscription_refs': ['packages/demo.py'],
+        },
+        {
+            'recorded_at_utc': (now - timedelta(minutes=30)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'inscription_refs': ['packages/demo.py'],
+        },
+    ]
+    path = tmp_path / 'chronicle.jsonl'
+    write_jsonl_documents_file(path, rows, ensure_ascii=True)
+
+    signals = discover._collect_churn_signals(path, cutoff=now - timedelta(days=1))  # noqa: SLF001
+
+    keyed = {str(item['key']): item for item in signals}
+    assert 'packages/demo.py' in keyed
+    assert keyed['packages/demo.py']['signal'] == 'event_churn'
+    assert keyed['packages/demo.py']['details']['hits'] == 4
+
+
+def test_collect_compaction_signals_reads_chronicle_plan_rows(tmp_path: Path):
+    now = datetime.now(timezone.utc)
+    rows = [
+        {
+            'type': 'kernel.chronicle',
+            'entry_kind': 'plan',
+            'recorded_at_utc': (now - timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'paths': ['packages/demo.py', 'packages/shared.py'],
+            'subject_ids': ['repo.kernel'],
+            'transition_ids': ['transition.commit.repo.kernel'],
+            'transition_reuse_decisions': ['extract'],
+            'compaction_required': True,
+        },
+        {
+            'type': 'kernel.chronicle',
+            'entry_kind': 'plan',
+            'recorded_at_utc': (now - timedelta(minutes=40)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'paths': ['packages/demo.py'],
+            'subject_ids': ['repo.kernel'],
+            'transition_ids': ['transition.push.repo.kernel'],
+            'transition_reuse_decisions': ['extract'],
+            'compaction_required': True,
+        },
+    ]
+    path = tmp_path / 'chronicle.jsonl'
+    write_jsonl_documents_file(path, rows, ensure_ascii=True)
+
+    signals = discover._collect_compaction_signals(path, cutoff=now - timedelta(days=1))  # noqa: SLF001
+
+    keyed = {str(item['key']): item for item in signals}
+    assert 'packages/demo.py' in keyed
+    assert keyed['packages/demo.py']['signal'] == 'chronicle_compaction_required'
+    assert keyed['packages/demo.py']['action'] == 'extract-shared-kernel'
+    assert keyed['packages/demo.py']['destructive_candidate'] is True
+    details = keyed['packages/demo.py']['details']
+    assert details['hits'] == 2
+    assert details['subject_ids'] == ['repo.kernel']
+    assert details['reuse_decisions'] == ['extract']
+    assert details['transition_ids'] == [
+        'transition.commit.repo.kernel',
+        'transition.push.repo.kernel',
+    ]
+    assert 'packages/shared.py' in keyed
+    assert keyed['packages/shared.py']['destructive_candidate'] is False
+
+
+def test_finalize_opportunities_frontloads_chronicle_compaction_extracts():
+    catalog = {}
+    discover._merge_signals(  # noqa: SLF001
+        catalog,
+        [
+            {
+                'key': 'packages/demo.py',
+                'path': 'packages/demo.py',
+                'domain': 'core-architecture',
+                'signal': 'chronicle_compaction_required',
+                'score': 16,
+                'destructive_candidate': False,
+                'details': {
+                    'hits': 1,
+                    'subject_ids': ['repo.kernel'],
+                    'transition_ids': ['transition.commit.repo.kernel'],
+                    'reuse_decisions': ['extract'],
+                },
+                'action': 'extract-shared-kernel',
+            }
+        ],
+    )
+
+    opportunities = discover._finalize_opportunities(catalog)  # noqa: SLF001
+
+    assert len(opportunities) == 1
+    item = opportunities[0]
+    assert item['priority'] == 3
+    assert item['risk_budget'] == 'medium'
+    assert item['recommended_lane'] == 'standard-agentic-workflow'
+    assert item['kernel_compaction_frontload'] is True
+    assert item['compaction_required'] is True
+    assert item['transition_reuse_decisions'] == ['extract']
+    assert item['subject_ids'] == ['repo.kernel']
+    assert item['transition_ids'] == ['transition.commit.repo.kernel']
+    assert 'chronicle compaction residue' in str(item['goal']).lower()
+    acceptance = ' '.join(str(row) for row in item['acceptance'])
+    assert 'one canonical shared kernel' in acceptance
+
+
 def test_collect_cross_platform_signals_groups_by_path(tmp_path: Path):
     report = tmp_path / 'cross-platform-compat.json'
-    report.write_text(
-        json.dumps(
-            {
-                'ok': False,
-                'issues': [
-                    'docs/README.md:12 platform-agnostic wording must not rely solely on `just ci`',
-                    'docs/README.md:27 platform-agnostic wording must not rely solely on `just ci`',
-                    'scripts/run/run_gitleaks_local.py:1 gitleaks install hints missing required tokens: Windows (PowerShell):',
-                    'unscoped issue payload',
-                ],
-            },
-            ensure_ascii=True,
-        )
-        + '\n',
-        encoding='utf-8',
+    write_json_document_file(
+        report,
+        {
+            'ok': False,
+            'issues': [
+                'docs/README.md:12 platform-agnostic wording must not rely solely on `just ci`',
+                'docs/README.md:27 platform-agnostic wording must not rely solely on `just ci`',
+                'scripts/run/run_gitleaks_local.py:1 gitleaks install hints missing required tokens: Windows (PowerShell):',
+                'unscoped issue payload',
+            ],
+        },
+        indent=None,
+        ensure_ascii=True,
     )
 
     signals = discover._collect_cross_platform_signals(report)  # noqa: SLF001
@@ -141,9 +288,7 @@ def test_collect_cross_platform_signals_groups_by_path(tmp_path: Path):
 
 def test_collect_cross_platform_signals_returns_empty_for_ok_report(tmp_path: Path):
     report = tmp_path / 'cross-platform-compat.json'
-    report.write_text(
-        json.dumps({'ok': True, 'issues': []}, ensure_ascii=True) + '\n', encoding='utf-8'
-    )
+    write_json_document_file(report, {'ok': True, 'issues': []}, indent=None, ensure_ascii=True)
     assert discover._collect_cross_platform_signals(report) == []  # noqa: SLF001
 
 
@@ -722,10 +867,8 @@ def test_collect_ssot_churn_overlap_signals_from_events(tmp_path: Path):
             },
         },
     ]
-    path = tmp_path / 'events.log'
-    path.write_text(
-        '\n'.join(json.dumps(row, ensure_ascii=True) for row in rows) + '\n', encoding='utf-8'
-    )
+    path = tmp_path / 'chronicle.jsonl'
+    write_jsonl_documents_file(path, rows, ensure_ascii=True)
     signals = discover._collect_ssot_churn_overlap_signals(  # noqa: SLF001
         path,
         cutoff=now - timedelta(days=1),

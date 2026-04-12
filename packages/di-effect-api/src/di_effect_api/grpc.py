@@ -22,7 +22,9 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import require_callable
-from di_effect_core.scope.manager import ScopeManager
+from di_effect_surface.invocation import InvocationContext
+from di_effect_surface.invocation import invocation_context_from_mapping
+from di_effect_surface.invocation import invocation_context_scope
 
 # ============================================================================
 # Dependency Guard
@@ -58,24 +60,30 @@ class GrpcContext:
     """Captured gRPC request context.
 
     Attributes:
+        invocation (InvocationContext): Shared invocation contract extracted from metadata.
         method (Optional[str]): Normalized RPC method name when available.
         peer (Optional[str]): Normalized peer identifier when available.
-        metadata (Mapping[str, str]): Captured invocation metadata.
     """
 
+    invocation: InvocationContext = field(factory=InvocationContext)
     method: Optional[str] = None
     peer: Optional[str] = None
-    metadata: Mapping[str, str] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
         """Normalize fields after initialization."""
+        if not isinstance(self.invocation, InvocationContext):
+            raise TypeError('invocation must be an InvocationContext')
         if self.method is not None:
             method = normalize_non_empty_str(self.method, field='method')
             object.__setattr__(self, 'method', method)
         if self.peer is not None:
             peer = normalize_non_empty_str(self.peer, field='peer')
             object.__setattr__(self, 'peer', peer)
-        object.__setattr__(self, 'metadata', _as_metadata(self.metadata))
+
+    @property
+    def metadata(self) -> Mapping[str, str]:
+        """Return normalized invocation metadata as a plain string mapping."""
+        return {str(key): str(value) for key, value in self.invocation.metadata.items()}
 
 
 def grpc_context_from_call(call: Any) -> GrpcContext:
@@ -89,8 +97,9 @@ def grpc_context_from_call(call: Any) -> GrpcContext:
     """
     method = _maybe_call(getattr(call, 'method', None))
     peer = _maybe_call(getattr(call, 'peer', None))
-    metadata = _maybe_call(getattr(call, 'invocation_metadata', None))
-    return GrpcContext(method=method, peer=peer, metadata=_as_metadata(metadata))
+    metadata = _as_metadata(_maybe_call(getattr(call, 'invocation_metadata', None)))
+    invocation = invocation_context_from_mapping(metadata, metadata=metadata)
+    return GrpcContext(invocation=invocation, method=method, peer=peer)
 
 
 @contextmanager
@@ -113,7 +122,7 @@ def grpc_context_scope(
     context = grpc_context_from_call(call)
     merged = dict(bindings or {})
     merged[key] = context
-    with ScopeManager.enter_scope(**merged):
+    with invocation_context_scope(context.invocation, bindings=merged):
         yield context
 
 

@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 import time
 from datetime import datetime
@@ -14,10 +13,11 @@ from types import SimpleNamespace
 from typing import Optional
 
 from di_effect_stdlib.config.env import EnvReader
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -92,21 +92,23 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         include_e2e=include_e2e,
         verbose_output=verbose_output,
         env_file=env_file,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute the data-platform examples workflow."""
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     _bootstrap_sys_path(root)
@@ -372,8 +374,7 @@ def _write_summary(
         'env_file': args.env_file,
         'runs': summary_entries,
     }
-    with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(summary, indent=2) + '\n')
+    write_json_mapping(summary_path, summary, ensure_parent=True)
     return summary_path
 
 

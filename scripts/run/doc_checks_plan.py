@@ -290,21 +290,14 @@ def build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
         )
 
     return steps
-
-
 def _make_step(label: str, command: List[str]) -> Dict[str, List[str]]:
     """Return a standardized step mapping."""
     return {'label': label, 'command': command}
 
 
-def _is_windows_command_host() -> bool:
-    """Return True when Windows command-line length limits apply."""
-    return os.name == 'nt'
-
-
 def _should_chunk_scope(paths: Sequence[str]) -> bool:
     """Return True when Windows command length limits are at risk."""
-    if not _is_windows_command_host():
+    if os.name != 'nt':
         return False
     if not paths:
         return False
@@ -495,7 +488,7 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
         _build_chunked_steps(
             'Check markdown lint',
             suffix,
-            doc_checks_markdown_lint.build_markdownlint_command,
+            doc_checks_markdown_lint._build_markdownlint_command,
         )
     )
     steps.extend(_build_prose_steps(suffix))

@@ -7,7 +7,6 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-import pytest
 from typer.testing import CliRunner
 
 from scripts.run import run_scoped_pre_commit
@@ -31,14 +30,6 @@ def test_resolve_scope_files_prefers_explicit_files(monkeypatch, tmp_path: Path)
     )
 
     assert result == ['pkg/demo.py']
-
-
-def test_require_pre_commit_runtime_raises_when_dependency_missing(monkeypatch):
-    monkeypatch.setattr(run_scoped_pre_commit, 'pre_commit_run', None)
-    monkeypatch.setattr(run_scoped_pre_commit, 'Store', None)
-
-    with pytest.raises(ImportError, match='pre-commit is required'):
-        run_scoped_pre_commit._require_pre_commit_runtime()  # noqa: SLF001
 
 
 def test_build_scope_snapshot_changes_when_file_changes(tmp_path: Path):

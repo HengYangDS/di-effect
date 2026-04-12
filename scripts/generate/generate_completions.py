@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import importlib
 import importlib.util
 import io
 import os
@@ -24,12 +23,12 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.inventory import CliEntry
 from di_effect_tooling.cli.inventory import is_cli_script
 from di_effect_tooling.cli.inventory import iter_cli_scripts
-from di_effect_tooling.cli.inventory import resolve_doctor_entry_path
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import click
 from di_effect_tooling.cli.runtime import get_typer_command
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -40,6 +39,7 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.layout import CLI_PACKAGE
+from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.pythonpath import apply_sys_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -57,12 +57,9 @@ SHELL_SUFFIXES = {
     'powershell': 'ps1',
 }
 
-# click.shell_completion.shell_complete writes to process-global sys.stdout, and
-# Typer/Click completion source rendering is not stable under threaded entry
-# loading/rendering. Guard rendering and clamp worker selection to one process.
+# click.shell_completion.shell_complete writes to process-global sys.stdout.
+# Guard rendering so parallel workers cannot interleave captured output.
 COMPLETION_RENDER_LOCK = threading.Lock()
-# Click 8.0 on Python 3.6 does not expose shell_completion on the top-level module.
-click_shell_completion = importlib.import_module('click.shell_completion')
 # Backward-compatible alias used by tests and legacy monkeypatch points.
 get_command = get_typer_command
 
@@ -87,7 +84,7 @@ CHECK_OPTION = typer.Option(False, '--check', help='Check without writing files.
 JOBS_OPTION = typer.Option(
     None,
     '--jobs',
-    help='Completion worker count request (clamped to 1 for deterministic output).',
+    help='Parallel worker count for completion rendering.',
 )
 
 PATHS_ARGUMENT = typer.Argument(
@@ -109,16 +106,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         output_dir=output_dir,
         shells=shells,
         check=check,
         jobs=jobs,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -216,9 +210,9 @@ def _load_script_app(path: Path) -> object:
 def _load_app(root: Path, command: str, source: str) -> object:
     """Load app."""
     if command.strip().startswith('di-effect'):
-        from di_effect_cli.doctor.app import build_app
+        import di_effect_cli.doctor as doctor_module
 
-        return build_app()
+        return doctor_module._build_app()
     path = root / source
     return _load_script_app(path)
 
@@ -230,7 +224,7 @@ def _render_completion(app: object, shell: str, prog_name: str) -> str:
     with COMPLETION_RENDER_LOCK:
         buf = io.StringIO()
         with redirect_stdout(buf):
-            click_shell_completion.shell_complete(
+            click.shell_completion.shell_complete(
                 command,
                 {},
                 prog_name,
@@ -268,8 +262,20 @@ def _resolve_shells(values: Optional[List[str]]) -> Tuple[Optional[List[str]], i
 
 def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
     """Resolve completion worker count."""
-    _ = (entry_count, requested, os.environ.get('DI_EFFECT_COMPLETIONS_JOBS'))
-    return 1
+    if entry_count <= 1:
+        return 1
+    if requested is None:
+        env_jobs = os.environ.get('DI_EFFECT_COMPLETIONS_JOBS')
+        if env_jobs:
+            try:
+                requested = int(env_jobs)
+            except ValueError:
+                requested = None
+    if requested is None:
+        cpu_count = os.cpu_count() or 1
+        requested = min(cpu_count, 4)
+    requested = max(requested, 1)
+    return min(requested, entry_count)
 
 
 def _run_generation(
@@ -321,8 +327,8 @@ def _build_completion_entries(root: Path) -> List[CliEntry]:
         module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
         command = f'python -m {module}'
         entries.append(CliEntry(command=command, purpose='', source=rel))
-    doctor_path = resolve_doctor_entry_path(root)
-    if doctor_path is not None:
+    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
+    if doctor_path.exists():
         entries.append(
             CliEntry(command='di-effect doctor', purpose='', source='di_effect_cli.doctor')
         )
@@ -338,10 +344,7 @@ def _build_completion_entries_for_paths(root: Path, paths: List[Path]) -> List[C
     targets, include_cli_package = normalize_targets(root, paths)
     files: List[Path] = []
     seen = set()
-    package_prefix = f'packages/{CLI_PACKAGE}/'
     for target, is_dir in targets:
-        if target.startswith(package_prefix):
-            continue
         target_path = (root / target).resolve()
         is_python_file = target.endswith('.py')
         _add_target_paths(
@@ -397,8 +400,8 @@ def _entry_from_script_path(root: Path, path: Path) -> Optional[CliEntry]:
 
 def _doctor_entries(root: Path) -> List[CliEntry]:
     """Return package-backed doctor/init completion entries when available."""
-    doctor_path = resolve_doctor_entry_path(root)
-    if doctor_path is None:
+    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
+    if not doctor_path.exists():
         return []
     return [
         CliEntry(command='di-effect doctor', purpose='', source='di_effect_cli.doctor'),
@@ -428,28 +431,6 @@ def _collect_entry_pending(
         out_path = output_root / shell / f'{prog_name}.{suffix}'
         pending.append((out_path, content))
     return pending, errors
-
-
-_LEGACY_PATCH_SURFACES = {
-    'normalize_targets': normalize_targets,
-}
-
-
-def __getattr__(name: str):
-    """Expose stable completion-helper patch surfaces without public helper defs."""
-    if name == 'run_generation':
-        return _run_generation
-    try:
-        return _LEGACY_PATCH_SURFACES[name]
-    except KeyError as exc:
-        raise AttributeError(name) from exc
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-globals()['run_generation'] = _run_generation
 
 
 def _collect_completions(

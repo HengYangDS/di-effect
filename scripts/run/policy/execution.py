@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 import time
 from collections import OrderedDict
@@ -14,41 +13,16 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
 from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_command
 from scripts.run.policy import preflight_cache as policy_preflight_cache
 from scripts.run.policy import shared as policy_shared
-
-# ============================================================================
-# Type Checking
-# ============================================================================
-
-if TYPE_CHECKING:
-    from typing import Any
-
-    emit_timing_summary: Any
-    is_read_only_parallel_step: Any
-    parallel_readonly_enabled: Any
-    record_timing_telemetry: Any
-    run_steps: Any
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'emit_timing_summary',
-    'is_read_only_parallel_step',
-    'parallel_readonly_enabled',
-    'record_timing_telemetry',
-    'run_steps',
-]
 
 # ============================================================================
 # Config
@@ -118,13 +92,6 @@ def _events_path(root: Path) -> Path:
     if path.is_absolute():
         return path
     return root / path
-
-
-def _append_jsonl(path: Path, payload: dict) -> None:
-    """Append one JSON object as JSONL."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('a', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(payload, ensure_ascii=True, sort_keys=True) + '\n')
 
 
 def _resolve_total_budget_seconds(policy_mode: str) -> float:
@@ -209,7 +176,7 @@ def _record_timing_telemetry(
         'slowest': sorted(rows, key=lambda item: float(item['seconds']), reverse=True)[:8],
     }
     try:
-        _append_jsonl(_events_path(root), record)
+        append_jsonl_mapping(_events_path(root), record, ensure_parent=True)
     except OSError as exc:
         evidence.emit('WARN: failed to persist policy timing telemetry: {0}'.format(exc))
     if not budget_exceeded:
@@ -298,14 +265,14 @@ def _run_parallel_batch(
 
     def _worker(index: int, step: dict) -> dict:
         label = str(step.get('label', 'policy-step'))
-        step_env = policy_shared.build_step_env(
+        step_env = policy_shared._build_step_env(
             label,
             env,
             policy_mode=args.policy_mode,
             step=step,
         )
         started = time.monotonic()
-        if policy_preflight_cache.maybe_emit_preflight_cache_skip(
+        if policy_preflight_cache._maybe_emit_preflight_cache_skip(
             label=label,
             step=step,
             step_env=step_env,
@@ -423,14 +390,14 @@ def _run_steps(
 
             label = step['label']
             ran_any = True
-            step_env = policy_shared.build_step_env(
+            step_env = policy_shared._build_step_env(
                 label,
                 env,
                 policy_mode=args.policy_mode,
                 step=step,
             )
             started = time.monotonic()
-            if policy_preflight_cache.maybe_emit_preflight_cache_skip(
+            if policy_preflight_cache._maybe_emit_preflight_cache_skip(
                 label=label,
                 step=step,
                 step_env=step_env,
@@ -471,7 +438,7 @@ def _group_steps_with_decisions(
     for step in steps:
         group = str(step.get('group', 'Misc'))
         decorated = dict(step)
-        decorated['will_run'] = policy_shared.should_run_step(
+        decorated['will_run'] = policy_shared._should_run_step(
             step,
             changed_only=changed_only,
             flags=flags,
@@ -517,27 +484,3 @@ def _emit_timing_summary(
         evidence.emit('All policy step timings:')
         for idx, entry in enumerate(ordered, start=1):
             evidence.emit('{0}. {1} - {2:.2f}s'.format(idx, entry['label'], entry['seconds']))
-
-
-def __getattr__(name: str):
-    """Expose stable execution helpers without public alias shims."""
-    if name in {
-        'emit_timing_summary',
-        'is_read_only_parallel_step',
-        'parallel_readonly_enabled',
-        'record_timing_telemetry',
-        'run_steps',
-    }:
-        return globals()['_' + name]
-    raise AttributeError(name)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-globals()['emit_timing_summary'] = _emit_timing_summary
-globals()['is_read_only_parallel_step'] = _is_read_only_parallel_step
-globals()['parallel_readonly_enabled'] = _parallel_readonly_enabled
-globals()['record_timing_telemetry'] = _record_timing_telemetry
-globals()['run_steps'] = _run_steps

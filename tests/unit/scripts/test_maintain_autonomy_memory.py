@@ -12,7 +12,7 @@ from datetime import timezone
 from types import SimpleNamespace
 
 from scripts.maintenance import maintain_autonomy_memory as memory_maintenance
-from tests import conftest as test_conftest
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -70,27 +70,6 @@ def test_run_writes_report(monkeypatch, tmp_path):
     assert report_path.exists()
 
 
-def test_track_sqlite_connect_coerces_pathlike(monkeypatch, tmp_path):
-    captured = {}
-    sentinel = object()
-
-    def fake_connect(database, *args, **kwargs):
-        captured['database'] = database
-        captured['args'] = args
-        captured['kwargs'] = kwargs
-        return sentinel
-
-    monkeypatch.setattr(test_conftest, '_SQLITE_CONNECT', fake_connect)
-    monkeypatch.setattr(test_conftest, '_SQLITE_CONNECTIONS', [])
-
-    conn = test_conftest._track_sqlite_connect(tmp_path / 'tracked.sqlite')
-
-    assert conn is sentinel
-    assert isinstance(captured['database'], str)
-    assert captured['database'].endswith('tracked.sqlite')
-    assert [sentinel] == test_conftest._SQLITE_CONNECTIONS
-
-
 def test_maintain_db_supports_vacuum_true(tmp_path):
     db_path = tmp_path / 'learning.sqlite'
     with sqlite3.connect(db_path) as conn:
@@ -125,7 +104,8 @@ def test_maintain_db_supports_vacuum_true(tmp_path):
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'maintain_autonomy_memory.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -138,7 +118,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_MAINTAIN_AUTONOMY_MEMORY_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(memory_maintenance)

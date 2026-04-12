@@ -5,7 +5,6 @@
 # ============================================================================
 
 import sys
-from typing import TYPE_CHECKING
 from typing import Dict
 from typing import List
 
@@ -18,7 +17,7 @@ from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_DIR,
 )
 from di_effect_tooling.repo.work_tracking_defaults import (
-    WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_POLICY_NDJSON,
+    WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_POLICY_JSONL,
 )
 from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_POLICY_JSON,
@@ -28,33 +27,14 @@ from di_effect_tooling.repo.work_tracking_defaults import (
 )
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_DIR
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_ARCHIVE_POLICY_DIR
-from di_effect_tooling.repo.work_tracking_defaults import (
-    WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_NDJSON,
-)
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_JSONL
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_LATEST_POLICY_JSON
-from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_POLICY_JSON
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_cli_args
 from scripts.run.policy import constants as policy_constants
-
-# ============================================================================
-# Type Checking
-# ============================================================================
-
-if TYPE_CHECKING:
-    from typing import Any
-
-    build_work_tracking_commands: Any
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'build_work_tracking_commands',
-]
 
 # ============================================================================
 # Helpers
@@ -146,9 +126,9 @@ def _build_work_tracking_commands(
     work_tracking_stability_daily_index = str(
         env_get(
             policy_constants.POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV,
-            default=WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON,
+            default=WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL,
         )
-        or WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+        or WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL
     )
     work_tracking_stability_output_json = str(
         env_get(
@@ -328,9 +308,9 @@ def _build_work_tracking_commands(
     work_tracking_snapshot_index_file = str(
         env_get(
             policy_constants.POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV,
-            default=WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_POLICY_NDJSON,
+            default=WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_POLICY_JSONL,
         )
-        or WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_POLICY_NDJSON
+        or WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_POLICY_JSONL
     )
     work_tracking_master_switch_snapshot_command = [
         sys.executable,
@@ -430,9 +410,9 @@ def _build_work_tracking_commands(
     work_tracking_ops_cycle_index_file = str(
         env_get(
             policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV,
-            default=WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_NDJSON,
+            default=WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_JSONL,
         )
-        or WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_NDJSON
+        or WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_JSONL
     )
     work_tracking_ops_cycle_stability_required_runs = _env_int(
         policy_constants.POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRED_RUNS_ENV,
@@ -543,17 +523,3 @@ def _build_work_tracking_commands(
         'work_tracking_master_switch_snapshot_command': work_tracking_master_switch_snapshot_command,
         'work_tracking_ops_cycle_command': work_tracking_ops_cycle_command,
     }
-
-
-def __getattr__(name: str):
-    """Expose stable work-tracking command helpers without public alias shims."""
-    if name == 'build_work_tracking_commands':
-        return _build_work_tracking_commands
-    raise AttributeError(name)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-globals()['build_work_tracking_commands'] = _build_work_tracking_commands

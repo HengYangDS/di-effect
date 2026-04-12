@@ -5,78 +5,59 @@
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
 
-from scripts.env import bootstrap_env
+from scripts.env import bootstrap_env as module
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_host_section_surfaces_canonical_workspace_bootstrap(monkeypatch, tmp_path: Path):
-    contract = SimpleNamespace(env_name='di-effect', python_version='3.12')
-    monkeypatch.setattr(bootstrap_env, 'load_host_env_contract', lambda root: contract)
-
-    title, lines = bootstrap_env._host_section(tmp_path)  # noqa: SLF001
-
-    assert title == 'canonical host env'
-    assert lines[0] == '# canonical baseline: di-effect (Python 3.12)'
-    assert lines[1] == 'python -m scripts.ops.bootstrap_local_workspace apply'
+def test_venv_python_path_uses_posix_layout(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(module.os, 'name', 'posix', raising=False)
+    assert module._venv_python_path(tmp_path) == tmp_path / 'bin' / 'python'  # noqa: SLF001
 
 
-def test_pip_section_targets_created_venv_python(tmp_path: Path):
-    _title, lines = bootstrap_env._pip_section(tmp_path, None)  # noqa: SLF001
-
-    assert lines[0] == str(
-        'python -m venv {0}'.format((tmp_path / 'var' / 'venvs' / 'dev').as_posix())
-    )
-    assert '--python' in lines[3]
-    assert (tmp_path / 'var' / 'venvs' / 'dev').as_posix() in lines[3]
+def test_venv_python_path_uses_windows_layout(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(module.os, 'name', 'nt', raising=False)
+    assert module._venv_python_path(tmp_path) == tmp_path / 'Scripts' / 'python.exe'  # noqa: SLF001
 
 
-def test_uv_section_targets_created_venv_python(tmp_path: Path):
-    _title, lines = bootstrap_env._uv_section(  # noqa: SLF001
+def test_pip_section_binds_install_and_check_to_created_venv(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(module.os, 'name', 'posix', raising=False)
+
+    name, lines = module._pip_section(  # noqa: SLF001
         tmp_path,
         None,
-        python='3.12',
-        default_python='3.12',
+        'python3.12',
+        'python3.11',
     )
 
-    assert lines[0] == str(
-        'uv venv {0} --python 3.12'.format((tmp_path / 'var' / 'venvs' / 'dev').as_posix())
-    )
-    assert '--python' in lines[1]
-    assert (tmp_path / 'var' / 'venvs' / 'dev').as_posix() in lines[1]
+    venv_root = tmp_path / 'var' / 'venvs' / 'dev'
+    venv_python = venv_root / 'bin' / 'python'
+    assert name == 'pip + venv'
+    assert lines[0] == f'python3.12 -m venv {venv_root.as_posix()}'
+    assert lines[2] == f'{venv_python.as_posix()} -m pip install --upgrade pip'
+    assert lines[3].startswith(f'{venv_python.as_posix()} -c ')
+    assert lines[4] == f'{venv_python.as_posix()} -m scripts.checks.check_dev_toolchain_runtime'
 
 
-def test_run_rejects_apply_for_legacy_compat_sections(monkeypatch, tmp_path: Path):
-    messages = []
-    monkeypatch.setattr(bootstrap_env, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(bootstrap_env, 'get_python_default', lambda root: '3.12')
-    monkeypatch.setattr(
-        bootstrap_env,
-        '_sections',
-        lambda *args, **kwargs: [
-            (
-                'host',
-                'canonical host env',
-                ['python -m scripts.ops.bootstrap_local_workspace apply'],
-            ),
-            ('uv', 'uv', ['uv venv var/venvs/dev --python 3.12']),
-        ],
-    )
-    monkeypatch.setattr(bootstrap_env, 'emit_line', lambda message='': messages.append(message))
+def test_uv_section_binds_sync_and_check_to_created_venv(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(module.os, 'name', 'posix', raising=False)
 
-    code = bootstrap_env._run(  # noqa: SLF001
-        SimpleNamespace(
-            tool='legacy',
-            venv_dir=None,
-            poetry_dir=None,
-            python='3.12',
-            apply=True,
-        )
+    name, lines = module._uv_section(  # noqa: SLF001
+        tmp_path,
+        None,
+        'python3.12',
+        'python3.11',
     )
 
-    assert code == 2
-    assert any('print-only' in message for message in messages)
+    venv_root = tmp_path / 'var' / 'venvs' / 'dev'
+    venv_python = venv_root / 'bin' / 'python'
+    assert name == 'uv'
+    assert lines[0] == f'uv venv {venv_root.as_posix()} --python python3.12'
+    assert (
+        lines[1]
+        == f'uv pip sync --python {venv_python.as_posix()} .config/requirements/requirements-dev.lock'
+    )
+    assert lines[2] == f'{venv_python.as_posix()} -m scripts.checks.check_dev_toolchain_runtime'

@@ -13,6 +13,7 @@ from typing import Optional
 
 from di_effect_compat.resources import files
 from di_effect_core.constants import DEFAULT_ENCODING
+from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
 # Exports
@@ -50,7 +51,7 @@ def read_mcp_pkgdata_text(name: str, *, required: bool, missing_prefix: str) -> 
     """
     resource = files(_PACKAGE_NAME).joinpath(*_MCP_PKGDATA_PATH, name)
     try:
-        return str(resource.read_text(encoding=DEFAULT_ENCODING))
+        return read_text(resource, encoding=DEFAULT_ENCODING)
     except FileNotFoundError as exc:
         if not required:
             return None

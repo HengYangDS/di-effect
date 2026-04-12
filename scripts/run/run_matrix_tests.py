@@ -12,7 +12,7 @@ from typing import Optional
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import validate_evidence_options
@@ -52,7 +52,7 @@ _DEFAULTS = SimpleNamespace(
     env_file=None,
     no_env_file=False,
     bootstrap=True,
-    _bootstrap_requirements='.config/requirements/requirements-dev.lock',
+    _bootstrap_requirements='.config/requirements/requirements-dev.txt',
     evidence_dir=None,
     evidence_tag=None,
 )
@@ -233,8 +233,13 @@ def run(  # noqa: PLR0913 - CLI options surface
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the test matrix across configured Python versions."""
-    remainder = env_helpers._normalize_remainder(list(ctx.args))
-    args = SimpleNamespace(
+    remainder = env_helpers._normalize_remainder(list(getattr(ctx, 'args', []) or []))
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         python36=python36,
         python37=python37,
         python38=python38,
@@ -266,17 +271,15 @@ def run(  # noqa: PLR0913 - CLI options surface
         _bootstrap_requirements=_bootstrap_requirements,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
+        remainder=remainder,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute the test-matrix workflow."""
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
-    return runner_helpers._run_matrix(args, remainder)
+    return runner_helpers._run_matrix(args, args.remainder)
 
 
 # ============================================================================

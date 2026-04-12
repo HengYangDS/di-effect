@@ -4,24 +4,16 @@
 # Imports
 # ============================================================================
 
-import json
 from types import SimpleNamespace
-
-import pytest
 
 from scripts.maintenance import discover_skill_opportunities
 from scripts.maintenance import skill_opportunity_runtime as opportunity_runtime
+from tests._json import write_json_document_file
+from tests._json import write_jsonl_documents_file
 
 # ============================================================================
 # Tests
 # ============================================================================
-
-
-@pytest.fixture(autouse=True)
-def _clear_runtime_report_env(monkeypatch):
-    monkeypatch.delenv('DI_EFFECT_TEST_REPORT_DIR', raising=False)
-    monkeypatch.delenv('DI_EFFECT_TEST_REPORT_NAME', raising=False)
-    monkeypatch.delenv('DI_EFFECT_COVERAGE_XML', raising=False)
 
 
 def test_classify_path_maps_known_domains():
@@ -57,44 +49,42 @@ def test_build_report_emits_create_and_update_with_trends(tmp_path):
         encoding='utf-8',
     )
 
-    events_path = root / 'var' / 'tools' / 'agents' / 'events.log'
-    events_path.parent.mkdir(parents=True, exist_ok=True)
-    events_path.write_text(
-        json.dumps(
+    chronicle_path = root / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
             {
                 'type': 'task.add',
                 'ts': '2099-01-01T00:00:00Z',
                 'files': ['skills/new-skill/SKILL.md', 'scripts/run/run_tests.py'],
             }
-        )
-        + '\n',
-        encoding='utf-8',
+        ],
     )
 
     assumptions_path = root / 'var' / 'evidence' / 'run-1' / 'assumptions.json'
     assumptions_path.parent.mkdir(parents=True, exist_ok=True)
-    assumptions_path.write_text(
-        json.dumps(
-            [
-                {
-                    'context': 'mcp profile mismatch',
-                    'decision': 'retry',
-                    'reason': 'needs profile guardrail',
-                    'revisit': True,
-                }
-            ],
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
+    write_json_document_file(
+        assumptions_path,
+        [
+            {
+                'context': 'mcp profile mismatch',
+                'decision': 'retry',
+                'reason': 'needs profile guardrail',
+                'revisit': True,
+            }
+        ],
+        indent=None,
+        ensure_ascii=True,
     )
 
     tests_summary = root / 'var' / 'reports' / 'tests' / 'summary.json'
     tests_summary.parent.mkdir(parents=True, exist_ok=True)
-    tests_summary.write_text(
-        json.dumps(
-            {'status': 'failed', 'exit_code': 1, 'outcomes': {'failed': 1}}, ensure_ascii=True
-        ),
-        encoding='utf-8',
+    write_json_document_file(
+        tests_summary,
+        {'status': 'failed', 'exit_code': 1, 'outcomes': {'failed': 1}},
+        indent=None,
+        ensure_ascii=True,
     )
 
     coverage_xml = root / 'var' / 'reports' / 'tests' / 'coverage.xml'
@@ -119,23 +109,22 @@ def test_build_report_emits_create_and_update_with_trends(tmp_path):
 
     previous_path = root / 'var' / 'artifacts' / 'skills' / 'opportunities.json'
     previous_path.parent.mkdir(parents=True, exist_ok=True)
-    previous_path.write_text(
-        json.dumps(
-            {
-                'opportunities': [
-                    {'id': 'create:di-effect-skill-evolution-ops:skills-platform', 'score': 1},
-                ]
-            },
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
+    write_json_document_file(
+        previous_path,
+        {
+            'opportunities': [
+                {'id': 'create:di-effect-skill-evolution-ops:skills-platform', 'score': 1},
+            ]
+        },
+        indent=None,
+        ensure_ascii=True,
     )
 
     payload = discover_skill_opportunities._build_report(  # noqa: SLF001
         root=root,
         skills_root=skills_root,
         evidence_root=root / 'var' / 'evidence',
-        events_path=events_path,
+        chronicle_path=chronicle_path,
         tests_summary_path=tests_summary,
         coverage_xml_path=coverage_xml,
         previous_report_path=previous_path,
@@ -160,7 +149,7 @@ def test_build_report_emits_create_and_update_with_trends(tmp_path):
     assert diagnostics['status'] == 'opportunities_found'
     assert diagnostics['selected_domain_count'] == len(opportunities)
     assert diagnostics['filtered_domain_count'] == 0
-    assert diagnostics['input_health']['events_log']['status'] == 'recent'
+    assert diagnostics['input_health']['chronicle']['status'] == 'recent'
     assert diagnostics['input_health']['assumptions_root']['status'] == 'recent'
     assert diagnostics['input_health']['tests_summary']['status'] == 'recent'
     assert diagnostics['input_health']['coverage_xml']['status'] == 'recent'
@@ -172,7 +161,7 @@ def test_build_report_emits_no_recent_signal_diagnostics_when_empty(tmp_path):
         root=root,
         skills_root=root / 'skills',
         evidence_root=root / 'var' / 'evidence',
-        events_path=root / 'var' / 'tools' / 'agents' / 'events.log',
+        chronicle_path=root / 'var' / 'system' / 'chronicle.jsonl',
         tests_summary_path=root / 'var' / 'reports' / 'tests' / 'summary.json',
         coverage_xml_path=root / 'var' / 'reports' / 'tests' / 'coverage.xml',
         previous_report_path=root / 'var' / 'artifacts' / 'skills' / 'opportunities.json',
@@ -186,8 +175,8 @@ def test_build_report_emits_no_recent_signal_diagnostics_when_empty(tmp_path):
     assert diagnostics['status'] == 'no_recent_signals'
     assert diagnostics['selected_domain_count'] == 0
     assert diagnostics['filtered_domain_count'] == 0
-    assert diagnostics['input_counts']['event_rows_in_window'] == 0
-    assert diagnostics['input_health']['events_log']['status'] == 'missing'
+    assert diagnostics['input_counts']['chronicle_rows_in_window'] == 0
+    assert diagnostics['input_health']['chronicle']['status'] == 'missing'
     assert diagnostics['input_health']['assumptions_root']['status'] == 'missing'
     assert diagnostics['input_health']['tests_summary']['status'] == 'missing'
     assert diagnostics['input_health']['coverage_xml']['status'] == 'missing'
@@ -202,22 +191,21 @@ def test_build_report_resolves_autonomy_events_when_control_plane_log_missing(tm
     root = tmp_path
     autonomy_events = root / 'var' / 'artifacts' / 'autonomy' / 'events.jsonl'
     autonomy_events.parent.mkdir(parents=True, exist_ok=True)
-    autonomy_events.write_text(
-        json.dumps(
+    write_jsonl_documents_file(
+        autonomy_events,
+        [
             {
                 'finished_at': '2099-01-01T00:00:00Z',
                 'final_changed_files': ['scripts/run/run_tests.py', 'tests/unit/test_demo.py'],
             }
-        )
-        + '\n',
-        encoding='utf-8',
+        ],
     )
 
     payload = discover_skill_opportunities._build_report(  # noqa: SLF001
         root=root,
         skills_root=root / 'skills',
         evidence_root=root / 'var' / 'evidence',
-        events_path=root / 'var' / 'tools' / 'agents' / 'events.log',
+        chronicle_path=root / 'var' / 'system' / 'chronicle.jsonl',
         tests_summary_path=root / 'var' / 'reports' / 'tests' / 'summary.json',
         coverage_xml_path=root / 'var' / 'reports' / 'tests' / 'coverage.xml',
         previous_report_path=root / 'var' / 'artifacts' / 'skills' / 'opportunities.json',
@@ -227,10 +215,46 @@ def test_build_report_resolves_autonomy_events_when_control_plane_log_missing(tm
     )
 
     diagnostics = payload['diagnostics']
-    assert diagnostics['input_health']['events_log']['status'] == 'recent'
-    assert diagnostics['input_health']['events_log']['resolution_source'] == 'autonomy_cycle'
-    assert diagnostics['input_health']['events_log']['fallback_used'] is True
-    assert diagnostics['input_counts']['event_rows_in_window'] == 1
+    assert diagnostics['input_health']['chronicle']['status'] == 'recent'
+    assert diagnostics['input_health']['chronicle']['resolution_source'] == 'autonomy_cycle'
+    assert diagnostics['input_health']['chronicle']['fallback_used'] is True
+    assert diagnostics['input_counts']['chronicle_rows_in_window'] == 1
+    ids = [item['id'] for item in payload['opportunities']]
+    assert 'create:di-effect-quality-gate-triage:quality-gates' in ids
+
+
+def test_build_report_prefers_chronicle_when_available(tmp_path):
+    root = tmp_path
+    chronicle_path = root / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
+            {
+                'type': 'kernel.chronicle',
+                'recorded_at_utc': '2099-01-01T00:00:00Z',
+                'paths': ['scripts/run/run_tests.py', 'tests/unit/test_demo.py'],
+            }
+        ],
+    )
+
+    payload = discover_skill_opportunities._build_report(  # noqa: SLF001
+        root=root,
+        skills_root=root / 'skills',
+        evidence_root=root / 'var' / 'evidence',
+        chronicle_path=root / 'var' / 'system' / 'chronicle.jsonl',
+        tests_summary_path=root / 'var' / 'reports' / 'tests' / 'summary.json',
+        coverage_xml_path=root / 'var' / 'reports' / 'tests' / 'coverage.xml',
+        previous_report_path=root / 'var' / 'artifacts' / 'skills' / 'opportunities.json',
+        window_days=36500,
+        top=5,
+        target_coverage=0.95,
+    )
+
+    diagnostics = payload['diagnostics']
+    assert diagnostics['input_health']['chronicle']['status'] == 'recent'
+    assert diagnostics['input_health']['chronicle']['resolution_source'] == 'configured'
+    assert diagnostics['input_health']['chronicle']['fallback_used'] is False
     ids = [item['id'] for item in payload['opportunities']]
     assert 'create:di-effect-quality-gate-triage:quality-gates' in ids
 
@@ -239,16 +263,15 @@ def test_build_report_resolves_test_artifacts_from_fallback_report_dir(tmp_path)
     root = tmp_path
     fallback_root = root / 'var' / 'tmp' / 'reports' / 'tests'
     fallback_root.mkdir(parents=True, exist_ok=True)
-    (fallback_root / 'summary.json').write_text(
-        json.dumps(
-            {
-                'status': 'failed',
-                'exit_code': 1,
-                'outcomes': {'failed': 1, 'error': 0},
-            },
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
+    write_json_document_file(
+        fallback_root / 'summary.json',
+        {
+            'status': 'failed',
+            'exit_code': 1,
+            'outcomes': {'failed': 1, 'error': 0},
+        },
+        indent=None,
+        ensure_ascii=True,
     )
     (fallback_root / 'coverage.xml').write_text(
         '\n'.join(
@@ -273,7 +296,7 @@ def test_build_report_resolves_test_artifacts_from_fallback_report_dir(tmp_path)
         root=root,
         skills_root=root / 'skills',
         evidence_root=root / 'var' / 'evidence',
-        events_path=root / 'var' / 'tools' / 'agents' / 'events.log',
+        chronicle_path=root / 'var' / 'system' / 'chronicle.jsonl',
         tests_summary_path=root / 'var' / 'reports' / 'tests' / 'summary.json',
         coverage_xml_path=root / 'var' / 'reports' / 'tests' / 'coverage.xml',
         previous_report_path=root / 'var' / 'artifacts' / 'skills' / 'opportunities.json',
@@ -303,44 +326,41 @@ def test_build_report_resolves_evidence_and_reports_from_primary_worktree(tmp_pa
     primary_root = tmp_path / 'primary'
     primary_root.mkdir(parents=True, exist_ok=True)
 
-    events_path = root / 'var' / 'tools' / 'agents' / 'events.log'
-    events_path.parent.mkdir(parents=True, exist_ok=True)
-    events_path.write_text(
-        json.dumps(
+    chronicle_path = root / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
             {
                 'type': 'task.add',
                 'ts': '2099-01-01T00:00:00Z',
                 'files': ['scripts/run/run_tests.py'],
             }
-        )
-        + '\n',
-        encoding='utf-8',
+        ],
     )
 
     assumptions_path = primary_root / 'var' / 'evidence' / 'run-1' / 'assumptions.json'
     assumptions_path.parent.mkdir(parents=True, exist_ok=True)
-    assumptions_path.write_text(
-        json.dumps(
-            [
-                {
-                    'id': '2099-01-01T00:00:00Z-auto-1',
-                    'timestamp': '2099-01-01T00:00:00Z',
-                    'context': 'primary evidence fallback',
-                }
-            ],
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
+    write_json_document_file(
+        assumptions_path,
+        [
+            {
+                'id': '2099-01-01T00:00:00Z-auto-1',
+                'timestamp': '2099-01-01T00:00:00Z',
+                'context': 'primary evidence fallback',
+            }
+        ],
+        indent=None,
+        ensure_ascii=True,
     )
 
     reports_root = primary_root / 'var' / 'reports' / 'tests'
     reports_root.mkdir(parents=True, exist_ok=True)
-    (reports_root / 'summary.json').write_text(
-        json.dumps(
-            {'status': 'failed', 'exit_code': 1, 'outcomes': {'failed': 1}},
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
+    write_json_document_file(
+        reports_root / 'summary.json',
+        {'status': 'failed', 'exit_code': 1, 'outcomes': {'failed': 1}},
+        indent=None,
+        ensure_ascii=True,
     )
     (reports_root / 'coverage.xml').write_text(
         '\n'.join(
@@ -362,16 +382,14 @@ def test_build_report_resolves_evidence_and_reports_from_primary_worktree(tmp_pa
     )
     sync_report = root / 'var' / 'artifacts' / 'skills' / 'opportunity_tasks.json'
     sync_report.parent.mkdir(parents=True, exist_ok=True)
-    sync_report.write_text(
-        json.dumps(
-            {
-                'generated_at': '2099-01-01T00:00:00Z',
-                'actions': [],
-            },
-            ensure_ascii=True,
-        )
-        + '\n',
-        encoding='utf-8',
+    write_json_document_file(
+        sync_report,
+        {
+            'generated_at': '2099-01-01T00:00:00Z',
+            'actions': [],
+        },
+        indent=None,
+        ensure_ascii=True,
     )
 
     monkeypatch.setattr(
@@ -386,7 +404,7 @@ def test_build_report_resolves_evidence_and_reports_from_primary_worktree(tmp_pa
         root=root,
         skills_root=root / 'skills',
         evidence_root=root / 'var' / 'evidence',
-        events_path=events_path,
+        chronicle_path=chronicle_path,
         tests_summary_path=root / 'var' / 'reports' / 'tests' / 'summary.json',
         coverage_xml_path=root / 'var' / 'reports' / 'tests' / 'coverage.xml',
         previous_report_path=root / 'var' / 'artifacts' / 'skills' / 'opportunities.json',
@@ -396,7 +414,7 @@ def test_build_report_resolves_evidence_and_reports_from_primary_worktree(tmp_pa
     )
 
     diagnostics = payload['diagnostics']
-    assert diagnostics['input_health']['events_log']['status'] == 'recent'
+    assert diagnostics['input_health']['chronicle']['status'] == 'recent'
     assert diagnostics['input_health']['assumptions_root']['status'] == 'recent'
     assert diagnostics['input_health']['assumptions_root']['resolution_source'] == (
         'primary_worktree_evidence'
@@ -414,25 +432,24 @@ def test_build_report_resolves_evidence_and_reports_from_primary_worktree(tmp_pa
 
 def test_build_report_emits_filtered_diagnostics_for_pending_dynamic_domain(tmp_path):
     root = tmp_path
-    events_path = root / 'var' / 'tools' / 'agents' / 'events.log'
-    events_path.parent.mkdir(parents=True, exist_ok=True)
-    events_path.write_text(
-        json.dumps(
+    chronicle_path = root / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
             {
                 'type': 'task.add',
                 'ts': '2099-01-01T00:00:00Z',
                 'files': ['pipelines/risk_engine/build.py'],
             }
-        )
-        + '\n',
-        encoding='utf-8',
+        ],
     )
 
     payload = discover_skill_opportunities._build_report(  # noqa: SLF001
         root=root,
         skills_root=root / 'skills',
         evidence_root=root / 'var' / 'evidence',
-        events_path=events_path,
+        chronicle_path=chronicle_path,
         tests_summary_path=root / 'var' / 'reports' / 'tests' / 'summary.json',
         coverage_xml_path=root / 'var' / 'reports' / 'tests' / 'coverage.xml',
         previous_report_path=root / 'var' / 'artifacts' / 'skills' / 'opportunities.json',
@@ -488,11 +505,14 @@ def test_apply_event_signals_uses_text_and_blocked_state_without_files():
     domain_signals = discover_skill_opportunities._init_domain_signals()  # noqa: SLF001
     rows = [
         {
-            'type': 'task.move',
-            'ts': '2099-01-01T00:00:00Z',
-            'status': 'blocked',
-            'title': 'MCP profile render blocked',
-            'goal': 'fix mcp profile mismatch',
+            'type': 'kernel.chronicle',
+            'recorded_at_utc': '2099-01-01T00:00:00Z',
+            'payload': {
+                'type': 'task.move',
+                'status': 'blocked',
+                'title': 'MCP profile render blocked',
+                'goal': 'fix mcp profile mismatch',
+            },
         }
     ]
     discover_skill_opportunities._apply_event_signals(  # noqa: SLF001
@@ -626,27 +646,26 @@ def test_load_sync_feedback_weights_builds_adaptive_domain_multipliers(tmp_path)
     root = tmp_path
     latest = root / 'var' / 'artifacts' / 'skills' / 'opportunity_tasks.json'
     latest.parent.mkdir(parents=True, exist_ok=True)
-    latest.write_text(
-        json.dumps(
-            {
-                'generated_at': '2099-01-02T00:00:00Z',
-                'actions': [
-                    {'domain': 'docs-governance', 'status': 'created'},
-                    {'domain': 'docs-governance', 'status': 'reopened'},
-                    {'domain': 'quality-gates', 'status': 'failed'},
-                ],
-                'planning': {
-                    'skipped': [
-                        {'domain': 'quality-gates', 'reason': 'below_confidence'},
-                        {'domain': 'quality-gates', 'reason': 'below_roi'},
-                        {'domain': 'docs-governance', 'reason': 'below_roi'},
-                        {'domain': 'docs-governance', 'reason': 'already_open'},
-                    ]
-                },
+    write_json_document_file(
+        latest,
+        {
+            'generated_at': '2099-01-02T00:00:00Z',
+            'actions': [
+                {'domain': 'docs-governance', 'status': 'created'},
+                {'domain': 'docs-governance', 'status': 'reopened'},
+                {'domain': 'quality-gates', 'status': 'failed'},
+            ],
+            'planning': {
+                'skipped': [
+                    {'domain': 'quality-gates', 'reason': 'below_confidence'},
+                    {'domain': 'quality-gates', 'reason': 'below_roi'},
+                    {'domain': 'docs-governance', 'reason': 'below_roi'},
+                    {'domain': 'docs-governance', 'reason': 'already_open'},
+                ]
             },
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
+        },
+        indent=None,
+        ensure_ascii=True,
     )
     feedback = opportunity_runtime._load_sync_feedback_weights(  # noqa: SLF001
         root=root,
@@ -699,24 +718,23 @@ def test_apply_stability_marks_create_as_ready_after_persistence():
 def test_load_sync_pressure_signals_collects_domain_pressure(tmp_path):
     report = tmp_path / 'var' / 'artifacts' / 'skills' / 'opportunity_tasks.json'
     report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text(
-        json.dumps(
-            {
-                'generated_at': '2099-01-01T00:00:00Z',
-                'actions': [
-                    {'domain': 'quality-gates', 'status': 'failed'},
-                    {'domain': 'quality-gates', 'status': 'created'},
-                ],
-                'planning': {
-                    'skipped': [
-                        {'domain': 'quality-gates', 'reason': 'not_promotion_ready'},
-                        {'domain': 'quality-gates', 'reason': 'below_confidence'},
-                    ]
-                },
+    write_json_document_file(
+        report,
+        {
+            'generated_at': '2099-01-01T00:00:00Z',
+            'actions': [
+                {'domain': 'quality-gates', 'status': 'failed'},
+                {'domain': 'quality-gates', 'status': 'created'},
+            ],
+            'planning': {
+                'skipped': [
+                    {'domain': 'quality-gates', 'reason': 'not_promotion_ready'},
+                    {'domain': 'quality-gates', 'reason': 'below_confidence'},
+                ]
             },
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
+        },
+        indent=None,
+        ensure_ascii=True,
     )
     payload = discover_skill_opportunities._load_sync_pressure_signals(  # noqa: SLF001
         root=tmp_path,
@@ -733,22 +751,21 @@ def test_load_sync_pressure_signals_collects_domain_pressure(tmp_path):
 def test_load_causality_signals_collects_diverged_and_shift(tmp_path):
     causality = tmp_path / 'var' / 'evidence' / 'run-a' / 'skill-opportunity-causality.json'
     causality.parent.mkdir(parents=True, exist_ok=True)
-    causality.write_text(
-        json.dumps(
-            {
-                'generated_at': '2099-01-01T00:00:00Z',
-                'inferred_links': [
-                    {'domain': 'quality-gates', 'relation': 'diverged'},
-                    {'domain': 'quality-gates', 'relation': 'aligned'},
-                ],
-                'ranking_deltas': [
-                    {'domain': 'quality-gates', 'state': 'new'},
-                    {'domain': 'quality-gates', 'state': 'stable'},
-                ],
-            },
-            ensure_ascii=True,
-        ),
-        encoding='utf-8',
+    write_json_document_file(
+        causality,
+        {
+            'generated_at': '2099-01-01T00:00:00Z',
+            'inferred_links': [
+                {'domain': 'quality-gates', 'relation': 'diverged'},
+                {'domain': 'quality-gates', 'relation': 'aligned'},
+            ],
+            'ranking_deltas': [
+                {'domain': 'quality-gates', 'state': 'new'},
+                {'domain': 'quality-gates', 'state': 'stable'},
+            ],
+        },
+        indent=None,
+        ensure_ascii=True,
     )
     payload = discover_skill_opportunities._load_causality_signals(  # noqa: SLF001
         evidence_root=tmp_path / 'var' / 'evidence',

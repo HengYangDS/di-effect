@@ -4,37 +4,15 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from collections import OrderedDict
-from typing import TYPE_CHECKING
 from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import dump_json_document
 from di_effect_tooling.cli.output import emit_line
 from scripts.run.policy import shared as policy_shared
-
-# ============================================================================
-# Type Checking
-# ============================================================================
-
-if TYPE_CHECKING:
-    from typing import Any
-
-    emit_gate_list: Any
-    list_steps_payload: Any
-    print_steps: Any
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'emit_gate_list',
-    'list_steps_payload',
-    'print_steps',
-]
 
 # ============================================================================
 # Helpers
@@ -130,7 +108,7 @@ def _group_steps_with_decisions(
     grouped: 'OrderedDict[str, List[dict]]' = OrderedDict()
     for step in steps:
         group = str(step.get('group', 'Misc'))
-        will_run = policy_shared.should_run_step(
+        will_run = policy_shared._should_run_step(
             step,
             changed_only=changed_only,
             flags=flags,
@@ -222,7 +200,7 @@ def _emit_gate_list(
             changed_files=changed_files,
             policy_mode=policy_mode,
         )
-        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True) + '\n')
+        sys.stdout.write(dump_json_document(payload, indent=2, sort_keys=True) + '\n')
         sys.stdout.flush()
         return
     _print_steps(
@@ -233,19 +211,3 @@ def _emit_gate_list(
         policy_mode=policy_mode,
         list_verbose=list_verbose,
     )
-
-
-def __getattr__(name: str):
-    """Expose stable listing helpers without public alias shims."""
-    if name in {'emit_gate_list', 'list_steps_payload', 'print_steps'}:
-        return globals()['_' + name]
-    raise AttributeError(name)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-globals()['emit_gate_list'] = _emit_gate_list
-globals()['list_steps_payload'] = _list_steps_payload
-globals()['print_steps'] = _print_steps

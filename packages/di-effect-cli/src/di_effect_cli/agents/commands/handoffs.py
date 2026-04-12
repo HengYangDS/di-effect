@@ -9,7 +9,6 @@ Boundary: Writes only task-scoped handoff artifacts under the local control-plan
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -21,7 +20,9 @@ from di_effect_cli.agents.core.identity import validate_task_id
 from di_effect_cli.agents.core.time import now_ts
 from di_effect_cli.agents.io.output import fail
 from di_effect_cli.agents.io.paths import ensure_layout
-from di_effect_cli.agents.io.paths import get_paths
+from di_effect_cli.agents.io.paths import handoff_json_path
+from di_effect_cli.agents.io.paths import handoff_markdown_path
+from di_effect_cli.agents.io.paths import path_ref
 from di_effect_cli.agents.state.board import sync_board
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import append_event
@@ -31,6 +32,10 @@ from di_effect_cli.agents.state.executions import current_execution_for_task
 from di_effect_cli.agents.state.executions import load_executions
 from di_effect_cli.agents.state.executions import record_task_handoff
 from di_effect_cli.agents.state.tasks import build_state
+from di_effect_contracts.repo.transition_capsule import build_transition_capsule
+from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
 
@@ -103,15 +108,13 @@ def run_task_handoff(args: SimpleNamespace) -> int:
         execution=execution,
     )
     markdown_path, json_path = _write_handoff_capsule(args.task_id, payload)
-    handoff_ref = _relative_to_repo(markdown_path)
-    handoff_json_ref = _relative_to_repo(json_path)
+    handoff_markdown_ref = path_ref(markdown_path)
+    handoff_json_ref = path_ref(json_path)
     execution = record_task_handoff(
         args.task_id,
         agent_id=agent_id,
-        handoff_ref=handoff_ref,
         handoff_json_ref=handoff_json_ref,
-        handoff_next_action=payload['next_action'],
-        handoff_updated=str(payload['updated']),
+        transition_capsule=payload['transition_capsule'],
         task_branch=str(payload.get('task_branch') or ''),
         checkout_root=str(payload.get('checkout_root') or ''),
         checkout_branch=str(payload.get('checkout_branch') or ''),
@@ -125,7 +128,6 @@ def run_task_handoff(args: SimpleNamespace) -> int:
         task_id=args.task_id,
         markdown_path=markdown_path,
         json_path=json_path,
-        handoff_ref=handoff_ref,
         handoff_json_ref=handoff_json_ref,
         next_action=str(payload.get('next_action') or ''),
         execution_id=str(execution.get('execution_id') or ''),
@@ -136,17 +138,15 @@ def run_task_handoff(args: SimpleNamespace) -> int:
         'type': 'task.handoff',
         'agent': agent_id,
         'task_id': args.task_id,
-        'handoff_ref': handoff_ref,
         'handoff_json_ref': handoff_json_ref,
-        'handoff_next_action': payload['next_action'],
-        'handoff_updated': payload['updated'],
+        'transition_capsule': payload['transition_capsule'],
         'execution_id': execution['execution_id'],
         'execution_disposition': execution['disposition'],
     }
     append_event(event)
     sync_board()
     if not getattr(args, 'quiet', False):
-        emit_line('Wrote handoff: {0}'.format(handoff_ref))
+        emit_line('Wrote handoff markdown: {0}'.format(handoff_markdown_ref))
         emit_line('Wrote handoff JSON: {0}'.format(handoff_json_ref))
     return 0
 
@@ -165,40 +165,75 @@ def _build_handoff_payload(
     execution: Dict,
 ) -> Dict[str, object]:
     updated = now_ts()
+    task_id = str(task.get('id') or '')
+    task_branch = str(task.get('task_branch') or claim.get('task_branch') or '')
+    last_step = str(getattr(args, 'last_step', '') or '').strip()
+    next_action = str(getattr(args, 'next_action', '') or '').strip()
+    blockers = _normalize_list(getattr(args, 'blocker', None))
+    evidence_refs = _normalize_list(getattr(args, 'evidence_ref', None))
+    spec_refs = _normalize_list(getattr(args, 'spec_ref', None))
+    rollback_hint = str(getattr(args, 'rollback_hint', '') or '').strip() or (
+        'Reconcile task state, then resume from the recorded next action.'
+    )
+    transition_capsule = build_transition_capsule(
+        updated=updated,
+        actor_id=agent_id,
+        branch=str(claim.get('checkout_branch') or task_branch),
+        subject_kind='task',
+        subject_id=task_id,
+        status=str(task.get('status') or ''),
+        task_branch=task_branch,
+        execution_id=str(execution.get('execution_id') or ''),
+        execution_disposition=str(execution.get('disposition') or ''),
+        checkout_root=str(claim.get('checkout_root') or ''),
+        checkout_branch=str(claim.get('checkout_branch') or ''),
+        checkout_kind=str(claim.get('checkout_kind') or ''),
+        primary_root=str(claim.get('primary_root') or ''),
+        primary_expected_branch=str(claim.get('primary_expected_branch') or ''),
+        expected_checkout_root=str(claim.get('expected_checkout_root') or ''),
+        last_step=last_step,
+        next_action=next_action,
+        rollback_hint=rollback_hint,
+        blockers=blockers,
+        spec_refs=spec_refs,
+        evidence_refs=evidence_refs,
+    )
     return {
-        'task_id': str(task.get('id') or ''),
+        'task_id': task_id,
         'title': str(task.get('title') or ''),
-        'status': str(task.get('status') or ''),
+        'status': str(transition_capsule.get('status') or ''),
         'scope': str(task.get('scope') or ''),
-        'task_branch': str(task.get('task_branch') or claim.get('task_branch') or ''),
-        'execution_id': str(execution.get('execution_id') or ''),
-        'execution_disposition': str(execution.get('disposition') or ''),
+        'task_branch': str(transition_capsule.get('task_branch') or ''),
+        'execution_id': str(transition_capsule.get('execution_id') or ''),
+        'execution_disposition': str(transition_capsule.get('execution_disposition') or ''),
         'agent_id': agent_id,
-        'updated': updated,
-        'checkout_root': str(claim.get('checkout_root') or ''),
-        'checkout_branch': str(claim.get('checkout_branch') or ''),
-        'checkout_kind': str(claim.get('checkout_kind') or ''),
-        'primary_root': str(claim.get('primary_root') or ''),
-        'primary_expected_branch': str(claim.get('primary_expected_branch') or ''),
-        'expected_checkout_root': str(claim.get('expected_checkout_root') or ''),
-        'last_step': str(getattr(args, 'last_step', '') or '').strip(),
-        'next_action': str(getattr(args, 'next_action', '') or '').strip(),
-        'blockers': _normalize_list(getattr(args, 'blocker', None)),
-        'evidence_refs': _normalize_list(getattr(args, 'evidence_ref', None)),
-        'spec_refs': _normalize_list(getattr(args, 'spec_ref', None)),
-        'rollback_hint': str(getattr(args, 'rollback_hint', '') or '').strip()
-        or 'Reconcile task state, then resume from the recorded next action.',
+        'updated': str(transition_capsule.get('updated') or ''),
+        'checkout_root': str(transition_capsule.get('checkout_root') or ''),
+        'checkout_branch': str(transition_capsule.get('checkout_branch') or ''),
+        'checkout_kind': str(transition_capsule.get('checkout_kind') or ''),
+        'primary_root': str(transition_capsule.get('primary_root') or ''),
+        'primary_expected_branch': str(transition_capsule.get('primary_expected_branch') or ''),
+        'expected_checkout_root': str(transition_capsule.get('expected_checkout_root') or ''),
+        'last_step': str(transition_capsule.get('last_step') or ''),
+        'next_action': str(transition_capsule.get('next_action') or ''),
+        'blockers': list(transition_capsule.get('blockers') or []),
+        'evidence_refs': list(transition_capsule.get('evidence_refs') or []),
+        'spec_refs': list(transition_capsule.get('spec_refs') or []),
+        'rollback_hint': str(transition_capsule.get('rollback_hint') or ''),
+        'transition_capsule': transition_capsule,
     }
 
 
 def _write_handoff_capsule(task_id: str, payload: Dict[str, object]) -> tuple:
-    paths = get_paths()
-    markdown_path = paths.handoffs_dir / '{0}.md'.format(task_id)
-    json_path = paths.handoffs_dir / '{0}.json'.format(task_id)
+    markdown_path = handoff_markdown_path(task_id)
+    json_path = handoff_json_path(task_id)
     write_text(markdown_path, _render_handoff_markdown(payload), encoding='utf-8', newline='\n')
-    write_text(
+    write_json_document(
         json_path,
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        payload,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
         encoding='utf-8',
         newline='\n',
     )
@@ -210,7 +245,6 @@ def _handoff_convergence_error(
     task_id: str,
     markdown_path: Path,
     json_path: Path,
-    handoff_ref: str,
     handoff_json_ref: str,
     next_action: str,
     execution_id: str,
@@ -232,7 +266,6 @@ def _handoff_convergence_error(
         task_id=task_id,
         execution=execution,
         execution_id=normalized_execution_id,
-        handoff_ref=handoff_ref,
         handoff_json_ref=handoff_json_ref,
         next_action=normalized_next_action,
     )
@@ -252,13 +285,37 @@ def _handoff_payload_convergence_error(
     if not json_path.is_file():
         return 'Handoff convergence failed for {0}: json missing.'.format(task_id)
     try:
-        payload = json.loads(json_path.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
+        payload = load_json_mapping(json_path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return 'Handoff convergence failed for {0}: json unreadable.'.format(task_id)
-    if str(payload.get('execution_id') or '').strip() != execution_id:
-        return 'Handoff convergence failed for {0}: json execution mismatch.'.format(task_id)
-    if str(payload.get('next_action') or '').strip() != next_action:
-        return 'Handoff convergence failed for {0}: json next action mismatch.'.format(task_id)
+    capsule = payload.get('transition_capsule')
+    if not isinstance(capsule, dict):
+        return 'Handoff convergence failed for {0}: transition capsule missing.'.format(task_id)
+    checks = (
+        (
+            str(payload.get('execution_id') or '').strip(),
+            execution_id,
+            'json execution mismatch.',
+        ),
+        (
+            str(payload.get('next_action') or '').strip(),
+            next_action,
+            'json next action mismatch.',
+        ),
+        (
+            str(capsule.get('execution_id') or '').strip(),
+            execution_id,
+            'capsule execution mismatch.',
+        ),
+        (
+            str(capsule.get('next_action') or '').strip(),
+            next_action,
+            'capsule next action mismatch.',
+        ),
+    )
+    for actual, expected, detail in checks:
+        if actual != expected:
+            return 'Handoff convergence failed for {0}: {1}'.format(task_id, detail)
     return ''
 
 
@@ -267,63 +324,60 @@ def _handoff_execution_convergence_error(
     task_id: str,
     execution: Dict,
     execution_id: str,
-    handoff_ref: str,
     handoff_json_ref: str,
     next_action: str,
 ) -> str:
     """Return one execution-registry convergence error for the written handoff."""
+    capsule = resolve_transition_capsule_snapshot(execution)
     if str(execution.get('execution_id') or '').strip() != execution_id:
         return 'Handoff convergence failed for {0}: execution registry mismatch.'.format(task_id)
     if str(execution.get('disposition') or '').strip() != 'handoff':
         return 'Handoff convergence failed for {0}: execution registry is not handoff.'.format(
             task_id
         )
-    if str(execution.get('handoff_ref') or '').strip() != handoff_ref:
-        return 'Handoff convergence failed for {0}: execution handoff ref mismatch.'.format(
+    if str(capsule.get('execution_id') or '').strip() != execution_id:
+        return 'Handoff convergence failed for {0}: execution capsule mismatch.'.format(task_id)
+    if str(execution.get('handoff_json_ref') or '').strip() != handoff_json_ref:
+        return 'Handoff convergence failed for {0}: execution handoff json ref mismatch.'.format(
             task_id
         )
-    if str(execution.get('handoff_json_ref') or '').strip() != handoff_json_ref:
-        return (
-            'Handoff convergence failed for {0}: execution handoff json ref mismatch.'.format(
-                task_id
-            )
-        )
-    if str(execution.get('handoff_next_action') or '').strip() != next_action:
-        return 'Handoff convergence failed for {0}: execution next action mismatch.'.format(
+    if str(capsule.get('next_action') or '').strip() != next_action:
+        return 'Handoff convergence failed for {0}: execution capsule next action mismatch.'.format(
             task_id
         )
     return ''
 
 
 def _render_handoff_markdown(payload: Dict[str, object]) -> str:
-    blockers = _normalize_list(payload.get('blockers'))
-    evidence_refs = _normalize_list(payload.get('evidence_refs'))
-    spec_refs = _normalize_list(payload.get('spec_refs'))
+    capsule = resolve_transition_capsule_snapshot(payload)
+    blockers = list(capsule.get('blockers') or [])
+    evidence_refs = list(capsule.get('evidence_refs') or [])
+    spec_refs = list(capsule.get('spec_refs') or [])
     lines = [
-        '# Task Handoff: {0}'.format(payload.get('task_id', 'unknown')),
+        '# Task Handoff: {0}'.format(capsule.get('subject_id') or payload.get('task_id', 'unknown')),
         '',
-        '- **Updated**: {0}'.format(payload.get('updated', '')),
-        '- **Agent**: {0}'.format(payload.get('agent_id', '')),
-        '- **Execution**: {0}'.format(payload.get('execution_id', '')),
-        '- **Execution Disposition**: {0}'.format(payload.get('execution_disposition', '')),
-        '- **Task Branch**: {0}'.format(payload.get('task_branch', '')),
-        '- **Checkout**: {0}'.format(payload.get('checkout_root', '')),
-        '- **Checkout Branch**: {0}'.format(payload.get('checkout_branch', '')),
-        '- **Primary Root**: {0}'.format(payload.get('primary_root', '')),
-        '- **Primary Branch**: {0}'.format(payload.get('primary_expected_branch', '')),
-        '- **Status**: {0}'.format(payload.get('status', '')),
+        '- **Updated**: {0}'.format(capsule.get('updated', '')),
+        '- **Agent**: {0}'.format(capsule.get('actor_id') or payload.get('agent_id', '')),
+        '- **Execution**: {0}'.format(capsule.get('execution_id', '')),
+        '- **Execution Disposition**: {0}'.format(capsule.get('execution_disposition', '')),
+        '- **Task Branch**: {0}'.format(capsule.get('task_branch', '')),
+        '- **Checkout**: {0}'.format(capsule.get('checkout_root', '')),
+        '- **Checkout Branch**: {0}'.format(capsule.get('checkout_branch', '')),
+        '- **Primary Root**: {0}'.format(capsule.get('primary_root', '')),
+        '- **Primary Branch**: {0}'.format(capsule.get('primary_expected_branch', '')),
+        '- **Status**: {0}'.format(capsule.get('status', '')),
         '',
         '---',
         '',
         '## Last Completed Step',
         '',
-        str(payload.get('last_step') or ''),
+        str(capsule.get('last_step') or ''),
         '',
         '---',
         '',
         '## Next Action',
         '',
-        str(payload.get('next_action') or ''),
+        str(capsule.get('next_action') or ''),
         '',
         '---',
         '',
@@ -367,7 +421,7 @@ def _render_handoff_markdown(payload: Dict[str, object]) -> str:
             '',
             '## Rollback Hint',
             '',
-            str(payload.get('rollback_hint') or ''),
+            str(capsule.get('rollback_hint') or ''),
             '',
         ]
     )
@@ -384,11 +438,3 @@ def _normalize_list(value: object) -> List[str]:
         if token and token not in items:
             items.append(token)
     return items
-
-
-def _relative_to_repo(path: Path) -> str:
-    root = get_paths().root
-    try:
-        return path.relative_to(root).as_posix()
-    except ValueError:
-        return path.as_posix()

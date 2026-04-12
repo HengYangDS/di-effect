@@ -9,11 +9,9 @@ import hashlib
 import re
 import sys
 from pathlib import Path
-from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import Pattern
 from typing import Set
 from typing import Tuple
 
@@ -26,12 +24,14 @@ from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.check_reporting import emit_check_usage
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.cli.package_metadata_runtime import PACKAGE_METADATA_ERROR_EXIT_CODE
+from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
+from di_effect_tooling.packaging.project_dependencies import collect_project_requirements
 from di_effect_tooling.repo.assembly_dependency_contracts_policy import (
     ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES,
 )
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.packages import iter_package_dirs
+from di_effect_tooling.repo.package_catalog import PackageRecord
 from di_effect_tooling.repo.python_ast_scan import iter_import_targets
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.cache import load_cache_entries
@@ -48,6 +48,7 @@ CACHE_ENV = 'DI_EFFECT_PACKAGE_IMPORT_CONTRACTS_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_PACKAGE_IMPORT_CONTRACTS_CACHE_PATH'
 CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/repo/package_import_contracts.json')
+CHECK_TITLE = 'Package import contract'
 
 _ALLOWED_INTERNAL_DEPENDENCIES = {
     assembly: set(dependencies)
@@ -66,10 +67,12 @@ _CACHE_INPUT_PATHS = (
     Path('packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py'),
     Path('packages/di-effect-stdlib/src/di_effect_stdlib/io/text.py'),
     Path('packages/di-effect-stdlib/src/di_effect_stdlib/packaging/requirements.py'),
+    Path('packages/di-effect-tooling/src/di_effect_tooling/packaging/project_dependencies.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_io.py'),
     Path(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/assembly_dependency_contracts_policy.py'
     ),
+    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/package_catalog.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/packages.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/python_ast_scan.py'),
 )
@@ -85,6 +88,8 @@ def _safe_resolve(path: Path) -> Path:
         return path.resolve()
     except OSError:
         return path
+
+
 def _resolve_cache_enabled() -> bool:
     """Return whether package-import cache is enabled."""
     return workflow_resolve_cache_enabled(value=None, env_name=CACHE_ENV, default=False)
@@ -159,20 +164,15 @@ def _update_cache(
     save_cache_entries(path=cache_path, entries=cache_entries, version=CACHE_VERSION)
 
 
-def _internal_deps(pyproject: Dict[str, object], project_name: str) -> Set[str]:
+def _internal_deps(package: PackageRecord, *, source_label: str = 'project') -> Set[str]:
     """Collect declared internal package dependencies from project metadata."""
-    project = pyproject.get('project')
-    if not isinstance(project, dict):
-        return set()
-    deps = list(project.get('dependencies', []) or [])
-    optional = project.get('optional-dependencies', {}) or {}
-    for entries in optional.values():
-        deps.extend(entries or [])
     internal: Set[str] = set()
-    for dep in deps:
-        if not isinstance(dep, str):
-            continue
-        if _is_self_extra(dep, project_name):
+    for dep in collect_project_requirements(
+        package.project,
+        source_label=source_label,
+        include_optional=True,
+    ):
+        if _is_self_extra(dep, package.name):
             continue
         name = parse_requirement_name(dep)
         if name and name.startswith('di-effect-'):
@@ -201,7 +201,7 @@ def _module_to_package(module: str) -> Optional[str]:
     return 'di-effect-' + suffix.replace('_', '-')
 
 
-def _collect_imports_from_text(text: str, pattern: Pattern[str]) -> Set[str]:
+def _collect_imports_from_text(text: str, pattern: re.Pattern) -> Set[str]:
     """Return imported internal package names from one source file."""
     imported = {match.lower() for match in pattern.findall(text)}
     if 'import ' not in text and 'from ' not in text:
@@ -233,20 +233,28 @@ def _collect_internal_imports(src_dir: Path) -> Set[str]:
     return imported
 
 
+def _path_label(path: Path, root: Optional[Path] = None) -> str:
+    """Return one stable path label for error reporting."""
+    if root is None:
+        return path.as_posix()
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def _package_import_contract_report(
-    package_dir: Path,
+    package: PackageRecord,
+    *,
+    root: Optional[Path] = None,
 ) -> Tuple[Optional[str], List[str], List[str], List[str], bool]:
     """Return package import contract findings for one package."""
-    pyproject = package_dir / 'pyproject.toml'
-    src_dir = package_dir / 'src'
-    if not pyproject.exists() or not src_dir.exists():
+    src_dir = package.src_path
+    if not src_dir.exists():
         return None, [], [], [], False
-    data = load_pyproject(pyproject)
-    project = data.get('project', {})
-    package_name = project.get('name')
-    if not package_name:
-        return None, [], [], [], False
-    declared = _internal_deps(data, package_name)
+    package_name = package.name
+    source_label = _path_label(package.pyproject_path, root)
+    declared = _internal_deps(package, source_label=source_label)
     imported = _collect_internal_imports(src_dir)
     imported.discard(package_name)
 
@@ -315,24 +323,30 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[List[str], int]:
     return tokens, 0
 
 
-def _resolve_requested_package_dir(path: Path, package_dirs: Sequence[Path]) -> Optional[Path]:
-    """Return the owning package dir for one requested path."""
+def _resolve_requested_package_record(
+    path: Path,
+    package_records: Sequence[PackageRecord],
+) -> Optional[PackageRecord]:
+    """Return the owning package record for one requested path."""
     resolved = path.resolve()
-    for package_dir in package_dirs:
+    for package in package_records:
         try:
-            resolved.relative_to(package_dir.resolve())
-            return package_dir
+            resolved.relative_to(package.directory.resolve())
+            return package
         except ValueError:
             continue
     return None
 
 
-def _resolve_package_dirs(root: Path, requested_paths: Optional[Sequence[str]]) -> List[Path]:
-    """Resolve package dirs for full or scoped contract checks."""
-    package_dirs = list(iter_package_dirs(root))
+def _resolve_package_records(
+    root: Path,
+    requested_paths: Optional[Sequence[str]],
+) -> List[PackageRecord]:
+    """Resolve package records for full or scoped contract checks."""
+    package_records = collect_package_records_or_raise(root=root)
     if not requested_paths:
-        return package_dirs
-    resolved_dirs: List[Path] = []
+        return package_records
+    resolved_records: List[PackageRecord] = []
     seen: Set[Path] = set()
     for raw in requested_paths:
         candidate = Path(raw)
@@ -340,15 +354,15 @@ def _resolve_package_dirs(root: Path, requested_paths: Optional[Sequence[str]]) 
             candidate = root / candidate
         if not candidate.exists():
             continue
-        package_dir = _resolve_requested_package_dir(candidate, package_dirs)
-        if package_dir is None:
+        package = _resolve_requested_package_record(candidate, package_records)
+        if package is None:
             continue
-        package_key = package_dir.resolve()
+        package_key = package.directory.resolve()
         if package_key in seen:
             continue
         seen.add(package_key)
-        resolved_dirs.append(package_dir)
-    return resolved_dirs
+        resolved_records.append(package)
+    return resolved_records
 
 
 # ============================================================================
@@ -362,7 +376,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if exit_code != 0:
         return exit_code
     root = repo_root()
-    package_dirs = _resolve_package_dirs(root, requested_paths)
+    try:
+        package_records = _resolve_package_records(root, requested_paths)
+    except (OSError, TypeError, ValueError, RuntimeError) as exc:
+        emit_check_error(CHECK_TITLE, reason=str(exc))
+        return PACKAGE_METADATA_ERROR_EXIT_CODE
+    package_dirs = [package.directory for package in package_records]
     cache_path: Optional[Path] = None
     cache_entries = None
     fingerprint: Optional[str] = None
@@ -378,40 +397,45 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     unused_deps: List[Tuple[str, List[str]]] = []
     missing_contracts: List[str] = []
 
-    for package_dir in package_dirs:
-        package_name, missing, unexpected, unused, missing_contract = (
-            _package_import_contract_report(package_dir)
-        )
-        if not package_name:
-            continue
-        if missing_contract:
-            missing_contracts.append(package_name)
-            continue
-        if missing or unexpected:
-            violations.append((package_name, missing, unexpected))
-        if unused:
-            unused_deps.append((package_name, unused))
+    try:
+        for package in package_records:
+            package_name, missing, unexpected, unused, missing_contract = _package_import_contract_report(
+                package,
+                root=root,
+            )
+            if not package_name:
+                continue
+            if missing_contract:
+                missing_contracts.append(package_name)
+                continue
+            if missing or unexpected:
+                violations.append((package_name, missing, unexpected))
+            if unused:
+                unused_deps.append((package_name, unused))
+    except (OSError, TypeError, ValueError, RuntimeError) as exc:
+        emit_check_error(CHECK_TITLE, reason=str(exc))
+        return PACKAGE_METADATA_ERROR_EXIT_CODE
 
     if missing_contracts:
         emit_check_failure_report(
-            'Package import contract',
+            CHECK_TITLE,
             issues=_missing_contract_issues(missing_contracts),
         )
         return 1
 
     if violations:
         emit_check_failure_report(
-            'Package import contract',
+            CHECK_TITLE,
             issues=_violation_issues(violations),
         )
         return 1
 
     notice = _unused_dependency_notice(unused_deps)
     if notice:
-        emit_check_notice('Package import contract', notice=notice)
+        emit_check_notice(CHECK_TITLE, notice=notice)
     if cache_path is not None and cache_entries is not None and fingerprint:
         _update_cache(cache_path, cache_entries, package_dirs, fingerprint)
-    emit_check_success('Package import contract')
+    emit_check_success(CHECK_TITLE)
     return 0
 
 

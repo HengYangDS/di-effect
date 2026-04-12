@@ -9,16 +9,16 @@ import contextlib
 import json
 import shutil
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 
 from di_effect_compat.pathlib import relative_to_or_none
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -65,20 +65,23 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """CLI entrypoint."""
-    args = SimpleNamespace(report_json=report_json, service=service)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        report_json=report_json, service=service
     )
+    return _run(args)
+
+
+def _run(args) -> int:
+    """Execute the prepared command."""
     root = repo_root()
     report = _run_container_smoke(root, service=args.service)
     target = root / args.report_json
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(report, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    write_json_mapping(target, report, ensure_parent=True)
     emit_line(
         'OpenSpec container MCP smoke: status={0} json={1}'.format(
             'pass' if bool(report.get('ok')) else 'blocked',

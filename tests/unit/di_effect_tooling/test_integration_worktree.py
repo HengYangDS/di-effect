@@ -170,7 +170,7 @@ def test_ensure_integration_worktree_creates_new_branch_from_authoritative_ref(
     assert result.created is True
     assert result.reused_existing is False
     assert result.worktree_path == target.resolve()
-    assert run_command.call_args[0][0] == [
+    assert run_command.call_args.args[0] == [
         'git',
         'worktree',
         'add',
@@ -259,7 +259,7 @@ def test_ensure_integration_worktree_uses_evaluate_when_repair_disabled(
     assert result.created is True
     assert repair_primary.call_count == 0
     assert evaluate_primary.call_count == 2
-    assert run_command.call_args[0][0] == [
+    assert run_command.call_args.args[0] == [
         'git',
         'worktree',
         'add',
@@ -335,7 +335,7 @@ def test_repair_integration_branch_upstream_unsets_matching_upstream(
             expected_branch='dev',
         )
 
-    assert run_command.call_args[0][0] == [
+    assert run_command.call_args.args[0] == [
         'git',
         'branch',
         '--unset-upstream',

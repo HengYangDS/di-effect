@@ -9,7 +9,6 @@ Boundary: Owns execution-registry file IO and locking only under the shared cont
 # Imports
 # ============================================================================
 
-import json
 import os
 import time
 import uuid
@@ -25,8 +24,12 @@ from typing import Sequence
 from typing import Tuple
 from typing import Type
 
-from di_effect_tooling.repo._task_execution_store_support import _coerce_object_dict
-from di_effect_tooling.repo._task_execution_store_support import _runtime_resolution_root
+from di_effect_contracts.repo.transition_capsule import normalize_transition_capsule_patch
+from di_effect_contracts.repo.transition_capsule import resolve_handoff_json_ref_fields
+from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
+from di_effect_stdlib.config.loaders.files import dump_json_mapping
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.repo.control_plane_runtime import resolve_agents_runtime_dir
 
 # ============================================================================
@@ -34,7 +37,7 @@ from di_effect_tooling.repo.control_plane_runtime import resolve_agents_runtime_
 # ============================================================================
 
 __all__ = [
-    'active_execution_for_task',
+    'current_execution_for_task',
     'execution_id_for_task',
     'execution_registry_lock_path',
     'execution_registry_path',
@@ -49,8 +52,6 @@ __all__ = [
 _LOCK_TTL_SECONDS = 30
 _LOCK_WAIT_SECONDS = 5
 _LOCK_POLL_SECONDS = 0.1
-_READ_RETRY_ATTEMPTS = 3
-_READ_RETRY_DELAY_SECONDS = 0.05
 _MUTABLE_DISPOSITIONS = frozenset(
     (
         'active',
@@ -67,6 +68,18 @@ _RESUMABLE_DISPOSITIONS = frozenset(
         'replay_conflicted',
     )
 )
+_STORAGE_REQUIRED_FIELDS = (
+    'execution_id',
+    'task_id',
+    'created',
+    'updated',
+    'disposition',
+)
+_STORAGE_OPTIONAL_TEXT_FIELDS = (
+    'handoff_json_ref',
+    'replay_status',
+    'replay_failure_detail',
+)
 
 # ============================================================================
 # Public API
@@ -79,16 +92,7 @@ def load_executions(
     current_root: Optional[Path] = None,
     registry_path: Optional[Path] = None,
 ) -> Dict[str, Dict[str, Any]]:
-    """Load normalized execution records.
-
-    Args:
-        root (Optional[Path]): Repo-root override.
-        current_root (Optional[Path]): Checkout-root override.
-        registry_path (Optional[Path]): Registry path override.
-
-    Returns:
-        Dict[str, Dict[str, Any]]: Records keyed by execution id.
-    """
+    """Load normalized execution records keyed by execution id."""
     registry = _read_registry(
         path=_resolve_registry_path(
             root=root,
@@ -105,7 +109,7 @@ def load_executions(
     return normalized
 
 
-def active_execution_for_task(
+def current_execution_for_task(
     task_id: str,
     *,
     executions: Optional[Dict[str, Dict[str, Any]]] = None,
@@ -113,18 +117,7 @@ def active_execution_for_task(
     current_root: Optional[Path] = None,
     registry_path: Optional[Path] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Return the active execution for one task.
-
-    Args:
-        task_id (str): Task identifier.
-        executions (Optional[Dict[str, Dict[str, Any]]]): Preloaded records.
-        root (Optional[Path]): Repo-root override.
-        current_root (Optional[Path]): Checkout-root override.
-        registry_path (Optional[Path]): Registry path override.
-
-    Returns:
-        Optional[Dict[str, Any]]: Active task execution record, if any.
-    """
+    """Return the current execution for one task, preferring mutable state when present."""
     normalized_task_id = str(task_id or '').strip()
     if not normalized_task_id:
         return None
@@ -154,28 +147,14 @@ def active_execution_for_task(
     return dict(_latest_record(candidates))
 
 
-def execution_registry_path(root: Path) -> Path:
-    """Return the execution-registry path.
-
-    Args:
-        root (Path): Repository root.
-
-    Returns:
-        Path: Resolved execution-registry JSON path.
-    """
-    return resolve_agents_runtime_dir(Path(root).resolve()) / 'executions.json'
+def execution_registry_path(root: Path, *, current_root: Optional[Path] = None) -> Path:
+    """Return the execution-registry path for one explicit repository root."""
+    return resolve_agents_runtime_dir(root=root, current_root=current_root) / 'executions.json'
 
 
-def execution_registry_lock_path(root: Path) -> Path:
-    """Return the execution-registry lock path.
-
-    Args:
-        root (Path): Repository root.
-
-    Returns:
-        Path: Resolved execution-registry lock path.
-    """
-    return resolve_agents_runtime_dir(Path(root).resolve()) / '.lock'
+def execution_registry_lock_path(root: Path, *, current_root: Optional[Path] = None) -> Path:
+    """Return the execution-registry lock path for one explicit repository root."""
+    return resolve_agents_runtime_dir(root=root, current_root=current_root) / '.lock'
 
 
 def execution_id_for_task(
@@ -186,19 +165,8 @@ def execution_id_for_task(
     current_root: Optional[Path] = None,
     registry_path: Optional[Path] = None,
 ) -> str:
-    """Return the active execution id for one task.
-
-    Args:
-        task_id (str): Task identifier.
-        executions (Optional[Dict[str, Dict[str, Any]]]): Preloaded records.
-        root (Optional[Path]): Repo-root override.
-        current_root (Optional[Path]): Checkout-root override.
-        registry_path (Optional[Path]): Registry path override.
-
-    Returns:
-        str: Active execution id, or an empty string.
-    """
-    record = active_execution_for_task(
+    """Return the current execution id for one task, if present."""
+    record = current_execution_for_task(
         task_id,
         executions=executions,
         root=root,
@@ -222,25 +190,7 @@ def upsert_task_execution_record(
     registry_path: Optional[Path] = None,
     lock_path: Optional[Path] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Persist one execution transition payload.
-
-    Args:
-        task_id (str): Task identifier.
-        explicit_execution_id (str): Explicit execution id override.
-        disposition (str): Target execution disposition.
-        payload (Dict[str, Any]): Additional normalized fields.
-        create_missing (bool): Whether a new record may be created.
-        root (Optional[Path]): Repo-root override.
-        current_root (Optional[Path]): Checkout-root override.
-        registry_path (Optional[Path]): Registry path override.
-        lock_path (Optional[Path]): Lock path override.
-
-    Returns:
-        Optional[Dict[str, Any]]: Persisted record, or ``None`` when creation is disabled.
-
-    Raises:
-        RuntimeError: If task or disposition is empty, or binding invariants fail.
-    """
+    """Persist one normalized execution transition payload."""
     normalized_task_id = str(task_id or '').strip()
     if not normalized_task_id:
         raise RuntimeError('Execution task id cannot be empty.')
@@ -261,10 +211,7 @@ def upsert_task_execution_record(
     _ensure_registry_layout(resolved_registry_path)
     with _FileLock(resolved_lock_path):
         registry = _read_registry(resolved_registry_path)
-        records = registry.get('executions')
-        if not isinstance(records, dict):
-            records = {}
-            registry['executions'] = records
+        records = registry.setdefault('executions', {})
         normalized_records = {
             str(execution_id): _normalize_record(str(execution_id), raw)
             for execution_id, raw in records.items()
@@ -296,8 +243,18 @@ def upsert_task_execution_record(
             record,
         )
         _assert_mutable_uniqueness(normalized_records)
-        registry['executions'] = normalized_records
-        _write_registry(resolved_registry_path, registry)
+        registry['executions'] = {
+            execution_id: _storage_record(normalized_record)
+            for execution_id, normalized_record in normalized_records.items()
+        }
+        write_json_mapping(
+            resolved_registry_path,
+            registry,
+            indent=2,
+            ensure_ascii=True,
+            sort_keys=True,
+            ensure_parent=True,
+        )
         return dict(normalized_records[record['execution_id']])
 
 
@@ -310,12 +267,6 @@ class _FileLock:
     """File-based lock with stale-lock cleanup."""
 
     def __init__(self, path: Path, timeout: int = _LOCK_WAIT_SECONDS) -> None:
-        """Initialize one registry file lock.
-
-        Args:
-            path (Path): Lockfile path.
-            timeout (int): Maximum wait time in seconds.
-        """
         self._path = path
         self._timeout = timeout
         self._acquired = False
@@ -333,11 +284,6 @@ class _FileLock:
         self.release()
 
     def acquire(self) -> None:
-        """Acquire the registry lock, removing stale lockfiles when needed.
-
-        Raises:
-            TimeoutError: If the lock cannot be acquired before the timeout expires.
-        """
         deadline = time.time() + self._timeout
         while True:
             try:
@@ -352,13 +298,17 @@ class _FileLock:
                 continue
             with os.fdopen(fd, 'w', encoding='ascii', newline='\n') as handle:
                 handle.write(
-                    json.dumps({'pid': os.getpid(), 'ts': _now_ts()}, ensure_ascii=True) + '\n'
+                    dump_json_mapping(
+                        {'pid': os.getpid(), 'ts': _now_ts()},
+                        indent=None,
+                        ensure_ascii=True,
+                    )
+                    + '\n'
                 )
             self._acquired = True
             return
 
     def release(self) -> None:
-        """Release the registry lock if this instance currently owns it."""
         if not self._acquired:
             return
         with suppress(OSError):
@@ -373,20 +323,7 @@ def _select_execution_record(
     explicit_execution_id: str,
     create_missing: bool,
 ) -> Optional[Dict[str, Any]]:
-    """Return the selected existing record or a new shell.
-
-    Args:
-        task_id (str): Task identifier.
-        records (Dict[str, Dict[str, Any]]): Normalized records.
-        explicit_execution_id (str): Explicit execution id override.
-        create_missing (bool): Whether a new record may be created.
-
-    Returns:
-        Optional[Dict[str, Any]]: Selected or synthesized record, or ``None``.
-
-    Raises:
-        RuntimeError: If the explicit execution id is bound to another task.
-    """
+    """Return the selected existing record or a new shell."""
     if explicit_execution_id:
         selected = records.get(explicit_execution_id)
         if selected is None:
@@ -403,13 +340,13 @@ def _select_execution_record(
             )
             raise RuntimeError(message)
         return dict(selected)
-    active_execution = active_execution_for_task(task_id, executions=records)
-    if active_execution is not None:
-        disposition = str(active_execution.get('disposition') or '').strip()
+    current = current_execution_for_task(task_id, executions=records)
+    if current is not None:
+        disposition = str(current.get('disposition') or '').strip()
         if disposition in _RESUMABLE_DISPOSITIONS:
-            return dict(active_execution)
+            return dict(current)
         if not create_missing:
-            return dict(active_execution)
+            return dict(current)
     if not create_missing:
         return None
     latest_id = _latest_execution_id(task_id, records)
@@ -420,14 +357,7 @@ def _select_execution_record(
 
 
 def _assert_mutable_uniqueness(records: Dict[str, Dict[str, Any]]) -> None:
-    """Raise when more than one mutable execution exists for the same task.
-
-    Args:
-        records (Dict[str, Dict[str, Any]]): Normalized records.
-
-    Raises:
-        RuntimeError: If a task has more than one mutable record.
-    """
+    """Raise when more than one mutable execution exists for the same task."""
     mutable: Dict[str, str] = {}
     for execution_id, record in records.items():
         task_id = str(record.get('task_id') or '').strip()
@@ -446,15 +376,7 @@ def _assert_mutable_uniqueness(records: Dict[str, Dict[str, Any]]) -> None:
 
 
 def _latest_execution_id(task_id: str, records: Dict[str, Dict[str, Any]]) -> str:
-    """Return the latest execution id for one task.
-
-    Args:
-        task_id (str): Task identifier.
-        records (Dict[str, Dict[str, Any]]): Normalized records.
-
-    Returns:
-        str: Latest execution id, or an empty string.
-    """
+    """Return the latest execution id for one task, if present."""
     candidates = [
         record for record in records.values() if str(record.get('task_id') or '').strip() == task_id
     ]
@@ -464,14 +386,7 @@ def _latest_execution_id(task_id: str, records: Dict[str, Dict[str, Any]]) -> st
 
 
 def _latest_record(records: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
-    """Return the latest record by stable timestamp ordering.
-
-    Args:
-        records (Sequence[Dict[str, Any]]): Candidate records.
-
-    Returns:
-        Dict[str, Any]: Latest record.
-    """
+    """Return the latest record by updated, created, and execution id ordering."""
     return max(
         records,
         key=lambda item: (
@@ -483,49 +398,97 @@ def _latest_record(records: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def _normalize_record(execution_id: str, raw: object) -> Dict[str, Any]:
-    """Return one normalized execution record.
-
-    Args:
-        execution_id (str): Fallback execution id.
-        raw (object): Raw execution payload.
-
-    Returns:
-        Dict[str, Any]: Normalized record.
-    """
-    data = _coerce_object_dict(raw)
+    """Return one normalized execution record."""
+    data = raw if isinstance(raw, dict) else {}
+    transition_capsule = _resolve_execution_transition_capsule(execution_id, data)
+    handoff_json_ref = resolve_handoff_json_ref_fields(data)
     return {
         'execution_id': str(data.get('execution_id') or execution_id).strip() or execution_id,
         'task_id': str(data.get('task_id') or '').strip(),
         'created': str(data.get('created') or '').strip(),
         'updated': str(data.get('updated') or '').strip(),
         'disposition': str(data.get('disposition') or '').strip(),
-        'task_branch': str(data.get('task_branch') or '').strip(),
-        'agent_id': str(data.get('agent_id') or '').strip(),
-        'checkout_root': str(data.get('checkout_root') or '').strip(),
-        'checkout_branch': str(data.get('checkout_branch') or '').strip(),
-        'checkout_kind': str(data.get('checkout_kind') or '').strip(),
-        'primary_root': str(data.get('primary_root') or '').strip(),
-        'primary_expected_branch': str(data.get('primary_expected_branch') or '').strip(),
-        'expected_checkout_root': str(data.get('expected_checkout_root') or '').strip(),
-        'handoff_ref': str(data.get('handoff_ref') or '').strip(),
-        'handoff_json_ref': str(data.get('handoff_json_ref') or '').strip(),
-        'handoff_next_action': str(data.get('handoff_next_action') or '').strip(),
-        'handoff_updated': str(data.get('handoff_updated') or '').strip(),
+        'task_branch': str(transition_capsule.get('task_branch') or data.get('task_branch') or '')
+        .strip(),
+        'agent_id': str(transition_capsule.get('actor_id') or data.get('agent_id') or '').strip(),
+        'checkout_root': str(
+            transition_capsule.get('checkout_root') or data.get('checkout_root') or ''
+        ).strip(),
+        'checkout_branch': str(
+            transition_capsule.get('checkout_branch') or data.get('checkout_branch') or ''
+        ).strip(),
+        'checkout_kind': str(
+            transition_capsule.get('checkout_kind') or data.get('checkout_kind') or ''
+        ).strip(),
+        'primary_root': str(
+            transition_capsule.get('primary_root') or data.get('primary_root') or ''
+        ).strip(),
+        'primary_expected_branch': str(
+            transition_capsule.get('primary_expected_branch')
+            or data.get('primary_expected_branch')
+            or ''
+        ).strip(),
+        'expected_checkout_root': str(
+            transition_capsule.get('expected_checkout_root')
+            or data.get('expected_checkout_root')
+            or ''
+        ).strip(),
+        'handoff_json_ref': handoff_json_ref,
         'replay_status': str(data.get('replay_status') or '').strip(),
         'replay_conflict_paths': _normalize_text_list(data.get('replay_conflict_paths')),
         'replay_failure_detail': str(data.get('replay_failure_detail') or '').strip(),
+        'transition_capsule': transition_capsule,
     }
 
 
+def _storage_record(record: Dict[str, Any]) -> Dict[str, Any]:
+    """Return the compact persisted execution record for one normalized runtime record."""
+    payload = {
+        field: str(record.get(field) or '').strip()
+        for field in _STORAGE_REQUIRED_FIELDS
+    }
+    for field in _STORAGE_OPTIONAL_TEXT_FIELDS:
+        token = str(record.get(field) or '').strip()
+        if token:
+            payload[field] = token
+    replay_conflict_paths = list(_normalize_text_list(record.get('replay_conflict_paths')))
+    if replay_conflict_paths:
+        payload['replay_conflict_paths'] = replay_conflict_paths
+    transition_capsule = normalize_transition_capsule_patch(record.get('transition_capsule'))
+    if transition_capsule:
+        payload['transition_capsule'] = transition_capsule
+    return payload
+
+
+def _resolve_execution_transition_capsule(
+    execution_id: str,
+    data: Dict[str, Any],
+) -> Dict[str, object]:
+    """Return one normalized transition capsule for an execution record."""
+    payload = resolve_transition_capsule_snapshot(
+        {
+            **data,
+            'execution_id': data.get('execution_id') or execution_id,
+            'execution_disposition': data.get('execution_disposition') or data.get('disposition') or '',
+        }
+    )
+    if not str(payload.get('execution_id') or '').strip():
+        payload['execution_id'] = str(data.get('execution_id') or execution_id).strip() or execution_id
+    if not str(payload.get('execution_disposition') or '').strip():
+        payload['execution_disposition'] = str(data.get('disposition') or '').strip()
+    if not str(payload.get('updated') or '').strip():
+        payload['updated'] = str(data.get('updated') or '').strip()
+    if not str(payload.get('actor_id') or '').strip():
+        payload['actor_id'] = str(data.get('agent_id') or '').strip()
+    if not str(payload.get('subject_kind') or '').strip() and str(data.get('task_id') or '').strip():
+        payload['subject_kind'] = 'task'
+    if not str(payload.get('subject_id') or '').strip():
+        payload['subject_id'] = str(data.get('task_id') or '').strip()
+    return payload
+
+
 def _normalize_text_list(values: object) -> Tuple[str, ...]:
-    """Return a stable tuple of unique non-empty strings.
-
-    Args:
-        values (object): Candidate list-like payload.
-
-    Returns:
-        Tuple[str, ...]: Stable tuple of unique strings.
-    """
+    """Return a stable tuple of unique non-empty strings."""
     if not isinstance(values, (list, tuple)):
         return ()
     normalized = []
@@ -537,15 +500,10 @@ def _normalize_text_list(values: object) -> Tuple[str, ...]:
 
 
 def _read_registry(path: Path) -> Dict[str, Any]:
-    """Read the execution registry JSON payload.
-
-    Args:
-        path (Path): Execution-registry JSON path.
-
-    Returns:
-        Dict[str, Any]: Registry payload with an ``executions`` mapping.
-    """
-    payload = _coerce_object_dict(_read_json(path))
+    """Read the execution registry JSON payload."""
+    payload = _read_json(path)
+    if not isinstance(payload, dict):
+        return {'executions': {}}
     executions = payload.get('executions')
     if not isinstance(executions, dict):
         payload['executions'] = {}
@@ -553,24 +511,17 @@ def _read_registry(path: Path) -> Dict[str, Any]:
 
 
 def _ensure_registry_layout(path: Path) -> None:
-    """Ensure the registry parent directory exists.
-
-    Args:
-        path (Path): Execution-registry JSON path.
-    """
+    """Ensure the registry parent directory exists."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
-        _write_registry(path, {'executions': {}})
-
-
-def _write_registry(path: Path, payload: Dict[str, Any]) -> None:
-    """Persist the execution registry JSON payload.
-
-    Args:
-        path (Path): Execution-registry JSON path.
-        payload (Dict[str, Any]): Registry payload.
-    """
-    _write_json(path, payload)
+        write_json_mapping(
+            path,
+            {'executions': {}},
+            indent=2,
+            ensure_ascii=True,
+            sort_keys=True,
+            ensure_parent=True,
+        )
 
 
 def _resolve_registry_path(
@@ -579,22 +530,10 @@ def _resolve_registry_path(
     current_root: Optional[Path] = None,
     registry_path: Optional[Path] = None,
 ) -> Path:
-    """Resolve the registry path for the current repo context.
-
-    Args:
-        root (Optional[Path]): Repo-root override.
-        current_root (Optional[Path]): Checkout-root override.
-        registry_path (Optional[Path]): Registry path override.
-
-    Returns:
-        Path: Resolved execution-registry JSON path.
-    """
+    """Resolve the registry path for the current repo context."""
     if registry_path is not None:
         return Path(registry_path).resolve()
-    runtime_root = resolve_agents_runtime_dir(
-        _runtime_resolution_root(root=root, current_root=current_root),
-        current_root=current_root,
-    )
+    runtime_root = resolve_agents_runtime_dir(root=root, current_root=current_root)
     return Path(runtime_root).resolve() / 'executions.json'
 
 
@@ -604,34 +543,15 @@ def _resolve_lock_path(
     current_root: Optional[Path] = None,
     lock_path: Optional[Path] = None,
 ) -> Path:
-    """Resolve the registry lock path for the current repo context.
-
-    Args:
-        root (Optional[Path]): Repo-root override.
-        current_root (Optional[Path]): Checkout-root override.
-        lock_path (Optional[Path]): Lock path override.
-
-    Returns:
-        Path: Resolved execution-registry lock path.
-    """
+    """Resolve the registry lock path for the current repo context."""
     if lock_path is not None:
         return Path(lock_path).resolve()
-    runtime_root = resolve_agents_runtime_dir(
-        _runtime_resolution_root(root=root, current_root=current_root),
-        current_root=current_root,
-    )
+    runtime_root = resolve_agents_runtime_dir(root=root, current_root=current_root)
     return Path(runtime_root).resolve() / '.lock'
 
 
 def _lock_is_stale(path: Path) -> bool:
-    """Return whether the lock file is older than the stale threshold.
-
-    Args:
-        path (Path): Execution-registry lock path.
-
-    Returns:
-        bool: ``True`` when the lock is stale.
-    """
+    """Return whether the lock file is older than the stale threshold."""
     try:
         age = time.time() - path.stat().st_mtime
     except OSError:
@@ -640,56 +560,15 @@ def _lock_is_stale(path: Path) -> bool:
 
 
 def _now_ts() -> str:
-    """Return one ISO-8601 UTC timestamp.
-
-    Returns:
-        str: Current UTC timestamp without fractional seconds.
-    """
+    """Return one ISO-8601 UTC timestamp."""
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
 def _read_json(path: Path) -> object:
-    """Read one JSON file.
-
-    Args:
-        path (Path): JSON file path.
-
-    Returns:
-        object: Parsed payload, or an empty execution registry when the file is missing.
-
-    Raises:
-        RuntimeError: If repeated reads still produce invalid JSON.
-    """
-    for attempt in range(_READ_RETRY_ATTEMPTS):
-        try:
-            with path.open('r', encoding='utf-8') as handle:
-                return json.load(handle)
-        except FileNotFoundError:
-            return {'executions': {}}
-        except json.JSONDecodeError as exc:
-            if attempt + 1 >= _READ_RETRY_ATTEMPTS:
-                message = 'Execution registry is unreadable: {0}'.format(path)
-                raise RuntimeError(message) from exc
-            time.sleep(_READ_RETRY_DELAY_SECONDS)
-    return {'executions': {}}
-
-
-def _write_json(path: Path, payload: Dict[str, Any]) -> None:
-    """Write one JSON file with stable formatting.
-
-    Args:
-        path (Path): JSON file path.
-        payload (Dict[str, Any]): JSON payload.
-    """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_name('{0}.{1}.tmp'.format(path.name, uuid.uuid4().hex))
+    """Read one JSON file."""
     try:
-        with tmp_path.open('w', encoding='utf-8', newline='\n') as handle:
-            json.dump(payload, handle, indent=2, sort_keys=True, ensure_ascii=True)
-            handle.write('\n')
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(str(tmp_path), str(path))
-    finally:
-        with suppress(FileNotFoundError):
-            tmp_path.unlink()
+        return load_optional_json_mapping(path)
+    except FileNotFoundError:
+        return {'executions': {}}
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
+        return {'executions': {}}

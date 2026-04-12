@@ -4,31 +4,20 @@
 # Imports
 # ============================================================================
 
-import importlib.util
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.run.policy import execution as policy_execution
 from scripts.run.policy import listing as policy_listing
 from scripts.run.policy import preflight_cache as policy_preflight_cache
+from tests._json import load_jsonl_documents
+from tests._json import parse_json_mapping_text
+from tests.unit.scripts._run_policy_support import _FakeEvidence
 
 # ============================================================================
 # Tests
 # ============================================================================
-
-
-def _load_run_policy_support():
-    support_path = Path(__file__).with_name('_run_policy_support.py')
-    spec = importlib.util.spec_from_file_location('_run_policy_support', support_path)
-    if spec is None or spec.loader is None:
-        raise ImportError('Unable to load _run_policy_support module')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-_FakeEvidence = _load_run_policy_support()._FakeEvidence
 
 
 def test_policy_list_compact_output_shows_summary_and_runnable_steps_only(monkeypatch):
@@ -48,7 +37,7 @@ def test_policy_list_compact_output_shows_summary_and_runnable_steps_only(monkey
             'group': 'Repo Structure',
         },
     ]
-    policy_listing.print_steps(  # noqa: SLF001
+    policy_listing._print_steps(  # noqa: SLF001
         steps,
         changed_only=True,
         flags={'scripts': True, 'docs_ssot_md': False},
@@ -80,7 +69,7 @@ def test_policy_list_verbose_output_includes_skipped_steps_and_commands(monkeypa
             'group': 'Repo Structure',
         },
     ]
-    policy_listing.print_steps(  # noqa: SLF001
+    policy_listing._print_steps(  # noqa: SLF001
         steps,
         changed_only=True,
         flags={'scripts': True, 'docs_ssot_md': False},
@@ -115,7 +104,7 @@ def test_policy_list_payload_contains_summary_totals():
             'sequence': 11,
         },
     ]
-    payload = policy_listing.list_steps_payload(  # noqa: SLF001
+    payload = policy_listing._list_steps_payload(  # noqa: SLF001
         steps,
         changed_only=True,
         flags={'scripts': True, 'docs_ssot_md': False},
@@ -152,7 +141,7 @@ def test_policy_execution_suppresses_skip_lines_without_verbose(tmp_path):
             'group': 'Repo Structure',
         },
     ]
-    exit_code, ran_any, _timings = policy_execution.run_steps(  # noqa: SLF001
+    exit_code, ran_any, _timings = policy_execution._run_steps(  # noqa: SLF001
         steps,
         args=args,
         env={},
@@ -184,7 +173,7 @@ def test_policy_execution_emits_skip_lines_when_verbose(tmp_path):
             'group': 'Repo Structure',
         },
     ]
-    exit_code, ran_any, _timings = policy_execution.run_steps(  # noqa: SLF001
+    exit_code, ran_any, _timings = policy_execution._run_steps(  # noqa: SLF001
         steps,
         args=args,
         env={},
@@ -201,18 +190,18 @@ def test_policy_execution_emits_skip_lines_when_verbose(tmp_path):
 def test_policy_execution_parallel_readonly_enabled_by_default(monkeypatch):
     args = SimpleNamespace(changed_only=True, policy_mode='local', verbose_output=False)
     monkeypatch.delenv('DI_EFFECT_POLICY_PARALLEL_READONLY', raising=False)
-    assert policy_execution.parallel_readonly_enabled(args) is True  # noqa: SLF001
+    assert policy_execution._parallel_readonly_enabled(args) is True  # noqa: SLF001
 
 
 def test_policy_execution_parallel_readonly_enabled_in_full_mode(monkeypatch):
     args = SimpleNamespace(changed_only=False, policy_mode='full', verbose_output=False)
     monkeypatch.delenv('DI_EFFECT_POLICY_PARALLEL_READONLY', raising=False)
-    assert policy_execution.parallel_readonly_enabled(args) is True  # noqa: SLF001
+    assert policy_execution._parallel_readonly_enabled(args) is True  # noqa: SLF001
 
 
 def test_policy_execution_parallel_readonly_classifier():
     assert (
-        policy_execution.is_read_only_parallel_step(  # noqa: SLF001
+        policy_execution._is_read_only_parallel_step(  # noqa: SLF001
             {
                 'label': 'Check script literals',
                 'command': [
@@ -226,7 +215,7 @@ def test_policy_execution_parallel_readonly_classifier():
         is True
     )
     assert (
-        policy_execution.is_read_only_parallel_step(  # noqa: SLF001
+        policy_execution._is_read_only_parallel_step(  # noqa: SLF001
             {
                 'label': 'Sync templates',
                 'command': ['python', '-m', 'scripts.sync.sync_ci_templates'],
@@ -246,10 +235,10 @@ def test_policy_execution_preflight_skip_avoids_sequential_process_spawn(tmp_pat
         'group': 'Repo Structure',
     }
 
-    monkeypatch.setattr(policy_execution, 'parallel_readonly_enabled', lambda _args: False)
+    monkeypatch.setattr(policy_execution, '_parallel_readonly_enabled', lambda _args: False)
     monkeypatch.setattr(
         policy_preflight_cache,
-        'maybe_emit_preflight_cache_skip',
+        '_maybe_emit_preflight_cache_skip',
         lambda **kwargs: True,
     )
     monkeypatch.setattr(
@@ -260,7 +249,7 @@ def test_policy_execution_preflight_skip_avoids_sequential_process_spawn(tmp_pat
         ),
     )
 
-    exit_code, ran_any, timings = policy_execution.run_steps(  # noqa: SLF001
+    exit_code, ran_any, timings = policy_execution._run_steps(  # noqa: SLF001
         [step],
         args=args,
         env={},
@@ -289,7 +278,7 @@ def test_policy_execution_preflight_skip_avoids_parallel_process_spawn(tmp_path,
 
     monkeypatch.setattr(
         policy_preflight_cache,
-        'maybe_emit_preflight_cache_skip',
+        '_maybe_emit_preflight_cache_skip',
         lambda **kwargs: True,
     )
     monkeypatch.setattr(
@@ -300,7 +289,7 @@ def test_policy_execution_preflight_skip_avoids_parallel_process_spawn(tmp_path,
         ),
     )
 
-    exit_code, ran_any, timings = policy_execution.run_steps(  # noqa: SLF001
+    exit_code, ran_any, timings = policy_execution._run_steps(  # noqa: SLF001
         [step],
         args=args,
         env={},
@@ -370,7 +359,7 @@ def test_import_boundary_contracts_preflight_skip_emits_cache_hit(tmp_path, monk
     )
 
     assert (
-        policy_preflight_cache.maybe_emit_preflight_cache_skip(  # noqa: SLF001
+        policy_preflight_cache._maybe_emit_preflight_cache_skip(  # noqa: SLF001
             label='Check import boundary contracts',
             step={'command': ['python', 'scripts/checks/check_import_boundary_contracts.py']},
             step_env={},
@@ -437,9 +426,7 @@ def test_pydoclint_preflight_cache_hit_uses_batch_entries(tmp_path, monkeypatch)
     script_file.parent.mkdir(parents=True, exist_ok=True)
     package_file.write_text('VALUE = 1\n', encoding='utf-8')
     script_file.write_text('VALUE = 2\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text(
-        '[tool.pydoclint]\nstyle = "google"\n', encoding='utf-8'
-    )
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'pydoclint': {'style': 'google'}}})
 
     package_fingerprint = run_pydoclint._compute_fingerprint(tmp_path, [package_target])  # noqa: SLF001
     script_fingerprint = run_pydoclint._compute_fingerprint(tmp_path, [script_target])  # noqa: SLF001
@@ -472,10 +459,7 @@ def test_mypy_preflight_cache_hit_uses_batch_entries(tmp_path, monkeypatch):
     module_file.write_text('__version__ = "1.0"\n', encoding='utf-8')
     target_file.parent.mkdir(parents=True, exist_ok=True)
     target_file.write_text('VALUE: int = 1\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text(
-        '[tool.mypy]\npython_version = "3.12"\n',
-        encoding='utf-8',
-    )
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'mypy': {'python_version': '3.12'}}})
 
     monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
@@ -519,10 +503,7 @@ def test_mypy_preflight_cache_hit_uses_typed_ast_fallback_target(tmp_path, monke
     module_file.write_text('__version__ = "1.0"\\n', encoding='utf-8')
     target_file.parent.mkdir(parents=True, exist_ok=True)
     target_file.write_text('VALUE: int = 1\\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text(
-        '[tool.mypy]\\npython_version = "3.6"\\n',
-        encoding='utf-8',
-    )
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'mypy': {'python_version': '3.6'}}})
 
     monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.6')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
@@ -613,17 +594,15 @@ def test_package_import_contracts_preflight_cache_hit(tmp_path, monkeypatch):
     src_file = package_dir / 'src' / 'di_effect_cli' / '__init__.py'
     src_file.parent.mkdir(parents=True, exist_ok=True)
     src_file.write_text('print("ok")\n', encoding='utf-8')
-    (package_dir / 'pyproject.toml').write_text(
-        '\n'.join(
-            [
-                '[project]',
-                'name = "di-effect-cli"',
-                'version = "0.1.0"',
-                'dependencies = []',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        package_dir / 'pyproject.toml',
+        {
+            'project': {
+                'name': 'di-effect-cli',
+                'version': '0.1.0',
+                'dependencies': [],
+            }
+        },
     )
 
     fingerprint = package_import_contracts._compute_fingerprint(tmp_path, [package_dir])  # noqa: SLF001
@@ -686,7 +665,7 @@ def test_openspec_artifact_paths_preflight_cache_hit(tmp_path, monkeypatch):
 def test_policy_timing_summary_reports_wall_and_step_sum():
     evidence = _FakeEvidence()
 
-    policy_execution.emit_timing_summary(  # noqa: SLF001
+    policy_execution._emit_timing_summary(  # noqa: SLF001
         evidence,
         [
             {'label': 'Check script literals', 'seconds': 0.5, 'exit_code': 0},
@@ -702,7 +681,7 @@ def test_policy_timing_telemetry_writes_jsonl(tmp_path, monkeypatch):
     evidence = _FakeEvidence()
     events = tmp_path / 'policy-timing.jsonl'
     monkeypatch.setenv('DI_EFFECT_POLICY_TIMING_EVENTS', str(events))
-    code = policy_execution.record_timing_telemetry(  # noqa: SLF001
+    code = policy_execution._record_timing_telemetry(  # noqa: SLF001
         evidence=evidence,
         root=tmp_path,
         policy_mode='local',
@@ -713,7 +692,7 @@ def test_policy_timing_telemetry_writes_jsonl(tmp_path, monkeypatch):
     assert code == 0
     lines = events.read_text(encoding='utf-8').splitlines()
     assert len(lines) == 1
-    payload = json.loads(lines[0])
+    payload = parse_json_mapping_text(lines[0])
     assert payload['event'] == 'policy_timing'
     assert payload['policy_mode'] == 'local'
     assert payload['changed_only'] is True
@@ -729,7 +708,7 @@ def test_policy_timing_telemetry_can_enforce_budget(tmp_path, monkeypatch):
     monkeypatch.setenv('DI_EFFECT_POLICY_TIMING_EVENTS', str(events))
     monkeypatch.setenv('DI_EFFECT_POLICY_PERF_ENFORCE', '1')
     monkeypatch.setenv('DI_EFFECT_POLICY_LOCAL_BUDGET_SECONDS', '0.2')
-    code = policy_execution.record_timing_telemetry(  # noqa: SLF001
+    code = policy_execution._record_timing_telemetry(  # noqa: SLF001
         evidence=evidence,
         root=tmp_path,
         policy_mode='local',
@@ -746,7 +725,7 @@ def test_policy_timing_telemetry_uses_wall_time_for_budget(tmp_path, monkeypatch
     events = tmp_path / 'policy-timing.jsonl'
     monkeypatch.setenv('DI_EFFECT_POLICY_TIMING_EVENTS', str(events))
     monkeypatch.setenv('DI_EFFECT_POLICY_LOCAL_BUDGET_SECONDS', '0.6')
-    code = policy_execution.record_timing_telemetry(  # noqa: SLF001
+    code = policy_execution._record_timing_telemetry(  # noqa: SLF001
         evidence=evidence,
         root=tmp_path,
         policy_mode='local',
@@ -760,7 +739,7 @@ def test_policy_timing_telemetry_uses_wall_time_for_budget(tmp_path, monkeypatch
     )
 
     assert code == 0
-    payload = json.loads(events.read_text(encoding='utf-8').splitlines()[0])
+    payload = load_jsonl_documents(events)[0]
     assert payload['total_seconds'] == 1.0
     assert payload['wall_seconds'] == 0.55
     assert payload['budget_exceeded'] is False

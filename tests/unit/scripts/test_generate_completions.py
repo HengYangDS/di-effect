@@ -6,8 +6,6 @@
 
 from pathlib import Path
 
-import pytest
-
 from scripts.generate import generate_completions
 
 # ============================================================================
@@ -44,7 +42,7 @@ def test_render_completion_executes_shell_complete_under_lock(monkeypatch):
     monkeypatch.setattr(generate_completions, 'COMPLETION_RENDER_LOCK', lock)
     monkeypatch.setattr(generate_completions, 'get_command', lambda app: 'cmd')
     monkeypatch.setattr(
-        generate_completions.click_shell_completion,
+        generate_completions.click.shell_completion,
         'shell_complete',
         _fake_shell_complete,
     )
@@ -55,7 +53,6 @@ def test_render_completion_executes_shell_complete_under_lock(monkeypatch):
 
 
 def test_load_script_app_supports_dataclass_annotations(tmp_path):
-    pytest.importorskip('dataclasses')
     script_path = tmp_path / 'dataclass_app.py'
     _write_script(
         script_path,
@@ -128,7 +125,7 @@ def test_run_generation_uses_targeted_entry_builder(monkeypatch):
     )
     monkeypatch.setattr(generate_completions, '_check_pending', lambda pending: 0)
 
-    exit_code = generate_completions.run_generation(
+    exit_code = generate_completions._run_generation(  # noqa: SLF001
         output_dir='var/completions',
         check=True,
         paths=[Path('scripts/checks/demo.py')],
@@ -160,16 +157,14 @@ def test_build_completion_entries_for_paths_uses_shared_target_normalizer(monkey
 def test_build_completion_entries_for_paths_includes_targeted_script_and_doctor(tmp_path):
     script_path = tmp_path / 'scripts' / 'checks' / 'demo.py'
     _write_script(script_path, 'import typer\napp = typer.Typer()\n')
-    doctor_path = (
-        tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor' / '__main__.py'
-    )
+    doctor_path = tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor.py'
     _write_script(doctor_path, 'VALUE = 1\n')
 
     entries = generate_completions._build_completion_entries_for_paths(  # noqa: SLF001
         tmp_path,
         [
             Path('scripts/checks/demo.py'),
-            Path('packages/di-effect-cli/src/di_effect_cli/doctor/__main__.py'),
+            Path('packages/di-effect-cli/src/di_effect_cli/doctor.py'),
         ],
     )
 
@@ -178,31 +173,3 @@ def test_build_completion_entries_for_paths_includes_targeted_script_and_doctor(
         ('di-effect init', 'di_effect_cli.doctor'),
         ('python -m scripts.checks.demo', 'scripts/checks/demo.py'),
     ]
-
-
-def test_build_completion_entries_for_paths_ignores_cli_package_helpers(tmp_path):
-    doctor_main = (
-        tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor' / '__main__.py'
-    )
-    helper_path = (
-        tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor' / 'plugins.py'
-    )
-    _write_script(doctor_main, 'VALUE = 1\n')
-    _write_script(helper_path, 'import typer\nhelper = typer.Typer()\n')
-
-    entries = generate_completions._build_completion_entries_for_paths(  # noqa: SLF001
-        tmp_path,
-        [Path('packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py')],
-    )
-
-    assert [(entry.command, entry.source) for entry in entries] == [
-        ('di-effect doctor', 'di_effect_cli.doctor'),
-        ('di-effect init', 'di_effect_cli.doctor'),
-    ]
-
-
-def test_resolve_jobs_is_forced_to_one(monkeypatch):
-    monkeypatch.setenv('DI_EFFECT_COMPLETIONS_JOBS', '8')
-
-    assert generate_completions._resolve_jobs(10, None) == 1  # noqa: SLF001
-    assert generate_completions._resolve_jobs(10, 4) == 1  # noqa: SLF001

@@ -73,7 +73,7 @@ def test_shared_required_tokens_include_repo_bootstrapped_mcp_smoke():
         'python -m scripts.sync.sync_local_mcp_config --ensure-venv' in token for token in tokens
     )
     assert any(
-        'python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff'
+        'python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec'
         in token
         for token in tokens
     )
@@ -92,23 +92,10 @@ def test_repo_gitlab_template_bootstraps_git_for_slim_images():
     gitlab_rel = checker.TEMPLATE_PATHS['gitlab']  # noqa: SLF001
     content = (checker.repo_root() / gitlab_rel).read_text(encoding='utf-8')
 
-    assert 'missing_packages=""' in content
     assert 'if ! command -v git >/dev/null 2>&1; then' in content
-    assert 'missing_packages="${missing_packages} git"' in content
-    assert 'missing_packages="${missing_packages} ca-certificates"' in content
-    assert 'apt-get install -y --no-install-recommends ${missing_packages}' in content
-    assert 'apk add --no-cache ${missing_packages}' in content
-    assert 'microdnf install -y ${missing_packages}' in content
-
-
-def test_repo_gitlab_template_bootstraps_curl_only_for_gitleaks():
-    gitlab_rel = checker.TEMPLATE_PATHS['gitlab']  # noqa: SLF001
-    content = (checker.repo_root() / gitlab_rel).read_text(encoding='utf-8')
-
-    assert 'apt-get install -y --no-install-recommends ca-certificates curl gnupg' in content
-    assert 'apt-get install -y --no-install-recommends nodejs' in content
-    assert 'if ! command -v curl >/dev/null 2>&1; then' in content
-    assert 'apt-get install -y --no-install-recommends curl' in content
+    assert 'apt-get install -y git' in content
+    assert 'apk add --no-cache git' in content
+    assert 'microdnf install -y git' in content
 
 
 def test_repo_templates_scope_precommit_and_raw_gitleaks_to_diff():

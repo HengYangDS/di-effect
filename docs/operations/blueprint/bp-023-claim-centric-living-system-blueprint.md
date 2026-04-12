@@ -1,486 +1,334 @@
-# Claim-Centric Living System Blueprint
+# Subject-Transition Kernel Blueprint
 
 - **Status**: Active
-- **Last Updated**: 2026-03-27
+- **Last Updated**: 2026-04-10
 
 ## Purpose
 
-Persist the final target design and migration route for the repository-wide living system before
-destructive implementation begins.
+Define the minimal repository kernel that can generate the rest of the operating system without
+introducing a second semantic center.
 
-This blueprint exists for session durability, authority continuity, and execution recovery. It
-defines the semantic kernel, bounded-context collaboration model, and destructive migration route
-that compresses the current distributed governance surfaces into one claim-centric system.
+Historical filename residue remains during migration, but the active design now centers on the
+subject-transition kernel. The active kernel is:
 
----
+`Tao + Subject + Transition + Chronicle`
 
-## Scope
-
-In scope:
-
-1. The final semantic kernel for repository truth, proof, projection, exception, and transition
-   handling.
-1. The token-aware collaboration model for one human, many humans, one agent, and many agents.
-1. The destructive migration route from the current repository state to the target living system.
-1. The acceptance criteria, thought experiments, and telemetry required to prove the target system
-   works.
-
-Out of scope:
-
-1. Immediate deletion of existing owner truths such as
-   [`openspec/specs/`](../../../openspec/specs/README.md),
-   [`docs/adr/accepted/`](../../adr/accepted/), or [`docs/dec/accepted/`](../../dec/accepted/).
-1. Replacing local owner semantics with a giant central metadata dump.
-1. Treating generated capsules, generated graphs, or generated indexes as canonical truth.
+This blueprint is the semantic compression layer that binds RepoOS, DocOS, OpenSpec, local
+collaboration, Docker-first runtime, and evolution feedback into one readable kernel grammar.
 
 ---
 
-## Final Axioms
+## Kernel Compression
 
-1. Verified truth with minimum authority and bounded context.
-1. One verified claim, one canonical owner, one executable proof chain.
-1. Paths are addresses, not identity.
-1. Generated views are disposable and must be regenerated from canonical sources.
-1. Exceptions are explicit, bounded, owned, and expiring.
-1. Accepted transitions must not increase kernel entropy or required context.
+### Tao
 
-Compressed form:
+The objective function:
 
-```text
-Repository = Local Truth + Claim Graph + Resolver + Proof Closure + Projection Pipeline + Evolve Loop
-```
+1. entropy must not increase,
+1. required context must not increase,
+1. repeated late failures must move left, and
+1. repeated parallel expression must compact.
 
-Optimization target:
+### Subject
 
-```text
-Minimize H_kernel
-Minimize T_required
-```
+The governed semantic object.
 
-Where:
+Examples in this repository include:
 
-- `H_kernel` = duplicate authority + unresolved claims + overlapping ownership + unbounded
-  exceptions + unproven normative change + semantically independent hand-maintained projections
-- `T_required` = minimum context tokens required for a human or agent to act safely
+- one OpenSpec capability,
+- one shared runtime contract,
+- one package-owned primitive,
+- one document topic owner,
+- one collaboration contract,
+- one policy registry.
 
-For every accepted transition:
+One subject has one canonical owner surface.
 
-```text
-Delta(H_kernel) <= 0
-Delta(T_required) <= 0
-```
+### Transition
 
----
+The judged movement over one or more subjects.
 
-## Kernel Laws
+A valid transition must:
 
-### Stable Claim Law
+1. resolve the subject first,
+1. declare `reuse`, `extend`, `extract`, or `new`,
+1. mutate the owner surface instead of shadow copies,
+1. prove the intended closure, and
+1. emit enough inscriptions for replay and review.
 
-Every normative claim has a stable identifier independent of path, tool, host, and executor.
+### Chronicle
 
-### Single Authority Law
+The only execution truth stream.
 
-Every claim has exactly one canonical owner.
-
-### Proof Closure Law
-
-Every claim has at least one executable proof closure.
-
-### Derived-Only Law
-
-Anything not designated as canonical authority is realization, proof, projection, or runtime state
-only.
-
-### Context Economy Law
-
-No actor may load more context than the minimum closure required for safe action.
-
-### Exception Sunset Law
-
-Every exception is explicit, bounded, owned, justified, and expiring.
-
-### Non-Drift Law
-
-No accepted transition may increase unresolved authority, duplicate semantics, or required context.
+Chronicle records what actually happened, with timestamps, proof ids, principle ids, subject refs,
+inscription refs, and escape signals. Reports, ledgers, dashboards, and generated views are all
+projections of Chronicle or of canonical owner surfaces.
 
 ---
 
-## Kernel Types
+## Kernel Constitution
 
-The kernel needs only these semantic types:
+### One Subject One Owner
 
-- `Claim`
-- `Authority`
-- `ProofSet`
-- `Projection`
-- `Exception`
-- `Transition`
-- `ApprovalDomain`
-- `Lease`
-- `Capsule`
+No semantic object may have parallel active owners.
 
-Paths, files, directories, commands, and runtime logs are indexes or realizations, not primary
-semantic truth.
+### Resolve Before Create
 
----
+A new package helper, policy file, document, or workflow surface may not be created until the
+subject owner is resolved.
 
-## Target File Layout
+### Mandatory Reuse Decision
 
-```text
-system/
-├── charter.md
-├── kernel.schema.json
-├── profile.toml
-├── exceptions.toml
-└── generated/
-    ├── graph.json
-    └── capsules/
-        ├── boot.json
-        ├── claim/
-        ├── task/
-        ├── proof/
-        └── handoff/
+Every governed transition must declare whether it is reusing, extending, extracting, or creating.
+This is not a review-time inference.
 
-var/system/
-├── leases/
-├── handoffs/
-├── events.jsonl
-├── telemetry.jsonl
-└── snapshots/
-```
+### Projection Is Disposable
 
-Rules:
+GitLab, dashboards, generated indexes, JSON exports, and render products are projection planes.
+They may aid collaboration, but they do not own truth.
 
-1. [`system/`](../../../system/) is the semantic kernel root.
-1. `var/system/` is runtime coordination and telemetry only.
-1. Generated outputs under `system/generated/` never own truth.
-1. Local owner truths remain in their natural domains.
+### Worktree Parallelism
+
+Tracked local parallel execution happens in `task/*` worktrees. Parallelism comes from isolated
+mutation slices, not from fixed seats.
+
+### Docker-First Local Persistence
+
+If a local service is canonical to repo-owned runtime operation, it runs in Docker and persists
+under `var/tools/<stack>/`.
+
+### Chronicle Wins
+
+When a bootstrap or projection surface disagrees with Chronicle, Chronicle wins and the other
+surface is residue.
 
 ---
 
-## Kernel File Responsibilities
+## Planes Derived From The Kernel
 
-| File                                                              | Responsibility                                                   |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [`system/charter.md`](../../../system/charter.md)                 | One-page constitutional text for humans                          |
-| [`system/kernel.schema.json`](../../../system/kernel.schema.json) | Allowed node and edge kinds for machines                         |
-| [`system/profile.toml`](../../../system/profile.toml)             | Project-local claim, owner, proof, and projection bindings       |
-| [`system/exceptions.toml`](../../../system/exceptions.toml)       | The only legal exception registry                                |
-| `system/generated/graph.json`                                     | Generated machine routing graph                                  |
-| `system/generated/capsules/*`                                     | Generated bounded-context views                                  |
-| `var/system/*`                                                    | Runtime coordination, leases, handoffs, telemetry, and snapshots |
+| Plane           | Meaning                                       | Canonical examples                                                        |
+| --------------- | --------------------------------------------- | ------------------------------------------------------------------------- |
+| `tao`           | source judgment, constitution, and invariants | `system/tao.md`                                                           |
+| `owner`         | canonical subject surfaces                    | `openspec/specs/`, `docs/adr/`, `docs/dec/`, selected `.config/**`        |
+| `transition`    | governed change and proof execution           | OpenSpec changes, policy runs, worktree-bounded edits, Temporal execution |
+| `chronicle`     | judged execution facts                        | `var/system/chronicle.jsonl`                                              |
+| `projection`    | disposable views and remote mirrors           | GitLab, generated docs, dashboards, reports                               |
+| `compatibility` | bounded migration residue                     | archived bootstrap-registry snapshot, `YouTrack`, fixed-seat language     |
+
+`Constitution`, `Method`, `Use`, and `Evidence` are working grammar inside these planes, not extra
+planes.
 
 ---
 
-## Universal Verbs
+## Full Tao System
 
-The living system should expose only these verbs:
+The Tao system is not an extra subsystem beside RepoOS, DocOS, OpenSpec, or `di-effect`.
 
-- `resolve`
-- `claim`
-- `change`
-- `prove`
-- `derive`
-- `verify`
-- `archive`
-- `evolve`
+It is the minimal ordering kernel that governs all of them.
 
-Meaning:
+The Tao system is only fully landed when the following closures hold at the same time:
 
-- `resolve`: map path, intent, or change to the minimum semantic closure
-- `claim`: acquire a lease for a task slice
-- `change`: mutate owner truth and realization surfaces only
-- `prove`: execute the computed proof closure
-- `derive`: regenerate affected projections
-- `verify`: enforce kernel laws and transition acceptance
-- `archive`: close the transition without polluting current truth
-- `evolve`: analyze telemetry and propose compression or simplification
+| Closure              | Kernel anchor         | Repository manifestation                                                             | Landing condition                                                                                          |
+| -------------------- | --------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `tao` closure        | `tao`                 | `system/tao.md`, ADR-039, principle registry                                         | one objective function governs package, doc, policy, runtime, and collaboration decisions                  |
+| `subject` closure    | `subject`             | owner surfaces resolved through `system/pivots.toml`                                 | every active mechanism family resolves to exactly one canonical owner surface                              |
+| `transition` closure | `transition`          | OpenSpec change lifecycle, task worktrees, universal gate, Temporal execution        | governed changes enter one transition fabric and declare `reuse`, `extend`, `extract`, or `new`            |
+| `chronicle` closure  | `chronicle`           | `var/system/chronicle.jsonl`, `kernel.chronicle` rows, chronicle-derived reports     | judged execution facts are emitted once to Chronicle and other logs become projections                     |
+| `projection` closure | projection discipline | GitLab, dashboards, ledgers, local control-plane views, generated docs               | no projection surface silently becomes owner truth or mutation authority                                   |
+| `evolution` closure  | `evolve` method       | opportunity discovery, compaction work, left-shifted gates, kernel self-repair loops | Chronicle evidence can trigger new governed transitions against code, docs, workflow, or the kernel itself |
+
+If any one of these closures is missing, the repository has a partial kernel only and must not
+claim Tao-system convergence yet.
 
 ---
 
 ## Collaboration Model
 
-### Single Agent
+The collaboration kernel is:
 
-Load the boot capsule, resolve the task, fetch the required task and claim capsules, mutate owner
-truth or realization only, run proof closure, derive projections, verify, and archive.
-
-### Multiple Agents
-
-One coordinator resolves and slices work by claim. Each worker receives only the task capsule plus
-the required claim capsules, acquires a lease, performs the change, and publishes a structured
-handoff capsule instead of replaying raw discussion history.
-
-### Single Human Plus Agents
-
-The human reviews decision summary, task capsule, and proof capsule. Agents execute, derive, and
-prepare closure. The human approves only at explicit approval-domain boundaries.
-
-### Multiple Humans Plus Multiple Agents
-
-Approval authority and execution authority are modeled separately. Humans own approval domains.
-Agents own execution slots. Structured handoff and leases replace informal state sharing.
-
----
-
-## Runtime Coordination Rules
-
-1. Lease Rule: only one actor may actively mutate one task slice at a time.
-1. Structured Handoff Rule: handoff must use capsules, not raw transcript replay, as the source of
-   correctness.
-1. Approval Edge Rule: execution authority and approval authority are separate explicit graph edges.
-
----
-
-## Capsule System
-
-Five capsule kinds are sufficient:
-
-| Capsule   | Purpose                                                           | Default Token Budget |
-| --------- | ----------------------------------------------------------------- | -------------------- |
-| `boot`    | safe startup context                                              | `<= 400`             |
-| `claim`   | owner, proof, projection, exception closure for one claim cluster | `<= 800`             |
-| `task`    | exact work slice and required closure                             | `<= 600`             |
-| `proof`   | bounded proof summary and evidence references                     | `<= 400`             |
-| `handoff` | structured transfer between actors                                | `<= 300`             |
+`human + coordinator + dynamic workers`
 
 Rules:
 
-1. Capsules are generated, not hand-maintained.
-1. Deep fetch is opt-in only.
-1. No actor should need repo-wide search before capsule resolution.
+1. the human provides incentive, boundary conditions, and final exceptions,
+1. the coordinator resolves subjects and slices transitions,
+1. workers execute isolated worktree-bounded slices,
+1. role labels remain routing vocabulary only, and
+1. no fixed seat matrix is architecture truth.
+
+A role label such as `spec`, `build`, or `verify` is useful only when it sharpens subject routing or
+proof closure. It must not become a parallel ontology.
 
 ---
 
-## Current Repository Mapping
+## Runtime And Persistence Model
 
-### Local Owner Truths To Keep
+1. Temporal remains the durable transition executor.
+1. Repo-owned canonical local services remain Docker-first.
+1. Canonical local PostgreSQL belongs inside Docker when it backs a tracked runtime stack.
+1. Persistent database state belongs under `var/tools/<stack>/`.
+1. Host-native local PostgreSQL may exist only as break-glass compatibility residue.
 
-- [`openspec/specs/`](../../../openspec/specs/README.md)
-- [`openspec/changes/`](../../../openspec/changes/README.md)
-- [`docs/adr/accepted/`](../../adr/accepted/)
-- [`docs/dec/accepted/`](../../dec/accepted/)
-- [`docs/_meta/`](../../_meta/) for docs-domain control data
-- [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md) for repo ontology seed data
-
-### Existing Leaves To Attach To Claims
-
-- [`scripts/checks/`](../../../scripts/checks/) as proof leaves
-- [`scripts/sync/`](../../../scripts/sync/) as projection leaves
-- [`packages/di-effect-tooling/src/di_effect_tooling/repo/`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/) as current runtime host for resolver,
-  graph compilation, and migration adapters
-
-### Surfaces To Demote
-
-- duplicate route summaries
-- duplicate inventory views
-- hand-maintained generated indexes
-- waiver residue outside one central exception registry
-- path-based authority assumptions
+For this repository, the canonical local PostgreSQL example is the Temporal backing store mounted at
+`var/tools/autonomy/temporal-postgres/`.
 
 ---
 
-## Destructive Migration Route
+## Two Rails Under One Kernel
 
-### Phase 0: Freeze
+This repository has two implementation rails under one Tao system:
 
-Stop semantic sprawl.
+1. the self-hosting repository system rail: governance, tooling, documentation, collaboration,
+   runtime, and proof surfaces; and
+1. the `di-effect` capability system rail: the business and technical capability packages that
+   ultimately serve real use cases.
 
-Actions:
+These rails do not get separate metaphysics.
 
-1. Freeze new top-level governance surfaces.
-1. Forbid new hand-maintained projections unless explicitly approved.
-1. Forbid new exception locations outside the planned central registry.
-1. Declare [`system/`](../../../system/) as the future kernel root.
+They share the same `Tao + Subject + Transition + Chronicle` kernel, the same compaction rule, the
+same projection discipline, and the same evidence loop.
 
-Exit criteria:
+That is why package topology must separate rails physically while keeping one kernel semantically.
 
-1. No new parallel semantic surfaces are introduced.
+---
 
-### Phase 1: Install The Kernel
+## Subject Ownership Guidance For This Repo
 
-Add the semantic center without deleting current owner truth.
+| Subject family                      | Canonical owner                                  |
+| ----------------------------------- | ------------------------------------------------ |
+| live behavior and change intent     | `openspec/specs/`, `openspec/changes/`           |
+| architecture and tooling decisions  | `docs/adr/`, `docs/dec/`, active blueprint chain |
+| repo ontology and policy registries | `.config/tooling/repo/**`, `system/pivots.toml`  |
+| MCP assembly                        | `.config/tooling/mcp/**`                         |
+| package behavior                    | `packages/<name>/`                               |
+| docs-domain governance              | `docs/_meta/**` and topic-owning docs            |
+| local collaboration runtime         | repo-local control plane plus task worktrees     |
+| remote collaboration projection     | GitLab                                           |
 
-Actions:
+---
 
-1. Create [`system/charter.md`](../../../system/charter.md).
-1. Create [`system/kernel.schema.json`](../../../system/kernel.schema.json).
-1. Create [`system/profile.toml`](../../../system/profile.toml).
-1. Create [`system/exceptions.toml`](../../../system/exceptions.toml).
-1. Generate `system/generated/graph.json`.
-1. Add capsule generators.
-1. Add a resolver library under the current repo tooling host.
-1. Add a universal verification wrapper.
+## Derived Package Tracks
 
-Exit criteria:
+The package array derived from this kernel is not one flat list. It resolves into:
 
-1. Boot capsule and graph can be generated.
-1. At least one core domain resolves end-to-end.
+- a `shared` track for substrate and boundary shells used by both rails,
+- a `system` track for the repository self-hosting system, and
+- a `capability` track for the `di-effect` capability system.
 
-### Phase 2: Bootstrap High-Value Claims
+Current target-state package groups are:
 
-Map the highest-value domains first.
+- `shared`: `di-effect-core`, `di-effect-compat`, `di-effect-stdlib`, `di-effect-contracts`,
+  `di-effect-surface`, `di-effect-adapters`, `di-effect-test`
+- `system`: `di-effect-governance`, `di-effect-tooling`
+- `capability`: `di-effect-ai`, `di-effect-data`, `di-effect-orchestration`,
+  `di-effect-observability`, `di-effect-security`
 
-First claim clusters:
+Implications:
 
-1. OpenSpec change lifecycle
-1. OpenSpec validation and routing
-1. Agent entry and workflow surfaces
-1. Repo ontology and projections
-1. Execution boundary governance
-1. Document registry governance
-1. Format and baseline governance
+1. `RepoOS` and `DocOS` are system-track semantics plus shared shells, not separate package roots.
+1. `CLI`, `API`, and `Web` are shared surface shells, not separate semantic centers.
+1. `DB` and `Cloud` are shared adapter shells, not capability roots.
+1. `perf` is residue and must dissolve instead of being preserved as a long-lived host.
 
-Exit criteria:
+---
 
-1. These domains resolve from path to owner to proof to projection in one hop.
+## Transition Contract
 
-### Phase 3: Attach Proof Leaves
+Every important transition should be readable as:
 
-Convert major `check_*` scripts into claim-attached proof sets.
+```text
+resolve subject -> decide reuse -> mutate owner -> prove -> inscribe -> record chronicle -> compact residue
+```
 
-Exit criteria:
+This is the same kernel discipline whether the change is code, documentation, MCP configuration, policy, or
+runtime topology.
 
-1. Every high-value proof leaf belongs to one claim or one tightly scoped claim cluster.
+---
 
-### Phase 4: Attach Projection Leaves
+## Minimal Landing Order
 
-Convert major `sync_*` and generators into declared projections with provenance.
+The kernel should land in one strict order:
 
-Exit criteria:
+1. `tao`: freeze objective function and constitution in `system/tao.md` and ADR-039.
+1. `subject`: route every governed change to one owner surface through `system/pivots.toml` and
+   the owner map in this blueprint.
+1. `transition`: require one declared `reuse`, `extend`, `extract`, or `new` decision before
+   implementation, and mutate the owner surface inside a worktree-bounded proof path.
+1. `chronicle`: record judged execution in `var/system/chronicle.jsonl`; keep reports, registries,
+   dashboards, and GitLab as projection or routing surfaces only.
+1. `compaction`: when Chronicle shows repeated duplication, repeated escape, or repeated late
+   failure, generate one explicit extraction, left-shift, or retirement transition.
 
-1. Projections have declared source claims and are reproducible.
+This order is important. If Chronicle lands before subject routing, the system records noise. If
+transition rules land before Tao, the system becomes procedural without a governing objective
+function.
 
-### Phase 5: Introduce The Universal Gate
+---
 
-Enforce:
+## Complete Landing Order
 
-1. every changed path resolves
-1. every claim has one owner
-1. owner-truth changes trigger proof closure
-1. derived outputs cannot drift
-1. exceptions exist only in one registry and always have sunset
+The full Tao-system landing sequence is:
 
-Exit criteria:
+1. freeze Tao and constitution so every lower mechanism can be judged against one source;
+1. complete subject routing so every active mechanism family has one owner and one pivot path;
+1. converge transition execution so planning, mutation, proof, and runtime orchestration all enter
+   the same governed transition fabric;
+1. converge Chronicle so judged execution facts have one canonical stream and all other reports are
+   derived;
+1. use Chronicle evidence to drive compaction, left-shift, residue retirement, and kernel
+   self-repair; and
+1. shrink package, doc, and workflow surface area until the physical repo increasingly reflects the
+   semantic kernel without staging shells pretending to be permanent roots.
 
-1. Graph validity becomes a merge gate.
+Current status:
 
-### Phase 6: Introduce Capsules And Structured Handoff
+1. Tao and constitution are active.
+1. Subject routing is partially active and still needs stronger physical convergence.
+1. Transition execution is partially active and still split across historical script surfaces.
+1. Chronicle is active but still coexists with residual telemetry naming and derived reflections.
+1. Evolution loops exist, but they are not yet strong enough to guarantee automatic compaction and
+   left-shift across the entire repository.
 
-Generate boot, claim, task, proof, and handoff capsules. Add leases and structured handoff runtime
-under `var/system/`.
+---
 
-Exit criteria:
+## Minimal Evolution Loop
 
-1. One actor can operate from boot plus task plus claim capsules only.
-1. Multi-actor work can proceed via leases and handoff capsules.
+The kernel needs one recursive loop, not a stack of separate meta systems:
 
-### Phase 7: Delete Duplicate Views
+```text
+observe chronicle -> detect repetition or escape -> resolve subject -> choose reuse/extract/new -> execute transition -> prove -> inscribe -> record chronicle -> compact residue
+```
 
-Delete or demote:
+Rules:
 
-1. duplicate route summaries
-1. manual inventories that only mirror graph edges
-1. duplicate index metadata
-1. waiver residue outside the exception registry
-1. empty baselines and zero-debt placeholder shells
+1. the same loop governs business code, docs, policy, collaboration, and the kernel itself,
+1. "meta-thinking" is simply the loop applied to tao, owner, transition, or chronicle subjects,
+   not a second operating system, and
+1. higher-order reflection stays MECE by re-entering the same loop at a different subject, instead
+   of inventing extra permanent layers.
 
-Exit criteria:
+---
 
-1. Authority count and manual projection count both decrease materially.
+## Migration Rules
 
-### Phase 8: Hard Validation By Thought Experiment
-
-Required drills:
-
-1. path relocation drill
-1. tool swap drill
-1. package split drill
-1. projection deletion and regeneration drill
-1. exception expiry drill
-1. historical import drill
-1. new actor cold boot drill
-1. new domain expansion drill
-
-Exit criteria:
-
-1. Kernel remains unchanged.
-1. Only profile or adapters vary.
-1. Semantics remain stable.
-
-### Phase 9: Turn On `evolve`
-
-Emit telemetry, detect simplification opportunities, and auto-produce compression proposals.
-
-Exit criteria:
-
-1. The system proposes simplification from evidence rather than accumulating ad hoc policy.
+1. `system/pivots.toml` is the active machine registry.
+1. Historical bootstrap-registry payloads live only under `system/archive/`.
+1. `var/system/chronicle.jsonl` is the active fact stream.
+1. `var/tools/agents/**` remains local coordination projection state only.
+1. `control_plane` is the local default authority plane.
+1. GitLab is the remote projection and rebuild plane.
+1. `YouTrack` may remain temporarily as compatibility residue only.
+1. Repeated explanations and implementations must trigger compaction work.
 
 ---
 
 ## Acceptance Criteria
 
-Semantic:
-
-1. `100%` of governed changed paths resolve to exactly one claim.
-1. `0` active multi-owner claims.
-1. `0` semantically independent generated outputs.
-1. `0` valid exceptions outside the central registry.
-
-Operational:
-
-1. Any standard task can be executed safely from boot capsule plus one task capsule plus required
-   claim capsules.
-1. Proof closure is deterministic for a given changed path set.
-1. Projections are reproducible and disposable.
-
-Context:
-
-1. Median safe-action context remains within bounded capsule budgets.
-1. Raw repo-wide search is no longer the default action path.
-1. Repeated deep fetch decreases over time.
-
-Collaboration:
-
-1. Single-agent and multi-agent flows use the same graph and same claims.
-1. Human review and agent execution use the same closure model.
-1. Handoff does not depend on replaying long conversation history.
-
-Evolution:
-
-1. Authority count decreases over time.
-1. Exception half-life decreases over time.
-1. Manual projection count decreases over time.
-1. Accepted transitions do not increase `H_kernel` or `T_required`.
-
----
-
-## Thought Experiment Set
-
-This blueprint is only credible if the target system survives these thought experiments:
-
-1. path relocation without claim identity change
-1. proof runner swap without semantic change
-1. package split without kernel mutation
-1. projection deletion followed by exact regeneration
-1. exception expiry with blocking enforcement
-1. historical archive import without current-truth pollution
-1. new actor cold boot from boot capsule and graph only
-1. new domain addition through profile growth only
-
-If one of these thought experiments fails, the kernel is still too weak or too specific.
-
----
-
-## Immediate Execution Order
-
-Before any destructive implementation:
-
-1. persist this blueprint
-1. define the kernel schema
-1. define the profile and exception registry shape
-1. generate the first graph
-1. prove one end-to-end claim path
-1. only then begin deletion and demotion
-
-This ordering is mandatory because session-local reasoning is not durable authority.
+1. A new change can be routed to one subject owner without introducing a parallel semantic center.
+1. A worker can execute from a task worktree plus tracked context refs without seat-specific
+   ontology.
+1. A repeated capability implementation is forced toward reuse, extraction, or explicit exception.
+1. GitLab can disappear temporarily without breaking local canonical execution.
+1. `YouTrack` can disappear permanently without breaking the kernel.
+1. Canonical local PostgreSQL continues to run inside Docker with recoverable repo-local state.
+1. Chronicle remains sufficient to reconstruct what was judged and why.

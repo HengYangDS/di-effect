@@ -13,12 +13,11 @@ import time
 from pathlib import Path
 from typing import Dict
 from typing import List
-from typing import cast
 
 from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.agents.io.json import read_json
 from di_effect_cli.agents.state.coordination import build_coordination_state
-from di_effect_cli.agents.state.executions import active_execution_for_task
+from di_effect_cli.agents.state.executions import current_execution_for_task
 from di_effect_cli.agents.state.executions import load_executions
 
 # ============================================================================
@@ -39,15 +38,7 @@ __all__ = [
 
 
 def claim_binding_error(task_id: str, binding: object) -> str:
-    """Return binding validation errors for one claim attempt.
-
-    Args:
-        task_id (str): Task identifier being claimed.
-        binding (object): Resolved worktree binding for the task branch.
-
-    Returns:
-        str: Empty string when the binding is valid; otherwise one blocking error message.
-    """
+    """Return binding validation errors for one claim attempt."""
     current_checkout_kind = str(getattr(binding, 'current_checkout_kind', '') or '').strip()
     current_branch = str(getattr(binding, 'current_branch', '') or '').strip()
     task_branch = str(getattr(binding, 'task_branch', '') or '').strip()
@@ -82,15 +73,7 @@ def claim_binding_error(task_id: str, binding: object) -> str:
 
 
 def claim_dependency_error(task: Dict, tasks: Dict[str, Dict]) -> str:
-    """Return unresolved dependency errors for one claim attempt.
-
-    Args:
-        task (Dict): Task payload under validation.
-        tasks (Dict[str, Dict]): Task state keyed by task id.
-
-    Returns:
-        str: Empty string when dependencies are satisfied; otherwise one blocking error message.
-    """
+    """Return unresolved dependency errors for one claim attempt."""
     unresolved = []
     for dependency_id in task.get('depends_on_task_ids') or []:
         dependency_task = tasks.get(dependency_id) or {}
@@ -104,15 +87,7 @@ def claim_dependency_error(task: Dict, tasks: Dict[str, Dict]) -> str:
 
 
 def claim_takeover_error(*, claim_path: Path, force: bool) -> str:
-    """Return takeover validation errors for an existing claim file.
-
-    Args:
-        claim_path (Path): Claim lock file for the task.
-        force (bool): Whether stale-claim takeover was explicitly requested.
-
-    Returns:
-        str: Empty string when takeover is allowed; otherwise one blocking error message.
-    """
+    """Return takeover validation errors for an existing claim file."""
     if not claim_path.exists():
         return ''
     data = read_json(claim_path) or {}
@@ -134,17 +109,7 @@ def claim_coordination_error(
     claims: Dict[str, Dict],
     binding: object,
 ) -> str:
-    """Return coordination failures that must block a new claim.
-
-    Args:
-        task_id (str): Task identifier being claimed.
-        tasks (Dict[str, Dict]): Task state keyed by task id.
-        claims (Dict[str, Dict]): Active claim payloads keyed by task id.
-        binding (object): Resolved worktree binding for the task branch.
-
-    Returns:
-        str: Empty string when coordination state is safe; otherwise one blocking error message.
-    """
+    """Return coordination failures that must block a new claim."""
     checkout_conflicts = _active_checkout_conflict_task_ids(
         task_id=task_id,
         claims=claims,
@@ -186,17 +151,7 @@ def claim_convergence_error(
     checkout_root: str,
     execution_id: str,
 ) -> str:
-    """Return post-write convergence errors for claim and execution projections.
-
-    Args:
-        task_id (str): Task identifier that was just claimed.
-        claim_path (Path): Claim lock file path written during the claim flow.
-        checkout_root (str): Checkout root expected in both claim and execution projections.
-        execution_id (str): Execution id expected in both claim and execution projections.
-
-    Returns:
-        str: Empty string when projections converge; otherwise one blocking error message.
-    """
+    """Return post-write convergence errors for claim and execution projections."""
     normalized_execution_id = str(execution_id or '').strip()
     normalized_checkout_root = str(checkout_root or '').strip()
     if not claim_path.is_file():
@@ -208,7 +163,7 @@ def claim_convergence_error(
         return 'Claim convergence failed for {0}: claim file is not active.'.format(task_id)
     if str(claim.get('checkout_root') or '').strip() != normalized_checkout_root:
         return 'Claim convergence failed for {0}: claim checkout mismatch.'.format(task_id)
-    execution = active_execution_for_task(task_id, executions=load_executions()) or {}
+    execution = current_execution_for_task(task_id, executions=load_executions()) or {}
     if str(execution.get('execution_id') or '').strip() != normalized_execution_id:
         return 'Claim convergence failed for {0}: execution registry mismatch.'.format(task_id)
     if str(execution.get('disposition') or '').strip() != 'active':
@@ -224,15 +179,7 @@ def claim_convergence_error(
 
 
 def _claim_is_stale(path: Path, data: Dict) -> bool:
-    """Return whether one claim file is older than its declared TTL.
-
-    Args:
-        path (Path): Claim lock file to inspect.
-        data (Dict): Parsed claim payload read from the lock file.
-
-    Returns:
-        bool: ``True`` when the claim age exceeds its declared TTL; otherwise ``False``.
-    """
+    """Return whether one claim file is older than its declared TTL."""
     ttl = int(data.get('ttl_minutes') or DEFAULT_CLAIM_TTL_MIN)
     try:
         age = time.time() - path.stat().st_mtime
@@ -247,16 +194,7 @@ def _active_checkout_conflict_task_ids(
     claims: Dict[str, Dict],
     binding: object,
 ) -> List[str]:
-    """Return foreign active task ids already bound to the current checkout root.
-
-    Args:
-        task_id (str): Task identifier being claimed.
-        claims (Dict[str, Dict]): Active claim payloads keyed by task id.
-        binding (object): Resolved worktree binding for the task branch.
-
-    Returns:
-        List[str]: Sorted conflicting task ids already bound to the checkout root.
-    """
+    """Return foreign active task ids already bound to the current checkout root."""
     checkout_root = _binding_checkout_root(binding)
     if not checkout_root:
         return []
@@ -274,14 +212,7 @@ def _active_checkout_conflict_task_ids(
 
 
 def _binding_checkout_root(binding: object) -> str:
-    """Return the normalized checkout root string from one binding object.
-
-    Args:
-        binding (object): Resolved worktree binding object.
-
-    Returns:
-        str: Normalized checkout root string, or an empty string when unavailable.
-    """
+    """Return the normalized checkout root string from one binding object."""
     current_root = getattr(binding, 'current_root', None)
     if current_root is None:
         return ''
@@ -291,18 +222,10 @@ def _binding_checkout_root(binding: object) -> str:
 
 
 def _normalized_report_list(report: object, key: str) -> List[str]:
-    """Return one report list field as unique ordered strings.
-
-    Args:
-        report (object): Coordination report payload to inspect.
-        key (str): Report field name expected to contain a list value.
-
-    Returns:
-        List[str]: Unique non-empty string values preserving source order.
-    """
+    """Return one report list field as unique ordered strings."""
     if not isinstance(report, dict):
         return []
-    raw = cast(Dict[str, object], report).get(key)
+    raw = report.get(key)
     if not isinstance(raw, list):
         return []
     normalized: List[str] = []

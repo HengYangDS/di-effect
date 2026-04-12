@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from types import SimpleNamespace
+
 from scripts.run import run_policy
 from scripts.run.policy import changes as policy_changes
 from scripts.run.policy import listing as policy_listing
@@ -13,6 +15,10 @@ from scripts.run.policy import shared as policy_shared
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 
 def _fail_if_called(name: str):
@@ -30,18 +36,18 @@ def _fail_if_called(name: str):
 def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch, tmp_path):
     captured = {}
 
-    monkeypatch.setattr(run_policy, 'apply_cli_options', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(run_policy, 'validate_evidence_options', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_policy, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(policy_changes, 'resolve_changed', _fail_if_called('resolve_changed'))
+    monkeypatch.setattr(policy_changes, '_resolve_changed', _fail_if_called('_resolve_changed'))
     monkeypatch.setattr(
         policy_changes,
-        'resolve_docs_scoped_files',
-        _fail_if_called('resolve_docs_scoped_files'),
+        '_resolve_docs_scoped_files',
+        _fail_if_called('_resolve_docs_scoped_files'),
     )
     monkeypatch.setattr(run_policy, 'apply_pythonpath', _fail_if_called('apply_pythonpath'))
-    monkeypatch.setattr(policy_shared, 'attach_step_groups', lambda steps: steps)
-    monkeypatch.setattr(policy_modes, 'resolve_section_governance_stage', lambda _mode: 'validate')
+    monkeypatch.setattr(policy_shared, '_attach_step_groups', lambda steps: steps)
+    monkeypatch.setattr(policy_modes, '_resolve_section_governance_stage', lambda _mode: 'validate')
     monkeypatch.setattr(
         run_policy,
         '_resolve_active_scope_legacy_terms_enabled',
@@ -85,8 +91,8 @@ def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch,
             **kwargs,
         }
 
-    monkeypatch.setattr(run_policy.policy_step_builder, 'build_policy_steps', fake_policy_steps)
-    monkeypatch.setattr(policy_listing, 'emit_gate_list', fake_emit_gate_list)
+    monkeypatch.setattr(run_policy.policy_step_builder, '_policy_steps', fake_policy_steps)
+    monkeypatch.setattr(policy_listing, '_emit_gate_list', fake_emit_gate_list)
 
     exit_code = run_policy.run(
         None,
@@ -129,3 +135,4 @@ def test_run_list_mode_skips_changed_scope_resolution_and_execution(monkeypatch,
         'policy_mode': 'full',
         'list_verbose': False,
     }
+

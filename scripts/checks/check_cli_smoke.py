@@ -23,10 +23,9 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.inventory import CliEntry
 from di_effect_tooling.cli.inventory import iter_cli_scripts
-from di_effect_tooling.cli.inventory import resolve_doctor_entry_path
 from di_effect_tooling.cli.output import emit_passthrough
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
@@ -35,6 +34,8 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_timed_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import CLI_PACKAGE
+from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.cache import load_cache_entries
@@ -129,7 +130,8 @@ def run(  # noqa: PLR0913 - CLI surface
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         verbose=verbose,
         jobs=jobs,
         timeout=timeout,
@@ -137,10 +139,6 @@ def run(  # noqa: PLR0913 - CLI surface
         cache=cache,
         cache_path=cache_path,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -513,7 +511,7 @@ def _resolve_entry_source_path(entry: CliEntry, root: Path) -> Optional[Path]:
         Internal helper.
     """
     if entry.source == 'di_effect_cli.doctor':
-        return resolve_doctor_entry_path(root)
+        return package_module_path(CLI_PACKAGE, root) / 'doctor.py'
     if not entry.source.endswith('.py'):
         return None
     return (root / entry.source).resolve()
@@ -603,8 +601,8 @@ def _build_smoke_entries(root: Path) -> List[CliEntry]:
         module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
         command = f'python -m {module}'
         entries.append(CliEntry(command=command, purpose='', source=rel))
-    doctor_path = resolve_doctor_entry_path(root)
-    if doctor_path is not None:
+    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
+    if doctor_path.exists():
         entries.append(
             CliEntry(command='di-effect doctor', purpose='', source='di_effect_cli.doctor')
         )

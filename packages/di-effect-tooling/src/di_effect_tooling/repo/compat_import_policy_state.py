@@ -289,6 +289,7 @@ COMPAT_IMPORT_CACHE_INPUT_PATHS = (
     Path(PY36_COMPAT_POLICY_PATH),
     Path('packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py'),
     Path('packages/di-effect-stdlib/src/di_effect_stdlib/io/text.py'),
+    Path('packages/di-effect-tooling/src/di_effect_tooling/packaging/project_dependencies.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_io.py'),
     Path(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py'

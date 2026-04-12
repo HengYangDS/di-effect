@@ -416,7 +416,7 @@ def _context_attributes(context: Mapping[str, object]) -> dict:
 # Module State
 # ============================================================================
 
-_scope_span_stack = contextvars.ContextVar(
+_scope_span_stack: contextvars.ContextVar[tuple] = contextvars.ContextVar[tuple](
     'di_effect_scope_span_stack',
     default=(),
 )

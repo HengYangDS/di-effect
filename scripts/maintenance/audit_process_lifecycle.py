@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import re
 from datetime import datetime
 from datetime import timezone
@@ -16,12 +15,14 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -47,7 +48,6 @@ _DEFAULTS = SimpleNamespace(
 _INCLUDE_PREFIXES: Sequence[str] = ('scripts/', 'packages/', 'tools/', 'examples/', 'tests/')
 _SCAN_SUFFIXES: Sequence[str] = ('.py',)
 _MAX_FINDINGS = 300
-_REGEX_TYPE = type(re.compile(''))
 
 _SIGNALS: Sequence[Dict[str, object]] = (
     {
@@ -117,16 +117,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run lifecycle audit and emit JSON/Markdown reports."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         paths=paths,
         output_json_path=output_json_path,
         output_markdown_path=output_markdown_path,
         include_tests=include_tests,
         strict=strict,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -161,10 +158,14 @@ def _run(args: SimpleNamespace) -> int:
     output_md = resolve_repo_path(root, str(args.output_markdown_path))
     output_json.parent.mkdir(parents=True, exist_ok=True)
     output_md.parent.mkdir(parents=True, exist_ok=True)
-    output_json.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    write_json_document(
+        output_json,
+        payload,
+        indent=2,
+        ensure_ascii=True,
+        encoding='utf-8',
     )
-    output_md.write_text(_render_markdown(payload), encoding='utf-8')
+    write_text(output_md, _render_markdown(payload), encoding='utf-8')
     emit_line(
         'Process lifecycle audit: findings={0} unmanaged_high={1} report={2}'.format(
             int(metrics['total_findings']),
@@ -231,7 +232,7 @@ def _scan_repo(
         if not rel:
             continue
         try:
-            text = read_text(path, encoding='utf-8', errors='replace')
+            text = read_text(path, encoding='utf-8')
         except OSError:
             continue
         file_findings = _scan_file(rel_path=rel, text=text)
@@ -289,7 +290,7 @@ def _scan_line(
     for spec in _SIGNALS:
         signal = str(spec['signal'])
         pattern = spec['pattern']
-        if not isinstance(pattern, _REGEX_TYPE):
+        if not isinstance(pattern, re.Pattern):
             continue
         if not pattern.search(line):
             continue

@@ -1,8 +1,8 @@
-"""Cloud environment helpers.
+"""Cloud adapter package boundary.
 
-Responsibility: Expose cloud credential helpers and env utilities.
-Usage: Import when wiring cloud integrations.
-Boundary: No provider SDK bindings beyond helper calls.
+Responsibility: Expose cloud-specific helper modules.
+Usage: Import explicit cloud submodules when wiring provider shells.
+Boundary: No provider-neutral adapter primitives at the package root.
 """
 
 # ============================================================================

@@ -197,9 +197,9 @@ def test_repair_primary_worktree_branch_checks_out_local_expected_branch(tmp_pat
         result = module.repair_primary_worktree_branch(task, current_root=task)
 
     assert result.primary_matches_expected is True
-    assert run_command.call_args[1]['cwd'] == primary
-    assert run_command.call_args[1]['env'][module.PRIMARY_WORKTREE_AUTOFIX_ENV] == '1'
-    assert run_command.call_args[0][0] == ['git', 'checkout', 'dev']
+    assert run_command.call_args.kwargs['cwd'] == primary
+    assert run_command.call_args.kwargs['env'][module.PRIMARY_WORKTREE_AUTOFIX_ENV] == '1'
+    assert run_command.call_args.args[0] == ['git', 'checkout', 'dev']
 
 
 def test_repair_primary_worktree_branch_bootstraps_local_branch_from_origin(tmp_path: Path) -> None:
@@ -248,7 +248,7 @@ def test_repair_primary_worktree_branch_bootstraps_local_branch_from_origin(tmp_
     ) as run_command:
         module.repair_primary_worktree_branch(primary, current_root=primary)
 
-    assert run_command.call_args[0][0] == ['git', 'checkout', '-B', 'dev', 'origin/dev']
+    assert run_command.call_args.args[0] == ['git', 'checkout', '-B', 'dev', 'origin/dev']
 
 
 def test_repair_primary_worktree_branch_rejects_dirty_primary(tmp_path: Path) -> None:
@@ -403,7 +403,7 @@ def test_ensure_task_worktree_creates_new_branch_from_origin(tmp_path: Path) -> 
     assert result.created is True
     assert result.reused_existing is False
     assert result.worktree_path == target.resolve()
-    assert run_command.call_args[0][0] == [
+    assert run_command.call_args.args[0] == [
         'git',
         'worktree',
         'add',
@@ -537,7 +537,7 @@ def test_ensure_task_worktree_can_skip_primary_repair_for_recovery(tmp_path: Pat
 
     assert result.created is True
     assert result.worktree_path == target.resolve()
-    assert run_command.call_args[0][0] == [
+    assert run_command.call_args.args[0] == [
         'git',
         'worktree',
         'add',
@@ -571,13 +571,13 @@ def test_repair_task_branch_upstream_clears_integration_tracking(tmp_path: Path)
             expected_branch='dev',
         )
 
-    assert run_command.call_args_list[0][0][0] == [
+    assert run_command.call_args_list[0].args[0] == [
         'git',
         'for-each-ref',
         '--format=%(upstream:short)',
         'refs/heads/task/demo',
     ]
-    assert run_command.call_args_list[1][0][0] == [
+    assert run_command.call_args_list[1].args[0] == [
         'git',
         'branch',
         '--unset-upstream',

@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import di_effect_tooling.repo.repo_ontology.constants as repo_ontology_constants
 from scripts.generate import generate_repo_ontology_view as module
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -243,7 +244,7 @@ def test_check_artifacts_rejects_legacy_generated_timestamp_line(tmp_path: Path)
     output_json = tmp_path / 'repo_ontology.json'
     output_md = tmp_path / 'repo_ontology.md'
 
-    output_json.write_text('{}\n', encoding='utf-8')
+    write_json_mapping_file(output_json, {}, indent=None)
     output_md.write_text(
         markdown.replace(
             '- Meta root: `.config/tooling/repo/meta`',
@@ -261,27 +262,6 @@ def test_check_artifacts_rejects_legacy_generated_timestamp_line(tmp_path: Path)
             root=tmp_path,
         )
         == 1
-    )
-
-
-def test_check_artifacts_allows_missing_runtime_json_output(tmp_path: Path) -> None:
-    _write_repo_meta_fixture(tmp_path)
-    payload = module._build_payload(tmp_path)  # noqa: SLF001
-    markdown = module._render_markdown(payload)  # noqa: SLF001
-    output_json = Path('var/artifacts/repo/repo_ontology.json')
-    output_md = Path('docs/_generated/repo_ontology_summary.md')
-
-    _write(tmp_path / output_md, markdown)
-
-    assert (
-        module._check_artifacts(  # noqa: SLF001
-            payload=payload,
-            markdown=markdown,
-            output_json=output_json,
-            output_md=output_md,
-            root=tmp_path,
-        )
-        == 0
     )
 
 

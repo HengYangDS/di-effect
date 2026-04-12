@@ -19,14 +19,19 @@ from typing import Sequence
 from typing import Tuple
 
 import di_effect_tooling.repo.opportunity_learning_runtime as learning_tune_bundle
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_ARTIFACTS_ROOT
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_DECISION_SPECS_JSON
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_EVENTS_JSONL
@@ -45,6 +50,7 @@ from di_effect_tooling.repo.opportunity_schedule_health import format_skill_disc
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
+from scripts.maintenance import refactor_opportunity_scoring as opportunity_scoring
 from scripts.maintenance import run_diff_validation as diff_validation
 
 # ============================================================================
@@ -274,7 +280,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run a role-based autonomy cycle."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         profile=profile,
         stage=stage,
         verify_mode=verify_mode,
@@ -303,10 +310,6 @@ def run(  # noqa: PLR0913
         commit_retries=commit_retries,
         commit_no_verify_fallback=commit_no_verify_fallback,
         dry_run=dry_run,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -441,8 +444,8 @@ def _run_cycle(args: SimpleNamespace) -> int:
             'skill_discovery': skill_discovery,
         },
     }
-    _write_json(cycle_report_path, report)
-    _append_jsonl(events_log_path, report)
+    write_json_mapping(cycle_report_path, report, ensure_parent=True)
+    append_jsonl_mapping(events_log_path, report, ensure_parent=True)
     _record_memory_summary(
         memory_db_path=memory_db_path, memory_log_path=memory_log_path, report=report
     )
@@ -518,8 +521,10 @@ def _role_architect(context: Dict[str, object]) -> Dict[str, object]:
     max_decisions = int(context['max_decisions'])
     decision_specs_path = context['decision_specs_path']
     specs, source_counts = _build_decision_specs(root=root, max_decisions=max_decisions)
-    _write_json(
-        decision_specs_path, {'generated_at': _utc_now(), 'items': specs, 'sources': source_counts}
+    write_json_mapping(
+        decision_specs_path,
+        {'generated_at': _utc_now(), 'items': specs, 'sources': source_counts},
+        ensure_parent=True,
     )
     return {
         'role': 'architect',
@@ -629,7 +634,7 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
         'tests_changed_files_count': int(context.get('verifier_changed_files_count') or 0),
         'diff_validation_report': diff_validation_report,
     }
-    _write_json(verify_report_path, payload)
+    write_json_mapping(verify_report_path, payload, ensure_parent=True)
     context['verifier_exit_code'] = int(exit_code)
     context['verifier_status'] = payload['status']
     return {
@@ -667,7 +672,7 @@ def _write_verifier_changed_files_manifest(context: Dict[str, object]) -> Path:
     payload = '\n'.join(delta_paths)
     if payload:
         payload += '\n'
-    manifest_path.write_text(payload, encoding='utf-8')
+    write_text(manifest_path, payload, encoding='utf-8')
     context['verifier_changed_files_manifest'] = manifest_path
     context['verifier_changed_files_count'] = len(delta_paths)
     context['verifier_changed_files'] = delta_paths
@@ -741,7 +746,7 @@ def _role_governor(context: Dict[str, object]) -> Dict[str, object]:
     patch_text = patch_result.stdout or ''
     if patch_text:
         rollback_patch.parent.mkdir(parents=True, exist_ok=True)
-        rollback_patch.write_text(patch_text, encoding='utf-8')
+        write_text(rollback_patch, patch_text, encoding='utf-8')
     status = 'ok'
     exit_code = 0
     reasons: List[str] = []
@@ -835,8 +840,8 @@ def _build_decision_specs(
     """Build a unified decision-spec backlog from refactor + skill opportunities."""
     specs: List[Dict[str, object]] = []
     source_counts = {'refactor': 0, 'skills': 0}
-    refactor = _load_json(root / REFACTOR_OPPORTUNITIES_JSON)
-    skill = _load_json(root / SKILLS_OPPORTUNITIES_JSON)
+    refactor = load_artifact_mapping(root / REFACTOR_OPPORTUNITIES_JSON)
+    skill = load_artifact_mapping(root / SKILLS_OPPORTUNITIES_JSON)
     ref_rows = refactor.get('opportunities')
     if isinstance(ref_rows, list):
         for item in ref_rows:
@@ -852,8 +857,9 @@ def _build_decision_specs(
                     'action': str(item.get('action') or ''),
                     'risk_budget': str(item.get('risk_budget') or ''),
                     'confidence': str(item.get('confidence') or 'low'),
-                    'files': list(item.get('files') or []),
-                    'acceptance': list(item.get('acceptance') or []),
+                    'files': _decision_spec_rows(item.get('files')),
+                    'acceptance': _decision_spec_rows(item.get('acceptance')),
+                    **opportunity_scoring.opportunity_task_kernel_metadata_snapshot(item),
                 }
             )
             source_counts['refactor'] += 1
@@ -872,13 +878,29 @@ def _build_decision_specs(
                     'action': str(item.get('action') or 'update-skill'),
                     'risk_budget': str(item.get('risk_budget') or 'low'),
                     'confidence': str(item.get('confidence') or 'medium'),
-                    'files': list(item.get('files') or []),
-                    'acceptance': list(item.get('acceptance') or []),
+                    'files': _decision_spec_rows(item.get('files')),
+                    'acceptance': _decision_spec_rows(item.get('acceptance')),
+                    **normalize_task_kernel_metadata_snapshot(item),
                 }
             )
             source_counts['skills'] += 1
     specs.sort(key=lambda row: (-int(row.get('score') or 0), str(row.get('id') or '')))
     return specs[:max_decisions], source_counts
+
+
+def _decision_spec_rows(value: object) -> List[str]:
+    """Normalize list-like decision-spec payloads into stable string rows."""
+    if not isinstance(value, list):
+        return []
+    rows: List[str] = []
+    seen = set()
+    for item in value:
+        token = str(item or '').strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        rows.append(token)
+    return rows
 
 
 def _run_commands(
@@ -989,7 +1011,7 @@ def _decision_spec_coverage(
     """Evaluate whether changed files are covered by decision specs."""
     if not changed_files:
         return {'ok': True, 'reason': 'no_new_changed_files', 'uncovered': []}
-    payload = _load_json(decision_specs_path)
+    payload = load_artifact_mapping(decision_specs_path)
     items = payload.get('items')
     if not isinstance(items, list):
         return {
@@ -1077,34 +1099,7 @@ def _record_memory_summary(
             ),
         )
         conn.commit()
-    _append_jsonl(memory_log_path, report)
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON payload with stable formatting."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
-
-
-def _append_jsonl(path: Path, payload: Dict[str, object]) -> None:
-    """Append one JSONL row."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    line = json.dumps(payload, ensure_ascii=True) + '\n'
-    with path.open('a', encoding='utf-8') as handle:
-        handle.write(line)
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load a JSON file with safe fallback."""
-    if not path.exists():
-        return {}
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}
+    append_jsonl_mapping(memory_log_path, report, ensure_parent=True)
 
 
 def _truncate_text(value: str) -> str:

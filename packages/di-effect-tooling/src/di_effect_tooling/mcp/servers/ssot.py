@@ -18,6 +18,7 @@ from typing import cast
 
 from typing_extensions import Protocol
 
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -135,30 +136,31 @@ def ssot_search(
     tokens = tokenize(query)
     phrase = query.lower()
     results: List[Dict[str, object]] = []
-    target_limit = max(1, limit)
-    path_targets, remaining_targets = _prioritize_targets(
-        _iter_targets(include_rules),
-        tokens,
-        phrase,
-        target_limit,
-    )
 
-    for path in path_targets:
-        result = _search_target(path, tokens, phrase, context_lines)
-        if result is not None:
-            results.append(result)
-
-    if len(results) < target_limit:
-        for path in remaining_targets:
-            result = _search_target(path, tokens, phrase, context_lines)
-            if result is not None:
-                results.append(result)
+    for path in _iter_targets(include_rules):
+        text = read_text(path)
+        lower = text.lower()
+        score, offset = score_matches(lower, tokens, phrase)
+        if score <= 0:
+            continue
+        lines = text.splitlines()
+        line_index = line_index_from_offset(text, offset)
+        line_start, line_end, snippet = extract_snippet(lines, line_index, context_lines)
+        results.append(
+            {
+                'path': path.relative_to(REPO_PATHS.root).as_posix(),
+                'score': score,
+                'line_start': line_start,
+                'line_end': line_end,
+                'snippet': snippet,
+            }
+        )
 
     results.sort(key=_score_sort_key, reverse=True)
     return {
         'query': query,
         'limit': limit,
-        'results': results[:target_limit],
+        'results': results[: max(1, limit)],
     }
 
 
@@ -222,29 +224,9 @@ def _score_sort_key(item: Dict[str, object]) -> tuple:
     Returns:
         tuple: Sort key (score, -line_start).
     """
-    score = _coerce_int(item.get('score'))
-    line_start = _coerce_int(item.get('line_start'))
+    score = normalize_int(item.get('score'))
+    line_start = normalize_int(item.get('line_start'))
     return (score, -line_start)
-
-
-def _coerce_int(value: object) -> int:
-    """Coerce a value to int.
-
-    Args:
-        value (object): Value to coerce.
-
-    Returns:
-        int: Coerced integer (0 on failure).
-    """
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, str):
-        stripped = value.strip()
-        if stripped.isdigit():
-            return int(stripped)
-    return 0
 
 
 def _iter_targets(include_rules: bool) -> List[Path]:
@@ -266,117 +248,6 @@ def _iter_targets(include_rules: bool) -> List[Path]:
     for root in roots:
         files.extend(iter_markdown_files(root))
     return files
-
-
-def _prioritize_targets(
-    paths: List[Path],
-    tokens: List[str],
-    phrase: str,
-    limit: int,
-) -> tuple:
-    """Sort target paths so likely matches are read first.
-
-    Args:
-        paths (List[Path]): Target markdown files.
-        tokens (List[str]): Tokenized query terms.
-        phrase (str): Lowercased full query phrase.
-        limit (int): Requested result limit.
-
-    Returns:
-        tuple: Prioritized path list and remaining path list.
-    """
-    prioritized = []
-    remaining = []
-    for path in paths:
-        path_score = _score_target_path(path, tokens, phrase)
-        if path_score > 0:
-            prioritized.append((path_score, path))
-        else:
-            remaining.append(path)
-    prioritized.sort(key=_path_score_sort_key, reverse=True)
-    path_limit = max(limit * 4, limit + 5)
-    prioritized_paths = [path for _score, path in prioritized[:path_limit]]
-    deferred_paths = [path for _score, path in prioritized[path_limit:]]
-    return prioritized_paths, deferred_paths + remaining
-
-
-def _search_target(
-    path: Path,
-    tokens: List[str],
-    phrase: str,
-    context_lines: int,
-) -> Optional[Dict[str, object]]:
-    """Search a single markdown target and build a result payload.
-
-    Args:
-        path (Path): Markdown file path.
-        tokens (List[str]): Tokenized query terms.
-        phrase (str): Lowercased full query phrase.
-        context_lines (int): Snippet context line count.
-
-    Returns:
-        Optional[Dict[str, object]]: Search result payload when matched.
-    """
-    text = read_text(path)
-    lower = text.lower()
-    score, offset = score_matches(lower, tokens, phrase)
-    if score <= 0:
-        return None
-    lines = text.splitlines()
-    line_index = line_index_from_offset(text, offset)
-    line_start, line_end, snippet = extract_snippet(lines, line_index, context_lines)
-    return {
-        'path': path.relative_to(REPO_PATHS.root).as_posix(),
-        'score': score,
-        'line_start': line_start,
-        'line_end': line_end,
-        'snippet': snippet,
-    }
-
-
-def _score_target_path(path: Path, tokens: List[str], phrase: str) -> int:
-    """Score a target path string against the query.
-
-    Args:
-        path (Path): Markdown file path.
-        tokens (List[str]): Tokenized query terms.
-        phrase (str): Lowercased full query phrase.
-
-    Returns:
-        int: Path match score.
-    """
-    path_text = _relative_target_path(path).lower()
-    score, _offset = score_matches(path_text, tokens, phrase)
-    return score
-
-
-def _path_score_sort_key(item: tuple) -> tuple:
-    """Return a deterministic sort key for prioritized target paths.
-
-    Args:
-        item (tuple): ``(score, path)`` pair.
-
-    Returns:
-        tuple: Sort key favoring higher scores then shorter relative paths.
-    """
-    score, path = item
-    relative = _relative_target_path(path)
-    return (score, -len(relative), relative)
-
-
-def _relative_target_path(path: Path) -> str:
-    """Return a repo-relative target path when possible.
-
-    Args:
-        path (Path): Markdown file path.
-
-    Returns:
-        str: Repo-relative POSIX path or fallback absolute path text.
-    """
-    try:
-        return path.relative_to(REPO_PATHS.root).as_posix()
-    except ValueError:
-        return path.as_posix()
 
 
 # ============================================================================

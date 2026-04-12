@@ -1,130 +1,90 @@
 # DI+Effect Documentation
 
-This is the documentation hub for the di-effect repository. It maps the SSOT design system and the
-research archive, and provides role-based entry points.
+This repository now reads kernel-first. The shortest complete path starts from the Tao
+system and only then expands into architecture, package shells, operations, and studies.
 
-- **Last Updated**: 2026-03-23
+- **Last Updated**: 2026-04-11
 - **Reference map**: This document
 
----
+______________________________________________________________________
 
-## Start Here
+## Kernel-First Entry
 
-| Role                | Start Here                                               | Time   | Next Steps                                                                                                          |
-| ------------------- | -------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------- |
-| New Developer       | [Getting Started](onboarding/getting-started.md)         | 15 min | [Quick Start Guide](architecture/framework-overview.md) -> [Runbook Registry](guides/reference/runbook-registry.md) |
-| Technical Architect | [Core Design](architecture/README.md)                    | 20 min | [Layers and DSL](architecture/architecture-layers.md) -> [ADR Index](adr/adr-index.md)                              |
-| Product Manager     | [Project Status](architecture/framework-overview.md)     | 15 min | [Ecosystem Plan](planning/ecosystem/eco-001-ecosystem-plan.md) -> [Data Platform](guides/data-platform/README.md)   |
-| SRE / DevOps        | [Runbook Registry](guides/reference/runbook-registry.md) | 10 min | [Operations Guide](guides/data-platform/operations.md) -> [Performance Tuning](guides/perf/README.md)               |
-| Release Manager     | [Release Hub](operations/release/README.md)              | 10 min | [CHANGELOG](operations/release/CHANGELOG.md) -> [Release Guide](operations/release/gitlab-release-guide.md)         |
-| Researcher          | [Research Index](studies/README.md)                      | 5 min  | [DolphinDB Evaluation](studies/vendors/dolphindb/README.md) -> [Governance](studies/platform/governance/README.md)  |
+Read these in order when reconstructing repository intent:
 
----
+1. [Tao Source Text](../system/tao.md)
+1. [BP-023: Subject-Transition Kernel Blueprint](operations/blueprint/bp-023-claim-centric-living-system-blueprint.md)
+1. [ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence](adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)
+1. [ADR-041: MECE Package Ontology and Extension Modes](adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
+1. [DEC-009: Worktree-First Local Collaboration and GitLab Projection](dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md)
+1. [BP-024: Full Mechanism Coverage and Convergence Map](operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md)
+1. [BP-025: Kernel Convergence and Residue Erasure](operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md)
+1. [Repository Governance Operating Model](guides/reference/repo-governance-operating-model.md)
 
-## Documentation Types
+This chain is the minimum readable closure from source judgment to executable governance.
 
-### SSOT (Single Source of Truth)
+______________________________________________________________________
 
-Purpose: formal, binding, versioned design decisions and specifications.
+## One Kernel, Two Rails
 
-- Location: [architecture/](architecture/README.md), [guides/](guides/README.md),
-  [adr/](adr/README.md), [dec/](dec/README.md), [planning/](planning/README.md)
-- Authors: Architecture Committee
-- Status: Draft / Accepted / Superseded
-- Usage: foundation for code implementation and architecture review
-- Entry points:
+This repository has two derived rails under one kernel:
 
-  - [Core Design](architecture/README.md) - runtime architecture
-  - [ADRs](adr/adr-index.md) - architecture decision records
-  - [Guides](guides/README.md) - developer guides
-  - [Planning](planning/README.md) - roadmap and execution
+- `system` rail: the self-hosting repository system, including governance, tooling,
+  documentation, collaboration, runtime, and proof surfaces.
+- `capability` rail: the `di-effect` business and technical capability system.
+- `shared` substrate: contracts, kernel shells, adapters, surfaces, and proof helpers used by both rails.
 
-### Research
+The governing chain is:
 
-Purpose: exploratory, evaluative, and evolving research notes.
+`tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> evolve`
 
-- Location: [`studies/`](studies/README.md)
-- Authors: individual contributors and teams
-- Status: Active / Archived
-- Usage: technology research, POC evaluation, vendor analysis
-- Entry points:
+The rails do not carry separate metaphysics. They share one kernel and differ only in owned subjects
+and derived package shells.
 
-  - [DolphinDB Evaluation](studies/vendors/dolphindb/README.md)
-  - [Platform Governance](studies/platform/governance/README.md)
+______________________________________________________________________
 
-### Promotion Path
+## Layer Map
 
-```mermaid
-%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
-flowchart LR
-  Research["Research"] --> POC["POC validation"] --> Evidence["Evidence pack"] --> SSOT["SSOT proposal"] --> ADR["ADR (binding)"]
-  ADR -->|"Feedback loop"| Research
-  classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
-  class Research,POC,Evidence,SSOT,ADR step
-```
+| Layer          | Meaning                                                     | Canonical surfaces                                                                                                                                                                                                                             |
+| -------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tao`          | source of judgment and compression                          | [system/tao.md](../system/tao.md)                                                                                                                                                                                                              |
+| `constitution` | invariants derived from Tao                                 | [system/tao.md](../system/tao.md), [BP-023](operations/blueprint/bp-023-claim-centric-living-system-blueprint.md), [ADR-039](adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)                     |
+| `method`       | governed change grammar and operating procedure             | [OpenSpec lifecycle](../openspec/changes/README.md), [DEC-009](dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md), [Repository Governance Operating Model](guides/reference/repo-governance-operating-model.md) |
+| `use`          | concrete package, runtime, collaboration, and docs surfaces | [`packages/`](../packages/), `task/*` worktrees, [`tools/`](../tools/), [guides/](guides/README.md)                                                                                                                                            |
+| `evidence`     | proof, replay, and judged execution                         | `var/system/chronicle.jsonl`, [Runbook Registry](guides/reference/runbook-registry.md), `var/reports/*`, `var/artifacts/*`, `var/evidence/*`                                                                                                   |
 
----
+`constitution` is inside Tao. Do not add a separate `charter.md` unless the repository truly gains
+an independent governance boundary that cannot remain derived from Tao.
 
-## Documentation Map
+______________________________________________________________________
 
-### Core Documentation (Normative)
+## Document Roles
 
-| Section          | Purpose                             | Entry Point                                               |
-| ---------------- | ----------------------------------- | --------------------------------------------------------- |
-| Core Design      | Architecture, types, implementation | [core/README.md](architecture/README.md)                  |
-| ADRs             | Architecture decisions              | [adr-index.md](adr/adr-index.md)                          |
-| Reference Guides | Cheatsheets, glossary, runbooks     | [reference/README.md](guides/reference/README.md)         |
-| Usage Guides     | Code examples, migration            | [usage/README.md](guides/usage/README.md)                 |
-| Data Platform    | Data engineering patterns           | [data-platform/README.md](guides/data-platform/README.md) |
-| Performance      | Benchmarks, tuning, monitoring      | [perf/README.md](guides/perf/README.md)                   |
-| Design           | Style guides, organization          | [design/README.md](guides/design/README.md)               |
+| Surface                                                                                                                     | Owns                                                                        | Use when                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [`system/tao.md`](../system/tao.md)                                                                                         | source judgment, constitution, and boundary                                 | deciding whether a mechanism, package, or workflow should exist at all                           |
+| [`openspec/specs/README.md`](../openspec/specs/README.md) and [`openspec/changes/README.md`](../openspec/changes/README.md) | live behavior, subject contracts, and change intent                         | changing subject behavior, capability semantics, acceptance criteria, or transition closure      |
+| [ADRs](adr/README.md)                                                                                                       | durable architecture, runtime, package, and ontology decisions              | a choice changes invariants, ownership boundaries, or long-lived structure across subjects       |
+| [DECs](dec/README.md)                                                                                                       | tooling, collaboration, and projection decisions under accepted constraints | architecture is already decided, but execution shape or tool policy still needs a durable ruling |
+| [Guides](guides/README.md)                                                                                                  | method and use instructions                                                 | executing or auditing an accepted design                                                         |
+| [Studies](studies/README.md)                                                                                                | exploratory research and evaluation                                         | the idea is not yet promoted into active truth                                                   |
 
-### Studies Documentation (Exploratory)
+Escalation rule:
 
-| Section    | Purpose                             | Entry Point                                                   |
-| ---------- | ----------------------------------- | ------------------------------------------------------------- |
-| DolphinDB  | Vendor evaluation (15 categories)   | [dolphindb/README.md](studies/vendors/dolphindb/README.md)    |
-| Governance | Platform governance (14 categories) | [governance/README.md](studies/platform/governance/README.md) |
+1. start in `spec` when changing live behavior or acceptance semantics;
+1. escalate to `ADR` when the change alters kernel, ontology, runtime boundary, or durable structure;
+1. use `DEC` when the kernel and architecture stand, but collaboration, tooling, or projection policy still needs a durable decision.
 
----
+______________________________________________________________________
 
-## Navigation by Scenario
+## Fast Paths
 
-### Add a New Feature
+- Architecture and package ontology: [Framework Overview](architecture/framework-overview.md) -> [ADR Index](adr/adr-index.md) -> [ADR-041](adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
+- Change lifecycle and proof closure: [OpenSpec change workflow](../openspec/changes/README.md) -> [Runbook Registry](guides/reference/runbook-registry.md)
+- Collaboration and runtime: [DEC-009](dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md) -> [Temporal Runtime Playbook](guides/reference/temporal-migration-playbook.md) -> [Docker FIRST Runtime Governance Roadmap](guides/reference/docker-first-runtime-governance-roadmap.md)
+- Exploratory material: [Studies Index](studies/README.md)
 
-1. Review related ADRs: [ADR Index](adr/adr-index.md)
-1. Check core types: [Core Types Spec](architecture/type-system.md)
-1. Follow implementation guide: [Implementation Guide](architecture/implementation-roadmap.md)
-1. Write tests: [Testing Strategy](guides/reference/testing-strategy.md)
-
-### Debug Performance Issues
-
-1. Check resource limits: [Resource Limits Tuning](guides/perf/resource-limits-tuning.md)
-1. Use diagnostics: [Lifecycle Diagnostics](architecture/lifecycle-and-diagnostics.md)
-1. Troubleshoot: [Troubleshooting Guide](guides/perf/troubleshooting.md)
-
-### Write a New ADR
-
-1. Use template: [ADR Template](adr/templates/adr-template.md)
-1. Check dependencies: [ADR Dependency Map](adr/adr-dependency-map.md)
-1. Follow style guide: [Design Style Guide](guides/design/design-style-guide.md)
-1. Register document: [Registry Guide](operations/registry-guide.md)
-
-### Evaluate a New Technology
-
-1. Create research doc in [studies/](studies/README.md)
-1. Follow the existing research structure
-1. Prepare evidence pack: [POC Planning](studies/vendors/dolphindb/README.md)
-1. Promote to SSOT using the governance workflow
-
-### Set Up Development Environment
-
-1. One-page onboarding: [onboarding/getting-started.md](onboarding/getting-started.md)
-1. Repo layout: [Repo Layout](guides/reference/repo-layout.md)
-1. Run checks: [Runbook Registry](guides/reference/runbook-registry.md)
-1. IDE setup: [IDE Tooling](guides/reference/ide-tooling.md)
-
----
+______________________________________________________________________
 
 ## Building Documentation
 
@@ -172,7 +132,7 @@ python -m scripts.run.run_policy
 
 Full validation and publishing obligations: [NOTICE.md](operations/notice.md).
 
----
+______________________________________________________________________
 
 ## Key References
 
@@ -183,7 +143,7 @@ Full validation and publishing obligations: [NOTICE.md](operations/notice.md).
 - Runbook Registry: [Runbook Registry](guides/reference/runbook-registry.md)
 - Release Hub: [operations/release/README.md](operations/release/README.md)
 
----
+______________________________________________________________________
 
 ## Documentation Statistics
 
@@ -193,7 +153,7 @@ avoid manual drift:
 - SSOT registry: [operations/registry-guide.md](operations/registry-guide.md)
 - Size and link metrics: `var/artifacts/docs/metrics.json`
 
----
+______________________________________________________________________
 
 ## Contributing
 

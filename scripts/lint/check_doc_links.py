@@ -21,7 +21,6 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from functools import lru_cache
 from pathlib import Path
-from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Set
@@ -32,7 +31,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -114,17 +113,14 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         paths=paths,
         root=root,
         jobs=jobs,
         changed_only=changed_only,
         base=base,
         head=head,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -239,11 +235,7 @@ class _LinkChecker:
         warnings: List[str] = []
         checked_links = 0
         broken_links = 0
-        try:
-            content = read_text(file_path, encoding='utf-8')
-        except UnicodeDecodeError:
-            # Try with BOM
-            content = read_text(file_path, encoding='utf-8-sig')
+        content = read_text(file_path, encoding='utf-8')
 
         # Find all markdown links: [text](url)
         link_pattern = r'\[([^\]]+)\]\(([^\)]+)\)'
@@ -364,8 +356,8 @@ class _LinkChecker:
         heading = heading.lower()
         # Remove non-word punctuation; keep underscores to match common markdown sluggers.
         heading = re.sub(r'[^\w\s-]', '', heading)
-        # Convert each whitespace rune to one hyphen so stripped symbols preserve MyST-style gaps.
-        return re.sub(r'\s', '-', heading)
+        # Convert spaces to hyphens and keep leading hyphen when emoji/symbol prefixes are stripped.
+        return re.sub(r'\s+', '-', heading)
 
     def print_report(self) -> None:
         """Print link check report."""
@@ -445,7 +437,7 @@ def _load_anchors(path: Path) -> Set[str]:
     try:
         target_content = read_text(path, encoding='utf-8')
     except UnicodeDecodeError:
-        target_content = read_text(path, encoding='utf-8-sig')
+        target_content = read_text(path, encoding='utf-8')
 
     heading_pattern = r'^#{1,6}\s+(.+)$'
     headings = re.findall(heading_pattern, target_content, re.MULTILINE)

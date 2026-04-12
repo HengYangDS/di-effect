@@ -20,6 +20,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
+from di_effect_stdlib.io.text import open_text
 from di_effect_tooling.repo._module_layout_policy_common import _string_tuple
 
 # ============================================================================
@@ -288,7 +289,7 @@ def _has_python_shebang(path: Path) -> bool:
         bool: `True` when the file starts with a Python shebang.
     """
     try:
-        with path.open('r', encoding='utf-8', errors='ignore') as handle:
+        with open_text(path, encoding='utf-8', errors='ignore') as handle:
             first_line = handle.readline().strip().lower()
     except OSError:
         return False
@@ -394,7 +395,6 @@ def _glob_pattern_to_regex(pattern: str) -> str:
         str: Anchored regex string matching the glob.
     """
     escaped = re.escape(pattern)
-    escaped = escaped.replace(r'\/', '/')
     escaped = escaped.replace(r'\*\*/', r'(?:[^/]+/)*')
     escaped = escaped.replace(r'\*\*', r'.*')
     escaped = escaped.replace(r'\*', r'[^/]*')

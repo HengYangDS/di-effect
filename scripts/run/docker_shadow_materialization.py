@@ -21,6 +21,8 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.process.commands import decode_external_text
 from scripts.run import docker_shadow_state
 from scripts.run import docker_shadow_transfer
 
@@ -84,7 +86,7 @@ def _split_null_lines(payload: bytes) -> List[str]:
     for raw in payload.split(b'\0'):
         if not raw:
             continue
-        token = raw.decode('utf-8', errors='replace').strip().replace('\\', '/')
+        token = decode_external_text(raw).strip().replace('\\', '/')
         if not token or token in seen:
             continue
         seen.add(token)
@@ -92,7 +94,7 @@ def _split_null_lines(payload: bytes) -> List[str]:
     return items
 
 
-def parse_shadow_worktree_delta_status(payload: bytes) -> Tuple[List[str], List[str], List[str]]:
+def _parse_shadow_worktree_delta_status(payload: bytes) -> Tuple[List[str], List[str], List[str]]:
     """Parse one `git status --porcelain=v1 -z` payload into sync-back path buckets."""
     modified: List[str] = []
     deleted: List[str] = []
@@ -107,7 +109,7 @@ def parse_shadow_worktree_delta_status(payload: bytes) -> Tuple[List[str], List[
         index += 1
         if not raw_entry:
             continue
-        status_entry = raw_entry.decode('utf-8', errors='replace')
+        status_entry = decode_external_text(raw_entry)
         if len(status_entry) < 3:
             continue
         status = status_entry[:2]
@@ -157,7 +159,7 @@ def _source_worktree_delta(
         root,
         ['status', '--porcelain=v1', '-z', '--untracked-files=all'],
     )
-    return parse_shadow_worktree_delta_status(payload)
+    return _parse_shadow_worktree_delta_status(payload)
 
 
 def _snapshot_paths(
@@ -275,7 +277,7 @@ def _write_git_alternates_file_local(shadow_root: Path, source_objects_dir: str)
     """Write one local shadow alternates file that reuses the source object store."""
     alternates_path = shadow_root / Path(_GIT_OBJECTS_ALTERNATES_RELATIVE)
     alternates_path.parent.mkdir(parents=True, exist_ok=True)
-    alternates_path.write_text('{0}\n'.format(str(source_objects_dir).strip()), encoding='utf-8')
+    write_text(alternates_path, '{0}\n'.format(str(source_objects_dir).strip()), encoding='utf-8')
 
 
 def _run_repo_git_capture_bytes_host(
@@ -315,7 +317,7 @@ def _run_repo_git_capture_bytes_host(
     if code != 0:
         message = 'Failed to {0}: {1}'.format(
             error_context,
-            stderr.decode('utf-8', errors='replace').strip(),
+            decode_external_text(stderr).strip(),
         )
         raise RuntimeError(message)
     return stdout
@@ -397,7 +399,7 @@ def _write_git_alternates_file_host(
 
 def _normalize_shadow_rel_path(raw: bytes) -> str:
     """Return one normalized repo-relative path token from one git byte payload."""
-    return raw.decode('utf-8', errors='replace').strip().replace('\\', '/')
+    return decode_external_text(raw).strip().replace('\\', '/')
 
 
 def _append_shadow_path(
@@ -415,7 +417,7 @@ def _append_shadow_path(
 
 def _decode_git_path_payload(payload: bytes) -> Optional[str]:
     """Decode one git path payload into one normalized absolute path token."""
-    token = payload.decode('utf-8', errors='replace').strip().replace('\\', '/')
+    token = decode_external_text(payload).strip().replace('\\', '/')
     return token or None
 
 
@@ -442,7 +444,7 @@ def _extra_snapshot_paths(root: Path, env: Dict[str, str]) -> List[str]:
     return items
 
 
-def materialize_shadow_local(
+def _materialize_shadow_local(
     source_root: Path,
     shadow_root: Path,
     env: Dict[str, str],
@@ -472,7 +474,7 @@ def materialize_shadow_local(
         run_git_null_lines_fn=run_git_null_lines_fn,
         include_git_objects=not bool(source_objects_dir),
     )
-    docker_shadow_transfer.copy_snapshot_paths_local(source_root, shadow_root, rel_paths)
+    docker_shadow_transfer._copy_snapshot_paths_local(source_root, shadow_root, rel_paths)
     if source_objects_dir:
         _write_git_alternates_file_local(
             shadow_root,
@@ -480,7 +482,7 @@ def materialize_shadow_local(
         )
 
 
-def materialize_shadow_host(
+def _materialize_shadow_host(
     root: Path,
     service: str,
     shadow_root: str,
@@ -543,7 +545,7 @@ def materialize_shadow_host(
         run_git_null_lines_fn=run_git_null_lines_fn,
         include_git_objects=not bool(source_objects_dir),
     )
-    docker_shadow_transfer.copy_snapshot_paths_host(
+    docker_shadow_transfer._copy_snapshot_paths_host(
         root,
         extract_command=exec_command_builder(
             command=['tar', '-xf', '-', '-C', str(shadow_root)],
@@ -566,7 +568,7 @@ def materialize_shadow_host(
     return str(source_objects_dir or '')
 
 
-def unique_rel_paths(*groups: Sequence[str]) -> List[str]:
+def _unique_rel_paths(*groups: Sequence[str]) -> List[str]:
     """Return a stable unique path list from one or more repo-relative path groups.
 
     Args:
@@ -618,7 +620,7 @@ def _store_shadow_state_from_source(
         source_root,
         shadow_root=shadow_root,
         head=head,
-        dirty_paths=unique_rel_paths(modified, deleted, untracked),
+        dirty_paths=_unique_rel_paths(modified, deleted, untracked),
         docker_container_id=docker_container_id,
         docker_source_objects_dir=docker_source_objects_dir,
         docker_alternates_target=docker_alternates_target,
@@ -654,7 +656,7 @@ def _should_refresh_shadow_root(
         source_root,
         run_git_capture_bytes_fn=run_git_capture_bytes_fn,
     )
-    current_dirty = set(unique_rel_paths(modified, deleted, untracked))
+    current_dirty = set(_unique_rel_paths(modified, deleted, untracked))
     previous_dirty = {
         str(item or '').strip().replace('\\', '/')
         for item in state.get('dirty_paths', [])
@@ -665,7 +667,7 @@ def _should_refresh_shadow_root(
     return can_refresh, head, modified, deleted, untracked
 
 
-def refresh_shadow_local(
+def _refresh_shadow_local(
     source_root: Path,
     shadow_root: Path,
     env: Dict[str, str],
@@ -694,7 +696,7 @@ def refresh_shadow_local(
         source_root,
         run_git_capture_bytes_fn=run_git_capture_bytes_fn,
     )
-    rel_paths = unique_rel_paths(
+    rel_paths = _unique_rel_paths(
         modified,
         untracked,
         _refresh_git_metadata_paths(
@@ -703,7 +705,7 @@ def refresh_shadow_local(
         ),
         _extra_snapshot_paths(source_root, env),
     )
-    docker_shadow_transfer.copy_snapshot_paths_local(source_root, shadow_root, rel_paths)
+    docker_shadow_transfer._copy_snapshot_paths_local(source_root, shadow_root, rel_paths)
     if source_objects_dir:
         _write_git_alternates_file_local(
             shadow_root,
@@ -712,7 +714,7 @@ def refresh_shadow_local(
     return True
 
 
-def refresh_shadow_host(
+def _refresh_shadow_host(
     root: Path,
     service: str,
     shadow_root: str,
@@ -778,7 +780,7 @@ def refresh_shadow_host(
                 container_id=container_id,
                 source_objects_dir=str(source_objects_dir),
             )
-    rel_paths = unique_rel_paths(
+    rel_paths = _unique_rel_paths(
         modified,
         untracked,
         _refresh_git_metadata_paths(
@@ -787,7 +789,7 @@ def refresh_shadow_host(
         ),
         _extra_snapshot_paths(root, env),
     )
-    docker_shadow_transfer.copy_snapshot_paths_host(
+    docker_shadow_transfer._copy_snapshot_paths_host(
         root,
         extract_command=exec_command_builder(
             command=['tar', '-xf', '-', '-C', str(shadow_root)],

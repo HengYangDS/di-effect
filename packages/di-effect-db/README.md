@@ -1,8 +1,12 @@
 # di-effect-db
 
-Database session helpers for di-effect.
+Database provider helpers for di-effect.
 
----
+Provider-neutral adapter lifecycle primitives now live in
+[`di-effect-adapters`](../di-effect-adapters/README.md); `di-effect-db` remains the staging host
+for database-specific residue.
+
+______________________________________________________________________
 
 ## Modules
 
@@ -16,7 +20,7 @@ Database session helpers for di-effect.
 - `di_effect_db.sql`
 - `di_effect_db.sqlalchemy`
 
----
+______________________________________________________________________
 
 ## Usage
 
@@ -26,7 +30,7 @@ import di_effect_db.dolphindb
 
 Import explicit submodules; the package root exports no public API.
 
----
+______________________________________________________________________
 
 ## Optional extras
 
@@ -41,7 +45,7 @@ Import explicit submodules; the package root exports no public API.
 
 See [`pyproject.toml`](pyproject.toml) for exact requirements.
 
----
+______________________________________________________________________
 
 ## Docs
 

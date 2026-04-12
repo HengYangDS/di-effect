@@ -356,4 +356,4 @@ def _split_facet_values(raw: str) -> Tuple[str, ...]:
 # Module State
 # ============================================================================
 
-_DYNAMIC_FACET_CATALOG = {}  # type: Dict[str, DynamicFacetAxis]
+_DYNAMIC_FACET_CATALOG: Dict[str, DynamicFacetAxis] = {}

@@ -119,8 +119,8 @@ def _apply_payload(payload: dict) -> None:
 # Module State
 # ============================================================================
 
-DOC_REDIRECT_MAPPING_REDIRECTS_PATH = ''  # type: str
-DOC_REDIRECT_MAPPING_SOURCES = ()  # type: Tuple[DocRedirectMappingSource, ...]
+DOC_REDIRECT_MAPPING_REDIRECTS_PATH: str = ''
+DOC_REDIRECT_MAPPING_SOURCES: Tuple[DocRedirectMappingSource, ...] = ()
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_REDIRECT_MAPPING_POLICY_ENV,

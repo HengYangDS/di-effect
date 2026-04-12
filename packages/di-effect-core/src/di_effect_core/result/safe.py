@@ -117,7 +117,7 @@ def map_safe(
         Result[F, U]: Mapped Result or Failure when mapping raises.
     """
     if isinstance(result, Failure):
-        return cast(Result, result)
+        return cast(Result[F, U], result)
     exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.map(fn)
@@ -148,7 +148,7 @@ def flat_map_safe(
         Result[F, U]: Flattened Result or Failure when mapping raises.
     """
     if isinstance(result, Failure):
-        return cast(Result, result)
+        return cast(Result[F, U], result)
     exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.flat_map(fn)

@@ -23,10 +23,11 @@ from typing import List
 from typing import Optional
 
 from di_effect_compat.datetime import date_fromisoformat
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -73,10 +74,9 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the OpenSpec affected-doc impact check."""
-    args = SimpleNamespace(changes_dir=changes_dir)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        changes_dir=changes_dir,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -103,7 +103,7 @@ def _check_doc_impact(
         return violations
 
     for md_file in sorted(changes_path.rglob('*.md')):
-        text = md_file.read_text('utf-8', errors='replace')[:5000]
+        text = read_text(md_file, encoding='utf-8')[:5000]
         affected = _extract_affected_ids(text)
         if not affected:
             continue

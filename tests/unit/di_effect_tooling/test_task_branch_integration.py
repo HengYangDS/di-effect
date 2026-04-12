@@ -149,29 +149,29 @@ def test_integrate_task_branch_replays_commits_promotes_release_and_pushes(
     assert result.replayed_commits == ('c1', 'c2')
     assert result.promoted_release_branch == 'master'
     assert result.pushed_refs == ('dev', 'master')
-    assert run_command.call_args_list[1][0][0] == ['git', 'reset', '--hard', 'origin/dev']
-    assert run_command.call_args_list[5][0][0] == ['git', 'cherry', 'origin/dev', 'task/demo']
+    assert run_command.call_args_list[1].args[0] == ['git', 'reset', '--hard', 'origin/dev']
+    assert run_command.call_args_list[5].args[0] == ['git', 'cherry', 'origin/dev', 'task/demo']
     _assert_hook_isolated_command(
-        run_command.call_args_list[6][0][0],
+        run_command.call_args_list[6].args[0],
         'cherry-pick',
         'c1',
         'c2',
     )
     _assert_hook_isolated_command(
-        run_command.call_args_list[7][0][0],
+        run_command.call_args_list[7].args[0],
         'merge',
         '--ff-only',
         'integration/dev',
     )
-    assert run_command.call_args_list[8][0][0] == [
+    assert run_command.call_args_list[8].args[0] == [
         'git',
         'merge-base',
         '--is-ancestor',
         'master',
         'dev',
     ]
-    assert run_command.call_args_list[9][0][0] == ['git', 'branch', '-f', 'master', 'dev']
-    assert run_command.call_args_list[10][0][0] == ['git', 'push', 'origin', 'dev', 'master']
+    assert run_command.call_args_list[9].args[0] == ['git', 'branch', '-f', 'master', 'dev']
+    assert run_command.call_args_list[10].args[0] == ['git', 'push', 'origin', 'dev', 'master']
 
 
 def test_integrate_task_branch_rejects_dirty_integration_worktree(tmp_path: Path) -> None:
@@ -274,7 +274,7 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
     assert result.replayed_commits == ()
     assert result.promoted_release_branch is None
     assert result.pushed_refs == ()
-    commands = [call[0][0] for call in run_command.call_args_list]
+    commands = [call.args[0] for call in run_command.call_args_list]
     assert commands[:4] == [
         ['git', 'reset', '--hard', 'origin/dev'],
         ['git', 'merge-base', 'origin/dev', 'task/demo'],
@@ -366,7 +366,7 @@ def test_source_replay_commits_skips_patch_equivalent_commits(tmp_path: Path) ->
         )
 
     assert result == ('c2',)
-    assert run_git.call_args_list[2][0][1] == ['cherry', 'origin/dev', 'task/demo']
+    assert run_git.call_args_list[2].args[1] == ['cherry', 'origin/dev', 'task/demo']
 
 
 def test_source_replay_commits_raises_when_cherry_inspection_fails(tmp_path: Path) -> None:
@@ -406,7 +406,7 @@ def test_cherry_pick_commits_aborts_and_raises_on_failure(tmp_path: Path) -> Non
     ) as run_git, pytest.raises(RuntimeError, match='Failed to replay task commits'):
         module._cherry_pick_commits(tmp_path, ('c1', 'c2'))  # noqa: SLF001
 
-    assert run_git.call_args_list[1][0][1] == ['cherry-pick', '--abort']
+    assert run_git.call_args_list[1].args[1] == ['cherry-pick', '--abort']
 
 
 def test_promote_release_branch_rejects_missing_release_branch(tmp_path: Path) -> None:
@@ -447,7 +447,7 @@ def test_push_updated_refs_deduplicates_before_push(tmp_path: Path) -> None:
             refs=('dev', 'master', 'dev', ''),
         )
 
-    assert run_git.call_args[0][1] == ['push', 'origin', 'dev', 'master']
+    assert run_git.call_args.args[1] == ['push', 'origin', 'dev', 'master']
 
 
 def test_release_branch_name_rejects_blank_policy_token() -> None:
@@ -542,7 +542,7 @@ def test_export_submit_branch_replays_commits_materializes_branch_and_pushes(
     assert result.replayed_commits == ('c1', 'c2')
     assert result.exported_commit == 'submitsha'
     assert result.pushed_refs == ('submit/demo',)
-    commands_seen = [call[0][0] for call in run_command.call_args_list]
+    commands_seen = [call.args[0] for call in run_command.call_args_list]
     assert commands_seen[1:5] == [
         ['git', 'reset', '--hard', 'origin/dev'],
         ['git', 'merge-base', 'origin/dev', 'task/demo'],

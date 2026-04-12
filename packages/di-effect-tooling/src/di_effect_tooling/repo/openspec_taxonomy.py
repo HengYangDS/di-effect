@@ -126,7 +126,7 @@ def read_live_capability_catalog(root: Path) -> Dict[str, str]:
     catalog: Dict[str, str] = {}
     for capability_dir in live_capability_dirs(root):
         spec_path = capability_dir / 'spec.md'
-        text = read_text(spec_path, encoding='utf-8-sig', errors='replace')
+        text = read_text(spec_path, encoding='utf-8')
         purpose = extract_capability_purpose(text)
         if not purpose:
             rel_path = spec_path.relative_to(root).as_posix()

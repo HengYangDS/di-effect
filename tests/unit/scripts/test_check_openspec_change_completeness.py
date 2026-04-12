@@ -38,10 +38,18 @@ def _patch_common(monkeypatch, tmp_path: Path, captured: List[str], audits) -> N
         'scripts.checks.check_openspec_change_completeness.read_openspec_workspace_consistency',
         lambda *_a, **_kw: _consistency(),
     )
+    monkeypatch.setattr(
+        'scripts.checks.check_openspec_change_completeness.routing_workspace_governance_findings_for_entries',
+        lambda *_a, **_kw: (),
+    )
 
 
-def _audit(errors=(), warnings=()):
-    return SimpleNamespace(errors=tuple(errors), warnings=tuple(warnings))
+def _audit(errors=(), warnings=(), routing_entries=()):
+    return SimpleNamespace(
+        errors=tuple(errors),
+        warnings=tuple(warnings),
+        routing_entries=tuple(routing_entries),
+    )
 
 
 def _overlap(
@@ -201,6 +209,35 @@ def test_main_emits_warnings_and_fails_on_errors(monkeypatch, tmp_path: Path) ->
     )
     assert (
         'Each active change folder must contain at least: .openspec.yaml, proposal.md, tasks.md'
+        in captured[0]
+    )
+
+
+def test_main_fails_when_active_subject_is_reused_across_changes(monkeypatch, tmp_path: Path) -> None:
+    captured: List[str] = []
+    _patch_common(monkeypatch, tmp_path, captured, (_audit(), _audit()))
+    monkeypatch.setattr(
+        'scripts.checks.check_openspec_change_completeness.routing_workspace_governance_findings_for_entries',
+        lambda *_a, **_kw: (
+            SimpleNamespace(
+                is_blocking=True,
+                text=(
+                    'openspec/changes: subject `fast-proof-runtime` appears in multiple active '
+                    'changes: `change-a` -> `proof-lane-execution`, '
+                    '`change-b` -> `control-plane-coordination`; merge the work or split the '
+                    'subject boundary before implementation'
+                ),
+            ),
+        ),
+    )
+
+    assert main() == 1
+    assert len(captured) == 1
+    assert 'OpenSpec Change Completeness' in captured[0]
+    assert (
+        '- openspec/changes: subject `fast-proof-runtime` appears in multiple active changes: '
+        '`change-a` -> `proof-lane-execution`, `change-b` -> `control-plane-coordination`; '
+        'merge the work or split the subject boundary before implementation'
         in captured[0]
     )
 

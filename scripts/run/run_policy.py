@@ -4,10 +4,9 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
 from functools import partial
+from pathlib import Path
 from types import SimpleNamespace
-from typing import List
 from typing import Optional
 
 from di_effect_stdlib.config.env import get_env
@@ -15,7 +14,7 @@ from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -219,7 +218,12 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run policy gates based on configured mode and changes."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         verbose_output=verbose_output,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
@@ -238,15 +242,12 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         mermaid_cache=mermaid_cache,
         mermaid_config=mermaid_config,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    policy_modes.apply_policy_mode(args)
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute policy gates based on configured mode and changes."""
+    policy_modes._apply_policy_mode(args)
     if args.docs_changed_only is None:
         default_docs_changed = args.policy_mode in {
             policy_constants.POLICY_MODE_FAST,
@@ -272,7 +273,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         args.cli_changed_only = get_env_bool(
             policy_constants.POLICY_CLI_CHANGED_ENV, default=default_cli_changed
         )
-    policy_modes.validate_list_mode(args)
+    policy_modes._validate_list_mode(args)
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     if args.fast:
         args.changed_only = True
@@ -284,9 +285,9 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         change_flags = {}
         docs_scoped_files = None
     else:
-        changed_files, change_flags = policy_changes.resolve_changed(root, args)
-        docs_scoped_files = policy_changes.resolve_docs_scoped_files(root, args, changed_files)
-    section_governance_stage = policy_modes.resolve_section_governance_stage(args.policy_mode)
+        changed_files, change_flags = policy_changes._resolve_changed(root, args)
+        docs_scoped_files = policy_changes._resolve_docs_scoped_files(root, args, changed_files)
+    section_governance_stage = policy_modes._resolve_section_governance_stage(args.policy_mode)
     work_tracking_lock_strict_readiness = get_env_bool(
         policy_constants.POLICY_WORK_TRACKING_STRICT_READINESS_ENV,
         default=False,
@@ -318,7 +319,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         default=False,
     )
     build_policy_steps = partial(
-        policy_step_builder.build_policy_steps,
+        policy_step_builder._policy_steps,
         env_get=get_env,
         env_get_bool_fn=get_env_bool,
     )
@@ -347,9 +348,9 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         planning_archive_candidate_queue_dry_run_enabled,
         non_semantic_naming_enabled,
     )
-    steps = policy_shared.attach_step_groups(steps)
+    steps = policy_shared._attach_step_groups(steps)
     if args.list_gates:
-        policy_listing.emit_gate_list(
+        policy_listing._emit_gate_list(
             steps,
             changed_only=args.changed_only,
             change_flags=change_flags,
@@ -399,7 +400,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     if args.cli_changed_only and changed_files is None:
         evidence.emit('cli_changed_only requested but diff unavailable; running full CLI checks.')
 
-    changed_files, change_flags, docs_scoped_files, steps = policy_changes.handle_changed_only(
+    changed_files, change_flags, docs_scoped_files, steps = policy_changes._handle_changed_only(
         args=args,
         changed_files=changed_files,
         change_flags=change_flags,
@@ -410,7 +411,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         build_steps=build_policy_steps,
         assumption_recorder=record_assumption,
     )
-    manifest_path = policy_changes.configure_changed_scope_env(
+    manifest_path = policy_changes._configure_changed_scope_env(
         env,
         root=root,
         changed_only=bool(args.changed_only),
@@ -419,11 +420,11 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     )
     if manifest_path is not None and args.verbose_output:
         evidence.emit('changed_scope_manifest={0}'.format(manifest_path))
-    steps = policy_shared.attach_step_groups(steps)
+    steps = policy_shared._attach_step_groups(steps)
 
     exit_code = 0
     try:
-        exit_code, ran_any, timings = policy_execution.run_steps(
+        exit_code, ran_any, timings = policy_execution._run_steps(
             steps,
             args=args,
             env=env,
@@ -432,8 +433,8 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             change_flags=change_flags,
             changed_files=changed_files,
         )
-        policy_execution.emit_timing_summary(evidence, timings, verbose=args.verbose_output)
-        exit_code = policy_execution.record_timing_telemetry(
+        policy_execution._emit_timing_summary(evidence, timings, verbose=args.verbose_output)
+        exit_code = policy_execution._record_timing_telemetry(
             evidence=evidence,
             root=root,
             policy_mode=args.policy_mode,

@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -22,6 +23,10 @@ def _write(path: Path, content: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding='utf-8')
     return path
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 
 def _write_pyproject(package_dir: Path, dependencies: str) -> Path:
@@ -56,18 +61,6 @@ def test_scan_file_flags_typing_symbol_import_from_typing(tmp_path: Path) -> Non
 
     assert uses_typing_extensions is False
     assert hits == [(1, 'from typing import Protocol')]
-
-
-def test_scan_file_flags_typed_dict_import_from_typing(tmp_path: Path) -> None:
-    path = _write(
-        tmp_path / 'demo.py',
-        'from typing import TypedDict\n\nclass Demo(TypedDict):\n    value: str\n',
-    )
-
-    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
-
-    assert uses_typing_extensions is False
-    assert hits == [(1, 'from typing import TypedDict')]
 
 
 def test_scan_file_flags_typing_symbol_via_alias_attribute(tmp_path: Path) -> None:
@@ -524,7 +517,9 @@ def test_main_flags_missing_typing_extensions_dependency(
                             'use typing_extensions instead of typing backports from typing',
                             'use di_effect_compat.attrs instead of attrs or dataclasses',
                             'declare runtime dependency `typing-extensions` when importing typing_extensions',
-                            'scripts must use di_effect_stdlib.config.loaders.files.load_toml_file for TOML parsing',
+                            'fixed config readers must use di_effect_stdlib.config.loaders.files.load_toml_mapping, '
+                            'di_effect_stdlib.config.loaders.files.load_optional_toml_mapping, '
+                            'or di_effect_stdlib.config.loaders.files.load_json_mapping',
                         ],
                     ),
                 ],
@@ -692,7 +687,7 @@ def test_run_skips_on_cache_hit(tmp_path: Path, monkeypatch) -> None:
     messages = []
 
     monkeypatch.setenv(module.CACHE_ENV, '1')
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)  # noqa: SLF001
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, 'package_src_paths', lambda _root: [package_dir / 'src'])  # noqa: SLF001
     monkeypatch.setattr(module, '_resolve_scan_targets', lambda _root, _paths: [target])  # noqa: SLF001
@@ -758,7 +753,7 @@ def test_run_backfills_repo_state_on_fingerprint_cache_hit(tmp_path: Path, monke
     saved = []
 
     monkeypatch.setenv(module.CACHE_ENV, '1')
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)  # noqa: SLF001
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, 'package_src_paths', lambda _root: [package_dir / 'src'])  # noqa: SLF001
     monkeypatch.setattr(module, '_resolve_scan_targets', lambda _root, _paths: [target])  # noqa: SLF001
@@ -814,7 +809,7 @@ def test_run_only_saves_cache_after_success(tmp_path: Path, monkeypatch) -> None
     saved = []
 
     monkeypatch.setenv(module.CACHE_ENV, '1')
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)  # noqa: SLF001
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, 'package_src_paths', lambda _root: [package_dir / 'src'])  # noqa: SLF001
     monkeypatch.setattr(module, '_resolve_scan_targets', lambda _root, _paths: [target])  # noqa: SLF001
@@ -891,7 +886,7 @@ def test_run_reuses_directory_script_scope_for_all_child_files(
     is_script_calls = []
     scan_calls = []
 
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)  # noqa: SLF001
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)  # noqa: SLF001
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, 'package_src_paths', lambda _root: [])  # noqa: SLF001
     monkeypatch.setattr(

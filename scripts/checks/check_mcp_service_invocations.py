@@ -10,19 +10,21 @@ Exit codes:
 # Imports
 # ============================================================================
 
-import json
 import os
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
 from typing import Dict
+from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Set
 
 from di_effect_compat.datetime import datetime_fromisoformat
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import load_optional_jsonl_mappings
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
@@ -31,8 +33,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.mcp_service_scope import normalize_changed_paths
-from di_effect_tooling.repo.mcp_service_scope import resolve_required_services
+from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -47,14 +48,70 @@ EVENT_LOG_PATH_ENV = 'DI_EFFECT_MCP_EVENT_LOG_PATH'
 BYPASS_ENV = 'DI_EFFECT_ALLOW_MCP_SERVICE_BYPASS'
 BYPASS_REASON_ENV = 'DI_EFFECT_MCP_SERVICE_BYPASS_REASON'
 
+_SERVICE_EXPANSIONS = {
+    'mcp-core': ('di-effect-ssot', 'di-effect-runbook', 'di-effect-agents', 'openspec'),
+}
+_SENSITIVE_RULES = (
+    {
+        'service': 'openspec',
+        'prefixes': (
+            'openspec/',
+            'scripts/run/run_spec_toolchain_probe.py',
+            'packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py',
+            'docs/guides/reference/spec-workflow.md',
+        ),
+    },
+    {
+        'service': 'mcp-core',
+        'prefixes': (
+            '.config/tooling/mcp/',
+            'packages/di-effect-tooling/src/di_effect_tooling/mcp/',
+            'tools/mcp/',
+        ),
+    },
+    {
+        'service': 'youtrack',
+        'prefixes': (
+            'tools/youtrack/',
+            'scripts/run/run_youtrack_',
+            'scripts/run/run_work_tracking_',
+            'scripts/checks/check_work_tracking_control_plane_lock.py',
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/',
+        ),
+    },
+)
+
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
+def _normalize_paths(paths: Iterable[str]) -> List[str]:
+    """Normalize changed-file paths."""
+    return [normalize_slash_path(path).lstrip('./') for path in paths]
+
+
 def _format_service_list(services: Sequence[str]) -> str:
     """Return one stable comma-separated service list."""
     return ', '.join(str(service) for service in services)
+
+
+def _required_services(paths: Sequence[str]) -> List[str]:
+    """Resolve required services from changed-file paths."""
+    requested: Set[str] = set()
+    for path in paths:
+        for rule in _SENSITIVE_RULES:
+            prefixes = tuple(str(item) for item in rule.get('prefixes', ()))
+            if path.startswith(prefixes):
+                requested.add(str(rule['service']))
+    expanded: Set[str] = set()
+    for name in sorted(requested):
+        aliases = _SERVICE_EXPANSIONS.get(name)
+        if aliases:
+            expanded.update(str(item) for item in aliases)
+        else:
+            expanded.add(name)
+    return sorted(expanded)
 
 
 def _event_services(name: str) -> Set[str]:
@@ -103,20 +160,9 @@ def _resolve_event_log_path(root: Path) -> Path:
 
 def _load_recent_events(path: Path, *, max_age_hours: int) -> List[Dict[str, object]]:
     """Load and filter recent MCP event records."""
-    if not path.exists():
-        return []
     cutoff = datetime.now(timezone.utc) - timedelta(hours=max_age_hours)
     events: List[Dict[str, object]] = []
-    for raw in path.read_text(encoding='utf-8').splitlines():
-        text = raw.strip()
-        if not text:
-            continue
-        try:
-            payload = json.loads(text)
-        except json.JSONDecodeError:
-            continue
-        if not isinstance(payload, dict):
-            continue
+    for payload in load_optional_jsonl_mappings(path, skip_invalid=True):
         timestamp = _parse_timestamp(payload.get('timestamp_utc'))
         if timestamp is None or timestamp < cutoff:
             continue
@@ -213,13 +259,6 @@ def _missing_service_issues(
     ]
 
 
-def _append_event(path: Path, payload: Dict[str, object]) -> None:
-    """Append one machine-readable event payload to JSONL log."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('a', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(payload, ensure_ascii=True, sort_keys=True) + '\n')
-
-
 def _emit_bypass_audit_event(
     *,
     events_path: Path,
@@ -238,7 +277,7 @@ def _emit_bypass_audit_event(
         'missing_services': list(missing_services),
         'changed_paths': list(changed_paths),
     }
-    _append_event(events_path, payload)
+    append_jsonl_mapping(events_path, payload, ensure_parent=True)
 
 
 # ============================================================================
@@ -258,8 +297,8 @@ def main() -> int:
         emit_check_skip(title, reason='no changed files')
         return 0
 
-    normalized = normalize_changed_paths(changed)
-    required = resolve_required_services(normalized)
+    normalized = _normalize_paths(changed)
+    required = _required_services(normalized)
     if not required:
         emit_check_skip(title, reason='no MCP-sensitive service changes')
         return 0

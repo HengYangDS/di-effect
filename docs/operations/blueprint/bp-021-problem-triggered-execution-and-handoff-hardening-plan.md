@@ -14,7 +14,7 @@
 1. 阶段 1：触发式统一执行入口。
 1. 阶段 2：checkpoint/handoff 可恢复性硬化。
 
----
+______________________________________________________________________
 
 ## 阶段 1（触发式统一执行入口）
 
@@ -55,7 +55,7 @@
 
 1. latest：`var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
 1. archive：`var/artifacts/autonomy/problem_triggered_acceptance/archive/`
-1. index：`var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson`
+1. index：`var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`
 
 报告核心字段：
 
@@ -64,7 +64,7 @@
 1. `summary.status/failed_steps`
 1. `next_actions`
 
----
+______________________________________________________________________
 
 ## 阶段 2（Checkpoint/Handoff 可恢复性硬化）
 
@@ -97,7 +97,7 @@
 1. 新生成 handoff 可直接用于恢复，不依赖额外日志追查。
 1. checkpoint JSON 与 handoff markdown 同步包含证据与动作信息。
 
----
+______________________________________________________________________
 
 ## 验收门
 
@@ -108,9 +108,10 @@
    - `test_run_cutover_stage_rollout.py`
 
 1. 文档门：`python -m scripts.run.run_doc_checks_fast`
+
 1. 策略门：`python -m scripts.run.run_policy --mode fast --changed-only`
 
----
+______________________________________________________________________
 
 ## 非目标
 
@@ -118,7 +119,7 @@
 1. 不引入新的 control-plane 私有旁路。
 1. 不修改历史 handoff 文件内容（仅对新产物生效）。
 
----
+______________________________________________________________________
 
 ## 实跑证据（2026-03-20）
 
@@ -140,9 +141,9 @@
 统一证据路径：
 
 1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
-1. `var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson`
+1. `var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`
 
----
+______________________________________________________________________
 
 ## 增量实跑证据（2026-03-21）
 
@@ -164,4 +165,4 @@
 统一证据路径：
 
 1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
-1. `var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson`
+1. `var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`

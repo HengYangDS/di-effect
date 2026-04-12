@@ -351,7 +351,9 @@ def _summarize_state(state: Mapping[str, object]) -> Dict[str, object]:
                 'id': str(item.get('id', '') or '').strip(),
                 'type': str(item.get('type', '') or '').strip(),
                 'identifier': detail_identifier(item),
-                'auth_module_id': str(_coerce_dict(item.get('authModule')).get('id', '') or '').strip(),
+                'auth_module_id': str(
+                    _coerce_dict(item.get('authModule')).get('id', '') or ''
+                ).strip(),
                 'auth_module_name': str(
                     _coerce_dict(item.get('authModule')).get('name', '') or ''
                 ).strip(),

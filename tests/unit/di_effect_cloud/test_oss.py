@@ -6,11 +6,11 @@
 
 import pytest
 
+from di_effect_adapters.object_store import parse_object_store_uri
 from di_effect_cloud.oss import OssCredentials
 from di_effect_cloud.oss import create_oss_auth
 from di_effect_cloud.oss import create_oss_bucket
 from di_effect_cloud.oss import load_oss_credentials
-from di_effect_cloud.oss import parse_oss_uri
 from di_effect_cloud.oss import read_oss_object
 from di_effect_cloud.oss import write_oss_object
 
@@ -159,11 +159,11 @@ def test_create_oss_bucket_uses_auth_and_endpoint():
 
 
 def test_parse_oss_uri():
-    assert parse_oss_uri('oss://bucket/key') == ('bucket', 'key')
+    assert parse_object_store_uri('oss://bucket/key', scheme='oss') == ('bucket', 'key')
     with pytest.raises(ValueError):
-        parse_oss_uri('http://bucket/key')
+        parse_object_store_uri('http://bucket/key', scheme='oss')
     with pytest.raises(ValueError):
-        parse_oss_uri('oss://bucket/')
+        parse_object_store_uri('oss://bucket/', scheme='oss')
 
 
 def test_read_write_oss_object_with_bucket():
@@ -208,7 +208,7 @@ def test_write_oss_object_requires_putter():
         write_oss_object('oss://bucket/key', b'data', bucket=FakeBucket())
 
 
-def test_write_oss_object_coerces_bytearray_and_memoryview():
+def test_write_oss_object_coerces_bytearray():
     class FakeBucket:
         def __init__(self):
             self.payloads = []
@@ -219,9 +219,7 @@ def test_write_oss_object_coerces_bytearray_and_memoryview():
     bucket = FakeBucket()
     size = write_oss_object('oss://bucket/key', bytearray(b'data'), bucket=bucket)
     assert size == 4
-    size = write_oss_object('oss://bucket/key', memoryview(b'view'), bucket=bucket)
-    assert size == 4
-    assert bucket.payloads == [b'data', b'view']
+    assert bucket.payloads == [b'data']
 
 
 def test_write_oss_object_rejects_invalid_payload():

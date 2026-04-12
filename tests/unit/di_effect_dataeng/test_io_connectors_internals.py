@@ -9,6 +9,7 @@ import pytest
 import di_effect_dataeng.io_connectors.api as io_connectors_api
 import di_effect_dataeng.io_connectors.base as io_connectors_base
 import di_effect_dataeng.io_connectors.ftp as io_connectors_ftp
+from di_effect_adapters.object_store import coerce_object_payload_bytes
 from di_effect_data.metadata_keys import DDB_DATABASE
 from di_effect_data.metadata_keys import DDB_TABLE_TYPE
 
@@ -32,8 +33,8 @@ def test_merge_ddb_params_preserves_explicit():
     assert merged[DDB_DATABASE] == 'db'
 
 
-def test_coerce_bytes_and_encode_jsonl():
-    payload = io_connectors_base._coerce_bytes(memoryview(b'data'))
+def test_encode_jsonl_reuses_shared_payload_coercion():
+    payload = coerce_object_payload_bytes(memoryview(b'data'))
     assert payload == b'data'
 
     rows = [{'a': 1}, {'b': 2}]

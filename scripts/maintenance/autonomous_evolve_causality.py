@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -14,12 +13,14 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.evidence.session import EvidenceSession
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_WEIGHTS_JSON
-from di_effect_tooling.workflow.telemetry import parse_float
-from di_effect_tooling.workflow.telemetry import parse_int
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
+from di_effect_tooling.workflow.coercion import parse_float
+from di_effect_tooling.workflow.coercion import parse_int
+from di_effect_tooling.workflow.coercion import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -37,6 +38,7 @@ CAUSALITY_ALERT_MIN_STREAK = 2
 # ============================================================================
 
 
+
 def _utc_now() -> str:
     """Return current UTC timestamp in ISO8601 Z format."""
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -44,25 +46,12 @@ def _utc_now() -> str:
 
 def _capture_skill_snapshot(root: Path) -> Dict[str, object]:
     """Capture current skill scoring/opportunity snapshot."""
-    weights_payload = _load_json_object(root / SKILL_WEIGHTS_ARTIFACT)
-    opportunities_payload = _load_json_object(root / SKILL_OPPORTUNITIES_ARTIFACT)
+    weights_payload = load_artifact_mapping(root / SKILL_WEIGHTS_ARTIFACT)
+    opportunities_payload = load_artifact_mapping(root / SKILL_OPPORTUNITIES_ARTIFACT)
     return {
         'weights': _extract_scoring(weights_payload),
         'opportunities': _extract_opportunity_rows(opportunities_payload),
     }
-
-
-def _load_json_object(path: Path) -> Dict[str, object]:
-    """Load JSON object safely."""
-    if not path.exists():
-        return {}
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}
 
 
 def _extract_scoring(payload: Dict[str, object]) -> Dict[str, object]:
@@ -445,7 +434,7 @@ def _load_recent_causality_reports(
         return []
     rows: List[Tuple[datetime, Dict[str, object]]] = []
     for path in root.glob(CAUSALITY_HISTORY_GLOB):
-        payload = _load_json(path)
+        payload = load_artifact_mapping(path)
         if not payload:
             continue
         generated_at = _parse_ts(str(payload.get('generated_at') or ''))
@@ -557,8 +546,12 @@ def _write_skill_causality_report(
     if not evidence.evidence_dir:
         return None
     report_path = evidence.evidence_dir / SKILL_CAUSALITY_REPORT_NAME
-    report_path.write_text(
-        json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+    write_json_document(
+        report_path,
+        report,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
         encoding='utf-8',
     )
     return report_path
@@ -577,16 +570,3 @@ def _safe_float(raw: object) -> Optional[float]:
 def _parse_ts(raw: str) -> Optional[datetime]:
     """Parse timestamp in ISO8601 / UTC formats."""
     return parse_utc_timestamp(raw)
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load JSON object from path with safe fallback."""
-    if not path.exists():
-        return {}
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}

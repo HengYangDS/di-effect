@@ -17,12 +17,12 @@ dependencies:
 - python=3.12   # SSOT: tool.di_effect.python.default
 - pip
 - pip:
-  - -r ../../requirements/requirements-dev.lock
+  - -r ../../requirements/requirements-dev.txt
 
 # ==============================================================================
 # Optional Extras
 # ==============================================================================
-# Install .config/requirements/requirements-optional-pydantic1.lock or
-# .config/requirements/requirements-optional-pydantic2.lock after creation.
-# Pydantic2 profiles live in requirements-optional-pydantic2-*.lock; use one per env.
-# requirements*.txt remain generated from pyproject.toml; .lock files are the canonical install path.
+# Install .config/requirements/requirements-optional-pydantic1.txt or
+# .config/requirements/requirements-optional-pydantic2.txt after creation.
+# Pydantic2 profiles live in requirements-optional-pydantic2-*.txt; use one per env.
+# requirements*.txt files are generated from pyproject.toml (not SSOT).

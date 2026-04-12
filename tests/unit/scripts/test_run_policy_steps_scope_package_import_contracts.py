@@ -27,9 +27,9 @@ def test_policy_steps_scope_package_import_contracts_to_changed_package_python(t
     package_path.parent.mkdir(parents=True, exist_ok=True)
     package_path.write_text('import di_effect_core\n', encoding='utf-8')
     changed_files = ['packages/di-effect-tooling/src/di_effect_tooling/repo/demo.py']
-    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy.policy_step_builder.build_policy_steps(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -69,9 +69,9 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_package_import_change
         '.config/tooling/repo/assembly_dependency_contracts.toml',
         'packages/di-effect-tooling/src/di_effect_tooling/repo/demo.py',
     ]
-    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy.policy_step_builder.build_policy_steps(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -92,3 +92,4 @@ def test_policy_steps_keep_full_scope_for_policy_sensitive_package_import_change
         sys.executable,
         'scripts/checks/check_package_import_contracts.py',
     ]
+

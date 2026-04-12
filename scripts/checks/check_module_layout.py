@@ -7,7 +7,6 @@
 import ast
 import hashlib
 import io
-import json
 import os
 import re
 import tokenize
@@ -20,8 +19,12 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import load_json_document
+from di_effect_stdlib.config.loaders.files import parse_json_mapping
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_notice
@@ -30,7 +33,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
@@ -182,7 +185,8 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the module layout check."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         changed_only=changed_only,
         base=base,
         head=head,
@@ -191,10 +195,6 @@ def run(
         baseline_path=baseline_path if isinstance(baseline_path, str) else None,
         refresh_baseline=refresh_baseline if isinstance(refresh_baseline, bool) else False,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -346,7 +346,7 @@ def _baseline_payload(*, tool: str, items: Set[str]) -> str:
         'format': 'keys-v1',
         'items': sorted(items),
     }
-    return json.dumps(payload, indent=2, sort_keys=True) + '\n'
+    return dump_json_document(payload, indent=2, sort_keys=True) + '\n'
 
 
 def _write_baseline(path: Path, *, tool: str, items: Set[str]) -> None:
@@ -359,14 +359,14 @@ def _load_baseline(path: Path, *, root: Path) -> Optional[Set[str]]:
     """Load one module-layout baseline payload."""
     display_path = format_path(path, root)
     try:
-        payload = json.loads(read_text(path, encoding='utf-8', errors='replace'))
+        payload = load_json_document(path)
     except OSError as exc:
         emit_check_error(
             'Module layout',
             reason='failed to read baseline: {0} ({1})'.format(display_path, str(exc)),
         )
         return None
-    except json.JSONDecodeError:
+    except ValueError:
         emit_check_error(
             'Module layout',
             reason='baseline is not valid JSON: {0}'.format(display_path),
@@ -639,34 +639,32 @@ def _is_all_assign(node: ast.AST) -> bool:
 
 def _first_public_def_line(tree: ast.Module) -> Optional[int]:
     """Return first public def line."""
-    return next(
-        (
-            node.lineno
-            for node in tree.body
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
-            and not node.name.startswith('_')
-        ),
-        None,
-    )
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not (
+            node.name.startswith('_')
+        ):
+            return node.lineno
+    return None
 
 
 def _public_defs(tree: ast.Module) -> List[str]:
     """Return public defs."""
-    return [
-        node.name
-        for node in tree.body
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
-        and not node.name.startswith('_')
-    ]
+    names: List[str] = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not (
+            node.name.startswith('_')
+        ):
+            names.append(node.name)
+    return names
 
 
 def _public_class_defs(tree: ast.Module) -> List[str]:
     """Return top-level public class definitions."""
-    return [
-        node.name
-        for node in tree.body
-        if isinstance(node, ast.ClassDef) and not node.name.startswith('_')
-    ]
+    names: List[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef) and not node.name.startswith('_'):
+            names.append(node.name)
+    return names
 
 
 def _public_function_defs(tree: ast.Module) -> List[str]:
@@ -690,13 +688,9 @@ def _all_entries(tree: ast.Module) -> Optional[List[str]]:
             return None
         entries: List[str] = []
         for elt in value.elts:
-            try:
-                entry = ast.literal_eval(elt)
-            except (TypeError, ValueError, SyntaxError):
+            if not (isinstance(elt, ast.Constant) and isinstance(elt.value, str)):
                 return None
-            if not isinstance(entry, str):
-                return None
-            entries.append(entry)
+            entries.append(elt.value)
         return entries
     return None
 
@@ -1397,18 +1391,13 @@ def _load_schema(path: Path, *, root: Optional[Path] = None) -> dict:
         reason = 'failed to read schema: {0} ({1})'.format(display_path, str(exc))
         raise OSError(reason) from exc
     try:
-        data = json.loads(raw_text)
-    except json.JSONDecodeError as exc:
-        reason = 'invalid schema JSON: {0} ({1}: line {2} column {3})'.format(
-            display_path,
-            exc.msg,
-            exc.lineno,
-            exc.colno,
-        )
+        data = parse_json_mapping(raw_text)
+    except ValueError as exc:
+        reason = 'invalid schema JSON: {0} ({1})'.format(display_path, str(exc))
         raise ValueError(reason) from exc
-    if not isinstance(data, dict):
+    except TypeError as exc:
         reason = 'schema must be a JSON object: {0}'.format(display_path)
-        raise TypeError(reason)
+        raise TypeError(reason) from exc
     return data
 
 
@@ -2083,8 +2072,7 @@ def _check_file(
     targeted: bool,
 ) -> Tuple[List[str], List[str]]:
     """Return check file."""
-    text = read_text(path, encoding='utf-8')
-    lines = text.splitlines()
+    text, lines = read_text_lines(path, encoding='utf-8')
     has_divider = _divider_status(lines)
     context = resolve_module_layout_context(root, path, schema)
 

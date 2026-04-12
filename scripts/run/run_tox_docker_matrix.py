@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import shlex
 from datetime import datetime
 from datetime import timezone
@@ -15,10 +14,11 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -103,7 +103,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run tox matrix in Docker containers."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         versions=versions,
         report_path=report_path,
         pip_cache_dir=pip_cache_dir,
@@ -112,14 +117,6 @@ def run(
         timeout_seconds=timeout_seconds,
         tox_extra_args=tox_extra_args,
         require_full_supported_set=require_full_supported_set,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -143,7 +140,7 @@ def _run(args: SimpleNamespace) -> int:
                 versions,
             )
         )
-        _write_report(
+        write_json_mapping(
             report_path,
             {
                 'generated_at': _utc_now(),
@@ -153,6 +150,7 @@ def _run(args: SimpleNamespace) -> int:
                 'actual_versions': versions,
                 'records': [],
             },
+            ensure_parent=True,
         )
         return 1
 
@@ -229,7 +227,7 @@ def _run(args: SimpleNamespace) -> int:
         'records': records,
         'failed_versions': [item['python_version'] for item in failures],
     }
-    _write_report(report_path, payload)
+    write_json_mapping(report_path, payload, ensure_parent=True)
     emit_line(
         'tox docker matrix finished: total={0} failed={1} report={2}'.format(
             len(records),
@@ -301,7 +299,7 @@ def _build_docker_command(
         [
             'set -euo pipefail',
             pip_upgrade,
-            'python -m scripts.env.install_requirements --group dev --require-lock',
+            'python -m pip install -r .config/requirements/requirements-dev.txt',
             'python -m tox -e {0} --skip-missing-interpreters false {1}'.format(
                 tox_env, tox_args
             ).strip(),
@@ -329,12 +327,6 @@ def _build_docker_command(
 def _build_docker_pull_command(*, version: str) -> List[str]:
     """Build docker pull command for one matrix cell image."""
     return ['docker', 'pull', 'python:{0}'.format(version)]
-
-
-def _write_report(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON report payload."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
 
 
 def _utc_now() -> str:

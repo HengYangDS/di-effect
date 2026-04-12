@@ -21,6 +21,9 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.process.commands import decode_external_text
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -98,7 +101,7 @@ def _write_native_snapshot_file_list(rel_paths: Sequence[str]) -> Optional[str]:
         return None
     handle, file_list_path = tempfile.mkstemp(prefix='di-shadow-paths-', suffix='.txt')
     os.close(handle)
-    Path(file_list_path).write_text('\n'.join(normalized) + '\n', encoding='utf-8')
+    write_text(Path(file_list_path), '\n'.join(normalized) + '\n', encoding='utf-8')
     return str(file_list_path)
 
 
@@ -177,7 +180,7 @@ def _try_copy_snapshot_paths_via_native_tar(
             Path(file_list_path).unlink()
 
 
-def copy_snapshot_paths_local(
+def _copy_snapshot_paths_local(
     source_root: Path,
     shadow_root: Path,
     rel_paths: Sequence[str],
@@ -214,12 +217,12 @@ def copy_snapshot_paths_local(
     code = process.wait()
     if code != 0:
         message = 'Failed to copy local shadow snapshot paths: {0}'.format(
-            stderr.decode('utf-8', errors='replace').strip()
+            decode_external_text(stderr).strip()
         )
         raise RuntimeError(message)
 
 
-def copy_snapshot_paths_host(
+def _copy_snapshot_paths_host(
     source_root: Path,
     *,
     extract_command: Sequence[str],
@@ -260,12 +263,12 @@ def copy_snapshot_paths_host(
     code = process.wait()
     if code != 0:
         message = 'Failed to copy docker shadow snapshot paths: {0}'.format(
-            stderr.decode('utf-8', errors='replace').strip()
+            decode_external_text(stderr).strip()
         )
         raise RuntimeError(message)
 
 
-def copy_shadow_paths_back_local(
+def _copy_shadow_paths_back_local(
     source_root: Path,
     shadow_root: Path,
     paths: Sequence[str],
@@ -286,7 +289,7 @@ def copy_shadow_paths_back_local(
     _extract_tar_stream(payload, source_root)
 
 
-def copy_shadow_paths_back_host(
+def _copy_shadow_paths_back_host(
     target_root: Path,
     *,
     archive_command: Sequence[str],
@@ -320,7 +323,7 @@ def copy_shadow_paths_back_host(
     code = process.wait()
     if code != 0:
         message = 'Failed to copy shadow files back to host: {0}'.format(
-            stderr.decode('utf-8', errors='replace').strip()
+            decode_external_text(stderr).strip()
         )
         raise RuntimeError(message)
 
@@ -364,7 +367,7 @@ def _extract_tar_stream(stream, target_root: Path) -> None:
                     continue
 
 
-def delete_host_paths(root: Path, paths: Sequence[str]) -> None:
+def _delete_host_paths(root: Path, paths: Sequence[str]) -> None:
     """Delete one repo-relative path set from the host worktree.
 
     Args:

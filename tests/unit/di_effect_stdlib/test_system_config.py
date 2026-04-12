@@ -30,11 +30,12 @@ from di_effect_stdlib.config.env import get_env_list
 from di_effect_stdlib.config.env import require_env
 from di_effect_stdlib.config.loaders.core import load_config
 from di_effect_stdlib.config.loaders.files import load_env_file
-from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.config.loaders.merge import merge_mappings
 from di_effect_stdlib.config.loaders.registry import load_config_file
 from di_effect_stdlib.config.sources.mapping import MappingSource
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Helpers
@@ -204,13 +205,13 @@ def test_config_file_loaders_and_merge(tmp_path, monkeypatch):
     json_path = tmp_path / 'settings.json'
     json_path.write_text('{"service": {"host": "localhost"}}', encoding='utf-8')
     toml_path = tmp_path / 'settings.toml'
-    toml_path.write_text('[service]\nport = 8080\n', encoding='utf-8')
+    write_toml_mapping_text_file(toml_path, '[service]\nport = 8080\n')
 
-    assert load_json_file(str(json_path)) == {'service': {'host': 'localhost'}}
+    assert load_json_mapping(json_path) == {'service': {'host': 'localhost'}}
     assert load_toml_file(str(toml_path)) == {'service': {'port': 8080}}
 
     merged = merge_mappings(
-        load_json_file(str(json_path)),
+        load_json_mapping(json_path),
         load_toml_file(str(toml_path)),
         {'service': {'host': 'override'}, 'debug': True},
     )

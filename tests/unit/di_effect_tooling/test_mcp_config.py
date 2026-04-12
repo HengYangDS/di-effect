@@ -51,19 +51,17 @@ def _runtime_spec(
     )
 
 
-def test_render_template_text_accepts_utf8_bom():
+def test_render_template_text_rejects_utf8_bom():
     template = '\ufeff{"mcpServers":{"ssot":{"command":"${MCP_PYTHON}","args":["${REPO_ROOT}"]}}}'
-    payload = render_template_text(template, 'C:/repo', 'python')
-    server = payload['mcpServers']['ssot']
-    assert server['command'] == 'python'
-    assert server['args'] == ['C:/repo']
+    with pytest.raises(UnicodeDecodeError, match='UTF-8 BOM'):
+        render_template_text(template, 'C:/repo', 'python')
 
 
-def test_render_template_reads_utf8_sig_file(tmp_path: Path):
+def test_render_template_reads_utf8_file(tmp_path: Path):
     template_path = tmp_path / 'template.json'
     template_path.write_text(
         '{"mcpServers":{"ssot":{"command":"${MCP_PYTHON}"}}}',
-        encoding='utf-8-sig',
+        encoding='utf-8',
     )
     payload = render_template(template_path, 'C:/repo', 'python')
     assert payload['mcpServers']['ssot']['command'] == 'python'
@@ -457,9 +455,11 @@ def test_sanitize_local_client_mcp_payload_replaces_semantic_memory_and_preserve
         '-y',
         '@modelcontextprotocol/server-memory@2026.1.26',
     ]
+    assert sanitized['mcpServers']['memory']['_meta'] == {
+        'description': 'Local-client fallback memory endpoint replacing semantic memory.',
+        'priority': 'P1',
+    }
     assert 'env' not in sanitized['mcpServers']['memory']
-    assert '_meta' not in sanitized['mcpServers']['memory']
-    assert '_meta' not in sanitized['mcpServers']['memory-lite']
     assert (
         sanitized['mcpServers']['desktop-commander'] == payload['mcpServers']['desktop-commander']
     )

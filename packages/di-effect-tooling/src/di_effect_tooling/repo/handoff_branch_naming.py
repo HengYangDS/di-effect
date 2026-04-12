@@ -49,6 +49,7 @@ def collapse_task_handoff_branch_name(value: object) -> str:
 # Private Helpers
 # ============================================================================
 
+
 def _normalize_task_branch(value: object) -> str:
     """Return one normalized task branch token, or an empty string when invalid."""
     token = str(value or '').strip()

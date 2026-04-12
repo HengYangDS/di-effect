@@ -9,6 +9,7 @@ Boundary: No network or installation operations.
 # Imports
 # ============================================================================
 
+from importlib import import_module
 from inspect import signature
 from typing import Any
 from typing import Callable
@@ -32,7 +33,7 @@ def _load_metadata_symbols() -> Tuple[Any, Type[BaseException], Callable[..., An
         ImportError: If neither stdlib nor backport metadata APIs are available.
     """
     try:
-        stdlib_metadata = cast(Any, __import__('importlib', fromlist=['metadata'])).metadata
+        from importlib import metadata as stdlib_metadata
 
         package_not_found_error = cast(
             Type[BaseException],
@@ -44,7 +45,7 @@ def _load_metadata_symbols() -> Tuple[Any, Type[BaseException], Callable[..., An
         return stdlib_metadata, package_not_found_error, entry_points
     except (ImportError, AttributeError, ValueError, TypeError):
         try:
-            backport_metadata = cast(Any, __import__('importlib_metadata'))
+            backport_metadata = cast(Any, import_module('importlib_metadata'))
         except ImportError as exc:
             raise ImportError('importlib-metadata is required on Python < 3.10') from exc
         package_not_found_error = cast(

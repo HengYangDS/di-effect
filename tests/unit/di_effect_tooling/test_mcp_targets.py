@@ -67,23 +67,18 @@ def test_apply_mcp_target_payload_replaces_semantic_memory_and_preserves_desktop
         '-y',
         '@modelcontextprotocol/server-memory@2026.1.26',
     ]
+    assert adapted['mcpServers']['memory']['_meta'] == {
+        'description': 'Local-client fallback memory endpoint replacing semantic memory.',
+        'priority': 'P1',
+    }
     assert 'env' not in adapted['mcpServers']['memory']
-    assert '_meta' not in adapted['mcpServers']['memory']
-    assert '_meta' not in adapted['mcpServers']['memory-lite']
     assert adapted['mcpServers']['desktop-commander'] == payload['mcpServers']['desktop-commander']
     assert payload['mcpServers']['memory']['args'] == ['-y', 'mcp-ai-memory@2.0.1']
 
 
 def test_apply_mcp_target_payload_preserves_default_target_payload():
     rules = load_mcp_target_rules(root=_repo_root())
-    payload = {
-        'mcpServers': {
-            'filesystem': {
-                'command': 'npx',
-                '_meta': {'description': 'Repo-scoped filesystem'},
-            }
-        }
-    }
+    payload = {'mcpServers': {'filesystem': {'command': 'npx'}}}
 
     adapted = apply_mcp_target_payload(payload, target='default', rules=rules)
 

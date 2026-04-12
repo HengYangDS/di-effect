@@ -9,9 +9,12 @@ Boundary: Reads policy and environment readiness only; no provider API calls or 
 # Imports
 # ============================================================================
 
+from pathlib import Path
 from typing import Dict
 from typing import List
 
+from di_effect_cli.agents.io.paths import get_paths
+from di_effect_cli.agents.io.paths import path_ref
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 
 # ============================================================================
@@ -27,7 +30,6 @@ __all__ = [
 # ============================================================================
 
 _LOCAL_FIRST_RUNTIME = 'control_plane'
-_RUNTIME_STATE_ROOT = 'var/tools/agents'
 _RUNTIME_STATE_SOURCE = 'control_plane-events'
 _LOCAL_RUNTIME_OPERATIONS = (
     'task.add',
@@ -54,6 +56,8 @@ def build_execution_mode(*, local_task_count: int) -> Dict[str, object]:
     Returns:
         Dict[str, object]: Structured execution-mode payload.
     """
+    runtime_state_root = _runtime_state_root_ref()
+    runtime_surface = _runtime_surface_label(runtime_state_root)
     provider_status = resolve_control_plane_lock_status(
         None,
         allow_adapter_mode=False,
@@ -73,23 +77,24 @@ def build_execution_mode(*, local_task_count: int) -> Dict[str, object]:
         authority_plane=authority_plane,
         aligned=aligned,
         missing_env=missing_env,
+        runtime_state_root=runtime_state_root,
     )
     if aligned:
         summary = (
             'mutation plane and authority plane are both control_plane; '
-            'local runtime under {0} is authoritative for this CLI'
-        ).format(_RUNTIME_STATE_ROOT)
+            '{0} is authoritative for this CLI'
+        ).format(runtime_surface)
     else:
         summary = (
-            'agents CLI mutates local control-plane state under {0}; '
+            'agents CLI mutates {0}; '
             'configured authority plane is {1}'
-        ).format(_RUNTIME_STATE_ROOT, authority_plane)
+        ).format(runtime_surface, authority_plane)
     return {
         'mode': 'aligned-local-authority' if aligned else 'local-first-split-authority',
         'local_first': True,
         'mutation_plane': _LOCAL_FIRST_RUNTIME,
         'authority_plane': authority_plane,
-        'runtime_state_root': _RUNTIME_STATE_ROOT,
+        'runtime_state_root': runtime_state_root,
         'runtime_state_source': _RUNTIME_STATE_SOURCE,
         'runtime_task_count': max(0, int(local_task_count)),
         'direct_provider_mutations': aligned,
@@ -125,6 +130,7 @@ def _build_execution_mode_warnings(
     authority_plane: str,
     aligned: bool,
     missing_env: List[str],
+    runtime_state_root: str,
 ) -> List[str]:
     """Build stable execution-mode warning lines.
 
@@ -132,16 +138,18 @@ def _build_execution_mode_warnings(
         authority_plane (str): Configured authority plane name.
         aligned (bool): Whether mutation and authority planes are the same.
         missing_env (List[str]): Missing authority-provider environment variable names.
+        runtime_state_root (str): Visible runtime-state root ref for diagnostics.
 
     Returns:
         List[str]: Warning lines describing runtime/provider misalignment.
     """
     warnings: List[str] = []
+    runtime_surface = _runtime_surface_label(runtime_state_root)
     if not aligned:
         warnings.append(
             'Configured authority plane is {0}, but this CLI writes task state to {1}.'.format(
                 authority_plane,
-                _RUNTIME_STATE_ROOT,
+                runtime_surface,
             )
         )
         warnings.append(
@@ -155,3 +163,14 @@ def _build_execution_mode_warnings(
             )
         )
     return warnings
+
+
+def _runtime_state_root_ref() -> str:
+    """Return the visible runtime-state root ref for diagnostics."""
+    paths = get_paths()
+    return path_ref(Path(paths.base_dir), root=Path(paths.root))
+
+
+def _runtime_surface_label(runtime_state_root: str) -> str:
+    """Return the visible label for the local agents runtime surface."""
+    return 'the local agents runtime rooted at {0}'.format(runtime_state_root)

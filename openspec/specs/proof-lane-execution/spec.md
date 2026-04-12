@@ -559,25 +559,25 @@ their semantics instead of leaving those paths unproved or borrowing unrelated p
 
 The repository-local universal gate MUST remain observe-only by default, MUST execute selected
 proof-set commands only when an operator explicitly passes `--execute`, and MUST surface selected
-governing principles in plan and run telemetry for both modes.
+governing principles in plan payloads and chronicle entries for both modes.
 
-#### Scenario: plan and run telemetry retain selected principles
+#### Scenario: plan and run chronicle entries retain selected principles
 
-- GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit system/profile.toml`
-- WHEN the universal gate compiles its observe-mode plan or appends run telemetry
-- THEN the plan MUST include selected `principles` and `summary.principleCount`
-- AND plan telemetry MUST record `principleIds`
-- AND run telemetry MUST record `principleCount` whether the gate stays observe-only or executes
+- GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit system/pivots.toml`
+- WHEN the universal gate compiles its observe-mode plan or appends run chronicle entries
+- THEN the plan MUST include selected `principles` and `summary.principle_count`
+- AND plan chronicle entries MUST record `principle_ids`
+- AND run chronicle entries MUST record `principle_count` whether the gate stays observe-only or executes
 
 ### Requirement: Universal Gate Report Summarizes Execution Breakdown
 
 The repository MUST provide a derived universal-gate summary report that aggregates existing
-`universal_gate.plan` and `universal_gate.run` telemetry into operator-readable execution,
-routing, and tightening signals.
+`kernel.chronicle` rows with `entry_kind = plan` and `entry_kind = run` into operator-readable
+execution, routing, and tightening signals.
 
 #### Scenario: report summarizes principle frequency and uniqueness
 
-- GIVEN universal-gate plan telemetry records selected `principleIds`
+- GIVEN universal-gate plan chronicle entries record selected `principle_ids`
 - WHEN `python -m scripts.maintenance.generate_universal_gate_report` builds the summary report
 - THEN it MUST emit principle frequency rows and a unique principle count in JSON and Markdown
 - AND the rendered report MUST expose the observed top principles without changing proof routing or
@@ -1189,67 +1189,3 @@ worktree diff is known and contains no eligible Python targets.
 - WHEN the `pydoclint` step is assembled
 - THEN the lane MAY keep the standalone full-scope fallback path
 - AND proof closure MUST still prefer running the gate over silently skipping it
-
-### Requirement: CLI Proof Discovery Uses Canonical App Entry Roots
-
-CLI proof and artifact-generation surfaces MUST resolve package-owned application entrypoints and
-doctor command roots through one shared inventory contract instead of treating helper modules as
-standalone CLI apps.
-
-#### Scenario: changed-only CLI targeting excludes helper modules from standalone app scope
-
-- GIVEN a changed-only proof or artifact run touches helper modules inside a governed CLI package
-- WHEN CLI target planning resolves the owning app surfaces
-- THEN it MUST map those helper paths back to the canonical package-owned entrypoint
-- AND it MUST NOT schedule the helper module itself as a standalone smoke or completion target
-
-#### Scenario: doctor helpers resolve through the canonical doctor entry
-
-- GIVEN completion generation, CLI smoke, or inventory synchronization needs the doctor command for
-  a package-owned CLI app
-- WHEN the source tree contains helper modules beneath the doctor package
-- THEN the proof surface MUST resolve the canonical doctor entry root
-- AND inventory, smoke, and completion output MUST stay aligned on that one command surface
-
-### Requirement: Governed Typer Conversions Preserve Shared CLI Config Semantics
-
-Governed Typer-based script entrypoints used by proof surfaces MUST preserve the shared CLI config
-contract after migration from ad hoc script CLIs.
-
-#### Scenario: converted Typer scripts keep the shared config surface
-
-- GIVEN a governed Typer-based script such as `install_requirements`, `manage_host_env`,
-  `bootstrap_local_workspace`, or `sync_pycharm_sdk`
-- WHEN proof surfaces render help, generate completions, run smoke checks, or compose the command
-  through policy helpers
-- THEN the script MUST continue to expose the shared `--config`, `--config-section`, and
-  `--log-json` semantics
-- AND the proof surface MUST compose without duplicate-option or mismatched-entrypoint failures
-
-### Requirement: Direct Fast Test Entry Points Avoid Windows Path-Length Inflation
-
-The repository MUST keep direct fast-test entrypoints executable on Windows by avoiding repo-local
-pytest temp-root inflation when no explicit `--basetemp` is requested.
-
-#### Scenario: direct fast tests on Windows defer default temp-root selection
-
-- GIVEN `python -m scripts.run.run_tests --fast` runs on Windows
-- AND the operator did not pass an explicit `--basetemp` argument
-- WHEN the entrypoint constructs the delegated pytest argv
-- THEN it MUST NOT inject one long repo-local `var/...` basetemp path into that command
-- AND it MUST defer temp-root selection to pytest or tracked conftest defaults so path-length
-  regressions do not block proof execution
-
-### Requirement: Fast Proof Refactors Preserve Compatibility Helper Surfaces
-
-Fast proof and policy entrypoints MUST preserve supported compatibility helper names and structured
-report contracts when maintainers narrow internal helper implementations.
-
-#### Scenario: governed proof callers keep compatibility helpers and report payloads
-
-- GIVEN targeted proof or policy tests import governed helper names from script entrypoints or
-  assert the canonical structured report payload shape
-- WHEN maintainers extract helpers or replace ad-hoc error output with structured reports
-- THEN the supported helper names and report contract MUST remain available to those proof callers
-- AND proof repairs MUST NOT require tests to retarget unrelated deeper private implementation
-  paths

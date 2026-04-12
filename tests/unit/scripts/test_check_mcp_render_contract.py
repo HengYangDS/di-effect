@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_mcp_render_contract as check
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Tests
@@ -290,34 +291,6 @@ def test_validate_local_client_payload_contract_detects_missing_desktop_commande
     assert '[agentic-memory] local-client target must preserve desktop-commander' in issues
 
 
-def test_validate_local_client_payload_contract_detects_server_meta():
-    original = {
-        'mcpServers': {
-            'memory': {
-                'command': 'npx',
-                'args': ['-y', '@modelcontextprotocol/server-memory@2026.1.26'],
-            },
-        }
-    }
-    adapted = {
-        'mcpServers': {
-            'memory': {
-                'command': 'npx',
-                'args': ['-y', '@modelcontextprotocol/server-memory@2026.1.26'],
-                '_meta': {'description': 'still here'},
-            },
-        }
-    }
-
-    issues = check._validate_local_client_payload_contract(  # noqa: SLF001
-        'agentic-memory',
-        original,
-        adapted,
-    )
-
-    assert '[agentic-memory] local-client target must strip server _meta from memory' in issues
-
-
 def test_render_profile_payload_reuses_base_and_component_render_cache(
     tmp_path: Path,
     monkeypatch,
@@ -327,7 +300,7 @@ def test_render_profile_payload_reuses_base_and_component_render_cache(
     def render_template_text(template: str, repo_root: str, mcp_python: str):
         calls.append(template)
         rendered = template.replace('"${REPO_ROOT}"', json.dumps(repo_root))
-        return json.loads(rendered)
+        return parse_json_mapping_text(rendered)
 
     def read_mcp_pkgdata_text(resource_name: str, **kwargs):  # noqa: ANN001
         assert resource_name == 'shared.json'

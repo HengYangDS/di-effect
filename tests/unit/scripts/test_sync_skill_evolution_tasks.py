@@ -658,3 +658,4 @@ def test_resolve_thresholds_prefers_cli_then_policy_then_default():
     assert resolved_cli['min_confidence'] == 0.52
     assert resolved_cli['min_expected_roi'] == 0.33
     assert resolved_cli['sources']['min_confidence'] == 'cli'
+

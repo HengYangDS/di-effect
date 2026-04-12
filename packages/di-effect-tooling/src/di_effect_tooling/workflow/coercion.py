@@ -1,4 +1,4 @@
-"""Telemetry parsing helpers for workflow scripts.
+"""Workflow coercion helpers.
 
 Responsibility: Provide shared timestamp and numeric parsing utilities.
 Usage: Reuse in maintenance/run scripts to avoid duplicated coercion helpers.

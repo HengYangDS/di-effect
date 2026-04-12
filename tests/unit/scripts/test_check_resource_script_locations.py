@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_resource_script_locations as module
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -53,23 +53,22 @@ def _orders_uri(*parts: str) -> str:
 def _write_registry(root: Path) -> Path:
     registry_path = root / module.RESOURCE_SCRIPT_REGISTRY_PATH
     registry_path.parent.mkdir(parents=True, exist_ok=True)
-    registry_path.write_text(
-        json.dumps(
-            {
-                'resources': [
-                    {
-                        'uri': _orders_uri('orders_extract', '@v1'),
-                        'cid': 'sha256:orders-extract',
-                        'type': 'sql',
-                        'pack': 'examples',
-                        'path': _orders_script_path('orders_extract'),
-                        'version': 'v1',
-                        'dialect': 'common',
-                    }
-                ]
-            }
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        registry_path,
+        {
+            'resources': [
+                {
+                    'uri': _orders_uri('orders_extract', '@v1'),
+                    'cid': 'sha256:orders-extract',
+                    'type': 'sql',
+                    'pack': 'examples',
+                    'path': _orders_script_path('orders_extract'),
+                    'version': 'v1',
+                    'dialect': 'common',
+                }
+            ]
+        },
+        indent=None,
     )
     return registry_path
 
