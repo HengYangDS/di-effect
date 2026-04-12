@@ -1,10 +1,9 @@
-"""Learn skill opportunity scoring weights from control-plane task outcomes."""
+"""Learn skill opportunity scoring weights from Chronicle task outcomes."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import json
 import re
 from datetime import datetime
 from datetime import timedelta
@@ -17,22 +16,30 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
+from di_effect_tooling.repo.artifact_io import write_history_snapshot
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.chronicle_runtime import CHRONICLE_PATH_DEFAULT
+from di_effect_tooling.repo.chronicle_runtime import event_status
+from di_effect_tooling.repo.chronicle_runtime import event_task_id
+from di_effect_tooling.repo.chronicle_runtime import event_timestamp
+from di_effect_tooling.repo.chronicle_runtime import event_type
+from di_effect_tooling.repo.chronicle_runtime import resolve_chronicle_rows
+from di_effect_tooling.repo.chronicle_runtime import serialize_chronicle_input_resolution
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_WEIGHTS_JSON
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.workflow.jsonio import load_json_object
-from di_effect_tooling.workflow.jsonio import load_jsonl_objects
+from di_effect_tooling.workflow.coercion import parse_utc_timestamp
 from di_effect_tooling.workflow.jsonio import utc_now_timestamp
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -70,7 +77,6 @@ PROFILE_PRESETS: Dict[str, Dict[str, object]] = {
     },
 }
 
-EVENTS_PATH_DEFAULT = 'var/tools/agents/events.log'
 OUTPUT_JSON_DEFAULT = SKILLS_OPPORTUNITY_WEIGHTS_JSON
 SYNC_TASK_REPORT_PATH_DEFAULT = SKILLS_OPPORTUNITY_TASKS_JSON
 SYNC_TASK_HISTORY_GLOB_DEFAULT = SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB
@@ -106,7 +112,7 @@ GOAL_DOMAIN_RE = re.compile(r'domain=([a-z0-9-]+)')
 # ============================================================================
 
 app = typer.Typer(
-    help='Tune skill opportunity scoring weights from control-plane outcomes.',
+    help='Tune skill opportunity scoring weights from Chronicle outcomes.',
     add_completion=False,
 )
 
@@ -114,10 +120,10 @@ app = typer.Typer(
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    events_path: str = typer.Option(
-        EVENTS_PATH_DEFAULT,
-        '--events-path',
-        help='Control-plane events log path (JSONL).',
+    chronicle_path: str = typer.Option(
+        CHRONICLE_PATH_DEFAULT,
+        '--chronicle-path',
+        help='Chronicle path (JSONL).',
     ),
     output_json: str = typer.Option(
         OUTPUT_JSON_DEFAULT,
@@ -184,8 +190,9 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run weekly scoring-weight tuning."""
-    args = SimpleNamespace(
-        events_path=events_path,
+    args = prepare_cli_args(
+        ctx,
+        chronicle_path=chronicle_path,
         output_json=output_json,
         sync_task_report_path=sync_task_report_path,
         sync_task_history_glob=sync_task_history_glob,
@@ -198,10 +205,6 @@ def run(  # noqa: PLR0913
         domain_step=domain_step,
         max_global_delta=max_global_delta,
         max_domain_delta=max_domain_delta,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -221,10 +224,15 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Execute tuning and write learned scoring profile."""
     root = repo_root()
-    events_path = root / args.events_path
+    configured_chronicle_path = root / args.chronicle_path
+    rows, chronicle_resolution = resolve_chronicle_rows(
+        root=root,
+        configured_path=configured_chronicle_path,
+        task_prefix=TASK_PREFIX,
+    )
+    chronicle_path = Path(str(chronicle_resolution.get('path') or configured_chronicle_path))
     sync_task_report_path = root / args.sync_task_report_path
     output_path = root / args.output_json
-    rows = _load_jsonl(events_path)
     metrics = _collect_metrics(rows=rows, window_days=args.window_days)
     sync_feedback_metrics = _collect_sync_feedback_metrics(
         root=root,
@@ -267,7 +275,8 @@ def _run(args: SimpleNamespace) -> int:
         'max_global_delta': args.max_global_delta,
         'max_domain_delta': args.max_domain_delta,
         'inputs': {
-            'events_path': str(events_path),
+            'chronicle_path': str(chronicle_path),
+            'chronicle_resolution': serialize_chronicle_input_resolution(chronicle_resolution),
             'sync_task_report_path': str(sync_task_report_path),
             'sync_task_history_glob': args.sync_task_history_glob,
             'causality_report_glob': args.causality_report_glob,
@@ -282,8 +291,12 @@ def _run(args: SimpleNamespace) -> int:
         'adjustments': adjustments,
         'drift_guard_adjustments': drift_guard_adjustments,
     }
-    _write_json(output_path, payload)
-    _write_history(output_path, payload)
+    write_json_mapping(output_path, payload, ensure_parent=True)
+    write_history_snapshot(
+        output_path,
+        payload,
+        stem='opportunity_weights',
+    )
     emit_line(
         'Skill opportunity weights tuned: profile={0}, samples={1}, adjustments={2}, drift={3}, output={4}'.format(
             args.profile,
@@ -338,7 +351,7 @@ def _resolve_tuning_profile(args: SimpleNamespace) -> SimpleNamespace:
         raise typer.BadParameter('max-domain-delta must be between 0 and 0.30')
 
     return SimpleNamespace(
-        events_path=args.events_path,
+        chronicle_path=args.chronicle_path,
         output_json=args.output_json,
         sync_task_report_path=args.sync_task_report_path,
         sync_task_history_glob=args.sync_task_history_glob,
@@ -365,9 +378,7 @@ def _collect_metrics(*, rows: Iterable[Dict[str, object]], window_days: int) -> 
     """Collect per-domain completion/reopen metrics for skill-opportunity tasks."""
     ordered = sorted(
         [row for row in rows if isinstance(row, dict)],
-        key=lambda row: (
-            _parse_ts(str(row.get('ts') or '')) or datetime.min.replace(tzinfo=timezone.utc)
-        ),
+        key=lambda row: event_timestamp(row) or datetime.min.replace(tzinfo=timezone.utc),
     )
     task_domain = _build_task_domain_map(ordered)
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
@@ -375,10 +386,10 @@ def _collect_metrics(*, rows: Iterable[Dict[str, object]], window_days: int) -> 
     per_domain: Dict[str, Dict[str, int]] = {}
 
     for row in ordered:
-        task_id = str(row.get('task_id') or '')
+        task_id = event_task_id(row)
         if not task_id.startswith(TASK_PREFIX):
             continue
-        when = _parse_ts(str(row.get('ts') or ''))
+        when = event_timestamp(row)
         if when is None or when < cutoff:
             continue
         domain = task_domain.get(task_id) or _extract_domain(row)
@@ -386,9 +397,9 @@ def _collect_metrics(*, rows: Iterable[Dict[str, object]], window_days: int) -> 
             domain = 'skills-platform'
         bucket = per_domain.setdefault(domain, {'created': 0, 'completed': 0, 'reopened': 0})
 
-        event_type = str(row.get('type') or '')
+        event_kind = event_type(row)
         next_status = _status_from_event(row)
-        if event_type == 'task.add':
+        if event_kind == 'task.add':
             bucket['created'] += 1
         if not next_status:
             continue
@@ -454,7 +465,7 @@ def _collect_sync_feedback_metrics(
     paths.extend(sorted(root.glob(history_glob)))
     per_domain: Dict[str, Dict[str, int]] = {}
     for path in paths:
-        payload = _load_json(path)
+        payload = load_artifact_mapping(path)
         generated_at = _parse_ts(str(payload.get('generated_at') or ''))
         if generated_at is not None and generated_at < cutoff:
             continue
@@ -521,7 +532,7 @@ def _collect_causality_feedback_metrics(
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
     per_domain: Dict[str, Dict[str, int]] = {}
     for path in sorted(root.glob(history_glob)):
-        payload = _load_json(path)
+        payload = load_artifact_mapping(path)
         generated_at = _parse_ts(str(payload.get('generated_at') or ''))
         if generated_at is not None and generated_at < cutoff:
             continue
@@ -684,7 +695,7 @@ def _build_task_domain_map(rows: Iterable[Dict[str, object]]) -> Dict[str, str]:
     """Build task_id -> domain map from any task.add/task.update payload."""
     mapping: Dict[str, str] = {}
     for row in rows:
-        task_id = str(row.get('task_id') or '')
+        task_id = event_task_id(row)
         if not task_id.startswith(TASK_PREFIX):
             continue
         domain = _extract_domain(row)
@@ -695,18 +706,7 @@ def _build_task_domain_map(rows: Iterable[Dict[str, object]]) -> Dict[str, str]:
 
 def _status_from_event(row: Dict[str, object]) -> str:
     """Extract normalized status transition from event."""
-    event_type = str(row.get('type') or '')
-    if event_type == 'claim':
-        return 'now'
-    status = str(row.get('status') or '').strip()
-    if status:
-        return status
-    payload = row.get('payload')
-    if isinstance(payload, dict):
-        nested_status = str(payload.get('status') or '').strip()
-        if nested_status:
-            return nested_status
-    return ''
+    return event_status(row)
 
 
 def _extract_domain(row: Dict[str, object]) -> str:
@@ -1063,7 +1063,7 @@ def _domain_causality_multiplier(
 
 def _load_previous_scoring(path: Path) -> Tuple[Dict[str, object], bool]:
     """Load previous scoring profile from output path."""
-    payload = _load_json(path)
+    payload = load_artifact_mapping(path)
     if not payload:
         return _normalize_scoring(DEFAULT_SCORING), False
     candidate = payload.get('scoring')
@@ -1203,40 +1203,9 @@ def _slug(value: str) -> str:
     return re.sub(r'[^a-z0-9-]+', '-', value.lower()).strip('-')
 
 
-def _load_jsonl(path: Path) -> List[Dict[str, object]]:
-    """Load JSONL rows from path."""
-    return load_jsonl_objects(path)
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load JSON object from path."""
-    return load_json_object(path)
-
-
 def _parse_ts(raw: str) -> Optional[datetime]:
     """Parse UTC timestamp."""
     return parse_utc_timestamp(raw)
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write latest tuning payload."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
-
-
-def _write_history(output_path: Path, payload: Dict[str, object]) -> None:
-    """Write timestamped history snapshot."""
-    history_dir = output_path.parent / 'history'
-    history_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-    history_path = history_dir / 'opportunity_weights_{0}.json'.format(stamp)
-    history_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
 
 
 def _utc_now() -> str:

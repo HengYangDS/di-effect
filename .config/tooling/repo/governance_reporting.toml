@@ -25,6 +25,11 @@ output_json_path = "var/reports/governance/governance-mapping.json"
 output_md_path = "var/reports/governance/governance-mapping.md"
 docs_output_path = "docs/_generated/governance_mapping.md"
 
+[reflection]
+# Chronicle-driven governance reflection outputs.
+output_json_path = "var/reports/governance/governance_reflection.json"
+output_md_path = "var/reports/governance/governance_reflection.md"
+
 [quality_inventory]
 # Inventory source/history and expected coverage thresholds.
 inventory_json_path = "var/reports/quality/quality_tooling_inventory.json"

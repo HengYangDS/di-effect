@@ -9,13 +9,15 @@ Boundary: Uses temporary files only; no network, subprocess, or repo writes.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.checks import check_machine_doc_schema as module
+from tests._json import write_json_mapping_file
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Helpers
@@ -29,40 +31,38 @@ def _setup(tmp_path: Path) -> Path:
     schema_dir.mkdir(parents=True)
 
     # Skill interface schema
-    (schema_dir / 'skill-interface.schema.json').write_text(
-        json.dumps(
-            {
-                'type': 'object',
-                'required': ['interface'],
-                'properties': {
-                    'interface': {
-                        'type': 'object',
-                        'required': ['display_name'],
-                        'properties': {
-                            'display_name': {'type': 'string', 'minLength': 1},
-                        },
+    write_json_mapping_file(
+        schema_dir / 'skill-interface.schema.json',
+        {
+            'type': 'object',
+            'required': ['interface'],
+            'properties': {
+                'interface': {
+                    'type': 'object',
+                    'required': ['display_name'],
+                    'properties': {
+                        'display_name': {'type': 'string', 'minLength': 1},
                     },
                 },
-            }
-        ),
-        encoding='utf-8',
+            },
+        },
+        indent=None,
     )
 
     # Policy TOML schema
-    (schema_dir / 'policy-toml.schema.json').write_text(
-        json.dumps(
-            {
-                'type': 'object',
-                'required': ['meta'],
-                'properties': {
-                    'meta': {
-                        'type': 'object',
-                        'required': ['version', 'owner'],
-                    },
+    write_json_mapping_file(
+        schema_dir / 'policy-toml.schema.json',
+        {
+            'type': 'object',
+            'required': ['meta'],
+            'properties': {
+                'meta': {
+                    'type': 'object',
+                    'required': ['version', 'owner'],
                 },
-            }
-        ),
-        encoding='utf-8',
+            },
+        },
+        indent=None,
     )
 
     return root
@@ -83,10 +83,10 @@ def test_valid_skill_yaml_passes(tmp_path: Path):
     )
     reg = root / 'docs' / '_meta' / 'registry.toml'
     reg.parent.mkdir(parents=True)
-    reg.write_text(
+    write_toml_mapping_text_file(
+        reg,
         '[[documents]]\npath = "skills/test/agents/interface.yaml"\n'
         'type = "machine-config"\ndomain = "skills"\n',
-        encoding='utf-8',
     )
     violations = module._check_machine_doc_schemas(
         root,
@@ -105,10 +105,10 @@ def test_invalid_skill_yaml_detected(tmp_path: Path):
     )
     reg = root / 'docs' / '_meta' / 'registry.toml'
     reg.parent.mkdir(parents=True)
-    reg.write_text(
+    write_toml_mapping_text_file(
+        reg,
         '[[documents]]\npath = "skills/bad/agents/interface.yaml"\n'
         'type = "machine-config"\ndomain = "skills"\n',
-        encoding='utf-8',
     )
     violations = module._check_machine_doc_schemas(
         root,
@@ -122,16 +122,20 @@ def test_valid_policy_toml_passes(tmp_path: Path):
     root = _setup(tmp_path)
     policy_dir = root / '.config' / 'tooling' / 'repo'
     policy_dir.mkdir(parents=True, exist_ok=True)
-    (policy_dir / 'test_policy.toml').write_text(
-        '[meta]\nversion = 1\nowner = "team"\n',
-        encoding='utf-8',
-    )
+    write_toml_mapping(policy_dir / 'test_policy.toml', {'meta': {'version': 1, 'owner': 'team'}})
     reg = root / 'docs' / '_meta' / 'registry.toml'
     reg.parent.mkdir(parents=True, exist_ok=True)
-    reg.write_text(
-        '[[documents]]\npath = ".config/tooling/repo/test_policy.toml"\n'
-        'type = "machine-policy"\ndomain = "config"\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        reg,
+        {
+            'documents': [
+                {
+                    'path': '.config/tooling/repo/test_policy.toml',
+                    'type': 'machine-policy',
+                    'domain': 'config',
+                }
+            ]
+        },
     )
     violations = module._check_machine_doc_schemas(
         root,
@@ -144,16 +148,20 @@ def test_invalid_policy_toml_detected(tmp_path: Path):
     root = _setup(tmp_path)
     policy_dir = root / '.config' / 'tooling' / 'repo'
     policy_dir.mkdir(parents=True, exist_ok=True)
-    (policy_dir / 'bad.toml').write_text(
-        '[defaults]\nroot = "docs"\n',
-        encoding='utf-8',
-    )
+    write_toml_mapping(policy_dir / 'bad.toml', {'defaults': {'root': 'docs'}})
     reg = root / 'docs' / '_meta' / 'registry.toml'
     reg.parent.mkdir(parents=True, exist_ok=True)
-    reg.write_text(
-        '[[documents]]\npath = ".config/tooling/repo/bad.toml"\n'
-        'type = "machine-policy"\ndomain = "config"\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        reg,
+        {
+            'documents': [
+                {
+                    'path': '.config/tooling/repo/bad.toml',
+                    'type': 'machine-policy',
+                    'domain': 'config',
+                }
+            ]
+        },
     )
     violations = module._check_machine_doc_schemas(
         root,

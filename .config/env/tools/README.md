@@ -86,7 +86,8 @@ Template keys are grouped in this sequence for review/readability:
 1. DAG/scheduler tools (`Airflow`, `Dagster`, `Prefect`, `DolphinScheduler`)
 1. Data/metadata tools (`DBT`, `DataHub`, `Data Map`, `Lineage`)
 1. Analytics/observability (`Metabase`, `Superset`, `Monitoring`)
-1. Work-tracking and cutover gates (`GitLab`, `YouTrack`, stability/cutover gates)
+1. Work-tracking and cutover gates (`control_plane`, `GitLab` projection, compatibility `YouTrack`,
+   stability/cutover gates)
 
 Section order (including DAG adjacency) is enforced by
 [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py) and
@@ -130,13 +131,17 @@ MCP shared runtime defaults:
 - `GITHUB_PERSONAL_ACCESS_TOKEN`
 - `MOTHERDUCK_TOKEN`
 
-Required for current single-master work-tracking readiness (`youtrack`):
+Canonical local-first work tracking does not require provider env keys:
+
+- `control_plane` is repo-local and owns the default lifecycle path.
+
+Required only for compatibility-provider readiness (`youtrack`):
 
 - `DI_EFFECT_YOUTRACK_URL`
 - `DI_EFFECT_YOUTRACK_TOKEN`
 - `DI_EFFECT_YOUTRACK_PROJECT`
 
-Required for adapter/mirror work-tracking readiness (`gitlab`):
+Required for adapter/mirror projection readiness (`gitlab`):
 
 - `DI_EFFECT_GITLAB_URL`
 - `DI_EFFECT_GITLAB_TOKEN`
@@ -149,7 +154,7 @@ Optional work-tracking runtime tuning:
 - `DI_EFFECT_YOUTRACK_ADMIN_PASSWORD` for local Hub admin recovery flows when
   `python -m scripts.run.run_youtrack_admin_recovery` runs without `--password`
 
-Local YouTrack admin recovery:
+Compatibility-only local YouTrack admin recovery:
 
 - Set `DI_EFFECT_YOUTRACK_ADMIN_PASSWORD` in `.env.tools.local` or pass `--password` directly.
 - Dry-run state inspection:

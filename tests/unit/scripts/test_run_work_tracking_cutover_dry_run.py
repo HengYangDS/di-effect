@@ -4,11 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_work_tracking_cutover_dry_run as module
+from tests._json import load_json_mapping_file
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
@@ -53,7 +54,7 @@ def test_run_bundle_passes_when_all_steps_pass(tmp_path, monkeypatch):
     args = _args()
     exit_code = module._run(args)  # noqa: SLF001
     output = tmp_path / Path(args.output_json)
-    payload = json.loads(output.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(output)
 
     assert exit_code == 0
     assert payload['summary']['status'] == 'pass'
@@ -72,7 +73,7 @@ def test_run_bundle_fail_fast_stops_after_first_failure(tmp_path, monkeypatch):
     args = _args(continue_on_failure=False)
     exit_code = module._run(args)  # noqa: SLF001
     output = tmp_path / Path(args.output_json)
-    payload = json.loads(output.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(output)
 
     assert exit_code == 1
     assert payload['summary']['failed_count'] == 1
@@ -91,7 +92,7 @@ def test_run_bundle_continue_on_failure_records_all_failures(tmp_path, monkeypat
     args = _args()
     exit_code = module._run(args)  # noqa: SLF001
     output = tmp_path / Path(args.output_json)
-    payload = json.loads(output.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(output)
 
     assert exit_code == 1
     assert payload['summary']['failed_count'] == 2
@@ -116,7 +117,7 @@ def test_run_bundle_allows_drift_when_configured(tmp_path, monkeypatch):
         }
         output = tmp_path / 'var/artifacts/work_tracking/dual_track_reconcile.cutover.json'
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+        write_json_document_file(output, payload, indent=None, ensure_ascii=True)
         return 1
 
     monkeypatch.setattr(module.reconcile, '_run', _fake_reconcile)
@@ -124,7 +125,7 @@ def test_run_bundle_allows_drift_when_configured(tmp_path, monkeypatch):
     args = _args(allow_reconcile_drift=True)
     exit_code = module._run(args)  # noqa: SLF001
     output = tmp_path / Path(args.output_json)
-    payload = json.loads(output.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(output)
 
     assert exit_code == 0
     assert payload['summary']['status'] == 'pass_with_drift'
@@ -154,7 +155,7 @@ def test_run_bundle_defaults_profile_from_source_provider(tmp_path, monkeypatch)
 
     args = _args(profile='', source_provider='gitlab', target_provider='youtrack')
     exit_code = module._run(args)  # noqa: SLF001
-    payload = json.loads((tmp_path / Path(args.output_json)).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(tmp_path / Path(args.output_json))
 
     assert exit_code == 0
     assert payload['profile'] == 'agentic-team-gitlab'

@@ -61,7 +61,7 @@ ssot_refs: []
   while preserving CLI behavior and prior private symbols expected by tests.
 - Internal cross-module script access follows policy constraints:
 
-  - only module-level imports across `scripts.run.policy.*`
+  - only module-level imports across `di_effect_tooling.repo.policy.*`
   - private helper invocation via imported module attributes
   - no `from ... import _private_symbol` usage
 

@@ -19,11 +19,12 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.datetime import datetime_fromisoformat
+from di_effect_stdlib.config.loaders.files import load_json_document
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -32,10 +33,11 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_HEARTBEAT_JSON
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_LOCAL_SCHEDULER_MANAGER_JSON
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_LOCAL_SCHEDULER_STARTUP_JSON
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SCHEDULER_RUNS_NDJSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SCHEDULER_RUNS_JSONL
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SCHEDULER_STATE_JSON
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SERVICE_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.heartbeat_runtime import heartbeat_age_seconds
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.collections import normalize_and_dedupe_strings
@@ -62,7 +64,7 @@ LEGACY_RESIDUE_PATHS = (
     'var/tools/autonomy/locks/local_scheduler.stop',
     AUTONOMY_HEARTBEAT_JSON,
     AUTONOMY_SCHEDULER_STATE_JSON,
-    AUTONOMY_SCHEDULER_RUNS_NDJSON,
+    AUTONOMY_SCHEDULER_RUNS_JSONL,
     AUTONOMY_LOCAL_SCHEDULER_MANAGER_JSON,
     AUTONOMY_LOCAL_SCHEDULER_STARTUP_JSON,
 )
@@ -210,7 +212,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run unified autonomy service action."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         action=action,
         address=address,
         namespace=namespace,
@@ -244,10 +247,6 @@ def run(  # noqa: PLR0913
         scheduler_args=scheduler_args,
         python_executable=python_executable,
         platform=platform,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -300,7 +299,7 @@ def _run(args: SimpleNamespace) -> int:
             force=bool(args.force),
         )
 
-    _write_report(
+    write_json_mapping(
         report_path,
         {
             'generated_at': _utc_now(),
@@ -308,6 +307,7 @@ def _run(args: SimpleNamespace) -> int:
             'services': list_services(),
             **payload,
         },
+        ensure_parent=True,
     )
     return int(payload.get('exit_code', 1))
 
@@ -609,7 +609,7 @@ def _scheduler_status(*, max_heartbeat_age_seconds: int) -> Dict[str, object]:
         processes = []
         process_query_error = str(exc)
     heartbeat_path = resolve_repo_path(root, AUTONOMY_HEARTBEAT_JSON)
-    heartbeat_age = _heartbeat_age_seconds(heartbeat_path)
+    heartbeat_age = heartbeat_age_seconds(heartbeat_path)
 
     running = bool(processes)
     orphan_count = len(processes)
@@ -747,44 +747,6 @@ def _kill_pid(pid: int) -> bool:
     except OSError:
         return False
     return True
-
-
-def _heartbeat_age_seconds(path: Path) -> Optional[float]:
-    """Return heartbeat age seconds from JSON payload or file mtime."""
-    if not path.exists():
-        return None
-    now = datetime.now(timezone.utc)
-    payload = _read_json(path)
-    if isinstance(payload, dict):
-        for key in ('updated_at', 'heartbeat_at', 'timestamp'):
-            value = payload.get(key)
-            if not isinstance(value, str) or not value.strip():
-                continue
-            parsed = _parse_utc(value)
-            if parsed is None:
-                continue
-            return max(0.0, (now - parsed).total_seconds())
-    try:
-        mtime = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
-        return max(0.0, (now - mtime).total_seconds())
-    except OSError:
-        return None
-
-
-def _parse_utc(value: str) -> Optional[datetime]:
-    """Parse UTC timestamp string."""
-    raw = value.strip()
-    if not raw:
-        return None
-    try:
-        if raw.endswith('Z'):
-            return datetime_fromisoformat(raw[:-1] + '+00:00').astimezone(timezone.utc)
-        parsed = datetime_fromisoformat(raw)
-        if parsed.tzinfo is None:
-            return parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(timezone.utc)
-    except ValueError:
-        return None
 
 
 def _inspect_windows_scheduler_tasks() -> Dict[str, object]:
@@ -982,15 +944,9 @@ def _read_json(path: Path) -> object:
     if not path.exists():
         return {}
     try:
-        return json.loads(path.read_text(encoding='utf-8', errors='replace'))
-    except (OSError, ValueError):
+        return load_json_document(path)
+    except (OSError, UnicodeDecodeError, ValueError):
         return {}
-
-
-def _write_report(path: Path, payload: Dict[str, object]) -> None:
-    """Write report JSON."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
 
 
 def _dedupe_items(values: Sequence[str]) -> List[str]:

@@ -23,7 +23,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
@@ -67,18 +67,15 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the format-selection policy check."""
-    args = SimpleNamespace(
-        changed_only=changed_only,
-        base=base,
-        head=head,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        changed_only=changed_only,
+        base=base,
+        head=head,
     )
     return _run(args)
 

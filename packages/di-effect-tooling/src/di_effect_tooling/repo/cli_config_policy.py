@@ -25,6 +25,7 @@ __all__ = [
     'CLI_CONFIG_CACHE_VERSION',
     'CLI_CONFIG_DEFAULT_CACHE_PATH',
     'CLI_CONFIG_DOC_PATH',
+    'CLI_CONFIG_ENTRYPOINT_TOKENS',
     'CLI_CONFIG_POLICY_DEFAULT_PATH',
     'CLI_CONFIG_POLICY_ENV',
     'CLI_CONFIG_POLICY_PATH',
@@ -41,6 +42,7 @@ CLI_CONFIG_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/cli_config.toml')
 CLI_CONFIG_POLICY_PATH = CLI_CONFIG_POLICY_DEFAULT_PATH.as_posix()
 
 CLI_CONFIG_REQUIRED_TOKENS: object
+CLI_CONFIG_ENTRYPOINT_TOKENS: object
 CLI_CONFIG_SCRIPT_PATH_TOKEN: object
 CLI_CONFIG_DOC_PATH: object
 CLI_CONFIG_CACHE_ENABLE_ENV: object
@@ -129,6 +131,7 @@ def _apply_payload(payload: dict) -> None:
         payload (dict): Input payload.
     """
     global CLI_CONFIG_REQUIRED_TOKENS  # noqa: PLW0603
+    global CLI_CONFIG_ENTRYPOINT_TOKENS  # noqa: PLW0603
     global CLI_CONFIG_SCRIPT_PATH_TOKEN  # noqa: PLW0603
     global CLI_CONFIG_DOC_PATH  # noqa: PLW0603
     global CLI_CONFIG_CACHE_ENABLE_ENV  # noqa: PLW0603
@@ -140,6 +143,10 @@ def _apply_payload(payload: dict) -> None:
     CLI_CONFIG_REQUIRED_TOKENS = _as_string_tuple(
         rules['required_tokens'],
         label='rules.required_tokens',
+    )
+    CLI_CONFIG_ENTRYPOINT_TOKENS = _as_string_tuple(
+        rules['entrypoint_tokens'],
+        label='rules.entrypoint_tokens',
     )
     CLI_CONFIG_SCRIPT_PATH_TOKEN = _as_required_string(
         rules['script_path_token'],

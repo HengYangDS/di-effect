@@ -17,6 +17,11 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_cli.agents.commands.claim_guardrails import claim_binding_error
+from di_effect_cli.agents.commands.claim_guardrails import claim_convergence_error
+from di_effect_cli.agents.commands.claim_guardrails import claim_coordination_error
+from di_effect_cli.agents.commands.claim_guardrails import claim_dependency_error
+from di_effect_cli.agents.commands.claim_guardrails import claim_takeover_error
 from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
 from di_effect_cli.agents.core.identity import get_agent_id
@@ -24,11 +29,6 @@ from di_effect_cli.agents.core.identity import normalize_context_refs
 from di_effect_cli.agents.core.identity import normalize_task_ids
 from di_effect_cli.agents.core.identity import validate_task_id
 from di_effect_cli.agents.core.time import now_ts
-from di_effect_cli.agents.commands.claim_guardrails import claim_binding_error
-from di_effect_cli.agents.commands.claim_guardrails import claim_convergence_error
-from di_effect_cli.agents.commands.claim_guardrails import claim_coordination_error
-from di_effect_cli.agents.commands.claim_guardrails import claim_dependency_error
-from di_effect_cli.agents.commands.claim_guardrails import claim_takeover_error
 from di_effect_cli.agents.git.status import git_status_files
 from di_effect_cli.agents.io.json import read_json
 from di_effect_cli.agents.io.json import write_json
@@ -179,6 +179,7 @@ def claim_task(task_id: str, agent_id: str, ttl_minutes: int, force: bool = Fals
             'expected_checkout_root': binding.expected_task_worktree_path.as_posix(),
             'execution_id': execution['execution_id'],
             'execution_disposition': execution['disposition'],
+            'transition_capsule': execution.get('transition_capsule') or {},
             'worktree_root': binding.current_root.as_posix(),
             'branch': binding.current_branch,
             'checkout_role': binding.current_checkout_kind,
@@ -223,6 +224,7 @@ def release_task(task_id: str, agent_id: str, status: str) -> int:
     if execution is not None:
         event['execution_id'] = execution['execution_id']
         event['execution_disposition'] = execution['disposition']
+        event['transition_capsule'] = execution.get('transition_capsule') or {}
     append_event(event)
     sync_board()
     return 0
@@ -420,7 +422,6 @@ def _maybe_bootstrap_claim(
         env=env,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode == 0:
         return 0

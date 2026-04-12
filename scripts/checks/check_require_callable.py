@@ -11,7 +11,7 @@ from typing import List
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -49,11 +49,11 @@ def _iter_targets(root: Path) -> Iterable[Path]:
 def _scan_file(path: Path) -> List[Tuple[int, str]]:
     """Scan file."""
     try:
-        content = read_text(path, encoding='utf-8')
+        lines = read_lines(path, encoding='utf-8')
     except UnicodeDecodeError:
-        content = read_text(path, encoding='utf-8', errors='ignore')
+        lines = read_lines(path, encoding='utf-8', errors='ignore')
     hits: List[Tuple[int, str]] = []
-    for idx, line in enumerate(content.splitlines(), start=1):
+    for idx, line in enumerate(lines, start=1):
         if _CALLABLE_PATTERN.search(line):
             hits.append((idx, line.rstrip()))
     return hits

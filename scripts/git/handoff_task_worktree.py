@@ -20,7 +20,8 @@ from typing import Optional
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
+from di_effect_tooling.cli.config import resolve_cli_path
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -101,7 +102,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Hand off dirty task-worktree scope."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         source_branch=source_branch,
         branch=branch,
         path=path,
@@ -110,14 +116,6 @@ def run(
         retire_source=retire_source,
         delete=delete,
         expected_primary_branch=expected_primary_branch,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args, current_root=repo_root())
 
@@ -129,7 +127,7 @@ def run(
 
 def _run(args: SimpleNamespace, *, current_root: Path) -> int:
     """Run one dirty-task handoff cycle."""
-    target_path = _resolve_target_path(getattr(args, 'path', None))
+    target_path = resolve_cli_path(getattr(args, 'path', None))
     try:
         result = handoff_dirty_task_worktree(
             current_root,
@@ -171,6 +169,8 @@ def _run(args: SimpleNamespace, *, current_root: Path) -> int:
             )
         )
     return 0
+<<<<<<< HEAD
+||||||| cdf0a5b61
 
 
 def _resolve_target_path(raw_path: Optional[str]) -> Optional[Path]:
@@ -184,6 +184,10 @@ def _resolve_target_path(raw_path: Optional[str]) -> Optional[Path]:
     return candidate.resolve()
 
 
+=======
+
+
+>>>>>>> dev
 # ============================================================================
 # Main
 # ============================================================================

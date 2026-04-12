@@ -5,7 +5,6 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -14,10 +13,12 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -161,7 +162,12 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run forward+rollback master switch drill and emit one JSON report."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         primary_provider=primary_provider,
         secondary_provider=secondary_provider,
         require_ready=require_ready,
@@ -180,14 +186,6 @@ def run(  # noqa: PLR0913
         use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
         output_json=output_json,
         artifact_dir=artifact_dir,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -349,8 +347,12 @@ def _run_provider_step(
 
     output_path = root / output_json
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    write_json_document(
+        output_path,
+        payload,
+        indent=2,
+        ensure_ascii=True,
+        encoding='utf-8',
     )
 
     steps.append(
@@ -583,8 +585,12 @@ def _finalize_and_exit(
     }
     output_path = root / str(args.output_json)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    write_json_document(
+        output_path,
+        payload,
+        indent=2,
+        ensure_ascii=True,
+        encoding='utf-8',
     )
     emit_line(
         'Master switch drill: status={0} failed={1} output={2}'.format(
@@ -620,15 +626,10 @@ def _artifact_rel_path(*, args: SimpleNamespace, filename: str) -> str:
 
 def _read_json(path: Path) -> Dict[str, object]:
     """Read JSON object from one file path with fallback."""
-    if not path.exists():
-        return {}
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
+        return load_optional_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}
 
 
 def _safe_int(raw: object, *, default: int) -> int:

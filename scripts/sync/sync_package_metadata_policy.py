@@ -7,27 +7,27 @@
 
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.git.commands import git_changed_files
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.package_catalog import PackageRecord
+from di_effect_tooling.repo.package_catalog import extract_package_optional_dependencies
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -82,20 +82,17 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync package metadata policy tables."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         check=check,
         changed_only=changed_only,
         base=base,
         head=head,
         paths=list(paths or []),
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -105,37 +102,17 @@ def run(
 # ============================================================================
 
 
-def _extract_project_name(pyproject: Dict[str, object], source: Path) -> str:
-    """Extract the project name from a pyproject."""
-    project = pyproject.get('project')
-    if isinstance(project, dict):
-        name = project.get('name')
-        if isinstance(name, str) and name:
-            return name
-    return source.parent.name
-
-
-def _extract_extras(pyproject: Dict[str, object], source: Path) -> List[str]:
-    """Extract optional extras from a pyproject."""
-    project = pyproject.get('project')
-    if project is None:
-        return []
-    if not isinstance(project, dict):
-        raise TypeError(f'Invalid project table in {source}')
-    optional_deps = project.get('optional-dependencies') or {}
-    if not isinstance(optional_deps, dict):
-        raise TypeError(f'Invalid optional-dependencies in {source}')
-    extras = [key for key in optional_deps if key != 'all']
+def _extract_extras(package: PackageRecord) -> List[str]:
+    """Extract optional extras from a tracked package record."""
+    extras = [key for key in extract_package_optional_dependencies(package) if key != 'all']
     return sorted(extras)
 
 
 def _collect_extras(root: Path) -> Dict[str, List[str]]:
     """Collect extras for each package."""
     extras_by_package: Dict[str, List[str]] = {}
-    for pyproject_path in iter_package_pyprojects(root):
-        data = load_pyproject(pyproject_path)
-        package_name = _extract_project_name(data, pyproject_path)
-        extras_by_package[package_name] = _extract_extras(data, pyproject_path)
+    for package in collect_package_records_or_raise(root=root):
+        extras_by_package[package.name] = _extract_extras(package)
     return extras_by_package
 
 
@@ -251,8 +228,7 @@ def _sync_doc(root: Path, check: bool) -> int:
     """Sync the policy doc content with current extras."""
     doc_path = (root / DOC_PATH).resolve()
     config_dir = resolve_mdformat_config_dir(root)
-    content = read_text(doc_path, encoding='utf-8-sig')
-    lines = content.splitlines()
+    content, lines = read_text_lines(doc_path, encoding='utf-8')
 
     extras_by_package = _collect_extras(root)
     shared = _build_shared_extras(extras_by_package)

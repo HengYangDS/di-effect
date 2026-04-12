@@ -544,6 +544,12 @@ def test_build_work_item_description_full():
         risk_budget='low',
         commit_type='feat',
         priority='2',
+        recommended_lane='kernel',
+        kernel_compaction_frontload=True,
+        compaction_required=True,
+        transition_reuse_decisions=['extract', 'unify'],
+        subject_ids=['repo.kernel'],
+        transition_ids=['transition.commit.repo.kernel'],
     )
     desc = mod._build_work_item_description(  # noqa: SLF001
         provider='gitlab',
@@ -562,6 +568,12 @@ def test_build_work_item_description_full():
     assert 'risk_budget: `low`' in desc
     assert 'commit_type: `feat`' in desc
     assert 'priority: `2`' in desc
+    assert 'recommended_lane: `kernel`' in desc
+    assert 'kernel_compaction_frontload: `true`' in desc
+    assert 'compaction_required: `true`' in desc
+    assert 'transition_reuse_decisions: `extract, unify`' in desc
+    assert 'subject_ids: `repo.kernel`' in desc
+    assert 'transition_ids: `transition.commit.repo.kernel`' in desc
     assert '## Files' in desc
 
 

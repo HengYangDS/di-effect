@@ -12,7 +12,7 @@ governing principles in plan and run telemetry for both modes.
 
 #### Scenario: plan and run telemetry retain selected principles
 
-- GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit system/profile.toml`
+- GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml`
 - WHEN the universal gate compiles its observe-mode plan or appends run telemetry
 - THEN the plan MUST include selected `principles` and `summary.principleCount`
 - AND plan telemetry MUST record `principleIds`

@@ -6,17 +6,18 @@ schema: di-effect-spec-driven
 context: |
   Project: di-effect — a local-first, docs-as-code Python monorepo.
   Tech stack: Python 3.12+, Hatch, Sphinx/MyST, Docker, GitLab CI.
-  Architecture: repo-wide Truth/Rule/Realization/Proof/State ontology with
+  Architecture: Tao + Subject + Transition + Chronicle kernel with
     ADR-002 core semantic layers preserved inside di-effect-core; packages,
-    tests, examples, scripts, and tools are typed surfaces rather than one
-    global layer ladder.
-  Agent model: 1 human + 1 coordinator + 6 core seats + 2 expansion seats.
-  Control planes: OpenSpec (spec truth), RepoOS (.config/tooling/repo/meta
-    rule truth), DocOS (docs-domain knowledge truth),
-    YouTrack (execution truth), GitLab (delivery truth),
-    Docker (runtime truth).
+    tests, examples, scripts, and tools remain typed owner or projection surfaces
+    rather than one global layer ladder.
+  Agent model: 1 human + 1 coordinator + dynamic workers via task worktrees.
+  Control surfaces: OpenSpec (normative change truth), system/ + repo meta
+    (kernel tao text, routing grammar, and compiled principles), DocOS (docs-domain knowledge truth),
+    Chronicle (judged execution truth), GitLab (remote projection),
+    Docker (local runtime boundary).
   Testing: pytest, 86%+ coverage target, property-based where applicable.
-  Style: Ruff-enforced, strict type hints, SSOT/MECE/DRY/SOLID principles.
+  Style: Ruff-enforced, strict type hints, SSOT/MECE/DRY/SOLID principles,
+    reuse-first, compaction-by-default.
   OpenSpec policy: live behavioral truth sits at openspec/specs/<capability>/spec.md;
     active changes sit at openspec/changes/<slug>/; archive history sits at
     openspec/changes/archive/<date-slug>/.
@@ -31,8 +32,11 @@ rules:
   proposal:
   - Lead with intent and scope before technical detail.
   - Identify affected live capability specs under openspec/specs/.
+  - "For every capability bullet, require `subject=` and `reuse=` metadata; `reuse=` must be one of `reuse`, `extend`, `extract`, or `new`."
+  - "Do not split one active `subject=` across multiple capability owners, and do not let the same active subject live in multiple active changes at once."
   - "For new capabilities, require `primary invariant=` and `reason=` metadata."
   - "For modified capabilities, require direct live capability names plus `change=` metadata."
+  - "Reject contradictory reuse decisions: `New Capabilities` cannot use `reuse=reuse`, and `Modified Capabilities` cannot use `reuse=new`."
   - "Optional `facet:<axis>=<value[,value]>` metadata may add dynamic context but must not replace ownership."
   - Include out-of-scope lines to prevent creep.
   specs:
@@ -44,6 +48,7 @@ rules:
   - Required for cross-package, cross-control-plane, or capability-topology changes.
   - Reference existing architecture patterns before introducing new ones.
   - For taxonomy or workflow changes, include the official-vs-local boundary and why the chosen capability granularity is minimal and stable.
+  - State why reuse/extension/extraction is insufficient before introducing a new parallel owner.
   - Include rollback strategy for risky changes.
   tasks:
   - Use checkbox format for trackable implementation steps.

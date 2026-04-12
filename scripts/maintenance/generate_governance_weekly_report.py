@@ -12,17 +12,20 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.governance_reporting_policy import (
     GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_CHECKS,
@@ -152,7 +155,8 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run section governance and emit weekly trend reports."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         atlas_path=atlas_path,
         baseline_path=baseline_path,
         section_config=section_config,
@@ -167,10 +171,6 @@ def run(
         changed_only=changed_only,
         base=base,
         head=head,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -223,16 +223,6 @@ def _run_section_governance(
     return int(result.returncode)
 
 
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load JSON payload from path."""
-    if not path.exists():
-        return {}
-    try:
-        return json.loads(read_text(path, encoding='utf-8', errors='replace'))
-    except (OSError, json.JSONDecodeError):
-        return {}
-
-
 def _directory_hotspots(atlas: Dict[str, object], *, limit: int) -> List[Dict[str, object]]:
     """Compute directory hotspots sorted by violation density."""
     directories = atlas.get('directories')
@@ -265,7 +255,7 @@ def _load_history(path: Path) -> List[Dict[str, object]]:
     if not path.exists():
         return []
     entries: List[Dict[str, object]] = []
-    for line in read_text(path, encoding='utf-8', errors='replace').splitlines():
+    for line in read_lines(path, encoding='utf-8'):
         token = line.strip()
         if not token:
             continue
@@ -281,8 +271,7 @@ def _load_history(path: Path) -> List[Dict[str, object]]:
 def _append_history(path: Path, entry: Dict[str, object]) -> None:
     """Append a JSONL history entry."""
     output_path = ensure_output_file(path)
-    with output_path.open('a', encoding='utf-8') as handle:
-        handle.write(json.dumps(entry, sort_keys=True) + '\n')
+    append_jsonl_mapping(output_path, entry, ensure_parent=True, sort_keys=True)
 
 
 def _quality_counts(payload: Dict[str, object]) -> Dict[str, object]:
@@ -553,7 +542,7 @@ def _run(args: SimpleNamespace) -> int:
         base=args.base,
         head=args.head,
     )
-    atlas = _load_json(atlas_path)
+    atlas = load_artifact_mapping(atlas_path, encoding='utf-8')
     if not atlas:
         emit_line(
             'Failed to load section-governance atlas: {0}'.format(atlas_path), file=sys.stderr
@@ -562,7 +551,10 @@ def _run(args: SimpleNamespace) -> int:
 
     history = _load_history(history_path)
     previous = history[-1] if history else None
-    quality_inventory_payload = _load_json(quality_inventory_path)
+    quality_inventory_payload = load_artifact_mapping(
+        quality_inventory_path,
+        encoding='utf-8',
+    )
     quality_history = _load_history(quality_history_path)
     previous_quality = quality_history[-1] if quality_history else None
     quality_snapshot = _build_quality_snapshot(
@@ -611,7 +603,12 @@ def _run(args: SimpleNamespace) -> int:
             ),
         },
     )
-    write_text(ensure_output_file(output_json), json.dumps(report, indent=2, sort_keys=True) + '\n')
+    write_json_document(
+        ensure_output_file(output_json),
+        report,
+        indent=2,
+        sort_keys=True,
+    )
     write_text(ensure_output_file(output_md), _render_markdown(report))
     emit_line('Governance weekly report generated: {0} and {1}'.format(output_json, output_md))
     return 0

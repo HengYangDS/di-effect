@@ -18,7 +18,7 @@ from typing import Tuple
 import di_effect_tooling.repo.tool_stack.defaults as tool_stack_defaults
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
@@ -419,12 +419,11 @@ def _collect_path_issues(
     if rel in ALLOWED_PATHS:
         return []
     try:
-        text = read_text(path, encoding='utf-8-sig', errors='replace')
+        text, lines = read_text_lines(path, encoding='utf-8')
     except OSError:
         return []
     if patterns is None or whole_file_patterns is None:
         patterns, whole_file_patterns = _compiled_literal_patterns(root)
-    lines = text.splitlines()
     issues: List[str] = []
     if rel not in SPECIAL_SCAN_PATHS:
         for idx, line in enumerate(lines, 1):

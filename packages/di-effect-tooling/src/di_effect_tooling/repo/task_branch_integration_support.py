@@ -16,6 +16,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELEASE_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
 
@@ -613,7 +614,7 @@ def _resolve_git_dir(root: Path) -> Path:
     if git_entry.is_dir():
         return git_entry.resolve()
     if git_entry.is_file():
-        payload = git_entry.read_text(encoding='utf-8', errors='replace').strip()
+        payload = read_text(git_entry, encoding='utf-8').strip()
         if not payload.lower().startswith(_GITDIR_FILE_PREFIX):
             message = 'Malformed .git file at {0}.'.format(git_entry)
             raise RuntimeError(message)
@@ -672,5 +673,4 @@ def _run_git(
         cwd=root,
         capture_output=capture_output,
         encoding='utf-8',
-        errors='replace',
     )

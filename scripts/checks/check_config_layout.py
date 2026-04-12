@@ -17,10 +17,12 @@ from typing import Tuple
 from urllib.parse import urlparse
 
 from di_effect_compat.strings import removesuffix
-from di_effect_compat.toml import tomllib
 from di_effect_data.ir.constants import DEFAULT_IR_CAS_ROOT
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import reject_utf8_bom
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_report
@@ -391,8 +393,7 @@ def _check_runtime_env(root: Path) -> list:
             if _is_git_tracked(root, local_path.relative_to(root)):
                 local_rel = local_path.relative_to(root).as_posix()
                 issues.append(f'Runtime env local override must be untracked: {local_rel}')
-            text = read_text(path, encoding='utf-8-sig', errors='replace')
-            for line_no, line in enumerate(text.splitlines(), 1):
+            for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
                 if any(pattern.search(line) for pattern in RUNTIME_ENV_MACHINE_PATH_PATTERNS):
                     issues.append(
                         'Runtime env template must not contain machine-specific absolute paths: '
@@ -497,7 +498,7 @@ def _load_python_literal_records(
             if rel_path in seen:
                 continue
             seen.add(rel_path)
-            records.append((rel_path, read_text(path, encoding='utf-8-sig', errors='replace')))
+            records.append((rel_path, read_text(path, encoding='utf-8')))
     return tuple(records)
 
 
@@ -700,8 +701,7 @@ def _check_tools_shell_env_defaults(root: Path) -> list:
         if not path.is_file():
             continue
         rel = path.relative_to(root).as_posix()
-        text = read_text(path, encoding='utf-8-sig', errors='replace')
-        for line_no, line in enumerate(text.splitlines(), 1):
+        for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
             for match in TOOLS_ENV_INLINE_DEFAULT_PATTERN.finditer(line):
                 key = match.group(1)
                 if key not in env_keys:
@@ -729,8 +729,7 @@ def _check_tools_python_env_defaults(root: Path) -> list:
         if not path.is_file():
             continue
         rel = path.relative_to(root).as_posix()
-        text = read_text(path, encoding='utf-8-sig', errors='replace')
-        for line_no, line in enumerate(text.splitlines(), 1):
+        for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
             key = _match_tools_python_env_default_key(line)
             if not key or key not in env_keys:
                 continue
@@ -992,8 +991,7 @@ def _collect_tools_env_inline_default_issues(root: Path, path: Path) -> list:
     """Return inline default duplication issues for one governed tool config file."""
     issues = []
     rel = path.relative_to(root).as_posix()
-    text = read_text(path, encoding='utf-8-sig', errors='replace')
-    for line_no, line in enumerate(text.splitlines(), 1):
+    for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
         for match in TOOLS_ENV_INLINE_DEFAULT_PATTERN.finditer(line):
             key = match.group(1)
             issues.append(
@@ -1102,7 +1100,7 @@ def _check_compose_published_host_ports(root: Path) -> list:
             if rel_path == INTEGRATION_COMPOSE_PATH
             else TOOLS_ENV_EXAMPLE_PATH
         )
-        lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+        lines = read_lines(path, encoding='utf-8')
         in_ports_block = False
         ports_indent = 0
         for line_no, line in enumerate(lines, 1):
@@ -1261,8 +1259,7 @@ def _collect_env_refs_from_file(root: Path, path: Path) -> dict:
     """Return env references from one file with repo-relative locations."""
     refs = {}
     rel = path.relative_to(root).as_posix()
-    text = read_text(path, encoding='utf-8-sig', errors='replace')
-    for line_no, line in enumerate(text.splitlines(), 1):
+    for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
         for match in TOOLS_COMPOSE_ENV_REF_PATTERN.finditer(line):
             key = match.group(1)
             refs.setdefault(key, []).append('{0}:{1}'.format(rel, line_no))
@@ -1284,7 +1281,7 @@ def _collect_compose_service_env_aliases(
     try:
         import yaml  # type: ignore[import-untyped]
 
-        payload = yaml.safe_load(read_text(path, encoding='utf-8-sig', errors='replace'))
+        payload = yaml.safe_load(read_text(path, encoding='utf-8'))
     except Exception as exc:  # noqa: BLE001 - validation path
         issues.append('Failed to parse compose env aliases {0}: {1}'.format(rel, exc))
         return {}
@@ -1334,8 +1331,7 @@ def _parse_env_keys(path: Path) -> set:
 def _parse_env_key_values(path: Path) -> dict:
     """Parse dotenv key/value pairs from one file."""
     values = {}
-    text = read_text(path, encoding='utf-8-sig', errors='replace')
-    for raw_line in text.splitlines():
+    for raw_line in read_lines(path, encoding='utf-8'):
         line = raw_line.strip()
         if not line or line.startswith('#') or '=' not in line:
             continue
@@ -1471,7 +1467,7 @@ def _format_expected_endpoint(*, host: str, port: int, path: str) -> str:
 def _parse_env_section_titles(path: Path) -> list:
     """Parse section titles in '# ===' / '# Title' / '# ===' blocks."""
     titles = []
-    lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+    lines = read_lines(path, encoding='utf-8')
     line_count = len(lines)
     for index in range(line_count - 2):
         if not ENV_SECTION_SEPARATOR_RE.match(lines[index].strip()):
@@ -1526,7 +1522,7 @@ def _check_learning_automation_config(root: Path) -> list:
         issues.append(f'Missing learning automation config: {LEARNING_CONFIG_PATH.as_posix()}')
         return issues
     try:
-        payload = tomllib.loads(read_text(config_path, encoding='utf-8-sig', errors='replace'))
+        payload = load_toml_mapping(config_path, encoding='utf-8')
     except Exception as exc:
         issues.append(
             f'Failed to parse learning automation TOML {LEARNING_CONFIG_PATH.as_posix()}: {exc}'
@@ -1552,7 +1548,7 @@ def _check_learning_automation_config(root: Path) -> list:
         if not isinstance(item, str):
             issues.append('learning.allowlist entries must be strings')
             continue
-        token = item.strip().lstrip('\ufeff').lower()
+        token = reject_utf8_bom(item.strip(), source='learning.allowlist entry').lower()
         if not token:
             continue
         if token in seen_allowlist:
@@ -1583,7 +1579,7 @@ def _check_learning_automation_config(root: Path) -> list:
         if not isinstance(item, str):
             issues.append('learning.sources entries must be strings')
             continue
-        url = item.strip().lstrip('\ufeff')
+        url = reject_utf8_bom(item.strip(), source='learning.sources entry')
         if not url:
             continue
         if url in seen_sources:
@@ -1660,12 +1656,10 @@ def _check_tooling_repo_registries(root: Path) -> list:
             issues.append(f'Missing {label}: {rel_path.as_posix()}')
             continue
         try:
-            payload = tomllib.loads(read_text(path, encoding='utf-8-sig', errors='replace'))
+            load_toml_mapping(path, encoding='utf-8')
         except Exception as exc:
             issues.append(f'Failed to parse {label} {rel_path.as_posix()}: {exc}')
             continue
-        if not isinstance(payload, dict):
-            issues.append(f'Invalid {label} structure (expected TOML table): {rel_path.as_posix()}')
     return issues
 
 

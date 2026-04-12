@@ -21,6 +21,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
@@ -352,7 +353,7 @@ def _collect_symbol_candidates(
             continue
         path = root / rel
         try:
-            tree = ast.parse(path.read_text(encoding='utf-8-sig'))
+            tree = ast.parse(read_text(path, encoding='utf-8'))
         except SyntaxError as exc:
             issues.append(f'{rel}:{exc.lineno or 1}: unable to parse Python for identifier review')
             continue
@@ -406,7 +407,7 @@ def _collect_structured_key_candidates(
             continue
         path = root / rel
         try:
-            tree = ast.parse(path.read_text(encoding='utf-8-sig'))
+            tree = ast.parse(read_text(path, encoding='utf-8'))
         except SyntaxError as exc:
             issues.append(
                 f'{rel}:{exc.lineno or 1}: unable to parse Python for structured key review'
@@ -658,7 +659,7 @@ def _validate_module_reviews(
                 f'{path}: compatibility surface notice path not found: {entry.notice_path}'
             )
             continue
-        notice_text = notice_path.read_text(encoding='utf-8-sig')
+        notice_text = read_text(notice_path, encoding='utf-8')
         legacy_import = _module_import_path(path)
         missing_fragments = [
             fragment

@@ -20,7 +20,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
@@ -83,20 +83,17 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run uniqueness checks."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         root=root,
         threshold=threshold,
         warn_only=warn_only,
         max_pairs=max_pairs,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -146,7 +143,7 @@ def _is_candidate(path: Path) -> bool:
 
 def _build_candidate(root: Path, path: Path) -> dict:
     """Build normalized duplicate-detection payload for a file."""
-    raw = read_text(path, encoding='utf-8-sig')
+    raw = read_text(path, encoding='utf-8')
     normalized = _normalize(raw)
     return {
         'path': path.relative_to(root).as_posix(),

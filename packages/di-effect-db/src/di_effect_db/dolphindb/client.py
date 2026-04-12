@@ -22,6 +22,7 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.optional.core import optional
 from di_effect_db.dolphindb.config import DdbConfig
+from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.resources.resolver import resolve_resource_path
 
 # ============================================================================
@@ -136,8 +137,7 @@ def run_dolphindb_script(
         run_file = _resolve_run_file(session)
     except AttributeError as exc:
         run_inline = _resolve_run_inline(session)
-        with open(script_path, 'r', encoding='utf-8') as handle:
-            script = handle.read()
+        script = read_text(resolved_path, encoding='utf-8')
         payload = _call_with_params(run_inline, script, params)
         if payload is not None:
             return payload

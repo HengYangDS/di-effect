@@ -3,5 +3,6 @@
 # Do not edit by hand.
 # SSOT: pyproject.toml (project.dependencies).
 
-di-effect-compat>=0.3.0
 di-effect-core>=0.3.0
+di-effect-compat>=0.3.0
+di-effect-surface>=0.3.0

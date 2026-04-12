@@ -16,7 +16,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
@@ -24,7 +23,7 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -69,15 +68,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Main entry point."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         check=check,
         file=file,
         include_archive=include_archive,
         verbose=verbose,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -85,18 +81,22 @@ def run(
     )
     # Determine which files to process.
     docs_dir = REPO_ROOT / 'docs' / 'ssot'
-    files = [file] if file else _iter_doc_files(docs_dir, include_archive=include_archive)
+    files = (
+        [args.file]
+        if args.file
+        else _iter_doc_files(docs_dir, include_archive=args.include_archive)
+    )
 
-    emit_line(f'{"Checking" if check else "Processing"} {len(files)} files...\\n')
+    emit_line(f'{"Checking" if args.check else "Processing"} {len(files)} files...\\n')
 
     modified_files = []
 
     for filepath in files:
-        if _process_file(filepath, check_only=check):
+        if _process_file(filepath, check_only=args.check):
             modified_files.append(filepath)
 
-            if verbose:
-                action = 'Would add' if check else 'Added'
+            if args.verbose:
+                action = 'Would add' if args.check else 'Added'
                 try:
                     display_path = filepath.relative_to(docs_dir)
                 except ValueError:
@@ -104,9 +104,9 @@ def run(
                 emit_line(f'{action} date field: {display_path}')
 
     if modified_files:
-        status = 'would be updated' if check else 'updated'
+        status = 'would be updated' if args.check else 'updated'
         emit_line(f'\\n{len(modified_files)} files {status}.')
-        return 1 if check else 0
+        return 1 if args.check else 0
 
     emit_line('\\nNo files required updates.')
     return 0

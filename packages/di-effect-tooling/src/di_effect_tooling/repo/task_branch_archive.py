@@ -19,8 +19,10 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo._branch_naming_common import branch_name_slug
 from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
 from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
@@ -113,7 +115,6 @@ def archive_task_branch_refs(
 
     Returns:
         TaskBranchRefArchiveBatchResult: Structured archive result for the batch.
-
     """
     normalized_branches = _normalize_requested_branch_names(branch_names)
     status = evaluate_primary_worktree_branch(
@@ -413,7 +414,7 @@ def _write_archive_readme(
 
 
 def _branch_archive_dirname(branch_name: str) -> str:
-    return branch_name.replace('/', '-')
+    return branch_name_slug(branch_name)
 
 
 def _git_int_required(root: Path, args: Sequence[str], *, label: str) -> int:
@@ -468,13 +469,12 @@ def _run_git(root: Path, args: Sequence[str]):
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
 
 
 def _write_text(path: Path, content: str) -> None:
     _mkdir_long_path(path.parent, parents=True, exist_ok=True)
-    _normalize_long_path(path).write_text(content, encoding='utf-8')
+    write_text(_normalize_long_path(path), content, encoding='utf-8')
 
 
 def _path_exists(path: Path) -> bool:
