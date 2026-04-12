@@ -1,9 +1,16 @@
 # Tasks: Kernel Convergence and Residue Erasure
 
 ## Status
-- State: implementing
+
+- State: archived
 - Progress: 10/10 completed
 - Last Updated: 2026-04-12
+
+---
+
+## Completed Work
+
+---
 
 ## Waves
 

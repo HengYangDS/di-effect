@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 17/19 completed
+- State: archived
+- Progress: 19/19 completed
 - Last Updated: 2026-04-12
+
+---
+
+## Completed Work
 
 ---
 
@@ -54,12 +58,12 @@
 
 - [x] 2.1 Run OpenSpec validation and targeted local regression checks for the repaired proof-lane
   behavior, including the dirty-worktree handoff/task-closeout docstring policy closure.
-- [ ] 2.2 Re-run hosted `dev` and `master` pipelines and confirm the policy lane closes with the
+- [x] 2.2 Re-run hosted `dev` and `master` pipelines and confirm the policy lane closes with the
   active change in place.
 
 ---
 
 ## Closeout
 
-- [ ] 3.1 Integrate the active OpenSpec change into `dev`, fast-forward `master`, and archive the
+- [x] 3.1 Integrate the active OpenSpec change into `dev`, fast-forward `master`, and archive the
   change after proof-lane closure is complete.
