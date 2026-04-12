@@ -1,3 +1,4 @@
 schema: di-effect-spec-driven
 created: 2026-04-12
 # Updated 2026-04-12 to record docs/policy convergence needed for CI replay.
+# Updated 2026-04-12 to record explicit remote YouTrack probe regression coverage.

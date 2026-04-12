@@ -21,7 +21,9 @@ from urllib import request as urllib_request
 from urllib.parse import urlparse
 
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_AUTH_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_URL_ENV
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TOKEN_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_URL_ENV
 from di_effect_tooling.work_tracking.env_contract import YouTrackEnvConfig
 from di_effect_tooling.work_tracking.env_contract import extract_bearer_token
 from di_effect_tooling.work_tracking.env_contract import is_placeholder_value
@@ -44,6 +46,7 @@ __all__ = [
 _LOCAL_HOSTS = {
     '127.0.0.1',
     '::1',
+    'host.docker.internal',
     'localhost',
 }
 _MAX_PORT = 65535
@@ -70,9 +73,11 @@ def resolve_work_provider_runtime_probe(
         Dict[str, object]: Normalized runtime probe payload for the selected provider.
     """
     provider_name = resolve_work_provider_name(provider)
+    explicit_env = {}
     env_map = dict(os.environ)
     if environ is not None:
-        env_map.update({str(key): str(value) for key, value in environ.items()})
+        explicit_env = {str(key): str(value) for key, value in environ.items()}
+        env_map.update(explicit_env)
     if provider_name != 'youtrack':
         return _build_runtime_probe_payload(
             provider=provider_name,
@@ -84,6 +89,22 @@ def resolve_work_provider_runtime_probe(
             runtime_host='',
             runtime_port=0,
             runtime_detail='provider does not require a local runtime probe',
+            runtime_auth_payload=None,
+        )
+
+    explicit_remote_runtime = _resolve_explicit_non_local_youtrack_runtime_endpoint(explicit_env)
+    if explicit_remote_runtime is not None:
+        endpoint, host, port = explicit_remote_runtime
+        return _build_runtime_probe_payload(
+            provider=provider_name,
+            runtime_check_required=False,
+            runtime_checked=False,
+            runtime_ready=True,
+            runtime_local_endpoint=False,
+            runtime_endpoint=endpoint,
+            runtime_host=host,
+            runtime_port=port,
+            runtime_detail='non-local endpoint not probed',
             runtime_auth_payload=None,
         )
 
@@ -233,6 +254,45 @@ def _resolve_youtrack_runtime_endpoint(config: YouTrackEnvConfig) -> Tuple[str, 
         int(config.runtime_port or 0),
         bool(config.is_local_runtime),
     )
+
+
+def _resolve_explicit_non_local_youtrack_runtime_endpoint(
+    environ: Mapping[str, str],
+) -> Optional[Tuple[str, str, int]]:
+    """Return one explicit non-local YouTrack runtime endpoint from env overlay.
+
+    Args:
+        environ (Mapping[str, str]): Explicit env overlay passed to the runtime probe.
+
+    Returns:
+        Optional[Tuple[str, str, int]]: Endpoint URL, host, and port for an explicit
+            non-local runtime target, or ``None`` when the overlay does not force one.
+    """
+    raw_mcp_url = str(environ.get(YOUTRACK_MCP_URL_ENV, '') or '').strip()
+    if raw_mcp_url:
+        parsed_mcp_url = urlparse(raw_mcp_url)
+        host = str(parsed_mcp_url.hostname or '').strip()
+        if parsed_mcp_url.scheme and parsed_mcp_url.netloc and host and not _is_local_host(host):
+            return (
+                raw_mcp_url,
+                host,
+                parsed_mcp_url.port or _scheme_default_port(parsed_mcp_url.scheme),
+            )
+
+    raw_base_url = str(environ.get(YOUTRACK_URL_ENV, '') or '').strip()
+    parsed_base_url = urlparse(raw_base_url)
+    host = str(parsed_base_url.hostname or '').strip()
+    if not parsed_base_url.scheme or not parsed_base_url.netloc or not host or _is_local_host(host):
+        return None
+    path = str(parsed_base_url.path or '').rstrip('/')
+    mcp_path = path if path.endswith('/mcp') else '{0}/mcp'.format(path) if path else '/mcp'
+    endpoint = parsed_base_url._replace(
+        path=mcp_path,
+        params='',
+        query='',
+        fragment='',
+    ).geturl()
+    return endpoint, host, parsed_base_url.port or _scheme_default_port(parsed_base_url.scheme)
 
 
 def _resolve_youtrack_auth_runtime_probe(
