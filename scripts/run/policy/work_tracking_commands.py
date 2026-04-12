@@ -550,3 +550,10 @@ def __getattr__(name: str):
     if name == 'build_work_tracking_commands':
         return _build_work_tracking_commands
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['build_work_tracking_commands'] = _build_work_tracking_commands

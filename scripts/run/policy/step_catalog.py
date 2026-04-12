@@ -767,3 +767,10 @@ def __getattr__(name: str):
     if name == 'build_base_steps':
         return _build_base_steps
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['build_base_steps'] = _build_base_steps

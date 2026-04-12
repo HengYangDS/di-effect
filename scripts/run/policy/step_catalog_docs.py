@@ -258,3 +258,10 @@ def __getattr__(name: str):
     if name == 'docs_and_reporting_steps':
         return _docs_and_reporting_steps
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['docs_and_reporting_steps'] = _docs_and_reporting_steps

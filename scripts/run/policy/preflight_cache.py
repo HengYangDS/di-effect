@@ -558,3 +558,10 @@ def __getattr__(name: str):
     if name == 'maybe_emit_preflight_cache_skip':
         return _maybe_emit_preflight_cache_skip
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['maybe_emit_preflight_cache_skip'] = _maybe_emit_preflight_cache_skip

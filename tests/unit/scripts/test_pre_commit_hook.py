@@ -48,8 +48,9 @@ def test_pre_commit_bootstraps_current_worktree_python_paths_before_imports(
         cwd=str(root),
         env=env,
         check=False,
-        capture_output=True,
-        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
     )
 
     assert '[pre-commit] execution order:' in result.stdout

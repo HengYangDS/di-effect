@@ -536,3 +536,40 @@ def __getattr__(name: str):
     }:
         return globals()['_' + name]
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['collect_bom_targets'] = _collect_bom_targets
+globals()['collect_changed_package_python_targets'] = _collect_changed_package_python_targets
+globals()['collect_compat_import_targets'] = _collect_compat_import_targets
+globals()['collect_doc_registry_sync_targets'] = _collect_doc_registry_sync_targets
+globals()['collect_docstr_targets'] = _collect_docstr_targets
+globals()['collect_guidelines_link_targets'] = _collect_guidelines_link_targets
+globals()['collect_markdown_targets'] = _collect_markdown_targets
+globals()['collect_module_dependency_contract_targets'] = (
+    _collect_module_dependency_contract_targets
+)
+globals()['collect_package_import_contract_targets'] = _collect_package_import_contract_targets
+globals()['collect_process_lifecycle_targets'] = _collect_process_lifecycle_targets
+globals()['collect_pydoclint_targets'] = _collect_pydoclint_targets
+globals()['collect_py36_targets'] = _collect_py36_targets
+globals()['collect_resource_uri_targets'] = _collect_resource_uri_targets
+globals()['collect_ruff_targets'] = _collect_ruff_targets
+globals()['collect_script_private_access_targets'] = _collect_script_private_access_targets
+globals()['filter_markdown_targets'] = _filter_markdown_targets
+globals()['include_changes_md'] = _include_changes_md
+globals()['requires_full_compat_import_scan'] = _requires_full_compat_import_scan
+globals()['requires_full_doc_registry_sync_scan'] = _requires_full_doc_registry_sync_scan
+globals()['requires_full_module_dependency_contracts_scan'] = (
+    _requires_full_module_dependency_contracts_scan
+)
+globals()['requires_full_package_import_contracts_scan'] = (
+    _requires_full_package_import_contracts_scan
+)
+globals()['requires_full_resource_uri_scan'] = _requires_full_resource_uri_scan
+globals()['requires_full_script_private_access_scan'] = _requires_full_script_private_access_scan
+globals()['ruff_default_paths'] = _ruff_default_paths
+globals()['should_inline_targets'] = _should_inline_targets

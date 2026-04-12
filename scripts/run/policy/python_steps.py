@@ -234,3 +234,15 @@ def __getattr__(name: str):
     }:
         return globals()['_' + name]
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['append_docstr_coverage_step'] = _append_docstr_coverage_step
+globals()['append_mypy_step'] = _append_mypy_step
+globals()['append_public_import_contracts_step'] = _append_public_import_contracts_step
+globals()['append_pydoclint_step'] = _append_pydoclint_step
+globals()['append_ty_step'] = _append_ty_step
+globals()['build_py36_step'] = _build_py36_step

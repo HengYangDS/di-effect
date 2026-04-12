@@ -530,3 +530,14 @@ def __getattr__(name: str):
     }:
         return globals()['_' + name]
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['emit_timing_summary'] = _emit_timing_summary
+globals()['is_read_only_parallel_step'] = _is_read_only_parallel_step
+globals()['parallel_readonly_enabled'] = _parallel_readonly_enabled
+globals()['record_timing_telemetry'] = _record_timing_telemetry
+globals()['run_steps'] = _run_steps

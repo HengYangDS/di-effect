@@ -563,3 +563,10 @@ def __getattr__(name: str):
     if name == 'build_policy_steps':
         return _policy_steps
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['build_policy_steps'] = _policy_steps

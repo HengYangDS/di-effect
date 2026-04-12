@@ -240,3 +240,12 @@ def __getattr__(name: str):
     if name in {'emit_gate_list', 'list_steps_payload', 'print_steps'}:
         return globals()['_' + name]
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['emit_gate_list'] = _emit_gate_list
+globals()['list_steps_payload'] = _list_steps_payload
+globals()['print_steps'] = _print_steps

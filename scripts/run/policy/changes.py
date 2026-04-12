@@ -186,3 +186,13 @@ def __getattr__(name: str):
     }:
         return globals()['_' + name]
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['configure_changed_scope_env'] = _configure_changed_scope_env
+globals()['handle_changed_only'] = _handle_changed_only
+globals()['resolve_changed'] = _resolve_changed
+globals()['resolve_docs_scoped_files'] = _resolve_docs_scoped_files

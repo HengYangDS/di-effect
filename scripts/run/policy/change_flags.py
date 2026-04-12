@@ -430,3 +430,14 @@ def __getattr__(name: str):
     if name == 'resolve_cli_change_flags':
         return _resolve_cli_change_flags
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['normalize_changed'] = _normalize_changed
+globals()['is_text_path'] = _is_text_path
+globals()['build_change_flags'] = _build_change_flags
+globals()['collect_cli_smoke_targets'] = _collect_cli_smoke_targets
+globals()['resolve_cli_change_flags'] = _resolve_cli_change_flags

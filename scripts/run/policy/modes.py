@@ -128,3 +128,12 @@ def __getattr__(name: str):
     }:
         return globals()['_' + name]
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['apply_policy_mode'] = _apply_policy_mode
+globals()['resolve_section_governance_stage'] = _resolve_section_governance_stage
+globals()['validate_list_mode'] = _validate_list_mode

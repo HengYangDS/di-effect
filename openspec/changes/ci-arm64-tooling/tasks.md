@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 11/13 completed
+- Progress: 14/16 completed
 - Last Updated: 2026-04-12
 
 ---
@@ -35,6 +35,12 @@
   helpers so compat jobs do not fail on `date.fromisoformat`.
 - [x] 1.7 Publish explicit host-env contract helper names so Python 3.6 script imports do not rely
   on module-level `__getattr__`.
+- [x] 1.8 Make `tests/unit/scripts` an explicit package so Python 3.6 pytest collection can import
+  shared script-test support modules.
+- [x] 1.9 Publish explicit `scripts.run.policy` helper names so Python 3.6 policy tests do not rely
+  on module-level `__getattr__`.
+- [x] 1.10 Replace Python 3.7-only subprocess helper keywords in the pre-commit hook regression test
+  path.
 
 ---
 
