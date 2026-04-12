@@ -19,7 +19,10 @@ This directory provides four things:
 1. [`bp-006-tool-capability-contract-openspec.md`](bp-006-tool-capability-contract-openspec.md)
 1. [`bp-022-repo-ontology-and-repoos-control-plane.md`](bp-022-repo-ontology-and-repoos-control-plane.md)
 1. [`bp-023-claim-centric-living-system-blueprint.md`](bp-023-claim-centric-living-system-blueprint.md)
+   Subject-Transition Kernel Blueprint
 1. [`bp-024-full-mechanism-coverage-and-convergence-map.md`](bp-024-full-mechanism-coverage-and-convergence-map.md)
+   Kernel Coverage And Convergence Map
+1. [`bp-025-kernel-convergence-and-residue-erasure.md`](bp-025-kernel-convergence-and-residue-erasure.md)
 1. [`bp-008-execution-wave-status-and-next-batch.md`](bp-008-execution-wave-status-and-next-batch.md)
 1. [`bp-016-acceptance-closeout-and-baseline-freeze.md`](bp-016-acceptance-closeout-and-baseline-freeze.md)
 1. [`bp-020-blueprint-authority-and-historical-entry-map.md`](bp-020-blueprint-authority-and-historical-entry-map.md)
@@ -48,13 +51,13 @@ Default execution entry point:
 
 ## Applicable Scope
 
-- Work control plane (YouTrack / GitLab)
+- Worktree-first local collaboration and GitLab remote projection
 - Spec and decision plane (OpenSpec)
 - Runtime governance (Docker-first)
 - Document governance (DocOS)
 - Repo ontology and RepoOS control plane
 - Auto-evolution and opportunity discovery (opportunity/evolution)
-- Multi-agent role coordination (10-seat constraint)
+- Dynamic human + coordinator + worker collaboration
 
 ---
 

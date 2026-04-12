@@ -7,6 +7,7 @@
 import importlib
 
 import di_effect_tooling.repo.tool_stack.registry as tool_stack_registry_policy
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -102,7 +103,8 @@ def test_validate_tool_stack_registry_requires_module_target():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'tool_stack_registry.toml'
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[meta]',
@@ -122,7 +124,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_TOOL_STACK_REGISTRY_POLICY_PATH', str(policy_path))
     module = importlib.reload(tool_stack_registry_policy)
@@ -140,7 +141,8 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
 
 def test_policy_can_load_launcher_profiles(monkeypatch, tmp_path):
     policy_path = tmp_path / 'tool_stack_registry.toml'
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[meta]',
@@ -170,7 +172,6 @@ def test_policy_can_load_launcher_profiles(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_TOOL_STACK_REGISTRY_POLICY_PATH', str(policy_path))
     module = importlib.reload(tool_stack_registry_policy)

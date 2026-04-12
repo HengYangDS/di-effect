@@ -1,4 +1,4 @@
-﻿"""Tests for run_policy step contracts and optional gates."""
+"""Tests for run_policy step contracts and optional gates."""
 
 # ============================================================================
 # Imports
@@ -6,9 +6,10 @@
 
 import sys
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
+import di_effect_tooling.repo.policy.shared as policy_shared
 from scripts.run import run_policy
-from scripts.run.policy import change_flags as policy_change_flags
-from scripts.run.policy import shared as policy_shared
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -87,7 +88,7 @@ def test_policy_steps_run_doc_registry_sync_for_docs_meta_and_generator_changes(
     generator_path = tmp_path / 'scripts' / 'docs' / 'generate_ssot_views.py'
     registry_path.parent.mkdir(parents=True, exist_ok=True)
     generator_path.parent.mkdir(parents=True, exist_ok=True)
-    registry_path.write_text('version = 1\n', encoding='utf-8')
+    write_toml_mapping_text_file(registry_path, 'version = 1\n')
     generator_path.write_text('print("ok")\n', encoding='utf-8')
 
     docs_changed_files = ['docs/_meta/registry.toml']
@@ -210,6 +211,125 @@ def test_policy_steps_run_doc_filename_casing_for_root_markdown_changes(tmp_path
         )
         is True
     )
+
+
+def test_policy_steps_include_package_deployment_contract_gate(tmp_path):
+    changed_files = []
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+
+    step = {item['label']: item for item in steps}['Check package deployment contract']
+
+    assert step['command'] == [
+        sys.executable,
+        'scripts/checks/check_package_deployment_contract.py',
+    ]
+
+
+def test_policy_steps_include_package_metadata_helper_usage_gate(tmp_path):
+    changed_files = []
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+
+    step = {item['label']: item for item in steps}['Check package metadata helper usage']
+
+    assert step['command'] == [
+        sys.executable,
+        'scripts/checks/check_package_metadata_helper_usage.py',
+    ]
+    assert step['requires'] == ['packages', 'scripts']
+
+
+def test_policy_steps_include_docs_toml_helper_usage_gate(tmp_path):
+    changed_files = []
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+
+    step = {item['label']: item for item in steps}['Check docs TOML helper usage']
+
+    assert step['command'] == [
+        sys.executable,
+        'scripts/checks/check_docs_toml_helper_usage.py',
+    ]
+    assert step['requires'] == ['packages', 'scripts']
+
+
+def test_policy_steps_include_mapping_helper_usage_gate(tmp_path):
+    changed_files = []
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+
+    step = {item['label']: item for item in steps}['Check mapping helper usage']
+
+    assert step['command'] == [
+        sys.executable,
+        'scripts/checks/check_mapping_helper_usage.py',
+    ]
+    assert step['requires'] == ['packages', 'scripts', 'tests', 'tools']
 
 
 def test_policy_steps_run_doc_naming_for_non_ssot_docs_changes(tmp_path):
@@ -634,4 +754,3 @@ def test_policy_steps_enable_planning_archive_candidate_queue_dry_run_gate(tmp_p
         '--report-json',
         'var/artifacts/docs/planning_archive_candidate_queue_dry_run.policy.json',
     ]
-

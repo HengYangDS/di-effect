@@ -90,7 +90,7 @@ from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_dataeng.quality.core import run_quality_checks
 from di_effect_dataeng.quality.engines import run_great_expectations_checks
 from di_effect_dataeng.quality.engines import run_soda_checks
-from di_effect_governance.lineage import LineageGraph
+from di_effect_core.graph.lineage import LineageGraph
 from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
 
 # Step 1: Generate data map snapshot
@@ -665,7 +665,7 @@ with ThreadPoolExecutor(max_workers=8) as executor:
 Cache lineage graphs to avoid recomputation:
 
 ```python
-from di_effect_governance.lineage import LineageGraph
+from di_effect_core.graph.lineage import LineageGraph
 import hashlib
 
 # Generate cache key from spec

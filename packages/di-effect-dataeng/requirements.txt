@@ -3,8 +3,8 @@
 # Do not edit by hand.
 # SSOT: pyproject.toml (project.dependencies).
 
-di-effect-compat>=0.3.0
 di-effect-core>=0.3.0
+di-effect-compat>=0.3.0
 di-effect-data>=0.3.0
 di-effect-db>=0.3.0
 di-effect-cloud>=0.3.0

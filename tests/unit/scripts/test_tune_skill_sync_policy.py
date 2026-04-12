@@ -131,7 +131,7 @@ def test_apply_drift_guard_clamps_threshold_changes():
 
 def test_resolve_profile_uses_defaults_and_rejects_invalid_profile():
     args = SimpleNamespace(
-        events_path='var/tools/agents/events.log',
+        chronicle_path='var/system/chronicle.jsonl',
         opportunities_json='var/artifacts/skills/opportunities.json',
         opportunities_history_glob='var/artifacts/skills/history/opportunities_*.json',
         output_json='var/artifacts/skills/opportunity_sync_policy.json',

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.checks import check_config_layout
 
 # ============================================================================
@@ -44,19 +45,18 @@ def test_scope_has_python_targets_ignores_config_only_scope() -> None:
     assert result is False
 
 
-def test_check_learning_automation_config_accepts_utf8_sig_toml(tmp_path: Path) -> None:
+def test_check_learning_automation_config_accepts_utf8_toml(tmp_path: Path) -> None:
     automation_dir = tmp_path / '.config' / 'tooling' / 'automation'
     automation_dir.mkdir(parents=True, exist_ok=True)
-    (automation_dir / 'learning.toml').write_text(
-        '\n'.join(
-            [
-                '[learning]',
-                'allowlist = ["docs.python.org"]',
-                'sources = ["https://docs.python.org/3/"]',
-            ]
-        )
-        + '\n',
-        encoding='utf-8-sig',
+    write_toml_mapping(
+        automation_dir / 'learning.toml',
+        {
+            'learning': {
+                'allowlist': ['docs.python.org'],
+                'sources': ['https://docs.python.org/3/'],
+            }
+        },
+        encoding='utf-8',
     )
 
     issues = check_config_layout._check_learning_automation_config(tmp_path)  # noqa: SLF001

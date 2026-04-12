@@ -40,7 +40,7 @@ def _collect_issues(root: Path) -> List[str]:
         ]
 
     try:
-        text = read_text(readme_path, encoding='utf-8-sig', errors='replace')
+        text = read_text(readme_path, encoding='utf-8')
         expected = render_live_taxonomy_overview(
             root,
             require_profile_alignment=True,

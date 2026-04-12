@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_work_tracking_dual_track_reconcile as module
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -97,7 +97,7 @@ def test_run_writes_output_and_returns_zero_when_allow_drift(tmp_path, monkeypat
 
     assert exit_code == 0
     assert output.is_file()
-    payload = json.loads(output.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(output)
     assert payload['summary']['status'] == 'drift'
     assert payload['summary']['drift_count'] == 1
 
@@ -132,7 +132,7 @@ def test_run_returns_one_when_provider_state_has_error(tmp_path, monkeypatch):
     args = _args()
     exit_code = module._run(args)  # noqa: SLF001
     output = tmp_path / Path(args.output_json)
-    payload = json.loads(output.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(output)
 
     assert exit_code == 1
     assert payload['summary']['status'] == 'error'

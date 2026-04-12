@@ -5,14 +5,13 @@
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -87,7 +86,12 @@ def run(  # noqa: PLR0913 - CLI options surface
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         targets=targets,
         dot_output=dot_output,
         no_output=no_output,
@@ -96,15 +100,11 @@ def run(  # noqa: PLR0913 - CLI options surface
         max_bacon=max_bacon,
         max_module_depth=max_module_depth,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
 
+
+def _run(args) -> int:
+    """Execute the prepared command."""
     command = require_executable('pydeps', install_hint='Install pydeps first.')
     if not command:
         return 1

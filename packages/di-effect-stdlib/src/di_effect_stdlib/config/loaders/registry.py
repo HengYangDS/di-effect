@@ -21,7 +21,7 @@ from typing import Tuple
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_stdlib.config.loaders.files import load_env_file
-from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.config.loaders.files import load_toml_file
 
 # ============================================================================
@@ -182,7 +182,7 @@ def _wrap_loader(
 # ============================================================================
 
 _DEFAULT_LOADERS: Sequence[Tuple[str, Callable[[str], Mapping[str, object]]]] = (
-    ('.json', load_json_file),
+    ('.json', load_json_mapping),
     ('.toml', load_toml_file),
     ('.env', load_env_file),
 )

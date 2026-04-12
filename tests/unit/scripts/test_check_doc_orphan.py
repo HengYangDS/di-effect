@@ -10,6 +10,7 @@ from typing import List
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_orphan as module
+from tests._toml import write_toml_mapping_file
 
 # ============================================================================
 # Helpers
@@ -17,15 +18,12 @@ from scripts.checks import check_doc_orphan as module
 
 
 def _write_registry(path: Path, entries: List[str]) -> None:
-    lines = ['[[docs]]']
-    for e in entries:
-        lines.append(f'path = "{e}"')
-        lines.append('')
-        lines.append('[[docs]]')
-    # remove trailing [[docs]]
-    if entries:
-        lines = lines[:-1]
-    path.write_text('\n'.join(lines), encoding='utf-8')
+    write_toml_mapping_file(
+        path,
+        {
+            'docs': [{'path': entry} for entry in entries],
+        },
+    )
 
 
 def _touch_md(root: Path, rel: str) -> None:
@@ -45,10 +43,14 @@ def test_load_registry_paths_empty(tmp_path: Path) -> None:
 
 def test_load_registry_paths_basic(tmp_path: Path) -> None:
     reg = tmp_path / 'registry.toml'
-    reg.write_text(
-        '[[docs]]\npath = "docs/architecture/README.md"\n\n'
-        '[[docs]]\npath = "docs/onboarding/getting-started.md"\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        reg,
+        {
+            'docs': [
+                {'path': 'docs/architecture/README.md'},
+                {'path': 'docs/onboarding/getting-started.md'},
+            ]
+        },
     )
     paths = module._load_registry_paths(reg)  # noqa: SLF001
     # load_registry_paths resolves paths relative to the registry's parent dir
@@ -126,9 +128,11 @@ def test_main_ok(tmp_path: Path) -> None:
     reg = tmp_path / 'registry.toml'
     docs = tmp_path / 'docs'
     _touch_md(docs, 'README.md')
-    reg.write_text(
-        f'[[docs]]\npath = "{(docs / "README.md").as_posix()}"\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        reg,
+        {
+            'docs': [{'path': (docs / 'README.md').as_posix()}],
+        },
     )
     rc = module.main(['--registry', str(reg), '--zones', str(docs)])
     assert rc == 0
@@ -142,9 +146,11 @@ def test_run_emits_success_when_all_markdown_files_are_registered(
     docs = tmp_path / 'docs'
     readme_path = docs / 'README.md'
     _touch_md(docs, 'README.md')
-    reg.write_text(
-        f'[[docs]]\npath = "{readme_path.as_posix()}"\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        reg,
+        {
+            'docs': [{'path': readme_path.as_posix()}],
+        },
     )
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
@@ -164,9 +170,11 @@ def test_run_emits_failure_report_when_orphans_are_found(monkeypatch, tmp_path: 
     orphan_path = docs / 'orphan.md'
     _touch_md(docs, 'README.md')
     _touch_md(docs, 'orphan.md')
-    reg.write_text(
-        f'[[docs]]\npath = "{readme_path.as_posix()}"\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        reg,
+        {
+            'docs': [{'path': readme_path.as_posix()}],
+        },
     )
 
     def _capture(report, **kwargs):

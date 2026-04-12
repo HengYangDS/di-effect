@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -63,7 +64,7 @@ def test_run_emits_cache_skip(monkeypatch, tmp_path: Path):
     )
     monkeypatch.setattr(module, '_compute_fingerprint', lambda candidates: 'abc')
 
-    exit_code = module._run(module.SimpleNamespace(root=None, paths=None))  # noqa: SLF001
+    exit_code = module._run(SimpleNamespace(root=None, paths=None))  # noqa: SLF001
 
     assert exit_code == 0
     assert messages == ['CLI framework skipped: cache hit.']
@@ -89,7 +90,7 @@ def test_run_emits_failure_report_for_framework_violations(monkeypatch, tmp_path
         lambda report, **kwargs: reports.append((report, kwargs)),
     )
 
-    exit_code = module._run(module.SimpleNamespace(root=None, paths=None))  # noqa: SLF001
+    exit_code = module._run(SimpleNamespace(root=None, paths=None))  # noqa: SLF001
 
     assert exit_code == 1
     assert len(reports) == 1
@@ -116,7 +117,7 @@ def test_run_emits_success_when_framework_usage_is_clean(monkeypatch, tmp_path: 
     monkeypatch.setattr(module, '_scan_files', lambda _root, _candidates: [])  # noqa: SLF001
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
-    exit_code = module._run(module.SimpleNamespace(root=None, paths=None))  # noqa: SLF001
+    exit_code = module._run(SimpleNamespace(root=None, paths=None))  # noqa: SLF001
 
     assert exit_code == 0
     assert messages == ['CLI framework passed.']

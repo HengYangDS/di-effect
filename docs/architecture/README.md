@@ -1,9 +1,14 @@
 # Core Documents Index
 
-- **Last Updated**: 2026-03-31
+- **Last Updated**: 2026-04-11
 - **Scope**: current core design documents
 - **Status**: Active
 - **Reference map**: This document
+
+Architecture is a derived reading surface under the Tao system. Start with
+[Docs Index](../README.md) and [Tao Source Text](../../system/tao.md) when the question is about
+kernel truth, subject ownership, or package ontology. Use this index after that kernel chain is
+already clear.
 
 ## Documents
 

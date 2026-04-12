@@ -46,6 +46,8 @@ from di_effect_db.sql_builder import build_insert_sql
 from di_effect_db.sql_builder import build_select_literal_sql
 from di_effect_db.sql_builder import build_select_sql
 from di_effect_db.sql_builder import build_where_comparison
+from tests._json import write_json_document_file
+from tests._json import write_jsonl_documents_file
 
 DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v1'
 
@@ -575,12 +577,12 @@ def test_read_api_source_rejects_non_http_scheme():
 
 def test_read_file_source_json_jsonl_and_binlog(tmp_path):
     json_path = tmp_path / 'orders.json'
-    json_path.write_text(json.dumps([{'order_id': 1}, {'order_id': 2}]), encoding='utf-8')
+    write_json_document_file(json_path, [{'order_id': 1}, {'order_id': 2}], indent=None)
     json_rows = read_file_source({'source.path': str(json_path), 'source.format': 'json'})
     assert json_rows[0]['order_id'] == 1
 
     jsonl_path = tmp_path / 'orders.jsonl'
-    jsonl_path.write_text('{"order_id": 1}\n\n{"order_id": 2}\n', encoding='utf-8')
+    write_jsonl_documents_file(jsonl_path, [{'order_id': 1}, {'order_id': 2}])
     jsonl_rows = read_file_source({'source.path': str(jsonl_path), 'source.format': 'jsonl'})
     assert len(jsonl_rows) == 2
     assert jsonl_rows[1]['order_id'] == 2
@@ -638,7 +640,7 @@ def test_read_binlog_source_basic(tmp_path):
         'binlog_file': 'mysql-bin.000001',
         'log_pos': 100,
     }
-    binlog_path.write_text(json.dumps(event) + '\n', encoding='utf-8')
+    write_jsonl_documents_file(binlog_path, [event])
     events = read_binlog_source(
         {
             'source.path': str(binlog_path),

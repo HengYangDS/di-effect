@@ -29,7 +29,8 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import open_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_report
@@ -67,7 +68,7 @@ def _load_path_exemptions(ssot_root: Path) -> Set[str]:
     if not path.exists():
         return set()
     try:
-        lines = read_text(path, encoding='utf-8').splitlines()
+        lines = read_lines(path, encoding='utf-8')
     except OSError:
         return set()
     exemptions = set()
@@ -219,10 +220,10 @@ def _classify_file(
     if file_path.name in SIZE_EXEMPTIONS or rel_path in path_exemptions:
         return None
     try:
-        with open(file_path, 'r', encoding='utf-8') as f:
+        with open_text(file_path, encoding='utf-8') as f:
             line_count = sum(1 for _ in f)
     except UnicodeDecodeError:
-        with open(file_path, 'r', encoding='utf-8-sig') as f:
+        with open_text(file_path, encoding='utf-8') as f:
             line_count = sum(1 for _ in f)
     if line_count >= HARD_THRESHOLD:
         return 'error', file_path, line_count

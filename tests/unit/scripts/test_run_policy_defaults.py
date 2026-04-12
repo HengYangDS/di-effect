@@ -7,6 +7,7 @@
 import importlib
 
 from scripts.run import run_policy
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -57,7 +58,8 @@ def test_resolve_non_semantic_naming_enabled_defaults_true(monkeypatch):
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'run_policy.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -81,7 +83,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_RUN_POLICY_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(run_policy)

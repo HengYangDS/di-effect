@@ -22,6 +22,8 @@ from typing import Sequence
 from typing import TextIO
 from typing import Tuple
 
+from _repo_env import load_stdlib_text_module
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -46,8 +48,8 @@ def _perf_events_path(root: Path, *, env_name: str, default_relative: Path) -> P
 
 def _append_jsonl(path: Path, payload: Dict[str, object]) -> None:
     """Append one JSON payload to a JSONL file."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('a', encoding='utf-8', newline='\n') as handle:
+    stdlib_text = load_stdlib_text_module()
+    with stdlib_text.open_text(path, mode='a', newline='\n', ensure_parent=True) as handle:
         handle.write(json.dumps(payload, ensure_ascii=True, sort_keys=True) + '\n')
 
 

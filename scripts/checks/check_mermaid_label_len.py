@@ -13,20 +13,19 @@ from __future__ import print_function
 
 import re
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -76,14 +75,15 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(root=root, max_len=max_len, paths=paths)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        root=root,
+        max_len=max_len,
+        paths=paths,
     )
     return _run(args)
 
@@ -122,7 +122,7 @@ def _scan_file(path: Path, max_len: int):
     hits = []
     in_mermaid = False
     try:
-        lines = read_text(path, encoding='utf-8-sig', errors='ignore').splitlines()
+        lines = read_lines(path, encoding='utf-8', errors='ignore')
     except OSError:
         return hits
     for idx, line in enumerate(lines, 1):

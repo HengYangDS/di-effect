@@ -14,7 +14,7 @@ already-covered proof lanes.
 
 - GIVEN `system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml` publishes `principle-registry-validate` and
   `principle-coverage-validate`
-- AND `scripts.run.policy.step_catalog` publishes the same check entrypoints in the policy
+- AND `di_effect_tooling.repo.policy.step_catalog` publishes the same check entrypoints in the policy
   inventory surface
 - WHEN `python -m scripts.generate.generate_quality_tool_inventory` rebuilds the inventory
 - THEN both principle-governance checks MUST count as covered proof entrypoints

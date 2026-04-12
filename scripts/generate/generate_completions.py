@@ -23,7 +23,7 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.inventory import CliEntry
 from di_effect_tooling.cli.inventory import is_cli_script
 from di_effect_tooling.cli.inventory import iter_cli_scripts
@@ -106,16 +106,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         output_dir=output_dir,
         shells=shells,
         check=check,
         jobs=jobs,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -225,8 +222,10 @@ def _render_completion(app: object, shell: str, prog_name: str) -> str:
     command = get_command(app)
     complete_var = _complete_var(prog_name)
     with COMPLETION_RENDER_LOCK:
-        buf = io.StringIO()
-        with redirect_stdout(buf):
+        # Use BytesIO with TextIOWrapper to support .buffer access by click/plugins
+        buf = io.BytesIO()
+        wrapper = io.TextIOWrapper(buf, encoding='utf-8', line_buffering=True)
+        with redirect_stdout(wrapper):
             click.shell_completion.shell_complete(
                 command,
                 {},
@@ -234,7 +233,8 @@ def _render_completion(app: object, shell: str, prog_name: str) -> str:
                 complete_var,
                 f'{shell}_source',
             )
-    return buf.getvalue()
+        wrapper.flush()
+        return buf.getvalue().decode('utf-8')
 
 
 def _ensure_sys_path(root: Path) -> None:

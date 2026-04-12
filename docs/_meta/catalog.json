@@ -136,7 +136,7 @@
       "path": "_generated/quality_tooling_inventory.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 255061,
+      "size_bytes": 255065,
       "type": "spec"
     },
     {
@@ -437,7 +437,7 @@
       "path": "adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 11049,
+      "size_bytes": 10446,
       "type": "spec"
     },
     {
@@ -983,7 +983,7 @@
       "path": "dec/README.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 5043,
+      "size_bytes": 4964,
       "type": "index"
     },
     {
@@ -1529,7 +1529,7 @@
       "path": "guides/reference/README.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3766,
+      "size_bytes": 3703,
       "type": "index"
     },
     {
@@ -1557,7 +1557,7 @@
       "path": "guides/reference/cli-config-precedence.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 2892,
+      "size_bytes": 3538,
       "type": "guide"
     },
     {
@@ -1627,7 +1627,7 @@
       "path": "guides/reference/package-metadata-policy.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 17099,
+      "size_bytes": 21197,
       "type": "guide"
     },
     {
@@ -1676,7 +1676,7 @@
       "path": "guides/reference/repo-governance-operating-model.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 21316,
+      "size_bytes": 22081,
       "type": "guide"
     },
     {
@@ -2026,7 +2026,7 @@
       "path": "operations/blueprint/bp-023-claim-centric-living-system-blueprint.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 15737,
+      "size_bytes": 14731,
       "type": "spec"
     },
     {
@@ -2047,7 +2047,7 @@
       "path": "operations/blueprint/bp-026-tao-system-full-landing-plan.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 28302,
+      "size_bytes": 27298,
       "type": "spec"
     },
     {
@@ -2138,7 +2138,7 @@
       "path": "planning/cutover/co-002-cross-dialog-continuity-protocol.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 3669,
+      "size_bytes": 3303,
       "type": "plan"
     },
     {

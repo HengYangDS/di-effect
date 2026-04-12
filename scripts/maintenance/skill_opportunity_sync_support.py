@@ -10,36 +10,36 @@ Boundary: Repo-local JSON parsing and threshold resolution only; no provider mut
 # ============================================================================
 
 import hashlib
-import json
 import re
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
+from di_effect_tooling.repo.artifact_io import load_artifact_rows
+from di_effect_tooling.repo.artifact_io import write_history_snapshot
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_MARKDOWN
+from di_effect_tooling.workflow.coercion import parse_float
+from di_effect_tooling.workflow.coercion import parse_int
+from di_effect_tooling.workflow.jsonio import utc_now_timestamp
 from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
 from di_effect_tooling.workflow.opportunity_decision import (
     resolve_utility_payload as resolve_utility_payload_shared,
 )
-from di_effect_tooling.workflow.telemetry import parse_float
-from di_effect_tooling.workflow.telemetry import parse_int
 
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
-    '_load_json',
-    '_load_opportunities',
+    'load_artifact_mapping',
+    'load_artifact_rows',
     '_resolve_thresholds',
     '_utc_now',
     '_write_history',
-    '_write_json',
 ]
 
 # ============================================================================
@@ -101,56 +101,6 @@ def _resolve_thresholds(args, *, policy_payload: Dict[str, object]) -> Dict[str,
     }
 
 
-def _load_opportunities(path: Path) -> List[Dict[str, object]]:
-    """Load opportunity rows from one JSON report.
-
-    Args:
-        path (Path): Report path.
-
-    Returns:
-        List[Dict[str, object]]: Opportunity rows.
-    """
-    payload = _load_json(path)
-    rows = payload.get('opportunities')
-    if not isinstance(rows, list):
-        return []
-    return [item for item in rows if isinstance(item, dict)]
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load one JSON object from disk, returning an empty mapping on failure.
-
-    Args:
-        path (Path): JSON file path.
-
-    Returns:
-        Dict[str, object]: Loaded payload.
-    """
-    if not path.exists():
-        return {}
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write one JSON payload to disk.
-
-    Args:
-        path (Path): Output path.
-        payload (Dict[str, object]): Payload to write.
-    """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
-
-
 def _write_history(report_path: Path, payload: Dict[str, object]) -> None:
     """Write one timestamped history snapshot beside the latest report.
 
@@ -158,14 +108,7 @@ def _write_history(report_path: Path, payload: Dict[str, object]) -> None:
         report_path (Path): Latest report path.
         payload (Dict[str, object]): Payload to snapshot.
     """
-    history_dir = report_path.parent / 'history'
-    history_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-    history_path = history_dir / 'opportunity_tasks_{0}.json'.format(stamp)
-    history_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
+    write_history_snapshot(report_path, payload, stem='opportunity_tasks')
 
 
 def _utc_now() -> str:
@@ -174,7 +117,7 @@ def _utc_now() -> str:
     Returns:
         str: UTC timestamp.
     """
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    return utc_now_timestamp()
 
 
 # ============================================================================

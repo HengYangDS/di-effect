@@ -10,6 +10,8 @@ from di_effect_core.constants import MAX_DELIMITER_LENGTH
 from di_effect_core.normalize.chars import normalize_char
 from di_effect_core.normalize.chars import normalize_optional_char
 from di_effect_core.normalize.delimiter import normalize_delimiter
+from di_effect_core.normalize.numbers import normalize_float
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.path import normalize_dotted_name
 from di_effect_core.normalize.path import normalize_path
 from di_effect_core.normalize.sequence import normalize_choice
@@ -107,3 +109,21 @@ def test_normalize_char_validation():
 def test_normalize_optional_char():
     assert normalize_optional_char(None, field='opt') is None
     assert normalize_optional_char('|', field='opt') == '|'
+
+
+def test_normalize_int_accepts_common_scalar_inputs():
+    assert normalize_int(None, default=7) == 7
+    assert normalize_int(True) == 1
+    assert normalize_int(5.9) == 5
+    assert normalize_int('42') == 42
+    assert normalize_int(b'11') == 11
+    assert normalize_int('bad', default=3) == 3
+
+
+def test_normalize_float_accepts_common_scalar_inputs():
+    assert normalize_float(None, default=1.5) == 1.5
+    assert normalize_float(False) == 0.0
+    assert normalize_float(5) == 5.0
+    assert normalize_float('4.25') == 4.25
+    assert normalize_float(bytearray(b'2.5')) == 2.5
+    assert normalize_float('bad', default=3.75) == 3.75

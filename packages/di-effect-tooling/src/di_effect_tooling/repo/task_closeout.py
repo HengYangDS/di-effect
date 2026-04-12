@@ -21,13 +21,13 @@ from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.branch_replay_probe import probe_task_branch_replay
-from di_effect_tooling.repo.task_closeout_classification import audit_reason_codes
-from di_effect_tooling.repo.task_closeout_classification import classify_audit_entry
-from di_effect_tooling.repo.task_closeout_classification import integrated_replay_status
 from di_effect_tooling.repo.task_branch_archive import TaskBranchRefArchiveBatchResult
 from di_effect_tooling.repo.task_branch_archive import archive_task_branch_refs
 from di_effect_tooling.repo.task_branch_integration import TaskBranchIntegrationResult
 from di_effect_tooling.repo.task_branch_integration import integrate_task_branch
+from di_effect_tooling.repo.task_closeout_classification import audit_reason_codes
+from di_effect_tooling.repo.task_closeout_classification import classify_audit_entry
+from di_effect_tooling.repo.task_closeout_classification import integrated_replay_status
 from di_effect_tooling.repo.task_execution import current_execution_for_task
 from di_effect_tooling.repo.task_execution import execution_registry_lock_path
 from di_effect_tooling.repo.task_execution import execution_registry_path
@@ -468,7 +468,6 @@ def _list_local_task_refs(root: Path) -> Tuple[str, ...]:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -496,7 +495,6 @@ def _branch_head(root: Path, *, branch_name: str) -> str:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -515,7 +513,6 @@ def _branch_is_landed_in_primary(root: Path, *, branch_name: str, primary_branch
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode == 0:
         return True
@@ -540,7 +537,6 @@ def _branch_has_unlanded_commits(root: Path, *, branch_name: str, primary_branch
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -559,7 +555,6 @@ def _rev_list_count(root: Path, *, older: str, newer: str) -> int:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()

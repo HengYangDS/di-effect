@@ -147,10 +147,7 @@ owner_globs = [
   "tools/youtrack/**",
   "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/**",
 ]
-proof_sets = [
-  "work-tracking-provider-contract",
-  "work-tracking-static",
-]
+proof_sets = ["work-tracking-provider-contract", "work-tracking-static"]
 projection_sets = []
 construction_sets = []
 earliest_stage = "commit"

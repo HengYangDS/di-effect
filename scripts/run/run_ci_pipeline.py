@@ -15,7 +15,7 @@ from typing import Optional
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -31,7 +31,7 @@ from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-from scripts.run.policy.constants import POLICY_SKIP_HOSTED_CI_ENV  # noqa: E402
+from di_effect_tooling.repo.policy.constants import POLICY_SKIP_HOSTED_CI_ENV  # noqa: E402
 
 VALID_MODES = {'full', 'fast'}
 CROSS_PLATFORM_REPORT_PATH = 'var/reports/compliance/cross-platform-compat.json'
@@ -158,7 +158,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run local CI stages."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         mode=mode,
         check_hosted_templates=check_hosted_templates,
         auto_optimize_docs=auto_optimize_docs,
@@ -180,14 +185,11 @@ def run(
         skip_policy=skip_policy,
         skip_tests=skip_tests,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute the local CI pipeline."""
     normalized_mode = args.mode.strip().lower()
     if normalized_mode not in VALID_MODES:
         valid = ', '.join(sorted(VALID_MODES))

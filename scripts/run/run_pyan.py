@@ -6,7 +6,6 @@
 
 from fnmatch import fnmatch
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 from typing import Iterable
 from typing import List
@@ -14,10 +13,11 @@ from typing import Optional
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -103,7 +103,12 @@ def run(  # noqa: PLR0913 - CLI options surface
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         targets=targets,
         output=output,
         format=format,
@@ -114,15 +119,11 @@ def run(  # noqa: PLR0913 - CLI options surface
         annotated=annotated,
         exclude=exclude,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
 
+
+def _run(args) -> int:
+    """Execute the prepared command."""
     pyan = _load_pyan()
     if pyan is None:
         emit_line('pyan is not available. Install pyan3 first.')
@@ -149,7 +150,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         annotated=args.annotated,
     )
 
-    output_path.write_text(graph, encoding='utf-8')
+    write_text(output_path, graph, encoding='utf-8')
     emit_line(f'Output: {format_path(output_path, SCRIPT_ROOT)}')
     return 0
 

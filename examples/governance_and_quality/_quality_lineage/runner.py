@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Dict
 from typing import Mapping
 
+from di_effect_core.graph.lineage import LineageGraph
 from di_effect_core.optional.core import optional_available
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_dataeng.quality.engines import _GREAT_EXPECTATIONS
 from di_effect_dataeng.quality.engines import _SODA_CORE
-from di_effect_governance.lineage import LineageGraph
 from examples.governance_and_quality._quality_lineage.constants import ARTIFACTS_DIRNAME
 from examples.governance_and_quality._quality_lineage.constants import CHECKPOINT_PATH
 from examples.governance_and_quality._quality_lineage.constants import DEFAULT_TRADE_DATE

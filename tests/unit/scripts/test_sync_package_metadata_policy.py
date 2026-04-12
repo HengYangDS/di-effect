@@ -7,7 +7,9 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+from di_effect_tooling.repo.package_catalog import PackageRecord
 from scripts.sync import sync_package_metadata_policy
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Helpers
@@ -38,6 +40,52 @@ def _render_empty_policy_doc() -> str:
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_collect_extras_uses_package_catalog_records(monkeypatch, tmp_path: Path) -> None:
+    compat_pyproject = tmp_path / 'packages' / 'compat-local' / 'pyproject.toml'
+    compat_pyproject.parent.mkdir(parents=True, exist_ok=True)
+    write_toml_mapping_text_file(
+        compat_pyproject,
+        '[project]\n'
+        'name = "di-effect-compat"\n'
+        '[project.optional-dependencies]\n'
+        'all = ["di-effect-compat[pydantic]"]\n'
+        'pydantic = ["pydantic>=2"]\n'
+        'redis = ["redis>=5"]\n',
+    )
+    package_record = PackageRecord(
+        name='di-effect-compat',
+        directory=compat_pyproject.parent,
+        pyproject_path=compat_pyproject,
+        project={
+            'name': 'di-effect-compat',
+            'optional-dependencies': {
+                'all': ['di-effect-compat[pydantic]'],
+                'pydantic': ['pydantic>=2'],
+                'redis': ['redis>=5'],
+            },
+        },
+        data={
+            'project': {
+                'name': 'di-effect-compat',
+                'optional-dependencies': {
+                    'all': ['di-effect-compat[pydantic]'],
+                    'pydantic': ['pydantic>=2'],
+                    'redis': ['redis>=5'],
+                },
+            }
+        },
+    )
+    monkeypatch.setattr(
+        sync_package_metadata_policy,
+        'collect_package_records_or_raise',
+        lambda *, root: [package_record],  # noqa: ARG005
+    )
+
+    assert sync_package_metadata_policy._collect_extras(tmp_path) == {  # noqa: SLF001
+        'di-effect-compat': ['pydantic', 'redis'],
+    }
 
 
 def test_is_relevant_changed_path_matches_doc_and_package_pyproject():

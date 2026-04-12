@@ -14,8 +14,7 @@ from typing import Any
 from typing import Iterable
 from typing import List
 
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_optional_toml_mapping
 
 # ============================================================================
 # Exports
@@ -69,8 +68,7 @@ def merge_rollout_defaults(
     if not defaults_file.is_file():
         defaults_file = Path(defaults_path)
     if defaults_file.is_file():
-        content = read_text(defaults_file, encoding='utf-8-sig')
-        payload = tomllib.loads(content)
+        payload = load_optional_toml_mapping(defaults_file, encoding='utf-8')
         data = payload.get(section, {}) if isinstance(payload, dict) else {}
     else:
         data = {}

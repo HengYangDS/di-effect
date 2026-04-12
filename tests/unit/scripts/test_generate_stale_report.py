@@ -9,7 +9,6 @@ Boundary: Uses temporary files only; no git calls (mocked); no repo writes.
 # Imports
 # ============================================================================
 
-import json
 from datetime import date
 from pathlib import Path
 from typing import Dict
@@ -18,6 +17,8 @@ from typing import Tuple
 from unittest.mock import patch
 
 from scripts.docs.generate_stale_report import _generate_stale_report
+from tests._json import write_json_mapping_file
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Helpers
@@ -31,15 +32,14 @@ def _setup(
 ) -> Tuple[Path, Path, Path]:
     """Create catalog.json and ownership.toml fixtures."""
     catalog_path = tmp_path / 'catalog.json'
-    catalog_path.write_text(
-        json.dumps(
-            {
-                'entry_count': len(entries),
-                'entries': entries,
-                'collections': [],
-            }
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        catalog_path,
+        {
+            'entry_count': len(entries),
+            'entries': entries,
+            'collections': [],
+        },
+        indent=None,
     )
 
     own_lines = ['[defaults]', 'owner = "team-a"', 'review_cadence_days = 30']
@@ -54,7 +54,7 @@ def _setup(
                 else:
                     own_lines.append(f'{k} = {v}')
     own_path = tmp_path / 'ownership.toml'
-    own_path.write_text('\n'.join(own_lines) + '\n', encoding='utf-8')
+    write_toml_mapping_text_file(own_path, '\n'.join(own_lines) + '\n')
 
     output_path = tmp_path / 'stale_report.md'
     return catalog_path, own_path, output_path

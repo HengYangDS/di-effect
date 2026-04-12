@@ -7,6 +7,7 @@
 import importlib
 
 import di_effect_tooling.repo.public_import_contracts_policy as public_import_contracts_policy
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -50,7 +51,8 @@ def test_defaults_include_foundational_boundary_contracts():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'public_import_contracts.toml'
-    policy_path.write_text(
+    write_toml_mapping_text_file(
+        policy_path,
         '\n'.join(
             [
                 '[scan]',
@@ -65,7 +67,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '',
             ]
         ),
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_PUBLIC_IMPORT_CONTRACTS_POLICY_PATH', str(policy_path))
     module = importlib.reload(public_import_contracts_policy)

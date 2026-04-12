@@ -9,10 +9,12 @@ Boundary: Does not persist data or manage schemas.
 # Imports
 # ============================================================================
 
-import json
 import sys
 from pathlib import Path
 from typing import Any
+
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import write_json_document
 
 # ============================================================================
 # Exports
@@ -63,7 +65,12 @@ def dump_json(payload: Any, *, indent: int = 2, sort_keys: bool = True) -> str:
     Returns:
         str: JSON-encoded payload.
     """
-    return json.dumps(payload, ensure_ascii=True, indent=indent, sort_keys=sort_keys)
+    return dump_json_document(
+        payload,
+        indent=indent,
+        ensure_ascii=True,
+        sort_keys=sort_keys,
+    )
 
 
 def json_line(payload: Any, *, indent: int = 2, sort_keys: bool = True) -> str:
@@ -89,7 +96,13 @@ def write_json(path: Path, payload: Any, *, indent: int = 2, sort_keys: bool = T
         indent (int): Indentation level for output.
         sort_keys (bool): Whether to sort keys for deterministic output.
     """
-    path.write_text(json_line(payload, indent=indent, sort_keys=sort_keys), encoding='utf-8')
+    write_json_document(
+        path,
+        payload,
+        indent=indent,
+        ensure_ascii=True,
+        sort_keys=sort_keys,
+    )
 
 
 def format_value(value: object) -> str:
@@ -104,7 +117,7 @@ def format_value(value: object) -> str:
     if value is None:
         return 'null'
     try:
-        return json.dumps(value, ensure_ascii=True)
+        return dump_json_document(value, indent=None, ensure_ascii=True)
     except TypeError:
         return repr(value)
 

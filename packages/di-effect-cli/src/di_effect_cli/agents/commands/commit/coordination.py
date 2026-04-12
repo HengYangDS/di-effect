@@ -17,6 +17,8 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_contracts.repo.event_rows import event_text
+
 from di_effect_cli.agents.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.core.worktree import same_worktree_root
@@ -263,17 +265,17 @@ def _latest_push_event(events: List[Dict[str, Any]]) -> Dict[str, Any]:
     latest: Dict[str, Any] = {}
     latest_ts: Optional[datetime] = None
     for event in events:
-        event_type = str(_event_field(event, 'type') or '').strip()
-        task_id = str(_event_field(event, 'task_id') or '').strip()
+        event_type = event_text(event, 'type').strip()
+        task_id = event_text(event, 'task_id').strip()
         if not task_id:
             continue
         is_push = event_type == 'push'
         if not is_push and event_type == 'note':
-            message = str(_event_field(event, 'message') or '').strip().lower()
+            message = event_text(event, 'message').strip().lower()
             is_push = message.startswith('push ')
         if not is_push:
             continue
-        event_ts = parse_ts(str(event.get('ts') or ''))
+        event_ts = parse_ts(event_text(event, 'ts'))
         if not event_ts:
             continue
         if latest_ts is not None and event_ts <= latest_ts:
@@ -281,14 +283,7 @@ def _latest_push_event(events: List[Dict[str, Any]]) -> Dict[str, Any]:
         latest_ts = event_ts
         latest = {
             'task_id': task_id,
-            'agent': event.get('agent') or '',
-            'ts': event.get('ts') or '',
+            'agent': event_text(event, 'agent'),
+            'ts': event_text(event, 'ts'),
         }
     return latest
-
-
-def _event_field(event: Dict[str, Any], key: str) -> Any:
-    payload = event.get('payload')
-    if isinstance(payload, dict) and key in payload:
-        return payload[key]
-    return event.get(key)

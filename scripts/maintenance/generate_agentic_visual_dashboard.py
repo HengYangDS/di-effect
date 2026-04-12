@@ -8,7 +8,6 @@ OpenSpec documents, work-tracking state, or feature-workspace state.
 # Imports
 # ============================================================================
 
-import json
 import re
 from html import escape
 from pathlib import Path
@@ -19,17 +18,25 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_contracts.repo.event_rows import event_text
+
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import reject_utf8_bom
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.chronicle_runtime import CHRONICLE_JSONL_REL
+from di_effect_tooling.repo.chronicle_runtime import load_transition_chronicle_rows
+from di_effect_tooling.repo.chronicle_runtime import resolve_chronicle_input
 from di_effect_tooling.repo.collaboration_artifact_defaults import AGENTIC_VISUALIZER_DASHBOARD_JSON
 from di_effect_tooling.repo.collaboration_artifact_defaults import AGENTIC_VISUALIZER_INDEX_HTML
 from di_effect_tooling.repo.root import repo_root
@@ -51,7 +58,7 @@ _FRONT_MATTER_KEY_RE = re.compile(r'^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$')
 _DEFAULTS = SimpleNamespace(
     output_json=Path(AGENTIC_VISUALIZER_DASHBOARD_JSON),
     output_html=Path(AGENTIC_VISUALIZER_INDEX_HTML),
-    agents_events=Path('var/tools/agents/events.log'),
+    chronicle_path=Path(CHRONICLE_JSONL_REL),
     evidence_root=Path('var/evidence'),
     workflow_summary_name='agentic-workflow-summary.json',
     feature_workspace=Path('var/tools/feature-workspace-dashboard'),
@@ -84,10 +91,10 @@ def run(
         '--output-html',
         help='Dashboard HTML output path.',
     ),
-    agents_events: Path = typer.Option(  # noqa: B008
-        _DEFAULTS.agents_events,
-        '--agents-events',
-        help='Runtime events JSONL path (legacy control-plane events supported).',
+    chronicle_path: Path = typer.Option(  # noqa: B008
+        _DEFAULTS.chronicle_path,
+        '--chronicle-path',
+        help='Chronicle JSONL path used for runtime task projection.',
     ),
     evidence_root: Path = typer.Option(  # noqa: B008
         _DEFAULTS.evidence_root,
@@ -139,10 +146,15 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run dashboard generation."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         output_json=output_json,
         output_html=output_html,
-        agents_events=agents_events,
+        chronicle_path=chronicle_path,
         evidence_root=evidence_root,
         workflow_summary_name=workflow_summary_name,
         feature_workspace=feature_workspace,
@@ -151,14 +163,6 @@ def run(
         max_features=max_features,
         max_recent_events=max_recent_events,
         max_workflow_summaries=max_workflow_summaries,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -173,50 +177,17 @@ def _abs_path(root: Path, path: Path) -> Path:
     return path if path.is_absolute() else (root / path)
 
 
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load JSON object payload safely."""
-    if not path.exists():
-        return {}
+def _relative_repo_path(root: Path, path: Path) -> str:
+    """Return a stable repo-relative path when possible."""
     try:
-        payload = json.loads(read_text(path, encoding='utf-8', errors='replace'))
-    except (OSError, json.JSONDecodeError):
-        return {}
-    return payload if isinstance(payload, dict) else {}
-
-
-def _load_events(path: Path) -> List[Dict[str, object]]:
-    """Load runtime events JSONL payload."""
-    if not path.exists():
-        return []
-    rows: List[Dict[str, object]] = []
-    for raw_line in read_text(path, encoding='utf-8', errors='replace').splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        try:
-            payload = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(payload, dict):
-            rows.append(payload)
-    return rows
-
-
-def _event_field(event: Dict[str, object], key: str, default: str = '') -> str:
-    """Return event field from top-level or payload map."""
-    value = event.get(key)
-    if value is None:
-        payload = event.get('payload')
-        if isinstance(payload, dict):
-            value = payload.get(key)
-    if value is None:
-        return default
-    return str(value)
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def _event_int(event: Dict[str, object], key: str, default: int = 0) -> int:
     """Return integer-like event field with fallback."""
-    token = _event_field(event, key, default=str(default)).strip()
+    token = event_text(event, key, default=str(default)).strip()
     try:
         return int(token)
     except ValueError:
@@ -225,7 +196,7 @@ def _event_int(event: Dict[str, object], key: str, default: int = 0) -> int:
 
 def _parse_front_matter(text: str) -> Dict[str, str]:
     """Parse YAML-like front matter into a flat string map."""
-    source = text.lstrip('\ufeff')
+    source = reject_utf8_bom(text, source='dashboard front matter')
     lines = source.splitlines()
     if not lines or lines[0].strip() != '---':
         return {}
@@ -276,7 +247,7 @@ def _build_open_spec_payload(root: Path, *, max_docs: int) -> Dict[str, object]:
         bucket_key = '{0}/{1}'.format(domain, bucket)
         bucket_counts[bucket_key] = bucket_counts.get(bucket_key, 0) + 1
 
-        front_matter = _parse_front_matter(read_text(path, encoding='utf-8', errors='replace'))
+        front_matter = _parse_front_matter(read_text(path, encoding='utf-8'))
         status = front_matter.get('status', 'unknown').strip().lower() or 'unknown'
         status_counts[status] = status_counts.get(status, 0) + 1
 
@@ -309,8 +280,8 @@ def _build_task_state(events: Sequence[Dict[str, object]]) -> Dict[str, Dict[str
     """Project task state from runtime event history."""
     tasks: Dict[str, Dict[str, object]] = {}
     for event in events:
-        event_type = _event_field(event, 'type')
-        task_id = _event_field(event, 'task_id')
+        event_type = event_text(event, 'type')
+        task_id = event_text(event, 'task_id')
         if not task_id:
             continue
         if event_type not in ('task.add', 'task.update', 'task.move', 'claim', 'release'):
@@ -330,28 +301,28 @@ def _build_task_state(events: Sequence[Dict[str, object]]) -> Dict[str, Dict[str
                 'last_agent': '',
             }
 
-        title = _event_field(event, 'title')
+        title = event_text(event, 'title')
         if title:
             task['title'] = title
-        status = _event_field(event, 'status')
+        status = event_text(event, 'status')
         if event_type == 'claim':
             status = 'now'
         if status:
             task['status'] = status
-        responsible_agent_id = _event_field(event, 'responsible_agent_id') or _event_field(
+        responsible_agent_id = event_text(event, 'responsible_agent_id') or event_text(
             event, 'owner'
         )
         if responsible_agent_id:
             task['responsible_agent_id'] = responsible_agent_id
-        scope = _event_field(event, 'scope')
+        scope = event_text(event, 'scope')
         if scope:
             task['scope'] = scope
-        goal = _event_field(event, 'goal')
+        goal = event_text(event, 'goal')
         if goal:
             task['goal'] = goal
         task['priority'] = _event_int(event, 'priority', default=int(task.get('priority') or 0))
-        task['updated'] = _event_field(event, 'ts') or str(task.get('updated') or '')
-        task['last_agent'] = _event_field(event, 'agent') or str(task.get('last_agent') or '')
+        task['updated'] = event_text(event, 'ts') or str(task.get('updated') or '')
+        task['last_agent'] = event_text(event, 'agent') or str(task.get('last_agent') or '')
         tasks[task_id] = task
     return tasks
 
@@ -381,7 +352,7 @@ def _discover_workflow_summaries(
     )
     rows: List[Dict[str, object]] = []
     for path in paths[:max_summaries]:
-        payload = _load_json(path)
+        payload = load_artifact_mapping(path)
         if not payload:
             continue
         rows.append(
@@ -402,16 +373,17 @@ def _discover_workflow_summaries(
 
 def _build_runtime_tasks_payload(
     *,
-    events_path: Path,
+    root: Path,
+    chronicle_path: Path,
     evidence_root: Path,
     workflow_summary_name: str,
     max_tasks: int,
     max_recent_events: int,
     max_workflow_summaries: int,
 ) -> Dict[str, object]:
-    """Build runtime task read-only dashboard payload."""
-    events = _load_events(events_path)
-    task_map = _build_task_state(events)
+    """Build runtime task dashboard payload from chronicle transition rows."""
+    transition_rows = load_transition_chronicle_rows(chronicle_path)
+    task_map = _build_task_state(transition_rows)
     tasks = list(task_map.values())
     tasks.sort(
         key=lambda row: (
@@ -421,15 +393,15 @@ def _build_runtime_tasks_payload(
         )
     )
 
-    recent_events: List[Dict[str, object]] = []
-    for event in events[-max_recent_events:]:
-        recent_events.append(
+    recent_transitions: List[Dict[str, object]] = []
+    for event in transition_rows[-max_recent_events:]:
+        recent_transitions.append(
             {
-                'ts': _event_field(event, 'ts'),
-                'type': _event_field(event, 'type'),
-                'task_id': _event_field(event, 'task_id'),
-                'status': _event_field(event, 'status'),
-                'agent': _event_field(event, 'agent'),
+                'ts': event_text(event, 'ts'),
+                'type': event_text(event, 'type'),
+                'task_id': event_text(event, 'task_id'),
+                'status': event_text(event, 'status'),
+                'agent': event_text(event, 'agent'),
             }
         )
 
@@ -439,15 +411,15 @@ def _build_runtime_tasks_payload(
         max_summaries=max_workflow_summaries,
     )
     return {
-        'events_path': events_path.as_posix(),
+        'chronicle_path': _relative_repo_path(root, chronicle_path),
         'totals': {
-            'events': len(events),
+            'transitions': len(transition_rows),
             'tasks': len(tasks),
             'status_counts': _status_counts(tasks),
             'workflow_summaries': len(summaries),
         },
         'tasks': tasks[:max_tasks],
-        'recent_events': recent_events,
+        'recent_transitions': recent_transitions,
         'workflow_summaries': summaries,
     }
 
@@ -682,12 +654,12 @@ def _render_html(payload: Dict[str, object]) -> str:
         '<p class="meta">generated_at_utc: {0}</p>\n'
         '<div class="grid">\n'
         '<div class="card"><h2>OpenSpec</h2><p>documents: {1}</p><table><tbody>{2}</tbody></table></div>\n'
-        '<div class="card"><h2>Runtime Tasks</h2><p>tasks: {3} | events: {4}</p><table><tbody>{5}</tbody></table></div>\n'
+        '<div class="card"><h2>Runtime Tasks</h2><p>tasks: {3} | transitions: {4}</p><table><tbody>{5}</tbody></table></div>\n'
         '<div class="card"><h2>Feature Workspaces</h2><p>features: {6}</p><table><tbody>{7}</tbody></table></div>\n'
         '</div>\n'
         '<section><h2>OpenSpec Documents</h2><p class="muted">This view is derived from openspec/specs and openspec/changes only.</p>'
         '<table><thead><tr><th>Path</th><th>Status</th><th>Owner</th><th>Date</th><th>Summary</th></tr></thead><tbody>{8}</tbody></table></section>\n'
-        '<section><h2>Runtime Task State</h2><p class="muted">Projected from runtime events log (read-only; legacy control-plane format compatible).</p>'
+        '<section><h2>Runtime Task State</h2><p class="muted">Projected from the canonical Chronicle stream (read-only).</p>'
         '<table><thead><tr><th>ID</th><th>Status</th><th>Priority</th><th>Responsible Agent</th><th>Last Agent</th><th>Title</th></tr></thead><tbody>{9}</tbody></table></section>\n'
         '<section><h2>Feature Workspaces</h2><p class="muted">Scanned roots:</p><ul>{10}</ul>'
         '<table><thead><tr><th>Feature</th><th>Stage</th><th>Spec</th><th>Plan</th><th>Tasks</th><th>Path</th></tr></thead><tbody>{11}</tbody></table></section>\n'
@@ -698,7 +670,7 @@ def _render_html(payload: Dict[str, object]) -> str:
         escape(str(open_spec_totals.get('documents') or 0)),
         _render_key_value_rows(status_counts),
         escape(str(runtime_tasks_totals.get('tasks') or 0)),
-        escape(str(runtime_tasks_totals.get('events') or 0)),
+        escape(str(runtime_tasks_totals.get('transitions') or 0)),
         _render_key_value_rows(task_status_counts),
         escape(str(feature_workspaces_totals.get('features') or 0)),
         _render_key_value_rows(feature_stage_counts),
@@ -711,12 +683,18 @@ def _render_html(payload: Dict[str, object]) -> str:
 
 def _build_payload(root: Path, args: SimpleNamespace) -> Dict[str, object]:
     """Build full dashboard payload."""
-    events_path = _abs_path(root, Path(args.agents_events))
+    configured_chronicle_path = _abs_path(root, Path(args.chronicle_path))
+    chronicle_resolution = resolve_chronicle_input(
+        root=root,
+        configured_path=configured_chronicle_path,
+    )
+    chronicle_path = Path(str(chronicle_resolution.get('path') or configured_chronicle_path))
     evidence_root = _abs_path(root, Path(args.evidence_root))
     workspace = _abs_path(root, Path(args.feature_workspace))
 
     runtime_tasks = _build_runtime_tasks_payload(
-        events_path=events_path,
+        root=root,
+        chronicle_path=chronicle_path,
         evidence_root=evidence_root,
         workflow_summary_name=str(args.workflow_summary_name),
         max_tasks=int(args.max_tasks),
@@ -744,9 +722,12 @@ def _run(args: SimpleNamespace) -> int:
     output_html = _abs_path(root, Path(args.output_html))
     payload = _build_payload(root, args)
 
-    write_text(
+    write_json_document(
         output_json,
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        payload,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
         encoding='utf-8',
         newline='\n',
         ensure_parent=True,

@@ -1,12 +1,12 @@
 # Control Plane Coordination Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Multi-agent coordination state, claim isolation, and master-provider rules.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

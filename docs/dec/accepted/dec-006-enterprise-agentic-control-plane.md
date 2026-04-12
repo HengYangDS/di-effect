@@ -1,12 +1,13 @@
 ---
 id: DEC-006-enterprise-agentic-control-plane
-status: accepted
+status: superseded
 owner: architecture-committee
 date: 2026-03-08
 updated: 2026-03-22
 summary: Adopt single-master work-tracking control plane with provider adapter boundary, OpenSpec governance, and Docker-first runtime.
 supersedes:
 superseded_by:
+  - DEC-009-worktree-first-local-collaboration-and-gitlab-projection
 links:
 
   - openspec/specs/control-plane-coordination/spec.md
@@ -16,7 +17,7 @@ links:
 # Enterprise Agentic Control Plane
 
 - **Last Updated**: 2026-03-22
-- **Status**: Accepted
+- **Status**: Superseded
 - **Reference map**: [DEC Index](../README.md)
 
 ## Summary
