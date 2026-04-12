@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -13,10 +12,11 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -70,10 +70,11 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run OpenSpec workspace residue cleanup flow."""
-    args = SimpleNamespace(apply=apply, strict=strict, report_path=report_path)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        apply=apply,
+        strict=strict,
+        report_path=report_path,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -105,7 +106,7 @@ def _run(args: SimpleNamespace) -> int:
         'has_residue': has_residue,
     }
     output_path = resolve_repo_path(root, str(args.report_path))
-    _write_json(output_path, payload)
+    write_json_mapping(output_path, payload, ensure_parent=True)
     emit_line(
         'OpenSpec workspace residue cleanup mode={0} residue={1} report={2}'.format(
             mode,
@@ -175,12 +176,6 @@ def _has_residue(state: Dict[str, object]) -> bool:
 def _relative(root: Path, path: Path) -> str:
     """Return one slash-normalized path relative to the repo root."""
     return path.relative_to(root).as_posix()
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write one JSON report."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
 
 
 def _utc_now() -> str:

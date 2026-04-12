@@ -13,14 +13,20 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 
+from di_effect_orchestration import temporal_autonomy as temporal_domain
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import read_lines
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo import chronicle_runtime
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_CAPACITY_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
@@ -49,10 +55,10 @@ _PROFILE = load_toml_pkgdata_profile_strict(
 _DEFAULTS = SimpleNamespace(
     temporal_report_path=str(_PROFILE['defaults']['temporal_report_path']),
     autonomy_report_path=str(_PROFILE['defaults']['autonomy_report_path']),
-    dispatch_path=str(_PROFILE['defaults']['dispatch_path']),
+    runtime_fact_path=str(_PROFILE['defaults']['runtime_fact_path']),
     process_inventory_path=str(_PROFILE['defaults']['process_inventory_path']),
     report_path=str(_PROFILE['defaults']['report_path'] or AUTONOMY_TEMPORAL_CAPACITY_REPORT_JSON),
-    max_dispatch_rows=int(_PROFILE['defaults']['max_dispatch_rows']),
+    max_runtime_fact_rows=int(_PROFILE['defaults']['max_runtime_fact_rows']),
     max_running_workflows=int(_PROFILE['defaults']['max_running_workflows']),
     max_submission_failure_rate=float(_PROFILE['defaults']['max_submission_failure_rate']),
     require_process_inventory=bool(_PROFILE['defaults']['require_process_inventory']),
@@ -75,14 +81,14 @@ def run(
     autonomy_report_path: str = typer.Option(
         _DEFAULTS.autonomy_report_path, '--autonomy-report-path'
     ),
-    dispatch_path: str = typer.Option(_DEFAULTS.dispatch_path, '--dispatch-path'),
+    runtime_fact_path: str = typer.Option(_DEFAULTS.runtime_fact_path, '--runtime-fact-path'),
     process_inventory_path: str = typer.Option(
         _DEFAULTS.process_inventory_path,
         '--process-inventory-path',
     ),
     report_path: str = typer.Option(_DEFAULTS.report_path, '--report-path'),
-    max_dispatch_rows: int = typer.Option(
-        _DEFAULTS.max_dispatch_rows, '--max-dispatch-rows', min=1
+    max_runtime_fact_rows: int = typer.Option(
+        _DEFAULTS.max_runtime_fact_rows, '--max-runtime-fact-rows', min=1
     ),
     max_running_workflows: int = typer.Option(
         _DEFAULTS.max_running_workflows,
@@ -105,21 +111,18 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate capacity report from existing runtime artifacts."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         temporal_report_path=temporal_report_path,
         autonomy_report_path=autonomy_report_path,
-        dispatch_path=dispatch_path,
+        runtime_fact_path=runtime_fact_path,
         process_inventory_path=process_inventory_path,
         report_path=report_path,
-        max_dispatch_rows=max_dispatch_rows,
+        max_runtime_fact_rows=max_runtime_fact_rows,
         max_running_workflows=max_running_workflows,
         max_submission_failure_rate=max_submission_failure_rate,
         require_process_inventory=require_process_inventory,
         strict=strict,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -138,23 +141,28 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     temporal_report_path = resolve_repo_path(root, str(args.temporal_report_path))
     autonomy_report_path = resolve_repo_path(root, str(args.autonomy_report_path))
-    dispatch_path = resolve_repo_path(root, str(args.dispatch_path))
+    runtime_fact_path = resolve_repo_path(root, str(args.runtime_fact_path))
     process_inventory_path = resolve_repo_path(root, str(args.process_inventory_path))
     report_path = resolve_repo_path(root, str(args.report_path))
-    max_rows = int(args.max_dispatch_rows)
+    max_rows = int(args.max_runtime_fact_rows)
     max_running_workflows = int(args.max_running_workflows)
     max_submission_failure_rate = float(args.max_submission_failure_rate)
 
     temporal_report = _read_json(temporal_report_path)
     autonomy_report = _read_json(autonomy_report_path)
     process_inventory = _read_json(process_inventory_path)
-    dispatch_rows = _read_dispatch_rows(dispatch_path, max_rows=max_rows)
+    runtime_fact_rows, runtime_facts = _read_runtime_rows(runtime_fact_path, max_rows=max_rows)
 
-    dispatch_summary = _summarize_dispatch(dispatch_rows)
+    runtime_fact_summary = _summarize_runtime_facts(runtime_fact_rows)
+    runtime_fact_summary['available'] = bool(runtime_facts.get('available'))
+    runtime_fact_summary['runtime_fact_source'] = str(runtime_facts.get('source') or '').strip()
+    runtime_fact_summary['runtime_fact_path'] = str(runtime_facts.get('path') or runtime_fact_path)
+    runtime_fact_summary['chronicle_path'] = str(runtime_facts.get('chronicle_path') or '')
+    runtime_fact_summary['fallback_used'] = bool(runtime_facts.get('fallback_used'))
     service_summary = _summarize_service_health(temporal_report, autonomy_report)
     process_summary = _summarize_process_inventory(process_inventory)
     derived = _build_derived_metrics(
-        dispatch_summary=dispatch_summary,
+        runtime_fact_summary=runtime_fact_summary,
         temporal_report=temporal_report,
     )
     issues = _collect_issues(
@@ -167,8 +175,8 @@ def _run(args: SimpleNamespace) -> int:
         issues.append('missing_temporal_runtime_report')
     if not autonomy_report_path.exists():
         issues.append('missing_autonomy_runtime_report')
-    if not dispatch_path.exists():
-        issues.append('missing_temporal_dispatch_report')
+    if not bool(runtime_facts.get('available')):
+        issues.append('missing_temporal_runtime_facts')
     if bool(args.require_process_inventory) and not process_inventory_path.exists():
         issues.append('missing_runtime_process_inventory')
     issues = _dedupe_items(issues)
@@ -178,9 +186,12 @@ def _run(args: SimpleNamespace) -> int:
         'inputs': {
             'temporal_report_path': str(temporal_report_path),
             'autonomy_report_path': str(autonomy_report_path),
-            'dispatch_path': str(dispatch_path),
+            'requested_runtime_fact_path': str(runtime_fact_path),
+            'runtime_fact_source': str(runtime_facts.get('source') or '').strip(),
+            'runtime_fact_path': str(runtime_facts.get('path') or runtime_fact_path),
+            'chronicle_path': str(runtime_facts.get('chronicle_path') or ''),
             'process_inventory_path': str(process_inventory_path),
-            'max_dispatch_rows': max_rows,
+            'max_runtime_fact_rows': max_rows,
         },
         'thresholds': {
             'max_running_workflows': max_running_workflows,
@@ -190,12 +201,12 @@ def _run(args: SimpleNamespace) -> int:
         },
         'service_summary': service_summary,
         'process_summary': process_summary,
-        'dispatch_summary': dispatch_summary,
+        'runtime_fact_summary': runtime_fact_summary,
         'derived_metrics': derived,
         'issues': issues,
         'ok': not issues,
     }
-    _write_json(report_path, payload)
+    write_json_mapping(report_path, payload, ensure_parent=True)
     emit_line(
         'Temporal capacity report generated: issues={0} report={1}'.format(
             len(issues),
@@ -267,21 +278,19 @@ def _summarize_process_inventory(payload: object) -> Dict[str, object]:
     }
 
 
-def _summarize_dispatch(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
-    """Summarize dispatch JSONL rows."""
+def _summarize_runtime_facts(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
+    """Summarize runtime fact rows."""
     submitted_count = 0
     submission_failure_count = 0
     submission_failure_reasons: Dict[str, int] = {}
     workflows: List[str] = []
     workflow_status_counts: Dict[str, int] = {}
     for row in rows:
-        dispatch = row.get('dispatch')
-        if not isinstance(dispatch, dict):
-            continue
-        if bool(dispatch.get('submitted')):
+        runtime_fact_row = temporal_domain.normalize_runtime_fact_row(row)
+        if bool(runtime_fact_row.get('submitted')):
             submitted_count += 1
-            workflow_id = str(dispatch.get('workflow_id') or '').strip()
-            status = str(dispatch.get('workflow_status') or '').strip()
+            workflow_id = str(runtime_fact_row.get('workflow_id') or '').strip()
+            status = str(runtime_fact_row.get('workflow_status') or '').strip()
             if workflow_id:
                 if workflow_id not in workflows:
                     workflows.append(workflow_id)
@@ -289,7 +298,7 @@ def _summarize_dispatch(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
                     workflow_status_counts[status] = int(workflow_status_counts.get(status, 0)) + 1
             continue
         submission_failure_count += 1
-        reason = str(dispatch.get('reason') or 'unknown').strip() or 'unknown'
+        reason = str(runtime_fact_row.get('reason') or 'unknown').strip() or 'unknown'
         submission_failure_reasons[reason] = int(submission_failure_reasons.get(reason, 0)) + 1
     return {
         'rows_analyzed': len(rows),
@@ -303,12 +312,12 @@ def _summarize_dispatch(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
 
 def _build_derived_metrics(
     *,
-    dispatch_summary: Dict[str, object],
+    runtime_fact_summary: Dict[str, object],
     temporal_report: object,
 ) -> Dict[str, object]:
     """Build normalized metrics used by thresholds."""
-    submitted_count = int(dispatch_summary.get('submitted_count', 0) or 0)
-    submission_failure_count = int(dispatch_summary.get('submission_failure_count', 0) or 0)
+    submitted_count = int(runtime_fact_summary.get('submitted_count', 0) or 0)
+    submission_failure_count = int(runtime_fact_summary.get('submission_failure_count', 0) or 0)
     submission_attempt_count = submitted_count + submission_failure_count
     submission_failure_rate = (
         float(submission_failure_count) / float(submission_attempt_count)
@@ -317,13 +326,13 @@ def _build_derived_metrics(
     )
     running_workflows = 0
     if isinstance(temporal_report, dict):
-        dispatch = temporal_report.get('dispatch_summary')
-        if isinstance(dispatch, dict):
-            status_counts = dispatch.get('workflow_status_counts')
+        runtime_fact_snapshot = temporal_report.get('runtime_fact_summary')
+        if isinstance(runtime_fact_snapshot, dict):
+            status_counts = runtime_fact_snapshot.get('workflow_status_counts')
             if isinstance(status_counts, dict):
                 running_workflows = int(status_counts.get('Running', 0) or 0)
         if running_workflows == 0:
-            status_counts = dispatch_summary.get('workflow_status_counts')
+            status_counts = runtime_fact_summary.get('workflow_status_counts')
             if isinstance(status_counts, dict):
                 running_workflows = int(status_counts.get('Running', 0) or 0)
     return {
@@ -357,24 +366,29 @@ def _collect_issues(
     return issues
 
 
-def _read_dispatch_rows(path: Path, *, max_rows: int) -> List[Dict[str, object]]:
-    """Read dispatch JSONL rows."""
-    if not path.exists():
-        return []
-    rows: List[Dict[str, object]] = []
-    try:
-        for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
-            text = str(line).strip()
-            if not text:
-                continue
-            payload = _parse_json(text)
-            if isinstance(payload, dict):
-                rows.append(payload)
-    except OSError:
-        return []
-    if len(rows) <= max_rows:
-        return rows
-    return rows[-max_rows:]
+def _read_runtime_rows(
+    path: Path,
+    *,
+    max_rows: int,
+) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
+    """Read Temporal runtime facts from chronicle first, then runtime fact fallback."""
+    return chronicle_runtime.resolve_runtime_fact_rows(
+        root=repo_root(),
+        runtime='temporal',
+        fallback_path=path,
+        max_rows=max_rows,
+        fallback_loader=_read_runtime_fact_fallback_rows,
+        fallback_source='runtime_fact',
+    )
+
+
+def _read_runtime_fact_fallback_rows(path: Path, max_rows: int) -> List[Dict[str, object]]:
+    """Read legacy runtime fact JSONL rows."""
+    return temporal_domain.load_runtime_fact_rows(
+        path=path,
+        max_rows=max_rows,
+        read_lines_fn=read_lines,
+    )
 
 
 def _read_json(path: Path) -> object:
@@ -382,7 +396,7 @@ def _read_json(path: Path) -> object:
     if not path.exists():
         return {}
     try:
-        return _parse_json(path.read_text(encoding='utf-8', errors='replace'))
+        return _parse_json(read_text(path, encoding='utf-8'))
     except OSError:
         return {}
 
@@ -396,12 +410,6 @@ def _parse_json(raw: str) -> object:
         return json.loads(text)
     except ValueError:
         return {}
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write report JSON."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
 
 
 def _dedupe_items(items: Sequence[str]) -> List[str]:

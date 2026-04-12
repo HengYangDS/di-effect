@@ -15,9 +15,10 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import load_optional_toml_mapping
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_stdlib.io.text import write_text
-from di_effect_tooling.docs.json_render import render_repo_json
 
 # ============================================================================
 # Exports
@@ -57,8 +58,8 @@ def build_catalog_payload(
     reg_file = root / (registry_path or _DEFAULT_REGISTRY)
     col_file = root / (collections_path or _DEFAULT_COLLECTIONS)
 
-    registry = _load_toml(reg_file)
-    collections = _load_toml(col_file) if col_file.is_file() else {}
+    registry = load_toml_mapping(reg_file)
+    collections = load_optional_toml_mapping(col_file)
 
     docs_root = reg_file.parent.parent
     entries: List[Dict[str, Any]] = []
@@ -108,7 +109,7 @@ def render_catalog(
         registry_path=registry_path,
         collections_path=collections_path,
     )
-    return render_repo_json(catalog)
+    return dump_json_document(catalog, indent=2, ensure_ascii=True) + '\n'
 
 
 def generate_catalog(
@@ -143,23 +144,3 @@ def generate_catalog(
         newline='\n',
     )
     return out_file
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _load_toml(path: Path) -> Dict[str, Any]:
-    """Load one TOML file into a normalized mapping.
-
-    Args:
-        path (Path): TOML file path.
-
-    Returns:
-        Dict[str, Any]: Parsed top-level table with string keys.
-    """
-    payload = tomllib.loads(path.read_text('utf-8'))
-    if not isinstance(payload, dict):
-        raise TypeError('TOML documents must parse to a top-level table.')
-    return {str(key): value for key, value in payload.items()}

@@ -9,10 +9,11 @@ Boundary: Uses temporary files only; no network, subprocess, or repo writes.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from di_effect_tooling.docs.manifest import generate_agent_manifest
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -30,23 +31,40 @@ def _setup(tmp_path: Path) -> Path:
     )
     (tmp_path / 'openspec' / 'specs').mkdir(parents=True)
     sp = meta / 'stable_paths.toml'
-    sp.write_text(
-        '[metadata]\nversion = 1\n\n'
-        '[[stable_path]]\npath = "rules/agents/agents.md"\n'
-        'reason = "Agent entrypoint"\nconsumers = ["all-agents"]\n\n'
-        '[[stable_path]]\npath = "openspec/specs"\n'
-        'reason = "OpenSpec specs dir"\nconsumers = ["check_spec_deltas"]\n\n'
-        '[[stable_path]]\npath = "nonexistent.md"\n'
-        'reason = "gone"\nconsumers = []\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        sp,
+        {
+            'metadata': {'version': 1},
+            'stable_path': [
+                {
+                    'path': 'rules/agents/agents.md',
+                    'reason': 'Agent entrypoint',
+                    'consumers': ['all-agents'],
+                },
+                {
+                    'path': 'openspec/specs',
+                    'reason': 'OpenSpec specs dir',
+                    'consumers': ['check_spec_deltas'],
+                },
+                {
+                    'path': 'nonexistent.md',
+                    'reason': 'gone',
+                    'consumers': [],
+                },
+            ],
+        },
     )
     reg = meta / 'registry.toml'
-    reg.write_text(
-        '[meta]\nversion = 1\n\n'
-        '[[documents]]\npath = "rules/agents/agents.md"\ndomain = "AGENT"\n\n'
-        '[[documents]]\npath = "skills/boot/agents/interface.yaml"\ndomain = "SKILL"\n\n'
-        '[[documents]]\npath = "docs/guide.md"\ndomain = "GUIDE"\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        reg,
+        {
+            'meta': {'version': 1},
+            'documents': [
+                {'path': 'rules/agents/agents.md', 'domain': 'AGENT'},
+                {'path': 'skills/boot/agents/interface.yaml', 'domain': 'SKILL'},
+                {'path': 'docs/guide.md', 'domain': 'GUIDE'},
+            ],
+        },
     )
     return tmp_path
 
@@ -60,14 +78,14 @@ def test_generate_manifest_creates_file(tmp_path: Path):
     root = _setup(tmp_path)
     out = generate_agent_manifest(root)
     assert out.is_file()
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     assert data['generated'] is True
 
 
 def test_manifest_stable_paths(tmp_path: Path):
     root = _setup(tmp_path)
     out = generate_agent_manifest(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     assert data['stable_path_count'] == 3
     by_path = {e['path']: e for e in data['stable_paths']}
     assert by_path['rules/agents/agents.md']['exists'] is True
@@ -78,7 +96,7 @@ def test_manifest_stable_paths(tmp_path: Path):
 def test_manifest_machine_docs(tmp_path: Path):
     root = _setup(tmp_path)
     out = generate_agent_manifest(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     assert data['machine_doc_count'] == 1
     assert data['machine_docs'][0]['path'] == 'skills/boot/agents/interface.yaml'
 
@@ -87,7 +105,7 @@ def test_manifest_without_stable_paths_file(tmp_path: Path):
     root = _setup(tmp_path)
     (root / 'docs' / '_meta' / 'stable_paths.toml').unlink()
     out = generate_agent_manifest(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     assert data['stable_paths'] == []
 
 
@@ -95,16 +113,24 @@ def test_manifest_extended_stable_path_fields(tmp_path: Path):
     """Extended stable_paths with audience/freeze_level/description are propagated."""
     root = _setup(tmp_path)
     sp = root / 'docs' / '_meta' / 'stable_paths.toml'
-    sp.write_text(
-        '[metadata]\nversion = 1\n\n'
-        '[[stable_path]]\npath = "rules/agents/agents.md"\n'
-        'reason = "Agent entrypoint"\nconsumers = ["all-agents"]\n'
-        'audience = "agent"\nfreeze_level = "hard"\n'
-        'description = "Primary agent entry"\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        sp,
+        {
+            'metadata': {'version': 1},
+            'stable_path': [
+                {
+                    'path': 'rules/agents/agents.md',
+                    'reason': 'Agent entrypoint',
+                    'consumers': ['all-agents'],
+                    'audience': 'agent',
+                    'freeze_level': 'hard',
+                    'description': 'Primary agent entry',
+                }
+            ],
+        },
     )
     out = generate_agent_manifest(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     entry = data['stable_paths'][0]
     assert entry['audience'] == 'agent'
     assert entry['freeze_level'] == 'hard'
@@ -115,7 +141,7 @@ def test_manifest_base_omits_extended_fields(tmp_path: Path):
     """Stable paths without extended fields should not inject them."""
     root = _setup(tmp_path)
     out = generate_agent_manifest(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     entry = data['stable_paths'][0]
     assert 'audience' not in entry
     assert 'freeze_level' not in entry
@@ -125,16 +151,25 @@ def test_manifest_machine_docs_extended_fields(tmp_path: Path):
     """Extended registry fields are propagated into machine_docs entries."""
     root = _setup(tmp_path)
     reg = root / 'docs' / '_meta' / 'registry.toml'
-    reg.write_text(
-        '[meta]\nversion = 1\n\n'
-        '[[documents]]\npath = "skills/boot/agents/interface.yaml"\n'
-        'domain = "skills"\ntype = "machine-config"\n'
-        'knowledge_class = "reference"\nauthority = "canonical"\n'
-        'render = "skip"\nportal = false\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        reg,
+        {
+            'meta': {'version': 1},
+            'documents': [
+                {
+                    'path': 'skills/boot/agents/interface.yaml',
+                    'domain': 'skills',
+                    'type': 'machine-config',
+                    'knowledge_class': 'reference',
+                    'authority': 'canonical',
+                    'render': 'skip',
+                    'portal': False,
+                }
+            ],
+        },
     )
     out = generate_agent_manifest(root)
-    data = json.loads(out.read_text('utf-8'))
+    data = load_json_mapping_file(out)
     assert data['machine_doc_count'] == 1
     md = data['machine_docs'][0]
     assert md['knowledge_class'] == 'reference'
@@ -156,11 +191,18 @@ def test_manifest_uses_repo_canonical_json_escaping(tmp_path: Path):
     """Tracked JSON should match pretty-format-json unicode escaping."""
     root = _setup(tmp_path)
     sp = root / 'docs' / '_meta' / 'stable_paths.toml'
-    sp.write_text(
-        '[metadata]\nversion = 1\n\n'
-        '[[stable_path]]\npath = "rules/agents/agents.md"\n'
-        'reason = "Agent entrypoint — canonical"\nconsumers = ["all-agents"]\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        sp,
+        {
+            'metadata': {'version': 1},
+            'stable_path': [
+                {
+                    'path': 'rules/agents/agents.md',
+                    'reason': 'Agent entrypoint — canonical',
+                    'consumers': ['all-agents'],
+                }
+            ],
+        },
     )
 
     out = generate_agent_manifest(root)

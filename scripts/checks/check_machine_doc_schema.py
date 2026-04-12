@@ -13,7 +13,6 @@ Usage::
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -24,16 +23,19 @@ from typing import Tuple
 
 import yaml
 
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import iter_registry_documents
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -92,14 +94,14 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the machine document schema validation."""
-    args = SimpleNamespace(registry=registry, schema_dir=schema_dir)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        registry=registry,
+        schema_dir=schema_dir,
     )
     return _run(args)
 
@@ -116,11 +118,7 @@ def _check_machine_doc_schemas(
 ) -> List[str]:
     """Return list of validation violation messages (empty == pass)."""
     reg_file = root / registry_path
-    text = reg_file.read_text('utf-8')
-    data = tomllib.loads(text)
-    docs = data.get('documents')
-    if not isinstance(docs, list):
-        docs = data.get('entries', [])
+    docs = iter_registry_documents(load_toml_mapping(reg_file))
 
     violations: List[str] = []
     for entry in docs:
@@ -159,13 +157,12 @@ def _check_machine_doc_schemas(
 def _load_doc(path: Path) -> Optional[Dict[str, Any]]:
     """Load a YAML or TOML file into a dict."""
     suffix = path.suffix
-    text = path.read_text('utf-8')
     if suffix in ('.yaml', '.yml'):
-        return yaml.safe_load(text)
+        return yaml.safe_load(read_text(path, encoding='utf-8'))
     if suffix == '.toml':
-        return tomllib.loads(text)
+        return load_toml_mapping(path)
     if suffix == '.json':
-        return json.loads(text)
+        return load_json_mapping(path, encoding='utf-8')
     return None
 
 
@@ -179,7 +176,7 @@ def _find_schema(
         if entry_type.startswith(type_prefix) and path_hint in entry_path:
             sf = schema_dir / schema_file
             if sf.is_file():
-                return json.loads(sf.read_text('utf-8'))
+                return load_json_mapping(sf, encoding='utf-8')
     return None
 
 

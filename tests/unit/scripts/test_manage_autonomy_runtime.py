@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.maintenance import manage_autonomy_runtime as module
+from tests._toml import write_toml_mapping_text_file
 
 docker_module = module.docker_runtime
 docker_services_module = module.docker_runtime_services
@@ -401,7 +402,8 @@ def test_dispatch_docker_recover_fails_when_runtime_exec_not_ready(
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'manage_autonomy_runtime.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -432,7 +434,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_MANAGE_AUTONOMY_RUNTIME_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(module)

@@ -13,10 +13,12 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -114,7 +116,12 @@ def run(
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run Mermaid layout comparison using two renderer configs."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         root=root,
         base_config=base_config,
         output_root=output_root,
@@ -125,14 +132,6 @@ def run(
         forbid_legacy_neutral_theme=forbid_legacy_neutral_theme,
         strip_default_renderer=strip_default_renderer,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -252,12 +251,11 @@ def _load_json(path: Path) -> Dict[str, Any]:
     if not path.is_file():
         raise typer.BadParameter(f'Base config not found: {path}')
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except json.JSONDecodeError as exc:
+        return load_json_mapping(path)
+    except TypeError as exc:
+        raise typer.BadParameter(f'Base config must be a JSON object: {path}') from exc
+    except (UnicodeDecodeError, ValueError) as exc:
         raise typer.BadParameter(f'Invalid JSON config {path}: {exc}') from exc
-    if not isinstance(payload, dict):
-        raise typer.BadParameter(f'Base config must be a JSON object: {path}')
-    return payload
 
 
 def _write_renderer_config(base_payload: Dict[str, Any], renderer: str, path: Path) -> None:
@@ -268,8 +266,7 @@ def _write_renderer_config(base_payload: Dict[str, Any], renderer: str, path: Pa
         flowchart = {}
         payload['flowchart'] = flowchart
     flowchart['defaultRenderer'] = renderer
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    write_json_mapping(path, payload, ensure_parent=True, sort_keys=True)
 
 
 def _should_clean_output(cache: Optional[bool]) -> bool:

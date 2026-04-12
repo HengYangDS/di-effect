@@ -5,18 +5,18 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import dump_json_mapping
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -52,14 +52,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync MCP pkgdata component overlays."""
-    args = SimpleNamespace(check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        check=check,
     )
     return _run(args)
 
@@ -110,7 +109,7 @@ def _sync_pkgdata(
     updated_targets = []
     for resource_name, rendered in sorted(rendered_outputs.items()):
         target_path = (pkgdata_dir / resource_name).resolve()
-        current = read_text_optional(target_path, encoding='utf-8-sig', default='')
+        current = read_text_optional(target_path, encoding='utf-8', default='')
         if current == rendered:
             continue
         if check:
@@ -149,7 +148,7 @@ def _sync_pkgdata(
 
 def _serialize_payload(payload: Dict[str, object]) -> str:
     """Serialize one materialized MCP payload with stable JSON formatting."""
-    return f'{json.dumps(payload, indent=2, ensure_ascii=True)}\n'
+    return dump_json_mapping(payload, indent=2, ensure_ascii=True, sort_keys=False) + '\n'
 
 
 # ============================================================================

@@ -217,7 +217,7 @@ def module_exports(module_file: Path) -> Tuple[str, ...]:
     cached = _MODULE_EXPORT_CACHE.get(key)
     if cached is not None:
         return cached
-    source = read_text(module_file, encoding='utf-8-sig', errors='replace')
+    source = read_text(module_file, encoding='utf-8')
     try:
         tree = ast.parse(source, filename=str(module_file))
     except SyntaxError:

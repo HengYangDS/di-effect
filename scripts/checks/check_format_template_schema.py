@@ -5,17 +5,18 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
 
-from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.config.loaders.files import parse_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
@@ -23,7 +24,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -63,14 +64,14 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the format template schema validation."""
-    args = SimpleNamespace(output=output, check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        output=output,
+        check=check,
     )
     root = repo_root()
     return _run(args, root=root)
@@ -89,19 +90,16 @@ def _is_int(value: object) -> bool:
 def _load_schema(path: Path, *, label: str, errors: List[str]) -> Optional[dict]:
     """Load and validate the JSON schema payload."""
     try:
-        raw = read_text(path, encoding='utf-8')
+        return load_json_mapping(path, encoding='utf-8')
     except OSError:
         errors.append('Schema not found: {0}'.format(label))
         return None
-    try:
-        payload = json.loads(raw)
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:
         errors.append('Schema JSON invalid: {0} ({1})'.format(label, exc))
         return None
-    if not isinstance(payload, dict):
+    except TypeError:
         errors.append('Schema must be a mapping: {0}'.format(label))
         return None
-    return payload
 
 
 def _validate_required_keys(payload: dict, required: object, path: str, errors: List[str]) -> None:
@@ -199,14 +197,10 @@ def _validate_schema(payload: object, schema: dict, path: str, errors: List[str]
 def _load_template(path: Path, *, label: str, errors: List[str]) -> Optional[dict]:
     """Load a template TOML file into a mapping."""
     try:
-        payload = load_toml_file(path.as_posix())
-    except Exception as exc:
+        return load_toml_mapping(path, encoding='utf-8')
+    except (OSError, TypeError, ValueError) as exc:
         errors.append('Template TOML invalid: {0} ({1})'.format(label, exc))
         return None
-    if not isinstance(payload, dict):
-        errors.append('Template must be a mapping: {0}'.format(label))
-        return None
-    return payload
 
 
 def _collect_templates(root: Path) -> List[Path]:
@@ -273,23 +267,23 @@ def _build_report(root: Path) -> Dict[str, object]:
 
 def _write_report(report: Dict[str, object], output: Path, *, check: bool) -> str:
     """Write or check the report output and return the report file status."""
-    content = json.dumps(report, indent=2, sort_keys=True) + '\n'
+    content = dump_json_document(report, indent=2, sort_keys=True) + '\n'
     if check:
         if not output.exists():
             return 'missing'
         current = read_text(output, encoding='utf-8')
         report_payload = dict(report)
         try:
-            current_payload = json.loads(current)
-        except (OSError, json.JSONDecodeError):
+            current_payload = parse_json_mapping(current)
+        except (TypeError, ValueError):
             current_payload = None
         if isinstance(current_payload, dict) and 'generated_at' in current_payload:
             report_payload['generated_at'] = current_payload.get('generated_at')
-        content = json.dumps(report_payload, indent=2, sort_keys=True) + '\n'
+        content = dump_json_document(report_payload, indent=2, sort_keys=True) + '\n'
         if current != content:
             return 'out_of_date'
         return 'current'
-    write_text(output, content, encoding='utf-8', newline='\n')
+    write_json_document(output, report, indent=2, sort_keys=True, encoding='utf-8', newline='\n')
     return 'written'
 
 

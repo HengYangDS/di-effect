@@ -265,4 +265,11 @@ def test_main_emits_error_when_package_metadata_is_invalid(monkeypatch, tmp_path
     exit_code = check.main()
 
     assert exit_code == 2
+<<<<<<< HEAD
     assert messages == ['Package data layout error: packages/pkg-a/pyproject.toml: missing project.name.']
+||||||| a4a8a6a8c
+=======
+    assert messages == [
+        'Package data layout error: packages/pkg-a/pyproject.toml: missing project.name.'
+    ]
+>>>>>>> dev

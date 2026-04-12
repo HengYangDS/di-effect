@@ -26,6 +26,11 @@ def _package_record(tmp_path: Path, package_name: str, **project_fields) -> Pack
         data={'project': project},
     )
 
+<<<<<<< HEAD
+||||||| a4a8a6a8c
+=======
+
+>>>>>>> dev
 # ============================================================================
 # Tests
 # ============================================================================
@@ -189,12 +194,24 @@ def test_run_emits_failure_for_keep_package_dependency_on_folded_residue(
         '_raw_compat_provider_dependencies',
         lambda package, source_label='project': [],  # noqa: ARG005
     )
+<<<<<<< HEAD
     monkeypatch.setattr(module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs)))
 
     exit_code = module._run()  # noqa: SLF001
 
     residue_violation = (
         "di-effect-cli: active package must not depend on folded residue "
+||||||| a4a8a6a8c
+=======
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
+
+    exit_code = module._run()  # noqa: SLF001
+
+    residue_violation = (
+        'di-effect-cli: active package must not depend on folded residue '
+>>>>>>> dev
         "'di-effect-collections'; route through canonical host 'di-effect-stdlib'"
     )
     assert exit_code == 1

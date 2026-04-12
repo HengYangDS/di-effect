@@ -285,8 +285,19 @@ def _relation_graph(rows: Tuple[ModuleDependencyContract, ...]) -> GraphKernel:
         )
         for row in rows
     )
+<<<<<<< HEAD
     return GraphKernel().with_nodes(assembly_nodes).with_nodes(module_nodes).with_edges(
         ownership_edges
+||||||| a4a8a6a8c
+def _validate_row_targets(rows: Tuple[ModuleDependencyContract, ...]) -> None:
+    rows_by_id = {row.module_scope_id: row for row in rows}
+=======
+    return (
+        GraphKernel()
+        .with_nodes(assembly_nodes)
+        .with_nodes(module_nodes)
+        .with_edges(ownership_edges)
+>>>>>>> dev
     )
 
 

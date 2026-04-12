@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
@@ -13,7 +12,7 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -34,7 +33,7 @@ ROOT = SCRIPT_ROOT
 MIN_OPTION_CARDS = 2
 MAX_OPTION_CARDS = 3
 
-CREATIVE_CHARTER_TEMPLATE = """# Creative Charter
+CREATIVE_BRIEF_TEMPLATE = """# Creative Brief
 
 Objective:
 Scope (paths/packages):
@@ -81,15 +80,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
         options=options,
         overwrite=overwrite,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -123,7 +119,7 @@ def _scaffold(evidence_dir: Path, *, options: int, overwrite: bool) -> int:
     evidence_dir.mkdir(parents=True, exist_ok=True)
     options_dir = evidence_dir / 'options'
     options_dir.mkdir(parents=True, exist_ok=True)
-    _write_file(evidence_dir / 'creative_charter.md', CREATIVE_CHARTER_TEMPLATE)
+    _write_file(evidence_dir / 'creative_brief.md', CREATIVE_BRIEF_TEMPLATE)
     _write_file(
         evidence_dir / 'responsibility_lattice.md',
         RESPONSIBILITY_LATTICE_TEMPLATE,
@@ -138,7 +134,7 @@ def _scaffold(evidence_dir: Path, *, options: int, overwrite: bool) -> int:
 def _build_paths(evidence_dir: Path, options: int) -> List[Path]:
     """Build paths."""
     paths = [
-        evidence_dir / 'creative_charter.md',
+        evidence_dir / 'creative_brief.md',
         evidence_dir / 'responsibility_lattice.md',
     ]
     options_dir = evidence_dir / 'options'

@@ -77,6 +77,11 @@ class PackageTopologyRecord:
     disposition: str
     reason: str
     target: Optional[str] = None
+<<<<<<< HEAD
+||||||| cdf0a5b61
+=======
+
+>>>>>>> dev
 
 # ============================================================================
 # Private Helpers
@@ -130,6 +135,7 @@ def _optional_string(raw: object, *, field: str) -> Optional[str]:
     return token or None
 
 
+<<<<<<< HEAD
 def _require_allowed_string(raw: object, *, field: str, allowed: Tuple[str, ...]) -> str:
     """Return one required string constrained to a fixed set."""
     token = _require_non_empty_string(raw, field=field)
@@ -206,6 +212,58 @@ def _parse_package_topology_rows(raw: object) -> Tuple[PackageTopologyRecord, ..
     seen_names = set()
     for item in raw:
         rows.append(_parse_package_topology_row(item, seen_names=seen_names))
+||||||| cdf0a5b61
+=======
+def _parse_package_topology_rows(raw: object) -> Tuple[PackageTopologyRecord, ...]:
+    """Return parsed package topology rows from policy TOML."""
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected package list, got {type(raw).__name__}')
+    rows = []
+    seen_names = set()
+    for item in raw:
+        if not isinstance(item, dict):
+            raise TypeError(f'Expected package list[dict], got {type(item).__name__}')
+        name = _require_non_empty_string(item.get('name'), field='package.name')
+        if name in seen_names:
+            raise ValueError(f'duplicate package topology row for {name!r}')
+        track = _require_non_empty_string(item.get('track'), field='package.track')
+        if track not in PACKAGE_TOPOLOGY_TRACKS:
+            allowed = ', '.join(PACKAGE_TOPOLOGY_TRACKS)
+            raise ValueError(f'package.track must be one of: {allowed}')
+        role = _require_non_empty_string(item.get('role'), field='package.role')
+        if role not in PACKAGE_TOPOLOGY_ROLES:
+            allowed = ', '.join(PACKAGE_TOPOLOGY_ROLES)
+            raise ValueError(f'package.role must be one of: {allowed}')
+        disposition = _require_non_empty_string(
+            item.get('disposition'),
+            field='package.disposition',
+        )
+        if disposition not in PACKAGE_TOPOLOGY_DISPOSITIONS:
+            allowed = ', '.join(PACKAGE_TOPOLOGY_DISPOSITIONS)
+            raise ValueError(f'package.disposition must be one of: {allowed}')
+        reason = _require_non_empty_string(item.get('reason'), field='package.reason')
+        target = _optional_string(item.get('target'), field='package.target')
+        if disposition in {'keep', 'dissolve'} and target is not None:
+            raise ValueError('package.target must be empty when package.disposition is not "fold"')
+        if disposition == 'fold':
+            if target is None:
+                raise ValueError('package.target must be set when package.disposition = "fold"')
+            if target == name:
+                raise ValueError('package.target must differ from package.name when folding')
+        rows.append(
+            PackageTopologyRecord(
+                name=name,
+                track=track,
+                role=role,
+                disposition=disposition,
+                reason=reason,
+                target=target,
+            )
+        )
+        seen_names.add(name)
+>>>>>>> dev
     return tuple(rows)
 
 

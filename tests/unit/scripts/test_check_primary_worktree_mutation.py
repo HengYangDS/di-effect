@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
@@ -173,3 +174,37 @@ def test_run_emits_failure_report(monkeypatch, tmp_path: Path) -> None:
     assert 'integrate_task_branch' in rendered
     assert 'handoff_primary_worktree' in rendered
     assert kwargs['level'] == 'error'
+
+
+def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path) -> None:
+    calls = {}
+
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
+        calls['ctx'] = ctx_value
+        calls['prepare_kwargs'] = dict(kwargs)
+        return SimpleNamespace()
+
+    def _fake_run(*, root, env):
+        calls['run_root'] = root
+        calls['run_env'] = env
+        return 7
+
+    monkeypatch.setattr(module, 'prepare_cli_args', _fake_prepare_cli_args)
+    monkeypatch.setattr(module, '_run', _fake_run)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'os', SimpleNamespace(environ={'CI': 'true'}))
+
+    code = module.run(
+        ctx=None,
+        config_path='config.toml',
+        config_section='tools.checks',
+        log_json=True,
+    )
+
+    assert code == 7
+    assert calls['prepare_kwargs']['config_path'] == 'config.toml'
+    assert calls['prepare_kwargs']['config_section'] == 'tools.checks'
+    assert calls['prepare_kwargs']['log_json'] is True
+    assert calls['prepare_kwargs']['script_path'] == Path(module.__file__)
+    assert calls['run_root'] == tmp_path
+    assert calls['run_env'] == {'CI': 'true'}

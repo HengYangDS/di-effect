@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -14,14 +13,16 @@ from typing import Dict
 from typing import List
 from typing import Sequence
 
+from di_effect_orchestration import temporal_autonomy as temporal_domain
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.process.commands import run_timed_command
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_GOVERNANCE_CYCLE_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
@@ -86,14 +87,11 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run temporal governance cycle command sequence."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         profile=profile,
         fail_fast=fail_fast,
         report_path=report_path,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -117,33 +115,40 @@ def _run(args: SimpleNamespace) -> int:
         stage = str(row['stage'])
         label = str(row['label'])
         command = list(row['command'])
+        started_at = _utc_now()
         emit_line('Running {0}: {1}'.format(stage, label))
-        result = run_command(command, cwd=root, capture_output=True, check=False)
-        exit_code = int(result.returncode)
-        records.append(
-            {
+        result = run_timed_command(command, cwd=root)
+        record = temporal_domain.build_execution_record(
+            command=command,
+            exit_code=int(result.returncode),
+            started_at=started_at,
+            finished_at=_utc_now(),
+            stdout=result.stdout,
+            stderr=result.stderr,
+            timed_out=bool(result.timed_out),
+            elapsed_seconds=float(result.elapsed),
+            context={
+                'source': 'scripts.maintenance.run_temporal_governance_cycle',
                 'stage': stage,
                 'label': label,
-                'command': command,
-                'exit_code': exit_code,
-                'stdout': str(result.stdout or ''),
-                'stderr': str(result.stderr or ''),
-            }
+            },
         )
-        if exit_code != 0 and bool(args.fail_fast):
+        records.append(record)
+        if int(record.get('exit_code', 0)) != 0 and bool(args.fail_fast):
             break
 
-    failed = [item for item in records if int(item.get('exit_code', 1)) != 0]
-    payload = {
-        'generated_at': _utc_now(),
-        'profile': profile,
-        'ok': not failed,
-        'fail_fast': bool(args.fail_fast),
-        'records': records,
-        'failed': failed,
-    }
+    failed = [
+        item for item in records if str(item.get('status') or '').strip().lower() != 'success'
+    ]
+    payload = temporal_domain.build_execution_report(
+        generated_at=_utc_now(),
+        profile=profile,
+        fail_fast=bool(args.fail_fast),
+        records=records,
+        source='scripts.maintenance.run_temporal_governance_cycle',
+    )
     report_path = resolve_repo_path(root, str(args.report_path))
-    _write_json(report_path, payload)
+    write_json_mapping(report_path, payload, ensure_parent=True)
     emit_line(
         'Temporal governance cycle finished: total={0} failed={1} report={2}'.format(
             len(records),
@@ -233,7 +238,7 @@ def _stage_commands(*, profile: str) -> List[Dict[str, object]]:
                 '--require-running',
                 '--require-healthy',
                 '--probe-workflow-status',
-                '--max-dispatch-rows',
+                '--max-runtime-fact-rows',
                 '500',
                 '--report-path',
                 _TEMPORAL_RUNTIME_REPORT_PATH,
@@ -323,12 +328,6 @@ def _normalize_profile(raw: str) -> str:
             return 'monthly'
         return 'daily'
     raise typer.BadParameter('profile must be one of: unattended, daily, weekly, monthly')
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write report JSON."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
 
 
 def _utc_now() -> str:

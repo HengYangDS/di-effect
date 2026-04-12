@@ -4,11 +4,10 @@
 # Imports
 # ============================================================================
 
-import json
-
 import pytest
 
 from di_effect_tooling.repo.root import repo_root
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Fixtures
@@ -22,7 +21,7 @@ _MANIFEST = _ROOT / 'docs' / '_meta' / 'agent_manifest.json'
 def manifest():
     if not _MANIFEST.exists():
         pytest.skip('agent_manifest.json not generated')
-    return json.loads(_MANIFEST.read_text(encoding='utf-8'))
+    return load_json_mapping_file(_MANIFEST)
 
 
 # ============================================================================

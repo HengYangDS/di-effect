@@ -16,6 +16,9 @@ from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_change.aggregate import read_active_change_aggregates
 from di_effect_tooling.repo.openspec_change.contract import REQUIRED_ACTIVE_CHANGE_ARTIFACTS
+from di_effect_tooling.repo.openspec_routing_findings import (
+    routing_workspace_governance_findings_for_entries,
+)
 from di_effect_tooling.repo.openspec_workspace_consistency import (
     read_openspec_workspace_consistency,
 )
@@ -46,10 +49,18 @@ def main() -> int:
 
     all_errors: List[str] = []
     all_warnings: List[str] = []
+    all_routing_entries = []
 
     for aggregate in aggregates:
         all_errors.extend(aggregate.errors)
         all_warnings.extend(aggregate.warnings)
+        all_routing_entries.extend(aggregate.routing_entries)
+
+    for finding in routing_workspace_governance_findings_for_entries(tuple(all_routing_entries)):
+        if finding.is_blocking:
+            all_errors.append(finding.text)
+            continue
+        all_warnings.append(finding.text)
 
     for overlap in workspace_consistency.duplicate_lifecycle_slugs:
         all_errors.append(
@@ -115,7 +126,9 @@ def _guidance_text() -> str:
         'Each active change folder must contain at least: '
         + ', '.join(REQUIRED_ARTIFACTS)
         + ', one delta spec under specs/<capability>/spec.md, a valid proposal capability contract, '
-        'optional dynamic facet metadata that matches the tracked registry, and a synchronized tasks.md status block. '
+        'required `subject=` / `reuse=` capability metadata, optional dynamic facet metadata that matches the tracked registry, and a synchronized tasks.md status block. '
+        'Changes that introduce new capabilities or declare `reuse=extract` must include `design.md`. '
+        'One active subject must not be split across multiple capability owners, and the same active subject must not appear in multiple active changes at once. '
         'A change slug must not exist in both active and archived lifecycle roots at the same time.'
     )
 

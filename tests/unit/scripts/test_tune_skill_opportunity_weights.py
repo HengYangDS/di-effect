@@ -120,7 +120,7 @@ def test_tune_scoring_adjusts_global_and_domain_weights():
 
 def test_resolve_tuning_profile_uses_profile_defaults():
     args = SimpleNamespace(
-        events_path='var/tools/agents/events.log',
+        chronicle_path='var/system/chronicle.jsonl',
         output_json='var/artifacts/skills/opportunity_weights.json',
         sync_task_report_path='var/artifacts/skills/opportunity_tasks.json',
         sync_task_history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',
@@ -143,7 +143,7 @@ def test_resolve_tuning_profile_uses_profile_defaults():
 
 def test_resolve_tuning_profile_rejects_invalid_profile():
     args = SimpleNamespace(
-        events_path='var/tools/agents/events.log',
+        chronicle_path='var/system/chronicle.jsonl',
         output_json='var/artifacts/skills/opportunity_weights.json',
         sync_task_report_path='var/artifacts/skills/opportunity_tasks.json',
         sync_task_history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',
@@ -163,7 +163,7 @@ def test_resolve_tuning_profile_rejects_invalid_profile():
 
 def test_resolve_tuning_profile_honors_overrides():
     args = SimpleNamespace(
-        events_path='var/tools/agents/events.log',
+        chronicle_path='var/system/chronicle.jsonl',
         output_json='var/artifacts/skills/opportunity_weights.json',
         sync_task_report_path='var/artifacts/skills/opportunity_tasks.json',
         sync_task_history_glob='var/artifacts/skills/history/opportunity_tasks_*.json',

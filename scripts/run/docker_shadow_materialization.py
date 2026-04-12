@@ -21,6 +21,8 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.process.commands import decode_external_text
 from scripts.run import docker_shadow_state
 from scripts.run import docker_shadow_transfer
 
@@ -84,7 +86,7 @@ def _split_null_lines(payload: bytes) -> List[str]:
     for raw in payload.split(b'\0'):
         if not raw:
             continue
-        token = raw.decode('utf-8', errors='replace').strip().replace('\\', '/')
+        token = decode_external_text(raw).strip().replace('\\', '/')
         if not token or token in seen:
             continue
         seen.add(token)
@@ -107,7 +109,7 @@ def _parse_shadow_worktree_delta_status(payload: bytes) -> Tuple[List[str], List
         index += 1
         if not raw_entry:
             continue
-        status_entry = raw_entry.decode('utf-8', errors='replace')
+        status_entry = decode_external_text(raw_entry)
         if len(status_entry) < 3:
             continue
         status = status_entry[:2]
@@ -275,7 +277,7 @@ def _write_git_alternates_file_local(shadow_root: Path, source_objects_dir: str)
     """Write one local shadow alternates file that reuses the source object store."""
     alternates_path = shadow_root / Path(_GIT_OBJECTS_ALTERNATES_RELATIVE)
     alternates_path.parent.mkdir(parents=True, exist_ok=True)
-    alternates_path.write_text('{0}\n'.format(str(source_objects_dir).strip()), encoding='utf-8')
+    write_text(alternates_path, '{0}\n'.format(str(source_objects_dir).strip()), encoding='utf-8')
 
 
 def _run_repo_git_capture_bytes_host(
@@ -315,7 +317,7 @@ def _run_repo_git_capture_bytes_host(
     if code != 0:
         message = 'Failed to {0}: {1}'.format(
             error_context,
-            stderr.decode('utf-8', errors='replace').strip(),
+            decode_external_text(stderr).strip(),
         )
         raise RuntimeError(message)
     return stdout
@@ -397,7 +399,7 @@ def _write_git_alternates_file_host(
 
 def _normalize_shadow_rel_path(raw: bytes) -> str:
     """Return one normalized repo-relative path token from one git byte payload."""
-    return raw.decode('utf-8', errors='replace').strip().replace('\\', '/')
+    return decode_external_text(raw).strip().replace('\\', '/')
 
 
 def _append_shadow_path(
@@ -415,7 +417,7 @@ def _append_shadow_path(
 
 def _decode_git_path_payload(payload: bytes) -> Optional[str]:
     """Decode one git path payload into one normalized absolute path token."""
-    token = payload.decode('utf-8', errors='replace').strip().replace('\\', '/')
+    token = decode_external_text(payload).strip().replace('\\', '/')
     return token or None
 
 

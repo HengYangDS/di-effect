@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 from di_effect_core.result.base import Result
@@ -20,6 +19,7 @@ from di_effect_data.pipeline.plan import compile_pipeline
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.script_registry import compute_hash_text
+from tests._json import parse_json_document_text
 
 # ============================================================================
 # Helpers
@@ -61,7 +61,7 @@ def test_write_cas_json_is_deterministic(tmp_path):
     assert result_1['hash'] == result_2['hash']
     assert result_1['path'] == result_2['path']
     text = Path(result_1['path']).read_text(encoding='utf-8')
-    assert json.loads(text) == payload
+    assert parse_json_document_text(text) == payload
 
 
 def test_emit_pipeline_ir_builds_envelope(tmp_path):

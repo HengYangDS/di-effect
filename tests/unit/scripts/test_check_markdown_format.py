@@ -5,11 +5,17 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_markdown_format
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
+
 
 # ============================================================================
 # Tests
@@ -50,7 +56,7 @@ def test_check_code_blocks_rejects_unknown_fence_language():
 def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
     messages = []
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_markdown_format, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_markdown_format, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_markdown_format, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_markdown_format, 'resolve_doc_paths', lambda *args, **kwargs: [])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
@@ -75,12 +81,12 @@ def test_run_emits_failure_report_when_format_issues_are_found(monkeypatch, tmp_
     issues = ['docs/guide.md:3 code fence missing language identifier']
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_markdown_format, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_markdown_format, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_markdown_format, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         check_markdown_format, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path]
     )
-    monkeypatch.setattr(check_markdown_format, 'read_text', lambda *args, **kwargs: '# Title\n')
+    monkeypatch.setattr(check_markdown_format, 'read_lines', lambda *args, **kwargs: ['# Title'])
     monkeypatch.setattr(check_markdown_format, '_check_h1', lambda lines, rel_path: issues)
     monkeypatch.setattr(check_markdown_format, '_check_code_blocks', lambda lines, rel_path: [])
     monkeypatch.setattr(
@@ -124,12 +130,12 @@ def test_run_emits_success_when_format_issues_are_absent(monkeypatch, tmp_path: 
     doc_path = tmp_path / 'docs' / 'guide.md'
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_markdown_format, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_markdown_format, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_markdown_format, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         check_markdown_format, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path]
     )
-    monkeypatch.setattr(check_markdown_format, 'read_text', lambda *args, **kwargs: '# Title\n')
+    monkeypatch.setattr(check_markdown_format, 'read_lines', lambda *args, **kwargs: ['# Title'])
     monkeypatch.setattr(check_markdown_format, '_check_h1', lambda lines, rel_path: [])
     monkeypatch.setattr(check_markdown_format, '_check_code_blocks', lambda lines, rel_path: [])
     monkeypatch.setattr(

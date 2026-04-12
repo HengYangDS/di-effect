@@ -7,6 +7,7 @@
 import importlib
 
 import di_effect_tooling.repo.doc_freshness_policy as doc_freshness_policy
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 
 # ============================================================================
 # Tests
@@ -21,17 +22,15 @@ def test_defaults_are_loaded():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'doc_freshness.toml'
-    policy_path.write_text(
-        '\n'.join(
-            [
-                '[defaults]',
-                'governance_config = "./docs/policy.toml"',
-                'changed_only = false',
-                'date_prefix_len = 12',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        policy_path,
+        {
+            'defaults': {
+                'governance_config': './docs/policy.toml',
+                'changed_only': False,
+                'date_prefix_len': 12,
+            }
+        },
     )
     monkeypatch.setenv('DI_EFFECT_DOC_FRESHNESS_POLICY_PATH', str(policy_path))
     module = importlib.reload(doc_freshness_policy)

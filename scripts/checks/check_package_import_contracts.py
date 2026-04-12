@@ -399,9 +399,31 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     try:
         for package in package_records:
+<<<<<<< HEAD
             package_name, missing, unexpected, unused, missing_contract = _package_import_contract_report(
                 package,
                 root=root,
+||||||| a4a8a6a8c
+    for package_dir in package_dirs:
+        package_name, missing, unexpected, unused, missing_contract = (
+            _package_import_contract_report(package_dir)
+        )
+        if not package_name:
+            continue
+        if missing_contract:
+            missing_contracts.append(package_name)
+            continue
+        if missing or unexpected:
+            violations.append((package_name, missing, unexpected))
+        if unused:
+            unused_deps.append((package_name, unused))
+=======
+            package_name, missing, unexpected, unused, missing_contract = (
+                _package_import_contract_report(
+                    package,
+                    root=root,
+                )
+>>>>>>> dev
             )
             if not package_name:
                 continue

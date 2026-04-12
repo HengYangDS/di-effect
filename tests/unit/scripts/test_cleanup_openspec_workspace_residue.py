@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.maintenance import cleanup_openspec_workspace_residue as module
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -63,7 +63,7 @@ def test_run_strict_fails_when_residue_is_detected(monkeypatch, tmp_path: Path) 
     )
     assert module._run(args) == 1  # noqa: SLF001
 
-    report = json.loads((tmp_path / 'report.json').read_text(encoding='utf-8'))
+    report = load_json_mapping_file(tmp_path / 'report.json')
     assert report['has_residue'] is True
     assert report['before']['fileless_active_change_dirs'] == ['openspec/changes/demo']
 
@@ -85,6 +85,6 @@ def test_run_apply_removes_fileless_shell_and_preserves_file_backed_change(
     assert not (tmp_path / 'openspec' / 'changes' / 'ghost').exists()
     assert real_change.exists()
 
-    report = json.loads((tmp_path / 'report.json').read_text(encoding='utf-8'))
+    report = load_json_mapping_file(tmp_path / 'report.json')
     assert report['after']['fileless_active_change_dirs'] == []
     assert 'RMDIR openspec/changes/ghost' in report['actions']

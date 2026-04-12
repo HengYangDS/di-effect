@@ -8,8 +8,12 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.cli.check_rendering as rendering_module
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.checks import check_config_layout
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Helpers
@@ -23,6 +27,14 @@ def _short_temp_root():
         yield Path(temp_dir)
 
 
+def _write_toml(path: Path, payload: dict[str, object], *, encoding: str = 'utf-8') -> None:
+    write_toml_mapping(path, payload, encoding=encoding, ensure_parent=True)
+
+
+def _write_meta_policy(path: Path, *, encoding: str = 'utf-8') -> None:
+    _write_toml(path, {'meta': {'version': 1}}, encoding=encoding)
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -31,19 +43,17 @@ def _short_temp_root():
 def test_check_learning_automation_config_passes(tmp_path):
     automation_dir = tmp_path / '.config' / 'tooling' / 'automation'
     automation_dir.mkdir(parents=True, exist_ok=True)
-    (automation_dir / 'learning.toml').write_text(
-        '\n'.join(
-            [
-                '[learning]',
-                'allowlist = ["docs.python.org", "platform.openai.com"]',
-                'sources = [',
-                '  "https://docs.python.org/3/library/pathlib.html",',
-                '  "https://platform.openai.com/docs/guides/agents",',
-                ']',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        automation_dir / 'learning.toml',
+        {
+            'learning': {
+                'allowlist': ['docs.python.org', 'platform.openai.com'],
+                'sources': [
+                    'https://docs.python.org/3/library/pathlib.html',
+                    'https://platform.openai.com/docs/guides/agents',
+                ],
+            }
+        },
     )
     issues = check_config_layout._check_learning_automation_config(tmp_path)  # noqa: SLF001
     assert issues == []
@@ -52,19 +62,17 @@ def test_check_learning_automation_config_passes(tmp_path):
 def test_check_learning_automation_config_reports_non_allowlisted_host(tmp_path):
     automation_dir = tmp_path / '.config' / 'tooling' / 'automation'
     automation_dir.mkdir(parents=True, exist_ok=True)
-    (automation_dir / 'learning.toml').write_text(
-        '\n'.join(
-            [
-                '[learning]',
-                'allowlist = ["docs.python.org"]',
-                'sources = [',
-                '  "https://docs.python.org/3/",',
-                '  "https://example.com/docs",',
-                ']',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        automation_dir / 'learning.toml',
+        {
+            'learning': {
+                'allowlist': ['docs.python.org'],
+                'sources': [
+                    'https://docs.python.org/3/',
+                    'https://example.com/docs',
+                ],
+            }
+        },
     )
     issues = check_config_layout._check_learning_automation_config(tmp_path)  # noqa: SLF001
     assert any('not allowlisted' in issue for issue in issues)
@@ -73,16 +81,14 @@ def test_check_learning_automation_config_reports_non_allowlisted_host(tmp_path)
 def test_check_learning_automation_config_reports_invalid_allowlist_entry(tmp_path):
     automation_dir = tmp_path / '.config' / 'tooling' / 'automation'
     automation_dir.mkdir(parents=True, exist_ok=True)
-    (automation_dir / 'learning.toml').write_text(
-        '\n'.join(
-            [
-                '[learning]',
-                'allowlist = ["https://docs.python.org/3/"]',
-                'sources = ["https://docs.python.org/3/"]',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        automation_dir / 'learning.toml',
+        {
+            'learning': {
+                'allowlist': ['https://docs.python.org/3/'],
+                'sources': ['https://docs.python.org/3/'],
+            }
+        },
     )
     issues = check_config_layout._check_learning_automation_config(tmp_path)  # noqa: SLF001
     assert any('bare domain' in issue for issue in issues)
@@ -91,20 +97,37 @@ def test_check_learning_automation_config_reports_invalid_allowlist_entry(tmp_pa
 def test_check_learning_automation_config_reports_legacy_txt_paths(tmp_path):
     automation_dir = tmp_path / '.config' / 'tooling' / 'automation'
     automation_dir.mkdir(parents=True, exist_ok=True)
-    (automation_dir / 'learning.toml').write_text(
-        '\n'.join(
-            [
-                '[learning]',
-                'allowlist = ["docs.python.org"]',
-                'sources = ["https://docs.python.org/3/"]',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    _write_toml(
+        automation_dir / 'learning.toml',
+        {
+            'learning': {
+                'allowlist': ['docs.python.org'],
+                'sources': ['https://docs.python.org/3/'],
+            }
+        },
     )
     (automation_dir / 'learning_allowlist.txt').write_text('docs.python.org\n', encoding='utf-8')
     issues = check_config_layout._check_learning_automation_config(tmp_path)  # noqa: SLF001
     assert any('Deprecated learning config path still exists' in issue for issue in issues)
+
+
+def test_check_learning_automation_config_rejects_bom_prefixed_allowlist_entry(tmp_path):
+    automation_dir = tmp_path / '.config' / 'tooling' / 'automation'
+    automation_dir.mkdir(parents=True, exist_ok=True)
+    write_toml_mapping_text_file(
+        automation_dir / 'learning.toml',
+        '\n'.join(
+            [
+                '[learning]',
+                'allowlist = ["\\ufeffdocs.python.org"]',
+                'sources = ["https://docs.python.org/3/"]',
+            ]
+        )
+        + '\n',
+    )
+
+    with pytest.raises(UnicodeDecodeError, match='UTF-8 BOM'):
+        check_config_layout._check_learning_automation_config(tmp_path)  # noqa: SLF001
 
 
 def test_check_agent_automation_config_flags_txt(tmp_path):
@@ -118,7 +141,7 @@ def test_check_agent_automation_config_flags_txt(tmp_path):
 def test_check_agent_automation_config_accepts_toml(tmp_path):
     automation_dir = tmp_path / '.config' / 'tooling' / 'agents' / 'automation'
     automation_dir.mkdir(parents=True, exist_ok=True)
-    (automation_dir / 'rules.toml').write_text('[rules]\nenabled = true\n', encoding='utf-8')
+    _write_toml(automation_dir / 'rules.toml', {'rules': {'enabled': True}})
     issues = check_config_layout._check_agent_automation_config(tmp_path)  # noqa: SLF001
     assert issues == []
 
@@ -178,89 +201,20 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
 def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     repo_dir = tmp_path / '.config' / 'tooling' / 'repo'
     repo_dir.mkdir(parents=True, exist_ok=True)
-    (repo_dir / 'section_governance.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'format_selection.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'owners.toml').write_text(
-        '[[rules]]\npattern = "*"\nowners = ["team"]\n', encoding='utf-8'
-    )
-    (repo_dir / 'lint_gates.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'execution_boundary.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'bom.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'config_layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'action_profile_contracts.toml').write_text(
-        '[meta]\nversion = 1\n', encoding='utf-8'
-    )
-    (repo_dir / 'commit_message.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'ci_template_consistency.toml').write_text(
-        '[meta]\nversion = 1\n', encoding='utf-8'
-    )
-    (repo_dir / 'doc_naming.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'agent_guide_contract.toml').write_text(
-        '[meta]\nversion = 1\n',
-        encoding='utf-8',
-    )
-    (repo_dir / 'root_artifacts.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'repo_root_layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'spec_deltas.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'resource_rules.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'script_literals.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'deptry.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'json_rendering.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'path_resolution_wrappers.toml').write_text(
-        '[meta]\nversion = 1\n', encoding='utf-8'
-    )
-    (repo_dir / 'script_private_access.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'cli_framework.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'cli_config.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'diff_coverage.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'doc_format.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'compat_public_api.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'compat_capability_authority.toml').write_text(
-        '[meta]\nversion = 1\n',
-        encoding='utf-8',
-    )
-    (repo_dir / 'markdown_lint.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'import_boundary_contracts.toml').write_text(
-        '[meta]\nversion = 1\n',
-        encoding='utf-8',
-    )
-    (repo_dir / 'assembly_dependency_contracts.toml').write_text(
-        '[meta]\nversion = 1\n', encoding='utf-8'
-    )
-    (repo_dir / 'module_dependency_contracts.toml').write_text(
-        '[meta]\nversion = 1\n',
-        encoding='utf-8',
-    )
-    (repo_dir / 'doc_registry.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'optional_dependencies.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'artifacts.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'doc_freshness.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'pipeline_specs.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'doc_size.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'doc_metrics.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'doc_uniqueness.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'doc_anchors.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'doc_native_markdown.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'package_build_targets.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'package_data_layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'package_metadata.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'noncanonical_artifact_paths.toml').write_text(
-        '[meta]\nversion = 1\n', encoding='utf-8'
-    )
-    (repo_dir / 'governance_reporting.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'py36_compat.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    for file_name, _label in check_config_layout.TOOLING_REPO_REQUIRED_FILES:
+        path = repo_dir / file_name
+        if file_name == 'owners.toml':
+            _write_toml(path, {'rules': [{'pattern': '*', 'owners': ['team']}]})
+            continue
+        _write_meta_policy(path)
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
     assert issues == []
 
 
-def test_check_tooling_repo_registries_accepts_utf8_sig_toml(monkeypatch, tmp_path):
+def test_check_tooling_repo_registries_accepts_utf8_toml(monkeypatch, tmp_path):
     repo_dir = tmp_path / '.config' / 'tooling' / 'repo'
     repo_dir.mkdir(parents=True, exist_ok=True)
-    (repo_dir / 'action_profile_contracts.toml').write_text(
-        '[meta]\nversion = 1\n',
-        encoding='utf-8-sig',
-    )
+    _write_meta_policy(repo_dir / 'action_profile_contracts.toml', encoding='utf-8')
     monkeypatch.setattr(
         check_config_layout,
         'TOOLING_REPO_REQUIRED_FILES',
@@ -388,7 +342,7 @@ def test_main_reuses_single_literal_scan_for_runtime_and_artifact_checks(monkeyp
     read_calls = []
     reports = []
 
-    def _capture_read(path, *, encoding='utf-8-sig', errors='replace'):
+    def _capture_read(path, *, encoding='utf-8', errors=None):
         read_calls.append(path.relative_to(tmp_path).as_posix())
         return path.read_text(encoding='utf-8')
 

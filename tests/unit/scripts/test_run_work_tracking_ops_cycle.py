@@ -4,10 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from types import SimpleNamespace
 
 from scripts.run import run_work_tracking_ops_cycle as module
+from tests._json import load_json_mapping_file
+from tests._json import load_jsonl_documents
 
 # ============================================================================
 # Helpers
@@ -38,7 +39,7 @@ def _args(**overrides):
         'run_id': 'ops-001',
         'output_json': 'var/artifacts/work_tracking/ops_cycle/latest.json',
         'archive_dir': 'var/artifacts/work_tracking/ops_cycle/archive',
-        'index_file': 'var/artifacts/work_tracking/ops_cycle/index.ndjson',
+        'index_file': 'var/artifacts/work_tracking/ops_cycle/index.jsonl',
     }
     payload.update(overrides)
     return SimpleNamespace(**payload)
@@ -84,10 +85,10 @@ def test_run_ops_cycle_executes_all_steps_and_writes_reports(tmp_path, monkeypat
     ]
     assert latest.is_file()
     assert archive.is_file()
-    report = json.loads(latest.read_text(encoding='utf-8'))
+    report = load_json_mapping_file(latest)
     assert report['summary']['status'] == 'pass'
     assert report['summary']['step_count'] == 3
-    row = json.loads(index.read_text(encoding='utf-8').strip())
+    row = load_jsonl_documents(index)[0]
     assert row['status'] == 'pass'
     assert row['failed_count'] == 0
 
@@ -129,7 +130,7 @@ def test_run_ops_cycle_fail_fast_stops_on_first_failure(tmp_path, monkeypatch):
     args = _args(continue_on_failure=False)
     exit_code = module._run(args)  # noqa: SLF001
     latest = tmp_path / args.output_json
-    report = json.loads(latest.read_text(encoding='utf-8'))
+    report = load_json_mapping_file(latest)
 
     assert exit_code == 1
     assert calls == ['daily']
@@ -160,7 +161,7 @@ def test_run_ops_cycle_continue_on_failure_runs_remaining_steps(tmp_path, monkey
     args = _args(continue_on_failure=True)
     exit_code = module._run(args)  # noqa: SLF001
     latest = tmp_path / args.output_json
-    report = json.loads(latest.read_text(encoding='utf-8'))
+    report = load_json_mapping_file(latest)
 
     assert exit_code == 1
     assert calls == ['daily', 'stability', 'snapshot']
@@ -190,7 +191,7 @@ def test_run_ops_cycle_skips_snapshot_when_disabled(tmp_path, monkeypatch):
 
     args = _args(run_master_switch_snapshot=False)
     exit_code = module._run(args)  # noqa: SLF001
-    report = json.loads((tmp_path / args.output_json).read_text(encoding='utf-8'))
+    report = load_json_mapping_file(tmp_path / args.output_json)
 
     assert exit_code == 0
     assert calls == ['daily', 'stability']

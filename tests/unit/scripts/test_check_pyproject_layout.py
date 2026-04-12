@@ -48,9 +48,17 @@ def test_run_emits_failure_report_for_layout_mismatches(monkeypatch, tmp_path: P
     monkeypatch.setattr(module, '_iter_targets', lambda _root, _selections: [pyproject])  # noqa: SLF001
     monkeypatch.setattr(module, 'load_ecosystem_order', lambda _root: ['di-effect-core'])  # noqa: SLF001
     monkeypatch.setattr(module, 'render_pyproject', lambda _path, _order: 'expected\n')  # noqa: SLF001
+<<<<<<< HEAD
     monkeypatch.setattr(
         module, 'read_text_optional', lambda _path, encoding='utf-8': 'actual\n'
     )  # noqa: ARG005,SLF001
+||||||| a4a8a6a8c
+    monkeypatch.setattr(
+        module, 'read_text_optional', lambda _path, encoding='utf-8-sig': 'actual\n'
+    )  # noqa: ARG005,SLF001
+=======
+    monkeypatch.setattr(module, 'read_text_optional', lambda _path, encoding='utf-8': 'actual\n')  # noqa: ARG005,SLF001
+>>>>>>> dev
     monkeypatch.setattr(
         reporting_module,
         'emit_report',
@@ -86,9 +94,17 @@ def test_run_emits_success_when_layout_matches(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(module, '_iter_targets', lambda _root, _selections: [pyproject])  # noqa: SLF001
     monkeypatch.setattr(module, 'load_ecosystem_order', lambda _root: ['di-effect-core'])  # noqa: SLF001
     monkeypatch.setattr(module, 'render_pyproject', lambda _path, _order: 'expected\n')  # noqa: SLF001
+<<<<<<< HEAD
     monkeypatch.setattr(
         module, 'read_text_optional', lambda _path, encoding='utf-8': 'expected\n'
     )  # noqa: ARG005,SLF001
+||||||| a4a8a6a8c
+    monkeypatch.setattr(
+        module, 'read_text_optional', lambda _path, encoding='utf-8-sig': 'expected\n'
+    )  # noqa: ARG005,SLF001
+=======
+    monkeypatch.setattr(module, 'read_text_optional', lambda _path, encoding='utf-8': 'expected\n')  # noqa: ARG005,SLF001
+>>>>>>> dev
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
     exit_code = module._run(SimpleNamespace(package=[]))  # noqa: SLF001

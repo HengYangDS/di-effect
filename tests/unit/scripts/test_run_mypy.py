@@ -5,8 +5,20 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.run import run_mypy
+
+
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    payload = {
+        key: value
+        for key, value in kwargs.items()
+        if key not in {'config_path', 'config_section', 'log_json', 'script_path'}
+    }
+    return SimpleNamespace(**payload)
+
 
 # ============================================================================
 # Tests
@@ -127,10 +139,10 @@ def test_run_skips_on_cache_hit(monkeypatch, tmp_path: Path):
     module_file.write_text('__version__ = "1.0"\n', encoding='utf-8')
     target_file.parent.mkdir(parents=True, exist_ok=True)
     target_file.write_text('VALUE: int = 1\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text('[tool.mypy]\npython_version = "3.12"\n')
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'mypy': {'python_version': '3.12'}}})
 
     monkeypatch.setenv(run_mypy.CACHE_ENV, '1')
-    monkeypatch.setattr(run_mypy, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_mypy, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(run_mypy, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
@@ -194,11 +206,11 @@ def test_run_skips_on_cache_hit_with_typed_ast_fallback(monkeypatch, tmp_path: P
     module_file.write_text('__version__ = "1.0"\\n', encoding='utf-8')
     target_file.parent.mkdir(parents=True, exist_ok=True)
     target_file.write_text('VALUE: int = 1\\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text('[tool.mypy]\\npython_version = "3.6"\\n')
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'mypy': {'python_version': '3.6'}}})
 
     monkeypatch.setenv(run_mypy.CACHE_ENV, '1')
     monkeypatch.setenv(run_mypy.MYPY_TYPED_AST_FALLBACK_ENV, '1')
-    monkeypatch.setattr(run_mypy, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_mypy, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(run_mypy, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.6')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
@@ -265,10 +277,10 @@ def test_run_only_saves_cache_after_success(monkeypatch, tmp_path: Path):
     module_file.write_text('__version__ = "1.0"\n', encoding='utf-8')
     target_file.parent.mkdir(parents=True, exist_ok=True)
     target_file.write_text('VALUE: int = 1\n', encoding='utf-8')
-    (tmp_path / 'pyproject.toml').write_text('[tool.mypy]\npython_version = "3.12"\n')
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'mypy': {'python_version': '3.12'}}})
 
     monkeypatch.setenv(run_mypy.CACHE_ENV, '1')
-    monkeypatch.setattr(run_mypy, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_mypy, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(run_mypy, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
@@ -326,7 +338,7 @@ def test_run_uses_current_python_without_env_discovery(monkeypatch, tmp_path: Pa
     calls = {}
 
     monkeypatch.delenv(run_mypy.MYPY_ENV_OVERRIDE, raising=False)
-    monkeypatch.setattr(run_mypy, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_mypy, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(run_mypy, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
@@ -406,7 +418,7 @@ def test_run_avoids_cmd_env_discovery_when_primary_roots_find_typed_ast(
     typed_ast_python.write_text('', encoding='utf-8')
     monkeypatch.delenv(run_mypy.MYPY_ENV_OVERRIDE, raising=False)
     monkeypatch.delenv(run_mypy.MYPY_CONDA_ENVS_ENV, raising=False)
-    monkeypatch.setattr(run_mypy, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_mypy, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(run_mypy, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.7')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
@@ -578,10 +590,12 @@ def test_candidate_env_roots_include_windows_system_conda_locations(monkeypatch,
 
     roots = run_mypy._candidate_env_roots()  # noqa: SLF001
 
-    assert Path('E:/ProgramData/Miniconda3/envs') in roots
-    assert Path('E:/ProgramData/Miniforge3/envs') in roots
-    assert Path('F:/Anaconda3/envs') in roots
-    assert Path('F:/Mambaforge/envs') in roots
+    rendered_roots = {str(path) for path in roots}
+
+    assert 'E:/ProgramData/Miniconda3/envs' in rendered_roots
+    assert 'E:/ProgramData/Miniforge3/envs' in rendered_roots
+    assert 'F:/Anaconda3/envs' in rendered_roots
+    assert 'F:/Mambaforge/envs' in rendered_roots
 
 
 def test_select_python_exe_accepts_path_command(monkeypatch):

@@ -15,7 +15,7 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 
-from di_effect_data.cdc._shared import _coerce_int
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc._shared import _require_source_ts
 from di_effect_data.cdc.events import Row
 from di_effect_data.cdc.events import event_sort_key
@@ -113,7 +113,7 @@ def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Row]:
         payload_value = '' if op == 'd' else payload_text(payload)
         digest = str(event.get('hash') or payload_hash(payload))
         source_ts = _require_source_ts(event)
-        source_seq = _coerce_int(event.get('source_seq', 0))
+        source_seq = normalize_int(event.get('source_seq', 0))
         ingest_ts = str(event.get('ingest_ts') or source_ts)
 
         if pk not in current_index:
@@ -195,7 +195,7 @@ def apply_cdc_events(
         current_index[pk] = idx
         current_hash[pk] = str(row.get('hash') or payload_hash(row.get('payload')))
         version_raw = row.get('version')
-        current_version[pk] = _coerce_int(version_raw, default=1)
+        current_version[pk] = normalize_int(version_raw, default=1)
 
     for event in ordered:
         pk = str(event['pk'])
@@ -204,7 +204,7 @@ def apply_cdc_events(
         payload_value = '' if op == 'd' else payload_text(payload)
         digest = str(event.get('hash') or payload_hash(payload))
         source_ts = _require_source_ts(event)
-        source_seq = _coerce_int(event.get('source_seq', 0))
+        source_seq = normalize_int(event.get('source_seq', 0))
         ingest_ts = str(event.get('ingest_ts') or source_ts)
 
         if pk not in current_index:

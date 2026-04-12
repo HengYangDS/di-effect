@@ -4,13 +4,14 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import di_effect_cli.agents.commands.claims as claims_cmd
 import di_effect_cli.agents.commands.handoffs as handoffs_cmd
 import di_effect_cli.agents.state.executions as executions_mod
+from tests._json import load_json_mapping_file
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -24,7 +25,7 @@ def _make_paths(root: Path) -> SimpleNamespace:
         checkout_root=root,
         state_root=root,
         base_dir=base_dir,
-        events_file=base_dir / 'events.log',
+        chronicle_file=root / 'var' / 'system' / 'chronicle.jsonl',
         executions_file=base_dir / 'executions.json',
         board_file=base_dir / 'board.md',
         claims_dir=base_dir / 'claims',
@@ -38,10 +39,11 @@ def _ensure_paths_layout(paths: SimpleNamespace) -> None:
     paths.base_dir.mkdir(parents=True, exist_ok=True)
     paths.claims_dir.mkdir(parents=True, exist_ok=True)
     paths.handoffs_dir.mkdir(parents=True, exist_ok=True)
-    if not paths.events_file.exists():
-        paths.events_file.write_text('', encoding='utf-8')
+    paths.chronicle_file.parent.mkdir(parents=True, exist_ok=True)
+    if not paths.chronicle_file.exists():
+        paths.chronicle_file.write_text('', encoding='utf-8')
     if not paths.executions_file.exists():
-        paths.executions_file.write_text('{"executions":{}}\n', encoding='utf-8')
+        write_json_mapping_file(paths.executions_file, {'executions': {}}, indent=None)
 
 
 def _patch_execution_runtime(monkeypatch, paths: SimpleNamespace) -> None:
@@ -50,7 +52,7 @@ def _patch_execution_runtime(monkeypatch, paths: SimpleNamespace) -> None:
 
 
 def _load_execution_record(paths: SimpleNamespace, task_id: str) -> dict:
-    payload = json.loads(paths.executions_file.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(paths.executions_file)
     for record in payload.get('executions', {}).values():
         if record.get('task_id') == task_id:
             return dict(record)
@@ -67,10 +69,11 @@ def test_claim_commands(monkeypatch, tmp_path):
     paths = _make_paths(tmp_path)
     _ensure_paths_layout(paths)
     _patch_execution_runtime(monkeypatch, paths)
+    recorded = []
     monkeypatch.setattr(claims_cmd, 'get_paths', lambda: paths)
     monkeypatch.setattr(claims_cmd, 'ensure_layout', lambda: _ensure_paths_layout(paths))
     monkeypatch.setattr(claims_cmd, 'sync_board', lambda: None)
-    monkeypatch.setattr(claims_cmd, 'append_event', lambda event: None)
+    monkeypatch.setattr(claims_cmd, 'append_event', recorded.append)
     monkeypatch.setattr(claims_cmd, 'load_events', list)
     monkeypatch.setattr(claims_cmd, 'load_claims', dict)
     monkeypatch.setattr(
@@ -94,24 +97,37 @@ def test_claim_commands(monkeypatch, tmp_path):
     )
 
     claim_path = paths.claims_dir / 'task-1.lock'
-    claim_path.write_text(
-        json.dumps({'task_id': 'task-1', 'agent': 'agent-x', 'ttl_minutes': 1}),
-        encoding='utf-8',
+    write_json_mapping_file(
+        claim_path,
+        {'task_id': 'task-1', 'agent': 'agent-x', 'ttl_minutes': 1},
+        indent=None,
     )
     assert claims_cmd.claim_task('task-1', 'agent-1', 1, False) == 1
 
     claim_path.unlink()
     assert claims_cmd.claim_task('task-1', 'agent-1', 1, False) == 0
-    claim = json.loads(claim_path.read_text(encoding='utf-8'))
+    claim = load_json_mapping_file(claim_path)
     assert claim['execution_id']
     assert claim['execution_disposition'] == 'active'
     execution = _load_execution_record(paths, 'task-1')
     assert execution['execution_id'] == claim['execution_id']
     assert execution['disposition'] == 'active'
+    assert execution['transition_capsule']['subject_kind'] == 'task'
+    assert execution['transition_capsule']['subject_id'] == 'task-1'
+    assert execution['transition_capsule']['execution_disposition'] == 'active'
+    assert recorded[-1]['type'] == 'claim'
+    assert recorded[-1]['transition_capsule']['subject_kind'] == 'task'
+    assert recorded[-1]['transition_capsule']['subject_id'] == 'task-1'
+    assert recorded[-1]['transition_capsule']['execution_disposition'] == 'active'
 
     assert claims_cmd.release_task('task-1', 'agent-1', 'done') == 0
     execution = _load_execution_record(paths, 'task-1')
     assert execution['disposition'] == 'sealed'
+    assert execution['transition_capsule']['execution_disposition'] == 'sealed'
+    assert recorded[-1]['type'] == 'release'
+    assert recorded[-1]['transition_capsule']['subject_kind'] == 'task'
+    assert recorded[-1]['transition_capsule']['subject_id'] == 'task-1'
+    assert recorded[-1]['transition_capsule']['execution_disposition'] == 'sealed'
 
     monkeypatch.setattr(claims_cmd, 'task_exists', lambda _task: True)
     monkeypatch.setattr(claims_cmd, 'get_agent_id', lambda args: args.agent)
@@ -140,8 +156,22 @@ def test_task_handoff_command(monkeypatch, tmp_path):
     _ensure_paths_layout(paths)
     _patch_execution_runtime(monkeypatch, paths)
     recorded = []
-    monkeypatch.setattr(handoffs_cmd, 'get_paths', lambda: paths)
     monkeypatch.setattr(handoffs_cmd, 'ensure_layout', lambda: _ensure_paths_layout(paths))
+    monkeypatch.setattr(
+        handoffs_cmd,
+        'handoff_markdown_path',
+        lambda task_id: paths.handoffs_dir / '{0}.md'.format(task_id),
+    )
+    monkeypatch.setattr(
+        handoffs_cmd,
+        'handoff_json_path',
+        lambda task_id: paths.handoffs_dir / '{0}.json'.format(task_id),
+    )
+    monkeypatch.setattr(
+        handoffs_cmd,
+        'path_ref',
+        lambda path: path.relative_to(paths.root).as_posix(),
+    )
     monkeypatch.setattr(handoffs_cmd, 'sync_board', lambda: None)
     monkeypatch.setattr(handoffs_cmd, 'append_event', recorded.append)
     monkeypatch.setattr(handoffs_cmd, 'load_events', list)
@@ -199,14 +229,25 @@ def test_task_handoff_command(monkeypatch, tmp_path):
     assert recorded[0]['type'] == 'task.handoff'
     assert recorded[0]['execution_id']
     assert recorded[0]['execution_disposition'] == 'handoff'
-    payload = json.loads((paths.handoffs_dir / 'task-1.json').read_text(encoding='utf-8'))
+    assert 'handoff_next_action' not in recorded[0]
+    assert 'handoff_updated' not in recorded[0]
+    assert recorded[0]['transition_capsule']['subject_kind'] == 'task'
+    assert recorded[0]['transition_capsule']['subject_id'] == 'task-1'
+    payload = load_json_mapping_file(paths.handoffs_dir / 'task-1.json')
     assert payload['execution_id'] == recorded[0]['execution_id']
     assert payload['primary_expected_branch'] == 'dev'
+    assert payload['transition_capsule']['subject_kind'] == 'task'
+    assert payload['transition_capsule']['subject_id'] == 'task-1'
+    assert payload['transition_capsule']['execution_id'] == recorded[0]['execution_id']
+    assert payload['transition_capsule']['recovery_commands'] == ['Run targeted gates.']
     execution = _load_execution_record(paths, 'task-1')
     assert execution['execution_id'] == recorded[0]['execution_id']
     assert execution['disposition'] == 'handoff'
-    assert execution['handoff_ref'] == 'agents/handoffs/task-1.md'
     assert execution['handoff_json_ref'] == 'agents/handoffs/task-1.json'
+    assert execution['transition_capsule']['subject_kind'] == 'task'
+    assert execution['transition_capsule']['subject_id'] == 'task-1'
+    assert execution['transition_capsule']['execution_id'] == recorded[0]['execution_id']
+    assert execution['transition_capsule']['next_action'] == 'Run targeted gates.'
 
 
 def test_claim_sync_no_git_status_files_human(monkeypatch, capsys):

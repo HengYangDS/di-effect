@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import ast
 from pathlib import Path
 
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -71,6 +72,42 @@ def test_collect_path_issues_ignores_ensure_ascii_true(tmp_path: Path):
     assert check_json_rendering._collect_path_issues(path, tmp_path) == []  # noqa: SLF001
 
 
+def test_collect_path_issues_flags_raw_newline_json_render(tmp_path: Path):
+    path = tmp_path / 'scripts' / 'sync' / 'demo.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        'import json\npayload = {"ok": True}\ntext = json.dumps(payload, indent=2) + "\\n"\n',
+        encoding='utf-8',
+    )
+
+    issues = check_json_rendering._collect_path_issues(path, tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'scripts/sync/demo.py:3: '
+        'raw newline-terminated json.dumps render bypasses canonical JSON serializer'
+    ]
+
+
+def test_is_raw_newline_json_render_flags_fstring_newline_json_render():
+    tree = ast.parse('import json\npayload = {"ok": True}\ntext = f"{json.dumps(payload)}\\n"\n')
+    node = next(item for item in ast.walk(tree) if isinstance(item, ast.JoinedStr))
+
+    assert check_json_rendering._is_raw_newline_json_render(node) is True  # noqa: SLF001
+
+
+def test_collect_path_issues_ignores_jsonl_join_render(tmp_path: Path):
+    path = tmp_path / 'scripts' / 'sync' / 'demo.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        'import json\n'
+        'rows = [{"ok": True}]\n'
+        'text = "\\n".join(json.dumps(row) for row in rows) + "\\n"\n',
+        encoding='utf-8',
+    )
+
+    assert check_json_rendering._collect_path_issues(path, tmp_path) == []  # noqa: SLF001
+
+
 def test_main_emits_failure_report_for_json_rendering(monkeypatch, tmp_path: Path):
     reports = []
     path = tmp_path / 'scripts' / 'checks' / 'demo.py'
@@ -115,7 +152,7 @@ def test_main_emits_failure_report_for_json_rendering(monkeypatch, tmp_path: Pat
         'scripts/checks/demo.py:1: explicit ensure_ascii=False disables canonical JSON escaping'
         in report_text
     )
-    assert 'use canonical JSON escaping for repo Python sources' in report_text
+    assert 'use canonical JSON escaping and canonical JSON serializers' in report_text
     assert report_kwargs['level'] == 'error'
     assert report_kwargs['report_type'] == 'check_failure'
 
