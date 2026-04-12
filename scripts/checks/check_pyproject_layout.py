@@ -17,10 +17,12 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
+from di_effect_tooling.cli.package_metadata_runtime import PACKAGE_METADATA_ERROR_EXIT_CODE
+from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
+from di_effect_tooling.cli.package_metadata_runtime import resolve_package_records_or_raise
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.packaging.pyproject_layout import iter_package_pyprojects
 from di_effect_tooling.packaging.pyproject_layout import load_ecosystem_order
 from di_effect_tooling.packaging.pyproject_layout import render_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -31,6 +33,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+CHECK_TITLE = 'Pyproject.toml layout'
 
 # ============================================================================
 # CLI
@@ -58,14 +61,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(package=package or [])
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        package=package or [],
     )
     return _run(args)
 
@@ -77,27 +79,13 @@ def run(
 
 def _iter_targets(root: Path, selections: List[str]) -> Iterable[Path]:
     """Return iter targets."""
-    candidates = list(iter_package_pyprojects(root))
+    package_records = collect_package_records_or_raise(root=root)
     if not selections:
-        return candidates
-
-    normalized = {item.strip().lower() for item in selections if item.strip()}
-    targets: List[Path] = []
-    missing = []
-
-    for path in candidates:
-        name = path.parent.name.lower()
-        if name in normalized:
-            targets.append(path)
-
-    for selection in normalized:
-        if not any(selection == path.parent.name.lower() for path in candidates):
-            missing.append(selection)
-
-    if missing:
-        raise ValueError(f'Unknown package(s): {", ".join(sorted(missing))}')
-
-    return targets
+        return [package.pyproject_path for package in package_records]
+    return [
+        package.pyproject_path
+        for package in resolve_package_records_or_raise(package_records, selections)
+    ]
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -107,24 +95,24 @@ def _run(args: SimpleNamespace) -> int:
         targets = list(_iter_targets(root, args.package))
         internal_order = load_ecosystem_order(root)
     except (TypeError, ValueError) as exc:
-        emit_check_error('Pyproject.toml layout', reason=str(exc))
-        return 2
+        emit_check_error(CHECK_TITLE, reason=str(exc))
+        return PACKAGE_METADATA_ERROR_EXIT_CODE
 
     failures: List[str] = []
 
     try:
         for pyproject in targets:
             expected = render_pyproject(pyproject, internal_order)
-            existing = read_text_optional(pyproject, encoding='utf-8-sig')
+            existing = read_text_optional(pyproject, encoding='utf-8')
             if existing != expected:
                 failures.append(pyproject.relative_to(root).as_posix())
     except (TypeError, ValueError) as exc:
-        emit_check_error('Pyproject.toml layout', reason=str(exc))
-        return 2
+        emit_check_error(CHECK_TITLE, reason=str(exc))
+        return PACKAGE_METADATA_ERROR_EXIT_CODE
 
     if failures:
         emit_check_failure_report(
-            'Pyproject.toml layout',
+            CHECK_TITLE,
             rows=[('Packages', len(targets))],
             issues=failures,
             hint='run the SSOT pyproject formatter to restore canonical ordering and layout',
@@ -133,7 +121,7 @@ def _run(args: SimpleNamespace) -> int:
         return 1
 
     emit_check_success(
-        'Pyproject.toml layout',
+        CHECK_TITLE,
         detail='all package pyproject files match the SSOT formatter',
     )
     return 0

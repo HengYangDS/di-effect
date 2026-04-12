@@ -111,6 +111,12 @@ def test_gitlab_client_load_task_state_parses_description_sections(monkeypatch):
         commit_type='docs',
         priority=3,
         files='skills/demo/SKILL.md,skills/demo/agents/interface.yaml',
+        recommended_lane='kernel',
+        kernel_compaction_frontload=True,
+        compaction_required=True,
+        transition_reuse_decisions=['extract'],
+        subject_ids=['repo.kernel'],
+        transition_ids=['transition.commit.repo.kernel'],
     )
     description = tasks._build_gitlab_description(  # noqa: SLF001
         payload=payload,
@@ -146,6 +152,12 @@ def test_gitlab_client_load_task_state_parses_description_sections(monkeypatch):
     assert rows['task-42']['risk_budget'] == 'low'
     assert rows['task-42']['commit_type'] == 'docs'
     assert rows['task-42']['responsible_agent_id'] == 'skill-evolution-bot'
+    assert rows['task-42']['recommended_lane'] == 'kernel'
+    assert rows['task-42']['kernel_compaction_frontload'] is True
+    assert rows['task-42']['compaction_required'] is True
+    assert rows['task-42']['transition_reuse_decisions'] == ['extract']
+    assert rows['task-42']['subject_ids'] == ['repo.kernel']
+    assert rows['task-42']['transition_ids'] == ['transition.commit.repo.kernel']
     assert rows['task-42']['files'] == [
         'skills/demo/SKILL.md',
         'skills/demo/agents/interface.yaml',
@@ -168,6 +180,12 @@ def test_youtrack_client_load_task_state_parses_description_sections(monkeypatch
         commit_type='docs',
         priority=4,
         files='skills/demo/SKILL.md,skills/demo/agents/interface.yaml',
+        recommended_lane='kernel',
+        kernel_compaction_frontload=True,
+        compaction_required=True,
+        transition_reuse_decisions=['extract'],
+        subject_ids=['repo.kernel'],
+        transition_ids=['transition.commit.repo.kernel'],
     )
     description = tasks._build_youtrack_description(  # noqa: SLF001
         payload=payload,
@@ -203,6 +221,12 @@ def test_youtrack_client_load_task_state_parses_description_sections(monkeypatch
     assert rows['task-77']['risk_budget'] == 'low'
     assert rows['task-77']['commit_type'] == 'docs'
     assert rows['task-77']['responsible_agent_id'] == 'skill-evolution-bot'
+    assert rows['task-77']['recommended_lane'] == 'kernel'
+    assert rows['task-77']['kernel_compaction_frontload'] is True
+    assert rows['task-77']['compaction_required'] is True
+    assert rows['task-77']['transition_reuse_decisions'] == ['extract']
+    assert rows['task-77']['subject_ids'] == ['repo.kernel']
+    assert rows['task-77']['transition_ids'] == ['transition.commit.repo.kernel']
     assert rows['task-77']['files'] == [
         'skills/demo/SKILL.md',
         'skills/demo/agents/interface.yaml',

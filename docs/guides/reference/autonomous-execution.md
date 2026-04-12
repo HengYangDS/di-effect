@@ -16,8 +16,9 @@
 Autonomous execution is the default operating mode for agents in this repo. It means continuing
 without repeated confirmations while recording assumptions and keeping SSOT, evidence, and safety
 gates consistent.
-For system-level governance and rollout sequencing, see [Legacy Control Plane Unified
-Baseline](legacy-control-plane-unified-baseline.md).
+For system-level governance and rollout sequencing, see [Repository Governance Operating
+Model](repo-governance-operating-model.md) and [Kernel Convergence and Residue
+Erasure](../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md).
 For Docker FIRST runtime boundary and modernization sequencing, see [Docker FIRST Runtime Governance
 Roadmap](docker-first-runtime-governance-roadmap.md).
 For Temporal runtime operating model and recovery guidance, see [Temporal Migration
@@ -175,7 +176,7 @@ Temporal runtime control-plane (required when temporal primary is enabled):
 
 ```bash
 python -m scripts.maintenance.manage_temporal_runtime start
-python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-dispatch-rows 100
+python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-runtime-fact-rows 100
 ```
 
 Docker runtime substrate:
@@ -254,7 +255,7 @@ python -m scripts.maintenance.cleanup_host_runtime_residue --apply
 Operational checks:
 
 - Schedule control report: `var/artifacts/autonomy/temporal_schedules_report.json`
-- Temporal dispatch journal: `var/artifacts/autonomy/temporal_dispatch.jsonl`
+- Temporal runtime fact journal: `var/artifacts/autonomy/temporal_runtime_facts.jsonl`
 - Worker heartbeat snapshot: `var/artifacts/autonomy/temporal_worker_heartbeat.json`
 - Runtime state: `var/tools/autonomy/runtime/runtime_state.json`
 
@@ -381,12 +382,12 @@ Stop and request confirmation when any condition is true:
 Required conditions to enter:
 
 - Explicit approval from the requester plus a declared evidence tag.
-- A locked scope (paths or packages) declared in the Creative Charter.
+- A locked scope (paths or packages) declared in the Creative Brief.
 - Agreement to run required gates after convergence (policy + tests).
 
 Required artifacts (under `var/evidence/<tag>/`):
 
-- `creative_charter.md`: objective, scope, non-goals, SSOT/ADR references, invariants.
+- `creative_brief.md`: objective, scope, non-goals, SSOT/ADR references, invariants.
 - `responsibility_lattice.md`: module responsibilities and any planned migrations.
 - `options/option_<id>.md`: 2-3 divergent Option Cards with trade-offs and rollback notes.
 - Scaffold helper: `python -m scripts.maintenance.scaffold_creative_mode --evidence-tag <tag>`.
@@ -397,16 +398,16 @@ Execution stages:
 - Divergent: explore 2-3 alternatives within scope; no SSOT edits yet.
 - Convergent: select one option, update SSOT/ADR first when contracts change, then implement.
 
-Default convergence gates (apply unless the charter overrides with explicit rationale):
+Default convergence gates (apply unless the brief overrides with explicit rationale):
 
 - SSOT/ADR updates land before code when contracts change.
-- Export surface does not grow (`__all__` count stable) unless the charter names a specific gain.
+- Export surface does not grow (`__all__` count stable) unless the brief names a specific gain.
 - Module size stays within soft thresholds for its category; otherwise split per guidelines.
 - Policy + test gates run and pass after convergence.
 
 Stop conditions (must request confirmation):
 
-- Scope expansion beyond the declared charter.
+- Scope expansion beyond the declared brief.
 - Public API/architecture changes without ADR alignment.
 - Evidence tag missing or artifacts incomplete.
 

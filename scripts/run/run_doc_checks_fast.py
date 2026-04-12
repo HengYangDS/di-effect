@@ -15,7 +15,7 @@ from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -142,7 +142,12 @@ def run(  # noqa: PLR0913 - CLI options surface
     Returns:
         Process exit code, where 0 is success.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         paths=paths,
         base=base,
         head=head,
@@ -153,14 +158,11 @@ def run(  # noqa: PLR0913 - CLI options surface
         mermaid_config=mermaid_config,
         auto_optimize=auto_optimize,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute fast documentation checks."""
     root = repo_root()
     md_paths = _resolve_markdown_paths(args, root)
     changed_markdown_rel_paths = _resolve_changed_markdown_rel_paths(args, root, md_paths)

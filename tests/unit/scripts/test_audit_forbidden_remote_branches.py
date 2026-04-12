@@ -152,7 +152,12 @@ def test_run_returns_non_zero_in_strict_mode_when_forbidden_refs_remain(
     assert code == 1
 
 
+<<<<<<< HEAD
 
+||||||| cdf0a5b61
+def test_run_applies_cli_options_before_dispatch(monkeypatch, tmp_path: Path) -> None:
+=======
+>>>>>>> dev
 def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path) -> None:
     calls = {}
     ctx = object()

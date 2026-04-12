@@ -17,7 +17,7 @@ from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
@@ -25,7 +25,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -94,18 +94,15 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
-        paths=paths,
-        root=root,
-        include_var=include_var,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        paths=paths,
+        root=root,
+        include_var=include_var,
     )
     return _run(args)
 
@@ -157,7 +154,7 @@ def _collect_issues(path: Path, root: Path) -> List[str]:
     except ValueError:
         return []
     try:
-        lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+        lines = read_lines(path, encoding='utf-8')
     except OSError:
         return []
 

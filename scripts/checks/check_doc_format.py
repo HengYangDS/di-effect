@@ -24,6 +24,7 @@ from typing import Optional
 from typing import Set
 
 from di_effect_stdlib.io.paths import format_path
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
@@ -32,7 +33,7 @@ from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import ParameterSource
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
@@ -130,25 +131,22 @@ def run(
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run documentation formatting checks."""
-    baseline_is_default = _param_is_default(ctx, 'baseline')
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+        applied_attr='applied_sources',
         baseline=baseline,
-        baseline_is_default=baseline_is_default,
+        baseline_is_default=_param_is_default(ctx, 'baseline'),
         update_baseline=update_baseline,
         no_baseline=no_baseline,
         warn_only=warn_only,
         jobs=jobs,
         paths=paths,
     )
-    applied = apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
-    if 'baseline' in applied:
+    if 'baseline' in args.applied_sources:
         args.baseline_is_default = False
     return _run(args)
 
@@ -443,7 +441,7 @@ def _load_baseline(path: Optional[Path], root: Path) -> Optional[Set[str]]:
     if path is None or not path.exists():
         return set()
     try:
-        lines = read_text(path, encoding='utf-8').splitlines()
+        lines = read_lines(path, encoding='utf-8')
     except OSError as exc:
         emit_check_error(
             'Doc format',

@@ -11,7 +11,6 @@ Boundary: No CLI execution; reads source files only.
 
 import ast
 import hashlib
-import json
 import os
 import re
 from concurrent.futures import CancelledError
@@ -24,8 +23,9 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.layout import CLI_PACKAGE
 from di_effect_tooling.repo.packages import package_module_path
@@ -50,7 +50,7 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-CLI_APP_RE = re.compile(r'\btyper\.Typer\b')
+CLI_APP_RE = re.compile(r'^app\s*=\s*(?:typer\.)?Typer\(', re.MULTILINE)
 CLI_SCRIPT_CACHE_ENV = 'DI_EFFECT_CLI_SCRIPT_CACHE'
 CLI_SCRIPT_CACHE_PATH_ENV = 'DI_EFFECT_CLI_SCRIPT_CACHE_PATH'
 CLI_SCRIPT_CACHE_VERSION = 1
@@ -442,12 +442,8 @@ def _load_cli_docstring_cache(path: Optional[Path]) -> Dict[str, dict]:
     if path is None:
         return {}
     try:
-        content = read_text(path, encoding='utf-8')
-    except OSError:
-        return {}
-    try:
-        payload = json.loads(content)
-    except json.JSONDecodeError:
+        payload = load_json_mapping(path, encoding='utf-8')
+    except (OSError, TypeError, ValueError):
         return {}
     if payload.get('version') != CLI_DOCSTRING_CACHE_VERSION:
         return {}
@@ -465,9 +461,11 @@ def _save_cli_docstring_cache(path: Optional[Path], entries: Dict[str, dict]) ->
     if path is None:
         return
     payload = {'version': CLI_DOCSTRING_CACHE_VERSION, 'entries': entries}
-    write_text(
+    write_json_document(
         path,
-        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        payload,
+        indent=2,
+        sort_keys=True,
         encoding='utf-8',
         newline='\n',
         ensure_parent=True,
@@ -536,7 +534,7 @@ def _read_module_docstring(path: Path) -> str:
         str: First sentence of the module docstring.
     """
     try:
-        text = read_text(path, encoding='utf-8-sig')
+        text = read_text(path, encoding='utf-8')
     except OSError:
         return ''
     try:
@@ -604,12 +602,8 @@ def _load_cli_script_cache(path: Optional[Path]) -> Dict[str, dict]:
     if path is None:
         return {}
     try:
-        content = read_text(path, encoding='utf-8')
-    except OSError:
-        return {}
-    try:
-        payload = json.loads(content)
-    except json.JSONDecodeError:
+        payload = load_json_mapping(path, encoding='utf-8')
+    except (OSError, TypeError, ValueError):
         return {}
     if payload.get('version') != CLI_SCRIPT_CACHE_VERSION:
         return {}
@@ -627,9 +621,11 @@ def _save_cli_script_cache(path: Optional[Path], entries: Dict[str, dict]) -> No
     if path is None:
         return
     payload = {'version': CLI_SCRIPT_CACHE_VERSION, 'entries': entries}
-    write_text(
+    write_json_document(
         path,
-        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        payload,
+        indent=2,
+        sort_keys=True,
         encoding='utf-8',
         newline='\n',
         ensure_parent=True,
@@ -680,7 +676,7 @@ def _is_cli_script(path: Path) -> bool:
         bool: True when a CLI app definition is detected.
     """
     try:
-        text = read_text(path, encoding='utf-8-sig')
+        text = read_text(path, encoding='utf-8')
     except OSError:
         return False
     return CLI_APP_RE.search(text) is not None

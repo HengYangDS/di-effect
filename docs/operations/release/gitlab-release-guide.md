@@ -1,7 +1,7 @@
 # GitLab Release Creation Guide - v0.3.0
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-04-08
 
 **Purpose**: Create official GitLab Release for di-effect v0.3.0. Replace the placeholder URLs
 below with the Git host and package endpoints used in your environment. **GitLab URL**:
@@ -12,7 +12,18 @@ below with the Git host and package endpoints used in your environment. **GitLab
 - ✅ Tag v0.3.0 pushed to origin
 - ✅ [`docs/operations/release/release-notes-v030.md`](release-notes-v030.md) created
 - ✅ [`docs/operations/release/CHANGELOG.md`](CHANGELOG.md) updated
-- ✅ All wheel files built (30 packages)
+- ✅ Canonical package artifacts built under `var/artifacts/packages/`
+
+---
+
+## Step 0: Build Canonical Package Artifacts
+
+```bash
+python -m scripts.run.run_package_build
+```
+
+This writes per-package wheel/sdist outputs under `var/artifacts/packages/<package>/` and a release
+inventory at `var/artifacts/packages/build_manifest.json`.
 
 ---
 
@@ -48,7 +59,7 @@ content, all sections).
 # Release Notes - di-effect v0.3.0
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-04-08
 
 - **Release Date**: 2026-02-20
 - **Git Tag**: v0.3.0
@@ -89,25 +100,19 @@ See [Migration Guide](../../guides/usage/migration-guide.md) for details.
 
 ## 📥 Installation
 
-**Method 1: Git Reference (Recommended)**
+**Method 1: Release Wheel (Recommended)**
 ```bash
-pip install git+ssh://git@<git-host>/<group>/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
+python -m pip install di_effect_core-0.3.0-py3-none-any.whl
 ````
 
-#### Method 2: Clone + Editable
+#### Method 2: Package Index
 
 ```bash
-git clone ssh://git@<git-host>/<group>/di-effect.git
-cd di-effect
-git checkout v0.3.0
-pip install -e packages/di-effect-core
+python -m pip install --index-url <your-package-index-url> "di-effect-core[all]==0.3.0"
 ```
 
-**Method 3: Download Wheels** Download wheel files from this release and install:
-
-```bash
-pip install di_effect_core-0.3.0-py3-none-any.whl
-```
+Repo-local editable installs remain valid for local development, but they are not the release or
+deployment surface.
 
 ---
 
@@ -148,15 +153,16 @@ Architecture Committee, Development Team, CFI Data Foundation
 
 ## Step 3: Upload Release Assets (Wheel Files)
 
-### Option A: Upload All 30 Wheels (Recommended)
+### Option A: Upload All 30 Package Artifact Sets (Recommended)
 
-Navigate to each package dist directory under [`packages/`](../../../packages/) and upload wheels:
+Use `var/artifacts/packages/build_manifest.json` as the upload inventory. Each package artifact set
+now lives under `var/artifacts/packages/<package>/`:
 
 ```text
-packages/di-effect-core/dist/di_effect_core-0.3.0-py3-none-any.whl
-packages/di-effect-core/dist/di_effect_core-0.3.0.tar.gz
-packages/di-effect-compat/dist/di_effect_compat-0.3.0-py3-none-any.whl
-packages/di-effect-compat/dist/di_effect_compat-0.3.0.tar.gz
+var/artifacts/packages/di-effect-core/di_effect_core-0.3.0-py3-none-any.whl
+var/artifacts/packages/di-effect-core/di_effect_core-0.3.0.tar.gz
+var/artifacts/packages/di-effect-compat/di_effect_compat-0.3.0-py3-none-any.whl
+var/artifacts/packages/di-effect-compat/di_effect_compat-0.3.0.tar.gz
 ... (repeat for all 30 packages)
 ```
 
@@ -176,7 +182,7 @@ di_effect_data-0.3.0-py3-none-any.whl
 In GitLab Release form:
 
 1. Click **"Upload file"** button
-1. Select wheel file(s) from [`packages/`](../../../packages/) `*/dist/`
+1. Select wheel or sdist file(s) from `var/artifacts/packages/<package>/`
 1. Repeat for all packages
 1. Or drag-and-drop multiple files at once
 
@@ -224,8 +230,8 @@ After release creation:
 wget <your-release-download-url>/di_effect_core-0.3.0-py3-none-any.whl
 
 # Install and test
-pip install di_effect_core-0.3.0-py3-none-any.whl
-python -c "import sys; sys.stdout.write('✅ Works!\\n')"
+python -m pip install di_effect_core-0.3.0-py3-none-any.whl
+python -c "import sys; sys.stdout.write('ok\\n')"
 ```
 
 ### Verify Release Link
@@ -254,7 +260,7 @@ Highlights:
 - Complete documentation
 
 Installation:
-pip install git+ssh://git@<git-host>/<group>/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
+python -m pip install --index-url <your-package-index-url> "di-effect-core==0.3.0"
 
 Documentation:
 - Getting Started: docs/onboarding/getting-started.md
@@ -304,7 +310,7 @@ Using GitLab CLI (if installed):
 ```bash
 # Install GitLab CLI
 
-pip install python-gitlab
+python -m pip install python-gitlab
 
 # Create release via API
 

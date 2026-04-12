@@ -6,10 +6,10 @@
 
 import pytest
 
+from di_effect_core.graph.lineage import LineageEdge
+from di_effect_core.graph.lineage import LineageGraph
+from di_effect_core.graph.lineage import build_lineage_graph
 from di_effect_governance.assets import DataAssetRef
-from di_effect_governance.lineage import LineageEdge
-from di_effect_governance.lineage import LineageGraph
-from di_effect_governance.lineage import build_lineage_graph
 
 # ============================================================================
 # Tests
@@ -27,7 +27,7 @@ def test_lineage_graph_add_and_query():
     graph.add(DataAssetRef(name='downstream'), DataAssetRef(name='leaf'))
     assert graph.upstream_of('downstream') == ('upstream',)
     assert graph.downstream_of('downstream') == ('leaf',)
-    assert graph.edges()[0].upstream == 'upstream'
+    assert any(edge.upstream == 'upstream' for edge in graph.edges())
 
 
 def test_build_lineage_graph():

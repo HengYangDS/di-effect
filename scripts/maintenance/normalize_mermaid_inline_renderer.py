@@ -12,12 +12,13 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -69,14 +70,11 @@ def run(
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Normalize redundant Mermaid inline renderer overrides."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         check=check,
         mermaid_config=mermaid_config,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -109,10 +107,9 @@ def _run(args: SimpleNamespace) -> int:
     removed_overrides = 0
     for path in candidates:
         try:
-            text = read_text(path, encoding='utf-8-sig', errors='replace')
+            lines = read_lines(path, encoding='utf-8')
         except OSError:
             continue
-        lines = text.splitlines()
         normalized, changed, removed = _normalize_lines(lines, global_renderer=renderer)
         if not changed:
             continue
@@ -137,10 +134,8 @@ def _read_global_renderer(*, config_path: Path) -> Optional[str]:
     if not config_path.is_file():
         return None
     try:
-        payload = json.loads(config_path.read_text(encoding='utf-8'))
-    except (json.JSONDecodeError, OSError):
-        return None
-    if not isinstance(payload, dict):
+        payload = load_optional_json_mapping(config_path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return None
     flowchart = payload.get('flowchart')
     if not isinstance(flowchart, dict):

@@ -171,7 +171,7 @@
 
 关键动作：
 
-1. 改造 `discover_*` 输入来源，去掉对 `var/tools/agents/events.log` 的唯一依赖。
+1. 统一 `discover_*` 输入来源到 `var/system/chronicle.jsonl`。
 1. 改造 `sync_*`，移除 `di_effect_cli.agents.commands.tasks` 直接调用。
 1. 建立 `opportunity -> control_plane_port` 同步模块。
 
@@ -298,7 +298,7 @@ owner: <team_or_role>
 
 必须处理：
 
-1. [`docs/guides/reference/legacy-control-plane-unified-baseline.md`](../../guides/reference/legacy-control-plane-unified-baseline.md)（重写为去 legacy control-plane 版本）
+1. [`docs/guides/reference/archives/control-plane-unified-operating-baseline.md`](../../guides/reference/archives/control-plane-unified-operating-baseline.md)（下沉为 superseded archive，并移除活跃入口引用）
 1. `docs/planning/cutover/*` 中涉及 legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter/legacy control-plane 的条目
 1. [`scripts/README.md`](../../../scripts/README.md)、
    [`tools/README.md`](../../../tools/README.md) 等入口文档中的旧机制描述

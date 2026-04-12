@@ -5,7 +5,6 @@
 # Imports
 # ============================================================================
 
-import json
 import shutil
 import sys
 from pathlib import Path
@@ -15,12 +14,14 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -100,7 +101,12 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run rollout batches."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         mode=mode,
         from_batch=from_batch,
         to_batch=to_batch,
@@ -114,14 +120,6 @@ def run(  # noqa: PLR0913
         uniqueness_threshold=uniqueness_threshold,
         quality_root=quality_root,
         contracts_strict_paths=[],
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -394,7 +392,7 @@ def _cleanup_redirects(path: Path) -> None:
     """Remove duplicate redirect entries by source marker."""
     if not path.exists():
         return
-    lines = read_text(path, encoding='utf-8').splitlines()
+    lines = read_lines(path, encoding='utf-8')
     seen = set()
     output: List[str] = []
     for line in lines:
@@ -415,7 +413,13 @@ def _write_batch_status(report_root: Path, batch: str, status: int) -> None:
         'timestamp': utc_now_timestamp(),
     }
     path = ensure_output_file(report_root / '{0}.json'.format(batch))
-    write_text(path, json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    write_json_document(
+        path,
+        payload,
+        indent=2,
+        sort_keys=True,
+        encoding='utf-8',
+    )
 
 
 # ============================================================================

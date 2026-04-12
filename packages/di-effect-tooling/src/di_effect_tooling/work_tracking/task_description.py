@@ -9,9 +9,17 @@ Boundary: Pure markdown-text interpretation only; no provider or filesystem IO.
 # Imports
 # ============================================================================
 
+import json
 import re
 from typing import Dict
 from typing import List
+
+from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_BOOL_FIELDS
+from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_LIST_FIELDS
+from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_TEXT_FIELDS
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_bool
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_tokens
 
 # ============================================================================
 # Exports
@@ -46,6 +54,12 @@ def parse_task_description(description: str) -> Dict[str, object]:
         'commit_type': _description_metadata_value(description, 'commit_type').lower(),
         'owner': _description_metadata_value(description, 'owner'),
     }
+    for field in TASK_KERNEL_METADATA_TEXT_FIELDS:
+        metadata[field] = _description_metadata_value(description, field)
+    for field in TASK_KERNEL_METADATA_BOOL_FIELDS:
+        metadata[field] = _description_metadata_bool(description, field)
+    for field in TASK_KERNEL_METADATA_LIST_FIELDS:
+        metadata[field] = _description_metadata_tokens(description, field)
     return {
         'goal': '\n'.join(_description_section_lines(description, 'Goal')).strip(),
         'acceptance': acceptance,
@@ -74,6 +88,7 @@ def build_task_description_state_fields(description_fields: Dict[str, object]) -
         'responsible_agent_id': owner,
         'owner': owner,
         'files': list(files) if isinstance(files, list) else [],
+        **normalize_task_kernel_metadata_snapshot(description_fields),
     }
 
 
@@ -108,6 +123,27 @@ def _description_metadata_value(description: str, key: str) -> str:
             if match:
                 return str(match.group(1)).strip()
     return ''
+
+
+def _description_metadata_bool(description: str, key: str) -> bool:
+    """Extract one boolean metadata value from generated task markdown."""
+    return normalize_task_kernel_metadata_bool(_description_metadata_value(description, key))
+
+
+def _description_metadata_tokens(description: str, key: str) -> List[str]:
+    """Extract one token-list metadata value from generated task markdown."""
+    raw = _description_metadata_value(description, key)
+    if not raw:
+        return []
+    token = str(raw).strip()
+    if token.startswith('[') and token.endswith(']'):
+        try:
+            decoded = json.loads(token)
+        except ValueError:
+            decoded = None
+        if isinstance(decoded, list):
+            return normalize_task_kernel_metadata_tokens(decoded)
+    return normalize_task_kernel_metadata_tokens(token)
 
 
 def _description_files(description: str) -> List[str]:

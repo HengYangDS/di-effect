@@ -46,6 +46,43 @@ def test_build_report_missing_schema(tmp_path, monkeypatch):
     assert report['error_count'] >= 1
 
 
+def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path):
+    calls = {}
+
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
+        calls['ctx'] = ctx_value
+        calls['prepare_kwargs'] = dict(kwargs)
+        return SimpleNamespace(output=kwargs['output'], check=kwargs['check'])
+
+    def _fake_run(args, *, root):
+        calls['run_args'] = args
+        calls['run_root'] = root
+        return 7
+
+    monkeypatch.setattr(schema_check, 'prepare_cli_args', _fake_prepare_cli_args)
+    monkeypatch.setattr(schema_check, '_run', _fake_run)
+    monkeypatch.setattr(schema_check, 'repo_root', lambda: tmp_path)
+
+    output = tmp_path / 'report.json'
+    code = schema_check.run(
+        ctx=None,
+        output=output,
+        check=True,
+        config_path='config.toml',
+        config_section='tools.checks',
+        log_json=True,
+    )
+
+    assert code == 7
+    assert calls['prepare_kwargs']['config_path'] == 'config.toml'
+    assert calls['prepare_kwargs']['config_section'] == 'tools.checks'
+    assert calls['prepare_kwargs']['log_json'] is True
+    assert calls['prepare_kwargs']['script_path'] == Path(schema_check.__file__)
+    assert calls['run_args'].output == output
+    assert calls['run_args'].check is True
+    assert calls['run_root'] == tmp_path
+
+
 def test_build_report_invalid_toml(tmp_path, monkeypatch):
     _configure_paths(monkeypatch)
     schema_path = tmp_path / 'resources' / 'schema' / 'format-config.schema.json'

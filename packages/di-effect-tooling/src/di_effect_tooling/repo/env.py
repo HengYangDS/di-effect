@@ -18,8 +18,8 @@ from typing import Optional
 from typing import Tuple
 from typing import Union
 
-from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.repo.worktree_runtime import list_git_worktrees
+from di_effect_stdlib.io.text import read_lines
+from di_effect_tooling.repo.control_plane_runtime import resolve_primary_checkout_root
 
 # ============================================================================
 # Exports
@@ -226,7 +226,7 @@ def load_env_file(path: Path) -> Dict[str, str]:
     stdlib_values = _load_env_file_stdlib(path)
     if stdlib_values is not None:
         return stdlib_values
-    for raw in read_text(path, encoding='utf-8').splitlines():
+    for raw in read_lines(path, encoding='utf-8'):
         line = raw.strip()
         if not line or line.startswith('#') or '=' not in line:
             continue
@@ -585,15 +585,9 @@ def _resolve_primary_worktree_root(root: Path) -> Optional[Path]:
     if not resolved_root.is_dir() or not git_marker.exists():
         return None
     try:
-        worktrees = list_git_worktrees(resolved_root)
+        return resolve_primary_checkout_root(resolved_root)
     except (OSError, RuntimeError, ValueError):
         return None
-    for worktree in worktrees:
-        if worktree.is_primary:
-            return worktree.path.resolve()
-    if worktrees:
-        return worktrees[0].path.resolve()
-    return None
 
 
 def _same_path(left: Path, right: Path) -> bool:

@@ -6,8 +6,6 @@
 
 import sys
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Dict
 from typing import List
 from typing import Optional
 
@@ -16,14 +14,17 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
+from di_effect_tooling.cli.package_metadata_runtime import resolve_package_records_or_raise
+from di_effect_tooling.cli.runtime import CLIError
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
-from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.package_catalog import PackageRecord
+from di_effect_tooling.repo.package_catalog import extract_package_dependencies
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -76,10 +77,11 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(package=package or [], output_dir=output_dir, check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        package=package or [],
+        output_dir=output_dir,
+        check=check,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -93,90 +95,18 @@ def run(
 # ============================================================================
 
 
-def _extract_project_name(pyproject: Dict[str, object], source: Path) -> str:
-    """Extract project name."""
-    project = pyproject.get('project')
-    if not isinstance(project, dict):
-        raise TypeError(f'Missing [project] in {source}')
-    name = project.get('name')
-    if not isinstance(name, str) or not name:
-        raise TypeError(f'Invalid project.name in {source}')
-    return name
-
-
-def _extract_dependencies(pyproject: Dict[str, object], source: Path) -> List[str]:
-    """Extract dependencies."""
-    project = pyproject.get('project')
-    if not isinstance(project, dict):
-        return []
-    dependencies = project.get('dependencies') or []
-    if dependencies is None:
-        return []
-    if not isinstance(dependencies, list):
-        raise TypeError(f'Invalid dependencies in {source}')
-    requirements: List[str] = []
-    for dep in dependencies:
-        if not isinstance(dep, str):
-            raise TypeError(f'Invalid dependency entry in {source}: {dep!r}')
-        requirements.append(dep)
-    return requirements
-
-
-def _collect_packages(root: Path) -> List[Dict[str, object]]:
+def _collect_packages(root: Path) -> List[PackageRecord]:
     """Collect packages."""
-    packages: List[Dict[str, object]] = []
-    for pyproject_path in iter_package_pyprojects(root):
-        data = load_pyproject(pyproject_path)
-        name = _extract_project_name(data, pyproject_path)
-        packages.append(
-            {
-                'name': name,
-                'dir': pyproject_path.parent,
-                'pyproject': pyproject_path,
-                'dependencies': _extract_dependencies(data, pyproject_path),
-            }
-        )
-    return packages
+    return collect_package_records_or_raise(root=root)
 
 
-def _resolve_packages(
-    packages: List[Dict[str, object]], selections: List[str]
-) -> List[Dict[str, object]]:
-    """Resolve packages."""
-    if not selections:
-        return packages
-
-    normalized = {item.strip().lower() for item in selections if item.strip()}
-    resolved: List[Dict[str, object]] = []
-    missing = []
-
-    for item in packages:
-        name = str(item['name']).lower()
-        folder = str(Path(item['dir']).name).lower()
-        if name in normalized or folder in normalized:
-            resolved.append(item)
-
-    for selection in normalized:
-        if not any(
-            selection == str(item['name']).lower()
-            or selection == str(Path(item['dir']).name).lower()
-            for item in packages
-        ):
-            missing.append(selection)
-
-    if missing:
-        raise ValueError(f'Unknown package(s): {", ".join(sorted(missing))}')
-
-    return resolved
-
-
-def _format_requirements(root: Path, package: Dict[str, object]) -> str:
+def _format_requirements(root: Path, package: PackageRecord) -> str:
     """Format requirements."""
-    pyproject_path = Path(package['pyproject'])
     header = [
-        line.format(source=pyproject_path.relative_to(root).as_posix()) for line in HEADER_TEMPLATE
+        line.format(source=package.pyproject_path.relative_to(root).as_posix())
+        for line in HEADER_TEMPLATE
     ]
-    requirements = list(package['dependencies'])
+    requirements = extract_package_dependencies(package)
     lines = [*header, '']
     lines.extend(requirements)
     lines.append('')
@@ -186,14 +116,16 @@ def _format_requirements(root: Path, package: Dict[str, object]) -> str:
 def _run(args) -> int:
     """Run."""
     root = repo_root()
-    packages = _collect_packages(root)
-    targets = _resolve_packages(packages, args.package)
+    try:
+        packages = _collect_packages(root)
+        targets = resolve_package_records_or_raise(packages, args.package)
+    except (TypeError, ValueError) as exc:
+        raise CLIError(str(exc), exit_code=2) from exc
     output_root = (root / args.output_dir).resolve()
 
     failures: List[Path] = []
     for package in targets:
-        package_dir = Path(package['dir'])
-        output_path = output_root / package_dir.name / 'requirements.txt'
+        output_path = output_root / package.directory_name / 'requirements.txt'
         content = _format_requirements(root, package)
 
         if args.check:

@@ -16,6 +16,8 @@ from typing import Optional
 
 from di_effect_cli.doctor.constants import PLUGIN_NAME_RE
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Exports
@@ -86,40 +88,52 @@ def scaffold_plugin(  # noqa: C901 - CLI scaffold flow
 
     pyproject = plugin_dir / 'pyproject.toml'
     if not dry_run:
-        pyproject.write_text(
-            '\n'.join(
-                [
-                    '[build-system]',
-                    'requires = ["hatchling"]',
-                    'build-backend = "hatchling.build"',
-                    '',
-                    '[project]',
-                    f'name = "di-effect-cli-plugin-{dist_slug}"',
-                    'version = "0.1.0"',
-                    'description = "di-effect CLI plugin scaffold"',
-                    'readme = { file = "README.md", content-type = "text/markdown" }',
-                    'requires-python = ">=3.6,<3.14"',
-                    'dependencies = [',
-                    '  "typer>=0.9.0,<0.11.0; python_version < \'3.7\'",',
-                    '  "typer>=0.9.0; python_version >= \'3.7\'",',
-                    ']',
-                    '',
-                    '[project.entry-points."di_effect_cli.plugins"]',
-                    f'{plugin_name} = "{package_slug}.cli:app"',
-                    '',
-                    '[tool.hatch.build.targets.wheel]',
-                    f'include = ["/src/{package_slug}"]',
-                    'sources = ["src"]',
-                    '',
-                ]
-            ),
-            encoding='utf-8',
+        write_toml_mapping(
+            pyproject,
+            {
+                'build-system': {
+                    'requires': ['hatchling'],
+                    'build-backend': 'hatchling.build',
+                },
+                'project': {
+                    'name': f'di-effect-cli-plugin-{dist_slug}',
+                    'version': '0.1.0',
+                    'description': 'di-effect CLI plugin scaffold',
+                    'readme': {
+                        'file': 'README.md',
+                        'content-type': 'text/markdown',
+                    },
+                    'requires-python': '>=3.6,<3.14',
+                    'dependencies': [
+                        "typer>=0.9.0,<0.11.0; python_version < '3.7'",
+                        "typer>=0.9.0; python_version >= '3.7'",
+                    ],
+                    'entry-points': {
+                        'di_effect_cli.plugins': {
+                            plugin_name: f'{package_slug}.cli:app',
+                        }
+                    },
+                },
+                'tool': {
+                    'hatch': {
+                        'build': {
+                            'targets': {
+                                'wheel': {
+                                    'include': [f'/src/{package_slug}'],
+                                    'sources': ['src'],
+                                }
+                            }
+                        }
+                    }
+                },
+            },
         )
     created.append(pyproject)
 
     readme = plugin_dir / 'README.md'
     if not dry_run:
-        readme.write_text(
+        write_text(
+            readme,
             '\n'.join(
                 [
                     '# di-effect CLI Plugin Scaffold',
@@ -142,12 +156,13 @@ def scaffold_plugin(  # noqa: C901 - CLI scaffold flow
 
     init_file = src_dir / '__init__.py'
     if not dry_run:
-        init_file.write_text('', encoding='utf-8')
+        write_text(init_file, '', encoding='utf-8')
     created.append(init_file)
 
     cli_file = src_dir / 'cli.py'
     if not dry_run:
-        cli_file.write_text(
+        write_text(
+            cli_file,
             '\n'.join(
                 [
                     '"""Typer app scaffold for di-effect plugin discovery."""',

@@ -91,7 +91,6 @@ def test_clear_branch_upstream_if_matches_unsets_matching_upstream(tmp_path: Pat
                 'cwd': tmp_path,
                 'capture_output': True,
                 'encoding': 'utf-8',
-                'errors': 'replace',
             },
         )
     ]

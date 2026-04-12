@@ -12,24 +12,40 @@ import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_registry_completeness as module
 from scripts.checks.check_doc_registry_completeness import _check_registry_completeness
+from tests._toml import write_toml_mapping_file
 
 
 def test_complete_passes(tmp_path: Path):
     reg = tmp_path / 'registry.toml'
-    reg.write_text(
-        '[[documents]]\npath = "a.md"\n'
-        'knowledge_class = "reference"\nauthority = "canonical"\n'
-        'render = "sphinx"\nportal = true\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        reg,
+        {
+            'documents': [
+                {
+                    'path': 'a.md',
+                    'knowledge_class': 'reference',
+                    'authority': 'canonical',
+                    'render': 'sphinx',
+                    'portal': True,
+                }
+            ]
+        },
     )
     assert _check_registry_completeness(reg) == []
 
 
 def test_missing_fields_detected(tmp_path: Path):
     reg = tmp_path / 'registry.toml'
-    reg.write_text(
-        '[[documents]]\npath = "a.md"\nknowledge_class = "reference"\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        reg,
+        {
+            'documents': [
+                {
+                    'path': 'a.md',
+                    'knowledge_class': 'reference',
+                }
+            ]
+        },
     )
     violations = _check_registry_completeness(reg)
     assert len(violations) == 1
@@ -41,9 +57,11 @@ def test_missing_fields_detected(tmp_path: Path):
 def test_legacy_entries_key(tmp_path: Path):
     """Backward compat: [[entries]] key is also checked."""
     reg = tmp_path / 'registry.toml'
-    reg.write_text(
-        '[[entries]]\npath = "b.md"\n',
-        encoding='utf-8',
+    write_toml_mapping_file(
+        reg,
+        {
+            'entries': [{'path': 'b.md'}],
+        },
     )
     violations = _check_registry_completeness(reg)
     assert len(violations) == 1

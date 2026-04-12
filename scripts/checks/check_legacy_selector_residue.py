@@ -9,7 +9,7 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -57,8 +57,7 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
         if not path.is_file():
             issues.append('missing target file: {0}'.format(rel))
             continue
-        text = read_text(path, encoding='utf-8-sig')
-        for line_no, line in enumerate(text.splitlines(), 1):
+        for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
             for token, guidance in FORBIDDEN_TOKENS:
                 if token not in line:
                     continue

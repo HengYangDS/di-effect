@@ -6,14 +6,13 @@
 
 import re
 from pathlib import Path
-from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Set
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
@@ -21,7 +20,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
@@ -101,16 +100,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         paths=paths,
         base=base,
         head=head,
         scan_all=scan_all,
         warn_only=warn_only,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -221,8 +217,7 @@ def _scan_ssot_file(path: Path, root: Path) -> List[str]:
         return []
     rel_path = path.relative_to(root)
     rel_label = rel_path.as_posix()
-    text = read_text(path, encoding='utf-8-sig', errors='replace')
-    lines = text.splitlines()
+    lines = read_lines(path, encoding='utf-8')
     start = _skip_front_matter(lines)
     h1_idx = _find_h1(lines, start)
     if h1_idx == -1:

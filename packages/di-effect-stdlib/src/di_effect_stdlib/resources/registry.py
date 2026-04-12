@@ -17,6 +17,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.resources.types import ResourceRecord
 
 # ============================================================================
@@ -136,5 +137,5 @@ class ResourceRegistry:
             ResourceRegistry: Parsed resource registry.
         """
         path = normalize_non_empty_str(path, field='path')
-        payload = Path(path).read_text(encoding='utf-8')
+        payload = read_text(Path(path), encoding='utf-8')
         return cls.from_json(payload)

@@ -17,8 +17,8 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.resources import files
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_tooling.repo.paths.strings import normalize_rel_path as normalize_rel_path_source
 
 # ============================================================================
 # Exports
@@ -60,10 +60,7 @@ def normalize_rel_path(value: str) -> str:
     Returns:
         str: Normalized token.
     """
-    token = value.replace('\\', '/').strip()
-    if token.startswith('./'):
-        token = token[2:]
-    return token
+    return normalize_rel_path_source(value)
 
 
 def resolve_policy_path(*, env_key: str, default_rel: Path) -> Path:
@@ -337,11 +334,9 @@ def _load_toml_file(path: Path) -> Optional[dict]:
     if not path.is_file():
         return None
     try:
-        content = read_text(path, encoding='utf-8-sig')
-        payload = tomllib.loads(content)
+        return load_toml_mapping(path, encoding='utf-8')
     except Exception:  # noqa: BLE001 - caller keeps module defaults on invalid policy files
         return None
-    return payload if isinstance(payload, dict) else None
 
 
 def _load_toml_file_strict(path: Path, *, label: str) -> dict:
@@ -362,13 +357,13 @@ def _load_toml_file_strict(path: Path, *, label: str) -> dict:
     if not path.is_file():
         raise FileNotFoundError(f'{label} not found: {path}')
     try:
-        content = read_text(path, encoding='utf-8-sig')
-        payload = tomllib.loads(content)
+        return load_toml_mapping(path, encoding='utf-8')
+    except FileNotFoundError as exc:
+        raise FileNotFoundError(f'{label} not found: {path}') from exc
+    except TypeError as exc:
+        raise TypeError(f'{label} must contain a TOML table root: {path}') from exc
     except Exception as exc:
         raise ValueError(f'{label} is invalid TOML: {path}') from exc
-    if not isinstance(payload, dict):
-        raise TypeError(f'{label} must contain a TOML table root: {path}')
-    return payload
 
 
 def _load_toml_pkgdata_strict(*, package: str, rel_parts: Tuple[str, ...], label: str) -> dict:
@@ -392,16 +387,15 @@ def _load_toml_pkgdata_strict(*, package: str, rel_parts: Tuple[str, ...], label
     for part in rel_parts:
         resource = resource.joinpath(part)
     try:
-        content = resource.read_text(encoding='utf-8')
+        return load_toml_mapping(resource, encoding='utf-8')
     except FileNotFoundError as exc:
         raise FileNotFoundError(f'{label} not found: {package}:{resource_name}') from exc
-    try:
-        payload = tomllib.loads(content)
+    except TypeError as exc:
+        raise TypeError(
+            f'{label} must contain a TOML table root: {package}:{resource_name}'
+        ) from exc
     except Exception as exc:
         raise ValueError(f'{label} is invalid TOML: {package}:{resource_name}') from exc
-    if not isinstance(payload, dict):
-        raise TypeError(f'{label} must contain a TOML table root: {package}:{resource_name}')
-    return payload
 
 
 def _type_name(value: object) -> str:

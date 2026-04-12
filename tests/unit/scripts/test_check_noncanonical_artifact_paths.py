@@ -28,8 +28,8 @@ def test_main_emits_failure_report_when_noncanonical_paths_are_detected(
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda docs_root, repo_root=None: [doc_path])
     monkeypatch.setattr(
         module,
-        'read_text',
-        lambda *args, **kwargs: 'artifact: {0}/run-001\n'.format(marker),
+        'read_lines',
+        lambda *args, **kwargs: ['artifact: {0}/run-001'.format(marker)],
     )
     monkeypatch.setattr(
         reporting_module,
@@ -64,7 +64,7 @@ def test_main_emits_success_when_artifact_paths_are_canonical(monkeypatch, tmp_p
     monkeypatch.setattr(module, '_resolve_cache_enabled', lambda: False)
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda docs_root, repo_root=None: [doc_path])
     monkeypatch.setattr(
-        module, 'read_text', lambda *args, **kwargs: 'artifact: var/evidence/run-001\n'
+        module, 'read_lines', lambda *args, **kwargs: ['artifact: var/evidence/run-001']
     )
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 

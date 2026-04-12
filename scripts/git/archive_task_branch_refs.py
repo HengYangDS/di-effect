@@ -133,6 +133,25 @@ def _run(args: SimpleNamespace, *, current_root: Path) -> int:
         )
     )
     return 0
+<<<<<<< HEAD
+||||||| cdf0a5b61
+
+
+def _resolve_target_path(raw_path: Optional[str]) -> Optional[Path]:
+    """Resolve one optional target path override."""
+    token = str(raw_path or '').strip()
+    if not token:
+        return None
+    candidate = Path(token).expanduser()
+    if not candidate.is_absolute():
+        candidate = (Path.cwd() / candidate).resolve()
+    return candidate.resolve()
+
+
+=======
+
+
+>>>>>>> dev
 # ============================================================================
 # Main
 # ============================================================================

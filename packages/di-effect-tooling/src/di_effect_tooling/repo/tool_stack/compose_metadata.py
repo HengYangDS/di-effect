@@ -162,7 +162,7 @@ def _compose_text(root: Path, compose_rel: str) -> str:
     Returns:
         str: Computed result.
     """
-    return read_text(root / compose_rel, encoding='utf-8-sig', errors='replace')
+    return read_text(root / compose_rel, encoding='utf-8')
 
 
 def _normalize_compose_scalar(value: str) -> str:

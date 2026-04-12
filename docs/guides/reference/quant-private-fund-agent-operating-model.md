@@ -1,31 +1,38 @@
 # Quant Private Fund Agent Operating Model
 
 - **Status**: Active
-- **Last Updated**: 2026-03-23
+- **Last Updated**: 2026-04-08
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
 ## Purpose
 
-Define the repository-local, quant-private-fund-specific operating model for multi-agent delivery
-across `Tech`, `Data`, `Research`, `ML`, and `Trade` scenarios.
+Define the repository-local operating model for quantitative investment work across `Tech`,
+`Data`, `Research`, `ML`, and `Trade` scenarios without hard-coding a fixed seat matrix into the
+architecture.
 
-This document sits below the generic documentation and governance models and above concrete
-workflow templates. It explains how the stable `6+2` seat model is activated in quantitative
-investment engineering work.
-
----
-
-## Stable Control Surface
-
-The canonical collaboration model is:
+This document sits below the generic governance model and above concrete workflow templates. It
+keeps domain nuance while preserving the canonical collaboration kernel:
 
 - `1 human`
 - `1 coordinator`
-- `6 core worker seats`
-- `2 optional expansion seats`
+- `N dynamic workers`
 
-### Core 6
+with tracked parallel mutation isolated by `task/*` worktrees.
+
+---
+
+## Canonical Collaboration Model
+
+The canonical model is not `6+2 seats`. It is:
+
+1. `human`: sets incentive, priority, judgment, and exceptions
+1. `coordinator`: decomposes the objective into governed transition slices
+1. `workers`: execute independent worktree-bounded slices in parallel
+
+Role words remain useful, but they are routing labels, not fixed seats or license counts.
+
+### Role Vocabulary
 
 - `spec`
 - `design`
@@ -33,76 +40,79 @@ The canonical collaboration model is:
 - `verify`
 - `ship`
 - `knowledge`
-
-### Expansion 2
-
 - `guard`
 - `run`
 
-`Tech`, `Data`, `Research`, `ML`, and `Trade` are **scenario domains**, not replacement role sets.
+These labels describe closure responsibilities that may be activated by one or more workers during
+one transition. They do not imply one permanent agent per label.
 
 ---
 
 ## First-Principles Domain Rule
 
-Quant private fund work is cross-domain by nature. The same change may touch:
+Quant private fund work is cross-domain by nature. The same governed transition may touch:
 
 - strategy semantics,
-- market/data contracts,
+- market and reference data contracts,
 - model evaluation,
 - execution logic,
 - runtime evidence,
 - risk and compliance.
 
-Therefore the model must keep **closure seats stable** and vary only:
+Therefore the operating model must keep the kernel stable and vary only:
 
-1. activation set,
+1. active role labels,
 1. dependency order,
-1. evidence requirements.
+1. evidence burden,
+1. worker count.
 
-If domain names are used as the primary seat model, the result stops being MECE because multiple
-domain seats start closing the same artifacts.
+If domain names or seat counts become the primary model, the result stops being MECE because
+multiple parallel actors start closing the same artifacts without one governing subject boundary.
 
 ---
 
 ## Domain Activation Matrix
 
-| Domain     | Always active                                    | Common expansion                                     | Typical active seats |
-| ---------- | ------------------------------------------------ | ---------------------------------------------------- | -------------------- |
-| `Research` | `spec`, `design`, `build`, `verify`, `knowledge` | conditional `ship`, optional `guard`, optional `run` | `5-6`                |
-| `Data`     | core 6                                           | common `guard`, conditional `run`                    | `6-8`                |
-| `Tech`     | core 6                                           | common `guard`, common `run`                         | `7-8`                |
-| `ML`       | core 6                                           | common `guard`, common `run`                         | `7-8`                |
-| `Trade`    | core 6                                           | required `guard`, required `run`                     | `8`                  |
+| Domain     | Typical active role labels                         | Common emphasis                               |
+| ---------- | -------------------------------------------------- | --------------------------------------------- |
+| `Research` | `spec`, `design`, `build`, `verify`, `knowledge`   | research traceability and offline validation  |
+| `Data`     | `spec`, `design`, `build`, `verify`, `knowledge`   | schema stability, data quality, lineage       |
+| `Tech`     | `design`, `build`, `verify`, `ship`, `guard`       | integration reliability and delivery flow     |
+| `ML`       | `spec`, `design`, `build`, `verify`, `guard`, `run`| evaluation rigor and deployment safety        |
+| `Trade`    | `spec`, `build`, `verify`, `guard`, `run`, `ship`  | runtime evidence, latency, risk acceptance    |
+
+The matrix guides activation, not staffing. One worker may cover multiple labels, and one label may
+be split across multiple independent worktree slices when the transition is large enough.
 
 ---
 
-## Quant Interpretation of Seats
+## Quant Interpretation Of Role Labels
 
 - `spec`: strategy, data, execution, and risk intent; acceptance semantics
-- `design`: architecture, dataflow, studies/system boundaries, execution design
+- `design`: architecture, dataflow, studies, and system boundaries
 - `build`: code, pipelines, adapters, model plumbing, execution implementation
-- `verify`: backtests, data quality checks, regression, reproducibility, offline validation
-- `ship`: MR/pipeline/release and promotion linkage
+- `verify`: backtests, data quality checks, regressions, reproducibility
+- `ship`: MR, pipeline, release, and promotion linkage
 - `knowledge`: runbooks, research notes, data dictionaries, model cards, strategy docs
-- `guard`: model risk, data governance, strategy/compliance, trade-risk acceptance
-- `run`: live or paper runtime evidence, latency/slippage/runtime proof, operational health
+- `guard`: model risk, data governance, strategy compliance, trade-risk acceptance
+- `run`: live or paper runtime evidence, latency or slippage proof, operational health
 
 ---
 
 ## Ordering Constraint
 
-For executable work the ordering is mandatory:
+For executable work the ordering is:
 
-1. Human intent in IDE
+1. Human intent and prioritization
 1. `OpenSpec` change and normative artifacts
-1. `YouTrack` role-scoped execution tasks
+1. Coordinator decomposition into subject-bounded worktree slices
+1. Local control-plane or task projection updates as needed
 1. `GitLab` delivery chain
-1. runtime evidence
-1. durable knowledge synchronization
+1. Runtime evidence
+1. Durable knowledge and Chronicle-linked references
 
-This means `OpenSpec` remains upstream of `YouTrack`, while `YouTrack` remains upstream of seat
-claims.
+This means `OpenSpec` remains upstream of local execution, and worktree isolation remains upstream
+of parallel worker claims.
 
 ---
 
@@ -110,7 +120,7 @@ claims.
 
 This operating model is considered active only when:
 
-1. role templates reflect the `6+2` model,
-1. coordination guidance reflects `OpenSpec -> YouTrack` ordering,
-1. bootstrap automation stops depending on superseded `pm/dev/qa/...` assumptions,
-1. reference docs and onboarding surfaces no longer describe the superseded seat model.
+1. onboarding and templates describe `human + coordinator + dynamic workers`, not fixed seat counts,
+1. domain-specific workflows activate role labels without turning them into permanent topology,
+1. coordination guidance reflects `OpenSpec -> worktree slice -> GitLab projection` ordering, and
+1. reference docs no longer describe the superseded fixed-seat model as architecture truth.

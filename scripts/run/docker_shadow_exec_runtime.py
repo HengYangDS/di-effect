@@ -87,8 +87,8 @@ def _sync_back_worktree_local(source_root: Path, shadow_root: Path) -> None:
         shadow_root,
         ['status', '--porcelain=v1', '-z', '--untracked-files=all'],
     )
-    modified, deleted, untracked = docker_shadow_materialization._parse_shadow_worktree_delta_status(
-        payload
+    modified, deleted, untracked = (
+        docker_shadow_materialization._parse_shadow_worktree_delta_status(payload)
     )
     deleted_set = set(deleted)
     copy_paths = [path for path in [*modified, *untracked] if path not in deleted_set]

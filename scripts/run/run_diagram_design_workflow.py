@@ -5,13 +5,13 @@
 # ============================================================================
 
 import hashlib
-import json
 import os
 import re
 import shutil
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from pathlib import PosixPath
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
@@ -19,12 +19,16 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
+from di_effect_stdlib.io.text import read_lines
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -174,7 +178,12 @@ def run(
     compare_scope: List[Path] = COMPARE_SCOPE_ARGUMENT,
 ) -> int:
     """Run a practical diagram design workflow."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         models_dir=models_dir,
         candidates_root=candidates_root,
         selected_outdir=selected_outdir,
@@ -188,14 +197,6 @@ def run(
         skip_likec4=skip_likec4,
         skip_compare=skip_compare,
         compare_scope=compare_scope,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -452,12 +453,12 @@ def _resolve_graphviz_bin_override(raw: str) -> Optional[Path]:
     token = str(raw or '').strip()
     if not token:
         return None
-    resolved = _resolve_graphviz_bin_candidate(Path(token).expanduser())
+    resolved = _resolve_graphviz_bin_candidate(_path_from_text(token).expanduser())
     if resolved is not None:
         return resolved
     resolved_command = find_executable(token)
     if resolved_command:
-        return _resolve_graphviz_bin_candidate(Path(resolved_command))
+        return _resolve_graphviz_bin_candidate(_path_from_text(resolved_command))
     return None
 
 
@@ -468,13 +469,28 @@ def _iter_graphviz_bin_candidates() -> List[Path]:
         raw = str(os.environ.get(env_key) or '').strip()
         if not raw:
             continue
-        candidate = Path(raw) / 'Graphviz' / 'bin'
+        candidate = _path_from_text(raw) / 'Graphviz' / 'bin'
         if candidate not in candidates:
             candidates.append(candidate)
     for candidate in _COMMON_GRAPHVIZ_BIN_CANDIDATES:
         if candidate not in candidates:
             candidates.append(candidate)
     return candidates
+
+
+def _path_from_text(raw: str) -> Path:
+    """Return one host-safe path object from raw text.
+
+    Tests may monkeypatch ``os.name`` to exercise Windows branches on POSIX hosts. In that
+    case ``Path(...)`` can try to instantiate ``WindowsPath`` and fail. Fall back to
+    ``PosixPath`` so repository-local fixtures remain addressable under the current host.
+    """
+    if os.name == 'nt' and sys.platform != 'win32':
+        return PosixPath(raw)
+    try:
+        return Path(raw)
+    except NotImplementedError:
+        return PosixPath(raw)
 
 
 def _resolve_graphviz_bin_candidate(candidate: Path) -> Optional[Path]:
@@ -514,7 +530,7 @@ def _score_candidate(path: Path) -> Dict[str, object]:
     total_long_labels = 0
     total_hubs = 0
     for file_path in files:
-        text = file_path.read_text(encoding='utf-8-sig', errors='replace')
+        text = read_text(file_path, encoding='utf-8')
         metrics = _score_mermaid_text(text)
         total_nodes += metrics['nodes']
         total_edges += metrics['edges']
@@ -718,7 +734,7 @@ def _resolve_compare_markdown_files(
 def _extract_mermaid_block_start_lines(path: Path) -> List[int]:
     """Extract Mermaid block start line numbers from markdown file."""
     try:
-        lines = path.read_text(encoding='utf-8-sig', errors='replace').splitlines()
+        lines = read_lines(path, encoding='utf-8')
     except OSError:
         return []
     start_lines: List[int] = []
@@ -762,7 +778,7 @@ def _artifact_svg_name(*, rel_path: Path, index: int) -> str:
 def _score_svg_layout(path: Path) -> Dict[str, object]:
     """Score a rendered Mermaid SVG by layout geometry heuristics."""
     try:
-        root = ET.fromstring(path.read_text(encoding='utf-8', errors='replace'))
+        root = ET.fromstring(read_text(path, encoding='utf-8'))
     except (ET.ParseError, OSError):
         return {
             'score': 0.0,
@@ -1152,8 +1168,12 @@ def _score_mermaid_text(text: str) -> Dict[str, int]:
 def _write_report(*, report_path: Path, payload: Dict[str, object]) -> None:
     """Write workflow selection report."""
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+    write_json_document(
+        report_path,
+        payload,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
         encoding='utf-8',
     )
 
@@ -1300,7 +1320,7 @@ def _write_showcase(
         lines.append('- [{0}]({1})'.format(path.name, path.as_posix()))
 
     showcase_path.parent.mkdir(parents=True, exist_ok=True)
-    showcase_path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    write_text(showcase_path, '\n'.join(lines) + '\n', encoding='utf-8')
 
 
 # ============================================================================

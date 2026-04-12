@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -12,10 +11,12 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -115,7 +116,12 @@ def run(  # noqa: PLR0913 - CLI options surface
     Returns:
         Process exit code, where 0 is success.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         packages=packages,
         output=output,
         include_external=include_external,
@@ -125,14 +131,11 @@ def run(  # noqa: PLR0913 - CLI options surface
         mermaid=mermaid,
         graphviz=graphviz,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    return _run(args)
+
+
+def _run(args) -> int:
+    """Execute the prepared command."""
     grimp = _load_grimp()
     if grimp is None:
         emit_line('grimp is not available. Install grimp first.')
@@ -150,24 +153,25 @@ def run(  # noqa: PLR0913 - CLI options surface
     )
 
     payload = _build_payload(graph, args)
-    output_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+    write_json_document(
+        output_path,
+        payload,
+        indent=2,
+        sort_keys=True,
         encoding='utf-8',
     )
 
     if args.mermaid:
         mermaid_path = ensure_output_file(args.mermaid)
-        mermaid_path.write_text(
-            _render_mermaid(payload['modules'], payload['edges']),
-            encoding='utf-8',
+        write_text(
+            mermaid_path, _render_mermaid(payload['modules'], payload['edges']), encoding='utf-8'
         )
         emit_line(f'Mermaid: {format_path(mermaid_path, SCRIPT_ROOT)}')
 
     if args.graphviz:
         graphviz_path = ensure_output_file(args.graphviz)
-        graphviz_path.write_text(
-            _render_dot(payload['modules'], payload['edges']),
-            encoding='utf-8',
+        write_text(
+            graphviz_path, _render_dot(payload['modules'], payload['edges']), encoding='utf-8'
         )
         emit_line(f'GraphViz: {format_path(graphviz_path, SCRIPT_ROOT)}')
 

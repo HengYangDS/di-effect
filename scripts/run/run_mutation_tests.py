@@ -13,7 +13,7 @@ from typing import Optional
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EVIDENCE_DIR_OPTION
@@ -62,23 +62,26 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    remainder = list(ctx.args)
+    remainder = list(getattr(ctx, 'args', []))
     if remainder and remainder[0] == '--':
         remainder = remainder[1:]
-    args = SimpleNamespace(
-        paths=paths,
-        runner=runner,
-        evidence_dir=evidence_dir,
-        evidence_tag=evidence_tag,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        paths=paths,
+        runner=runner,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
+        remainder=remainder,
     )
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute mutation tests with prepared arguments."""
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     evidence = EvidenceSession.from_args(
@@ -127,7 +130,7 @@ def run(
     for path in paths:
         cmd.extend(['--paths-to-mutate', path])
     cmd.extend(['--runner', runner])
-    cmd.extend(remainder)
+    cmd.extend(args.remainder)
 
     execute = make_evidence_execute(evidence)
     exit_code = run_labeled_command(

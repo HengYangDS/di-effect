@@ -11,7 +11,7 @@ from typing import Sequence
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_HOST_RUNTIME_RESIDUE_CLEANUP_JSON
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_RUNTIME_REPORT_JSON
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SERVICE_REPORT_JSON
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_DISPATCH_NDJSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON
 
@@ -32,7 +32,7 @@ _SERVICES: Sequence[Dict[str, object]] = (
             'runtime_report_path': AUTONOMY_RUNTIME_REPORT_JSON,
             'runtime_state_path': 'var/tools/autonomy/runtime/runtime_state.json',
             'temporal_runtime_report_path': AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON,
-            'temporal_dispatch_path': AUTONOMY_TEMPORAL_DISPATCH_NDJSON,
+            'temporal_runtime_fact_path': AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL,
             'control_plane_report_path': AUTONOMY_SERVICE_REPORT_JSON,
             'host_residue_report_path': AUTONOMY_HOST_RUNTIME_RESIDUE_CLEANUP_JSON,
         },

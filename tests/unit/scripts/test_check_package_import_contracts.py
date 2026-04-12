@@ -8,6 +8,7 @@ from pathlib import Path
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
+from di_effect_tooling.repo.package_catalog import PackageRecord
 from scripts.checks import check_package_import_contracts as module
 
 # ============================================================================
@@ -41,6 +42,26 @@ def _seed_package(
     return package_dir
 
 
+def _package_record(package_dir: Path, package_name: str, **project_fields) -> PackageRecord:
+    project = {'name': package_name, **project_fields}
+    return PackageRecord(
+        name=package_name,
+        directory=package_dir,
+        pyproject_path=package_dir / 'pyproject.toml',
+        project=project,
+        data={'project': project},
+    )
+
+
+def _load_package_record(tmp_path: Path, package_name: str) -> PackageRecord:
+    records = module.collect_package_records_or_raise(root=tmp_path)
+    for package in records:
+        if package.name == package_name:
+            return package
+    message = 'missing package record: {0}'.format(package_name)
+    raise AssertionError(message)
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -49,18 +70,19 @@ def _seed_package(
 def test_package_import_contract_report_flags_missing_and_unexpected_imports(
     tmp_path: Path, monkeypatch
 ):
-    package_dir = _seed_package(
+    _seed_package(
         tmp_path,
         'di-effect-core',
         'import di_effect_data\n',
         '',
     )
+    package = _load_package_record(tmp_path, 'di-effect-core')
     monkeypatch.setattr(
         module, '_ALLOWED_INTERNAL_DEPENDENCIES', {'di-effect-core': {'di-effect-compat'}}
     )
 
     package_name, missing, unexpected, unused, missing_contract = (
-        module._package_import_contract_report(package_dir)
+        module._package_import_contract_report(package)
     )  # noqa: SLF001
 
     assert package_name == 'di-effect-core'
@@ -73,18 +95,19 @@ def test_package_import_contract_report_flags_missing_and_unexpected_imports(
 def test_package_import_contract_report_tracks_unused_declared_internal_deps(
     tmp_path: Path, monkeypatch
 ):
-    package_dir = _seed_package(
+    _seed_package(
         tmp_path,
         'di-effect-cli',
         'print("ok")\n',
         '"di-effect-tooling"',
     )
+    package = _load_package_record(tmp_path, 'di-effect-cli')
     monkeypatch.setattr(
         module, '_ALLOWED_INTERNAL_DEPENDENCIES', {'di-effect-cli': {'di-effect-tooling'}}
     )
 
     package_name, missing, unexpected, unused, missing_contract = (
-        module._package_import_contract_report(package_dir)
+        module._package_import_contract_report(package)
     )  # noqa: SLF001
 
     assert package_name == 'di-effect-cli'
@@ -97,16 +120,17 @@ def test_package_import_contract_report_tracks_unused_declared_internal_deps(
 def test_package_import_contract_report_detects_missing_assembly_contract(
     tmp_path: Path, monkeypatch
 ):
-    package_dir = _seed_package(
+    _seed_package(
         tmp_path,
         'di-effect-cli',
         'import di_effect_tooling\n',
         '"di-effect-tooling"',
     )
+    package = _load_package_record(tmp_path, 'di-effect-cli')
     monkeypatch.setattr(module, '_ALLOWED_INTERNAL_DEPENDENCIES', {})
 
     package_name, missing, unexpected, unused, missing_contract = (
-        module._package_import_contract_report(package_dir)
+        module._package_import_contract_report(package)
     )  # noqa: SLF001
 
     assert package_name == 'di-effect-cli'
@@ -147,10 +171,10 @@ def test_collect_internal_imports_skips_irrelevant_source_without_ast_parse(
     assert imported == set()
 
 
-def test_resolve_package_dirs_maps_source_and_pyproject_paths_to_one_package(tmp_path: Path):
+def test_resolve_package_records_maps_source_and_pyproject_paths_to_one_package(tmp_path: Path):
     package_dir = _seed_package(tmp_path, 'di-effect-cli', 'import di_effect_tooling\n')
 
-    resolved = module._resolve_package_dirs(  # noqa: SLF001
+    resolved = module._resolve_package_records(  # noqa: SLF001
         tmp_path,
         [
             'packages/di-effect-cli/pyproject.toml',
@@ -158,7 +182,7 @@ def test_resolve_package_dirs_maps_source_and_pyproject_paths_to_one_package(tmp
         ],
     )
 
-    assert resolved == [package_dir]
+    assert [package.directory for package in resolved] == [package_dir]
 
 
 def test_main_scopes_to_requested_package_paths(monkeypatch, tmp_path: Path):
@@ -170,28 +194,32 @@ def test_main_scopes_to_requested_package_paths(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(
         module,
         '_package_import_contract_report',
-        lambda candidate: (calls.append(candidate), ('di-effect-cli', [], [], [], False))[1],
+        lambda candidate, root=None: (  # noqa: ARG005
+            calls.append(candidate),
+            ('di-effect-cli', [], [], [], False),
+        )[1],
     )  # noqa: SLF001
 
     exit_code = module.main(['packages/di-effect-cli/src/di_effect_cli/__init__.py'])
 
     assert exit_code == 0
-    assert calls == [package_dir]
+    assert [candidate.directory for candidate in calls] == [package_dir]
 
 
 def test_main_emits_failure_report_for_missing_contract_rows(monkeypatch, tmp_path: Path):
     reports = []
+    package_dir = tmp_path / 'packages' / 'di-effect-cli'
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(
         module,
-        'iter_package_dirs',
-        lambda _root: [tmp_path / 'packages' / 'di-effect-cli'],
+        'collect_package_records_or_raise',
+        lambda *, root: [_package_record(package_dir, 'di-effect-cli')],  # noqa: ARG005
     )  # noqa: SLF001
     monkeypatch.setattr(
         module,
         '_package_import_contract_report',
-        lambda _package_dir: ('di-effect-cli', [], [], [], True),
+        lambda _package, root=None: ('di-effect-cli', [], [], [], True),  # noqa: ARG005
     )  # noqa: SLF001
     monkeypatch.setattr(
         reporting_module,
@@ -217,17 +245,18 @@ def test_main_emits_failure_report_for_missing_contract_rows(monkeypatch, tmp_pa
 
 def test_main_emits_failure_report_for_import_contract_violations(monkeypatch, tmp_path: Path):
     reports = []
+    package_dir = tmp_path / 'packages' / 'di-effect-core'
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(
         module,
-        'iter_package_dirs',
-        lambda _root: [tmp_path / 'packages' / 'di-effect-core'],
+        'collect_package_records_or_raise',
+        lambda *, root: [_package_record(package_dir, 'di-effect-core')],  # noqa: ARG005
     )  # noqa: SLF001
     monkeypatch.setattr(
         module,
         '_package_import_contract_report',
-        lambda _package_dir: (
+        lambda _package, root=None: (  # noqa: ARG005
             'di-effect-core',
             ['di-effect-data'],
             ['di-effect-data'],
@@ -262,17 +291,24 @@ def test_main_emits_failure_report_for_import_contract_violations(monkeypatch, t
 
 def test_main_emits_notice_and_success_for_unused_internal_deps(monkeypatch, tmp_path: Path):
     messages = []
+    package_dir = tmp_path / 'packages' / 'di-effect-cli'
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(
         module,
-        'iter_package_dirs',
-        lambda _root: [tmp_path / 'packages' / 'di-effect-cli'],
+        'collect_package_records_or_raise',
+        lambda *, root: [_package_record(package_dir, 'di-effect-cli')],  # noqa: ARG005
     )  # noqa: SLF001
     monkeypatch.setattr(
         module,
         '_package_import_contract_report',
-        lambda _package_dir: ('di-effect-cli', [], [], ['di-effect-tooling'], False),
+        lambda _package, root=None: (  # noqa: ARG005
+            'di-effect-cli',
+            [],
+            [],
+            ['di-effect-tooling'],
+            False,
+        ),
     )  # noqa: SLF001
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
@@ -331,7 +367,13 @@ def test_main_only_caches_success(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(
         module,
         '_package_import_contract_report',
-        lambda _package_dir: ('di-effect-cli', ['di-effect-data'], [], [], False),
+        lambda _package, root=None: (  # noqa: ARG005
+            'di-effect-cli',
+            ['di-effect-data'],
+            [],
+            [],
+            False,
+        ),
     )  # noqa: SLF001
 
     assert module.main([]) == 1
@@ -340,9 +382,42 @@ def test_main_only_caches_success(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(
         module,
         '_package_import_contract_report',
-        lambda _package_dir: ('di-effect-cli', [], [], [], False),
+        lambda _package, root=None: ('di-effect-cli', [], [], [], False),  # noqa: ARG005
     )  # noqa: SLF001
 
     assert module.main([]) == 0
     assert len(saved) == 1
     assert saved[0]['entries'][module._cache_key([package_dir])] == {'fingerprint': 'abc'}  # noqa: SLF001
+
+
+def test_main_emits_error_when_dependency_shape_is_invalid(monkeypatch, tmp_path: Path):
+    messages = []
+    package_dir = tmp_path / 'packages' / 'di-effect-cli'
+    _write(
+        package_dir / 'pyproject.toml',
+        '\n'.join(
+            [
+                '[project]',
+                'name = "di-effect-cli"',
+                'version = "0.1.0"',
+                'dependencies = "di-effect-tooling"',
+            ]
+        )
+        + '\n',
+    )
+    _write(package_dir / 'src' / 'di_effect_cli' / '__init__.py', 'print("ok")\n')
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+
+    def _capture(message, **kwargs):  # noqa: ARG001
+        messages.append(message)
+
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+
+    exit_code = module.main([])
+
+    assert exit_code == 2
+    assert messages == [
+        'Package import contract error: Invalid dependencies in '
+        'packages/di-effect-cli/pyproject.toml.'
+    ]
