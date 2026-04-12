@@ -33,3 +33,23 @@ def test_build_edges_resolves_local_imports():
 
 def test_defaults_include_tests_for_full_framework_scope():
     assert graph_index._DEFAULTS.include_tests is True  # noqa: SLF001
+
+
+def test_build_metrics_uses_graph_kernel_projection():
+    metrics = graph_index._build_metrics(  # noqa: SLF001
+        nodes=[
+            {'id': 'packages/a.py'},
+            {'id': 'packages/b.py'},
+            {'id': 'packages/c.py'},
+        ],
+        edges=[
+            {'source': 'packages/a.py', 'target': 'packages/b.py', 'type': 'import', 'symbol': 'pkg.b'},
+            {'source': 'packages/a.py', 'target': 'packages/c.py', 'type': 'import', 'symbol': 'pkg.c'},
+            {'source': 'packages/b.py', 'target': 'packages/c.py', 'type': 'import', 'symbol': 'pkg.c'},
+        ],
+    )
+
+    assert metrics['node_count'] == 3
+    assert metrics['edge_count'] == 3
+    assert metrics['top_out_degree'][0] == {'path': 'packages/a.py', 'degree': 2}
+    assert metrics['top_in_degree'][0] == {'path': 'packages/c.py', 'degree': 2}

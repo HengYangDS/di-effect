@@ -19,6 +19,9 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_core.graph.kernel import GraphKernel
+from di_effect_core.graph.lineage import LineageEdge
+from di_effect_core.graph.lineage import build_lineage_kernel
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
 
@@ -120,16 +123,27 @@ def build_data_map_snapshot(  # noqa: C901 - explicit snapshot assembly
             dataset_entry['region'] = str(region)
         datasets.append(dataset_entry)
 
-    upstream_map: Dict[str, set] = {str(dataset['id']): set() for dataset in datasets}
-    downstream_map: Dict[str, set] = {str(dataset['id']): set() for dataset in datasets}
-    for edge in lineage:
-        upstream_map.setdefault(edge['to'], set()).add(edge['from'])
-        downstream_map.setdefault(edge['from'], set()).add(edge['to'])
+    lineage_kernel = _lineage_kernel(
+        dataset_ids=(str(dataset['id']) for dataset in datasets),
+        lineage=lineage,
+    )
 
     for dataset in datasets:
         dataset_id = str(dataset['id'])
-        dataset['inputs'] = sorted(upstream_map.get(dataset_id, set()))
-        dataset['outputs'] = sorted(downstream_map.get(dataset_id, set()))
+        dataset['inputs'] = list(
+            lineage_kernel.neighbors(
+                dataset_id,
+                relation_types=('lineage',),
+                direction='incoming',
+            )
+        )
+        dataset['outputs'] = list(
+            lineage_kernel.neighbors(
+                dataset_id,
+                relation_types=('lineage',),
+                direction='outgoing',
+            )
+        )
 
     payload: Dict[str, object] = {
         'snapshot_time': snapshot_time,
@@ -280,6 +294,33 @@ def _collect_lineage_edges(
                     entry['release_version'] = release_version
                 edges.append(entry)
     return tuple(edges)
+
+
+def _lineage_kernel(
+    *,
+    dataset_ids: Iterable[str],
+    lineage: Iterable[Mapping[str, object]],
+) -> GraphKernel:
+    """Build one lineage graph kernel from snapshot lineage payloads."""
+    normalized_ids = {
+        str(dataset_id).strip() for dataset_id in dataset_ids if str(dataset_id).strip()
+    }
+    edge_pairs = set()
+    for edge in lineage:
+        source = str(edge.get('from') or '').strip()
+        target = str(edge.get('to') or '').strip()
+        if not source or not target:
+            continue
+        normalized_ids.add(source)
+        normalized_ids.add(target)
+        edge_pairs.add((source, target))
+    return build_lineage_kernel(
+        (
+            LineageEdge(upstream=source, downstream=target)
+            for source, target in sorted(edge_pairs)
+        ),
+        asset_ids=tuple(sorted(normalized_ids)),
+    )
 
 
 def _dataset_schema_from_steps(
