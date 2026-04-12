@@ -6,7 +6,7 @@
 
 The compiled universal gate currently routes `handoff-recovery-contract` too broadly.
 
-`system/profile.toml` still treats all `scripts/**`, all `.config/tooling/agents/**`, and the stale
+`system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml` still treats all `scripts/**`, all `.config/tooling/agents/**`, and the stale
 runtime root `var/tools/agents/**` as handoff-proof surfaces. That diverges from the narrower
 handoff wiring already used by `run_policy`, and it no longer matches the agent-neutral handoff
 defaults under `var/reports/agent_session_handoffs` and `var/artifacts/handoffs`.
@@ -22,7 +22,7 @@ The result is incorrect proof selection:
 
 In scope:
 
-- narrow `handoff-recovery-contract` path scopes in `system/profile.toml` to handoff-specific
+- narrow `handoff-recovery-contract` path scopes in `system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml` to handoff-specific
   scripts and handoff report/artifact roots;
 - align universal-gate routing with the current agent-neutral handoff defaults; and
 - add targeted regression coverage for governance plan and universal-gate proof selection.
@@ -57,7 +57,7 @@ separate changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - [system/profile.toml](../../../../system/profile.toml)
+  - [system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml](../../../../system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml)
   - [tests/unit/di_effect_tooling/test_governance_kernel.py](../../../../tests/unit/di_effect_tooling/test_governance_kernel.py)
   - [tests/unit/scripts/test_run_universal_gate.py](../../../../tests/unit/scripts/test_run_universal_gate.py)
 

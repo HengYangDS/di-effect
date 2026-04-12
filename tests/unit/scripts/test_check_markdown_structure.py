@@ -5,11 +5,17 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_markdown_structure
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
+
 
 # ============================================================================
 # Tests
@@ -40,7 +46,7 @@ def test_run_emits_failure_report_when_structure_issues_are_found(monkeypatch, t
     issues = ['docs/guide.md:9 missing thematic break before H2 heading']
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_markdown_structure, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_markdown_structure, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_markdown_structure, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         check_markdown_structure, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path]
@@ -82,7 +88,7 @@ def test_run_emits_success_when_structure_issues_are_absent(monkeypatch, tmp_pat
     doc_path = tmp_path / 'docs' / 'guide.md'
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_markdown_structure, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_markdown_structure, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_markdown_structure, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         check_markdown_structure, 'resolve_doc_paths', lambda *args, **kwargs: [doc_path]

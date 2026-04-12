@@ -6,8 +6,15 @@
 
 Multi-agent coordination state, claim isolation, and master-provider rules.
 
+<<<<<<< HEAD
+---
+||||||| cdf0a5b61
+---
+>>>>>>> dev
+
 ---
 ## Requirements
+
 ### Requirement: Single-Master Provider
 
 The work-tracking control plane MUST enforce exactly one master provider at any time, and the
@@ -22,9 +29,9 @@ repo-local default/master pair MUST preserve pure-local execution by defaulting 
 - AND `single_master` MUST resolve to `control_plane`
 - AND the default path MUST NOT require GitLab or YouTrack readiness
 
-#### Scenario: hosted trackers remain adapter-only unless policy changes
+#### Scenario: remote or compatibility trackers remain adapter-only unless policy changes
 
-- GIVEN `youtrack` and `gitlab` are listed as adapter-only providers in the tracked policy
+- GIVEN `gitlab` and any compatibility providers are listed as adapter-only providers in the tracked policy
 - WHEN those providers participate in sync or view operations
 - THEN they MAY act as projection or operation adapters
 - AND they MUST NOT become lifecycle authority unless the tracked policy is deliberately changed
@@ -36,7 +43,7 @@ Local-first control-plane runtime surfaces MUST disclose when task mutation is h
 
 #### Scenario: doctor and status show split authority
 
-- GIVEN work-tracking policy configures `youtrack` as the single-master provider
+- GIVEN work-tracking policy configures a non-local provider as the single-master provider
 - AND `python -m di_effect_cli.agents.cli` is still mutating local control-plane state
 - WHEN `doctor` or `status --json` renders the current runtime state
 - THEN the output MUST include the local mutation plane
@@ -255,7 +262,15 @@ conversation history alone.
 - WHEN `task handoff` runs
 - THEN the control-plane MUST write markdown and JSON handoff artifacts under the shared runtime
   state root
-- AND task state MUST record the handoff reference, next action, and updated timestamp
+- AND the markdown artifact MUST remain a human-readable projection rather than a second durable
+  semantic source
+- AND the JSON handoff artifact MUST embed one `transition_capsule` with subject identity, actor,
+  execution identity, next action, refs, and rollback hint
+- AND the execution registry MUST mirror that same `transition_capsule`, treating legacy handoff
+  fields as compatibility projections instead of a second semantic source
+- AND task state MUST record the durable `handoff_json_ref` plus the resolved `transition_capsule`
+- AND any exposed legacy handoff next-action or timestamp fields MUST be derived projections of
+  that capsule rather than independently persisted task-state facts
 
 ### Requirement: Shared-Worktree Branch Switching Preserves Foreign Claims
 
@@ -352,6 +367,15 @@ linked worktrees observe one board, claim, and handoff surface.
 - AND it MUST use the primary checkout as the shared `state_root`
 - AND default board, claim, and handoff paths MUST live under `state_root/var/tools/agents/`
 
+#### Scenario: runtime override preserves shared state semantics
+
+- GIVEN `AGENTS_DIR` points to an explicit runtime artifact directory
+- WHEN the control-plane resolves board, claim, handoff, heartbeat, and lock paths
+- THEN those runtime artifacts MUST use `AGENTS_DIR` as their root
+- AND Chronicle and checkout/state-root resolution MUST remain bound to the shared repository state
+- AND the durable handoff locator MUST remain `handoff_json_ref` rather than one derivation from a
+  repo-relative default runtime path
+
 #### Scenario: non-checkout invocation falls back to the canonical installed root
 
 - GIVEN the current working directory is not inside a recognizable repository checkout
@@ -417,6 +441,7 @@ evaluator so local-first and hosted collaboration cannot drift.
 - WHEN `python -m scripts.git.audit_forbidden_remote_branches --strict` runs
 - THEN the command MUST still write the machine-readable report
 - AND it MUST return non-zero
+
 ### Requirement: Explicit Task Ref Archive Cleanup Preserves Recovery
 
 The repository MUST provide one explicit local-first task-ref archive cleanup surface that preserves

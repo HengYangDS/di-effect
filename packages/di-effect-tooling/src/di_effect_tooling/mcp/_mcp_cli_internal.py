@@ -925,7 +925,14 @@ def _resolve_gate_required_servers(
         SystemExit: If stage/profile keys are unknown.
     """
     cli_module = _cli_module()
+<<<<<<< HEAD
     model = assembly or cli_module._load_mcp_assembly_or_exit(root=cli_module.resolve_repo_root(None))
+||||||| cdf0a5b61
+=======
+    model = assembly or cli_module._load_mcp_assembly_or_exit(
+        root=cli_module.resolve_repo_root(None)
+    )
+>>>>>>> dev
     canonical_profile = cli_module._canonical_shared_profile(profile, assembly=model)
     try:
         required = model.resolve_gate_required_servers(

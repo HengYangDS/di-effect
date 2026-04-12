@@ -53,7 +53,7 @@ def _write_proposal(path: Path) -> None:
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `openspec-validation`: primary invariant=demo proof behavior; change=demo requirement update',
+                '- `openspec-validation`: subject=openspec-validation; reuse=extend; primary invariant=demo proof behavior; change=demo requirement update',
                 '',
                 '## Impact',
                 '',
@@ -96,7 +96,7 @@ def _write_active_tasks(path: Path) -> None:
 def test_read_active_change_aggregate_reuses_contract_and_audit(tmp_path: Path) -> None:
     _write(tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md', '# Live Spec\n')
     folder = _change_folder(tmp_path)
-    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated-date: 2026-03-21\n')
     _write_proposal(folder / 'proposal.md')
     _write_active_tasks(folder / 'tasks.md')
     _write_delta_spec(folder)
@@ -133,7 +133,7 @@ def test_read_active_change_aggregate_reuses_contract_and_audit(tmp_path: Path) 
 def test_read_active_change_aggregate_exposes_delta_spec_findings(tmp_path: Path) -> None:
     _write(tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md', '# Live Spec\n')
     folder = _change_folder(tmp_path)
-    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated-date: 2026-03-21\n')
     _write_proposal(folder / 'proposal.md')
     _write_active_tasks(folder / 'tasks.md')
     _write(

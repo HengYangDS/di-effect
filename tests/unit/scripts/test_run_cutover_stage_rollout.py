@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from scripts.maintenance import run_cutover_stage_rollout
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -129,7 +130,7 @@ def test_stage_commands_include_stability_window_gate_when_enabled(monkeypatch):
     monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_STABILITY_MAX_ALLOWED_DRIFT', '0')
     monkeypatch.setenv(
         'DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_INDEX',
-        'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson',
+        'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.jsonl',
     )
     monkeypatch.setenv(
         'DI_EFFECT_CUTOVER_STAGE_STABILITY_OUTPUT_JSON',
@@ -157,7 +158,7 @@ def test_stage_commands_include_stability_window_gate_when_enabled(monkeypatch):
         '--max-allowed-drift',
         '0',
         '--daily-index-file',
-        'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson',
+        'var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.jsonl',
         '--output-json',
         'var/artifacts/work_tracking/stability_window/switch_youtrack/cutover_stage.json',
         '--require-ok-status',
@@ -280,7 +281,7 @@ def test_stage_commands_include_master_switch_snapshot_gate_when_enabled(monkeyp
     )
     monkeypatch.setenv(
         'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_INDEX_FILE',
-        'var/artifacts/work_tracking/master_switch_drill/index.cutover_stage.ndjson',
+        'var/artifacts/work_tracking/master_switch_drill/index.cutover_stage.jsonl',
     )
 
     commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
@@ -304,7 +305,7 @@ def test_stage_commands_include_master_switch_snapshot_gate_when_enabled(monkeyp
         '--latest-output-json',
         'var/artifacts/work_tracking/master_switch_drill/latest.cutover_stage.json',
         '--index-file',
-        'var/artifacts/work_tracking/master_switch_drill/index.cutover_stage.ndjson',
+        'var/artifacts/work_tracking/master_switch_drill/index.cutover_stage.jsonl',
         '--run-id',
         'cutover_stage',
         '--require-ready',
@@ -413,7 +414,8 @@ def test_capture_stage_checkpoints_includes_blockers_and_recovery_commands(tmp_p
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'cutover_stage_rollout.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -427,7 +429,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_RUN_CUTOVER_STAGE_ROLLOUT_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(run_cutover_stage_rollout)

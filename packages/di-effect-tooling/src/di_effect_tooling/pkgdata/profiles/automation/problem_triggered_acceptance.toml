@@ -9,4 +9,4 @@ use_mcp_auth_token_fallback = true
 run_id = ""
 output_json = "var/artifacts/autonomy/problem_triggered_acceptance/latest.json"
 archive_dir = "var/artifacts/autonomy/problem_triggered_acceptance/archive"
-index_file = "var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson"
+index_file = "var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl"

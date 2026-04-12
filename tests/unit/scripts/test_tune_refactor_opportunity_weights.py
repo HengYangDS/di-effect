@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from types import SimpleNamespace
 
 from scripts.maintenance import refactor_opportunity_scoring as scoring_support
 from scripts.maintenance import tune_refactor_opportunity_weights as tune_weights
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
@@ -17,7 +17,7 @@ from scripts.maintenance import tune_refactor_opportunity_weights as tune_weight
 
 def _profile_args(**overrides):
     values = {
-        'events_path': 'var/tools/agents/events.log',
+        'chronicle_path': 'var/system/chronicle.jsonl',
         'opportunities_json': 'var/artifacts/refactor/opportunities.json',
         'opportunities_history_glob': 'var/artifacts/refactor/history/opportunities_*.json',
         'output_json': 'var/artifacts/refactor/opportunity_weights.json',
@@ -41,18 +41,16 @@ def _profile_args(**overrides):
 
 def test_load_scoring_weights_extracts_nested_scoring_payload(tmp_path):
     path = tmp_path / 'opportunity_weights.json'
-    path.write_text(
-        json.dumps(
-            {
-                'scoring': {
-                    'signal_weights': {'module_size': 1.2},
-                    'domain_multipliers': {'core-architecture': 1.1},
-                }
-            },
-            ensure_ascii=True,
-        )
-        + '\n',
-        encoding='utf-8',
+    write_json_document_file(
+        path,
+        {
+            'scoring': {
+                'signal_weights': {'module_size': 1.2},
+                'domain_multipliers': {'core-architecture': 1.1},
+            }
+        },
+        indent=None,
+        ensure_ascii=True,
     )
 
     payload = scoring_support._load_scoring_weights(path)  # noqa: SLF001
@@ -84,6 +82,32 @@ def test_weighted_signal_score_preserves_zero_scores():
         )
         == 0
     )
+
+
+def test_opportunity_task_kernel_metadata_snapshot_merges_explicit_and_derived_fields():
+    payload = scoring_support.opportunity_task_kernel_metadata_snapshot(
+        {
+            'recommended_lane': 'kernel',
+            'action': 'extract-shared-kernel',
+            'signals': ['chronicle_compaction_required'],
+            'details': {
+                'chronicle_compaction_required': {
+                    'subject_ids': ['repo.kernel'],
+                    'transition_ids': ['transition.commit.repo.kernel'],
+                    'reuse_decisions': ['extract'],
+                }
+            },
+        }
+    )
+
+    assert payload == {
+        'recommended_lane': 'kernel',
+        'kernel_compaction_frontload': True,
+        'compaction_required': True,
+        'transition_reuse_decisions': ['extract'],
+        'subject_ids': ['repo.kernel'],
+        'transition_ids': ['transition.commit.repo.kernel'],
+    }
 
 
 def test_tune_scoring_adjusts_signal_and_domain_weights_from_metrics():

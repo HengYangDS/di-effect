@@ -3,6 +3,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.run import run_tests
 
 
@@ -62,3 +63,25 @@ def test_apply_basetemp_keeps_explicit_override_on_windows(monkeypatch, tmp_path
 
     assert resolved == ['--basetemp', str(basetemp), 'tests/unit']
     assert basetemp.parent.is_dir()
+
+
+def test_load_pytest_addopts_uses_test_runtime_policy(tmp_path: Path) -> None:
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {'tool': {'pytest': {'ini_options': {'addopts': '-q --cov=di_effect_core'}}}},
+    )
+
+    addopts = run_tests._load_pytest_addopts(tmp_path)  # noqa: SLF001
+
+    assert addopts == '-q --cov=di_effect_core'
+
+
+def test_load_cov_config_uses_test_runtime_policy(tmp_path: Path) -> None:
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {'tool': {'coverage': {'report': {'fail_under': 95, 'precision': 2}}}},
+    )
+
+    resolved = run_tests._load_cov_config(tmp_path)  # noqa: SLF001
+
+    assert resolved == (95.0, 2)

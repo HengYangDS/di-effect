@@ -339,11 +339,11 @@ def _read_archive_text(path: Path, text_by_path: Dict[Path, str]) -> str:
         text_by_path (Dict[Path, str]): Shared text cache.
 
     Returns:
-        str: File content decoded with archive-compatible defaults.
+        str: File content decoded as canonical UTF-8 text.
     """
     cached = text_by_path.get(path)
     if cached is not None:
         return cached
-    text = read_text(path, encoding='utf-8-sig', errors='replace')
+    text = read_text(path, encoding='utf-8')
     text_by_path[path] = text
     return text

@@ -13,15 +13,15 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.io.paths import format_path
-from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
@@ -137,15 +137,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run inventory coverage validation."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         inventory=inventory,
         max_uncovered_checks=max_uncovered_checks,
         max_uncovered_runs=max_uncovered_runs,
         warn_only=warn_only,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -163,8 +160,7 @@ def _load_inventory(path: Path) -> Dict[str, object]:
     """Load quality tooling inventory JSON payload."""
     if not path.exists():
         raise FileNotFoundError(str(path))
-    payload = json.loads(read_text(path, encoding='utf-8', errors='replace'))
-    return payload if isinstance(payload, dict) else {}
+    return load_json_mapping(path)
 
 
 def _list_value(payload: Dict[str, object], key: str) -> List[str]:

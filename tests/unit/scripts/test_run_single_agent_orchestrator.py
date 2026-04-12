@@ -5,7 +5,6 @@
 # ============================================================================
 
 import importlib
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,6 +12,9 @@ import pytest
 
 from di_effect_tooling.cli.runtime import typer
 from scripts.maintenance import run_single_agent_orchestrator as orchestrator
+from tests._json import load_json_mapping_file
+from tests._json import write_json_document_file
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -41,49 +43,54 @@ def test_build_decision_specs_merges_sources(tmp_path: Path):
     skills_path = tmp_path / 'var' / 'artifacts' / 'skills' / 'opportunities.json'
     refactor_path.parent.mkdir(parents=True, exist_ok=True)
     skills_path.parent.mkdir(parents=True, exist_ok=True)
-    refactor_path.write_text(
-        json.dumps(
-            {
-                'opportunities': [
-                    {
-                        'id': 'ref-1',
-                        'score': 42,
-                        'domain': 'quality-gates',
-                        'goal': 'Split module',
-                        'action': 'split-module',
-                        'risk_budget': 'medium',
-                        'confidence': 'high',
-                        'files': ['scripts/run/run_policy.py'],
-                        'acceptance': ['a'],
-                    }
-                ]
-            },
-            ensure_ascii=True,
-        )
-        + '\n',
-        encoding='utf-8',
+    write_json_document_file(
+        refactor_path,
+        {
+            'opportunities': [
+                {
+                    'id': 'ref-1',
+                    'score': 42,
+                    'domain': 'quality-gates',
+                    'goal': 'Split module',
+                    'action': 'split-module',
+                    'risk_budget': 'medium',
+                    'confidence': 'high',
+                    'recommended_lane': 'kernel',
+                    'signals': ['chronicle_compaction_required'],
+                    'details': {
+                        'chronicle_compaction_required': {
+                            'subject_ids': ['repo.kernel'],
+                            'transition_ids': ['transition.commit.repo.kernel'],
+                            'reuse_decisions': ['extract'],
+                        }
+                    },
+                    'files': ['scripts/run/run_policy.py'],
+                    'acceptance': ['a'],
+                }
+            ]
+        },
+        indent=None,
+        ensure_ascii=True,
     )
-    skills_path.write_text(
-        json.dumps(
-            {
-                'opportunities': [
-                    {
-                        'id': 'skill-1',
-                        'score': 30,
-                        'domain': 'skills-platform',
-                        'goal': 'Tune skill',
-                        'action': 'update-skill',
-                        'risk_budget': 'low',
-                        'confidence': 'medium',
-                        'files': ['skills/x/SKILL.md'],
-                        'acceptance': ['b'],
-                    }
-                ]
-            },
-            ensure_ascii=True,
-        )
-        + '\n',
-        encoding='utf-8',
+    write_json_document_file(
+        skills_path,
+        {
+            'opportunities': [
+                {
+                    'id': 'skill-1',
+                    'score': 30,
+                    'domain': 'skills-platform',
+                    'goal': 'Tune skill',
+                    'action': 'update-skill',
+                    'risk_budget': 'low',
+                    'confidence': 'medium',
+                    'files': ['skills/x/SKILL.md'],
+                    'acceptance': ['b'],
+                }
+            ]
+        },
+        indent=None,
+        ensure_ascii=True,
     )
 
     specs, counts = orchestrator._build_decision_specs(  # noqa: SLF001
@@ -93,15 +100,24 @@ def test_build_decision_specs_merges_sources(tmp_path: Path):
     assert counts == {'refactor': 1, 'skills': 1}
     assert len(specs) == 2
     assert specs[0]['id'] == 'ref-1'
+    assert specs[0]['recommended_lane'] == 'kernel'
+    assert specs[0]['kernel_compaction_frontload'] is True
+    assert specs[0]['compaction_required'] is True
+    assert specs[0]['transition_reuse_decisions'] == ['extract']
+    assert specs[0]['subject_ids'] == ['repo.kernel']
+    assert specs[0]['transition_ids'] == ['transition.commit.repo.kernel']
     assert specs[1]['id'] == 'skill-1'
+    assert specs[1]['kernel_compaction_frontload'] is False
 
 
 def test_role_architect_writes_decision_specs(tmp_path: Path):
     refactor_path = tmp_path / 'var' / 'artifacts' / 'refactor' / 'opportunities.json'
     refactor_path.parent.mkdir(parents=True, exist_ok=True)
-    refactor_path.write_text(
-        json.dumps({'opportunities': [{'id': 'ref-1', 'score': 11}]}, ensure_ascii=True) + '\n',
-        encoding='utf-8',
+    write_json_document_file(
+        refactor_path,
+        {'opportunities': [{'id': 'ref-1', 'score': 11}]},
+        indent=None,
+        ensure_ascii=True,
     )
     context = {
         'root': tmp_path,
@@ -110,7 +126,7 @@ def test_role_architect_writes_decision_specs(tmp_path: Path):
     }
     result = orchestrator._role_architect(context)  # noqa: SLF001
     assert result['exit_code'] == 0
-    payload = json.loads(context['decision_specs_path'].read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(context['decision_specs_path'])
     assert payload['items'][0]['id'] == 'ref-1'
 
 
@@ -232,7 +248,7 @@ def test_role_verifier_runs_diff_validation_before_ci(tmp_path: Path):
     }
     result = orchestrator._role_verifier(context)  # noqa: SLF001
     assert result['exit_code'] == 0
-    payload = json.loads(verify_report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(verify_report_path)
     commands = payload.get('commands')
     assert isinstance(commands, list)
     assert len(commands) == 2
@@ -276,7 +292,7 @@ def test_role_verifier_scheduled_mode_skips_ci_pipeline(monkeypatch, tmp_path: P
     )
     result = orchestrator._role_verifier(context)  # noqa: SLF001
     assert result['exit_code'] == 0
-    payload = json.loads(verify_report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(verify_report_path)
     commands = payload.get('commands')
     assert isinstance(commands, list)
     assert len(commands) == 1
@@ -308,28 +324,26 @@ def test_role_curator_uses_shared_learning_bundle_and_memory_maintenance(
     monkeypatch, tmp_path: Path
 ):
     (tmp_path / orchestrator.SKILLS_OPPORTUNITIES_JSON).parent.mkdir(parents=True, exist_ok=True)
-    (tmp_path / orchestrator.SKILLS_OPPORTUNITIES_JSON).write_text(
-        json.dumps(
-            {
-                'generated_at': '2026-03-31T04:30:00Z',
-                'diagnostics': {
-                    'status': 'no_recent_signals',
-                    'message': 'missing upstream inputs',
-                    'selected_domain_count': 0,
-                    'input_health': {
-                        'events_log': {'status': 'missing'},
-                        'assumptions_root': {'status': 'recent'},
-                        'tests_summary': {'status': 'recent'},
-                        'coverage_xml': {'status': 'recent'},
-                        'sync_task_report': {'status': 'recent'},
-                    },
+    write_json_document_file(
+        tmp_path / orchestrator.SKILLS_OPPORTUNITIES_JSON,
+        {
+            'generated_at': '2026-03-31T04:30:00Z',
+            'diagnostics': {
+                'status': 'no_recent_signals',
+                'message': 'missing upstream inputs',
+                'selected_domain_count': 0,
+                'input_health': {
+                    'chronicle': {'status': 'missing'},
+                    'assumptions_root': {'status': 'recent'},
+                    'tests_summary': {'status': 'recent'},
+                    'coverage_xml': {'status': 'recent'},
+                    'sync_task_report': {'status': 'recent'},
                 },
-                'opportunities': [],
             },
-            ensure_ascii=True,
-        )
-        + '\n',
-        encoding='utf-8',
+            'opportunities': [],
+        },
+        indent=None,
+        ensure_ascii=True,
     )
     captured = {'commands': []}
 
@@ -353,7 +367,7 @@ def test_role_curator_uses_shared_learning_bundle_and_memory_maintenance(
     assert result['status'] == 'ok'
     assert result['skill_discovery']['status'] == 'no_recent_signals'
     assert result['skill_discovery']['inputs_status'] == 'degraded'
-    assert result['skill_discovery']['degraded_inputs'] == ['events_log']
+    assert result['skill_discovery']['degraded_inputs'] == ['chronicle']
     commands = [' '.join(command) for command in captured['commands']]
     assert any(
         'scripts.maintenance.run_opportunity_learning_tune' in command for command in commands
@@ -373,7 +387,7 @@ def test_run_cycle_emits_skill_discovery_in_terminal_summary(monkeypatch, tmp_pa
         lambda *, root: {
             'status': 'no_recent_signals',
             'inputs_status': 'degraded',
-            'degraded_inputs': ['events_log'],
+            'degraded_inputs': ['chronicle'],
         },
     )
     monkeypatch.setattr(
@@ -442,28 +456,26 @@ def test_run_cycle_emits_reports(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(orchestrator, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(orchestrator, '_git_status_paths', lambda _root: [])
     (tmp_path / orchestrator.SKILLS_OPPORTUNITIES_JSON).parent.mkdir(parents=True, exist_ok=True)
-    (tmp_path / orchestrator.SKILLS_OPPORTUNITIES_JSON).write_text(
-        json.dumps(
-            {
-                'generated_at': '2026-03-31T04:31:00Z',
-                'diagnostics': {
-                    'status': 'opportunities_found',
-                    'message': 'ranked opportunities available',
-                    'selected_domain_count': 2,
-                    'input_health': {
-                        'events_log': {'status': 'recent'},
-                        'assumptions_root': {'status': 'recent'},
-                        'tests_summary': {'status': 'recent'},
-                        'coverage_xml': {'status': 'recent'},
-                        'sync_task_report': {'status': 'recent'},
-                    },
+    write_json_document_file(
+        tmp_path / orchestrator.SKILLS_OPPORTUNITIES_JSON,
+        {
+            'generated_at': '2026-03-31T04:31:00Z',
+            'diagnostics': {
+                'status': 'opportunities_found',
+                'message': 'ranked opportunities available',
+                'selected_domain_count': 2,
+                'input_health': {
+                    'chronicle': {'status': 'recent'},
+                    'assumptions_root': {'status': 'recent'},
+                    'tests_summary': {'status': 'recent'},
+                    'coverage_xml': {'status': 'recent'},
+                    'sync_task_report': {'status': 'recent'},
                 },
-                'opportunities': [{'id': 'skill-1'}, {'id': 'skill-2'}],
             },
-            ensure_ascii=True,
-        )
-        + '\n',
-        encoding='utf-8',
+            'opportunities': [{'id': 'skill-1'}, {'id': 'skill-2'}],
+        },
+        indent=None,
+        ensure_ascii=True,
     )
     monkeypatch.setattr(
         orchestrator,
@@ -509,7 +521,7 @@ def test_run_cycle_emits_reports(monkeypatch, tmp_path: Path):
     assert cycle_path.exists()
     assert (tmp_path / 'var' / 'artifacts' / 'autonomy' / 'events.jsonl').exists()
     assert (tmp_path / 'var' / 'tools' / 'autonomy' / 'memory' / 'autonomy_memory.sqlite').exists()
-    payload = json.loads(cycle_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(cycle_path)
     skill_discovery = payload['summary']['skill_discovery']
     assert skill_discovery['status'] == 'opportunities_found'
     assert skill_discovery['inputs_status'] == 'healthy'
@@ -526,9 +538,11 @@ def test_role_governor_fails_when_decision_spec_coverage_missing(monkeypatch, tm
     )
     decision_specs = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'decision_specs.json'
     decision_specs.parent.mkdir(parents=True, exist_ok=True)
-    decision_specs.write_text(
-        json.dumps({'items': [{'files': ['c.py']}]}, ensure_ascii=True) + '\n',
-        encoding='utf-8',
+    write_json_document_file(
+        decision_specs,
+        {'items': [{'files': ['c.py']}]},
+        indent=None,
+        ensure_ascii=True,
     )
     context = {
         'root': tmp_path,
@@ -552,7 +566,8 @@ def test_role_governor_fails_when_decision_spec_coverage_missing(monkeypatch, tm
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'run_single_agent_orchestrator.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -587,7 +602,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_RUN_SINGLE_AGENT_ORCHESTRATOR_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(orchestrator)

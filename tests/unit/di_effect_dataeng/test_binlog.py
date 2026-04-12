@@ -1,15 +1,10 @@
 """Tests for binlog CDC helpers."""
 
-# ============================================================================
-# Imports
-# ============================================================================
-
-import json
-
 from di_effect_data.io_runtime import IOManager
 from di_effect_dataeng.binlog import BINLOG_SEQ_MULTIPLIER
 from di_effect_dataeng.binlog import binlog_events_to_cdc
 from di_effect_dataeng.io_connectors.registry import register_binlog_io
+from tests._json import write_jsonl_documents_file
 
 # ============================================================================
 # Helpers
@@ -72,7 +67,7 @@ def test_binlog_events_to_cdc_normalizes_rows():
 def test_register_binlog_io_reads_jsonl(tmp_path):
     events = _sample_binlog_events()
     path = tmp_path / 'binlog.jsonl'
-    path.write_text('\n'.join(json.dumps(event) for event in events), encoding='utf-8')
+    write_jsonl_documents_file(path, events)
 
     manager = IOManager()
     register_binlog_io(manager)

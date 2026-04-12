@@ -18,7 +18,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -59,10 +59,10 @@ def generate(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate catalog.json and agent_manifest.json from DocOS control-plane files."""
-    args = SimpleNamespace(root=root, check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        root=root,
+        check=check,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -105,7 +105,7 @@ def _resolve_output_path(root: Path, output_path: Path) -> Path:
 
 def _check_artifact(path: Path, expected: str) -> bool:
     """Return whether one generated artifact differs from expected content."""
-    current = read_text(path, encoding='utf-8', errors='replace') if path.is_file() else ''
+    current = read_text(path, encoding='utf-8') if path.is_file() else ''
     if current == expected:
         return False
     emit_line('Out of date: {0}'.format(path))

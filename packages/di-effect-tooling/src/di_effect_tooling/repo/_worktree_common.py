@@ -11,12 +11,16 @@ Boundary: Pure git/path helpers only; no worktree creation logic.
 
 import os
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.process.commands import run_command
-from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
+from di_effect_tooling.repo._branch_naming_common import branch_name_slug
+
+if TYPE_CHECKING:
+    from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
 
 # ============================================================================
 # Exports
@@ -24,6 +28,7 @@ from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
 
 __all__ = [
     'assert_worktree_target_available',
+    'build_default_worktree_path',
     'clear_branch_upstream_if_matches',
     'same_path',
 ]
@@ -53,8 +58,22 @@ def same_path(left: Path, right: Path) -> bool:
     return os.path.normcase(str(left.resolve())) == os.path.normcase(str(right.resolve()))
 
 
+def build_default_worktree_path(primary_root: Path, branch_name: object) -> Path:
+    """Return the canonical sibling path for one linked worktree branch.
+
+    Args:
+        primary_root (Path): Primary checkout root.
+        branch_name (object): Canonical branch token assigned to the linked worktree.
+
+    Returns:
+        Path: Canonical sibling path for the linked worktree.
+    """
+    suffix = branch_name_slug(branch_name)
+    return primary_root.parent / '{0}-{1}'.format(primary_root.name, suffix)
+
+
 def assert_worktree_target_available(
-    worktrees: Tuple[WorktreeInfo, ...],
+    worktrees: Tuple['WorktreeInfo', ...],
     target_path: Path,
 ) -> None:
     """Reject conflicting linked-worktree target paths.
@@ -113,7 +132,6 @@ def clear_branch_upstream_if_matches(
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -153,7 +171,6 @@ def _resolve_branch_upstream(root: Path, *, branch_name: str) -> str:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()

@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_planning_archive_candidate_queue_dry_run as module
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -87,7 +87,7 @@ def test_run_writes_pass_report_without_gates(tmp_path, monkeypatch):
 
     exit_code = module._run(args)  # noqa: SLF001
     report_path = tmp_path / Path(args.report_json)
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
 
     assert exit_code == 0
     assert payload['summary']['status'] == 'pass'
@@ -107,7 +107,7 @@ def test_run_blocks_when_topic_metadata_missing(tmp_path, monkeypatch):
 
     exit_code = module._run(args)  # noqa: SLF001
     report_path = tmp_path / Path(args.report_json)
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
 
     assert exit_code == 1
     assert payload['summary']['status'] == 'blocked'

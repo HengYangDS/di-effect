@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-import json
+from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -12,6 +12,7 @@ from typing import List
 from typing import Optional
 
 import di_effect_tooling.work_tracking.youtrack_admin_recovery as module
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -45,7 +46,7 @@ def _email_detail(detail_id: str, email: str) -> dict:
 
 class _FakeHubApi(object):
     def __init__(self, *, user: dict, password: str) -> None:
-        self.user = json.loads(json.dumps(user))
+        self.user = deepcopy(user)
         self.active_password = str(password)
         self.create_counter = 0
 
@@ -54,7 +55,7 @@ class _FakeHubApi(object):
         if token.startswith('login:'):
             exact = token[6:]
             if str(self.user.get('login', '') or '') == exact:
-                return [json.loads(json.dumps(self.user))]
+                return [deepcopy(self.user)]
             return []
         haystack = [
             str(self.user.get('login', '') or ''),
@@ -64,18 +65,18 @@ class _FakeHubApi(object):
             for item in self.user.get('details', [])
         ]
         if any(token and token in item for item in haystack):
-            return [json.loads(json.dumps(self.user))]
+            return [deepcopy(self.user)]
         return []
 
     def get_user(self, user_id: str) -> Dict[str, object]:
         assert user_id == str(self.user.get('id'))
-        return json.loads(json.dumps(self.user))
+        return deepcopy(self.user)
 
     def list_user_details(self) -> List[Dict[str, object]]:
-        return json.loads(json.dumps(self.user.get('details', [])))
+        return deepcopy(self.user.get('details', []))
 
     def list_auth_modules(self) -> List[Dict[str, object]]:
-        return [json.loads(json.dumps(_AUTH_MODULE))]
+        return [deepcopy(_AUTH_MODULE)]
 
     def update_user(self, *, user_id: str, body: Dict[str, object]) -> Dict[str, object]:
         assert user_id == str(self.user.get('id'))
@@ -92,8 +93,8 @@ class _FakeHubApi(object):
                 if email.get('email') is None:
                     current.pop('email', None)
                 else:
-                    current['email'] = json.loads(json.dumps(email))
-        return json.loads(json.dumps(self.user))
+                    current['email'] = deepcopy(email)
+        return deepcopy(self.user)
 
     def delete_user_detail(self, *, user_id: str, detail_id: str) -> None:
         assert user_id == str(self.user.get('id'))
@@ -115,7 +116,7 @@ class _FakeHubApi(object):
         detail = _login_detail('created-{0}'.format(self.create_counter), login)
         self.user.setdefault('details', []).append(detail)
         self.active_password = str(password)
-        return json.loads(json.dumps(detail))
+        return deepcopy(detail)
 
     def resolve_credentials(
         self,
@@ -129,7 +130,7 @@ class _FakeHubApi(object):
             return None
         for item in self.user.get('details', []):
             if module.verification_helpers.detail_identifier(item) == str(username):
-                payload = json.loads(json.dumps(item))
+                payload = deepcopy(item)
                 payload['user'] = {
                     'id': str(self.user.get('id')),
                     'login': str(self.user.get('login')),
@@ -209,7 +210,7 @@ def test_run_reports_ready_when_runtime_is_already_converged(tmp_path, monkeypat
     exit_code = module.run(_args())
 
     report = tmp_path / Path('var/artifacts/work_tracking/youtrack_admin_recovery.test.json')
-    payload = json.loads(report.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report)
     assert exit_code == 0
     assert payload['status'] == 'ready'
     assert payload['metrics']['planned_actions'] == 0
@@ -244,7 +245,7 @@ def test_run_apply_resets_password_and_prunes_aliases(tmp_path, monkeypatch):
     )
 
     report = tmp_path / Path('var/artifacts/work_tracking/recovery.apply.json')
-    payload = json.loads(report.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report)
     assert exit_code == 0
     assert payload['status'] == 'applied'
     assert fake.user['login'] == 'admin'
@@ -277,7 +278,7 @@ def test_run_blocks_when_target_login_detail_is_missing_without_password(tmp_pat
     )
 
     report = tmp_path / Path('var/artifacts/work_tracking/recovery.blocked.json')
-    payload = json.loads(report.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report)
     assert exit_code == 1
     assert payload['status'] == 'blocked'
     assert any('target login detail is missing' in item for item in payload['blockers'])
@@ -311,7 +312,7 @@ def test_run_detects_duplicate_target_login_details(tmp_path, monkeypatch):
     exit_code = module.run(_args(output_json='var/artifacts/work_tracking/recovery.duplicate.json'))
 
     report = tmp_path / Path('var/artifacts/work_tracking/recovery.duplicate.json')
-    payload = json.loads(report.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report)
     assert exit_code == 1
     assert payload['status'] == 'changes-required'
     assert payload['metrics']['planned_actions'] == 1

@@ -130,7 +130,20 @@ def test_report_issues_emits_structured_failure_report(monkeypatch):
 
 def test_run_marks_config_baseline_as_non_default(monkeypatch):
     captured = {}
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *_args, **_kwargs: {'baseline': 'file'})
+    monkeypatch.setattr(
+        module,
+        'prepare_cli_args',
+        lambda *_args, **_kwargs: SimpleNamespace(
+            baseline=None,
+            baseline_is_default=True,
+            update_baseline=False,
+            no_baseline=False,
+            warn_only=False,
+            jobs=0,
+            paths=[],
+            applied_sources={'baseline': 'file'},
+        ),
+    )
     monkeypatch.setattr(
         module,
         '_run',

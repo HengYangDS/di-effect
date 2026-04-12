@@ -118,7 +118,6 @@ def _is_ancestor(root: Path, older: str, newer: str) -> bool:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode == 0:
         return True
@@ -140,7 +139,6 @@ def _has_unique_patch_commits(root: Path, *, upstream: str, head: str) -> bool:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()

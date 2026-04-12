@@ -46,7 +46,7 @@ def test_ensure_doc_metrics_payload_generates_canonical_metrics(monkeypatch, tmp
     target = tmp_path / 'var' / 'artifacts' / 'docs' / 'metrics.json'
     calls = []
 
-    def _load_json(path):  # noqa: ANN202
+    def _load_artifact_mapping(path, **_kwargs):  # noqa: ANN202
         if path == target and calls:
             return {'quality_indicators': {'documentation_health': 'good'}}
         return {}
@@ -55,7 +55,7 @@ def test_ensure_doc_metrics_payload_generates_canonical_metrics(monkeypatch, tmp
         calls.append((command, cwd))
 
     monkeypatch.setattr(module, '_DOC_METRICS_PATH', target.relative_to(tmp_path))
-    monkeypatch.setattr(module, '_load_json', _load_json)
+    monkeypatch.setattr(module, 'load_artifact_mapping', _load_artifact_mapping)
     monkeypatch.setattr(module, 'run_command', _run_command)
 
     payload = module._ensure_doc_metrics_payload(tmp_path, target)  # noqa: SLF001

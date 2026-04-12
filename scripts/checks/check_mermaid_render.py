@@ -23,9 +23,12 @@ from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.paths import format_path
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
@@ -35,7 +38,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
@@ -132,7 +135,8 @@ def run(
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run mermaid rendering for markdown files."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         root=root,
         mermaid_config=mermaid_config,
         output_dir=output_dir,
@@ -141,10 +145,6 @@ def run(
         forbid_legacy_neutral_theme=forbid_legacy_neutral_theme,
         strip_default_renderer=strip_default_renderer,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -235,7 +235,7 @@ def _expand_paths(paths: List[Path], repo: Path) -> List[Path]:
 def _extract_blocks(path: Path) -> List[Tuple[int, str]]:
     """Extract Mermaid code blocks from a markdown file."""
     try:
-        lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+        lines = read_lines(path, encoding='utf-8')
     except OSError:
         return []
     blocks: List[Tuple[int, str]] = []
@@ -334,26 +334,14 @@ def _read_artifact_index(path: Path) -> Dict[str, str]:
     if not path.is_file():
         return {}
     try:
-        payload = json.loads(read_text(path, encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
-        return {}
-    if not isinstance(payload, dict):
+        payload = load_optional_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return {}
     result: Dict[str, str] = {}
     for key, value in payload.items():
         if isinstance(key, str) and isinstance(value, str):
             result[key] = value
     return result
-
-
-def _write_artifact_index(path: Path, payload: Dict[str, str]) -> None:
-    """Write artifact index JSON for cache lifecycle management."""
-    write_text(
-        path,
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-        newline='\n',
-    )
 
 
 def _prune_stale_scope_artifacts(
@@ -625,7 +613,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
             expected_svg_names=expected_svg_names,
         )
         try:
-            _write_artifact_index(artifact_index_path, artifact_index)
+            write_json_mapping(artifact_index_path, artifact_index)
         except OSError as exc:
             emit_check_error(
                 'Mermaid render',
@@ -749,7 +737,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
         expected_svg_names=expected_svg_names,
     )
     try:
-        _write_artifact_index(artifact_index_path, artifact_index)
+        write_json_mapping(artifact_index_path, artifact_index)
     except OSError as exc:
         emit_check_error(
             'Mermaid render',

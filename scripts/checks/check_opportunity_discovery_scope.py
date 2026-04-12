@@ -105,9 +105,7 @@ def _collect_issues(
     for required in REQUIRED_SURFACES:
         if not _covers_required_surface(prefixes=refactor_scope, required=required):
             issues.append(
-                'refactor_profile_signals.PYTHON_PROFILE_PREFIXES missing `{0}`'.format(
-                    required
-                )
+                'refactor_profile_signals.PYTHON_PROFILE_PREFIXES missing `{0}`'.format(required)
             )
         if not _covers_required_surface(prefixes=skill_scope, required=required):
             issues.append(

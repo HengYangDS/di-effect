@@ -16,6 +16,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_tooling.repo.external_quality_tool_catalog import external_quality_tool_names
 from di_effect_tooling.repo.gitlab_ci_validation_runtime import GITLAB_VALIDATOR_TOOL_NAMES
 
@@ -127,7 +128,7 @@ def collect_docker_ci_toolchain_status(  # noqa: PLR0913
         probe_code,
     ]
     result = safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
-    if _coerce_int(result.get('returncode', 1), default=1) != 0:
+    if normalize_int(result.get('returncode', 1), default=1) != 0:
         return not_checked(
             reason='docker_compose_exec_failed',
             extras={
@@ -157,23 +158,3 @@ def collect_docker_ci_toolchain_status(  # noqa: PLR0913
     payload['gitlab_validator_available'] = bool(payload['gitlab_validator_backends'])
     payload['command'] = command
     return payload
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _coerce_int(value: object, default: int = 0) -> int:
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return default
-    return default

@@ -19,6 +19,7 @@ from typing import cast
 
 from typing_extensions import Protocol
 
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -197,27 +198,7 @@ def _score_sort_key(item: Dict[str, object]) -> int:
     Returns:
         int: Score value.
     """
-    return _coerce_int(item.get('score'))
-
-
-def _coerce_int(value: object) -> int:
-    """Coerce a value to int for scoring.
-
-    Args:
-        value (object): Value to coerce.
-
-    Returns:
-        int: Coerced integer (0 on failure).
-    """
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, str):
-        stripped = value.strip()
-        if stripped.isdigit():
-            return int(stripped)
-    return 0
+    return normalize_int(item.get('score'))
 
 
 # ============================================================================
