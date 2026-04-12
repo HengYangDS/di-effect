@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
-
 from typer.testing import CliRunner
 
 import di_effect_cli.doctor.app as doctor_app
 import di_effect_cli.doctor.plugins as plugins
+from tests._json import load_json_mapping_file
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Tests
@@ -33,7 +33,7 @@ def test_plugins_command_strict_no_plugins_writes_snapshot(monkeypatch, tmp_path
     assert 'No plugins discovered.' in result.output
     snapshot = tmp_path / 'cli_plugins.json'
     assert snapshot.exists()
-    payload = json.loads(snapshot.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(snapshot)
     assert payload['plugins'] == []
 
 
@@ -109,7 +109,7 @@ def test_plugins_command_strict_failure(monkeypatch, tmp_path):
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--check'])
     assert result.exit_code == 1
     assert 'Plugin check failed.' in result.output
-    payload = json.loads((tmp_path / 'cli_plugins.json').read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(tmp_path / 'cli_plugins.json')
     assert payload['plugins'][0]['status'] == 'invalid'
 
 
@@ -150,7 +150,7 @@ def test_plugins_command_json_output(monkeypatch):
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--json'])
     assert result.exit_code == 0
-    payload = json.loads(result.output)
+    payload = parse_json_mapping_text(result.output)
     assert payload['plugins'][0]['name'] == 'alpha'
 
 
@@ -169,7 +169,7 @@ def test_plugins_command_json_strict_failure(monkeypatch, tmp_path):
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--json', '--check'])
     assert result.exit_code == 1
-    payload = json.loads(result.output)
+    payload = parse_json_mapping_text(result.output)
     assert payload['plugins'][0]['status'] == 'invalid'
 
 

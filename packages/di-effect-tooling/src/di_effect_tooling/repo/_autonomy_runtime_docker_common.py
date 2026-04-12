@@ -17,6 +17,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_tooling.process.commands import run_command
 
 
@@ -64,7 +65,7 @@ def _collect_single_docker_service_status(
         ],
         timeout_seconds=timeout_seconds,
     )
-    if _coerce_int(container_id_probe.get('returncode', 1), default=1) != 0:
+    if normalize_int(container_id_probe.get('returncode', 1), default=1) != 0:
         return service_status
 
     container_ids = [
@@ -82,14 +83,14 @@ def _collect_single_docker_service_status(
         ['docker', 'inspect', container_id, '--format', '{{.Name}}'],
         timeout_seconds=timeout_seconds,
     )
-    if _coerce_int(name_probe.get('returncode', 1), default=1) == 0:
+    if normalize_int(name_probe.get('returncode', 1), default=1) == 0:
         service_status['container_name'] = str(name_probe.get('stdout') or '').strip().lstrip('/')
 
     inspect = _safe_run_command(
         ['docker', 'inspect', container_id, '--format', '{{json .State}}'],
         timeout_seconds=timeout_seconds,
     )
-    if _coerce_int(inspect.get('returncode', 1), default=1) != 0:
+    if normalize_int(inspect.get('returncode', 1), default=1) != 0:
         return service_status
 
     raw = str(inspect.get('stdout') or '').strip()
@@ -181,7 +182,7 @@ def _docker_down(
         '--remove-orphans',
     ]
     result = _safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
-    code = _coerce_int(result.get('returncode', 1), default=1)
+    code = normalize_int(result.get('returncode', 1), default=1)
     return {
         'exit_code': code,
         'issues': [] if code == 0 else ['docker_compose_down_failed'],
@@ -251,7 +252,7 @@ def _docker_exec_autonomy_service(
 
     result = _safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
     return {
-        'exit_code': _coerce_int(result.get('returncode', 1), default=1),
+        'exit_code': normalize_int(result.get('returncode', 1), default=1),
         'command': command,
         'stdout': result.get('stdout', ''),
         'stderr': result.get('stderr', ''),
@@ -309,21 +310,6 @@ def _required_services_ready(*, status: Dict[str, object], require_healthy: bool
     if not bool(status.get('all_required_running')):
         return False
     return not (require_healthy and not bool(status.get('all_required_healthy')))
-
-
-def _coerce_int(value: object, default: int = 0) -> int:
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return default
-    return default
 
 
 def _safe_run_command(

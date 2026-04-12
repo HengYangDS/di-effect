@@ -140,6 +140,10 @@ def test_build_data_map_snapshot_overrides_and_multi_specs():
     assert overridden['tier'] == 'silver'
     assert overridden['classification'] == 'internal'
     assert overridden['schema']['name'] == 'raw-orders'
+    assert datasets['ds://raw/orders']['outputs'] == ['ds://curated/orders']
+    assert datasets['ds://curated/orders']['inputs'] == ['ds://raw/orders']
+    assert datasets['ds://curated/orders']['outputs'] == ['ds://feature/orders']
+    assert datasets['ds://feature/orders']['inputs'] == ['ds://curated/orders']
 
 
 def test_filter_data_map_snapshot():

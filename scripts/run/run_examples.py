@@ -6,13 +6,12 @@
 
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Optional
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EVIDENCE_DIR_OPTION
@@ -50,19 +49,21 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
-        verbose_output=verbose_output,
-        evidence_dir=evidence_dir,
-        evidence_tag=evidence_tag,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        verbose_output=verbose_output,
+        evidence_dir=evidence_dir,
+        evidence_tag=evidence_tag,
     )
+    return _run(args)
+
+
+def _run(args) -> int:
+    """Execute the prepared command."""
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     env = apply_pythonpath()

@@ -15,10 +15,10 @@ from typing import List
 from typing import Optional
 from typing import cast
 
-from di_effect_tooling.repo.skill_discovery.health import count_recent_event_rows
+from di_effect_tooling.repo.skill_discovery.health import count_recent_chronicle_rows
 from di_effect_tooling.repo.skill_discovery.health import summarize_input_health
-from di_effect_tooling.workflow.telemetry import parse_float
-from di_effect_tooling.workflow.telemetry import parse_int
+from di_effect_tooling.workflow.coercion import parse_float
+from di_effect_tooling.workflow.coercion import parse_int
 
 # ============================================================================
 # Exports
@@ -81,7 +81,7 @@ def build_skill_discovery_diagnostics(
     *,
     opportunities: List[Dict[str, object]],
     evaluation_trace: List[Dict[str, object]],
-    event_rows: List[Dict[str, object]],
+    chronicle_rows: List[Dict[str, object]],
     cutoff: datetime,
     assumptions: List[Dict[str, object]],
     input_health: Dict[str, Dict[str, object]],
@@ -93,7 +93,7 @@ def build_skill_discovery_diagnostics(
     Args:
         opportunities (List[Dict[str, object]]): Selected opportunities.
         evaluation_trace (List[Dict[str, object]]): Filtered-domain trace.
-        event_rows (List[Dict[str, object]]): Raw event rows.
+        chronicle_rows (List[Dict[str, object]]): Raw chronicle rows.
         cutoff (datetime): Discovery-window cutoff.
         assumptions (List[Dict[str, object]]): In-window assumptions.
         input_health (Dict[str, Dict[str, object]]): Input-health map.
@@ -148,8 +148,8 @@ def build_skill_discovery_diagnostics(
         'primary_skip_reason': primary_skip_reason,
         'skip_reasons': filtered_reason_counts,
         'input_counts': {
-            'event_rows_total': len(event_rows),
-            'event_rows_in_window': count_recent_event_rows(event_rows, cutoff),
+            'chronicle_rows_total': len(chronicle_rows),
+            'chronicle_rows_in_window': count_recent_chronicle_rows(chronicle_rows, cutoff),
             'assumptions_in_window': len(assumptions),
             'skills_catalog_size': int(skill_count),
         },
@@ -213,9 +213,9 @@ def render_skill_discovery_diagnostics_markdown(diagnostics: object) -> List[str
         input_counts = diagnostics.get('input_counts')
         if isinstance(input_counts, dict):
             lines.append(
-                '- Inputs: event_rows={0} ({1} in window), assumptions={2}, skills={3}'.format(
-                    input_counts.get('event_rows_total', 0),
-                    input_counts.get('event_rows_in_window', 0),
+                '- Inputs: chronicle_rows={0} ({1} in window), assumptions={2}, skills={3}'.format(
+                    input_counts.get('chronicle_rows_total', 0),
+                    input_counts.get('chronicle_rows_in_window', 0),
                     input_counts.get('assumptions_in_window', 0),
                     input_counts.get('skills_catalog_size', 0),
                 )
@@ -224,7 +224,7 @@ def render_skill_discovery_diagnostics_markdown(diagnostics: object) -> List[str
         if isinstance(input_health, dict):
             lines.append('- Input health:')
             for name in (
-                'events_log',
+                'chronicle',
                 'assumptions_root',
                 'tests_summary',
                 'coverage_xml',

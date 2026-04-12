@@ -19,16 +19,16 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.python.policy import get_python_default
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import iter_package_dirs
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.ruff_policy import get_ruff_line_length
 from scripts.sync._ide_settings_lock import _ide_sync_lock
 from scripts.sync._ide_settings_xml import _find_component
 from scripts.sync._ide_settings_xml import _parse_xml
@@ -120,7 +120,12 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         check=check,
         ide_dir=ide_dir,
         sdk_name=sdk_name,
@@ -129,34 +134,12 @@ def run(  # noqa: PLR0913
         mypy_path=mypy_path,
         run_on_save=run_on_save,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
     return _run(args)
 
 
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _resolve_line_length(data: dict) -> int:
-    """Resolve line length."""
-    tool = data.get('tool')
-    if not isinstance(tool, dict):
-        return 100
-    ruff = tool.get('ruff')
-    if not isinstance(ruff, dict):
-        return 100
-    line_length = ruff.get('line-length')
-    if isinstance(line_length, int):
-        return line_length
-    return 100
 
 
 def _sync_misc(path: Path, sdk_name: Optional[str]) -> str:
@@ -673,9 +656,7 @@ def _emit_sync_result(*, check: bool, changed: List[str]) -> int:
 
 def _run_locked(args: SimpleNamespace, root: Path, idea_dir: Path) -> int:
     """Run once the sync lock has been acquired."""
-    pyproject = root / 'pyproject.toml'
-    data = load_pyproject(pyproject)
-    line_length = _resolve_line_length(data)
+    line_length = get_ruff_line_length(root)
     python_default = get_python_default(root)
     sdk_name = (
         args.sdk_name

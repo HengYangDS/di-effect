@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import shutil
 from datetime import datetime
 from datetime import timezone
@@ -12,10 +11,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -89,7 +89,12 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         artifacts_dir=artifacts_dir,
         run_id=run_id,
         clean=clean,
@@ -97,15 +102,12 @@ def run(
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
+    return _run(args)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute the data platform golden path."""
     root = repo_root()
     _bootstrap_sys_path(root)
     from examples.quant_scenarios.fundamental_pit import run_a_share_fundamental_pit
@@ -142,10 +144,15 @@ def run(
     exit_code = 1
     try:
         payload = run_a_share_fundamental_pit(base_dir=artifacts_dir, keep_artifacts=True)
-        with summary_path.open('w', encoding='utf-8', newline='\n') as handle:
-            handle.write(
-                json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True, default=str) + '\n'
-            )
+        write_json_document(
+            summary_path,
+            payload,
+            indent=2,
+            sort_keys=True,
+            ensure_ascii=True,
+            default=str,
+            encoding='utf-8',
+        )
         evidence.emit('Golden path completed successfully.')
         exit_code = 0
         return 0

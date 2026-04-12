@@ -15,7 +15,7 @@ from scripts.maintenance import tune_refactor_sync_policy as tune_policy
 
 def _profile_args(**overrides):
     values = {
-        'events_path': 'var/tools/agents/events.log',
+        'chronicle_path': 'var/system/chronicle.jsonl',
         'opportunities_json': 'var/artifacts/refactor/opportunities.json',
         'opportunities_history_glob': 'var/artifacts/refactor/history/opportunities_*.json',
         'output_json': 'var/artifacts/refactor/opportunity_sync_policy.json',
@@ -129,6 +129,34 @@ def test_tune_thresholds_relaxes_policy_on_strong_outcomes_and_low_volume():
     assert thresholds['apply_mode'] == 'full'
     assert thresholds['canary_create_limit'] == 2
     assert metrics['candidate_selected_ratio'] == 0.1
+
+
+def test_selected_ratio_frontloads_kernel_compaction_candidates():
+    pool = [
+        {
+            'score': 16,
+            'priority': 3,
+            'utility_score': 16.0,
+            'promotion_ready': True,
+            'destructive_candidate': False,
+            'kernel_compaction_frontload': True,
+        },
+        {
+            'score': 16,
+            'priority': 1,
+            'utility_score': 16.0,
+            'promotion_ready': True,
+            'destructive_candidate': False,
+            'kernel_compaction_frontload': False,
+        },
+    ]
+
+    ratio = tune_policy._selected_ratio(  # noqa: SLF001
+        pool,
+        tune_policy.DEFAULT_THRESHOLDS,
+    )
+
+    assert ratio == 0.5
 
 
 def test_apply_drift_guard_caps_threshold_deltas():

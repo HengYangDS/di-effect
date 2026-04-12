@@ -6,6 +6,7 @@
 
 import ast
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
@@ -26,6 +27,10 @@ def _write(path: Path, text: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding='utf-8')
     return path
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 
 def _non_empty_lines(count: int) -> list:
@@ -250,7 +255,7 @@ def test_script_shared_context_allows_public_shared_helpers(tmp_path):
 def test_run_emits_failure_report(monkeypatch, tmp_path, capsys):
     offender = tmp_path / 'packages' / 'demo.py'
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, '_load_schema', lambda path, root=None: {})
@@ -297,7 +302,7 @@ def test_run_emits_failure_report(monkeypatch, tmp_path, capsys):
 def test_run_skips_when_no_explicit_governed_code_files(monkeypatch, tmp_path):
     messages = []
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, '_load_schema', lambda path, root=None: {})
@@ -333,7 +338,7 @@ def test_run_skips_when_no_explicit_governed_code_files(monkeypatch, tmp_path):
 
 def test_run_changed_only_skips_full_target_resolution(monkeypatch, tmp_path):
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, '_load_schema', lambda path, root=None: {})
@@ -467,7 +472,7 @@ def test_run_emits_error_when_schema_is_not_a_json_object(monkeypatch, tmp_path)
         messages.append(message)
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, 'SCHEMA_PATH', schema_path)
@@ -558,7 +563,7 @@ def test_run_passes_when_findings_match_module_layout_baseline(monkeypatch, tmp_
         },
     )
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
@@ -615,7 +620,7 @@ def test_run_passes_when_findings_match_module_layout_baseline(monkeypatch, tmp_
 def test_run_refresh_baseline_emits_success_detail(monkeypatch, tmp_path):
     messages = []
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, '_load_schema', lambda path, root=None: {})

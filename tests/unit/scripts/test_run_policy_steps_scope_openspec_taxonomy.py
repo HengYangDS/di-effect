@@ -1,12 +1,12 @@
-﻿"""Tests for scoped OpenSpec taxonomy overview policy wiring in run_policy."""
+"""Tests for scoped OpenSpec taxonomy overview policy wiring in run_policy."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import di_effect_tooling.repo.policy.change_flags as policy_change_flags
+import di_effect_tooling.repo.policy.shared as policy_shared
 from scripts.run import run_policy
-from scripts.run.policy import change_flags as policy_change_flags
-from scripts.run.policy import shared as policy_shared
 
 # ============================================================================
 # Tests
@@ -48,4 +48,3 @@ def test_policy_steps_skip_openspec_taxonomy_overview_without_relevant_changes(t
         )
         is False
     )
-

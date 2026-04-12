@@ -12,7 +12,6 @@ Boundary: Reads git worktree state and staged index scope only; never mutates re
 import os
 import subprocess
 from pathlib import Path
-from types import SimpleNamespace
 from typing import List
 from typing import Mapping
 from typing import NamedTuple
@@ -25,7 +24,7 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
@@ -76,10 +75,8 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the primary-worktree mutation check."""
-    args = SimpleNamespace()
-    apply_cli_options(
+    prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -259,7 +256,6 @@ def _staged_tracked_files(root: Path) -> Optional[List[str]]:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         return None

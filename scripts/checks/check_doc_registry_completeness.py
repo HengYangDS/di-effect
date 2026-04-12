@@ -17,15 +17,16 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import iter_registry_documents
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 # ============================================================================
@@ -65,14 +66,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the registry completeness check."""
-    args = SimpleNamespace(registry=registry)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        registry=registry,
     )
     return _run(args)
 
@@ -86,11 +86,7 @@ def _check_registry_completeness(
     registry_path: Path = _DEFAULT_REGISTRY,
 ) -> List[str]:
     """Return list of violation messages (empty == pass)."""
-    text = registry_path.read_text('utf-8')
-    data = tomllib.loads(text)
-    docs = data.get('documents')
-    if not isinstance(docs, list):
-        docs = data.get('entries', [])
+    docs = iter_registry_documents(load_toml_mapping(registry_path))
 
     violations: List[str] = []
     for i, entry in enumerate(docs):

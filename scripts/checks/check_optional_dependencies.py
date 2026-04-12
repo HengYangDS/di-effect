@@ -5,9 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Set
@@ -22,14 +19,18 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
+from di_effect_tooling.cli.package_metadata_runtime import PACKAGE_METADATA_ERROR_EXIT_CODE
+from di_effect_tooling.cli.package_metadata_runtime import (
+    collect_package_records_or_emit_check_error,
+)
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.optional_dependencies_policy import OPTIONAL_DEPENDENCIES_IGNORE_UNUSED
 from di_effect_tooling.repo.optional_dependencies_policy import OPTIONAL_DEPENDENCIES_USAGE_PATTERN
-from di_effect_tooling.repo.packages import iter_package_dirs
+from di_effect_tooling.repo.package_catalog import PackageRecord
+from di_effect_tooling.repo.package_catalog import extract_package_optional_dependencies
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -37,6 +38,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+CHECK_TITLE = 'Optional dependency usage'
 
 
 OPTIONAL_PATTERN = OPTIONAL_DEPENDENCIES_USAGE_PATTERN
@@ -64,14 +66,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(verbose=verbose)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        verbose=verbose,
     )
     return _run(args)
 
@@ -81,53 +82,25 @@ def run(
 # ============================================================================
 
 
-def _project_name(pyproject: Dict[str, object]) -> str:
-    """Return project name."""
-    project = pyproject.get('project')
-    if not isinstance(project, dict):
-        return ''
-    name = project.get('name')
-    return name if isinstance(name, str) else ''
-
-
-def _optional_dep_table(pyproject: Dict[str, object], source_label: str) -> Dict[str, object]:
-    """Return optional dep table."""
-    project = pyproject.get('project')
-    if not isinstance(project, dict):
-        return {}
-    optional_deps = project.get('optional-dependencies') or {}
-    if not isinstance(optional_deps, dict):
-        raise TypeError(f'Invalid optional-dependencies in {source_label}')
-    return optional_deps
-
-
-def _iter_optional_deps(optional_deps: Dict[str, object], source_label: str) -> Iterable[str]:
-    """Return iter optional deps."""
-    for deps in optional_deps.values():
-        if deps is None:
-            continue
-        if not isinstance(deps, list):
-            raise TypeError(f'Invalid optional dependency list in {source_label}')
-        for dep in deps:
-            if not isinstance(dep, str):
-                raise TypeError(f'Invalid dependency entry in {source_label}: {dep!r}')
-            yield dep
-
-
-def _extract_optional_dependencies(
-    pyproject: Dict[str, object],
-    source_label: str,
-) -> Set[str]:
+def _extract_optional_dependencies(package: PackageRecord) -> Set[str]:
     """Extract optional dependencies."""
-    project_name = _project_name(pyproject)
-    optional_deps = _optional_dep_table(pyproject, source_label)
     names: Set[str] = set()
-    for dep in _iter_optional_deps(optional_deps, source_label):
-        if _is_self_extra(dep, project_name):
-            continue
-        name = parse_requirement_name(dep)
-        if name:
-            names.add(name)
+    for dependencies in extract_package_optional_dependencies(package).values():
+        for dependency in dependencies:
+            if _is_self_extra(dependency, package.name):
+                continue
+            name = parse_requirement_name(dependency)
+            if name:
+                names.add(name)
+    return names
+
+
+def _scan_optional_usage(src_dir: Path) -> Set[str]:
+    """Scan optional usage."""
+    names: Set[str] = set()
+    for path in iter_repo_paths_by_suffix(src_dir, suffixes=['.py']):
+        text = read_text(path, encoding='utf-8')
+        names.update(match.lower() for match in OPTIONAL_PATTERN.findall(text))
     return names
 
 
@@ -139,22 +112,6 @@ def _is_self_extra(requirement: str, project_name: str) -> bool:
     if not base.startswith(f'{project_name}['):
         return False
     return base.endswith(']')
-
-
-def _scan_optional_usage(src_dir: Path) -> Set[str]:
-    """Scan optional usage."""
-    names: Set[str] = set()
-    for path in iter_repo_paths_by_suffix(src_dir, suffixes=['.py']):
-        text = read_text(path, encoding='utf-8')
-        names.update(match.lower() for match in OPTIONAL_PATTERN.findall(text))
-    return names
-def _format_pyproject_error(rel_path: str, exc: ValueError) -> str:
-    """Return one stable repo-relative pyproject error message."""
-    message = str(exc).strip()
-    prefix = 'pyproject.toml: '
-    if message.startswith(prefix):
-        message = message[len(prefix) :]
-    return '{0}: {1}'.format(rel_path, message)
 
 
 def _render_mismatch_issue(
@@ -179,40 +136,36 @@ def _run(args) -> int:
     """Run."""
     root = repo_root()
     mismatches: List[Tuple[str, Set[str], Set[str]]] = []
+    package_records = collect_package_records_or_emit_check_error(CHECK_TITLE, root=root)
+    if package_records is None:
+        return PACKAGE_METADATA_ERROR_EXIT_CODE
 
-    for package_dir in iter_package_dirs(root):
-        pyproject = package_dir / 'pyproject.toml'
-        src_dir = package_dir / 'src'
-        if not pyproject.exists() or not src_dir.exists():
+    for package in package_records:
+        src_dir = package.directory / 'src'
+        if not src_dir.exists():
             continue
-        rel_path = pyproject.relative_to(root).as_posix()
         try:
-            optional_deps = _extract_optional_dependencies(load_pyproject(pyproject), rel_path)
-        except ValueError as exc:
-            emit_check_error(
-                'Optional dependency usage', reason=_format_pyproject_error(rel_path, exc)
-            )
-            return 2
+            optional_deps = _extract_optional_dependencies(package)
         except TypeError as exc:
-            emit_check_error('Optional dependency usage', reason=str(exc))
-            return 2
+            emit_check_error(CHECK_TITLE, reason=str(exc))
+            return PACKAGE_METADATA_ERROR_EXIT_CODE
         optional_usage = _scan_optional_usage(src_dir)
         missing = optional_usage - optional_deps
-        ignore_unused = IGNORE_UNUSED.get(package_dir.name, set())
+        ignore_unused = IGNORE_UNUSED.get(package.directory_name, set())
         unused = {name for name in optional_deps - optional_usage if name not in ignore_unused}
         if missing or unused:
-            mismatches.append((package_dir.name, missing, unused))
+            mismatches.append((package.directory_name, missing, unused))
 
     if not mismatches:
         emit_check_success(
-            'Optional dependency usage',
+            CHECK_TITLE,
             detail='all optional() usages match package optional-dependencies',
         )
         return 0
 
     mismatches.sort(key=lambda item: item[0])
     emit_check_failure_report(
-        'Optional dependency usage',
+        CHECK_TITLE,
         rows=[('Packages', len(mismatches))],
         issues=[
             _render_mismatch_issue(

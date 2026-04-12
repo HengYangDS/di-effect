@@ -15,9 +15,12 @@ from typing import Optional
 from typing import Tuple
 from urllib.parse import urlparse
 
+from di_effect_adapters.object_store import coerce_object_payload_bytes
+
+from di_effect_core.normalize.numbers import normalize_float
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
-from di_effect_dataeng.io_connectors.base import _coerce_bytes
 
 # ============================================================================
 # Exports
@@ -88,7 +91,7 @@ def _write_ftp_object(
         int: Computed result.
     """
     ftp, path = _resolve_ftp_client(uri, params=params, ftp_class=ftp_class)
-    payload = _coerce_bytes(data)
+    payload = coerce_object_payload_bytes(data)
     stor = getattr(ftp, 'storbinary', None)
     stor = require_callable(stor, message='ftp storbinary not found')
     stor('STOR ' + path, BytesIO(payload))
@@ -141,9 +144,9 @@ def _resolve_ftp_client(  # noqa: C901
     connector = getattr(ftp, 'connect', None)
     if callable(connector):
         if timeout is not None:
-            connector(host_value, _coerce_int(port, default=21), timeout=_coerce_float(timeout))
+            connector(host_value, normalize_int(port, default=21), timeout=normalize_float(timeout))
         else:
-            connector(host_value, _coerce_int(port, default=21))
+            connector(host_value, normalize_int(port, default=21))
     login = getattr(ftp, 'login', None)
     if callable(login):
         if username_value or password_value:
@@ -158,52 +161,3 @@ def _resolve_ftp_client(  # noqa: C901
     if not path:
         raise ValueError('ftp uri must include a path')
     return ftp, path
-
-
-def _coerce_int(value: object, default: int) -> int:
-    """Coerce int.
-
-    Args:
-        value (object): Input value.
-        default (int): Input default.
-
-    Returns:
-        int: Computed result.
-    """
-    if value is None:
-        return default
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return default
-    return default
-
-
-def _coerce_float(value: object) -> float:
-    """Coerce float.
-
-    Args:
-        value (object): Input value.
-
-    Returns:
-        float: Computed result.
-
-    Raises:
-        ValueError: Raised when the operation fails.
-    """
-    if value is None:
-        raise ValueError('timeout_s must be provided')
-    if isinstance(value, bool):
-        return float(int(value))
-    if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
-        return float(value)
-    return float(str(value))

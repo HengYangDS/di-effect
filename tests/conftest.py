@@ -6,7 +6,6 @@
 
 import contextlib
 import importlib.util
-import json
 import os
 import platform
 import sqlite3
@@ -41,6 +40,7 @@ from tests._factories import adapter_context_factory as adapter_context_factory_
 from tests._factories import pipeline_spec_factory as pipeline_spec_factory_source
 from tests._factories import run_context_factory as run_context_factory_source
 from tests._factories import step_spec_factory as step_spec_factory_source
+from tests._json import write_json_document_file
 from tests._snapshots import Snapshot
 
 # ============================================================================
@@ -959,7 +959,7 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         report_base.parent.mkdir(parents=True, exist_ok=True)
         json_path = Path(str(report_base) + '.json')
         md_path = Path(str(report_base) + '.md')
-        json_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+        write_json_document_file(json_path, payload, indent=2, sort_keys=False)
         md_path.write_text(_render_report_markdown(payload), encoding='utf-8')
     state['_written'] = True
 
@@ -977,7 +977,7 @@ def pytest_sessionfinish(session, exitstatus):
         report_base.parent.mkdir(parents=True, exist_ok=True)
         json_path = Path(str(report_base) + '.json')
         md_path = Path(str(report_base) + '.md')
-        json_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+        write_json_document_file(json_path, payload, indent=2, sort_keys=False)
         md_path.write_text(_render_report_markdown(payload), encoding='utf-8')
     state['_written'] = True
 

@@ -17,7 +17,7 @@ from typing import Tuple
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.repo.openspec_spec.validation import OPEN_SPEC_CONTROL_NAMES
 from di_effect_tooling.repo.openspec_spec.validation import is_archive_openspec_path
-from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.repo.paths.strings import normalize_rel_path
 
 # ============================================================================
 # Exports
@@ -230,7 +230,7 @@ def _normalize_changed_path(path: str) -> str:
     Returns:
         str: Normalized path using forward slashes.
     """
-    return normalize_slash_path(path).lstrip('./')
+    return normalize_rel_path(path)
 
 
 def _paths_have_prefix(

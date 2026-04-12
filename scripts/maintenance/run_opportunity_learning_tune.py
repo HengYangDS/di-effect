@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from datetime import datetime
 from datetime import timedelta
@@ -20,10 +19,11 @@ import di_effect_tooling.repo.opportunity_learning_runtime as learning_tune_runt
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
@@ -34,8 +34,8 @@ from di_effect_tooling.repo.opportunity_learning_runtime import load_refactor_sy
 from di_effect_tooling.repo.opportunity_learning_runtime import load_skill_discovery_health
 from di_effect_tooling.repo.opportunity_learning_runtime import load_skill_sync_summary
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.workflow.coercion import parse_utc_timestamp
 from di_effect_tooling.workflow.steps import run_labeled_command
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 
 # ============================================================================
 # Config
@@ -78,10 +78,10 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the opportunity learning/tuning bundle."""
-    args = SimpleNamespace(profile=profile, fail_fast=fail_fast)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        profile=profile,
+        fail_fast=fail_fast,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -402,7 +402,7 @@ def _verify_discovery_report(
         )
     freshness_cutoff = started_at - timedelta(seconds=REPORT_FRESHNESS_GRACE_SECONDS)
     modified_at = datetime.fromtimestamp(report_path.stat().st_mtime, tz=timezone.utc)
-    payload = _load_json(report_path)
+    payload = load_artifact_mapping(report_path)
     generated_at = parse_utc_timestamp(str(payload.get('generated_at') or ''))
     if modified_at < freshness_cutoff and (generated_at is None or generated_at < freshness_cutoff):
         return (
@@ -446,24 +446,11 @@ def _verify_sync_report(
     modified_at = datetime.fromtimestamp(report_path.stat().st_mtime, tz=timezone.utc)
     if modified_at >= freshness_cutoff:
         return 'fresh', None
-    payload = _load_json(report_path)
+    payload = load_artifact_mapping(report_path)
     generated_at = parse_utc_timestamp(str(payload.get('generated_at') or ''))
     if generated_at is not None and generated_at >= freshness_cutoff:
         return 'fresh', None
     return 'stale', {'label': SYNC_SKILL_TASKS_LABEL, 'exit_code': 1, 'reason': 'stale'}
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load one JSON object with safe fallback."""
-    if not path.exists():
-        return {}
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}
 
 
 # ============================================================================

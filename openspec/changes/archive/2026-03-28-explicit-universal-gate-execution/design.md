@@ -22,7 +22,7 @@ still correct. The next step should not silently convert every mirror caller int
 1. Add explicit execution, not implicit execution.
    `run_universal_gate --execute` becomes the opt-in surface; default invocation remains observe.
 1. Delegate, do not reinterpret.
-   The gate executes the exact proof-set commands already declared in `system/profile.toml`.
+   The gate executes the exact proof-set commands already declared in `system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml`.
 1. Fail fast on the first proof error.
    The compiled lane is deterministic and should surface the earliest failing proof immediately.
 1. Record proof execution separately from plan compilation.
@@ -36,4 +36,4 @@ still correct. The next step should not silently convert every mirror caller int
 
 - `openspec validate --changes`
 - `python -m pytest --no-cov tests/unit/scripts/test_run_universal_gate.py`
-- `python -m scripts.run.run_universal_gate --stage commit --execute system/profile.toml`
+- `python -m scripts.run.run_universal_gate --stage commit --execute system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml`

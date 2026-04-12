@@ -9,12 +9,14 @@ Boundary: Does not execute plans or mutate runtime state.
 # Imports
 # ============================================================================
 
-import json
 import sys
 from pathlib import Path
 from typing import Iterable
 from typing import List
 from typing import Optional
+
+from di_effect_stdlib.config.loaders.files import load_json_mapping
+from di_effect_stdlib.config.loaders.files import parse_json_mapping
 
 # ============================================================================
 # Exports
@@ -88,16 +90,15 @@ def load_plan_snapshot(path: str) -> dict:
         ValueError: If the JSON payload is invalid.
         TypeError: If the payload is not a JSON object.
     """
-    if path == '-':
-        raw = sys.stdin.read()
-    else:
-        raw = Path(path).expanduser().read_text(encoding='utf-8-sig')
     try:
-        payload = json.loads(raw)
-    except json.JSONDecodeError as exc:
+        if path == '-':
+            payload = parse_json_mapping(sys.stdin.read())
+        else:
+            payload = load_json_mapping(Path(path).expanduser(), encoding='utf-8')
+    except ValueError as exc:
         raise ValueError(f'Invalid JSON in plan snapshot: {path}') from exc
-    if not isinstance(payload, dict):
-        raise TypeError('Plan snapshot must be a JSON object.')
+    except TypeError as exc:
+        raise TypeError('Plan snapshot must be a JSON object.') from exc
     if 'plans' not in payload or not isinstance(payload.get('plans'), list):
         raise ValueError('Plan snapshot missing "plans" list.')
     return payload

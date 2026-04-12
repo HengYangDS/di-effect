@@ -17,7 +17,7 @@ from typing import Tuple
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -87,16 +87,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         tool=tool,
         python=python,
         venv_dir=venv_dir,
         poetry_dir=poetry_dir,
         apply=apply,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -145,6 +142,13 @@ def _run_commands(lines: List[str], cwd: Path) -> int:
     return 0
 
 
+def _venv_python_path(venv_path: Path) -> Path:
+    """Return the canonical Python executable path for one virtualenv."""
+    if os.name == 'nt':
+        return venv_path / 'Scripts' / 'python.exe'
+    return venv_path / 'bin' / 'python'
+
+
 def _poetry_path(root: Path, override: Optional[str]) -> Path:
     """Return poetry path."""
     if override:
@@ -159,17 +163,25 @@ def _venv_path(root: Path, override: Optional[str]) -> Path:
     return root / 'var' / 'venvs' / 'dev'
 
 
-def _pip_section(root: Path, venv_dir: Optional[str]) -> Tuple[str, List[str]]:
+def _pip_section(
+    root: Path,
+    venv_dir: Optional[str],
+    python: Optional[str],
+    default_python: str,
+) -> Tuple[str, List[str]]:
     """Return pip section."""
-    venv_path = _venv_path(root, venv_dir).as_posix()
+    venv_root = _venv_path(root, venv_dir)
+    venv_path = venv_root.as_posix()
+    venv_python = _venv_python_path(venv_root).as_posix()
+    target_python = python or default_python
     pip_spec = 'pip<24' if sys.version_info < (3, 8) else 'pip'
     pip_upgrade = (
-        f'python -m pip install --upgrade "{pip_spec}"'
+        f'{venv_python} -m pip install --upgrade "{pip_spec}"'
         if pip_spec != 'pip'
-        else 'python -m pip install --upgrade pip'
+        else f'{venv_python} -m pip install --upgrade pip'
     )
     dev_install = (
-        'python -c "from pathlib import Path; import subprocess, sys; '
+        f'{venv_python} -c "from pathlib import Path; import subprocess, sys; '
         "lock=Path('.config/requirements/requirements-dev.lock'); "
         "req=str(lock if lock.is_file() else Path('.config/requirements/requirements-dev.txt')); "
         "subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])\""
@@ -177,10 +189,11 @@ def _pip_section(root: Path, venv_dir: Optional[str]) -> Tuple[str, List[str]]:
     return (
         'pip + venv',
         [
-            f'python -m venv {venv_path}',
-            '# activate the venv before installing',
+            f'{target_python} -m venv {venv_path}',
+            '# optional: activate the venv after bootstrap for interactive work',
             pip_upgrade,
             dev_install,
+            f'{venv_python} -m scripts.checks.check_dev_toolchain_runtime',
         ],
     )
 
@@ -192,14 +205,17 @@ def _uv_section(
     default_python: str,
 ) -> Tuple[str, List[str]]:
     """Return uv section."""
-    venv_path = _venv_path(root, venv_dir).as_posix()
+    venv_root = _venv_path(root, venv_dir)
+    venv_path = venv_root.as_posix()
+    venv_python = _venv_python_path(venv_root).as_posix()
     target_python = python or default_python
     venv_cmd = f'uv venv {venv_path} --python {target_python}'
     return (
         'uv',
         [
             venv_cmd,
-            'uv pip sync .config/requirements/requirements-dev.lock',
+            f'uv pip sync --python {venv_python} .config/requirements/requirements-dev.lock',
+            f'{venv_python} -m scripts.checks.check_dev_toolchain_runtime',
             '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2.lock',
             '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock',
             '# optional: uv pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock',
@@ -259,7 +275,7 @@ def _sections(
 ) -> List[Tuple[str, List[str]]]:
     """Return sections."""
     return [
-        _pip_section(root, venv_dir),
+        _pip_section(root, venv_dir, python, default_python),
         _uv_section(root, venv_dir, python, default_python),
         _conda_section(),
         _poetry_section(root, poetry_dir, python, default_python),

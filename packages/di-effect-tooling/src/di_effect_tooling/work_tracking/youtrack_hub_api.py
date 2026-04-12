@@ -22,6 +22,7 @@ from urllib.parse import urlparse
 from urllib.request import Request
 from urllib.request import urlopen
 
+from di_effect_tooling.process.commands import decode_external_text
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_URL_ENV
 
 # ============================================================================
@@ -342,9 +343,9 @@ class HubApi(object):
         request = Request(url, data=payload, headers=headers, method=str(method or 'GET'))  # noqa: S310
         try:
             with urlopen(request, timeout=self.timeout_seconds) as response:  # noqa: S310
-                text = response.read().decode('utf-8', errors='replace')
+                text = decode_external_text(response.read())
         except HTTPError as exc:
-            detail = exc.read().decode('utf-8', errors='replace')
+            detail = decode_external_text(exc.read())
             raise HubRequestError(
                 method=method,
                 path=path,

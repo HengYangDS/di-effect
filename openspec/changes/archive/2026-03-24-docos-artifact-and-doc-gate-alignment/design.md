@@ -15,7 +15,7 @@ Recent metadata upgrades introduced `stable_paths.toml` v2 fields and richer col
 control objects. The implementation drifted in four places:
 
 1. `agent_manifest.json` generation did not fully honor schema-version semantics.
-1. `generate_docos_artifacts.py` no longer matched the shared `apply_cli_options` contract.
+1. `generate_docos_artifacts.py` no longer matched the shared CLI wrapper contract in use at that time.
 1. `check_doc_size.py` looked for path exemptions in a non-canonical directory.
 1. `check_opaque_stage_markers.py` still referenced removed legacy planning paths.
 
