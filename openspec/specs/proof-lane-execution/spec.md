@@ -559,25 +559,25 @@ their semantics instead of leaving those paths unproved or borrowing unrelated p
 
 The repository-local universal gate MUST remain observe-only by default, MUST execute selected
 proof-set commands only when an operator explicitly passes `--execute`, and MUST surface selected
-governing principles in plan and run telemetry for both modes.
+governing principles in plan payloads and chronicle entries for both modes.
 
-#### Scenario: plan and run telemetry retain selected principles
+#### Scenario: plan and run chronicle entries retain selected principles
 
-- GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit system/profile.toml`
-- WHEN the universal gate compiles its observe-mode plan or appends run telemetry
-- THEN the plan MUST include selected `principles` and `summary.principleCount`
-- AND plan telemetry MUST record `principleIds`
-- AND run telemetry MUST record `principleCount` whether the gate stays observe-only or executes
+- GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit system/pivots.toml`
+- WHEN the universal gate compiles its observe-mode plan or appends run chronicle entries
+- THEN the plan MUST include selected `principles` and `summary.principle_count`
+- AND plan chronicle entries MUST record `principle_ids`
+- AND run chronicle entries MUST record `principle_count` whether the gate stays observe-only or executes
 
 ### Requirement: Universal Gate Report Summarizes Execution Breakdown
 
 The repository MUST provide a derived universal-gate summary report that aggregates existing
-`universal_gate.plan` and `universal_gate.run` telemetry into operator-readable execution,
-routing, and tightening signals.
+`kernel.chronicle` rows with `entry_kind = plan` and `entry_kind = run` into operator-readable
+execution, routing, and tightening signals.
 
 #### Scenario: report summarizes principle frequency and uniqueness
 
-- GIVEN universal-gate plan telemetry records selected `principleIds`
+- GIVEN universal-gate plan chronicle entries record selected `principle_ids`
 - WHEN `python -m scripts.maintenance.generate_universal_gate_report` builds the summary report
 - THEN it MUST emit principle frequency rows and a unique principle count in JSON and Markdown
 - AND the rendered report MUST expose the observed top principles without changing proof routing or

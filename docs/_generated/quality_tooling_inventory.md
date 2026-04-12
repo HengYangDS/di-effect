@@ -1,11 +1,11 @@
 # Quality Tooling Inventory
 
-- Policy steps: 162
-- Policy tools: 146
+- Policy steps: 166
+- Policy tools: 150
 - Pre-commit hooks: 61
 - Pre-commit tools: 59
-- just recipes (quality): 101
-- just commands (quality): 211
+- just recipes (quality): 102
+- just commands (quality): 212
 - lint config files: 23
 - external quality tools: 4
 - targeted external quality tools: 4
@@ -24,8 +24,8 @@
 - curated-action stacks: 3
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced scripts: 241
-- transitively covered scripts: 340
+- direct-referenced scripts: 247
+- transitively covered scripts: 345
 - uncovered check scripts: 0
 - uncovered run scripts: 0
 - principles tracked: 11
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          147 |            133 |
-| full      |          147 |            140 |
-| scheduled |          148 |            147 |
+| local     |          151 |            137 |
+| full      |          151 |            144 |
+| scheduled |          152 |            151 |
 
 ---
 
@@ -124,6 +124,7 @@
 | Check doc redirect mapping duplication     | `scripts.checks.check_doc_redirect_mapping_duplication`        | `local`                | `text`                                         | `python -m scripts.checks.check_doc_redirect_mapping_duplication --changed-only --base HEAD --head HEAD`                                                      |
 | Check doc registry                         | `scripts/checks/check_doc_registry.py`                         | `full,local,scheduled` | `docs_ssot_md`                                 | `python scripts/checks/check_doc_registry.py docs/architecture docs/guides docs/adr docs/dec docs/planning`                                                   |
 | Check doc registry sync                    | `scripts.docs.generate_ssot_views`                             | `full,local,scheduled` | `docs,scripts`                                 | `python -m scripts.docs.generate_ssot_views --check`                                                                                                          |
+| Check docs TOML helper usage               | `scripts/checks/check_docs_toml_helper_usage.py`               | `full,local,scheduled` | `packages,scripts`                             | `python scripts/checks/check_docs_toml_helper_usage.py`                                                                                                       |
 | Check docs toctree                         | `scripts/maintenance/generate_docs_toctree.py`                 | `full,local,scheduled` | `docs`                                         | `python scripts/maintenance/generate_docs_toctree.py --check`                                                                                                 |
 | Check docstring coverage                   | `scripts/run/run_docstr_coverage.py`                           | `local`                | `python`                                       | `python scripts/run/run_docstr_coverage.py --docstr-config .config/lint/python/docstr-coverage-strict.yaml`                                                   |
 | Check docstring coverage                   | `scripts/run/run_docstr_coverage.py`                           | `full,scheduled`       | `python`                                       | `python scripts/run/run_docstr_coverage.py --docstr-config .config/lint/python/docstr-coverage.yaml`                                                          |
@@ -140,6 +141,7 @@
 | Check import boundary contracts            | `scripts/checks/check_import_boundary_contracts.py`            | `full,local,scheduled` | `config,examples,packages,scripts,tests,tools` | `python scripts/checks/check_import_boundary_contracts.py`                                                                                                    |
 | Check import linter                        | `scripts.run.run_import_linter`                                | `full,local,scheduled` | `packages`                                     | `python -m scripts.run.run_import_linter`                                                                                                                     |
 | Check lock platform markers                | `scripts/checks/check_lock_platform_markers.py`                | `full,local,scheduled` | `requirements`                                 | `python scripts/checks/check_lock_platform_markers.py`                                                                                                        |
+| Check mapping helper usage                 | `scripts/checks/check_mapping_helper_usage.py`                 | `full,local,scheduled` | `packages,scripts,tests,tools`                 | `python scripts/checks/check_mapping_helper_usage.py`                                                                                                         |
 | Check markdown format                      | `scripts/checks/check_markdown_format.py`                      | `full,local,scheduled` | `lint_config,markdown`                         | `python scripts/checks/check_markdown_format.py`                                                                                                              |
 | Check markdown format (mdformat)           | `scripts.run.run_markdown_format`                              | `full,local,scheduled` | `lint_config,markdown`                         | `python -m scripts.run.run_markdown_format --check --include-ssot`                                                                                            |
 | Check markdown line breaks                 | `scripts/checks/check_markdown_line_breaks.py`                 | `full,local,scheduled` | `lint_config,markdown`                         | `python scripts/checks/check_markdown_line_breaks.py`                                                                                                         |
@@ -159,10 +161,12 @@
 | Check optional requirement groups          | `scripts/generate/generate_optional_requirement_groups.py`     | `full,local,scheduled` | `packages,pyproject,requirements`              | `python scripts/generate/generate_optional_requirement_groups.py --check`                                                                                     |
 | Check package build targets                | `scripts/checks/check_package_build_targets.py`                | `full,local,scheduled` | `packages,pyproject`                           | `python scripts/checks/check_package_build_targets.py`                                                                                                        |
 | Check package data layout                  | `scripts/checks/check_package_data_layout.py`                  | `full,local,scheduled` | `packages`                                     | `python scripts/checks/check_package_data_layout.py`                                                                                                          |
+| Check package deployment contract          | `scripts/checks/check_package_deployment_contract.py`          | `full,local,scheduled` | `docs_ssot,packages,pyproject`                 | `python scripts/checks/check_package_deployment_contract.py`                                                                                                  |
 | Check package import contracts             | `scripts/checks/check_package_import_contracts.py`             | `full,local,scheduled` | `config,packages`                              | `python scripts/checks/check_package_import_contracts.py`                                                                                                     |
 | Check package init boundaries              | `scripts/checks/check_package_init_boundaries.py`              | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_package_init_boundaries.py`                                                                                                      |
 | Check package init boundaries              | `scripts/checks/check_package_init_boundaries.py`              | `local`                | `packages`                                     | `python scripts/checks/check_package_init_boundaries.py --changed-only --base HEAD --head HEAD`                                                               |
 | Check package metadata                     | `scripts/checks/check_package_metadata.py`                     | `full,local,scheduled` | `packages,pyproject`                           | `python scripts/checks/check_package_metadata.py`                                                                                                             |
+| Check package metadata helper usage        | `scripts/checks/check_package_metadata_helper_usage.py`        | `full,local,scheduled` | `packages,scripts`                             | `python scripts/checks/check_package_metadata_helper_usage.py`                                                                                                |
 | Check package metadata policy tables       | `scripts/sync/sync_package_metadata_policy.py`                 | `full,scheduled`       | `docs_ssot,packages`                           | `python scripts/sync/sync_package_metadata_policy.py --check`                                                                                                 |
 | Check package metadata policy tables       | `scripts/sync/sync_package_metadata_policy.py`                 | `local`                | `docs_ssot,packages`                           | `python scripts/sync/sync_package_metadata_policy.py --check --changed-only --base HEAD --head HEAD`                                                          |
 | Check path-resolution wrappers             | `scripts/checks/check_path_resolution_wrappers.py`             | `full,local,scheduled` | `scripts`                                      | `python scripts/checks/check_path_resolution_wrappers.py`                                                                                                     |
@@ -537,6 +541,7 @@ Launcher
 | `mcp-local-check`                         | `python -c "import subprocess, sys; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.sync.sync_local_mcp_config', '--profile', profile, '--check']))"`                                                                                                                                                                                                                                                                                                                                                               | `python`                                                 |
 | `openspec-full-chain-drill`               | `python -m scripts.run.run_openspec_full_chain_drill`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `scripts.run.run_openspec_full_chain_drill`              |
 | `optional-install-pydantic2-governance`   | `python -c "from pathlib import Path; import subprocess, sys; lock=Path('.config/requirements/requirements-optional-pydantic2-governance.lock'); req=str(lock if lock.is_file() else Path('.config/requirements/requirements-optional-pydantic2-governance.txt')); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', req])"`                                                                                                                                                                                                                                                                                           | `python`                                                 |
+| `package-build`                           | `python -c "import shlex, subprocess, sys; extra='{{ args }}'.strip(); extra=extra[5:] if extra.startswith('args=') else extra; cmd=[sys.executable, '-m', 'scripts.run.run_package_build']; cmd += shlex.split(extra) if extra else []; raise SystemExit(subprocess.call(cmd))"`                                                                                                                                                                                                                                                                                                                                                         | `python`                                                 |
 | `policy`                                  | `just docker-gate-up`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `just`                                                   |
 | `policy`                                  | `just docker-gate-exec args="python -m scripts.run.run_policy"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `scripts.run.run_policy`                                 |
 | `precommit-all`                           | `just docker-gate-up`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `just`                                                   |

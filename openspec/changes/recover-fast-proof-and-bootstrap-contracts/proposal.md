@@ -44,12 +44,12 @@ None.
 
 ### Modified Capabilities
 
-- `proof-lane-execution`: change=direct fast proof entrypoints on Windows MUST avoid temp-root
-  path inflation and keep governed proof compatibility surfaces executable after internal helper
-  refactors
-- `control-plane-coordination`: change=task and integration bootstrap or archive flows MUST reuse
-  the shared upstream helper for explicit branch resolution and keep local archive path handling
-  inside allowed module boundaries
+- `proof-lane-execution`: subject=fast-proof-runtime; reuse=extend; change=direct fast proof
+  entrypoints on Windows MUST avoid temp-root path inflation and keep governed proof
+  compatibility surfaces executable after internal helper refactors
+- `control-plane-coordination`: subject=worktree-bootstrap-archive; reuse=extract; change=task
+  and integration bootstrap or archive flows MUST reuse the shared upstream helper for explicit
+  branch resolution and keep local archive path handling inside allowed module boundaries
 
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.

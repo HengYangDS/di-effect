@@ -1,7 +1,7 @@
 family = "agent-surfaces"
 owner_object = "multi-agent-control-plane-state"
 primary_invariant = "coordination state and mastership"
-routing_question = "Is the change about how multiple agents coordinate, claim work, or enforce single-master provider rules?"
+routing_question = "Is the change about how multiple agents coordinate, claim work, or enforce local-first worktree and remote projection rules?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
 aliases = []
 

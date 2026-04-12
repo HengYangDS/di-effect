@@ -81,8 +81,8 @@ Repository-local layers are additive only:
   replacing OpenSpec lifecycle semantics.
 - [`check_openspec_change_completeness`](../../scripts/checks/check_openspec_change_completeness.py)
   adds repository policy on direct capability routing,
-  optional dynamic facet validation, `design.md` requirements for new capabilities, and
-  synchronized `tasks.md` status lines.
+  optional dynamic facet validation, `subject=` / `reuse=` proposal metadata,
+  `design.md` requirements for new capabilities, and synchronized `tasks.md` status lines.
 - [`check_openspec_taxonomy_overview`](../../scripts/checks/check_openspec_taxonomy_overview.py)
   verifies that the published taxonomy overview in
   [`openspec/specs/README.md`](../specs/README.md) matches the live capability specs instead of drifting as a
@@ -136,6 +136,8 @@ wrapper roots are optional consumers only.
   beneath [`openspec/specs/`](../specs/README.md).
 - Route active proposals directly to live capability names. Do not require legacy `via=`
   metadata for active changes.
+- Every capability bullet MUST declare `subject=` and `reuse=` metadata. Allowed
+  reuse decisions are `reuse`, `extend`, `extract`, and `new`.
 - Optional `facet:<axis>=<value[,value]>` metadata may add dynamic routing context on a
   capability bullet, but facets never change ownership.
 - Archived history may be interpreted through the tracked history-normalization policy for
