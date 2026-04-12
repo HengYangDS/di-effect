@@ -16,6 +16,7 @@ import di_effect_cli.agents.cli_commit_commands as commit_cli_mod
 import di_effect_cli.agents.cli_context as cli_context_mod
 import di_effect_cli.agents.cli_root_commands as root_cli_mod
 import di_effect_cli.agents.cli_task_commands as task_cli_mod
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 
 # ============================================================================
 # Fixtures
@@ -59,11 +60,36 @@ def test_build_app_registers_task_group() -> None:
     assert 'task' in result.output
 
 
+def test_build_app_callback_prepares_cli_args_and_sets_agent(monkeypatch) -> None:
+    """build_app callback uses the command kernel before delegating commands."""
+    calls = {}
+
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
+        calls['ctx'] = ctx_value
+        calls['prepare_kwargs'] = dict(kwargs)
+        return SimpleNamespace()
+
+    monkeypatch.setattr(cli_mod, 'prepare_cli_args', _fake_prepare_cli_args)
+    app = cli_mod.build_app()
+
+    with patch.object(root_cli_mod, 'run_status', return_value=0) as mock:
+        result = runner.invoke(app, ['--agent', 'bot-1', 'status'])
+
+    assert result.exit_code == 0
+    assert calls['prepare_kwargs'] == {
+        'config_path': None,
+        'config_section': None,
+        'log_json': False,
+        'script_path': Path(cli_mod.__file__),
+    }
+    assert mock.call_args.args[0].agent == 'bot-1'
+
+
 def test_looks_like_checkout_root_accepts_repo_shape(tmp_path: Path) -> None:
     (tmp_path / '.git').mkdir()
     (tmp_path / 'packages').mkdir()
     (tmp_path / '.config' / 'tooling').mkdir(parents=True)
-    (tmp_path / 'pyproject.toml').write_text('[project]\nname = "di-effect"\n', encoding='utf-8')
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'project': {'name': 'di-effect'}})
 
     assert cli_mod._looks_like_checkout_root(tmp_path) is True  # noqa: SLF001
 
