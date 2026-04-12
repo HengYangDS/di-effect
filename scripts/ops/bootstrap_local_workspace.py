@@ -27,8 +27,9 @@ from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from scripts.env import manage_host_env
-from scripts.env.host_env_contract import resolve_repo_root
+from di_effect_tooling.repo.bootstrap_runtime import apply_workspace
+from di_effect_tooling.repo.bootstrap_runtime import doctor_workspace
+from di_effect_tooling.repo.env_contract import resolve_repo_root
 
 # ============================================================================
 # Types and Constants
@@ -165,107 +166,26 @@ def doctor_cli(
 
 def _apply(*, root: Path, args) -> int:  # noqa: ANN001
     """Apply the canonical workspace bootstrap sequence."""
-    status = manage_host_env._apply_host_env(  # noqa: SLF001
-        root,
-        manager_override=str(args.host_env_manager or ''),
-    )
-    if not status.ready:
-        return manage_host_env._emit_status(status)  # noqa: SLF001
-    ide_mode = _resolve_ide_mode(root=root, explicit_mode=str(getattr(args, 'ide', '') or ''))
-    provider_context = _resolve_provider_context(
-        python_path=status.python_path,
+    return apply_workspace(
         root=root,
-        requested_provider=str(args.work_provider or ''),
-        requested_profile=str(args.mcp_profile or ''),
+        host_env_manager=str(args.host_env_manager or ''),
+        work_provider=str(args.work_provider or ''),
+        mcp_profile=str(args.mcp_profile or ''),
+        ide=str(getattr(args, 'ide', '') or ''),
+        dry_run=bool(getattr(args, 'dry_run', False)),
     )
-    allow_adapter = bool(provider_context.get('adapter_only')) and str(
-        provider_context.get('provider')
-    ) != str(provider_context.get('single_master'))
-    steps = [
-        [status.python_path, '-m', 'scripts.checks.check_execution_boundary'],
-        [status.python_path, '-m', 'scripts.checks.check_primary_worktree_branch'],
-        [status.python_path, '-m', 'scripts.checks.check_primary_worktree_mutation'],
-        [status.python_path, '-m', 'scripts.checks.check_gitlab_branch_governance_contract'],
-    ]
-    steps.extend(
-        _build_ide_steps(
-            python_path=status.python_path,
-            ide_mode=ide_mode,
-            check=False,
-        )
-    )
-    steps.append(
-        _build_workspace_bootstrap_command(
-            python_path=status.python_path,
-            provider=str(provider_context['provider']),
-            profile=str(provider_context['profile']),
-            allow_adapter=allow_adapter,
-        )
-    )
-    return _run_steps(root=root, steps=steps, dry_run=bool(getattr(args, 'dry_run', False)))
 
 
 def _doctor(*, root: Path, args) -> int:  # noqa: ANN001
     """Run the canonical workspace doctor sequence."""
-    status = manage_host_env._doctor_host_env(  # noqa: SLF001
-        root, manager_override=str(args.host_env_manager or '')
-    )
-    if not status.ready:
-        return manage_host_env._emit_status(status)  # noqa: SLF001
-    ide_mode = _resolve_ide_mode(root=root, explicit_mode=str(getattr(args, 'ide', '') or ''))
-    provider_context = _resolve_provider_context(
-        python_path=status.python_path,
+    return doctor_workspace(
         root=root,
-        requested_provider=str(args.work_provider or ''),
-        requested_profile=str(args.mcp_profile or ''),
+        host_env_manager=str(args.host_env_manager or ''),
+        work_provider=str(args.work_provider or ''),
+        mcp_profile=str(args.mcp_profile or ''),
+        ide=str(getattr(args, 'ide', '') or ''),
+        dry_run=bool(getattr(args, 'dry_run', False)),
     )
-    allow_adapter = bool(provider_context.get('adapter_only')) and str(
-        provider_context.get('provider')
-    ) != str(provider_context.get('single_master'))
-    provider_command = [
-        status.python_path,
-        '-m',
-        'scripts.run.run_work_tracking_provider',
-        '--provider',
-        str(provider_context['provider']),
-        '--mcp-profile',
-        str(provider_context['profile']),
-    ]
-    if str(provider_context['provider']) != 'control_plane':
-        provider_command.append('--require-ready')
-    if allow_adapter:
-        provider_command.append('--allow-adapter-mode')
-    if str(provider_context['provider']) == 'youtrack':
-        provider_command.append('--require-runtime')
-    steps = [
-        [status.python_path, '-m', 'scripts.checks.check_execution_boundary'],
-        [status.python_path, '-m', 'scripts.checks.check_primary_worktree_branch'],
-        [status.python_path, '-m', 'scripts.checks.check_primary_worktree_mutation'],
-        [status.python_path, '-m', 'scripts.checks.check_gitlab_branch_governance_contract'],
-    ]
-    steps.extend(
-        _build_ide_steps(
-            python_path=status.python_path,
-            ide_mode=ide_mode,
-            check=True,
-        )
-    )
-    steps.extend(
-        (
-            [
-                status.python_path,
-                '-m',
-                'scripts.sync.sync_local_mcp_config',
-                '--check',
-                '--profile',
-                str(provider_context['profile']),
-                '--python',
-                status.python_path,
-            ],
-            provider_command,
-        )
-    )
-    return _run_steps(root=root, steps=steps, dry_run=bool(getattr(args, 'dry_run', False)))
 
 
 def _build_workspace_bootstrap_command(
