@@ -10,17 +10,17 @@ Boundary: No repo state beyond git config/maintenance commands.
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Optional
 from typing import Sequence
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
 # Exports
@@ -59,23 +59,20 @@ def run_cli(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Apply git hook and prune defaults for the current repo."""
-    args = SimpleNamespace(
-        global_prune=global_prune,
-        skip_maintenance_register=skip_maintenance_register,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        global_prune=global_prune,
+        skip_maintenance_register=skip_maintenance_register,
     )
-    root = _get_repo_root()
+    root = str(repo_root())
     _configure_local(root)
-    if global_prune:
+    if args.global_prune:
         _configure_global()
-    if not skip_maintenance_register:
+    if not args.skip_maintenance_register:
         _register_maintenance(root)
 
     return 0
@@ -89,18 +86,6 @@ def run_cli(
 def _run_cmd(args: Sequence[str], check: bool = True) -> None:
     """Run cmd."""
     run_command(args, check=check)
-
-
-def _get_repo_root() -> str:
-    """Get repo root."""
-    result = run_command(
-        ['git', 'rev-parse', '--show-toplevel'],
-        check=True,
-        capture_output=True,
-    )
-    return result.stdout.strip()
-
-
 def _configure_local(root: str) -> None:
     """Configure local."""
     _run_cmd(['git', '-C', root, 'config', '--local', 'core.hooksPath', '.githooks'])

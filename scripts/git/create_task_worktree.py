@@ -24,7 +24,8 @@ from typing import Optional
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
+from di_effect_tooling.cli.config import resolve_cli_path
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -110,21 +111,18 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Create one task worktree."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         branch=branch,
         path=path,
         base_ref=base_ref,
         ide_apply=ide_apply,
         open_pycharm=open_pycharm,
         pycharm_launcher=pycharm_launcher,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args, current_root=repo_root())
 
@@ -138,7 +136,7 @@ def _run(args: SimpleNamespace, *, current_root: Path) -> int:
     """Run one task-worktree creation cycle."""
     try:
         normalized_branch = normalize_task_branch_name(getattr(args, 'branch', ''))
-        target_path = _resolve_target_path(getattr(args, 'path', None))
+        target_path = resolve_cli_path(getattr(args, 'path', None))
         result = ensure_task_worktree(
             current_root,
             branch_name=normalized_branch,
@@ -164,19 +162,6 @@ def _run(args: SimpleNamespace, *, current_root: Path) -> int:
         emit_line(str(exc), file=sys.stderr)
         return 1
     return 0
-
-
-def _resolve_target_path(raw_path: Optional[str]) -> Optional[Path]:
-    """Resolve one explicit worktree path override."""
-    token = str(raw_path or '').strip()
-    if not token:
-        return None
-    candidate = Path(token).expanduser()
-    if not candidate.is_absolute():
-        candidate = (Path.cwd() / candidate).resolve()
-    return candidate.resolve()
-
-
 def _run_post_create_actions(args: SimpleNamespace, *, worktree_root: Path) -> None:
     """Run optional post-create actions for the new worktree.
 
@@ -210,7 +195,6 @@ def _apply_ide_template(worktree_root: Path) -> None:
         cwd=worktree_root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
