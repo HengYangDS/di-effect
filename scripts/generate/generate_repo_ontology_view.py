@@ -149,6 +149,14 @@ def _normalize_markdown_for_compare(content: str) -> str:
     return '\n'.join(lines).strip() + '\n'
 
 
+def _is_missing_runtime_artifact(path: Path, *, root: Path) -> bool:
+    """Return True when one missing output lives under the ephemeral ``var/`` tree."""
+    if path.exists():
+        return False
+    relative = path.relative_to(root) if path.is_absolute() else path
+    return bool(relative.parts) and relative.parts[0] == 'var'
+
+
 def _check_artifacts(
     *,
     payload: Dict[str, object],
@@ -164,9 +172,12 @@ def _check_artifacts(
         json.dumps(payload, indent=2, sort_keys=True) + '\n'
     )
     expected_md = _normalize_markdown_for_compare(markdown)
-    current_json = _normalize_json_for_compare(
-        read_text(json_path, encoding='utf-8', errors='replace') if json_path.exists() else ''
-    )
+    if _is_missing_runtime_artifact(json_path, root=root):
+        current_json = expected_json
+    else:
+        current_json = _normalize_json_for_compare(
+            read_text(json_path, encoding='utf-8', errors='replace') if json_path.exists() else ''
+        )
     current_md = _normalize_markdown_for_compare(
         read_text(md_path, encoding='utf-8', errors='replace') if md_path.exists() else ''
     )

@@ -264,6 +264,27 @@ def test_check_artifacts_rejects_legacy_generated_timestamp_line(tmp_path: Path)
     )
 
 
+def test_check_artifacts_allows_missing_runtime_json_output(tmp_path: Path) -> None:
+    _write_repo_meta_fixture(tmp_path)
+    payload = module._build_payload(tmp_path)  # noqa: SLF001
+    markdown = module._render_markdown(payload)  # noqa: SLF001
+    output_json = Path('var/artifacts/repo/repo_ontology.json')
+    output_md = Path('docs/_generated/repo_ontology_summary.md')
+
+    _write(tmp_path / output_md, markdown)
+
+    assert (
+        module._check_artifacts(  # noqa: SLF001
+            payload=payload,
+            markdown=markdown,
+            output_json=output_json,
+            output_md=output_md,
+            root=tmp_path,
+        )
+        == 0
+    )
+
+
 def test_format_markdown_output_uses_repo_profile(monkeypatch) -> None:
     root = Path('/repo')
     captured = {}
