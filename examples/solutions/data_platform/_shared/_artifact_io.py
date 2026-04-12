@@ -5,13 +5,17 @@
 # ============================================================================
 
 import csv
-import json
 from pathlib import Path
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.files import jsonl_document_line
+from di_effect_stdlib.io.text import open_text
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Exports
@@ -33,10 +37,11 @@ __all__ = [
 def write_json(path: Path, payload: object) -> Path:
     """Write JSON to disk."""
     target = _coerce_path(path)
-    _ensure_parent(target)
-    target.write_text(
-        json.dumps(payload, indent=2, sort_keys=True),
+    write_text(
+        target,
+        dump_json_document(payload, indent=2, sort_keys=True),
         encoding='utf-8',
+        ensure_parent=True,
     )
     return target
 
@@ -44,11 +49,12 @@ def write_json(path: Path, payload: object) -> Path:
 def write_jsonl(path: Path, rows: Iterable[object]) -> Path:
     """Write JSON lines to disk."""
     target = _coerce_path(path)
-    _ensure_parent(target)
-    with target.open('w', encoding='utf-8', newline='\n') as handle:
-        for row in rows:
-            handle.write(json.dumps(row, sort_keys=True))
-            handle.write('\n')
+    write_text(
+        target,
+        ''.join(jsonl_document_line(row, sort_keys=True) for row in rows),
+        encoding='utf-8',
+        ensure_parent=True,
+    )
     return target
 
 
@@ -58,18 +64,18 @@ def write_csv(path: Path, rows: Sequence[object]) -> Path:
     _ensure_parent(target)
     row_list = list(rows)
     if not row_list:
-        target.write_text('', encoding='utf-8')
+        write_text(target, '', encoding='utf-8')
         return target
     first = row_list[0]
     if isinstance(first, Mapping):
         fieldnames = _collect_fieldnames(row_list)
-        with target.open('w', encoding='utf-8', newline='') as handle:
+        with open_text(target, mode='w', encoding='utf-8', newline='') as handle:
             writer = csv.DictWriter(handle, fieldnames=fieldnames)
             writer.writeheader()
             for row in row_list:
                 writer.writerow(dict(row))
         return target
-    with target.open('w', encoding='utf-8', newline='') as handle:
+    with open_text(target, mode='w', encoding='utf-8', newline='') as handle:
         writer = csv.writer(handle)
         writer.writerows(row_list)
     return target

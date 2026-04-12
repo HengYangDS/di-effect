@@ -8,19 +8,19 @@ Optional:
 # Imports
 # ============================================================================
 
-import json  # noqa: I001 - keep section spacing aligned with module layout rules
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from typing import Mapping
 
+from di_effect_stdlib.config.env import get_env
+
 # ============================================================================
 # Local Imports
 # ============================================================================
-
-from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.config.loaders.files import load_toml_file
-from di_effect_stdlib.config.env import get_env
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
 
 # ============================================================================
@@ -47,7 +47,7 @@ def _load_health_overrides() -> Mapping[str, Mapping[str, object]]:
     if path.suffix in ('.toml', '.tml'):
         payload = load_toml_file(str(path))
     else:
-        payload = load_json_file(str(path))
+        payload = load_json_mapping(path)
     if not isinstance(payload, Mapping):
         return {}
     return {
@@ -128,7 +128,7 @@ def main() -> int:
         out_dir = REPO_ROOT / 'var' / 'tools' / 'data_map'
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / 'data_map.json'
-    path.write_text(json.dumps(snapshot, indent=2), encoding='utf-8')
+    write_json_document(path, snapshot)
     return 0
 
 
