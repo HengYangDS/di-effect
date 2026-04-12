@@ -88,7 +88,7 @@ jobs:
     - name: LikeC4 mermaid
       if: ${{ env.DI_EFFECT_LIKEC4 == '1' }}
       run: python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
-    - name: OpenSpec MCP smoke
+    - name: Required MCP smoke
       run: |
         base=""
         head="${GITHUB_SHA:-HEAD}"
@@ -100,11 +100,11 @@ jobs:
         if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
           base=""
         fi
-        if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
-          python -m scripts.sync.sync_local_mcp_config --ensure-venv
-          python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec
+        python -m scripts.sync.sync_local_mcp_config --ensure-venv
+        if [ -n "${base}" ]; then
+          python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff --base "${base}" --head "${head}"
         else
-          echo "OpenSpec MCP smoke skipped."
+          python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff
         fi
     - name: Policy gates
       run: |

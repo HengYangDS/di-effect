@@ -73,7 +73,7 @@ def test_shared_required_tokens_include_repo_bootstrapped_mcp_smoke():
         'python -m scripts.sync.sync_local_mcp_config --ensure-venv' in token for token in tokens
     )
     assert any(
-        'python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec'
+        'python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff'
         in token
         for token in tokens
     )
